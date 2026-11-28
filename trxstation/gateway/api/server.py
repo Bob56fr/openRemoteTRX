@@ -134,7 +134,8 @@ async def start_server(app: web.Application, host: str, port: int,
     runner = web.AppRunner(app)
     await runner.setup()
     try:
-        await web.TCPSite(runner, host, port, ssl_context=ssl_context).start()
+        from ...https_site import make_site     # avec TLS : http:// renvoyé vers https:// (étape 415)
+        await make_site(runner, host, port, ssl_context).start()
     except BaseException:
         await runner.cleanup()                     # port refusé : rien ne doit rester ouvert à moitié
         raise

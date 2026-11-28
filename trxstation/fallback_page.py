@@ -24,6 +24,7 @@ import ssl
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from . import https_redirect
 from .i18n import LANGS, catalog
 
 log = logging.getLogger("trxstation.fallback")
@@ -175,8 +176,6 @@ class _Server(ThreadingHTTPServer):
     def get_request(self):
         sock, addr = super().get_request()
         sock.settimeout(10)
-        if self.context is not None:                # poignée TLS dans le fil du client (pas dans celui qui accepte)
-            sock = self.context.wrap_socket(sock, server_side=True, do_handshake_on_connect=False)
         return sock, addr
 
     def process_request(self, request, client_address):
@@ -187,6 +186,15 @@ class _Server(ThreadingHTTPServer):
 
     def process_request_thread(self, request, client_address):
         try:
+            if self.context is not None:            # premier octet lu dans le fil du client (pas dans celui qui accepte)
+                tls = https_redirect.sniff_blocking(request)
+                if not tls:                         # http:// : renvoi vers https:// (étape 415) ; muette : fermée
+                    if tls is False:
+                        https_redirect.answer_plain_blocking(request, self.server_address[1])
+                    self.shutdown_request(request)
+                    return
+                request.settimeout(10)
+                request = self.context.wrap_socket(request, server_side=True, do_handshake_on_connect=False)
             super().process_request_thread(request, client_address)
         finally:
             self.slots.release()

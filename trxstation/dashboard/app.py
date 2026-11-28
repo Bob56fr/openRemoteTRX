@@ -13,6 +13,7 @@ from aiohttp import web
 
 from ..errors import codes
 from ..errors.emit import emit_event
+from ..https_site import make_site
 from . import __version__, demo, server, view
 from .settings import Settings
 from .history import DAY_S, History
@@ -168,7 +169,7 @@ class Dashboard:
             # TLS sur les adresses du réseau seulement : le certificat de la station ne couvre pas 127.0.0.1,
             # et l'écran local n'a pas besoin de chiffrement
             site_ctx = None if server.is_loopback(addr) else ctx
-            await web.TCPSite(runner, addr, self.cfg.port, ssl_context=site_ctx).start()
+            await make_site(runner, addr, self.cfg.port, site_ctx).start()   # http:// renvoyé vers https://
             log.info("page servie sur %s://%s:%d/", "https" if site_ctx else "http",
                      f"[{addr}]" if ":" in addr else addr, self.cfg.port)
         tasks = [asyncio.create_task(c) for c in (self.loop_read(), self.loop_sample(), self.loop_services(),

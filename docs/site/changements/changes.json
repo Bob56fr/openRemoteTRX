@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-11-28",
+   "version": "0.303.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Une adresse tapée en http:// (page de pilotage, console web, tableau de bord) renvoie maintenant vers https:// au lieu d'une page vide.",
+   "en": "An address typed with http:// (control page, web console, dashboard) now redirects to https:// instead of an empty page.",
+   "de": "Eine mit http:// eingegebene Adresse (Bedienseite, Webkonsole, Dashboard) leitet jetzt auf https:// weiter statt einer leeren Seite.",
+   "es": "Una dirección escrita con http:// (página de control, consola web, panel) redirige ahora a https:// en lugar de una página vacía."
+  },
+  {
+   "date": "2026-11-28",
    "version": "0.302.0",
    "type": "nouveaute",
    "postes": [

@@ -39,6 +39,7 @@ from ..console import MENU_THEMES, Console, load_help, menu_level, menu_number
 from ..i18n import LANGS, LEVELS, NAMES, load_lang, load_level, prefs_path, save_lang, save_level
 from ..errors import codes
 from ..errors.emit import emit_event
+from ..https_site import make_site
 from .docs import doc_tiles
 from .flow import Flow
 from .terminal import IDLE_MARK, Terminal, make_terminal
@@ -705,7 +706,7 @@ class WebConsole:
         site = None
         for port in range(self.port, self.port + (1 if self.network else 20)):
             try:
-                site = web.TCPSite(runner, bind, port, ssl_context=ssl_context)
+                site = make_site(runner, bind, port, ssl_context)   # réseau : http:// renvoyé vers https://
                 await site.start()
                 self.port = port
                 break
