@@ -478,11 +478,12 @@ class WebConsole:
     async def report_download(self, request: web.Request) -> web.StreamResponse:
         """Rapport de dépannage du menu 6.3 téléchargé depuis la page (étape 359) : session exigée, NOM au format du
         rapport seulement (`trx-remote-rapport-AAAAMMJJ-HHMM.zip`), et seulement dans le dossier où le menu 6.3 l'écrit
-        (Bureau du compte de la console) : jamais un autre fichier ni un autre dossier."""
+        (Bureau du compte de la console) : jamais un autre fichier ni un autre dossier. Étape 416 : aussi le rapport
+        d'une station aidée copié par le choix 10 du menu 6.5 (`rapport-<pseudo>-AAAAMMJJ-HHMMSS.zip`), mêmes règles."""
         if not self.has_session(request):
             raise web.HTTPForbidden()
         name = request.match_info["name"]
-        if not REPORT_NAME.fullmatch(name):
+        if not (REPORT_NAME.fullmatch(name) or PEER_REPORT_NAME.fullmatch(name)):
             raise web.HTTPNotFound()
         from ..report import desktop_dir
         folder = desktop_dir()
@@ -806,6 +807,8 @@ def _dummy_hash() -> str:
 
 
 REPORT_NAME = re.compile(r"trx-remote-rapport-\d{8}-\d{4}\.zip")    # rapport du menu 6.3 (report.py)
+# rapport REÇU d'une station aidée, copié sur le Bureau par le choix 10 du menu 6.5 (monlink/engine.py, étape 416)
+PEER_REPORT_NAME = re.compile(r"rapport-[A-Za-z0-9_-]{1,80}-\d{8}-\d{6}\.zip")
 CONFIG_COPY_NAME = re.compile(r"station-\d{8}-\d{4}\.toml")              # copie de station.toml du menu 8.5
 SQUELCH_EXPORT_NAME = re.compile(r"squelch-\d{1,6}-\d{8}-\d{4}\.zip")   # export du menu 2.10 (étape 411)
 

@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-11-28"
+version = "0.304.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Console web, menu 6.5 choix 10 : le rapport de dépannage reçu d'une station aidée se télécharge sur l'appareil qui affiche la console (bouton « Télécharger le rapport »)."
+en = "Web console, menu 6.5 choice 10: the troubleshooting report received from a helped station can be downloaded to the device showing the console (“Download the report” button)."
+de = "Webkonsole, Menü 6.5 Auswahl 10: Der von einer unterstützten Station empfangene Fehlerbericht lässt sich auf das Gerät herunterladen, das die Konsole anzeigt (Schaltfläche „Bericht herunterladen“)."
+es = "Consola web, menú 6.5 opción 10: el informe de diagnóstico recibido de una estación ayudada se descarga en el aparato que muestra la consola (botón «Descargar el informe»)."
+
+[[change]]
+date = "2026-11-28"
 version = "0.303.0"
 type = "nouveaute"
 postes = ["*"]

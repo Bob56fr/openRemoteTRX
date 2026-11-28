@@ -315,6 +315,38 @@ def test_troubleshooting_report_is_downloadable_and_nothing_else(tmp_path, monke
     scenario(tmp_path, body)
 
 
+def test_report_of_a_helped_station_copied_by_menu_6_5_is_downloadable_too(tmp_path, monkeypatch):
+    """Étape 416 : rapport d'une station aidée copié sur le Bureau par le choix 10 du menu 6.5, téléchargé par le PC
+    qui utilise la console web ; mêmes règles que le rapport du menu 6.3."""
+    desktop = tmp_path / "Bureau"
+    desktop.mkdir()
+    (desktop / "rapport-BOB-56-FR-20261128-101500.zip").write_bytes(b"PK\x05\x06" + b"\0" * 18)
+    (desktop / "rapport-secret.txt").write_text("non")
+    monkeypatch.setattr("trxstation.report.desktop_dir", lambda *a, **k: desktop)
+
+    async def body(wc, client):
+        url = "/api/report/rapport-BOB-56-FR-20261128-101500.zip"
+        assert (await client.get(url)).status == 403                                     # sans session
+        await login(wc, client)
+        r = await client.get(url)
+        assert r.status == 200 and (await r.read()).startswith(b"PK")
+        for bad in ("rapport-secret.txt", "rapport-BOB-20261128-101501.zip", "rapport-a.b-20261128-101500.zip",
+                    "..%2Frapport-BOB-56-FR-20261128-101500.zip"):
+            assert (await client.get("/api/report/" + bad)).status == 404, bad
+    scenario(tmp_path, body)
+
+
+def test_page_offers_the_download_button_for_both_reports():
+    import re as _re
+    from pathlib import Path
+    flow = (Path(__file__).resolve().parents[1] / "trxstation/console_web/static/flow.js").read_text(encoding="utf-8")
+    regex = _re.compile(_re.search(r"const REPORT = /(.+)/;", flow).group(1))   # même syntaxe en JS et en Python
+    assert regex.search("Rapport copié : /home/bob/Bureau/rapport-BOB-56-FR-20261128-101500.zip").group(0) \
+        == "rapport-BOB-56-FR-20261128-101500.zip"
+    assert regex.search("Rapport : C:\\Users\\x\\Desktop\\trx-remote-rapport-20261122-1259.zip").group(0) \
+        == "trx-remote-rapport-20261122-1259.zip"
+
+
 def test_station_toml_copy_of_menu_8_5_is_downloadable_and_nothing_else(tmp_path, monkeypatch):
     """Étape 399 : copie de station.toml du menu 8.5 téléchargée depuis la page ; session exigée, nom de la copie
     seulement, Bureau seulement (jamais /etc/trx-remote/station.toml ni un autre fichier)."""

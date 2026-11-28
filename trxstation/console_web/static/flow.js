@@ -37,7 +37,8 @@
   const toneOf = (line) => { const t = TONES.find(([re]) => re.test(line)); return t ? t[1] : ""; };
   // Une adresse https:// d'un message devient un lien (nouvel onglet), ex. l'analyseur des rapports (menu 6.6,
   // étape 352) ; tout le reste reste du texte (jamais de HTML venu de la console).
-  const REPORT = /trx-remote-rapport-\d{8}-\d{4}\.zip/;
+  // rapport du menu 6.3, ou rapport d'une station aidée copié par le choix 10 du menu 6.5 (étape 416)
+  const REPORT = /trx-remote-rapport-\d{8}-\d{4}\.zip|(?<![\w-])rapport-[A-Za-z0-9_-]{1,80}-\d{8}-\d{6}\.zip/;
   const SQUELCH_EXPORT = /squelch-\d{1,6}-\d{8}-\d{4}\.zip/;   // export de l'étalonnage du squelch, menu 2.10 (étape 411)
   const CONFIG_COPY = /station-\d{8}-\d{4}\.toml/;          // copie de station.toml du menu 8.5 (étape 399)
   const URL_RE = /(https:\/\/[^\s"<>«»]+[^\s"<>«».,;:!?)])/;
@@ -137,7 +138,7 @@
       if (!text.trim()) return;
       const box = QR.test(text) ? el("pre", "qr", text) : message(text);
       box.dataset.id = ev.id;
-      const report = REPORT.exec(text);                    // rapport du menu 6.3 : téléchargeable (étape 359)
+      const report = REPORT.exec(text);                    // rapport 6.3 ou 6.5 : téléchargeable (étapes 359, 416)
       if (report) {
         const a = el("a", "btn download", "⬇ " + ui("web.report.download"));
         a.href = "/api/report/" + report[0];
