@@ -59,3 +59,16 @@ A **UPS** for the PC, the box and the transceiver's power supply avoids most of 
   them speak for up to 5 minutes (`local_tx_max_s`), with a simple alert in between. The transceiver timer, if set
   shorter, cuts first. These settings are in menu **3.4** “Operator on site”: keep “shared station”; otherwise, a
   microphone held down leads to the safety lockout.
+
+## 6.5 Shutting down or restarting the computer remotely
+
+- Menu **1.6** “Restart the station computer”: the station is stopped cleanly, the computer starts again and the
+  station comes back by itself within a few minutes. This is the right choice remotely.
+- Menu **1.5** “Shut down the station computer”: the computer **switches off**. Afterwards, no more remote and no
+  console: it is switched on again on site (button) or from another device (Wake-on-LAN, smart plug with the BIOS
+  setting of part 6.3; Raspberry Pi: unplug then plug the power supply back in). If remote power of the rig is in
+  service (menu 2.8), the console offers to switch the rig off too.
+
+Both menus are refused during a transmission, warn the connected devices and send an alert (ORT-8032, ORT-8033). A
+red 5-second countdown lets you cancel: any key in the terminal, the **CANCEL** button in the web console. On Windows,
+the station only starts when the session is opened.

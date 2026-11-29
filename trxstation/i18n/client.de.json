@@ -129,6 +129,8 @@
   "acces.kicked": "Vom Operator der Station getrennt.",
   "acces.station_overload": "Station überlastet: Mithören für Zuhörer zum Schutz der Station ausgesetzt.",
   "acces.listeners_closed": "Der Operator hat das Mithören für Zuhörer geschlossen.",
+  "acces.host_poweroff": "Der Rechner der Station fährt herunter (openRemoteTRX Console): keine Verbindung möglich, bis er vor Ort wieder eingeschaltet wird.",
+  "acces.host_reboot": "Der Rechner der Station startet neu (openRemoteTRX Console): Verbinden Sie sich in einigen Minuten erneut.",
   "station.power_port_rig": "des Funkgeräts",
   "station.power_port_ptt": "des PTT",
   "station.power_port_missing": "Port {what} {port} fehlt: Funkgerät abgesteckt oder USB-Kabel?",

@@ -70,7 +70,7 @@ GREEN, YELLOW, RED = "32", "33", "31"   # couleurs ANSI de l'en-tête et du menu
 # Arborescence par INTENTION de l'opérateur (station 0.166.0, étape 219 ; carte des réglages du 2026-11-16). Un
 # nouveau menu s'ajoute EN FIN de son thème : les numéros existants ne bougent plus.
 MENU_THEMES = (
-    ("1", "station", ("start", "stop", "monitor", "clear_safe_mode")),
+    ("1", "station", ("start", "stop", "monitor", "clear_safe_mode", "shutdown_host", "reboot_host")),
     ("2", "hardware", ("assistant", "hwtest", "profiles", "sdr", "rig", "sound", "hf_spectrum", "remote_power",
                                "rx_gain", "squelch_cal")),
     ("3", "safety", ("temperature", "bands", "transmit", "local_operator", "alerts")),
@@ -344,6 +344,71 @@ def config_state_dir(config: Path) -> Path:
         return default_state_dir()
 
 
+def _terminal_countdown(title: str, text: str, cancel: str, seconds: int, *, color: bool = True,
+                        out=None) -> bool:
+    """Décompte dans un vrai terminal : une seconde par ligne réécrite, n'importe quelle touche (ou Ctrl+C) annule.
+    Vrai s'il est allé jusqu'au bout. Les touches tapées AVANT le décompte sont oubliées (une Entrée en trop
+    n'annule pas, et ne compte pas non plus comme un accord)."""
+    out = out or sys.stdout
+    red, reset = ("\x1b[1;97;41m", "\x1b[0m") if color else ("", "")
+    out.write(f"\n{red}  {title}  {reset}\n{text}\n")
+    out.flush()
+    try:
+        with _KeyWatch() as keys:
+            for left in range(seconds, 0, -1):
+                out.write(f"\r{red}  {left}  {reset}   [{cancel}]   ")
+                out.flush()
+                if keys.pressed(1.0):
+                    out.write("\n")
+                    return False
+    except KeyboardInterrupt:
+        out.write("\n")
+        return False
+    out.write("\n")
+    return True
+
+
+class _KeyWatch:
+    """Touches du terminal sans attendre Entrée : msvcrt sous Windows, mode « cbreak » de termios ailleurs."""
+
+    def __enter__(self) -> "_KeyWatch":
+        self.saved = None
+        if IS_WINDOWS:
+            import msvcrt
+            while msvcrt.kbhit():
+                msvcrt.getwch()
+        else:
+            import termios
+            import tty
+            fd = sys.stdin.fileno()
+            self.saved = termios.tcgetattr(fd)
+            tty.setcbreak(fd)
+            termios.tcflush(fd, termios.TCIFLUSH)
+        return self
+
+    def pressed(self, timeout: float) -> bool:
+        if IS_WINDOWS:
+            import msvcrt
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                if msvcrt.kbhit():
+                    msvcrt.getwch()
+                    return True
+                time.sleep(0.05)
+            return False
+        import select
+        ready, _, _ = select.select([sys.stdin], [], [], timeout)
+        if ready:
+            os.read(sys.stdin.fileno(), 64)
+            return True
+        return False
+
+    def __exit__(self, *exc) -> None:
+        if self.saved is not None:
+            import termios
+            termios.tcsetattr(sys.stdin.fileno(), termios.TCSADRAIN, self.saved)
+
+
 class Runner:
     """Exécute les commandes dans le terminal de l'utilisateur ; remplacé par un faux dans les tests."""
     t = Translator()                     # remplacé par la console (langue choisie)
@@ -373,12 +438,17 @@ class Runner:
             except OSError:
                 return False
         flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-        try:
-            subprocess.Popen(cmd, creationflags=flags, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                             stderr=subprocess.DEVNULL, close_fds=True)
-            return True
-        except OSError:
-            return False
+        # hors du « travail » Windows du parent si permis (arrêt de l'ordinateur, étape 417 : la console web y est un
+        # enfant du superviseur, arrêté en route) ; refusé par le travail : lancé sans
+        breakaway = getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0)
+        for extra in ((breakaway, 0) if breakaway else (0,)):
+            try:
+                subprocess.Popen(cmd, creationflags=flags | extra, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, close_fds=True)
+                return True
+            except OSError:
+                continue
+        return False
 
     def run_logged(self, cmd: list[str], log_path: Path, *, cwd: Path | None = None,
                    quiet_after_s: float = QUIET_AFTER_S) -> int:
@@ -471,6 +541,7 @@ class Console:
         self.hint: dict | None = None
         # Vrai terminal (écran partagé, étape 403) : jamais dans la console web ni dans les tests.
         self.tty = ask is input and sys.stdin.isatty() and sys.stdout.isatty()
+        self.monotonic = time.monotonic                 # décompte des menus 1.5 / 1.6 (horloge remplacée par les tests)
 
     def visible(self, method: str) -> bool:
         """Menu montré au niveau choisi ? « Sortir du mode sûr » n'encombre le niveau Basic que si la station y est."""
@@ -1339,6 +1410,92 @@ class Console:
     def stop(self) -> None:
         code = self._stop_station()
         self.say(self.t("stop.1") if code == 0 else self.t("stop.2"))
+
+    # ------------------------------------------------------------------ ordinateur de la station (étape 417)
+
+    COUNTDOWN_S = 5
+    COUNTDOWN_GO = "GO"                  # réponse de la page à la FIN du décompte (rien d'autre ne lance l'arrêt)
+
+    def shutdown_host(self) -> None:
+        """Menu 1.5 : arrêter l'ordinateur de la station (et le TRX si l'allumage à distance est en service)."""
+        self._host_power("poweroff")
+
+    def reboot_host(self) -> None:
+        """Menu 1.6 : redémarrer l'ordinateur de la station (la station repart seule)."""
+        self._host_power("reboot")
+
+    def _host_power(self, action: str) -> None:
+        """Avertissement, refus pendant une émission, TRX à éteindre ?, confirmation, droits d'administration, décompte
+        de 5 s annulable, puis `trxstation/host_power.py` lancé DÉTACHÉ (il survit à l'arrêt de la station et de la
+        console web) : terminaux prévenus, station arrêtée proprement, TRX éteint si demandé, alerte, arrêt du système."""
+        from . import config as cfgmod
+        t, key = self.t, f"host_power.{action}"
+        reboot_menu, power_menu = menu_number("reboot_host"), menu_number("remote_power")
+        self.say(t(f"{key}.title"))
+        self.say(t(f"{key}.warning", reboot=reboot_menu, power=power_menu))
+        if action == "reboot" and IS_WINDOWS:
+            self.say(t("host_power.reboot.windows_note"))
+        if self.transmitting():
+            self.say(t("host_power.tx_refused"))
+            return
+        rig_off = False
+        if action == "poweroff":
+            try:
+                power_on = cfgmod.load_unchecked(self.config)[0].power.enabled if self.config.exists() else False
+            except (OSError, cfgmod.ConfigError):
+                power_on = False
+            if power_on:
+                rig_off = self.yes(t("host_power.rig_ask"), False)
+            else:
+                self.say(t("host_power.rig_kept", menu=power_menu))
+        if not self.yes(t(f"{key}.confirm"), False):
+            self.say(t("host_power.abandoned"))
+            return
+        if not IS_WINDOWS and self.runner.run(["true"], admin=True) != 0:    # mot de passe AVANT le décompte
+            self.say(t("host_power.sudo_failed"))
+            return
+        if not self.countdown(t(f"{key}.countdown_title"), t(f"{key}.countdown_text")):
+            return
+        if self.transmitting():                          # émission prise pendant le décompte
+            self.say(t("host_power.tx_refused"))
+            return
+        import getpass
+        try:
+            origin = f"openRemoteTRX Console ({getpass.getuser()})"
+        except Exception:
+            origin = "openRemoteTRX Console"
+        cmd = self.module("trxstation.host_power", "--config", str(self.config), "--action", action,
+                          *(["--eteindre-trx"] if rig_off else []), "--origine", origin)
+        if IS_WINDOWS:
+            ok = self.runner.spawn(cmd)
+        else:
+            ok = self.runner.run(["systemd-run", "--quiet", "--collect", f"--unit=trx-host-power-{int(time.time())}",
+                                  *cmd], admin=True) == 0
+        if not ok:
+            self.say(t("host_power.launch_failed"))
+            return
+        self.say(t(f"{key}.launched", rig=t("host_power.rig_off_note") if rig_off else ""))
+
+    def countdown(self, title: str, text: str, seconds: int | None = None) -> bool:
+        """Décompte rouge, annulable, AVANT un ordre sans retour. Vrai seulement s'il est allé jusqu'au bout.
+        Page : la question « countdown » montre le décompte en plein écran ; la page ne répond « GO » qu'à la fin (rien
+        envoyé = rien lancé : une page perdue en route n'arrête rien) ; une réponse arrivée trop tôt est refusée.
+        Terminal : une touche annule. Sans vrai terminal ni page : refusé (personne ne pourrait annuler)."""
+        seconds = seconds or self.COUNTDOWN_S
+        cancel = self.t("host_power.cancel_button")
+        if self.ask is input:
+            if not self.tty:
+                self.say(self.t("host_power.no_terminal"))
+                return False
+            done = _terminal_countdown(title, text, cancel, seconds, color=self.color)
+        else:
+            self.hint = {"kind": "countdown", "seconds": seconds, "title": title, "text": text, "cancel": cancel}
+            started = self.monotonic()
+            answer = self.ask(self.t("host_power.countdown_prompt", s=seconds))
+            done = answer.strip() == self.COUNTDOWN_GO and self.monotonic() - started >= seconds - 0.5
+        if not done:
+            self.say(self.t("host_power.cancelled"))
+        return done
 
     def journal(self) -> None:
         if IS_WINDOWS:

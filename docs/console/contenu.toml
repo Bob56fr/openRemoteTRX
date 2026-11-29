@@ -312,6 +312,19 @@ modifie = "Efface la mise en sécurité mémorisée et redémarre la station."
 admin = true
 expert = "<p>La mise en sécurité survit aux redémarrages et aux corrections : il faut réactiver la station explicitement ici.</p>"
 
+[menus.shutdown_host]
+role = "<strong>Éteint l'ordinateur de la station</strong> (PC ou Raspberry Pi), pas seulement la station : les terminaux connectés sont prévenus, la station est arrêtée proprement (poste en réception), le TRX est éteint aussi si tu le demandes (seulement quand l'allumage à distance est en service, menu 2.8), une alerte ntfy part (ORT-8032), puis le système s'arrête sans attendre les programmes du bureau."
+quand = "Avant une longue absence ou un orage, quand plus personne n'aura besoin de la station. <strong>Ensuite, plus aucun remote ni console</strong> : le rallumage n'est pas possible depuis la console, il se fait sur place (bouton) ou par un autre appareil (Wake-on-LAN, prise connectée avec le rallumage au retour du courant réglé dans le BIOS ; Raspberry Pi : couper puis remettre l'alimentation). Pour seulement relancer la machine, prends plutôt le menu 1.6."
+modifie = "Rien dans la configuration. Refusé pendant une émission (station ou micro du poste). Confirmation, droits d'administration, puis un décompte rouge de 5 s qui permet d'annuler (une touche dans le terminal ; plein écran avec un bouton ANNULER dans la console web, téléphone compris) ; l'arrêt ne part qu'à la fin du décompte. Les autres programmes de l'ordinateur s'arrêtent aussi."
+admin = true
+expert = "<p>L'arrêt est confié à un petit programme détaché de la console (<code>systemd-run</code> sous Debian et Raspberry Pi, processus détaché sous Windows) : il survit à l'arrêt de la station et de la console web, revérifie qu'aucune émission n'est en cours, puis lance <code>systemctl poweroff --check-inhibitors=no</code> (Windows : <code>shutdown /s /f</code>). La station étant arrêtée proprement, aucune alerte « arrêt non propre » (ORT-8030) au rallumage. Un TRX qui refuse de s'éteindre reste allumé en réception, l'ordinateur s'arrête quand même.</p>"
+
+[menus.reboot_host]
+role = "<strong>Redémarre l'ordinateur de la station</strong> : terminaux prévenus, station arrêtée proprement (poste en réception), alerte ntfy (ORT-8033), puis l'ordinateur repart et la station redémarre seule en quelques minutes."
+quand = "À distance, quand l'ordinateur rame, après une mise à jour du système, ou quand le menu 1.5 serait trop définitif. Le TRX reste allumé."
+modifie = "Rien dans la configuration. Refusé pendant une émission. Confirmation, droits d'administration, puis le même décompte rouge de 5 s annulable que le menu 1.5. Sous Windows, la station ne repart qu'à l'ouverture de la session : sans connexion automatique de Windows, il faut ouvrir la session sur place."
+admin = true
+
 [menus.update]
 role = "Mise à jour par Internet : présente la nouvelle version, propose de voir la nature des changements (notes de CHAQUE version publiée depuis la tienne, la plus récente d'abord, par pages : Entrée = suite, q = arrêter là), puis l'installe après vérification de sa signature. À jour : propose une nouvelle recherche immédiate sur GitHub."
 quand = "Quand un cadre « NOUVELLE VERSION … DISPONIBLE » apparaît en haut de la console (jaune dans un terminal) et que le menu 7.1 est marqué « <== NOUVELLE VERSION ». La recherche a lieu 2 minutes après le démarrage de la station puis toutes les 24 h."

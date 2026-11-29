@@ -62,3 +62,17 @@ Eine **USV** für PC, Router und Netzteil des Transceivers vermeidet die meisten
   einfachen Alarm. Ist die Sendezeitbegrenzung des Transceivers kürzer eingestellt, schaltet sie vorher ab. Diese
   Einstellungen stehen in Menü **3.4** „Operator vor Ort“: Behalten Sie „Geteilte Station“; sonst führt ein gedrückt
   gehaltenes Mikrofon zur Sicherheitsabschaltung.
+
+## 6.5 Den Rechner aus der Ferne herunterfahren oder neu starten
+
+- Menü **1.6** „Rechner der Station neu starten“: Die Station wird sauber angehalten, der Rechner startet wieder und
+  die Station kommt in wenigen Minuten von selbst zurück. Aus der Ferne ist das die richtige Wahl.
+- Menü **1.5** „Rechner der Station herunterfahren“: Der Rechner **schaltet sich aus**. Danach kein Fernbetrieb und
+  keine Konsole mehr: Eingeschaltet wird vor Ort (Taste) oder über ein anderes Gerät (Wake-on-LAN, smarte Steckdose
+  mit der BIOS-Einstellung aus Abschnitt 6.3; Raspberry Pi: Stromversorgung trennen und wieder anschließen). Ist das
+  Einschalten des Funkgeräts aus der Ferne in Betrieb (Menü 2.8), bietet die Konsole an, auch das Funkgerät
+  auszuschalten.
+
+Beide Menüs werden während einer Sendung abgelehnt, benachrichtigen die verbundenen Geräte und senden einen Alarm
+(ORT-8032, ORT-8033). Ein roter Countdown von 5 Sekunden erlaubt das Abbrechen: eine Taste im Terminal, die
+Schaltfläche **ABBRECHEN** in der Web-Konsole. Unter Windows startet die Station erst bei der Anmeldung der Sitzung.

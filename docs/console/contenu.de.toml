@@ -178,6 +178,19 @@ modifie = "Löscht die gespeicherte Sicherheitsabschaltung und startet die Stati
 admin = true
 expert = "<p>Die Sicherheitsabschaltung überdauert Neustarts und Korrekturen: die Station muss hier ausdrücklich wieder in Betrieb genommen werden.</p>"
 
+[menus.shutdown_host]
+role = "<strong>Schaltet den Rechner der Station aus</strong> (PC oder Raspberry Pi), nicht nur die Station: verbundene Geräte werden benachrichtigt, die Station wird sauber angehalten (Transceiver auf Empfang), das Funkgerät wird auf Wunsch ebenfalls ausgeschaltet (nur wenn das Einschalten aus der Ferne in Betrieb ist, Menü 2.8), ein ntfy-Alarm geht hinaus (ORT-8032), dann fährt das System herunter, ohne auf die Programme des Desktops zu warten."
+quand = "Vor einer langen Abwesenheit oder einem Gewitter, wenn niemand die Station mehr braucht. <strong>Danach kein Fernbetrieb und keine Konsole mehr</strong>: Das Wiedereinschalten ist von der Konsole aus nicht möglich, es geschieht vor Ort (Taste) oder über ein anderes Gerät (Wake-on-LAN, smarte Steckdose mit im BIOS eingestelltem Einschalten nach Stromausfall; Raspberry Pi: Stromversorgung trennen und wieder anschließen). Um den Rechner nur neu zu starten, nimm lieber Menü 1.6."
+modifie = "Nichts in der Konfiguration. Abgelehnt während einer Sendung (Station oder Mikrofon des Funkgeräts). Bestätigung, Administratorrechte, dann ein roter Countdown von 5 s zum Abbrechen (eine Taste im Terminal; Vollbild mit Schaltfläche ABBRECHEN in der Web-Konsole, auch auf dem Telefon); das Herunterfahren beginnt erst am Ende des Countdowns. Die anderen Programme des Rechners halten ebenfalls an."
+admin = true
+expert = "<p>Das Herunterfahren übernimmt ein kleines, von der Konsole losgelöstes Programm (<code>systemd-run</code> unter Debian und Raspberry Pi, losgelöster Prozess unter Windows): Es überlebt das Anhalten der Station und der Web-Konsole, prüft erneut, dass keine Sendung läuft, und startet dann <code>systemctl poweroff --check-inhibitors=no</code> (Windows: <code>shutdown /s /f</code>). Da die Station sauber angehalten wird, kommt beim Wiedereinschalten kein Alarm „nicht sauberes Anhalten“ (ORT-8030). Ein Funkgerät, das sich nicht ausschalten lässt, bleibt auf Empfang eingeschaltet; der Rechner fährt trotzdem herunter.</p>"
+
+[menus.reboot_host]
+role = "<strong>Startet den Rechner der Station neu</strong>: Geräte benachrichtigt, Station sauber angehalten (Transceiver auf Empfang), ntfy-Alarm (ORT-8033), dann startet der Rechner wieder und die Station in wenigen Minuten von selbst."
+quand = "Aus der Ferne, wenn der Rechner hängt, nach einer Systemaktualisierung, oder wenn Menü 1.5 zu endgültig wäre. Das Funkgerät bleibt eingeschaltet."
+modifie = "Nichts in der Konfiguration. Abgelehnt während einer Sendung. Bestätigung, Administratorrechte, dann derselbe abbrechbare rote Countdown von 5 s wie bei Menü 1.5. Unter Windows startet die Station erst bei der Anmeldung der Sitzung: ohne automatische Windows-Anmeldung muss sich jemand vor Ort anmelden."
+admin = true
+
 [menus.update]
 role = "Update über das Internet: stellt die neue Version vor, bietet an, die Art der Änderungen anzusehen (Hinweise zu JEDER seit deiner veröffentlichten Version, die neueste zuerst, seitenweise: Eingabetaste = weiter, q = hier aufhören), und installiert sie nach Prüfung ihrer Signatur. Bereits aktuell: bietet eine sofortige neue Suche auf GitHub an."
 quand = "Wenn oben in der Konsole ein Rahmen „NEUE VERSION … VERFÜGBAR“ erscheint (gelb in einem Terminal) und Menü 7.1 mit „<== NEUE VERSION“ markiert ist. Die Suche erfolgt 2 Minuten nach dem Start der Station und dann alle 24 h."

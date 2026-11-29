@@ -129,6 +129,8 @@
   "acces.kicked": "Disconnected by the station's operator.",
   "acces.station_overload": "Station overloaded: listening for listeners suspended to protect the station.",
   "acces.listeners_closed": "The operator has closed listening for listeners.",
+  "acces.host_poweroff": "The station computer is shutting down (openRemoteTRX Console): no connection possible until it is switched on again on site.",
+  "acces.host_reboot": "The station computer is restarting (openRemoteTRX Console): reconnect in a few minutes.",
   "station.power_port_rig": "of the radio",
   "station.power_port_ptt": "of the PTT",
   "station.power_port_missing": "port {what} {port} missing: radio unplugged or USB cable?",

@@ -7,7 +7,10 @@
   * connexions devenues invalides (compte désactivé, expiré, supprimé, mot de passe ou rôle changé) et visiteurs
     restés sans opérateur au-delà de l'attente : fermées avec leur motif ;
   * demande de déconnexion d'un visiteur écrite par la console (state_dir/visitor-kick.json) : ce canal ne peut que
-    DÉCONNECTER un VISITEUR ; une demande de plus de 10 s est ignorée.
+    DÉCONNECTER un VISITEUR ; une demande de plus de 10 s est ignorée ;
+  * arrêt ou redémarrage de l'ordinateur (state_dir/host-shutdown.json, écrit par `trxstation/host_power.py`, menus
+    1.5 et 1.6, étape 417) : TOUTES les connexions sont fermées avec le motif `host_poweroff` / `host_reboot` (les
+    terminaux savent pourquoi la station se tait) ; ce canal ne peut que déconnecter.
 Une erreur ici ne fait jamais quitter la passerelle.
 """
 from __future__ import annotations
@@ -26,6 +29,8 @@ from ..errors.emit import emit_event
 
 log = logging.getLogger(__name__)
 KICK_REQUEST = "visitor-kick.json"
+HOST_REQUEST = "host-shutdown.json"        # même nom que host_power.REQUEST_FILE (test)
+HOST_REASONS = {"poweroff": "host_poweroff", "reboot": "host_reboot"}
 REOPEN_REQUEST = "visitor-reopen.json"     # console : rouvrir l'écoute après une surcharge (acceptée seulement au vert)
 KICK_MAX_AGE_S = 10.0
 
@@ -42,6 +47,7 @@ class AccessWatcher:
         self.live_config = live_config        # configuration de la passerelle (ctrl.config) : comptes et console relus aussi
         self.config_path, self.kick_path = config_path, Path(state_dir) / KICK_REQUEST
         self.reopen_path = Path(state_dir) / REOPEN_REQUEST
+        self.host_path = Path(state_dir) / HOST_REQUEST
         self.interval_s, self.wall = interval_s, wall
         self._mtime = self._stat()
         self._refused_mtime: float | None = None
@@ -112,6 +118,14 @@ class AccessWatcher:
 
     async def step(self) -> None:
         self.check_config()
+        host = self.take_kick_request(self.host_path)
+        if host is not None:
+            reason = HOST_REASONS.get(host)
+            if reason is None:
+                emit_event(codes.ORT_4002, logger=log, raison=f"arrêt de l'ordinateur : « {host[:32]} » inconnu")
+            else:
+                for client_id in list(self.access.connections):
+                    await self.manager.kick(client_id, reason)
         guard = self.access.guard
         if guard is not None:
             if self.take_kick_request(self.reopen_path) is not None:

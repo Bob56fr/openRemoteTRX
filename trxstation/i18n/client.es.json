@@ -129,6 +129,8 @@
   "acces.kicked": "Desconectado por el operador de la estación.",
   "acces.station_overload": "Estación sobrecargada: escucha de los visitantes suspendida para proteger la estación.",
   "acces.listeners_closed": "El operador ha cerrado la escucha de los visitantes.",
+  "acces.host_poweroff": "El ordenador de la estación se apaga (openRemoteTRX Console): ninguna conexión posible hasta que se vuelva a encender en el sitio.",
+  "acces.host_reboot": "El ordenador de la estación se reinicia (openRemoteTRX Console): vuelve a conectarte en unos minutos.",
   "station.power_port_rig": "del equipo",
   "station.power_port_ptt": "del PTT",
   "station.power_port_missing": "puerto {what} {port} ausente: ¿equipo desconectado o cable USB?",

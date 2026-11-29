@@ -66,6 +66,9 @@ MESSAGES = {
     "kicked": "Déconnecté par l'opérateur de la station.",
     "station_overload": "Station surchargée : écoute des visiteurs suspendue pour protéger la station.",
     "listeners_closed": "L'opérateur a fermé l'écoute des visiteurs.",
+    # arrêt / redémarrage de l'ordinateur par openRemoteTRX Console (menus 1.5 et 1.6, étape 417)
+    "host_poweroff": "L'ordinateur de la station s'arrête (openRemoteTRX Console) : plus de connexion possible tant qu'il n'est pas rallumé sur place.",
+    "host_reboot": "L'ordinateur de la station redémarre (openRemoteTRX Console) : reconnecte-toi dans quelques minutes.",
 }
 
 

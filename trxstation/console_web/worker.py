@@ -63,6 +63,7 @@ REFUSED_KEYS = frozenset({
     "save_profile.8", "breizh_new_key.3",
     "diffusion.refused", "diffusion.noreply", "diffusion.bad_value", "diffusion.secrets_bad", "diffusion.secrets_failed",
     "remote_power.unsupported", "remote_power.caps_unknown", "remote_power.trial_failed",
+    "host_power.tx_refused", "host_power.sudo_failed", "host_power.no_terminal", "host_power.launch_failed",
 })
 # Réussites (vert) : ce qui vient d'être enregistré, installé ou envoyé.
 DONE_KEYS = frozenset({
@@ -72,13 +73,14 @@ DONE_KEYS = frozenset({
     "update.18", "update.18.page", "update.18.local", "install_zip.14", "install_zip.14.page", "install_zip.14.local",
     "rollback.4", "rollback.4.page", "rollback.4.local",
     "diffusion.started", "diffusion.stopped", "diffusion.new_password", "diffusion.secrets_saved",
+    "host_power.poweroff.launched", "host_power.reboot.launched",
 })
 UNCHANGED_KEYS = frozenset({
     "squelch_cal.abandoned",
     "hwtest.5", "qualif.4", "update.17", "install_zip.6", "install_zip.11", "install_zip.13", "edit_config.5",
     "edit_config.8", "choose_profile.2", "save_profile.3", "save_profile.6", "delete_profile.2", "save_config.4",
     "save_accounts.1", "temperature.6", "apply_rig_silent.cancel",
-    "diffusion.not_started", "diffusion.secrets_unchanged",
+    "diffusion.not_started", "diffusion.secrets_unchanged", "host_power.abandoned", "host_power.cancelled",
 })
 
 

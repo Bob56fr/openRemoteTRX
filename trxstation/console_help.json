@@ -212,6 +212,13 @@
      "quand": "Vor der Nutzung eines neuen Transceiver-Modells oder um einen Bericht für\ndie Hamlib-Entwickler vorzubereiten.",
      "role": "Qualifizierung eines Transceivers mit trx-qualif, für Experten, die mit\neinem nie getesteten, aber von Hamlib unterstützten Transceiver so weit wie\nmöglich gehen wollen. Auswahl 1: Testplan und Unstimmigkeiten von Hamlib,\nohne den Transceiver zu berühren. Auswahl 2: Erkundung ohne Senden (alles,\nwas Hamlib angibt, wird gelesen und mit den Antworten des Transceivers\nverglichen). Auswahl 3: dasselbe, nur lesend. Auswahl 4: Qualifizierung ohne\nSenden. Auswahl 5: vollständige Qualifizierung. Auswahl 6:\nQualifizierungskoffer vor Ort (Zustand des Geräts vorher / nachher,\nErkundung, Qualifizierung, gemessene Sicherheitsprüfungen, Zip-Bericht für\nClaude)."
     },
+    "reboot_host": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Nichts in der Konfiguration. Abgelehnt während einer Sendung. Bestätigung,\nAdministratorrechte, dann derselbe abbrechbare rote Countdown von 5 s wie\nbei Menü 1.5. Unter Windows startet die Station erst bei der Anmeldung der\nSitzung: ohne automatische Windows-Anmeldung muss sich jemand vor Ort\nanmelden.",
+     "quand": "Aus der Ferne, wenn der Rechner hängt, nach einer Systemaktualisierung, oder\nwenn Menü 1.5 zu endgültig wäre. Das Funkgerät bleibt eingeschaltet.",
+     "role": "Startet den Rechner der Station neu: Geräte benachrichtigt, Station sauber\nangehalten (Transceiver auf Empfang), ntfy-Alarm (ORT-8033), dann startet\nder Rechner wieder und die Station in wenigen Minuten von selbst."
+    },
     "remote_console": {
      "admin": true,
      "expert": "",
@@ -267,6 +274,13 @@
      "modifie": "Den Abschnitt [sdr] von station.toml (und « sdr » in [modules] run bei\nInbetriebnahme), über denselben geprüften Weg wie Menü 8.1; Neustart der\nStation wird angeboten. Die Suche ändert nichts und öffnet keinen SDR.",
      "quand": "Bei einem neuen SDR; wenn ein SDR den Port wechselt oder ein zweiter SDR\nangeschlossen wird (prüfen, dass die Station den richtigen behält); wenn der\nSDR auf einem kleinen PC zu viel verbraucht (Breite, Grenzen).",
      "role": "Bereitet den SDR-Empfänger der Station vor (nur Empfang, neben dem TRX). Man\nsucht die SDR an allen USB-Ports, Hubs eingeschlossen (SDRplay,\nRTL-SDR-Sticks), ohne einen zu öffnen: Typ, Seriennummer, Ort (Port, Hub)\nund Zustand (frei, von einem Programm belegt, vom TV-Treiber des Kernels\nbelegt, SDR dieser Station). Man wählt den SDR der Station über seine\nSeriennummer (nie über den Port), dann die Breite (2, 6 oder 8 MHz), die\nAntenne (A oder B), die Grenzen für Prozessor und Speicher des Moduls, und\nnimmt ihn in Betrieb. Ein RTL-SDR-Stick mit doppelter Werksnummer kann eine\nneue Seriennummer erhalten (nur ein Stick angeschlossen, sein Speicher wird\nvorher gesichert, danach abziehen und wieder anstecken)."
+    },
+    "shutdown_host": {
+     "admin": true,
+     "expert": "Das Herunterfahren übernimmt ein kleines, von der Konsole losgelöstes\nProgramm (systemd-run unter Debian und Raspberry Pi, losgelöster Prozess\nunter Windows): Es überlebt das Anhalten der Station und der Web-Konsole,\nprüft erneut, dass keine Sendung läuft, und startet dann systemctl poweroff\n--check-inhibitors=no (Windows: shutdown /s /f). Da die Station sauber\nangehalten wird, kommt beim Wiedereinschalten kein Alarm „nicht sauberes\nAnhalten“ (ORT-8030). Ein Funkgerät, das sich nicht ausschalten lässt,\nbleibt auf Empfang eingeschaltet; der Rechner fährt trotzdem herunter.",
+     "modifie": "Nichts in der Konfiguration. Abgelehnt während einer Sendung (Station oder\nMikrofon des Funkgeräts). Bestätigung, Administratorrechte, dann ein roter\nCountdown von 5 s zum Abbrechen (eine Taste im Terminal; Vollbild mit\nSchaltfläche ABBRECHEN in der Web-Konsole, auch auf dem Telefon); das\nHerunterfahren beginnt erst am Ende des Countdowns. Die anderen Programme\ndes Rechners halten ebenfalls an.",
+     "quand": "Vor einer langen Abwesenheit oder einem Gewitter, wenn niemand die Station\nmehr braucht. Danach kein Fernbetrieb und keine Konsole mehr: Das\nWiedereinschalten ist von der Konsole aus nicht möglich, es geschieht vor\nOrt (Taste) oder über ein anderes Gerät (Wake-on-LAN, smarte Steckdose mit\nim BIOS eingestelltem Einschalten nach Stromausfall; Raspberry Pi:\nStromversorgung trennen und wieder anschließen). Um den Rechner nur neu zu\nstarten, nimm lieber Menü 1.6.",
+     "role": "Schaltet den Rechner der Station aus (PC oder Raspberry Pi), nicht nur die\nStation: verbundene Geräte werden benachrichtigt, die Station wird sauber\nangehalten (Transceiver auf Empfang), das Funkgerät wird auf Wunsch\nebenfalls ausgeschaltet (nur wenn das Einschalten aus der Ferne in Betrieb\nist, Menü 2.8), ein ntfy-Alarm geht hinaus (ORT-8032), dann fährt das System\nherunter, ohne auf die Programme des Desktops zu warten."
     },
     "sound": {
      "admin": true,
@@ -545,6 +559,13 @@
      "quand": "Before using a new transceiver model, or to prepare a report for the Hamlib\ndevelopers.",
      "role": "Transceiver qualification with trx-qualif, for an expert who wants to go as\nfar as possible with a transceiver never tested but known to Hamlib. Choice\n1: test plan and Hamlib inconsistencies, without touching the transceiver.\nChoice 2: exploration without transmission (everything Hamlib declares is\nread and compared with the transceiver's answers). Choice 3: the same,\nread-only. Choice 4: qualification without transmission. Choice 5: full\nqualification. Choice 6: on-site qualification kit (rig snapshots before /\nafter, exploration, qualification, timed safety drills, zip report for\nClaude)."
     },
+    "reboot_host": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Nothing in the configuration. Refused during a transmission. Confirmation,\nadministrator rights, then the same cancellable red 5 s countdown as menu\n1.5. On Windows, the station only starts when the session is opened: without\nWindows automatic sign-in, someone must sign in on site.",
+     "quand": "Remotely, when the computer is sluggish, after a system update, or when menu\n1.5 would be too final. The rig stays on.",
+     "role": "Restarts the station computer: devices warned, station stopped cleanly\n(transceiver in receive), ntfy alert (ORT-8033), then the computer starts\nagain and the station restarts by itself within a few minutes."
+    },
     "remote_console": {
      "admin": true,
      "expert": "",
@@ -600,6 +621,13 @@
      "modifie": "The [sdr] section of station.toml (and « sdr » in [modules] run when put in\nservice), through the same checked path as menu 8.1; station restart\noffered. The search changes nothing and opens no SDR.",
      "quand": "When an SDR arrives; when an SDR changes port or a second SDR is plugged in\n(check the station keeps the right one); if the SDR uses too much on a small\nPC (width, limits).",
      "role": "Prepares the station's SDR receiver (receive only, next to the TRX). It\nsearches the SDRs plugged into every USB port, hubs included (SDRplay,\nRTL-SDR dongles), without opening any: type, serial number, location (port,\nhub) and state (free, held by a program, held by the kernel TV driver, this\nstation's SDR). You choose the station SDR by its serial number (never by\nits port), then the width (2, 6 or 8 MHz), the antenna (A or B), the\nmodule's processor and memory limits, and you put it in service. An RTL-SDR\ndongle whose factory number is duplicated can get a new serial number (only\none dongle plugged in, its memory backed up first, then unplug and plug it\nback)."
+    },
+    "shutdown_host": {
+     "admin": true,
+     "expert": "The shutdown is handed to a small program detached from the console\n(systemd-run on Debian and Raspberry Pi, detached process on Windows): it\nsurvives the stop of the station and of the web console, checks again that\nno transmission is in progress, then runs systemctl poweroff\n--check-inhibitors=no (Windows: shutdown /s /f). As the station is stopped\ncleanly, no “unclean stop” alert (ORT-8030) when it is switched on again. A\nrig that refuses to switch off stays on in receive; the computer shuts down\nanyway.",
+     "modifie": "Nothing in the configuration. Refused during a transmission (station or rig\nmicrophone). Confirmation, administrator rights, then a red 5 s countdown\nthat lets you cancel (any key in the terminal; full screen with a CANCEL\nbutton in the web console, phone included); the shutdown only starts at the\nend of the countdown. The other programs of the computer stop too.",
+     "quand": "Before a long absence or a thunderstorm, when nobody will need the station\nany more. Afterwards, no more remote and no console: switching it on again\nis not possible from the console, it is done on site (button) or from\nanother device (Wake-on-LAN, smart plug with power-on after power loss set\nin the BIOS; Raspberry Pi: unplug then plug the power supply back in). To\nsimply restart the machine, use menu 1.6 instead.",
+     "role": "Switches the station computer off (PC or Raspberry Pi), not just the\nstation: connected devices are warned, the station is stopped cleanly\n(transceiver in receive), the rig is switched off too if you ask (only when\nremote power is in service, menu 2.8), an ntfy alert is sent (ORT-8032),\nthen the system shuts down without waiting for desktop programs."
     },
     "sound": {
      "admin": true,
@@ -878,6 +906,13 @@
      "quand": "Antes de usar un modelo de transceptor nuevo, o para preparar un informe\npara los desarrolladores de Hamlib.",
      "role": "Cualificación de un transceptor con trx-qualif, para un experto que quiere\nllegar lo más lejos posible con un transceptor nunca probado pero conocido\npor Hamlib. Opción 1: plan de pruebas e incoherencias de Hamlib, sin tocar\nel transceptor. Opción 2: exploración sin transmisión (todo lo que Hamlib\ndeclara se lee y se compara con las respuestas del transceptor). Opción 3:\nlo mismo, solo lectura. Opción 4: cualificación sin transmisión. Opción 5:\ncualificación completa. Opción 6: maletín de cualificación in situ (estado\ndel equipo antes / después, exploración, cualificación, pruebas de seguridad\ncronometradas, informe zip para Claude)."
     },
+    "reboot_host": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Nada en la configuración. Rechazado durante una emisión. Confirmación,\nderechos de administración y luego la misma cuenta atrás roja de 5 s\ncancelable que el menú 1.5. En Windows, la estación solo arranca al abrir la\nsesión: sin inicio de sesión automático de Windows, alguien debe abrir la\nsesión en el sitio.",
+     "quand": "A distancia, cuando el ordenador va lento, tras una actualización del\nsistema o cuando el menú 1.5 sería demasiado definitivo. El equipo sigue\nencendido.",
+     "role": "Reinicia el ordenador de la estación: aparatos avisados, estación detenida\nlimpiamente (transceptor en recepción), alerta ntfy (ORT-8033), luego el\nordenador vuelve a arrancar y la estación se reinicia sola en unos minutos."
+    },
     "remote_console": {
      "admin": true,
      "expert": "",
@@ -933,6 +968,13 @@
      "modifie": "La sección [sdr] de station.toml (y « sdr » en [modules] run al ponerlo en\nservicio), por el mismo camino verificado que el menú 8.1; se propone\nreiniciar la estación. La búsqueda no cambia nada y no abre ningún SDR.",
      "quand": "Al llegar un SDR; cuando un SDR cambia de puerto o se conecta un segundo SDR\n(comprobar que la estación conserva el correcto); si el SDR consume\ndemasiado en un PC pequeño (ancho, límites).",
      "role": "Prepara el receptor SDR de la estación (solo recepción, junto al TRX). Se\nbuscan los SDR conectados a todos los puertos USB, hubs incluidos (SDRplay,\nllaves RTL-SDR), sin abrir ninguno: tipo, número de serie, ubicación\n(puerto, hub) y estado (libre, ocupado por un programa, ocupado por el\ncontrolador TV del núcleo, SDR de esta estación). Se elige el SDR de la\nestación por su número de serie (nunca por su puerto), luego el ancho (2, 6\nu 8 MHz), la antena (A o B), los límites de procesador y memoria del módulo,\ny se pone en servicio. Una llave RTL-SDR cuyo número de fábrica está\nduplicado puede recibir un nuevo número de serie (una sola llave conectada,\nsu memoria guardada antes, luego desconectarla y volver a conectarla)."
+    },
+    "shutdown_host": {
+     "admin": true,
+     "expert": "El apagado se confía a un pequeño programa separado de la consola\n(systemd-run en Debian y Raspberry Pi, proceso separado en Windows):\nsobrevive a la parada de la estación y de la consola web, vuelve a comprobar\nque no hay ninguna emisión en curso y luego lanza systemctl poweroff\n--check-inhibitors=no (Windows: shutdown /s /f). Como la estación se detiene\nlimpiamente, no hay alerta de «parada no limpia» (ORT-8030) al volver a\nencenderla. Un equipo que se niega a apagarse sigue encendido en recepción;\nel ordenador se apaga de todos modos.",
+     "modifie": "Nada en la configuración. Rechazado durante una emisión (estación o\nmicrófono del equipo). Confirmación, derechos de administración y luego una\ncuenta atrás roja de 5 s que permite cancelar (una tecla en el terminal;\npantalla completa con un botón CANCELAR en la consola web, teléfono\nincluido); el apagado solo empieza al final de la cuenta atrás. Los demás\nprogramas del ordenador también se detienen.",
+     "quand": "Antes de una larga ausencia o de una tormenta, cuando nadie vaya a necesitar\nla estación. Después, ni control remoto ni consola: volver a encenderlo no\nes posible desde la consola, se hace en el sitio (botón) o desde otro\naparato (Wake-on-LAN, enchufe conectado con el encendido al volver la\ncorriente ajustado en la BIOS; Raspberry Pi: desconectar y volver a conectar\nla alimentación). Para solo relanzar la máquina, usa mejor el menú 1.6.",
+     "role": "Apaga el ordenador de la estación (PC o Raspberry Pi), no solo la estación:\nlos aparatos conectados reciben un aviso, la estación se detiene limpiamente\n(transceptor en recepción), el equipo también se apaga si lo pides (solo\ncuando el encendido a distancia está en servicio, menú 2.8), sale una alerta\nntfy (ORT-8032) y luego el sistema se apaga sin esperar a los programas del\nescritorio."
     },
     "sound": {
      "admin": true,
@@ -1211,6 +1253,13 @@
      "quand": "Avant d'utiliser un nouveau modèle de poste, ou pour préparer un rapport aux\ndéveloppeurs de Hamlib.",
      "role": "Qualification d'un poste avec trx-qualif, pour un expert qui veut aller le\nplus loin possible avec un poste jamais essayé mais connu de Hamlib. Choix\n1 : cahier de test et incohérences de Hamlib, sans toucher au poste. Choix\n2 : exploration sans émission (tout ce que Hamlib déclare est lu et comparé\naux réponses du poste). Choix 3 : la même chose en lecture seule. Choix 4 :\nqualification sans émission. Choix 5 : qualification complète. Choix 6 :\nvalise de qualification sur place (relevés du poste avant / après,\nexploration, qualification, essais de sécurité chronométrés, rapport zip\npour Claude)."
     },
+    "reboot_host": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Rien dans la configuration. Refusé pendant une émission. Confirmation,\ndroits d'administration, puis le même décompte rouge de 5 s annulable que le\nmenu 1.5. Sous Windows, la station ne repart qu'à l'ouverture de la\nsession : sans connexion automatique de Windows, il faut ouvrir la session\nsur place.",
+     "quand": "À distance, quand l'ordinateur rame, après une mise à jour du système, ou\nquand le menu 1.5 serait trop définitif. Le TRX reste allumé.",
+     "role": "Redémarre l'ordinateur de la station : terminaux prévenus, station arrêtée\nproprement (poste en réception), alerte ntfy (ORT-8033), puis l'ordinateur\nrepart et la station redémarre seule en quelques minutes."
+    },
     "remote_console": {
      "admin": true,
      "expert": "",
@@ -1266,6 +1315,13 @@
      "modifie": "La section [sdr] de station.toml (et « sdr » dans [modules] run à la mise en\nservice), par le même chemin vérifié que le menu 8.1 ; redémarrage de la\nstation proposé. La recherche ne modifie rien et n'ouvre aucun SDR.",
      "quand": "À l'arrivée d'un SDR ; quand un SDR change de port ou qu'un second SDR est\nbranché (vérifier que la station garde le bon) ; si le SDR consomme trop sur\nun petit PC (largeur, plafonds).",
      "role": "Prépare le récepteur SDR de la station (réception seule, à côté du TRX). On\ny recherche les SDR branchés sur tous les ports USB, hubs compris (SDRplay,\nclés RTL-SDR), sans en ouvrir aucun : type, numéro de série, emplacement\n(port, hub) et état (libre, pris par un programme, pris par le pilote TV du\nnoyau, SDR de cette station). On choisit le SDR de la station par son numéro\nde série (jamais par son port), puis la largeur (2, 6 ou 8 MHz), l'antenne\n(A ou B), les plafonds de processeur et de mémoire du module, et on le met\nen service. Une clé RTL-SDR dont le numéro d'usine est en double peut\nrecevoir un nouveau numéro de série (une seule clé branchée, mémoire de la\nclé sauvegardée avant, puis la débrancher et la rebrancher)."
+    },
+    "shutdown_host": {
+     "admin": true,
+     "expert": "L'arrêt est confié à un petit programme détaché de la console (systemd-run\nsous Debian et Raspberry Pi, processus détaché sous Windows) : il survit à\nl'arrêt de la station et de la console web, revérifie qu'aucune émission\nn'est en cours, puis lance systemctl poweroff --check-inhibitors=no\n(Windows : shutdown /s /f). La station étant arrêtée proprement, aucune\nalerte « arrêt non propre » (ORT-8030) au rallumage. Un TRX qui refuse de\ns'éteindre reste allumé en réception, l'ordinateur s'arrête quand même.",
+     "modifie": "Rien dans la configuration. Refusé pendant une émission (station ou micro du\nposte). Confirmation, droits d'administration, puis un décompte rouge de 5 s\nqui permet d'annuler (une touche dans le terminal ; plein écran avec un\nbouton ANNULER dans la console web, téléphone compris) ; l'arrêt ne part\nqu'à la fin du décompte. Les autres programmes de l'ordinateur s'arrêtent\naussi.",
+     "quand": "Avant une longue absence ou un orage, quand plus personne n'aura besoin de\nla station. Ensuite, plus aucun remote ni console : le rallumage n'est pas\npossible depuis la console, il se fait sur place (bouton) ou par un autre\nappareil (Wake-on-LAN, prise connectée avec le rallumage au retour du\ncourant réglé dans le BIOS ; Raspberry Pi : couper puis remettre\nl'alimentation). Pour seulement relancer la machine, prends plutôt le menu\n1.6.",
+     "role": "Éteint l'ordinateur de la station (PC ou Raspberry Pi), pas seulement la\nstation : les terminaux connectés sont prévenus, la station est arrêtée\nproprement (poste en réception), le TRX est éteint aussi si tu le demandes\n(seulement quand l'allumage à distance est en service, menu 2.8), une alerte\nntfy part (ORT-8032), puis le système s'arrête sans attendre les programmes\ndu bureau."
     },
     "sound": {
      "admin": true,

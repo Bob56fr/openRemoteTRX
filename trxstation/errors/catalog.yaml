@@ -15608,6 +15608,87 @@ ORT-8031:
     preconisation: Consulta los registros de la estación (menú 6.2) alrededor de la hora de la última señal de vida;
       detén la estación con el menú 1.2 en lugar de matar sus procesos. El equipo se puso en recepción al arrancar.
 
+ORT-8032:
+  gravite: info
+  titre: Ordinateur de la station arrêté à la demande
+  message: 'L''ordinateur de la station s''arrête à la demande de {origine} (openRemoteTRX Console, menu 1.5). TRX : {poste}.
+    Plus aucun accès à distance tant que l''ordinateur n''est pas rallumé sur place.'
+  causes:
+  - Arrêt demandé dans openRemoteTRX Console (menu 1.5)
+  preconisation: Rallumer l'ordinateur sur place (bouton, Wake-on-LAN, prise connectée avec le rallumage au retour du
+    courant réglé dans le BIOS ; sur un Raspberry Pi, couper puis remettre l'alimentation).
+  action_auto: aucune
+  ntfy_defaut: true
+  priorite_ntfy: 3
+  codes_machine:
+  - host_poweroff
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-8032/
+  depuis_version: 0.305.0
+  en:
+    titre: Station computer shut down on request
+    message: 'The station computer is shutting down at the request of {origine} (openRemoteTRX Console, menu 1.5). Rig:
+      {poste}. No remote access until the computer is switched on again on site.'
+    causes:
+    - Shutdown requested in openRemoteTRX Console (menu 1.5)
+    preconisation: Switch the computer on again on site (button, Wake-on-LAN, smart plug with power-on after power loss
+      set in the BIOS; on a Raspberry Pi, unplug then plug the power supply back in).
+  de:
+    titre: Rechner der Station auf Anforderung heruntergefahren
+    message: 'Der Rechner der Station fährt auf Anforderung von {origine} herunter (openRemoteTRX Console, Menü 1.5).
+      Funkgerät: {poste}. Kein Fernzugriff mehr, bis der Rechner vor Ort wieder eingeschaltet wird.'
+    causes:
+    - Herunterfahren in openRemoteTRX Console angefordert (Menü 1.5)
+    preconisation: Schalten Sie den Rechner vor Ort wieder ein (Taste, Wake-on-LAN, smarte Steckdose mit im BIOS
+      eingestelltem Einschalten nach Stromausfall; beim Raspberry Pi die Stromversorgung trennen und wieder anschließen).
+  es:
+    titre: Ordenador de la estación apagado a petición
+    message: 'El ordenador de la estación se apaga a petición de {origine} (openRemoteTRX Console, menú 1.5). Equipo:
+      {poste}. Ningún acceso remoto hasta que se vuelva a encender el ordenador en el sitio.'
+    causes:
+    - Apagado pedido en openRemoteTRX Console (menú 1.5)
+    preconisation: Vuelve a encender el ordenador en el sitio (botón, Wake-on-LAN, enchufe conectado con el encendido
+      al volver la corriente ajustado en la BIOS; en un Raspberry Pi, desconectar y volver a conectar la alimentación).
+
+ORT-8033:
+  gravite: info
+  titre: Ordinateur de la station redémarré à la demande
+  message: 'L''ordinateur de la station redémarre à la demande de {origine} (openRemoteTRX Console, menu 1.6). La station
+    sera de nouveau joignable dans quelques minutes.'
+  causes:
+  - Redémarrage demandé dans openRemoteTRX Console (menu 1.6)
+  preconisation: Attendre quelques minutes puis se reconnecter ; sans nouvelles après 10 minutes, voir l'ordinateur sur
+    place.
+  action_auto: aucune
+  ntfy_defaut: true
+  priorite_ntfy: 3
+  codes_machine:
+  - host_reboot
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-8033/
+  depuis_version: 0.305.0
+  en:
+    titre: Station computer restarted on request
+    message: 'The station computer is restarting at the request of {origine} (openRemoteTRX Console, menu 1.6). The
+      station will be reachable again in a few minutes.'
+    causes:
+    - Restart requested in openRemoteTRX Console (menu 1.6)
+    preconisation: Wait a few minutes then reconnect; with no news after 10 minutes, check the computer on site.
+  de:
+    titre: Rechner der Station auf Anforderung neu gestartet
+    message: 'Der Rechner der Station startet auf Anforderung von {origine} neu (openRemoteTRX Console, Menü 1.6). Die
+      Station ist in einigen Minuten wieder erreichbar.'
+    causes:
+    - Neustart in openRemoteTRX Console angefordert (Menü 1.6)
+    preconisation: Warten Sie einige Minuten und verbinden Sie sich dann erneut; ohne Lebenszeichen nach 10 Minuten
+      sehen Sie vor Ort nach dem Rechner.
+  es:
+    titre: Ordenador de la estación reiniciado a petición
+    message: 'El ordenador de la estación se reinicia a petición de {origine} (openRemoteTRX Console, menú 1.6). La
+      estación volverá a estar accesible en unos minutos.'
+    causes:
+    - Reinicio pedido en openRemoteTRX Console (menú 1.6)
+    preconisation: Espera unos minutos y vuelve a conectarte; sin noticias tras 10 minutos, revisa el ordenador en el
+      sitio.
+
 
 # ====================================================================================================
 # 9000–9999 : Configuration et installation

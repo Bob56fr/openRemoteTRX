@@ -59,3 +59,16 @@ Un **onduleur** pour le PC, la box et l'alimentation du poste évite la plupart 
   5 minutes (`local_tx_max_s`), avec une simple alerte entre les deux. Le minuteur du poste, s'il est réglé plus
   court, coupe avant. Ces réglages sont au menu **3.4** « Opérateur sur place » : gardez « station partagée » ;
   sinon, un micro tenu enfoncé mène à la mise en sécurité.
+
+## 6.5 Arrêter ou redémarrer l'ordinateur à distance
+
+- Menu **1.6** « Redémarrer l'ordinateur de la station » : la station est arrêtée proprement, l'ordinateur repart et la
+  station revient seule en quelques minutes. C'est le bon choix à distance.
+- Menu **1.5** « Arrêter l'ordinateur de la station » : l'ordinateur **s'éteint**. Ensuite, plus aucun remote ni
+  console : le rallumage se fait sur place (bouton) ou par un autre appareil (Wake-on-LAN, prise connectée avec le
+  réglage du BIOS de la partie 6.3 ; Raspberry Pi : couper puis remettre l'alimentation). Si l'allumage à distance du
+  poste est en service (menu 2.8), la console propose d'éteindre aussi le TRX.
+
+Les deux menus sont refusés pendant une émission, préviennent les terminaux connectés et envoient une alerte
+(ORT-8032, ORT-8033). Un décompte rouge de 5 secondes permet d'annuler : une touche dans le terminal, le bouton
+**ANNULER** dans la console web. Sous Windows, la station ne repart qu'à l'ouverture de la session.

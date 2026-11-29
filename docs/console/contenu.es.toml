@@ -178,6 +178,19 @@ modifie = "Borra el bloqueo de seguridad memorizado y reinicia la estación."
 admin = true
 expert = "<p>El bloqueo de seguridad sobrevive a los reinicios y a las correcciones: hay que reactivar la estación explícitamente aquí.</p>"
 
+[menus.shutdown_host]
+role = "<strong>Apaga el ordenador de la estación</strong> (PC o Raspberry Pi), no solo la estación: los aparatos conectados reciben un aviso, la estación se detiene limpiamente (transceptor en recepción), el equipo también se apaga si lo pides (solo cuando el encendido a distancia está en servicio, menú 2.8), sale una alerta ntfy (ORT-8032) y luego el sistema se apaga sin esperar a los programas del escritorio."
+quand = "Antes de una larga ausencia o de una tormenta, cuando nadie vaya a necesitar la estación. <strong>Después, ni control remoto ni consola</strong>: volver a encenderlo no es posible desde la consola, se hace en el sitio (botón) o desde otro aparato (Wake-on-LAN, enchufe conectado con el encendido al volver la corriente ajustado en la BIOS; Raspberry Pi: desconectar y volver a conectar la alimentación). Para solo relanzar la máquina, usa mejor el menú 1.6."
+modifie = "Nada en la configuración. Rechazado durante una emisión (estación o micrófono del equipo). Confirmación, derechos de administración y luego una cuenta atrás roja de 5 s que permite cancelar (una tecla en el terminal; pantalla completa con un botón CANCELAR en la consola web, teléfono incluido); el apagado solo empieza al final de la cuenta atrás. Los demás programas del ordenador también se detienen."
+admin = true
+expert = "<p>El apagado se confía a un pequeño programa separado de la consola (<code>systemd-run</code> en Debian y Raspberry Pi, proceso separado en Windows): sobrevive a la parada de la estación y de la consola web, vuelve a comprobar que no hay ninguna emisión en curso y luego lanza <code>systemctl poweroff --check-inhibitors=no</code> (Windows: <code>shutdown /s /f</code>). Como la estación se detiene limpiamente, no hay alerta de «parada no limpia» (ORT-8030) al volver a encenderla. Un equipo que se niega a apagarse sigue encendido en recepción; el ordenador se apaga de todos modos.</p>"
+
+[menus.reboot_host]
+role = "<strong>Reinicia el ordenador de la estación</strong>: aparatos avisados, estación detenida limpiamente (transceptor en recepción), alerta ntfy (ORT-8033), luego el ordenador vuelve a arrancar y la estación se reinicia sola en unos minutos."
+quand = "A distancia, cuando el ordenador va lento, tras una actualización del sistema o cuando el menú 1.5 sería demasiado definitivo. El equipo sigue encendido."
+modifie = "Nada en la configuración. Rechazado durante una emisión. Confirmación, derechos de administración y luego la misma cuenta atrás roja de 5 s cancelable que el menú 1.5. En Windows, la estación solo arranca al abrir la sesión: sin inicio de sesión automático de Windows, alguien debe abrir la sesión en el sitio."
+admin = true
+
 [menus.update]
 role = "Actualización por Internet: presenta la nueva versión, propone ver la naturaleza de los cambios (notas de CADA versión publicada desde la tuya, la más reciente primero, por páginas: Intro = seguir, q = parar ahí) y luego la instala tras comprobar su firma. Si ya estás al día: propone una nueva búsqueda inmediata en GitHub."
 quand = "Cuando aparece un recuadro « NUEVA VERSIÓN … DISPONIBLE » arriba en la consola (amarillo en un terminal) y el menú 7.1 está marcado « <== NUEVA VERSIÓN ». La búsqueda se hace 2 minutos después del arranque de la estación y luego cada 24 h."

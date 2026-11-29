@@ -265,3 +265,19 @@ body.dash-open{overflow:hidden}
 .dash-log ol{list-style:none;margin:0;padding:0;max-height:32vh;overflow:auto;font:13px/1.5 var(--f-mono)}
 .dash-log li.hot{color:#e5484d;font-weight:700}
 .dash-log li.good{color:#16a34a;font-weight:600}
+
+/* Décompte avant l'arrêt ou le redémarrage de l'ordinateur (menus 1.5 / 1.6, étape 417) : plein écran, au-dessus de
+   tout, lisible et annulable au pouce sur un téléphone (hauteur réelle 100dvh, encoches comprises). */
+.host-countdown{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:clamp(10px,3vh,24px);height:100vh;height:100dvh;overflow:auto;text-align:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px))
+    max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  background:rgba(150,10,10,.96);color:#fff;font-family:var(--f-body);animation:host-cd-flash 1s steps(2) infinite}
+.host-countdown h2{margin:0;font:800 clamp(1.3rem,6.5vw,2.4rem)/1.15 var(--f-display);letter-spacing:.02em}
+.host-countdown .num{color:#fff;font:900 clamp(4rem,min(42vw,34vh),14rem)/1 var(--f-display);text-shadow:0 4px 24px rgba(0,0,0,.45)}
+.host-countdown p{margin:0;max-width:34rem;font-size:clamp(1rem,4.4vw,1.25rem);font-weight:600}
+.host-countdown .btn.cancel{width:min(100%,30rem);min-height:64px;margin-top:8px;border:0;border-radius:14px;
+  background:#fff;color:#a30d0d;font:900 clamp(1.4rem,6vw,1.9rem)/1 var(--f-display);letter-spacing:.06em;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.6);cursor:pointer}
+.host-countdown .btn.cancel:focus-visible{outline:4px solid #ffd54a;outline-offset:3px}
+@keyframes host-cd-flash{0%{background:rgba(150,10,10,.96)}50%{background:rgba(196,20,20,.96)}}

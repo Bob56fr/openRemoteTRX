@@ -178,6 +178,19 @@ modifie = "Clears the stored safety lockout and restarts the station."
 admin = true
 expert = "<p>The safety lockout survives restarts and fixes: the station must be reactivated explicitly here.</p>"
 
+[menus.shutdown_host]
+role = "<strong>Switches the station computer off</strong> (PC or Raspberry Pi), not just the station: connected devices are warned, the station is stopped cleanly (transceiver in receive), the rig is switched off too if you ask (only when remote power is in service, menu 2.8), an ntfy alert is sent (ORT-8032), then the system shuts down without waiting for desktop programs."
+quand = "Before a long absence or a thunderstorm, when nobody will need the station any more. <strong>Afterwards, no more remote and no console</strong>: switching it on again is not possible from the console, it is done on site (button) or from another device (Wake-on-LAN, smart plug with power-on after power loss set in the BIOS; Raspberry Pi: unplug then plug the power supply back in). To simply restart the machine, use menu 1.6 instead."
+modifie = "Nothing in the configuration. Refused during a transmission (station or rig microphone). Confirmation, administrator rights, then a red 5 s countdown that lets you cancel (any key in the terminal; full screen with a CANCEL button in the web console, phone included); the shutdown only starts at the end of the countdown. The other programs of the computer stop too."
+admin = true
+expert = "<p>The shutdown is handed to a small program detached from the console (<code>systemd-run</code> on Debian and Raspberry Pi, detached process on Windows): it survives the stop of the station and of the web console, checks again that no transmission is in progress, then runs <code>systemctl poweroff --check-inhibitors=no</code> (Windows: <code>shutdown /s /f</code>). As the station is stopped cleanly, no “unclean stop” alert (ORT-8030) when it is switched on again. A rig that refuses to switch off stays on in receive; the computer shuts down anyway.</p>"
+
+[menus.reboot_host]
+role = "<strong>Restarts the station computer</strong>: devices warned, station stopped cleanly (transceiver in receive), ntfy alert (ORT-8033), then the computer starts again and the station restarts by itself within a few minutes."
+quand = "Remotely, when the computer is sluggish, after a system update, or when menu 1.5 would be too final. The rig stays on."
+modifie = "Nothing in the configuration. Refused during a transmission. Confirmation, administrator rights, then the same cancellable red 5 s countdown as menu 1.5. On Windows, the station only starts when the session is opened: without Windows automatic sign-in, someone must sign in on site."
+admin = true
+
 [menus.update]
 role = "Update over the Internet: shows the new version, offers to see what changed (notes of EVERY version published since yours, newest first, page by page: Enter = next, q = stop there), then installs it after checking its signature. Up to date: offers an immediate new check on GitHub."
 quand = "When a \"NEW VERSION … AVAILABLE\" box appears at the top of the console (yellow in a terminal) and menu 7.1 is marked \"<== NEW VERSION\". The check runs 2 minutes after the station starts, then every 24 h."

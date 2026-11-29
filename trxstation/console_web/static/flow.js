@@ -6,7 +6,7 @@
 "use strict";
 (function () {
   const $ = (s) => document.querySelector(s);
-  let ui = (k) => k, send = () => {}, inTerminal = () => {}, wantTerminal = false, flow = null, asking = null, sudo = null, running = null, outPre = null, lastAsked = null, editing = null;
+  let ui = (k) => k, send = () => {}, inTerminal = () => {}, wantTerminal = false, flow = null, asking = null, sudo = null, running = null, outPre = null, lastAsked = null, editing = null, cd = null;
   const QR = /[█▀▄]{6}/;
 
   function el(tag, cls, text) {
@@ -231,7 +231,51 @@
     ta.focus();
     ta.scrollTop = 0;
   }
+  // Décompte avant un ordre sans retour (arrêt / redémarrage de l'ordinateur, menus 1.5 et 1.6, étape 417) : plein
+  // écran rouge PAR-DESSUS tout (téléphone compris), chiffre géant, bouton ANNULER pleine largeur à portée de pouce.
+  // « GO » n'est envoyé qu'à la FIN ; ANNULER, Échap, Entrée (le bouton ANNULER a le focus), page masquée ou menu
+  // arrêté = rien n'est lancé.
+  function countdownStart(q) {
+    if (cd && cd.q === q) return;
+    countdownClear();
+    let left = Math.max(1, Math.min(30, Number(q.seconds) || 5));
+    const box = el("div", "host-countdown");
+    box.setAttribute("role", "alertdialog");
+    box.setAttribute("aria-modal", "true");
+    const num = el("div", "num", String(left));
+    num.setAttribute("aria-live", "assertive");
+    const cancel = button(q.cancel || ui("web.flow.cancel"), "cancel", () => countdownEnd(false));
+    box.append(el("h2", "", q.title || ""), num, el("p", "", q.text || ""), cancel);
+    document.body.append(box);
+    const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); countdownEnd(false); } };
+    const onHide = () => { if (document.hidden) countdownEnd(false); };
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("visibilitychange", onHide);
+    const timer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) countdownEnd(true);
+      else num.textContent = String(left);
+    }, 1000);
+    cd = { q, box, timer, onKey, onHide };
+    cancel.focus();
+  }
+  function countdownClear() {
+    if (!cd) return;
+    clearInterval(cd.timer);
+    document.removeEventListener("keydown", cd.onKey, true);
+    document.removeEventListener("visibilitychange", cd.onHide);
+    cd.box.remove();
+    cd = null;
+  }
+  function countdownEnd(go) {
+    if (!cd) return;
+    const q = cd.q;
+    countdownClear();
+    if (asking === q) answer(go ? "GO" : "", go ? "" : (q.cancel || ""));
+  }
+
   function renderForm() {
+    if (cd && asking !== cd.q) countdownClear();         // menu arrêté ou question passée : plus de décompte
     const f = $("#flow-form");
     $("#flow-stop").textContent = ui(flow && flow.done ? "web.flow.close" : "web.flow.stop");
     $("#flow-term").textContent = "⌨ " + ui("web.flow.terminal");
@@ -335,6 +379,9 @@
     } else if (q.kind === "word") {
       row.append(button(ui("web.flow.confirm").replace("{word}", q.word), "danger", () => answer(q.word)),
         button(ui("web.flow.cancel"), "", () => answer("")));
+    } else if (q.kind === "countdown") {
+      countdownStart(q);
+      row.append(button(q.cancel || ui("web.flow.cancel"), "danger", () => countdownEnd(false)));
     } else if (q.kind === "pause") {
       const b = button(ui("web.flow.continue"), "primary", () => answer(""));
       row.append(b);

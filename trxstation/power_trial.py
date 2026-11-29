@@ -168,6 +168,27 @@ class Trial:
         return True
 
 
+def switch_off(cfg: cfgmod.Config, trial: "Trial | None" = None) -> str:
+    """Extinction du TRX AVANT l'arrêt de l'ordinateur (menu 1.5, `host_power.py`, étape 417), station arrêtée : jamais
+    de rallumage ; retour en réception d'abord ; un poste qui refuse reste allumé, relu en réception. Texte court pour
+    l'alerte ntfy (français, comme le détail des autres alertes)."""
+    if not cfg.power.enabled:
+        return "laissé allumé (allumage à distance hors service, menu 2.8)"
+    if trial is None:
+        rigctl = find_tool("rigctl", cfg.tools.hamlib_dir)
+        if not rigctl:
+            return "laissé allumé (rigctl introuvable)"
+        trial = Trial(cfg, rigctl, say=lambda _: None)
+    if trial.powered() is False:
+        return "déjà éteint"
+    trial.ptt_off_if_needed()
+    code, _ = trial.rigctl("set_powerstat", "0", timeout=ORDER_TIMEOUT_S)
+    if code == 0 and trial.wait_power(False, OFF_WAIT_S):
+        return "éteint"
+    trial.ptt_off_if_needed()
+    return "laissé allumé, en réception (extinction refusée par le poste)"
+
+
 @guarded("trx-power-trial")
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="trx-power-trial", description=t("description"))

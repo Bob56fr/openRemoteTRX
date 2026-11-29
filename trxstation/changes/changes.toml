@@ -10,6 +10,16 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-11-29"
+version = "0.305.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "openRemoteTRX Console : menus 1.5 « Arrêter l'ordinateur » (et le TRX si l'allumage à distance est en service) et 1.6 « Redémarrer l'ordinateur », refusés pendant une émission, avec un décompte de 5 s pour annuler."
+en = "openRemoteTRX Console: menus 1.5 “Shut down the computer” (and the rig if remote power is in service) and 1.6 “Restart the computer”, refused during a transmission, with a 5 s countdown to cancel."
+de = "openRemoteTRX Console: Menüs 1.5 „Rechner herunterfahren“ (und das Funkgerät, wenn das Einschalten aus der Ferne in Betrieb ist) und 1.6 „Rechner neu starten“, während einer Sendung abgelehnt, mit 5 s Countdown zum Abbrechen."
+es = "openRemoteTRX Console: menús 1.5 «Apagar el ordenador» (y el equipo si el encendido a distancia está en servicio) y 1.6 «Reiniciar el ordenador», rechazados durante una emisión, con una cuenta atrás de 5 s para cancelar."
+
+[[change]]
 date = "2026-11-28"
 version = "0.304.0"
 type = "nouveaute"

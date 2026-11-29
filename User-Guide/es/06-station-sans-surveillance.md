@@ -59,3 +59,16 @@ Un **SAI** para el PC, el router y la alimentación del transceptor evita la may
   5 minutos (`local_tx_max_s`), con una simple alerta entre ambos. El temporizador del transceptor, si está ajustado más
   corto, corta antes. Estos ajustes están en el menú **3.4** «Operador presente»: conserva «estación compartida»;
   si no, un micrófono mantenido pulsado lleva al bloqueo de seguridad.
+
+## 6.5 Apagar o reiniciar el ordenador a distancia
+
+- Menú **1.6** «Reiniciar el ordenador de la estación»: la estación se detiene limpiamente, el ordenador vuelve a
+  arrancar y la estación vuelve sola en unos minutos. Es la buena elección a distancia.
+- Menú **1.5** «Apagar el ordenador de la estación»: el ordenador **se apaga**. Después, ni control remoto ni consola:
+  se vuelve a encender en el sitio (botón) o desde otro aparato (Wake-on-LAN, enchufe conectado con el ajuste de la
+  BIOS de la parte 6.3; Raspberry Pi: desconectar y volver a conectar la alimentación). Si el encendido a distancia
+  del equipo está en servicio (menú 2.8), la consola propone apagar también el equipo.
+
+Los dos menús se rechazan durante una emisión, avisan a los aparatos conectados y envían una alerta (ORT-8032,
+ORT-8033). Una cuenta atrás roja de 5 segundos permite cancelar: una tecla en el terminal, el botón **CANCELAR** en la
+consola web. En Windows, la estación solo arranca al abrir la sesión.
