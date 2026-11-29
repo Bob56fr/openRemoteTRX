@@ -119,10 +119,10 @@ class PowerControl:
         if self._phase:
             raise Refused("power_busy", "allumage ou extinction du poste déjà en cours")
 
-    def _notify(self, code: str, detail: str) -> None:
+    def _notify(self, code: str, detail: str = "", **contexte) -> None:
         if self.cfg.power.notify and self.alert is not None:
             try:
-                self.alert(code, detail)
+                self.alert(code, detail, **contexte)
             except Exception:                       # une alerte ratée ne change rien au poste
                 emit_event(codes.ORT_8013, logger=log, trace=True, detail=f"{code} : alerte de l'alimentation")
 
@@ -174,9 +174,9 @@ class PowerControl:
             self._phase = ""
         self.link.mark_power(False)
         self.by, self.how, self.since, self.last = by, how, self.wall(), "off"
-        detail = f"par {by}" + ("" if off else " (extinction non relue : poste muet ?)")
-        emit_event(codes.ORT_2801, logger=log, par=by, comment=_how_text(how), relu="oui" if off else "non")
-        self._notify(codes.ORT_2801, detail)
+        ctx = {"par": by, "comment": _how_text(how), "relu": Text("station.sup.yes" if off else "station.sup.no")}
+        emit_event(codes.ORT_2801, logger=log, **ctx)
+        self._notify(codes.ORT_2801, **ctx)
         return {"power": self.snapshot()}
 
     # ------------------------------------------------------------------ allumage
@@ -265,7 +265,7 @@ class PowerControl:
                 emit_event(codes.ORT_2808, logger=log, **ctx)
                 if self.alert is not None:             # toujours, même sans [power] notify : émission inattendue
                     try:
-                        self.alert(codes.ORT_2808, f"poste allumé en émission par {by}, remis en réception")
+                        self.alert(codes.ORT_2808, **ctx)
                     except Exception:
                         emit_event(codes.ORT_8013, logger=log, trace=True, detail="ORT-2808 : alerte")
                 raise PowerError("readback", "power_on_tx", codes.ORT_2808, Text("station.power_on_tx"))
@@ -277,17 +277,18 @@ class PowerControl:
             text = _rig_text(readback)
             step("readback", "ok", text)
             self.by, self.how, self.since, self.last = by, how, self.wall(), "on"
-            emit_event(codes.ORT_2802, logger=log, par=by, comment=_how_text(how), secondes=f"{seconds:.0f}", poste=text)
-            self._notify(codes.ORT_2802, f"par {by} en {seconds:.0f} s : {text}")
+            ctx = {"par": by, "comment": _how_text(how), "secondes": f"{seconds:.0f}", "poste": text}
+            emit_event(codes.ORT_2802, logger=log, **ctx)
+            self._notify(codes.ORT_2802, **ctx)
             step("done", "ok", text)
             return {"result": "on", "seconds": round(seconds, 1), "rig": text, "power": self.snapshot()}
         except PowerError as exc:
             if exc.ort == codes.ORT_2803:
                 emit_event(codes.ORT_2803, logger=log, par=by, cause=exc.detail)
-                self._notify(codes.ORT_2803, f"par {by} : {exc.detail}")
+                self._notify(codes.ORT_2803, par=by, cause=exc.detail)
             elif exc.ort == codes.ORT_2809:
                 emit_event(codes.ORT_2809, logger=log, par=by, detail=exc.detail)
-                self._notify(codes.ORT_2809, f"par {by} : {exc.detail}")
+                self._notify(codes.ORT_2809, exc.detail, par=by)
             step(exc.step, "error", exc.detail, ort=exc.ort)
             raise
         except Refused as exc:
@@ -417,8 +418,9 @@ class PowerControl:
         return True
 
 
-def _how_text(how: str) -> str:
-    return {"stop_hold": "STOP maintenu", "connect": "connexion", "button": "bouton", "idle": "sans connexion depuis le délai"}.get(how, how)
+def _how_text(how: str):
+    """Façon dont l'allumage ou l'extinction a été demandé, traduite dans la langue de l'alerte (étape 419)."""
+    return Text(f"station.power_how.{how}") if how in ("stop_hold", "connect", "button", "idle") else how
 
 
 def _rig_text(readback: dict) -> str:

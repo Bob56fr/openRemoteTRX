@@ -775,9 +775,7 @@ class ControlSession:
         if len(self._forbidden) > FORBIDDEN_LIMIT and self.disconnect is not None:
             emit_event(codes.ORT_4307, logger=log, visiteur=self.client_id, max=FORBIDDEN_LIMIT, n=len(self._forbidden))
             if self.alert is not None:
-                self.alert(codes.ORT_4307,
-                           f"Le visiteur {self.client_id} a envoyé plus de {FORBIDDEN_LIMIT} commandes refusées en une "
-                           "minute (client modifié ?) : connexion fermée.")
+                self.alert(codes.ORT_4307, visiteur=self.client_id, max=FORBIDDEN_LIMIT, n=len(self._forbidden))
             self._forbidden.clear()
             self.disconnect("too_many_forbidden")
 

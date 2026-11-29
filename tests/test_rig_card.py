@@ -71,7 +71,7 @@ class FakeSd:
 
 
 def _card(sd, alerts):
-    card = RigCard(CARD, CARD, sd, alert=lambda code, detail: alerts.append(code), retry_s=0.1, stall_s=0.5)
+    card = RigCard(CARD, CARD, sd, alert=lambda code, detail="", **kw: alerts.append(code), retry_s=0.1, stall_s=0.5)
     return card
 
 

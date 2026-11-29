@@ -2,7 +2,7 @@
 # Copyright (C) 2026 RF-DIY.COM
 """Alertes vers le téléphone (compatible ntfy : POST du texte, titre en en-tête).
 
-Toute alerte part d'un code du catalogue d'erreurs : `Notifier.alert(codes.ORT_5024, "détail mesuré")`. Le
+Toute alerte part d'un code du catalogue d'erreurs : `Notifier.alert(codes.ORT_5024, duree_s=136, …)`. Le
 catalogue donne le titre, la priorité ntfy, la marche à suivre et le lien vers la page du code ; un code dont
 `ntfy_defaut` est faux est seulement journalisé. Un code absent du catalogue part quand même (dans le doute,
 prévenir). Le texte reste en français (langue du catalogue de référence).
@@ -57,23 +57,26 @@ class Notifier:
         self.record = record          # online.NtfyRecord : résultat des envois pour le tableau de bord (étape 351)
 
     def alert(self, code: str, detail: str = "", *, key: str = "", **contexte: object) -> bool:
-        """Alerte `code` du catalogue ; `detail` = texte mesuré (sinon le message du catalogue rempli par
-        `contexte`) ; `key` distingue deux sujets d'un même code (module, action) pour la limite d'une alerte par
+        """Alerte `code` du catalogue : message du catalogue rempli par `contexte`, dans la langue du téléphone.
+        `detail` remplit la variable {detail} du message s'il en a une ; sinon il va au JOURNAL seulement (étape 419 :
+        un texte libre remplaçait le message traduit, illisible et en français) ; `key` distingue deux sujets d'un même code (module, action) pour la limite d'une alerte par
         minute. Journalisée au niveau de sa gravité ; retourne True si elle part vers ntfy. Ne lève jamais."""
         try:
             e = emit.entry(code)
+            if detail and e is not None and "{detail}" in e["message"]:
+                contexte["detail"] = detail                        # variable du message, jamais le message entier
+                detail = ""
             titre, message = emit.render(code, **contexte)
-            if detail:
-                message = detail
-            event = emit.ErrorEvent(code=code, gravite=e["gravite"] if e else "erreur", titre=titre, message=message,
+            journal = f"{message} ({detail})" if detail else message   # étape 419 : détail technique au journal seul
+            event = emit.ErrorEvent(code=code, gravite=e["gravite"] if e else "erreur", titre=titre, message=journal,
                                     contexte=dict(contexte), horodatage=time.time(), connu=e is not None)
             emit.publish(event, logger=log, prefix="" if e and e["gravite"] == "info" else "ALERTE")
             if e is not None and not e.get("ntfy_defaut"):
                 return False
-            if self.lang != "fr" and e is not None:              # étape 217 : alerte dans la langue choisie
+            if e is None:
+                message = journal                                  # code inconnu : tout ce qu'on sait
+            elif self.lang != "fr":                                # étape 217 : alerte dans la langue choisie
                 titre, message = emit.render(code, self.lang, **contexte)
-                if detail:
-                    message = detail                               # valeur mesurée : texte de la station
             body = message
             if e is not None:
                 texts = e if self.lang == "fr" else e.get(self.lang) or e.get("en", e)

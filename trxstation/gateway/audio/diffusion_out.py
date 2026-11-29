@@ -24,6 +24,7 @@ from collections.abc import Awaitable, Callable
 
 from ...diffusion import audio as au
 from ...errors import codes
+from ...i18n.text import Text
 from .listeners import ListenerMix
 
 log = logging.getLogger("trx.diffusion.out")
@@ -90,13 +91,13 @@ class DiffusionOut:
             if is_ and not was:
                 left = now.get("remaining_s")
                 self.alert(codes.ORT_6101, operateur=str(now.get("operator") or "?"),
-                           acces="publique" if now.get("access") == "public" else "privée",
-                           duree="sans limite" if left is None else _duration(left + 59),
-                           voix="oui" if now.get("voice") else "non")
+                           acces=Text("station.diff.public" if now.get("access") == "public" else "station.diff.private"),
+                           duree=Text("station.diff.unlimited") if left is None else _duration(left + 59),
+                           voix=Text("station.sup.yes" if now.get("voice") else "station.sup.no"))
             elif was and not is_:
                 cause = (now.get("last_stop") or {}).get("cause")
                 started = before.get("started") if before else None
-                self.alert(codes.ORT_6102, cause=STOP_TEXTS.get(cause, cause or "?"),
+                self.alert(codes.ORT_6102, cause=Text(f"station.diff_stop.{cause}") if cause in STOP_TEXTS else cause or "?",
                            duree=_duration(time.time() - started) if isinstance(started, (int, float)) else "?")
         except Exception:                         # une alerte ne doit jamais gêner le son
             log.info("alerte de diffusion non envoyée")

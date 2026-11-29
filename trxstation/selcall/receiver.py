@@ -210,7 +210,7 @@ class SelcallStore:
         return False
 
 
-def open_alert(send: Callable[[str, str], object], state: str) -> Callable[[SelcallStatus], None]:
+def open_alert(send: Callable[..., object], state: str) -> Callable[[SelcallStatus], None]:
     """Écouteur du store : une alerte ntfy quand un appel OUVRE le squelch (passage en OUVERT), jamais le code
     (décision de l'utilisateur, 2026-11-09 : une rubrique ntfy publique se devine). Le Notifier limite déjà à une
     alerte par minute pour un même titre."""
@@ -221,12 +221,9 @@ def open_alert(send: Callable[[str, str], object], state: str) -> Callable[[Selc
         if status.state != OPEN or was == OPEN:
             return
         call = status.last_call or {}
-        details = []
-        if isinstance(call.get("delta_hz"), (int, float)):
-            details.append(f"décalage {call['delta_hz']:+.0f} Hz")
-        if isinstance(call.get("snr_db"), (int, float)):
-            details.append(f"S/B {call['snr_db']:.0f} dB")
-        send(codes.ORT_6805, "Appel reçu : squelch ouvert" + (f" ({', '.join(details)})" if details else "") + ".")
+        delta, snr = call.get("delta_hz"), call.get("snr_db")
+        send(codes.ORT_6805, delta_hz=f"{delta:+.0f}" if isinstance(delta, (int, float)) else "?",
+             snr_db=f"{snr:.0f}" if isinstance(snr, (int, float)) else "?")
 
     return listener
 

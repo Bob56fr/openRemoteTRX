@@ -102,6 +102,7 @@
     "« {text} »",
     "TOT {time}",
     "{reason}.",
-    "{etat}, {mhz} MHz"
+    "{etat}, {mhz} MHz",
+    "Cluster DX"
   ]
 }

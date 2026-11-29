@@ -25,6 +25,7 @@ from . import calc
 from .store import NetStore
 from .vpn import VpnWatch
 from ..errors.emit import emit_event
+from ..i18n.text import Text
 
 log = logging.getLogger(__name__)
 WINDOW_MS = 10_000
@@ -163,12 +164,10 @@ class NetProbeHub:
                  outage["kind"], outage["diagnosis"])
         self.broadcast({"type": "net_event", "event": "outage", "outage": public_outage(outage)})
         if self.cfg.alert_outage_s and outage["duration_ms"] >= self.cfg.alert_outage_s * 1000:
-            self._alert_now(codes.ORT_4501,
-                            f"Coupure de {round(outage['duration_ms'] / 1000)} s ({outage['agent'] or outage['client']}). "
-                            f"Tronçon probable : {DIAGNOSIS_TEXT.get(outage['diagnosis'], outage['diagnosis'])}.",
-                            cooldown=True)
+            self._alert_now(codes.ORT_4501, cooldown=True, duree_s=round(outage["duration_ms"] / 1000),
+                            appareil=outage["agent"] or outage["client"], troncon=diagnosis_label(outage["diagnosis"]))
 
-    def _alert_now(self, code: str, message: str, cooldown: bool = False) -> None:
+    def _alert_now(self, code: str, cooldown: bool = False, **contexte) -> None:
         if self.alert is None:
             return
         now = self.mono_ms()
@@ -177,13 +176,12 @@ class NetProbeHub:
                 return
             self._last_alert = now
         try:
-            self.alert(code, message)
+            self.alert(code, **contexte)
         except Exception:                              # une alerte ratée ne gêne jamais la station
             emit_event(codes.ORT_8013, logger=log, trace=True, detail=f"{code} (sonde réseau)")
 
     def loss_alert(self, probe: "ClientProbe", loss_pct: float) -> None:
-        self._alert_now(codes.ORT_4001,
-                        f"Perte de {loss_pct:g} % des battements sur 60 s ({probe.agent or probe.client_id}).", cooldown=True)
+        self._alert_now(codes.ORT_4001, cooldown=True, perte_pct=f"{loss_pct:g}", appareil=probe.agent or probe.client_id)
 
     # ------------------------------------------------------------------ minuterie
 
@@ -296,6 +294,11 @@ DIAGNOSIS_TEXT = {
     "phone_radio": "radio du téléphone", "vpn_shared": "profil VPN probablement partagé par un autre appareil",
     "mobile_or_tunnel": "téléphone, réseau mobile ou tunnel", "unknown": "indéterminé",
 }
+
+
+def diagnosis_label(code: str):
+    """Tronçon probable d'une coupure, traduit dans la langue de l'alerte (étape 419)."""
+    return Text(f"station.net_diag.{code}") if code in DIAGNOSIS_TEXT else (code or Text("station.net_diag.unknown"))
 
 
 def public_outage(o: dict) -> dict:

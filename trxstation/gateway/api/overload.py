@@ -85,6 +85,10 @@ class OverloadGuard:
     def suspended(self) -> bool:
         return bool(self._s.reason)
 
+    def cause(self):
+        """Dépassement qui a suspendu l'écoute (Text traduit), vide hors surcharge."""
+        return self._s.reason
+
     def message(self) -> str:
         if not self._s.reason:
             return ""

@@ -24,7 +24,16 @@ from .registry import selected_manifests
 
 from ..errors import codes
 from ..errors.emit import emit_event
+from ..i18n.text import Text
 log = logging.getLogger(__name__)
+
+
+MODULE_NAMES = ("cluster", "diffusion", "freedv_activity", "monlink", "presence", "sdr", "demo")
+
+
+def module_label(name: str):
+    """Nom d'un module dit à l'opérateur (« Cluster DX », « Présence de groupe »), traduit ; module tiers = son nom."""
+    return Text(f"station.module.{name}") if name in MODULE_NAMES else name
 
 
 def build_launcher(cfg, *, alert: Callable[..., object] | None = None,
@@ -48,9 +57,9 @@ def build_launcher(cfg, *, alert: Callable[..., object] | None = None,
         key = read_key(kpath)
         return module_secrets(key, names) if key is not None else None
 
-    def notify(module: str, state: str, message: str, code: str) -> None:
-        if alert is not None:
-            alert(code, f"{module} ({state}) : {message}", key=module)
+    def notify(module: str, state: str, message: str, code: str, **contexte) -> None:
+        if alert is not None:      # étape 419 : message du catalogue, nom lisible ; `message` remplit {detail} ou va au journal
+            alert(code, message, key=module, module=module_label(module), **contexte)
 
     cwd = Path(cfg.supervisor.state_dir)
     return ModuleLauncher(manifests, secrets, bus_port=cfg.modules.bus_port,

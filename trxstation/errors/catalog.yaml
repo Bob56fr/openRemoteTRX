@@ -3394,7 +3394,7 @@ ORT-2801:
   - Extinction automatique après le délai sans connexion ([power] idle_off)
   preconisation: Rien à faire. Le poste se rallume à la prochaine connexion d'un opérateur.
   action_auto: aucune
-  ntfy_defaut: false
+  ntfy_defaut: true
   priorite_ntfy: 3
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2801/
   depuis_version: 0.222.0
@@ -3428,7 +3428,7 @@ ORT-2802:
   - Connexion d'un opérateur à un poste éteint
   preconisation: Rien à faire.
   action_auto: aucune
-  ntfy_defaut: false
+  ntfy_defaut: true
   priorite_ntfy: 3
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2802/
   depuis_version: 0.222.0
@@ -3465,7 +3465,7 @@ ORT-2803:
   - power_on_failed
   - power_off_failed
   - power_on_timeout
-  ntfy_defaut: false
+  ntfy_defaut: true
   priorite_ntfy: 4
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2803/
   depuis_version: 0.222.0
@@ -3493,8 +3493,8 @@ ORT-2803:
     - Equipo sin corriente (alimentación de 13,8 V cortada, interruptor trasero)
     - Cable USB desconectado, o equipo que corta su USB una vez apagado
     - Orden rechazada por Hamlib o equipo que tarda demasiado en arrancar
-    preconisation: Comprueba la alimentación y el cable USB del equipo; si hace falta, enciéndelo en el cuarto de radio (botón
-      ON/OFF).
+    preconisation: Comprueba la alimentación y el cable USB del equipo; si hace falta, enciéndelo en el cuarto de radio
+      (botón ON/OFF).
 
 ORT-2804:
   gravite: avertissement
@@ -3715,7 +3715,7 @@ ORT-2809:
   - port_moved
   - port_mismatch
   - port_identity
-  ntfy_defaut: false
+  ntfy_defaut: true
   priorite_ntfy: 4
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2809/
   depuis_version: 0.222.0
@@ -3735,8 +3735,8 @@ ORT-2809:
     - USB-Kabel des Transceivers abgezogen
     - Transceiver an einer anderen USB-Buchse angeschlossen (Windows vergibt eine andere COM-Nummer)
     - Anderes Gerät am Port aus station.toml
-    preconisation: Schließen Sie den Transceiver wieder an oder führen Sie Menü 2.5 von openRemoteTRX Console erneut aus, um den richtigen
-      Port zu wählen; solange das nicht eingestellt ist, wird kein Port geöffnet.
+    preconisation: Schließen Sie den Transceiver wieder an oder führen Sie Menü 2.5 von openRemoteTRX Console erneut aus,
+      um den richtigen Port zu wählen; solange das nicht eingestellt ist, wird kein Port geöffnet.
   es:
     titre: Puerto serie del equipo a comprobar antes del encendido
     message: 'Encendido rechazado (pedido por {par}): {detail}.'
@@ -3744,8 +3744,8 @@ ORT-2809:
     - Cable USB del equipo desconectado
     - Equipo conectado a otra toma USB (Windows le da otro número COM)
     - Otro aparato en el puerto de station.toml
-    preconisation: Vuelve a conectar el equipo, o rehaz el menú 2.5 de openRemoteTRX Console para elegir el puerto correcto; no se abre
-      ningún puerto mientras no esté ajustado.
+    preconisation: Vuelve a conectar el equipo, o rehaz el menú 2.5 de openRemoteTRX Console para elegir el puerto correcto;
+      no se abre ningún puerto mientras no esté ajustado.
 
 ORT-2810:
   gravite: info
@@ -4308,12 +4308,13 @@ ORT-3013:
 ORT-4001:
   gravite: avertissement
   titre: Pertes réseau d'un client élevées
-  message: Perte de {perte_pct} % des battements sur 60 s ({appareil}).
+  message: '{appareil} : {perte_pct} % des messages de contrôle perdus sur 60 s (liaison instable).'
   causes:
   - Wi-Fi saturé ou trop loin
   - Couverture 4G/5G faible
   - VPN surchargé ou profil partagé
-  preconisation: Voir la sonde de qualité réseau (maillon faible) ; changer de réseau ou de place.
+  preconisation: Voir la rubrique « Qualité du réseau » (page, application, menu 6.4) qui indique le maillon faible ; changer
+    de réseau ou de place.
   action_auto: aucune
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -4321,28 +4322,31 @@ ORT-4001:
   depuis_version: 0.123.0
   en:
     titre: High client packet loss
-    message: '{perte_pct} % of heartbeats lost over 60 s ({appareil}).'
+    message: '{appareil}: {perte_pct} % of the control messages lost over 60 s (unstable link).'
     causes:
     - Saturated or distant Wi-Fi
     - Weak 4G/5G coverage
     - Overloaded VPN or shared profile
-    preconisation: Check the network quality probe (weak link); change network or location.
+    preconisation: See the « Network quality » section (page, app, menu 6.4), which shows the weak link; change network
+      or location.
   de:
     titre: Hohe Netzverluste eines Clients
-    message: Verlust von {perte_pct} % der Heartbeats über 60 s ({appareil}).
+    message: '{appareil}: {perte_pct} % der Kontrollnachrichten in 60 s verloren (instabile Verbindung).'
     causes:
     - WLAN überlastet oder zu weit entfernt
     - Schwache 4G/5G-Abdeckung
     - VPN überlastet oder Profil geteilt
-    preconisation: Sehen Sie sich die Netzwerksonde an (schwächstes Glied); wechseln Sie das Netz oder den Standort.
+    preconisation: Sehen Sie sich den Bereich „Netzqualität“ an (Seite, App, Menü 6.4), der das schwache Glied zeigt; wechseln
+      Sie Netz oder Standort.
   es:
     titre: Pérdidas de red de un cliente elevadas
-    message: Pérdida del {perte_pct} % de los latidos en 60 s ({appareil}).
+    message: '{appareil}: {perte_pct} % de los mensajes de control perdidos en 60 s (enlace inestable).'
     causes:
     - Wi-Fi saturado o demasiado lejos
     - Cobertura 4G/5G débil
     - VPN sobrecargada o perfil compartido
-    preconisation: Mira la sonda de calidad de la red (eslabón débil); cambia de red o de sitio.
+    preconisation: Mira la sección « Calidad de la red » (página, aplicación, menú 6.4), que indica el eslabón débil; cambia
+      de red o de sitio.
 
 ORT-4002:
   gravite: avertissement
@@ -5831,8 +5835,8 @@ ORT-4308:
   - Boucle de la passerelle en retard de plus de 100 ms (overload_lag_ms)
   - Mémoire libre sous 10 % (overload_mem_pct)
   - Trop de visiteurs pour la machine (Pi 3, petit PC)
-  preconisation: Réduire max_listeners, vérifier la ventilation et la charge (modules, FreeDV) ; l'écoute rouvre
-    seule après 5 min nettement sous les seuils.
+  preconisation: Réduire le nombre de visiteurs (max_listeners, menu 4.2), vérifier la ventilation et la charge (modules,
+    FreeDV) ; l'écoute rouvre seule après 5 min nettement sous les seuils.
   action_auto: arreter_ecoute_visiteurs
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -5842,16 +5846,15 @@ ORT-4308:
   depuis_version: 0.123.0
   en:
     titre: 'Station overloaded: listeners disconnected'
-    message: 'Station overloaded ({depassement}): listener access suspended to protect the station ({n} listener(s)
-      disconnected).'
+    message: 'Station overloaded ({depassement}): listener access suspended to protect the station ({n} listener(s) disconnected).'
     causes:
     - CPU at {temp_c} °C or more for 10 s ([access] overload_temp_c, 85 °C)
     - CPU busy at 90 % or more (overload_cpu_pct)
     - Gateway loop late by more than 100 ms (overload_lag_ms)
     - Free memory under 10 % (overload_mem_pct)
     - Too many listeners for the computer (Pi 3, small PC)
-    preconisation: Lower max_listeners, check cooling and load (modules, FreeDV); access reopens by itself after
-      5 min well below the limits.
+    preconisation: Reduce the number of visitors (max_listeners, menu 4.2), check ventilation and load (modules, FreeDV);
+      listening reopens by itself after 5 min well below the thresholds.
   de:
     titre: 'Station überlastet: Besucher getrennt'
     message: 'Station überlastet ({depassement}): Besucherempfang zum Schutz der Station ausgesetzt ({n} Besucher getrennt).'
@@ -5861,20 +5864,20 @@ ORT-4308:
     - Schleife des Gateways mehr als 100 ms im Verzug (overload_lag_ms)
     - Freier Arbeitsspeicher unter 10 % (overload_mem_pct)
     - Zu viele Besucher für den Rechner (Pi 3, kleiner PC)
-    preconisation: Verringern Sie max_listeners, prüfen Sie Belüftung und Last (Module, FreeDV); der Empfang öffnet sich von
-      selbst nach 5 min deutlich unter den Schwellen.
+    preconisation: Verringern Sie die Zahl der Besucher (max_listeners, Menü 4.2), prüfen Sie Lüftung und Last (Module,
+      FreeDV); das Zuhören öffnet sich nach 5 min deutlich unter den Schwellen von selbst wieder.
   es:
     titre: 'Estación sobrecargada: visitantes desconectados'
-    message: 'Estación sobrecargada ({depassement}): escucha de los visitantes suspendida para proteger la estación ({n} visitante(s)
-      desconectado(s)).'
+    message: 'Estación sobrecargada ({depassement}): escucha de los visitantes suspendida para proteger la estación ({n}
+      visitante(s) desconectado(s)).'
     causes:
     - Procesador a {temp_c} °C o más durante 10 s ([access] overload_temp_c, 85 °C)
     - Procesador ocupado al 90 % o más (overload_cpu_pct)
     - Bucle de la pasarela con más de 100 ms de retraso (overload_lag_ms)
     - Memoria libre por debajo del 10 % (overload_mem_pct)
     - Demasiados visitantes para la máquina (Pi 3, PC pequeño)
-    preconisation: Reduce max_listeners, comprueba la ventilación y la carga (módulos, FreeDV); la escucha se reabre sola
-      tras 5 min claramente por debajo de los umbrales.
+    preconisation: Reduce el número de visitantes (max_listeners, menú 4.2), comprueba la ventilación y la carga (módulos,
+      FreeDV); la escucha se reabre sola tras 5 min claramente por debajo de los umbrales.
 
 ORT-4309:
   gravite: avertissement
@@ -7712,26 +7715,26 @@ ORT-5035:
     preconisation: Comprueba en el equipo que el VOX está desactivado (indicador VOX apagado).
 ORT-5036:
   gravite: erreur
-  titre: 'VOX du poste impossible à couper'
+  titre: VOX du poste impossible à couper
   message: 'Le VOX du poste est en marche et la station n''a pas pu le couper ({erreur}) : le couper sur le poste.'
   causes:
   - Commande de coupure refusée par le poste
   - VOX gardé à part selon le mode (coupé dans un autre mode)
-  preconisation: 'Couper le VOX sur le poste (touche VOX) avant d''émettre à distance.'
+  preconisation: Couper le VOX sur le poste (touche VOX) avant d'émettre à distance.
   action_auto: aucune
-  ntfy_defaut: true
+  ntfy_defaut: false
   priorite_ntfy: 4
   codes_machine:
   - vox_still_on
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5036/
   depuis_version: 0.208.0
   en:
-    titre: 'Rig VOX cannot be switched off'
+    titre: Rig VOX cannot be switched off
     message: 'The rig VOX is on and the station could not switch it off ({erreur}): switch it off at the rig.'
     causes:
     - Switch-off command refused by the rig
     - VOX kept per mode (switched off in another mode)
-    preconisation: 'Switch VOX off at the rig (VOX key) before transmitting remotely.'
+    preconisation: Switch VOX off at the rig (VOX key) before transmitting remotely.
   de:
     titre: VOX des Transceivers lässt sich nicht abschalten
     message: 'Die VOX des Transceivers ist eingeschaltet und die Station konnte sie nicht abschalten ({erreur}): Schalten
@@ -7747,6 +7750,7 @@ ORT-5036:
     - Comando de desactivación rechazado por el equipo
     - VOX guardado por separado según el modo (desactivado en otro modo)
     preconisation: Desactiva el VOX en el equipo (tecla VOX) antes de transmitir a distancia.
+
 ORT-5037:
   gravite: avertissement
   titre: 'Réglages du coupleur du poste à revoir'
@@ -9521,15 +9525,15 @@ ORT-5902:
 ORT-6001:
   gravite: erreur
   titre: SDR introuvable par son numéro de série
-  message: 'Le SDR {serial} est introuvable ou déjà pris ({detail}).'
+  message: Le SDR {serial} est introuvable ou déjà pris ({detail}).
   causes:
   - SDR débranché, ou branché sur un hub sans alimentation suffisante
   - SDR déjà ouvert par une autre application (un autre projet de la machine)
   - Numéro de série faux dans [sdr] serial
-  preconisation: Lancer « trx-sdr --list » pour voir les SDR libres et leurs numéros ; corriger [sdr] serial ou
-    rebrancher le SDR. La station n'ouvre jamais un autre SDR à la place.
+  preconisation: Lancer « trx-sdr --list » pour voir les SDR libres et leurs numéros ; corriger [sdr] serial ou rebrancher
+    le SDR. La station n'ouvre jamais un autre SDR à la place.
   action_auto: nouvel_essai
-  ntfy_defaut: true
+  ntfy_defaut: false
   priorite_ntfy: 3
   codes_machine:
   - absent
@@ -9538,13 +9542,13 @@ ORT-6001:
   depuis_version: 0.140.0
   en:
     titre: SDR not found by its serial number
-    message: 'SDR {serial} not found or already in use ({detail}).'
+    message: SDR {serial} not found or already in use ({detail}).
     causes:
     - SDR unplugged, or plugged into an under-powered hub
     - SDR already opened by another application (another project on the machine)
     - Wrong serial number in [sdr] serial
-    preconisation: Run "trx-sdr --list" to see free SDRs and their serial numbers; fix [sdr] serial or plug the SDR
-      back in. The station never opens another SDR instead.
+    preconisation: Run "trx-sdr --list" to see free SDRs and their serial numbers; fix [sdr] serial or plug the SDR back
+      in. The station never opens another SDR instead.
   de:
     titre: SDR über Seriennummer nicht gefunden
     message: SDR {serial} nicht gefunden oder bereits belegt ({detail}).
@@ -9571,10 +9575,10 @@ ORT-6002:
   causes:
   - API du fabricant non installée (SDRplay API, installée à la main)
   - Service du fabricant arrêté (sdrplay.service)
-  preconisation: Installer l'API du fabricant, puis vérifier son service (« systemctl status sdrplay »). La station
-    ne redémarre JAMAIS ce service, qui peut servir à d'autres applications de la machine.
+  preconisation: Installer l'API du fabricant, puis vérifier son service (« systemctl status sdrplay »). La station ne redémarre
+    JAMAIS ce service, qui peut servir à d'autres applications de la machine.
   action_auto: nouvel_essai
-  ntfy_defaut: true
+  ntfy_defaut: false
   priorite_ntfy: 3
   codes_machine:
   - service
@@ -9586,8 +9590,8 @@ ORT-6002:
     causes:
     - Vendor API not installed (SDRplay API, installed by hand)
     - Vendor service stopped (sdrplay.service)
-    preconisation: Install the vendor API, then check its service ("systemctl status sdrplay"). The station NEVER
-      restarts that service, which other applications on the machine may use.
+    preconisation: Install the vendor API, then check its service ("systemctl status sdrplay"). The station NEVER restarts
+      that service, which other applications on the machine may use.
   de:
     titre: Dienst des SDR-Herstellers nicht erreichbar
     message: 'SDR-Dienst nicht erreichbar: {detail}.'
@@ -9602,8 +9606,8 @@ ORT-6002:
     causes:
     - API del fabricante no instalada (SDRplay API, instalada a mano)
     - Servicio del fabricante detenido (sdrplay.service)
-    preconisation: Instala la API del fabricante y comprueba su servicio («systemctl status sdrplay»). La estación NUNCA reinicia
-      este servicio, que puede servir a otras aplicaciones del equipo.
+    preconisation: Instala la API del fabricante y comprueba su servicio («systemctl status sdrplay»). La estación NUNCA
+      reinicia este servicio, que puede servir a otras aplicaciones del equipo.
 
 ORT-6003:
   gravite: erreur
@@ -9613,10 +9617,10 @@ ORT-6003:
   - sdr-core non compilé à l'installation (API du fabricant ou liquid-dsp absents à ce moment-là)
   - Chemin faux dans [sdr] core_path
   - Réglage refusé par sdr-core (valeur hors limites)
-  preconisation: Installer l'API du fabricant puis relancer l'installation de la station (elle compile sdr-core),
-    ou corriger [sdr] core_path.
+  preconisation: Installer l'API du fabricant puis relancer l'installation de la station (elle compile sdr-core), ou corriger
+    [sdr] core_path.
   action_auto: nouvel_essai
-  ntfy_defaut: true
+  ntfy_defaut: false
   priorite_ntfy: 3
   codes_machine:
   - core_missing
@@ -9630,8 +9634,7 @@ ORT-6003:
     - sdr-core not built at install time (vendor API or liquid-dsp missing at that time)
     - Wrong path in [sdr] core_path
     - Setting refused by sdr-core (value out of range)
-    preconisation: Install the vendor API then run the station installation again (it builds sdr-core), or fix
-      [sdr] core_path.
+    preconisation: Install the vendor API then run the station installation again (it builds sdr-core), or fix [sdr] core_path.
   de:
     titre: Programm sdr-core nicht gefunden oder unbrauchbar
     message: 'sdr-core nicht gefunden oder unbrauchbar ({chemin}): {detail}.'
@@ -11238,8 +11241,8 @@ ORT-6515:
 ORT-6516:
   gravite: erreur
   titre: Compte d'exécution des modules inutilisable
-  message: 'Le superviseur est root et le compte « {compte} » est inutilisable ({detail}) : module {module} non
-    lancé (jamais en root).'
+  message: 'Le superviseur est root et le compte « {compte} » est inutilisable ({cause}) : module {module} non lancé (jamais
+    en root).'
   causes:
   - '[modules] run_as vide, égal à root ou compte inexistant (Debian / Pi)'
   - Compte supprimé après l'installation
@@ -11252,26 +11255,26 @@ ORT-6516:
   depuis_version: 0.123.0
   en:
     titre: Module run account unusable
-    message: 'The supervisor runs as root and account "{compte}" is unusable ({detail}): module {module} not started
+    message: 'The supervisor runs as root and the account « {compte} » is unusable ({cause}): module {module} not started
       (never as root).'
     causes:
     - '[modules] run_as empty, root, or missing account (Debian / Pi)'
     - Account deleted after installation
-    preconisation: Set [modules] run_as to the station account created by the installer (or rerun install.sh), then
-      re-enable the module.
+    preconisation: Set [modules] run_as to the station account created by the installer (or rerun install.sh), then re-enable
+      the module.
   de:
     titre: Ausführungskonto der Module unbrauchbar
-    message: 'Der Supervisor läuft als root, und das Konto „{compte}“ ist unbrauchbar ({detail}): Modul {module} nicht gestartet
+    message: 'Der Supervisor läuft als root und das Konto „{compte}“ ist unbrauchbar ({cause}): Modul {module} nicht gestartet
       (nie als root).'
     causes:
     - '[modules] run_as leer, gleich root oder Konto existiert nicht (Debian / Pi)'
     - Konto nach der Installation gelöscht
-    preconisation: Tragen Sie in [modules] run_as das bei der Installation angelegte Konto der Station ein (oder starten Sie
-      install.sh erneut) und aktivieren Sie das Modul dann wieder.
+    preconisation: Tragen Sie in [modules] run_as das bei der Installation angelegte Konto der Station ein (oder starten
+      Sie install.sh erneut) und aktivieren Sie das Modul dann wieder.
   es:
     titre: Cuenta de ejecución de los módulos inutilizable
-    message: 'El supervisor es root y la cuenta «{compte}» es inutilizable ({detail}): módulo {module} no lanzado (nunca como
-      root).'
+    message: 'El supervisor es root y la cuenta « {compte} » no se puede usar ({cause}): módulo {module} no lanzado (nunca
+      como root).'
     causes:
     - '[modules] run_as vacío, igual a root o cuenta inexistente (Debian / Pi)'
     - Cuenta borrada después de la instalación
@@ -11281,13 +11284,13 @@ ORT-6516:
 ORT-6517:
   gravite: avertissement
   titre: Arrêt inattendu d'un module
-  message: 'Module {module} : arrêt inattendu (code {code_sortie}), relance dans {delai_s} s.'
+  message: 'Module {module} : arrêt inattendu ({code_sortie}), relance automatique dans {delai_s} s.'
   causes:
   - Erreur dans le module (voir son journal)
   - Fichier du module illisible au démarrage (clés de présence, configuration)
   - Mémoire insuffisante
-  preconisation: Lire le journal du module (cluster.log, presence.log dans le dossier d'état). Le superviseur le
-    relance avec un délai croissant (1 s à 30 s).
+  preconisation: Rien à faire si l'alerte ne revient pas. Sinon, lire le journal (menu 6.2) ou envoyer le rapport de dépannage
+    (menu 6.3).
   action_auto: nouvel_essai
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -11295,31 +11298,31 @@ ORT-6517:
   depuis_version: 0.123.0
   en:
     titre: Unexpected module stop
-    message: 'Module {module}: unexpected stop (exit code {code_sortie}), restart in {delai_s} s.'
+    message: 'Module {module}: unexpected stop ({code_sortie}), automatic restart in {delai_s} s.'
     causes:
     - Error inside the module (see its log)
     - Module file unreadable at start (presence keys, configuration)
     - Not enough memory
-    preconisation: Read the module log (cluster.log, presence.log in the state folder). The supervisor restarts
-      it with a growing delay (1 s to 30 s).
+    preconisation: Nothing to do if the alert does not come back. Otherwise read the log (menu 6.2) or send the troubleshooting
+      report (menu 6.3).
   de:
     titre: Unerwartetes Beenden eines Moduls
-    message: 'Modul {module}: unerwartet beendet (Code {code_sortie}), Neustart in {delai_s} s.'
+    message: 'Modul {module}: unerwartet beendet ({code_sortie}), automatischer Neustart in {delai_s} s.'
     causes:
     - Fehler im Modul (siehe sein Protokoll)
     - Datei des Moduls beim Start unlesbar (Anwesenheitsschlüssel, Konfiguration)
     - Nicht genug Speicher
-    preconisation: Lesen Sie das Protokoll des Moduls (cluster.log, presence.log im Statusordner). Der Supervisor startet
-      es mit wachsender Verzögerung neu (1 s bis 30 s).
+    preconisation: Nichts zu tun, wenn die Meldung nicht wiederkommt. Andernfalls lesen Sie das Protokoll (Menü 6.2) oder
+      senden Sie den Fehlerbericht (Menü 6.3).
   es:
     titre: Parada inesperada de un módulo
-    message: 'Módulo {module}: parada inesperada (código {code_sortie}), relanzamiento en {delai_s} s.'
+    message: 'Módulo {module}: parada inesperada ({code_sortie}), reinicio automático en {delai_s} s.'
     causes:
     - Error en el módulo (mira su registro)
     - Archivo del módulo ilegible al arrancar (claves de presencia, configuración)
     - Memoria insuficiente
-    preconisation: Lee el registro del módulo (cluster.log, presence.log en la carpeta de estado). El supervisor lo relanza
-      con un retardo creciente (de 1 s a 30 s).
+    preconisation: Nada que hacer si la alerta no vuelve. Si no, lee el registro (menú 6.2) o envía el informe de diagnóstico
+      (menú 6.3).
 
 ORT-6518:
   gravite: avertissement
@@ -12666,7 +12669,7 @@ ORT-6804:
 ORT-6805:
   gravite: info
   titre: Appel SELCALL reçu
-  message: 'SELCALL : appel reçu, squelch ouvert (décalage {delta_hz} Hz, S/B {snr_db} dB).'
+  message: 'SELCALL : appel reçu, squelch ouvert (décalage {delta_hz} Hz, rapport signal / bruit {snr_db} dB).'
   causes:
   - Un correspondant a envoyé le code SELCALL armé sur la station
   preconisation: Écouter et répondre ; réarmer le SELCALL pour refermer le squelch.
@@ -12677,19 +12680,20 @@ ORT-6805:
   depuis_version: 0.123.0
   en:
     titre: SELCALL call received
-    message: 'SELCALL: call received, squelch open (offset {delta_hz} Hz, S/N {snr_db} dB).'
+    message: 'SELCALL: call received, squelch open (offset {delta_hz} Hz, signal-to-noise {snr_db} dB).'
     causes:
     - A station sent the SELCALL code armed on this station
     preconisation: Listen and answer; re-arm SELCALL to close the squelch.
   de:
     titre: SELCALL-Ruf empfangen
-    message: 'SELCALL: Ruf empfangen, Squelch geöffnet (Versatz {delta_hz} Hz, S/N {snr_db} dB).'
+    message: 'SELCALL: Ruf empfangen, Squelch offen (Ablage {delta_hz} Hz, Signal-Rausch-Abstand {snr_db} dB).'
     causes:
     - Eine Gegenstation hat den auf der Station scharf geschalteten SELCALL-Code gesendet
     preconisation: Hören und antworten Sie; schalten Sie SELCALL erneut scharf, um den Squelch wieder zu schließen.
   es:
     titre: Llamada SELCALL recibida
-    message: 'SELCALL: llamada recibida, silenciador abierto (desplazamiento {delta_hz} Hz, S/R {snr_db} dB).'
+    message: 'SELCALL: llamada recibida, silenciador abierto (desplazamiento {delta_hz} Hz, relación señal / ruido {snr_db}
+      dB).'
     causes:
     - Un corresponsal ha enviado el código SELCALL armado en la estación
     preconisation: Escucha y responde; vuelve a armar el SELCALL para cerrar el silenciador.
@@ -14088,7 +14092,7 @@ ORT-7030:
   - Usurpation possible
   preconisation: Vérifier auprès de l'opérateur distant, puis refaire l'appairage.
   action_auto: suspendre_liaison
-  ntfy_defaut: true
+  ntfy_defaut: false
   priorite_ntfy: 4
   prevu: true
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-7030/
@@ -14114,7 +14118,6 @@ ORT-7030:
     - Estación remota reinstalada
     - Posible suplantación
     preconisation: Compruébalo con el operador remoto y vuelve a hacer el emparejamiento.
-
 
 ORT-7031:
   gravite: avertissement
@@ -14553,10 +14556,12 @@ ORT-8001:
 ORT-8002:
   gravite: erreur
   titre: Module désactivé après des arrêts répétés
-  message: 'Module {module} arrêté {n} fois en moins de {fenetre_s} s : désactivé.'
+  message: 'Module {module} arrêté {n} fois en moins de {fenetre_s} s : mis hors service jusqu''au prochain démarrage de
+    la station.'
   causes:
   - Le module plante dès son démarrage (fichier abîmé, configuration refusée, dépendance absente)
-  preconisation: Lire le journal du module, corriger la cause, puis réactiver le module (ou redémarrer la station).
+  preconisation: Lire le journal (menu 6.2) ou envoyer le rapport de dépannage (menu 6.3) ; après correction, redémarrer
+    la station (menus 1.2 puis 1.1).
   action_auto: arreter_module
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -14564,23 +14569,26 @@ ORT-8002:
   depuis_version: 0.123.0
   en:
     titre: Module disabled after repeated stops
-    message: 'Module {module} stopped {n} times within {fenetre_s} s: disabled.'
+    message: 'Module {module} stopped {n} times in less than {fenetre_s} s: switched off until the next start of the station.'
     causes:
     - The module crashes at start (damaged file, rejected configuration, missing dependency)
-    preconisation: Read the module log, fix the cause, then re-enable the module (or restart the station).
+    preconisation: Read the log (menu 6.2) or send the troubleshooting report (menu 6.3); once fixed, restart the station
+      (menus 1.2 then 1.1).
   de:
     titre: Modul nach wiederholtem Beenden deaktiviert
-    message: 'Modul {module} {n}-mal in weniger als {fenetre_s} s beendet: deaktiviert.'
+    message: 'Modul {module} {n}-mal in weniger als {fenetre_s} s beendet: bis zum nächsten Start der Station abgeschaltet.'
     causes:
     - Das Modul stürzt gleich beim Start ab (Datei beschädigt, Konfiguration abgelehnt, Abhängigkeit fehlt)
-    preconisation: Lesen Sie das Protokoll des Moduls, beheben Sie die Ursache und aktivieren Sie das Modul dann wieder (oder
-      starten Sie die Station neu).
+    preconisation: Lesen Sie das Protokoll (Menü 6.2) oder senden Sie den Fehlerbericht (Menü 6.3); nach der Behebung starten
+      Sie die Station neu (Menüs 1.2, dann 1.1).
   es:
     titre: Módulo desactivado tras paradas repetidas
-    message: 'Módulo {module} detenido {n} veces en menos de {fenetre_s} s: desactivado.'
+    message: 'Módulo {module} detenido {n} veces en menos de {fenetre_s} s: desactivado hasta el próximo arranque de la
+      estación.'
     causes:
     - El módulo falla nada más arrancar (archivo dañado, configuración rechazada, dependencia ausente)
-    preconisation: Lee el registro del módulo, corrige la causa y reactiva el módulo (o reinicia la estación).
+    preconisation: Lee el registro (menú 6.2) o envía el informe de diagnóstico (menú 6.3); una vez corregido, reinicia
+      la estación (menús 1.2 y luego 1.1).
 
 ORT-8003:
   gravite: erreur

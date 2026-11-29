@@ -30,7 +30,7 @@ class Clock:
 
 def make_hub(tmp_path, clock, **cfg):
     alerts = []
-    hub = NetProbeHub(Netprobe(**cfg), tmp_path, alert=lambda t, m: alerts.append((t, m)),
+    hub = NetProbeHub(Netprobe(**cfg), tmp_path, alert=lambda t, detail="", **kw: alerts.append((t, kw)),
                       mono_ms=lambda: clock.mono, wall_ms=lambda: clock.wall)
     return hub, alerts
 
@@ -119,7 +119,7 @@ def test_outage_detected_diagnosed_journalised_and_alerted(tmp_path):
     assert 10_000 <= outage["duration_ms"] <= 14_000 and outage["agent"] == "android 0.53.0"
     stored = hub.store.outages()
     assert len(stored) == 1 and stored[0]["diagnosis"] == "mobile_or_tunnel"
-    assert len(alerts) == 1 and "mobile" in alerts[0][1]
+    assert len(alerts) == 1 and "mobile" in str(alerts[0][1]["troncon"])
     assert peer.probe.state()["last_outage"]["diagnosis"] == "mobile_or_tunnel"
     peer.run(50)                                                               # pertes sorties de la fenêtre de 60 s
     assert peer.probe.state()["level"] == "orange"                             # coupure close depuis moins de 2 min

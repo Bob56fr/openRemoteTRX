@@ -93,7 +93,7 @@ class VpnWatch:
             self.alerted[key] = now
             self._save()
             try:
-                self.alert(codes.ORT_4503, text(warning))
+                self.alert(codes.ORT_4503, adresse=key, appareils=" / ".join(warning["agents"]))
             except Exception:                      # une alerte ratée ne gêne jamais la station
                 emit_event(codes.ORT_8013, logger=log, trace=True, detail="ORT-4503 (profil VPN partagé)")
         return warning

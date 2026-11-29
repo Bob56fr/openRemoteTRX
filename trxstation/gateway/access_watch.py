@@ -137,10 +137,10 @@ class AccessWatcher:
             listeners = [cid for cid, c in self.access.connections.items() if c.role == LISTENER]
             if guard.step(len(listeners)):
                 message = guard.message()
-                emit_event(codes.ORT_4308, logger=log, depassement=message, n=len(listeners))
+                emit_event(codes.ORT_4308, logger=log, depassement=guard.cause(), n=len(listeners))
                 alert = getattr(self.manager, "alert", None)
                 if alert is not None:
-                    alert(codes.ORT_4308, message)
+                    alert(codes.ORT_4308, depassement=guard.cause(), n=len(listeners))
                 for client_id in listeners:
                     await self.manager.kick(client_id, "station_overload", message=message)
         wanted = self.take_kick_request()

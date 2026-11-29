@@ -150,7 +150,7 @@ def test_real_measures_read_proc_files(tmp_path):
 class FakeManager:
     def __init__(self):
         self.kicked, self.alerts = [], []
-        self.alert = lambda title, text: self.alerts.append(text)
+        self.alert = lambda code, detail="", **kw: self.alerts.append((code, detail, kw))
 
     async def kick(self, client_id, reason, message=""):
         self.kicked.append((client_id, reason, message))
@@ -178,6 +178,7 @@ def test_watcher_cuts_every_listener_alerts_and_takes_the_console_reopen_request
         w.t += 1
     assert {(c, r) for c, r, _ in manager.kicked} == {("club1", "station_overload"), ("club2", "station_overload")}
     assert all("87 °C" in m for _, _, m in manager.kicked) and manager.alerts
+    assert not manager.alerts[0][1] and "87 °C" in str(manager.alerts[0][2]["depassement"])   # étape 419
     w.sample = CALM
     asyncio.run(watcher.step())
     (tmp_path / REOPEN_REQUEST).write_bytes(kick_request("reopen"))

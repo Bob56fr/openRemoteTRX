@@ -76,7 +76,7 @@ async def station(fake, cfg=None, *, wait_rx=True, alerts=None, **power_kw):
                    backoff_min_s=0.05, backoff_max_s=0.2, timeout=0.5)
     ctrl = PttController(link, cfg, limits=limits())
     sent = alerts if alerts is not None else []
-    power = PowerControl(cfg, link, ctrl, alert=lambda code, detail="": sent.append((code, detail)),
+    power = PowerControl(cfg, link, ctrl, alert=lambda code, detail="", **kw: sent.append((code, detail or kw)),
                          sleep=fast_sleep, **power_kw)
     task = asyncio.create_task(link.run())
     await ctrl.start()

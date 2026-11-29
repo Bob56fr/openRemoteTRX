@@ -38,7 +38,7 @@ class RigCard:
     def __init__(self, capture: str, playback: str, sd=None, *, alert: Callable[[str, str], None] | None = None,
                  retry_s: float = RETRY_S, stall_s: float = STALL_S) -> None:
         self.capture, self.playback, self._sd = capture, playback, sd
-        self.alert = alert                      # Notifier.alert(code, détail) : ntfy (facultatif)
+        self.alert = alert                      # Notifier.alert(code, détail, **contexte) : ntfy (facultatif)
         self.on_lost: Callable[[], None] | None = None   # carte perdue EN MARCHE : la passerelle coupe une émission
         self.retry_s, self.stall_s = retry_s, stall_s
         self.available = False
@@ -70,7 +70,7 @@ class RigCard:
         self._source, self._sink, self.available, self.detail = source, sink, True, ""
         if self._announced is False:
             emit_event(codes.ORT_3013, logger=log, entree=self.capture, sortie=self.playback)
-            self._send(codes.ORT_3013, f"{self.capture} / {self.playback}")
+            self._send(codes.ORT_3013, entree=self.capture, sortie=self.playback)
         self._announced = True
         return True
 
@@ -99,13 +99,13 @@ class RigCard:
         self.available, self.detail = False, detail
         if self._announced is not False:         # une seule annonce par absence (pas une toutes les 5 s)
             emit_event(codes.ORT_3012, logger=log, detail=detail)
-            self._send(codes.ORT_3012, detail)
+            self._send(codes.ORT_3012, detail=detail)
         self._announced = False
 
-    def _send(self, code: str, detail: str) -> None:
+    def _send(self, code: str, detail: str = "", **contexte) -> None:
         if self.alert is not None:
             try:
-                self.alert(code, detail)
+                self.alert(code, detail, **contexte)
             except Exception:                    # noqa: BLE001 : une alerte ratée ne change rien au son
                 pass
 

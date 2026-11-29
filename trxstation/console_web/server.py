@@ -39,6 +39,7 @@ from ..console import MENU_THEMES, Console, load_help, menu_level, menu_number
 from ..i18n import LANGS, LEVELS, NAMES, load_lang, load_level, prefs_path, save_lang, save_level
 from ..errors import codes
 from ..errors.emit import emit_event
+from ..i18n.text import Text
 from ..https_site import make_site
 from .docs import doc_tiles
 from .flow import Flow
@@ -205,7 +206,7 @@ class WebConsole:
             if len(queue) >= limit and self.blocked.get(key, 0.0) <= now:
                 self.blocked[key] = now + BLOCK_S
                 queue.clear()
-                self.notify(codes.ORT_4023, source="toutes" if key == "*" else key, minutes=BLOCK_S // 60)
+                self.notify(codes.ORT_4023, source=Text("station.console_all_sources") if key == "*" else key, minutes=BLOCK_S // 60)
 
     def _check_account(self, login: str, password: str) -> str | None:
         """Compte opérateur ADMINISTRATEUR, actif, non expiré, mot de passe juste : son identifiant, sinon None.

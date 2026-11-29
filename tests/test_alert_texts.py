@@ -7,6 +7,7 @@ from __future__ import annotations
 from trxstation.errors import codes, emit
 from trxstation.supervisor import notify
 from trxstation.supervisor.rigctl import RigProbe
+from trxstation.i18n.text import Text
 from trxstation.supervisor.texts import Titles, looks_internal, port_label, short_cause
 from test_supervisor_core import W
 
@@ -105,3 +106,50 @@ def test_the_advice_variables_are_filled_in_the_alert():
                         threaded=False, lang="en")
     n.alert(codes.ORT_8006, problemes=Titles(["rigctld_down"]), n=1, max_par_heure=3)
     assert "Beyond 3 restarts per hour" in sent[0] and "Hamlib service (rigctld) unreachable" in sent[0]
+
+
+# ---------------------------------------------------------------- étape 419b : passerelle et modules
+
+def _alerts(lang="en"):
+    sent = []
+    n = notify.Notifier("https://ntfy.example/t", post=lambda url, title, body, prio="": sent.append((title, body)),
+                        threaded=False, lang=lang)
+    return n, sent
+
+
+def test_a_free_detail_never_replaces_the_translated_message():
+    n, sent = _alerts("de")
+    n.alert(codes.ORT_8002, "arrêté 4 fois en moins de 60 s : désactivé", key="cluster", module="cluster", n=4, fenetre_s=60)
+    assert "désactivé" not in sent[0][1] and "Modul cluster 4-mal" in sent[0][1]
+
+
+def test_module_alerts_name_the_function_and_explain_the_exit():
+    from trxstation.modules.launcher import exit_label
+    from trxstation.modules.supervisor_glue import module_label
+    n, sent = _alerts("en")
+    n.alert(codes.ORT_6517, "arrêt inattendu (code -9)", key="presence", module=module_label("presence"),
+            code_sortie=exit_label(-9), delai_s=2)
+    body = sent[0][1]
+    assert "Group presence" in body and "killed by the system, signal 9" in body and "menu 6.2" in body
+    assert "(waiting)" not in body and module_label("tiers") == "tiers"
+
+
+def test_gateway_alerts_are_rendered_in_the_phone_language():
+    from trxstation.gateway.power import _how_text
+    from trxstation.netprobe.probe import diagnosis_label
+    n, sent = _alerts("es")
+    n.alert(codes.ORT_4501, duree_s=15, appareil="S25", troncon=diagnosis_label("mobile_or_tunnel"))
+    n.alert(codes.ORT_2801, par="BOB", comment=_how_text("stop_hold"), relu=Text("station.sup.yes"))
+    n.alert(codes.ORT_4023, source=Text("station.console_all_sources"), minutes=15)
+    for title, body in sent:
+        assert "{" not in body and not looks_internal(body), body
+    assert "teléfono, red móvil o túnel" in sent[0][1] and "STOP mantenido" in sent[1][1] and "sí" in sent[1][1]
+    assert "varias direcciones" in sent[2][1]
+
+
+def test_journal_only_codes_never_reach_the_phone():
+    """Décision de l'utilisateur (étape 419) : codes jamais émis vers ntfy par la station = journal seulement."""
+    for code in (codes.ORT_6001, codes.ORT_6002, codes.ORT_6003, codes.ORT_5036, codes.ORT_7030):
+        assert not emit.entry(code)["ntfy_defaut"], code
+    n, sent = _alerts()
+    assert n.alert(codes.ORT_6001, serial="X", detail="pris") is False and sent == []

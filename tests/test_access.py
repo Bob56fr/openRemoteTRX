@@ -151,14 +151,14 @@ def test_oversized_and_repeated_forbidden_messages_close_the_listener_with_an_al
         async with station(fake) as st:
             reasons, alerts = [], []
             visitor = await connect(st, "club1", role="listener", disconnect=reasons.append,
-                                    alert=lambda title, text: alerts.append(text))
+                                    alert=lambda code, detail="", **kw: alerts.append(kw))
             await visitor.session.on_message(json.dumps({"cmd": "bug_report", "text": "x" * (MAX_MESSAGE_BYTES + 10), "id": 3}))
             assert visitor.result(None)["reason"] == "forbidden"            # trop long : refusé sans analyse
             for i in range(19):
                 await visitor.say(cmd="set_frequency", hz=7_100_000, id=10 + i)
             assert reasons == []                                             # 20 refus : encore toléré
             await visitor.say(cmd="toggle", id=99)
-            assert reasons == ["too_many_forbidden"] and alerts and "club1" in alerts[0]
+            assert reasons == ["too_many_forbidden"] and alerts and alerts[0]["visiteur"] == "club1"
             assert fake.ptt == 0
     run(scenario)
 

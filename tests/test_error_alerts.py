@@ -27,11 +27,12 @@ def _notifier(sent: list) -> Notifier:
 
 def test_alert_takes_title_priority_advice_and_page_from_the_catalog() -> None:
     sent: list = []
-    assert _notifier(sent).alert(codes.ORT_5024, "émission de 136 s coupée") is True
+    assert _notifier(sent).alert(codes.ORT_5024, "émission de 136 s coupée", duree_s=136) is True
     url, title, body, priority = sent[0]
     e = emit.entry(codes.ORT_5024)
     assert title == f"ORT-5024 {e['titre']}" and priority == "5"
-    assert body.startswith("émission de 136 s coupée") and e["preconisation"] in body
+    assert body.startswith(emit.render(codes.ORT_5024, duree_s=136)[1]) and e["preconisation"] in body
+    assert "émission de 136 s coupée" not in body           # étape 419 : un détail libre va au journal seul
     assert "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5024/" in body
 
 
@@ -128,8 +129,8 @@ def test_alert_in_english_for_the_phone_while_the_journal_stays_in_french(caplog
     assert title == "ORT-7050 Followed station silent"
     assert "no news from F4XYZ (8d2eb0a8) for 16 min" in body and "Contact the operator" in body
     assert "aucune nouvelle de F4XYZ" in caplog.text                   # journal en français
-    n.alert(codes.ORT_7052, "mesure de la station", key="k", station="x", code_recu="ORT-5024", titre="t")
-    assert sent[-1][2].startswith("mesure de la station")
+    n.alert(codes.ORT_3012, "USB Audio Device introuvable")          # {detail} du message : rempli, pas remplacé
+    assert sent[-1][2].startswith("Radio sound card missing: USB Audio Device introuvable")
     assert Notifier(lang="it").lang == "fr"                            # langue absente du catalogue : français
     _, problems = cfgmod.build({"rig": {"model": 1}, "supervisor": {"notify_lang": "it"}})
     assert any("notify_lang" in p for p in problems)

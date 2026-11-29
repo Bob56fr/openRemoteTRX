@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-11-29"
+version = "0.308.0"
+type = "correctif"
+postes = ["*"]
+fr = "Alertes du téléphone de la passerelle et des modules (carte son, alimentation du poste, réseau, visiteurs, SELCALL, diffusion, modules) traduites, avec le nom lisible du module et le bon menu ; alertes SDR jamais envoyées gardées au journal."
+en = "Phone alerts from the gateway and the modules (sound card, rig power, network, visitors, SELCALL, broadcast, modules) translated, with the readable module name and the right menu; SDR alerts that were never sent kept in the log."
+de = "Telefonalarme des Gateways und der Module (Soundkarte, Stromversorgung des Funkgeräts, Netz, Besucher, SELCALL, Übertragung, Module) übersetzt, mit lesbarem Modulnamen und dem richtigen Menü; nie gesendete SDR-Alarme bleiben im Protokoll."
+es = "Alertas del teléfono de la pasarela y de los módulos (tarjeta de sonido, alimentación del equipo, red, visitantes, SELCALL, difusión, módulos) traducidas, con el nombre legible del módulo y el menú correcto; las alertas SDR nunca enviadas quedan en el registro."
+
+[[change]]
+date = "2026-11-29"
 version = "0.307.0"
 type = "correctif"
 postes = ["*"]

@@ -23,6 +23,7 @@ from pathlib import Path
 
 from ..errors import codes
 from ..errors.emit import emit_event
+from ..i18n.text import Text
 from ..logsetup import setup_logging
 from ..procutil import pid_alive
 from .rigctl import RigctlProbe
@@ -110,20 +111,25 @@ def force_rx(probe: RigctlProbe, *, retry_s: float = RX_RETRY_S, sleep=time.slee
 
 def stop_rigctld(state_dir: str | Path) -> str:
     """Arrête le rigctld noté par la station, seulement si le processus est toujours CE programme-là."""
+    return _stop(state_dir)[0]
+
+
+def _stop(state_dir: str | Path) -> tuple[str, str]:
+    """(texte du journal, avec le numéro du processus ; issue pour l'alerte, sans numéro : étape 419)."""
     try:
         data = json.loads((Path(state_dir) / RIGCTLD_PID_FILE).read_text(encoding="utf-8"))
         pid, exe = int(data["pid"]), str(data.get("exe") or "")
     except (OSError, ValueError, KeyError, TypeError):
-        return "aucun rigctld noté par la station"
+        return "aucun rigctld noté par la station", "none"
     if not pid_alive(pid):
-        return f"rigctld {pid} déjà arrêté"
+        return f"rigctld {pid} déjà arrêté", "gone"
     if not same_image(process_image(pid), exe):
-        return f"processus {pid} n'est plus rigctld : laissé"
+        return f"processus {pid} n'est plus rigctld : laissé", "other"
     try:
         os.kill(pid, signal.SIGTERM)               # Windows : TerminateProcess
     except OSError as exc:
-        return f"rigctld {pid} impossible à arrêter ({exc})"
-    return f"rigctld {pid} arrêté"
+        return f"rigctld {pid} impossible à arrêter ({exc})", "failed"
+    return f"rigctld {pid} arrêté", "stopped"
 
 
 def run(parent: int, host: str, port: int, state_dir: str | Path, *, notify=None,
@@ -132,15 +138,15 @@ def run(parent: int, host: str, port: int, state_dir: str | Path, *, notify=None
     wait_for_exit(parent)
     probe = probe or RigctlProbe(host, port)
     before, rx = force_rx(probe, retry_s=retry_s)
-    detail = stop_rigctld(state_dir)
-    avant = "inconnu" if before is None else ("émission" if before else "réception")
+    detail, outcome = _stop(state_dir)
+    avant = Text("station.guard.ptt." + ("unknown" if before is None else ("tx" if before else "rx")))
     if rx:
         emit_event(codes.ORT_8027, logger=log, ptt_avant=avant, rigctld=detail)
     else:
         emit_event(codes.ORT_8028, logger=log, ptt_avant=avant, rigctld=detail)
     if notify is not None:
-        try:
-            notify(codes.ORT_8027 if rx else codes.ORT_8028, ptt_avant=avant, rigctld=detail)
+        try:       # alerte : issue traduite, sans le numéro du processus (le journal le garde)
+            notify(codes.ORT_8027 if rx else codes.ORT_8028, ptt_avant=avant, rigctld=Text(f"station.guard.rigctld.{outcome}"))
         except Exception:                          # noqa: BLE001 - une alerte ratée ne change rien au poste
             pass
     return 0 if rx else 1

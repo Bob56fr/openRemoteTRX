@@ -33,6 +33,7 @@ from . import API_VERSION, DEFAULT_BUS_HOST
 from .manifest import Manifest, api_compatible
 
 from ..errors.emit import emit_event
+from ..i18n.text import Text
 log = logging.getLogger("trx.launcher")
 
 BELOW_NORMAL_PRIORITY_CLASS = 0x00004000    # Windows
@@ -156,7 +157,8 @@ class ModuleLauncher:
         if not self.run_as or self.run_as == "root" or not self._user_exists(self.run_as):
             mp.state = DISABLED
             self._notify(mp, f"le superviseur est root et le compte « {self.run_as or '?'} » "
-                             "est introuvable : module non lancé (jamais en root)", codes.ORT_6516)
+                             "est introuvable : module non lancé (jamais en root)", codes.ORT_6516,
+                         compte=self.run_as or "?", cause=Text("station.module_account_missing"))
             return None
         try:
             import pwd
@@ -164,7 +166,8 @@ class ModuleLauncher:
             groups = os.getgrouplist(self.run_as, info.pw_gid)   # ex. video pour une caméra USB
         except (ImportError, KeyError, OSError) as exc:
             mp.state = DISABLED
-            self._notify(mp, f"compte « {self.run_as} » inutilisable ({exc}) : module non lancé", codes.ORT_6516)
+            self._notify(mp, f"compte « {self.run_as} » inutilisable ({exc}) : module non lancé", codes.ORT_6516,
+                         compte=self.run_as, cause=str(exc))
             return None
         return {"user": info.pw_uid, "group": info.pw_gid, "extra_groups": groups,
                 "_home": info.pw_dir}
@@ -286,7 +289,7 @@ class ModuleLauncher:
                 mp.next_start = now + mp.delay_s
                 mp.state = WAITING
                 self._notify(mp, f"arrêt inattendu (code {code}), "
-                                 f"relance dans {mp.delay_s:.0f} s", codes.ORT_6517, code_sortie=code,
+                                 f"relance dans {mp.delay_s:.0f} s", codes.ORT_6517, code_sortie=exit_label(code),
                              delai_s=round(mp.delay_s))
             elif mp.state == WAITING and now >= mp.next_start:
                 if not self._spawn(mp) and mp.state == WAITING:
@@ -305,9 +308,16 @@ class ModuleLauncher:
         emit_event(code, logger=log, **{"module": mp.name, "detail": message, **contexte})
         if self.notify:
             try:
-                self.notify(mp.name, mp.state, message, code)
+                self.notify(mp.name, mp.state, message, code, **contexte)
             except Exception:
                 emit_event(codes.ORT_8013, logger=log, trace=True, detail=f"module {mp.name} : notification impossible")
+
+
+def exit_label(code: int):
+    """Fin d'un module dite à l'opérateur : « code 1 », « tué (signal 9) » (code négatif sous Linux)."""
+    if isinstance(code, int) and code < 0:
+        return Text("station.module_exit.signal", n=-code)
+    return Text("station.module_exit.code", n=code)
 
 
 def generate_systemd_unit(m: Manifest, *, python: str, workdir: Path,
