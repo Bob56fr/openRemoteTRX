@@ -23,7 +23,7 @@ import socket
 import time
 from pathlib import Path
 
-from ..errors import codes
+from ..errors import codes, emit
 from ..errors.emit import emit_event
 from ..logsetup import ASSIST_FLAG
 from ..presence import pow as pw
@@ -524,9 +524,9 @@ class Engine:
                 if isinstance(event, dict):
                     self.store.keep(peer, "ev", event, now)
                     if event.get("gravite") == "critique" and isinstance(event.get("code"), str):
+                        titre, texte, page = received_texts(event)
                         self._alert(codes.ORT_7052, f"{peer}:{event['code']}", station=_label(link, peer),
-                                    code_recu=event["code"][:16], titre=str(event.get("titre") or "")[:120],
-                                    texte_recu=event_text(event)[:300] or "-")
+                                    code_recu=event["code"][:16], titre=titre, texte_recu=texte, page=page)
             link["events"] = int(link.get("events", 0)) + len(events)
         elif kind == "an":
             link["answer"] = {**content, "at": int(now)}
@@ -721,6 +721,56 @@ def default_known_words() -> dict[str, str]:
     except Exception:
         pass
     return words
+
+
+class _Rerendered(str):
+    """Titre ou message d'un code reçu, refait par NOTRE catalogue dans la langue de l'alerte (étape 419c) avec les
+    variables envoyées par la station suivie ; valeur (str) = le français."""
+
+    def __new__(cls, code: str, part: int, contexte: dict) -> "_Rerendered":
+        obj = super().__new__(cls, emit.render(code, "fr", **contexte)[part])
+        obj.code, obj.part, obj.contexte = code, part, contexte
+        return obj
+
+    def render(self, lang: str) -> str:
+        return emit.render(self.code, lang, **self.contexte)[self.part][:400]
+
+
+RECEIVED_MAX_VARS = 20
+ERRORS_PAGE = "https://bob56fr.github.io/openRemoteTRX/erreurs/"    # code inconnu de notre catalogue
+_RESERVED = {"code", "logger", "prefixe", "trace", "key", "lang"}
+
+
+def received_context(event: dict) -> dict | None:
+    """Variables d'un événement reçu (données d'une autre station) : noms simples, valeurs scalaires courtes."""
+    ctx = event.get("contexte")
+    if not isinstance(ctx, dict):
+        return None
+    out: dict = {}
+    for k, v in list(ctx.items())[:RECEIVED_MAX_VARS]:
+        if not isinstance(k, str) or not re.fullmatch(r"[a-z_][a-z0-9_]{0,31}", k) or k in _RESERVED:
+            continue
+        if isinstance(v, bool) or v is None:
+            continue
+        if isinstance(v, (int, float)):
+            out[k] = v
+        elif isinstance(v, str):
+            out[k] = v[:200]
+    return out
+
+
+def received_texts(event: dict) -> tuple:
+    """(titre, texte, page) d'un événement grave reçu pour l'alerte ORT-7052 : code connu de notre catalogue avec ses
+    variables = textes refaits dans la langue de l'alerte et lien vers la page du code ; sinon (ancienne station,
+    code inconnu) les textes reçus tels quels."""
+    code = str(event.get("code") or "")[:16]
+    entry, ctx = emit.entry(code), received_context(event)
+    page = entry.get("doc") if entry and entry.get("doc") else ERRORS_PAGE
+    if entry is not None and ctx is not None:
+        return _Rerendered(code, 0, ctx), _Rerendered(code, 1, ctx), page
+    if entry is not None:
+        return _Rerendered(code, 0, {}), event_text(event)[:300] or "-", page
+    return str(event.get("titre") or "")[:120], event_text(event)[:300] or "-", page
 
 
 def event_text(content: dict) -> str:

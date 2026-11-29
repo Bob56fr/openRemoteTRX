@@ -333,3 +333,21 @@ def test_the_aided_station_writes_and_clears_the_assistance_deadline(pair):
     assert flag.exists()
     run(aided.end(helper.me))
     assert not flag.exists()                                               # fin de liaison : effacé tout de suite
+
+
+def test_critical_event_is_rendered_again_in_the_helper_language_with_the_code_page(pair):
+    """Étape 419c : la station qui aide refait titre et message du code reçu par SON catalogue, dans la langue de
+    ses alertes, avec les variables envoyées ; lien vers la page du code ; ancienne station : textes reçus."""
+    from trxstation.errors import emit
+    helper, aided, clock, relay, notifier, reports = pair
+    cycle(clock, aided, helper)
+    journal(aided, code="ORT-5024", gravite="critique", titre="TOT absolu dépassé",
+            contexte={"duree_s": 136, "tot_abs_s": 135, "code": "x", "Mauvais-Nom": "y", "objet": {"a": 1}})
+    cycle(clock, aided, helper, step=1)
+    (code, ctx), = notifier.sent
+    assert code == "ORT-7052" and ctx["page"].endswith("/erreurs/ORT-5024/")
+    en_title, en_text = emit.render("ORT-5024", "en", duree_s=136, tot_abs_s=135)
+    assert ctx["titre"].render("en") == en_title and ctx["texte_recu"].render("en") == en_text
+    assert set(ctx["texte_recu"].contexte) == {"duree_s", "tot_abs_s"}          # variables reçues filtrées
+    title, text, page = eng_mod.received_texts({"code": "ORT-9999", "titre": "t", "message": "ORT-9999 m"})
+    assert (title, text) == ("t", "m") and page == eng_mod.ERRORS_PAGE

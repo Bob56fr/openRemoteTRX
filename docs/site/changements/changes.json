@@ -2,6 +2,18 @@
  "schema": 1,
  "change": [
   {
+   "date": "2026-11-30",
+   "version": "0.309.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Monitoring entre stations : un événement grave d'une station suivie arrive au téléphone dans la langue de la station qui aide, avec le lien vers la page du code reçu.",
+   "en": "Monitoring between stations: a serious event at a followed station reaches the phone in the language of the helping station, with the link to the page of the received code.",
+   "de": "Überwachung zwischen Stationen: ein schweres Ereignis einer beobachteten Station kommt in der Sprache der helfenden Station aufs Telefon, mit dem Link zur Seite des empfangenen Codes.",
+   "es": "Monitorización entre estaciones: un evento grave de una estación seguida llega al teléfono en el idioma de la estación que ayuda, con el enlace a la página del código recibido."
+  },
+  {
    "date": "2026-11-29",
    "version": "0.308.0",
    "type": "correctif",
