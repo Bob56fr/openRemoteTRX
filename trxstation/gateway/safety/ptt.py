@@ -27,7 +27,7 @@ Principes (voir CLAUDE.md, « Règles de sécurité d'émission ») :
     N fois, puis retour en RX ; battements, TOT et surveillance du poste restent actifs, toute coupure l'interrompt.
   * Le retour en RX est insistant : on réessaie jusqu'à confirmation par relecture.
     L'état n'affiche RX qu'une fois le retour confirmé. Si cela échoue au-delà du
-    délai, un défaut `unkey_failed` est verrouillé (effacement manuel, côté Pi) et le
+    délai, un défaut `unkey_failed` est verrouillé, PENDANT une émission seulement (effacé seul après fault_clear_s de réception relue, étape 418), et le
     superviseur autonome prend le relais.
 """
 from __future__ import annotations
@@ -83,6 +83,7 @@ class PttLimits:
     rekey_cooldown_s: float = 1.0      # anti-rebond RX->TX (relais, double appui)
     unkey_retry_s: float = 0.2
     unkey_deadline_s: float = 5.0      # au-delà : défaut verrouillé + alerte
+    fault_clear_s: float = 30.0        # défaut verrouillé effacé après ce temps de réception relue sur le poste
     require_ptt_readback: bool = True  # exiger un état PTT relisible pour émettre
 
     def __post_init__(self) -> None:
@@ -146,6 +147,7 @@ class PttController:
         self._warning = False
         self._last_cut_reason = ""
         self._fault = ""
+        self.alert: Callable[..., object] | None = None   # alerte ntfy (Notifier.alert de la passerelle, étape 418)
         self._starting = True               # tant que le RX de démarrage n'est pas confirmé
         self._closing = False
         self._listeners: list[Callable[[PttSnapshot], None]] = []
@@ -255,6 +257,37 @@ class PttController:
             for task in (self._watch_task, self._cut_task, *self._tasks):
                 if task is not None and not task.done():
                     task.cancel()
+
+    def _report(self, code: str, **contexte) -> None:
+        """Journal ET alerte ntfy (Notifier.alert journalise aussi : une seule ligne) ; sans alerte branchée (tests),
+        le journal seul. Le message vient du catalogue, dans la langue du téléphone."""
+        if self.alert is not None:
+            try:
+                self.alert(code, **contexte)
+                return
+            except Exception:                    # noqa: BLE001 : une alerte ratée ne change rien à la sécurité
+                pass
+        emit_event(code, logger=log, **contexte)
+
+    async def _fault_watch(self) -> None:
+        """Défaut verrouillé : effacé quand le poste est RELU en réception (liaison en place, PTT lu à 0, aucune coupure en
+        cours) pendant `fault_clear_s` de suite. Le danger (émission qui résiste) a alors disparu ; avant l'étape 418,
+        rien n'effaçait le défaut et l'émission restait refusée jusqu'au redémarrage de la station."""
+        since: float | None = None
+        while self._fault and not self._closing:
+            st = self.link.state
+            calm = (self._state is PttState.RX and not self._cut_running() and st.connected and st.ptt is False)
+            now = time.monotonic()
+            if not calm:
+                since = None
+            elif since is None:
+                since = now
+            elif now - since >= self.limits.fault_clear_s:
+                fault, self._fault = self._fault, ""
+                self._report(codes.ORT_5042, duree_s=round(self.limits.fault_clear_s))
+                self._emit("fault_cleared")
+                return
+            await asyncio.sleep(min(1.0, self.limits.fault_clear_s / 10))
 
     def clear_fault(self) -> None:
         """Efface un défaut verrouillé. Action de l'opérateur, À NE PAS exposer au smartphone."""
@@ -876,6 +909,10 @@ class PttController:
 
     async def _do_cut(self, reason: str, latch_fault: bool) -> None:
         was_active = self._state is not PttState.RX
+        # Verrou du défaut : seulement si une émission est EN JEU (celle de la station, ou le poste relu en émission au
+        # micro). En réception (poste débranché : carte son perdue, STOP), un « T 0 » qui ne passe pas n'est pas une
+        # émission qui résiste : on réessaie sans verrouiller (étape 418 : défaut fantôme après un câble USB retiré).
+        latch_fault = latch_fault and (was_active or self.link.state.ptt is True)
         deadline = time.monotonic() + self.limits.unkey_deadline_s
         faulted = False
         while not self._closing:
@@ -904,8 +941,9 @@ class PttController:
                 faulted = True
                 if latch_fault:
                     self._fault = "unkey_failed"
-                    emit_event(codes.ORT_5020, logger=log, delai_s=self.limits.unkey_deadline_s)
+                    self._report(codes.ORT_5020, delai_s=self.limits.unkey_deadline_s)
                     self._emit("fault")
+                    self._spawn(self._fault_watch())
             await asyncio.sleep(self.limits.unkey_retry_s)
         else:
             return

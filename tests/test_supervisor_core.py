@@ -569,6 +569,7 @@ def test_rig_switched_off_is_awaited_never_escalated_to_safe_mode(tmp_path):
     # passerelle muette : relancée seule (étape 304), jamais rigctld, l'USB, le redémarrage ni le mode sûr
     assert set(w.calls) <= {"kill_gateway", "restart_gateway"} and w.store.safe_mode() is None
     assert "rig_absent" in w.alerts and codes.ORT_8008 not in w.alerts and codes.ORT_2015 in w.codes
+    assert codes.ORT_2005 not in w.codes          # rigctld forcément muet sans le port : pas d'alerte en double (étape 418)
     w.port_present, w.gateway_up = True, True                       # poste rallumé : rigctld relancé par la reprise normale
     w.run(30)
     assert "restart_rigctld" in w.calls and w.store.safe_mode() is None

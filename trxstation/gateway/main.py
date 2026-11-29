@@ -86,9 +86,13 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
     beeps = BeepStore(Path(cfg.supervisor.state_dir) / "beeps.json")   # roger bip, bip de liaison perdue (téléphone)
     tail = TailPlayer(pipeline.tx_sink, beeps, gain_db=cfg.audio.tx_gain_db)   # bips et trame SELCALL entendus aussi des visiteurs
     ctrl = PttController(link, cfg, audio_gate=pipeline.gate.set_open, tail=tail)
+    ctrl.alert = Notifier(cfg.supervisor.notify_url, lang=cfg.supervisor.notify_lang,   # ORT-5020 / 5042 (étape 418)
+                          record=ntfy_record(cfg, "passerelle")).alert
     if card is not None:
         ctrl.audio_ready = lambda: card.available                     # carte absente : émission refusée
-        card.on_lost = lambda: asyncio.get_running_loop().create_task(ctrl.force_rx("audio_lost"))
+        # carte perdue PENDANT une émission seulement (en réception, rien à couper : étape 418)
+        card.on_lost = lambda: (asyncio.get_running_loop().create_task(ctrl.force_rx("audio_lost"))
+                                if ctrl.snapshot().state != "RX" else None)
     pipeline.gate.owner_provider = lambda: ctrl.snapshot().owner     # seul le propriétaire de l'émission est entendu
     pipeline.selcall = _start_selcall(cfg, pipeline, ctrl, link)        # [selcall] enabled = false : rien
     breizh_link = _start_breizh(cfg, pipeline, config_path)              # [breizh] enabled = false : rien

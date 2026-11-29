@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-11-29",
+   "version": "0.306.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Câble USB du poste retiré puis remis en réception : plus de faux défaut « unkey_failed » qui bloquait l'émission jusqu'au redémarrage ; un vrai défaut s'efface seul après 30 s de réception relue, avec une alerte.",
+   "en": "Rig USB cable removed then plugged back in receive: no more false “unkey_failed” fault blocking transmission until a restart; a real fault clears itself after 30 s of receive read back, with an alert.",
+   "de": "USB-Kabel des Funkgeräts auf Empfang abgezogen und wieder eingesteckt: kein falscher Fehler „unkey_failed“ mehr, der das Senden bis zum Neustart sperrte; ein echter Fehler löscht sich nach 30 s gelesenem Empfang selbst, mit Alarm.",
+   "es": "Cable USB del equipo retirado y vuelto a conectar en recepción: ya no hay falso fallo «unkey_failed» que bloqueaba la emisión hasta reiniciar; un fallo real se borra solo tras 30 s de recepción leída, con una alerta."
+  },
+  {
+   "date": "2026-11-29",
    "version": "0.305.0",
    "type": "nouveaute",
    "postes": [

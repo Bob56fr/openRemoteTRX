@@ -321,6 +321,55 @@ def test_persistent_unkey_failure_latches_fault_and_never_reports_rx():
     run(scenario)
 
 
+def test_a_cut_asked_in_receive_never_latches_a_fault_when_the_rig_is_unreachable():
+    """Étape 418 : câble USB du poste retiré en réception (carte son perdue, STOP) : « T 0 » ne passe pas, mais aucune
+    émission n'est en jeu : pas de défaut verrouillé ; le poste revenu, émission de nouveau possible."""
+    async def scenario(fake):
+        async with station(fake) as (ctrl, link, gate):
+            alerts = []
+            ctrl.alert = lambda code, **k: alerts.append(code)
+            fake.errors["T"] = -9
+            await ctrl.force_rx("audio_lost")
+            await asyncio.sleep(0.8)                         # au-delà de unkey_deadline_s (0,5 s)
+            assert ctrl.snapshot().fault == "" and alerts == []
+            del fake.errors["T"]
+            await until(lambda: state_is(ctrl, "RX") and not ctrl._cut_running(), 3)
+            assert (await ctrl.toggle("phone")).state == "TX"
+    run(scenario)
+
+
+def test_a_cut_in_receive_still_latches_when_the_rig_is_read_transmitting_at_the_microphone():
+    async def scenario(fake):
+        async with station(fake) as (ctrl, link, gate):
+            fake.ptt = 1                                     # émission au micro du poste
+            await until(lambda: link.state.ptt is True, 3)
+            fake.errors["T"] = -9
+            await ctrl.force_rx("stop")
+            assert ctrl.snapshot().fault == "unkey_failed"
+            del fake.errors["T"]
+    run(scenario)
+
+
+def test_a_latched_fault_alerts_then_clears_itself_once_the_rig_reads_receive_long_enough():
+    async def scenario(fake):
+        async with station(fake, limits=fast_limits(fault_clear_s=0.4)) as (ctrl, link, gate):
+            alerts = []
+            ctrl.alert = lambda code, **k: alerts.append(code)
+            await ctrl.toggle("phone")
+            fake.errors["T"] = -9
+            await ctrl.toggle("car")
+            assert ctrl.snapshot().fault == "unkey_failed" and alerts == ["ORT-5020"]
+            await asyncio.sleep(0.6)                         # toujours en émission : jamais effacé
+            assert ctrl.snapshot().fault == "unkey_failed"
+            del fake.errors["T"]
+            await until(lambda: state_is(ctrl, "RX"), 3)
+            assert await refusal(ctrl.toggle("phone")) == "fault_latched"    # pas encore 0,4 s de réception relue
+            await until(lambda: ctrl.snapshot().fault == "", 3)
+            assert alerts == ["ORT-5020", "ORT-5042"] and fake.ptt == 0
+            assert (await ctrl.toggle("phone")).state == "TX"
+    run(scenario)
+
+
 def test_rig_that_ignores_unkey_is_detected_by_readback():
     async def scenario(fake):
         async with station(fake) as (ctrl, link, gate):

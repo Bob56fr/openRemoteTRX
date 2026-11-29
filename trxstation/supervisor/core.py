@@ -297,10 +297,12 @@ class Supervisor:
                 problems.append(Problem("rig_off_unexpected", "poste éteint au shack, coupure de courant ou poste muet",
                                         None, False))
 
+        # Poste absent sans émission connue : une seule alerte (ORT-2015) ; rigctld ne peut forcément pas répondre sans le
+        # port du poste, son alerte (ORT-2005) faisait double emploi toutes les 10 min (étape 418).
         if self._tx_since is None and any(p.name == "usb_missing" for p in problems):
             problems = [Problem("rig_absent", f"poste éteint ou débranché ({self.cfg.rig.port} absent) : la station "
                                 "attend son retour, sans relancer", None, False)] + \
-                       [replace(p, level=None) for p in problems if p.name != "usb_missing"]
+                       [replace(p, level=None) for p in problems if p.name not in ("usb_missing", "rigctld_down")]
 
         temperature = self.read_temp()
         hot = temperature is not None and (temperature >= s.temp_alert_c or (

@@ -7923,6 +7923,45 @@ ORT-5041:
     - Time-Out Timer (Icom) o TX TIME OUT TIMER (Yaesu) en OFF en el menú del equipo
     preconisation: 'Ajusta el TOT en el menú del equipo (3 min recomendado; Icom: MENU > SET > Function > Time-Out Timer
       (CI-V)). La estación solo lo lee, nunca lo cambia y no impide transmitir.'
+ORT-5042:
+  gravite: info
+  titre: Défaut PTT effacé, émission de nouveau possible
+  message: 'Le défaut « retour en réception impossible » (ORT-5020) est effacé : le poste est relu en réception depuis
+    {duree_s} s. L''émission à distance est de nouveau permise.'
+  causes:
+  - Le poste a fini par revenir en réception après un défaut ORT-5020 (liaison CAT revenue, poste rebranché ou coupé
+    au shack)
+  preconisation: Chercher pourquoi le retour en réception avait échoué (journal, menu 6.2) avant de réémettre.
+  action_auto: aucune
+  ntfy_defaut: true
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5042/
+  depuis_version: 0.306.0
+  en:
+    titre: PTT fault cleared, transmission possible again
+    message: 'The “cannot return to receive” fault (ORT-5020) is cleared: the rig has been read back in receive for
+      {duree_s} s. Remote transmission is allowed again.'
+    causes:
+    - The rig finally returned to receive after an ORT-5020 fault (CAT link back, rig plugged back in or switched off
+      at the shack)
+    preconisation: Find out why the return to receive had failed (log, menu 6.2) before transmitting again.
+  de:
+    titre: PTT-Fehler gelöscht, Senden wieder möglich
+    message: 'Der Fehler „Rückkehr auf Empfang unmöglich“ (ORT-5020) ist gelöscht: Das Funkgerät wird seit {duree_s} s
+      auf Empfang gelesen. Senden aus der Ferne ist wieder erlaubt.'
+    causes:
+    - Das Funkgerät ist nach einem Fehler ORT-5020 schließlich auf Empfang zurückgekehrt (CAT-Verbindung zurück,
+      Funkgerät wieder angeschlossen oder im Shack ausgeschaltet)
+    preconisation: Klären Sie, warum die Rückkehr auf Empfang gescheitert war (Protokoll, Menü 6.2), bevor Sie erneut senden.
+  es:
+    titre: Fallo de PTT borrado, emisión posible de nuevo
+    message: 'El fallo «vuelta a recepción imposible» (ORT-5020) está borrado: el equipo se lee en recepción desde hace
+      {duree_s} s. La emisión a distancia vuelve a estar permitida.'
+    causes:
+    - El equipo acabó volviendo a recepción tras un fallo ORT-5020 (enlace CAT recuperado, equipo reconectado o
+      apagado en el cuarto de radio)
+    preconisation: Averigua por qué había fallado la vuelta a recepción (registro, menú 6.2) antes de volver a emitir.
+
 ORT-5101:
   gravite: erreur
   titre: 'Émission refusée : défaut verrouillé'
