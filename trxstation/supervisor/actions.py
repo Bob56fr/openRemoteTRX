@@ -31,5 +31,5 @@ class SystemActions:
     def reset_usb(self) -> None: self.backend.reset_usb()
     def reboot(self) -> None: self.backend.reboot()
 
-    def notify(self, code: str, detail: str = "", key: str = "") -> None:
-        self.notifier.alert(code, detail, key=key)
+    def notify(self, code: str, detail: str = "", key: str = "", **fields) -> None:
+        self.notifier.alert(code, detail, key=key, **fields)

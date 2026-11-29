@@ -112,7 +112,18 @@ def render(code: str, lang: str = "fr", **contexte: Any) -> tuple[str, str]:
     if e is None:
         return UNKNOWN_TITLE[lang], f"{code} {contexte}" if contexte else code
     texts = e if lang == "fr" else e.get(lang) or e.get("en", e)
-    return texts["titre"], _format(texts["message"], contexte)
+    return texts["titre"], _format(texts["message"], localized(contexte, lang))
+
+
+def localized(contexte: dict[str, Any], lang: str) -> dict[str, Any]:
+    """Variables rendues dans `lang` : une valeur qui a une méthode `render(lang)` (i18n.text.Text, libellés du
+    superviseur) est traduite ; les autres (mesures, noms propres) restent telles quelles."""
+    return {k: v.render(lang) if callable(getattr(v, "render", None)) else v for k, v in contexte.items()}
+
+
+def format_text(template: str, lang: str, **contexte: Any) -> str:
+    """Gabarit quelconque du catalogue (marche à suivre) rempli comme le message."""
+    return _format(template, localized(contexte, lang))
 
 
 def add_sink(sink: Callable[[ErrorEvent], None]) -> None:

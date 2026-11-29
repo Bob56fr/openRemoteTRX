@@ -227,7 +227,7 @@ class CatLink:
             self._lost_since = None                         # la liaison a tenu entre-temps : nouvelle panne
         if self._lost_since is None:
             self._lost_since, self._lost_said_at, self._lost_tries = now, now, 1
-            emit_event(codes.ORT_2005, logger=log, detail=detail)
+            emit_event(codes.ORT_2005, logger=log, cause=detail)
             return
         self._lost_tries += 1
         log.debug("liaison rigctld toujours perdue (%d essais) : %s", self._lost_tries, detail)
@@ -235,7 +235,7 @@ class CatLink:
             self._lost_said_at = now
             minutes = round((now - self._lost_since) / 60)
             emit_event(codes.ORT_2005, logger=log,
-                       detail=f"{detail} ; toujours perdue depuis {minutes} min, {self._lost_tries} essais")
+                       cause=f"{detail} ; toujours perdue depuis {minutes} min, {self._lost_tries} essais")
 
     async def _disable_cache(self) -> None:
         """Cache de rigctld coupé (étape 176) : sinon, après « T 0 », la relecture du PTT renvoie pendant 0,5 à 1 s la

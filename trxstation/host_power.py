@@ -102,7 +102,7 @@ class HostPower:
             return 1
         if self.windows:                                 # filet : l'arrêt aura lieu même si ce programme est tué
             self.run_(system_command(self.action, True, WINDOWS_SAFETY_S))
-        rig = "non demandé"
+        rig = "laissé allumé (extinction non demandée)"
         if cfg is not None:
             state_dir = Path(cfg.supervisor.state_dir)
             try:

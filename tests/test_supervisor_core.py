@@ -40,6 +40,7 @@ class World:
         self.calls: list[str] = []
         self.alerts: list[str] = []
         self.codes: list[str] = []
+        self.messages: list[str] = []
         self.alive: list[str] = []                # battements « Station en service » (sans sonnerie)
         self.store = StateStore(tmp_path)
         self.sup = self.make_supervisor()
@@ -110,11 +111,15 @@ class World:
     def reboot(self):
         self._record("reboot")
 
-    def notify(self, code, detail="", key=""):
-        # Alerte par code du catalogue : on note le sujet (nom du problème, niveau de reprise) ou le code.
+    def notify(self, code, detail="", key="", **fields):
+        # Alerte par code du catalogue : on note le sujet (nom du problème, niveau de reprise) ou le code, et le message
+        # TEL QU'IL PART (catalogue rempli par ses variables, étape 419 : `detail` n'est plus envoyé).
+        from trxstation.errors import emit
+        assert not detail, f"{code} : un détail technique ne part plus vers le téléphone"
         self.codes.append(code)
+        self.messages.append(emit.render(code, **fields)[1])
         if code == codes.ORT_8012:
-            self.alive.append(detail)
+            self.alive.append(self.messages[-1])
         else:
             self.alerts.append(key or code)
 
@@ -654,7 +659,10 @@ def test_alerts_are_not_repeated_and_recovery_is_announced(tmp_path):
     w.run(2)
     w.freeze_gateway()
     w.run(100)
-    assert w.alerts.count("gateway_silent") == 1
+    # une seule alerte pour la passerelle muette : celle de sa relance, qui dit la cause (étape 419)
+    assert "gateway_silent" not in w.alerts and w.alerts.count("restart_gateway") == 1
+    relance = w.messages[w.codes.index(codes.ORT_8001)]
+    assert "Passerelle muette" in relance and "gateway_silent" not in relance
     w.gateway_up, w.frozen = True, False
     w.run(5)
     assert codes.ORT_8011 in w.alerts
@@ -692,8 +700,8 @@ def test_alive_message_after_grace_then_every_period(tmp_path):
     w.run(1)
     assert len(w.alive) == 1 and w.alerts == []
     text = w.alive[0]
-    assert "passerelle : en marche" in text and "en réception, 14.200 MHz" in text
-    assert "mise en sécurité : non" in text and "problèmes : aucun" in text and "1 h" in text
+    assert "passerelle en marche" in text and "en réception, 14.200 MHz" in text
+    assert "mise en sécurité non" in text and "problèmes aucun" in text and "1 h" in text
     w.run(3590, dt=5)
     assert len(w.alive) == 1
     w.run(15, dt=5)
@@ -722,7 +730,7 @@ def test_alive_message_tells_safe_mode_and_rigctld_down(tmp_path):
     w.rig = RigProbe(False, error="connexion refusée")
     w.run(1)
     assert len(w.alive) == 1
-    assert "mise en sécurité : essai" in w.alive[0] and "rigctld injoignable" in w.alive[0]
+    assert "mise en sécurité essai" in w.alive[0] and "injoignable (service Hamlib)" in w.alive[0]
 
 
 def test_alive_message_never_acts(tmp_path):
@@ -792,12 +800,12 @@ def test_disk_full_and_throttled_pi_alert_with_details(tmp_path):
     from trxstation.supervisor.core import HostReading
     details = []
     w = _host_world(tmp_path)
-    w.notify = lambda code, detail="", key="": details.append((key, detail)) if code != codes.ORT_8012 else None
+    w.notify = lambda code, detail="", key="", **f: details.append((key, f)) if code != codes.ORT_8012 else None
     w.host = HostReading(mem_pct=20.0, disks={"/var/lib/trx-remote": 97.0, "/": 40.0}, throttled="sous-tension")
     w.run(100, dt=1)
     text = dict(details)
-    assert "/var/lib/trx-remote à 97 %" in text["disk_high"] and "/ à" not in text["disk_high"]
-    assert "sous-tension" in text["pi_throttled"]
+    assert text["disk_high"]["disques"] == "/var/lib/trx-remote 97 %"
+    assert "sous-tension" in text["pi_throttled"]["etat"]
     assert w.calls == []
 
 

@@ -20,7 +20,8 @@ ORT-1001:
   - Journaux ou enregistrements accumulés
   - Anciennes versions installées
   - Sonde réseau (state_dir/netprobe) non purgée
-  preconisation: Purger journaux et enregistrements, retirer les anciennes versions, vérifier la rétention.
+  preconisation: Faire de la place sur ce disque (anciens enregistrements, journaux) ; le rapport de dépannage (menu 6.3)
+    montre l'occupation.
   action_auto: aucune
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -35,7 +36,7 @@ ORT-1001:
     - Accumulated logs or recordings
     - Old installed versions
     - Network probe data (state_dir/netprobe) not purged
-    preconisation: Purge logs and recordings, remove old versions, check retention.
+    preconisation: Free up space on this disk (old recordings, logs); the troubleshooting report (menu 6.3) shows the usage.
   de:
     titre: Festplatte fast voll
     message: 'Festplatte fast voll: {disques} (Schwelle {seuil} %).'
@@ -43,7 +44,8 @@ ORT-1001:
     - Angesammelte Protokolle oder Aufnahmen
     - Alte installierte Versionen
     - Daten der Netzwerksonde (state_dir/netprobe) nicht bereinigt
-    preconisation: Bereinigen Sie Protokolle und Aufnahmen, entfernen Sie alte Versionen und prüfen Sie die Aufbewahrungsdauer.
+    preconisation: Schaffen Sie Platz auf dieser Platte (alte Aufnahmen, Protokolle); der Fehlerbericht (Menü 6.3) zeigt
+      die Belegung.
   es:
     titre: Disco casi lleno
     message: 'Disco casi lleno: {disques} (umbral {seuil} %).'
@@ -51,7 +53,8 @@ ORT-1001:
     - Registros o grabaciones acumulados
     - Versiones antiguas instaladas
     - Sonda de red (state_dir/netprobe) no purgada
-    preconisation: Purga registros y grabaciones, retira las versiones antiguas y comprueba la retención.
+    preconisation: Libera espacio en este disco (grabaciones antiguas, registros); el informe de diagnóstico (menú 6.3)
+      muestra la ocupación.
 
 ORT-1002:
   gravite: avertissement
@@ -99,7 +102,7 @@ ORT-1002:
 ORT-1003:
   gravite: avertissement
   titre: Raspberry Pi ralenti
-  message: 'Raspberry Pi ralenti en ce moment : {etat} (alimentation ? refroidissement ?).'
+  message: 'Raspberry Pi ralenti en ce moment : {etat}.'
   causes:
   - Sous-tension (alimentation trop faible, câble USB-C trop fin)
   - Limite de température atteinte
@@ -114,7 +117,7 @@ ORT-1003:
   depuis_version: 0.123.0
   en:
     titre: Raspberry Pi throttled
-    message: 'Raspberry Pi throttled right now: {etat} (power supply? cooling?).'
+    message: 'Raspberry Pi slowed down right now: {etat}.'
     causes:
     - Under-voltage (weak power supply, thin USB-C cable)
     - Temperature limit reached
@@ -122,7 +125,7 @@ ORT-1003:
     preconisation: Use the official Pi power supply and adequate cooling.
   de:
     titre: Raspberry Pi gedrosselt
-    message: 'Raspberry Pi derzeit gedrosselt: {etat} (Stromversorgung? Kühlung?).'
+    message: 'Raspberry Pi gerade gedrosselt: {etat}.'
     causes:
     - Unterspannung (zu schwaches Netzteil, zu dünnes USB-C-Kabel)
     - Temperaturgrenze erreicht
@@ -130,7 +133,7 @@ ORT-1003:
     preconisation: Verwenden Sie das offizielle Netzteil des Pi und eine ausreichende Kühlung.
   es:
     titre: Raspberry Pi ralentizada
-    message: 'Raspberry Pi ralentizada en este momento: {etat} (¿alimentación? ¿refrigeración?).'
+    message: 'Raspberry Pi ralentizada ahora mismo: {etat}.'
     causes:
     - Subtensión (alimentación demasiado débil, cable USB-C demasiado fino)
     - Límite de temperatura alcanzado
@@ -390,14 +393,15 @@ ORT-1009:
 
 ORT-1010:
   gravite: avertissement
-  titre: Température du processeur élevée
-  message: Processeur de la station à {temp_c} °C (seuil {seuil_c} °C).
+  titre: Processeur de l'ordinateur trop chaud
+  message: Processeur de l'ordinateur de la station à {temp_c} °C depuis {duree_s} s (seuil {seuil_c} °C). {resume}
   causes:
   - Ventilation insuffisante ou boîtier fermé
   - Charge élevée (visiteurs, spectre, modules, FreeDV)
   - Pâte thermique ou ventilateur défaillant
   - Programme étranger à la station sur la même machine
-  preconisation: "Vérifier la ventilation et la charge des modules. L'alerte nomme le capteur le plus chaud et les programmes les plus actifs ; l'historique (un relevé toutes les 10 s) est dans chauffe.jsonl, joint au rapport du menu 6.3."
+  preconisation: Vérifier la ventilation de l'ordinateur et sa charge. L'historique (un relevé toutes les 10 s) est joint
+    au rapport de dépannage (menu 6.3).
   action_auto: aucune
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -406,32 +410,35 @@ ORT-1010:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1010/
   depuis_version: 0.123.0
   en:
-    titre: CPU temperature high
-    message: Station CPU at {temp_c} °C (threshold {seuil_c} °C).
+    titre: Computer processor too hot
+    message: Station computer processor at {temp_c} °C for {duree_s} s (threshold {seuil_c} °C). {resume}
     causes:
     - Poor ventilation or closed case
     - High load (listeners, spectrum, modules, FreeDV)
     - Failing thermal paste or fan
     - A program unrelated to the station on the same machine
-    preconisation: "Check ventilation and module load. The alert names the hottest sensor and the busiest programs; the history (one reading every 10 s) is in chauffe.jsonl, attached to the report of menu 6.3."
+    preconisation: Check the computer's ventilation and load. The history (one reading every 10 s) is attached to the troubleshooting
+      report (menu 6.3).
   de:
-    titre: Prozessortemperatur hoch
-    message: Prozessor der Station bei {temp_c} °C (Schwelle {seuil_c} °C).
+    titre: Prozessor des Rechners zu heiß
+    message: Prozessor des Stationsrechners seit {duree_s} s bei {temp_c} °C (Schwelle {seuil_c} °C). {resume}
     causes:
     - Unzureichende Belüftung oder geschlossenes Gehäuse
     - Hohe Last (Besucher, Spektrum, Module, FreeDV)
     - Wärmeleitpaste oder Lüfter defekt
     - Ein stationsfremdes Programm auf demselben Rechner
-    preconisation: "Prüfen Sie die Belüftung und die Last der Module. Die Warnung nennt den heißesten Sensor und die aktivsten Programme; der Verlauf (ein Messwert alle 10 s) steht in chauffe.jsonl, das dem Bericht von Menü 6.3 beiliegt."
+    preconisation: Prüfen Sie Lüftung und Last des Rechners. Der Verlauf (eine Messung alle 10 s) liegt dem Fehlerbericht
+      bei (Menü 6.3).
   es:
-    titre: Temperatura del procesador elevada
-    message: Procesador de la estación a {temp_c} °C (umbral {seuil_c} °C).
+    titre: Procesador del ordenador demasiado caliente
+    message: Procesador del ordenador de la estación a {temp_c} °C desde hace {duree_s} s (umbral {seuil_c} °C). {resume}
     causes:
     - Ventilación insuficiente o caja cerrada
     - Carga elevada (visitantes, espectro, módulos, FreeDV)
     - Pasta térmica o ventilador defectuosos
     - Un programa ajeno a la estación en la misma máquina
-    preconisation: "Comprueba la ventilación y la carga de los módulos. La alerta indica el sensor más caliente y los programas más activos; el historial (una lectura cada 10 s) está en chauffe.jsonl, adjunto al informe del menú 6.3."
+    preconisation: Comprueba la ventilación del ordenador y su carga. El historial (una lectura cada 10 s) va adjunto al
+      informe de diagnóstico (menú 6.3).
 
 ORT-1011:
   gravite: erreur
@@ -1196,14 +1203,15 @@ ORT-1511:
 
 ORT-2001:
   gravite: critique
-  titre: Port série du poste introuvable
-  message: '{port} absent : poste éteint ou débranché.'
+  titre: Poste disparu de l'USB pendant une émission
+  message: 'Le poste a disparu de l''USB ({port}) pendant une émission : ordre de retour en réception (T 0) envoyé, reprise
+    automatique en cours.'
   causes:
   - Poste éteint
   - Câble USB débranché ou câble de charge seule
   - Pilote série (CP210x, FTDI) absent
   - Nom du port changé (préférer /dev/serial/by-id)
-  preconisation: Allumer le poste, vérifier le câble USB et le pilote, puis relancer le diagnostic (menu 1).
+  preconisation: Contrôler le poste sur place ; vérifier le câble USB, puis lancer le diagnostic (menu 6.1).
   action_auto: aucune
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -1212,33 +1220,35 @@ ORT-2001:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2001/
   depuis_version: 0.123.0
   en:
-    titre: Radio serial port not found
-    message: '{port} missing: radio off or unplugged.'
+    titre: Rig gone from USB during a transmission
+    message: 'The rig disappeared from USB ({port}) during a transmission: return-to-receive command (T 0) sent, automatic
+      recovery under way.'
     causes:
     - Radio switched off
     - USB cable unplugged, or charge-only cable
     - Serial driver (CP210x, FTDI) missing
     - Port name changed (prefer /dev/serial/by-id)
-    preconisation: Switch the radio on, check the USB cable and driver, then rerun the diagnostic (menu 1).
+    preconisation: Check the rig on site; check the USB cable, then run the diagnostic (menu 6.1).
   de:
-    titre: Serieller Port des Transceivers nicht gefunden
-    message: '{port} fehlt: Transceiver ausgeschaltet oder nicht angeschlossen.'
+    titre: Funkgerät während einer Sendung vom USB verschwunden
+    message: 'Das Funkgerät ist während einer Sendung vom USB verschwunden ({port}): Befehl zum Zurückschalten auf Empfang
+      (T 0) gesendet, automatische Wiederherstellung läuft.'
     causes:
     - Transceiver ausgeschaltet
     - USB-Kabel abgezogen oder reines Ladekabel
     - Seriell-Treiber (CP210x, FTDI) fehlt
     - Portname geändert (besser /dev/serial/by-id verwenden)
-    preconisation: Schalten Sie den Transceiver ein, prüfen Sie USB-Kabel und Treiber und starten Sie die Diagnose erneut
-      (Menü 1).
+    preconisation: Prüfen Sie das Funkgerät vor Ort und das USB-Kabel, dann starten Sie die Diagnose (Menü 6.1).
   es:
-    titre: Puerto serie del equipo no encontrado
-    message: '{port} ausente: equipo apagado o desconectado.'
+    titre: Equipo desaparecido del USB durante una emisión
+    message: 'El equipo desapareció del USB ({port}) durante una emisión: orden de vuelta a recepción (T 0) enviada, recuperación
+      automática en curso.'
     causes:
     - Equipo apagado
     - Cable USB desconectado o cable solo de carga
     - Controlador serie (CP210x, FTDI) ausente
     - Nombre del puerto cambiado (preferir /dev/serial/by-id)
-    preconisation: Enciende el equipo, comprueba el cable USB y el controlador, y vuelve a lanzar el diagnóstico (menú 1).
+    preconisation: Revisa el equipo en el sitio y el cable USB, luego lanza el diagnóstico (menú 6.1).
 
 ORT-2002:
   gravite: erreur
@@ -1370,14 +1380,14 @@ ORT-2004:
 
 ORT-2005:
   gravite: erreur
-  titre: rigctld injoignable
-  message: 'Connexion à rigctld impossible ({detail}) : la station ne voit plus le poste.'
+  titre: Service Hamlib (rigctld) injoignable
+  message: 'Le service Hamlib (rigctld) ne répond plus ({cause}) : la station ne pilote plus le poste.'
   causes:
   - Service rigctld arrêté ou en cours de redémarrage
   - rigctld planté après une perte du port série
   - Port [network] rigctld_port différent de celui de rigctld
-  preconisation: La passerelle réessaie seule (0,5 s à 5 s). Si cela dure, le superviseur relance rigctld ; sinon
-    vérifier le service rigctld et ses journaux.
+  preconisation: 'La station le relance seule. Si l''alerte revient : poste allumé ? câble USB branché ? Diagnostic : menu
+    6.1.'
   action_auto: nouvel_essai
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -1386,32 +1396,32 @@ ORT-2005:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2005/
   depuis_version: 0.123.0
   en:
-    titre: rigctld unreachable
-    message: 'Cannot connect to rigctld ({detail}): the station no longer sees the rig.'
+    titre: Hamlib service (rigctld) unreachable
+    message: 'The Hamlib service (rigctld) no longer answers ({cause}): the station no longer controls the rig.'
     causes:
     - rigctld service stopped or restarting
     - rigctld crashed after the serial port was lost
     - '[network] rigctld_port differs from rigctld''s port'
-    preconisation: The gateway retries on its own (0.5 s to 5 s). If it persists the supervisor restarts rigctld;
-      otherwise check the rigctld service and its logs.
+    preconisation: 'The station restarts it by itself. If the alert comes back: rig switched on? USB cable plugged in? Diagnostic:
+      menu 6.1.'
   de:
-    titre: rigctld nicht erreichbar
-    message: 'Verbindung zu rigctld nicht möglich ({detail}): Die Station sieht den Transceiver nicht mehr.'
+    titre: Hamlib-Dienst (rigctld) nicht erreichbar
+    message: 'Der Hamlib-Dienst (rigctld) antwortet nicht mehr ({cause}): die Station steuert das Funkgerät nicht mehr.'
     causes:
     - Dienst rigctld gestoppt oder wird neu gestartet
     - rigctld nach Verlust des seriellen Ports abgestürzt
     - Port [network] rigctld_port weicht von dem von rigctld ab
-    preconisation: Das Gateway versucht es selbst erneut (0,5 s bis 5 s). Wenn es andauert, startet der Supervisor rigctld
-      neu; sonst prüfen Sie den Dienst rigctld und seine Protokolle.
+    preconisation: 'Die Station startet ihn selbst neu. Kommt der Alarm wieder: Funkgerät an? USB-Kabel eingesteckt? Diagnose:
+      Menü 6.1.'
   es:
-    titre: rigctld inalcanzable
-    message: 'Imposible conectar con rigctld ({detail}): la estación ya no ve el equipo.'
+    titre: Servicio Hamlib (rigctld) inaccesible
+    message: 'El servicio Hamlib (rigctld) ya no responde ({cause}): la estación ya no controla el equipo.'
     causes:
     - Servicio rigctld detenido o reiniciándose
     - rigctld caído tras una pérdida del puerto serie
     - Puerto [network] rigctld_port distinto del de rigctld
-    preconisation: La pasarela reintenta sola (0,5 s a 5 s). Si persiste, el supervisor reinicia rigctld; si no, comprueba
-      el servicio rigctld y sus registros.
+    preconisation: 'La estación lo reinicia sola. Si la alerta vuelve: ¿equipo encendido? ¿cable USB conectado? Diagnóstico:
+      menú 6.1.'
 
 ORT-2006:
   gravite: avertissement
@@ -1790,7 +1800,7 @@ ORT-2015:
   - Poste éteint
   - Câble USB débranché
   - Numéro de port changé (Windows) ou nom by-id changé
-  preconisation: Allumer le poste ou rebrancher le câble ; si le port a changé, relancer trx-setup.
+  preconisation: 'Allumer le poste ou rebrancher le câble ; si le poste a changé de prise USB : menu 2.5.'
   action_auto: aucune
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -1805,17 +1815,17 @@ ORT-2015:
     - Rig switched off
     - USB cable unplugged
     - Port number changed (Windows) or by-id name changed
-    preconisation: Power the rig on or plug the cable back; if the port changed, run trx-setup again.
+    preconisation: 'Switch the rig on or plug the cable back in; if the rig moved to another USB socket: menu 2.5.'
   de:
     titre: Transceiver ausgeschaltet oder nicht angeschlossen
-    message: 'Transceiver ausgeschaltet oder nicht angeschlossen ({port} fehlt): Die Station wartet auf seine Rückkehr, ohne
-      neu zu starten.'
+    message: 'Transceiver ausgeschaltet oder nicht angeschlossen ({port} fehlt): Die Station wartet auf seine Rückkehr,
+      ohne neu zu starten.'
     causes:
     - Transceiver ausgeschaltet
     - USB-Kabel abgezogen
     - Portnummer geändert (Windows) oder by-id-Name geändert
-    preconisation: Schalten Sie den Transceiver ein oder stecken Sie das Kabel wieder an; wenn sich der Port geändert hat,
-      starten Sie trx-setup erneut.
+    preconisation: 'Schalten Sie das Funkgerät ein oder stecken Sie das Kabel wieder ein; steckt es an einer anderen USB-Buchse:
+      Menü 2.5.'
   es:
     titre: Equipo apagado o desconectado
     message: 'Equipo apagado o desconectado ({port} ausente): la estación espera su vuelta, sin reiniciar.'
@@ -1823,7 +1833,7 @@ ORT-2015:
     - Equipo apagado
     - Cable USB desconectado
     - Número de puerto cambiado (Windows) o nombre by-id cambiado
-    preconisation: Enciende el equipo o vuelve a conectar el cable; si el puerto ha cambiado, vuelve a lanzar trx-setup.
+    preconisation: 'Enciende el equipo o vuelve a conectar el cable; si el equipo cambió de toma USB: menú 2.5.'
 
 ORT-2016:
   gravite: avertissement
@@ -3489,13 +3499,14 @@ ORT-2803:
 ORT-2804:
   gravite: avertissement
   titre: Poste éteint sans commande de la station
-  message: 'Poste lu éteint alors que la station ne l''a pas éteint : {detail}.'
+  message: 'Poste lu éteint alors que la station ne l''a pas éteint : éteint au shack, coupure de courant ou poste qui ne
+    répond plus.'
   causes:
   - Poste éteint à la main au shack
   - Coupure de courant du poste
   - Poste muet (Hamlib lit « éteint » quand un Yaesu ne répond plus)
-  preconisation: Rien à faire si le poste a été éteint exprès ; sinon vérifier son alimentation. La station attend son
-    retour sans relancer rigctld.
+  preconisation: Rien à faire si le poste a été éteint exprès ; sinon vérifier son alimentation. La station attend son retour
+    sans relancer rigctld.
   action_auto: aucune
   codes_machine:
   - rig_off_unexpected
@@ -3505,16 +3516,18 @@ ORT-2804:
   depuis_version: 0.222.0
   en:
     titre: Radio switched off without a station command
-    message: 'Radio read as switched off although the station did not switch it off: {detail}.'
+    message: 'Rig read as off although the station did not switch it off: switched off at the shack, power cut or rig no
+      longer answering.'
     causes:
     - Radio switched off by hand at the shack
     - Power cut on the radio
     - Silent radio (Hamlib reads « off » when a Yaesu stops answering)
-    preconisation: Nothing to do if the radio was switched off on purpose; otherwise check its power supply. The
-      station waits for it without restarting rigctld.
+    preconisation: Nothing to do if the radio was switched off on purpose; otherwise check its power supply. The station
+      waits for it without restarting rigctld.
   de:
     titre: Transceiver ohne Befehl der Station ausgeschaltet
-    message: 'Transceiver als ausgeschaltet gelesen, obwohl die Station ihn nicht ausgeschaltet hat: {detail}.'
+    message: 'Funkgerät als aus gelesen, obwohl die Station es nicht ausgeschaltet hat: im Shack ausgeschaltet, Stromausfall
+      oder Funkgerät antwortet nicht mehr.'
     causes:
     - Transceiver im Shack von Hand ausgeschaltet
     - Stromausfall am Transceiver
@@ -3523,13 +3536,14 @@ ORT-2804:
       Die Station wartet auf seine Rückkehr, ohne rigctld neu zu starten.
   es:
     titre: Equipo apagado sin orden de la estación
-    message: 'Equipo leído como apagado sin que la estación lo haya apagado: {detail}.'
+    message: 'Equipo leído apagado aunque la estación no lo apagó: apagado en el cuarto de radio, corte de corriente o equipo
+      que ya no responde.'
     causes:
     - Equipo apagado a mano en el cuarto de radio
     - Corte de corriente del equipo
     - Equipo mudo (Hamlib lee «apagado» cuando un Yaesu ya no responde)
-    preconisation: Nada que hacer si el equipo se ha apagado a propósito; si no, comprueba su alimentación. La estación espera
-      su vuelta sin reiniciar rigctld.
+    preconisation: Nada que hacer si el equipo se ha apagado a propósito; si no, comprueba su alimentación. La estación
+      espera su vuelta sin reiniciar rigctld.
 
 ORT-2805:
   gravite: info
@@ -6656,14 +6670,16 @@ ORT-5009:
 
 ORT-5010:
   gravite: critique
-  titre: PTT actif sans session cliente
-  message: 'Poste en émission alors que la passerelle est en {etat_passerelle} : ordre de retour en réception (T 0) envoyé par le superviseur.'
+  titre: Poste en émission sans opérateur à distance
+  message: 'Le poste émet alors qu''aucun opérateur à distance n''émet : ordre de retour en réception (T 0) envoyé par le
+    superviseur.'
   causes:
   - Émission locale (micro, pédale, VOX) avec allow_local_tx = false
   - Propriétaire de l'émission qui n'est plus connecté
   - Autre logiciel qui commande le PTT
   - Port B du spectre mal réglé
-  preconisation: Contrôler le poste immédiatement ; vérifier VOX, pédale, autres logiciels CAT et réglages USB SEND/Keying.
+  preconisation: 'Contrôler le poste immédiatement ; vérifier VOX, pédale, autres logiciels CAT et réglages USB SEND / Keying.
+    Opérateur sur place : menu 3.4.'
   action_auto: retour_rx
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -6672,33 +6688,37 @@ ORT-5010:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5010/
   depuis_version: 0.123.0
   en:
-    titre: PTT active without a client session
-    message: 'Rig transmitting while the gateway is in {etat_passerelle}: return-to-receive command (T 0) sent by the supervisor.'
+    titre: Rig transmitting without a remote operator
+    message: 'The rig is transmitting while no remote operator is: return-to-receive command (T 0) sent by the supervisor.'
     causes:
     - Local transmission (microphone, footswitch, VOX) with allow_local_tx = false
     - Transmission owner no longer connected
     - Another program keying the PTT
     - Spectrum port B misconfigured
-    preconisation: Check the rig immediately; check VOX, footswitch, other CAT software and USB SEND/Keying settings.
+    preconisation: 'Check the rig immediately; check VOX, footswitch, other CAT software and USB SEND / Keying settings.
+      Operator on site: menu 3.4.'
   de:
-    titre: PTT aktiv ohne Client-Sitzung
-    message: 'Transceiver auf Senden, während das Gateway im Zustand {etat_passerelle} ist: Befehl zum Zurückschalten auf Empfang (T 0) vom Supervisor gesendet.'
+    titre: Funkgerät sendet ohne Fernoperator
+    message: 'Das Funkgerät sendet, obwohl kein Fernoperator sendet: Befehl zum Zurückschalten auf Empfang (T 0) vom Supervisor
+      gesendet.'
     causes:
     - Lokales Senden (Mikrofon, Fußtaster, VOX) mit allow_local_tx = false
     - Inhaber des Sendens nicht mehr verbunden
     - Andere Software steuert die PTT
     - Port B des Spektrums falsch eingestellt
-    preconisation: Kontrollieren Sie den Transceiver sofort; prüfen Sie VOX, Fußtaster, andere CAT-Software und die Einstellungen
-      USB SEND/Keying.
+    preconisation: 'Prüfen Sie das Funkgerät sofort; prüfen Sie VOX, Fußtaster, andere CAT-Programme und die Einstellungen
+      USB SEND / Keying. Operator vor Ort: Menü 3.4.'
   es:
-    titre: PTT activo sin sesión de cliente
-    message: 'Equipo en transmisión mientras la pasarela está en {etat_passerelle}: orden de vuelta a recepción (T 0) enviada por el supervisor.'
+    titre: Equipo emitiendo sin operador a distancia
+    message: 'El equipo emite sin que ningún operador a distancia emita: orden de vuelta a recepción (T 0) enviada por el
+      supervisor.'
     causes:
     - Transmisión local (micrófono, pedal, VOX) con allow_local_tx = false
     - Propietario de la transmisión que ya no está conectado
     - Otro programa que controla el PTT
     - Puerto B del espectro mal ajustado
-    preconisation: Controla el equipo inmediatamente; comprueba VOX, pedal, otros programas CAT y ajustes USB SEND/Keying.
+    preconisation: 'Revisa el equipo inmediatamente; comprueba VOX, pedal, otros programas CAT y los ajustes USB SEND /
+      Keying. Operador presente: menú 3.4.'
 
 ORT-5011:
   gravite: info
@@ -7052,14 +7072,14 @@ ORT-5019:
 ORT-5020:
   gravite: critique
   titre: Retour en réception impossible
-  message: 'Le poste reste en émission malgré « PTT off » depuis {delai_s} s : défaut verrouillé, le superviseur
-    prend le relais.'
+  message: 'Le poste reste en émission malgré « PTT off » depuis {delai_s} s : défaut verrouillé, le superviseur prend le
+    relais.'
   causes:
   - Poste qui ignore la commande CAT de fin d'émission
   - rigctld bloqué ou liaison CAT coupée pendant l'émission
   - PTT tenu par un autre moyen (pédale, RTS/DTR, autre logiciel)
-  preconisation: Contrôler le poste IMMÉDIATEMENT (le couper à la main au besoin), puis vérifier la liaison CAT
-    et la méthode PTT ; effacer le défaut sur la station.
+  preconisation: Contrôler le poste IMMÉDIATEMENT (le couper à la main au besoin), puis la liaison CAT et la méthode PTT.
+    Le défaut s'efface seul après 30 s de réception relue sur le poste (ORT-5042).
   action_auto: redemarrer_passerelle
   ntfy_defaut: true
   priorite_ntfy: 5
@@ -7070,14 +7090,13 @@ ORT-5020:
   depuis_version: 0.123.0
   en:
     titre: Unable to return to receive
-    message: 'The rig is still transmitting despite "PTT off" for {delai_s} s: fault latched, the supervisor takes
-      over.'
+    message: 'The rig is still transmitting despite "PTT off" for {delai_s} s: fault latched, the supervisor takes over.'
     causes:
     - Rig ignoring the CAT unkey command
     - rigctld stuck or CAT link lost during the transmission
     - PTT held by other means (footswitch, RTS/DTR, other software)
-    preconisation: Check the rig IMMEDIATELY (switch it off by hand if needed), then check the CAT link and the
-      PTT method; clear the fault on the station.
+    preconisation: Check the rig IMMEDIATELY (switch it off by hand if needed), then the CAT link and the PTT method. The
+      fault clears itself after 30 s of receive read back from the rig (ORT-5042).
   de:
     titre: Rückkehr auf Empfang nicht möglich
     message: 'Der Transceiver bleibt trotz „PTT off“ seit {delai_s} s auf Senden: Fehler verriegelt, der Supervisor übernimmt.'
@@ -7085,8 +7104,8 @@ ORT-5020:
     - Transceiver ignoriert den CAT-Befehl zum Ende des Sendens
     - rigctld blockiert oder CAT-Verbindung während des Sendens unterbrochen
     - PTT auf anderem Weg gehalten (Fußtaster, RTS/DTR, andere Software)
-    preconisation: Kontrollieren Sie den Transceiver SOFORT (schalten Sie ihn bei Bedarf von Hand ab), prüfen Sie dann die
-      CAT-Verbindung und die PTT-Methode; löschen Sie den Fehler auf der Station.
+    preconisation: Prüfen Sie das Funkgerät SOFORT (bei Bedarf von Hand ausschalten), dann die CAT-Verbindung und die PTT-Methode.
+      Der Fehler löscht sich nach 30 s gelesenem Empfang selbst (ORT-5042).
   es:
     titre: Vuelta a recepción imposible
     message: 'El equipo sigue en transmisión pese a «PTT off» desde hace {delai_s} s: fallo bloqueado, el supervisor toma
@@ -7095,8 +7114,8 @@ ORT-5020:
     - Equipo que ignora el comando CAT de fin de transmisión
     - rigctld bloqueado o enlace CAT cortado durante la transmisión
     - PTT mantenido por otro medio (pedal, RTS/DTR, otro programa)
-    preconisation: Controla el equipo INMEDIATAMENTE (córtalo a mano si hace falta), luego comprueba el enlace CAT y el método
-      de PTT; borra el fallo en la estación.
+    preconisation: Revisa el equipo INMEDIATAMENTE (apágalo a mano si hace falta), luego el enlace CAT y el método PTT.
+      El fallo se borra solo tras 30 s de recepción leída en el equipo (ORT-5042).
 
 ORT-5021:
   gravite: avertissement
@@ -7208,13 +7227,14 @@ ORT-5023:
 ORT-5024:
   gravite: critique
   titre: 'TOT absolu dépassé : coupure par le superviseur'
-  message: 'Le poste émet depuis {duree_s} s (TOT absolu {tot_abs_s} s) : ordre de retour en réception (T 0) envoyé par le superviseur.'
+  message: 'Le poste émet depuis {duree_s} s (TOT absolu {tot_abs_s} s) : ordre de retour en réception (T 0) envoyé par
+    le superviseur.'
   causes:
   - Émission de la passerelle qui a échappé à son TOT (passerelle défaillante)
   - Émission locale au micro du poste trop longue
   - PTT bloqué sur le poste
-  preconisation: Contrôler le poste ; si l'émission venait de la passerelle, consulter ses journaux (l'échelle de
-    reprise est lancée).
+  preconisation: 'Contrôler le poste. Si l''émission ne s''arrête pas, la station relance ses services puis se met en sécurité
+    ; journal : menu 6.2.'
   action_auto: retour_rx
   ntfy_defaut: true
   priorite_ntfy: 5
@@ -7224,42 +7244,46 @@ ORT-5024:
   depuis_version: 0.123.0
   en:
     titre: 'Absolute TOT exceeded: supervisor cut'
-    message: 'The rig has been transmitting for {duree_s} s (absolute TOT {tot_abs_s} s): return-to-receive command (T 0) sent by the supervisor.'
+    message: 'The rig has been transmitting for {duree_s} s (absolute TOT {tot_abs_s} s): return-to-receive command (T 0)
+      sent by the supervisor.'
     causes:
     - Gateway transmission that escaped its TOT (gateway failure)
     - Local transmission on the rig microphone too long
     - PTT stuck on the rig
-    preconisation: Check the rig; if the transmission came from the gateway, read its logs (recovery ladder started).
+    preconisation: 'Check the rig. If the transmission does not stop, the station restarts its services then goes into safety
+      lockout; log: menu 6.2.'
   de:
     titre: 'Absoluter TOT überschritten: Abschaltung durch den Supervisor'
-    message: 'Der Transceiver sendet seit {duree_s} s (absoluter TOT {tot_abs_s} s): Befehl zum Zurückschalten auf Empfang (T 0) vom Supervisor gesendet.'
+    message: 'Der Transceiver sendet seit {duree_s} s (absoluter TOT {tot_abs_s} s): Befehl zum Zurückschalten auf Empfang
+      (T 0) vom Supervisor gesendet.'
     causes:
     - Senden des Gateways, das seinem TOT entgangen ist (Gateway fehlerhaft)
     - Zu langes lokales Senden am Mikrofon des Transceivers
     - PTT am Transceiver blockiert
-    preconisation: Kontrollieren Sie den Transceiver; wenn das Senden vom Gateway kam, sehen Sie in seine Protokolle (die
-      Wiederherstellungsstufen sind gestartet).
+    preconisation: 'Prüfen Sie das Funkgerät. Hört die Sendung nicht auf, startet die Station ihre Dienste neu und geht
+      dann in die Sicherheitsabschaltung; Protokoll: Menü 6.2.'
   es:
     titre: 'TOT absoluto superado: corte por el supervisor'
-    message: 'El equipo transmite desde hace {duree_s} s (TOT absoluto {tot_abs_s} s): orden de vuelta a recepción (T 0) enviada por el supervisor.'
+    message: 'El equipo transmite desde hace {duree_s} s (TOT absoluto {tot_abs_s} s): orden de vuelta a recepción (T 0)
+      enviada por el supervisor.'
     causes:
     - Transmisión de la pasarela que ha escapado a su TOT (pasarela defectuosa)
     - Transmisión local con el micrófono del equipo demasiado larga
     - PTT bloqueado en el equipo
-    preconisation: Controla el equipo; si la transmisión venía de la pasarela, consulta sus registros (se lanza la escala
-      de recuperación).
+    preconisation: 'Revisa el equipo. Si la emisión no se detiene, la estación reinicia sus servicios y luego pasa a bloqueo
+      de seguridad; registro: menú 6.2.'
 
 ORT-5025:
   gravite: critique
   titre: Passerelle muette pendant une émission
-  message: 'Le poste émet et la passerelle ne publie plus son état depuis {age_s} s : ordre de retour en réception (T 0) envoyé, passerelle
-    relancée.'
+  message: 'Le poste émet et la passerelle ne publie plus son état depuis {age_s} s : ordre de retour en réception (T 0)
+    envoyé, passerelle relancée.'
   causes:
   - Passerelle gelée ou plantée pendant une émission
   - 'Disque plein : fichier d''état non écrit'
   - Machine surchargée
-  preconisation: Consulter les journaux de la passerelle (blocage, py-spy dump) ; vérifier l'espace disque et la
-    charge.
+  preconisation: Contrôler le poste ; journal de la station (menu 6.2), puis rapport de dépannage (menu 6.3) à joindre à
+    un ticket.
   action_auto: redemarrer_passerelle
   ntfy_defaut: true
   priorite_ntfy: 5
@@ -7269,41 +7293,45 @@ ORT-5025:
   depuis_version: 0.123.0
   en:
     titre: Gateway silent during transmission
-    message: 'The rig is transmitting and the gateway has not published its state for {age_s} s: return-to-receive command (T 0) sent, gateway
-      restarted.'
+    message: 'The rig is transmitting and the gateway has not published its state for {age_s} s: return-to-receive command
+      (T 0) sent, gateway restarted.'
     causes:
     - Gateway frozen or crashed during a transmission
     - 'Disk full: status file not written'
     - Machine overloaded
-    preconisation: Read the gateway logs (hang, py-spy dump); check disk space and load.
+    preconisation: Check the rig; station log (menu 6.2), then the troubleshooting report (menu 6.3) to attach to a ticket.
   de:
     titre: Gateway stumm während eines Sendens
-    message: 'Der Transceiver sendet und das Gateway veröffentlicht seit {age_s} s keinen Status mehr: Befehl zum Zurückschalten auf Empfang (T 0) gesendet, Gateway
-      neu gestartet.'
+    message: 'Der Transceiver sendet und das Gateway veröffentlicht seit {age_s} s keinen Status mehr: Befehl zum Zurückschalten
+      auf Empfang (T 0) gesendet, Gateway neu gestartet.'
     causes:
     - Gateway während eines Sendens eingefroren oder abgestürzt
     - 'Festplatte voll: Statusdatei nicht geschrieben'
     - Rechner überlastet
-    preconisation: Sehen Sie in die Protokolle des Gateways (Blockade, py-spy dump); prüfen Sie Speicherplatz und Last.
+    preconisation: Prüfen Sie das Funkgerät; Protokoll der Station (Menü 6.2), dann Fehlerbericht (Menü 6.3) an ein Ticket
+      anhängen.
   es:
     titre: Pasarela muda durante una transmisión
-    message: 'El equipo transmite y la pasarela ya no publica su estado desde hace {age_s} s: orden de vuelta a recepción (T 0) enviada, pasarela reiniciada.'
+    message: 'El equipo transmite y la pasarela ya no publica su estado desde hace {age_s} s: orden de vuelta a recepción
+      (T 0) enviada, pasarela reiniciada.'
     causes:
     - Pasarela congelada o caída durante una transmisión
     - 'Disco lleno: archivo de estado no escrito'
     - Máquina sobrecargada
-    preconisation: Consulta los registros de la pasarela (bloqueo, py-spy dump); comprueba el espacio en disco y la carga.
+    preconisation: Revisa el equipo; registro de la estación (menú 6.2) y luego el informe de diagnóstico (menú 6.3) para
+      adjuntar a un ticket.
 
 ORT-5026:
   gravite: critique
-  titre: rigctld injoignable pendant une émission
-  message: 'rigctld ne répond plus depuis {delai_s} s alors que le poste émettait ({detail}) : ordre de retour en réception (T 0) tenté, rigctld
-    relancé.'
+  titre: Service Hamlib (rigctld) injoignable pendant une émission
+  message: 'Le service Hamlib (rigctld) ne répond plus depuis {delai_s} s alors que le poste émettait ({cause}) : ordre
+    de retour en réception (T 0) tenté, service relancé.'
   causes:
   - rigctld planté ou bloqué
   - Retour HF sur le câble USB pendant l'émission
   - Câble USB débranché
-  preconisation: Contrôler le poste immédiatement ; vérifier le câble USB (ferrites), puis les journaux de rigctld.
+  preconisation: 'Contrôler le poste immédiatement : est-il revenu en réception ? Puis vérifier le câble USB (ferrites)
+    et le journal (menu 6.2).'
   action_auto: redemarrer_rigctld
   ntfy_defaut: true
   priorite_ntfy: 5
@@ -7312,32 +7340,35 @@ ORT-5026:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5026/
   depuis_version: 0.123.0
   en:
-    titre: rigctld unreachable during transmission
-    message: 'rigctld has not answered for {delai_s} s while the rig was transmitting ({detail}): return-to-receive command (T 0) attempted,
-      rigctld restarted.'
+    titre: Hamlib service (rigctld) unreachable during a transmission
+    message: 'The Hamlib service (rigctld) has not answered for {delai_s} s while the rig was transmitting ({cause}): return-to-receive
+      command (T 0) tried, service restarted.'
     causes:
     - rigctld crashed or stuck
     - RF feedback on the USB cable during transmit
     - USB cable unplugged
-    preconisation: Check the rig immediately; check the USB cable (ferrites), then the rigctld logs.
+    preconisation: 'Check the rig immediately: is it back on receive? Then check the USB cable (ferrites) and the log (menu
+      6.2).'
   de:
-    titre: rigctld während eines Sendens nicht erreichbar
-    message: 'rigctld antwortet seit {delai_s} s nicht mehr, während der Transceiver sendete ({detail}): Befehl zum Zurückschalten auf Empfang (T 0) versucht, rigctld
-      neu gestartet.'
+    titre: Hamlib-Dienst (rigctld) während einer Sendung nicht erreichbar
+    message: 'Der Hamlib-Dienst (rigctld) antwortet seit {delai_s} s nicht mehr, während das Funkgerät sendete ({cause}):
+      Befehl zum Zurückschalten auf Empfang (T 0) versucht, Dienst neu gestartet.'
     causes:
     - rigctld abgestürzt oder blockiert
     - HF-Rückwirkung auf das USB-Kabel während des Sendens
     - USB-Kabel abgezogen
-    preconisation: Kontrollieren Sie den Transceiver sofort; prüfen Sie das USB-Kabel (Ferrite), dann die Protokolle von rigctld.
+    preconisation: 'Prüfen Sie das Funkgerät sofort: ist es wieder auf Empfang? Dann USB-Kabel (Ferrite) und Protokoll (Menü
+      6.2) prüfen.'
   es:
-    titre: rigctld inalcanzable durante una transmisión
-    message: 'rigctld ya no responde desde hace {delai_s} s mientras el equipo transmitía ({detail}): orden de vuelta a recepción (T 0) intentada, rigctld
-      reiniciado.'
+    titre: Servicio Hamlib (rigctld) inaccesible durante una emisión
+    message: 'El servicio Hamlib (rigctld) no responde desde hace {delai_s} s mientras el equipo emitía ({cause}): orden
+      de vuelta a recepción (T 0) intentada, servicio reiniciado.'
     causes:
     - rigctld caído o bloqueado
     - Retorno de RF en el cable USB durante la transmisión
     - Cable USB desconectado
-    preconisation: Controla el equipo inmediatamente; comprueba el cable USB (ferritas) y luego los registros de rigctld.
+    preconisation: 'Revisa el equipo inmediatamente: ¿ha vuelto a recepción? Luego comprueba el cable USB (ferritas) y el
+      registro (menú 6.2).'
 
 ORT-5027:
   gravite: critique
@@ -7512,13 +7543,14 @@ ORT-5031:
 
 ORT-5032:
   gravite: avertissement
-  titre: 'Émission locale longue, opérateur présent'
-  message: 'Le poste émet depuis le micro depuis {duree_s} s ; opérateur présent (action sur le poste) : coupure à
-    {limite_s} s.'
+  titre: Émission locale longue, opérateur présent
+  message: 'Le poste émet depuis le micro depuis {duree_s} s ; opérateur présent (action sur le poste) : coupure à {limite_s}
+    s.'
   causes:
   - Opérateur sur place qui parle longtemps au micro du poste
   - Micro coincé juste après une action sur le poste
-  preconisation: 'Si personne n''est au poste : vérifier le micro et la pédale ; sinon rien à faire.'
+  preconisation: 'Si personne n''est au poste : vérifier le micro et la pédale ; sinon rien à faire. Réglages de l''opérateur
+    sur place : menu 3.4.'
   action_auto: aucune
   ntfy_defaut: true
   priorite_ntfy: 4
@@ -7527,13 +7559,14 @@ ORT-5032:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5032/
   depuis_version: 0.157.0
   en:
-    titre: 'Long local transmission, operator present'
-    message: 'The rig has been transmitting from its microphone for {duree_s} s; operator present (action on the
-      rig): cut at {limite_s} s.'
+    titre: Long local transmission, operator present
+    message: 'The rig has been transmitting from its microphone for {duree_s} s; operator present (action on the rig): cut
+      at {limite_s} s.'
     causes:
     - On-site operator talking for a long time on the rig microphone
     - Microphone stuck right after an action on the rig
-    preconisation: 'If nobody is at the rig: check the microphone and the footswitch; otherwise nothing to do.'
+    preconisation: 'If nobody is at the rig: check the microphone and the footswitch; otherwise nothing to do. Operator-on-site
+      settings: menu 3.4.'
   de:
     titre: Langes lokales Senden, Operator anwesend
     message: 'Der Transceiver sendet seit {duree_s} s über das Mikrofon; Operator anwesend (Bedienung am Transceiver): Abschaltung
@@ -7541,7 +7574,8 @@ ORT-5032:
     causes:
     - Operator vor Ort spricht lange ins Mikrofon des Transceivers
     - Mikrofon direkt nach einer Bedienung am Transceiver hängen geblieben
-    preconisation: 'Wenn niemand am Transceiver ist: Prüfen Sie Mikrofon und Fußtaster; sonst nichts zu tun.'
+    preconisation: 'Ist niemand am Funkgerät: Mikrofon und Fußtaster prüfen; sonst nichts zu tun. Einstellungen für den
+      Operator vor Ort: Menü 3.4.'
   es:
     titre: Transmisión local larga, operador presente
     message: 'El equipo transmite desde el micrófono desde hace {duree_s} s; operador presente (acción en el equipo): corte
@@ -7549,7 +7583,8 @@ ORT-5032:
     causes:
     - Operador local que habla mucho tiempo al micrófono del equipo
     - Micrófono atascado justo después de una acción en el equipo
-    preconisation: 'Si no hay nadie en el equipo: comprueba el micrófono y el pedal; si no, nada que hacer.'
+    preconisation: 'Si no hay nadie en el equipo: comprueba el micrófono y el pedal; si no, nada que hacer. Ajustes del
+      operador presente: menú 3.4.'
 
 ORT-5033:
   gravite: critique
@@ -14471,13 +14506,14 @@ ORT-7061:
 
 ORT-8001:
   gravite: erreur
-  titre: Redémarrage d'un processus par le superviseur
-  message: 'Reprise niveau {niveau} ({action}) : {problemes}.'
+  titre: Relance automatique par le superviseur
+  message: '{action}. Cause : {problemes}.'
   causes:
   - Passerelle muette, gelée ou incapable de couper
   - rigctld injoignable
   - 'Processus arrêté (mode géré) : {processus} s''est arrêté avec le code {code}'
-  preconisation: Consulter le journal du processus concerné (passerelle ou rigctld).
+  preconisation: 'Rien à faire si l''alerte ne revient pas. Sinon : diagnostic (menu 6.1) et journal de la station (menu
+    6.2).'
   action_auto: redemarrer_passerelle
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -14487,29 +14523,32 @@ ORT-8001:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-8001/
   depuis_version: 0.123.0
   en:
-    titre: Process restarted by the supervisor
-    message: 'Recovery level {niveau} ({action}): {problemes}.'
+    titre: Automatic restart by the supervisor
+    message: '{action}. Cause: {problemes}.'
     causes:
     - Gateway silent, frozen or unable to unkey
     - rigctld unreachable
     - 'Process stopped (managed mode): {processus} exited with code {code}'
-    preconisation: Read the log of the process concerned (gateway or rigctld).
+    preconisation: 'Nothing to do if the alert does not come back. Otherwise: diagnostic (menu 6.1) and station log (menu
+      6.2).'
   de:
-    titre: Neustart eines Prozesses durch den Supervisor
-    message: 'Wiederherstellung Stufe {niveau} ({action}): {problemes}.'
+    titre: Automatischer Neustart durch den Supervisor
+    message: '{action}. Ursache: {problemes}.'
     causes:
     - Gateway stumm, eingefroren oder unfähig abzuschalten
     - rigctld nicht erreichbar
     - 'Prozess beendet (verwalteter Modus): {processus} wurde mit Code {code} beendet'
-    preconisation: Sehen Sie in das Protokoll des betroffenen Prozesses (Gateway oder rigctld).
+    preconisation: 'Nichts zu tun, wenn der Alarm nicht wiederkommt. Sonst: Diagnose (Menü 6.1) und Protokoll der Station
+      (Menü 6.2).'
   es:
-    titre: Reinicio de un proceso por el supervisor
-    message: 'Recuperación nivel {niveau} ({action}): {problemes}.'
+    titre: Reinicio automático por el supervisor
+    message: '{action}. Causa: {problemes}.'
     causes:
     - Pasarela muda, bloqueada o incapaz de cortar
     - rigctld inaccesible
     - 'Proceso detenido (modo gestionado): {processus} se ha detenido con el código {code}'
-    preconisation: Consulta el registro del proceso afectado (pasarela o rigctld).
+    preconisation: 'Nada que hacer si la alerta no vuelve. Si no: diagnóstico (menú 6.1) y registro de la estación (menú
+      6.2).'
 
 ORT-8002:
   gravite: erreur
@@ -14546,12 +14585,14 @@ ORT-8002:
 ORT-8003:
   gravite: erreur
   titre: Passerelle muette
-  message: 'Le fichier d''état de la passerelle est figé ou absent depuis {age_s} s : redémarrage de la passerelle.'
+  message: 'La passerelle (le programme qui relie la page et l''application au poste) ne donne plus de nouvelles depuis
+    {age_s} s : elle va être relancée.'
   causes:
   - Passerelle arrêtée, plantée ou gelée
   - Passerelle qui ne démarre pas (audio absent, configuration)
   - 'Disque plein ou droits : fichier d''état non écrit'
-  preconisation: Consulter le journal de la passerelle ; vérifier l'espace disque et les périphériques audio.
+  preconisation: 'Rien à faire si l''alerte ne revient pas. Sinon : journal de la station (menu 6.2) et rapport de dépannage
+    (menu 6.3).'
   action_auto: redemarrer_passerelle
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -14561,37 +14602,44 @@ ORT-8003:
   depuis_version: 0.123.0
   en:
     titre: Gateway silent
-    message: 'The gateway status file has been frozen or missing for {age_s} s: restarting the gateway.'
+    message: 'The gateway (the program linking the page and the app to the rig) has given no news for {age_s} s: it will
+      be restarted.'
     causes:
     - Gateway stopped, crashed or frozen
     - Gateway failing to start (audio missing, configuration)
     - 'Disk full or permissions: status file not written'
-    preconisation: Read the gateway log; check disk space and audio devices.
+    preconisation: 'Nothing to do if the alert does not come back. Otherwise: station log (menu 6.2) and troubleshooting
+      report (menu 6.3).'
   de:
     titre: Gateway stumm
-    message: 'Die Zustandsdatei des Gateways ist seit {age_s} s eingefroren oder fehlt: Neustart des Gateways.'
+    message: 'Das Gateway (das Programm, das Seite und App mit dem Funkgerät verbindet) meldet sich seit {age_s} s nicht
+      mehr: es wird neu gestartet.'
     causes:
     - Gateway gestoppt, abgestürzt oder eingefroren
     - Gateway startet nicht (Audio fehlt, Konfiguration)
     - 'Datenträger voll oder Rechte: Zustandsdatei nicht geschrieben'
-    preconisation: Sehen Sie in das Protokoll des Gateways; prüfen Sie den freien Speicherplatz und die Audiogeräte.
+    preconisation: 'Nichts zu tun, wenn der Alarm nicht wiederkommt. Sonst: Protokoll der Station (Menü 6.2) und Fehlerbericht
+      (Menü 6.3).'
   es:
     titre: Pasarela muda
-    message: 'El archivo de estado de la pasarela está congelado o ausente desde hace {age_s} s: reinicio de la pasarela.'
+    message: 'La pasarela (el programa que une la página y la aplicación con el equipo) no da noticias desde hace {age_s}
+      s: se va a reiniciar.'
     causes:
     - Pasarela detenida, caída o bloqueada
     - Pasarela que no arranca (audio ausente, configuración)
     - 'Disco lleno o permisos: archivo de estado no escrito'
-    preconisation: Consulta el registro de la pasarela; comprueba el espacio en disco y los dispositivos de audio.
+    preconisation: 'Nada que hacer si la alerta no vuelve. Si no: registro de la estación (menú 6.2) e informe de diagnóstico
+      (menú 6.3).'
 
 ORT-8004:
   gravite: erreur
   titre: Réinitialisation USB du poste
-  message: 'Reprise niveau 2 (reset_usb) : {problemes}.'
+  message: 'Le poste ne répond toujours pas ({problemes}) : réinitialisation du port USB du poste.'
   causes:
   - Port du poste disparu pendant une émission connue
   - Relances de la passerelle et de rigctld sans effet
-  preconisation: Vérifier le câble USB et le hub ; consulter les journaux.
+  preconisation: 'Vérifier le câble USB et le hub. Sous Windows, la station ne peut pas réinitialiser l''USB : débrancher
+    puis rebrancher le câble du poste.'
   action_auto: reset_usb
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -14601,25 +14649,28 @@ ORT-8004:
   depuis_version: 0.123.0
   en:
     titre: Rig USB reset
-    message: 'Recovery level 2 (reset_usb): {problemes}.'
+    message: 'The rig still does not answer ({problemes}): reset of the rig''s USB port.'
     causes:
     - Rig port vanished during a known transmission
     - Gateway and rigctld restarts had no effect
-    preconisation: Check the USB cable and hub; read the logs.
+    preconisation: 'Check the USB cable and hub. On Windows the station cannot reset USB: unplug then plug the rig cable
+      back in.'
   de:
     titre: USB-Reset des Funkgeräts
-    message: 'Wiederherstellung Stufe 2 (reset_usb): {problemes}.'
+    message: 'Das Funkgerät antwortet immer noch nicht ({problemes}): Rücksetzen des USB-Anschlusses des Funkgeräts.'
     causes:
     - Port des Funkgeräts während einer bekannten Sendung verschwunden
     - Neustarts von Gateway und rigctld ohne Wirkung
-    preconisation: Prüfen Sie USB-Kabel und Hub; sehen Sie in die Protokolle.
+    preconisation: 'Prüfen Sie USB-Kabel und Hub. Unter Windows kann die Station USB nicht zurücksetzen: Kabel des Funkgeräts
+      ab- und wieder anstecken.'
   es:
     titre: Reinicio USB del transceptor
-    message: 'Recuperación nivel 2 (reset_usb): {problemes}.'
+    message: 'El equipo sigue sin responder ({problemes}): reinicio del puerto USB del equipo.'
     causes:
     - Puerto del transceptor desaparecido durante una transmisión conocida
     - Relanzamientos de la pasarela y de rigctld sin efecto
-    preconisation: Comprueba el cable USB y el hub; consulta los registros.
+    preconisation: 'Comprueba el cable USB y el hub. En Windows la estación no puede reiniciar el USB: desconecta y vuelve
+      a conectar el cable del equipo.'
 
 ORT-8005:
   gravite: erreur
@@ -14662,12 +14713,13 @@ ORT-8005:
 
 ORT-8006:
   gravite: critique
-  titre: Redémarrage de la machine par le superviseur
-  message: 'Reprise niveau 3 (reboot) : {problemes}. Ordre de retour en réception (T 0) envoyé, redémarrage de la machine.'
+  titre: Redémarrage de l'ordinateur de la station par le superviseur
+  message: 'Le poste ne répond toujours pas ({problemes}) : ordre de retour en réception (T 0) envoyé, redémarrage de l''ordinateur
+    de la station ({n} sur {max_par_heure} permis par heure).'
   causes:
   - Relances de la passerelle, de rigctld et réinitialisation USB sans effet
-  preconisation: Après le redémarrage, consulter les journaux ; au-delà de {max_par_heure} redémarrages par heure,
-    la station est mise en sécurité.
+  preconisation: Après le redémarrage, lire le journal (menu 6.2). Au-delà de {max_par_heure} redémarrages par heure, la
+    station est mise en sécurité.
   action_auto: redemarrer_systeme
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -14676,25 +14728,28 @@ ORT-8006:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-8006/
   depuis_version: 0.123.0
   en:
-    titre: Machine reboot by the supervisor
-    message: 'Recovery level 3 (reboot): {problemes}. Return-to-receive command (T 0) sent, rebooting the machine.'
+    titre: Station computer restarted by the supervisor
+    message: 'The rig still does not answer ({problemes}): return-to-receive command (T 0) sent, restart of the station
+      computer ({n} of {max_par_heure} allowed per hour).'
     causes:
     - Gateway restart, rigctld restart and USB reset had no effect
-    preconisation: After the reboot, read the logs; beyond {max_par_heure} reboots per hour the station goes into
-      safety lockout.
+    preconisation: After the restart, read the log (menu 6.2). Beyond {max_par_heure} restarts per hour, the station goes
+      into safety lockout.
   de:
-    titre: Neustart des Rechners durch den Supervisor
-    message: 'Wiederherstellung Stufe 3 (reboot): {problemes}. Befehl zum Zurückschalten auf Empfang (T 0) gesendet, Neustart des Rechners.'
+    titre: Neustart des Stationsrechners durch den Supervisor
+    message: 'Das Funkgerät antwortet immer noch nicht ({problemes}): Befehl zum Zurückschalten auf Empfang (T 0) gesendet,
+      Neustart des Stationsrechners ({n} von {max_par_heure} pro Stunde erlaubt).'
     causes:
     - Neustarts von Gateway und rigctld sowie USB-Reset ohne Wirkung
-    preconisation: Sehen Sie nach dem Neustart in die Protokolle; bei mehr als {max_par_heure} Neustarts pro Stunde geht die
-      Station in die Sicherheitsabschaltung.
+    preconisation: Lesen Sie nach dem Neustart das Protokoll (Menü 6.2). Über {max_par_heure} Neustarts pro Stunde geht
+      die Station in die Sicherheitsabschaltung.
   es:
-    titre: Reinicio del equipo por el supervisor
-    message: 'Recuperación nivel 3 (reboot): {problemes}. Orden de vuelta a recepción (T 0) enviada, reinicio del equipo.'
+    titre: Reinicio del ordenador de la estación por el supervisor
+    message: 'El equipo sigue sin responder ({problemes}): orden de vuelta a recepción (T 0) enviada, reinicio del ordenador
+      de la estación ({n} de {max_par_heure} permitidos por hora).'
     causes:
     - Relanzamientos de la pasarela, de rigctld y reinicio USB sin efecto
-    preconisation: Tras el reinicio, consulta los registros; por encima de {max_par_heure} reinicios por hora, la estación
+    preconisation: Tras el reinicio, lee el registro (menú 6.2). Más allá de {max_par_heure} reinicios por hora, la estación
       pasa a bloqueo de seguridad.
 
 ORT-8007:
@@ -14740,8 +14795,8 @@ ORT-8008:
   - Trop de redémarrages de la machine en une heure ({n} pour {max_par_heure} permis)
   - Pannes qui persistent malgré l'échelle de reprise
   - Fichier de mise en sécurité illisible (la station reste mise en sécurité par prudence)
-  preconisation: Corriger la cause d'après les journaux, puis réactiver la station (openRemoteTRX Console menu
-    1.4 ou « trx-supervisor --clear-safe-mode »).
+  preconisation: Vérifier que le poste est allumé et son câble USB branché, lancer le diagnostic (menu 6.1) et lire le journal
+    (menu 6.2), puis réactiver la station (menu 1.4).
   action_auto: mode_sur
   ntfy_defaut: true
   priorite_ntfy: 4
@@ -14756,8 +14811,8 @@ ORT-8008:
     - Too many machine reboots within an hour ({n} for {max_par_heure} allowed)
     - Faults persisting despite the recovery ladder
     - Lockout file unreadable (the station stays locked out as a precaution)
-    preconisation: Fix the cause from the logs, then reactivate the station (openRemoteTRX Console menu 1.4 or "trx-supervisor
-      --clear-safe-mode").
+    preconisation: Check that the rig is switched on and its USB cable plugged in, run the diagnostic (menu 6.1) and read
+      the log (menu 6.2), then reactivate the station (menu 1.4).
   de:
     titre: 'Sicherheitsabschaltung der Station: Empfang, Zugang gesperrt'
     message: 'SICHERHEITSABSCHALTUNG: {raison}. Funkgerät auf Empfang, Gateway gestoppt; Eingriff erforderlich.'
@@ -14765,8 +14820,8 @@ ORT-8008:
     - Zu viele Neustarts des Rechners in einer Stunde ({n} bei {max_par_heure} erlaubten)
     - Störungen, die trotz der Wiederherstellungsstufen andauern
     - Datei der Sicherheitsabschaltung unlesbar (aus Vorsicht bleibt die Station abgeschaltet)
-    preconisation: Beheben Sie die Ursache anhand der Protokolle und nehmen Sie dann die Station wieder in Betrieb
-      (openRemoteTRX Console Menü 1.4 oder „trx-supervisor --clear-safe-mode“).
+    preconisation: Prüfen Sie, ob das Funkgerät eingeschaltet und sein USB-Kabel eingesteckt ist, starten Sie die Diagnose
+      (Menü 6.1), lesen Sie das Protokoll (Menü 6.2) und nehmen Sie dann die Station wieder in Betrieb (Menü 1.4).
   es:
     titre: 'Estación en bloqueo de seguridad: recepción, acceso cortado'
     message: 'BLOQUEO DE SEGURIDAD: {raison}. Transceptor en recepción, pasarela detenida; se requiere intervención.'
@@ -14774,8 +14829,8 @@ ORT-8008:
     - Demasiados reinicios del equipo en una hora ({n} para {max_par_heure} permitidos)
     - Averías que persisten pese a la escala de recuperación
     - Archivo de bloqueo de seguridad ilegible (la estación sigue bloqueada por prudencia)
-    preconisation: Corrige la causa según los registros y reactiva la estación (openRemoteTRX Console menú 1.4 o «trx-supervisor
-      --clear-safe-mode»).
+    preconisation: Comprueba que el equipo está encendido y su cable USB conectado, lanza el diagnóstico (menú 6.1) y lee
+      el registro (menú 6.2), luego reactiva la estación (menú 1.4).
 
 ORT-8009:
   gravite: erreur

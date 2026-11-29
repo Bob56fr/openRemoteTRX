@@ -59,6 +59,8 @@ from ..heatlog import HeatLog
 from ..status import GatewayStatus, GatewayWatch
 from .rigctl import RigProbe
 from .state import StateStore
+from .texts import Titles, disks_text, port_label, short_cause
+from ..i18n.text import Text
 
 log = logging.getLogger(__name__)
 
@@ -74,7 +76,8 @@ HOST_EVERY_S = 30.0         # mémoire, disque, ralentissement du Pi : relevés 
 HOST_SUSTAIN_S = 60.0       # seuil dépassé depuis ce délai : alerte (un pic passager n'alerte pas)
 CPU_HOT_HYSTERESIS_C = 3.0  # chauffe en cours : finie seulement sous le seuil moins cet écart (une baisse d'un instant)
 HOST_RENOTIFY_S = 3600.0    # puis une alerte par heure au plus (décision de l'utilisateur, 2026-11-09)
-HOST_PROBLEMS = ("memory_high", "disk_high", "pi_throttled", "rig_off_unexpected")   # une alerte par heure au plus
+HOST_PROBLEMS = ("memory_high", "disk_high", "pi_throttled", "rig_off_unexpected",   # une alerte par heure au plus
+                 "safe_mode", "rig_absent")      # décision de l'utilisateur du 2026-11-29 (étape 419)
 SAFE_MODE_STOP_EVERY_S = 30.0
 ACTIVE_STATES = ("KEYING", "TX", "UNKEYING")
 
@@ -87,15 +90,17 @@ class Actions(Protocol):
     def restart_rigctld(self) -> None: ...
     def reset_usb(self) -> None: ...
     def reboot(self) -> None: ...
-    def notify(self, code: str, detail: str = "", key: str = "") -> None: ...   # alerte du catalogue d'erreurs
+    def notify(self, code: str, detail: str = "", key: str = "", **fields) -> None: ...   # alerte du catalogue
 
 
 @dataclass(frozen=True)
 class Problem:
     name: str
-    detail: str = ""
+    detail: str = ""           # détail TECHNIQUE : journal seulement (jamais le message de l'alerte, étape 419)
     level: int | None = 0      # niveau de départ dans l'échelle ; None = alerte seule
     tx: bool = False           # concerne une émission en cours
+    fields: dict = field(default_factory=dict, compare=False)   # variables du catalogue (alerte traduite)
+    alert: bool = True         # False : journal seulement (une autre partie alerte déjà pour la même cause)
 
 
 @dataclass
@@ -163,6 +168,8 @@ class Supervisor:
         self._last_stop_gateway = -1e9
         self._absent_restart_at = -1e9          # dernière relance d'une passerelle muette, poste absent
         self._next_alive_at = self._started + self.sup.startup_grace_s   # premier battement après le délai de grâce
+        self._covered: set[str] = set()         # problèmes déjà dits par l'alerte de reprise de CE passage
+        self._safe_reason = None                # raison de la mise en sécurité (traduisible) tant que le processus vit
 
     @property
     def tx_active(self) -> bool:
@@ -200,6 +207,7 @@ class Supervisor:
 
         problems = self._collect(now, rig, rig_tx, gateway_fresh)
         report.problems = [p.name for p in problems]
+        self._covered = set()
         lost_tx = not rig.ok and self._tx_since is not None      # émission connue, rigctld injoignable
         if (rig_tx or lost_tx) and any(p.tx for p in problems):
             self._act(report, "force_rx", self.actions.force_rx)   # à chaque passage tant que le poste émet
@@ -235,22 +243,28 @@ class Supervisor:
             limit = max(s.tot_abs_s, s.local_tx_max_s) if present else s.tot_abs_s
             if present and s.tot_abs_s <= duration < limit:
                 problems.append(Problem("local_tx_long", f"émission locale depuis {duration:.0f} s, opérateur présent :"
-                                        f" coupure à {limit} s", None, False))
+                                        f" coupure à {limit} s", None, False,
+                                        fields={"duree_s": round(duration), "limite_s": limit}))
             if duration >= limit:
                 # Émission de la passerelle au-delà du TOT absolu : la passerelle a failli, échelle de reprise.
                 # Émission locale (micro du poste) : coupée et signalée ; l'échelle seulement si la coupure ne prend pas.
                 stuck = explained or duration >= limit + STUCK_S
                 problems.append(Problem("tot_local" if present else "tot_absolu",
-                                        f"émission depuis {duration:.0f} s", 0 if stuck else None, True))
+                                        f"émission depuis {duration:.0f} s", 0 if stuck else None, True,
+                                        fields={"duree_s": round(duration), "limite_s": limit, "tot_abs_s": s.tot_abs_s}))
             if not gateway_fresh:
                 remote = last is None or last.ptt.get("state") in ACTIVE_STATES   # inconnu = prudence : on coupe
                 if not s.allow_local_tx or remote:
-                    problems.append(Problem("gateway_silent_tx", "passerelle muette pendant l'émission", 0, True))
+                    age = self.watch.age(now)
+                    problems.append(Problem("gateway_silent_tx", "passerelle muette pendant l'émission", 0, True,
+                                            fields={"age_s": round(age) if age is not None else "?"}))
             else:
                 status = last
                 assert status is not None
                 if status.ptt.get("fault") == "unkey_failed":
-                    problems.append(Problem("gateway_cannot_unkey", "la passerelle ne parvient pas à couper", 0, True))
+                    # la passerelle envoie elle-même l'alerte ORT-5020 (étape 418) : ici, le journal seulement
+                    problems.append(Problem("gateway_cannot_unkey", "la passerelle ne parvient pas à couper", 0, True,
+                                            alert=False))
                 if self._tx_explained(status):
                     self._unexplained_since = None
                 else:
@@ -271,18 +285,22 @@ class Supervisor:
             lost = now - self._rig_fail_since
             if self._tx_since is not None:   # dernier état connu : émission, impossible de couper
                 if lost >= RIG_LOST_TX_S:    # avant : une connexion ratée, pas une panne (aucune alerte)
-                    problems.append(Problem("rigctld_down_during_tx", f"{rig.error} (depuis {lost:.1f} s)", 1, True))
+                    problems.append(Problem("rigctld_down_during_tx", f"{rig.error} (depuis {lost:.1f} s)", 1, True,
+                                            fields={"delai_s": max(1, round(lost)), "cause": short_cause(rig.error)}))
             elif lost >= s.rigctld_fail_s and not in_grace:
-                problems.append(Problem("rigctld_down", rig.error, 1, False))
+                problems.append(Problem("rigctld_down", rig.error, 1, False, fields={"cause": short_cause(rig.error)}))
         else:
             self._rig_fail_since = None
 
         if not gateway_fresh and not in_grace:
-            problems.append(Problem("gateway_silent", "fichier d'état de la passerelle figé ou absent", 0, False))
+            age = self.watch.age(now)
+            problems.append(Problem("gateway_silent", "fichier d'état de la passerelle figé ou absent", 0, False,
+                                    fields={"age_s": round(age) if age is not None else "?"}))
 
         if (self.cfg.rig.model != DUMMY_MODEL and self.cfg.rig.port
                 and not self.port_exists(self.cfg.rig.port) and not in_grace):
-            problems.append(Problem("usb_missing", self.cfg.rig.port, 2, False))
+            problems.append(Problem("usb_missing", self.cfg.rig.port, 2, False,
+                                    fields={"port": port_label(self.cfg.rig.port)}))
 
         last = self.watch.status
         if (self._tx_since is None and gateway_fresh and last is not None and last.rig.get("connected") is True
@@ -301,7 +319,8 @@ class Supervisor:
         # port du poste, son alerte (ORT-2005) faisait double emploi toutes les 10 min (étape 418).
         if self._tx_since is None and any(p.name == "usb_missing" for p in problems):
             problems = [Problem("rig_absent", f"poste éteint ou débranché ({self.cfg.rig.port} absent) : la station "
-                                "attend son retour, sans relancer", None, False)] + \
+                                "attend son retour, sans relancer", None, False,
+                                fields={"port": port_label(self.cfg.rig.port)})] + \
                        [replace(p, level=None) for p in problems if p.name not in ("usb_missing", "rigctld_down")]
 
         temperature = self.read_temp()
@@ -316,7 +335,9 @@ class Supervisor:
             detail = (f"{temperature:.0f} °C, au-dessus du seuil ({s.temp_alert_c:g} °C) depuis "
                       f"{now - self._cpu_hot_since:.0f} s")
             summary = self.heat.hot_summary() if self.heat is not None else ""
-            problems.append(Problem("cpu_hot", detail + (f" — {summary}" if summary else ""), None, False))
+            problems.append(Problem("cpu_hot", detail + (f" — {summary}" if summary else ""), None, False,
+                                    fields={"temp_c": round(temperature), "seuil_c": f"{s.temp_alert_c:g}",
+                                            "duree_s": round(now - self._cpu_hot_since), "resume": summary}))
         problems += self._host_problems(now)
         status = self.watch.status
         if gateway_fresh and status is not None and status.ptt.get("temp_alert") in ("warn", "hot"):
@@ -324,8 +345,12 @@ class Supervisor:
             hot = status.ptt.get("temp_alert") == "hot"
             temp = status.ptt.get("temp_c")
             shown = f"{temp:.0f} °C" if isinstance(temp, (int, float)) else "?"
+            sf = self.cfg.safety
             problems.append(Problem("rig_hot" if hot else "rig_warm",
-                                    f"poste à {shown}" + (" : émission à distance coupée" if hot else ""), None, False))
+                                    f"poste à {shown}" + (" : émission à distance coupée" if hot else ""), None, False,
+                                    fields={"temp_c": round(temp) if isinstance(temp, (int, float)) else "?",
+                                            "seuil_c": sf.rig_temp_cut_c if hot else sf.rig_temp_warn_c,
+                                            "reprise_c": sf.rig_temp_warn_c}))
         return problems
 
     def _heat_tick(self, now: float, hot: bool) -> None:
@@ -355,14 +380,18 @@ class Supervisor:
                 self._host = None
         h = self._host
         found: dict[str, str] = {}
+        variables: dict[str, dict] = {}
         if h is not None:
             if s.mem_alert_pct and h.mem_pct is not None and h.mem_pct >= s.mem_alert_pct:
                 found["memory_high"] = f"mémoire utilisée à {h.mem_pct:.0f} % (seuil {s.mem_alert_pct} %)"
-            full = [f"{path} à {pct:.0f} %" for path, pct in h.disks.items() if s.disk_alert_pct and pct >= s.disk_alert_pct]
+                variables["memory_high"] = {"pct": round(h.mem_pct), "seuil": s.mem_alert_pct}
+            full = disks_text(h.disks, s.disk_alert_pct)
             if full:
-                found["disk_high"] = "disque presque plein : " + ", ".join(full) + f" (seuil {s.disk_alert_pct} %)"
+                found["disk_high"] = f"disque presque plein : {full} (seuil {s.disk_alert_pct} %)"
+                variables["disk_high"] = {"disques": full, "seuil": s.disk_alert_pct}
             if h.throttled:
-                found["pi_throttled"] = f"Raspberry Pi ralenti en ce moment : {h.throttled} (alimentation ? refroidissement ?)"
+                found["pi_throttled"] = f"Raspberry Pi ralenti en ce moment : {h.throttled}"
+                variables["pi_throttled"] = {"etat": h.throttled}
         for name in list(self._host_since):
             if name not in found:
                 del self._host_since[name]
@@ -370,7 +399,7 @@ class Supervisor:
         for name, detail in found.items():
             since = self._host_since.setdefault(name, now)
             if now - since >= HOST_SUSTAIN_S:
-                problems.append(Problem(name, detail, None, False))
+                problems.append(Problem(name, detail, None, False, fields=variables.get(name, {})))
         return problems
 
     # ------------------------------------------------------------------ reprise
@@ -410,14 +439,28 @@ class Supervisor:
         if now - self._absent_restart_at < ABSENT_GATEWAY_RESTART_S:
             return
         self._absent_restart_at = now
-        self._alert(codes.ORT_8001, "reprise niveau 0 (restart_gateway) : gateway_silent, poste absent", key="restart_gateway")
+        self._alert(codes.ORT_8001, "reprise niveau 0 (restart_gateway) : gateway_silent, poste absent", key="restart_gateway",
+                    action=Text("station.sup.action.restart_gateway"), problemes=Titles(["gateway_silent", "rig_absent"]))
         self._act(report, "kill_gateway", self.actions.kill_gateway)
         self._act(report, "restart_gateway", self.actions.restart_gateway)
 
     def _run_level(self, level: int, problems: list[Problem], report: StepReport) -> None:
         name = LADDER[level]
         detail = ", ".join(p.name for p in problems)
-        self._alert(LADDER_CODES[name], f"reprise niveau {level} ({name}) : {detail}", key=name)
+        causes = [p for p in problems if not p.tx]
+        titles = Titles([p.name for p in problems])
+        if name != "reboot":
+            # UNE alerte par fait (étape 419) : la reprise dit sa cause ; l'alerte de la cause seule n'est pas renvoyée
+            # dans ce passage. Émission en jeu : l'alerte de la cause (T 0 envoyé, priorité haute) suffit, la reprise
+            # va au journal seulement.
+            fields = {"problemes": titles}
+            if name in ("restart_gateway", "restart_rigctld"):
+                fields["action"] = Text(f"station.sup.action.{name}")
+            if causes:
+                self._alert(LADDER_CODES[name], f"reprise niveau {level} ({name}) : {detail}", key=name, **fields)
+                self._covered |= {p.name for p in causes}
+            else:
+                emit_event(LADDER_CODES[name], logger=log, **fields)
         if name == "restart_gateway":
             self._act(report, "kill_gateway", self.actions.kill_gateway)
             self._act(report, "restart_gateway", self.actions.restart_gateway)
@@ -426,13 +469,17 @@ class Supervisor:
         elif name == "reset_usb":
             self._act(report, "reset_usb", self.actions.reset_usb)
         else:
-            self._reboot_or_safe_mode(report, detail)
+            self._reboot_or_safe_mode(report, detail, titles)
 
-    def _reboot_or_safe_mode(self, report: StepReport, detail: str) -> None:
+    def _reboot_or_safe_mode(self, report: StepReport, detail: str, titles: "Titles | None" = None) -> None:
         wall = self.wall()
         recent = [t for t in self.store.reboot_times() if t > wall - 3600]  # futur = récent (prudent)
-        if len(recent) >= self.sup.max_reboots_per_hour:
-            self._enter_safe_mode(report, f"{len(recent)} redémarrage(s) sans succès : {detail}")
+        titles = titles if titles is not None else Titles(detail.split(", "))
+        allowed = self.sup.max_reboots_per_hour
+        if len(recent) >= allowed:
+            reboot = (Text("station.sup.reboot_off") if allowed <= 0
+                      else Text("station.sup.reboot_quota", n=len(recent), max=allowed))
+            self._enter_safe_mode(report, Text("station.sup.safe_reason", problemes=titles, reboot=reboot))
             return
         try:
             self.store.add_reboot(wall)
@@ -443,17 +490,23 @@ class Supervisor:
             self._act(report, "stop_gateway", self.actions.stop_gateway)
             return
         self._act(report, "force_rx", self.actions.force_rx)
+        self._alert(codes.ORT_8006, f"redémarrage de la machine : {detail}", key="reboot", problemes=titles,
+                    n=len(recent) + 1, max_par_heure=allowed)
         self._act(report, "reboot", self.actions.reboot)
 
-    def _enter_safe_mode(self, report: StepReport, reason: str) -> None:
+    def _enter_safe_mode(self, report: StepReport, reason) -> None:
+        """`reason` : texte (français) gardé dans le fichier de mise en sécurité ; un `Text` est en plus traduit dans
+        l'alerte et dans ses rappels tant que le superviseur tourne."""
+        self._safe_reason = reason
         try:
-            self.store.set_safe_mode(reason)
+            self.store.set_safe_mode(str(reason))
         except OSError:
             emit_event(codes.ORT_8009, logger=log, trace=True, detail="voir la trace")
         report.safe_mode = True
         self._act(report, "force_rx", self.actions.force_rx)
         self._act(report, "stop_gateway", self.actions.stop_gateway)
-        self._alert(codes.ORT_8008, reason)
+        self._alert(codes.ORT_8008, key="safe_mode", raison=reason)
+        self._notified["safe_mode"] = self.clock()          # rappel une fois par heure au plus (HOST_PROBLEMS)
 
     def _safe_mode_step(self, now: float, rig_tx: bool, gateway_fresh: bool, reason: str,
                         report: StepReport) -> StepReport:
@@ -463,15 +516,19 @@ class Supervisor:
         if gateway_fresh and now - self._last_stop_gateway >= SAFE_MODE_STOP_EVERY_S:
             self._last_stop_gateway = now
             self._act(report, "stop_gateway", self.actions.stop_gateway)
-        self._notify(now, [Problem("safe_mode", reason, None, False)])
+        shown = self._safe_reason if self._safe_reason is not None and str(self._safe_reason) == reason else reason
+        self._notify(now, [Problem("safe_mode", reason, None, False, fields={"raison": shown})])
         return report
 
     # ------------------------------------------------------------------ alertes
 
-    def _alert(self, code: str, detail: str, key: str = "") -> None:
-        """Alerte d'un code du catalogue (titre, priorité, marche à suivre : Notifier.alert)."""
+    def _alert(self, code: str, detail: str = "", key: str = "", **fields) -> None:
+        """Alerte d'un code du catalogue (titre, priorité, marche à suivre : Notifier.alert), message rempli par ses
+        VARIABLES (traduites) ; `detail`, technique, va au journal seulement (étape 419)."""
+        if detail:
+            log.info("%s (détail technique) : %s", code, detail)
         try:
-            self.actions.notify(code, detail, key=key)
+            self.actions.notify(code, key=key, **fields)
         except Exception:
             emit_event(codes.ORT_8013, logger=log, trace=True, detail=f"{code} : erreur inattendue (voir la trace)")
 
@@ -481,19 +538,15 @@ class Supervisor:
             return
         self._next_alive_at = now + every_h * 3600
         if not rig.ok:
-            radio = "rigctld injoignable"
+            radio = Text("station.sup.rig_unreachable")
         else:
-            radio = {True: "en émission", False: "en réception"}.get(rig.ptt, "PTT illisible")
+            radio = Text({True: "station.sup.rig_tx", False: "station.sup.rig_rx"}.get(rig.ptt, "station.sup.rig_unknown"))
             if rig.frequency_hz:
-                radio += f", {rig.frequency_hz / 1e6:.3f} MHz"
-        lines = [
-            f"passerelle : {'en marche' if gateway_fresh else 'muette ou arrêtée'}",
-            f"poste : {radio}",
-            f"mise en sécurité : {safe_reason or 'non'}",
-            f"problèmes : {', '.join(problems) if problems else 'aucun'}",
-            f"prochain message dans {every_h:g} h",
-        ]
-        self._alert(codes.ORT_8012, "\n".join(lines))
+                radio = Text("station.sup.rig_freq", etat=radio, mhz=f"{rig.frequency_hz / 1e6:.3f}")
+        shown = [p for p in problems if p != "safe_mode"]
+        self._alert(codes.ORT_8012, passerelle=Text("station.sup.gw_on" if gateway_fresh else "station.sup.gw_off"),
+                    poste=radio, mode_sur=safe_reason or Text("station.sup.no"),
+                    problemes=Titles(shown) if shown else Text("station.sup.none"), heures=f"{every_h:g}")
 
     def _notify(self, now: float, problems: list[Problem]) -> None:
         names = {p.name for p in problems}
@@ -501,10 +554,15 @@ class Supervisor:
             last = self._notified.get(problem.name)
             if last is None or now - last >= (HOST_RENOTIFY_S if problem.name in HOST_PROBLEMS else RENOTIFY_S):
                 self._notified[problem.name] = now
+                if problem.name in self._covered or not problem.alert:
+                    if problem.detail:
+                        log.info("%s : %s", problem.name, problem.detail)
+                    continue                       # déjà dit par l'alerte de reprise, ou alerté ailleurs
                 # code absent (ne devrait pas arriver : test) => alerte quand même, sous le nom du problème
-                self._alert(by_machine(problem.name) or problem.name, problem.detail, key=problem.name)
+                self._alert(by_machine(problem.name) or problem.name, problem.detail, key=problem.name,
+                            **problem.fields)
         for gone in [n for n in self._notified if n not in names]:
             del self._notified[gone]
         if not names and self._had_problems:
-            self._alert(codes.ORT_8011, "plus aucun problème détecté")
+            self._alert(codes.ORT_8011)
         self._had_problems = bool(names)

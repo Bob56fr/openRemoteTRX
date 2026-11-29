@@ -716,7 +716,7 @@ def test_a_lost_link_is_reported_once_then_reminded_every_ten_minutes(monkeypatc
     clock = [1000.0]
     said: list[str] = []
     monkeypatch.setattr(link_mod.time, "monotonic", lambda: clock[0])
-    monkeypatch.setattr(link_mod, "emit_event", lambda code, **kw: said.append(kw.get("detail", "")) if code == error_codes.ORT_2005 else None)
+    monkeypatch.setattr(link_mod, "emit_event", lambda code, **kw: said.append(kw.get("cause", "")) if code == error_codes.ORT_2005 else None)
     cat = link_mod.CatLink()
     for _ in range(675):                                  # 1 h 30, un essai toutes les 8 s, connexion faite puis lecture expirée
         connected_at = clock[0]

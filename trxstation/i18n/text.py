@@ -53,7 +53,8 @@ class Text(str):
         """Le texte dans `lang` (chaîne ordinaire) ; français = la valeur, exactement."""
         if lang == DEFAULT:
             return str(self)
-        fields = {k: v.render(lang) if isinstance(v, Text) else str(v) for k, v in self.fields.items()}
+        # champ traduisible : Text, ou toute valeur qui sait se rendre dans une langue (supervisor/texts.Titles)
+        fields = {k: v.render(lang) if callable(getattr(v, "render", None)) else str(v) for k, v in self.fields.items()}
         text = render(lang, self.key, fields)
         return str(self) if text is None else text
 

@@ -200,7 +200,9 @@ def test_supervisor_alert_names_the_hot_sensor_and_programs(tmp_path):
                        clock=lambda: w.now, wall=lambda: w.wall, port_exists=lambda p: True,
                        read_temp=lambda: w.temp, heat=log)
     details = []
-    w.notify = lambda code, detail="", key="": details.append((code, detail))
+    # étape 419 : le résumé part dans la variable {resume} du message (température, seuil, durée à part)
+    w.notify = lambda code, detail="", key="", **f: details.append(
+        (code, f"{f.get('temp_c')} °C, au-dessus du seuil ({f.get('seuil_c')} °C) depuis {f.get('duree_s')} s — {f.get('resume')}"))
     w.run(0.25)                                                  # première lecture (référence)
     host.temp(83000, cores=(80000, 79000, 84000, 70000))
     w.temp = 83.0

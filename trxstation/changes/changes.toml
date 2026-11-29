@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-11-29"
+version = "0.307.0"
+type = "correctif"
+postes = ["*"]
+fr = "Alertes du téléphone (superviseur) réécrites : causes en clair et traduites, une alerte par fait, rappels horaires, titres accentués, plus de numéro de série du poste ni de nom interne."
+en = "Phone alerts (supervisor) rewritten: causes in plain words and translated, one alert per fact, hourly reminders, accented titles, no more rig serial number or internal name."
+de = "Telefonalarme (Supervisor) neu geschrieben: Ursachen im Klartext und übersetzt, ein Alarm pro Ereignis, stündliche Erinnerungen, Titel mit Umlauten, keine Seriennummer und keine internen Namen mehr."
+es = "Alertas del teléfono (supervisor) reescritas: causas claras y traducidas, una alerta por hecho, recordatorios cada hora, títulos con acentos, sin número de serie del equipo ni nombres internos."
+
+[[change]]
+date = "2026-11-29"
 version = "0.306.0"
 type = "correctif"
 postes = ["*"]

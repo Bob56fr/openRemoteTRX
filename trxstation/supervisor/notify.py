@@ -27,8 +27,17 @@ def ascii_title(title: str) -> str:
     return unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode()
 
 
+def header_title(title: str) -> str:
+    """Titre ntfy AVEC ses accents (étape 419) : encodage RFC 2047 (« =?UTF-8?B?…?= »), décodé par ntfy (vérifié sur
+    ntfy.sh le 2026-11-29) ; un titre ASCII part tel quel."""
+    import base64
+    if title.isascii():
+        return title
+    return "=?UTF-8?B?" + base64.b64encode(title.encode("utf-8")).decode("ascii") + "?="
+
+
 def _default_post(url: str, title: str, message: str, priority: str = "") -> None:
-    safe_title = ascii_title(title)
+    safe_title = header_title(title)
     headers = {"Title": safe_title}
     if priority:
         headers["Priority"] = priority                       # ntfy : « min » = ni son ni vibration
@@ -68,7 +77,8 @@ class Notifier:
             body = message
             if e is not None:
                 texts = e if self.lang == "fr" else e.get(self.lang) or e.get("en", e)
-                body += f"\n\n{texts['preconisation']}" + (f"\n{e['doc']}" if e.get("doc") else "")
+                advice = emit.format_text(texts["preconisation"], self.lang, **contexte)   # {max_par_heure}…
+                body += f"\n\n{advice}" + (f"\n{e['doc']}" if e.get("doc") else "")
             priority = str(e["priorite_ntfy"]) if e is not None and e.get("priorite_ntfy") else ""
             return self._deliver(f"{code}:{key}", f"{code} {titre}", body, priority)
         except Exception:                      # une alerte ratée ne doit rien casser

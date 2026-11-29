@@ -38,7 +38,8 @@
     "{n} spots/min",
     "{who} ({min} min{mode})",
     "TOT {time}",
-    "{reason}."
+    "{reason}.",
+    "{etat}, {mhz} MHz"
   ],
   "de": [
     "Antenne",
@@ -64,7 +65,8 @@
     "Temp",
     "{who} ({min} min{mode})",
     "TOT {time}",
-    "{reason}."
+    "{reason}.",
+    "{etat}, {mhz} MHz"
   ],
   "es": [
     " · FI auto",
@@ -99,6 +101,7 @@
     "« {preset} »",
     "« {text} »",
     "TOT {time}",
-    "{reason}."
+    "{reason}.",
+    "{etat}, {mhz} MHz"
   ]
 }

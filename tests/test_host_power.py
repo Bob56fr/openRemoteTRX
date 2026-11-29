@@ -59,7 +59,7 @@ def test_the_helper_warns_the_devices_stops_the_station_then_shuts_linux_down_ig
     assert h.run() == 0
     assert seen and seen[0]["id"] == "poweroff"                         # demande déposée AVANT l'arrêt de la station
     assert calls == [["systemctl", "stop", hp.TARGET], ["systemctl", "poweroff", "--check-inhibitors=no"]]
-    assert alerts == [("poweroff", {"origine": "essai", "poste": "non demandé"})] and rig == []
+    assert alerts == [("poweroff", {"origine": "essai", "poste": "laissé allumé (extinction non demandée)"})] and rig == []
     assert not (state / hp.REQUEST_FILE).exists()
 
 
