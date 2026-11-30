@@ -589,5 +589,7 @@
   "hfscopeview.country_button": "PAYS : {view}",
   "hfscopeview.country_view_0": "Ind.",
   "hfscopeview.country_view_1": "Pays",
-  "hfscopeview.country_view_2": "Ind.+Pays"
+  "hfscopeview.country_view_2": "Ind.+Pays",
+  "friendsviews.qr_scan": "Scanner le QR code",
+  "friendsviews.qr_scan_prompt": "QR code de l'invitation (openRemoteTRX Console, menu 5.3)"
 }

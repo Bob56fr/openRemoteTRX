@@ -754,5 +754,11 @@
   "filterdialog.hint_presets": "Pour lire ou régler un préréglage, le poste passe un instant dessus (léger clic), puis revient au vôtre.",
   "filterdialog.hint_quick": "Paliers imposés par le poste. Appui bref sur FIL : 1.8, 2.4, 2.8, 3.0, 3.5 puis 4.0 k.",
   "filterdialog.hint_steps": "Paliers imposés par le poste pour ce mode.",
-  "filterdialog.none": "Largeurs fixes ou inconnues dans ce mode : aucun réglage ici."
+  "filterdialog.none": "Largeurs fixes ou inconnues dans ce mode : aucun réglage ici.",
+  "friendsviews.qr_image": "QR code d'une image",
+  "friendsviews.qr_reading": "Lecture de l'image…",
+  "friendsviews.qr_unreadable": "Aucun QR code trouvé dans cette image : recadrez-la sur le QR code (net, entier, sans reflet).",
+  "friendsviews.qr_not_invitation": "Ce QR code n'est pas une invitation de groupe (celui d'une station ?) : demandez l'invitation du menu 5.3.",
+  "friendsviews.qr_read": "Invitation lue : vérifiez qu'elle vient d'un opérateur que vous connaissez, puis acceptez.",
+  "friendsviews.qr_trust": "N'acceptez que l'invitation d'un opérateur que vous connaissez."
 }

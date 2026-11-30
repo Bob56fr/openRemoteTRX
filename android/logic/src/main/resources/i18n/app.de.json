@@ -589,5 +589,7 @@
   "hfscopeview.country_button": "LAND: {view}",
   "hfscopeview.country_view_0": "Rufz.",
   "hfscopeview.country_view_1": "Land",
-  "hfscopeview.country_view_2": "Rufz.+Land"
+  "hfscopeview.country_view_2": "Rufz.+Land",
+  "friendsviews.qr_scan": "QR-Code scannen",
+  "friendsviews.qr_scan_prompt": "QR-Code der Einladung (openRemoteTRX Console, Menü 5.3)"
 }

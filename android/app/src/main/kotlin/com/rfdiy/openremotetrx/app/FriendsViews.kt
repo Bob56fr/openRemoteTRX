@@ -57,6 +57,7 @@ import com.rfdiy.openremotetrx.logic.Friends
 import com.rfdiy.openremotetrx.logic.RigState
 import com.rfdiy.openremotetrx.logic.Tr
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /*
  * Présence de groupe « Amis » (docs/presence-cahier-des-charges.md § 9.3), mêmes règles et mêmes textes que la page
@@ -321,13 +322,43 @@ private fun JoinDialog(onClose: () -> Unit) {
     var url by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var level by remember { mutableStateOf("o") }
+    var qrNote by remember { mutableStateOf("") }
     val link = Friends.cleanInvitation(url)
+    // Étape 425 : invitation lue dans un QR code, à la caméra ou dans une image reçue (capture du menu 5.3, photo)
+    fun useQr(text: String?) {
+        qrNote = when {
+            text == null -> Tr.t("friendsviews.qr_unreadable")
+            !Friends.isInvitation(text) -> Tr.t("friendsviews.qr_not_invitation")
+            else -> { url = Friends.cleanInvitation(text) ?: text; Tr.t("friendsviews.qr_read") }
+        }
+    }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val scan = androidx.activity.compose.rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { r ->
+        r.contents?.let { useQr(it) }
+    }
+    val pickImage = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch {
+            qrNote = Tr.t("stationscreen.reading_image")
+            useQr(kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { qrFromImage(context, uri) })
+        }
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(Tr.t("friendsviews.join_title")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CompactChip(Tr.t("friendsviews.qr_scan"), onClick = { scan.launch(qrScanOptions(Tr.t("friendsviews.qr_scan_prompt"))) })
+                    CompactChip(Tr.t("friendsviews.qr_image"), onClick = {
+                        pickImage.launch(androidx.activity.result.PickVisualMediaRequest(
+                            androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    })
+                }
+                if (qrNote.isNotEmpty()) Text(qrNote, style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(url, { url = it }, label = { Text(Tr.t("friendsviews.invitation_received")) }, minLines = 2)
+                Text(Tr.t("friendsviews.qr_trust"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
                 OutlinedTextField(name, { name = it.take(24) }, label = { Text(Tr.t("friendsviews.group_name_local")) }, singleLine = true)
                 for (c in Friends.CONSENT) Text(c, style = MaterialTheme.typography.bodySmall)
                 Text(Tr.t("friendsviews.i_share"), style = MaterialTheme.typography.labelLarge)

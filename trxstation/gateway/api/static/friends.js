@@ -185,6 +185,14 @@
     return { code: me.code, cls: CODES[me.code].cls, label: label, text: text, choice: choice, shack: once !== null };
   }
 
+  // Invitation de groupe lue dans un QR code (étape 425) : l'adresse « https://…/i#… » du relais, ou le code seul après
+  // « # » ; refuse le QR code d'appairage d'une station et tout autre texte.
+  const INVITATION_RE = /^(https?:\/\/[^\s#]+\/i#)?[A-Za-z0-9_-]{40,}$/;
+  function isInvitation(text) {
+    const t = cleanInvitation(text);
+    return t !== null && INVITATION_RE.test(t);
+  }
+
   function cleanInvitation(text) {
     if (typeof text !== "string") return null;
     const t = text.trim().replace(/\s+/g, "");
@@ -195,7 +203,7 @@
                 get STATUS() { return statuses(); }, get LEVELS() { return levels(); }, DISPLAY_MODES,
                 get CONSENT() { return consent(); }, cleanPseudo, cleanText,
                 formatAge, freshness, frequencyText, memberView, sortMembers, buildView, badges, bandOf, qsyPlan, statsRows,
-                pipSupported, displayMode, cleanInvitation, myStatus };
+                pipSupported, displayMode, cleanInvitation, isInvitation, myStatus };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.TrxFriends = api;
 })(typeof window !== "undefined" ? window : globalThis);

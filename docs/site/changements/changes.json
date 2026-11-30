@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-11-30",
+   "version": "0.315.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Amis, « Rejoindre un groupe » : l'invitation se lit dans un QR code, à la caméra (application) ou dans une image reçue (application et page web) ; un QR code qui n'est pas une invitation est refusé avec une explication.",
+   "en": "Friends, \"Join a group\": the invitation can be read from a QR code, with the camera (app) or in a received image (app and web page); a QR code that is not an invitation is refused with an explanation.",
+   "de": "Freunde, „Gruppe beitreten“: die Einladung lässt sich aus einem QR-Code lesen, mit der Kamera (App) oder aus einem erhaltenen Bild (App und Webseite); ein QR-Code, der keine Einladung ist, wird mit Erklärung abgelehnt.",
+   "es": "Amigos, «Unirse a un grupo»: la invitación se lee en un código QR, con la cámara (aplicación) o en una imagen recibida (aplicación y página web); un código QR que no es una invitación se rechaza con una explicación."
+  },
+  {
+   "date": "2026-11-30",
    "version": "0.314.0",
    "type": "correctif",
    "postes": [

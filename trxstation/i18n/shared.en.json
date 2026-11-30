@@ -754,5 +754,11 @@
   "filterdialog.hint_presets": "To read or set a preset, the radio switches to it for a moment (slight click), then back to yours.",
   "filterdialog.hint_quick": "Steps set by the radio. Short press on FIL: 1.8, 2.4, 2.8, 3.0, 3.5 then 4.0 k.",
   "filterdialog.hint_steps": "Steps set by the radio for this mode.",
-  "filterdialog.none": "Fixed or unknown widths in this mode: nothing to set here."
+  "filterdialog.none": "Fixed or unknown widths in this mode: nothing to set here.",
+  "friendsviews.qr_image": "QR code from an image",
+  "friendsviews.qr_reading": "Reading the image…",
+  "friendsviews.qr_unreadable": "No QR code found in this image: crop it to the QR code (sharp, whole, no glare).",
+  "friendsviews.qr_not_invitation": "This QR code is not a group invitation (a station's one?): ask for the invitation from menu 5.3.",
+  "friendsviews.qr_read": "Invitation read: check that it comes from an operator you know, then accept.",
+  "friendsviews.qr_trust": "Only accept an invitation from an operator you know."
 }

@@ -1611,7 +1611,8 @@ step("Amis : rubrique et pastilles, membre puis QSY confirmé et Retour, partage
   // adhésion : consentement affiché, invitation collée
   await $("fr-join").click();
   assert.ok($("fr-dialog-body").children.some((n) => /statistiques d'activité AGRÉGÉES/.test(n.textContent)));
-  $("fr-dialog-body").children[0].children[0].value = "  https://api.rf-diy.com/i#eyJ2IjoxLCJnIjoiYWJjIn0  ";
+  assert.equal($("fr-dialog-body").children[0].textContent, "QR code d'une image");     // étape 425 : bouton image
+  $("fr-dialog-body").children[3].children[0].value = "  https://api.rf-diy.com/i#eyJ2IjoxLCJnIjoiYWJjIn0  ";
   const joining = $("fr-dialog-buttons").children[0].click(); await wait();
   assert.deepEqual(sent("friends").at(-1).args, { url: "https://api.rf-diy.com/i#eyJ2IjoxLCJnIjoiYWJjIn0", name: "" });
   answer(true, { action: "join", data: { g: "b".repeat(32) } }, "friends"); await joining; await wait();

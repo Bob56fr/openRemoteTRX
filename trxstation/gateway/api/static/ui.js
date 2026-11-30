@@ -3743,11 +3743,54 @@
         el("p", "fr-url", url),
         el("p", "note", I18N.t("friendsviews.invite_auto"))], buttons);
     }
+    // Étape 425 : invitation lue dans l'image d'un QR code (capture du menu 5.3 reçue par message, photo). jsQR
+    // (Apache-2.0, livré avec la station, aucun serveur contacté) n'est chargé qu'au premier usage.
+    let jsqrLoading = null;
+    function loadJsqr() {
+      if (window.jsQR) return Promise.resolve(window.jsQR);
+      if (!jsqrLoading) jsqrLoading = new Promise((ok, fail) => {
+        const s = document.createElement("script");
+        s.src = "jsqr.js";
+        s.onload = () => (window.jsQR ? ok(window.jsQR) : fail(new Error("jsQR")));
+        s.onerror = () => { jsqrLoading = null; fail(new Error("jsQR")); };
+        document.head.appendChild(s);
+      });
+      return jsqrLoading;
+    }
+    async function qrFromFile(file) {
+      const decode = await loadJsqr();
+      const bitmap = await createImageBitmap(file);
+      const k = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));       // grande photo réduite
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * k));
+      canvas.height = Math.max(1, Math.round(bitmap.height * k));
+      const g = canvas.getContext("2d");
+      g.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const img = g.getImageData(0, 0, canvas.width, canvas.height);
+      const found = decode(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });   // QR clair ou sombre
+      return found ? found.data : null;
+    }
     function frJoin() {
       const url = document.createElement("textarea"); url.rows = 3;
       const name = frInput("", 24);
       const level = frLevelSelect("o");
-      const nodes = [frField(I18N.t("friendsviews.invitation_received"), url), frField(I18N.t("friendsviews.group_name_local"), name)]
+      const note = el("p", "note", "");
+      const file = document.createElement("input"); file.type = "file"; file.accept = "image/*"; file.hidden = true;
+      const pick = el("button", "chip", I18N.t("friendsviews.qr_image")); pick.type = "button";
+      pick.addEventListener("click", () => file.click());
+      file.addEventListener("change", async () => {
+        const f = file.files && file.files[0];
+        file.value = "";
+        if (!f) return;
+        note.textContent = I18N.t("friendsviews.qr_reading");
+        let text = null;
+        try { text = await qrFromFile(f); } catch (e) { text = null; }
+        if (text === null) note.textContent = I18N.t("friendsviews.qr_unreadable");
+        else if (!fx.isInvitation(text)) note.textContent = I18N.t("friendsviews.qr_not_invitation");
+        else { url.value = fx.cleanInvitation(text); note.textContent = I18N.t("friendsviews.qr_read"); }
+      });
+      const nodes = [pick, file, note, frField(I18N.t("friendsviews.invitation_received"), url),
+                     el("p", "note", I18N.t("friendsviews.qr_trust")), frField(I18N.t("friendsviews.group_name_local"), name)]
         .concat(fx.CONSENT.map((c) => el("p", "note", c)), [frField(I18N.t("friendsviews.i_share"), level)]);
       frDialog(I18N.t("friendsviews.join_title"), nodes, [
         [I18N.t("friendsviews.accept_join"), "primary", async () => {

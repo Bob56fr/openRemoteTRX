@@ -754,5 +754,11 @@
   "filterdialog.hint_presets": "Zum Lesen oder Einstellen einer Voreinstellung schaltet der Transceiver kurz darauf um (leises Klicken) und dann zurück zu Ihrer.",
   "filterdialog.hint_quick": "Stufen vom Transceiver vorgegeben. Kurz auf FIL drücken: 1.8, 2.4, 2.8, 3.0, 3.5, dann 4.0 k.",
   "filterdialog.hint_steps": "Stufen vom Transceiver für diese Betriebsart vorgegeben.",
-  "filterdialog.none": "Feste oder unbekannte Breiten in dieser Betriebsart: hier nichts einzustellen."
+  "filterdialog.none": "Feste oder unbekannte Breiten in dieser Betriebsart: hier nichts einzustellen.",
+  "friendsviews.qr_image": "QR-Code aus Bild",
+  "friendsviews.qr_reading": "Bild wird gelesen…",
+  "friendsviews.qr_unreadable": "Kein QR-Code in diesem Bild gefunden: schneiden Sie es auf den QR-Code zu (scharf, vollständig, ohne Spiegelung).",
+  "friendsviews.qr_not_invitation": "Dieser QR-Code ist keine Gruppeneinladung (der einer Station?): bitten Sie um die Einladung aus Menü 5.3.",
+  "friendsviews.qr_read": "Einladung gelesen: prüfen Sie, dass sie von einem Funker stammt, den Sie kennen, und nehmen Sie dann an.",
+  "friendsviews.qr_trust": "Nehmen Sie nur die Einladung eines Funkers an, den Sie kennen."
 }

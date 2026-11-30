@@ -754,5 +754,11 @@
   "filterdialog.hint_presets": "Para leer o ajustar un preajuste, el equipo pasa un momento a él (ligero clic) y luego vuelve al tuyo.",
   "filterdialog.hint_quick": "Pasos impuestos por el equipo. Pulsación corta en FIL: 1.8, 2.4, 2.8, 3.0, 3.5 y luego 4.0 k.",
   "filterdialog.hint_steps": "Pasos impuestos por el equipo para este modo.",
-  "filterdialog.none": "Anchos fijos o desconocidos en este modo: nada que ajustar aquí."
+  "filterdialog.none": "Anchos fijos o desconocidos en este modo: nada que ajustar aquí.",
+  "friendsviews.qr_image": "Código QR de una imagen",
+  "friendsviews.qr_reading": "Leyendo la imagen…",
+  "friendsviews.qr_unreadable": "No se encontró ningún código QR en esta imagen: recórtala sobre el código QR (nítido, entero, sin reflejos).",
+  "friendsviews.qr_not_invitation": "Este código QR no es una invitación de grupo (¿el de una estación?): pide la invitación del menú 5.3.",
+  "friendsviews.qr_read": "Invitación leída: comprueba que viene de un operador que conoces y luego acepta.",
+  "friendsviews.qr_trust": "Acepta solo la invitación de un operador que conozcas."
 }

@@ -118,6 +118,10 @@ class FriendsTest {
         assertTrue(Friends.qsyPlan(outside, "RX", 14_074_000).warnings.any { it.text.endsWith("réception seulement.") })
         assertEquals("https://x/i#abcdefghijklmnopqrst", Friends.cleanInvitation("  https://x/i#abcdefghij\n klmnopqrst "))
         assertNull(Friends.cleanInvitation("court"))
+        assertTrue(Friends.isInvitation("https://relay.rf-diy.com/i#eyJ2IjoxLCJyIjoiaHR0cHM6Ly9yZWxheS5yZi1kaXkuY29tIiwiZyI6ImFiYyJ9"))   // étape 425 : QR code d'une invitation
+        assertTrue(Friends.isInvitation(" eyJ2IjoxLCJyIjoiaHR0cHM6Ly9yZWxheS5yZi1kaXkuY29tIiwiZyI6ImFiYyJ9 "))
+        assertFalse(Friends.isInvitation("orx://pair?u=https://192.168.1.19:8443&f=AB:CD"))
+        assertFalse(Friends.isInvitation("https://example.org/page"))
     }
 
     @Test

@@ -232,4 +232,10 @@ object Friends {
 
     /** Invitation collée : l'URL entière (ou le code après #), sans espaces ; null si visiblement incomplète. */
     fun cleanInvitation(text: String): String? = text.trim().replace(Regex("\\s+"), "").takeIf { it.length in 20..1000 }
+
+    private val INVITATION = Regex("^(https?://[^\\s#]+/i#)?[A-Za-z0-9_-]{40,}$")
+
+    /** Invitation de groupe lue dans un QR code (étape 425) : l'adresse « https://…/i#… » du relais, ou le code seul ;
+     *  refuse le QR code d'appairage d'une station et tout autre texte (même règle que friends.js). */
+    fun isInvitation(text: String): Boolean = cleanInvitation(text)?.let { INVITATION.matches(it) } == true
 }

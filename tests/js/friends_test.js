@@ -81,6 +81,13 @@ test("affichage choisi, fenêtre détachée seulement si le navigateur la permet
   assert.equal(fx.displayMode("big", false), "big"); assert.equal(fx.displayMode("n'importe", true), "section");
   assert.equal(fx.cleanInvitation("  https://api.rf-diy.com/i#eyJ2\n  IjoxfQ  "), "https://api.rf-diy.com/i#eyJ2IjoxfQ");
   assert.equal(fx.cleanInvitation("court"), null); assert.equal(fx.cleanInvitation(12), null);
+  // étape 425 : invitation lue dans un QR code
+  const code = "eyJ2IjoxLCJyIjoiaHR0cHM6Ly9yZWxheS5yZi1kaXkuY29tIiwiZyI6ImFiYyJ9";
+  assert.equal(fx.isInvitation("https://relay.rf-diy.com/i#" + code), true);
+  assert.equal(fx.isInvitation(" " + code + "\n"), true);
+  assert.equal(fx.isInvitation("orx://pair?u=https://192.168.1.19:8443&f=AB:CD"), false);
+  assert.equal(fx.isInvitation("https://example.org/page"), false);
+  assert.equal(fx.isInvitation(null), false);
   const rows = fx.statsRows({ ["1".repeat(32)]: { last_active: "2026-11-10", active_days_month: 3,
     weeks: [{ week: "2026-11-09", qso_min: 12, rx_min: 40 }] }, ["2".repeat(32)]: {} }, { ["1".repeat(32)]: "F5XYZ" });
   assert.deepEqual(rows.map((r) => [r.pseudo, r.days, r.qsoMin, r.rxMin]), [["22222222", 0, 0, 0], ["F5XYZ", 3, 12, 40]]);
