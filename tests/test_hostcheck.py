@@ -70,7 +70,6 @@ def codes(report) -> dict[str, str]:
 GOOD_LINUX = {
     "systemctl is-enabled sleep.target": (0, "masked\nmasked\nmasked\nmasked\n"),
     "systemctl is-enabled trx-remote.target": (0, "enabled\n"),
-    "systemctl show trx-supervisor": (0, "ActiveState=active\nActiveEnterTimestampMonotonic=41000000\n"),
     "timedatectl show": (0, "yes\n"),
     "nmcli -t": (0, "Filaire:eth0:802-3-ethernet\n"),
     "nmcli -g ipv4.method": (0, "manual\n"),
@@ -90,13 +89,13 @@ def test_linux_sleep_dhcp_clock_reboot_and_late_start_are_found():
                 "systemctl is-enabled sleep.target": (0, "static\nstatic\nstatic\nstatic\n"),
                 "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type": (0, "'suspend'\n"),
                 "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout": (0, "uint32 1200\n"),
-                "systemctl show trx-supervisor": (0, "ActiveState=active\nActiveEnterTimestampMonotonic=1500000000\n"),
                 "timedatectl show": (0, "no\n"),
                 "nmcli -g ipv4.method": (0, "auto\n"),
                 "iw dev wlan0 get power_save": (0, "Power save: on\n"),
                 "grep -rhs Automatic-Reboot": (0, 'Unattended-Upgrade::Automatic-Reboot "true";\n')}
     files = {"/proc/uptime": "3000.0 1.0", "/var/run/reboot-required": "*** System restart required ***",
-             "/proc/acpi/button/lid": ""}
+             "/proc/acpi/button/lid": "", hc.BOOT_ID: "abc\n",
+             "/var/lib/trx-remote/demarrage.json": json.dumps({"boot_id": "abc", "after_s": 1500})}
     report = hc.analyze(FakeSys(commands=commands, files=files), cfg())
     assert codes(report) == {"gnome_autosuspend": "warn", "lid_suspend": "warn", "started_late": "warn",
                              "reboot_pending": "warn", "auto_reboot": "info", "clock_unsynced": "warn",
@@ -109,12 +108,36 @@ def test_linux_sleep_dhcp_clock_reboot_and_late_start_are_found():
     assert level == "warn" and "(+7, voir le diagnostic, menu 6.1)" in text
 
 
-def test_late_start_is_not_judged_long_after_boot_and_a_disabled_target_is_bad():
-    commands = {**GOOD_LINUX,
-                "systemctl show trx-supervisor": (0, "ActiveState=active\nActiveEnterTimestampMonotonic=86000000000\n"),
-                "systemctl is-enabled trx-remote.target": (1, "disabled\n")}
+def test_late_start_is_judged_on_the_first_start_of_this_boot_only(tmp_path):
+    """Fausse alerte du 2026-11-30 : installation par le menu 7.3, 44 min après l'allumage, prise pour le démarrage."""
+    files = {hc.BOOT_ID: "boot-1\n", hc.UPTIME: "38.5 1.0"}
+    written: dict = {}
+
+    def read(path):
+        key = str(path).replace("\\", "/")
+        return written.get(key, files.get(key))
+
+    def write(path, text):
+        written[str(path).replace("\\", "/")] = text
+    state = tmp_path.as_posix()
+    assert hc.record_first_start(state, read=read, write=write)["after_s"] == 38        # lancé par le démarrage
+    files[hc.UPTIME] = "2640.0 1.0"                                                     # relance 44 min après
+    assert hc.record_first_start(state, read=read, write=write)["after_s"] == 38
+    report = hc.analyze(FakeSys(commands=GOOD_LINUX, files={**files, **written}), cfg(state))
+    assert "started_late" not in codes(report)
+    files[hc.BOOT_ID] = "boot-2\n"                                                     # nouvel allumage, lancé à la main
+    assert hc.record_first_start(state, read=read, write=write)["after_s"] == 2640
+    report = hc.analyze(FakeSys(commands=GOOD_LINUX, files={**files, **written}), cfg(state))
+    assert codes(report) == {"started_late": "warn"} and report.findings[0].fields == {"minutes": 44}
+    files[hc.BOOT_ID] = "boot-3\n"                                                     # témoin d'un autre démarrage
+    assert hc.analyze(FakeSys(commands=GOOD_LINUX, files={**files, **written}), cfg(state)).findings == []
+    assert hc.record_first_start(state, read=lambda p: None, write=write) is None       # pas de Linux : rien
+
+
+def test_disabled_target_is_bad():
+    commands = {**GOOD_LINUX, "systemctl is-enabled trx-remote.target": (1, "disabled\n")}
     report = hc.analyze(FakeSys(commands=commands, files={"/proc/uptime": "90000.0 1.0"}), cfg())
-    assert codes(report) == {"not_at_boot": "bad"}          # relance à la main des heures après : rien à dire
+    assert codes(report) == {"not_at_boot": "bad"}
     commands["systemctl is-enabled trx-remote.target"] = (1, "Failed to get unit file state: No such file\n")
     assert hc.analyze(FakeSys(commands=commands, files={"/proc/uptime": "90000.0 1.0"}), cfg()).findings == []
 

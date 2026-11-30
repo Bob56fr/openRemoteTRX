@@ -30,7 +30,9 @@ from pathlib import Path
 ANTISLEEP_FILE = "anti-veille.json"
 ANTISLEEP_STALE_S = 300.0              # témoin rafraîchi chaque minute par le superviseur
 LATE_START_S = 600                     # station lancée plus de 10 min après l'allumage : démarrage automatique douteux
-LATE_JUDGED_S = 3 * 3600               # … jugé seulement si l'ordinateur a démarré il y a moins de 3 h
+FIRST_START_FILE = "demarrage.json"    # premier lancement du superviseur depuis l'allumage (étape 423)
+BOOT_ID = "/proc/sys/kernel/random/boot_id"
+UPTIME = "/proc/uptime"
 CACHE_S = 60.0                         # commandes lentes sous Windows (PowerShell) : un relevé par minute au plus
 SLEEP_TARGETS = ("sleep.target", "suspend.target", "hibernate.target", "hybrid-sleep.target")
 LOGIND_FILES = ("/etc/systemd/logind.conf",)
@@ -163,7 +165,61 @@ def _linux_sleep(sysm, blocked: bool) -> list[Finding]:
     return out
 
 
-def _linux_boot(sysm) -> list[Finding]:
+def record_first_start(state_dir: str | Path, *, read=None, write=None) -> dict | None:
+    """Appelé par le superviseur à son lancement (Linux) : note, UNE fois par démarrage de l'ordinateur (identifiant de
+    démarrage du noyau), combien de secondes après l'allumage il a été lancé. Les relances suivantes (installation,
+    menus 1.2 / 1.1, reprise) ne changent rien : seul ce premier lancement dit si le démarrage automatique marche.
+    Jamais d'exception ; None hors Linux ou si le noyau ne donne pas son identifiant de démarrage."""
+    def _read(path):
+        try:
+            return Path(path).read_text(encoding="utf-8")
+        except OSError:
+            return None
+    read = read or _read
+    path = Path(state_dir) / FIRST_START_FILE
+    try:
+        boot = (read(BOOT_ID) or "").strip()
+        uptime = float((read(UPTIME) or "").split()[0])
+    except (ValueError, IndexError):
+        return None
+    if not boot:
+        return None
+    try:
+        old = json.loads(read(path) or "{}")
+        if isinstance(old, dict) and old.get("boot_id") == boot:
+            return old                                  # relance : le premier lancement reste noté
+    except ValueError:
+        pass
+    mark = {"boot_id": boot, "after_s": int(uptime), "at": int(time.time())}
+    try:
+        if write is not None:
+            write(path, json.dumps(mark))
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(mark), encoding="utf-8")
+            path.chmod(0o644)                           # lu par le compte de la console
+    except OSError:
+        return None
+    return mark
+
+
+def _first_start_after_s(sysm, state_dir) -> int | None:
+    """Secondes entre l'allumage et le PREMIER lancement du superviseur de ce démarrage (témoin de record_first_start) ;
+    None si le témoin manque ou date d'un autre démarrage."""
+    if not state_dir:
+        return None
+    boot = (sysm.read_text(BOOT_ID) or "").strip()
+    try:
+        mark = json.loads(sysm.read_text(Path(state_dir) / FIRST_START_FILE) or "{}")
+    except ValueError:
+        return None
+    if not boot or not isinstance(mark, dict) or mark.get("boot_id") != boot:
+        return None
+    after = mark.get("after_s")
+    return after if isinstance(after, int) and not isinstance(after, bool) else None
+
+
+def _linux_boot(sysm, state_dir=None) -> list[Finding]:
     out: list[Finding] = []
     if sysm.which("systemctl") is not None:
         _, text = sysm.run(["systemctl", "is-enabled", "trx-remote.target"])
@@ -171,21 +227,11 @@ def _linux_boot(sysm) -> list[Finding]:
         if state and state not in ("enabled", "static", "indirect") and "not-found" not in state \
                 and "No such file" not in text and "not found" not in text:
             out.append(Finding("not_at_boot", "bad", {"state": state}))
-        _, show = sysm.run(["systemctl", "show", "trx-supervisor", "-p", "ActiveState",
-                            "-p", "ActiveEnterTimestampMonotonic"])
-        values = dict(l.split("=", 1) for l in show.splitlines() if "=" in l)
-        try:
-            after_s = int(values.get("ActiveEnterTimestampMonotonic", "0")) / 1e6
-        except ValueError:
-            after_s = 0
-        try:
-            uptime_s = float((sysm.read_text("/proc/uptime") or "0").split()[0])
-        except (ValueError, IndexError):
-            uptime_s = 0.0
-        # Jugé seulement peu après l'allumage : une station relancée à la main (mise à jour, menus 1.2 / 1.1) des
-        # heures plus tard ne dit rien du démarrage automatique.
-        if values.get("ActiveState") == "active" and LATE_START_S < after_s and uptime_s < LATE_JUDGED_S:
-            out.append(Finding("started_late", "warn", {"minutes": int(after_s // 60)}))
+    # Étape 423 : jugé sur le PREMIER lancement de ce démarrage, noté par le superviseur ; l'heure de démarrage
+    # actuelle du service ne vaut rien (une installation par le menu 7.3 le relance : fausse alerte du 2026-11-30).
+    after_s = _first_start_after_s(sysm, state_dir)
+    if after_s is not None and after_s > LATE_START_S:
+        out.append(Finding("started_late", "warn", {"minutes": after_s // 60}))
     if sysm.exists("/var/run/reboot-required"):
         out.append(Finding("reboot_pending", "warn"))
     _, apt = sysm.run(["grep", "-rhs", "Automatic-Reboot", "/etc/apt/apt.conf.d"])
@@ -293,7 +339,7 @@ def analyze(sysm=None, cfg=None) -> HostReport:
     findings: list[Finding] = []
     parts: list[Callable[[], list[Finding]]]
     if sysm.platform.startswith("linux"):
-        parts = [lambda: _linux_sleep(sysm, blocked), lambda: _linux_boot(sysm), lambda: _linux_network(sysm)]
+        parts = [lambda: _linux_sleep(sysm, blocked), lambda: _linux_boot(sysm, state_dir), lambda: _linux_network(sysm)]
     elif sysm.platform == "win32":
         parts = [lambda: _windows_sleep(sysm, blocked), lambda: _windows_boot(sysm), lambda: _windows_network(sysm)]
     else:

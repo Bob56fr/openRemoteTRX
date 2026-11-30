@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-11-30"
+version = "0.313.0"
+type = "correctif"
+postes = ["*"]
+fr = "Démarrage et veille : « station lancée N min après l'allumage » ne s'affiche plus à tort après une installation ou une relance de la station ; menu 6.7 (écran partagé) plus clair : « Je suis AIDÉ » / « J'AIDE »."
+en = "Startup and sleep: \"station started N min after power-on\" no longer shows wrongly after an installation or a station restart; menu 6.7 (shared screen) clearer: \"I am BEING HELPED\" / \"I HELP\"."
+de = "Start und Ruhezustand: „Station N min nach dem Einschalten gestartet“ erscheint nach einer Installation oder einem Neustart der Station nicht mehr fälschlich; Menü 6.7 (geteilter Bildschirm) klarer: „Mir WIRD GEHOLFEN“ / „Ich HELFE“."
+es = "Arranque y suspensión: «estación lanzada N min tras el encendido» ya no aparece por error tras una instalación o un reinicio de la estación; menú 6.7 (pantalla compartida) más claro: «ME AYUDAN» / «AYUDO»."
+
+[[change]]
+date = "2026-11-30"
 version = "0.312.0"
 type = "correctif"
 postes = ["*"]

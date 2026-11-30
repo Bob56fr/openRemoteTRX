@@ -161,6 +161,9 @@ def main(argv: list[str] | None = None) -> int:
               f"{cfg.supervisor.instance_lock_port} occupé).", file=sys.stderr)
         return 4
     add_json_journal("superviseur", cfg.supervisor.state_dir)
+    if sys.platform.startswith("linux"):                   # premier lancement depuis l'allumage (étape 423)
+        from ..hostcheck import record_first_start
+        record_first_start(cfg.supervisor.state_dir)
     runmark = RunMark(cfg.supervisor.state_dir)
     unclean = runmark.start()                                 # arrêt précédent non propre ? (étape 355)
     stop_file = stop_request_path(cfg)
