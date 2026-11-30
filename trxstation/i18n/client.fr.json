@@ -264,5 +264,8 @@
   "station.guard.rigctld.other": "service Hamlib déjà remplacé par un autre programme : laissé",
   "station.guard.rigctld.failed": "service Hamlib impossible à arrêter",
   "station.guard.rigctld.stopped": "service Hamlib arrêté",
-  "station.console_all_sources": "plusieurs adresses"
+  "station.console_all_sources": "plusieurs adresses",
+  "refus.wol_unavailable": "Réveil des équipements indisponible sur cette station.",
+  "refus.wol_unknown": "Cet équipement n'est plus dans la liste de la station (menu 8.6).",
+  "refus.wol_send_failed": "La station n'a pas pu envoyer le paquet de réveil sur son réseau."
 }

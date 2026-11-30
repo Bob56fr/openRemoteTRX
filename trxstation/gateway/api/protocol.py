@@ -19,6 +19,7 @@ import re
 from dataclasses import dataclass, field
 
 from ...i18n import LANGS
+from ...wol import parse_mac as parse_wol_mac
 from ...layout.catalog import MAX_PROFILE_BYTES
 from ..cat.client import FLOAT_LEVELS, INT_LEVELS, OFFSET_MAX_HZ, POWER_STEPS, WRITABLE_FUNCS
 from ..memories import ID_RE, validate_fields
@@ -95,7 +96,10 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             # manipulation CW, mode A (étape 413 ; docs/exp-cw/cahier-des-charges.md) : OPÉRATEURS ;
             # cw_arm = prise d'émission NORMALE (mêmes refus que toggle, battements, TOT), micro FERMÉ, seule la tonalité
             # recréée par la station part ; fronts de la clé sur le canal « cw » ; cw_disarm (ou STOP) = retour RX
-            "cw_arm", "cw_disarm")
+            "cw_arm", "cw_disarm",
+            # réveil d'un équipement du réseau local (Wake-on-LAN, étape 428) : OPÉRATEURS ; mac = une MAC de la liste
+            # envoyée (hello.wol, wol_devices) ; paquet magique envoyé par la station ; n'agit jamais sur le poste
+            "wol_wake")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -118,6 +122,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "diffusion",                 # diffusion en direct vers un serveur Icecast (0.189.0+, module diffusion)
                      "remote_console",            # lien vers openRemoteTRX Console sur le réseau (0.178.0+, opérateurs admin)
                      "cw",                        # manipulation CW, mode A (étape 413, [cw] enabled)
+                     "wol",                       # liste Wake-on-LAN (hello.wol, wol_devices) et wol_wake (0.318.0+, opérateurs)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
                    "join", "leave", "delete", "exclude", "role", "share", "rename", "qsy_mark", "qsy_back")
@@ -439,6 +444,11 @@ def parse_command(raw: str | bytes) -> Command:
         if how not in ("connect", "button") or set(data) - {"cmd", "id", "how"}:
             raise ProtocolError("invalid_params", "how : connect (à la connexion) ou button")
         params["how"] = how
+    elif name == "wol_wake":
+        mac = parse_wol_mac(data.get("mac"))
+        if mac is None or set(data) - {"cmd", "id", "mac"}:
+            raise ProtocolError("invalid_params", "mac : adresse MAC d'un équipement de la liste")
+        params["mac"] = mac
     elif name == "layout_save":
         profile = data.get("profile")
         if not isinstance(profile, dict):

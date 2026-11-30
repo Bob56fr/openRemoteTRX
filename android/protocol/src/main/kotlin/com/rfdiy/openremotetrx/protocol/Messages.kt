@@ -98,6 +98,8 @@ data class Hello(
     /** Étalonnage du squelch (station 0.299.0+, menu 2.10) : repère et valeur « S5,4 » ; null = repère estimé. */
     @SerialName("squelch_cal") val squelchCal: SquelchCalInfo? = null,
     val cw: CwInfo? = null,
+    /** Équipements à réveiller par Wake-on-LAN (étape 428, opérateurs) : station en tête ; null pour un visiteur. */
+    val wol: WolInfo? = null,
     /** Langue retenue par la station pour ses textes (`detail`, `message`) ; vide sur une station antérieure à 0.236.0. */
     val lang: String = "",
     val features: List<String> = emptyList(),
@@ -244,6 +246,18 @@ data class RigSpecSquelch(
     val reply: String = "",
     @SerialName("open_value") val openValue: String = "",
 )
+
+/** Équipement du réseau local de la station (Wake-on-LAN, étape 428) : `ip` = dernière adresse connue ("" inconnue),
+ *  `station` = la station elle-même, `wifi` (station seulement) = carte Wi-Fi, réveil rarement possible. */
+@Serializable
+data class WolDevice(
+    val name: String = "", val mac: String = "", val ip: String = "", val station: Boolean = false,
+    val wifi: Boolean? = null,
+)
+
+/** `hello.wol` (étape 428). */
+@Serializable
+data class WolInfo(val devices: List<WolDevice> = emptyList())
 
 /** `hello.cw` (étape 413) : mode du poste exigé par la manipulation CW et variante du PTT (`hang`, `hold`). */
 @Serializable
@@ -469,6 +483,9 @@ data class PowerProgress(val step: String, val status: String, val detail: Strin
 /** Manipulation CW (étape 413, § 22) : `cw_state`, `cw_fault`, `cw_stats` de MA manipulation ; lus par logic/Cw. */
 data class CwMessage(val type: String, val raw: JsonObject) : ServerMessage
 
+/** Liste Wake-on-LAN changée sur la station (menu 8.6) : REMPLACE la liste reçue dans `hello.wol` (étape 428). */
+data class WolDevices(val devices: List<WolDevice>) : ServerMessage
+
 /** Type inconnu de cette version de l'application : ignoré (une station plus récente peut en ajouter). */
 data class Unknown(val type: String) : ServerMessage
 
@@ -516,6 +533,7 @@ object ServerMessages {
                 "net_event" -> NetEvent(obj.text("event"), obj)
                 "power_progress" -> PowerProgress(obj.text("step"), obj.text("status"), obj.text("detail"), obj.text("ort"),
                     (obj["remaining_s"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull())
+                "wol_devices" -> WolDevices(json.decodeFromJsonElement<List<WolDevice>>(obj["devices"] ?: JsonArray(emptyList())))
                 else -> Unknown(type)
             }
         } catch (e: SerializationException) {

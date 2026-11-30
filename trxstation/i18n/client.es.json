@@ -264,5 +264,8 @@
   "station.guard.rigctld.other": "servicio Hamlib ya sustituido por otro programa: no se toca",
   "station.guard.rigctld.failed": "imposible detener el servicio Hamlib",
   "station.guard.rigctld.stopped": "servicio Hamlib detenido",
-  "station.console_all_sources": "varias direcciones"
+  "station.console_all_sources": "varias direcciones",
+  "refus.wol_unavailable": "El despertar de equipos no está disponible en esta estación.",
+  "refus.wol_unknown": "Este equipo ya no está en la lista de la estación (menú 8.6).",
+  "refus.wol_send_failed": "La estación no pudo enviar el paquete de despertar en su red."
 }

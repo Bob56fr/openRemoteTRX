@@ -591,5 +591,21 @@
   "hfscopeview.country_view_1": "Land",
   "hfscopeview.country_view_2": "Rufz.+Land",
   "friendsviews.qr_scan": "QR-Code scannen",
-  "friendsviews.qr_scan_prompt": "QR-Code der Einladung (openRemoteTRX Console, Menü 5.3)"
+  "friendsviews.qr_scan_prompt": "QR-Code der Einladung (openRemoteTRX Console, Menü 5.3)",
+  "rigsession.wol_sent": "Weckpaket von der Station an „{name}“ gesendet.",
+  "settingstab.wol": "Netzwerkgerät aufwecken",
+  "wolviews.button": "Aufwecken…",
+  "wolviews.saved": "Liste erhalten am {date}",
+  "wolviews.title": "Gerät aufwecken",
+  "wolviews.intro_phone": "Das Weckpaket (Wake-on-LAN) wird von diesem Telefon gesendet: Es muss im WLAN zu Hause sein. Über das VPN oder 4G kommt es in der Regel nicht durch.",
+  "wolviews.intro_station": "Die Station sendet das Weckpaket (Wake-on-LAN) in ihr Netzwerk. Für die Station selbst sendet es dieses Telefon.",
+  "wolviews.this_station": "diese Station",
+  "wolviews.wifi_card": "WLAN-Karte: Aufwecken selten möglich.",
+  "wolviews.wake": "Aufwecken",
+  "wolviews.not_wifi": "Telefon nicht im WLAN: Das Paket kommt wahrscheinlich nicht durch. Um die Station aus der Ferne einzuschalten, nutzen Sie Ihren Router (Freebox: Freebox Connect, Netzwerkgeräte, Aufwecken).",
+  "wolviews.send_failed": "Das Telefon konnte das Weckpaket nicht senden.",
+  "wolviews.sent_phone": "Weckpaket vom Telefon an „{name}“ gesendet.",
+  "wolviews.waiting": "Warten auf die Station… {seconds} s",
+  "wolviews.awake": "Die Station antwortet nach {seconds} s: Tippen Sie auf Verbinden.",
+  "wolviews.no_answer": "Keine Antwort der Station nach {seconds} s."
 }

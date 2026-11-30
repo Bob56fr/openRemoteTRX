@@ -591,5 +591,21 @@
   "hfscopeview.country_view_1": "Country",
   "hfscopeview.country_view_2": "Call+Country",
   "friendsviews.qr_scan": "Scan the QR code",
-  "friendsviews.qr_scan_prompt": "Invitation QR code (openRemoteTRX Console, menu 5.3)"
+  "friendsviews.qr_scan_prompt": "Invitation QR code (openRemoteTRX Console, menu 5.3)",
+  "rigsession.wol_sent": "Wake-up packet sent by the station to \"{name}\".",
+  "settingstab.wol": "Wake a network device",
+  "wolviews.button": "Wake…",
+  "wolviews.saved": "List received on {date}",
+  "wolviews.title": "Wake a device",
+  "wolviews.intro_phone": "The wake-up packet (Wake-on-LAN) is sent from this phone: it must be on the home Wi-Fi. Over the VPN or 4G, it usually does not get through.",
+  "wolviews.intro_station": "The station sends the wake-up packet (Wake-on-LAN) on its network. For the station itself, this phone sends it.",
+  "wolviews.this_station": "this station",
+  "wolviews.wifi_card": "Wi-Fi card: waking rarely possible.",
+  "wolviews.wake": "Wake",
+  "wolviews.not_wifi": "Phone not on Wi-Fi: the packet will probably not get through. To switch the station on from afar, use your internet box (Freebox: Freebox Connect, Network devices, Wake up).",
+  "wolviews.send_failed": "The phone could not send the wake-up packet.",
+  "wolviews.sent_phone": "Wake-up packet sent by the phone to \"{name}\".",
+  "wolviews.waiting": "Waiting for the station… {seconds} s",
+  "wolviews.awake": "The station answers after {seconds} s: tap Connect.",
+  "wolviews.no_answer": "No answer from the station after {seconds} s."
 }

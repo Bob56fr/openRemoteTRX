@@ -105,6 +105,19 @@ class ContractTest {
     }
 
     @Test
+    fun `Wake-on-LAN - liste du hello, liste changee et reponse d exemple`() {      // étape 428
+        val hello = assertIs<Hello>(ServerMessages.decode(messages["hello"].toString()))
+        val first = hello.wol!!.devices.first()
+        assertTrue(first.station); assertEquals(false, first.wifi); assertEquals("AA:BB:CC:DD:EE:01", first.mac)
+        assertNull(hello.wol!!.devices[1].wifi)
+        val changed = assertIs<WolDevices>(ServerMessages.decode(messages["wol_devices"].toString()))
+        assertEquals("", changed.devices[1].ip); assertEquals("NAS", changed.devices[1].name)
+        val r = assertIs<Result>(ServerMessages.decode(messages["wol_wake_result"].toString()))
+        assertTrue(r.ok); assertEquals("tour-radio", r.raw["name"]!!.jsonPrimitive.content)
+        assertNull(assertIs<Hello>(ServerMessages.decode("""{"type":"hello","protocol":1,"client_id":"x"}""")).wol)   // station ancienne
+    }
+
+    @Test
     fun `une station plus recente ne casse rien`() {
         assertIs<Unknown>(ServerMessages.decode("""{"type":"nouveau","x":1}"""))
         val state = assertIs<State>(ServerMessages.decode("""{"type":"state","ptt":{"state":"RX","inconnu":3},"futur":true}"""))
@@ -236,6 +249,7 @@ class ContractTest {
                 mode = e["mode"]?.jsonPrimitive?.content,
             )
             "cw_disarm" -> Command.CwDisarm
+            "wol_wake" -> Command.WolWake(e["mac"]!!.jsonPrimitive.content)
             else -> fail("commande sans équivalent dans l'application : $name")
         }
     }

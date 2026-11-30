@@ -12607,6 +12607,48 @@ ORT-6572:
       no, adjunta el informe de diagnóstico (menú 6.3) a un ticket. Para no buscar más una pantalla, pon [dashboard]
       screen = "" (menú 8.1). La estación y la página del panel siguen funcionando sin la pantalla.
 
+ORT-6573:
+  gravite: info
+  titre: Réveil Wake-on-LAN refusé
+  message: 'Réveil refusé : {detail}.'
+  causes:
+  - L'équipement demandé n'est plus dans la liste de la station (menu 8.6)
+  - La station n'a pas pu envoyer le paquet de réveil sur son réseau (aucune carte réseau active)
+  preconisation: Rouvrir la fenêtre de réveil (la liste est envoyée de nouveau à chaque changement) ; vérifier le réseau
+    de la station et la liste du menu 8.6.
+  action_auto: refus
+  codes_machine:
+  - wol_unknown
+  - wol_send_failed
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6573/
+  depuis_version: 0.318.0
+  en:
+    titre: Wake-on-LAN wake-up refused
+    message: 'Wake-up refused: {detail}.'
+    causes:
+    - The requested device is no longer in the station's list (menu 8.6)
+    - The station could not send the wake-up packet on its network (no active network card)
+    preconisation: Open the wake-up window again (the list is sent again at each change); check the station's network
+      and the list of menu 8.6.
+  de:
+    titre: Aufwecken per Wake-on-LAN abgelehnt
+    message: 'Aufwecken abgelehnt: {detail}.'
+    causes:
+    - Das angeforderte Gerät steht nicht mehr in der Liste der Station (Menü 8.6)
+    - Die Station konnte das Weckpaket nicht in ihr Netzwerk senden (keine aktive Netzwerkkarte)
+    preconisation: Öffnen Sie das Fenster zum Aufwecken erneut (die Liste wird bei jeder Änderung neu gesendet); prüfen
+      Sie das Netzwerk der Station und die Liste in Menü 8.6.
+  es:
+    titre: Despertar por Wake-on-LAN rechazado
+    message: 'Despertar rechazado: {detail}.'
+    causes:
+    - El equipo pedido ya no está en la lista de la estación (menú 8.6)
+    - La estación no pudo enviar el paquete de despertar en su red (ninguna tarjeta de red activa)
+    preconisation: Vuelve a abrir la ventana de despertar (la lista se envía de nuevo en cada cambio); comprueba la red
+      de la estación y la lista del menú 8.6.
+
 ORT-6801:
   gravite: info
   titre: 'Essai SELCALL : RIT refusé ou illisible'

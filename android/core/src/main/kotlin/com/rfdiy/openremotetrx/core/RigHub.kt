@@ -218,6 +218,9 @@ object RigHub {
     /** Synthèse du matériel de la station (opérateurs) : réponse dans RigState.hostSections. */
     fun hostInfo() { service?.onRig { session, now -> session.hostInfo(now) } }
 
+    /** Réveil Wake-on-LAN d'un équipement de la liste, par la station (étape 428) : résultat dans RigState.wolNotice. */
+    fun wolWake(mac: String) { service?.onRig { session, now -> session.wolWake(now, mac) } }
+
     fun setListenersOpen(on: Boolean) { service?.onRig { session, now -> session.setListenersOpen(now, on) } }
 
     /** Breizh Audio Box (opérateur) : volume retour et/ou « Direct », pris à la prochaine émission. */

@@ -371,8 +371,15 @@ class RigService : Service() {
     }
 
     /** Sur le fil « rig » : publie l'état, bips d'émission, notification ; fin du service si déconnecté. */
+    private var savedWol: List<com.rfdiy.openremotetrx.protocol.WolDevice>? = null
+
     private fun onState(state: RigState) {
         RigHub.publish { it.copy(rig = state) }
+        // Liste Wake-on-LAN (étape 428) : gardée dans le téléphone à chaque liste reçue (hello, wol_devices), pour
+        // pouvoir rallumer la station quand elle sera éteinte
+        val wol = state.wol
+        if (wol != null && wol !== savedWol) request?.let { WolStore(this).save(it.account.id, wol) }
+        savedWol = wol
         VoiceHub.setBreizhRoute(state.breizh?.effectsOff == true)          // voix par Breizh : égaliseur et effets coupés
         val mine = state.ptt?.let { it.mine && it.transmitting } ?: false
         // Micro du casque : bip de prise quand le micro s'ouvre vraiment (casque en mode appel ~1 s plus tard, headsetStep).

@@ -293,6 +293,12 @@ sealed class Command(val name: String) {
     /** Désarmement de MA manipulation CW : fermeture adoucie de la tonalité puis retour en réception (STOP coupe aussi). */
     data object CwDisarm : Command("cw_disarm")
 
+    /** Réveil Wake-on-LAN par la station (étape 428, fonction « wol », docs/protocole.md § 23) : `mac` = une MAC de
+     *  la liste reçue (`hello.wol`, `wol_devices`), envoyée telle quelle. Opérateurs seulement ; n'agit pas sur le poste. */
+    data class WolWake(val mac: String) : Command("wol_wake") {
+        override fun JsonObjectBuilder.params() { put("mac", mac) }
+    }
+
     /** Texte relu par l'utilisateur, sans mot de passe. */
     data class BugReport(val text: String) : Command("bug_report") {
         override fun JsonObjectBuilder.params() { put("text", text) }
@@ -310,7 +316,7 @@ sealed class Command(val name: String) {
             "breizh_set", "breizh_reactivate", "breizh_log",
             "net_ping", "net_pong", "net_report", "net_backlog", "net_stats", "net_clear", "net_thresholds", "net_vpn_ignore",
             "net_export", "friends", "freedv_set", "sdr", "monitoring", "diffusion", "power_on", "power_off",
-            "set_lang", "cw_arm", "cw_disarm",
+            "set_lang", "cw_arm", "cw_disarm", "wol_wake",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

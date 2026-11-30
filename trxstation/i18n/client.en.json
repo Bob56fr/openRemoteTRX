@@ -264,5 +264,8 @@
   "station.guard.rigctld.other": "Hamlib service already replaced by another program: left alone",
   "station.guard.rigctld.failed": "Hamlib service could not be stopped",
   "station.guard.rigctld.stopped": "Hamlib service stopped",
-  "station.console_all_sources": "several addresses"
+  "station.console_all_sources": "several addresses",
+  "refus.wol_unavailable": "Waking devices is not available on this station.",
+  "refus.wol_unknown": "This device is no longer in the station's list (menu 8.6).",
+  "refus.wol_send_failed": "The station could not send the wake-up packet on its network."
 }

@@ -591,5 +591,21 @@
   "hfscopeview.country_view_1": "Pays",
   "hfscopeview.country_view_2": "Ind.+Pays",
   "friendsviews.qr_scan": "Scanner le QR code",
-  "friendsviews.qr_scan_prompt": "QR code de l'invitation (openRemoteTRX Console, menu 5.3)"
+  "friendsviews.qr_scan_prompt": "QR code de l'invitation (openRemoteTRX Console, menu 5.3)",
+  "rigsession.wol_sent": "Paquet de réveil envoyé par la station vers « {name} ».",
+  "settingstab.wol": "Réveiller un équipement du réseau",
+  "wolviews.button": "Réveiller…",
+  "wolviews.saved": "Liste reçue le {date}",
+  "wolviews.title": "Réveiller un équipement",
+  "wolviews.intro_phone": "Le paquet de réveil (Wake-on-LAN) part de ce téléphone : il doit être sur le Wi-Fi de la maison. Par le VPN ou la 4G, il ne passe en général pas.",
+  "wolviews.intro_station": "La station envoie le paquet de réveil (Wake-on-LAN) sur son réseau. Pour elle-même, c'est ce téléphone qui l'envoie.",
+  "wolviews.this_station": "cette station",
+  "wolviews.wifi_card": "Carte Wi-Fi : réveil rarement possible.",
+  "wolviews.wake": "Réveiller",
+  "wolviews.not_wifi": "Téléphone hors Wi-Fi : le paquet ne passera probablement pas. Pour rallumer la station de loin, passe par ta box (Freebox : Freebox Connect, Périphériques réseau, Réveiller).",
+  "wolviews.send_failed": "Le téléphone n'a pas pu envoyer le paquet de réveil.",
+  "wolviews.sent_phone": "Paquet de réveil envoyé par le téléphone vers « {name} ».",
+  "wolviews.waiting": "Attente de la station… {seconds} s",
+  "wolviews.awake": "La station répond après {seconds} s : touche Connecter.",
+  "wolviews.no_answer": "Pas de réponse de la station après {seconds} s."
 }

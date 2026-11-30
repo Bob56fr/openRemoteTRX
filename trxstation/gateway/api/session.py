@@ -157,6 +157,9 @@ class ControlSession:
         self.power = None
         # TOT du poste (trxstation/rigtot.py, RigTotStore) : posé par webrtc pour un OPÉRATEUR si [safety] rig_tot_warn
         self.rig_tot = None
+        # Liste Wake-on-LAN (gateway/wol_list.py, étape 428) : posée par webrtc pour un OPÉRATEUR ; None sinon
+        self.wol = None
+        self._wol_listener = lambda devices: self.send({"type": "wol_devices", "devices": devices})
         self.capabilities, self._send = capabilities, send
         self.memories = memories
         self.layouts = layouts
@@ -345,6 +348,8 @@ class ControlSession:
                    # CW (étape 413) : mode du poste exigé (la page CW propose de l'y mettre) et variante du PTT
                    "cw": ({"mode": self.cw.cfg.cw.data_mode, "variant": self.cw.cfg.cw.ptt_variant}
                           if self.cw is not None and self.cw.enabled and not self.listener else None),
+                   # équipements à réveiller (étape 428) : opérateurs seulement, gardés par l'application
+                   "wol": {"devices": self.wol.devices()} if self.wol is not None and not self.listener else None,
                    "lang": self.lang,                                 # langue retenue pour les textes de ce client
                    "features": self.features()})
         if not self.listener:
@@ -360,6 +365,8 @@ class ControlSession:
             self.breizh.store.add_listener(self._breizh_listener)     # repli, retour, refus : prévenir l'opérateur
         if self.freedv is not None:
             self.freedv.add_listener(self._freedv_listener)           # indicatifs, fins de séquence, abandon : tous
+        if self.wol is not None and not self.listener:
+            self.wol.add_listener(self._wol_listener)                 # liste changée au menu 8.6 : envoyée aussitôt
         if self.netprobe is not None:
             try:
                 self.probe = self.netprobe.open(self.client_id, self.role, self.device, self.agent, self.source, self.send)
@@ -392,7 +399,8 @@ class ControlSession:
                    "sdr": self.sdr_call is not None and not self.listener,
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
                    "power": self.power is not None and not self.listener and self.power.available,
-                   "cw": self.cw is not None and self.cw.enabled}
+                   "cw": self.cw is not None and self.cw.enabled,
+                   "wol": self.wol is not None and not self.listener}
         return [*BASE_FEATURES, *(name for name, on in offered.items() if on)]
 
     def _remote_console(self) -> dict | None:
@@ -445,6 +453,20 @@ class ControlSession:
         return build_state(self.link, self.ctrl, self.pipeline, self.spectrum, self.access, self.role, net, diffusion,
                            power)
 
+    async def _wol_wake(self, cmd: Command) -> None:
+        """Paquet magique envoyé par la station vers un équipement de SA liste (étape 428)."""
+        if self.wol is None or self.listener:
+            self._result(cmd.id, False, reason="wol_unavailable")
+            return
+        done = await asyncio.to_thread(self.wol.wake, cmd.params["mac"])
+        if done is None:
+            self._result(cmd.id, False, reason="wol_unknown")
+        elif done[1] == 0:
+            self._result(cmd.id, False, reason="wol_send_failed")
+        else:
+            emit_event(codes.ORT_4019, logger=log, compte=self.client_id, action=f"réveil Wake-on-LAN de « {done[0]} »")
+            self._result(cmd.id, True, name=done[0], sent=done[1])
+
     async def _power_command(self, cmd: Command) -> None:
         """Allumage / extinction du poste (OPÉRATEURS : la liste blanche des visiteurs ne les contient pas)."""
         from ..power import PowerError
@@ -486,6 +508,8 @@ class ControlSession:
             self.breizh.store.remove_listener(self._breizh_listener)
         if self.freedv is not None:
             self.freedv.remove_listener(self._freedv_listener)
+        if self.wol is not None:
+            self.wol.remove_listener(self._wol_listener)
         if self.probe is not None:
             try:
                 self.netprobe.close(self.probe)
@@ -1096,6 +1120,8 @@ class ControlSession:
                 await self._freedv_set(cmd)
             elif cmd.name in ("power_on", "power_off"):
                 await self._power_command(cmd)
+            elif cmd.name == "wol_wake":                 # opérateur seulement (liste blanche) ; n'agit pas sur le poste
+                await self._wol_wake(cmd)
             elif cmd.name.startswith("voice_profile"):     # opérateur seulement ; un fichier sur la station, rien vers le poste
                 if self.voices is None:
                     self._result(cmd.id, False, reason="voice_profiles_unavailable")

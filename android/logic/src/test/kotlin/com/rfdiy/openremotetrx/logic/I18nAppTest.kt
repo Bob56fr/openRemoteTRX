@@ -80,6 +80,7 @@ class I18nAppTest {
         "VoiceDsp.kt",
         "VoiceEq.kt",
         "Voice.kt",
+        "Wol.kt",
     )
 
     private fun load(file: File): Map<String, String> {

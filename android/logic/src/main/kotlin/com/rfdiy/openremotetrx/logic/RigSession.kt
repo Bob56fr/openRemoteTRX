@@ -24,6 +24,8 @@ import com.rfdiy.openremotetrx.protocol.Selcall
 import com.rfdiy.openremotetrx.protocol.ServerMessages
 import com.rfdiy.openremotetrx.protocol.State
 import com.rfdiy.openremotetrx.protocol.SwrMessage
+import com.rfdiy.openremotetrx.protocol.WolDevice
+import com.rfdiy.openremotetrx.protocol.WolDevices
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -88,6 +90,11 @@ data class RigState(
     val swrPlan: SwrPlanView? = null,
     val swrChoices: Pair<Double, Int>? = null,
     val swrLast: SwrResult? = null,
+    /** Équipements à réveiller (Wake-on-LAN, étape 428) : null = station sans cette fonction ou visiteur. */
+    val wol: List<WolDevice>? = null,
+    /** Résultat du dernier réveil demandé à la station (`wolNoticeBad` = refus). */
+    val wolNotice: String = "",
+    val wolNoticeBad: Boolean = false,
     /** Breizh Audio Box (state.breizh) : null = station sans Breizh, ou visiteur. */
     val breizh: BreizhView? = null,
     /** Journal de la liaison avec Breizh (relu à la connexion, complété par breizh_event), le plus ancien en tête. */
@@ -260,6 +267,9 @@ class RigSession(
     private var powerOnConnect = false                  // connexion DEMANDÉE : allumer le poste s'il est éteint (une fois)
     private var powerRun: PowerRun? = null
     private var powerOffNotice = ""
+    private var wolDevices: List<WolDevice>? = null
+    private var wolNotice = ""
+    private var wolNoticeBad = false
     private var monitoringData: JsonObject? = null
     private var monitoringCode: String? = null
     private var monitoringJoined: JsonObject? = null
@@ -426,6 +436,7 @@ class RigSession(
             is NetPong -> net.pong(msg.seq, msg.t, now)
             is NetEvent -> onNetEvent(msg)
             is PowerProgress -> onPowerProgress(msg)
+            is WolDevices -> if (wolDevices != null) wolDevices = msg.devices          // liste changée au menu 8.6
             is com.rfdiy.openremotetrx.protocol.CwMessage -> if (!listener) cw.onMessage(msg.type, msg.raw)
             is SwrMessage -> {
                 val p = SwrUi.progress(msg.raw)
@@ -499,6 +510,9 @@ class RigSession(
         // Allumage et extinction du poste : opérateurs seulement
         powerOffered = protocolOk && !msg.listener && msg.offers("power")
         powerRun = null; powerOffNotice = ""
+        // Wake-on-LAN (étape 428) : liste de la station, opérateurs seulement ; gardée par l'application (core/WolStore)
+        wolDevices = if (protocolOk && !msg.listener && msg.offers("wol")) msg.wol?.devices.orEmpty() else null   // i18n-ok
+        wolNotice = ""; wolNoticeBad = false
         cw.offered(protocolOk && !msg.listener && msg.offers("cw"))     // i18n-ok
         if (!protocolOk) {
             log(Tr.t("rigsession.protocol_mismatch", "station" to msg.protocol, "app" to Protocol.VERSION), LogLevel.BAD)
@@ -593,6 +607,14 @@ class RigSession(
         }
         if (entry.cmd == "diffusion") {
             onDiffusionResult(entry.tag, msg)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "wol_wake") {
+            wolNoticeBad = !msg.ok
+            wolNotice = if (msg.ok) Tr.t("rigsession.wol_sent", "name" to ((msg.raw["name"] as? JsonPrimitive)?.contentOrNull.orEmpty()))
+                        else refusalOf(msg)
+            log(wolNotice, if (msg.ok) LogLevel.INFO else LogLevel.WARN)
             publish(now)
             return
         }
@@ -1577,6 +1599,15 @@ class RigSession(
             VoiceProfile(name, obj["settings"] as? JsonObject ?: JsonObject(emptyMap()))
         }
 
+    /** Réveil Wake-on-LAN d'un équipement de la liste, paquet envoyé PAR LA STATION (étape 428) ; résultat dans `wolNotice`. */
+    fun wolWake(now: Long, mac: String) {
+        val devices = wolDevices ?: return
+        if (!connected || listener || devices.none { it.mac == mac }) return
+        wolNotice = ""; wolNoticeBad = false
+        send(now, Command.WolWake(mac))
+        publish(now)
+    }
+
     /** Synthèse du matériel de la station (opérateurs) ; la réponse arrive dans `hostSections`. N'agit sur rien. */
     fun hostInfo(now: Long) {
         if (!connected || listener) return
@@ -1740,6 +1771,7 @@ class RigSession(
         freedvActivity = null; freedvActivityNotice = ""
         rigNotice = ""; rigNoticeBad = false; rigTotOff = false
         powerRun = null; powerOffNotice = ""; powerOffered = false
+        wolDevices = null; wolNotice = ""; wolNoticeBad = false
         cw.forget(""); cw.offered(false)
         powerOnConnect = false                                    // une reconnexion automatique n'allume jamais le poste
         protocolOk = true
@@ -1787,6 +1819,7 @@ class RigSession(
             hostSections = hostSections,
             voiceProfiles = voiceProfiles,
             swr = swr, swrPlan = swrPlan, swrChoices = swrChoices, swrLast = swrLast,
+            wol = if (listener) null else wolDevices, wolNotice = wolNotice, wolNoticeBad = wolNoticeBad,
             breizh = if (listener) null else Breizhs.view(state?.breizh),
             breizhEvents = if (listener) emptyList() else breizhEvents,
             net = NetUi.view(state?.net),

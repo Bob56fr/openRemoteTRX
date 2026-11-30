@@ -591,5 +591,21 @@
   "hfscopeview.country_view_1": "País",
   "hfscopeview.country_view_2": "Ind.+País",
   "friendsviews.qr_scan": "Escanear el código QR",
-  "friendsviews.qr_scan_prompt": "Código QR de la invitación (openRemoteTRX Console, menú 5.3)"
+  "friendsviews.qr_scan_prompt": "Código QR de la invitación (openRemoteTRX Console, menú 5.3)",
+  "rigsession.wol_sent": "Paquete de despertar enviado por la estación a «{name}».",
+  "settingstab.wol": "Despertar un equipo de la red",
+  "wolviews.button": "Despertar…",
+  "wolviews.saved": "Lista recibida el {date}",
+  "wolviews.title": "Despertar un equipo",
+  "wolviews.intro_phone": "El paquete de despertar (Wake-on-LAN) sale de este teléfono: debe estar en el Wi-Fi de casa. Por la VPN o el 4G, en general no pasa.",
+  "wolviews.intro_station": "La estación envía el paquete de despertar (Wake-on-LAN) en su red. Para la propia estación, lo envía este teléfono.",
+  "wolviews.this_station": "esta estación",
+  "wolviews.wifi_card": "Tarjeta Wi-Fi: despertar rara vez posible.",
+  "wolviews.wake": "Despertar",
+  "wolviews.not_wifi": "Teléfono fuera del Wi-Fi: el paquete probablemente no pasará. Para encender la estación a distancia, usa tu router (Freebox: Freebox Connect, Dispositivos de red, Despertar).",
+  "wolviews.send_failed": "El teléfono no pudo enviar el paquete de despertar.",
+  "wolviews.sent_phone": "Paquete de despertar enviado por el teléfono a «{name}».",
+  "wolviews.waiting": "Esperando a la estación… {seconds} s",
+  "wolviews.awake": "La estación responde tras {seconds} s: pulsa Conectar.",
+  "wolviews.no_answer": "Sin respuesta de la estación tras {seconds} s."
 }

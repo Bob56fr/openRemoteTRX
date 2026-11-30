@@ -132,6 +132,11 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
             from ..rigtot import RigTotStore
             manager.rig_tot = RigTotStore(Path(cfg.supervisor.state_dir) / "rig_tot.json")   # TOT du poste (lecture)
             publisher.rig_tot_status = manager.rig_tot.snapshot                 # trx-monitor : TOT du poste
+        if manager is not None:                     # Wake-on-LAN (étape 428) : liste du menu 8.6, station comprise
+            from .. import wol
+            from .wol_list import WolList
+            manager.wol = WolList(wol.list_path(config_path or default_config_path()))
+            tasks.append(asyncio.create_task(manager.wol.run(stop)))
         if manager is not None and getattr(manager, "swr", None) is not None:
             publisher.swr_status = manager.swr.status                           # trx-monitor : mesure de TOS en cours
         selcall = getattr(pipeline, "selcall", None)

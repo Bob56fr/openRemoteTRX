@@ -66,3 +66,17 @@ se placent de part et d'autre de la tête ; c'est là qu'un gain réel en CW et 
 
 - 2026-11-03 : branche créée depuis `main` (étape 116).
 - 2026-11-20 : branche abandonnée et supprimée, journal gardé ici.
+
+## Relais de réveil Wake-on-LAN (2026-11-30)
+
+Idée de l'utilisateur à l'étape 428 : un petit appareil toujours allumé sur le réseau local de la station (ESP32 ou
+autre carte, ou un Pi déjà présent) reçoit un message direct de l'application et diffuse le paquet magique. Seul moyen
+de rallumer la station éteinte depuis la 4G quand la box ne sait pas réveiller un appareil (un message vers un appareil
+allumé traverse le VPN, une diffusion non).
+
+- **Sécurité** : message signé (clé partagée, HMAC, anti-rejeu par horodatage et numéro), comme Breizh Audio Box ;
+  le relais ne réveille que les MAC de la liste de la station ; aucun droit sur le poste.
+- **Coûts** : micrologiciel et appairage (QR code du menu 8.6 ?), projet et dépôt à part ; dans l'application, un
+  troisième chemin à côté de « par la station » et « par le téléphone ».
+- **Alternative chez l'utilisateur** : la Freebox réveille déjà un périphérique (Freebox Connect, Freebox OS ; API
+  `lan/wol` avec une autorisation donnée à la box, droits à vérifier).

@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremotetrx.logic
+
+import com.rfdiy.openremotetrx.protocol.ServerMessages
+import com.rfdiy.openremotetrx.protocol.WolDevice
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+
+/** Liste Wake-on-LAN gardée dans le téléphone pour UNE station (étape 428) : la dernière reçue et quand. */
+data class WolCache(val devices: List<WolDevice> = emptyList(), val savedAtMs: Long = 0)
+
+/**
+ * Réveil Wake-on-LAN depuis le téléphone (étape 428, demande de l'utilisateur du 2026-11-30) : calculs seulement,
+ * l'envoi UDP est dans core/WolSender. Paquet magique = 6 x FF puis 16 fois la MAC, en UDP port 9, vers la diffusion
+ * générale, la diffusion du /24 de chaque adresse connue et l'adresse elle-même. Par le VPN la diffusion ne passe en
+ * général pas : le réveil de la station éteinte se fait sur le Wi-Fi de la maison (ou par la box).
+ */
+object Wol {
+    const val PORT = 9
+    const val WAKE_WAIT_MS = 120_000L
+    const val WAKE_POLL_MS = 3_000L
+    private val MAC = Regex("^[0-9A-Fa-f]{2}([:-]?[0-9A-Fa-f]{2}){5}$")
+    private val IPV4 = Regex("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$")
+
+    /** 6 octets d'une MAC valide (ni nulle, ni de diffusion, ni de groupe) ; null sinon. */
+    fun macBytes(mac: String): ByteArray? {
+        if (!MAC.matches(mac.trim())) return null
+        val hex = mac.trim().replace(":", "").replace("-", "")
+        val bytes = ByteArray(6) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+        if (bytes.all { it == 0.toByte() } || (bytes[0].toInt() and 1) == 1) return null
+        return bytes
+    }
+
+    fun magicPacket(mac: String): ByteArray? {
+        val m = macBytes(mac) ?: return null
+        return ByteArray(6) { 0xFF.toByte() } + ByteArray(16 * 6) { m[it % 6] }
+    }
+
+    /** Adresse IPv4 PRIVÉE (10/8, 172.16/12, 192.168/16) ; null sinon (jamais une adresse d'Internet). */
+    fun privateIp(text: String): List<Int>? {
+        val m = IPV4.matchEntire(text.trim()) ?: return null
+        val p = m.groupValues.drop(1).map { it.toInt() }
+        if (p.any { it > 255 }) return null
+        val private = p[0] == 10 || (p[0] == 172 && p[1] in 16..31) || (p[0] == 192 && p[1] == 168)
+        return if (private) p else null
+    }
+
+    /** Destinations du paquet : diffusion générale, puis pour chaque adresse privée connue son /24 et elle-même. */
+    fun targets(vararg addresses: String): List<String> {
+        val out = mutableListOf("255.255.255.255")      // i18n-ok
+        for (a in addresses) {
+            val p = privateIp(a) ?: continue
+            for (t in listOf("${p[0]}.${p[1]}.${p[2]}.255", p.joinToString("."))) if (t !in out) out += t
+        }
+        return out
+    }
+
+    /** Hôte d'une adresse de station « https://192.168.1.19:8443 » (pour viser son réseau). */
+    fun hostOf(url: String): String =
+        url.substringAfter("://").substringBefore('/').substringBefore('?').let {
+            if (it.startsWith("[")) "" else it.substringBefore(':')
+        }
+
+    private val LIST = ListSerializer(WolDevice.serializer())
+
+    fun encode(cache: WolCache): String = buildJsonObject {
+        put("saved_at", cache.savedAtMs)                                                       // i18n-ok
+        put("devices", ServerMessages.json.encodeToJsonElement(LIST, cache.devices))           // i18n-ok
+    }.toString()
+
+    /** Liste gardée relue ; illisible = null (rien à proposer). */
+    fun decode(text: String?): WolCache? = try {
+        if (text.isNullOrEmpty()) null else {
+            val obj = ServerMessages.json.parseToJsonElement(text).jsonObject
+            WolCache(ServerMessages.json.decodeFromJsonElement(LIST, obj["devices"] ?: JsonArray(emptyList())),   // i18n-ok
+                     (obj["saved_at"] as? JsonPrimitive)?.longOrNull ?: 0)                                      // i18n-ok
+        }
+    } catch (e: Exception) {
+        null
+    }
+}

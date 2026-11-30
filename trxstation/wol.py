@@ -324,6 +324,56 @@ def reverse_name(address: str, server: str = "") -> str:
     return "" if name.startswith("_") else clean_name(name) or ""
 
 
+def interface_of(ip_addr_output: str, address: str) -> str | None:
+    """Nom de l'interface qui porte `address`, d'après `ip -o -4 addr show` (« 2: enp1s0    inet 192.168.1.19/24 … »)."""
+    for line in ip_addr_output.splitlines():
+        parts = line.split()
+        if "inet" in parts and len(parts) > parts.index("inet") + 1 and len(parts) > 1:
+            if parts[parts.index("inet") + 1].split("/")[0] == address:
+                name = parts[1].rstrip(":").split("@")[0]
+                return name if name and "/" not in name and name != ".." else None
+    return None
+
+
+def parse_windows_adapter(text: str) -> tuple[str, bool | None] | None:
+    """(MAC, Wi-Fi ?) d'après `Get-NetAdapter … | ConvertTo-Json` (MacAddress, NdisPhysicalMedium : 9 = 802.11)."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
+    if isinstance(data, list):
+        data = data[0] if data else None
+    if not isinstance(data, dict):
+        return None
+    mac = parse_mac(data.get("MacAddress"))
+    medium = data.get("NdisPhysicalMedium")
+    return (mac, medium == 9 if isinstance(medium, int) else None) if mac else None
+
+
+def own_interface(address: str, *, sys_net: Path = Path("/sys/class/net"), run=subprocess.run) -> tuple[str, bool | None] | None:
+    """(MAC, Wi-Fi ?) de la carte réseau de la station qui porte `address` (étape 428 : la station se propose
+    elle-même au réveil depuis l'application) ; None si introuvable. Lecture seule, quelques secondes au plus."""
+    if parse_ip(address) is None:
+        return None
+    try:
+        if sys.platform == "win32":
+            script = (f"$i=(Get-NetIPAddress -IPAddress '{address}' -AddressFamily IPv4 -ErrorAction Stop).InterfaceIndex;"
+                      "Get-NetAdapter -InterfaceIndex $i | Select-Object MacAddress,NdisPhysicalMedium | ConvertTo-Json -Compress")
+            done = run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True,
+                       text=True, timeout=15, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            return parse_windows_adapter(done.stdout or "")
+        done = run(["ip", "-o", "-4", "addr", "show"], capture_output=True, text=True, timeout=5)
+        name = interface_of(done.stdout or "", address)
+        if name is None:
+            return None
+        mac = parse_mac((sys_net / name / "address").read_text(encoding="ascii").strip())
+        if mac is None:
+            return None
+        return mac, (sys_net / name / "wireless").exists() or (sys_net / name / "phy80211").exists()
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+        return None
+
+
 def scan(station_ip: str) -> tuple[str, list[Found]]:
     """(réseau sondé, équipements vus) sur le /24 de la station, sans la station elle-même ; triés par adresse."""
     network = ipaddress.IPv4Network(f"{station_ip}/24", strict=False)

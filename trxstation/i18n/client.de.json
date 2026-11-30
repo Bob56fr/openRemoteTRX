@@ -264,5 +264,8 @@
   "station.guard.rigctld.other": "Hamlib-Dienst bereits durch ein anderes Programm ersetzt: unberührt gelassen",
   "station.guard.rigctld.failed": "Hamlib-Dienst konnte nicht angehalten werden",
   "station.guard.rigctld.stopped": "Hamlib-Dienst angehalten",
-  "station.console_all_sources": "mehreren Adressen"
+  "station.console_all_sources": "mehreren Adressen",
+  "refus.wol_unavailable": "Das Aufwecken von Geräten ist auf dieser Station nicht verfügbar.",
+  "refus.wol_unknown": "Dieses Gerät steht nicht mehr in der Liste der Station (Menü 8.6).",
+  "refus.wol_send_failed": "Die Station konnte das Weckpaket nicht in ihr Netzwerk senden."
 }

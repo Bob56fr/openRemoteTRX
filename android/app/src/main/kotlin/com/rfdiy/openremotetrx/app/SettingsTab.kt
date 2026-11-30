@@ -163,6 +163,8 @@ private fun LanguageSection(transmitting: Boolean, stationSetsLang: Boolean) {
 internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit = {}) {
             var monitoringOpen by rememberSaveable { mutableStateOf(false) }   // écran « Monitoring » (opérateur)
             if (monitoringOpen) MonitoringScreen(rig) { monitoringOpen = false }
+            var wolOpen by rememberSaveable { mutableStateOf(false) }          // réveil Wake-on-LAN (opérateur, étape 428)
+            if (wolOpen) WolSettingsDialog { wolOpen = false }
             // Tablette : taille du texte (mémorisée sur l'appareil ; le PTT et le STOP gardent leur taille)
             if (textPct != null) Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -262,6 +264,9 @@ internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit
             }
             if (rig.monitoring != null && !listener) {                      // monitoring inter-stations (opérateur, 0.164.0+)
                 SettingsAction(Tr.t("settingstab.monitoring"), onClick = { monitoringOpen = true })
+            }
+            if (!rig.wol.isNullOrEmpty() && !listener) {                    // Wake-on-LAN (opérateur, station 0.318.0+)
+                SettingsAction(Tr.t("settingstab.wol"), onClick = { wolOpen = true })
             }
             if (rig.host != null) {                                         // opérateur, station 0.83.0+
                 SettingsAction(Tr.t("settingstab.host"), onClick = { hostDialog = true; RigHub.hostInfo() })

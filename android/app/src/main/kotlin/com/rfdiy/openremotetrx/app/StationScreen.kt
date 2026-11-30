@@ -224,11 +224,13 @@ fun StationScreen(
                 if (current != null) OutlinedButton(onClick = {
                     store.delete(current.id)
                     UpdateNotes.forget(context, current.id)
+                    com.rfdiy.openremotetrx.core.WolStore(context).forget(current.id)
                     accounts = store.list()
                     select(accounts.firstOrNull())
                 }) { Text(Tr.t("common.delete")) }
             }
             UpdatesBlock(editing?.id)              // nouvelles versions (application, station) vues à la dernière connexion
+            WolBlock(editing)                      // Wake-on-LAN : rallumer la station (liste gardée, étape 428)
         }
         if (wide) {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
