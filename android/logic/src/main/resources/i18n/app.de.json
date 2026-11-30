@@ -622,5 +622,8 @@
   "wolviews.shutdown_text": "Die Station schaltet zuerst das Funkgerät aus, falls es an ist, dann den Rechner. Danach kein Fernzugriff mehr: Zum Wiedereinschalten „Aufwecken…“ von diesem Telefon im WLAN zu Hause, oder aus der Ferne über Ihren Router (Freebox Connect).",
   "wolviews.shutdown_confirm": "PC herunterfahren",
   "wolviews.shutdown_refused": "Herunterfahren des PCs abgelehnt",
-  "wolviews.shutdown_sending": "Anforderung an die Station gesendet…"
+  "wolviews.shutdown_sending": "Anforderung an die Station gesendet…",
+  "wolviews.checking": "Netzwerkgeräte werden geprüft… {seconds} s",
+  "wolviews.checking_more": "Netzwerkgeräte werden geprüft… noch einen Moment",
+  "wolviews.state_checking": "wird geprüft…"
 }

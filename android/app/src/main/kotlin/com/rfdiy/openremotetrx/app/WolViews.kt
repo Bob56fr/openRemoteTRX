@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -98,6 +102,13 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
         }
     }
     val states = if (viaStation) ui.rig.wolStates.orEmpty() else phoneStates
+    // Première vérification en cours (quelques secondes) : décompte et barre, sinon on croit que rien ne se passe
+    val checking = states.isEmpty()
+    var waitedS by remember { mutableStateOf(0) }
+    LaunchedEffect(checking) {
+        waitedS = 0
+        while (checking) { delay(1_000); waitedS++ }
+    }
 
     fun wakeFromPhone(device: WolDevice) {
         job?.cancel()
@@ -143,15 +154,27 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
                      style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
                 if (!viaStation && !wifi) Text(Tr.t("wolviews.states_unreliable"), style = MaterialTheme.typography.bodySmall,
                                                color = Page.ALERTE)
+                if (checking) {
+                    val left = Wol.FIRST_PROBE_S - waitedS
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        Text(if (left > 0) Tr.t("wolviews.checking", "seconds" to left) else Tr.t("wolviews.checking_more"),
+                             style = MaterialTheme.typography.bodyMedium, color = Page.MESURE)
+                    }
+                    LinearProgressIndicator(progress = { (waitedS.toFloat() / Wol.FIRST_PROBE_S).coerceAtMost(1f) },
+                                            modifier = Modifier.fillMaxWidth())
+                }
                 for (d in devices) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val state = states[d.mac]
                     Text("●", color = when (state) { "on" -> Page.SUCCES; "off" -> Page.TX; else -> Page.TEXTE_2 },   // i18n-ok
                          style = MaterialTheme.typography.titleMedium)
                     Column(Modifier.weight(1f)) {
                         Text(d.name, fontWeight = FontWeight.Bold)
-                        if (state != null) Text(when (state) { "on" -> Tr.t("wolviews.state_on"); "off" -> Tr.t("wolviews.state_off")
-                                                          else -> Tr.t("wolviews.state_unknown") }, style = MaterialTheme.typography.bodySmall,
-                                                color = if (state == "on") Page.SUCCES else Page.TEXTE_2)
+                        Text(when (state) {
+                                 "on" -> Tr.t("wolviews.state_on"); "off" -> Tr.t("wolviews.state_off")
+                                 null -> Tr.t("wolviews.state_checking"); else -> Tr.t("wolviews.state_unknown")
+                             }, style = MaterialTheme.typography.bodySmall,
+                             color = if (state == "on") Page.SUCCES else Page.TEXTE_2)
                         val info = buildList {
                             if (d.station) add(Tr.t("wolviews.this_station"))
                             if (d.ip.isNotEmpty()) add(d.ip)

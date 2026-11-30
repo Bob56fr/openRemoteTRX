@@ -622,5 +622,8 @@
   "wolviews.shutdown_text": "La estación apaga primero el equipo de radio si está encendido, luego el ordenador. Después, ningún acceso remoto: para volver a encenderla, «Despertar…» desde este teléfono en el Wi-Fi de casa, o a distancia por tu router (Freebox Connect).",
   "wolviews.shutdown_confirm": "Apagar el PC",
   "wolviews.shutdown_refused": "Apagado del PC rechazado",
-  "wolviews.shutdown_sending": "Petición enviada a la estación…"
+  "wolviews.shutdown_sending": "Petición enviada a la estación…",
+  "wolviews.checking": "Comprobando los equipos de la red… {seconds} s",
+  "wolviews.checking_more": "Comprobando los equipos de la red… un momento más",
+  "wolviews.state_checking": "comprobando…"
 }

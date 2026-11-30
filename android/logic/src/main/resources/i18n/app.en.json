@@ -622,5 +622,8 @@
   "wolviews.shutdown_text": "The station first switches the rig off if it is on, then the computer. No more remote access afterwards: to switch it on again, \"Wake…\" from this phone on the home Wi-Fi, or from afar through your internet box (Freebox Connect).",
   "wolviews.shutdown_confirm": "Shut down the PC",
   "wolviews.shutdown_refused": "PC shutdown refused",
-  "wolviews.shutdown_sending": "Request sent to the station…"
+  "wolviews.shutdown_sending": "Request sent to the station…",
+  "wolviews.checking": "Checking the network devices… {seconds} s",
+  "wolviews.checking_more": "Checking the network devices… just a moment more",
+  "wolviews.state_checking": "checking…"
 }

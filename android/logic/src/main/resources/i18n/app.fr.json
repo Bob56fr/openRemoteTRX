@@ -622,5 +622,8 @@
   "wolviews.shutdown_text": "La station éteint d'abord le TRX s'il est allumé, puis l'ordinateur. Plus aucun accès à distance ensuite : pour la rallumer, « Réveiller… » depuis ce téléphone sur le Wi-Fi de la maison, ou de loin par votre box (Freebox Connect).",
   "wolviews.shutdown_confirm": "Éteindre le PC",
   "wolviews.shutdown_refused": "Arrêt du PC refusé",
-  "wolviews.shutdown_sending": "Demande envoyée à la station…"
+  "wolviews.shutdown_sending": "Demande envoyée à la station…",
+  "wolviews.checking": "Vérification des équipements du réseau… {seconds} s",
+  "wolviews.checking_more": "Vérification des équipements du réseau… encore un instant",
+  "wolviews.state_checking": "vérification…"
 }

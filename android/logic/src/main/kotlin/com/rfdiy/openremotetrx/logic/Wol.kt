@@ -26,6 +26,8 @@ object Wol {
     const val WAKE_WAIT_MS = 120_000L
     const val WAKE_POLL_MS = 3_000L
     const val PROBE_EVERY_MS = 5_000L
+    /** Durée annoncée de la première vérification (décompte de la fenêtre) : ping 2 s + ports 5 x 0,6 s au pire. */
+    const val FIRST_PROBE_S = 6
     /** Ports essayés quand le ping ne répond pas (même liste que la station, wol.TCP_PORTS) : une connexion acceptée
      *  OU refusée prouve que la machine est allumée (un Windows bloque le ping par défaut). */
     val TCP_PORTS = listOf(22, 80, 443, 445, 3389)
