@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-11-30",
+   "version": "0.322.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Écran d'état USB : après un redémarrage, l'état revient tout de suite (le message d'arrêt restait 10 min). Arrêt de l'ordinateur : l'API SDRplay (sdrplay.service) est arrêtée après 10 s au lieu de 90 s.",
+   "en": "USB status screen: after a restart, the state comes back at once (the shutdown message stayed 10 min). Computer shutdown: the SDRplay API (sdrplay.service) is stopped after 10 s instead of 90 s.",
+   "de": "USB-Statusbildschirm: nach einem Neustart kommt der Zustand sofort zurück (die Meldung zum Herunterfahren blieb 10 min). Herunterfahren: die SDRplay-API (sdrplay.service) wird nach 10 s statt 90 s beendet.",
+   "es": "Pantalla de estado USB: tras un reinicio, el estado vuelve enseguida (el mensaje de apagado se quedaba 10 min). Apagado del ordenador: la API de SDRplay (sdrplay.service) se detiene tras 10 s en lugar de 90 s."
+  },
+  {
+   "date": "2026-11-30",
    "version": "0.321.0",
    "type": "nouveaute",
    "postes": [

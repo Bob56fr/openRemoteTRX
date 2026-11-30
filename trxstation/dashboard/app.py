@@ -53,12 +53,15 @@ class Dashboard:
         from .. import screen_notice
         self.screen = ScreenLoop(cfg.screen, cfg.screen_rotate, lambda: self.state,
                                  lambda: view.history_view(self.history.view()),
-                                 get_notice=lambda: screen_notice.read(cfg.state_dir),
+                                 get_notice=lambda: screen_notice.live(cfg.state_dir),
                                  get_final=lambda: screen_notice.final(cfg.state_dir)) if cfg.screen else None
 
     # ------------------------------------------------------------------ démarrage
 
     def prime(self) -> None:
+        if self.screen is not None and not self.demo:
+            from .. import screen_notice                 # message d'arrêt d'avant le redémarrage : périmé (étape 432)
+            screen_notice.clear_shutdown(self.cfg.state_dir)
         if self.demo:
             demo.fill_history(self.history)
             return

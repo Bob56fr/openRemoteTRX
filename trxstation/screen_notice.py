@@ -22,6 +22,9 @@ from pathlib import Path
 
 NOTICE_FILE = "screen-notice.json"
 KINDS = ("update", "update_done", "update_failed", "poweroff", "reboot")
+# Montrés pendant que le tableau de bord tourne ; les messages d'arrêt ne servent qu'à l'image d'adieu (étape 432 :
+# après un redémarrage, « Station TRX et ordinateur arrêtés » revenait 10 min à la place de l'état)
+LIVE_KINDS = ("update", "update_done", "update_failed")
 MAX_AGE_S = {"update": 1800.0, "update_done": 90.0, "update_failed": 900.0, "poweroff": 600.0, "reboot": 600.0}
 STEP_RE = re.compile(r"^\s*(\d+)\s*/\s*(\d+)\s+(.*)$")
 
@@ -62,6 +65,27 @@ def read(state_dir, now: float | None = None) -> dict | None:
     if kind not in KINDS or not (-60 <= now - at <= MAX_AGE_S[kind]):
         return None
     return {k: v for k, v in data.items() if isinstance(v, (str, int, float))}
+
+
+def live(state_dir, now: float | None = None) -> dict | None:
+    """Message à montrer à la place de l'état, tableau de bord en marche : mise à jour seulement."""
+    notice = read(state_dir, now)
+    return notice if notice is not None and notice["kind"] in LIVE_KINDS else None
+
+
+def clear_shutdown(state_dir) -> bool:
+    """Au démarrage du tableau de bord : un message d'arrêt est périmé (l'ordinateur a redémarré) ; vrai si effacé."""
+    try:
+        data = json.loads(path(state_dir).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if not isinstance(data, dict) or data.get("kind") not in ("poweroff", "reboot"):
+        return False
+    try:
+        path(state_dir).unlink()
+        return True
+    except OSError:
+        return False
 
 
 def system_stopping(run=subprocess.run) -> str:

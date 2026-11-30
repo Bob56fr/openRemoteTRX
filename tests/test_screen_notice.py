@@ -101,3 +101,20 @@ def _cfg(tmp_path):
     from types import SimpleNamespace
     return SimpleNamespace(supervisor=SimpleNamespace(state_dir=str(tmp_path), status_path=str(tmp_path / "absent.json"),
                                                       notify_url=""))
+
+
+def test_a_shutdown_message_never_replaces_the_state_after_a_reboot(tmp_path):
+    """Étape 432 : après le redémarrage, le message d'arrêt (10 min de validité) revenait à la place de l'état."""
+    sn.write(tmp_path, "poweroff", origin="l'application (S25)")
+    assert sn.live(tmp_path) is None and sn.final(tmp_path)["kind"] == "poweroff"
+    assert sn.clear_shutdown(tmp_path) is True and sn.read(tmp_path) is None
+    sn.write(tmp_path, "update", text="4/8 Logiciel")
+    assert sn.clear_shutdown(tmp_path) is False and sn.live(tmp_path)["kind"] == "update"
+
+
+def test_install_bounds_the_stop_of_sdrplay_without_restarting_it():
+    sh = (ROOT / "debian" / "install.sh").read_text(encoding="utf-8")
+    assert "sdrplay.service.d/openremotetrx-arret.conf" in sh and "TimeoutStopSec=10" in sh
+    assert "restart sdrplay" not in sh and "stop sdrplay" not in sh
+    src = inspect.getsource(dash_app.Dashboard)
+    assert "screen_notice.live(" in src and "clear_shutdown(" in src

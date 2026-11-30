@@ -303,6 +303,8 @@ uninstall() {
   ok "logiciel (toutes les versions), icône et règles USB supprimés"
   if ask_yes "Effacer aussi la configuration (comptes, réglages du poste) et l'état de la station" n; then
     rm -rf "$CONF_DIR" "$STATE_DIR" /run/trx-remote
+    rm -f /etc/systemd/system/sdrplay.service.d/openremotetrx-arret.conf
+    rmdir /etc/systemd/system/sdrplay.service.d 2>/dev/null || true
     userdel "$SERVICE_USER" >/dev/null 2>&1 || true
     groupdel "$SERVICE_USER" >/dev/null 2>&1 || true
     ok "configuration et compte $SERVICE_USER effacés"
@@ -641,6 +643,16 @@ fi
 
 step "7/8 Services de la station"
 install_services "$HERE/systeme"
+# sdrplay.service (API SDRplay, fourni par le fabricant, COMMUN avec d'autres logiciels : jamais redémarré ici) ne
+# s'arrête pas sur SIGTERM : systemd attendait 90 s à chaque arrêt de l'ordinateur (minix-bzh, 2026-11-30). Complément
+# qui borne seulement son ARRÊT à 10 s ; son fichier n'est pas touché et le service n'est pas relancé.
+if systemctl list-unit-files sdrplay.service >/dev/null 2>&1 && systemctl cat sdrplay.service >/dev/null 2>&1; then
+  mkdir -p /etc/systemd/system/sdrplay.service.d
+  printf '# Pose par openRemoteTRX (etape 432) : arret de l API SDRplay borne a 10 s (sinon 90 s a l arret du PC).\n[Service]\nTimeoutStopSec=10\n' \
+    > /etc/systemd/system/sdrplay.service.d/openremotetrx-arret.conf
+  systemctl daemon-reload
+  ok "arrêt de sdrplay.service borné à 10 s (le service n'est pas relancé)"
+fi
 FINISHED=1
 start_if_configured
 [[ $WAS_RUNNING -eq 1 && ! -f $CONF ]] && warn "la station tournait avant la mise à jour mais n'a plus de configuration"
