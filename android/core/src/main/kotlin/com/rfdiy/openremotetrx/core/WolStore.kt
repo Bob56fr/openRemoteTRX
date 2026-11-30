@@ -28,7 +28,14 @@ class WolStore(context: Context) {
         return changed
     }
 
-    fun forget(stationId: String) { prefs.edit().remove(stationId).apply() }
+    /** Réveil déjà réussi depuis ce téléphone : paquet envoyé station éteinte, puis station revenue (étape 429). */
+    fun markProven(stationId: String, now: Long = System.currentTimeMillis()) {
+        prefs.edit().putLong("$stationId.proven", now).apply()
+    }
+
+    fun provenAt(stationId: String): Long? = prefs.getLong("$stationId.proven", 0).takeIf { it > 0 }
+
+    fun forget(stationId: String) { prefs.edit().remove(stationId).remove("$stationId.proven").apply() }
 }
 
 /** Envoi du paquet magique depuis le téléphone (UDP, diffusion permise) ; nombre d'envois réussis. */

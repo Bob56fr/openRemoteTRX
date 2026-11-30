@@ -25,6 +25,7 @@ object Wol {
     const val PORT = 9
     const val WAKE_WAIT_MS = 120_000L
     const val WAKE_POLL_MS = 3_000L
+    const val PROBE_EVERY_MS = 5_000L
     private val MAC = Regex("^[0-9A-Fa-f]{2}([:-]?[0-9A-Fa-f]{2}){5}$")
     private val IPV4 = Regex("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$")
 
@@ -66,6 +67,16 @@ object Wol {
         url.substringAfter("://").substringBefore('/').substringBefore('?').let {
             if (it.startsWith("[")) "" else it.substringBefore(':')
         }
+
+    /** Arrêt du PC de la station (étape 429) : null = permis, sinon la clé du texte qui dit pourquoi c'est grisé.
+     *  Exige une carte filaire, le Wake-on-LAN armé ET un réveil déjà réussi depuis ce téléphone (décision du 2026-11-30). */
+    fun shutdownBlock(station: WolDevice?, provenAtMs: Long?): String? = when {
+        station == null -> "wolviews.shutdown_unknown"                           // i18n-ok
+        station.wifi != false -> "wolviews.shutdown_wifi"                         // i18n-ok
+        station.wolArmed != true -> "wolviews.shutdown_unarmed"                   // i18n-ok
+        provenAtMs == null || provenAtMs <= 0 -> "wolviews.shutdown_unproven"     // i18n-ok
+        else -> null
+    }
 
     private val LIST = ListSerializer(WolDevice.serializer())
 

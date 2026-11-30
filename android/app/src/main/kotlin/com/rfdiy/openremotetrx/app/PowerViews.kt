@@ -50,8 +50,10 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.rfdiy.openremotetrx.core.RigHub
+import com.rfdiy.openremotetrx.core.WolStore
 import com.rfdiy.openremotetrx.logic.Power
 import com.rfdiy.openremotetrx.logic.Tr
+import com.rfdiy.openremotetrx.logic.Wol
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -205,8 +207,17 @@ internal fun RigScope.PowerDialogs() {
 private fun RigScope.StopHoldDialog(onClose: () -> Unit) {
     var confirming by remember { mutableStateOf(false) }
     var sent by remember { mutableStateOf(false) }
+    var pcConfirming by remember { mutableStateOf(false) }
+    var pcSent by remember { mutableStateOf(false) }
     val choices = rig.stopHold
-    LaunchedEffect(confirming, sent) { if (!sent) { delay(Power.STOP_HOLD_AUTO_CANCEL_MS); onClose() } }   // Annuler après 15 s
+    LaunchedEffect(confirming, sent, pcConfirming, pcSent) {                                         // Annuler après 15 s
+        if (!sent && !pcSent) { delay(Power.STOP_HOLD_AUTO_CANCEL_MS); onClose() }
+    }
+    if (pcConfirming) {                     // arrêt du PC de la station (étape 429, administrateurs)
+        HostShutdownConfirm(sent = pcSent, onSend = { pcSent = true; RigHub.hostShutdown() },
+                            onClose = { RigHub.clearHostShutdownNotice(); onClose() })
+        return
+    }
     if (sent && rig.powerBanner != null && rig.powerOffNotice.isEmpty()) { LaunchedEffect(Unit) { onClose() }; return }
     val refused = sent && rig.powerOffNotice.isNotEmpty()
     AlertDialog(
@@ -227,6 +238,15 @@ private fun RigScope.StopHoldDialog(onClose: () -> Unit) {
                             Text(Tr.t("powerviews.power_off_remote"))
                         }
                         if (choices.powerReason.isNotEmpty()) Text(choices.powerReason, style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                        if (rig.hostShutdownOffered) {          // administrateurs seulement (hello.features)
+                            val context = androidx.compose.ui.platform.LocalContext.current
+                            val proven = remember(ui.station?.id) { ui.station?.let { WolStore(context).provenAt(it.id) } }
+                            val block = Wol.shutdownBlock(rig.wol?.firstOrNull { it.station }, proven)
+                            OutlinedButton(onClick = { pcConfirming = true }, enabled = block == null, modifier = Modifier.fillMaxWidth()) {
+                                Text(Tr.t("wolviews.shutdown_button"))
+                            }
+                            if (block != null) Text(Tr.t(block), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                        }
                     }
                 }
             }
@@ -236,6 +256,31 @@ private fun RigScope.StopHoldDialog(onClose: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = TX_COLOR, contentColor = Color.White)) { Text(Tr.t("powerviews.power_off")) }
         },
         dismissButton = { Button(onClick = onClose) { Text(if (refused) Tr.t("common.close") else Tr.t("common.cancel")) } },
+    )
+}
+
+/** Confirmation de l'arrêt du PC : TRX éteint d'abord par la station, retour seulement par Wake-on-LAN (étape 429). */
+@Composable
+private fun RigScope.HostShutdownConfirm(sent: Boolean, onSend: () -> Unit, onClose: () -> Unit) {
+    val refused = sent && rig.hostShutdownBad && rig.hostShutdownNotice.isNotEmpty()
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(Tr.t(if (refused) "wolviews.shutdown_refused" else "wolviews.shutdown_title")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    refused -> Text(rig.hostShutdownNotice)
+                    sent -> Text(rig.hostShutdownNotice.ifEmpty { Tr.t("wolviews.shutdown_sending") })
+                    else -> Text(Tr.t("wolviews.shutdown_text"))
+                }
+            }
+        },
+        confirmButton = {
+            if (!sent) Button(onClick = onSend, colors = ButtonDefaults.buttonColors(containerColor = TX_COLOR, contentColor = Color.White)) {
+                Text(Tr.t("wolviews.shutdown_confirm"))
+            }
+        },
+        dismissButton = { Button(onClick = onClose) { Text(if (sent) Tr.t("common.close") else Tr.t("common.cancel")) } },
     )
 }
 

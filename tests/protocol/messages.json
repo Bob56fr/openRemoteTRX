@@ -33,8 +33,8 @@
     "rig_spec": {"model": 3094, "name": "Icom IC-7300MK2", "receivers": 1, "verified": false, "timing": {"read_delay_s": 0.0, "tuner_delay_s": 2.0, "linked_changes": false}, "filters": {"kind": "presets", "presets": 3, "steps": {}, "quick": [], "mode_width": 0}, "squelch": {"source": "dcd", "query": "", "reply": "", "open_value": "", "calibration": []}, "transmit": {"side_query": "", "side_reply": "", "sub_value": "", "main_value": "", "main_freq_query": "", "sub_freq_query": "", "freq_reply": ""}},
     "squelch_cal": {"points": [0.1176, 0.1608, 0.2039, 0.2471, 0.2902, 0.3333, 0.3765, 0.4196, 0.4706, 0.5373], "levels_db": [-48, -42, -36, -30, -24, -18, -12, -6, 0, 10], "source": "station"},
     "cw": null,
-    "wol": {"devices": [{"name": "minix", "mac": "AA:BB:CC:DD:EE:01", "ip": "192.168.1.19", "station": true, "wifi": false},
-                        {"name": "tour-radio", "mac": "AA:BB:CC:DD:EE:02", "ip": "192.168.1.193", "station": false}]},
+    "wol": {"devices": [{"name": "minix", "mac": "AA:BB:CC:DD:EE:01", "ip": "192.168.1.19", "station": true, "ping": true, "wifi": false, "wol_armed": true},
+                        {"name": "tour-radio", "mac": "AA:BB:CC:DD:EE:02", "ip": "192.168.1.193", "station": false, "ping": false}]},
     "updates": {"station": {"version": "0.283.0", "page_url": "https://github.com/Bob56fr/openRemoteTRX/releases/tag/v0.283.0"}, "app": {"version": "0.91.0", "code": 98, "page_url": "https://github.com/Bob56fr/openRemoteTRX/releases/tag/v0.283.0"}}
   },
   "state": {
@@ -151,7 +151,10 @@
   "power_on_result": {"type": "result", "id": 150, "ok": true, "result": "on", "seconds": 9.4, "rig": "7 074,00 kHz USB, en réception",
                       "power": {"state": "on", "available": true, "by": "phone", "how": "connect", "last": "on", "since": 1795000010.0}},
   "power_refused_result": {"type": "result", "id": 150, "ok": false, "reason": "power_on_timeout", "ort": "ORT-2803", "step": "wait", "detail": "le poste ne s'est pas allumé en 30 s"},
-  "wol_devices": {"type": "wol_devices", "devices": [{"name": "minix", "mac": "AA:BB:CC:DD:EE:01", "ip": "192.168.1.19", "station": true, "wifi": false},
-                                                     {"name": "NAS", "mac": "AA:BB:CC:DD:EE:03", "ip": "", "station": false}]},
-  "wol_wake_result": {"type": "result", "id": 170, "ok": true, "name": "tour-radio", "sent": 2}
+  "wol_devices": {"type": "wol_devices", "devices": [{"name": "minix", "mac": "AA:BB:CC:DD:EE:01", "ip": "192.168.1.19", "station": true, "ping": true, "wifi": false, "wol_armed": false},
+                                                     {"name": "NAS", "mac": "AA:BB:CC:DD:EE:03", "ip": "", "station": false, "ping": null}]},
+  "wol_wake_result": {"type": "result", "id": 170, "ok": true, "name": "tour-radio", "sent": 2},
+  "wol_probe_result": {"type": "result", "id": 171, "ok": true, "states": {"AA:BB:CC:DD:EE:01": "on", "AA:BB:CC:DD:EE:02": "unknown", "AA:BB:CC:DD:EE:03": "off"}},
+  "host_shutdown_result": {"type": "result", "id": 172, "ok": true, "rig": "switched_off"},
+  "host_shutdown_refused": {"type": "result", "id": 172, "ok": false, "reason": "host_wol_unarmed", "ort": "ORT-8035", "detail": "Wake-on-LAN non armé sur la carte réseau de la station : elle ne pourrait pas être rallumée."}
 }

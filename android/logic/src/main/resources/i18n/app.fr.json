@@ -607,5 +607,20 @@
   "wolviews.sent_phone": "Paquet de réveil envoyé par le téléphone vers « {name} ».",
   "wolviews.waiting": "Attente de la station… {seconds} s",
   "wolviews.awake": "La station répond après {seconds} s : touche Connecter.",
-  "wolviews.no_answer": "Pas de réponse de la station après {seconds} s."
+  "wolviews.no_answer": "Pas de réponse de la station après {seconds} s.",
+  "rigsession.host_shutdown_accepted": "Arrêt du PC de la station accepté : la station s'éteint.",
+  "wolviews.states_unreliable": "Téléphone hors Wi-Fi : les états affichés ne sont pas fiables.",
+  "wolviews.state_on": "répond",
+  "wolviews.state_off": "éteint ou absent",
+  "wolviews.state_unknown": "état inconnu",
+  "wolviews.shutdown_button": "Éteindre le PC de la station",
+  "wolviews.shutdown_unknown": "Carte réseau de la station inconnue : arrêt impossible.",
+  "wolviews.shutdown_wifi": "Station en Wi-Fi : elle ne pourrait pas être rallumée par Wake-on-LAN.",
+  "wolviews.shutdown_unarmed": "Wake-on-LAN non armé sur la carte réseau de la station (BIOS, ethtool) : arrêt impossible.",
+  "wolviews.shutdown_unproven": "Faites d'abord un essai : station éteinte, « Réveiller… » depuis ce téléphone sur le Wi-Fi de la maison.",
+  "wolviews.shutdown_title": "Éteindre le PC de la station ?",
+  "wolviews.shutdown_text": "La station éteint d'abord le TRX s'il est allumé, puis l'ordinateur. Plus aucun accès à distance ensuite : pour la rallumer, « Réveiller… » depuis ce téléphone sur le Wi-Fi de la maison, ou de loin par votre box (Freebox Connect).",
+  "wolviews.shutdown_confirm": "Éteindre le PC",
+  "wolviews.shutdown_refused": "Arrêt du PC refusé",
+  "wolviews.shutdown_sending": "Demande envoyée à la station…"
 }

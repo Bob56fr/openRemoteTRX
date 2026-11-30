@@ -267,5 +267,12 @@
   "station.console_all_sources": "several addresses",
   "refus.wol_unavailable": "Waking devices is not available on this station.",
   "refus.wol_unknown": "This device is no longer in the station's list (menu 8.6).",
-  "refus.wol_send_failed": "The station could not send the wake-up packet on its network."
+  "refus.wol_send_failed": "The station could not send the wake-up packet on its network.",
+  "refus.host_not_admin": "PC shutdown is reserved for the station's administrator accounts.",
+  "refus.host_wol_unknown": "Station network card unknown: waking it by Wake-on-LAN cannot be guaranteed.",
+  "refus.host_wol_wifi": "The station is on Wi-Fi: it could not be switched on again by Wake-on-LAN.",
+  "refus.host_wol_unarmed": "Wake-on-LAN not armed on the station's network card: it could not be switched on again.",
+  "refus.host_rig_on": "Rig switched on: switch it off first (or unplug it from USB).",
+  "refus.host_request_failed": "The station could not record the shutdown request.",
+  "station.power_how.host_shutdown": "station PC shutdown"
 }

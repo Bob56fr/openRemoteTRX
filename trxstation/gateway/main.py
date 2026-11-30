@@ -137,6 +137,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
             from .wol_list import WolList
             manager.wol = WolList(wol.list_path(config_path or default_config_path()))
             tasks.append(asyncio.create_task(manager.wol.run(stop)))
+            from .host_shutdown import HostShutdown          # arrêt du PC depuis l'application (étape 429)
+            manager.host_shutdown = HostShutdown(cfg, link, ctrl, manager.wol, power if power.available else None)
         if manager is not None and getattr(manager, "swr", None) is not None:
             publisher.swr_status = manager.swr.status                           # trx-monitor : mesure de TOS en cours
         selcall = getattr(pipeline, "selcall", None)

@@ -110,6 +110,7 @@ class ContractTest {
         val first = hello.wol!!.devices.first()
         assertTrue(first.station); assertEquals(false, first.wifi); assertEquals("AA:BB:CC:DD:EE:01", first.mac)
         assertNull(hello.wol!!.devices[1].wifi)
+        assertEquals(true, first.wolArmed); assertEquals(false, hello.wol!!.devices[1].ping)      // étape 429
         val changed = assertIs<WolDevices>(ServerMessages.decode(messages["wol_devices"].toString()))
         assertEquals("", changed.devices[1].ip); assertEquals("NAS", changed.devices[1].name)
         val r = assertIs<Result>(ServerMessages.decode(messages["wol_wake_result"].toString()))
@@ -250,6 +251,8 @@ class ContractTest {
             )
             "cw_disarm" -> Command.CwDisarm
             "wol_wake" -> Command.WolWake(e["mac"]!!.jsonPrimitive.content)
+            "wol_probe" -> Command.WolProbe
+            "host_shutdown" -> Command.HostShutdown
             else -> fail("commande sans équivalent dans l'application : $name")
         }
     }

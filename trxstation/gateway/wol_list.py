@@ -21,6 +21,7 @@ from .. import wol
 
 log = logging.getLogger(__name__)
 POLL_S = 2.0
+PROBE_KEEP_S = 3.0
 OWN_RETRY_S = 300.0
 
 
@@ -32,7 +33,9 @@ class WolList:
     def __init__(self, path: Path, *, name: str | None = None):
         self.path = Path(path)
         self.name = name or station_name()
-        self.own: tuple[str, bool | None] | None = None      # (MAC, Wi-Fi ?) de la station, trouvée au démarrage
+        self.own: tuple[str, bool | None, bool | None] | None = None   # (MAC, Wi-Fi ?, WoL armé ?) de la station
+        self._probe_lock = asyncio.Lock()
+        self._probed: tuple[float, dict[str, str]] | None = None
         self.own_ip = ""
         self._listeners: list[Callable[[list[dict]], None]] = []
         self._mtime = self._stat()
@@ -48,18 +51,19 @@ class WolList:
         """Liste envoyée aux clients : station en tête, puis les équipements du menu 8.6 (nom, MAC, adresse)."""
         own_mac = self.own[0] if self.own else None
         wifi = self.own[1] if self.own else None
+        armed = self.own[2] if self.own else None
         out: list[dict] = []
         station = None
         for d in self._devices:
-            entry = {"name": d.name, "mac": d.mac, "ip": d.ip, "station": d.mac == own_mac}
+            entry = {"name": d.name, "mac": d.mac, "ip": d.ip, "station": d.mac == own_mac, "ping": d.ping}
             if entry["station"]:
-                entry["ip"] = d.ip or self.own_ip
-                entry["wifi"] = wifi
+                entry.update(ip=d.ip or self.own_ip, ping=True, wifi=wifi, wol_armed=armed)
                 station = entry
             else:
                 out.append(entry)
         if station is None and own_mac:
-            station = {"name": self.name, "mac": own_mac, "ip": self.own_ip, "station": True, "wifi": wifi}
+            station = {"name": self.name, "mac": own_mac, "ip": self.own_ip, "station": True, "ping": True, "wifi": wifi,
+                       "wol_armed": armed}
         return ([station] if station else []) + out
 
     def add_listener(self, fn: Callable[[list[dict]], None]) -> None:
@@ -90,7 +94,38 @@ class WolList:
         self._notify()
         return True
 
-    def set_own(self, own: tuple[str, bool | None] | None, ip: str) -> bool:
+    def station(self) -> dict | None:
+        return next((d for d in self.devices() if d["station"]), None)
+
+    def ready_for_shutdown(self) -> str:
+        """"" si la station peut être éteinte à distance (carte filaire, Wake-on-LAN armé), sinon le motif."""
+        own = self.station()
+        if own is None:
+            return "host_wol_unknown"
+        if own.get("wifi") is not False:
+            return "host_wol_wifi"
+        if own.get("wol_armed") is not True:
+            return "host_wol_unarmed"
+        return ""
+
+    async def probe(self, now: float | None = None) -> dict[str, str]:
+        """État de chaque équipement (`on`, `off`, `unknown`) ; la station répond toujours. Une sonde à la fois,
+        résultat gardé 3 s (plusieurs fenêtres ouvertes ne multiplient pas les pings)."""
+        loop = asyncio.get_running_loop()
+        now = loop.time() if now is None else now
+        async with self._probe_lock:
+            if self._probed is not None and now - self._probed[0] < PROBE_KEEP_S:
+                return self._probed[1]
+            own_mac = self.own[0] if self.own else None
+            others = [d for d in self._devices if d.mac != own_mac]
+            answered = await wol.probe_many(sorted({d.ip for d in others if d.ip}))
+            result = wol.states(others, answered)
+            if own_mac:
+                result[own_mac] = "on"
+            self._probed = (now, result)
+            return result
+
+    def set_own(self, own: tuple[str, bool | None, bool | None] | None, ip: str) -> bool:
         if (own, ip) == (self.own, self.own_ip):
             return False
         self.own, self.own_ip = own, ip

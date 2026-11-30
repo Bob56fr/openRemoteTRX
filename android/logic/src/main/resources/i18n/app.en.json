@@ -607,5 +607,20 @@
   "wolviews.sent_phone": "Wake-up packet sent by the phone to \"{name}\".",
   "wolviews.waiting": "Waiting for the station… {seconds} s",
   "wolviews.awake": "The station answers after {seconds} s: tap Connect.",
-  "wolviews.no_answer": "No answer from the station after {seconds} s."
+  "wolviews.no_answer": "No answer from the station after {seconds} s.",
+  "rigsession.host_shutdown_accepted": "Station PC shutdown accepted: the station is switching off.",
+  "wolviews.states_unreliable": "Phone not on Wi-Fi: the states shown are not reliable.",
+  "wolviews.state_on": "answers",
+  "wolviews.state_off": "off or absent",
+  "wolviews.state_unknown": "unknown state",
+  "wolviews.shutdown_button": "Shut down the station PC",
+  "wolviews.shutdown_unknown": "Station network card unknown: shutdown not possible.",
+  "wolviews.shutdown_wifi": "Station on Wi-Fi: it could not be switched on again by Wake-on-LAN.",
+  "wolviews.shutdown_unarmed": "Wake-on-LAN not armed on the station's network card (BIOS, ethtool): shutdown not possible.",
+  "wolviews.shutdown_unproven": "Try it first: station off, \"Wake…\" from this phone on the home Wi-Fi.",
+  "wolviews.shutdown_title": "Shut down the station PC?",
+  "wolviews.shutdown_text": "The station first switches the rig off if it is on, then the computer. No more remote access afterwards: to switch it on again, \"Wake…\" from this phone on the home Wi-Fi, or from afar through your internet box (Freebox Connect).",
+  "wolviews.shutdown_confirm": "Shut down the PC",
+  "wolviews.shutdown_refused": "PC shutdown refused",
+  "wolviews.shutdown_sending": "Request sent to the station…"
 }

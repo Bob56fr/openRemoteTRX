@@ -95,6 +95,12 @@ data class RigState(
     /** Résultat du dernier réveil demandé à la station (`wolNoticeBad` = refus). */
     val wolNotice: String = "",
     val wolNoticeBad: Boolean = false,
+    /** État de chaque équipement sondé par la station (`wol_probe`) : MAC -> on / off / unknown ; null = pas encore. */
+    val wolStates: Map<String, String>? = null,
+    /** Arrêt du PC de la station (étape 429) : annoncé à CE compte (administrateur), résultat de la demande. */
+    val hostShutdownOffered: Boolean = false,
+    val hostShutdownNotice: String = "",
+    val hostShutdownBad: Boolean = false,
     /** Breizh Audio Box (state.breizh) : null = station sans Breizh, ou visiteur. */
     val breizh: BreizhView? = null,
     /** Journal de la liaison avec Breizh (relu à la connexion, complété par breizh_event), le plus ancien en tête. */
@@ -270,6 +276,11 @@ class RigSession(
     private var wolDevices: List<WolDevice>? = null
     private var wolNotice = ""
     private var wolNoticeBad = false
+    private var wolStates: Map<String, String>? = null
+    private var wolProbeAt = Long.MIN_VALUE / 2
+    private var hostShutdownOffered = false
+    private var hostShutdownNotice = ""
+    private var hostShutdownBad = false
     private var monitoringData: JsonObject? = null
     private var monitoringCode: String? = null
     private var monitoringJoined: JsonObject? = null
@@ -512,7 +523,9 @@ class RigSession(
         powerRun = null; powerOffNotice = ""
         // Wake-on-LAN (étape 428) : liste de la station, opérateurs seulement ; gardée par l'application (core/WolStore)
         wolDevices = if (protocolOk && !msg.listener && msg.offers("wol")) msg.wol?.devices.orEmpty() else null   // i18n-ok
-        wolNotice = ""; wolNoticeBad = false
+        wolNotice = ""; wolNoticeBad = false; wolStates = null
+        hostShutdownOffered = protocolOk && !msg.listener && msg.offers("host_shutdown")      // i18n-ok
+        hostShutdownNotice = ""; hostShutdownBad = false
         cw.offered(protocolOk && !msg.listener && msg.offers("cw"))     // i18n-ok
         if (!protocolOk) {
             log(Tr.t("rigsession.protocol_mismatch", "station" to msg.protocol, "app" to Protocol.VERSION), LogLevel.BAD)
@@ -607,6 +620,18 @@ class RigSession(
         }
         if (entry.cmd == "diffusion") {
             onDiffusionResult(entry.tag, msg)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "wol_probe") {
+            if (msg.ok) wolStates = (msg.raw["states"] as? JsonObject)?.mapValues { (it.value as? JsonPrimitive)?.contentOrNull.orEmpty() }
+            publish(now)
+            return
+        }
+        if (entry.cmd == "host_shutdown") {
+            hostShutdownBad = !msg.ok
+            hostShutdownNotice = if (msg.ok) Tr.t("rigsession.host_shutdown_accepted") else refusalOf(msg)
+            log(hostShutdownNotice, if (msg.ok) LogLevel.INFO else LogLevel.WARN)
             publish(now)
             return
         }
@@ -1608,6 +1633,27 @@ class RigSession(
         publish(now)
     }
 
+    /** État des équipements sondé par la station (fenêtre « Réveiller » ouverte, toutes les 5 s). */
+    fun wolProbe(now: Long) {
+        if (!connected || listener || wolDevices == null) return
+        if (now - wolProbeAt < 4_000) return                     // une sonde à la fois (la station garde 3 s)
+        wolProbeAt = now
+        send(now, Command.WolProbe)
+    }
+
+    /** Arrêt du PC de la station (administrateurs) : la station vérifie tout ; résultat dans `hostShutdownNotice`. */
+    fun hostShutdown(now: Long) {
+        if (!connected || listener || !hostShutdownOffered) return
+        hostShutdownNotice = ""; hostShutdownBad = false
+        send(now, Command.HostShutdown)
+        publish(now)
+    }
+
+    fun clearHostShutdownNotice(now: Long) {
+        hostShutdownNotice = ""; hostShutdownBad = false
+        publish(now)
+    }
+
     /** Synthèse du matériel de la station (opérateurs) ; la réponse arrive dans `hostSections`. N'agit sur rien. */
     fun hostInfo(now: Long) {
         if (!connected || listener) return
@@ -1771,7 +1817,8 @@ class RigSession(
         freedvActivity = null; freedvActivityNotice = ""
         rigNotice = ""; rigNoticeBad = false; rigTotOff = false
         powerRun = null; powerOffNotice = ""; powerOffered = false
-        wolDevices = null; wolNotice = ""; wolNoticeBad = false
+        wolDevices = null; wolNotice = ""; wolNoticeBad = false; wolStates = null
+        hostShutdownOffered = false; hostShutdownNotice = ""; hostShutdownBad = false
         cw.forget(""); cw.offered(false)
         powerOnConnect = false                                    // une reconnexion automatique n'allume jamais le poste
         protocolOk = true
@@ -1820,6 +1867,8 @@ class RigSession(
             voiceProfiles = voiceProfiles,
             swr = swr, swrPlan = swrPlan, swrChoices = swrChoices, swrLast = swrLast,
             wol = if (listener) null else wolDevices, wolNotice = wolNotice, wolNoticeBad = wolNoticeBad,
+            wolStates = wolStates, hostShutdownOffered = hostShutdownOffered && !listener,
+            hostShutdownNotice = hostShutdownNotice, hostShutdownBad = hostShutdownBad,
             breizh = if (listener) null else Breizhs.view(state?.breizh),
             breizhEvents = if (listener) emptyList() else breizhEvents,
             net = NetUi.view(state?.net),

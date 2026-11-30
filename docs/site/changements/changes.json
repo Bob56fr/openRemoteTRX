@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-11-30",
+   "version": "0.319.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Application : dans « Réveiller un équipement », pastille verte pour ceux qui répondent (toutes les 5 s) ; un administrateur peut éteindre le PC de la station (STOP maintenu) si sa carte filaire a le Wake-on-LAN armé et qu'un réveil a déjà réussi depuis ce téléphone.",
+   "en": "App: in \"Wake a device\", a green dot for those that answer (every 5 s); an administrator can shut down the station PC (STOP held) if its wired card has Wake-on-LAN armed and a wake-up already succeeded from this phone.",
+   "de": "App: in „Gerät aufwecken“ ein grüner Punkt für antwortende Geräte (alle 5 s); ein Administrator kann den Stations-PC herunterfahren (STOP gedrückt), wenn Wake-on-LAN an der Kabelkarte scharf ist und ein Aufwecken von diesem Telefon gelang.",
+   "es": "Aplicación: en «Despertar un equipo», punto verde para los que responden (cada 5 s); un administrador puede apagar el PC de la estación (STOP mantenido) si su tarjeta por cable tiene Wake-on-LAN armado y un despertar ya funcionó desde este teléfono."
+  },
+  {
+   "date": "2026-11-30",
    "version": "0.318.0",
    "type": "nouveaute",
    "postes": [

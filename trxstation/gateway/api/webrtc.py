@@ -200,6 +200,7 @@ class PeerManager:
         self.on_operator_activity = None        # () -> None : ModuleBridge.operator_activity
         self.power = None                       # PowerControl (gateway/power.py) : allumage / extinction, opérateurs seulement
         self.rig_tot = None                     # RigTotStore (rigtot.py) : TOT du poste lu à la connexion, opérateurs seulement
+        self.host_shutdown = None               # HostShutdown (gateway/host_shutdown.py, étape 429) : arrêt du PC, administrateurs
         self.wol = None                         # WolList (gateway/wol_list.py, étape 428) : équipements à réveiller, opérateurs
         self.peers: dict[str, _Peer] = {}
         self._tasks: set[asyncio.Task] = set()
@@ -271,6 +272,7 @@ class PeerManager:
                 session.power = self.power
                 session.rig_tot = self.rig_tot
                 session.wol = self.wol
+                session.host_shutdown = self.host_shutdown
             peer.session = session
             if self.power is not None:
                 self.power.touch()                      # connexion : l'extinction automatique repart de zéro

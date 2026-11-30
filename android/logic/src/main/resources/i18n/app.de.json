@@ -607,5 +607,20 @@
   "wolviews.sent_phone": "Weckpaket vom Telefon an „{name}“ gesendet.",
   "wolviews.waiting": "Warten auf die Station… {seconds} s",
   "wolviews.awake": "Die Station antwortet nach {seconds} s: Tippen Sie auf Verbinden.",
-  "wolviews.no_answer": "Keine Antwort der Station nach {seconds} s."
+  "wolviews.no_answer": "Keine Antwort der Station nach {seconds} s.",
+  "rigsession.host_shutdown_accepted": "Herunterfahren des Stations-PCs angenommen: die Station schaltet sich aus.",
+  "wolviews.states_unreliable": "Telefon nicht im WLAN: die angezeigten Zustände sind nicht zuverlässig.",
+  "wolviews.state_on": "antwortet",
+  "wolviews.state_off": "aus oder nicht da",
+  "wolviews.state_unknown": "Zustand unbekannt",
+  "wolviews.shutdown_button": "Stations-PC herunterfahren",
+  "wolviews.shutdown_unknown": "Netzwerkkarte der Station unbekannt: Herunterfahren nicht möglich.",
+  "wolviews.shutdown_wifi": "Station im WLAN: sie könnte nicht per Wake-on-LAN wieder eingeschaltet werden.",
+  "wolviews.shutdown_unarmed": "Wake-on-LAN an der Netzwerkkarte der Station nicht scharf geschaltet (BIOS, ethtool): Herunterfahren nicht möglich.",
+  "wolviews.shutdown_unproven": "Machen Sie zuerst einen Versuch: Station aus, „Aufwecken…“ von diesem Telefon im WLAN zu Hause.",
+  "wolviews.shutdown_title": "Stations-PC herunterfahren?",
+  "wolviews.shutdown_text": "Die Station schaltet zuerst das Funkgerät aus, falls es an ist, dann den Rechner. Danach kein Fernzugriff mehr: Zum Wiedereinschalten „Aufwecken…“ von diesem Telefon im WLAN zu Hause, oder aus der Ferne über Ihren Router (Freebox Connect).",
+  "wolviews.shutdown_confirm": "PC herunterfahren",
+  "wolviews.shutdown_refused": "Herunterfahren des PCs abgelehnt",
+  "wolviews.shutdown_sending": "Anforderung an die Station gesendet…"
 }

@@ -299,6 +299,14 @@ sealed class Command(val name: String) {
         override fun JsonObjectBuilder.params() { put("mac", mac) }
     }
 
+    /** État de chaque équipement de la liste Wake-on-LAN, sondé par la station (étape 429) : réponse `states`. */
+    data object WolProbe : Command("wol_probe")
+
+    /** Arrêt du PC de la station (étape 429, ADMINISTRATEURS) : toujours confirmé par l'opérateur. */
+    data object HostShutdown : Command("host_shutdown") {
+        override fun JsonObjectBuilder.params() { put("confirm", true) }
+    }
+
     /** Texte relu par l'utilisateur, sans mot de passe. */
     data class BugReport(val text: String) : Command("bug_report") {
         override fun JsonObjectBuilder.params() { put("text", text) }
@@ -316,7 +324,7 @@ sealed class Command(val name: String) {
             "breizh_set", "breizh_reactivate", "breizh_log",
             "net_ping", "net_pong", "net_report", "net_backlog", "net_stats", "net_clear", "net_thresholds", "net_vpn_ignore",
             "net_export", "friends", "freedv_set", "sdr", "monitoring", "diffusion", "power_on", "power_off",
-            "set_lang", "cw_arm", "cw_disarm", "wol_wake",
+            "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

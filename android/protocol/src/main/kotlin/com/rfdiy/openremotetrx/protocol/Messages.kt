@@ -253,6 +253,10 @@ data class RigSpecSquelch(
 data class WolDevice(
     val name: String = "", val mac: String = "", val ip: String = "", val station: Boolean = false,
     val wifi: Boolean? = null,
+    /** Répond au ping (false = le bloque, null = jamais vérifié) ; station 0.319.0+. */
+    val ping: Boolean? = null,
+    /** Station seulement (0.319.0+) : Wake-on-LAN armé sur sa carte réseau ; null = illisible. */
+    @SerialName("wol_armed") val wolArmed: Boolean? = null,
 )
 
 /** `hello.wol` (étape 428). */

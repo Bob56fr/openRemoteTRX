@@ -267,5 +267,12 @@
   "station.console_all_sources": "plusieurs adresses",
   "refus.wol_unavailable": "Réveil des équipements indisponible sur cette station.",
   "refus.wol_unknown": "Cet équipement n'est plus dans la liste de la station (menu 8.6).",
-  "refus.wol_send_failed": "La station n'a pas pu envoyer le paquet de réveil sur son réseau."
+  "refus.wol_send_failed": "La station n'a pas pu envoyer le paquet de réveil sur son réseau.",
+  "refus.host_not_admin": "Arrêt du PC réservé aux comptes administrateurs de la station.",
+  "refus.host_wol_unknown": "Carte réseau de la station inconnue : impossible de garantir son réveil par Wake-on-LAN.",
+  "refus.host_wol_wifi": "La station est en Wi-Fi : elle ne pourrait pas être rallumée par Wake-on-LAN.",
+  "refus.host_wol_unarmed": "Wake-on-LAN non armé sur la carte réseau de la station : elle ne pourrait pas être rallumée.",
+  "refus.host_rig_on": "TRX allumé : éteignez-le d'abord (ou débranchez-le de l'USB).",
+  "refus.host_request_failed": "La station n'a pas pu enregistrer la demande d'arrêt.",
+  "station.power_how.host_shutdown": "arrêt du PC de la station"
 }

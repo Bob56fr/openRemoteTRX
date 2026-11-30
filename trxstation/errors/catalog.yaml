@@ -15916,6 +15916,104 @@ ORT-8033:
 # 9000–9999 : Configuration et installation
 # ====================================================================================================
 
+ORT-8034:
+  gravite: info
+  titre: Ordinateur de la station arrêté depuis l'application
+  message: 'L''ordinateur de la station s''arrête à la demande de {origine} (application, STOP maintenu). TRX : {poste}.
+    Pour le rallumer : Wake-on-LAN depuis le téléphone sur le Wi-Fi de la maison, ou par la box.'
+  causes:
+  - Arrêt demandé par un compte administrateur depuis l'application (fenêtre du STOP maintenu)
+  preconisation: Rallumer l'ordinateur par Wake-on-LAN (application, « Réveiller… » sur le Wi-Fi de la maison ; de loin,
+    par la box, par exemple Freebox Connect) ou sur place.
+  action_auto: aucune
+  ntfy_defaut: true
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-8034/
+  depuis_version: 0.319.0
+  en:
+    titre: Station computer shut down from the app
+    message: 'The station computer is shutting down at the request of {origine} (app, STOP held). Rig: {poste}. To
+      switch it on again: Wake-on-LAN from the phone on the home Wi-Fi, or through the internet box.'
+    causes:
+    - Shutdown requested by an administrator account from the app (STOP held window)
+    preconisation: Switch the computer on again by Wake-on-LAN (app, "Wake…" on the home Wi-Fi; from afar, through the
+      internet box, for example Freebox Connect) or on site.
+  de:
+    titre: Rechner der Station über die App heruntergefahren
+    message: 'Der Rechner der Station fährt auf Anforderung von {origine} herunter (App, STOP gedrückt gehalten).
+      Funkgerät: {poste}. Zum Wiedereinschalten: Wake-on-LAN vom Telefon im WLAN zu Hause oder über den Router.'
+    causes:
+    - Herunterfahren von einem Administratorkonto in der App angefordert (Fenster nach gedrückt gehaltenem STOP)
+    preconisation: Schalten Sie den Rechner per Wake-on-LAN wieder ein (App, „Aufwecken…“ im WLAN zu Hause; aus der
+      Ferne über den Router, zum Beispiel Freebox Connect) oder vor Ort.
+  es:
+    titre: Ordenador de la estación apagado desde la aplicación
+    message: 'El ordenador de la estación se apaga a petición de {origine} (aplicación, STOP mantenido). Equipo:
+      {poste}. Para volver a encenderlo: Wake-on-LAN desde el teléfono en el Wi-Fi de casa, o por el router.'
+    causes:
+    - Apagado pedido por una cuenta de administrador desde la aplicación (ventana del STOP mantenido)
+    preconisation: Vuelve a encender el ordenador por Wake-on-LAN (aplicación, «Despertar…» en el Wi-Fi de casa; a
+      distancia, por el router, por ejemplo Freebox Connect) o en el sitio.
+
+ORT-8035:
+  gravite: info
+  titre: Arrêt du PC de la station refusé
+  message: 'Arrêt du PC refusé : {detail}.'
+  causes:
+  - Compte qui n'est pas administrateur de la station
+  - Carte réseau de la station en Wi-Fi, ou Wake-on-LAN non armé sur sa carte (la station ne pourrait pas être rallumée)
+  - TRX allumé sans extinction à distance en service (menu 2.8), ou pas relu éteint
+  - Demande impossible à déposer pour le superviseur
+  preconisation: Armer le Wake-on-LAN de la carte filaire (BIOS, `ethtool -s <carte> wol g` rendu permanent, sous
+    Windows « Autoriser ce périphérique à sortir l'ordinateur du mode veille ») ; éteindre ou débrancher le TRX ; ou
+    éteindre le PC sur place.
+  action_auto: refus
+  codes_machine:
+  - host_not_admin
+  - host_wol_unknown
+  - host_wol_wifi
+  - host_wol_unarmed
+  - host_rig_on
+  - host_request_failed
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-8035/
+  depuis_version: 0.319.0
+  en:
+    titre: Station PC shutdown refused
+    message: 'PC shutdown refused: {detail}.'
+    causes:
+    - Account that is not an administrator of the station
+    - Station network card on Wi-Fi, or Wake-on-LAN not armed on its card (the station could not be switched on again)
+    - Rig on without remote switch-off in service (menu 2.8), or not read back as off
+    - Request could not be left for the supervisor
+    preconisation: Arm Wake-on-LAN on the wired card (BIOS, `ethtool -s <card> wol g` made permanent, on Windows "Allow
+      this device to wake the computer"); switch off or unplug the rig; or shut the PC down on site.
+  de:
+    titre: Herunterfahren des Stations-PCs abgelehnt
+    message: 'Herunterfahren des PCs abgelehnt: {detail}.'
+    causes:
+    - Konto, das kein Administrator der Station ist
+    - Netzwerkkarte der Station im WLAN oder Wake-on-LAN an ihrer Karte nicht scharf geschaltet (die Station könnte
+      nicht wieder eingeschaltet werden)
+    - Funkgerät eingeschaltet, ohne Ausschalten aus der Ferne (Menü 2.8), oder nicht als ausgeschaltet gelesen
+    - Anforderung konnte für den Supervisor nicht abgelegt werden
+    preconisation: Schalten Sie Wake-on-LAN an der Kabelkarte scharf (BIOS, `ethtool -s <Karte> wol g` dauerhaft, unter
+      Windows „Gerät kann den Computer aus dem Ruhezustand aktivieren“); schalten Sie das Funkgerät aus oder stecken
+      Sie es ab; oder fahren Sie den PC vor Ort herunter.
+  es:
+    titre: Apagado del PC de la estación rechazado
+    message: 'Apagado del PC rechazado: {detail}.'
+    causes:
+    - Cuenta que no es administradora de la estación
+    - Tarjeta de red de la estación en Wi-Fi, o Wake-on-LAN no armado en su tarjeta (la estación no podría volver a
+      encenderse)
+    - Equipo encendido sin apagado a distancia en servicio (menú 2.8), o no leído apagado
+    - Petición imposible de dejar para el supervisor
+    preconisation: Arma el Wake-on-LAN de la tarjeta por cable (BIOS, `ethtool -s <tarjeta> wol g` hecho permanente, en
+      Windows «Permitir que este dispositivo reactive el equipo»); apaga o desconecta el equipo; o apaga el PC en el
+      sitio.
+
 ORT-9001:
   gravite: erreur
   titre: station.toml invalide

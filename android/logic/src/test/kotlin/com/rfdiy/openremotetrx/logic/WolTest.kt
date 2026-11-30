@@ -73,6 +73,37 @@ class WolTest {
     }
 
     @Test
+    fun `arret du PC - permis seulement carte filaire, WoL arme et reveil deja reussi`() {      // étape 429
+        val wired = WolDevice("minix", "AA:BB:CC:DD:EE:01", "192.168.1.19", station = true, wifi = false, wolArmed = true)
+        assertEquals("wolviews.shutdown_unknown", Wol.shutdownBlock(null, 1))
+        assertEquals("wolviews.shutdown_wifi", Wol.shutdownBlock(wired.copy(wifi = true), 1))
+        assertEquals("wolviews.shutdown_unarmed", Wol.shutdownBlock(wired.copy(wolArmed = null), 1))
+        assertEquals("wolviews.shutdown_unproven", Wol.shutdownBlock(wired, null))
+        assertNull(Wol.shutdownBlock(wired, 1_795_000_000_000))
+    }
+
+    @Test
+    fun `sonde par la station et arret du PC demande`() {
+        val (s, link) = session(features = "\"ptt\",\"wol\",\"host_shutdown\"")
+        assertTrue(s.snapshot.hostShutdownOffered)
+        s.wolProbe(1)
+        s.wolProbe(2)                                                          // une sonde à la fois
+        assertEquals(1, link.sent.count { "wol_probe" in it })
+        val id = Regex("\"id\":(\\d+)").find(link.sent.last { "wol_probe" in it })!!.groupValues[1]
+        s.onMessage(3, """{"type":"result","id":$id,"ok":true,"states":{"AA:BB:CC:DD:EE:01":"on","AA:BB:CC:DD:EE:03":"off"}}""")
+        assertEquals("off", s.snapshot.wolStates!!["AA:BB:CC:DD:EE:03"])
+        s.hostShutdown(4)
+        val cmd = link.sent.last { "host_shutdown" in it }
+        assertTrue("\"confirm\":true" in cmd)
+        val id2 = Regex("\"id\":(\\d+)").find(cmd)!!.groupValues[1]
+        s.onMessage(5, """{"type":"result","id":$id2,"ok":false,"reason":"host_wol_unarmed"}""")
+        assertTrue(s.snapshot.hostShutdownBad && s.snapshot.hostShutdownNotice.isNotEmpty())
+        val (plain, plainLink) = session()
+        plain.hostShutdown(1)                                                  // pas administrateur : rien envoyé
+        assertTrue(plainLink.sent.none { "host_shutdown" in it } && !plain.snapshot.hostShutdownOffered)
+    }
+
+    @Test
     fun `rien pour un visiteur ni une station ancienne`() {
         assertNull(session(role = "listener").first.snapshot.wol)
         assertNull(session(features = "\"ptt\"").first.snapshot.wol)

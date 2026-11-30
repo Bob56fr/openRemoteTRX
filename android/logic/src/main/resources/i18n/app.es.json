@@ -607,5 +607,20 @@
   "wolviews.sent_phone": "Paquete de despertar enviado por el teléfono a «{name}».",
   "wolviews.waiting": "Esperando a la estación… {seconds} s",
   "wolviews.awake": "La estación responde tras {seconds} s: pulsa Conectar.",
-  "wolviews.no_answer": "Sin respuesta de la estación tras {seconds} s."
+  "wolviews.no_answer": "Sin respuesta de la estación tras {seconds} s.",
+  "rigsession.host_shutdown_accepted": "Apagado del PC de la estación aceptado: la estación se apaga.",
+  "wolviews.states_unreliable": "Teléfono fuera del Wi-Fi: los estados mostrados no son fiables.",
+  "wolviews.state_on": "responde",
+  "wolviews.state_off": "apagado o ausente",
+  "wolviews.state_unknown": "estado desconocido",
+  "wolviews.shutdown_button": "Apagar el PC de la estación",
+  "wolviews.shutdown_unknown": "Tarjeta de red de la estación desconocida: apagado imposible.",
+  "wolviews.shutdown_wifi": "Estación en Wi-Fi: no podría volver a encenderse por Wake-on-LAN.",
+  "wolviews.shutdown_unarmed": "Wake-on-LAN no armado en la tarjeta de red de la estación (BIOS, ethtool): apagado imposible.",
+  "wolviews.shutdown_unproven": "Haz primero una prueba: estación apagada, «Despertar…» desde este teléfono en el Wi-Fi de casa.",
+  "wolviews.shutdown_title": "¿Apagar el PC de la estación?",
+  "wolviews.shutdown_text": "La estación apaga primero el equipo de radio si está encendido, luego el ordenador. Después, ningún acceso remoto: para volver a encenderla, «Despertar…» desde este teléfono en el Wi-Fi de casa, o a distancia por tu router (Freebox Connect).",
+  "wolviews.shutdown_confirm": "Apagar el PC",
+  "wolviews.shutdown_refused": "Apagado del PC rechazado",
+  "wolviews.shutdown_sending": "Petición enviada a la estación…"
 }

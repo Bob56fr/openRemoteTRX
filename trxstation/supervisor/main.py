@@ -102,6 +102,14 @@ def _with_antisleep(tick: Callable[[], None], antisleep) -> Callable[[], None]:
     return run
 
 
+def _with_host_requests(tick: Callable[[], None], requests) -> Callable[[], None]:
+    """Passage de supervision, puis la demande d'arrêt du PC déposée par la passerelle (étape 429 ; jamais d'exception)."""
+    def run() -> None:
+        tick()
+        requests.check()
+    return run
+
+
 def _fallback_first(fallback: FallbackPages, maintain: Callable[[], None]) -> Callable[[], None]:
     """Pages de secours d'abord : un port libéré AVANT que le tour ne relance la passerelle (Windows)."""
     def run() -> None:
@@ -210,6 +218,8 @@ def main(argv: list[str] | None = None) -> int:
         emit_event(codes.ORT_8024, logger=log, trace=True, action="lancement", erreur="voir la trace")
         launcher = None
     tick = make_tick(_fallback_first(fallback, backend.maintain), launcher)
+    from .hostreq import HostRequests
+    tick = _with_host_requests(tick, HostRequests(cfg, args.config))   # arrêt du PC depuis l'application
     try:
         return run_forever(sup, cfg.supervisor.poll_interval_s, stop=lambda: stopping or stop_file.exists(),
                            tick=_with_mark(_with_antisleep(tick, antisleep), runmark))

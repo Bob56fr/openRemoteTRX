@@ -99,7 +99,11 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "cw_arm", "cw_disarm",
             # réveil d'un équipement du réseau local (Wake-on-LAN, étape 428) : OPÉRATEURS ; mac = une MAC de la liste
             # envoyée (hello.wol, wol_devices) ; paquet magique envoyé par la station ; n'agit jamais sur le poste
-            "wol_wake")
+            "wol_wake",
+            "wol_probe",                     # état de chaque équipement de la liste (on / off / unknown), sans paramètre
+            # arrêt du PC de la station (étape 429) : ADMINISTRATEURS ; confirm = true exigé ; refusé pendant toute
+            # émission, TRX allumé sans extinction à distance, station en Wi-Fi ou sans Wake-on-LAN armé
+            "host_shutdown")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -122,6 +126,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "diffusion",                 # diffusion en direct vers un serveur Icecast (0.189.0+, module diffusion)
                      "remote_console",            # lien vers openRemoteTRX Console sur le réseau (0.178.0+, opérateurs admin)
                      "cw",                        # manipulation CW, mode A (étape 413, [cw] enabled)
+                     "host_shutdown",             # arrêt du PC de la station depuis l'application (0.319.0+, administrateurs)
                      "wol",                       # liste Wake-on-LAN (hello.wol, wol_devices) et wol_wake (0.318.0+, opérateurs)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
@@ -444,6 +449,9 @@ def parse_command(raw: str | bytes) -> Command:
         if how not in ("connect", "button") or set(data) - {"cmd", "id", "how"}:
             raise ProtocolError("invalid_params", "how : connect (à la connexion) ou button")
         params["how"] = how
+    elif name == "host_shutdown":
+        if data.get("confirm") is not True or set(data) - {"cmd", "id", "confirm"}:
+            raise ProtocolError("invalid_params", "confirm doit valoir true (arrêt confirmé par l'opérateur)")
     elif name == "wol_wake":
         mac = parse_wol_mac(data.get("mac"))
         if mac is None or set(data) - {"cmd", "id", "mac"}:

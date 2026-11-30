@@ -37,7 +37,8 @@ COMMANDS=(trx-console trx-setup trx-monitor trx-hwtest trx-qualif trx-journal-an
 APT_PACKAGES=(python3 python3-venv python3-pip python3-dev build-essential pkg-config libffi-dev libssl-dev
               libhamlib-utils alsa-utils libportaudio2 ca-certificates
               iw                 # iw : signal et mise en veille du Wi-Fi dans le rapport de dépannage (étape 361)
-              fonts-dejavu-core) # polices de l'image de l'écran d'état USB (étape 427, trxstation/dashboard/render.py)
+              fonts-dejavu-core  # polices de l'image de l'écran d'état USB (étape 427, trxstation/dashboard/render.py)
+              ethtool)           # Wake-on-LAN armé sur la carte réseau ? (étape 429, arrêt du PC depuis l'application)
 MIN_FREE_MB=2000
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 TARGET_USER=${SUDO_USER:-}

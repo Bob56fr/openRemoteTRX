@@ -78,7 +78,7 @@ class HostPower:
                  run: Callable[[list[str]], int] | None = None, sleep: Callable[[float], None] = time.sleep,
                  say: Callable[[str], None] = print, windows: bool = IS_WINDOWS, python: str | None = None,
                  alert: Callable[[cfgmod.Config, str, dict], None] | None = None,
-                 switch_off_rig: Callable[[cfgmod.Config], str] | None = None) -> None:
+                 switch_off_rig: Callable[[cfgmod.Config], str] | None = None, from_app: bool = False) -> None:
         if action not in ACTIONS:
             raise ValueError(action)
         self.config, self.action, self.rig_off, self.origin = config, action, rig_off, origin or "openRemoteTRX Console"
@@ -90,6 +90,7 @@ class HostPower:
         self.python = python
         self.alert_ = alert or send_alert
         self.switch_off_rig = switch_off_rig or rig_switch_off
+        self.from_app = from_app                       # demandé depuis l'application (étape 429) : alerte ORT-8034
 
     def run(self) -> int:
         cfg = None
@@ -123,7 +124,8 @@ class HostPower:
             if self.rig_off:
                 rig = self.switch_off_rig(cfg)
             try:
-                self.alert_(cfg, self.action, {"origine": self.origin, "poste": rig})
+                self.alert_(cfg, "app_poweroff" if self.from_app and self.action == "poweroff" else self.action,
+                            {"origine": self.origin, "poste": rig})
             except Exception as exc:                    # pas de réseau : l'arrêt continue
                 self.say(f"alerte non envoyée ({exc})")
         if self.windows:
@@ -149,7 +151,8 @@ def send_alert(cfg: cfgmod.Config, action: str, fields: dict) -> None:
         return
     sender = notify.Notifier(cfg.supervisor.notify_url, threaded=False, min_interval_s=0,
                              lang=cfg.supervisor.notify_lang)
-    sender.alert(codes.ORT_8032 if action == "poweroff" else codes.ORT_8033, **fields)
+    code = {"poweroff": codes.ORT_8032, "app_poweroff": codes.ORT_8034}.get(action, codes.ORT_8033)
+    sender.alert(code, **fields)
 
 
 @guarded("trx-host-power")
@@ -159,8 +162,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--action", choices=ACTIONS, required=True)
     ap.add_argument("--eteindre-trx", action="store_true")
     ap.add_argument("--origine", default="")
+    ap.add_argument("--depuis-application", action="store_true")
     args = ap.parse_args(argv)
-    return HostPower(args.config, args.action, rig_off=args.eteindre_trx, origin=args.origine[:80]).run()
+    return HostPower(args.config, args.action, rig_off=args.eteindre_trx, origin=args.origine[:80],
+                     from_app=args.depuis_application).run()
 
 
 if __name__ == "__main__":

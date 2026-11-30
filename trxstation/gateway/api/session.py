@@ -159,6 +159,9 @@ class ControlSession:
         self.rig_tot = None
         # Liste Wake-on-LAN (gateway/wol_list.py, étape 428) : posée par webrtc pour un OPÉRATEUR ; None sinon
         self.wol = None
+        # Arrêt du PC de la station (gateway/host_shutdown.py, étape 429) : posé par webrtc pour un OPÉRATEUR ; seuls
+        # les administrateurs s'en servent (hello.features « host_shutdown »)
+        self.host_shutdown = None
         self._wol_listener = lambda devices: self.send({"type": "wol_devices", "devices": devices})
         self.capabilities, self._send = capabilities, send
         self.memories = memories
@@ -400,7 +403,9 @@ class ControlSession:
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
                    "power": self.power is not None and not self.listener and self.power.available,
                    "cw": self.cw is not None and self.cw.enabled,
-                   "wol": self.wol is not None and not self.listener}
+                   "wol": self.wol is not None and not self.listener,
+                   "host_shutdown": (self.host_shutdown is not None and not self.listener
+                                     and self.host_shutdown.is_admin(self.client_id))}
         return [*BASE_FEATURES, *(name for name, on in offered.items() if on)]
 
     def _remote_console(self) -> dict | None:
@@ -1122,6 +1127,19 @@ class ControlSession:
                 await self._power_command(cmd)
             elif cmd.name == "wol_wake":                 # opérateur seulement (liste blanche) ; n'agit pas sur le poste
                 await self._wol_wake(cmd)
+            elif cmd.name == "wol_probe":
+                if self.wol is None or self.listener:
+                    self._result(cmd.id, False, reason="wol_unavailable")
+                else:
+                    self._result(cmd.id, True, states=await self.wol.probe())
+            elif cmd.name == "host_shutdown":            # administrateurs (vérifié par HostShutdown) ; ne fait que couper
+                if self.host_shutdown is None or self.listener:
+                    self._result(cmd.id, False, reason="host_not_admin")
+                else:
+                    result = await self.host_shutdown.request(self.client_id)      # Refused : refus habituel
+                    emit_event(codes.ORT_4019, logger=log, compte=self.client_id,
+                               action=f"arrêt du PC de la station demandé (TRX : {result['rig']})")
+                    self._result(cmd.id, True, **result)
             elif cmd.name.startswith("voice_profile"):     # opérateur seulement ; un fichier sur la station, rien vers le poste
                 if self.voices is None:
                     self._result(cmd.id, False, reason="voice_profiles_unavailable")

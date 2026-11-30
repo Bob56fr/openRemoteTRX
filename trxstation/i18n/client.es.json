@@ -267,5 +267,12 @@
   "station.console_all_sources": "varias direcciones",
   "refus.wol_unavailable": "El despertar de equipos no está disponible en esta estación.",
   "refus.wol_unknown": "Este equipo ya no está en la lista de la estación (menú 8.6).",
-  "refus.wol_send_failed": "La estación no pudo enviar el paquete de despertar en su red."
+  "refus.wol_send_failed": "La estación no pudo enviar el paquete de despertar en su red.",
+  "refus.host_not_admin": "El apagado del PC está reservado a las cuentas de administrador de la estación.",
+  "refus.host_wol_unknown": "Tarjeta de red de la estación desconocida: no se puede garantizar su despertar por Wake-on-LAN.",
+  "refus.host_wol_wifi": "La estación está en Wi-Fi: no podría volver a encenderse por Wake-on-LAN.",
+  "refus.host_wol_unarmed": "Wake-on-LAN no armado en la tarjeta de red de la estación: no podría volver a encenderse.",
+  "refus.host_rig_on": "Equipo encendido: apágalo primero (o desconéctalo del USB).",
+  "refus.host_request_failed": "La estación no pudo registrar la petición de apagado.",
+  "station.power_how.host_shutdown": "apagado del PC de la estación"
 }

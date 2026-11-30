@@ -52,7 +52,8 @@ LISTENER_REFUSED = frozenset({
     "freedv_set",                   # mode FreeDV de la station : opérateurs seulement (le visiteur en voit l'état)
     "power_on", "power_off",        # allumage et extinction du poste : opérateurs seulement (le visiteur voit « éteint »)
     "cw_arm", "cw_disarm",          # manipulation CW (étape 413) : opérateurs seulement
-    "wol_wake"})                    # réveil Wake-on-LAN (étape 428) : opérateurs seulement
+    "wol_wake", "wol_probe",        # Wake-on-LAN : opérateurs seulement
+    "host_shutdown"})               # arrêt du PC de la station (étape 429) : administrateurs seulement                    # réveil Wake-on-LAN (étape 428) : opérateurs seulement
 assert LISTENER_COMMANDS <= set(COMMANDS)
 
 MESSAGES = {

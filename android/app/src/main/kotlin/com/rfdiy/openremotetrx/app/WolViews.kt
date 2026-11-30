@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +38,7 @@ import com.rfdiy.openremotetrx.logic.Format
 import com.rfdiy.openremotetrx.logic.Tr
 import com.rfdiy.openremotetrx.logic.Wol
 import com.rfdiy.openremotetrx.protocol.WolDevice
+import java.net.InetAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -76,12 +78,28 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
     var statusBad by remember { mutableStateOf(false) }
     var askedStation by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
+    var phoneStates by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val wifi = remember { isWifi(context) }
+
+    // État de chaque équipement, toutes les 5 s tant que la fenêtre est ouverte (étape 429) : sondé par la station quand
+    // on y est connecté, sinon par le téléphone (ping ; la station par /health, preuve qu'elle est vraiment revenue)
+    LaunchedEffect(viaStation, devices) {
+        while (true) {
+            if (viaStation) RigHub.wolProbe()
+            else phoneStates = probeFromPhone(account, devices)
+            delay(Wol.PROBE_EVERY_MS)
+        }
+    }
+    val states = if (viaStation) ui.rig.wolStates.orEmpty() else phoneStates
 
     fun wakeFromPhone(device: WolDevice) {
         job?.cancel()
         askedStation = false
         job = scope.launch {
             val warn = if (isWifi(context)) "" else Tr.t("wolviews.not_wifi") + "\n"
+            val http = StationHttp(account.url, account.fingerprint)
+            // Preuve du réveil (arrêt du PC permis ensuite) : la station NE répondait PAS avant le paquet
+            val wasOff = device.station && !withContext(Dispatchers.IO) { http.health() }
             val sent = WolSender.send(device.mac, Wol.targets(device.ip, Wol.hostOf(account.url)))
             if (sent == 0) {
                 status = warn + Tr.t("wolviews.send_failed"); statusBad = true
@@ -91,7 +109,6 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
             status = warn + Tr.t("wolviews.sent_phone", "name" to device.name)
             if (!device.station) return@launch
             val start = System.currentTimeMillis()
-            val http = StationHttp(account.url, account.fingerprint)
             while (true) {
                 val elapsed = System.currentTimeMillis() - start
                 if (elapsed > Wol.WAKE_WAIT_MS) {
@@ -100,6 +117,7 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
                 }
                 if (withContext(Dispatchers.IO) { http.health() }) {
                     status = Tr.t("wolviews.awake", "seconds" to elapsed / 1000); statusBad = false
+                    if (wasOff) WolStore(context).markProven(account.id)
                     return@launch
                 }
                 status = warn + Tr.t("wolviews.waiting", "seconds" to elapsed / 1000)
@@ -116,9 +134,17 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(Tr.t(if (viaStation) "wolviews.intro_station" else "wolviews.intro_phone"),
                      style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                if (!viaStation && !wifi) Text(Tr.t("wolviews.states_unreliable"), style = MaterialTheme.typography.bodySmall,
+                                               color = Page.ALERTE)
                 for (d in devices) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val state = states[d.mac]
+                    Text("●", color = when (state) { "on" -> Page.SUCCES; "off" -> Page.TX; else -> Page.TEXTE_2 },   // i18n-ok
+                         style = MaterialTheme.typography.titleMedium)
                     Column(Modifier.weight(1f)) {
                         Text(d.name, fontWeight = FontWeight.Bold)
+                        if (state != null) Text(when (state) { "on" -> Tr.t("wolviews.state_on"); "off" -> Tr.t("wolviews.state_off")
+                                                          else -> Tr.t("wolviews.state_unknown") }, style = MaterialTheme.typography.bodySmall,
+                                                color = if (state == "on") Page.SUCCES else Page.TEXTE_2)
                         val info = buildList {
                             if (d.station) add(Tr.t("wolviews.this_station"))
                             if (d.ip.isNotEmpty()) add(d.ip)
@@ -154,6 +180,21 @@ internal fun WolSettingsDialog(onDismiss: () -> Unit) {
     if (account == null || devices == null) { onDismiss(); return }
     WolDialog(account, devices, viaStation = true, onDismiss = onDismiss)
 }
+
+/** Sonde depuis le téléphone : station par /health, autres par ping (InetAddress.isReachable) ; on / off / unknown. */
+private suspend fun probeFromPhone(account: StationAccount, devices: List<WolDevice>): Map<String, String> =
+    withContext(Dispatchers.IO) {
+        devices.associate { d ->
+            d.mac to when {
+                d.station -> if (StationHttp(account.url, account.fingerprint).health()) "on" else "off"     // i18n-ok
+                d.ip.isEmpty() -> "unknown"                                                                   // i18n-ok
+                else -> {
+                    val up = try { InetAddress.getByName(d.ip).isReachable(1000) } catch (e: Exception) { false }
+                    if (up) "on" else if (d.ping == false) "unknown" else "off"                                // i18n-ok
+                }
+            }
+        }
+    }
 
 private fun isWifi(context: Context): Boolean {
     val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false

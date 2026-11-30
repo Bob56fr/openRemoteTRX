@@ -267,5 +267,12 @@
   "station.console_all_sources": "mehreren Adressen",
   "refus.wol_unavailable": "Das Aufwecken von Geräten ist auf dieser Station nicht verfügbar.",
   "refus.wol_unknown": "Dieses Gerät steht nicht mehr in der Liste der Station (Menü 8.6).",
-  "refus.wol_send_failed": "Die Station konnte das Weckpaket nicht in ihr Netzwerk senden."
+  "refus.wol_send_failed": "Die Station konnte das Weckpaket nicht in ihr Netzwerk senden.",
+  "refus.host_not_admin": "Das Herunterfahren des PCs ist den Administratorkonten der Station vorbehalten.",
+  "refus.host_wol_unknown": "Netzwerkkarte der Station unbekannt: das Aufwecken per Wake-on-LAN ist nicht sicher.",
+  "refus.host_wol_wifi": "Die Station ist im WLAN: sie könnte nicht per Wake-on-LAN wieder eingeschaltet werden.",
+  "refus.host_wol_unarmed": "Wake-on-LAN an der Netzwerkkarte der Station nicht scharf geschaltet: sie könnte nicht wieder eingeschaltet werden.",
+  "refus.host_rig_on": "Funkgerät eingeschaltet: schalten Sie es zuerst aus (oder stecken Sie es vom USB ab).",
+  "refus.host_request_failed": "Die Station konnte die Anforderung zum Herunterfahren nicht speichern.",
+  "station.power_how.host_shutdown": "Herunterfahren des Stations-PCs"
 }

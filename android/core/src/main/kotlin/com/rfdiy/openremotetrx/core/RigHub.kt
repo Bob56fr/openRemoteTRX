@@ -220,6 +220,11 @@ object RigHub {
 
     /** Réveil Wake-on-LAN d'un équipement de la liste, par la station (étape 428) : résultat dans RigState.wolNotice. */
     fun wolWake(mac: String) { service?.onRig { session, now -> session.wolWake(now, mac) } }
+    fun wolProbe() { service?.onRig { session, now -> session.wolProbe(now) } }
+
+    /** Arrêt du PC de la station (administrateurs, étape 429) : résultat dans RigState.hostShutdownNotice. */
+    fun hostShutdown() { service?.onRig { session, now -> session.hostShutdown(now) } }
+    fun clearHostShutdownNotice() { service?.onRig { session, now -> session.clearHostShutdownNotice(now) } }
 
     fun setListenersOpen(on: Boolean) { service?.onRig { session, now -> session.setListenersOpen(now, on) } }
 

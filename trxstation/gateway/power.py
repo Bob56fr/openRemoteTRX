@@ -420,7 +420,7 @@ class PowerControl:
 
 def _how_text(how: str):
     """Façon dont l'allumage ou l'extinction a été demandé, traduite dans la langue de l'alerte (étape 419)."""
-    return Text(f"station.power_how.{how}") if how in ("stop_hold", "connect", "button", "idle") else how
+    return Text(f"station.power_how.{how}") if how in ("stop_hold", "connect", "button", "idle", "host_shutdown") else how
 
 
 def _rig_text(readback: dict) -> str:

@@ -335,8 +335,18 @@ def interface_of(ip_addr_output: str, address: str) -> str | None:
     return None
 
 
-def parse_windows_adapter(text: str) -> tuple[str, bool | None] | None:
-    """(MAC, Wi-Fi ?) d'après `Get-NetAdapter … | ConvertTo-Json` (MacAddress, NdisPhysicalMedium : 9 = 802.11)."""
+def parse_ethtool_wake(text: str) -> bool | None:
+    """Wake-on-LAN armé d'après `ethtool <carte>` : ligne « Wake-on: g » (paquet magique) ; None si absente."""
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("Wake-on:"):
+            return "g" in line.split(":", 1)[1]
+    return None
+
+
+def parse_windows_adapter(text: str) -> tuple[str, bool | None, bool | None] | None:
+    """(MAC, Wi-Fi ?, Wake-on-LAN armé ?) d'après `Get-NetAdapter … | ConvertTo-Json` (MacAddress,
+    NdisPhysicalMedium : 9 = 802.11 ; Wake = WakeOnMagicPacket de Get-NetAdapterPowerManagement)."""
     try:
         data = json.loads(text)
     except ValueError:
@@ -347,18 +357,42 @@ def parse_windows_adapter(text: str) -> tuple[str, bool | None] | None:
         return None
     mac = parse_mac(data.get("MacAddress"))
     medium = data.get("NdisPhysicalMedium")
-    return (mac, medium == 9 if isinstance(medium, int) else None) if mac else None
+    wake = str(data.get("Wake") or "")
+    armed = True if wake.lower() in ("enabled", "2") else False if wake.lower() in ("disabled", "1", "unsupported", "0") else None
+    return (mac, medium == 9 if isinstance(medium, int) else None, armed) if mac else None
 
 
-def own_interface(address: str, *, sys_net: Path = Path("/sys/class/net"), run=subprocess.run) -> tuple[str, bool | None] | None:
-    """(MAC, Wi-Fi ?) de la carte réseau de la station qui porte `address` (étape 428 : la station se propose
+def linux_wake_armed(name: str, sys_net: Path = Path("/sys/class/net"), run=subprocess.run) -> bool | None:
+    """Wake-on-LAN armé sur la carte `name` : `ethtool` (Wake-on: g) s'il est installé, sinon le réveil autorisé par
+    le système (`/sys/class/net/<carte>/device/power/wakeup` = enabled) ; None si rien n'est lisible."""
+    import shutil
+    tool = shutil.which("ethtool") or next((p for p in ("/usr/sbin/ethtool", "/sbin/ethtool") if Path(p).exists()), None)
+    if tool:
+        try:
+            got = parse_ethtool_wake(run([tool, name], capture_output=True, text=True, timeout=5).stdout or "")
+        except (OSError, subprocess.SubprocessError):
+            got = None
+        if got is not None:
+            return got
+    try:
+        return (sys_net / name / "device" / "power" / "wakeup").read_text(encoding="ascii").strip() == "enabled"
+    except OSError:
+        return None
+
+
+def own_interface(address: str, *, sys_net: Path = Path("/sys/class/net"),
+                  run=subprocess.run) -> tuple[str, bool | None, bool | None] | None:
+    """(MAC, Wi-Fi ?, Wake-on-LAN armé ?) de la carte réseau de la station qui porte `address` (étape 428 : la station se propose
     elle-même au réveil depuis l'application) ; None si introuvable. Lecture seule, quelques secondes au plus."""
     if parse_ip(address) is None:
         return None
     try:
         if sys.platform == "win32":
             script = (f"$i=(Get-NetIPAddress -IPAddress '{address}' -AddressFamily IPv4 -ErrorAction Stop).InterfaceIndex;"
-                      "Get-NetAdapter -InterfaceIndex $i | Select-Object MacAddress,NdisPhysicalMedium | ConvertTo-Json -Compress")
+                      "$a=Get-NetAdapter -InterfaceIndex $i;"
+                      "$p=Get-NetAdapterPowerManagement -Name $a.Name -ErrorAction SilentlyContinue;"
+                      "[pscustomobject]@{MacAddress=$a.MacAddress;NdisPhysicalMedium=$a.NdisPhysicalMedium;"
+                      "Wake=\"$($p.WakeOnMagicPacket)\"} | ConvertTo-Json -Compress")
             done = run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True,
                        text=True, timeout=15, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             return parse_windows_adapter(done.stdout or "")
@@ -369,9 +403,24 @@ def own_interface(address: str, *, sys_net: Path = Path("/sys/class/net"), run=s
         mac = parse_mac((sys_net / name / "address").read_text(encoding="ascii").strip())
         if mac is None:
             return None
-        return mac, (sys_net / name / "wireless").exists() or (sys_net / name / "phy80211").exists()
+        wifi = (sys_net / name / "wireless").exists() or (sys_net / name / "phy80211").exists()
+        return mac, wifi, linux_wake_armed(name, sys_net, run)
     except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
         return None
+
+
+def states(devices: list[Device], answered: dict[str, bool]) -> dict[str, str]:
+    """État de chaque équipement d'après les réponses aux sondes (adresse -> répond) : `on` (répond), `off` (éteint
+    ou absent), `unknown` (pas d'adresse, ou équipement qui ne répond pas au ping quand il est allumé)."""
+    out: dict[str, str] = {}
+    for d in devices:
+        if d.ip and answered.get(d.ip):
+            out[d.mac] = "on"
+        elif not d.ip or d.ping is False:
+            out[d.mac] = "unknown"
+        else:
+            out[d.mac] = "off"
+    return out
 
 
 def scan(station_ip: str) -> tuple[str, list[Found]]:
