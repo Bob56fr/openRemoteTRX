@@ -72,6 +72,15 @@ object Wol {
         return out
     }
 
+    /** Le téléphone est-il sur le réseau local de la station ? Vrai si l'une de ses adresses (cartes qui ne sont PAS
+     *  un VPN) est dans le même /24 que `stationIp` (retour de l'utilisateur du 2026-11-30 : un autre Wi-Fi joint par le
+     *  VPN n'est pas « la maison », le paquet de réveil n'y passe pas). `stationIp` qui n'est pas une adresse privée :
+     *  null (inconnu). */
+    fun sameLan(phoneAddresses: List<String>, stationIp: String): Boolean? {
+        val ref = privateIp(stationIp) ?: return null
+        return phoneAddresses.any { a -> privateIp(a)?.let { it.take(3) == ref.take(3) } == true }
+    }
+
     /** Hôte d'une adresse de station « https://192.168.1.19:8443 » (pour viser son réseau). */
     fun hostOf(url: String): String =
         url.substringAfter("://").substringBefore('/').substringBefore('?').let {

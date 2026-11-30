@@ -45,6 +45,7 @@ import com.rfdiy.openremotetrx.protocol.WolDevice
 import java.net.ConnectException
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.NetworkInterface
 import java.net.Socket
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.async
@@ -90,7 +91,9 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
     var askedStation by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
     var phoneStates by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
-    val wifi = remember { isWifi(context) }
+    // « À la maison » = le téléphone a une adresse dans le réseau de la station (pas seulement « en Wi-Fi »)
+    val stationIp = devices.firstOrNull { it.station }?.ip?.takeIf { it.isNotEmpty() } ?: Wol.hostOf(account.url)
+    val local = remember(stationIp) { onStationLan(context, stationIp) }
 
     // État de chaque équipement, toutes les 5 s tant que la fenêtre est ouverte (étape 429) : sondé par la station quand
     // on y est connecté, sinon par le téléphone (ping ; la station par /health, preuve qu'elle est vraiment revenue)
@@ -114,7 +117,7 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
         job?.cancel()
         askedStation = false
         job = scope.launch {
-            val warn = if (isWifi(context)) "" else Tr.t("wolviews.not_wifi") + "\n"
+            val warn = if (onStationLan(context, stationIp)) "" else Tr.t("wolviews.not_wifi") + "\n"
             val http = StationHttp(account.url, account.fingerprint)
             // Preuve du réveil (arrêt du PC permis ensuite) : la station NE répondait PAS avant le paquet
             val wasOff = device.station && !withContext(Dispatchers.IO) { http.health() }
@@ -152,7 +155,7 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(Tr.t(if (viaStation) "wolviews.intro_station" else "wolviews.intro_phone"),
                      style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
-                if (!viaStation && !wifi) Text(Tr.t("wolviews.states_unreliable"), style = MaterialTheme.typography.bodySmall,
+                if (!viaStation && !local) Text(Tr.t("wolviews.states_unreliable"), style = MaterialTheme.typography.bodySmall,
                                                color = Page.ALERTE)
                 if (checking) {
                     val left = Wol.FIRST_PROBE_S - waitedS
@@ -255,6 +258,22 @@ private fun reachable(ip: String): Boolean {
     }
     return false
 }
+
+/** Adresses IPv4 du téléphone sur ses cartes qui ne sont pas un VPN (tun, ppp, wg, ipsec), puis même /24 que la
+ *  station ; adresse de la station inconnue : repli sur « en Wi-Fi ». */
+private fun onStationLan(context: Context, stationIp: String): Boolean {
+    val addresses = try {
+        NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+            .filter { it.isUp && !it.isLoopback && !VPN_NAMES.any { p -> it.name.startsWith(p) } }
+            .flatMap { it.inetAddresses.toList() }
+            .mapNotNull { a -> a.hostAddress?.takeIf { '.' in it && ':' !in it } }
+    } catch (e: Exception) {
+        emptyList()
+    }
+    return Wol.sameLan(addresses, stationIp) ?: isWifi(context)
+}
+
+private val VPN_NAMES = listOf("tun", "ppp", "wg", "ipsec", "tap")     // i18n-ok
 
 private fun isWifi(context: Context): Boolean {
     val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
