@@ -127,7 +127,9 @@ def test_a_silent_device_is_closed_and_never_gets_an_image():
 def loop(setting="auto", **kw) -> ScreenLoop:
     kw.setdefault("find", lambda: ["COM5"])
     kw.setdefault("is_screen", lambda p: p == "COM5")
-    return ScreenLoop(setting, 0, lambda: None, lambda: None, opener=FakeSerial, **kw)
+    kw.setdefault("opener", FakeSerial)
+    kw.setdefault("uptime", lambda: 10.0)                   # juste après le démarrage : identité demandée
+    return ScreenLoop(setting, 0, lambda: None, lambda: None, **kw)
 
 
 def test_a_given_port_that_is_not_a_screen_is_never_opened():
@@ -232,3 +234,48 @@ def test_the_loop_survives_an_unexpected_error(monkeypatch):
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(sl.run())
     assert len(calls) == 2
+
+
+class StreamingSerial(FakeSerial):
+    """Écran déjà en flux d'images (tableau de bord relancé sans débrancher l'écran) : la demande d'identité est prise
+    pour un en-tête d'image et rien ne répond plus ; le démarrage du flux (0x11) est accusé."""
+
+    def write(self, data):
+        if self.fail_writes:
+            raise OSError("écran débranché")
+        self.written.append(bytes(data))
+        if data == usbscreen.command(0x06):
+            self.silent = True                               # bloqué jusqu'au débranchement
+        elif data == usbscreen.command(0x11) and not self.silent:
+            self.pending += bytes.fromhex("55aa080011001801")
+        return len(data)
+
+
+def test_a_known_screen_is_never_asked_its_identity_again(tmp_path):
+    """Étape 433 : tableau de bord relancé (mise à jour) alors que l'écran était en flux : la demande d'identité le
+    bloquait jusqu'au débranchement ; l'identité gardée suffit, seul le démarrage du flux est envoyé."""
+    memory = tmp_path / "ecran.json"
+    first = loop(memory=memory)
+    assert first.connect()
+    assert json.loads(memory.read_text(encoding="utf-8"))["COM5"]["width"] == 960
+    FakeSerial.opened = []
+    again = loop(memory=memory, opener=lambda *a, **k: StreamingSerial(*a, **k))
+    assert again.connect() and again.screen.size == (960, 480)
+    assert FakeSerial.opened[0].written == [usbscreen.command(0x11)]
+
+
+def test_without_ack_the_identity_is_asked_as_a_last_resort(tmp_path):
+    s = usbscreen.Screen("COM5", opener=lambda *a, **k: FakeSerial(*a, **k, silent=True))
+    try:
+        s.open({"width": 960, "height": 480})
+    except usbscreen.ScreenError:
+        pass
+    assert FakeSerial.opened[0].written[:2] == [usbscreen.command(0x11), usbscreen.command(0x06)]
+
+
+def test_long_after_boot_an_unknown_screen_gets_the_stream_command_first(tmp_path):
+    again = loop(memory=tmp_path / "ecran.json", uptime=lambda: 3600.0,
+                 opener=lambda *a, **k: StreamingSerial(*a, **k))
+    assert again.connect() and again.screen.size == (960, 480)
+    assert FakeSerial.opened[0].written == [usbscreen.command(0x11)]
+    assert not (tmp_path / "ecran.json").exists()          # taille supposée : rien d'enregistré

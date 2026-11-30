@@ -10,6 +10,16 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-12-01"
+version = "0.323.0"
+type = "correctif"
+postes = ["*"]
+fr = "Écran d'état USB : après une mise à jour ou une relance du tableau de bord, l'écran reprend l'état tout seul (il restait figé jusqu'à son débranchement)."
+en = "USB status screen: after an update or a restart of the dashboard, the screen takes the state back by itself (it stayed frozen until it was unplugged)."
+de = "USB-Statusbildschirm: nach einem Update oder Neustart des Dashboards zeigt der Bildschirm den Zustand von selbst wieder an (er blieb eingefroren, bis er abgesteckt wurde)."
+es = "Pantalla de estado USB: tras una actualización o un reinicio del panel, la pantalla vuelve a mostrar el estado sola (se quedaba congelada hasta desconectarla)."
+
+[[change]]
 date = "2026-11-30"
 version = "0.322.0"
 type = "correctif"

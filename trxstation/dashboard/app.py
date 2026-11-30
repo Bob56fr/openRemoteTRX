@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 import signal
 import contextlib
 import socket
@@ -54,7 +55,8 @@ class Dashboard:
         self.screen = ScreenLoop(cfg.screen, cfg.screen_rotate, lambda: self.state,
                                  lambda: view.history_view(self.history.view()),
                                  get_notice=lambda: screen_notice.live(cfg.state_dir),
-                                 get_final=lambda: screen_notice.final(cfg.state_dir)) if cfg.screen else None
+                                 get_final=lambda: screen_notice.final(cfg.state_dir),
+                                 memory=Path(cfg.state_dir) / "dashboard" / "ecran.json") if cfg.screen else None
 
     # ------------------------------------------------------------------ démarrage
 

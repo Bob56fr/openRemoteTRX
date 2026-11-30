@@ -84,6 +84,13 @@ def is_screen_port(port: str, identity=usbports.identity) -> bool:
     return ident is not None and ident.vid.upper() == VENDOR
 
 
+STREAM_ACK = bytes.fromhex("55aa08001100")     # accusé du démarrage du flux (55 AA 08 00 11 00 18 01)
+
+
+def _int(value) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 0
+
+
 @dataclass
 class Screen:
     """Liaison avec un écran ; bloquante (appelée dans un fil par le tableau de bord)."""
@@ -93,13 +100,23 @@ class Screen:
     _link: object = None
     _sent: int = 0
 
-    def open(self) -> dict:
+    def open(self, known: dict | None = None) -> dict:
+        """`known` = identité déjà lue pour cet écran (taille, modèle) : on ne la redemande PAS (étape 433). Un écran déjà
+        en flux d'images (tableau de bord relancé sans débrancher l'écran) prend l'en-tête de la demande d'identité
+        `55 AA 07 00` pour la longueur d'une image d'environ 500 Ko et n'écoute plus rien jusqu'à son débranchement ;
+        il accepte en revanche le démarrage du flux (0x11), renvoyé de toute façon toutes les 45 images. Accusé exigé ;
+        sans accusé, demande d'identité en secours (écran neuf qui voudrait d'abord la sienne)."""
         if self.opener is None:
             import serial                                   # pyserial : modules de la station
             self.opener = serial.Serial
         self._link = self.opener(self.port, BAUD, timeout=0.3, write_timeout=5)
         try:
             self._link.reset_input_buffer()
+            if known and _int(known.get("width")) and _int(known.get("height")):
+                self._link.write(command(KEY_STREAM))
+                if STREAM_ACK in self._read_until(STREAM_ACK, 1.5):
+                    self.info, self._sent = dict(known), 0
+                    return self.info
             self._link.write(command(KEY_INFO))
             data = self._read_reply(2.0)
             self.info = parse_info(data)
@@ -120,6 +137,13 @@ class Screen:
                 data += chunk
                 if parse_info(data) is not None:
                     break
+        return data
+
+    def _read_until(self, marker: bytes, wait_s: float) -> bytes:
+        import time
+        data, end = b"", time.monotonic() + wait_s
+        while time.monotonic() < end and marker not in data:
+            data += self._link.read(64) or b""
         return data
 
     def _start_stream(self) -> None:
