@@ -26,6 +26,14 @@ object Wol {
     const val WAKE_WAIT_MS = 120_000L
     const val WAKE_POLL_MS = 3_000L
     const val PROBE_EVERY_MS = 5_000L
+    /** Ports essayés quand le ping ne répond pas (même liste que la station, wol.TCP_PORTS) : une connexion acceptée
+     *  OU refusée prouve que la machine est allumée (un Windows bloque le ping par défaut). */
+    val TCP_PORTS = listOf(22, 80, 443, 445, 3389)
+    const val TCP_TIMEOUT_MS = 600
+
+    /** Refus de connexion = machine allumée (rien n'écoute sur ce port) ; délai dépassé = rien su. */
+    fun refusedMeansUp(message: String?): Boolean =
+        message?.let { "ECONNREFUSED" in it || "refused" in it.lowercase() } == true      // i18n-ok
     private val MAC = Regex("^[0-9A-Fa-f]{2}([:-]?[0-9A-Fa-f]{2}){5}$")
     private val IPV4 = Regex("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$")
 

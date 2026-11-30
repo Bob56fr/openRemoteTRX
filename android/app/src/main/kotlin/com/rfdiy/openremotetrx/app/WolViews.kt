@@ -38,7 +38,14 @@ import com.rfdiy.openremotetrx.logic.Format
 import com.rfdiy.openremotetrx.logic.Tr
 import com.rfdiy.openremotetrx.logic.Wol
 import com.rfdiy.openremotetrx.protocol.WolDevice
+import java.net.ConnectException
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -181,20 +188,50 @@ internal fun WolSettingsDialog(onDismiss: () -> Unit) {
     WolDialog(account, devices, viaStation = true, onDismiss = onDismiss)
 }
 
-/** Sonde depuis le téléphone : station par /health, autres par ping (InetAddress.isReachable) ; on / off / unknown. */
+/** Sonde depuis le téléphone, comme la station (menu 8.6) : station par /health ; autres par le ping du système, puis
+ *  une connexion TCP sur les ports courants (acceptée ou refusée = allumée) ; tous les équipements en même temps. */
 private suspend fun probeFromPhone(account: StationAccount, devices: List<WolDevice>): Map<String, String> =
     withContext(Dispatchers.IO) {
-        devices.associate { d ->
-            d.mac to when {
-                d.station -> if (StationHttp(account.url, account.fingerprint).health()) "on" else "off"     // i18n-ok
-                d.ip.isEmpty() -> "unknown"                                                                   // i18n-ok
-                else -> {
-                    val up = try { InetAddress.getByName(d.ip).isReachable(1000) } catch (e: Exception) { false }
-                    if (up) "on" else if (d.ping == false) "unknown" else "off"                                // i18n-ok
+        coroutineScope {
+            devices.map { d ->
+                async {
+                    d.mac to when {
+                        d.station -> if (StationHttp(account.url, account.fingerprint).health()) "on" else "off"   // i18n-ok
+                        d.ip.isEmpty() -> "unknown"                                                                 // i18n-ok
+                        reachable(d.ip) -> "on"                                                                     // i18n-ok
+                        d.ping == false -> "unknown"                                                                // i18n-ok
+                        else -> "off"                                                                               // i18n-ok
+                    }
                 }
-            }
+            }.awaitAll().toMap()
         }
     }
+
+private fun reachable(ip: String): Boolean {
+    try {                                    // ping du système : sockets ICMP permis aux applications sur Android
+        val p = ProcessBuilder("ping", "-c", "1", "-W", "1", ip).redirectErrorStream(true).start()   // i18n-ok
+        if (p.waitFor(2, TimeUnit.SECONDS) && p.exitValue() == 0) return true
+        p.destroy()
+    } catch (e: Exception) {
+        // pas de ping sur ce téléphone : on essaie la suite
+    }
+    try {
+        if (InetAddress.getByName(ip).isReachable(800)) return true
+    } catch (e: Exception) {
+        // suite
+    }
+    for (port in Wol.TCP_PORTS) {
+        try {
+            Socket().use { it.connect(InetSocketAddress(ip, port), Wol.TCP_TIMEOUT_MS) }
+            return true
+        } catch (e: ConnectException) {
+            if (Wol.refusedMeansUp(e.message)) return true
+        } catch (e: Exception) {
+            // délai dépassé : port filtré, machine peut-être éteinte
+        }
+    }
+    return false
+}
 
 private fun isWifi(context: Context): Boolean {
     val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false

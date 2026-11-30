@@ -43,6 +43,8 @@ class WolTest {
         assertEquals(listOf("255.255.255.255", "192.168.1.255", "192.168.1.30"), Wol.targets("192.168.1.30", "", "8.8.8.8"))
         assertEquals("192.168.1.19", Wol.hostOf("https://192.168.1.19:8443/"))
         assertEquals("", Wol.hostOf("https://[fd00::1]:8443"))
+        assertTrue(Wol.refusedMeansUp("failed to connect to /192.168.1.21 (port 22): connect failed: ECONNREFUSED (Connection refused)"))
+        assertTrue(!Wol.refusedMeansUp("failed to connect: connect timed out") && !Wol.refusedMeansUp(null))
     }
 
     @Test
