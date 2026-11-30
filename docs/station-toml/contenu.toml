@@ -972,6 +972,21 @@ bornes = "40 caractères au plus."
 exemple = "<code>rig_name = \"IC-7300MK2\"</code>"
 depuis = "0.280.0"
 
+[reglages."dashboard.screen"]
+role = "Écran d'état USB branché sur la station (petit écran série « Hongtai », identité USB 33C3, par exemple 960×480) : l'état du tableau de bord y est dessiné une fois par seconde, sans navigateur. <code>\"auto\"</code> (défaut) : écran cherché parmi les ports série et repris tout seul s'il est débranché puis rebranché ; vide : aucun écran ; sinon le port de l'écran. À l'arrêt du service, l'écran affiche « Tableau de bord arrêté »."
+niveau = "courant"
+bornes = "<code>\"auto\"</code>, vide, ou un port série (<code>/dev/serial/by-id/…</code>, <code>COM5</code>) ; jamais le port du poste."
+securite = "Seul un port qui porte l'identité USB de ces écrans (33C3) est ouvert, et seules la demande d'identité, la mise en marche de l'affichage et des images lui sont envoyées : le port du poste n'est jamais touché."
+exemple = "<code>screen = \"auto\"</code>"
+depuis = "0.317.0"
+
+[reglages."dashboard.screen_rotate"]
+role = "0 (défaut) ou 180 : image retournée, pour un écran monté à l'envers."
+niveau = "expert"
+bornes = "0 ou 180."
+exemple = "<code>screen_rotate = 180</code>"
+depuis = "0.317.0"
+
 [reglages."squelch_cal.model"]
 role = "Numéro Hamlib du poste étalonné. L'étalonnage est ignoré si ce n'est plus le numéro de <code>[rig] model</code> (poste changé). 0 = aucun étalonnage."
 niveau = "expert"

@@ -38,6 +38,7 @@ from .i18n import tool_translator
 from .migrate import is_desktop
 from .passwords import generate_password, hash_password, password_problem
 from .ports import list_serial_ports
+from .dashboard.usbscreen import is_screen_port
 from .rig_hints import RigHint, checklist_lines, hint_for, port_label, port_role, usb_voice_question, windows_port_advice
 from .spectrum.probe import CheckFailed, CivPort, check, detect_address, open_serial, usb_send_warning
 
@@ -261,7 +262,7 @@ def ask_spectrum(cfg: Config) -> None:
             disable_spectrum(cfg)
             print(_t("spectrum.disabled"))
         return
-    ports = [p for p in list_serial_ports() if p.strip().lower() != cfg.rig.port.strip().lower()]
+    ports = [p for p in rig_serial_ports() if p.strip().lower() != cfg.rig.port.strip().lower()]
     port = choose(_t("spectrum.port"), [(p, p) for p in ports], current=cfg.spectrum.port or None)
     print("\n" + usb_send_warning())
     word = _t("word.yes")
@@ -395,6 +396,12 @@ def apply_rig_hint(cfg: Config, hint: RigHint, *, data_modes: Callable[[], list[
         say(_t("hint.data_only", modes=", ".join(cfg.rig.tx_modes)))
 
 
+def rig_serial_ports() -> list[str]:
+    """Ports série proposés pour le poste : sans l'écran d'état USB du tableau de bord (étape 427), qui est aussi un
+    port série mais n'a rien à voir avec la CAT."""
+    return [p for p in list_serial_ports() if not is_screen_port(p)]
+
+
 def choose_cat_port(ports: list[str], current: str, *, chooser: Callable[..., str] | None = None,
                     yes_no_fn: Callable[[str, bool], bool] | None = None, say: Callable[[str], None] = print) -> str:
     """Port CAT. Double port CP2105 (Yaesu...) : « Enhanced » proposé en tête ; « Standard » refusé sauf confirmation."""
@@ -520,7 +527,7 @@ def ask_rig(cfg: Config, keep_offer: bool) -> None:
         ask_replay(cfg)
 
     if cfg.rig.model != DUMMY_MODEL:
-        cfg.rig.port = choose_cat_port(list_serial_ports(), cfg.rig.port)
+        cfg.rig.port = choose_cat_port(rig_serial_ports(), cfg.rig.port)
         default_speed = cfg.rig.speed or (hint.speed if hint else None)
         speed = ask(_t("rig.speed", default=default_speed if default_speed else _t("rig.speed_hamlib")),
                     str(default_speed) if default_speed else "auto")

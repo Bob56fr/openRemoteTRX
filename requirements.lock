@@ -1,4 +1,4 @@
-# requirements-sha256: 4021643a5e37abb91bc8b4e2d4736792455af3f131c82172d16a8ddd79367731
+# requirements-sha256: 78860eff309cefa7ea8c2f60d81d9578bb705d3ceb0a7790178d8681d48a0310
 # Modules Python de la station, versions exactes et empreintes SHA-256 (pip --require-hashes).
 # Fabriqué par : python scripts/build_lock.py (uv, résolution universelle). Ne pas modifier à la main.
 aiohappyeyeballs==2.7.1 \
@@ -858,7 +858,7 @@ numpy==2.5.5 ; python_full_version >= '3.12' \
 packaging==26.3 \
     --hash=sha256:94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79 \
     --hash=sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c
-pillow==13.0.0 ; sys_platform == 'win32' \
+pillow==13.0.0 \
     --hash=sha256:02464da86f561f410e13b061ec37c3068a9cb557a095494157742d07b3c24a27 \
     --hash=sha256:04a63720f79e22fd54d897c233a68314c50ca0603360f54ce2bd5db8f0f43782 \
     --hash=sha256:05cd2cd39055d0b9650060e4513ef4a9a0aea870083950bd046a0d6490f93a22 \

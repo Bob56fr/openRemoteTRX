@@ -1,0 +1,140 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Boucle de l'écran d'état USB (étape 427) : une image de l'état par seconde, écran cherché et repris tout seul.
+
+Lecture seule vis-à-vis de la station : rien n'est commandé, seul l'écran reçoit des octets (usbscreen, liste fermée).
+Débranché ou muet : l'écran est recherché toutes les 10 s. Au départ du service, une image « tableau de bord arrêté »
+remplace l'état (sinon l'écran garderait la dernière image, trompeuse). Un service tué net laisse l'image figée :
+l'heure en haut à droite ne bouge plus.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import threading
+import time
+from typing import Callable
+
+from ..errors import codes
+from ..errors.emit import emit_event
+from . import usbscreen
+
+log = logging.getLogger(__name__)
+SHOW_EVERY_S = 1.0
+SEARCH_EVERY_S = 10.0
+HISTORY_EVERY_S = 60.0
+
+
+class ScreenLoop:
+    def __init__(self, setting: str, rotate: int, get_state: Callable[[], dict], get_history: Callable[[], dict], *,
+                 find: Callable[[], list[str]] = usbscreen.find_ports,
+                 is_screen: Callable[[str], bool] = usbscreen.is_screen_port,
+                 opener=None, clock: Callable[[], float] = time.time):
+        self.setting, self.rotate = setting, rotate
+        self.get_state, self.get_history = get_state, get_history
+        self.find, self.is_screen, self.opener, self.clock = find, is_screen, opener, clock
+        self.screen: usbscreen.Screen | None = None
+        self._history: dict | None = None
+        self._history_at = -HISTORY_EVERY_S
+        self._failed: str | None = None          # dernier défaut signalé (un seul message par défaut)
+        # un envoi en cours dans un fil (tâche annulée à l'arrêt) ne doit pas se mêler à l'image d'arrêt
+        self._lock = threading.Lock()
+
+    # ------------------------------------------------------------------ recherche
+
+    def _candidates(self) -> list[str]:
+        if self.setting == "auto":
+            return self.find()
+        # port donné : ouvert seulement s'il porte l'identité d'un écran d'état (jamais le port du poste)
+        return [self.setting] if self.is_screen(self.setting) else []
+
+    def _report(self, port: str, error: str) -> None:
+        if self._failed != f"{port}|{error}":
+            self._failed = f"{port}|{error}"
+            emit_event(codes.ORT_6572, logger=log, port=port, erreur=error)
+
+    def connect(self) -> bool:
+        ports = self._candidates()
+        if not ports:
+            if self.setting != "auto":
+                self._report(self.setting, "port absent ou pas un écran d'état (identité USB 33C3 attendue)")
+            return False
+        for port in ports:
+            screen = usbscreen.Screen(port, opener=self.opener)
+            try:
+                info = screen.open()
+            except Exception as exc:
+                self._report(port, str(exc) or type(exc).__name__)
+                continue
+            self.screen, self._failed = screen, None
+            emit_event(codes.ORT_6571, logger=log, port=port, modele=str(info.get("model") or "?"),
+                       largeur=screen.size[0], hauteur=screen.size[1])
+            return True
+        return False
+
+    # ------------------------------------------------------------------ affichage
+
+    def frame(self) -> bytes:
+        from . import render                    # Pillow : chargé seulement s'il y a un écran
+        now = self.clock()
+        if now - self._history_at >= HISTORY_EVERY_S:
+            self._history, self._history_at = self.get_history(), now
+        return render.to_jpeg(render.draw(self.get_state(), self._history, now), self.screen.size, self.rotate)
+
+    def show_once(self) -> bool:
+        """Une image ; faux si l'écran est perdu (fermé, à rechercher)."""
+        with self._lock:
+            return self._show_locked()
+
+    def _show_locked(self) -> bool:
+        if self.screen is None:
+            return False
+        try:
+            self.screen.show(self.frame())
+            return True
+        except Exception as exc:
+            self._report(self.screen.port, str(exc) or type(exc).__name__)
+            self.screen.close()
+            self.screen = None
+            return False
+
+    async def run(self) -> None:
+        try:
+            from . import render  # noqa: F401  (Pillow absent : signalé une fois, le reste du tableau continue)
+        except ImportError as exc:
+            self._report(self.setting, f"module Pillow absent ({exc})")
+            return
+        while True:
+            if self.screen is None:
+                if not await asyncio.to_thread(self.connect):
+                    await asyncio.sleep(SEARCH_EVERY_S)
+                    continue
+            start = time.monotonic()
+            if await asyncio.to_thread(self.show_once):
+                await asyncio.sleep(max(0.05, SHOW_EVERY_S - (time.monotonic() - start)))
+            else:
+                await asyncio.sleep(SEARCH_EVERY_S)
+
+    def _farewell(self) -> None:
+        with self._lock:
+            self._farewell_locked()
+
+    def _farewell_locked(self) -> None:
+        from . import render
+        screen = self.screen
+        if screen is None:
+            return
+        try:
+            img = render.draw_message("Tableau de bord arrêté", "L'état de la station n'est plus mis à jour.",
+                                      self.clock())
+            screen.show(render.to_jpeg(img, screen.size, self.rotate))
+        except Exception:
+            pass
+        screen.close()
+        self.screen = None
+
+    async def goodbye(self) -> None:
+        try:
+            await asyncio.wait_for(asyncio.to_thread(self._farewell), 3.0)
+        except Exception:
+            pass

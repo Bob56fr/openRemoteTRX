@@ -44,7 +44,7 @@ def test_every_requirement_is_pinned_and_hashed():
     blocks = [b for b in text.splitlines() if b[:1].isalpha()]
     assert blocks and all(b.endswith("\\") for b in blocks)                   # chaque module suivi de ses empreintes
     assert text.count("--hash=sha256:") >= len(blocks)
-    for name in ("pystray", "pillow"):                                        # indicateur : Windows seulement
+    for name in ("pystray",):                   # indicateur : Windows seulement (pillow : station, étape 427)
         line = next(b for b in blocks if b.lower().startswith(name + "=="))
         assert "sys_platform == 'win32'" in line
 

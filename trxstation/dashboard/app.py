@@ -15,6 +15,7 @@ from ..errors import codes
 from ..errors.emit import emit_event
 from ..https_site import make_site
 from . import __version__, demo, server, view
+from .screenloop import ScreenLoop
 from .settings import Settings
 from .history import DAY_S, History
 from .hostmetrics import HostMonitor
@@ -48,6 +49,8 @@ class Dashboard:
         self._minute: list[dict] = []        # relevés du PC de la minute en cours
         self._flags: dict[str, bool] = {}    # états qui déclenchent une alerte « maison » au changement
         self.view_cfg = {"station_name": socket.gethostname(), "accounts": [], "version": __version__}
+        self.screen = ScreenLoop(cfg.screen, cfg.screen_rotate, lambda: self.state,
+                                 lambda: view.history_view(self.history.view())) if cfg.screen else None
 
     # ------------------------------------------------------------------ démarrage
 
@@ -175,12 +178,15 @@ class Dashboard:
         tasks = [asyncio.create_task(c) for c in (self.loop_read(), self.loop_sample(), self.loop_services(),
                                                    self.loop_journal(), self.loop_save(),
                                                    *(() if self.demo else (self.internet.run(),)),
+                                                   *((self.screen.run(),) if self.screen else ()),
                                                    *((self.loop_addresses(),) if self.cfg.reresolve else ()))]
         try:
             await asyncio.gather(*tasks)
         finally:
             for t in tasks:
                 t.cancel()
+            if self.screen:
+                await self.screen.goodbye()          # écran : « tableau de bord arrêté » plutôt qu'un état figé
             with contextlib.suppress(Exception):
                 await runner.cleanup()
             if not self.demo:

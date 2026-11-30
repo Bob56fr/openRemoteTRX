@@ -288,6 +288,10 @@ class Dashboard:
     # listen_addresses) ; rempli = pris tel quel ; jamais 0.0.0.0
     listen: list[str] = field(default_factory=list)
     rig_name: str = ""                # nom du poste affiché (la station ne connaît que le numéro Hamlib)
+    # écran d'état USB (étape 427, petit écran série « Hongtai », identité USB 33C3) : "auto" = cherché et repris tout
+    # seul ; "" = aucun ; sinon port (/dev/serial/by-id/…, COM5), ouvert seulement s'il porte cette identité
+    screen: str = "auto"
+    screen_rotate: int = 0            # 0 ou 180 : image retournée si l'écran est monté à l'envers
 
 
 @dataclass
@@ -1219,6 +1223,12 @@ def _dashboard_problems(cfg: Config) -> list[str]:
                 p.append(_t("dashboard.tls", address=addr))       # même règle que la page de pilotage
     if not isinstance(db.rig_name, str) or len(db.rig_name) > 40:
         p.append(_t("dashboard.rig_name"))
+    if not isinstance(db.screen, str) or len(db.screen) > 200:
+        p.append(_t("dashboard.screen"))
+    elif db.screen.strip() and db.screen.strip() == (cfg.rig.port or "").strip():
+        p.append(_t("dashboard.screen_rig", port=db.screen))
+    if isinstance(db.screen_rotate, bool) or db.screen_rotate not in (0, 180):
+        p.append(_t("dashboard.screen_rotate", value=db.screen_rotate))
     return p
 
 

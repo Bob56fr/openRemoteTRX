@@ -37,6 +37,8 @@ class Settings:
     internet_targets: list[str] = field(default_factory=lambda: ["1.1.1.1:443", "9.9.9.9:443"])
     internet_every_s: float = 30.0
     reresolve: Callable[[], list[str]] | None = None    # adresses automatiques : relues pour suivre un changement
+    screen: str = ""                  # écran d'état USB (étape 427) : "" = aucun, "auto" = cherché, sinon port
+    screen_rotate: int = 0            # 0 ou 180 (image retournée)
 
 
 def is_loopback(addr: str) -> bool:
@@ -101,6 +103,7 @@ def from_station(cfg: StationConfig, station_toml: Path,
         station_toml=station_toml, rig_name=db.rig_name, rig_max_w=float(cfg.rig.max_power_w or 100),
         port=db.port, listen=listen_addresses(cfg, found), tls_cert=cfg.network.tls_cert, tls_key=cfg.network.tls_key,
         history_path=state_dir / "dashboard" / "history.json",
+        screen=db.screen.strip(), screen_rotate=db.screen_rotate,
     )
     if is_auto(cfg):
         # adresses relues toutes les minutes : une adresse arrivée après le démarrage (DHCP lent, VPN qui monte) ou

@@ -972,6 +972,21 @@ bornes = "40 caracteres como máximo."
 exemple = "<code>rig_name = \"IC-7300MK2\"</code>"
 depuis = "0.280.0"
 
+[reglages."dashboard.screen"]
+role = "Pantalla de estado USB conectada a la estación (pequeña pantalla serie «Hongtai», identidad USB 33C3, por ejemplo 960×480): el estado del panel se dibuja en ella una vez por segundo, sin navegador. <code>\"auto\"</code> (por defecto): pantalla buscada entre los puertos serie y retomada sola si se desconecta y se vuelve a conectar; vacío: ninguna pantalla; si no, el puerto de la pantalla. Al detenerse el servicio, la pantalla lo indica."
+niveau = "courant"
+bornes = "<code>\"auto\"</code>, vacío o un puerto serie (<code>/dev/serial/by-id/…</code>, <code>COM5</code>); nunca el puerto del equipo."
+securite = "Solo se abre un puerto con la identidad USB de estas pantallas (33C3), y solo se le envían la petición de identidad, el arranque de la visualización e imágenes: el puerto del equipo nunca se toca."
+exemple = "<code>screen = \"auto\"</code>"
+depuis = "0.317.0"
+
+[reglages."dashboard.screen_rotate"]
+role = "0 (por defecto) o 180: imagen invertida, para una pantalla montada al revés."
+niveau = "expert"
+bornes = "0 o 180."
+exemple = "<code>screen_rotate = 180</code>"
+depuis = "0.317.0"
+
 [reglages."squelch_cal.model"]
 role = "Número Hamlib del equipo calibrado. La calibración se ignora si ya no es el número de <code>[rig] model</code> (equipo cambiado). 0 = ninguna calibración."
 niveau = "expert"

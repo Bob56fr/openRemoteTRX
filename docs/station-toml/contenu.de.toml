@@ -972,6 +972,21 @@ bornes = "Höchstens 40 Zeichen."
 exemple = "<code>rig_name = \"IC-7300MK2\"</code>"
 depuis = "0.280.0"
 
+[reglages."dashboard.screen"]
+role = "An die Station angeschlossener USB-Statusbildschirm (kleiner serieller „Hongtai“-Bildschirm, USB-Kennung 33C3, zum Beispiel 960×480): der Zustand des Dashboards wird einmal pro Sekunde darauf gezeichnet, ohne Browser. <code>\"auto\"</code> (Standard): Bildschirm wird unter den seriellen Schnittstellen gesucht und nach Ab- und Wiederanstecken von selbst wieder übernommen; leer: kein Bildschirm; sonst die Schnittstelle des Bildschirms. Beim Beenden des Dienstes zeigt der Bildschirm dies an."
+niveau = "courant"
+bornes = "<code>\"auto\"</code>, leer oder eine serielle Schnittstelle (<code>/dev/serial/by-id/…</code>, <code>COM5</code>); nie die Schnittstelle des Funkgeräts."
+securite = "Nur eine Schnittstelle mit der USB-Kennung dieser Bildschirme (33C3) wird geöffnet, und nur die Identitätsabfrage, der Start der Anzeige und Bilder werden ihr gesendet: die Schnittstelle des Funkgeräts wird nie berührt."
+exemple = "<code>screen = \"auto\"</code>"
+depuis = "0.317.0"
+
+[reglages."dashboard.screen_rotate"]
+role = "0 (Standard) oder 180: Bild auf den Kopf gestellt, für einen umgekehrt montierten Bildschirm."
+niveau = "expert"
+bornes = "0 oder 180."
+exemple = "<code>screen_rotate = 180</code>"
+depuis = "0.317.0"
+
 [reglages."squelch_cal.model"]
 role = "Hamlib-Nummer des kalibrierten Geräts. Die Kalibrierung wird ignoriert, wenn dies nicht mehr die Nummer von <code>[rig] model</code> ist (Gerät gewechselt). 0 = keine Kalibrierung."
 niveau = "expert"

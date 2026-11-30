@@ -59,7 +59,12 @@ def build(root: Path = ROOT) -> Path:
         tools = Path(tmp) / "build-tools.in"
         tools.write_text("\n".join(BUILD_TOOLS) + "\n", encoding="utf-8")
         out = Path(tmp) / "requirements.lock"
-        cmd = [sys.executable, "-m", "uv", "pip", "compile", str(root / "pyproject.toml"), str(tools),
+        current = root / "requirements.lock"
+        if current.exists():
+            # versions déjà figées gardées (uv part du fichier de sortie existant) : un module ajouté n'en fait pas
+            # monter d'autres (étape 427 : aiortc 1.16 -> 1.17 sans le vouloir) ; tout monter = effacer le fichier
+            out.write_bytes(current.read_bytes())
+        cmd =[sys.executable, "-m", "uv", "pip", "compile", str(root / "pyproject.toml"), str(tools),
                *[f"--extra={e}" for e in EXTRAS], "--universal", "--generate-hashes", "--python-version", PYTHON_MIN,
                "--no-header", "--no-annotate", "--quiet", "-o", str(out)]
         subprocess.run(cmd, check=True, cwd=root)

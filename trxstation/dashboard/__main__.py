@@ -3,7 +3,8 @@
 """python -m trxstation.dashboard [--config station.toml] [--demo]
 
   (sans option) : sert le tableau de bord d'après [dashboard] (service trx-dashboard) ;
-  --demo        : fausse station, pour essayer la page sans station (127.0.0.1 seulement).
+  --demo        : fausse station, pour essayer la page sans station (127.0.0.1 seulement) ;
+  --ecran PORT  : écran d'état USB à utiliser (« auto » = cherché ; remplace [dashboard] screen, essais).
 Pas de commande trx-dashboard dans le PATH : sans clé d'accès, il n'y a rien à afficher à l'opérateur ; les adresses sont
 dans l'en-tête d'openRemoteTRX Console.
 Codes de sortie : 0 = arrêt normal ou [dashboard] enabled = false ; 2 = configuration refusée (relancer n'y changerait rien) ;
@@ -30,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", type=Path, default=None, help="station.toml (défaut : celui de la station)")
     ap.add_argument("--demo", action="store_true", help="fausse station, pour essayer la page")
     ap.add_argument("--port", type=int, help="remplace [dashboard] port (essais)")
+    ap.add_argument("--ecran", metavar="PORT", help="écran d'état USB : auto ou port (remplace [dashboard] screen)")
     ap.add_argument("--version", action="version", version=__version__)
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s : %(message)s")
@@ -49,6 +51,8 @@ def main(argv: list[str] | None = None) -> int:
         settings = from_station(cfg, Path(path))
         if args.port:
             settings.port = args.port
+    if args.ecran is not None:
+        settings.screen = args.ecran.strip()
     try:
         check(settings)
     except SettingsError as exc:

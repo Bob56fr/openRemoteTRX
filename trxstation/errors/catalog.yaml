@@ -12529,6 +12529,84 @@ ORT-6570:
     preconisation: Comprueba el espacio en disco (menú 1.3); si el historial no pudo guardarse, vuelve a empezar de cero
       en el próximo reinicio del servicio.
 
+ORT-6571:
+  gravite: info
+  titre: 'Écran d''état USB en service'
+  message: 'Écran d''état USB {modele} ({largeur}×{hauteur}) trouvé sur {port} : l''état de la station y est affiché.'
+  causes:
+  - Écran d'état branché, ou rebranché après une coupure
+  preconisation: Rien à faire.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 1
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6571/
+  depuis_version: 0.317.0
+  en:
+    titre: 'USB status screen in use'
+    message: 'USB status screen {modele} ({largeur}×{hauteur}) found on {port}: the station state is shown on it.'
+    causes:
+    - Status screen plugged in, or plugged in again after an interruption
+    preconisation: Nothing to do.
+  de:
+    titre: 'USB-Statusbildschirm in Betrieb'
+    message: 'USB-Statusbildschirm {modele} ({largeur}×{hauteur}) an {port} gefunden: der Zustand der Station wird darauf angezeigt.'
+    causes:
+    - Statusbildschirm angeschlossen oder nach einer Unterbrechung wieder angeschlossen
+    preconisation: Nichts zu tun.
+  es:
+    titre: 'Pantalla de estado USB en servicio'
+    message: 'Pantalla de estado USB {modele} ({largeur}×{hauteur}) encontrada en {port}: muestra el estado de la estación.'
+    causes:
+    - Pantalla de estado conectada, o conectada de nuevo tras un corte
+    preconisation: No hay nada que hacer.
+
+ORT-6572:
+  gravite: avertissement
+  titre: 'Écran d''état USB injoignable'
+  message: 'Écran d''état USB sur {port} : {erreur} ; nouvel essai toutes les 10 s.'
+  causes:
+  - Écran débranché, ou câble USB défaillant
+  - Écran qui ne répond pas à la demande d'identité (autre modèle, micrologiciel différent)
+  - Module Pillow absent de l'installation
+  preconisation: Rebrancher l'écran ; si le message revient, débrancher puis rebrancher son câble USB, sinon joindre
+    le rapport de dépannage (menu 6.3) à un ticket. Pour ne plus chercher d'écran, mettre [dashboard] screen = "" (menu
+    8.1). La station et la page du tableau de bord continuent sans l'écran.
+  action_auto: nouvel_essai
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6572/
+  depuis_version: 0.317.0
+  en:
+    titre: 'USB status screen unreachable'
+    message: 'USB status screen on {port}: {erreur}; new attempt every 10 s.'
+    causes:
+    - Screen unplugged, or faulty USB cable
+    - Screen that does not answer the identity request (other model, different firmware)
+    - Pillow module missing from the installation
+    preconisation: Plug the screen back in; if the message comes back, unplug and plug its USB cable again, otherwise
+      attach the troubleshooting report (menu 6.3) to a ticket. To stop looking for a screen, set [dashboard] screen
+      = "" (menu 8.1). The station and the dashboard page keep working without the screen.
+  de:
+    titre: 'USB-Statusbildschirm nicht erreichbar'
+    message: 'USB-Statusbildschirm an {port}: {erreur}; neuer Versuch alle 10 s.'
+    causes:
+    - Bildschirm abgesteckt oder USB-Kabel defekt
+    - Bildschirm antwortet nicht auf die Identitätsabfrage (anderes Modell, andere Firmware)
+    - Modul Pillow fehlt in der Installation
+    preconisation: Schließen Sie den Bildschirm wieder an; kommt die Meldung wieder, stecken Sie sein USB-Kabel ab und
+      wieder an, sonst fügen Sie den Fehlerbericht (Menü 6.3) einem Ticket bei. Um keinen Bildschirm mehr zu suchen,
+      setzen Sie [dashboard] screen = "" (Menü 8.1). Station und Dashboard-Seite laufen ohne den Bildschirm weiter.
+  es:
+    titre: 'Pantalla de estado USB inaccesible'
+    message: 'Pantalla de estado USB en {port}: {erreur}; nuevo intento cada 10 s.'
+    causes:
+    - Pantalla desconectada, o cable USB defectuoso
+    - Pantalla que no responde a la petición de identidad (otro modelo, firmware distinto)
+    - Falta el módulo Pillow en la instalación
+    preconisation: Vuelve a conectar la pantalla; si el mensaje vuelve, desconecta y conecta de nuevo su cable USB, si
+      no, adjunta el informe de diagnóstico (menú 6.3) a un ticket. Para no buscar más una pantalla, pon [dashboard]
+      screen = "" (menú 8.1). La estación y la página del panel siguen funcionando sin la pantalla.
+
 ORT-6801:
   gravite: info
   titre: 'Essai SELCALL : RIT refusé ou illisible'

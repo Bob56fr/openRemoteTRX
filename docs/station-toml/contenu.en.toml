@@ -972,6 +972,21 @@ bornes = "40 characters at most."
 exemple = "<code>rig_name = \"IC-7300MK2\"</code>"
 depuis = "0.280.0"
 
+[reglages."dashboard.screen"]
+role = "USB status screen plugged into the station (small \"Hongtai\" serial screen, USB identity 33C3, for example 960×480): the dashboard state is drawn on it once per second, without a browser. <code>\"auto\"</code> (default): screen looked for among the serial ports and taken back by itself if it is unplugged and plugged in again; empty: no screen; otherwise the screen's port. When the service stops, the screen says so."
+niveau = "courant"
+bornes = "<code>\"auto\"</code>, empty, or a serial port (<code>/dev/serial/by-id/…</code>, <code>COM5</code>); never the radio's port."
+securite = "Only a port carrying the USB identity of these screens (33C3) is opened, and only the identity request, the display start and images are sent to it: the radio's port is never touched."
+exemple = "<code>screen = \"auto\"</code>"
+depuis = "0.317.0"
+
+[reglages."dashboard.screen_rotate"]
+role = "0 (default) or 180: image turned upside down, for a screen mounted the other way up."
+niveau = "expert"
+bornes = "0 or 180."
+exemple = "<code>screen_rotate = 180</code>"
+depuis = "0.317.0"
+
 [reglages."squelch_cal.model"]
 role = "Hamlib number of the calibrated rig. The calibration is ignored if it is no longer the number of <code>[rig] model</code> (rig changed). 0 = no calibration."
 niveau = "expert"

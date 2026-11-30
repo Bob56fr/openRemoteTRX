@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-11-30"
+version = "0.317.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Tableau de bord : un petit écran USB série (« Hongtai », par exemple 960×480) branché sur la station affiche son état tout seul, sans navigateur ; il est retrouvé s'il est débranché puis rebranché. L'assistant ne le propose plus comme port du poste."
+en = "Dashboard: a small USB serial screen (\"Hongtai\", for example 960×480) plugged into the station shows its state by itself, without a browser; it is found again if unplugged and plugged back. The wizard no longer offers it as the radio's port."
+de = "Dashboard: ein kleiner serieller USB-Bildschirm („Hongtai“, zum Beispiel 960×480) an der Station zeigt deren Zustand von selbst an, ohne Browser; nach Ab- und Wiederanstecken wird er wiedergefunden. Der Assistent bietet ihn nicht mehr als Schnittstelle des Funkgeräts an."
+es = "Panel de control: una pequeña pantalla serie USB («Hongtai», por ejemplo 960×480) conectada a la estación muestra su estado sola, sin navegador; se vuelve a encontrar si se desconecta y se conecta de nuevo. El asistente ya no la propone como puerto del equipo."
+
+[[change]]
+date = "2026-11-30"
 version = "0.316.0"
 type = "nouveaute"
 postes = ["*"]
