@@ -190,3 +190,45 @@ def test_the_setup_wizard_does_not_offer_the_screen_for_the_radio(monkeypatch):
     monkeypatch.setattr(sw, "list_serial_ports", lambda: ["/dev/ttyACM0", "/dev/ttyACM2"])
     monkeypatch.setattr(sw, "is_screen_port", lambda p: p == "/dev/ttyACM2")
     assert sw.rig_serial_ports() == ["/dev/ttyACM0"]
+
+
+def test_no_screen_means_no_message_and_no_crash(monkeypatch):
+    events = []
+    monkeypatch.setattr("trxstation.dashboard.screenloop.emit_event", lambda *a, **k: events.append(a))
+    assert loop(find=lambda: []).connect() is False
+
+    def broken():
+        raise OSError("registre illisible")
+    assert loop(find=broken).connect() is False
+    assert events == [] and FakeSerial.opened == []
+
+
+def test_pillow_missing_is_only_reported_when_a_screen_is_there(monkeypatch):
+    import builtins
+    events = []
+    monkeypatch.setattr("trxstation.dashboard.screenloop.emit_event", lambda *a, **k: events.append(a))
+    real_import = builtins.__import__
+
+    def no_pillow(name, globals=None, locals=None, fromlist=(), level=0):
+        if fromlist and "render" in fromlist:
+            raise ImportError("No module named 'PIL'")
+        return real_import(name, globals, locals, fromlist, level)
+    monkeypatch.setattr(builtins, "__import__", no_pillow)
+    assert loop(find=lambda: []).connect() is False and events == []
+    assert loop().connect() is False and len(events) == 1 and FakeSerial.opened == []
+
+
+def test_the_loop_survives_an_unexpected_error(monkeypatch):
+    sl = loop()
+    calls = []
+
+    def boom():
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("inattendu")
+        raise asyncio.CancelledError
+    monkeypatch.setattr(sl, "connect", boom)
+    monkeypatch.setattr("trxstation.dashboard.screenloop.SEARCH_EVERY_S", 0)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(sl.run())
+    assert len(calls) == 2

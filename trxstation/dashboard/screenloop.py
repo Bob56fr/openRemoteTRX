@@ -54,7 +54,19 @@ class ScreenLoop:
             emit_event(codes.ORT_6572, logger=log, port=port, erreur=error)
 
     def connect(self) -> bool:
-        ports = self._candidates()
+        """Cherche et ouvre l'écran. Pas d'écran en « auto » = silence (cas normal : la plupart des stations n'en ont
+        pas) ; un message seulement pour un port donné à la main ou un écran présent mais inutilisable."""
+        try:
+            ports = self._candidates()
+        except Exception:                        # lecture des ports du système : jamais d'arrêt ni de message
+            log.debug("recherche de l'écran d'état impossible", exc_info=True)
+            return False
+        if ports:
+            try:
+                from . import render  # noqa: F401  (Pillow : vérifié seulement quand un écran est là)
+            except ImportError as exc:
+                self._report(ports[0], f"module Pillow absent ({exc})")
+                return False
         if not ports:
             if self.setting != "auto":
                 self._report(self.setting, "port absent ou pas un écran d'état (identité USB 33C3 attendue)")
@@ -99,20 +111,22 @@ class ScreenLoop:
             return False
 
     async def run(self) -> None:
-        try:
-            from . import render  # noqa: F401  (Pillow absent : signalé une fois, le reste du tableau continue)
-        except ImportError as exc:
-            self._report(self.setting, f"module Pillow absent ({exc})")
-            return
+        """Ne s'arrête jamais sur une erreur : l'écran est un plus, le tableau de bord continue sans lui."""
         while True:
-            if self.screen is None:
-                if not await asyncio.to_thread(self.connect):
+            try:
+                if self.screen is None:
+                    if not await asyncio.to_thread(self.connect):
+                        await asyncio.sleep(SEARCH_EVERY_S)
+                        continue
+                start = time.monotonic()
+                if await asyncio.to_thread(self.show_once):
+                    await asyncio.sleep(max(0.05, SHOW_EVERY_S - (time.monotonic() - start)))
+                else:
                     await asyncio.sleep(SEARCH_EVERY_S)
-                    continue
-            start = time.monotonic()
-            if await asyncio.to_thread(self.show_once):
-                await asyncio.sleep(max(0.05, SHOW_EVERY_S - (time.monotonic() - start)))
-            else:
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.debug("écran d'état : erreur inattendue", exc_info=True)
                 await asyncio.sleep(SEARCH_EVERY_S)
 
     def _farewell(self) -> None:
