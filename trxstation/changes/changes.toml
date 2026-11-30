@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-01"
+version = "0.324.0"
+type = "correctif"
+postes = ["*"]
+fr = "Console web : saisir le mot de passe sudo (ou celui d'un compte) ne fait plus apparaître la fenêtre de Chrome « Enregistrer le mot de passe »."
+en = "Web console: typing the sudo password (or an account password) no longer opens Chrome's \"Save password\" window."
+de = "Web-Konsole: Die Eingabe des sudo-Passworts (oder eines Kontopassworts) öffnet nicht mehr Chromes Fenster „Passwort speichern“."
+es = "Consola web: escribir la contraseña de sudo (o la de una cuenta) ya no abre la ventana de Chrome «Guardar contraseña»."
+
+[[change]]
+date = "2026-12-01"
 version = "0.323.0"
 type = "correctif"
 postes = ["*"]

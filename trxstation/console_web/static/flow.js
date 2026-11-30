@@ -326,11 +326,23 @@
       box.append(b);
     }
   }
+  // Champ secret SANS « type=password » (étape 434) : Chrome proposait d'enregistrer un identifiant à chaque mot de
+  // passe sudo ou de compte (champ de connexion qui disparaît après la saisie = connexion réussie pour lui). Champ texte
+  // masqué par CSS (-webkit-text-security) ; navigateur qui ne sait pas masquer : vrai champ mot de passe, jamais en clair.
+  const MASK = typeof CSS !== "undefined" && CSS.supports && CSS.supports("-webkit-text-security", "disc");
+  function secretField() {
+    const input = el("input", "line" + (MASK ? " masked" : ""));
+    input.type = MASK ? "text" : "password";
+    input.autocomplete = "off";
+    input.setAttribute("autocapitalize", "none");
+    input.spellcheck = false;
+    input.setAttribute("data-lpignore", "true");                // gestionnaires de mots de passe (LastPass…)
+    input.setAttribute("data-1p-ignore", "true");               // 1Password
+    return input;
+  }
   function sudoForm(f) {
     const p = el("p", "prompt", ui("web.flow.sudo"));
-    const input = el("input", "line");
-    input.type = "password";
-    input.autocomplete = "current-password";
+    const input = secretField();
     const go = () => { send({ type: "flow_password", value: input.value }); sudo = null; renderForm(); };
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
     f.append(p);
@@ -347,9 +359,8 @@
     const row = el("div", "row");
     let focus = null;
     const textField = (type) => {
-      const input = el("input", "line");
-      input.type = type || "text";
-      input.autocomplete = type === "password" ? "new-password" : "off";
+      const input = type === "password" ? secretField() : el("input", "line");
+      if (type !== "password") { input.type = type || "text"; input.autocomplete = "off"; }
       input.addEventListener("keydown", (e) => { if (e.key === "Enter") answer(input.value); });
       return input;
     };
