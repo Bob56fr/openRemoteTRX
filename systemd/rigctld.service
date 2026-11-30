@@ -16,6 +16,13 @@ Restart=on-failure
 RestartSec=2
 # 2 = configuration invalide, 3 = Hamlib absent : relancer ne changerait rien.
 RestartPreventExitStatus=2 3
+# Arrêt (menus 1.2, 1.5, 1.6, arrêt de l'ordinateur) : rigctld referme le poste ; TRX éteint ou débranché, chaque
+# commande attend son délai et ses nouvelles tentatives, et le délai par défaut de systemd (90 s) bloquait presque
+# l'arrêt du PC (constat de l'utilisateur du 2026-11-30). Arrêt forcé après 5 s : sans risque, la passerelle (arrêtée
+# AVANT rigctld, After=rigctld.service) a déjà renvoyé le poste en réception (« T 0 ») ; un PTT par RTS / DTR retombe
+# quand le port se ferme.
+KillSignal=SIGTERM
+TimeoutStopSec=5
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true
