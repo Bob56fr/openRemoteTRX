@@ -49,7 +49,9 @@ Eine **USV** für PC, Router und Netzteil des Transceivers vermeidet die meisten
 - **Leistung**: Die Obergrenze des Transceivers (HF MAX POWER, Teil 1) bleibt die letzte Barriere.
 - **Sendezeitbegrenzung des Transceivers** (TX TIME OUT TIMER): auf 3 min eingestellt, schaltet sie ab, selbst wenn
   alles andere versagt hat.
-- **Ruhezustand und Neustart**: Solange sie läuft, verhindert die Station den Ruhezustand des Rechners. Die Zeile
+- **Ruhezustand und Neustart**: Die Installation (Debian, Raspberry Pi) schaltet den Ruhezustand des Rechners ab:
+  ohne offene Desktop-Sitzung versetzte ihn der Anmeldebildschirm nach 15 min in den Ruhezustand. Und solange sie
+  läuft, verhindert die Station ihn ebenfalls (auch unter Windows). Die Zeile
   „Start und Ruhezustand“ der Übersicht (Menü 1.3) zeigt, was sie am Antworten oder am selbstständigen Neustart
   hindern würde: Ruhezustand vor ihrem Start möglich, automatischer Start aus, Windows wartet nach einem Neustart
   auf eine Anmeldung, vom Router geänderte Adresse, Windows-Netzwerk „Öffentlich“, falsche Uhr. Details und was zu

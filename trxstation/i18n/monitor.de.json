@@ -327,5 +327,7 @@
   "host.fix.public_network": "Die Firewall der Station öffnet ihre Ports nur in einem „privaten“ Netzwerk. Einstellungen > Netzwerk und Internet > (Ihre Verbindung) > Netzwerkprofiltyp: Privat.",
   "host.fix.clock_unsynced": "Eine falsche Uhr lässt das Relais Nachrichten ablehnen (Monitoring, Präsenz, geteilter Bildschirm) und kann Zertifikate stören. Debian: sudo timedatectl set-ntp true.",
   "host.fix.dhcp": "Der Router kann dem Rechner eine andere Adresse geben (z. B. nach einem Stromausfall): die gekoppelte App und das Zertifikat würden sie nicht mehr erkennen. Reservieren Sie die Adresse im Router (statische Zuweisung) oder legen Sie sie am Rechner fest.",
-  "host.fix.wifi_powersave": "Das WLAN schläft zwischen zwei Paketen: abgehackter Ton, Verzögerung. Besser: ein Netzwerkkabel; sonst Energiesparen abschalten: sudo iw dev {iface} set power_save off (nach einem Neustart wiederholen oder im Netzwerkmanager einstellen)."
+  "host.fix.wifi_powersave": "Das WLAN schläft zwischen zwei Paketen: abgehackter Ton, Verzögerung. Besser: ein Netzwerkkabel; sonst Energiesparen abschalten: sudo iw dev {iface} set power_save off (nach einem Neustart wiederholen oder im Netzwerkmanager einstellen).",
+  "host.greeter_suspend": "Anmeldebildschirm: Ruhezustand nach {minutes} min ohne offene Sitzung",
+  "host.fix.greeter_suspend": "Wenn keine Desktop-Sitzung offen ist (nach einem Neustart oder einem Herunterfahren über Menü 1.5), versetzt der Anmeldebildschirm den Rechner nach {minutes} min in den Ruhezustand: die Station antwortet nicht mehr. Ruhezustand des Systems abschalten: sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target (seit 0.312.0 von der Installation erledigt)."
 }

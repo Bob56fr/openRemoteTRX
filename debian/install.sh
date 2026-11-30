@@ -25,6 +25,8 @@ HELPER_UNITS=(trx-update-check.service trx-console-web@.service)   # copiées, j
 TMPFILES=/etc/tmpfiles.d/trx-remote.conf
 MM_RULE=/etc/udev/rules.d/99-trx-remote-modemmanager.rules
 WATCHDOG_CONF=/etc/systemd/system.conf.d/trx-remote-watchdog.conf   # watchdog matériel du Raspberry Pi (tenu par systemd)
+SLEEP_MARK=$APP_DIR/veille-masquee      # cibles de veille masquées par install.sh (rendues à la désinstallation)
+SLEEP_TARGETS=(sleep.target suspend.target hibernate.target hybrid-sleep.target)
 SENSOR_MODULES=/etc/modules-load.d/trx-remote-sensors.conf   # capteur de température du processeur (coretemp, k10temp)
 BRLTTY_OVERRIDE=/etc/udev/rules.d/85-brltty.rules
 BACKPORTS_SOURCES=/etc/apt/sources.list.d/trx-remote-backports.sources   # Hamlib 4.7 sur Debian 13 (étape 93)
@@ -141,6 +143,7 @@ install_services() {   # units de la version active (dossier systeme/ donné), a
   systemctl daemon-reload
   systemctl enable "${UNITS[@]}" >/dev/null 2>&1
   hardware_watchdog
+  disable_sleep
   ok "services enregistrés, démarrage automatique avec le PC (recherche de mise à jour : au démarrage puis toutes les 24 h)"
 }
 
@@ -159,6 +162,26 @@ hardware_watchdog() {
   chmod 0644 "$WATCHDOG_CONF"
   systemctl daemon-reexec
   ok "watchdog matériel du Raspberry Pi actif (redémarrage si le système se fige plus de 15 s)"
+}
+
+# Veille de l'ordinateur coupée (étape 422, décision de l'utilisateur du 2026-11-30) : une station en veille ne répond
+# plus et ne se réveille pas seule ; l'écran de connexion de GNOME se met en veille après 15 min quand aucune session de
+# bureau n'est ouverte (minix-bzh, après un arrêt par le menu 1.5). Seules les cibles pas encore masquées le sont, et
+# notées dans $SLEEP_MARK : la désinstallation ne rend que celles-là (un masquage fait par l'utilisateur reste).
+disable_sleep() {
+  local target todo=()
+  command -v systemctl >/dev/null || return 0
+  for target in "${SLEEP_TARGETS[@]}"; do
+    [[ $(systemctl is-enabled "$target" 2>/dev/null) == masked ]] || todo+=("$target")
+  done
+  [[ ${#todo[@]} -eq 0 ]] && return 0
+  if systemctl mask "${todo[@]}" >/dev/null 2>&1; then
+    install -d -m 0755 "$APP_DIR"
+    printf '%s\n' "${todo[@]}" >>"$SLEEP_MARK"
+    ok "mise en veille de l'ordinateur désactivée (en veille, la station ne répond plus) ; rendue à la désinstallation"
+  else
+    warn "mise en veille de l'ordinateur pas désactivée : sudo systemctl mask ${todo[*]}"
+  fi
 }
 
 start_if_configured() {
@@ -252,6 +275,12 @@ uninstall() {
   rm -f "$DESKTOP_FILE" "$ICON_FILE" "$TMPFILES" "$MM_RULE" "$SENSOR_MODULES" "$BACKPORTS_SOURCES"
   if [[ -f $WATCHDOG_CONF ]]; then rm -f "$WATCHDOG_CONF"; systemctl daemon-reexec; ok "watchdog matériel rendu au système"; fi
   rm -rf "$GNOME_EXT_DIR"
+  if [[ -f $SLEEP_MARK ]]; then
+    mapfile -t masked <"$SLEEP_MARK"
+    systemctl unmask "${masked[@]}" >/dev/null 2>&1 || true
+    rm -f "$SLEEP_MARK"
+    ok "mise en veille de l'ordinateur rendue au système"
+  fi
   # Décodeurs FreeDV de compiler-freedv.sh (propres à la station, contrairement à Hamlib) : liens et dossier
   for fdv in freedv-ka9q radae_rx; do
     [[ -L /usr/local/bin/$fdv && $(readlink "/usr/local/bin/$fdv") == /usr/local/lib/trx-freedv/* ]] && rm -f "/usr/local/bin/$fdv"

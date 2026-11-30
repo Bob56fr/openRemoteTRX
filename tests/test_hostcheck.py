@@ -119,6 +119,34 @@ def test_late_start_is_not_judged_long_after_boot_and_a_disabled_target_is_bad()
     assert hc.analyze(FakeSys(commands=commands, files={"/proc/uptime": "90000.0 1.0"}), cfg()).findings == []
 
 
+
+def test_gdm_login_screen_suspend_is_found_even_when_the_console_account_never_sleeps():
+    """Cas de minix-bzh (2026-11-30) : `bob` a « nothing », mais l'écran de connexion se met en veille après 15 min
+    quand aucune session de bureau n'est ouverte (après un arrêt par le menu 1.5)."""
+    commands = {**GOOD_LINUX, "systemctl is-enabled sleep.target": (0, "static\nstatic\nstatic\nstatic\n"),
+                "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type": (0, "'nothing'\n")}
+    defaults = ("[org/gnome/settings-daemon/plugins/power]\n# sleep-inactive-ac-timeout=1200\n"
+                "# sleep-inactive-ac-type='suspend'\n")
+    files = {"/proc/uptime": "900 1", "/etc/gdm3": "", hc.GDM_GREETER: defaults}
+    report = hc.analyze(FakeSys(commands=commands, files=files), cfg())
+    assert codes(report) == {"greeter_suspend": "warn"} and report.findings[0].fields == {"minutes": 15}
+    files[hc.GDM_GREETER] = defaults + "sleep-inactive-ac-type='nothing'\n"
+    assert hc.analyze(FakeSys(commands=commands, files=files), cfg()).findings[0].code == "sleep_possible"
+    commands["systemctl is-enabled sleep.target"] = (0, "masked\nmasked\nmasked\nmasked\n")   # install.sh 0.312.0
+    files[hc.GDM_GREETER] = defaults
+    assert hc.analyze(FakeSys(commands=commands, files=files), cfg()).findings == []
+
+
+def test_install_masks_sleep_and_gives_it_back_on_uninstall():
+    from pathlib import Path
+    text = (Path(__file__).resolve().parents[1] / "debian" / "install.sh").read_text(encoding="utf-8")
+    assert "SLEEP_TARGETS=(sleep.target suspend.target hibernate.target hybrid-sleep.target)" in text
+    assert 'systemctl mask "${todo[@]}"' in text and 'systemctl unmask "${masked[@]}"' in text
+    body = text[text.index("install_services() {"):text.index("hardware_watchdog() {")]
+    assert "disable_sleep" in body
+    uninstall = text[text.index("uninstall() {"):]
+    assert uninstall.index("SLEEP_MARK") < uninstall.index('rm -rf "$APP_DIR"')     # témoin lu avant d'être effacé
+
 def test_supervisor_lock_turns_sleep_into_information(tmp_path):
     commands = {**GOOD_LINUX, "systemctl is-enabled sleep.target": (0, "static\nstatic\nstatic\nstatic\n")}
     files = {"/proc/uptime": "900 1", f"{tmp_path.as_posix()}/anti-veille.json": json.dumps({"seen": NOW - 30})}
@@ -180,7 +208,7 @@ def test_every_finding_has_its_texts_in_the_four_languages():
     import inspect
     found = {n.args[0].value for n in ast.walk(ast.parse(inspect.getsource(hc)))
              if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "Finding" and isinstance(n.args[0], ast.Constant)}
-    assert len(found) == 16
+    assert len(found) == 17
     for lang in ("fr", "en", "de", "es"):
         t = Translator(lang, "monitor")
         for code in found:

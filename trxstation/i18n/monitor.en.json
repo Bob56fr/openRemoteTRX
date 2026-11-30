@@ -327,5 +327,7 @@
   "host.fix.public_network": "The station firewall only opens its ports on a “Private” network. Settings > Network & Internet > (your connection) > Network profile type: Private.",
   "host.fix.clock_unsynced": "A wrong clock makes the relay refuse messages (monitoring, presence, shared screen) and can upset certificates. Debian: sudo timedatectl set-ntp true.",
   "host.fix.dhcp": "The router may give the computer another address (after a power cut for example): the paired app and the certificate would no longer recognise it. Reserve this address in the router (static lease), or set it on the computer.",
-  "host.fix.wifi_powersave": "The Wi-Fi dozes between packets: choppy sound, latency. Better: a network cable; otherwise turn power saving off: sudo iw dev {iface} set power_save off (to redo after a restart, or set it in the network manager)."
+  "host.fix.wifi_powersave": "The Wi-Fi dozes between packets: choppy sound, latency. Better: a network cable; otherwise turn power saving off: sudo iw dev {iface} set power_save off (to redo after a restart, or set it in the network manager).",
+  "host.greeter_suspend": "login screen: sleeps after {minutes} min with no session open",
+  "host.fix.greeter_suspend": "When no desktop session is open (after a restart or a shutdown from menu 1.5), the login screen puts the computer to sleep after {minutes} min: the station no longer answers. Turn system sleep off: sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target (done by the installation since 0.312.0)."
 }

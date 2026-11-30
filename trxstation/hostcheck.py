@@ -8,7 +8,8 @@ fichiers ; rien n'est réglé ici (décision : afficher d'abord, corriger plus t
 
 Constats (`code`, `level` bad | warn | info, champs), textes « host.<code> » et « host.fix.<code> » du catalogue
 « monitor » (4 langues) :
-- veille : `sleep_possible`, `sleep_after` (Windows, minutes), `gnome_autosuspend`, `lid_suspend`, `usb_suspend`
+- veille : `sleep_possible`, `sleep_after` (Windows, minutes), `gnome_autosuspend`, `greeter_suspend` (écran de
+  connexion GDM : veille après 15 min sans session de bureau, étape 422), `lid_suspend`, `usb_suspend`
   (Windows : veille sélective USB) ; `sleep_blocked` (info) quand le superviseur tient son verrou anti-veille
   (`supervisor/antisleep.py`, témoin `<state_dir>/anti-veille.json`) ;
 - démarrage : `not_at_boot` (bad), `started_late`, `reboot_pending`, `auto_reboot` (info), `no_autologon` (Windows :
@@ -102,6 +103,35 @@ def _logind_value(sysm, key: str) -> str | None:
     return found
 
 
+GDM_GREETER = "/etc/gdm3/greeter.dconf-defaults"
+GDM_DCONF_DIR = "/etc/dconf/db/gdm.d"
+GDM_DEFAULT_S = 900                    # GNOME : écran de connexion en veille après 15 min sur secteur (vu sur minix-bzh)
+
+
+def _greeter_suspend_minutes(sysm) -> int | None:
+    """Minutes avant la veille de l'écran de connexion GDM, qui a SES réglages (pas ceux du compte de la console) ;
+    None : pas de GDM, ou veille de l'écran de connexion coupée."""
+    if not (sysm.exists("/etc/gdm3") or sysm.exists(GDM_GREETER)):
+        return None
+    texts = [sysm.read_text(GDM_GREETER) or ""]
+    try:
+        texts += [sysm.read_text(str(f)) or "" for f in sorted(Path(GDM_DCONF_DIR).glob("*"))]
+    except OSError:
+        pass
+    kind, seconds = "suspend", GDM_DEFAULT_S
+    for text in texts:
+        for line in text.splitlines():
+            m = re.match(r"\s*sleep-inactive-ac-type\s*=\s*'?([a-z-]+)", line)
+            if m:
+                kind = m.group(1)
+            m = re.match(r"\s*sleep-inactive-ac-timeout\s*=\s*(?:uint32\s+)?(\d+)", line)
+            if m:
+                seconds = int(m.group(1))
+    if kind not in ("suspend", "hibernate") or seconds <= 0:
+        return None
+    return max(1, seconds // 60)
+
+
 def _linux_sleep(sysm, blocked: bool) -> list[Finding]:
     if sysm.which("systemctl") is None:
         return []
@@ -121,6 +151,9 @@ def _linux_sleep(sysm, blocked: bool) -> list[Finding]:
             seconds = int(numbers[-1]) if numbers else 0
             if seconds > 0:
                 out.append(Finding("gnome_autosuspend", "warn", {"minutes": max(1, seconds // 60)}))
+    greeter = _greeter_suspend_minutes(sysm)
+    if greeter is not None:
+        out.append(Finding("greeter_suspend", "warn", {"minutes": greeter}))
     if sysm.exists("/proc/acpi/button/lid"):
         lid = _logind_value(sysm, "HandleLidSwitchExternalPower") or _logind_value(sysm, "HandleLidSwitch") or "suspend"
         if lid not in ("ignore", "lock"):

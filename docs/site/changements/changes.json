@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-11-30",
+   "version": "0.312.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Debian / Raspberry Pi : l'installation coupe la mise en veille de l'ordinateur (l'écran de connexion le mettait en veille après 15 min sans session ouverte, station injoignable) ; la ligne « Démarrage et veille » signale ce cas.",
+   "en": "Debian / Raspberry Pi: the installation turns the computer's sleep off (the login screen put it to sleep after 15 min with no session open, station unreachable); the \"Startup and sleep\" line reports this case.",
+   "de": "Debian / Raspberry Pi: die Installation schaltet den Ruhezustand des Rechners ab (der Anmeldebildschirm versetzte ihn nach 15 min ohne Sitzung in den Ruhezustand, Station unerreichbar); die Zeile „Start und Ruhezustand“ meldet diesen Fall.",
+   "es": "Debian / Raspberry Pi: la instalación desactiva la suspensión del ordenador (la pantalla de inicio de sesión lo suspendía tras 15 min sin sesión abierta, estación inaccesible); la línea «Arranque y suspensión» señala este caso."
+  },
+  {
+   "date": "2026-11-30",
    "version": "0.311.0",
    "type": "nouveaute",
    "postes": [

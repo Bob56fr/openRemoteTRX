@@ -47,7 +47,9 @@ A **UPS** for the PC, the box and the transceiver's power supply avoids most of 
   antenna grounded or disconnected when a storm is forecast.
 - **Power**: the transceiver's ceiling (HF MAX POWER, part 1) remains the last barrier.
 - **Transceiver timer** (TX TIME OUT TIMER): set to 3 min, it cuts even if everything else has failed.
-- **Sleep and restart**: while it runs, the station prevents the computer from going to sleep. The "Startup
+- **Sleep and restart**: the installation (Debian, Raspberry Pi) turns the computer's sleep off: with no desktop
+  session open, the login screen used to put it to sleep after 15 min. And while it runs, the station prevents it
+  too (Windows included). The "Startup
   and sleep" line of the dashboard (menu 1.3) points out what would stop it from answering or restarting by itself:
   sleep possible before it starts, automatic start off, Windows waiting for a session after a restart, address
   changed by the router, Windows "Public" network, wrong clock. Details and what to do are in the diagnostic (menu

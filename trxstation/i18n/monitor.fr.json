@@ -327,5 +327,7 @@
   "host.fix.public_network": "Le pare-feu de la station n'ouvre ses ports que sur un réseau « Privé ». Paramètres > Réseau et Internet > (votre connexion) > Type de profil réseau : Privé.",
   "host.fix.clock_unsynced": "Une horloge fausse fait refuser les messages par le relais (monitoring, présence, écran partagé) et peut gêner les certificats. Debian : sudo timedatectl set-ntp true.",
   "host.fix.dhcp": "La box peut donner une autre adresse à l'ordinateur (après une coupure par exemple) : l'application appairée et le certificat ne la reconnaîtraient plus. Réserver cette adresse dans la box (bail statique), ou la fixer sur l'ordinateur.",
-  "host.fix.wifi_powersave": "Le Wi-Fi s'endort entre deux paquets : son haché, latence. Mieux : un câble réseau ; sinon couper l'économie d'énergie : sudo iw dev {iface} set power_save off (à refaire après un redémarrage, ou réglage du gestionnaire de réseau)."
+  "host.fix.wifi_powersave": "Le Wi-Fi s'endort entre deux paquets : son haché, latence. Mieux : un câble réseau ; sinon couper l'économie d'énergie : sudo iw dev {iface} set power_save off (à refaire après un redémarrage, ou réglage du gestionnaire de réseau).",
+  "host.greeter_suspend": "écran de connexion : veille après {minutes} min sans session ouverte",
+  "host.fix.greeter_suspend": "Quand aucune session de bureau n'est ouverte (après un redémarrage ou un arrêt par le menu 1.5), l'écran de connexion met l'ordinateur en veille au bout de {minutes} min : la station ne répond plus. Couper la veille du système : sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target (fait par l'installation depuis la 0.312.0)."
 }

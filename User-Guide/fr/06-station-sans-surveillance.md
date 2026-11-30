@@ -47,7 +47,9 @@ Un **onduleur** pour le PC, la box et l'alimentation du poste évite la plupart 
   antenne mise à la terre ou déconnectée en cas d'orage prévu.
 - **Puissance** : le plafond du poste (HF MAX POWER, partie 1) reste la dernière barrière.
 - **Minuteur du poste** (TX TIME OUT TIMER) : réglé à 3 min, il coupe même si tout le reste a lâché.
-- **Veille et redémarrage** : tant qu'elle tourne, la station empêche l'ordinateur de se mettre en veille.
+- **Veille et redémarrage** : l'installation (Debian, Raspberry Pi) coupe la mise en veille de l'ordinateur :
+  sans session de bureau ouverte, l'écran de connexion le mettait en veille au bout de 15 min. Et tant qu'elle
+  tourne, la station l'empêche aussi (Windows compris).
   La ligne « Démarrage et veille » du tableau de bord (menu 1.3) signale ce qui l'empêcherait de répondre ou de
   repartir seule : veille possible avant son démarrage, démarrage automatique coupé, Windows qui attend l'ouverture
   de session après un redémarrage, adresse changée par la box, réseau Windows « Public », horloge fausse. Le détail
