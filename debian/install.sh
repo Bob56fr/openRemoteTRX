@@ -454,11 +454,18 @@ else
 fi
 usermod -aG dialout,audio,plugdev "$SERVICE_USER"
 ok "$SERVICE_USER : accès aux ports série, au son et aux clés RTL-SDR (plugdev)"
+NEW_GROUPS=0          # droits AJOUTÉS au compte de l'opérateur : seuls eux demandent de se reconnecter (étape 424)
 if [[ -n $TARGET_USER ]]; then
   groups_to_add=dialout,audio,$SERVICE_USER
   getent group systemd-journal >/dev/null && groups_to_add+=,systemd-journal
+  current_groups=" $(id -nG "$TARGET_USER" 2>/dev/null) "
+  for group in ${groups_to_add//,/ }; do [[ $current_groups == *" $group "* ]] || NEW_GROUPS=1; done
   usermod -aG "$groups_to_add" "$TARGET_USER"
-  ok "$TARGET_USER : ports série, son, configuration et journaux (actif après déconnexion et reconnexion)"
+  if [[ $NEW_GROUPS -eq 1 ]]; then
+    ok "$TARGET_USER : ports série, son, configuration et journaux (actif après déconnexion et reconnexion)"
+  else
+    ok "$TARGET_USER : ports série, son, configuration et journaux (droits déjà en place)"
+  fi
 fi
 
 # ------------------------------------------------------------------ 4. logiciel
@@ -641,11 +648,22 @@ else
 fi
 
 printf '\n%s%sInstallation terminée%s (openRemoteTRX %s).\n' "$GREEN" "$BOLD" "$RESET" "$TRX_VERSION"
-if [[ -n $TARGET_USER ]]; then
-  printf '\nÀ faire maintenant :\n  1. Déconnecte-toi puis reconnecte-toi (les nouveaux droits ne valent qu'\''après ;\n'
-  printf '     en SSH : exit, puis nouvelle connexion).\n'
-  printf '  2. %s\n' "$OPEN_CONSOLE"
-else
-  printf '\n%s\n' "$OPEN_CONSOLE"
-fi
+# Lancé par openRemoteTRX Console (menus 7.1, 7.2, 7.3 ; TRX_FROM_CONSOLE posé par la console, étape 424) : la console
+# dit elle-même la suite ; la console web redémarre seule et prend les nouveaux droits à son redémarrage.
+case ${TRX_FROM_CONSOLE:-} in
+  web) ;;
+  texte)
+    if [[ $NEW_GROUPS -eq 1 ]]; then
+      printf '\nNouveaux droits pour %s : quitte openRemoteTRX Console, déconnecte-toi puis reconnecte-toi\n' "$TARGET_USER"
+      printf '(en SSH : exit, puis nouvelle connexion), puis relance-la.\n'
+    fi ;;
+  *)
+    if [[ $NEW_GROUPS -eq 1 ]]; then
+      printf '\nÀ faire maintenant :\n  1. Déconnecte-toi puis reconnecte-toi (les nouveaux droits ne valent qu'\''après ;\n'
+      printf '     en SSH : exit, puis nouvelle connexion).\n'
+      printf '  2. %s\n' "$OPEN_CONSOLE"
+    else
+      printf '\n%s\n' "$OPEN_CONSOLE"
+    fi ;;
+esac
 printf '\nCompte-rendu complet : %s\n' "$LOG"

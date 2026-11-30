@@ -87,6 +87,7 @@ RENUMBERED_IN = "0.166.0"
 RENUMBER_NOTICE_UNTIL = (0, 180, 0)
 # Anciens numéros (un seul niveau, jusqu'à la station 0.125.0) -> méthode. 10 à 24 restent acceptés quelque temps
 # avec un message ; 1 à 9 ouvrent désormais un thème.
+FROM_CONSOLE_ENV, FROM_CONSOLE_TEXT = "TRX_FROM_CONSOLE", "texte"   # lu par install.sh (étape 424 ; web : worker)
 SCREEN_SHARED_ENV = "TRX_SCREEN_SHARED"   # console lancée par l'écran partagé (screenshare/share.py, ENV_SHARED)
 RX_TARGET_DBFS = -20       # menu 2.9 : niveau reçu visé (voix ou bruit de bande sur antenne)
 RX_FLOOR_DBFS = -85        # en dessous : pas de son mesurable (station arrêtée, poste muet), aucune proposition
@@ -418,10 +419,11 @@ class Runner:
 
     def run(self, cmd: list[str], *, admin: bool = False) -> int:
         lang = f"{ENV_LANG}={self.t.lang}"                 # outils dans la langue de la console (lot L3, étape 240)
+        origin = f"{FROM_CONSOLE_ENV}={FROM_CONSOLE_TEXT}"     # install.sh : la console dit elle-même la suite (424)
         if admin and os.name == "posix" and not self.is_root:     # Windows : pas de sudo (désactivé ou autre fenêtre)
-            cmd = ["sudo", "env", lang, *cmd]                      # sudo vide l'environnement : `env` le redonne
+            cmd = ["sudo", "env", lang, origin, *cmd]              # sudo vide l'environnement : `env` le redonne
         try:
-            return subprocess.call(cmd, env={**os.environ, ENV_LANG: self.t.lang})
+            return subprocess.call(cmd, env={**os.environ, ENV_LANG: self.t.lang, FROM_CONSOLE_ENV: FROM_CONSOLE_TEXT})
         except FileNotFoundError:
             print(self.t("runner.not_found", cmd=cmd[0]))
             return 127

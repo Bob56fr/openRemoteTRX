@@ -325,3 +325,19 @@ def test_dashboard_row_and_diagnostic_lines():
     assert "menu 4.5" in checks[0].fix or "4.5" in checks[0].fix
     assert [c.status for c in d.check_host(FakeSys(commands=GOOD_LINUX, files={"/proc/uptime": "900 1"}), cfg())] \
         == [d.OK]
+
+
+def test_install_end_message_follows_the_console_and_relogin_only_for_new_rights():
+    """Étape 424 : depuis la console web, « Déconnecte-toi… ouvre la console depuis le menu des applications » était
+    faux (la console web redémarre seule) ; et se reconnecter n'est utile que si des droits ont été AJOUTÉS."""
+    from pathlib import Path
+    import trxstation.console as console
+    import trxstation.console_web.worker as worker
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "debian" / "install.sh").read_text(encoding="utf-8")
+    end = text[text.index("Installation terminée"):]
+    assert "case ${TRX_FROM_CONSOLE:-} in" in end and "  web) ;;" in end
+    assert end.index("texte)") < end.index("NEW_GROUPS") and 'NEW_GROUPS=1' in text
+    assert console.FROM_CONSOLE_ENV == "TRX_FROM_CONSOLE"
+    assert "TRX_FROM_CONSOLE=web" in (root / "trxstation" / "console_web" / "worker.py").read_text(encoding="utf-8")
+    assert worker is not None

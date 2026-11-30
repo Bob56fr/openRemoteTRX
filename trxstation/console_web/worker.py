@@ -175,7 +175,7 @@ class WebRunner(Runner):
         # sudo : mot de passe lu sur l'entrée (-S), jamais le cache (-k), aucune invite (-p "") ; remplacé dans les
         # tests. sudo vide l'environnement : `env` redonne à l'outil ce qu'il lui faut (questions en formulaires).
         self.sudo = ["sudo", "-S", "-k", "-p", "", "--", "env", f"{formhint.ENV}=1", "PYTHONUNBUFFERED=1",
-                     "PYTHONIOENCODING=utf-8"]
+                     "PYTHONIOENCODING=utf-8", "TRX_FROM_CONSOLE=web"]    # install.sh : message de fin (étape 424)
         self.tool_asking = False                   # une question d'un outil attend sa réponse (formulaire)
         self.use_sudo = os.name == "posix" and not self.is_root     # Windows : pas de sudo (comme la console texte)
 
