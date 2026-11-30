@@ -77,7 +77,9 @@ class System:
 
     def run(self, cmd: list[str], timeout: float = 15) -> tuple[int, str]:
         try:
-            done = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+            # errors="replace" : Windows en français écrit « ERREUR : » avec une espace insécable de la page de code
+            # de la console (0xFF), illisible en UTF-8 (étape 421 : `reg query` d'une clé absente).
+            done = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout)
             return done.returncode, (done.stdout or "") + (done.stderr or "")
         except (OSError, subprocess.SubprocessError) as exc:
             return 127, str(exc)
@@ -627,6 +629,23 @@ def check_network(sysm: System, cfg: Config | None) -> list[Check]:
     return out
 
 
+def check_host(sysm: System, cfg: Config | None) -> list[Check]:
+    """Démarrage et veille (étape 421) : chaque constat de `hostcheck` avec sa marche à suivre (catalogue « monitor »,
+    mêmes mots que la carte Ordinateur du tableau de bord). Lecture seule : rien n'est réglé."""
+    from . import hostcheck
+    tm = tool_translator("monitor")
+    try:
+        report = hostcheck.analyze(sysm, cfg)
+    except Exception:                                    # jamais de diagnostic interrompu pour ce relevé
+        return []
+    s = tm("label.host")
+    if not report.findings:
+        return [Check(s, s, OK, tm("host.ok"))]
+    status = {"bad": FAIL, "warn": WARN, "info": INFO}
+    return [Check(s, s, status.get(f.level, INFO), hostcheck.finding_text(f, tm), tm(f"host.fix.{f.code}", **f.fields))
+            for f in report.sorted()]
+
+
 def check_update(sysm: System, cfg: Config | None) -> list[Check]:
     from . import __version__
     from .update.check import clean_text, parse_state, parse_version, state_path
@@ -679,6 +698,7 @@ def run_all(sysm: System | None = None, path: Path = CONFIG_PATH) -> list[Check]
     checks += check_spectrum(sysm, cfg)
     checks += check_cluster(sysm, cfg, path)
     checks += check_network(sysm, cfg)
+    checks += check_host(sysm, cfg)
     checks += check_update(sysm, cfg)
     return checks
 

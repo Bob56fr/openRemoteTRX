@@ -49,6 +49,11 @@ Eine **USV** für PC, Router und Netzteil des Transceivers vermeidet die meisten
 - **Leistung**: Die Obergrenze des Transceivers (HF MAX POWER, Teil 1) bleibt die letzte Barriere.
 - **Sendezeitbegrenzung des Transceivers** (TX TIME OUT TIMER): auf 3 min eingestellt, schaltet sie ab, selbst wenn
   alles andere versagt hat.
+- **Ruhezustand und Neustart**: Solange sie läuft, verhindert die Station den Ruhezustand des Rechners. Die Zeile
+  „Start und Ruhezustand“ der Übersicht (Menü 1.3) zeigt, was sie am Antworten oder am selbstständigen Neustart
+  hindern würde: Ruhezustand vor ihrem Start möglich, automatischer Start aus, Windows wartet nach einem Neustart
+  auf eine Anmeldung, vom Router geänderte Adresse, Windows-Netzwerk „Öffentlich“, falsche Uhr. Details und was zu
+  tun ist stehen in der Diagnose (Menü 6.1).
 - **Temperatur**: Der Supervisor überwacht den Prozessor des PCs und alarmiert, wenn er eine Minute lang über 70 °C
   bleibt (eine Spitze von einigen Sekunden zählt nicht); der Alarm sagt, welche Programme heizten. Unter Debian und
   auf einem Pi wird der Verlauf der letzten 24 h (eine Messung alle 10 s) dem Fehlerbericht (Menü 6.3) beigefügt. Auf

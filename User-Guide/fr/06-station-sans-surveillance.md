@@ -47,6 +47,11 @@ Un **onduleur** pour le PC, la box et l'alimentation du poste évite la plupart 
   antenne mise à la terre ou déconnectée en cas d'orage prévu.
 - **Puissance** : le plafond du poste (HF MAX POWER, partie 1) reste la dernière barrière.
 - **Minuteur du poste** (TX TIME OUT TIMER) : réglé à 3 min, il coupe même si tout le reste a lâché.
+- **Veille et redémarrage** : tant qu'elle tourne, la station empêche l'ordinateur de se mettre en veille.
+  La ligne « Démarrage et veille » du tableau de bord (menu 1.3) signale ce qui l'empêcherait de répondre ou de
+  repartir seule : veille possible avant son démarrage, démarrage automatique coupé, Windows qui attend l'ouverture
+  de session après un redémarrage, adresse changée par la box, réseau Windows « Public », horloge fausse. Le détail
+  et quoi faire sont au diagnostic (menu 6.1).
 - **Température** : le superviseur surveille le processeur du PC et alerte quand il reste au-dessus de 70 °C
   pendant une minute (une pointe de quelques secondes ne compte pas) ; l'alerte dit quels programmes chauffaient.
   Sous Debian et sur un Pi, l'historique des dernières 24 h (une mesure toutes les 10 s) est joint au rapport de

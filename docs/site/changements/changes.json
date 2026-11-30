@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-11-30",
+   "version": "0.311.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Tableau de bord (menu 1.3), carte Ordinateur : ligne « Démarrage et veille » (veille possible, démarrage automatique, redémarrage en attente, Windows qui attend la session, adresse, réseau Public, horloge), détail au menu 6.1 ; la station empêche la veille tant qu'elle tourne.",
+   "en": "Dashboard (menu 1.3), Computer card: \"Startup and sleep\" line (possible sleep, automatic start, pending restart, Windows waiting for a session, address, Public network, clock), details at menu 6.1; the station prevents sleep while it runs.",
+   "de": "Übersicht (Menü 1.3), Karte Computer: Zeile „Start und Ruhezustand“ (Ruhezustand möglich, automatischer Start, Neustart ausstehend, Windows wartet auf Anmeldung, Adresse, öffentliches Netz, Uhr), Details im Menü 6.1; die Station verhindert den Ruhezustand.",
+   "es": "Panel (menú 1.3), tarjeta Ordenador: línea «Arranque y suspensión» (suspensión posible, arranque automático, reinicio pendiente, Windows esperando sesión, dirección, red Pública, reloj), detalle en el menú 6.1; la estación impide la suspensión mientras funciona."
+  },
+  {
+   "date": "2026-11-30",
    "version": "0.310.0",
    "type": "nouveaute",
    "postes": [

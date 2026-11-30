@@ -47,6 +47,11 @@ Un **SAI** para el PC, el router y la alimentación del transceptor evita la may
   antena puesta a tierra o desconectada si se prevé tormenta.
 - **Potencia**: el límite del transceptor (HF MAX POWER, parte 1) sigue siendo la última barrera.
 - **Temporizador del transceptor** (TX TIME OUT TIMER): ajustado a 3 min, corta aunque todo lo demás haya fallado.
+- **Suspensión y reinicio**: mientras funciona, la estación impide que el ordenador se suspenda. La línea
+  «Arranque y suspensión» del panel (menú 1.3) señala lo que le impediría responder o volver a arrancar sola:
+  suspensión posible antes de su arranque, arranque automático desactivado, Windows esperando la sesión tras un
+  reinicio, dirección cambiada por el router, red de Windows «Pública», reloj incorrecto. El detalle y qué hacer
+  están en el diagnóstico (menú 6.1).
 - **Temperatura**: el supervisor vigila el procesador del PC y alerta cuando se mantiene por encima de 70 °C
   durante un minuto (un pico de unos segundos no cuenta); la alerta dice qué programas calentaban.
   En Debian y en una Pi, el historial de las últimas 24 h (una medida cada 10 s) se adjunta al informe de

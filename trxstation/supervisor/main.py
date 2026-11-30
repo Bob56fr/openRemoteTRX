@@ -94,6 +94,14 @@ def _with_mark(tick: Callable[[], None], runmark: RunMark) -> Callable[[], None]
     return run
 
 
+def _with_antisleep(tick: Callable[[], None], antisleep) -> Callable[[], None]:
+    """Passage de supervision, puis l'entretien du verrou anti-veille (étape 421 ; jamais d'exception)."""
+    def run() -> None:
+        tick()
+        antisleep.maintain()
+    return run
+
+
 def _fallback_first(fallback: FallbackPages, maintain: Callable[[], None]) -> Callable[[], None]:
     """Pages de secours d'abord : un port libéré AVANT que le tour ne relance la passerelle (Windows)."""
     def run() -> None:
@@ -188,6 +196,9 @@ def main(argv: list[str] | None = None) -> int:
         return 5
     fallback = FallbackPages(cfg, args.config, store.safe_mode)   # pages de secours (étape 405)
     fallback.start()
+    from .antisleep import AntiSleep
+    antisleep = AntiSleep(cfg.supervisor.state_dir)             # pas de veille tant que la station tourne (étape 421)
+    antisleep.start()
     launcher = None
     try:
         launcher = build_launcher(cfg, alert=sup.actions.notifier.alert, config_path=args.config)   # [modules] run vide : None
@@ -195,9 +206,10 @@ def main(argv: list[str] | None = None) -> int:
     except Exception:
         emit_event(codes.ORT_8024, logger=log, trace=True, action="lancement", erreur="voir la trace")
         launcher = None
+    tick = make_tick(_fallback_first(fallback, backend.maintain), launcher)
     try:
         return run_forever(sup, cfg.supervisor.poll_interval_s, stop=lambda: stopping or stop_file.exists(),
-                           tick=_with_mark(make_tick(_fallback_first(fallback, backend.maintain), launcher), runmark))
+                           tick=_with_mark(_with_antisleep(tick, antisleep), runmark))
     finally:
         if launcher is not None:
             try:
@@ -205,6 +217,7 @@ def main(argv: list[str] | None = None) -> int:
             except Exception:
                 emit_event(codes.ORT_8024, logger=log, trace=True, action="arrêt", erreur="voir la trace")
         fallback.stop()
+        antisleep.stop()
         backend.stop_all(force_rx=sup.actions.force_rx)       # no-op sous systemd ; « T 0 » avant d'arrêter rigctld
         stop_file.unlink(missing_ok=True)
         runmark.clean_stop()                                  # arrêt propre : témoin retiré

@@ -47,6 +47,11 @@ A **UPS** for the PC, the box and the transceiver's power supply avoids most of 
   antenna grounded or disconnected when a storm is forecast.
 - **Power**: the transceiver's ceiling (HF MAX POWER, part 1) remains the last barrier.
 - **Transceiver timer** (TX TIME OUT TIMER): set to 3 min, it cuts even if everything else has failed.
+- **Sleep and restart**: while it runs, the station prevents the computer from going to sleep. The "Startup
+  and sleep" line of the dashboard (menu 1.3) points out what would stop it from answering or restarting by itself:
+  sleep possible before it starts, automatic start off, Windows waiting for a session after a restart, address
+  changed by the router, Windows "Public" network, wrong clock. Details and what to do are in the diagnostic (menu
+  6.1).
 - **Temperature**: the supervisor watches the PC's processor and alerts when it stays above 70 °C for one minute (a
   peak of a few seconds does not count); the alert says which programs were heating. On Debian and on a Pi, the
   history of the last 24 h (one reading every 10 s) is attached to the troubleshooting report (menu 6.3). On a Pi, a

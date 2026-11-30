@@ -1,0 +1,276 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Démarrage et veille de l'ordinateur de la station (étape 421) : constats de `hostcheck` sous Linux et Windows (faux
+système), verrou anti-veille du superviseur, ligne de la carte Ordinateur, diagnostic 6.1."""
+from __future__ import annotations
+
+import json
+from types import SimpleNamespace
+
+from trxstation import diagnostics as d, hostcheck as hc
+from trxstation.i18n import Translator
+from trxstation.supervisor.antisleep import ES_CONTINUOUS, ES_SYSTEM_REQUIRED, AntiSleep
+
+NOW = 1_795_000_000.0
+POWERCFG = """Power Setting GUID: 29f6c1db-86da-48c5-9fdb-f2b67b1f44da  (Sleep after)
+  Minimum Possible Setting: 0x00000000
+  Maximum Possible Setting: 0xffffffff
+  Possible Settings increment: 0x00000001
+  Possible Settings units: Seconds
+Current AC Power Setting Index: 0x{ac:08x}
+Current DC Power Setting Index: 0x00000384
+"""
+
+
+class FakeSys:
+    def __init__(self, platform: str = "linux", commands: dict | None = None, files: dict | None = None,
+                 tools: set | None = None, addresses: list | None = None) -> None:
+        self.platform = platform
+        self.commands = commands or {}
+        self.files = files or {}
+        self.tools = tools if tools is not None else {"systemctl", "gsettings", "timedatectl", "nmcli", "iw"}
+        self.addresses = addresses if addresses is not None else ["192.168.1.19"]
+        self.calls: list[str] = []
+
+    def run(self, cmd, timeout=15):
+        key = " ".join(cmd)
+        self.calls.append(key)
+        for pattern, reply in self.commands.items():
+            if key.startswith(pattern):
+                return reply
+        return (1, "")
+
+    def which(self, name):
+        return f"/usr/bin/{name}" if name in self.tools else None
+
+    def exists(self, path):
+        return str(path).replace("\\", "/") in self.files
+
+    def read_text(self, path):
+        return self.files.get(str(path).replace("\\", "/"))
+
+    def now(self):
+        return NOW
+
+    def wifi_interfaces(self):
+        return ["wlan0"]
+
+    def local_addresses(self):
+        return self.addresses
+
+
+def cfg(state_dir: str = "/var/lib/trx-remote", bind: str = "0.0.0.0"):
+    return SimpleNamespace(supervisor=SimpleNamespace(state_dir=state_dir), network=SimpleNamespace(gateway_bind=bind))
+
+
+def codes(report) -> dict[str, str]:
+    return {f.code: f.level for f in report.findings}
+
+
+GOOD_LINUX = {
+    "systemctl is-enabled sleep.target": (0, "masked\nmasked\nmasked\nmasked\n"),
+    "systemctl is-enabled trx-remote.target": (0, "enabled\n"),
+    "systemctl show trx-supervisor": (0, "ActiveState=active\nActiveEnterTimestampMonotonic=41000000\n"),
+    "timedatectl show": (0, "yes\n"),
+    "nmcli -t": (0, "Filaire:eth0:802-3-ethernet\n"),
+    "nmcli -g ipv4.method": (0, "manual\n"),
+    "iw dev wlan0 get power_save": (0, "Power save: off\n"),
+}
+
+
+def test_a_well_configured_linux_station_has_nothing_to_say():
+    report = hc.analyze(FakeSys(commands=GOOD_LINUX, files={"/proc/uptime": "900.0 1.0"}), cfg())
+    assert report.findings == [] and report.level == "ok"
+    t = Translator("fr", "monitor")
+    assert hc.summary(report, t) == (t("host.ok"), "ok")
+
+
+def test_linux_sleep_dhcp_clock_reboot_and_late_start_are_found():
+    commands = {**GOOD_LINUX,
+                "systemctl is-enabled sleep.target": (0, "static\nstatic\nstatic\nstatic\n"),
+                "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type": (0, "'suspend'\n"),
+                "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout": (0, "uint32 1200\n"),
+                "systemctl show trx-supervisor": (0, "ActiveState=active\nActiveEnterTimestampMonotonic=1500000000\n"),
+                "timedatectl show": (0, "no\n"),
+                "nmcli -g ipv4.method": (0, "auto\n"),
+                "iw dev wlan0 get power_save": (0, "Power save: on\n"),
+                "grep -rhs Automatic-Reboot": (0, 'Unattended-Upgrade::Automatic-Reboot "true";\n')}
+    files = {"/proc/uptime": "3000.0 1.0", "/var/run/reboot-required": "*** System restart required ***",
+             "/proc/acpi/button/lid": ""}
+    report = hc.analyze(FakeSys(commands=commands, files=files), cfg())
+    assert codes(report) == {"gnome_autosuspend": "warn", "lid_suspend": "warn", "started_late": "warn",
+                             "reboot_pending": "warn", "auto_reboot": "info", "clock_unsynced": "warn",
+                             "dhcp": "info", "wifi_powersave": "info"}
+    auto = next(f for f in report.findings if f.code == "gnome_autosuspend")
+    assert auto.fields == {"minutes": 20}
+    assert next(f for f in report.findings if f.code == "started_late").fields == {"minutes": 25}
+    t = Translator("fr", "monitor")
+    text, level = hc.summary(report, t)
+    assert level == "warn" and "(+7, voir le diagnostic, menu 6.1)" in text
+
+
+def test_late_start_is_not_judged_long_after_boot_and_a_disabled_target_is_bad():
+    commands = {**GOOD_LINUX,
+                "systemctl show trx-supervisor": (0, "ActiveState=active\nActiveEnterTimestampMonotonic=86000000000\n"),
+                "systemctl is-enabled trx-remote.target": (1, "disabled\n")}
+    report = hc.analyze(FakeSys(commands=commands, files={"/proc/uptime": "90000.0 1.0"}), cfg())
+    assert codes(report) == {"not_at_boot": "bad"}          # relance à la main des heures après : rien à dire
+    commands["systemctl is-enabled trx-remote.target"] = (1, "Failed to get unit file state: No such file\n")
+    assert hc.analyze(FakeSys(commands=commands, files={"/proc/uptime": "90000.0 1.0"}), cfg()).findings == []
+
+
+def test_supervisor_lock_turns_sleep_into_information(tmp_path):
+    commands = {**GOOD_LINUX, "systemctl is-enabled sleep.target": (0, "static\nstatic\nstatic\nstatic\n")}
+    files = {"/proc/uptime": "900 1", f"{tmp_path.as_posix()}/anti-veille.json": json.dumps({"seen": NOW - 30})}
+    report = hc.analyze(FakeSys(commands=commands, files=files), cfg(tmp_path.as_posix()))
+    assert codes(report) == {"sleep_blocked": "info"}
+    files[f"{tmp_path.as_posix()}/anti-veille.json"] = json.dumps({"seen": NOW - 3600})    # superviseur disparu
+    assert codes(hc.analyze(FakeSys(commands=commands, files=files), cfg(tmp_path.as_posix()))) \
+        == {"sleep_possible": "warn"}
+
+
+def test_gateway_bound_to_an_address_the_computer_lost_is_bad():
+    report = hc.analyze(FakeSys(commands=GOOD_LINUX, files={"/proc/uptime": "900 1"}, addresses=["192.168.1.20"]),
+                        cfg(bind="192.168.1.19"))
+    assert codes(report) == {"bind_missing": "bad"}
+    assert report.findings[0].fields == {"address": "192.168.1.19"}
+    for bind in ("0.0.0.0", "127.0.0.1", "192.168.1.20"):
+        assert hc.analyze(FakeSys(commands=GOOD_LINUX, files={"/proc/uptime": "900 1"}, addresses=["192.168.1.20"]),
+                          cfg(bind=bind)).findings == []
+
+
+def test_windows_sleep_usb_suspend_autologon_reboot_and_public_network():
+    commands = {"powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE": (0, POWERCFG.format(ac=1800)),
+                "powercfg /query SCHEME_CURRENT SUB_SLEEP HIBERNATEIDLE": (0, POWERCFG.format(ac=0)),
+                "powercfg /query SCHEME_CURRENT " + hc.USB_SUSPEND[0]: (0, POWERCFG.format(ac=1)),
+                "reg query " + hc.WINLOGON: (0, "    AutoAdminLogon    REG_SZ    0\n"),
+                "reg query " + hc.WU_REBOOT: (0, "HKEY_LOCAL_MACHINE\\...\\RebootRequired\n"),
+                "powershell": (0, "Public\n--\nEnabled\n")}
+    report = hc.analyze(FakeSys("win32", commands=commands, tools=set()), cfg())
+    assert codes(report) == {"sleep_after": "warn", "usb_suspend": "warn", "no_autologon": "warn",
+                             "reboot_pending": "warn", "public_network": "warn", "dhcp": "info"}
+    assert next(f for f in report.findings if f.code == "sleep_after").fields == {"minutes": 30}
+
+
+def test_windows_well_configured_and_localised_powercfg():
+    french = POWERCFG.replace("Current AC Power Setting Index", "Index du paramètre d'alimentation CA actuel")
+    commands = {"powercfg /query SCHEME_CURRENT SUB_SLEEP": (0, french.format(ac=0)),
+                "powercfg /query SCHEME_CURRENT " + hc.USB_SUSPEND[0]: (0, POWERCFG.format(ac=0)),
+                "reg query " + hc.WINLOGON: (0, "    AutoAdminLogon    REG_SZ    1\n"),
+                "powershell": (0, "Private\n--\nDisabled\n")}
+    assert hc.analyze(FakeSys("win32", commands=commands, tools=set()), cfg()).findings == []
+
+
+def test_cached_reader_refreshes_once_a_minute():
+    clock = {"t": 0.0}
+    sysm = FakeSys(commands=GOOD_LINUX, files={"/proc/uptime": "900 1"})
+    read = hc.cached_reader(cfg(), sysm=sysm, clock=lambda: clock["t"], background=False)
+    assert read() is not None
+    calls = len(sysm.calls)
+    clock["t"] = 30
+    read()
+    assert len(sysm.calls) == calls
+    clock["t"] = 61
+    read()
+    assert len(sysm.calls) > calls
+
+
+def test_every_finding_has_its_texts_in_the_four_languages():
+    import ast
+    import inspect
+    found = {n.args[0].value for n in ast.walk(ast.parse(inspect.getsource(hc)))
+             if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "Finding" and isinstance(n.args[0], ast.Constant)}
+    assert len(found) == 16
+    for lang in ("fr", "en", "de", "es"):
+        t = Translator(lang, "monitor")
+        for code in found:
+            assert t(f"host.{code}") != f"host.{code}" and t(f"host.fix.{code}") != f"host.fix.{code}", (lang, code)
+
+
+# ------------------------------------------------------------------ verrou anti-veille du superviseur
+class FakeProc:
+    def __init__(self, cmd, **kw):
+        self.cmd, self.alive, self.terminated = cmd, True, False
+
+    def poll(self):
+        return None if self.alive else 0
+
+    def terminate(self):
+        self.alive, self.terminated = False, True
+
+    def wait(self, timeout=None):
+        return 0
+
+    def kill(self):
+        self.alive = False
+
+
+def test_linux_lock_is_held_refreshed_retaken_and_released(tmp_path):
+    procs: list[FakeProc] = []
+    clock = {"t": NOW}
+
+    def popen(cmd, **kw):
+        procs.append(FakeProc(cmd, **kw))
+        return procs[-1]
+    lock = AntiSleep(tmp_path, platform="linux", popen=popen, which=lambda n: "/usr/bin/" + n,
+                     clock=lambda: clock["t"], pid=4242)
+    lock.start()
+    cmd = procs[0].cmd
+    assert cmd[0].endswith("systemd-inhibit") and "--what=sleep:idle:handle-lid-switch" in cmd and "--mode=block" in cmd
+    assert "kill -0 4242" in cmd[-1]                         # s'arrête seul avec le superviseur
+    mark = json.loads((tmp_path / hc.ANTISLEEP_FILE).read_text())
+    assert mark["how"] == "systemd-inhibit" and mark["seen"] == int(NOW)
+    clock["t"] += 61
+    lock.maintain()
+    assert json.loads((tmp_path / hc.ANTISLEEP_FILE).read_text())["seen"] == int(NOW + 61)
+    procs[0].alive = False                                   # outil arrêté : verrou perdu, témoin retiré
+    clock["t"] += 400
+    lock.maintain()
+    assert len(procs) == 2 and (tmp_path / hc.ANTISLEEP_FILE).exists()
+    lock.stop()
+    assert procs[1].terminated and not (tmp_path / hc.ANTISLEEP_FILE).exists()
+
+
+def test_lock_without_tool_or_on_error_never_breaks_the_supervisor(tmp_path):
+    lock = AntiSleep(tmp_path, platform="linux", which=lambda n: None)
+    lock.start()
+    lock.maintain()
+    lock.stop()
+    assert not (tmp_path / hc.ANTISLEEP_FILE).exists()
+
+    def broken(cmd, **kw):
+        raise OSError("pas de dbus")
+    lock = AntiSleep(tmp_path, platform="linux", popen=broken, which=lambda n: "/usr/bin/" + n)
+    lock.start()                                             # aucune exception
+    assert not lock.held()
+
+
+def test_windows_lock_sets_and_clears_the_execution_state(tmp_path):
+    calls: list[int] = []
+    lock = AntiSleep(tmp_path, platform="win32", set_state=lambda v: calls.append(v) or 1)
+    lock.start()
+    assert calls == [ES_CONTINUOUS | ES_SYSTEM_REQUIRED] and lock.held()
+    lock.stop()
+    assert calls[-1] == ES_CONTINUOUS and not (tmp_path / hc.ANTISLEEP_FILE).exists()
+
+
+# ------------------------------------------------------------------ tableau de bord et diagnostic
+def test_dashboard_row_and_diagnostic_lines():
+    from trxstation.monitor.model import _host_rows
+    report = hc.HostReport([hc.Finding("dhcp", "info", {"iface": "eth0"}),
+                            hc.Finding("bind_missing", "bad", {"address": "192.168.1.19"})])
+    t = Translator("fr", "monitor")
+    (row,) = _host_rows(SimpleNamespace(host_checks=report), t)
+    assert row.label == "Démarrage et veille" and row.level == "bad" and "192.168.1.19" in row.text
+    assert _host_rows(SimpleNamespace(host_checks=None), t) == ()
+    info_only = hc.HostReport([hc.Finding("dhcp", "info", {"iface": "eth0"})])
+    assert hc.summary(info_only, t)[1] == "info"
+
+    class Sys(FakeSys):
+        pass
+    sysm = Sys(commands=GOOD_LINUX, files={"/proc/uptime": "900 1"}, addresses=["10.0.0.2"])
+    checks = d.check_host(sysm, cfg(bind="192.168.1.19"))
+    assert [c.status for c in checks] == [d.FAIL]
+    assert "menu 4.5" in checks[0].fix or "4.5" in checks[0].fix
+    assert [c.status for c in d.check_host(FakeSys(commands=GOOD_LINUX, files={"/proc/uptime": "900 1"}), cfg())] \
+        == [d.OK]

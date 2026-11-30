@@ -83,6 +83,7 @@ class Snapshot:
     diffusion: dict | None = None         # state_dir/diffusion/status.json (module « diffusion »), None : absent
     ntfy: dict | None = None              # state_dir/ntfy/*.json fusionnés (online.read_ntfy), None : absent
     usb: object = None                    # usbcheck.UsbReport (Linux, étape 384), None : pas de ligne « Ports USB »
+    host_checks: object = None            # hostcheck.HostReport (étape 421), None : pas de ligne « Démarrage et veille »
 
 
 # --------------------------------------------------------------------------- formats
@@ -360,6 +361,7 @@ def _materiel_panel(snap: Snapshot, t: Translator | None = None) -> Panel:
             "info"),
         Row(t("label.uptime"), format_duration(s.uptime_s, t), "info"),
         *_usb_rows(snap, t),
+        *_host_rows(snap, t),
     ))
 
 
@@ -371,6 +373,16 @@ def _usb_rows(snap: Snapshot, t: Translator) -> tuple[Row, ...]:
     from ..usbcheck import summary
     text, level = summary(report, t)
     return (Row(t("label.usb"), text, level),)
+
+
+def _host_rows(snap: Snapshot, t: Translator) -> tuple[Row, ...]:
+    """Ligne « Démarrage et veille » (étape 421) : OK ou le constat le plus grave ; détail au diagnostic (menu 6.1)."""
+    report = getattr(snap, "host_checks", None)
+    if report is None:
+        return ()
+    from ..hostcheck import summary
+    text, level = summary(report, t)
+    return (Row(t("label.host"), text, level),)
 
 
 SDR_STALE_S = 30.0            # le module publie toutes les 5 s : au-delà, il est arrêté ou muet
