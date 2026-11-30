@@ -438,6 +438,12 @@ quand = "Before a big change, before reinstalling the station, or to keep a copy
 modifie = "Nothing: the configuration is not changed; a dated copy is written to the Desktop of the console account."
 admin = false
 
+[menus.wake_on_lan]
+role = "Wakes a <strong>device on the local network by Wake-on-LAN</strong> (NAS, shack PC, another station): list with name, MAC and address; when the menu opens, presence is checked by ping (present, off or absent, unknown state); add by searching the local network (name, address, MAC) or by hand, with a ping test; delete; after a wake-up, the console waits for the device to answer (2 min at most). Nothing is sent to the rig."
+quand = "To switch on remotely a device connected by cable to the same network as the station, with Wake-on-LAN enabled (BIOS and network card; on Windows, fast startup turned off). A device that is off does not show up in the search: add it while it is on."
+modifie = "The device list (<code>wol.json</code>, next to station.toml), with administrator rights. The station configuration is not changed."
+admin = true
+
 [[expert]]
 titre = "Console header"
 texte = """

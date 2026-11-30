@@ -438,6 +438,12 @@ quand = "Vor einer größeren Änderung, vor einer Neuinstallation der Station o
 modifie = "Nichts: Die Konfiguration wird nicht geändert; eine datierte Kopie wird auf den Desktop des Konsolenkontos geschrieben."
 admin = false
 
+[menus.wake_on_lan]
+role = "Weckt ein <strong>Gerät im lokalen Netzwerk per Wake-on-LAN</strong> auf (NAS, Shack-PC, andere Station): Liste mit Name, MAC und Adresse; beim Öffnen wird die Erreichbarkeit per Ping geprüft (erreichbar, aus oder nicht da, Zustand unbekannt); Hinzufügen über eine Suche im lokalen Netzwerk (Name, Adresse, MAC) oder von Hand, mit Ping-Test; Löschen; nach dem Aufwecken wartet die Konsole auf die Antwort des Geräts (höchstens 2 min). An das Funkgerät wird nichts gesendet."
+quand = "Um ein Gerät aus der Ferne einzuschalten, das per Kabel im selben Netzwerk wie die Station hängt und bei dem Wake-on-LAN eingeschaltet ist (BIOS und Netzwerkkarte; unter Windows Schnellstart ausgeschaltet). Ein ausgeschaltetes Gerät erscheint bei der Suche nicht: Fügen Sie es hinzu, während es eingeschaltet ist."
+modifie = "Die Geräteliste (<code>wol.json</code>, neben station.toml), mit Administratorrechten. Die Konfiguration der Station wird nicht geändert."
+admin = true
+
 [[expert]]
 titre = "Kopfzeilen der Konsole"
 texte = """

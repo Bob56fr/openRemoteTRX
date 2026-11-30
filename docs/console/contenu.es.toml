@@ -438,6 +438,12 @@ quand = "Antes de un cambio importante, antes de reinstalar la estación o para 
 modifie = "Nada: la configuración no cambia; se escribe una copia fechada en el Escritorio de la cuenta de la consola."
 admin = false
 
+[menus.wake_on_lan]
+role = "Despierta un <strong>equipo de la red local por Wake-on-LAN</strong> (NAS, PC del cuarto de radio, otra estación): lista con nombre, MAC y dirección; al entrar, presencia comprobada por ping (presente, apagado o ausente, estado desconocido); añadir buscando en la red local (nombre, dirección, MAC) o a mano, con una prueba de ping; eliminar; tras un despertar, la consola espera la respuesta del equipo (2 min como máximo). No se envía nada al equipo de radio."
+quand = "Para encender a distancia un equipo conectado por cable a la misma red que la estación, con el Wake-on-LAN activado (BIOS y tarjeta de red; en Windows, inicio rápido desactivado). Un equipo apagado no aparece en la búsqueda: añádelo mientras está encendido."
+modifie = "La lista de equipos (<code>wol.json</code>, junto a station.toml), con derechos de administración. La configuración de la estación no cambia."
+admin = true
+
 [[expert]]
 titre = "Cabecera de la consola"
 texte = """

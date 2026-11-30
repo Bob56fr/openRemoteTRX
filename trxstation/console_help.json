@@ -344,6 +344,13 @@
      "modifie": "Die Konten und den Abschnitt [access] von station.toml, über denselben\ngeprüften Weg wie Menü 8.1 (Unterschiede gezeigt, Bestätigung, alte Version\naufbewahrt; die Datei wird in ihrer Standardform neu geschrieben). Die\nStation liest sie von selbst in wenigen Sekunden neu ein, ohne Neustart: ein\ndeaktiviertes, abgelaufenes oder gelöschtes Konto wird sofort getrennt.\n„Trennen“ ändert station.toml nicht.",
      "quand": "Vor einer Vorführung im Funkclub, einer Schulung oder dem gemeinsamen\nMithören eines QSO; um einem Besucher den Zugang zu entziehen (sein Konto\ndeaktivieren oder löschen).",
      "role": "Verwaltet die Besucher (nur Empfang): Konten, die die Station hören und den\nBildschirm des Operators sehen, ohne jeden Befehl an den Transceiver (weder\nFrequenz noch Betriebsart, noch Senden, noch STOP). Hier stellst du die\nHöchstzahl der Besucher ein (0 = Mithören auf der Station geschlossen; sonst\nöffnet oder schließt der Operator das Mithören auf seiner Webseite oder in\nder App, Schalter „Mithören der Besucher“, standardmäßig geschlossen), den\nSchalter „Operator erforderlich“ (Besucher nur zugelassen, wenn ein Operator\nverbunden ist, und nach einer einstellbaren Wartezeit, standardmäßig 60 s,\ngetrennt, wenn er die Verbindung verliert), das Mithören außerhalb der\nBänder der Station (standardmäßig aus: Stille) und die Bildrate des\nHF-Spektrums für Besucher (standardmäßig 5 Bilder pro Sekunde). Hier legst\ndu Besucherkonten an, änderst sie (Anzeigename, Passwort, aktiviert,\nEnddatum) und löschst sie, trennst einen verbundenen Besucher und öffnest\ndas Mithören wieder, wenn es wegen Überlastung ausgesetzt wurde."
+    },
+    "wake_on_lan": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Die Geräteliste (wol.json, neben station.toml), mit Administratorrechten.\nDie Konfiguration der Station wird nicht geändert.",
+     "quand": "Um ein Gerät aus der Ferne einzuschalten, das per Kabel im selben Netzwerk\nwie die Station hängt und bei dem Wake-on-LAN eingeschaltet ist (BIOS und\nNetzwerkkarte; unter Windows Schnellstart ausgeschaltet). Ein\nausgeschaltetes Gerät erscheint bei der Suche nicht: Fügen Sie es hinzu,\nwährend es eingeschaltet ist.",
+     "role": "Weckt ein Gerät im lokalen Netzwerk per Wake-on-LAN auf (NAS, Shack-PC,\nandere Station): Liste mit Name, MAC und Adresse; beim Öffnen wird die\nErreichbarkeit per Ping geprüft (erreichbar, aus oder nicht da, Zustand\nunbekannt); Hinzufügen über eine Suche im lokalen Netzwerk (Name, Adresse,\nMAC) oder von Hand, mit Ping-Test; Löschen; nach dem Aufwecken wartet die\nKonsole auf die Antwort des Geräts (höchstens 2 min). An das Funkgerät wird\nnichts gesendet."
     }
    }
   },
@@ -691,6 +698,13 @@
      "modifie": "The accounts and the [access] section of station.toml, through the same\nchecked path as menu 8.1 (differences shown, confirmation, old version kept;\nthe file is rewritten in its standard form). The station reloads them on its\nown within a few seconds, without restarting: a disabled, expired or deleted\naccount is disconnected at once. \"Disconnect\" does not touch station.toml.",
      "quand": "Before a radio club demonstration, a training session or shared listening of\na QSO; to remove a visitor's access (disable or delete their account).",
      "role": "Manages receive-only visitors: accounts that listen to the station and see\nthe operator's screen, without any command to the transceiver (no frequency,\nno mode, no transmission, no STOP). Here you set the maximum number of\nvisitors (0 = listening closed on the station; otherwise the operator opens\nor closes listening from their page or the app, \"Visitor listening\" switch,\nclosed by default), the \"operator required\" switch (visitors admitted only\nif an operator is connected, and disconnected after an adjustable wait, 60 s\nby default, if the operator loses the link), listening outside the station's\nbands (off by default: silence) and the HF spectrum rate for visitors (5\nframes per second by default). Here you create, edit (nickname, password,\nenabled, end date) and delete visitor accounts, disconnect a connected\nvisitor, and reopen listening suspended by an overload."
+    },
+    "wake_on_lan": {
+     "admin": true,
+     "expert": "",
+     "modifie": "The device list (wol.json, next to station.toml), with administrator rights.\nThe station configuration is not changed.",
+     "quand": "To switch on remotely a device connected by cable to the same network as the\nstation, with Wake-on-LAN enabled (BIOS and network card; on Windows, fast\nstartup turned off). A device that is off does not show up in the search:\nadd it while it is on.",
+     "role": "Wakes a device on the local network by Wake-on-LAN (NAS, shack PC, another\nstation): list with name, MAC and address; when the menu opens, presence is\nchecked by ping (present, off or absent, unknown state); add by searching\nthe local network (name, address, MAC) or by hand, with a ping test; delete;\nafter a wake-up, the console waits for the device to answer (2 min at most).\nNothing is sent to the rig."
     }
    }
   },
@@ -1038,6 +1052,13 @@
      "modifie": "Las cuentas y la sección [access] de station.toml, por el mismo camino\ncomprobado que el menú 8.1 (diferencias mostradas, confirmación, versión\nanterior guardada; el archivo se reescribe en su forma estándar). La\nestación los relee por sí sola en unos segundos, sin reiniciar: una cuenta\ndesactivada, caducada o eliminada se desconecta en el acto. « Desconectar »\nno toca station.toml.",
      "quand": "Antes de una demostración en un radioclub, una formación o la escucha\ncompartida de un QSO; para retirar el acceso a un visitante (desactivar o\neliminar su cuenta).",
      "role": "Gestiona los visitantes solo en recepción: cuentas que escuchan la estación\ny ven la pantalla del operador, sin ninguna orden hacia el transceptor (ni\nfrecuencia, ni modo, ni transmisión, ni STOP). Aquí se ajusta el número\nmáximo de visitantes (0 = escucha cerrada en la estación; si no, es el\noperador quien abre o cierra la escucha desde su página o la aplicación,\ninterruptor « Écoute des visiteurs », cerrado por defecto), el interruptor «\noperador requerido » (visitantes admitidos solo si hay un operador\nconectado, y desconectados tras una espera ajustable, 60 s por defecto, si\neste pierde el enlace), la escucha fuera de las bandas de la estación\n(cortada por defecto: silencio) y la cadencia del espectro HF de los\nvisitantes (5 imágenes por segundo por defecto). Aquí se crean, modifican\n(seudónimo, contraseña, activada, fecha de fin) y eliminan las cuentas de\nvisitantes, se desconecta a un visitante conectado y se reabre la escucha\nsuspendida por una sobrecarga."
+    },
+    "wake_on_lan": {
+     "admin": true,
+     "expert": "",
+     "modifie": "La lista de equipos (wol.json, junto a station.toml), con derechos de\nadministración. La configuración de la estación no cambia.",
+     "quand": "Para encender a distancia un equipo conectado por cable a la misma red que\nla estación, con el Wake-on-LAN activado (BIOS y tarjeta de red; en Windows,\ninicio rápido desactivado). Un equipo apagado no aparece en la búsqueda:\nañádelo mientras está encendido.",
+     "role": "Despierta un equipo de la red local por Wake-on-LAN (NAS, PC del cuarto de\nradio, otra estación): lista con nombre, MAC y dirección; al entrar,\npresencia comprobada por ping (presente, apagado o ausente, estado\ndesconocido); añadir buscando en la red local (nombre, dirección, MAC) o a\nmano, con una prueba de ping; eliminar; tras un despertar, la consola espera\nla respuesta del equipo (2 min como máximo). No se envía nada al equipo de\nradio."
     }
    }
   },
@@ -1385,6 +1406,13 @@
      "modifie": "Les comptes et la section [access] de station.toml, par le même chemin\nvérifié que le menu 8.1 (différences montrées, confirmation, ancienne\nversion gardée ; le fichier est réécrit dans sa forme standard). La station\nles relit d'elle-même en quelques secondes, sans redémarrer : un compte\ndésactivé, expiré ou supprimé est déconnecté aussitôt. « Déconnecter » ne\ntouche pas à station.toml.",
      "quand": "Avant une démonstration en radio-club, une formation ou l'écoute partagée\nd'un QSO ; pour retirer l'accès à un visiteur (désactiver ou supprimer son\ncompte).",
      "role": "Gère les visiteurs en réception seule : des comptes qui écoutent la station\net voient l'écran de l'opérateur, sans aucune commande vers le poste (ni\nfréquence, ni mode, ni émission, ni STOP). On y règle le nombre maximal de\nvisiteurs (0 = écoute fermée sur la station ; sinon, c'est l'opérateur qui\nouvre ou ferme l'écoute depuis sa page ou l'application, commutateur\n« Écoute des visiteurs », fermé par défaut), le commutateur « opérateur\nrequis » (visiteurs admis seulement si un opérateur est connecté, et\ndéconnectés après une attente réglable, 60 s par défaut, s'il perd la\nliaison), l'écoute hors des bandes de la station (coupée par défaut :\nsilence) et la cadence du spectre HF des visiteurs (5 images par seconde par\ndéfaut). On y crée, modifie (pseudo, mot de passe, activé, date de fin) et\nsupprime les comptes visiteurs, on déconnecte un visiteur connecté, et on\nrouvre l'écoute suspendue par une surcharge."
+    },
+    "wake_on_lan": {
+     "admin": true,
+     "expert": "",
+     "modifie": "La liste des équipements (wol.json, à côté de station.toml), avec les droits\nd'administration. La configuration de la station n'est pas changée.",
+     "quand": "Pour allumer à distance un équipement relié par câble au même réseau que la\nstation, dont le Wake-on-LAN est activé (BIOS et carte réseau ; sous\nWindows, démarrage rapide désactivé). Un équipement éteint n'apparaît pas à\nla recherche : l'ajouter pendant qu'il est allumé.",
+     "role": "Réveille un équipement du réseau local par Wake-on-LAN (NAS, PC du shack,\nautre station) : liste avec nom, MAC et adresse ; à l'entrée, présence\nvérifiée par ping (présent, éteint ou absent, état inconnu) ; ajout par une\nrecherche sur le réseau local (nom, adresse, MAC) ou à la main, avec un\nessai du ping ; suppression ; après un réveil, la console attend la réponse\nde l'équipement (2 min au plus). Rien n'est envoyé au poste."
     }
    }
   }

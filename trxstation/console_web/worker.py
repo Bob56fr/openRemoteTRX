@@ -64,6 +64,8 @@ REFUSED_KEYS = frozenset({
     "diffusion.refused", "diffusion.noreply", "diffusion.bad_value", "diffusion.secrets_bad", "diffusion.secrets_failed",
     "remote_power.unsupported", "remote_power.caps_unknown", "remote_power.trial_failed",
     "host_power.tx_refused", "host_power.sudo_failed", "host_power.no_terminal", "host_power.launch_failed",
+    "wol.save_failed", "wol.send_failed", "wol.bad_mac", "wol.already", "wol.bad_ip", "wol.bad_name", "wol.name_taken",
+    "wol.no_lan", "wol.full", "wol.no_answer",
 })
 # Réussites (vert) : ce qui vient d'être enregistré, installé ou envoyé.
 DONE_KEYS = frozenset({
@@ -74,6 +76,7 @@ DONE_KEYS = frozenset({
     "rollback.4", "rollback.4.page", "rollback.4.local",
     "diffusion.started", "diffusion.stopped", "diffusion.new_password", "diffusion.secrets_saved",
     "host_power.poweroff.launched", "host_power.reboot.launched",
+    "wol.added", "wol.deleted", "wol.awake",
 })
 UNCHANGED_KEYS = frozenset({
     "squelch_cal.abandoned",
@@ -81,6 +84,7 @@ UNCHANGED_KEYS = frozenset({
     "edit_config.8", "choose_profile.2", "save_profile.3", "save_profile.6", "delete_profile.2", "save_config.4",
     "save_accounts.1", "temperature.6", "apply_rig_silent.cancel",
     "diffusion.not_started", "diffusion.secrets_unchanged", "host_power.abandoned", "host_power.cancelled",
+    "wol.scan_none",
 })
 
 

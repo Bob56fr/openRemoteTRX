@@ -572,6 +572,12 @@ quand = "Avant une grosse modification, avant de réinstaller la station, ou pou
 modifie = "Rien : la configuration n'est pas changée ; une copie datée est écrite sur le Bureau du compte de la console."
 admin = false
 
+[menus.wake_on_lan]
+role = "Réveille un <strong>équipement du réseau local par Wake-on-LAN</strong> (NAS, PC du shack, autre station) : liste avec nom, MAC et adresse ; à l'entrée, présence vérifiée par ping (présent, éteint ou absent, état inconnu) ; ajout par une recherche sur le réseau local (nom, adresse, MAC) ou à la main, avec un essai du ping ; suppression ; après un réveil, la console attend la réponse de l'équipement (2 min au plus). Rien n'est envoyé au poste."
+quand = "Pour allumer à distance un équipement relié par câble au même réseau que la station, dont le Wake-on-LAN est activé (BIOS et carte réseau ; sous Windows, démarrage rapide désactivé). Un équipement éteint n'apparaît pas à la recherche : l'ajouter pendant qu'il est allumé."
+modifie = "La liste des équipements (<code>wol.json</code>, à côté de station.toml), avec les droits d'administration. La configuration de la station n'est pas changée."
+admin = true
+
 [[expert]]
 titre = "En-tête de la console"
 texte = """

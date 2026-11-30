@@ -79,7 +79,7 @@ MENU_THEMES = (
     ("6", "troubleshooting", ("diagnostic", "journal", "report", "network", "monitoring", "analyzer",
                                      "screen_share")),
     ("7", "updates", ("update", "rollback", "install_zip", "changes")),
-    ("8", "expert", ("edit_config", "expert", "qualif", "indicator", "config_download")),
+    ("8", "expert", ("edit_config", "expert", "qualif", "indicator", "config_download", "wake_on_lan")),
 )
 # Numéros d'avant la station 0.166.0 (deux niveaux, 0.126.0 à 0.165.0) -> méthode : rappelés dans l'en-tête
 # jusqu'à RENUMBER_NOTICE_UNTIL, jamais acceptés à la saisie (« 6.3 » désigne désormais le rapport de dépannage).
@@ -1607,6 +1607,227 @@ class Console:
             return
         self.say(self.t("config_download.done", path=str(path)))
         self.say(self.t("config_download.warning"))
+
+    def wake_on_lan(self) -> None:
+        """Réveil d'équipements du réseau local par Wake-on-LAN (étape 426, demande et décisions de l'utilisateur du
+        2026-11-30 : un seul menu, console seule, présence vérifiée à l'entrée, essai du ping à l'ajout, contrôle
+        après le réveil). Rien n'est envoyé au poste ; liste dans `wol.json` à côté de station.toml."""
+        from . import wol
+        while True:
+            devices = wol.load(self._wol_path())
+            states = self._wol_presence(devices)
+            self.say(self.t("wol.title"))
+            if devices:
+                labels = {"on": self.t("wol.state.on"), "off": self.t("wol.state.off"),
+                          "unknown": self.t("wol.state.unknown")}
+                for d in devices:
+                    self.say(f"  - {d.name} ({d.mac}{', ' + d.ip if d.ip else ''}) : {labels[states[d.mac]]}")
+            else:
+                self.say(self.t("wol.empty"))
+            choice = self.ask(self.t("wol.choose")).strip()
+            if not choice:
+                return
+            if choice == "1":
+                self._wol_wake(devices)
+            elif choice == "2":
+                self._wol_add(devices)
+            elif choice == "3":
+                self._wol_delete(devices)
+            elif choice != "4":
+                self.say(self.t("operators.4"))
+
+    def _wol_path(self) -> Path:
+        from . import wol
+        return wol.list_path(self.config)
+
+    def _wol_save(self, devices) -> bool:
+        from . import wol
+        work = Path(tempfile.mkdtemp(prefix="trx-wol-"))
+        try:
+            draft = work / wol.LIST_NAME
+            draft.write_bytes(wol.render(devices))
+            code = self._install_file(draft, self._wol_path(), parents=True)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        if code != 0:
+            self.say(self.t("wol.save_failed", code=code))
+            return False
+        return True
+
+    def _wol_probe(self, addresses: list[str]) -> dict[str, bool]:
+        import asyncio
+        from . import wol
+        if not addresses:
+            return {}
+        try:
+            return asyncio.run(wol.probe_many(addresses))
+        except (OSError, RuntimeError):
+            return {a: False for a in addresses}
+
+    def _wol_presence(self, devices) -> dict[str, str]:
+        """État de chaque équipement : « on » (répond), « off » (répondait à l'ajout, ne répond plus), « unknown »
+        (ne répond jamais au ping ou adresse inconnue). Une adresse qui ne répond plus est cherchée par la MAC dans la
+        table ARP (bail DHCP changé) : nouvelle adresse enregistrée si elle répond."""
+        from . import wol
+        known = [d for d in devices if d.ip and d.ping is not False]
+        if known:
+            self.say(self.t("wol.checking"))
+        answers = self._wol_probe([d.ip for d in known])
+        moved = False
+        arp = None
+        for d in known:
+            if answers.get(d.ip):
+                continue
+            arp = wol.arp_table() if arp is None else arp
+            other = arp.get(d.mac)
+            if other and other != d.ip and self._wol_probe([other]).get(other):
+                self.say(self.t("wol.moved", name=d.name, old=d.ip, new=other))
+                d.ip, answers[other] = other, True
+                moved = True
+        if moved:
+            self._wol_save(devices)
+        checked = {d.mac for d in known}
+        return {d.mac: ("on" if answers.get(d.ip) else "off" if d.ping is True else "unknown")
+                if d.mac in checked else "unknown" for d in devices}
+
+    def _wol_pick(self, devices, question_key: str):
+        if not devices:
+            self.say(self.t("wol.empty"))
+            return None
+        lines = "".join(f"  {i}) {d.name} ({d.mac})\n" for i, d in enumerate(devices, 1))
+        answer = self.ask("\n" + lines + self.t(question_key)).strip()
+        if not (answer.isdigit() and 1 <= int(answer) <= len(devices)):
+            return None
+        return devices[int(answer) - 1]
+
+    def _wol_wake(self, devices) -> None:
+        from . import wol
+        d = self._wol_pick(devices, "wol.pick_wake")
+        if d is None:
+            return
+        sent = wol.send_magic(d.mac, wol.broadcasts(wol.local_address(), d.ip))
+        if not sent:
+            self.say(self.t("wol.send_failed"))
+            return
+        self.say(self.t("wol.sent", name=d.name, mac=d.mac))
+        if not d.ip:
+            self.say(self.t("wol.no_ip"))
+            return
+        if d.ping is False:
+            self.say(self.t("wol.unverifiable"))
+            return
+        self.say(self.t("wol.waiting", s=wol.WAKE_WAIT_S))
+        start = time.monotonic()
+        told = 0
+        while (elapsed := time.monotonic() - start) < wol.WAKE_WAIT_S:
+            address = d.ip
+            if not self._wol_probe([address]).get(address):
+                other = wol.arp_table().get(d.mac)
+                if other and other != address and self._wol_probe([other]).get(other):
+                    self.say(self.t("wol.moved", name=d.name, old=address, new=other))
+                    d.ip = other
+                else:
+                    if elapsed - told >= 20:
+                        told = int(elapsed)
+                        self.say(self.t("wol.still_waiting", s=told))
+                    time.sleep(wol.WAKE_EVERY_S)
+                    continue
+            self.say(self.t("wol.awake", name=d.name, s=max(1, round(time.monotonic() - start))))
+            if d.ping is not True or d.ip != address:
+                d.ping = True
+                self._wol_save(devices)
+            return
+        self.say(self.t("wol.no_answer", s=wol.WAKE_WAIT_S))
+
+    def _wol_add(self, devices) -> None:
+        from . import wol
+        if len(devices) >= wol.MAX_DEVICES:
+            self.say(self.t("wol.full", max=wol.MAX_DEVICES))
+            return
+        how = self.ask(self.t("wol.add_how")).strip()
+        if how == "1":
+            found = self._wol_scan(devices)
+            if found is None:
+                return
+            mac, ip, suggested = found.mac, found.ip, found.name
+            name = self._wol_ask_name(devices, suggested)
+            if name is None:
+                return
+            ping = bool(self._wol_probe([ip]).get(ip))
+        elif how == "2":
+            name = self._wol_ask_name(devices, "")
+            if name is None:
+                return
+            mac = wol.parse_mac(self.ask(self.t("wol.ask_mac")))
+            if mac is None:
+                self.say(self.t("wol.bad_mac"))
+                return
+            if any(d.mac == mac for d in devices):
+                self.say(self.t("wol.already", mac=mac))
+                return
+            answer = self.ask(self.t("wol.ask_ip")).strip()
+            ip = wol.parse_ip(answer) if answer else ""
+            if ip is None:
+                self.say(self.t("wol.bad_ip"))
+                return
+            ping = None
+            if ip and self.yes(self.t("wol.is_on"), True):
+                ping = bool(self._wol_probe([ip]).get(ip))
+        else:
+            return
+        if ping is True:
+            self.say(self.t("wol.ping_yes", name=name))
+        elif ping is False:
+            self.say(self.t("wol.ping_no", name=name))
+        else:
+            self.say(self.t("wol.ping_unknown", name=name))
+        devices.append(wol.Device(name=name, mac=mac, ip=ip, ping=ping))
+        if self._wol_save(devices):
+            self.say(self.t("wol.added", name=name))
+            self.say(self.t("wol.how_to_enable"))
+
+    def _wol_ask_name(self, devices, suggested: str) -> str | None:
+        from . import wol
+        answer = self.ask(self.t("wol.ask_name_default", name=suggested) if suggested else self.t("wol.ask_name"))
+        name = wol.clean_name(answer) if answer.strip() else (suggested or None)
+        if name is None:
+            self.say(self.t("wol.bad_name", max=wol.NAME_MAX))
+            return None
+        if any(d.name.casefold() == name.casefold() for d in devices):
+            self.say(self.t("wol.name_taken", name=name))
+            return None
+        return name
+
+    def _wol_scan(self, devices):
+        from . import wol
+        station = wol.local_address()
+        if not station:
+            self.say(self.t("wol.no_lan"))
+            return None
+        self.say(self.t("wol.scanning", network=f"{station.rsplit('.', 1)[0]}.0/24"))
+        try:
+            _, found = wol.scan(station)
+        except (OSError, RuntimeError, ValueError):
+            found = []
+        listed = {d.mac for d in devices}
+        found = [f for f in found if f.mac not in listed]
+        if not found:
+            self.say(self.t("wol.scan_none"))
+            return None
+        unknown = self.t("wol.unknown_name")
+        lines = "".join(f"  {i}) {f.ip}  {f.mac}  {f.name or unknown}\n" for i, f in enumerate(found, 1))
+        answer = self.ask("\n" + lines + self.t("wol.pick_found")).strip()
+        if not (answer.isdigit() and 1 <= int(answer) <= len(found)):
+            return None
+        return found[int(answer) - 1]
+
+    def _wol_delete(self, devices) -> None:
+        d = self._wol_pick(devices, "wol.pick_delete")
+        if d is None or not self.yes(self.t("wol.confirm_delete", name=d.name), False):
+            return
+        devices.remove(d)
+        if self._wol_save(devices):
+            self.say(self.t("wol.deleted", name=d.name))
 
     def clear_safe_mode(self) -> None:
         self.say(self.t("clear_safe_mode.1"))

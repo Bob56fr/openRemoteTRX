@@ -39,6 +39,10 @@ def run(tmp_path, scenario, *, capture="tone:440", fake_setup=None, answers=None
     async def wrapper():
         fake = FakeRigctld()
         fake.tx_power = 0.05                    # puissance mesurée en émission, comme un vrai poste (étape 256)
+        # Le modèle factice de Hamlib DÉCLARE le décalage relais (« Can get Repeater Duplex: Y ») : quand `rigctl` est
+        # installé sur la machine des tests, ses capacités sont lues et un « RPRT -4 » serait un refus rptr_unreadable
+        # (étape 401). Le faux poste répond donc comme le vrai modèle factice : pas de décalage (étape 426).
+        fake.rptr_shift, fake.rptr_offs = "None", 0
         await fake.start()
         if fake_setup:
             fake_setup(fake)
