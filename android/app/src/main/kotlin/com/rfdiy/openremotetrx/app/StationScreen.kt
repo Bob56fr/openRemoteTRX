@@ -221,7 +221,7 @@ fun StationScreen(
                     }
                 }) { Text(Tr.t("stationscreen.connect")) }
                 val current = editing
-                if (current != null) OutlinedButton(onClick = {
+                if (current != null) OutlinedButton(border = Frames.BUTTON, onClick = {
                     store.delete(current.id)
                     UpdateNotes.forget(context, current.id)
                     com.rfdiy.openremotetrx.core.WolStore(context).forget(current.id)

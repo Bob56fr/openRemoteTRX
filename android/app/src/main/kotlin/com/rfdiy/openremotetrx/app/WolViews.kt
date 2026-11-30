@@ -71,7 +71,7 @@ internal fun WolBlock(account: StationAccount?) {
     var open by remember(account?.id) { mutableStateOf(false) }
     if (account == null || cache == null || cache.devices.isEmpty()) return
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { open = true }) { Text(Tr.t("wolviews.button")) }
+        OutlinedButton(onClick = { open = true }, border = Frames.BUTTON) { Text(Tr.t("wolviews.button")) }
         if (cache.savedAtMs > 0) Text(Tr.t("wolviews.saved", "date" to Format.dateTime(cache.savedAtMs)),
                                       style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
     }
@@ -151,10 +151,20 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
 
     AlertDialog(
         onDismissRequest = { job?.cancel(); onDismiss() },
-        confirmButton = { TextButton(onClick = { job?.cancel(); onDismiss() }) { Text(Tr.t("common.close"), fontSize = 17.sp) } },
+        modifier = Modifier.framedDialog(),
+        // « Fermer » en haut à droite (✕) : en bas il se perdait sous une longue liste à faire défiler
+        confirmButton = {},
         // Textes en tailles fixes, plus grandes que le thème compact de l'application (retour de l'utilisateur du
         // 2026-11-30 : « le popup est écrit très petit », décompte peu lisible)
-        title = { Text(Tr.t("wolviews.title"), fontSize = 22.sp, fontWeight = FontWeight.Bold) },
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(Tr.t("wolviews.title"), fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                OutlinedButton(onClick = { job?.cancel(); onDismiss() }, border = Frames.BUTTON,
+                               contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                    Text("✕", fontSize = 20.sp)                                                       // i18n-ok
+                }
+            }
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(Tr.t(if (viaStation) "wolviews.intro_station" else "wolviews.intro_phone"),
@@ -198,7 +208,8 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
                         } else {
                             wakeFromPhone(d)
                         }
-                    }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) { Text(Tr.t("wolviews.wake"), fontSize = 16.sp) }
+                    }, border = Frames.BUTTON,
+                       contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) { Text(Tr.t("wolviews.wake"), fontSize = 16.sp) }
                 }
                 val shown = if (askedStation) ui.rig.wolNotice else status
                 val bad = if (askedStation) ui.rig.wolNoticeBad else statusBad

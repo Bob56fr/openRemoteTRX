@@ -2,6 +2,8 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.app
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 
@@ -43,3 +45,20 @@ object Page {
         error = TX, onError = Color.White,
     )
 }
+
+/**
+ * Liserés des fenêtres et de leurs boutons (demande de l'utilisateur du 2026-11-30 : fenêtre du STOP maintenu, écran
+ * de connexion, fenêtre « Réveiller un équipement ») : sur le thème sombre, le bord d'un OutlinedButton se voyait à peine.
+ */
+object Frames {
+    val DIALOG = androidx.compose.foundation.BorderStroke(1.5.dp, Page.ACCENT.copy(alpha = 0.7f))
+    val BUTTON = androidx.compose.foundation.BorderStroke(1.dp, Page.ACCENT.copy(alpha = 0.8f))
+    val BUTTON_OFF = androidx.compose.foundation.BorderStroke(1.dp, Page.BORD)
+    val DIALOG_SHAPE = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
+
+    fun button(enabled: Boolean = true) = if (enabled) BUTTON else BUTTON_OFF
+}
+
+/** Fenêtre (AlertDialog) bordée d'un liseré. */
+fun androidx.compose.ui.Modifier.framedDialog(): androidx.compose.ui.Modifier =
+    this.then(androidx.compose.ui.Modifier.border(Frames.DIALOG, Frames.DIALOG_SHAPE))

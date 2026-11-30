@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.app
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -220,42 +221,39 @@ private fun RigScope.StopHoldDialog(onClose: () -> Unit) {
     }
     if (sent && rig.powerBanner != null && rig.powerOffNotice.isEmpty()) { LaunchedEffect(Unit) { onClose() }; return }
     val refused = sent && rig.powerOffNotice.isNotEmpty()
+    // Grands caractères, liseré de la fenêtre et de chaque bouton (demande de l'utilisateur du 2026-11-30)
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(when { refused -> Tr.t("powerviews.off_refused"); confirming -> Power.CONFIRM_TITLE; else -> Tr.t("powerviews.hold_question") }) },
+        modifier = Modifier.framedDialog(),
+        title = { Text(when { refused -> Tr.t("powerviews.off_refused"); confirming -> Power.CONFIRM_TITLE; else -> Tr.t("powerviews.hold_question") },
+                       fontSize = 22.sp, fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when {
-                    refused -> Text(rig.powerOffNotice)
-                    sent -> Text(Tr.t("powerviews.off_sent"))
-                    confirming -> Text(Power.CONFIRM_TEXT)
+                    refused -> Text(rig.powerOffNotice, fontSize = 17.sp, lineHeight = 22.sp)
+                    sent -> Text(Tr.t("powerviews.off_sent"), fontSize = 17.sp, lineHeight = 22.sp)
+                    confirming -> Text(Power.CONFIRM_TEXT, fontSize = 17.sp, lineHeight = 22.sp)
                     else -> {
-                        Text(Tr.t("powerviews.already_rx"), style = MaterialTheme.typography.bodySmall)
-                        OutlinedButton(onClick = { onClose(); RigHub.stop(); onDisconnect() }, modifier = Modifier.fillMaxWidth()) {
-                            Text(Tr.t("powerviews.disconnect"))
-                        }
-                        OutlinedButton(onClick = { confirming = true }, enabled = choices.powerOff, modifier = Modifier.fillMaxWidth()) {
-                            Text(Tr.t("powerviews.power_off_remote"))
-                        }
-                        if (choices.powerReason.isNotEmpty()) Text(choices.powerReason, style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                        Text(Tr.t("powerviews.already_rx"), fontSize = 15.sp, lineHeight = 20.sp, color = Page.TEXTE_2)
+                        HoldChoice(Tr.t("powerviews.disconnect")) { onClose(); RigHub.stop(); onDisconnect() }
+                        HoldChoice(Tr.t("powerviews.power_off_remote"), enabled = choices.powerOff) { confirming = true }
+                        if (choices.powerReason.isNotEmpty()) Text(choices.powerReason, fontSize = 14.sp, color = Page.TEXTE_2)
                         if (rig.hostShutdownOffered) {          // administrateurs seulement (hello.features)
                             val context = androidx.compose.ui.platform.LocalContext.current
                             val proven = remember(ui.station?.id) { ui.station?.let { WolStore(context).provenAt(it.id) } }
                             val block = Wol.shutdownBlock(rig.wol?.firstOrNull { it.station }, proven)
-                            OutlinedButton(onClick = { pcConfirming = true }, enabled = block == null, modifier = Modifier.fillMaxWidth()) {
-                                Text(Tr.t("wolviews.shutdown_button"))
-                            }
-                            if (block != null) Text(Tr.t(block), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                            HoldChoice(Tr.t("wolviews.shutdown_button"), enabled = block == null) { pcConfirming = true }
+                            if (block != null) Text(Tr.t(block), fontSize = 14.sp, lineHeight = 18.sp, color = Page.TEXTE_2)
                         }
                     }
                 }
             }
         },
         confirmButton = {
-            if (confirming && !sent) Button(onClick = { sent = true; RigHub.powerOff() },
-                colors = ButtonDefaults.buttonColors(containerColor = TX_COLOR, contentColor = Color.White)) { Text(Tr.t("powerviews.power_off")) }
+            if (confirming && !sent) Button(onClick = { sent = true; RigHub.powerOff() }, border = Frames.BUTTON,
+                colors = ButtonDefaults.buttonColors(containerColor = TX_COLOR, contentColor = Color.White)) { Text(Tr.t("powerviews.power_off"), fontSize = 17.sp) }
         },
-        dismissButton = { Button(onClick = onClose) { Text(if (refused) Tr.t("common.close") else Tr.t("common.cancel")) } },
+        dismissButton = { Button(onClick = onClose, border = Frames.BUTTON) { Text(if (refused) Tr.t("common.close") else Tr.t("common.cancel"), fontSize = 17.sp) } },
     )
 }
 
@@ -265,23 +263,35 @@ private fun RigScope.HostShutdownConfirm(sent: Boolean, onSend: () -> Unit, onCl
     val refused = sent && rig.hostShutdownBad && rig.hostShutdownNotice.isNotEmpty()
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(Tr.t(if (refused) "wolviews.shutdown_refused" else "wolviews.shutdown_title")) },
+        modifier = Modifier.framedDialog(),
+        title = { Text(Tr.t(if (refused) "wolviews.shutdown_refused" else "wolviews.shutdown_title"), fontSize = 22.sp,
+                       fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when {
-                    refused -> Text(rig.hostShutdownNotice)
-                    sent -> Text(rig.hostShutdownNotice.ifEmpty { Tr.t("wolviews.shutdown_sending") })
-                    else -> Text(Tr.t("wolviews.shutdown_text"))
+                    refused -> Text(rig.hostShutdownNotice, fontSize = 17.sp, lineHeight = 22.sp)
+                    sent -> Text(rig.hostShutdownNotice.ifEmpty { Tr.t("wolviews.shutdown_sending") }, fontSize = 17.sp, lineHeight = 22.sp)
+                    else -> Text(Tr.t("wolviews.shutdown_text"), fontSize = 17.sp, lineHeight = 22.sp)
                 }
             }
         },
         confirmButton = {
-            if (!sent) Button(onClick = onSend, colors = ButtonDefaults.buttonColors(containerColor = TX_COLOR, contentColor = Color.White)) {
-                Text(Tr.t("wolviews.shutdown_confirm"))
+            if (!sent) Button(onClick = onSend, border = Frames.BUTTON,
+                              colors = ButtonDefaults.buttonColors(containerColor = TX_COLOR, contentColor = Color.White)) {
+                Text(Tr.t("wolviews.shutdown_confirm"), fontSize = 17.sp)
             }
         },
-        dismissButton = { Button(onClick = onClose) { Text(if (sent) Tr.t("common.close") else Tr.t("common.cancel")) } },
+        dismissButton = { Button(onClick = onClose, border = Frames.BUTTON) { Text(if (sent) Tr.t("common.close") else Tr.t("common.cancel"), fontSize = 17.sp) } },
     )
+}
+
+/** Choix de la fenêtre du STOP maintenu : toute la largeur, grand texte, liseré (gris quand il est grisé). */
+@Composable
+private fun HoldChoice(label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth(), border = Frames.button(enabled),
+                   contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
+        Text(label, fontSize = 17.sp)
+    }
 }
 
 private val TX_COLOR = Page.TX
