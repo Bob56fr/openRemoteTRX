@@ -91,54 +91,54 @@ def test_menu_number_and_full_assistance_through_both_consoles(tmp_path):
     relay = FakeMonRelay(clock=clock)
     helper, aided = Station(tmp_path, "helper", relay, clock), Station(tmp_path, "aided", relay, clock)
 
-    text = helper.menu("1", "Dev 56", "3")
+    text = helper.menu("1", "8", "Dev 56", "2")          # rôle « j'aide »
     assert "Pseudo enregistré : Dev 56" in text
     code = re.search(r"\b([0-9A-Z]{5}-[0-9A-Z]{5})\b", text).group(1)
     assert "15 minutes" in text and "6.5" in text
 
     # La station aidée confirme LA PREMIÈRE (cas ordinaire au téléphone) : aucune erreur, rien ne part encore.
-    text = aided.menu("1", "F4XYZ", "4", code.lower(), "oui", "2", "non")
+    text = aided.menu("2", "8", "F4XYZ", "2", code.lower(), "oui", "2", "non")   # rôle « je suis aidé »
     fp = re.search(r"(\d{3} \d{3})", text).group(1)
     assert "ne pourra RIEN commander" in text and "Liaison active avec Dev 56" in text
     assert "Refusé" not in text
 
     helper.cycle()                                          # la demande d'appairage arrive
-    text = helper.menu("2")
-    assert "empreinte à comparer" in text
-    text = helper.menu("5", "oui")
+    text = helper.menu("1")                                 # rôle déduit : la station n'aide que
+    assert "empreinte à comparer" in text and "Vous AIDEZ : F4XYZ" in text
+    text = helper.menu("3", "oui")
     assert fp in text and "Liaison active avec F4XYZ" in text
 
     clock.t += 61
     aided.cycle()                                           # annonce du profil, puis battement et état
     helper.cycle()
-    text = helper.menu("2")
+    text = helper.menu("1")
     assert "vous aidez cette station" in text and "processeur 7 %" in text and "CAT OK" in text
     assert "14.200 MHz" not in text                         # fréquence masquée (réponse « non »)
 
-    text = helper.menu("6", "1", "1")                       # assistance, 1 heure
+    text = helper.menu("4", "1")                            # assistance, 1 heure
     assert "doit l'accepter" in text
     clock.t += 61
     aided.cycle()
     text = aided.menu()
     assert "DEMANDE D'ASSISTANCE" in text
-    text = aided.menu("7", "oui")
+    text = aided.menu("4", "oui")
     assert "Assistance acceptée pour 1.0 h" in text
     assert "assistance encore" in aided.menu()
 
-    text = aided.menu("9", "oui")                           # l'opérateur aidé termine
-    assert "Liaison terminée" in text and "Aucune liaison" in aided.menu()
+    text = aided.menu("7", "oui")                           # l'opérateur aidé termine
+    assert "Liaison terminée" in text and "Aucune liaison" in aided.menu("2")
 
 
 def test_different_fingerprint_refuses_and_deletes_the_link(tmp_path):
     clock = Clock()
     relay = FakeMonRelay(clock=clock)
     helper, aided = Station(tmp_path, "helper", relay, clock), Station(tmp_path, "aided", relay, clock)
-    helper.menu("1", "Dev 56")
-    aided.menu("1", "F4XYZ")
-    code = re.search(r"([0-9A-Z]{5}-[0-9A-Z]{5})", helper.menu("3")).group(1)
-    text = aided.menu("4", code, "non")
+    helper.menu("1", "8", "Dev 56")
+    aided.menu("2", "8", "F4XYZ")
+    code = re.search(r"([0-9A-Z]{5}-[0-9A-Z]{5})", helper.menu("1", "2")).group(1)
+    text = aided.menu("2", "2", code, "non")
     assert "liaison refusée et effacée" in text
-    assert "Aucune liaison" in aided.menu()
+    assert "Aucune liaison" in aided.menu("2")
     assert not [c for c in relay.calls if c[1] == "put"]                   # rien n'est parti
 
 
@@ -164,3 +164,26 @@ def test_monitor_row():
     assert "relay" in row.text and row.level == "warn"
     assert json.dumps(monlink_row({"enabled": True, "links": [{"role": "emitter", "state": "active",
                                                               "assist_left_s": 600}]}).text)
+
+
+def test_role_is_asked_switched_and_each_menu_shows_only_its_actions(tmp_path):
+    clock = Clock()
+    relay = FakeMonRelay(clock=clock)
+    helper = Station(tmp_path, "helper", relay, clock)
+    prompts: list[str] = []
+
+    def ask(question: str) -> str:                          # les menus sont des questions : on les garde
+        prompts.append(question)
+        return helper.answers.pop(0) if helper.answers else ""
+    helper.con.ask = ask
+    assert helper.menu() == ""                              # aucune liaison : le rôle est demandé, Entrée = retour
+    assert "Que faites-vous ?" in prompts[0]
+    prompts.clear()
+    text = helper.menu("1")
+    assert "Vous AIDEZ —" in prompts[1] and "Demander le rapport de dépannage" in prompts[1]
+    assert "Répondre à une demande" not in prompts[1] and "Aucune station suivie" in text
+    prompts.clear()
+    text = helper.menu("1", "9")                            # changer de côté
+    assert "Vous ÊTES AIDÉ —" in prompts[-1] and "Répondre à une demande" in prompts[-1]
+    assert "Vous AIDEZ : personne — Vous êtes AIDÉ par : personne" in text
+    assert "Aucune liaison : tapez le code" in text

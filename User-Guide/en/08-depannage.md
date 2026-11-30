@@ -38,14 +38,14 @@
 3. Open an issue on https://github.com/Bob56fr/openRemoteTRX/issues with the **English** form
    (“Report a bug”), describe what you were doing, what you expected, what happened, and attach the report.
 4. **Getting help remotely** (station-to-station monitoring, menu **6.5**, to be enabled first: part 9): the person
-   helping you creates a 10-character code and reads it out to you; type it at choice 4, then compare out loud the **6
+   helping you creates a 10-character code and reads it out to you; pick “I am being helped” when the menu opens, type it at choice 2, then compare out loud the **6
    digits** shown on both sides. Different: answer “no”, the link is erased. Then choose what you
    send (“Diagnostic” recommended; frequency and mode only if you want). They then see the state of your station
    and its error codes, **masked** (no password, no address, no serial number), and can **ask** you for assistance
-   mode (news every 30 seconds, for a limited time): you are the one who accepts (choice 7). They
-   **cannot command anything** on your station. You stop everything whenever you want (choice 9). They can also
+   mode (news every 30 seconds, for a limited time): you are the one who accepts (choice 4). They
+   **cannot command anything** on your station. You stop everything whenever you want (choice 7). They can also
    ask you for your **troubleshooting report** (the one in point 1, fully masked); you can also send it
-   yourself (choice 10). On their side, they get an alert on their phone if your station stops giving
+   yourself (choice 5); they follow its progress on their console (requested, accepted, received). On their side, they get an alert on their phone if your station stops giving
    news. **Away from your station**, everything can also be done in the web page, “Monitoring” section: button
    “Get help: I have a code”, comparison of the 6 digits, choice of what is sent, answer to requests, end.
 5. **Showing your screen to the person helping you** (shared screen, menu **6.7**, nothing to enable, works even

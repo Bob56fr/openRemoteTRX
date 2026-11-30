@@ -48,6 +48,24 @@ ALERT_REPEAT_S = 30 * 60               # même alerte, même station : une fois 
 ALERTS_PER_HOUR = 20                   # plafond global des alertes du monitoring
 REPORTS_KEPT = 5                       # rapports reçus gardés par liaison
 REPORT_PART = 30 * 1024                # octets bruts par morceau du rapport envoyé à la page
+REPORT_WAIT_S = 30 * 60                # demande de rapport sans aboutissement : abandonnée (décision du 2026-11-30)
+REPORT_ACTIVE = ("requested", "accepted", "receiving")   # suivi du rapport demandé (station qui aide), étape 420
+
+
+def report_job_state(job: object, now: float) -> dict | None:
+    """Suivi du dernier rapport demandé à une station aidée, vu par la station qui AIDE (étape 420) :
+    `requested` (déposée au relais) -> `accepted` (fabrication chez l'aidé) ou `refused` -> `receiving` (`got` / `total`
+    morceaux) -> `done` ou `failed` ; une demande en cours depuis plus de 30 min devient `expired`. `age_s` = depuis la
+    demande, `updated_age_s` = depuis la dernière nouvelle. None = jamais rien demandé ni reçu."""
+    if not isinstance(job, dict) or job.get("state") not in REPORT_ACTIVE + ("refused", "done", "failed", "expired"):
+        return None
+    out = dict(job)
+    at, updated = float(job.get("at") or now), float(job.get("updated") or job.get("at") or now)
+    if out["state"] in REPORT_ACTIVE and now - updated > REPORT_WAIT_S:
+        out["state"] = "expired"
+    out["age_s"] = max(0, int(now - at))
+    out["updated_age_s"] = max(0, int(now - updated))
+    return out
 
 
 class ActionRefused(Exception):
@@ -339,7 +357,14 @@ class Engine:
     async def request_report(self, peer: object) -> dict:
         """Station qui AIDE : demande le rapport de dépannage (menu 6.3, masqué) ; l'opérateur aidé accepte ou refuse."""
         link = self._link(peer, "receiver", active=True)
+        now = self.clock()
+        job = report_job_state(link.get("report_job"), now)
+        if job is not None and job["state"] in REPORT_ACTIVE:      # étape 420 : jamais deux demandes en même temps
+            raise ActionRefused("report_pending", f"rapport déjà demandé il y a {job['age_s'] // 60} min "
+                                                  f"({job['state']}) : attendre la réponse (30 min au plus)")
         await self._request(link, peer, {"snapshot": True})
+        link["report_job"] = {"state": "requested", "at": int(now), "updated": int(now)}
+        self.store.save()
         return {"requested": "snapshot"}
 
     async def _request(self, link: dict, peer: str, content: dict) -> None:
@@ -439,8 +464,12 @@ class Engine:
         self.store.save()
         self._assist_flag(now)
         fast = any(l["state"] == "confirm" or (l.get("assist_until") or 0) > now or l.get("request")
+                   or l.get("report_due")
+                   or (report_job_state(l.get("report_job"), now) or {}).get("state") in REPORT_ACTIVE
                    for l in self.store.links.values())
-        return FAST_CYCLE_S if fast else CYCLE_S
+        delay = FAST_CYCLE_S if fast else CYCLE_S
+        self.next_at = now + delay              # « prochain relevé dans … » de la console (étape 420)
+        return delay
 
     async def _inbox(self, now: float) -> None:
         after = int(self.store.data.get("inbox_after", 0))
@@ -530,25 +559,39 @@ class Engine:
             link["events"] = int(link.get("events", 0)) + len(events)
         elif kind == "an":
             link["answer"] = {**content, "at": int(now)}
+            if content.get("snapshot") is True:
+                job = link.get("report_job") or {"at": int(now)}
+                if job.get("state") != "receiving":           # les morceaux peuvent arriver dans le même relevé
+                    job.update(state="accepted" if content.get("accepted") else "refused", updated=int(now))
+                    link["report_job"] = job
 
     def _receive_report(self, peer: str, link: dict, frag: dict, now: float) -> None:
         """Fragments du rapport de dépannage ; complet = vérifié puis rangé (5 derniers gardés par liaison)."""
         key = (peer, str(frag.get("id", ""))[:32])
         rebuilt = self._snaps.setdefault(key, env.Reassembler())
+        job = link.get("report_job") or {"at": int(now)}             # rapport envoyé sans demande : suivi quand même
         try:
             data = rebuilt.add(frag)
             if data is None:
+                job.update(state="receiving", got=len(rebuilt.parts), total=rebuilt.n, updated=int(now))
+                link["report_job"] = job
                 return
             snapshot.check_received(data)
         except (env.MessageRefused, ValueError) as exc:
             self._snaps.pop(key, None)
+            job.update(state="failed", updated=int(now))
+            link["report_job"] = job
             emit_event(codes.ORT_7031, logger=log, station=_label(link, peer), motif=f"rapport : {exc}")
             return
         except Exception as exc:                  # zip illisible
             self._snaps.pop(key, None)
+            job.update(state="failed", updated=int(now))
+            link["report_job"] = job
             emit_event(codes.ORT_7031, logger=log, station=_label(link, peer), motif=f"rapport : {type(exc).__name__}")
             return
         self._snaps.pop(key, None)
+        job.update(state="done", got=rebuilt.n, total=rebuilt.n, updated=int(now))
+        link["report_job"] = job
         folder = self.store.folder / "rapports"
         folder.mkdir(parents=True, exist_ok=True)
         name = re.sub(r"[^A-Za-z0-9_-]+", "-", link.get("pseudo") or peer[:8]).strip("-") or "station"
@@ -698,11 +741,14 @@ class Engine:
             else:
                 item.update(paused=bool(l.get("paused")), profile=l.get("profile"), events=int(l.get("events", 0)),
                             last_hb=l.get("last_hb"), last_st=l.get("last_st"), answer=l.get("answer"),
-                            reports=len(l.get("reports", [])), silent=bool(l.get("silent_since")))
+                            reports=len(l.get("reports", [])), silent=bool(l.get("silent_since")),
+                            report_job=report_job_state(l.get("report_job"), now))
             links.append(item)
+        next_at = getattr(self, "next_at", None)
         return {"id": self.me, "pseudo": self.store.data["pseudo"], "registered": self.store.data["registered"],
                 "problem": self.problem, "invites": len(self.store.data["invites"]), "links": links,
-                "server": _health(self.relay)}
+                "server": _health(self.relay),
+                "next_in_s": None if next_at is None else max(0, int(next_at - now))}
 
 
 def default_known_words() -> dict[str, str]:

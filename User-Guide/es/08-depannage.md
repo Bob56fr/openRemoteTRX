@@ -38,14 +38,14 @@
 3. Abre un ticket en https://github.com/Bob56fr/openRemoteTRX/issues con el formulario **en español**
    («Informar de un error»), describe lo que hacías, lo que esperabas, lo que ocurrió, y adjunta el informe.
 4. **Recibir ayuda a distancia** (monitorización entre estaciones, menú **6.5**, que hay que activar primero: parte 9): la persona que
-   te ayuda crea un código de 10 caracteres y te lo dicta; tecléalo en la opción 4, luego comparen de viva voz las **6
+   te ayuda crea un código de 10 caracteres y te lo dicta; elige «me ayudan» al entrar en el menú, tecléalo en la opción 2, luego comparen de viva voz las **6
    cifras** mostradas en ambos lados. Distintas: responde «no», el enlace se borra. Elige después lo que
    envías («Diagnóstico» aconsejado; frecuencia y modo solo si quieres). Ve entonces el estado de tu estación
    y sus códigos de error, **enmascarados** (ni contraseña, ni dirección, ni número de serie), y puede **pedirte** el modo
-   asistencia (noticias cada 30 segundos, durante un tiempo limitado): eres tú quien acepta (opción 7). No
-   puede **mandar nada** en tu estación. Lo detienes todo cuando quieras (opción 9). También puede
+   asistencia (noticias cada 30 segundos, durante un tiempo limitado): eres tú quien acepta (opción 4). No
+   puede **mandar nada** en tu estación. Lo detienes todo cuando quieras (opción 7). También puede
    pedirte tu **informe de diagnóstico** (el del punto 1, totalmente enmascarado); también puedes enviarlo
-   tú mismo (opción 10). Por su parte, recibe una alerta en su teléfono si tu estación deja de dar
+   tú mismo (opción 5); sigue su progreso en su consola (pedido, aceptado, recibido). Por su parte, recibe una alerta en su teléfono si tu estación deja de dar
    noticias. **Lejos de tu estación**, todo se hace también en la página web, sección «Monitorización»: botón
    «Recibir ayuda: tengo un código», comparación de las 6 cifras, elección de lo que se envía, respuesta a las peticiones, fin.
 5. **Mostrar tu pantalla a la persona que te ayuda** (pantalla compartida, menú **6.7**, nada que activar, funciona

@@ -3182,11 +3182,16 @@ class Console:
         if not data.get("listener_password"):
             self.say(self.t("diffusion.secrets_listener_note"))
 
+    # Rôle choisi à l'entrée du menu 6.5 (étape 420) -> rôle des liaisons de ce côté (monlink : receiver = aide).
+    MON_SIDE = {"helper": "receiver", "aided": "emitter"}
+
     def monitoring(self) -> None:
         """Monitoring inter-stations (docs/cdc-monitoring.md § 17) : AIDER un opérateur en difficulté, ou ÊTRE AIDÉ.
         Le module « monlink » fait le travail ; la console lui dépose une demande (state_dir/monlink-request.json) et
-        lit sa réponse. Aucune commande vers une station n'existe : la station qui aide ne peut que lire et demander."""
+        lit sa réponse. Aucune commande vers une station n'existe : la station qui aide ne peut que lire et demander.
+        Étape 420 : le rôle est choisi à l'entrée (ou déduit des liaisons) et seul le menu de ce rôle est montré."""
         state_dir = config_state_dir(self.config)
+        side: str | None = None
         while True:
             try:
                 status = json.loads((state_dir / "monlink" / "status.json").read_text(encoding="utf-8"))
@@ -3196,27 +3201,63 @@ class Console:
                 switch_menu, start_menu = menu_number("features_switch"), menu_number("start")
                 self.say(self.t("monitoring.off", menu=switch_menu, start=start_menu))
                 return
-            self.say("\n" + self.monitoring_summary(status))
-            choice = self.ask(self.t("monitoring.menu")).strip()
+            if side is None:
+                side = self._mon_side(status.get("links") or [])
+                if side is None:
+                    return
+            self.say("\n" + self.monitoring_summary(status, side))
+            choice = self.ask(self.t(f"monitoring.menu.{side}")).strip()
             if not choice:
                 return
-            {"1": self._mon_pseudo, "2": self._mon_view, "3": self._mon_invite, "4": self._mon_join,
-             "5": self._mon_confirm, "6": self._mon_request, "7": self._mon_answer, "8": self._mon_manage,
-             "9": self._mon_end, "10": self._mon_report}.get(choice, lambda: self.say(self.t("loop.unknown")))()
+            if choice == "9":
+                side = "aided" if side == "helper" else "helper"
+                continue
+            mine = self.MON_SIDE[side]
+            if side == "helper":
+                actions = {"1": lambda: self._mon_view(mine), "2": self._mon_invite,
+                           "3": lambda: self._mon_confirm(mine), "4": self._mon_request_assist,
+                           "5": self._mon_request_report, "6": self._mon_copy_report,
+                           "7": lambda: self._mon_end(mine), "8": self._mon_pseudo}
+            else:
+                actions = {"1": lambda: self._mon_view(mine), "2": self._mon_join,
+                           "3": lambda: self._mon_confirm(mine), "4": self._mon_answer, "5": self._mon_send_report,
+                           "6": self._mon_manage, "7": lambda: self._mon_end(mine), "8": self._mon_pseudo}
+            actions.get(choice, lambda: self.say(self.t("loop.unknown")))()
 
-    def monitoring_summary(self, status: dict) -> str:
+    def _mon_side(self, links: list) -> str | None:
+        """Rôle déduit des liaisons s'il n'y en a qu'un ; sinon (aucune liaison, ou les deux rôles) demandé."""
+        roles = {l.get("role") for l in links}
+        if roles == {"receiver"}:
+            return "helper"
+        if roles == {"emitter"}:
+            return "aided"
+        return {"1": "helper", "2": "aided"}.get(self.ask(self.t("monitoring.role.ask")).strip())
+
+    def monitoring_summary(self, status: dict, side: str | None = None) -> str:
+        """En-tête du menu 6.5 : pseudo, situation (qui j'aide, qui m'aide), prochain relevé, liaisons du rôle."""
         reg = self.t("monitoring.summary.registered" if status.get("registered") else "monitoring.summary.not_registered")
         lines = [self.t("monitoring.summary.head", pseudo=status.get("pseudo") or self.t("monitoring.summary.no_pseudo"),
                         reg=reg)]
         if status.get("problem"):
             lines.append(self.t("monitoring.summary.problem", problem=status["problem"]))
-        for link in status.get("links") or []:
+        links = status.get("links") or []
+        nobody = self.t("monitoring.situation.nobody")
+
+        def names(role: str) -> str:
+            return ", ".join(l.get("pseudo") or "?" for l in links if l.get("role") == role) or nobody
+        lines.append(self.t("monitoring.situation", helping=names("receiver"), helped_by=names("emitter")))
+        next_in = status.get("next_in_s")
+        if links and isinstance(next_in, int):
+            left = next_in - max(0, int(time.time() - float(status.get("updated") or time.time())))
+            lines.append(self.t("monitoring.next", s=max(5, left)))
+        shown = [l for l in links if side is None or l.get("role") == self.MON_SIDE[side]]
+        for link in shown:
             lines.append(self.t("monitoring.summary.link", pseudo=link.get("pseudo") or "?",
                                 role=self.label(self.MON_ROLES, link.get("role"), "?"),
                                 state=self.label(self.MON_STATES, link.get("state"), "?"),
                                 extra=self._mon_extra(link)))
-        if not status.get("links"):
-            lines.append(self.t("monitoring.summary.none"))
+        if not shown:
+            lines.append(self.t(f"monitoring.summary.none.{side or 'helper'}"))
         return "\n".join(lines)
 
     def _mon_extra(self, link: dict) -> str:
@@ -3226,7 +3267,8 @@ class Console:
             extra += (self.t("monitoring.extra.never") if age is None
                       else self.t("monitoring.extra.age", minutes=max(0, int(age) // 60)))
         if link.get("request"):
-            extra += self.t("monitoring.extra.request")
+            extra += self.t("monitoring.extra.request_report" if link["request"].get("snapshot")
+                            else "monitoring.extra.request")
         if link.get("assist_left_s"):
             extra += self.t("monitoring.extra.assist", minutes=max(1, int(link["assist_left_s"]) // 60))
         if link.get("paused"):
@@ -3235,9 +3277,16 @@ class Console:
             extra += self.t("monitoring.extra.silent")
         if link.get("report_due"):
             extra += self.t("monitoring.extra.report_due")
-        if link.get("reports"):
+        job = link.get("report_job")
+        if isinstance(job, dict) and job.get("state") in self.MON_JOBS:
+            extra += self.t(f"monitoring.job.{job['state']}", m=int(job.get("age_s") or 0) // 60,
+                            got=job.get("got", 0), total=job.get("total", "?"))
+        if link.get("reports") and not (isinstance(job, dict) and job.get("state") == "done"):
             extra += self.t("monitoring.extra.reports", n=link["reports"])
         return extra
+
+    # États du suivi d'un rapport demandé (monlink.engine.report_job_state, étape 420).
+    MON_JOBS = ("requested", "accepted", "receiving", "done", "refused", "failed", "expired")
 
     def _mon_do(self, action: str, args: dict | None = None) -> dict | list | None:
         from .monlink.service import CONSOLE_REPLY, CONSOLE_REQUEST
@@ -3275,9 +3324,11 @@ class Console:
         if pseudo and self._mon_do("pseudo", {"pseudo": pseudo}) is not None:
             self.say(self.t("monitoring.pseudo.done", pseudo=pseudo))
 
-    def _mon_view(self) -> None:
+    def _mon_view(self, role: str | None = None) -> None:
         view = self._mon_do("view")
         for l in (view or {}).get("links", []):
+            if role is not None and l.get("role") != role:
+                continue
             self.say(self.t("monitoring.view.head", pseudo=l.get("pseudo") or "?",
                             role=self.label(self.MON_ROLES, l.get("role"), "?"),
                             state=self.label(self.MON_STATES, l.get("state"), "?")) + self._mon_extra(l))
@@ -3359,8 +3410,8 @@ class Console:
         self._mon_finish({"peer": result["peer"], "pseudo": result.get("pseudo"), "role": "emitter",
                           "fingerprint": result.get("fingerprint")})
 
-    def _mon_confirm(self) -> None:
-        link = self._mon_pick(lambda l: l.get("state") == "confirm")
+    def _mon_confirm(self, role: str | None = None) -> None:
+        link = self._mon_pick(lambda l: l.get("state") == "confirm" and role in (None, l.get("role")))
         if link is not None:
             self._mon_finish(link)
 
@@ -3376,19 +3427,25 @@ class Console:
         if self._mon_do("confirm", args) is not None:
             self.say(self.t("monitoring.confirm.done", pseudo=link.get("pseudo") or "?"))
 
-    def _mon_request(self) -> None:
+    def _mon_request_report(self) -> None:
+        """Station qui AIDE : demande du rapport de dépannage, une seule à la fois (étape 420 : 30 min au plus)."""
         link = self._mon_pick(lambda l: l.get("role") == "receiver" and l.get("state") == "active")
         if link is None:
             return
-        self.say(self.t("monitoring.request.kind"))
-        kind = self.ask(self.t("monitoring.request.kind_ask")).strip() or "1"
+        job = link.get("report_job")
+        if isinstance(job, dict) and job.get("state") in ("requested", "accepted", "receiving"):
+            state = self.t(f"monitoring.job.{job['state']}", m=int(job.get("age_s") or 0) // 60,
+                           got=job.get("got", 0), total=job.get("total", "?"))
+            self.say(self.t("monitoring.report.pending", pseudo=link.get("pseudo") or "?", state=state))
+            return
+        if self._mon_do("request_report", {"peer": link["peer"]}) is not None:
+            self.say(self.t("monitoring.request.report_done", pseudo=link.get("pseudo") or "?"))
+
+    def _mon_request_assist(self) -> None:
+        link = self._mon_pick(lambda l: l.get("role") == "receiver" and l.get("state") == "active")
+        if link is None:
+            return
         here = menu_number("monitoring")
-        if kind == "2":
-            if self._mon_do("request_report", {"peer": link["peer"]}) is not None:
-                self.say(self.t("monitoring.request.done", menu=here))
-            return
-        if kind != "1":
-            return
         self.say(self.t("monitoring.request.menu"))
         hours = self.MON_HOURS.get(self.ask(self.t("monitoring.request.ask")).strip() or "2")
         if hours and self._mon_do("request_assist", {"peer": link["peer"], "duration_s": hours * 3600}) is not None:
@@ -3410,14 +3467,16 @@ class Console:
         if self._mon_do("answer", {"peer": link["peer"], "accept": accept}) is not None:
             self.say(self.t("monitoring.answer.yes", hours=hours) if accept else self.t("monitoring.answer.no"))
 
-    def _mon_report(self) -> None:
-        """Station AIDÉE : envoyer son rapport de dépannage. Station qui AIDE : copier le dernier reçu sur SON Bureau."""
-        link = self._mon_pick(lambda l: l.get("state") in ("active", "paused"))
+    def _mon_send_report(self) -> None:
+        """Station AIDÉE : envoyer son rapport de dépannage sans attendre de demande."""
+        link = self._mon_pick(lambda l: l.get("role") == "emitter" and l.get("state") in ("active", "paused"))
+        if link is not None and self._mon_do("send_report", {"peer": link["peer"]}) is not None:
+            self.say(self.t("monitoring.report.queued"))
+
+    def _mon_copy_report(self) -> None:
+        """Station qui AIDE : copier le dernier rapport reçu sur SON Bureau (la console web le propose au téléchargement)."""
+        link = self._mon_pick(lambda l: l.get("role") == "receiver" and l.get("state") in ("active", "paused"))
         if link is None:
-            return
-        if link.get("role") == "emitter":
-            if self._mon_do("send_report", {"peer": link["peer"]}) is not None:
-                self.say(self.t("monitoring.report.queued"))
             return
         result = self._mon_do("last_report", {"peer": link["peer"]})
         if not result:
@@ -3447,8 +3506,8 @@ class Console:
         if done:
             self.say(self.t("monitoring.manage.done"))
 
-    def _mon_end(self) -> None:
-        link = self._mon_pick(lambda l: True)
+    def _mon_end(self, role: str | None = None) -> None:
+        link = self._mon_pick(lambda l: role in (None, l.get("role")))
         if link is None or not self.yes(self.t("monitoring.end.ask", pseudo=link.get("pseudo") or "?"), False):
             return
         purge = link.get("role") == "receiver" and self.yes(self.t("monitoring.end.purge"), True)

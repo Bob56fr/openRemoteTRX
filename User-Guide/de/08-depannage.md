@@ -40,14 +40,14 @@
    („Fehler melden“), beschreiben Sie, was Sie taten, was Sie erwarteten, was geschehen ist, und fügen Sie den Bericht
    bei.
 4. **Aus der Ferne Hilfe erhalten** (Monitoring zwischen Stationen, Menü **6.5**, zuerst zu aktivieren: Teil 9): Die
-   Person, die Ihnen hilft, erstellt einen Code aus 10 Zeichen und diktiert ihn Ihnen; geben Sie ihn bei Auswahl 4 ein
+   Person, die Ihnen hilft, erstellt einen Code aus 10 Zeichen und diktiert ihn Ihnen; wählen Sie beim Öffnen des Menüs „mir wird geholfen“ und geben Sie ihn bei Auswahl 2 ein
    und vergleichen Sie dann mündlich die auf beiden Seiten angezeigten **6 Ziffern**. Verschieden: Antworten Sie
    „nein“, die Verbindung wird gelöscht. Wählen Sie dann, was Sie senden („Diagnose“ empfohlen; Frequenz und
    Betriebsart nur, wenn Sie wollen). Die Person sieht dann den Zustand Ihrer Station und ihre Fehlercodes,
    **maskiert** (weder Passwort noch Adresse noch Seriennummer), und kann Sie um den Unterstützungsmodus **bitten**
-   (Neuigkeiten alle 30 Sekunden, für eine begrenzte Dauer): Sie selbst nehmen an (Auswahl 7). Sie kann auf Ihrer
-   Station **nichts steuern**. Sie beenden alles, wann Sie wollen (Auswahl 9). Sie kann Sie auch um Ihren
-   **Fehlerbericht** bitten (den aus Punkt 1, vollständig maskiert); Sie können ihn auch selbst senden (Auswahl 10).
+   (Neuigkeiten alle 30 Sekunden, für eine begrenzte Dauer): Sie selbst nehmen an (Auswahl 4). Sie kann auf Ihrer
+   Station **nichts steuern**. Sie beenden alles, wann Sie wollen (Auswahl 7). Sie kann Sie auch um Ihren
+   **Fehlerbericht** bitten (den aus Punkt 1, vollständig maskiert); Sie können ihn auch selbst senden (Auswahl 5); sie verfolgt den Fortschritt auf ihrer Konsole (angefordert, angenommen, empfangen).
    Auf ihrer Seite erhält sie einen Alarm auf ihrem Telefon, wenn Ihre Station keine Neuigkeiten mehr gibt. **Fern von
    Ihrer Station** geht alles auch auf der Webseite, Rubrik „Monitoring“: Schaltfläche „Hilfe erhalten: ich habe einen
    Code“, Vergleich der 6 Ziffern, Wahl dessen, was gesendet wird, Antwort auf Anfragen, Ende.

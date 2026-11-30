@@ -291,26 +291,29 @@ def test_console_report_round_trip(tmp_path, monkeypatch):
     relay = FakeMonRelay(clock=clock)
     helper, aided = Station(tmp_path, "helper", relay, clock), Station(tmp_path, "aided", relay, clock)
     aided.service.engine.make_report = lambda: secret_zip({"../x": ""} and {})
-    helper.menu("1", "Dev 56")
-    aided.menu("1", "F4XYZ")
-    code = re.search(r"([0-9A-Z]{5}-[0-9A-Z]{5})", helper.menu("3")).group(1)
-    aided.menu("4", code, "oui", "2", "non")
+    helper.menu("1", "8", "Dev 56")
+    aided.menu("2", "8", "F4XYZ")
+    code = re.search(r"([0-9A-Z]{5}-[0-9A-Z]{5})", helper.menu("1", "2")).group(1)
+    aided.menu("2", "2", code, "oui", "2", "non")
     helper.cycle()
-    helper.menu("5", "oui")
-    text = helper.menu("6", "2")                                                # demander le rapport
-    assert "doit l'accepter" in text
+    helper.menu("3", "oui")
+    text = helper.menu("5")                                                     # demander le rapport
+    assert "doit l'accepter" in text and "Progression au choix 1" in text
+    assert "rapport demandé il y a 0 min" in helper.menu()
+    text = helper.menu("5")                                                     # pas de seconde demande
+    assert "déjà demandé" in text and "doit l'accepter" not in text
     clock.t += 61
     aided.cycle()
-    text = aided.menu("7", "oui")
+    text = aided.menu("4", "oui")
     assert "entièrement masqué" in text and "Rapport en préparation" in text
     clock.t += 61
     aided.cycle()
     helper.cycle()
-    assert "1 rapport(s) reçu(s)" in helper.menu()
+    assert "rapport reçu (choix 6 pour le copier)" in helper.menu()
     desktop = tmp_path / "Bureau"
     desktop.mkdir()
     monkeypatch.setattr("trxstation.report.desktop_dir", lambda *a, **k: desktop)
-    text = helper.menu("10")
+    text = helper.menu("6")
     assert "Rapport copié" in text and list(desktop.glob("rapport-F4XYZ-*.zip"))
 
 
@@ -351,3 +354,55 @@ def test_critical_event_is_rendered_again_in_the_helper_language_with_the_code_p
     assert set(ctx["texte_recu"].contexte) == {"duree_s", "tot_abs_s"}          # variables reçues filtrées
     title, text, page = eng_mod.received_texts({"code": "ORT-9999", "titre": "t", "message": "ORT-9999 m"})
     assert (title, text) == ("t", "m") and page == eng_mod.ERRORS_PAGE
+
+
+# ------------------------------------------------------------------ suivi du rapport demandé (étape 420)
+def test_report_progress_is_followed_and_a_second_request_waits(pair):
+    helper, aided, clock, relay, notifier, reports = pair
+    state = lambda: helper.view()["links"][0]["report_job"]["state"]          # noqa: E731
+    assert helper.view()["links"][0]["report_job"] is None
+    run(helper.request_report(aided.me))
+    assert state() == "requested"
+    with pytest.raises(ActionRefused) as err:
+        run(helper.request_report(aided.me))
+    assert err.value.reason == "report_pending"
+    cycle(clock, aided)
+    run(aided.answer(helper.me, True))
+    cycle(clock, helper)
+    assert state() == "accepted"                                              # fabrication chez l'aidé
+    reports["data"] = secret_zip({"gros.txt": __import__("os").urandom(90_000).hex()})
+    cycle(clock, aided)
+    msgs = [m for m in relay.msgs if m["owner"] == helper.me and m["k"] != "pair"]
+    assert len(msgs) > 2
+    keep = list(relay.msgs)
+    relay.msgs[:] = [m for m in keep if m not in msgs[-1:]]                   # dernier morceau pas encore relevé
+    cycle(clock, helper)
+    job = helper.view()["links"][0]["report_job"]
+    assert job["state"] == "receiving" and 0 < job["got"] < job["total"]
+    relay.msgs[:] = keep
+    cycle(clock, helper)
+    job = helper.view()["links"][0]["report_job"]
+    assert job["state"] == "done" and job["got"] == job["total"]
+    run(helper.request_report(aided.me))                                      # terminé : nouvelle demande permise
+
+
+def test_report_request_without_news_expires_after_30_minutes(pair):
+    helper, aided, clock, relay, notifier, reports = pair
+    run(helper.request_report(aided.me))
+    clock.t += eng_mod.REPORT_WAIT_S + 1                                      # l'aidé ne répond jamais
+    assert helper.view()["links"][0]["report_job"]["state"] == "expired"
+    run(helper.request_report(aided.me))                                      # redemandée
+    assert helper.view()["links"][0]["report_job"]["state"] == "requested"
+    assert helper.view()["next_in_s"] is None or helper.view()["next_in_s"] >= 0
+
+
+def test_report_refusal_and_spontaneous_report_are_followed(pair):
+    helper, aided, clock, relay, notifier, reports = pair
+    run(helper.request_report(aided.me))
+    cycle(clock, aided)
+    run(aided.answer(helper.me, False))
+    cycle(clock, helper)
+    assert helper.view()["links"][0]["report_job"]["state"] == "refused"
+    aided.send_report(helper.me)                                              # envoyé sans demande
+    cycle(clock, aided, helper)
+    assert helper.view()["links"][0]["report_job"]["state"] == "done"

@@ -38,14 +38,14 @@
 3. Ouvre un ticket sur https://github.com/Bob56fr/openRemoteTRX/issues avec le formulaire **en français**
    (« Signaler un bug »), décris ce que tu faisais, ce que tu attendais, ce qui s'est passé, et joins le rapport.
 4. **Être aidé à distance** (monitoring entre stations, menu **6.5**, à activer d'abord : partie 9) : la personne qui
-   t'aide crée un code de 10 caractères et te le dicte ; tape-le au choix 4, puis comparez de vive voix les **6
+   t'aide crée un code de 10 caractères et te le dicte ; choisis « je suis aidé » à l'entrée du menu, tape-le au choix 2, puis comparez de vive voix les **6
    chiffres** affichés des deux côtés. Différents : réponds « non », la liaison est effacée. Choisis ensuite ce que tu
    envoies (« Diagnostic » conseillé ; fréquence et mode seulement si tu veux). Elle voit alors l'état de ta station
    et ses codes d'erreur, **masqués** (ni mot de passe, ni adresse, ni numéro de série), et peut te **demander** le mode
-   assistance (nouvelles toutes les 30 secondes, pour une durée limitée) : c'est toi qui acceptes (choix 7). Elle ne
-   peut **rien commander** sur ta station. Tu arrêtes tout quand tu veux (choix 9). Elle peut aussi te
+   assistance (nouvelles toutes les 30 secondes, pour une durée limitée) : c'est toi qui acceptes (choix 4). Elle ne
+   peut **rien commander** sur ta station. Tu arrêtes tout quand tu veux (choix 7). Elle peut aussi te
    demander ton **rapport de dépannage** (celui du point 1, entièrement masqué) ; tu peux aussi l'envoyer
-   toi-même (choix 10). De son côté, elle reçoit une alerte sur son téléphone si ta station ne donne plus
+   toi-même (choix 5) ; elle en suit la progression sur sa console (demandé, accepté, reçu). De son côté, elle reçoit une alerte sur son téléphone si ta station ne donne plus
    de nouvelles. **Loin de ta station**, tout se fait aussi dans la page web, rubrique « Monitoring » : bouton
    « Être aidé : j'ai un code », comparaison des 6 chiffres, choix de ce qui part, réponse aux demandes, fin.
 5. **Montrer ton écran à la personne qui t'aide** (écran partagé, menu **6.7**, rien à activer, marche même avant
