@@ -109,7 +109,7 @@ def test_screen_open_asks_identity_then_starts_the_stream():
     assert s.open()["width"] == 960 and s.size == (960, 480)
     link = FakeSerial.opened[0]
     assert link.baud == 2_000_000
-    assert link.written == [usbscreen.command(0x06), usbscreen.command(0x11)]
+    assert link.written == [usbscreen.RESYNC, usbscreen.command(0x06), usbscreen.command(0x11)]
     s.show(b"\xff\xd8\xff\xd9")
     assert link.written[-1] == usbscreen.image_frame(b"\xff\xd8\xff\xd9")
 
@@ -119,7 +119,7 @@ def test_a_silent_device_is_closed_and_never_gets_an_image():
     with pytest.raises(usbscreen.ScreenError):
         s.open()
     link = FakeSerial.opened[0]
-    assert link.closed and link.written == [usbscreen.command(0x06)]
+    assert link.closed and link.written == [usbscreen.RESYNC, usbscreen.command(0x06)]
 
 
 # ---------------------------------------------------------------------- boucle
@@ -128,7 +128,6 @@ def loop(setting="auto", **kw) -> ScreenLoop:
     kw.setdefault("find", lambda: ["COM5"])
     kw.setdefault("is_screen", lambda p: p == "COM5")
     kw.setdefault("opener", FakeSerial)
-    kw.setdefault("uptime", lambda: 10.0)                   # juste après le démarrage : identité demandée
     return ScreenLoop(setting, 0, lambda: None, lambda: None, **kw)
 
 
@@ -236,46 +235,31 @@ def test_the_loop_survives_an_unexpected_error(monkeypatch):
     assert len(calls) == 2
 
 
+
 class StreamingSerial(FakeSerial):
-    """Écran déjà en flux d'images (tableau de bord relancé sans débrancher l'écran) : la demande d'identité est prise
-    pour un en-tête d'image et rien ne répond plus ; le démarrage du flux (0x11) est accusé."""
+    """Écran encore en flux d'images (tableau de bord relancé sans débrancher l'écran) : il ne répond à rien tant que la
+    resynchronisation FF D9 FF D9 00 00 00 00 n'a pas clos l'image en attente (vu sur l'écran de minix-bzh)."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.silent = True
 
     def write(self, data):
-        if self.fail_writes:
-            raise OSError("écran débranché")
-        self.written.append(bytes(data))
-        if data == usbscreen.command(0x06):
-            self.silent = True                               # bloqué jusqu'au débranchement
-        elif data == usbscreen.command(0x11) and not self.silent:
-            self.pending += bytes.fromhex("55aa080011001801")
-        return len(data)
+        if bytes(data) == usbscreen.RESYNC:
+            self.written.append(bytes(data))
+            self.silent = False
+            return len(data)
+        return super().write(data)
 
 
-def test_a_known_screen_is_never_asked_its_identity_again(tmp_path):
-    """Étape 433 : tableau de bord relancé (mise à jour) alors que l'écran était en flux : la demande d'identité le
-    bloquait jusqu'au débranchement ; l'identité gardée suffit, seul le démarrage du flux est envoyé."""
-    memory = tmp_path / "ecran.json"
-    first = loop(memory=memory)
-    assert first.connect()
-    assert json.loads(memory.read_text(encoding="utf-8"))["COM5"]["width"] == 960
-    FakeSerial.opened = []
-    again = loop(memory=memory, opener=lambda *a, **k: StreamingSerial(*a, **k))
-    assert again.connect() and again.screen.size == (960, 480)
-    assert FakeSerial.opened[0].written == [usbscreen.command(0x11)]
+def test_a_screen_still_streaming_is_resynchronised_before_any_command():
+    """Étape 435 : mise à jour = tableau de bord relancé, écran encore en flux ; la demande d'identité le bloquait
+    jusqu'au débranchement. La resynchronisation part AVANT toute commande, à chaque ouverture."""
+    s = usbscreen.Screen("COM5", opener=lambda *a, **k: StreamingSerial(*a, **k))
+    assert s.open()["width"] == 960
+    link = FakeSerial.opened[0]
+    assert link.written[:3] == [usbscreen.RESYNC, usbscreen.command(0x06), usbscreen.command(0x11)]
 
 
-def test_without_ack_the_identity_is_asked_as_a_last_resort(tmp_path):
-    s = usbscreen.Screen("COM5", opener=lambda *a, **k: FakeSerial(*a, **k, silent=True))
-    try:
-        s.open({"width": 960, "height": 480})
-    except usbscreen.ScreenError:
-        pass
-    assert FakeSerial.opened[0].written[:2] == [usbscreen.command(0x11), usbscreen.command(0x06)]
-
-
-def test_long_after_boot_an_unknown_screen_gets_the_stream_command_first(tmp_path):
-    again = loop(memory=tmp_path / "ecran.json", uptime=lambda: 3600.0,
-                 opener=lambda *a, **k: StreamingSerial(*a, **k))
-    assert again.connect() and again.screen.size == (960, 480)
-    assert FakeSerial.opened[0].written == [usbscreen.command(0x11)]
-    assert not (tmp_path / "ecran.json").exists()          # taille supposée : rien d'enregistré
+def test_resync_is_data_not_a_command_of_the_closed_list():
+    assert not usbscreen.RESYNC.startswith(b"\x55\xaa")

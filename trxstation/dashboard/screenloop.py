@@ -10,11 +10,9 @@ l'heure en haut à droite ne bouge plus.
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import threading
 import time
-from pathlib import Path
 from typing import Callable
 
 from ..errors import codes
@@ -31,7 +29,6 @@ class ScreenLoop:
     def __init__(self, setting: str, rotate: int, get_state: Callable[[], dict], get_history: Callable[[], dict], *,
                  get_notice: Callable[[], dict | None] = lambda: None,
                  get_final: Callable[[], dict | None] = lambda: None,
-                 memory: Path | None = None, uptime: Callable[[], float] | None = None,
                  find: Callable[[], list[str]] = usbscreen.find_ports,
                  is_screen: Callable[[str], bool] = usbscreen.is_screen_port,
                  opener=None, clock: Callable[[], float] = time.time):
@@ -39,9 +36,6 @@ class ScreenLoop:
         self.get_state, self.get_history = get_state, get_history
         # Messages (étape 431) : mise à jour en cours, arrêt de l'ordinateur (trxstation/screen_notice.py)
         self.get_notice, self.get_final = get_notice, get_final
-        # Identité déjà lue de chaque écran (port -> taille, modèle) : jamais redemandée (étape 433)
-        self.memory = memory
-        self.uptime = uptime or system_uptime
         self.find, self.is_screen, self.opener, self.clock = find, is_screen, opener, clock
         self.screen: usbscreen.Screen | None = None
         self._history: dict | None = None
@@ -83,44 +77,16 @@ class ScreenLoop:
             return False
         for port in ports:
             screen = usbscreen.Screen(port, opener=self.opener)
-            known = self._known().get(port)
-            if known is None and self.uptime() > FRESH_AFTER_BOOT_S:
-                # Identité jamais gardée (première mise à jour vers l'étape 433) et ordinateur allumé depuis longtemps :
-                # l'écran est sans doute déjà en flux ; le démarrage du flux d'abord, taille habituelle
-                known = {"width": 960, "height": 480}
             try:
-                info = screen.open(known)
+                info = screen.open()
             except Exception as exc:
                 self._report(port, str(exc) or type(exc).__name__)
                 continue
-            if info != known and "model" in info:
-                self._remember(port, info)
             self.screen, self._failed = screen, None
             emit_event(codes.ORT_6571, logger=log, port=port, modele=str(info.get("model") or "?"),
                        largeur=screen.size[0], hauteur=screen.size[1])
             return True
         return False
-
-    def _known(self) -> dict:
-        if self.memory is None:
-            return {}
-        try:
-            data = json.loads(Path(self.memory).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return {}
-        return {k: v for k, v in data.items() if isinstance(v, dict)} if isinstance(data, dict) else {}
-
-    def _remember(self, port: str, info: dict) -> None:
-        if self.memory is None:
-            return
-        keep = {k: info[k] for k in ("model", "width", "height", "version") if k in info}
-        data = self._known()
-        data[port] = keep
-        try:
-            Path(self.memory).parent.mkdir(parents=True, exist_ok=True)
-            Path(self.memory).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-        except OSError:
-            log.debug("identité de l'écran pas enregistrée", exc_info=True)
 
     # ------------------------------------------------------------------ affichage
 
@@ -211,13 +177,3 @@ def _notice_image(render, notice: dict, now: float):
     cd = card(notice)
     return render.draw_notice(cd["title"], cd["lines"], cd["tone"], cd["progress"], now)
 
-
-FRESH_AFTER_BOOT_S = 300.0       # écran redémarré avec l'ordinateur : identité demandée sans risque juste après
-
-
-def system_uptime() -> float:
-    """Durée depuis le démarrage de l'ordinateur (s) : /proc/uptime sous Linux, horloge monotone ailleurs."""
-    try:
-        return float(Path("/proc/uptime").read_text(encoding="ascii").split()[0])
-    except (OSError, ValueError, IndexError):
-        return time.monotonic()
