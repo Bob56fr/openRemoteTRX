@@ -54,6 +54,7 @@ object Frames {
     val DIALOG = androidx.compose.foundation.BorderStroke(1.5.dp, Page.ACCENT.copy(alpha = 0.7f))
     val BUTTON = androidx.compose.foundation.BorderStroke(1.dp, Page.ACCENT.copy(alpha = 0.8f))
     val BUTTON_OFF = androidx.compose.foundation.BorderStroke(1.dp, Page.BORD)
+    val SENT = androidx.compose.foundation.BorderStroke(1.dp, Page.SUCCES)
     val DIALOG_SHAPE = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
 
     fun button(enabled: Boolean = true) = if (enabled) BUTTON else BUTTON_OFF

@@ -625,5 +625,7 @@
   "wolviews.shutdown_sending": "Petición enviada a la estación…",
   "wolviews.checking": "Comprobando los equipos de la red… {seconds} s",
   "wolviews.checking_more": "Comprobando los equipos de la red… un momento más",
-  "wolviews.state_checking": "comprobando…"
+  "wolviews.state_checking": "comprobando…",
+  "wolviews.sending": "Enviando…",
+  "wolviews.sent": "Enviado ✓"
 }

@@ -625,5 +625,7 @@
   "wolviews.shutdown_sending": "Request sent to the station…",
   "wolviews.checking": "Checking the network devices… {seconds} s",
   "wolviews.checking_more": "Checking the network devices… just a moment more",
-  "wolviews.state_checking": "checking…"
+  "wolviews.state_checking": "checking…",
+  "wolviews.sending": "Sending…",
+  "wolviews.sent": "Sent ✓"
 }

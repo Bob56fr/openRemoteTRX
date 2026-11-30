@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import com.rfdiy.openremotetrx.core.RigHub
 import com.rfdiy.openremotetrx.core.StationAccount
 import com.rfdiy.openremotetrx.core.StationHttp
@@ -91,6 +92,17 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
     var status by remember { mutableStateOf("") }
     var statusBad by remember { mutableStateOf(false) }
     var askedStation by remember { mutableStateOf(false) }
+    // Retour au toucher de « Réveiller » (demande de l'utilisateur du 2026-11-30) : bouton grisé « Envoi… », puis
+    // « Envoyé ✓ » 4 s ; le message s'affiche SOUS l'équipement touché (en bas, il se perdait sous une longue liste)
+    var lastMac by remember { mutableStateOf("") }
+    var sending by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var sentRecently by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    fun markSent(mac: String) {
+        sending = sending - mac
+        sentRecently = sentRecently + mac
+        scope.launch { delay(Wol.SENT_SHOWN_MS); sentRecently = sentRecently - mac }
+    }
     var job by remember { mutableStateOf<Job?>(null) }
     var phoneStates by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     // « À la maison » = le téléphone a une adresse dans le réseau de la station (pas seulement « en Wi-Fi »)
@@ -115,15 +127,19 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
         while (checking) { delay(1_000); waitedS++ }
     }
 
-    fun wakeFromPhone(device: WolDevice) {
+    fun wakeFromPhone(device: WolDevice, knownState: String?) {
         job?.cancel()
         askedStation = false
+        lastMac = device.mac; status = ""
+        sending = sending + device.mac
         job = scope.launch {
             val warn = if (onStationLan(context, stationIp)) "" else Tr.t("wolviews.not_wifi") + "\n"
             val http = StationHttp(account.url, account.fingerprint)
-            // Preuve du réveil (arrêt du PC permis ensuite) : la station NE répondait PAS avant le paquet
-            val wasOff = device.station && !withContext(Dispatchers.IO) { http.health() }
+            // Preuve du réveil (arrêt du PC permis ensuite) : la station NE répondait PAS avant le paquet (dernière
+            // sonde de la fenêtre ; pas encore sondée : /health tout de suite)
+            val wasOff = device.station && (knownState == "off" || (knownState == null && !withContext(Dispatchers.IO) { http.health() }))
             val sent = WolSender.send(device.mac, Wol.targets(device.ip, Wol.hostOf(account.url)))
+            markSent(device.mac)
             if (sent == 0) {
                 status = warn + Tr.t("wolviews.send_failed"); statusBad = true
                 return@launch
@@ -182,7 +198,14 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
                                             modifier = Modifier.fillMaxWidth().height(12.dp), color = Page.MESURE,
                                             trackColor = Page.CADRE)
                 }
-                for (d in devices) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Réponse de la station à MON réveil : le bouton repasse de « Envoi… » à « Envoyé ✓ »
+                LaunchedEffect(ui.rig.wolNotice) {
+                    if (askedStation && ui.rig.wolNotice.isNotEmpty() && lastMac in sending) markSent(lastMac)
+                }
+                val shown = if (askedStation) ui.rig.wolNotice else status
+                val bad = if (askedStation) ui.rig.wolNoticeBad else statusBad
+                for (d in devices) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val state = states[d.mac]
                     Text("●", color = when (state) { "on" -> Page.SUCCES; "off" -> Page.TX; else -> Page.TEXTE_2 },   // i18n-ok
                          fontSize = 30.sp)
@@ -201,20 +224,27 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
                         Text(info, fontSize = 14.sp, color = Page.TEXTE_2)
                         if (d.station && d.wifi == true) Text(Tr.t("wolviews.wifi_card"), fontSize = 14.sp, color = Page.ALERTE)
                     }
+                    val busy = d.mac in sending
+                    val done = d.mac in sentRecently
                     OutlinedButton(onClick = {
                         if (viaStation && !d.station) {
-                            job?.cancel(); status = ""; askedStation = true
+                            job?.cancel(); status = ""; askedStation = true; lastMac = d.mac
+                            sending = sending + d.mac
                             RigHub.wolWake(d.mac)
+                            scope.launch { delay(Wol.STATION_ANSWER_MS); if (d.mac in sending) markSent(d.mac) }   // réponse perdue
                         } else {
-                            wakeFromPhone(d)
+                            wakeFromPhone(d, states[d.mac])
                         }
-                    }, border = Frames.BUTTON,
-                       contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) { Text(Tr.t("wolviews.wake"), fontSize = 16.sp) }
+                    }, enabled = !busy && !done, border = if (done) Frames.SENT else Frames.button(!busy),
+                       contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
+                        Text(when { busy -> Tr.t("wolviews.sending"); done -> Tr.t("wolviews.sent"); else -> Tr.t("wolviews.wake") },
+                             fontSize = 16.sp, color = if (done) Page.SUCCES else androidx.compose.ui.graphics.Color.Unspecified)
+                    }
                 }
-                val shown = if (askedStation) ui.rig.wolNotice else status
-                val bad = if (askedStation) ui.rig.wolNoticeBad else statusBad
-                if (shown.isNotEmpty()) Text(shown, fontSize = 17.sp, lineHeight = 22.sp,
-                                             color = if (bad) Page.ALERTE else Page.SUCCES)
+                if (d.mac == lastMac && shown.isNotEmpty()) Text(shown, fontSize = 16.sp, lineHeight = 21.sp,
+                                                                color = if (bad) Page.ALERTE else Page.SUCCES,
+                                                                modifier = Modifier.padding(start = 34.dp))
+                }
             }
         },
     )

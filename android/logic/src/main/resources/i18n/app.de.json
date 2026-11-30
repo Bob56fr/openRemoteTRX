@@ -625,5 +625,7 @@
   "wolviews.shutdown_sending": "Anforderung an die Station gesendet…",
   "wolviews.checking": "Netzwerkgeräte werden geprüft… {seconds} s",
   "wolviews.checking_more": "Netzwerkgeräte werden geprüft… noch einen Moment",
-  "wolviews.state_checking": "wird geprüft…"
+  "wolviews.state_checking": "wird geprüft…",
+  "wolviews.sending": "Senden…",
+  "wolviews.sent": "Gesendet ✓"
 }

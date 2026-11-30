@@ -625,5 +625,7 @@
   "wolviews.shutdown_sending": "Demande envoyée à la station…",
   "wolviews.checking": "Vérification des équipements du réseau… {seconds} s",
   "wolviews.checking_more": "Vérification des équipements du réseau… encore un instant",
-  "wolviews.state_checking": "vérification…"
+  "wolviews.state_checking": "vérification…",
+  "wolviews.sending": "Envoi…",
+  "wolviews.sent": "Envoyé ✓"
 }
