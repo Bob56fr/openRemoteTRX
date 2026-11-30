@@ -62,7 +62,14 @@ if [[ -t 1 ]]; then
 else
   GREEN=""; ORANGE=""; RED=""; BOLD=""; RESET=""
 fi
-step()  { STEP=$1; printf '\n%s== %s ==%s\n' "$BOLD" "$1" "$RESET"; }
+step()  { STEP=$1; printf '\n%s== %s ==%s\n' "$BOLD" "$1" "$RESET"; screen_notice update "$1"; }
+# Écran d'état USB (étape 431) : étape en cours, fin, abandon, lus par trx-dashboard (trxstation/screen_notice.py)
+screen_notice() {
+  [[ -d ${STATE_DIR:-} ]] || return 0
+  local text=${2//\"/\'} tmp="$STATE_DIR/screen-notice.json.tmp"
+  printf '{"kind":"%s","text":"%s","version":"%s","at":%s}\n' "$1" "${text//\\/}" "${TRX_VERSION:-}" "$(date +%s)" \
+    >"$tmp" 2>/dev/null && chmod 0644 "$tmp" && mv -f "$tmp" "$STATE_DIR/screen-notice.json" 2>/dev/null || true
+}
 ok()    { printf '  %s[OK]%s %s\n' "$GREEN" "$RESET" "$1"; }
 warn()  { printf '  %s[ATTENTION]%s %s\n' "$ORANGE" "$RESET" "$1"; }
 fail()  { printf '  %s[ERREUR]%s %s\n' "$RED" "$RESET" "$1"; printf '\nInstallation arrêtée. Compte-rendu : %s\n' "$LOG"; exit 1; }
@@ -125,6 +132,7 @@ BUILDING=0          # 1 : releases/$TRX_VERSION est neuve et pas encore active (
 FINISHED=0
 on_exit() {
   [[ $FINISHED -eq 1 || $MODE == uninstall ]] && return 0
+  screen_notice update_failed "${STEP:-}"
   if [[ $BUILDING -eq 1 && $(release_of "$CURRENT_LINK") != "$TRX_VERSION" ]]; then
     rm -rf "${RELEASES:?}/$TRX_VERSION"
     printf '  Version %s incomplète retirée : la version active reste inchangée.\n' "$TRX_VERSION"
@@ -649,6 +657,7 @@ else
   OPEN_CONSOLE="Tape : trx-console"
 fi
 
+screen_notice update_done "Installation terminée"
 printf '\n%s%sInstallation terminée%s (openRemoteTRX %s).\n' "$GREEN" "$BOLD" "$RESET" "$TRX_VERSION"
 # Lancé par openRemoteTRX Console (menus 7.1, 7.2, 7.3 ; TRX_FROM_CONSOLE posé par la console, étape 424) : la console
 # dit elle-même la suite ; la console web redémarre seule et prend les nouveaux droits à son redémarrage.

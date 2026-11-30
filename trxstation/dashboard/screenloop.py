@@ -27,11 +27,15 @@ HISTORY_EVERY_S = 60.0
 
 class ScreenLoop:
     def __init__(self, setting: str, rotate: int, get_state: Callable[[], dict], get_history: Callable[[], dict], *,
+                 get_notice: Callable[[], dict | None] = lambda: None,
+                 get_final: Callable[[], dict | None] = lambda: None,
                  find: Callable[[], list[str]] = usbscreen.find_ports,
                  is_screen: Callable[[str], bool] = usbscreen.is_screen_port,
                  opener=None, clock: Callable[[], float] = time.time):
         self.setting, self.rotate = setting, rotate
         self.get_state, self.get_history = get_state, get_history
+        # Messages (étape 431) : mise à jour en cours, arrêt de l'ordinateur (trxstation/screen_notice.py)
+        self.get_notice, self.get_final = get_notice, get_final
         self.find, self.is_screen, self.opener, self.clock = find, is_screen, opener, clock
         self.screen: usbscreen.Screen | None = None
         self._history: dict | None = None
@@ -89,9 +93,19 @@ class ScreenLoop:
     def frame(self) -> bytes:
         from . import render                    # Pillow : chargé seulement s'il y a un écran
         now = self.clock()
+        notice = self._safe(self.get_notice)
+        if notice is not None:
+            return render.to_jpeg(_notice_image(render, notice, now), self.screen.size, self.rotate)
         if now - self._history_at >= HISTORY_EVERY_S:
             self._history, self._history_at = self.get_history(), now
         return render.to_jpeg(render.draw(self.get_state(), self._history, now), self.screen.size, self.rotate)
+
+    @staticmethod
+    def _safe(fn: Callable[[], dict | None]) -> dict | None:
+        try:
+            return fn()
+        except Exception:
+            return None
 
     def show_once(self) -> bool:
         """Une image ; faux si l'écran est perdu (fermé, à rechercher)."""
@@ -139,8 +153,12 @@ class ScreenLoop:
         if screen is None:
             return
         try:
-            img = render.draw_message("Tableau de bord arrêté", "L'état de la station n'est plus mis à jour.",
-                                      self.clock())
+            final = self._safe(self.get_final)              # arrêt de l'ordinateur, mise à jour (étape 431)
+            if final is not None:
+                img = _notice_image(render, final, self.clock())
+            else:
+                img = render.draw_notice("Tableau de bord arrêté", ["L'état de la station n'est plus mis à jour."],
+                                         "warn", None, self.clock())
             screen.show(render.to_jpeg(img, screen.size, self.rotate))
         except Exception:
             pass
@@ -152,3 +170,9 @@ class ScreenLoop:
             await asyncio.wait_for(asyncio.to_thread(self._farewell), 3.0)
         except Exception:
             pass
+
+
+def _notice_image(render, notice: dict, now: float):
+    from ..screen_notice import card
+    cd = card(notice)
+    return render.draw_notice(cd["title"], cd["lines"], cd["tone"], cd["progress"], now)

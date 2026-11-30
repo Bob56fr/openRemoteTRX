@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+import signal
 import contextlib
 import socket
 import logging
@@ -49,8 +50,11 @@ class Dashboard:
         self._minute: list[dict] = []        # relevés du PC de la minute en cours
         self._flags: dict[str, bool] = {}    # états qui déclenchent une alerte « maison » au changement
         self.view_cfg = {"station_name": socket.gethostname(), "accounts": [], "version": __version__}
+        from .. import screen_notice
         self.screen = ScreenLoop(cfg.screen, cfg.screen_rotate, lambda: self.state,
-                                 lambda: view.history_view(self.history.view())) if cfg.screen else None
+                                 lambda: view.history_view(self.history.view()),
+                                 get_notice=lambda: screen_notice.read(cfg.state_dir),
+                                 get_final=lambda: screen_notice.final(cfg.state_dir)) if cfg.screen else None
 
     # ------------------------------------------------------------------ démarrage
 
@@ -161,6 +165,12 @@ class Dashboard:
     # ------------------------------------------------------------------ service
 
     async def run(self) -> None:
+        # Arrêt par systemd (SIGTERM : arrêt du service ou de l'ordinateur) : sans gestionnaire, Python s'arrêtait net
+        # et l'écran USB gardait le dernier état, figé (constat du 2026-11-30, arrêt en 18 ms) ; la tâche principale est
+        # annulée, le bloc finally laisse le message d'arrêt sur l'écran
+        main = asyncio.current_task()
+        with contextlib.suppress(NotImplementedError, RuntimeError, ValueError):
+            asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, main.cancel)
         self.prime()
         hosts = server.allowed_hosts(self.cfg.listen, self.cfg.port, self.cfg.hosts)
         app = server.make_app(lambda: self.state, lambda: view.history_view(self.history.view()),

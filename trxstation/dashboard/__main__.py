@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         asyncio.run(Dashboard(settings, demo_mode=args.demo).run())
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, asyncio.CancelledError):    # Ctrl+C, ou SIGTERM de systemd (étape 431)
         pass
     except AddressesChanged as exc:              # adresses automatiques changées : systemd relance (Restart=on-failure)
         print(f"tableau de bord : adresses changées ({exc}), relance", file=sys.stderr)

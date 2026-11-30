@@ -106,6 +106,8 @@ class HostPower:
         rig = "laissé allumé (extinction non demandée)"
         if cfg is not None:
             state_dir = Path(cfg.supervisor.state_dir)
+            from . import screen_notice                  # écran d'état USB : message d'arrêt (étape 431)
+            screen_notice.write(state_dir, self.action, origin=self.origin)
             try:
                 state_dir.mkdir(parents=True, exist_ok=True)
                 (state_dir / REQUEST_FILE).write_bytes(request_bytes(self.action))

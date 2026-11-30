@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-11-30",
+   "version": "0.321.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Écran d'état USB : à l'arrêt de l'ordinateur, il affiche « Station TRX et ordinateur arrêtés » au lieu d'un état figé ; pendant une mise à jour, l'étape en cours avec une barre d'avancement ; logo à gauche, textes à droite.",
+   "en": "USB status screen: when the computer shuts down, it shows \"Station TRX et ordinateur arrêtés\" instead of a frozen state; during an update, the current step with a progress bar; logo on the left, texts on the right.",
+   "de": "USB-Statusbildschirm: beim Herunterfahren des Rechners zeigt er „Station TRX et ordinateur arrêtés“ statt eines eingefrorenen Zustands; während eines Updates den aktuellen Schritt mit Fortschrittsbalken; Logo links, Texte rechts.",
+   "es": "Pantalla de estado USB: al apagar el ordenador muestra «Station TRX et ordinateur arrêtés» en lugar de un estado congelado; durante una actualización, el paso en curso con una barra de avance; logo a la izquierda, textos a la derecha."
+  },
+  {
+   "date": "2026-11-30",
    "version": "0.320.0",
    "type": "correctif",
    "postes": [

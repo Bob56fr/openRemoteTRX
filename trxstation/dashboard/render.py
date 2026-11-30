@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import time
+from pathlib import Path
 from functools import lru_cache
 
 from PIL import Image, ImageDraw, ImageFont
@@ -375,6 +376,71 @@ def draw_message(title: str, text: str, now: float | None = None) -> Image.Image
     c.text(480, 290, text, font(17), C["txt2"], anchor="mm", max_w=900)
     stamp = time.strftime("%d/%m/%Y %H:%M", time.localtime(time.time() if now is None else now))
     c.text(480, 340, stamp, font(15, mono=True), C["mut"], anchor="mm")
+    return c.img
+
+
+LOGO = Path(__file__).with_name("assets") / "logo.jpg"
+TONES = {"info": "#4FC3F7", "ok": "#4ADE80", "warn": "#F5B83D", "off": "#E6EDF3"}
+
+
+@lru_cache(maxsize=1)
+def _logo(size: int) -> Image.Image | None:
+    try:
+        return Image.open(LOGO).convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
+    except OSError:
+        return None
+
+
+def _wrap(c: Canvas, text: str, f, max_w: float, max_lines: int) -> list[str]:
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        trial = f"{cur} {w}".strip()
+        if c.width(trial, f) <= max_w or not cur:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines - 1] + [c.fit(" ".join(lines[max_lines - 1:]), f, max_w)]
+    return lines
+
+
+def draw_notice(title: str, lines: list[str], tone: str = "info", progress: tuple[int, int] | None = None,
+                now: float | None = None) -> Image.Image:
+    """Écran de message (étape 431) : logo carré à gauche, titre et textes à droite, barre d'avancement facultative.
+    Reste affiché quand plus rien n'est envoyé (arrêt de l'ordinateur)."""
+    c = Canvas()
+    logo = _logo(440)
+    if logo is not None:
+        c.img.paste(logo, (20, 20))
+    else:
+        c.box(20, 20, 460, 460, C["panel"], C["line"], 16)
+        c.text(240, 240, "openRemoteTRX", font(30, True), C["txt"], anchor="mm")
+    x, w = 492, 440
+    color = TONES.get(tone, C["txt"])
+    y = 58
+    c.text(x, y, "openRemoteTRX", font(18, True), C["mut"])
+    y += 52
+    for line in _wrap(c, title, font(32, True), w, 2):
+        c.text(x, y, line, font(32, True), color)
+        y += 42
+    y += 14
+    for text in lines:
+        for line in _wrap(c, text, font(21), w, 3):
+            if y > 380:
+                break
+            c.text(x, y, line, font(21), C["txt2"])
+            y += 30
+        y += 6
+    if progress is not None and progress[1] > 0:
+        done = max(0.0, min(1.0, progress[0] / progress[1]))
+        c.box(x, 392, x + w, 414, C["tile"], C["line"], 11)
+        if done > 0:
+            c.box(x, 392, x + max(22, int(w * done)), 414, color, None, 11)
+    stamp = time.strftime("%d/%m/%Y %H:%M", time.localtime(time.time() if now is None else now))
+    c.text(x + w, 448, stamp, font(16, mono=True), C["mut"], anchor="rm")
     return c.img
 
 
