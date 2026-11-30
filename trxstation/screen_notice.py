@@ -25,7 +25,8 @@ KINDS = ("update", "update_done", "update_failed", "poweroff", "reboot")
 # Montrés pendant que le tableau de bord tourne ; les messages d'arrêt ne servent qu'à l'image d'adieu (étape 432 :
 # après un redémarrage, « Station TRX et ordinateur arrêtés » revenait 10 min à la place de l'état)
 LIVE_KINDS = ("update", "update_done", "update_failed")
-MAX_AGE_S = {"update": 1800.0, "update_done": 90.0, "update_failed": 900.0, "poweroff": 600.0, "reboot": 600.0}
+# « Mise à jour terminée » : 10 s, le temps de le lire (90 s faisait croire à un écran en retard sur la page, étape 436)
+MAX_AGE_S = {"update": 1800.0, "update_done": 10.0, "update_failed": 900.0, "poweroff": 600.0, "reboot": 600.0}
 STEP_RE = re.compile(r"^\s*(\d+)\s*/\s*(\d+)\s+(.*)$")
 
 

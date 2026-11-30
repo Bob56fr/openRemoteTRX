@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-01"
+version = "0.326.0"
+type = "correctif"
+postes = ["*"]
+fr = "Écran d'état USB : « Mise à jour terminée » reste 10 s au lieu de 90 s, l'état de la station revient aussitôt après."
+en = "USB status screen: \"Mise à jour terminée\" stays 10 s instead of 90 s, the station state comes back right after."
+de = "USB-Statusbildschirm: „Mise à jour terminée“ bleibt 10 s statt 90 s, danach erscheint sofort wieder der Zustand der Station."
+es = "Pantalla de estado USB: «Mise à jour terminée» se queda 10 s en lugar de 90 s, el estado de la estación vuelve justo después."
+
+[[change]]
+date = "2026-12-01"
 version = "0.325.0"
 type = "correctif"
 postes = ["*"]

@@ -24,7 +24,7 @@ def test_notices_are_written_read_and_expire(tmp_path):
     assert sn.read(tmp_path, 1100.0)["text"] == "4/8 Logiciel"
     assert sn.read(tmp_path, 1000.0 + sn.MAX_AGE_S["update"] + 1) is None
     sn.write(tmp_path, "update_done", now=1000.0, version="0.321.0")
-    assert sn.read(tmp_path, 1050.0)["kind"] == "update_done" and sn.read(tmp_path, 1200.0) is None
+    assert sn.read(tmp_path, 1005.0)["kind"] == "update_done" and sn.read(tmp_path, 1015.0) is None
     assert sn.write(tmp_path, "inconnu") is False
     (tmp_path / sn.NOTICE_FILE).write_text("illisible", encoding="utf-8")
     assert sn.read(tmp_path) is None
