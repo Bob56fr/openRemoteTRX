@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.height
 import com.rfdiy.openremotetrx.core.RigHub
 import com.rfdiy.openremotetrx.core.StationAccount
 import com.rfdiy.openremotetrx.core.StationHttp
@@ -149,42 +151,45 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
 
     AlertDialog(
         onDismissRequest = { job?.cancel(); onDismiss() },
-        confirmButton = { TextButton(onClick = { job?.cancel(); onDismiss() }) { Text(Tr.t("common.close")) } },
-        title = { Text(Tr.t("wolviews.title")) },
+        confirmButton = { TextButton(onClick = { job?.cancel(); onDismiss() }) { Text(Tr.t("common.close"), fontSize = 17.sp) } },
+        // Textes en tailles fixes, plus grandes que le thème compact de l'application (retour de l'utilisateur du
+        // 2026-11-30 : « le popup est écrit très petit », décompte peu lisible)
+        title = { Text(Tr.t("wolviews.title"), fontSize = 22.sp, fontWeight = FontWeight.Bold) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(Tr.t(if (viaStation) "wolviews.intro_station" else "wolviews.intro_phone"),
-                     style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
-                if (!viaStation && !local) Text(Tr.t("wolviews.states_unreliable"), style = MaterialTheme.typography.bodySmall,
+                     fontSize = 15.sp, lineHeight = 20.sp, color = Page.TEXTE_2)
+                if (!viaStation && !local) Text(Tr.t("wolviews.states_unreliable"), fontSize = 15.sp, lineHeight = 20.sp,
                                                color = Page.ALERTE)
                 if (checking) {
                     val left = Wol.FIRST_PROBE_S - waitedS
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp, color = Page.MESURE)
                         Text(if (left > 0) Tr.t("wolviews.checking", "seconds" to left) else Tr.t("wolviews.checking_more"),
-                             style = MaterialTheme.typography.bodyMedium, color = Page.MESURE)
+                             fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = Page.MESURE)
                     }
                     LinearProgressIndicator(progress = { (waitedS.toFloat() / Wol.FIRST_PROBE_S).coerceAtMost(1f) },
-                                            modifier = Modifier.fillMaxWidth())
+                                            modifier = Modifier.fillMaxWidth().height(12.dp), color = Page.MESURE,
+                                            trackColor = Page.CADRE)
                 }
-                for (d in devices) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (d in devices) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val state = states[d.mac]
                     Text("●", color = when (state) { "on" -> Page.SUCCES; "off" -> Page.TX; else -> Page.TEXTE_2 },   // i18n-ok
-                         style = MaterialTheme.typography.titleMedium)
+                         fontSize = 30.sp)
                     Column(Modifier.weight(1f)) {
-                        Text(d.name, fontWeight = FontWeight.Bold)
+                        Text(d.name, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         Text(when (state) {
                                  "on" -> Tr.t("wolviews.state_on"); "off" -> Tr.t("wolviews.state_off")
                                  null -> Tr.t("wolviews.state_checking"); else -> Tr.t("wolviews.state_unknown")
-                             }, style = MaterialTheme.typography.bodySmall,
+                             }, fontSize = 16.sp,
                              color = if (state == "on") Page.SUCCES else Page.TEXTE_2)
                         val info = buildList {
                             if (d.station) add(Tr.t("wolviews.this_station"))
                             if (d.ip.isNotEmpty()) add(d.ip)
                             add(d.mac)
                         }.joinToString(" · ")
-                        Text(info, style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
-                        if (d.station && d.wifi == true) Text(Tr.t("wolviews.wifi_card"), style = MaterialTheme.typography.bodySmall, color = Page.ALERTE)
+                        Text(info, fontSize = 14.sp, color = Page.TEXTE_2)
+                        if (d.station && d.wifi == true) Text(Tr.t("wolviews.wifi_card"), fontSize = 14.sp, color = Page.ALERTE)
                     }
                     OutlinedButton(onClick = {
                         if (viaStation && !d.station) {
@@ -193,11 +198,11 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
                         } else {
                             wakeFromPhone(d)
                         }
-                    }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text(Tr.t("wolviews.wake")) }
+                    }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) { Text(Tr.t("wolviews.wake"), fontSize = 16.sp) }
                 }
                 val shown = if (askedStation) ui.rig.wolNotice else status
                 val bad = if (askedStation) ui.rig.wolNoticeBad else statusBad
-                if (shown.isNotEmpty()) Text(shown, style = MaterialTheme.typography.bodyMedium,
+                if (shown.isNotEmpty()) Text(shown, fontSize = 17.sp, lineHeight = 22.sp,
                                              color = if (bad) Page.ALERTE else Page.SUCCES)
             }
         },
