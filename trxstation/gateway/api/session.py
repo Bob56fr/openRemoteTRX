@@ -272,6 +272,8 @@ class ControlSession:
         store = self.rig_tot
         if store is None or self.listener or self.closed:
             return
+        if self.rig_settings is not None and self.rig_settings.handles("rig_tot"):
+            return                                       # TOT réglé par la station : ligne de la fenêtre des réglages
         snap = self.ctrl.snapshot()
         if snap.state != "RX" or self.link.state.ptt is not False or self.link.state.power == "off":
             return                                       # pas pendant une émission (locale comprise) ni poste éteint

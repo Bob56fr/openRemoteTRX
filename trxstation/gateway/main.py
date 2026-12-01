@@ -144,7 +144,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
             from .rig_settings import RigSettingsManager
             rig_settings = RigSettingsManager(
                 cfg.rig.model, cfg.rig_settings.mode, link, ctrl, cfg.supervisor.state_dir,
-                operators=lambda: sum(1 for p in manager.peers.values() if getattr(p, "role", "") != "listener"))
+                operators=lambda: sum(1 for p in manager.peers.values() if getattr(p, "role", "") != "listener"),
+                tuner_used=bool(getattr(cfg.rig, "tuner", False)))
             if rig_settings.available or rig_settings.pending_restore:
                 manager.rig_settings = rig_settings
                 ctrl.tx_precheck = rig_settings.tx_refusal          # refus « rig_mod_mic » (micro du poste)

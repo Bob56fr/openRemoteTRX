@@ -41,7 +41,7 @@ def test_menu_2_11_shows_the_settings_and_writes_the_explicit_choice(tmp_path, m
     con.rig_settings()
     text = "\n".join(out)
     assert "Choix actuel : 3 — régler automatiquement" in text             # défaut : automatique
-    assert "DATA MOD : MIC (pour le distant : USB)" in text and "écriture pas encore qualifiée" in text
+    assert "DATA MOD : MIC (pour le distant : USB)" in text and "la station peut le changer" in text   # qualifié
     assert "1 — Ne jamais toucher aux réglages du poste" in text
     assert "3 — Régler automatiquement le poste à chaque connexion d'un opérateur" in text
     assert cfgmod.load(path).rig_settings.mode == "ask"

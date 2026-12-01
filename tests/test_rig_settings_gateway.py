@@ -342,8 +342,8 @@ def test_unreadable_or_unconfirmed_source_never_refuses(tmp_path):
 
 def test_raw_writes_outside_the_proven_sheets_are_impossible():
     from trxstation.gateway.cat.client import RigctldClient
-    unproven = rigsettings.load(3094).by_id("ptt_start")          # écriture jamais prouvée (ni ici, ni dans la fiche)
-    write = rigsettings.load(3094).codec.write_command(0xB6, unproven, 1)
+    unproven = rigsettings.load(3085).by_id("tot")                # IC-705 : écriture jamais prouvée (ni ici, ni dans la fiche)
+    write = rigsettings.load(3085).codec.write_command(0xA4, unproven, 1)
     client = RigctldClient()
     for bad in (write, "w EX0101131;", "W \\0xFE\\0xFE\\0xB6\\0xE0\\0x1C\\0x00\\0x01\\0xFD 12"):
         with pytest.raises(ValueError):
@@ -369,3 +369,34 @@ def test_visitor_never_gets_the_settings_nor_the_command(tmp_path):
             seen["features"] = visitor.of_type("hello")[0]["features"]
     run(scenario)
     assert seen["messages"] == [] and seen["writes"] == [] and "rig_settings" not in seen["features"]
+
+
+def test_ic7300mk2_proven_settings_tuner_only_when_the_station_uses_it(tmp_path):
+    """Fiche 3094 qualifiée le 2026-12-01 : les 4 menus sont écrivables ; sans `[rig] tuner`, ceux du coupleur jamais."""
+    with_tuner = RigSettingsManager(3094, "auto", None, None, tmp_path, tuner_used=True)
+    without = RigSettingsManager(3094, "auto", None, None, tmp_path, tuner_used=False)
+    assert all(with_tuner.writable(s) for s in with_tuner.known.settings)
+    assert {s.id for s in without.known.settings if without.writable(s)} == {"data_mod", "tot"}
+    assert with_tuner.handles("rig_tot") and without.handles("rig_tot")
+    never = RigSettingsManager(3094, "never", None, None, tmp_path)
+    assert not never.handles("rig_tot") and not any(never.writable(s) for s in never.known.settings)
+
+
+def test_old_tot_window_is_not_sent_when_the_station_can_set_the_tot(tmp_path):
+    """Une seule fenêtre (cahier § 6) : TOT qualifié en écriture = ligne de la fenêtre des réglages du poste."""
+    from trxstation.rigsettings.tot import RigTotStore
+    seen = {}
+
+    async def scenario(fake):
+        fake.funcs["VOX"] = 0
+        fake.civ_menus[frame(b"\x00\x32")] = 0                      # TOT du poste sur OFF
+        async with station(fake) as st:
+            st.ctrl.config.rig.model, st.ctrl.config.rig.ptt_type = 3094, "RIG"
+            client = Client(st, "phone")
+            client.session.rig_tot = RigTotStore(tmp_path / "rig_tot.json")
+            client.session.rig_settings = RigSettingsManager(3094, "ask", st.link, st.ctrl, tmp_path)
+            st.clients.append(client)
+            await client.session._rig_tot_check(__import__("trxstation.errors.emit", fromlist=["render"]).render)
+            seen["notices"] = [m for m in client.messages if m.get("type") == "rig_notice"]
+    run(scenario)
+    assert seen["notices"] == []

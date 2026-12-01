@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-01"
+version = "0.332.0"
+type = "nouveaute"
+postes = ["3094"]
+fr = "IC-7300MK2 : à la connexion d'un opérateur, la station règle DATA MOD sur USB, le TOT sur 3 min et, avec le coupleur, [TUNER] Switch et PTT Start, puis remet le poste comme avant à la fin (menu 2.11)."
+en = "IC-7300MK2: when an operator connects, the station sets DATA MOD to USB, the TOT to 3 min and, with the tuner, [TUNER] Switch and PTT Start, then restores the rig at the end (menu 2.11)."
+de = "IC-7300MK2: Bei der Verbindung eines Operators stellt die Station DATA MOD auf USB, den TOT auf 3 min und, mit Tuner, [TUNER] Switch und PTT Start ein und stellt das Gerät am Ende wieder her (Menü 2.11)."
+es = "IC-7300MK2: al conectarse un operador, la estación pone DATA MOD en USB, el TOT en 3 min y, con acoplador, [TUNER] Switch y PTT Start, y deja el equipo como estaba al final (menú 2.11)."
+
+[[change]]
+date = "2026-12-01"
 version = "0.331.0"
 type = "nouveaute"
 postes = ["*"]

@@ -549,6 +549,14 @@
       },
       "essais": [
         {
+          "date": "2026-12-01",
+          "station": "0.331.0",
+          "hamlib": "5.0.0~git",
+          "systeme": "Debian 13",
+          "quoi": "Réglages de menu pour le distant (trx-qualif --menus) : DATA MOD, [TUNER] Switch, PTT Start et TOT lus, écrits et remis par la CAT, chacun confirmé à l'afficheur, sans émission ; la station peut désormais régler le poste pour le distant et le remettre comme avant ; micrologiciel Main CPU 1.02, Front CPU 1.01, DSP programs 1.01, DSP Data 1.00, FPGA 1.01",
+          "quoi_en": "Menu settings for remote use (trx-qualif --menus): DATA MOD, [TUNER] Switch, PTT Start and TOT read, written and restored over CAT, each confirmed on the display, without transmitting; the station can now set the rig up for remote use and restore it; firmware Main CPU 1.02, Front CPU 1.01, DSP programs 1.01, DSP Data 1.00, FPGA 1.01"
+        },
+        {
           "date": "2026-11-19",
           "station": "0.218.0",
           "hamlib": "4.7.2",

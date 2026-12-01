@@ -36,19 +36,22 @@ log = logging.getLogger(__name__)
 FILE_NAME = "reglages-poste.json"
 MODES = ("never", "ask", "auto")
 RETRY_S = 10.0                       # remise en état en attente : nouvel essai (poste revenu, émission finie)
+TUNER_ROLES = ("tuner_auto", "tuner_ptt_start")
 REASONS = {"startup": "démarrage de la station", "last_operator": "départ du dernier opérateur",
            "power_off": "extinction du poste", "station_stop": "arrêt de la station"}
 
 
 class RigSettingsManager:
     def __init__(self, model: int, mode: str, link, ctrl, state_dir: str | Path, *,
-                 operators: Callable[[], int] = lambda: 0, wall: Callable[[], float] = time.time):
+                 operators: Callable[[], int] = lambda: 0, wall: Callable[[], float] = time.time,
+                 tuner_used: bool = True):
         self.known = rigsettings.load(model)
         self.mode = mode if mode in MODES else "ask"
         self.link, self.ctrl = link, ctrl
         self.path = Path(state_dir) / FILE_NAME
         self.operators = operators          # nombre d'opérateurs connectés (visiteurs exclus)
         self.wall = wall
+        self.tuner_used = tuner_used        # `[rig] tuner` : sans coupleur utilisé, ses réglages ne sont jamais changés
         self.values: dict[str, int | None] = {}      # dernière lecture sûre par identifiant
         self.failed: set[str] = set()
         self.saved: dict[str, dict] = self._load()   # id -> {"origin": v, "written": v}
@@ -69,7 +72,12 @@ class RigSettingsManager:
 
     def writable(self, s: rigsettings.Setting) -> bool:
         return (self.mode != "never" and s.remote is not None and s.verified_read and s.verified_write
-                and self.known.codec.CAN_WRITE)
+                and self.known.codec.CAN_WRITE and (self.tuner_used or s.role not in TUNER_ROLES))
+
+    def handles(self, role: str) -> bool:
+        """La station sait régler elle-même un réglage de ce rôle (fenêtre ou bascule automatique) : l'ancien avis du
+        même sujet (fenêtre « TOT du poste désactivé ») n'a plus lieu d'être (une seule fenêtre, cahier § 6)."""
+        return any(self.writable(s) for s in self.known.all_of(role))
 
     def state_of(self, s: rigsettings.Setting) -> str:
         value = self.values.get(s.id)

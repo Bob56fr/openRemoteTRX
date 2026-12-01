@@ -22,8 +22,10 @@ calibration = [0.3650, 0.4000, 0.4310, 0.4670, 0.5060, 0.5450, 0.5880, 0.6310, 0
 
 # Réglages de menu utiles au distant (docs/bascule-distant-cahier-des-charges.md ; étape 438 : ex-spectrum/menus.py et
 # rigtot.py). Manuel CI-V relevé et LU sur le poste le 2026-11-19 (TOT : lot TP0 du 2026-11-20, coupure seule du poste
-# à 180,0 s). Aucune écriture tant que verified_write = false. Pas de menu Auto Power OFF sur ce poste (relevé de
-# l'utilisateur, 2026-12-01).
+# à 180,0 s). Pas de menu Auto Power OFF sur ce poste (relevé de l'utilisateur, 2026-12-01).
+# ÉCRITURE PROUVÉE le 2026-12-01 (trx-qualif --menus sur minix-bzh, station 0.331.0, Hamlib 5.0.0~git) : chaque menu
+# lu, écrit, remis, chacun confirmé à l'afficheur par l'utilisateur ; micrologiciel Main CPU 1.02, Front CPU 1.01,
+# DSP programs 1.01, DSP Data 1.00, FPGA 1.01.
 [remote_settings]
 dialect = "civ_menu"
 address = 0xB6                     # adresse CI-V d'usine
@@ -37,6 +39,8 @@ values = { 0 = ["MIC", "local_mic"], 1 = ["USB", "remote_ok"], 2 = ["ACC", "othe
 remote = 1
 modes = ["PKTUSB", "PKTLSB", "PKTFM", "PKTAM"]   # DATA MOD ne vaut qu'en mode données (DATA OFF MOD sinon)
 verified_read = true
+verified_write = true
+validated = "2026-12-01"
 
 [remote_settings.menus.tuner_switch]   # SET > Function > Tuner > [TUNER] Switch
 role = "tuner_auto"
@@ -45,6 +49,8 @@ label = "[TUNER] Switch"
 values = { 0 = ["Manual", "other"], 1 = ["Auto", "remote_ok"] }
 remote = 1
 verified_read = true
+verified_write = true
+validated = "2026-12-01"
 
 [remote_settings.menus.ptt_start]   # SET > Function > Tuner > PTT Start
 role = "tuner_ptt_start"
@@ -53,6 +59,8 @@ label = "PTT Start"
 values = { 0 = ["OFF", "other"], 1 = ["ON", "remote_ok"] }
 remote = 1
 verified_read = true
+verified_write = true
+validated = "2026-12-01"
 
 [remote_settings.menus.tot]   # SET > Function > Time-Out Timer (CI-V)
 role = "rig_tot"
@@ -63,7 +71,8 @@ minutes = { 0 = 0, 1 = 3, 2 = 5, 3 = 10, 4 = 20, 5 = 30 }
 remote = 1                         # 3 min : plus petite valeur au-dessus du plafond du TOT de la station (135 s)
 ptt_types = ["RIG"]                # le manuel : seulement pour une émission lancée par la CI-V ou TRANSMIT
 verified_read = true
-validated = "2026-11-20"
+verified_write = true
+validated = "2026-12-01"
 
 # Versions du micrologiciel relevées à chaque qualification (cahier bascule-distant § 11) : écran du poste, recopiées
 # par l'opérateur (aucune commande CI-V connue pour les lire sur ce poste).

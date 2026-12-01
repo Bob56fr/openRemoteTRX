@@ -42,7 +42,7 @@ def test_ic7300mk2_settings_are_those_read_on_the_rig():
     # MIC,USB laisse le micro du shack ouvert (relevé de l'utilisateur, 2026-12-01) : comme MIC
     assert [v for v, (_, cls) in mod.values.items() if cls == "local_mic"] == [0, 3, 4]
     assert known.by_role("auto_power_off") is None                       # pas de ce menu sur ce poste
-    assert not any(s.verified_write for s in known.settings)             # aucune écriture au lot 1
+    assert all(s.verified_write for s in known.settings)                 # écriture prouvée le 2026-12-01 (trx-qualif --menus)
 
 
 def test_second_port_reads_are_unchanged():
@@ -138,7 +138,8 @@ def test_civ_values_are_bcd_and_writes_only_for_proven_settings():
     assert civ_menu.parse_write(0xB6, s, ack) is True
     assert civ_menu.parse_write(0xB6, s, ack.replace("0xFB", "0xFA")) is False
     assert civ_menu.parse_write(0xB6, s, "") is None
-    assert not any(c.startswith("W ") and c.endswith(" 16") for c in allowed_commands())   # aucune écriture prouvée
+    writes = {c for c in allowed_commands() if c.startswith("W ") and c.endswith(" 16")}
+    assert len(writes) == 16 and all("0xB6" in c for c in writes)        # IC-7300MK2 seul, ses 4 menus prouvés
 
 
 def test_several_settings_of_one_role_need_distinct_modes():

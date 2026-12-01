@@ -113,7 +113,9 @@ def test_test_value_never_picks_the_rig_microphone_nor_off():
 def test_qualification_commands_are_a_separate_closed_list_never_used_by_the_gateway():
     q, gateway = rigsettings.qualification_commands(), rigsettings.allowed_commands()
     writes = {c for c in q if c.startswith("W ") and c.endswith(" 16")}
-    assert writes and not writes & gateway                                 # aucune écriture pour la passerelle
+    proven = {c for c in gateway if c.startswith("W ") and c.endswith(" 16")}
+    assert proven < writes                         # la passerelle : seulement les menus dont l'écriture est prouvée
+    assert not any("0xA4" in c for c in proven)                         # IC-705 : TOT pas encore qualifié
     assert all(c in q for c in gateway)
     assert not any(c.startswith("w ") and c[-2].isdigit() and len(c) > 12 for c in q)   # Yaesu : lecture seule
     for path in (ROOT / "trxstation" / "gateway").rglob("*.py"):
