@@ -119,7 +119,7 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 | `wol_probe` | aucun | OPÉRATEUR (station 0.319.0+, fonction `wol`, § 23) : la station sonde chaque équipement de la liste (ping, sinon connexion TCP) ; réponse `states` = {MAC: `on` / `off` / `unknown`}, la station toujours `on`, résultat gardé 3 s ; n'agit jamais sur le poste |
 | `host_shutdown` | `confirm` = `true` (exigé) | ADMINISTRATEUR (station 0.319.0+, fonction `host_shutdown`, § 23) : arrêt du PC de la station ; refus `host_not_admin`, `host_wol_unknown` / `host_wol_wifi` / `host_wol_unarmed` (la station ne pourrait pas être rallumée), `tx_active`, `host_rig_on` (TRX allumé sans extinction à distance), refus de `power_off`, `host_request_failed` (ORT-8035) ; réponse `rig` = `off`, `absent` ou `switched_off` (éteint d'abord par la station) ; puis `bye host_poweroff` à tous les terminaux et alerte ORT-8034 ; ne fait que couper |
 | `rig_settings_apply` | `ids` : 1 à 16 identifiants reçus dans `rig_settings` (aucune valeur) | OPÉRATEUR (station 0.328.0+, fonction `rig_settings`, § 24) : la station règle ces réglages de menu du poste pour le distant (valeur de la fiche du poste), puis les remet comme avant à la fin ; réponse `switched`, `failed` (identifiants) ; refus `rig_settings_unavailable`, `rig_settings_never` (station réglée sur « jamais »), `rig_settings_nothing` (aucun réglage modifiable par la station), `rig_settings_file`, `tx_active`, `rig_off`, `cat_error` ; jamais pendant une émission |
-| `scan_start` | `source` (`memories` par défaut, ou `range`), `favorites_only`, `step_hz` (500 à 100 000, plage avec un pas), `dwell_ms` (100 à 5 000), `hang_s` (0 à 60), `resume` (`resume` ou `stop`) | OPÉRATEUR (station 0.333.0+, fonction `scan`, § 25) : scan RÉCEPTION SEULE piloté par la station dans la plage de la fréquence du poste ; réponse `scan` = plan (plage, canaux, avertissement `sideband`) ; refus `scan_unavailable`, `scan_busy`, `scan_tx`, `scan_local`, `scan_range`, `scan_step`, `scan_too_many`, `scan_no_channels`, `scan_file`, `scan_tuner`, `rig_off`, `cat_down` |
+| `scan_start` | `source` (`memories` par défaut, ou `range`), `favorites_only`, `step_hz` (500 à 100 000, plage avec un pas), `dwell_ms` (100 à 5 000), `hang_s` (0 à 60), `resume` (`resume` ou `stop`), `spectrum` (vrai = scan guidé par le waterfall, avec `source` = `range`, station 0.334.0+, fonction `scan_spectrum`) | OPÉRATEUR (station 0.333.0+, fonction `scan`, § 25) : scan RÉCEPTION SEULE piloté par la station dans la plage de la fréquence du poste ; réponse `scan` = plan (plage, canaux, avertissement `sideband`) ; refus `scan_unavailable`, `scan_spectrum`, `scan_busy`, `scan_tx`, `scan_local`, `scan_range`, `scan_step`, `scan_too_many`, `scan_no_channels`, `scan_file`, `scan_tuner`, `rig_off`, `cat_down` |
 | `scan_stop` | — | OPÉRATEUR : arrête le scan ; la réponse arrive APRÈS la remise en état (coupleur, CAG relus) |
 | `scan_skip` | — | OPÉRATEUR : canal suivant (pendant l'écoute d'un signal) |
 | `scan_return` | — | OPÉRATEUR, scan arrêté : retour à la fréquence et au mode du lancement ; réponse `home` ; refus `scan_busy`, `scan_no_home` |
@@ -597,10 +597,15 @@ mais aucune commande. RÉCEPTION SEULE : la station ne prend jamais l'émission 
 - Plage : la plus petite plage d'usage (bandes amateur, CB, plages de l'utilisateur) qui contient la fréquence du poste,
   coupée au segment de relais du poste (fiche technique, `[scan] segments_khz`) : jamais de changement de bande.
 - Message `scan` (à tous, à chaque changement) : `active`, `owner` (identifiant de l'opérateur), `phase` (`preparing`,
-  `searching`, `listening`, `pause`, `stopped`), `index` / `total`, `hz`, `name` (mémoire), `range` {name, low_hz,
+  `searching`, `listening`, `pause`, `watching`, `stopped`), `index` / `total`, `hz`, `name` (mémoire), `range` {name, low_hz,
   high_hz}, `source`, `step_hz`, `sideband` (`LSB` / `USB` attendue quand le mode BLU n'est pas celui d'usage, sinon
   `null`), `dwell_ms`, `hang_s`, `resume`, `reason` (fin : `user`, `stop`, `ptt`, `qsy`, `owner_left`, `local`, `rig`,
   `cut`, `tx`, `found`, `error`, `station_stop`, ou un motif de refus) et `differences` (réglages pas remis).
+- Scan GUIDÉ PAR LE WATERFALL (station 0.334.0+, fonction `scan_spectrum`, `scan_start` `spectrum` = vrai) : la station
+  met le spectre du poste en mode FIXE sur la plage (remis à l'arrêt) et ne visite que les stations qu'il y repère ;
+  phase `watching` = bande silencieuse, aucun QSY ; champs `spectrum` (vrai tant que le waterfall guide le scan, faux
+  s'il ne répond plus : retour au pas) et `candidates` (stations repérées au dernier passage). Outil de DÉTECTION, pas
+  un affichage pour l'opérateur.
 - Silence pendant la recherche : fait par le CLIENT (son coupé tant que `phase` = `searching`), bandeau toujours visible.
 - Pendant le scan, la station coupe le coupleur et passe le CAG en FAST ; valeurs d'origine écrites sur son disque
   AVANT d'écrire, remises et relues à tout arrêt (et au démarrage après un plantage).

@@ -429,6 +429,8 @@ class ControlSession:
                    "wol": self.wol is not None and not self.listener,
                    "rig_settings": self.rig_settings is not None and not self.listener,
                    "scan": self.scan is not None and not self.listener,
+                   "scan_spectrum": (self.scan is not None and not self.listener
+                                     and self.scan.spectrum_available()),
                    "host_shutdown": (self.host_shutdown is not None and not self.listener
                                      and self.host_shutdown.is_admin(self.client_id))}
         return [*BASE_FEATURES, *(name for name, on in offered.items() if on)]

@@ -824,5 +824,9 @@
   "scan.reason_found": "signal found",
   "scan.reason_error": "station error",
   "scan.reason_station_stop": "station stopped",
-  "scan.reason_other": "{reason}"
+  "scan.reason_other": "{reason}",
+  "scan.phase_watching": "quiet band, watching the waterfall",
+  "scan.guided": "waterfall: {n} station(s)",
+  "scan.spectrum": "Guided by the rig waterfall",
+  "scan.spectrum_hint": "The station only visits the stations the rig waterfall finds: on a quiet band, no frequency change at all. The waterfall is set back as before when the scan stops."
 }

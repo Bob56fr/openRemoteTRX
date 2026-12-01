@@ -824,5 +824,9 @@
   "scan.reason_found": "Signal gefunden",
   "scan.reason_error": "Fehler der Station",
   "scan.reason_station_stop": "Station beendet",
-  "scan.reason_other": "{reason}"
+  "scan.reason_other": "{reason}",
+  "scan.phase_watching": "ruhiges Band, Wasserfall wird beobachtet",
+  "scan.guided": "Wasserfall: {n} Station(en)",
+  "scan.spectrum": "Vom Wasserfall des Funkgeräts geführt",
+  "scan.spectrum_hint": "Die Station besucht nur die Stationen, die der Wasserfall des Funkgeräts findet: auf einem ruhigen Band keinerlei Frequenzwechsel. Der Wasserfall wird beim Beenden wie vorher eingestellt."
 }

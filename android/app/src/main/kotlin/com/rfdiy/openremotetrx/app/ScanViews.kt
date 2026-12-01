@@ -78,17 +78,19 @@ internal fun loadScanChoice(prefs: SharedPreferences) = ScanChoice(
     hangS = prefs.getFloat(PREF + "hang", 5f).toDouble().takeIf { it in Scan.HANGS } ?: 5.0,
     resume = prefs.getString(PREF + "resume", "resume") ?: "resume",           // i18n-ok
     silence = prefs.getBoolean(PREF + "silence", true),
+    spectrum = prefs.getBoolean(PREF + "spectrum", true),
 )
 
 private fun saveScanChoice(prefs: SharedPreferences, c: ScanChoice) {
     prefs.edit().putString(PREF + "source", c.source).putBoolean(PREF + "favorites", c.favoritesOnly)
         .putInt(PREF + "step", c.stepHz).putInt(PREF + "dwell", c.dwellMs).putFloat(PREF + "hang", c.hangS.toFloat())
-        .putString(PREF + "resume", c.resume).putBoolean(PREF + "silence", c.silence).apply()
+        .putString(PREF + "resume", c.resume).putBoolean(PREF + "silence", c.silence)
+        .putBoolean(PREF + "spectrum", c.spectrum).apply()
 }
 
 /** Fenêtre « Scan de fréquences » : ce qu'il faut balayer, pas, écoute, attente, reprise ; derniers choix gardés. */
 @Composable
-internal fun ScanDialog(prefs: SharedPreferences, onClose: () -> Unit) {
+internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = false, onClose: () -> Unit) {
     var c by remember { mutableStateOf(loadScanChoice(prefs)) }
     AlertDialog(
         onDismissRequest = onClose,
@@ -105,6 +107,13 @@ internal fun ScanDialog(prefs: SharedPreferences, onClose: () -> Unit) {
                     Checkbox(c.favoritesOnly, { c = c.copy(favoritesOnly = it) })
                     Text(Tr.t("scan.favorites"))
                 } else {
+                    if (spectrumOffered) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(c.spectrum, { c = c.copy(spectrum = it) })
+                            Text(Tr.t("scan.spectrum"))
+                        }
+                        Text(Tr.t("scan.spectrum_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                    }
                     Text(Tr.t("scan.step", "step" to if (c.stepHz == 0) "auto" else (c.stepHz / 1000.0).toString()))   // i18n-ok
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (s in Scan.STEPS) FilterChip(c.stepHz == s, { c = c.copy(stepHz = s) },

@@ -291,5 +291,6 @@
   "refus.scan_file": "Die Station konnte die ursprünglichen Einstellungen nicht speichern: Suchlauf nicht gestartet.",
   "refus.scan_tuner": "Tuner des Transceivers nach dem Suchlauf nicht wieder eingeschaltet: schalten Sie ihn am Transceiver ein, bevor Sie senden.",
   "refus.scan_stopped": "Suchlauf beendet: drücken Sie erneut, um zu senden.",
-  "refus.scan_no_home": "Keine Startfrequenz zum Zurückkehren."
+  "refus.scan_no_home": "Keine Startfrequenz zum Zurückkehren.",
+  "refus.scan_spectrum": "Spektrum des Funkgeräts nicht verfügbar, um den Suchlauf zu führen: starten Sie den Suchlauf mit Schrittweite."
 }

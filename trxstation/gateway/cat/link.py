@@ -516,6 +516,12 @@ class CatLink:
         await self.client.set_power_exact(value)
         self._update(levels={**self._state.levels, "RFPOWER": round(value, 3)})
 
+    async def set_scope_level(self, name: str, value: int) -> None:
+        """Spectre du poste (station seulement, scan guidé par le waterfall) : voir client.SCOPE_LEVELS."""
+        self._check_known("l", name)
+        self._stamp("l:" + name)
+        await self.client.set_scope_level(name, value)
+
     async def set_level(self, name: str, value) -> None:
         """Voir WRITABLE_LEVELS. Plage déclarée par le poste (« Set level ») vérifiée en plus des bornes larges."""
         self._check_known("l", name)

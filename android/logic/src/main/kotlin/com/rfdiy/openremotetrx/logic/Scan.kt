@@ -31,10 +31,12 @@ data class ScanChoice(
     val hangS: Double = 5.0,
     val resume: String = "resume",
     val silence: Boolean = true,
+    /** Guidé par le waterfall du poste (toute la bande seulement, si la station l'annonce). */
+    val spectrum: Boolean = true,
 )
 
 object Scan {
-    val PHASES = setOf("preparing", "searching", "listening", "pause", "stopped")
+    val PHASES = setOf("preparing", "searching", "listening", "pause", "watching", "stopped")
     val REASONS = setOf("user", "stop", "ptt", "qsy", "owner_left", "local", "rig", "cut", "tx", "found", "error",
                         "station_stop")
     /** Pas proposés (Hz) ; 0 = celui de la station. */
@@ -64,9 +66,10 @@ object Scan {
             return ScanView(false, mine, "stopped", "", false, "", ended, false)
         }
         val owner = msg.owner
-        val banner = if (mine || owner == null)
+        val guided = if (msg.spectrum) " · " + Tr.t("scan.guided", "n" to (msg.candidates ?: 0).toString()) else ""
+        val banner = (if (mine || owner == null)
             Tr.t("scan.banner", "range" to range, "freq" to freq, "phase" to Tr.t("scan.phase_$phase"))
-        else Tr.t("scan.banner_other", "owner" to owner.take(24), "range" to range, "freq" to freq)
+        else Tr.t("scan.banner_other", "owner" to owner.take(24), "range" to range, "freq" to freq)) + guided
         val sideband = msg.sideband?.takeIf { it == "LSB" || it == "USB" }?.let {
             Tr.t("scan.sideband", "sideband" to it, "mode" to (if (it == "LSB") "USB" else "LSB"))
         }.orEmpty()

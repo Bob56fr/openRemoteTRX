@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-01",
+   "version": "0.334.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Scan guidé par le waterfall du poste (postes au spectre réglable, IC-7300MK2) : seules les stations repérées sont visitées ; sur une bande calme, aucun changement de fréquence. Waterfall remis à l'arrêt.",
+   "en": "Scan guided by the rig waterfall (rigs with an adjustable spectrum, IC-7300MK2): only the stations found are visited; on a quiet band, no frequency change. Waterfall set back when stopping.",
+   "de": "Vom Wasserfall des Geräts geführter Suchlauf (Geräte mit einstellbarem Spektrum, IC-7300MK2): nur gefundene Stationen werden besucht; auf ruhigem Band kein Frequenzwechsel. Wasserfall beim Beenden wiederhergestellt.",
+   "es": "Exploración guiada por la cascada del equipo (equipos con espectro ajustable, IC-7300MK2): solo se visitan las estaciones encontradas; en banda tranquila, ningún cambio de frecuencia. Cascada restablecida al detener."
+  },
+  {
+   "date": "2026-12-01",
    "version": "0.333.0",
    "type": "nouveaute",
    "postes": [

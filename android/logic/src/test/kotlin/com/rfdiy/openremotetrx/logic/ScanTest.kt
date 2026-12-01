@@ -95,6 +95,27 @@ class ScanTest {
     }
 
     @Test
+    fun `scan guide par le waterfall - veille sans QSY, case seulement si la station l'annonce`() {
+        val watching = run {
+            val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "tests/protocol").isDirectory }
+            Json.parseToJsonElement(File(root, "tests/protocol/messages.json").readText()).jsonObject["scan_watching"].toString()
+        }
+        val (s, link) = session(features = "\"ptt\",\"scan\",\"scan_spectrum\"")
+        assertTrue(s.snapshot.scanSpectrumOffered)
+        s.onMessage(1, watching)
+        val view = assertNotNull(s.snapshot.scan)
+        assertEquals("watching", view.phase)
+        assertFalse(view.mute)                                          // veille : le son n'est pas coupé
+        assertTrue(view.banner.contains("bande calme") && view.banner.contains("waterfall : 0 station"))
+        s.scanStart(2, ScanChoice(source = "range", spectrum = true))
+        assertTrue(link.sent.last { it.contains("scan_start") }.contains("\"spectrum\":true"))
+        val (old, oldLink) = session()                                  // station sans scan guidé
+        assertFalse(old.snapshot.scanSpectrumOffered)
+        old.scanStart(1, ScanChoice(source = "range", spectrum = true))
+        assertFalse(oldLink.sent.last { it.contains("scan_start") }.contains("spectrum"))
+    }
+
+    @Test
     fun `sans la fonction ou visiteur - aucune commande, oubli a la deconnexion`() {
         val (old, link) = session(features = "\"ptt\"")
         old.scanStart(1, ScanChoice())

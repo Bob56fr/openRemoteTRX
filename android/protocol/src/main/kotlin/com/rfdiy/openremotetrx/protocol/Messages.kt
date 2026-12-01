@@ -515,6 +515,8 @@ data class ScanMessage(
     @SerialName("step_hz") val stepHz: Int? = null, val sideband: String? = null,
     @SerialName("dwell_ms") val dwellMs: Int? = null, @SerialName("hang_s") val hangS: Double? = null,
     val resume: String = "",
+    /** Scan guidé par le waterfall du poste (fonction « scan_spectrum ») ; stations repérées au dernier passage. */
+    val spectrum: Boolean = false, val candidates: Int? = null,
 ) : ServerMessage
 
 /** Réglages de menu du poste pour le distant (opérateurs) : `mode` de la station (auto, ask, never), réglages,

@@ -137,6 +137,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "rig_settings",              # réglages de menu du poste pour le distant (0.328.0+, message rig_settings)
                      "wol",                       # liste Wake-on-LAN (hello.wol, wol_devices) et wol_wake (0.318.0+, opérateurs)
                      "scan",                      # scan de fréquences piloté par la station (0.333.0+, message scan)
+                     "scan_spectrum",             # scan guidé par le waterfall du poste (0.334.0+, scan_start spectrum)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
                    "join", "leave", "delete", "exclude", "role", "share", "rename", "qsy_mark", "qsy_back")
@@ -468,7 +469,8 @@ def parse_command(raw: str | bytes) -> Command:
             raise ProtocolError("invalid_params", "ids : 1 à 16 identifiants de réglage (message rig_settings)")
         params["ids"] = list(ids)
     elif name == "scan_start":
-        extra = set(data) - {"cmd", "id", "source", "favorites_only", "step_hz", "dwell_ms", "hang_s", "resume"}
+        extra = set(data) - {"cmd", "id", "source", "favorites_only", "step_hz", "dwell_ms", "hang_s", "resume",
+                             "spectrum"}
         source = data.get("source", "memories")
         if extra or source not in ("memories", "range"):
             raise ProtocolError("invalid_params", "source : memories ou range ; champs : favorites_only, step_hz, "
@@ -490,6 +492,10 @@ def parse_command(raw: str | bytes) -> Command:
         if resume not in ("resume", "stop"):
             raise ProtocolError("invalid_params", "resume : resume (reprendre) ou stop (rester sur la voix)")
         params["resume"] = resume
+        spectrum = data.get("spectrum", False)
+        if not isinstance(spectrum, bool):
+            raise ProtocolError("invalid_params", "spectrum doit valoir true ou false (scan guidé par le waterfall)")
+        params["spectrum"] = spectrum
     elif name in ("scan_stop", "scan_skip", "scan_return"):
         if set(data) - {"cmd", "id"}:
             raise ProtocolError("invalid_params", f"{name} ne prend aucun paramètre")

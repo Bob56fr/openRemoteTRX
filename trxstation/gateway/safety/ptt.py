@@ -538,6 +538,12 @@ class PttController:
             self._require_rx_for_tuning()
             await self.link.set_level(name, value)
 
+    async def set_scope_level(self, name: str, value: int) -> None:
+        """Spectre du poste réglé par la STATION (scan guidé par le waterfall) : même verrou et même refus hors RX."""
+        async with self._tx_lock:
+            self._require_rx_for_tuning()
+            await self.link.set_scope_level(name, value)
+
     async def set_power_exact(self, value: float) -> None:
         """Puissance quelconque (0 à 1) réglée par la STATION (mesure de TOS) : même verrou et même refus hors RX confirmé."""
         async with self._tx_lock:

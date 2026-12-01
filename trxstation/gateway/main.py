@@ -156,7 +156,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 rig_settings = None
         if manager is not None:                     # scan de fréquences (docs/scan-cahier-des-charges.md), réception seule
             from ..scan.runner import ScanRunner
-            manager.scan = scan = ScanRunner(ctrl, cfg, manager.memories, cfg.supervisor.state_dir)
+            manager.scan = scan = ScanRunner(ctrl, cfg, manager.memories, cfg.supervisor.state_dir,
+                                             spectrum=spectrum)     # balayages du poste : scan guidé
             previous_check = ctrl.tx_precheck
 
             async def tx_check(mode, _previous=previous_check, _scan=scan):

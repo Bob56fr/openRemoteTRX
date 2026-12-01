@@ -824,5 +824,9 @@
   "scan.reason_found": "señal encontrada",
   "scan.reason_error": "error de la estación",
   "scan.reason_station_stop": "estación detenida",
-  "scan.reason_other": "{reason}"
+  "scan.reason_other": "{reason}",
+  "scan.phase_watching": "banda tranquila, vigilando la cascada",
+  "scan.guided": "cascada: {n} estación(es)",
+  "scan.spectrum": "Guiado por la cascada del equipo",
+  "scan.spectrum_hint": "La estación solo visita las estaciones que encuentra la cascada del equipo: en una banda tranquila, ningún cambio de frecuencia. La cascada vuelve a como estaba al detener la exploración."
 }

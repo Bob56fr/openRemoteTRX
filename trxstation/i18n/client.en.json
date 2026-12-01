@@ -291,5 +291,6 @@
   "refus.scan_file": "The station could not save the original settings: scan not started.",
   "refus.scan_tuner": "Rig tuner not switched back on after the scan: switch it on at the rig before transmitting.",
   "refus.scan_stopped": "Scan stopped: press again to transmit.",
-  "refus.scan_no_home": "No starting frequency to go back to."
+  "refus.scan_no_home": "No starting frequency to go back to.",
+  "refus.scan_spectrum": "Rig spectrum not available to guide the scan: start the scan with a step."
 }

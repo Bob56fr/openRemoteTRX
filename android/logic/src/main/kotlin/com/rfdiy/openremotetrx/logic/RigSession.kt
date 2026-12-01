@@ -140,6 +140,8 @@ data class RigState(
      *  connexion ; `scanOffered` = bouton SCAN permis (opérateur) ; dernier refus de lancement. */
     val scan: ScanView? = null,
     val scanOffered: Boolean = false,
+    /** Scan guidé par le waterfall du poste proposé par la station (fonction « scan_spectrum », 0.334.0+). */
+    val scanSpectrumOffered: Boolean = false,
     val scanNotice: String = "",
     /** Allumage et extinction du poste (fonction « power », lot P3) : fenêtre « Allumage du TRX » (null = rien à
      *  montrer), bandeau « POSTE ÉTEINT » (null = poste allumé ou inconnu), choix de STOP maintenu 3 s, dernier refus
@@ -761,6 +763,7 @@ class RigSession(
             stepHz = choice.stepHz.takeIf { it > 0 && choice.source == "range" },   // i18n-ok
             dwellMs = choice.dwellMs.takeIf { it != 200 },
             hangS = choice.hangS, resume = if (choice.resume == "stop") "stop" else "resume",   // i18n-ok
+            spectrum = choice.spectrum && choice.source == "range" && hello?.offers("scan_spectrum") == true,   // i18n-ok
         ))
         publish(now)
     }
@@ -1991,6 +1994,7 @@ class RigSession(
             rigSettingsStatus = if (connected && !listener) rigSettings?.statusText.orEmpty() else "",
             scan = if (connected) Scan.view(scanMsg, hello?.clientId, scanSilence) else null,
             scanOffered = connected && scanOffered && !listener,
+            scanSpectrumOffered = connected && scanOffered && !listener && hello?.offers("scan_spectrum") == true,   // i18n-ok
             scanNotice = scanNotice,
             powerDialog = if (listener) null else Power.dialog(powerRun),
             powerBanner = if (connected) Power.banner(state?.rig?.power, hello, powerRun?.status == "running") else null,

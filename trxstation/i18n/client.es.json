@@ -291,5 +291,6 @@
   "refus.scan_file": "La estación no ha podido guardar los ajustes de origen: exploración no iniciada.",
   "refus.scan_tuner": "Acoplador del equipo no vuelto a poner en marcha tras la exploración: ponlo en marcha en el equipo antes de emitir.",
   "refus.scan_stopped": "Exploración detenida: pulsa de nuevo para emitir.",
-  "refus.scan_no_home": "Ninguna frecuencia de partida a la que volver."
+  "refus.scan_no_home": "Ninguna frecuencia de partida a la que volver.",
+  "refus.scan_spectrum": "Espectro del equipo no disponible para guiar la exploración: inicia la exploración con un paso."
 }

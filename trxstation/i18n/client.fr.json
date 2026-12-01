@@ -291,5 +291,6 @@
   "refus.scan_file": "La station n'a pas pu enregistrer les réglages d'origine : scan non lancé.",
   "refus.scan_tuner": "Coupleur du poste pas remis en marche après le scan : remettez-le au poste avant d'émettre.",
   "refus.scan_stopped": "Scan arrêté : appuyez de nouveau pour émettre.",
-  "refus.scan_no_home": "Aucune fréquence de départ à retrouver."
+  "refus.scan_no_home": "Aucune fréquence de départ à retrouver.",
+  "refus.scan_spectrum": "Spectre du poste indisponible pour guider le scan : lancez le scan avec un pas."
 }

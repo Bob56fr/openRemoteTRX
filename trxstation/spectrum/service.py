@@ -102,6 +102,10 @@ class SpectrumService:
         """Appelé dans la boucle asyncio de la passerelle à chaque balayage (jamais dans le fil de lecture)."""
         self._listeners.append(callback)
 
+    def remove_listener(self, callback: Callable[[Sweep], None]) -> None:
+        if callback in self._listeners:
+            self._listeners.remove(callback)
+
     def capability(self) -> dict | None:
         """Annoncé dans « hello » : None si le spectre n'est pas configuré."""
         if not self.active:

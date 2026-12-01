@@ -28,6 +28,10 @@ POWER_STEPS = (0.05, 0.10, 0.25, 0.50, 0.80, 1.00)         # RFPOWER : fraction 
 INT_LEVELS = {"AGC": (0, 6), "PREAMP": (0, 30), "ATT": (0, 60)}   # AGC : 0 OFF … 6 AUTO ; PREAMP et ATT en dB (0 = arrêt)
 # Niveaux décimaux : bornes LARGES (toutes versions de Hamlib) ; la passerelle resserre avec la plage déclarée par le poste.
 FLOAT_LEVELS = {"SQL": (0.0, 1.0), "NR": (0.0, 1.0), "NB": (0.0, 10.0)}
+# Spectre du poste réglé par la STATION seulement (scan guidé par le waterfall, docs/scan-cahier-des-charges.md § 8) :
+# jamais une commande d'un client ; mode 1 CENTER / 2 FIXED de Hamlib, bornes du mode fixe en Hz
+SCOPE_LEVELS = {"SPECTRUM_MODE": (1, 2), "SPECTRUM_EDGE_LOW": (1, 10_000_000_000),
+                "SPECTRUM_EDGE_HIGH": (1, 10_000_000_000)}
 _HEADER_RE = re.compile(r"^(get|set)_[a-z_]+:")        # écho de la commande : « get_level: STRENGTH »
 
 VFO_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,11}")
@@ -382,6 +386,15 @@ class RigctldClient:
                 raise ValueError(f"valeur invalide ({low:g} à {high:g} attendu) : {value!r}")
             text = f"{float(value):.3f}"
         await self._command(f"L {name} {text}")
+
+    async def set_scope_level(self, name: str, value: int) -> None:
+        """Mode et bornes du spectre du poste (liste FERMÉE SCOPE_LEVELS, station seulement : scan guidé par le waterfall)."""
+        bounds = SCOPE_LEVELS.get(name)
+        if bounds is None:
+            raise ValueError(f"réglage du spectre non modifiable : {name!r}")
+        if isinstance(value, bool) or not isinstance(value, int) or not bounds[0] <= value <= bounds[1]:
+            raise ValueError(f"valeur invalide pour {name} : {value!r}")
+        await self._command(f"L {name} {value}")
 
     async def set_offset(self, which: str, hz: int) -> None:
         """Décalage RIT (« J ») ou XIT / ΔTX (« Z ») en Hz, entier borné : jamais d'autre valeur vers rigctld."""

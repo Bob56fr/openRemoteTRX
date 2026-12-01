@@ -117,7 +117,7 @@ internal fun RigScope.MemoriesTab(mini: Boolean = true) {
                 FriendsPanel(rig, canSet, compact = false, prefs = prefs)
             // Mémoires partagées de la station
             var scanDialog by remember { mutableStateOf(false) }
-            if (scanDialog) ScanDialog(prefs) { scanDialog = false }
+            if (scanDialog) ScanDialog(prefs, rig.scanSpectrumOffered) { scanDialog = false }
             if (hello?.offers("memories") == true || rig.memories.isNotEmpty()) Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(Tr.t("memoriestab.memories"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))

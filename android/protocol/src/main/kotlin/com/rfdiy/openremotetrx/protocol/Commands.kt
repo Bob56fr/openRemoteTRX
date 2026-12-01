@@ -318,6 +318,7 @@ sealed class Command(val name: String) {
     data class ScanStart(
         val source: String = "memories", val favoritesOnly: Boolean = false, val stepHz: Int? = null,
         val dwellMs: Int? = null, val hangS: Double = 5.0, val resume: String = "resume",
+        val spectrum: Boolean = false,
     ) : Command("scan_start") {
         override fun JsonObjectBuilder.params() {
             put("source", source)
@@ -326,6 +327,7 @@ sealed class Command(val name: String) {
             dwellMs?.let { put("dwell_ms", it) }
             if (hangS != 5.0) put("hang_s", hangS)
             if (resume != "resume") put("resume", resume)
+            if (spectrum) put("spectrum", true)
         }
     }
     data object ScanStop : Command("scan_stop")

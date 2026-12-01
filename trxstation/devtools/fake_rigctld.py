@@ -204,7 +204,7 @@ class FakeRigctld:
             if key == "L" and len(args) == 2:
                 if args[0] not in self.writable_levels:
                     return "RPRT -11\n"
-                self.levels[args[0]] = int(args[1]) if args[0] in ("AGC", "PREAMP", "ATT") else float(args[1])
+                self.levels[args[0]] = int(args[1]) if args[0] in ("AGC", "PREAMP", "ATT") or args[0].startswith("SPECTRUM_") else float(args[1])
                 return f"set_level: {args[0]} {args[1]}\nRPRT 0\n"
             if key == "s":
                 vfo = "VFOB" if self.split else "currVFO"
