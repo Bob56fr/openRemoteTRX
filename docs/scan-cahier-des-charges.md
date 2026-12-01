@@ -65,6 +65,10 @@ reste donc dans UNE plage où rien ne commute, et le coupleur est coupé pendant
 - F dans aucune plage, ou plage de moins de 2 canaux : refus expliqué (`scan_range`).
 - **Mémoires** : seulement celles dont la fréquence est dans la plage ; leur mode est appliqué (mémoires rangées par
   mode pour changer de mode le moins souvent possible).
+- **Bande latérale** (remarque de l'utilisateur, SC0 fait en USB sur 40 m) : la BLU d'usage est LSB sous 10 MHz (sauf 60 m)
+  et USB au-dessus ; une voix écoutée sur la mauvaise bande est inversée et le détecteur de voix la jugerait mal. Le scan
+  garde le mode du poste mais l'AVERTIT au lancement si la bande latérale n'est pas celle d'usage (table de données, rien
+  de changé d'office). Les mesures de SC0 (temps, CAG, squelch) n'en dépendent pas : le S-mètre mesure l'énergie reçue.
 - **Plage avec un pas** : mode du poste au lancement, départ à F vers le haut, retour au bas de la plage en fin ;
   pas proposé selon la plage (5 kHz CB, 1 kHz amateur), choix 0,5 / 1 / 2,5 / 5 / 10 / 12,5 / 25 kHz.
 - **Fréquences exclues** (réglage de la station, défauts fournis) : fenêtres FT8 / FT4 / balises (± 3 kHz), pour ne
