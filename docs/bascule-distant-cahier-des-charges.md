@@ -267,7 +267,8 @@ session (laissé), deux opérateurs (une seule bascule, remise au départ du der
 2. Station : dialecte `ascii_ex` en lecture (FTDX10), bascule, fichier, remise en état, refus `rig_mod_mic`, protocole,
    tests de panne. FAIT (étape 439, station 0.328.0 ; § 16).
 3. Page : fenêtre, ligne d'état. FAIT (étape 440, station 0.329.0 ; § 17).
-4. Application : fenêtre, mode conduite.
+4. Application : fenêtre, mode conduite. FAIT (étape 441, application 0.100.0 : même vue que la page, fenêtre dans
+   l'écran normal seulement, donc en attente pendant le mode conduite ; Android Auto n'affiche rien).
 5. TRX Console 2.11, trx-monitor, tableau de bord, notice station.toml, guide de l'opérateur (4 langues).
 6. Qualification : essai des menus (§ 10) et micrologiciels (§ 11) ; IC-7300MK2 qualifié AVANT d'activer
    `verified_write`.

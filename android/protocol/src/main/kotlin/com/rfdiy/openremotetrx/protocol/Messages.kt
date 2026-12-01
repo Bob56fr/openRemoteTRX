@@ -490,6 +490,19 @@ data class CwMessage(val type: String, val raw: JsonObject) : ServerMessage
 /** Liste Wake-on-LAN changée sur la station (menu 8.6) : REMPLACE la liste reçue dans `hello.wol` (étape 428). */
 data class WolDevices(val devices: List<WolDevice>) : ServerMessage
 
+/** Un réglage de menu du poste (message `rig_settings`, station 0.328.0+, docs/protocole.md § 24) : libellés de
+ *  l'afficheur reçus de la station, jamais traduits ; aucune marque ni aucun modèle dans l'application. */
+@Serializable
+data class RigSettingItem(
+    val id: String = "", val role: String = "", val label: String = "",
+    val current: String? = null, @SerialName("current_class") val currentClass: String? = null,
+    val remote: String? = null, val verified: Boolean = false, val state: String = "",
+)
+
+/** Réglages de menu du poste pour le distant (opérateurs) : `mode` de la station (auto, ask, never), réglages,
+ *  réglages basculés restant à remettre. */
+data class RigSettingsMessage(val mode: String, val items: List<RigSettingItem>, val pendingRestore: Boolean) : ServerMessage
+
 /** Type inconnu de cette version de l'application : ignoré (une station plus récente peut en ajouter). */
 data class Unknown(val type: String) : ServerMessage
 
@@ -537,6 +550,9 @@ object ServerMessages {
                 "net_event" -> NetEvent(obj.text("event"), obj)
                 "power_progress" -> PowerProgress(obj.text("step"), obj.text("status"), obj.text("detail"), obj.text("ort"),
                     (obj["remaining_s"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull())
+                "rig_settings" -> RigSettingsMessage(obj.text("mode"),
+                    json.decodeFromJsonElement<List<RigSettingItem>>(obj["items"] ?: JsonArray(emptyList())),
+                    (obj["pending_restore"] as? JsonPrimitive)?.contentOrNull == "true")
                 "wol_devices" -> WolDevices(json.decodeFromJsonElement<List<WolDevice>>(obj["devices"] ?: JsonArray(emptyList())))
                 else -> Unknown(type)
             }

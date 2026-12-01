@@ -111,6 +111,10 @@ class ContractTest {
         assertTrue(first.station); assertEquals(false, first.wifi); assertEquals("AA:BB:CC:DD:EE:01", first.mac)
         assertNull(hello.wol!!.devices[1].wifi)
         assertEquals(true, first.wolArmed); assertEquals(false, hello.wol!!.devices[1].ping)      // étape 429
+        val settings = assertIs<RigSettingsMessage>(ServerMessages.decode(messages["rig_settings"].toString()))
+        assertEquals("ask", settings.mode)
+        assertEquals("local_mic", settings.items.first().currentClass)
+        assertEquals("to_change", settings.items.first().state)
         val changed = assertIs<WolDevices>(ServerMessages.decode(messages["wol_devices"].toString()))
         assertEquals("", changed.devices[1].ip); assertEquals("NAS", changed.devices[1].name)
         val r = assertIs<Result>(ServerMessages.decode(messages["wol_wake_result"].toString()))

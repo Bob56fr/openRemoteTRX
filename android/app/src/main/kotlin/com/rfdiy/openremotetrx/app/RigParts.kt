@@ -163,6 +163,7 @@ internal fun RigScope.HeaderAndBanners(replay: ReplayUi, driving: DrivingReason,
             if (listener) Banner(Tr.t("rigparts.visitor"), Page.SELECTION, textColor = Page.TEXTE)
             if (presenceBanner) PresenceBanner()
             RigNoticeBanner()
+            RigSettingsStatusLine()
             PowerBannerRow()
             // Diffusion en direct en cours : bandeau toujours visible (cahier § 8), toucher = sa fenêtre
             rig.diffusion?.let { dif ->
@@ -351,6 +352,7 @@ internal fun RigScope.RecentFreqTracker() {
 internal fun RigScope.RigDialogsHost() {
     PowerDialogs()                                                     // alimentation du poste (lot P3)
     RigTotDialog()                                                     // TOT du poste sur OFF (lot TP3)
+    RigSettingsDialog()                                                // réglages du poste pour le distant
     HelpDialog()                                                      // aide courte par appui long
     if (entry) {
         val recents = remember { FreqHistory.decode(prefs.getString(FreqHistory.prefKey(ui.station?.id), null)) }

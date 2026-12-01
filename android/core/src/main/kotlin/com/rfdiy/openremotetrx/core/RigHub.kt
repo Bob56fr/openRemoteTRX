@@ -239,6 +239,10 @@ object RigHub {
     fun dismissRigNotice() { service?.onRig { session, now -> session.dismissRigNotice(now) } }
     /** Fenêtre du TOT du poste fermée (docs/tot-poste-cahier-des-charges.md). */
     fun dismissRigTot() { service?.onRig { session, now -> session.dismissRigTot(now) } }
+    /** Réglages du poste pour le distant (docs/bascule-distant-cahier-des-charges.md) : fenêtre fermée sans rien
+     *  écrire, ou « Régler le poste pour le distant » (la station choisit les valeurs et les remet à la fin). */
+    fun dismissRigSettings() { service?.onRig { session, now -> session.dismissRigSettings(now) } }
+    fun applyRigSettings() { service?.onRig { session, now -> session.applyRigSettings(now) } }
     // Allumage et extinction du poste (fonction « power », lot P3) : la station vérifie et fait tout
     fun powerOn() { service?.onRig { session, now -> session.powerOn(now, "button") } }
     fun powerOff() { service?.onRig { session, now -> session.powerOff(now) } }

@@ -5,6 +5,7 @@ package com.rfdiy.openremotetrx.logic
 import com.rfdiy.openremotetrx.protocol.Beeps
 import com.rfdiy.openremotetrx.protocol.BreizhEvent
 import com.rfdiy.openremotetrx.protocol.RigNotice
+import com.rfdiy.openremotetrx.protocol.RigSettingsMessage
 import com.rfdiy.openremotetrx.protocol.FreedvEvent
 import com.rfdiy.openremotetrx.protocol.Bye
 import com.rfdiy.openremotetrx.protocol.Command
@@ -131,6 +132,10 @@ data class RigState(
     /** TOT du poste lu sur OFF à la connexion (rig_notice « rig_tot_off », station 0.245.0+) : fenêtre « J'ai compris » /
      *  « Quitter » en attente ; jamais montrée en mode conduite (elle attend l'écran du téléphone). */
     val rigTotOff: Boolean = false,
+    /** Réglages de menu du poste pour le distant (station 0.328.0+) : fenêtre « Régler le poste pour le distant » en
+     *  attente (null = rien à montrer ; jamais en mode conduite : elle attend l'écran du téléphone), ligne d'état. */
+    val rigSettingsDialog: RigSettingsView? = null,
+    val rigSettingsStatus: String = "",
     /** Allumage et extinction du poste (fonction « power », lot P3) : fenêtre « Allumage du TRX » (null = rien à
      *  montrer), bandeau « POSTE ÉTEINT » (null = poste allumé ou inconnu), choix de STOP maintenu 3 s, dernier refus
      *  de l'arrêt (montré dans sa fenêtre), titre d'Android Auto (null = titre habituel). */
@@ -244,6 +249,11 @@ class RigSession(
     private var rigNotice = ""
     private var rigNoticeBad = false
     private var rigTotOff = false
+    // Réglages de menu du poste pour le distant (fonction « rig_settings », station 0.328.0+) : opérateurs seulement
+    private var rigSettingsOffered = false
+    private var rigSettings: RigSettingsView? = null
+    private var rigSettingsAsked = false               // fenêtre déjà montrée à cette connexion
+    private var rigSettingsDialog = false              // fenêtre en attente d'un choix de l'opérateur
     private val net = NetClient()
     private var netOffered = false                   // la station a annoncé « netprobe » à la dernière connexion
     private var netStats: NetUi.Stats? = null
@@ -442,6 +452,7 @@ class RigSession(
             is Selcall -> onSelcall(SelcallStatus.parse(msg.status))
             is BreizhEvent -> onBreizhEvent(msg)
             is RigNotice -> onRigNotice(msg)
+            is RigSettingsMessage -> onRigSettings(msg)
             is FreedvEvent -> onFreedvEvent(msg)
             is NetPing -> link.send(Command.NetPong(msg.seq, msg.t, now).encode())      // écho immédiat, sans file d'attente
             is NetPong -> net.pong(msg.seq, msg.t, now)
@@ -521,6 +532,9 @@ class RigSession(
         // Allumage et extinction du poste : opérateurs seulement
         powerOffered = protocolOk && !msg.listener && msg.offers("power")
         powerRun = null; powerOffNotice = ""
+        // Réglages de menu du poste : fenêtre une fois par connexion (comme la page)
+        rigSettingsOffered = protocolOk && !msg.listener && msg.offers("rig_settings")       // i18n-ok
+        rigSettings = null; rigSettingsAsked = false; rigSettingsDialog = false
         // Wake-on-LAN (étape 428) : liste de la station, opérateurs seulement ; gardée par l'application (core/WolStore)
         wolDevices = if (protocolOk && !msg.listener && msg.offers("wol")) msg.wol?.devices.orEmpty() else null   // i18n-ok
         wolNotice = ""; wolNoticeBad = false; wolStates = null
@@ -643,6 +657,11 @@ class RigSession(
             publish(now)
             return
         }
+        if (entry.cmd == "rig_settings_apply") {               // i18n-ok
+            onRigSettingsResult(msg)
+            publish(now)
+            return
+        }
         if (entry.cmd == "power_on" || entry.cmd == "power_off") {
             onPowerResult(entry.cmd, msg)
             publish(now)
@@ -698,6 +717,45 @@ class RigSession(
         rigNoticeBad = bad
         log(text, if (bad) LogLevel.BAD else LogLevel.WARN)
         if (msg.event == "swr_high") link.alert(LinkAlert.SWR_HIGH)
+    }
+
+    /** Message `rig_settings` : vue gardée, fenêtre ouverte une fois par connexion (jamais pour un visiteur). */
+    private fun onRigSettings(msg: RigSettingsMessage) {
+        if (!rigSettingsOffered) return
+        val view = RigSettings.view(msg, rigSettingsAsked)
+        if (view.dialog) {
+            rigSettingsAsked = true
+            rigSettingsDialog = true
+        }
+        rigSettings = view
+    }
+
+    /** « Continuer sans » ou « Quitter » : rien n'est écrit sur le poste. */
+    fun dismissRigSettings(now: Long) {
+        if (!rigSettingsDialog) return
+        rigSettingsDialog = false
+        publish(now)
+    }
+
+    /** « Régler le poste pour le distant » : la station choisit les valeurs et remet le poste comme avant à la fin ;
+     *  jamais pendant une émission (refus de la station). */
+    fun applyRigSettings(now: Long) {
+        rigSettingsDialog = false
+        val ids = rigSettings?.takeIf { it.canApply }?.toChange.orEmpty()
+        if (connected && rigSettingsOffered && ids.isNotEmpty()) send(now, Command.RigSettingsApply(ids))
+        publish(now)
+    }
+
+    private fun onRigSettingsResult(msg: Result) {
+        if (msg.ok) {
+            val done = (msg.raw["switched"] as? kotlinx.serialization.json.JsonArray)?.size ?: 0
+            val failed = (msg.raw["failed"] as? kotlinx.serialization.json.JsonArray)?.size ?: 0
+            val text = Tr.t("rigsettings.applied", "n" to done.toString()) +
+                (if (failed > 0) " · " + Tr.t("rigsettings.applied_failed", "n" to failed.toString()) else "")
+            log(text, if (failed > 0) LogLevel.WARN else LogLevel.INFO)
+        } else {
+            log(Tr.t("rigsettings.apply_refused", "detail" to refusalOf(msg)), LogLevel.WARN)
+        }
     }
 
     /** Fenêtre du TOT du poste fermée (« J'ai compris » ou « Quitter ») : la station ne le redit pas avant demain. */
@@ -1816,6 +1874,7 @@ class RigSession(
         freedvNotice = ""
         freedvActivity = null; freedvActivityNotice = ""
         rigNotice = ""; rigNoticeBad = false; rigTotOff = false
+        rigSettingsOffered = false; rigSettings = null; rigSettingsAsked = false; rigSettingsDialog = false
         powerRun = null; powerOffNotice = ""; powerOffered = false
         wolDevices = null; wolNotice = ""; wolNoticeBad = false; wolStates = null
         hostShutdownOffered = false; hostShutdownNotice = ""; hostShutdownBad = false
@@ -1887,6 +1946,8 @@ class RigSession(
             rigNotice = rigNotice,
             rigNoticeBad = rigNoticeBad,
             rigTotOff = rigTotOff && !listener,
+            rigSettingsDialog = rigSettings?.takeIf { rigSettingsDialog && !listener },
+            rigSettingsStatus = if (connected && !listener) rigSettings?.statusText.orEmpty() else "",
             powerDialog = if (listener) null else Power.dialog(powerRun),
             powerBanner = if (connected) Power.banner(state?.rig?.power, hello, powerRun?.status == "running") else null,
             stopHold = Power.stopHold(hello, state?.rig?.power),

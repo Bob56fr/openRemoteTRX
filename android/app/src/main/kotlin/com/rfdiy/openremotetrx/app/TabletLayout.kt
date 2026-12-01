@@ -126,6 +126,7 @@ internal fun RigScope.TabletLayout(
                     ) {
                         PresenceBanner()
                         RigNoticeBanner()
+                        RigSettingsStatusLine()
                         PowerBannerRow()
                         StationControls(miniWaterfall = false)
                     }
