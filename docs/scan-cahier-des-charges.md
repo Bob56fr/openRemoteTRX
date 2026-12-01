@@ -1,6 +1,7 @@
 # Scan de fréquences : mémoires et plage, squelch vocal
 
-Cahier des charges v2 (étape 444, 2026-12-01, demande et décisions de l'utilisateur du même jour ; v2 : réponses du § 15). Aucun code.
+Cahier des charges v3 (étape 444, 2026-12-01, demande et décisions de l'utilisateur du même jour ; v2 : réponses du § 15 ;
+v3, étape 446 : mesures SC0 sur l'IC-7300MK2, § 16). Aucun code.
 
 ## 1. Objet
 
@@ -33,6 +34,10 @@ reste donc dans UNE plage où rien ne commute, et le coupleur est coupé pendant
 13. Reprise après une voix : CHOISIE PAR L'OPÉRATEUR au lancement de chaque scan (reprendre après `hang`, ou rester arrêté).
 14. Silence pendant la recherche par défaut, avec un VISUEL toujours présent dans l'application et la page tant qu'un scan est actif (bandeau, § 13).
 15. Aucun enregistrement disponible pour le banc : il se construit en marchant (§ 7.5).
+16. **CAG en FAST pendant le scan**, remis à sa valeur d'origine en sortant (SC0 : en SLOW le S-mètre traîne plus de
+    1,2 s d'un canal à l'autre).
+17. **Waterfall FIXE et immobile pendant le scan** : en mode centré l'image se décale à chaque QSY et devient brouillée ;
+    en fixe, raies « bien plus lisibles » (essai de l'utilisateur, 200 kHz affichés sur 40 m).
 
 ## 3. Ce qui existe déjà
 
@@ -85,7 +90,7 @@ Le scan ne fait que de la RÉCEPTION et ne déclenche jamais d'émission.
 
 ## 6. Coupleur, filtre, waterfall : remise en état
 
-Tout réglage changé par le scan (coupleur, FIL ou largeur, réglages du waterfall) suit le mécanisme de l'étape 439 :
+Tout réglage changé par le scan (coupleur, CAG, FIL ou largeur, réglages du waterfall) suit le mécanisme de l'étape 439 :
 
 1. valeur d'origine LUE puis écrite sur le disque (`<state_dir>/scan-origine.json`) AVANT d'écrire ;
 2. remise à TOUT arrêt du scan, relue ;
@@ -93,7 +98,10 @@ Tout réglage changé par le scan (coupleur, FIL ou largeur, réglages du waterf
 4. réglage changé à la main sur le poste pendant le scan = laissé tel quel (et scan arrêté).
 
 Coupleur déjà coupé par l'opérateur : rien d'écrit, rien de remis. Icom : le coupleur remis en marche rappelle l'accord
-mémorisé de la fréquence (à vérifier, SC0). Écriture permise seulement si la fiche la déclare vérifiée.
+mémorisé de la fréquence (non essayé en SC0, à voir au premier essai de SC1). Écriture permise seulement si la fiche la
+déclare vérifiée. CAG : FAST écrit au lancement (`L AGC`, valeurs de Hamlib pour l'IC-7300 : 2 FAST, 5 MID, 3 SLOW ;
+en FM le poste n'a pas de CAG réglable, ne rien écrire), origine relue et remise à l'arrêt. Bornes fixes du waterfall :
+GARDÉES PAR LE POSTE (mémoire par bande) : toujours remises à l'arrêt, avec le mode du spectre.
 
 ## 7. Squelch vocal
 
@@ -101,7 +109,10 @@ mémorisé de la fréquence (à vérifier, SC0). Écriture permise seulement si 
 
 1. **Candidats** (option, port B en service) : le spectre HF désigne les fréquences où il y a de l'énergie (§ 8) ;
    sans spectre, tous les canaux de la plage.
-2. **Tri rapide** : squelch du poste (`dcd`) ou seuil du S-mètre ; canal vide rejeté en ~0,3 s (temps à mesurer).
+2. **Tri rapide** : squelch du poste (`dcd`) ou seuil du S-mètre, CAG en FAST ; ~150 ms de retombée après le QSY puis
+   ~150 ms d'observation : canal vide rejeté en ~0,3 s (SC0). Jamais sur une seule lecture : en FAST le squelch suit les
+   syllabes (il s'ouvre et se ferme plusieurs fois par seconde sur une voix) : décision sur la PART DU TEMPS ouvert dans
+   la fenêtre.
 3. **Voix** : le détecteur écoute le son reçu pendant un temps d'écoute réglable (2 s par défaut, plus long si les
    essais le demandent) ; arrêt seulement si la voix est CONFIRMÉE (score sur plusieurs fenêtres, rythme des syllabes
    3 à 8 Hz, part du temps en voix au-dessus d'un seuil).
@@ -145,13 +156,17 @@ SC2. Il se construit ainsi :
 Avec un pas de 1 kHz une voix BLU peut être décalée de 500 Hz : essai de ±250 / ±500 Hz autour d'une voix confirmée
 pour garder le meilleur score. Hors du premier lot.
 
-## 8. Waterfall HF pendant le scan (IC-7300, port B)
+## 8. Waterfall HF pendant le scan (IC-7300)
 
 Pendant un scan « avec le spectre » : spectre en mode FIXE sur la plage (bords), niveau de référence, vitesse et
 moyenne réglés pour faire ressortir les raies ; remise en état à l'arrêt (§ 6). Détection : énergie présente sur
 plusieurs balayages, largeur typique d'une BLU (2 à 3 kHz), fenêtres exclues ignorées. Gros gain : 200 canaux de 40 m
-ramenés à une dizaine de candidats. Commandes CI-V du spectre à relever et vérifier (SC0) ; seulement les postes dont
-la fiche déclare un spectre par le port B.
+ramenés à une dizaine de candidats. Réglage par HAMLIB sur le port CAT (SC0) : `SPECTRUM_MODE` (1 CENTER, 2 FIXED,
+3 CENTER_SCROLL, 4 FIXED_SCROLL), `SPECTRUM_EDGE_LOW` / `SPECTRUM_EDGE_HIGH`, `SPECTRUM_SPAN`, `SPEED`, `REF`, `AVG` ; les
+images arrivent toujours par le port B. Seulement les postes dont la fiche déclare ces réglages (données).
+
+Idée hors scan (remarque de l'utilisateur) : proposer aussi le waterfall FIXE dans la page et l'application en temps
+normal (choix centré / fixe), la station passant aujourd'hui le spectre en mode centré.
 
 ## 9. Filtre pendant le scan
 
@@ -211,8 +226,8 @@ segment de relais.
 
 | Lot | Contenu |
 |---|---|
-| SC0 | Mesures sur l'IC-7300MK2, sans code de production : 1) délai d'un pas (QSY → S-mètre / `dcd` stables) ; 2) relais entendus à chaque borne de segment, coupleur en marche puis coupé (table des segments confirmée) ; 3) coupleur remis = accord rappelé sans nouvel accord ; 4) commandes CI-V du waterfall ; 5) banc de détecteurs de voix sur enregistrements réels, charge sur minix-bzh et Pi 4 ; 6) FI 12 kHz (largeur, effet des filtres), facultatif |
-| SC1 | Station : moteur de scan dans la passerelle (mémoires et plage), fiches `[scan] segments`, `[scan]` de station.toml, coupleur et filtre avec remise en état, squelch du poste, arrêts et PTT, protocole, tests de panne, captures pour le banc (§ 7.5) |
+| SC0 | FAIT le 2026-12-01 (§ 16), sauf 3), 5) et 6). Mesures sur l'IC-7300MK2, sans code de production : 1) délai d'un pas (QSY → S-mètre / `dcd` stables) ; 2) relais entendus à chaque borne de segment, coupleur en marche puis coupé (table des segments confirmée) ; 3) coupleur remis = accord rappelé sans nouvel accord ; 4) commandes CI-V du waterfall ; 5) banc de détecteurs de voix sur enregistrements réels, charge sur minix-bzh et Pi 4 ; 6) FI 12 kHz (largeur, effet des filtres), facultatif |
+| SC1 | Station : moteur de scan dans la passerelle (mémoires et plage), fiches `[scan] segments`, `[scan]` de station.toml, coupleur, CAG et filtre avec remise en état, squelch du poste, arrêts et PTT, protocole, tests de panne, captures pour le banc (§ 7.5) |
 | SC2 | Squelch vocal (processus enfant, banc, seuils, Passer / Ignorer) |
 | SC3 | Scan avec le spectre HF (réglages du waterfall, candidats) |
 | SC4 | Application |
@@ -224,3 +239,20 @@ segment de relais.
 ## 15. Questions ouvertes
 
 Aucune (réponses de l'utilisateur du 2026-12-01 reportées au § 2, points 12 à 15).
+
+## 16. Mesures SC0 (IC-7300MK2, minix-bzh, 2026-12-01)
+
+Station arrêtée, rigctld à part (Hamlib 5.0.0~git, `cache_timeout=0`), réception seule, l'utilisateur devant le poste.
+
+| Mesure | Résultat |
+|---|---|
+| Temps d'une commande | QSY ~3 ms ; lecture S-mètre ~1,5 ms ; lecture `dcd` ~1,5 ms : la CAT ne limite pas le scan |
+| S-mètre après un pas, CAG SLOW | retombée d'environ 1 dB toutes les 70 à 100 ms : plus de 1,2 s pour oublier le canal précédent |
+| S-mètre après un pas, CAG FAST | ~30 dB en 100 à 150 ms : canal vide jugé en ~0,3 s |
+| Squelch du poste (`dcd`) en BLU | suit le S-mètre (même retard) ; en FAST, s'ouvre et se ferme au rythme des syllabes d'une voix |
+| Segments de relais | CONFIRMÉS par l'utilisateur : commutation à chaque entrée / sortie des plages du § 4 ; le coupleur commute aussi |
+| CAG par Hamlib | lu juste (3 = SLOW en USB) ; écrit et relu (2 = FAST) ; remis sans défaut |
+| Waterfall par Hamlib | `SPECTRUM_MODE 2` (FIXED) et bornes 7000-7200 kHz acceptés et relus ; image immobile, 200 kHz affichés, raies bien plus lisibles (utilisateur) ; mode CENTER et bornes 7000-7050 remis et relus |
+
+Restent : 3) accord du coupleur rappelé à sa remise (premier essai de SC1) ; 5) banc des détecteurs de voix (captures
+du scan, § 7.5) et leur charge ; 6) FI 12 kHz (facultatif).
