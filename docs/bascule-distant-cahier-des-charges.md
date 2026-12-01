@@ -272,7 +272,7 @@ session (laissé), deux opérateurs (une seule bascule, remise au départ du der
 5. TRX Console 2.11, trx-monitor, tableau de bord, notice station.toml, guide de l'opérateur (4 langues). FAIT
    (étape 442, station 0.330.0 ; § 18).
 6. Qualification : essai des menus (§ 10) et micrologiciels (§ 11) ; IC-7300MK2 qualifié AVANT d'activer
-   `verified_write`. OUTIL FAIT (étape 443, station 0.331.0 ; § 19) ; IC-7300MK2 QUALIFIÉ le 2026-12-01 (étape 444,
+   `verified_write`. OUTIL FAIT (étape 443, station 0.331.0 ; § 19) ; IC-7300MK2 QUALIFIÉ le 2026-12-01 (étape 445,
    station 0.332.0 : 4 menus lus, écrits, remis, confirmés à l'afficheur ; § 20).
 
 ## 16. Précisions apportées en codant le lot 2 (étape 439)
@@ -331,7 +331,7 @@ session (laissé), deux opérateurs (une seule bascule, remise au départ du der
 - Sortie : `resultat.json` et `fiche-extrait.toml` (`verified_read` / `verified_write` / `validated` par menu) reportés
   À LA MAIN par le développeur dans `trxstation/rigspec/models/<n°>.toml` : rien ne devient écrivable sans relecture.
 
-## 20. IC-7300MK2 qualifié (étape 444, 2026-12-01)
+## 20. IC-7300MK2 qualifié (étape 445, 2026-12-01)
 
 - Essai `trx-qualif --menus` sur minix-bzh (station 0.331.0, Hamlib 5.0.0~git) : DATA MOD (USB -> ACC -> USB),
   [TUNER] Switch (Auto -> Manual -> Auto), PTT Start (ON -> OFF -> ON), TOT (3 -> 5 -> 3 min), chacun confirmé à
