@@ -49,6 +49,7 @@
     <div id="presence-banner" class="alert warn" hidden></div>
     <div id="replay-banner" class="alert" hidden></div>
     <div id="rig-alert" class="alert" hidden title="Toucher pour fermer" data-t-title="index.rig_alert_title"></div>
+    <div id="rigsettings-line" class="note" hidden></div>
     <div id="freqrow" class="freqrow">
       <div class="freqcol">
         <div id="freq" class="freq listener-off" title="Touche pour saisir une fréquence ; glisse un chiffre vers le haut ou le bas pour le régler" data-t-title="index.freq_title">—</div>
@@ -877,6 +878,16 @@
     <p class="note" data-t="rigtotdialog.how">Réglez-le dans le menu du poste (3 min conseillé). La station le lit seulement : elle ne le change jamais et ne vous empêche pas d'émettre. Ce rappel revient une fois par jour.</p>
     <p id="rigtot-detail" class="note"></p>
     <div class="row"><button id="rigtot-quit" class="chip" data-t="rigtotdialog.quit">Quitter</button><button id="rigtot-continue" class="primary" data-t="rigtotdialog.continue">J'ai compris, je continue</button></div>
+  </div>
+</div>
+<div id="rigsettings-dialog" class="keypad" hidden>
+  <div class="kp-panel">
+    <div class="kp-display ctl-title" data-t="rigsettings.title">Régler le poste pour le distant</div>
+    <p class="note" data-t="rigsettings.text">Ces réglages du menu de votre poste ne conviennent pas au pilotage à distance :</p>
+    <ul id="rigsettings-list" class="presence-list"></ul>
+    <p id="rigsettings-mic" class="alert bad" hidden data-t="rigsettings.mic_warning">Tant que le micro du poste est la source de la modulation dans ce mode, la station refuse d'émettre : votre voix ne passerait pas et le son de la pièce du poste partirait sur l'air.</p>
+    <p id="rigsettings-restore" class="note" hidden data-t="rigsettings.restore_note">La station remettra le poste comme avant à la fin (départ du dernier opérateur, extinction, arrêt de la station).</p>
+    <div class="row"><button id="rigsettings-quit" class="chip" data-t="rigsettings.quit">Quitter</button><button id="rigsettings-skip" class="chip" data-t="rigsettings.skip">Continuer sans</button><button id="rigsettings-apply" class="primary" data-t="rigsettings.apply">Régler le poste pour le distant</button></div>
   </div>
 </div>
 <div id="power-dialog" class="keypad" hidden>

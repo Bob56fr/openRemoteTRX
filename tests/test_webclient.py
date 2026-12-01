@@ -57,10 +57,7 @@ def test_script_only_sends_commands_the_server_knows():
     # l'application change de langue pendant une connexion
     # cw_arm / cw_disarm : la manipulation CW se fait SEULEMENT depuis l'application Android (étape 413, décision
     # de l'utilisateur du 2026-11-26), jamais depuis la page
-    # rig_settings_apply : fenêtre « Régler le poste pour le distant » de la page au lot 3 du cahier bascule-distant
-    # (étape 439 : station seule) ; à retirer d'ici quand la page l'envoie
-    page_never = {"set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown",   # wol_wake : application seule (étape 428)
-                  "rig_settings_apply"}
+    page_never = {"set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown"}   # wol_wake : application seule (étape 428)
     assert sent == set(COMMANDS) - page_never, (sent ^ (set(COMMANDS) - page_never))    # ni inconnue, ni oubliée
 
 

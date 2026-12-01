@@ -2000,6 +2000,7 @@
       spots(data) { onSpots(data); },
       beeps(settings) { renderBeeps(settings); },
       selcall(status, call) { renderSelcall(status); if (call) playSequence([[880, 120], [0, 40], [1320, 160]]); },
+      rigSettings(view) { renderRigSettings(view); },   // réglages de menu du poste pour le distant (station 0.328.0+)
       rigNotice(event, text, level) {                // VOX coupé, coupleur, TOS élevé : bandeau fermé d'un toucher
         if (event === "rig_tot_off") {               // TOT du poste sur OFF (station 0.245.0+) : fenêtre à deux choix
           const code = /\[(ORT-\d+)\]$/.exec(text);    // le texte de la station redit la fenêtre : le code seul
@@ -4359,6 +4360,31 @@
       $("stophold-cancel").focus();
       armStopHoldTimer();
     }
+    function renderRigSettings(view) {
+      /* Ligne d'état et fenêtre (une fois par connexion) d'après rigSettingsView de client.js. */
+      const line = $("rigsettings-line");
+      line.textContent = view ? view.statusText : "";
+      line.hidden = !(view && view.statusText);
+      if (!view || !view.dialog) return;
+      const list = $("rigsettings-list");
+      list.replaceChildren();
+      for (const item of view.lines) {
+        const li = document.createElement("li");
+        const head = document.createElement("strong");
+        head.textContent = item.text;
+        const why = document.createElement("div");
+        why.className = "note";
+        why.textContent = item.why + (item.note ? " " + item.note : "");
+        li.append(head, why);
+        list.append(li);
+      }
+      $("rigsettings-mic").hidden = !view.micBlocked;
+      $("rigsettings-restore").hidden = !view.canApply;
+      $("rigsettings-apply").hidden = !view.canApply;
+      $("rigsettings-dialog").hidden = false;
+      (view.canApply ? $("rigsettings-apply") : $("rigsettings-skip")).focus();
+      playSequence([[880, 150], [0, 80], [660, 200]]);
+    }
     function closeStopHold() {
       if (stopHoldTimer) { window.clearTimeout(stopHoldTimer); stopHoldTimer = null; }
       $("stophold-dialog").hidden = true;
@@ -4367,6 +4393,18 @@
     // TOT du poste sur OFF (docs/tot-poste-cahier-des-charges.md) : rappel seulement, l'émission n'est jamais bloquée ;
     // « Quitter » = déconnexion (la station est en réception : aucune émission à couper).
     $("rigtot-continue").addEventListener("click", () => { $("rigtot-dialog").hidden = true; });
+    // Réglages du poste pour le distant (docs/bascule-distant-cahier-des-charges.md § 6) : la station choisit les
+    // valeurs et remet le poste comme avant à la fin ; « Continuer sans » n'écrit rien ; « Quitter » = déconnexion.
+    $("rigsettings-skip").addEventListener("click", () => { $("rigsettings-dialog").hidden = true; });
+    $("rigsettings-quit").addEventListener("click", () => {
+      $("rigsettings-dialog").hidden = true;
+      client.disconnect();
+    });
+    $("rigsettings-apply").addEventListener("click", () => {
+      $("rigsettings-dialog").hidden = true;
+      const view = client.rigSettings;
+      if (view && view.canApply) client.rigSettingsApply(view.toChange).catch(() => {});
+    });
     $("rigtot-quit").addEventListener("click", () => {
       $("rigtot-dialog").hidden = true;
       client.disconnect();

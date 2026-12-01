@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-01",
+   "version": "0.329.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page web : fenêtre « Régler le poste pour le distant » à la connexion quand un réglage du menu du poste ne convient pas (ou quand le micro du poste est la source de la modulation), et ligne « Poste réglé pour le distant » quand la station l'a réglé.",
+   "en": "Web page: \"Set the rig up for remote use\" window at connection when a rig menu setting does not suit (or when the rig's microphone is the modulation source), and a \"Rig set up for remote use\" line when the station has set it.",
+   "de": "Webseite: Fenster „Funkgerät für den Fernbetrieb einstellen“ bei der Verbindung, wenn eine Menüeinstellung des Funkgeräts nicht passt (oder das Mikrofon des Funkgeräts die Modulationsquelle ist), und Zeile „Funkgerät für den Fernbetrieb eingestellt“, wenn die Station es eingestellt hat.",
+   "es": "Página web: ventana «Ajustar el equipo para el uso remoto» al conectar cuando un ajuste del menú del equipo no sirve (o cuando el micrófono del equipo es la fuente de modulación), y línea «Equipo ajustado para el uso remoto» cuando la estación lo ha ajustado."
+  },
+  {
+   "date": "2026-12-01",
    "version": "0.328.0",
    "type": "securite",
    "postes": [

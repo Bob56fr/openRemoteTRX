@@ -266,7 +266,7 @@ session (laissé), deux opérateurs (une seule bascule, remise au départ du der
    (étape 438, station 0.327.0).
 2. Station : dialecte `ascii_ex` en lecture (FTDX10), bascule, fichier, remise en état, refus `rig_mod_mic`, protocole,
    tests de panne. FAIT (étape 439, station 0.328.0 ; § 16).
-3. Page : fenêtre, ligne d'état.
+3. Page : fenêtre, ligne d'état. FAIT (étape 440, station 0.329.0 ; § 17).
 4. Application : fenêtre, mode conduite.
 5. TRX Console 2.11, trx-monitor, tableau de bord, notice station.toml, guide de l'opérateur (4 langues).
 6. Qualification : essai des menus (§ 10) et micrologiciels (§ 11) ; IC-7300MK2 qualifié AVANT d'activer
@@ -291,3 +291,13 @@ session (laissé), deux opérateurs (une seule bascule, remise au départ du der
 - Remise en état aussi à l'ARRÊT de la passerelle (menus 1.2, 1.5, 1.6, mise à jour : 8 s au plus, sinon au prochain
   démarrage), et avant l'arrêt du PC depuis l'application quand il passe par l'extinction du poste.
 - La fenêtre de la TOT (étapes 325-327) reste jusqu'aux lots 3 et 4.
+
+## 17. Précisions apportées en codant le lot 3 (étape 440)
+
+- Fenêtre UNE fois par connexion, quand la station est en « demander » avec des réglages modifiables par elle, OU quand
+  une source de modulation est LUE (lecture confirmée) sur le micro du poste, quel que soit le mode (l'émission sera
+  refusée : l'opérateur le sait avant de presser le PTT) ; en « automatique » sans micro du poste : ligne d'état seule.
+- La fenêtre du TOT du poste (étapes 325-327) est GARDÉE tant que le TOT n'est pas modifiable par la station : elle
+  avertit, la nouvelle fenêtre propose de régler ; elles se fondront quand le TOT sera qualifié en écriture.
+- Textes communs page / application (`shared.*.json`, clés `rigsettings.*`), une explication par rôle ; libellés et
+  valeurs de l'afficheur reçus de la station, jamais traduits.

@@ -196,6 +196,38 @@
     return { shown: true, text: running ? I18N.t("power.banner_running") : I18N.t("power.banner_off"), canPowerOn: !running };
   }
 
+  const RIG_SETTING_STATES = ["ok", "to_change", "switched", "failed", "unknown", "read_only"];
+  const RIG_SETTING_MODES = ["auto", "ask", "never"];
+
+  function rigSettingsView(msg, asked) {
+    // Message rig_settings (station 0.328.0+, docs/protocole.md § 24) -> fenêtre « Régler le poste pour le distant » et
+    // ligne d'état. Aucune marque ni aucun modèle ici : libellés de l'afficheur reçus de la station, tels quels.
+    // Fenêtre (une fois par connexion, `asked`) : station en « demander » avec des réglages à changer, ou source de
+    // modulation LUE sur le micro du poste (l'émission sera refusée), quel que soit le mode.
+    if (!msg || typeof msg !== "object" || !Array.isArray(msg.items)) return null;
+    const text = (v) => (v === null || v === undefined ? null : String(v).slice(0, 40));
+    const items = msg.items.filter((it) => it && typeof it.id === "string" && RIG_SETTING_STATES.includes(it.state))
+      .slice(0, 16).map((it) => ({ id: it.id.slice(0, 32), role: String(it.role || "").slice(0, 32), label: text(it.label) || it.id,
+        current: text(it.current), remote: text(it.remote), currentClass: text(it.current_class),
+        verified: it.verified === true, state: it.state }));
+    const mode = RIG_SETTING_MODES.includes(msg.mode) ? msg.mode : "never";
+    const toChange = items.filter((i) => i.state === "to_change");
+    const micBlocked = items.filter((i) => i.verified && i.currentClass === "local_mic" && i.state !== "switched");
+    const shown = toChange.concat(micBlocked.filter((i) => !toChange.includes(i)));
+    const lines = shown.map((i) => ({ id: i.id, changeable: i.state === "to_change",
+      text: I18N.t("rigsettings.line", { label: i.label, current: i.current || I18N.t("rigsettings.unknown"), remote: i.remote || "?" }),
+      why: I18N.t("rigsettings.role_" + (RIG_SETTING_ROLES.includes(i.role) ? i.role : "other")),
+      note: i.state === "to_change" ? "" : I18N.t("rigsettings.read_only_note") }));
+    const switched = items.filter((i) => i.state === "switched").length;
+    const pending = msg.pending_restore === true;
+    return { mode, items, lines, toChange: toChange.map((i) => i.id), micBlocked: micBlocked.length > 0,
+      dialog: !asked && lines.length > 0 && ((mode === "ask" && toChange.length > 0) || micBlocked.length > 0),
+      canApply: mode !== "never" && toChange.length > 0,
+      failed: items.filter((i) => i.state === "failed").length, switched, pending,
+      statusText: switched ? I18N.t("rigsettings.status_switched", { n: switched }) : pending ? I18N.t("rigsettings.status_pending") : "" };
+  }
+  const RIG_SETTING_ROLES = ["modulation_source", "tuner_auto", "tuner_ptt_start", "rig_tot", "auto_power_off", "ptt_line_on_port"];
+
   function stopHoldChoices(hello, rig) {
     /* Fenêtre de STOP maintenu 3 s : « Se déconnecter » toujours ; « Arrêter le TRX à distance » grisé avec sa raison. */
     const features = hello && Array.isArray(hello.features) ? hello.features : [];
@@ -1551,6 +1583,9 @@
         this.diffusionOffered = !!(Array.isArray(msg.features) && msg.features.includes("diffusion")
                                    && msg.role !== "listener");
         this.powerOffered = !!(Array.isArray(msg.features) && msg.features.includes("power") && msg.role !== "listener");
+        this.rigSettingsOffered = !!(Array.isArray(msg.features) && msg.features.includes("rig_settings") && msg.role !== "listener");
+        this.rigSettings = null;
+        this._rigSettingsAsked = false;                                 // fenêtre des réglages du poste : une fois par connexion
         this._sdrStart(msg);
         this.ui.log(I18N.t("client.connected_protocol", { protocol: msg.protocol }), "");
         this._acquireWakeLock();
@@ -1581,6 +1616,8 @@
         const text = String(msg.detail || msg.event || "").slice(0, 300) + (msg.ort ? " [" + String(msg.ort).slice(0, 12) + "]" : "");
         this.ui.log(text, level);
         if (this.ui.rigNotice) this.ui.rigNotice(String(msg.event || ""), text, level);   // bandeau (et bip pour le TOS)
+      } else if (msg.type === "rig_settings") {                         // réglages de menu du poste (opérateurs)
+        this._onRigSettings(msg);
       } else if (msg.type === "breizh_event") {                         // liaison avec Breizh Audio Box (opérateurs)
         this._onBreizhEvent(msg);
       } else if (msg.type === "freedv_event") {                         // FreeDV : indicatif, fin de séquence, abandon
@@ -1834,6 +1871,32 @@
 
     stopHoldChoices() {
       return stopHoldChoices(this.hello, this.state && this.state.rig);
+    }
+
+    _onRigSettings(msg) {
+      if (!this.rigSettingsOffered) return;
+      const view = rigSettingsView(msg, this._rigSettingsAsked);
+      if (!view) return;
+      if (view.dialog) this._rigSettingsAsked = true;
+      this.rigSettings = view;
+      if (this.ui.rigSettings) { try { this.ui.rigSettings(view); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
+    }
+
+    async rigSettingsApply(ids) {
+      /* « Régler le poste pour le distant » : la station choisit les valeurs, enregistre les valeurs d'origine et les
+         remet à la fin ; jamais pendant une émission (refus de la station). */
+      if (!this.connected || !this.rigSettingsOffered) return { ok: false, reason: "rig_settings_unavailable" };
+      const wanted = (Array.isArray(ids) ? ids : []).filter((i) => typeof i === "string").slice(0, 16);
+      if (!wanted.length) return { ok: false, reason: "rig_settings_nothing" };
+      const res = await this.send("rig_settings_apply", { ids: wanted });
+      if (res && res.ok) {
+        const done = Array.isArray(res.switched) ? res.switched.length : 0;
+        const failed = Array.isArray(res.failed) ? res.failed.length : 0;
+        this.ui.log(I18N.t("rigsettings.applied", { n: done }) + (failed ? " · " + I18N.t("rigsettings.applied_failed", { n: failed }) : ""), failed ? "warn" : "");
+      } else {
+        this.ui.log(I18N.t("rigsettings.apply_refused", { detail: reasonText(res && res.reason, res && res.detail, res && res.ort) }), "warn");
+      }
+      return res;
     }
 
     _onSpectrum(data) {
@@ -2817,7 +2880,7 @@
 
   // Tables de textes : relues à chaque accès (getters), jamais calculées au chargement du script (catalogues pas encore là).
   const api = { I18N, refusalOnly, TrxClient, formatFrequency, sMeterText, sMeterFraction, levelFraction,
-                powerStepsView, powerBannerView, stopHoldChoices, get POWER_STEPS_SHOWN() { return powerStepsShown(); },
+                powerStepsView, powerBannerView, stopHoldChoices, rigSettingsView, get POWER_STEPS_SHOWN() { return powerStepsShown(); },
                 get PTT_LABELS() { return pttLabels(); }, get LOCAL_REASONS() { return localReasons(); },
                 get CLUSTER_TITLES() { return clusterTitles(); },
                 reasonText, cutText, parseKilohertz, matchesRigDevice, dataModeHint, dataModeFor, DATA_MODES, get MODE_LABELS() { return modeLabels(); },

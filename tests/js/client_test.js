@@ -2098,3 +2098,47 @@ test("Amis : QSY vers un ami jamais en émission ; point de retour retenu, puis 
   w.answer(true, { action: "qsy_back", data: { back: null } });
   assert.equal((await none).reason, "no_back");
 });
+
+test("réglages du poste pour le distant : vue, fenêtre une fois par connexion, commande (lot 3)", async () => {
+  const ex = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "protocol", "messages.json"), "utf8"));
+  assert.equal(web.rigSettingsView(null), null);
+  const ask = web.rigSettingsView(ex.rig_settings, false);
+  assert.equal(ask.dialog, true); assert.equal(ask.canApply, true); assert.deepEqual(ask.toChange, ["data_mod"]);
+  assert.equal(ask.micBlocked, true);
+  assert.equal(ask.lines.length, 1); assert.equal(ask.lines[0].text, "DATA MOD : MIC → USB");
+  assert.match(ask.lines[0].why, /USB de la station/);
+  assert.equal(web.rigSettingsView(ex.rig_settings, true).dialog, false);          // déjà montrée à cette connexion
+  const never = web.rigSettingsView(Object.assign({}, ex.rig_settings, { mode: "never",
+    items: ex.rig_settings.items.map((i) => Object.assign({}, i, { state: i.state === "to_change" ? "read_only" : i.state })) }), false);
+  assert.equal(never.dialog, true); assert.equal(never.canApply, false);          // micro du poste : prévenu même en « jamais »
+  assert.match(never.lines[0].note, /menu du poste/);
+  const unconfirmed = web.rigSettingsView({ mode: "never", items: [Object.assign({}, ex.rig_settings.items[0], { verified: false, state: "read_only" })] }, false);
+  assert.equal(unconfirmed.dialog, false);                                        // lecture jamais confirmée : aucun avis
+  const auto = web.rigSettingsView({ mode: "auto", pending_restore: false,
+    items: [Object.assign({}, ex.rig_settings.items[0], { current: "USB", current_class: "remote_ok", state: "switched" })] }, false);
+  assert.equal(auto.dialog, false); assert.match(auto.statusText, /Poste réglé pour le distant \(réglages changés : 1/);
+  assert.match(web.rigSettingsView({ mode: "auto", pending_restore: true, items: [] }, false).statusText, /à remettre/);
+
+  const w = makeWorld();
+  const views = [];
+  w.ui.rigSettings = (v) => views.push(v);
+  await w.client.connect({ clientId: "phone", password: "x", useMic: false });
+  w.hello({ features: ["ptt", "rig_settings"], role: "operator" });
+  w.dc().onmessage({ data: JSON.stringify(ex.rig_settings) });
+  w.dc().onmessage({ data: JSON.stringify(ex.rig_settings) });
+  assert.deepEqual(views.map((v) => v.dialog), [true, false]);                    // une seule fenêtre par connexion
+  const done = w.client.rigSettingsApply(w.client.rigSettings.toChange);
+  assert.deepEqual(w.sentCommands("rig_settings_apply")[0].ids, ["data_mod"]);
+  replyTo(w, "rig_settings_apply", true, { switched: ["data_mod"], failed: [] });
+  assert.equal((await done).ok, true);
+  assert.ok(w.ui.logs.some((l) => l[0].includes("Poste réglé pour le distant")));
+
+  const visitor = makeWorld();
+  const seen = [];
+  visitor.ui.rigSettings = (v) => seen.push(v);
+  await visitor.client.connect({ clientId: "ecoute", password: "x", useMic: false });
+  visitor.hello({ features: ["ptt", "rig_settings"], role: "listener" });
+  visitor.dc().onmessage({ data: JSON.stringify(ex.rig_settings) });
+  assert.deepEqual(seen, []);
+  assert.equal((await visitor.client.rigSettingsApply(["data_mod"])).reason, "rig_settings_unavailable");
+});
