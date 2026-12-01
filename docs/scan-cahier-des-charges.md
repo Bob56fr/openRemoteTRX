@@ -36,8 +36,10 @@ reste donc dans UNE plage où rien ne commute, et le coupleur est coupé pendant
 15. Aucun enregistrement disponible pour le banc : il se construit en marchant (§ 7.5).
 16. **CAG en FAST pendant le scan**, remis à sa valeur d'origine en sortant (SC0 : en SLOW le S-mètre traîne plus de
     1,2 s d'un canal à l'autre).
-17. **Waterfall FIXE et immobile pendant le scan** : en mode centré l'image se décale à chaque QSY et devient brouillée ;
-    en fixe, raies « bien plus lisibles » (essai de l'utilisateur, 200 kHz affichés sur 40 m).
+17. **Waterfall FIXE pendant le scan, pour la DÉTECTION, pas pour l'opérateur** (précision de l'utilisateur, 2026-12-01) :
+    le scan s'en sert pour REPÉRER les stations d'une bande peu occupée au lieu de balayer au hasard toute une bande
+    silencieuse ; en mode centré l'image se décale à chaque QSY et devient brouillée, en fixe les raies restent en place
+    et sont « bien plus lisibles » (essai de l'utilisateur, 200 kHz sur 40 m).
 
 ## 3. Ce qui existe déjà
 
@@ -162,15 +164,17 @@ pour garder le meilleur score. Hors du premier lot.
 
 ## 8. Waterfall HF pendant le scan (IC-7300)
 
+BUT : outil de DÉTECTION du moteur du scan (station), PAS un affichage pour l'opérateur (précision de l'utilisateur du
+2026-12-01). Sur une bande peu occupée, le scan ne visite que les fréquences où le waterfall montre une station, au lieu
+de balayer au hasard des centaines de canaux silencieux ; ce que voit l'opérateur pendant ce temps n'est pas l'objet du
+lot (le spectre du poste peut lui apparaître fixe pendant le scan, remis à l'arrêt).
+
 Pendant un scan « avec le spectre » : spectre en mode FIXE sur la plage (bords), niveau de référence, vitesse et
 moyenne réglés pour faire ressortir les raies ; remise en état à l'arrêt (§ 6). Détection : énergie présente sur
 plusieurs balayages, largeur typique d'une BLU (2 à 3 kHz), fenêtres exclues ignorées. Gros gain : 200 canaux de 40 m
 ramenés à une dizaine de candidats. Réglage par HAMLIB sur le port CAT (SC0) : `SPECTRUM_MODE` (1 CENTER, 2 FIXED,
 3 CENTER_SCROLL, 4 FIXED_SCROLL), `SPECTRUM_EDGE_LOW` / `SPECTRUM_EDGE_HIGH`, `SPECTRUM_SPAN`, `SPEED`, `REF`, `AVG` ; les
 images arrivent toujours par le port B. Seulement les postes dont la fiche déclare ces réglages (données).
-
-Idée hors scan (remarque de l'utilisateur) : proposer aussi le waterfall FIXE dans la page et l'application en temps
-normal (choix centré / fixe), la station passant aujourd'hui le spectre en mode centré.
 
 ## 9. Filtre pendant le scan
 
