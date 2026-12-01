@@ -107,7 +107,10 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "host_shutdown",
             # réglages de menu du poste pour le distant (docs/bascule-distant-cahier-des-charges.md) : OPÉRATEURS ;
             # ids = identifiants reçus dans le message rig_settings ; la STATION choisit les valeurs (fiche du poste)
-            "rig_settings_apply")
+            "rig_settings_apply",
+            # scan de fréquences (docs/scan-cahier-des-charges.md) : OPÉRATEURS ; RÉCEPTION SEULE, piloté par la station
+            # dans la plage de F (plage d'usage et segment de relais du poste) ; tout PTT ou STOP l'arrête
+            "scan_start", "scan_stop", "scan_skip", "scan_return")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -133,6 +136,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "host_shutdown",             # arrêt du PC de la station depuis l'application (0.319.0+, administrateurs)
                      "rig_settings",              # réglages de menu du poste pour le distant (0.328.0+, message rig_settings)
                      "wol",                       # liste Wake-on-LAN (hello.wol, wol_devices) et wol_wake (0.318.0+, opérateurs)
+                     "scan",                      # scan de fréquences piloté par la station (0.333.0+, message scan)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
                    "join", "leave", "delete", "exclude", "role", "share", "rename", "qsy_mark", "qsy_back")
@@ -463,6 +467,32 @@ def parse_command(raw: str | bytes) -> Command:
                 or not all(isinstance(i, str) and RIG_SETTING_ID_RE.fullmatch(i) for i in ids) or len(set(ids)) != len(ids)):
             raise ProtocolError("invalid_params", "ids : 1 à 16 identifiants de réglage (message rig_settings)")
         params["ids"] = list(ids)
+    elif name == "scan_start":
+        extra = set(data) - {"cmd", "id", "source", "favorites_only", "step_hz", "dwell_ms", "hang_s", "resume"}
+        source = data.get("source", "memories")
+        if extra or source not in ("memories", "range"):
+            raise ProtocolError("invalid_params", "source : memories ou range ; champs : favorites_only, step_hz, "
+                                                  "dwell_ms, hang_s, resume")
+        params["source"] = source
+        fav = data.get("favorites_only", False)
+        if not isinstance(fav, bool):
+            raise ProtocolError("invalid_params", "favorites_only doit valoir true ou false")
+        params["favorites_only"] = fav
+        if data.get("step_hz") is not None:
+            params["step_hz"] = _int(data.get("step_hz"), "step_hz", 500, 100_000)
+        if data.get("dwell_ms") is not None:
+            params["dwell_ms"] = _int(data.get("dwell_ms"), "dwell_ms", 100, 5000)
+        hang = data.get("hang_s", 5)
+        if isinstance(hang, bool) or not isinstance(hang, (int, float)) or not math.isfinite(hang) or not 0 <= hang <= 60:
+            raise ProtocolError("invalid_params", "hang_s : secondes d'attente après la voix (0 à 60)")
+        params["hang_s"] = float(hang)
+        resume = data.get("resume", "resume")
+        if resume not in ("resume", "stop"):
+            raise ProtocolError("invalid_params", "resume : resume (reprendre) ou stop (rester sur la voix)")
+        params["resume"] = resume
+    elif name in ("scan_stop", "scan_skip", "scan_return"):
+        if set(data) - {"cmd", "id"}:
+            raise ProtocolError("invalid_params", f"{name} ne prend aucun paramètre")
     elif name == "wol_wake":
         mac = parse_wol_mac(data.get("mac"))
         if mac is None or set(data) - {"cmd", "id", "mac"}:

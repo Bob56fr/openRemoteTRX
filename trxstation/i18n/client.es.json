@@ -279,5 +279,17 @@
   "refus.rig_settings_never": "La estación está configurada para no tocar nunca los ajustes del equipo.",
   "refus.rig_settings_nothing": "Ninguno de estos ajustes puede cambiarlo la estación (aún no calificado en este equipo).",
   "refus.rig_settings_file": "La estación no pudo guardar los valores de origen: no se cambió nada en el equipo.",
-  "station.power_how.host_shutdown": "apagado del PC de la estación"
+  "station.power_how.host_shutdown": "apagado del PC de la estación",
+  "refus.scan_unavailable": "Exploración no disponible en esta estación.",
+  "refus.scan_busy": "Ya hay una exploración en curso: deténla primero.",
+  "refus.scan_tx": "La exploración solo es posible en recepción.",
+  "refus.scan_local": "Equipo en uso en el sitio: exploración rechazada.",
+  "refus.scan_range": "Frecuencia del equipo fuera de los rangos de exploración: sitúate primero en una banda.",
+  "refus.scan_step": "Paso de exploración imposible (0,5 a 100 kHz).",
+  "refus.scan_too_many": "Demasiados canales en el rango: elige un paso mayor.",
+  "refus.scan_no_channels": "Menos de 2 canales en este rango (¿memorias de la banda?).",
+  "refus.scan_file": "La estación no ha podido guardar los ajustes de origen: exploración no iniciada.",
+  "refus.scan_tuner": "Acoplador del equipo no vuelto a poner en marcha tras la exploración: ponlo en marcha en el equipo antes de emitir.",
+  "refus.scan_stopped": "Exploración detenida: pulsa de nuevo para emitir.",
+  "refus.scan_no_home": "Ninguna frecuencia de partida a la que volver."
 }

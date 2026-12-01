@@ -58,7 +58,9 @@ def test_script_only_sends_commands_the_server_knows():
     # cw_arm / cw_disarm : la manipulation CW se fait SEULEMENT depuis l'application Android (étape 413, décision
     # de l'utilisateur du 2026-11-26), jamais depuis la page
     page_never = {"set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown"}   # wol_wake : application seule (étape 428)
-    assert sent == set(COMMANDS) - page_never, (sent ^ (set(COMMANDS) - page_never))    # ni inconnue, ni oubliée
+    # scan de fréquences : station faite (étape 447), écrans de la page au lot SC5 (docs/scan-cahier-des-charges.md)
+    page_later = {"scan_start", "scan_stop", "scan_skip", "scan_return"}
+    assert sent == set(COMMANDS) - page_never - page_later, (sent ^ (set(COMMANDS) - page_never - page_later))    # ni inconnue, ni oubliée
 
 
 def test_every_refusal_and_cut_reason_of_the_server_has_a_french_message():

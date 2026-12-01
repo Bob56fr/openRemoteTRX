@@ -79,3 +79,10 @@ validated = "2026-12-01"
 [firmware]
 parts = ["Main CPU", "Front CPU", "DSP programs", "DSP Data", "FPGA"]
 where = "MENU > SET > Others > Information > Version"
+
+# Scan de fréquences (docs/scan-cahier-des-charges.md § 4, § 16) : plages où AUCUN relais ne commute (filtres de l'étage
+# de sortie et coupleur), relevées sur ce poste par l'utilisateur le 2026-12-01 (kHz, bornes comprises). Un scan reste
+# dans le segment qui contient la fréquence de départ.
+[scan]
+segments_khz = [[30, 1599], [1600, 1999], [2000, 4999], [5000, 7299], [7300, 14349], [14350, 21449], [21450, 29999],
+                [50000, 54000], [70000, 70500]]

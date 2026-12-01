@@ -279,5 +279,17 @@
   "refus.rig_settings_never": "Die Station ist so eingestellt, dass sie die Einstellungen des Funkgeräts nie ändert.",
   "refus.rig_settings_nothing": "Keine dieser Einstellungen kann von der Station geändert werden (an diesem Funkgerät noch nicht qualifiziert).",
   "refus.rig_settings_file": "Die Station konnte die ursprünglichen Werte nicht speichern: Am Funkgerät wurde nichts geändert.",
-  "station.power_how.host_shutdown": "Herunterfahren des Stations-PCs"
+  "station.power_how.host_shutdown": "Herunterfahren des Stations-PCs",
+  "refus.scan_unavailable": "Suchlauf auf dieser Station nicht verfügbar.",
+  "refus.scan_busy": "Ein Suchlauf läuft bereits: beenden Sie ihn zuerst.",
+  "refus.scan_tx": "Suchlauf nur auf Empfang möglich.",
+  "refus.scan_local": "Transceiver wird vor Ort bedient: Suchlauf abgelehnt.",
+  "refus.scan_range": "Frequenz des Transceivers außerhalb der Suchlaufbereiche: stellen Sie zuerst ein Band ein.",
+  "refus.scan_step": "Unmögliche Schrittweite (0,5 bis 100 kHz).",
+  "refus.scan_too_many": "Zu viele Kanäle im Bereich: wählen Sie eine größere Schrittweite.",
+  "refus.scan_no_channels": "Weniger als 2 Kanäle in diesem Bereich (Speicher des Bandes?).",
+  "refus.scan_file": "Die Station konnte die ursprünglichen Einstellungen nicht speichern: Suchlauf nicht gestartet.",
+  "refus.scan_tuner": "Tuner des Transceivers nach dem Suchlauf nicht wieder eingeschaltet: schalten Sie ihn am Transceiver ein, bevor Sie senden.",
+  "refus.scan_stopped": "Suchlauf beendet: drücken Sie erneut, um zu senden.",
+  "refus.scan_no_home": "Keine Startfrequenz zum Zurückkehren."
 }

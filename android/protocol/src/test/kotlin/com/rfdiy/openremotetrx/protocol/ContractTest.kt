@@ -258,6 +258,13 @@ class ContractTest {
             "wol_probe" -> Command.WolProbe
             "host_shutdown" -> Command.HostShutdown
             "rig_settings_apply" -> Command.RigSettingsApply(e["ids"]!!.jsonArray.map { it.jsonPrimitive.content })
+            "scan_start" -> Command.ScanStart(e["source"]!!.jsonPrimitive.content,
+                e["favorites_only"]?.jsonPrimitive?.boolean ?: false, e["step_hz"]?.jsonPrimitive?.int,
+                e["dwell_ms"]?.jsonPrimitive?.int, e["hang_s"]?.jsonPrimitive?.double ?: 5.0,
+                e["resume"]?.jsonPrimitive?.content ?: "resume")
+            "scan_stop" -> Command.ScanStop
+            "scan_skip" -> Command.ScanSkip
+            "scan_return" -> Command.ScanReturn
             else -> fail("commande sans équivalent dans l'application : $name")
         }
     }

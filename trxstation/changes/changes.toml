@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-01"
+version = "0.333.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Scan de fréquences par la station (réception seule) : mémoires ou plage avec un pas, dans la bande et le segment de relais du poste, coupleur coupé et CAG en FAST puis remis ; PTT ou STOP l'arrête. Écrans de la page et de l'application à venir."
+en = "Frequency scan by the station (receive only): memories or a range with a step, within the band and the rig relay segment, tuner off and AGC on FAST then restored; PTT or STOP stops it. Page and app screens to come."
+de = "Frequenzsuchlauf durch die Station (nur Empfang): Speicher oder Bereich mit Schrittweite, im Band und Relaissegment des Geräts, Tuner aus und AGC auf FAST, danach wiederhergestellt; PTT oder STOP beendet ihn. Bildschirme der Seite und der App folgen."
+es = "Exploración de frecuencias por la estación (solo recepción): memorias o rango con un paso, dentro de la banda y del segmento de relés del equipo, acoplador apagado y CAG en FAST y luego restablecidos; PTT o STOP la detiene. Pantallas de la página y de la aplicación próximamente."
+
+[[change]]
+date = "2026-12-01"
 version = "0.332.0"
 type = "nouveaute"
 postes = ["3094"]

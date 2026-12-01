@@ -154,6 +154,16 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 tasks.append(asyncio.create_task(rig_settings.run(stop)))
             else:
                 rig_settings = None
+        if manager is not None:                     # scan de fréquences (docs/scan-cahier-des-charges.md), réception seule
+            from ..scan.runner import ScanRunner
+            manager.scan = scan = ScanRunner(ctrl, cfg, manager.memories, cfg.supervisor.state_dir)
+            previous_check = ctrl.tx_precheck
+
+            async def tx_check(mode, _previous=previous_check, _scan=scan):
+                why = await _scan.tx_refusal(mode)          # coupleur du scan pas remis : émission refusée
+                return why if why else (await _previous(mode) if _previous is not None else None)
+            ctrl.tx_precheck = tx_check
+            tasks.append(asyncio.create_task(scan.run(stop)))   # remise en état restée en attente (plantage)
         if manager is not None and getattr(manager, "swr", None) is not None:
             publisher.swr_status = manager.swr.status                           # trx-monitor : mesure de TOS en cours
         selcall = getattr(pipeline, "selcall", None)
@@ -202,6 +212,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         await spectrum.stop()                      # réglages du spectre remis, second port fermé
         if runner is not None:
             await runner.cleanup()                 # plus de nouvelle connexion
+        if manager is not None and getattr(manager, "scan", None) is not None:
+            await manager.scan.stop("station_stop")  # scan arrêté, coupleur et CAG remis avant de fermer
         if manager is not None:
             await manager.close_all()              # déconnecte les clients : coupe l'émission du propriétaire
         if rig_settings is not None and rig_settings.pending_restore:

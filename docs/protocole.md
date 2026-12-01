@@ -119,6 +119,10 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 | `wol_probe` | aucun | OPÉRATEUR (station 0.319.0+, fonction `wol`, § 23) : la station sonde chaque équipement de la liste (ping, sinon connexion TCP) ; réponse `states` = {MAC: `on` / `off` / `unknown`}, la station toujours `on`, résultat gardé 3 s ; n'agit jamais sur le poste |
 | `host_shutdown` | `confirm` = `true` (exigé) | ADMINISTRATEUR (station 0.319.0+, fonction `host_shutdown`, § 23) : arrêt du PC de la station ; refus `host_not_admin`, `host_wol_unknown` / `host_wol_wifi` / `host_wol_unarmed` (la station ne pourrait pas être rallumée), `tx_active`, `host_rig_on` (TRX allumé sans extinction à distance), refus de `power_off`, `host_request_failed` (ORT-8035) ; réponse `rig` = `off`, `absent` ou `switched_off` (éteint d'abord par la station) ; puis `bye host_poweroff` à tous les terminaux et alerte ORT-8034 ; ne fait que couper |
 | `rig_settings_apply` | `ids` : 1 à 16 identifiants reçus dans `rig_settings` (aucune valeur) | OPÉRATEUR (station 0.328.0+, fonction `rig_settings`, § 24) : la station règle ces réglages de menu du poste pour le distant (valeur de la fiche du poste), puis les remet comme avant à la fin ; réponse `switched`, `failed` (identifiants) ; refus `rig_settings_unavailable`, `rig_settings_never` (station réglée sur « jamais »), `rig_settings_nothing` (aucun réglage modifiable par la station), `rig_settings_file`, `tx_active`, `rig_off`, `cat_error` ; jamais pendant une émission |
+| `scan_start` | `source` (`memories` par défaut, ou `range`), `favorites_only`, `step_hz` (500 à 100 000, plage avec un pas), `dwell_ms` (100 à 5 000), `hang_s` (0 à 60), `resume` (`resume` ou `stop`) | OPÉRATEUR (station 0.333.0+, fonction `scan`, § 25) : scan RÉCEPTION SEULE piloté par la station dans la plage de la fréquence du poste ; réponse `scan` = plan (plage, canaux, avertissement `sideband`) ; refus `scan_unavailable`, `scan_busy`, `scan_tx`, `scan_local`, `scan_range`, `scan_step`, `scan_too_many`, `scan_no_channels`, `scan_file`, `scan_tuner`, `rig_off`, `cat_down` |
+| `scan_stop` | — | OPÉRATEUR : arrête le scan ; la réponse arrive APRÈS la remise en état (coupleur, CAG relus) |
+| `scan_skip` | — | OPÉRATEUR : canal suivant (pendant l'écoute d'un signal) |
+| `scan_return` | — | OPÉRATEUR, scan arrêté : retour à la fréquence et au mode du lancement ; réponse `home` ; refus `scan_busy`, `scan_no_home` |
 | `wol_wake` | `mac` : adresse MAC d'un équipement de la liste `wol` (sinon `invalid_params`) | OPÉRATEUR (station 0.318.0+, fonction `wol`, § 23) : la station envoie le paquet magique sur son réseau local ; réponse `name`, `sent` (envois réussis) ; refus `wol_unavailable`, `wol_unknown` (MAC absente de la liste), `wol_send_failed` ; n'agit jamais sur le poste |
 | `set_lang` | `lang` : `fr`, `en`, `de` ou `es` (sinon `invalid_params`) | station 0.243.0+, fonction `set_lang` (toujours annoncée) : change la langue des textes que la station envoie à CE client (même rôle que `lang` de `POST /offer`), sans se reconnecter ; admise pour un VISITEUR (sa propre langue) ; n'agit ni sur le poste ni sur les autres clients ; réponse `lang` (langue retenue). Le client ne la refuse pas pendant une émission, mais l'application et la page ne changent pas de langue pendant une émission |
 | `cw_arm` | `mode` (`A`, défaut), `wpm` (5 à 40, défaut 20), `tone_hz` (300 à 1200), `delay_ms` (150 à 500, dans les bornes de `[cw]`), `align` (booléen), `interface` (`straight`, `iambic_a`, `iambic_b`, `single_lever`), `net` (`wifi`, `cellular`, `ethernet`, `vpn`, `other`) ; tout autre champ : `invalid_params` | station 0.301.0+, OPÉRATEUR, fonction `cw` (§ 22) : prise d'émission NORMALE (mêmes refus que `toggle`, battements, TOT), micro FERMÉ ; réponse `cw` (`carrier_hz`, `tone_hz`, `delay_ms`, `mode`…) et `ptt` ; refus `cw_unavailable`, `cw_busy`, `cw_mode`, `cw_carrier_changed`, `out_of_band` (porteuse ou fréquence affichée), `tx_active` et ceux de `toggle` |
@@ -584,3 +588,23 @@ modèle dans le protocole : le client affiche les libellés reçus, tels quels (
   au démarrage après un plantage ; un réglage changé au poste entre-temps est laissé.
 - Refus `rig_mod_mic` de toute prise d'émission (toggle, mesure de TOS, SELCALL, CW) quand la source de modulation est
   lue sur le micro du poste dans le mode d'émission (réglage confirmé à l'afficheur) ; valeur illisible : pas de refus.
+
+## 25. Scan de fréquences (station 0.333.0+, fonction `scan`)
+
+Cahier `docs/scan-cahier-des-charges.md`. Annoncé aux OPÉRATEURS ; les visiteurs reçoivent le message `scan` (bandeau)
+mais aucune commande. RÉCEPTION SEULE : la station ne prend jamais l'émission pour un scan.
+
+- Plage : la plus petite plage d'usage (bandes amateur, CB, plages de l'utilisateur) qui contient la fréquence du poste,
+  coupée au segment de relais du poste (fiche technique, `[scan] segments_khz`) : jamais de changement de bande.
+- Message `scan` (à tous, à chaque changement) : `active`, `owner` (identifiant de l'opérateur), `phase` (`preparing`,
+  `searching`, `listening`, `pause`, `stopped`), `index` / `total`, `hz`, `name` (mémoire), `range` {name, low_hz,
+  high_hz}, `source`, `step_hz`, `sideband` (`LSB` / `USB` attendue quand le mode BLU n'est pas celui d'usage, sinon
+  `null`), `dwell_ms`, `hang_s`, `resume`, `reason` (fin : `user`, `stop`, `ptt`, `qsy`, `owner_left`, `local`, `rig`,
+  `cut`, `tx`, `found`, `error`, `station_stop`, ou un motif de refus) et `differences` (réglages pas remis).
+- Silence pendant la recherche : fait par le CLIENT (son coupé tant que `phase` = `searching`), bandeau toujours visible.
+- Pendant le scan, la station coupe le coupleur et passe le CAG en FAST ; valeurs d'origine écrites sur son disque
+  AVANT d'écrire, remises et relues à tout arrêt (et au démarrage après un plantage).
+- Arrêts : `scan_stop`, STOP, toute coupure, `toggle` de N'IMPORTE QUEL opérateur (réponse `scan_stopped` : AUCUNE
+  émission sur cet appui, un second appui émet normalement), fréquence, mode ou réglage changé par un opérateur
+  (commande exécutée après l'arrêt), connexion du propriétaire perdue, action sur le poste, poste éteint.
+- Coupleur d'origine pas relu remis : toute prise d'émission est refusée (`scan_tuner`) jusqu'à sa remise.

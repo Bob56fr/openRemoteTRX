@@ -313,6 +313,25 @@ sealed class Command(val name: String) {
         override fun JsonObjectBuilder.params() { put("ids", JsonArray(ids.map { JsonPrimitive(it) })) }
     }
 
+    /** Scan de fréquences (fonction « scan », docs/protocole.md § 25) : RÉCEPTION SEULE, piloté par la station dans la
+     *  plage de la fréquence du poste. Champs facultatifs omis quand null (valeurs par défaut de la station). */
+    data class ScanStart(
+        val source: String = "memories", val favoritesOnly: Boolean = false, val stepHz: Int? = null,
+        val dwellMs: Int? = null, val hangS: Double = 5.0, val resume: String = "resume",
+    ) : Command("scan_start") {
+        override fun JsonObjectBuilder.params() {
+            put("source", source)
+            if (source == "memories") put("favorites_only", favoritesOnly)
+            stepHz?.let { put("step_hz", it) }
+            dwellMs?.let { put("dwell_ms", it) }
+            if (hangS != 5.0) put("hang_s", hangS)
+            if (resume != "resume") put("resume", resume)
+        }
+    }
+    data object ScanStop : Command("scan_stop")
+    data object ScanSkip : Command("scan_skip")
+    data object ScanReturn : Command("scan_return")
+
     /** Texte relu par l'utilisateur, sans mot de passe. */
     data class BugReport(val text: String) : Command("bug_report") {
         override fun JsonObjectBuilder.params() { put("text", text) }
@@ -331,6 +350,7 @@ sealed class Command(val name: String) {
             "net_ping", "net_pong", "net_report", "net_backlog", "net_stats", "net_clear", "net_thresholds", "net_vpn_ignore",
             "net_export", "friends", "freedv_set", "sdr", "monitoring", "diffusion", "power_on", "power_off",
             "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown", "rig_settings_apply",
+            "scan_start", "scan_stop", "scan_skip", "scan_return",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

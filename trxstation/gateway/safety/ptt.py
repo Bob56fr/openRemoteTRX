@@ -645,6 +645,8 @@ class PttController:
                     why = await self.tx_precheck(mode)
                 except Exception:                  # noqa: BLE001 : lecture ratée = pas de refus (cahier § 7)
                     why = None
+                if isinstance(why, tuple):         # (motif, texte) : autre vérification que le micro (coupleur du scan)
+                    raise Refused(why[0], why[1])
                 if why:
                     raise Refused("rig_mod_mic", why)
 

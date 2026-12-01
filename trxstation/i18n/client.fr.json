@@ -279,5 +279,17 @@
   "refus.rig_settings_never": "La station est réglée pour ne jamais toucher aux réglages du poste.",
   "refus.rig_settings_nothing": "Aucun de ces réglages ne peut être changé par la station (pas encore qualifié sur ce poste).",
   "refus.rig_settings_file": "La station n'a pas pu enregistrer les valeurs d'origine : rien n'a été changé sur le poste.",
-  "station.power_how.host_shutdown": "arrêt du PC de la station"
+  "station.power_how.host_shutdown": "arrêt du PC de la station",
+  "refus.scan_unavailable": "Scan indisponible sur cette station.",
+  "refus.scan_busy": "Scan déjà en cours : arrêtez-le d'abord.",
+  "refus.scan_tx": "Scan possible seulement en réception.",
+  "refus.scan_local": "Poste utilisé sur place : scan refusé.",
+  "refus.scan_range": "Fréquence du poste hors des plages de scan : placez-vous d'abord dans une bande.",
+  "refus.scan_step": "Pas de scan impossible (0,5 à 100 kHz).",
+  "refus.scan_too_many": "Trop de canaux dans la plage : choisissez un pas plus grand.",
+  "refus.scan_no_channels": "Moins de 2 canaux dans cette plage (mémoires de la bande ?).",
+  "refus.scan_file": "La station n'a pas pu enregistrer les réglages d'origine : scan non lancé.",
+  "refus.scan_tuner": "Coupleur du poste pas remis en marche après le scan : remettez-le au poste avant d'émettre.",
+  "refus.scan_stopped": "Scan arrêté : appuyez de nouveau pour émettre.",
+  "refus.scan_no_home": "Aucune fréquence de départ à retrouver."
 }

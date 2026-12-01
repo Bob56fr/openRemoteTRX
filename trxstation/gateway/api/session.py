@@ -50,6 +50,11 @@ _hamlib_version: str | None = None                # version de Hamlib (synthèse
 FORBIDDEN_LIMIT, FORBIDDEN_WINDOW_S = 20, 60.0
 # Pendant une mesure de TOS, aucun client ne change les réglages du poste (la mesure les a pris et les remettra) ;
 # STOP et toute coupure restent TOUJOURS possibles (ils arrêtent la mesure).
+# Pendant un scan (docs/scan-cahier-des-charges.md § 5) : ces commandes, d'où qu'elles viennent, ARRÊTENT d'abord le
+# scan (coupleur et CAG remis et relus), puis s'exécutent normalement ; PTT : arrêt SANS émission (« scan_stopped »).
+SCAN_STOPPERS = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
+                           "spectrum_set", "selcall_send", "selcall_calibrate", "power_on", "power_off", "cw_arm",
+                           "swr_start", "rig_settings_apply", "stop"})
 SWR_BLOCKED = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                          "spectrum_set", "selcall_send", "selcall_calibrate", "local_release", "power_on", "power_off", "cw_arm"})    # visiteur : au-delà, connexion fermée et alerte
 
@@ -164,6 +169,9 @@ class ControlSession:
         # Arrêt du PC de la station (gateway/host_shutdown.py, étape 429) : posé par webrtc pour un OPÉRATEUR ; seuls
         # les administrateurs s'en servent (hello.features « host_shutdown »)
         self.host_shutdown = None
+        # Scan de fréquences (trxstation/scan/runner.py) : posé par webrtc pour TOUS (état vu par les visiteurs)
+        self.scan = None
+        self._scan_listener = lambda message: None if self.closed else self.send(message)
         self._wol_listener = lambda devices: self.send({"type": "wol_devices", "devices": devices})
         self.capabilities, self._send = capabilities, send
         self.memories = memories
@@ -380,7 +388,11 @@ class ControlSession:
         if self.freedv is not None:
             self.freedv.add_listener(self._freedv_listener)           # indicatifs, fins de séquence, abandon : tous
         if self.wol is not None and not self.listener:
-            self.wol.add_listener(self._wol_listener)                 # liste changée au menu 8.6 : envoyée aussitôt
+            self.wol.add_listener(self._wol_listener)
+        if self.scan is not None:
+            self.scan.add_listener(self._scan_listener)                # état du scan (bandeau) : tous les clients
+            if self.scan.busy:
+                self.send(self.scan.message())                 # liste changée au menu 8.6 : envoyée aussitôt
         if self.netprobe is not None:
             try:
                 self.probe = self.netprobe.open(self.client_id, self.role, self.device, self.agent, self.source, self.send)
@@ -416,6 +428,7 @@ class ControlSession:
                    "cw": self.cw is not None and self.cw.enabled,
                    "wol": self.wol is not None and not self.listener,
                    "rig_settings": self.rig_settings is not None and not self.listener,
+                   "scan": self.scan is not None and not self.listener,
                    "host_shutdown": (self.host_shutdown is not None and not self.listener
                                      and self.host_shutdown.is_admin(self.client_id))}
         return [*BASE_FEATURES, *(name for name, on in offered.items() if on)]
@@ -527,6 +540,10 @@ class ControlSession:
             self.freedv.remove_listener(self._freedv_listener)
         if self.wol is not None:
             self.wol.remove_listener(self._wol_listener)
+        if self.scan is not None:
+            self.scan.remove_listener(self._scan_listener)
+            if not self.listener and self.scan.owner == self.client_id:
+                await self.scan.stop("owner_left", by=self.client_id)   # connexion perdue : scan arrêté, poste remis
         if self.rig_settings is not None:
             self.rig_settings.remove_listener(self._rig_settings_listener)
         if self.probe is not None:
@@ -556,6 +573,29 @@ class ControlSession:
             await asyncio.sleep(self.state_interval_s)
 
     # ------------------------------------------------------------------ commandes
+
+    async def _scan_command(self, cmd) -> None:
+        """Scan de fréquences (docs/scan-cahier-des-charges.md) : RÉCEPTION SEULE, piloté par la station."""
+        if self.scan is None or self.listener:
+            self._result(cmd.id, False, reason="scan_unavailable")
+            return
+        try:
+            if cmd.name == "scan_start":
+                info = await self.scan.start(self.client_id, cmd.params)
+                emit_event(codes.ORT_4019, logger=log, compte=self.client_id, action=f"scan lancé ({info['range']['name']})")
+                self._result(cmd.id, True, scan=info)
+            elif cmd.name == "scan_stop":
+                await self.scan.stop("user", by=self.client_id)
+                self._result(cmd.id, True, scan=self.scan.message())
+            elif cmd.name == "scan_skip":
+                self.scan.skip()
+                self._result(cmd.id, True)
+            else:                                                # scan_return
+                self._result(cmd.id, True, home=await self.scan.go_home())
+        except Refused as exc:
+            self._result(cmd.id, False, reason=exc.reason, detail=str(exc))
+        except (RigError, CatConnectionError) as exc:
+            self._result(cmd.id, False, reason="cat_error", detail=str(exc))
 
     async def _swr_command(self, cmd) -> None:
         """Mesure de TOS (docs/tos-cahier-des-charges.md). swr_start : prises d'émission NORMALES de CE client, une par
@@ -981,6 +1021,16 @@ class ControlSession:
         if self.swr is not None and self.swr.busy and (
                 cmd.name in SWR_BLOCKED or (cmd.name == "toggle" and self.ctrl.snapshot().state == "RX")):
             self._result(cmd.id, False, reason="swr_busy", detail="mesure de TOS en cours : STOP pour l'arrêter")
+            return
+        if not self.listener and self.scan is not None and self.scan.busy:
+            if cmd.name == "toggle" and self.ctrl.snapshot().state == "RX":
+                await self.scan.stop("ptt", by=self.client_id)   # PTT : scan arrêté, AUCUNE émission sur cet appui
+                self._result(cmd.id, False, reason="scan_stopped", detail="scan arrêté : appuyez de nouveau pour émettre")
+                return
+            if cmd.name in SCAN_STOPPERS:
+                await self.scan.stop("stop" if cmd.name == "stop" else "qsy", by=self.client_id)
+        if cmd.name.startswith("scan_"):
+            await self._scan_command(cmd)                        # opérateur seulement (liste blanche des visiteurs)
             return
         if cmd.name.startswith("net_"):
             self._net_command(cmd)                               # sonde réseau : n'agit JAMAIS sur le poste

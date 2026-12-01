@@ -1,0 +1,425 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Moteur du scan de fréquences dans la passerelle (docs/scan-cahier-des-charges.md, lot SC1).
+
+SÉCURITÉ (règles d'émission, priorité absolue) :
+- RÉCEPTION SEULE : ce module ne prend jamais l'émission ; il ne fait que des changements de fréquence et de mode par
+  les chemins normaux du contrôleur (`set_frequency`, `set_mode` : refusés hors RX confirmé, attendus par la détection
+  « poste utilisé sur place ») et des réglages (coupleur, CAG) par `set_function` / `set_level` ;
+- le scan s'ARRÊTE sur : STOP ou toute coupure (`epoch`), PTT de n'importe quel client (la session l'arrête AVANT de
+  répondre « scan_stopped », jamais d'émission sur ce premier appui), connexion de son propriétaire perdue, action sur
+  le poste (opérateur sur place), poste éteint ou liaison CAT perdue, fréquence changée par quelqu'un d'autre ;
+- coupleur et CAG : valeur d'origine LUE puis ÉCRITE SUR DISQUE (`scan-origine.json`) avant d'écrire ; remis et RELUS
+  à tout arrêt, avant que la session réponde ; remis au démarrage de la passerelle si le fichier est resté (plantage) ;
+- coupleur d'origine en marche et pas relu remis : toute prise d'émission est REFUSÉE (`tx_refusal`) tant qu'il ne
+  l'est pas (émettre coupleur coupé sur une antenne qui en a besoin).
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+from ..errors import codes
+from ..errors.emit import emit_event
+from ..gateway.cat import RigError
+from ..gateway.safety import Refused
+from . import plan as planmod
+
+log = logging.getLogger(__name__)
+
+FILE_NAME = "scan-origine.json"
+AGC_FAST = 2                      # valeurs de Hamlib (RIG_AGC_*) : 2 FAST, 3 SLOW, 5 MEDIUM ; 0 OFF
+NO_AGC_MODES = ("FM", "WFM", "PKTFM", "FM-D")     # pas de CAG réglable : rien d'écrit
+SETTLE_FAST_S, SETTLE_SLOW_S = 0.15, 1.2         # retombée du S-mètre après un pas (SC0, § 16)
+READ_PERIOD_S = 0.05
+DEFAULT_DWELL_MS, MIN_DWELL_MS, MAX_DWELL_MS = 200, 100, 5000
+DEFAULT_HANG_S, MAX_HANG_S = 5.0, 60.0
+OPEN_FRACTION = 0.5               # part du temps où le squelch est ouvert pour juger « signal » (jamais une lecture)
+HOLD_WINDOW_S = 1.0
+DEFAULT_LEVEL_DB = -24            # seuil du S-mètre (≈ S5) quand le poste ne donne pas son squelch
+RETRY_S = 10.0
+RESUMES = ("resume", "stop")
+SOURCES = ("memories", "range")
+REASONS_TEXT = {"stop": "STOP", "ptt": "PTT appuyé", "owner_left": "connexion perdue", "local": "action sur le poste",
+                "rig": "poste éteint ou liaison perdue", "qsy": "fréquence changée par un opérateur",
+                "user": "arrêt demandé", "found": "voix trouvée", "cut": "coupure", "tx": "émission",
+                "error": "erreur", "station_stop": "arrêt de la station", "startup": "démarrage de la station"}
+
+
+class ScanRunner:
+    def __init__(self, ctrl, cfg, memories, state_dir: str | Path, *, clock: Callable[[], float] = time.monotonic,
+                 sleep=asyncio.sleep, wall: Callable[[], float] = time.time):
+        self.ctrl, self.cfg, self.memories = ctrl, cfg, memories
+        self.path = Path(state_dir) / FILE_NAME
+        self.clock, self.sleep, self.wall = clock, sleep, wall
+        self.spec = planmod.spec_for(cfg.rig.model)
+        self.task: asyncio.Task | None = None
+        self.owner: str | None = None
+        self.origin: dict | None = self._load()       # réglages d'origine (fichier) ; None = rien à remettre
+        self.home: dict | None = None                 # fréquence et mode au lancement (bouton « Retour »)
+        self._listeners: list[Callable[[dict], None]] = []
+        self._state: dict = {"type": "scan", "active": False}
+        self._stop_reason: str | None = None
+        self._skip = False
+        self._lock = asyncio.Lock()
+        self._tuner_pending = False                   # coupleur d'origine en marche pas relu remis : émission refusée
+
+    # ------------------------------------------------------------------ état
+
+    @property
+    def busy(self) -> bool:
+        return self.task is not None and not self.task.done()
+
+    def message(self) -> dict:
+        return dict(self._state)
+
+    def status(self) -> dict:
+        """Fichier d'état (trx-monitor) : scan en cours, propriétaire, plage, canal."""
+        s = self._state
+        return {k: s.get(k) for k in ("active", "owner", "range", "phase", "hz", "index", "total", "reason")}
+
+    def add_listener(self, callback: Callable[[dict], None]) -> None:
+        self._listeners.append(callback)
+
+    def remove_listener(self, callback: Callable[[dict], None]) -> None:
+        if callback in self._listeners:
+            self._listeners.remove(callback)
+
+    def _publish(self, **changes) -> None:
+        self._state = {**self._state, **changes}
+        message = self.message()
+        for callback in list(self._listeners):
+            try:
+                callback(message)
+            except Exception:                              # noqa: BLE001 : un client ne gêne pas les autres
+                emit_event(codes.ORT_4018, logger=log, trace=True, erreur="envoi de l'état du scan")
+
+    # ------------------------------------------------------------------ fichier d'origine
+
+    def _load(self) -> dict | None:
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            emit_event(codes.ORT_5603, logger=log, ecarts=f"fichier de remise en état illisible ({self.path.name})")
+            return None
+        if not isinstance(data, dict):
+            return None
+        out = {}
+        if isinstance(data.get("tuner"), bool):
+            out["tuner"] = data["tuner"]
+        if isinstance(data.get("agc"), int) and not isinstance(data.get("agc"), bool):
+            out["agc"] = data["agc"]
+        return out or None
+
+    def _save(self) -> None:
+        """Écriture atomique ; fichier effacé quand plus rien n'est à remettre. Lève OSError."""
+        if not self.origin:
+            self.path.unlink(missing_ok=True)
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({**self.origin, "at": self.wall()}), encoding="utf-8")
+        tmp.replace(self.path)
+
+    @property
+    def pending_restore(self) -> bool:
+        return bool(self.origin) and not self.busy
+
+    # ------------------------------------------------------------------ refus d'émission
+
+    async def tx_refusal(self, mode: str | None) -> tuple[str, str] | None:
+        """Appelé par PttController avant chaque prise (sous son verrou) : refus tant que le coupleur d'origine en
+        marche n'est pas relu remis après un scan."""
+        if self._tuner_pending:
+            return ("scan_tuner", "Le coupleur du poste coupé pendant le scan n'a pas pu être remis en marche : "
+                    "remettez-le en marche au poste avant d'émettre.")
+        return None
+
+    # ------------------------------------------------------------------ lancement
+
+    def _check_rig(self) -> None:
+        ctrl, state = self.ctrl, self.ctrl.link.state
+        if ctrl.snapshot().state != "RX" or not ctrl.rx_settled:
+            raise Refused("scan_tx", "scan possible seulement en réception")
+        if not state.connected:
+            raise Refused("cat_down")
+        if state.power == "off":
+            raise Refused("rig_off", "poste éteint")
+        if ctrl.local.active():
+            raise Refused("scan_local", "poste utilisé sur place")
+
+    async def start(self, client_id: str, params: dict) -> dict:
+        """Lance le scan en tâche de fond ; renvoie le plan (plage, canaux, avertissement). Refused si impossible."""
+        async with self._lock:
+            if self.busy:
+                raise Refused("scan_busy", f"scan déjà en cours ({self.owner})")
+            if self.origin:
+                await self._restore("startup")             # reste d'un plantage : remis d'abord
+            self._check_rig()
+            client = self.ctrl.link.client
+            freq = await client.get_frequency()
+            mode, passband = await client.get_mode()
+            try:
+                rng = planmod.scan_range(freq, self.spec)
+                source = params.get("source", "memories")
+                if source == "memories":
+                    items = planmod.memory_channels(self.memories.list() if self.memories else [], rng,
+                                                    bool(params.get("favorites_only", False)))
+                    channels = [{"hz": int(m["hz"]), "mode": m["mode"], "name": m["name"]} for m in items]
+                else:
+                    step = params.get("step_hz") or planmod.default_step(rng)
+                    channels = [{"hz": f} for f in planmod.range_channels(rng, freq, step)]
+            except planmod.ScanPlanError as exc:
+                raise Refused(exc.code, str(exc)) from exc
+            if len(channels) < 2:
+                raise Refused("scan_no_channels", f"moins de 2 canaux dans la plage {rng.name}")
+            dwell = min(MAX_DWELL_MS, max(MIN_DWELL_MS, int(params.get("dwell_ms") or DEFAULT_DWELL_MS))) / 1000
+            hang = min(MAX_HANG_S, max(0.0, float(params.get("hang_s", DEFAULT_HANG_S))))
+            resume = params.get("resume", "resume")
+            info = {"range": {"name": rng.name, "low_hz": rng.low_hz, "high_hz": rng.high_hz}, "source": source,
+                    "total": len(channels), "step_hz": params.get("step_hz") or (planmod.default_step(rng)
+                                                                                if source == "range" else None),
+                    "sideband": planmod.sideband_warning(rng, freq, mode), "dwell_ms": int(dwell * 1000),
+                    "hang_s": hang, "resume": resume}
+            self.home = {"hz": freq, "mode": mode, "passband": passband}
+            self.owner, self._stop_reason, self._skip = client_id, None, False
+            self._publish(type="scan", active=True, owner=client_id, phase="preparing", index=None, hz=None,
+                          reason=None, differences=[], name=None, **info)
+            self.task = asyncio.get_running_loop().create_task(self._run(client_id, channels, mode, dwell, hang, resume))
+            emit_event(codes.ORT_5601, logger=log, client=client_id, plage=rng.name, canaux=len(channels),
+                       source="mémoires" if source == "memories" else f"pas de {info['step_hz']} Hz")
+            return info
+
+    # ------------------------------------------------------------------ arrêt
+
+    async def stop(self, reason: str, by: str | None = None) -> None:
+        """Arrête le scan et attend la remise en état (coupleur, CAG relus). Idempotent, ne lève jamais."""
+        task = self.task
+        if task is None or task.done():
+            return
+        if self._stop_reason is None:
+            self._stop_reason = reason
+        try:
+            await asyncio.wait_for(asyncio.shield(task), 10)
+        except Exception:                                  # noqa: BLE001 : la tâche finit seule
+            pass
+
+    def skip(self) -> None:
+        self._skip = True
+
+    async def go_home(self) -> dict:
+        """« Retour » : fréquence et mode du lancement (scan arrêté)."""
+        if self.busy:
+            raise Refused("scan_busy", "arrêtez d'abord le scan")
+        if self.home is None:
+            raise Refused("scan_no_home", "aucune fréquence de départ")
+        mode, _ = await self.ctrl.link.client.get_mode()
+        if mode != self.home["mode"]:
+            await self.ctrl.set_mode(self.home["mode"], 0)
+        await self.ctrl.set_frequency(self.home["hz"])
+        return dict(self.home)
+
+    def _why_stop(self, epoch: int, expected_hz: int | None) -> str | None:
+        if self._stop_reason:
+            return self._stop_reason
+        ctrl, state = self.ctrl, self.ctrl.link.state
+        if ctrl.epoch != epoch:
+            return "cut"
+        if ctrl.snapshot().state != "RX":
+            return "tx"
+        if not state.connected or state.power == "off":
+            return "rig"
+        if ctrl.local.active():
+            return "local"
+        return None                     # QSY d'un autre opérateur : arrêté par la session (SCAN_BLOCKED)
+
+    # ------------------------------------------------------------------ déroulé
+
+    async def _signal(self) -> bool | None:
+        """Squelch ouvert (poste) ou S-mètre au-dessus du seuil ; None = illisible."""
+        client, source = self.ctrl.link.client, self.ctrl.spec.squelch.source
+        try:
+            if source == "dcd":
+                return await client.get_dcd()
+            if source == "busy":
+                return self.ctrl.link.state.dcd
+            level = await client.get_level("STRENGTH")
+            return float(level) >= DEFAULT_LEVEL_DB
+        except Exception:                                  # noqa: BLE001 : lecture manquée
+            return None
+
+    async def _open_fraction(self, seconds: float, epoch: int, hz: int) -> float | None:
+        start, reads, opened = self.clock(), 0, 0
+        while self.clock() - start < seconds:
+            if self._why_stop(epoch, hz) or self._skip:
+                return None
+            value = await self._signal()
+            if value is not None:
+                reads += 1
+                opened += bool(value)
+            await self.sleep(READ_PERIOD_S)
+        return opened / reads if reads else 0.0
+
+    async def _prepare(self, mode: str) -> float:
+        """Coupleur coupé, CAG en FAST, origines sur disque AVANT d'écrire. Renvoie le temps de retombée."""
+        client, origin = self.ctrl.link.client, {}
+        try:
+            tuner = bool(await client.get_func("TUNER"))
+        except RigError:
+            tuner = None                                   # poste sans coupleur lisible : rien à couper
+        agc = None
+        if mode not in NO_AGC_MODES:
+            try:
+                agc = int(round(float(await client.get_level("AGC"))))
+            except Exception:                              # noqa: BLE001
+                agc = None
+        if tuner:
+            origin["tuner"] = True
+        if agc not in (None, 0, AGC_FAST):
+            origin["agc"] = agc
+        self.origin = origin or None
+        try:
+            self._save()
+        except OSError as exc:
+            self.origin = None
+            raise Refused("scan_file", f"réglages d'origine impossibles à enregistrer ({exc})") from exc
+        if tuner:
+            await self.ctrl.set_function("TUNER", False)
+            if await client.get_func("TUNER"):
+                raise Refused("scan_tuner", "coupleur pas relu coupé")
+        fast = agc in (None, AGC_FAST) and mode not in NO_AGC_MODES
+        if "agc" in origin:
+            try:
+                await self.ctrl.set_level("AGC", AGC_FAST)
+                fast = int(round(float(await client.get_level("AGC")))) == AGC_FAST
+            except Exception:                              # noqa: BLE001 : CAG lent gardé, scan plus lent
+                fast = False
+        return SETTLE_FAST_S if fast or mode in NO_AGC_MODES else SETTLE_SLOW_S
+
+    async def _run(self, client_id: str, channels: list[dict], mode: str, dwell: float, hang: float,
+                   resume: str) -> None:
+        reason, epoch = "error", self.ctrl.epoch
+        try:
+            settle = await self._prepare(mode)
+            current_mode, index = mode, 0
+            while True:
+                ch = channels[index]
+                if (why := self._why_stop(epoch, None)) is not None:
+                    reason = why
+                    break
+                if ch.get("mode") and ch["mode"] != current_mode:
+                    await self.ctrl.set_mode(ch["mode"], 0)
+                    current_mode = ch["mode"]
+                await self.ctrl.set_frequency(ch["hz"])
+                self._publish(phase="searching", index=index, hz=ch["hz"], name=ch.get("name"))
+                await self.sleep(settle)
+                frac = await self._open_fraction(dwell, epoch, ch["hz"])
+                if frac is None and self._skip:
+                    self._skip = False
+                elif frac is None:
+                    continue                                # raison d'arrêt relue au tour suivant
+                elif frac >= OPEN_FRACTION:
+                    self._publish(phase="listening")
+                    found = await self._hold(epoch, ch["hz"], hang)
+                    if found is None:
+                        continue
+                    if resume == "stop":
+                        reason = "found"
+                        break
+                index = (index + 1) % len(channels)
+        except Refused as exc:
+            reason = exc.reason
+        except asyncio.CancelledError:
+            reason = "station_stop"
+            raise
+        except Exception as exc:                            # noqa: BLE001
+            emit_event(codes.ORT_5603, logger=log, trace=True, ecarts=f"scan interrompu par une erreur : {exc}")
+            reason = "error"
+        finally:
+            await self._finish(client_id, reason)
+
+    async def _hold(self, epoch: int, hz: int, hang: float) -> bool | None:
+        """Signal entendu : on reste tant que le squelch s'ouvre, puis `hang` secondes après. None = arrêt ou
+        « Passer »."""
+        last_open = self.clock()
+        while True:
+            frac = await self._open_fraction(HOLD_WINDOW_S, epoch, hz)
+            if frac is None:
+                if self._skip:
+                    self._skip = False
+                    return False
+                return None
+            if frac > 0:
+                last_open = self.clock()
+                self._publish(phase="listening")
+            elif self.clock() - last_open >= hang:
+                return True
+            else:
+                self._publish(phase="pause")
+
+    async def _finish(self, client_id: str, reason: str) -> None:
+        differences = await self._restore(reason)
+        self.owner = None
+        self._publish(active=False, owner=None, phase="stopped", reason=reason, differences=differences)
+        emit_event(codes.ORT_5602, logger=log, client=client_id, raison=REASONS_TEXT.get(reason, reason))
+
+    # ------------------------------------------------------------------ remise en état
+
+    async def _restore(self, reason: str) -> list[str]:
+        """Coupleur et CAG d'origine remis et relus ; renvoie les écarts lisibles. Jamais d'exception."""
+        if not self.origin:
+            self._tuner_pending = False
+            return []
+        client, diffs, left = self.ctrl.link.client, [], dict(self.origin)
+        for _ in range(60):                                 # RX confirmé (coupure en cours ?) avant d'écrire
+            if self.ctrl.rx_settled:
+                break
+            await self.sleep(0.05)
+        if "agc" in left:
+            try:
+                await self.ctrl.set_level("AGC", left["agc"])
+                if int(round(float(await client.get_level("AGC")))) == left["agc"]:
+                    left.pop("agc")
+            except Exception as exc:                        # noqa: BLE001
+                diffs.append(f"CAG non remis ({exc})")
+        if left.get("tuner"):
+            try:
+                await self.ctrl.set_function("TUNER", True)
+                if await client.get_func("TUNER"):
+                    left.pop("tuner")
+            except Exception as exc:                        # noqa: BLE001
+                diffs.append(f"coupleur non remis ({exc})")
+        if "agc" in left and not any(d.startswith("CAG") for d in diffs):
+            diffs.append("CAG relu différent")
+        if left.get("tuner") and not any(d.startswith("coupleur") for d in diffs):
+            diffs.append("coupleur relu coupé")
+        self.origin = left or None
+        self._tuner_pending = bool(left.get("tuner"))
+        try:
+            self._save()
+        except OSError:
+            diffs.append("fichier de remise en état non mis à jour")
+        if diffs:
+            emit_event(codes.ORT_5603, logger=log,
+                       ecarts=f"{', '.join(diffs)} ({REASONS_TEXT.get(reason, reason)})")
+        return diffs
+
+    async def run(self, stop: asyncio.Event) -> None:
+        """Remise en état restée en attente (plantage, poste éteint) : réessayée toutes les RETRY_S."""
+        while not stop.is_set():
+            if self.origin and not self.busy:
+                state = self.ctrl.link.state
+                if state.connected and state.power != "off" and self.ctrl.rx_settled:
+                    async with self._lock:
+                        if self.origin and not self.busy:
+                            await self._restore("startup")
+            try:
+                await asyncio.wait_for(stop.wait(), RETRY_S)
+            except asyncio.TimeoutError:
+                pass

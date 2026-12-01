@@ -1,0 +1,154 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Plage et canaux d'un scan (docs/scan-cahier-des-charges.md § 4) : calculs PURS, sans réseau ni poste.
+
+Plage = la plus PETITE plage d'usage qui contient la fréquence F du poste au lancement, coupée aux bornes du SEGMENT
+DE RELAIS du poste qui contient F (fiche technique `rigspec/models/<n°>.toml`, rubrique `[scan] segments_khz`). Un
+scan lancé sur 40 m reste sur 40 m : jamais de changement de bande, jamais de relais du PA ou du coupleur qui commute.
+"""
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass
+from functools import lru_cache
+
+from ..rigspec import FOLDER
+
+MIN_STEP_HZ, MAX_STEP_HZ = 500, 100_000
+MAX_CHANNELS = 4000
+STEPS_HZ = (500, 1_000, 2_500, 5_000, 10_000, 12_500, 25_000)
+
+
+class ScanPlanError(ValueError):
+    def __init__(self, code: str, detail: str = ""):
+        super().__init__(detail or code)
+        self.code = code
+
+
+@dataclass(frozen=True)
+class Range:
+    name: str
+    kind: str              # amateur, cb, broadcast, other
+    low_hz: int
+    high_hz: int
+
+    @property
+    def width(self) -> int:
+        return self.high_hz - self.low_hz
+
+    def contains(self, hz: int) -> bool:
+        return self.low_hz <= hz <= self.high_hz
+
+
+def _r(name: str, kind: str, low_khz: float, high_khz: float) -> Range:
+    return Range(name, kind, int(round(low_khz * 1000)), int(round(high_khz * 1000)))
+
+
+# Plages d'usage (décision de l'utilisateur du 2026-12-01, § 4) : bandes amateur (Région 1) et plages de l'utilisateur.
+# La plus petite qui contient F l'emporte (sur 3,7 MHz : 80 m, pas 2000-5000).
+USAGE_RANGES: tuple[Range, ...] = (
+    _r("160m", "amateur", 1810, 2000), _r("80m", "amateur", 3500, 3800), _r("60m", "amateur", 5351.5, 5366.5),
+    _r("40m", "amateur", 7000, 7200), _r("30m", "amateur", 10100, 10150), _r("20m", "amateur", 14000, 14350),
+    _r("17m", "amateur", 18068, 18168), _r("15m", "amateur", 21000, 21450), _r("12m", "amateur", 24890, 24990),
+    _r("10m", "amateur", 28000, 29700), _r("6m", "amateur", 50000, 52000), _r("4m", "amateur", 70000, 70500),
+    _r("CB", "cb", 27150, 27970), _r("6125-6846 kHz", "other", 6125, 6846),
+    _r("2000-5000 kHz", "other", 2000, 5000), _r("1600-2000 kHz", "other", 1600, 2000),
+)
+
+# Fréquences jamais visitées (modes numériques et balises : jamais de la voix ; § 4) : (centre kHz, demi-largeur kHz)
+EXCLUDED_KHZ: tuple[tuple[float, float], ...] = (
+    (1840, 3), (3573, 3), (5357, 3), (7047.5, 2), (7074, 3), (10136, 3), (14074, 3), (14080, 2), (14100, 1),
+    (18100, 3), (18110, 1), (21074, 3), (21140, 2), (21150, 1), (24915, 3), (24930, 1), (28074, 3), (28180, 2),
+    (28200, 1), (50313, 3), (50318, 2),
+)
+
+# Bande latérale d'usage en BLU : LSB sous 10 MHz, sauf 60 m (USB), USB au-dessus (bandes amateur seulement)
+SIDEBAND_SPLIT_HZ = 10_000_000
+USB_EXCEPTIONS = ("60m",)
+
+
+@dataclass(frozen=True)
+class ScanSpec:
+    """Rubrique `[scan]` de la fiche technique du poste : segments où aucun relais ne commute (kHz, bornes comprises)."""
+    segments: tuple[tuple[int, int], ...] = ()
+
+
+def parse_spec(text: str, where: str = "fiche") -> ScanSpec:
+    data = tomllib.loads(text).get("scan")
+    if data is None:
+        return ScanSpec()
+    if not isinstance(data, dict) or set(data) - {"segments_khz"}:
+        raise ScanPlanError("scan_spec", f"{where} [scan] : seul « segments_khz » est permis")
+    segs = data.get("segments_khz", [])
+    out = []
+    for seg in segs if isinstance(segs, list) else [None]:
+        if (not isinstance(seg, list) or len(seg) != 2 or not all(isinstance(v, int) and not isinstance(v, bool)
+                                                                  for v in seg) or not 0 < seg[0] < seg[1]):
+            raise ScanPlanError("scan_spec", f"{where} [scan] segments_khz : paires [bas, haut] en kHz entiers")
+        out.append((seg[0] * 1000, seg[1] * 1000 + 999))       # « 1999 » = jusqu'à 1 999,999 kHz
+    out.sort()
+    for (_, high), (low, _) in zip(out, out[1:]):
+        if low <= high:
+            raise ScanPlanError("scan_spec", f"{where} [scan] segments_khz : segments qui se chevauchent")
+    return ScanSpec(tuple(out))
+
+
+@lru_cache(maxsize=None)
+def spec_for(model: int) -> ScanSpec:
+    path = FOLDER / "models" / f"{int(model)}.toml"
+    if not path.is_file():
+        return ScanSpec()
+    return parse_spec(path.read_text(encoding="utf-8"), path.name)
+
+
+def scan_range(freq_hz: int, spec: ScanSpec, ranges: tuple[Range, ...] = USAGE_RANGES) -> Range:
+    """Plage du scan pour un poste sur `freq_hz`. ScanPlanError « scan_range » si F n'est dans aucune plage d'usage ou
+    si le poste a des segments et que F n'en fait partie d'aucun."""
+    inside = [r for r in ranges if r.contains(freq_hz)]
+    if not inside:
+        raise ScanPlanError("scan_range", f"{freq_hz / 1e6:.4f} MHz n'est dans aucune plage de scan")
+    best = min(inside, key=lambda r: r.width)
+    if not spec.segments:
+        return best
+    seg = next((s for s in spec.segments if s[0] <= freq_hz <= s[1]), None)
+    if seg is None:
+        raise ScanPlanError("scan_range", f"{freq_hz / 1e6:.4f} MHz hors des segments connus du poste")
+    return Range(best.name, best.kind, max(best.low_hz, seg[0]), min(best.high_hz, seg[1]))
+
+
+def excluded(hz: int) -> bool:
+    return any(abs(hz - c * 1000) <= w * 1000 for c, w in EXCLUDED_KHZ)
+
+
+def default_step(rng: Range) -> int:
+    return 5_000 if rng.kind == "cb" else 1_000
+
+
+def range_channels(rng: Range, freq_hz: int, step_hz: int) -> list[int]:
+    """Canaux de la plage, alignés sur le pas, du premier au-dessus de F jusqu'en haut puis du bas jusqu'à F (F en
+    dernier). Fréquences exclues retirées."""
+    if isinstance(step_hz, bool) or not isinstance(step_hz, int) or not MIN_STEP_HZ <= step_hz <= MAX_STEP_HZ:
+        raise ScanPlanError("scan_step", f"pas de {MIN_STEP_HZ} à {MAX_STEP_HZ} Hz")
+    first = -(-rng.low_hz // step_hz) * step_hz
+    grid = list(range(first, rng.high_hz + 1, step_hz))
+    if len(grid) > MAX_CHANNELS:
+        raise ScanPlanError("scan_too_many", f"{len(grid)} canaux : pas plus grand nécessaire ({MAX_CHANNELS} au plus)")
+    above = [f for f in grid if f > freq_hz]
+    below = [f for f in grid if f <= freq_hz]
+    return [f for f in above + below if not excluded(f)]
+
+
+def memory_channels(memories: list[dict], rng: Range, favorites_only: bool) -> list[dict]:
+    """Mémoires de la plage (favorites seulement si demandé), rangées par mode puis fréquence (moins de changements
+    de mode)."""
+    picked = [m for m in memories if rng.contains(int(m["hz"])) and (m.get("favorite") or not favorites_only)]
+    return sorted(picked, key=lambda m: (m["mode"], int(m["hz"])))
+
+
+def sideband_warning(rng: Range, freq_hz: int, mode: str | None) -> str | None:
+    """Bande latérale d'usage attendue (« LSB » / « USB ») si le mode BLU du poste n'est pas celle-là, sinon None.
+    Seulement sur une bande amateur ; le scan garde le mode du poste (simple avertissement)."""
+    if rng.kind != "amateur" or mode not in ("USB", "LSB"):
+        return None
+    usual = "USB" if freq_hz >= SIDEBAND_SPLIT_HZ or rng.name in USB_EXCEPTIONS else "LSB"
+    return usual if mode != usual else None

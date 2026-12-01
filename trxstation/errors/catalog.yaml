@@ -9405,6 +9405,113 @@ ORT-5512:
     - Equipo que no ha vuelto a recepción confirmada
     preconisation: Vuelve a poner a mano la frecuencia, el modo, la potencia y el acoplador indicados.
 
+ORT-5601:
+  gravite: info
+  titre: Scan de fréquences lancé
+  message: 'Scan lancé par {client} : plage {plage}, {canaux} canaux ({source}).'
+  causes:
+  - Un opérateur a lancé le scan depuis la page ou l'application
+  preconisation: Rien à faire ; STOP ou le PTT arrête le scan.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5601/
+  depuis_version: 0.333.0
+  en:
+    titre: Frequency scan started
+    message: 'Scan started by {client}: range {plage}, {canaux} channels ({source}).'
+    causes:
+    - An operator started the scan from the page or the app
+    preconisation: Nothing to do; STOP or the PTT stops the scan.
+  de:
+    titre: Frequenzsuchlauf gestartet
+    message: 'Suchlauf gestartet von {client}: Bereich {plage}, {canaux} Kanäle ({source}).'
+    causes:
+    - Ein Operator hat den Suchlauf in der Seite oder der App gestartet
+    preconisation: Nichts zu tun; STOP oder die PTT beendet den Suchlauf.
+  es:
+    titre: Exploración de frecuencias iniciada
+    message: 'Exploración iniciada por {client}: rango {plage}, {canaux} canales ({source}).'
+    causes:
+    - Un operador ha iniciado la exploración desde la página o la aplicación
+    preconisation: Nada que hacer; STOP o el PTT detiene la exploración.
+
+ORT-5602:
+  gravite: info
+  titre: Scan de fréquences arrêté
+  message: 'Scan de {client} arrêté : {raison}.'
+  causes:
+  - STOP, PTT, arrêt demandé, voix trouvée
+  - Connexion perdue, action sur le poste, poste éteint
+  preconisation: Rien à faire ; le coupleur et le CAG sont remis comme avant.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  codes_machine:
+  - scan_stopped
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5602/
+  depuis_version: 0.333.0
+  en:
+    titre: Frequency scan stopped
+    message: 'Scan by {client} stopped: {raison}.'
+    causes:
+    - STOP, PTT, stop requested, voice found
+    - Connection lost, action on the rig, rig switched off
+    preconisation: Nothing to do; the tuner and the AGC are set back as before.
+  de:
+    titre: Frequenzsuchlauf beendet
+    message: 'Suchlauf von {client} beendet: {raison}.'
+    causes:
+    - STOP, PTT, Beenden angefordert, Stimme gefunden
+    - Verbindung verloren, Bedienung am Transceiver, Transceiver ausgeschaltet
+    preconisation: Nichts zu tun; Tuner und AGC werden wie vorher eingestellt.
+  es:
+    titre: Exploración de frecuencias detenida
+    message: 'Exploración de {client} detenida: {raison}.'
+    causes:
+    - STOP, PTT, parada solicitada, voz encontrada
+    - Conexión perdida, acción en el equipo, equipo apagado
+    preconisation: Nada que hacer; el acoplador y el CAG vuelven a como estaban.
+
+ORT-5603:
+  gravite: avertissement
+  titre: Réglages du poste pas remis après le scan
+  message: 'Remise en état après le scan : {ecarts}.'
+  causes:
+  - Poste éteint ou liaison CAT perdue pendant le scan
+  - Réglage refusé ou relu différent (coupleur, CAG)
+  - Passerelle arrêtée pendant le scan (remise au démarrage suivant)
+  preconisation: Remettre à la main le coupleur et le CAG du poste ; tant que le coupleur n'est pas relu en marche, l'émission est refusée.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5603/
+  depuis_version: 0.333.0
+  en:
+    titre: Rig settings not restored after the scan
+    message: 'Restore after the scan: {ecarts}.'
+    causes:
+    - Rig switched off or CAT link lost during the scan
+    - Setting refused or read back different (tuner, AGC)
+    - Gateway stopped during the scan (restored at the next start)
+    preconisation: Set the rig tuner and AGC back by hand; as long as the tuner is not read back on, transmitting is refused.
+  de:
+    titre: Transceiver-Einstellungen nach dem Suchlauf nicht wiederhergestellt
+    message: 'Wiederherstellung nach dem Suchlauf: {ecarts}.'
+    causes:
+    - Transceiver ausgeschaltet oder CAT-Verbindung während des Suchlaufs verloren
+    - Einstellung abgelehnt oder anders zurückgelesen (Tuner, AGC)
+    - Gateway während des Suchlaufs beendet (beim nächsten Start wiederhergestellt)
+    preconisation: Stellen Sie Tuner und AGC des Transceivers von Hand wieder ein; solange der Tuner nicht eingeschaltet zurückgelesen wird, wird das Senden abgelehnt.
+  es:
+    titre: Ajustes del equipo no restablecidos tras la exploración
+    message: 'Restablecimiento tras la exploración: {ecarts}.'
+    causes:
+    - Equipo apagado o enlace CAT perdido durante la exploración
+    - Ajuste rechazado o releído distinto (acoplador, CAG)
+    - Pasarela detenida durante la exploración (restablecido en el siguiente arranque)
+    preconisation: Vuelve a poner a mano el acoplador y el CAG del equipo; mientras el acoplador no se relea en marcha, se rechaza la emisión.
+
 ORT-5801:
   gravite: avertissement
   titre: 'PTT par RTS ou DTR : risque d''émission brève'

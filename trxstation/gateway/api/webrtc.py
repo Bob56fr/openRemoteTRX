@@ -202,6 +202,7 @@ class PeerManager:
         self.rig_tot = None                     # RigTotStore (rigsettings/tot.py) : TOT du poste lu à la connexion, opérateurs seulement
         self.host_shutdown = None               # HostShutdown (gateway/host_shutdown.py, étape 429) : arrêt du PC, administrateurs
         self.rig_settings = None                # RigSettingsManager (gateway/rig_settings.py) : réglages de menu du poste, opérateurs
+        self.scan = None                        # ScanRunner (trxstation/scan/runner.py) : scan de fréquences, état vu par tous
         self.wol = None                         # WolList (gateway/wol_list.py, étape 428) : équipements à réveiller, opérateurs
         self.peers: dict[str, _Peer] = {}
         self._tasks: set[asyncio.Task] = set()
@@ -275,6 +276,7 @@ class PeerManager:
                 session.rig_settings = self.rig_settings
                 session.wol = self.wol
                 session.host_shutdown = self.host_shutdown
+            session.scan = self.scan               # commandes : opérateurs (liste blanche) ; état : tous
             peer.session = session
             if self.power is not None:
                 self.power.touch()                      # connexion : l'extinction automatique repart de zéro

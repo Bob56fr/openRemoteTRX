@@ -279,5 +279,17 @@
   "refus.rig_settings_never": "The station is set never to touch the rig's settings.",
   "refus.rig_settings_nothing": "None of these settings can be changed by the station (not yet qualified on this rig).",
   "refus.rig_settings_file": "The station could not save the original values: nothing was changed on the rig.",
-  "station.power_how.host_shutdown": "station PC shutdown"
+  "station.power_how.host_shutdown": "station PC shutdown",
+  "refus.scan_unavailable": "Scan not available on this station.",
+  "refus.scan_busy": "A scan is already running: stop it first.",
+  "refus.scan_tx": "Scanning is only possible on receive.",
+  "refus.scan_local": "Rig in use on site: scan refused.",
+  "refus.scan_range": "Rig frequency outside the scan ranges: tune into a band first.",
+  "refus.scan_step": "Impossible scan step (0.5 to 100 kHz).",
+  "refus.scan_too_many": "Too many channels in the range: choose a larger step.",
+  "refus.scan_no_channels": "Fewer than 2 channels in this range (memories of the band?).",
+  "refus.scan_file": "The station could not save the original settings: scan not started.",
+  "refus.scan_tuner": "Rig tuner not switched back on after the scan: switch it on at the rig before transmitting.",
+  "refus.scan_stopped": "Scan stopped: press again to transmit.",
+  "refus.scan_no_home": "No starting frequency to go back to."
 }

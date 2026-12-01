@@ -54,7 +54,8 @@ LISTENER_REFUSED = frozenset({
     "cw_arm", "cw_disarm",          # manipulation CW (étape 413) : opérateurs seulement
     "wol_wake", "wol_probe",        # Wake-on-LAN : opérateurs seulement
     "host_shutdown",                # arrêt du PC de la station (étape 429) : administrateurs seulement
-    "rig_settings_apply"})          # réglages de menu du poste (cahier « bascule-distant ») : opérateurs seulement
+    "rig_settings_apply",           # réglages de menu du poste (cahier « bascule-distant ») : opérateurs seulement
+    "scan_start", "scan_stop", "scan_skip", "scan_return"})   # scan de fréquences : opérateurs seulement (le visiteur voit l'état)
 assert LISTENER_COMMANDS <= set(COMMANDS)
 
 MESSAGES = {
