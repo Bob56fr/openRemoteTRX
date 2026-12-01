@@ -1,6 +1,7 @@
 # Réglages du poste pour le pilotage à distance : lecture, bascule, remise en état
 
-Cahier des charges v1 (étape 437, 2026-12-01). Aucun code. Décisions de l'utilisateur du 2026-12-01 au § 2.
+Cahier des charges v2 (étape 437, 2026-12-01). Aucun code. Décisions de l'utilisateur du 2026-12-01 au § 2 (v2 :
+points 9 à 11).
 
 ## 1. Objet
 
@@ -32,6 +33,11 @@ But : à la connexion d'un opérateur, montrer les réglages qui ne conviennent 
    explicites (§ 9).
 8. **Versions des micrologiciels** relevées à chaque qualification, par la CAT ou les commandes du constructeur quand
    c'est possible, sinon recopiées par l'opérateur (§ 11).
+9. **Automatique PAR DÉFAUT** (« sinon ça complique la mise en œuvre ») ; menu 2.11 en niveau EXPERT de la console
+   (§ 9).
+10. **Micro du poste ouvert = refus** : sur l'IC-7300MK2, DATA MOD « MIC,USB » laisse le micro du shack OUVERT
+    (relevé de l'utilisateur) : classe `local_mic` comme « MIC » ; seule la valeur « USB » convient au distant.
+11. **IC-7300MK2 sans Auto Power OFF** (relevé de l'utilisateur) : rôle `auto_power_off` absent de sa fiche.
 
 ## 3. Réglages concernés
 
@@ -43,7 +49,7 @@ But : à la connexion d'un opérateur, montrer les réglages qui ne conviennent 
 | `tuner_auto` | [TUNER] Switch, `1A 05 00 37` | Auto | coupleur rappelé par bande |
 | `tuner_ptt_start` | PTT Start, `1A 05 00 38` | ON | accord lancé seul à la prise sur une nouvelle fréquence |
 | `rig_tot` | Time-Out Timer, `1A 05 00 32` | 3 min (plus grande valeur ≥ plafond du TOT de la station) | dernière barrière si la station se fige |
-| `auto_power_off` | à relever (menu présent ?) | OFF | sinon le poste s'éteint seul à distance |
+| `auto_power_off` | absent de ce poste (§ 2, point 11) | OFF | sinon le poste s'éteint seul à distance (autres postes) |
 
 Numéros relevés dans le manuel CI-V et lus sur le poste (2026-11-19) ; ÉCRITURE jamais essayée : à prouver par la
 qualification (§ 10) avant d'être permise.
@@ -92,13 +98,14 @@ dialect = "civ_menu"
 role = "modulation_source"
 menu = "00 85"
 label = "DATA MOD"                 # texte de l'afficheur du poste, non traduit
-values = { 0 = ["MIC", "local_mic"], 1 = ["USB", "remote_ok"], 2 = ["ACC", "other"], 3 = ["MIC,USB", "remote_ok"], 4 = ["MIC,ACC", "local_mic"], 5 = ["LAN", "other"] }
+values = { 0 = ["MIC", "local_mic"], 1 = ["USB", "remote_ok"], 2 = ["ACC", "other"], 3 = ["MIC,USB", "local_mic"], 4 = ["MIC,ACC", "local_mic"], 5 = ["LAN", "other"] }
 remote = 1
 verified_read = true               # lecture confirmée à l'afficheur
 verified_write = false             # écriture prouvée par la qualification (§ 10)
 ```
 
-`MIC,USB` en `remote_ok` : à confirmer sur le poste (le micro du shack reste-t-il ouvert ?) ; sinon `local_mic`.
+`MIC,USB` en `local_mic` : le micro du shack reste ouvert (relevé de l'utilisateur, § 2 point 10). Seule « USB » est
+`remote_ok` ; « ACC » et « LAN » (`other`) ne sont pas refusées mais signalées (le son de la station n'y passe pas).
 
 ### 4.4 Écritures en liste fermée
 
@@ -148,9 +155,9 @@ marche sans second port. Les lectures Yaesu brutes (`rigspec.read_queries`, deux
 
 - `modulation_source` lu en classe `local_mic` ET mode d'émission = mode données de `tx_modes` : toute prise d'émission
   (toggle, mesure de TOS, SELCALL manuel, armement CW, rediffusion) refusée, code de refus `rig_mod_mic` (nouveau, tronc
-  commun des 4 langues, code ORT à créer) : « Le poste prend sa modulation sur son propre micro (DATA MOD = MIC) : votre
-  voix ne passerait pas et le son de la pièce du poste partirait sur l'air. Réglez le poste pour le distant (fenêtre de
-  connexion) ou mettez DATA MOD sur USB au poste. »
+  commun des 4 langues, code ORT à créer) : « Le micro du poste est ouvert en mode données ({reglage} = {valeur}) :
+  votre voix ne passerait pas seule et le son de la pièce du poste partirait sur l'air. Réglez le poste pour le distant
+  ou mettez {reglage} sur {attendu} au poste. » (libellés de l'afficheur tirés de la fiche, jamais en dur).
 - Valeur « inconnue » (illisible) : PAS de refus (règle « à coup sûr » ; l'avis actuel reste).
 - Réglage changé au poste PENDANT une émission : aucune relecture des menus pendant l'émission (charge CAT) ; vérifié à la
   prise suivante.
@@ -184,20 +191,24 @@ fréquentes), option future « garder » par réglage (décision de l'utilisateu
 
 ## 9. TRX Console : menu 2.11 « Réglages du poste pour le distant »
 
-Menu en fin du thème 2 (Normal), 4 langues, aide `h`, mode d'emploi, console web. Libellés EXPLICITES (français ; à
+Menu en fin du thème 2, niveau EXPERT (`EXPERT_MENUS` ; décision du 2026-12-01), 4 langues, aide `h`, mode d'emploi, console web. Libellés EXPLICITES (français ; à
 traduire) :
 
 - **1 — Ne jamais toucher aux réglages du poste.** La station lit seulement et prévient (avis actuels) ; le refus
   du § 7 reste.
-- **2 — Demander à l'opérateur à chaque connexion** (défaut). Fenêtre du § 6 ; rien n'est écrit sans son accord ; le
+- **2 — Demander à l'opérateur à chaque connexion.** Fenêtre du § 6 ; rien n'est écrit sans son accord ; le
   poste est remis comme avant à la fin.
 - **3 — Régler automatiquement le poste à chaque connexion d'un opérateur, puis le remettre comme avant à la fin.**
-  Aucune fenêtre ; vaut pour TOUS les opérateurs de cette station, Android Auto compris.
+  (DÉFAUT.) Aucune fenêtre ; vaut pour TOUS les opérateurs de cette station, Android Auto compris. Seuls les menus
+  dont l'écriture est prouvée (`verified_write = true`, § 10) sont écrits : tant qu'un poste n'est pas qualifié, le
+  défaut revient à « lire et prévenir » pour lui. Une ligne « Poste réglé pour le distant » (§ 6) dit ce qui a été
+  changé ; le refus du § 7 reste si un réglage n'a pas pu être basculé.
 
 Le menu affiche aussi : les réglages connus de ce poste avec leur valeur actuelle et la valeur pour le distant,
 lesquels sont permis en écriture (qualifiés) ou en lecture seule, un fichier de remise en état en attente (et un choix
 « Remettre maintenant », station démarrée, poste en réception). Réglage dans `station.toml` : `[rig_settings] mode =
-"never" | "ask" | "auto"` (notice de station.toml en 4 langues).
+"never" | "ask" | "auto"`, défaut `"auto"` (notice de station.toml en 4 langues ; une station.toml existante sans
+la ligne prend le défaut).
 
 ## 10. Qualification (valise, `--explorer`)
 
