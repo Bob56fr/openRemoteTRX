@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremotetrx.app
+
+import android.content.SharedPreferences
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rfdiy.openremotetrx.core.RigHub
+import com.rfdiy.openremotetrx.logic.Scan
+import com.rfdiy.openremotetrx.logic.ScanChoice
+import com.rfdiy.openremotetrx.logic.Tr
+
+/** Bandeau du scan de fréquences (docs/scan-cahier-des-charges.md, lot SC4) : toujours visible pendant le scan (le
+ *  silence de la recherche ne doit jamais faire croire à une panne), avec Passer et Arrêter ; après l'arrêt, la raison
+ *  et « Retour » (fréquence du lancement). Le scan est piloté par la STATION ; aucun bouton ici n'émet. */
+@Composable
+internal fun RigScope.ScanBanner() {
+    val view = rig.scan
+    var closed by remember { mutableStateOf("") }
+    if (view != null && view.active) {
+        Column(
+            Modifier.fillMaxWidth().background(Page.SELECTION, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(view.banner, Modifier.weight(1f), color = Page.TEXTE, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                if (view.canSkip && !listener) TextButton(onClick = { RigHub.scanSkip() }) { Text(Tr.t("scan.skip")) }
+                if (!listener) Button(onClick = { RigHub.scanStop() }) { Text(Tr.t("scan.stop")) }
+            }
+            if (view.sideband.isNotEmpty() && view.mine) Text(view.sideband, color = Page.ALERTE, fontSize = 12.sp)
+        }
+    } else if (view != null && view.ended.isNotEmpty() && view.ended != closed) {
+        Row(
+            Modifier.fillMaxWidth().background(Page.SELECTION, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(view.ended, Modifier.weight(1f), color = Page.TEXTE, fontSize = 13.sp)
+            if (view.mine && canSet) TextButton(onClick = { RigHub.scanReturn(); closed = view.ended }) { Text(Tr.t("scan.back")) }
+            TextButton(onClick = { closed = view.ended }) { Text("✕") }      // i18n-ok
+        }
+    }
+    if (rig.scanNotice.isNotEmpty() && view?.active != true) Banner(rig.scanNotice, Page.ALERTE)
+}
+
+private const val PREF = "scan_choice_"
+
+internal fun loadScanChoice(prefs: SharedPreferences) = ScanChoice(
+    source = prefs.getString(PREF + "source", "memories") ?: "memories",       // i18n-ok
+    favoritesOnly = prefs.getBoolean(PREF + "favorites", false),
+    stepHz = prefs.getInt(PREF + "step", 0).takeIf { it in Scan.STEPS } ?: 0,
+    dwellMs = prefs.getInt(PREF + "dwell", 200).takeIf { it in Scan.DWELLS } ?: 200,
+    hangS = prefs.getFloat(PREF + "hang", 5f).toDouble().takeIf { it in Scan.HANGS } ?: 5.0,
+    resume = prefs.getString(PREF + "resume", "resume") ?: "resume",           // i18n-ok
+    silence = prefs.getBoolean(PREF + "silence", true),
+)
+
+private fun saveScanChoice(prefs: SharedPreferences, c: ScanChoice) {
+    prefs.edit().putString(PREF + "source", c.source).putBoolean(PREF + "favorites", c.favoritesOnly)
+        .putInt(PREF + "step", c.stepHz).putInt(PREF + "dwell", c.dwellMs).putFloat(PREF + "hang", c.hangS.toFloat())
+        .putString(PREF + "resume", c.resume).putBoolean(PREF + "silence", c.silence).apply()
+}
+
+/** Fenêtre « Scan de fréquences » : ce qu'il faut balayer, pas, écoute, attente, reprise ; derniers choix gardés. */
+@Composable
+internal fun ScanDialog(prefs: SharedPreferences, onClose: () -> Unit) {
+    var c by remember { mutableStateOf(loadScanChoice(prefs)) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(Tr.t("scan.title")) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(Tr.t("scan.intro"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                Text(Tr.t("scan.source"), fontWeight = FontWeight.Bold)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(c.source == "memories", { c = c.copy(source = "memories") }, { Text(Tr.t("scan.source_memories")) })   // i18n-ok
+                    FilterChip(c.source == "range", { c = c.copy(source = "range") }, { Text(Tr.t("scan.source_range")) })            // i18n-ok
+                }
+                if (c.source == "memories") Row(verticalAlignment = Alignment.CenterVertically) {   // i18n-ok
+                    Checkbox(c.favoritesOnly, { c = c.copy(favoritesOnly = it) })
+                    Text(Tr.t("scan.favorites"))
+                } else {
+                    Text(Tr.t("scan.step", "step" to if (c.stepHz == 0) "auto" else (c.stepHz / 1000.0).toString()))   // i18n-ok
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (s in Scan.STEPS) FilterChip(c.stepHz == s, { c = c.copy(stepHz = s) },
+                            { Text(if (s == 0) "auto" else (s / 1000.0).toString().removeSuffix(".0")) })   // i18n-ok
+                    }
+                }
+                Text(Tr.t("scan.dwell", "ms" to c.dwellMs.toString()))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (d in Scan.DWELLS) FilterChip(c.dwellMs == d, { c = c.copy(dwellMs = d) }, { Text(d.toString()) })
+                }
+                Text(Tr.t("scan.after"), fontWeight = FontWeight.Bold)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(c.resume == "resume", { c = c.copy(resume = "resume") }, { Text(Tr.t("scan.resume_resume")) })   // i18n-ok
+                    FilterChip(c.resume == "stop", { c = c.copy(resume = "stop") }, { Text(Tr.t("scan.resume_stop")) })         // i18n-ok
+                }
+                Text(Tr.t("scan.hang", "s" to c.hangS.toInt().toString()))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (h in Scan.HANGS) FilterChip(c.hangS == h, { c = c.copy(hangS = h) }, { Text(h.toInt().toString()) })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(c.silence, { c = c.copy(silence = it) })
+                    Text(Tr.t("scan.silence"))
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { saveScanChoice(prefs, c); RigHub.scanStart(c); onClose() }) { Text(Tr.t("scan.start")) }
+        },
+        dismissButton = { OutlinedButton(onClick = onClose) { Text(Tr.t("common.cancel")) } },
+    )
+}

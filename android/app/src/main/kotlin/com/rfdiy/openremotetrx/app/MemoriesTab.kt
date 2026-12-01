@@ -116,9 +116,15 @@ internal fun RigScope.MemoriesTab(mini: Boolean = true) {
             if (rig.friends != null && !com.rfdiy.openremotetrx.logic.Friends.inGroup(rig.friends))
                 FriendsPanel(rig, canSet, compact = false, prefs = prefs)
             // Mémoires partagées de la station
+            var scanDialog by remember { mutableStateOf(false) }
+            if (scanDialog) ScanDialog(prefs) { scanDialog = false }
             if (hello?.offers("memories") == true || rig.memories.isNotEmpty()) Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(Tr.t("memoriestab.memories"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    // Scan de fréquences (station 0.333.0+) : piloté par la station, réception seule
+                    if (rig.scanOffered) TextButton(onClick = { scanDialog = true }, enabled = canSet && rig.scan?.active != true) {
+                        Text(Tr.t("scan.button"))
+                    }
                     TextButton(onClick = { memoryDialog = MemoryEdit(null, "", shownHz, radio?.mode, false) }, enabled = connected) {
                         Text(Tr.t("memoriestab.store_here"))
                     }

@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremotetrx.logic
+
+import com.rfdiy.openremotetrx.protocol.ScanMessage
+
+/** Vue du scan de fréquences (message `scan`, station 0.333.0+, docs/scan-cahier-des-charges.md, lot SC4).
+ *  Le scan est piloté par la STATION (réception seule) ; l'application n'en est que la télécommande. */
+data class ScanView(
+    val active: Boolean,
+    /** Scan lancé par CET opérateur (boutons Passer / Arrêter) ; un autre opérateur voit le bandeau et peut l'arrêter. */
+    val mine: Boolean,
+    val phase: String,
+    /** Bandeau toujours visible pendant le scan (le silence ne doit jamais faire croire à une panne). */
+    val banner: String,
+    /** Son coupé côté téléphone : recherche en cours et « Silence pendant la recherche » choisi au lancement. */
+    val mute: Boolean,
+    /** Avertissement de bande latérale (LSB sous 10 MHz) ; vide = rien. */
+    val sideband: String,
+    /** Dernière fin (« Scan arrêté : … »), montrée sous le bandeau après l'arrêt ; vide = rien. */
+    val ended: String,
+    val canSkip: Boolean,
+)
+
+/** Choix de l'opérateur pour lancer un scan (fenêtre « Scan de fréquences »), gardés dans le téléphone. */
+data class ScanChoice(
+    val source: String = "memories",
+    val favoritesOnly: Boolean = false,
+    val stepHz: Int = 0,                   // 0 = pas proposé par la station (5 kHz CB, 1 kHz amateur)
+    val dwellMs: Int = 200,
+    val hangS: Double = 5.0,
+    val resume: String = "resume",
+    val silence: Boolean = true,
+)
+
+object Scan {
+    val PHASES = setOf("preparing", "searching", "listening", "pause", "stopped")
+    val REASONS = setOf("user", "stop", "ptt", "qsy", "owner_left", "local", "rig", "cut", "tx", "found", "error",
+                        "station_stop")
+    /** Pas proposés (Hz) ; 0 = celui de la station. */
+    val STEPS = listOf(0, 500, 1_000, 2_500, 5_000, 10_000, 12_500, 25_000)
+    val DWELLS = listOf(100, 200, 300, 500, 1_000, 2_000)
+    val HANGS = listOf(0.0, 2.0, 5.0, 10.0, 20.0)
+
+    fun reasonText(reason: String?): String = when (reason) {
+        null, "" -> ""
+        in REASONS -> Tr.t("scan.reason_$reason")
+        else -> Texts.refusal(reason, "")                             // motif de refus de la station (scan_tuner...)
+    }
+
+    /** Vue du dernier message `scan` ; `silence` = choix de l'opérateur au lancement (vrai par défaut). */
+    fun view(msg: ScanMessage?, me: String?, silence: Boolean = true): ScanView? {
+        if (msg == null) return null
+        val phase = if (msg.phase in PHASES) msg.phase else "searching"
+        val mine = msg.owner != null && msg.owner == me
+        val range = msg.range?.name?.take(24).orEmpty()
+        val freq = msg.hz?.let { Radio.formatIcom(it) }.orEmpty()
+        if (!msg.active) {
+            val why = reasonText(msg.reason)
+            val ended = if (why.isEmpty()) "" else Tr.t("scan.stopped", "reason" to why) +
+                (if (msg.differences.isNotEmpty())
+                    " · " + Tr.t("scan.not_restored", "list" to msg.differences.take(4).joinToString(", ") { it.take(60) })
+                 else "")
+            return ScanView(false, mine, "stopped", "", false, "", ended, false)
+        }
+        val owner = msg.owner
+        val banner = if (mine || owner == null)
+            Tr.t("scan.banner", "range" to range, "freq" to freq, "phase" to Tr.t("scan.phase_$phase"))
+        else Tr.t("scan.banner_other", "owner" to owner.take(24), "range" to range, "freq" to freq)
+        val sideband = msg.sideband?.takeIf { it == "LSB" || it == "USB" }?.let {
+            Tr.t("scan.sideband", "sideband" to it, "mode" to (if (it == "LSB") "USB" else "LSB"))
+        }.orEmpty()
+        return ScanView(
+            active = true, mine = mine, phase = phase, banner = banner,
+            mute = silence && phase == "searching", sideband = sideband, ended = "",
+            canSkip = phase == "listening" || phase == "pause",
+        )
+    }
+}

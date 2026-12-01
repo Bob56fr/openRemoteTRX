@@ -375,6 +375,8 @@ class RigService : Service() {
 
     private fun onState(state: RigState) {
         RigHub.publish { it.copy(rig = state) }
+        val mute = state.scan?.let { it.active && it.mute } == true
+        if (mute != scanMuted) { scanMuted = mute; applyMute() }      // silence pendant la recherche du scan
         // Liste Wake-on-LAN (étape 428) : gardée dans le téléphone à chaque liste reçue (hello, wol_devices), pour
         // pouvoir rallumer la station quand elle sera éteinte
         val wol = state.wol
@@ -695,8 +697,10 @@ class RigService : Service() {
         }
     }
 
+    private var scanMuted = false                      // scan : « Silence pendant la recherche » (choix du lancement)
+
     private fun applyMute() {
-        val muted = userMuted || focusLost
+        val muted = userMuted || focusLost || scanMuted
         rtc.setMuted(muted)
         RigHub.publish { it.copy(muted = userMuted) }
     }

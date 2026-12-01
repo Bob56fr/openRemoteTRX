@@ -499,6 +499,24 @@ data class RigSettingItem(
     val remote: String? = null, val verified: Boolean = false, val state: String = "",
 )
 
+/** Plage d'un scan de fréquences (message `scan`). */
+@Serializable
+data class ScanRange(val name: String = "", @SerialName("low_hz") val lowHz: Long = 0, @SerialName("high_hz") val highHz: Long = 0)
+
+/** État du scan de fréquences piloté par la station (fonction « scan », station 0.333.0+, docs/protocole.md § 25),
+ *  envoyé à TOUS les clients à chaque changement : `owner` = identifiant de l'opérateur qui l'a lancé ; `phase` :
+ *  preparing, searching, listening, pause, stopped ; `reason` = motif de fin ; `sideband` = bande latérale d'usage
+ *  attendue quand le mode BLU du poste ne l'est pas. */
+@Serializable
+data class ScanMessage(
+    val active: Boolean = false, val owner: String? = null, val phase: String = "", val index: Int? = null,
+    val total: Int = 0, val hz: Long? = null, val name: String? = null, val reason: String? = null,
+    val differences: List<String> = emptyList(), val range: ScanRange? = null, val source: String = "",
+    @SerialName("step_hz") val stepHz: Int? = null, val sideband: String? = null,
+    @SerialName("dwell_ms") val dwellMs: Int? = null, @SerialName("hang_s") val hangS: Double? = null,
+    val resume: String = "",
+) : ServerMessage
+
 /** Réglages de menu du poste pour le distant (opérateurs) : `mode` de la station (auto, ask, never), réglages,
  *  réglages basculés restant à remettre. */
 data class RigSettingsMessage(val mode: String, val items: List<RigSettingItem>, val pendingRestore: Boolean) : ServerMessage
@@ -553,6 +571,7 @@ object ServerMessages {
                 "rig_settings" -> RigSettingsMessage(obj.text("mode"),
                     json.decodeFromJsonElement<List<RigSettingItem>>(obj["items"] ?: JsonArray(emptyList())),
                     (obj["pending_restore"] as? JsonPrimitive)?.contentOrNull == "true")
+                "scan" -> json.decodeFromJsonElement<ScanMessage>(JsonObject(obj - "type"))
                 "wol_devices" -> WolDevices(json.decodeFromJsonElement<List<WolDevice>>(obj["devices"] ?: JsonArray(emptyList())))
                 else -> Unknown(type)
             }

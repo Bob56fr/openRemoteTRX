@@ -136,6 +136,11 @@ data class RigState(
      *  attente (null = rien à montrer ; jamais en mode conduite : elle attend l'écran du téléphone), ligne d'état. */
     val rigSettingsDialog: RigSettingsView? = null,
     val rigSettingsStatus: String = "",
+    /** Scan de fréquences piloté par la station (fonction « scan », station 0.333.0+) : null = jamais vu à cette
+     *  connexion ; `scanOffered` = bouton SCAN permis (opérateur) ; dernier refus de lancement. */
+    val scan: ScanView? = null,
+    val scanOffered: Boolean = false,
+    val scanNotice: String = "",
     /** Allumage et extinction du poste (fonction « power », lot P3) : fenêtre « Allumage du TRX » (null = rien à
      *  montrer), bandeau « POSTE ÉTEINT » (null = poste allumé ou inconnu), choix de STOP maintenu 3 s, dernier refus
      *  de l'arrêt (montré dans sa fenêtre), titre d'Android Auto (null = titre habituel). */
@@ -251,6 +256,11 @@ class RigSession(
     private var rigTotOff = false
     // Réglages de menu du poste pour le distant (fonction « rig_settings », station 0.328.0+) : opérateurs seulement
     private var rigSettingsOffered = false
+    // Scan de fréquences (fonction « scan », station 0.333.0+) : état vu par tous, commandes des opérateurs
+    private var scanOffered = false
+    private var scanMsg: com.rfdiy.openremotetrx.protocol.ScanMessage? = null
+    private var scanSilence = true
+    private var scanNotice = ""
     private var rigSettings: RigSettingsView? = null
     private var rigSettingsAsked = false               // fenêtre déjà montrée à cette connexion
     private var rigSettingsDialog = false              // fenêtre en attente d'un choix de l'opérateur
@@ -453,6 +463,7 @@ class RigSession(
             is BreizhEvent -> onBreizhEvent(msg)
             is RigNotice -> onRigNotice(msg)
             is RigSettingsMessage -> onRigSettings(msg)
+            is com.rfdiy.openremotetrx.protocol.ScanMessage -> scanMsg = msg
             is FreedvEvent -> onFreedvEvent(msg)
             is NetPing -> link.send(Command.NetPong(msg.seq, msg.t, now).encode())      // écho immédiat, sans file d'attente
             is NetPong -> net.pong(msg.seq, msg.t, now)
@@ -535,6 +546,9 @@ class RigSession(
         // Réglages de menu du poste : fenêtre une fois par connexion (comme la page)
         rigSettingsOffered = protocolOk && !msg.listener && msg.offers("rig_settings")       // i18n-ok
         rigSettings = null; rigSettingsAsked = false; rigSettingsDialog = false
+        // Scan de fréquences : bouton pour les opérateurs ; l'état (bandeau) arrive à tous par le message « scan »
+        scanOffered = protocolOk && !msg.listener && msg.offers("scan")       // i18n-ok
+        scanMsg = null; scanNotice = ""
         // Wake-on-LAN (étape 428) : liste de la station, opérateurs seulement ; gardée par l'application (core/WolStore)
         wolDevices = if (protocolOk && !msg.listener && msg.offers("wol")) msg.wol?.devices.orEmpty() else null   // i18n-ok
         wolNotice = ""; wolNoticeBad = false; wolStates = null
@@ -657,6 +671,12 @@ class RigSession(
             publish(now)
             return
         }
+        if (entry.cmd == "scan_start" || entry.cmd == "scan_return") {      // i18n-ok
+            scanNotice = if (msg.ok) "" else Tr.t("scan.refused", "detail" to refusalOf(msg))
+            if (!msg.ok) log(scanNotice, LogLevel.WARN)
+            publish(now)
+            return
+        }
         if (entry.cmd == "rig_settings_apply") {               // i18n-ok
             onRigSettingsResult(msg)
             publish(now)
@@ -729,6 +749,26 @@ class RigSession(
         }
         rigSettings = view
     }
+
+    /** Lancer un scan (opérateur) : la STATION balaie la bande du poste, réception seule (docs/protocole.md § 25). */
+    fun scanStart(now: Long, choice: ScanChoice) {
+        if (!connected || !scanOffered || listener) return
+        scanSilence = choice.silence
+        scanNotice = ""
+        send(now, Command.ScanStart(
+            source = if (choice.source == "range") "range" else "memories",    // i18n-ok
+            favoritesOnly = choice.favoritesOnly,
+            stepHz = choice.stepHz.takeIf { it > 0 && choice.source == "range" },   // i18n-ok
+            dwellMs = choice.dwellMs.takeIf { it != 200 },
+            hangS = choice.hangS, resume = if (choice.resume == "stop") "stop" else "resume",   // i18n-ok
+        ))
+        publish(now)
+    }
+
+    /** Arrêter (tout opérateur), passer au canal suivant, retour à la fréquence du lancement. */
+    fun scanStop(now: Long) { if (connected && scanOffered) send(now, Command.ScanStop) }
+    fun scanSkip(now: Long) { if (connected && scanOffered) send(now, Command.ScanSkip) }
+    fun scanReturn(now: Long) { if (connected && scanOffered) send(now, Command.ScanReturn) }
 
     /** « Continuer sans » ou « Quitter » : rien n'est écrit sur le poste. */
     fun dismissRigSettings(now: Long) {
@@ -1875,6 +1915,7 @@ class RigSession(
         freedvActivity = null; freedvActivityNotice = ""
         rigNotice = ""; rigNoticeBad = false; rigTotOff = false
         rigSettingsOffered = false; rigSettings = null; rigSettingsAsked = false; rigSettingsDialog = false
+        scanOffered = false; scanMsg = null; scanNotice = ""
         powerRun = null; powerOffNotice = ""; powerOffered = false
         wolDevices = null; wolNotice = ""; wolNoticeBad = false; wolStates = null
         hostShutdownOffered = false; hostShutdownNotice = ""; hostShutdownBad = false
@@ -1948,6 +1989,9 @@ class RigSession(
             rigTotOff = rigTotOff && !listener,
             rigSettingsDialog = rigSettings?.takeIf { rigSettingsDialog && !listener },
             rigSettingsStatus = if (connected && !listener) rigSettings?.statusText.orEmpty() else "",
+            scan = if (connected) Scan.view(scanMsg, hello?.clientId, scanSilence) else null,
+            scanOffered = connected && scanOffered && !listener,
+            scanNotice = scanNotice,
             powerDialog = if (listener) null else Power.dialog(powerRun),
             powerBanner = if (connected) Power.banner(state?.rig?.power, hello, powerRun?.status == "running") else null,
             stopHold = Power.stopHold(hello, state?.rig?.power),

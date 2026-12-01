@@ -164,6 +164,7 @@ internal fun RigScope.HeaderAndBanners(replay: ReplayUi, driving: DrivingReason,
             if (presenceBanner) PresenceBanner()
             RigNoticeBanner()
             RigSettingsStatusLine()
+            ScanBanner()                                               // scan de fréquences : bandeau toujours visible
             PowerBannerRow()
             // Diffusion en direct en cours : bandeau toujours visible (cahier § 8), toucher = sa fenêtre
             rig.diffusion?.let { dif ->

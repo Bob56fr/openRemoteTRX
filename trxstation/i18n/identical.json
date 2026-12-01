@@ -39,7 +39,12 @@
     "{who} ({min} min{mode})",
     "TOT {time}",
     "{reason}.",
-    "{etat}, {mhz} MHz"
+    "{etat}, {mhz} MHz",
+    "SCAN",
+    "SCAN {range} · {freq} · {phase}",
+    "STOP",
+    "signal",
+    "{reason}"
   ],
   "de": [
     "Antenne",
@@ -66,7 +71,11 @@
     "{who} ({min} min{mode})",
     "TOT {time}",
     "{reason}.",
-    "{etat}, {mhz} MHz"
+    "{etat}, {mhz} MHz",
+    "SCAN",
+    "SCAN {range} · {freq} · {phase}",
+    "STOP",
+    "{reason}"
   ],
   "es": [
     " · FI auto",
@@ -103,6 +112,11 @@
     "TOT {time}",
     "{reason}.",
     "{etat}, {mhz} MHz",
-    "Cluster DX"
+    "Cluster DX",
+    "SCAN",
+    "SCAN de {owner} · {range} · {freq}",
+    "SCAN {range} · {freq} · {phase}",
+    "STOP",
+    "{reason}"
   ]
 }

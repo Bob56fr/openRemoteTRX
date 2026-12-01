@@ -243,6 +243,11 @@ object RigHub {
      *  écrire, ou « Régler le poste pour le distant » (la station choisit les valeurs et les remet à la fin). */
     fun dismissRigSettings() { service?.onRig { session, now -> session.dismissRigSettings(now) } }
     fun applyRigSettings() { service?.onRig { session, now -> session.applyRigSettings(now) } }
+    /** Scan de fréquences (station 0.333.0+) : piloté par la station, le téléphone n'en est que la télécommande. */
+    fun scanStart(choice: com.rfdiy.openremotetrx.logic.ScanChoice) { service?.onRig { session, now -> session.scanStart(now, choice) } }
+    fun scanStop() { service?.onRig { session, now -> session.scanStop(now) } }
+    fun scanSkip() { service?.onRig { session, now -> session.scanSkip(now) } }
+    fun scanReturn() { service?.onRig { session, now -> session.scanReturn(now) } }
     // Allumage et extinction du poste (fonction « power », lot P3) : la station vérifie et fait tout
     fun powerOn() { service?.onRig { session, now -> session.powerOn(now, "button") } }
     fun powerOff() { service?.onRig { session, now -> session.powerOff(now) } }

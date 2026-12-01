@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremotetrx.logic
+
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+
+private class ScanLink : SessionLink {
+    val sent = mutableListOf<String>()
+    override fun startAttempt() {}
+    override fun send(text: String): Boolean { sent += text; return true }
+    override fun setMicOpen(open: Boolean) {}
+    override fun close() {}
+    override fun alert(kind: LinkAlert) {}
+}
+
+/** Scan de fréquences dans l'application (docs/scan-cahier-des-charges.md, lot SC4) : télécommande seulement. */
+class ScanTest {
+    private val example: String = run {
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "tests/protocol").isDirectory }
+        Json.parseToJsonElement(File(root, "tests/protocol/messages.json").readText()).jsonObject["scan"].toString()
+    }
+
+    private fun session(role: String = "operator", features: String = "\"ptt\",\"scan\"", me: String = "phone"): Pair<RigSession, ScanLink> {
+        val link = ScanLink()
+        val s = RigSession(link) { 0L }
+        s.begin(0, 30)
+        s.answered(0)
+        s.onMessage(0, """{"type":"hello","protocol":1,"client_id":"$me","role":"$role","features":[$features]}""")
+        return s to link
+    }
+
+    @Test
+    fun `bandeau du scan de cet operateur, son coupe pendant la recherche`() {
+        val (s, _) = session()
+        assertTrue(s.snapshot.scanOffered)
+        s.onMessage(1, example)
+        val view = assertNotNull(s.snapshot.scan)
+        assertTrue(view.active && view.mine && view.mute)
+        assertEquals("SCAN 40m · ${Radio.formatIcom(7_122_000)} · recherche", view.banner)
+        assertTrue(view.sideband.contains("LSB"))                         // poste en USB sur 40 m
+        assertFalse(view.canSkip)
+    }
+
+    @Test
+    fun `signal entendu - son rendu et bouton passer`() {
+        val (s, _) = session()
+        s.onMessage(1, example.replace("\"searching\"", "\"listening\""))
+        val view = assertNotNull(s.snapshot.scan)
+        assertFalse(view.mute)
+        assertTrue(view.canSkip)
+    }
+
+    @Test
+    fun `scan d'un autre operateur - bandeau avec son nom, visiteur sans bouton`() {
+        val (s, _) = session(me = "car")
+        s.onMessage(1, example)
+        val view = assertNotNull(s.snapshot.scan)
+        assertFalse(view.mine)
+        assertTrue(view.banner.startsWith("SCAN de phone"))
+        val (v, _) = session(role = "listener", features = "\"ptt\"")
+        v.onMessage(1, example)
+        assertFalse(v.snapshot.scanOffered)
+        assertNotNull(v.snapshot.scan)                                   // le visiteur voit le bandeau
+    }
+
+    @Test
+    fun `fin du scan - raison et reglages pas remis`() {
+        val (s, _) = session()
+        s.onMessage(1, """{"type":"scan","active":false,"owner":null,"phase":"stopped","reason":"ptt","differences":["coupleur relu coupé"]}""")
+        val view = assertNotNull(s.snapshot.scan)
+        assertFalse(view.active)
+        assertTrue(view.ended.startsWith("Scan arrêté : PTT appuyé"))
+        assertTrue(view.ended.contains("coupleur relu coupé"))
+    }
+
+    @Test
+    fun `lancement - commande avec les choix, pas omis pour les memoires`() {
+        val (s, link) = session()
+        s.scanStart(1, ScanChoice(source = "range", stepHz = 5000, resume = "stop", hangS = 8.0))
+        val cmd = link.sent.last { it.contains("scan_start") }
+        assertTrue(cmd.contains("\"source\":\"range\"") && cmd.contains("\"step_hz\":5000") && cmd.contains("\"resume\":\"stop\""))
+        s.scanStart(2, ScanChoice(source = "memories", favoritesOnly = true, stepHz = 5000))
+        val mem = link.sent.last { it.contains("scan_start") }
+        assertTrue(mem.contains("\"favorites_only\":true") && !mem.contains("step_hz"))
+        s.scanStop(3)
+        assertTrue(link.sent.last().contains("scan_stop"))
+    }
+
+    @Test
+    fun `sans la fonction ou visiteur - aucune commande, oubli a la deconnexion`() {
+        val (old, link) = session(features = "\"ptt\"")
+        old.scanStart(1, ScanChoice())
+        assertTrue(link.sent.none { it.contains("scan_start") })
+        val (s, _) = session()
+        s.onMessage(1, example)
+        s.disconnect(2)
+        assertNull(s.snapshot.scan)
+        assertFalse(s.snapshot.scanOffered)
+    }
+}

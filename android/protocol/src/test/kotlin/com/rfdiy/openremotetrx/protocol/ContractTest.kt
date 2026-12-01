@@ -115,6 +115,8 @@ class ContractTest {
         assertEquals("ask", settings.mode)
         assertEquals("local_mic", settings.items.first().currentClass)
         assertEquals("to_change", settings.items.first().state)
+        val scan = assertIs<ScanMessage>(ServerMessages.decode(messages["scan"].toString()))       // scan (étape 447)
+        assertEquals("40m", scan.range?.name); assertEquals(7_122_000L, scan.hz); assertEquals("searching", scan.phase)
         val changed = assertIs<WolDevices>(ServerMessages.decode(messages["wol_devices"].toString()))
         assertEquals("", changed.devices[1].ip); assertEquals("NAS", changed.devices[1].name)
         val r = assertIs<Result>(ServerMessages.decode(messages["wol_wake_result"].toString()))
