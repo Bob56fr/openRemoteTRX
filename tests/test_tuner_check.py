@@ -23,7 +23,7 @@ def test_tuner_check_verdicts():
     assert tuner_check(1042, {"tuner_switch": 1})[0] == "tuner_unverified"           # modèle sans table
     assert decode_menu(b"\x00\x38", b"\x1a\x05\x00\x38\x01") == 1
     assert decode_menu(b"\x00\x38", b"\x1a\x05\x00\x37\x01") is None and decode_menu(b"\x00\x38", b"\xfa") is None
-    assert all(len(s.menu) == 2 for known in all_models().values() for s in known.settings)
+    assert all(len(s.menu) == 2 for known in all_models().values() if known.dialect == "civ_menu" for s in known.settings)
 
 
 class Spectrum:

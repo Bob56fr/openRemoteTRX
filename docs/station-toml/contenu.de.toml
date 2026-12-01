@@ -147,6 +147,12 @@ intro = "<p>Zehn Werte der Hamlib-SQL-Einstellung, vom Menü 2.10 der Konsole ge
 ou = "Menü 2.10 der Konsole (Squelch kalibrieren)."
 relu = "chaud"
 
+[sections.rig_settings]
+titre = "Einstellungen des Funkgeräts für den Fernbetrieb [rig_settings]"
+intro = "<p>Einige Menüeinstellungen des Funkgeräts sind für den Fernbetrieb wichtig: Modulationsquelle, selbst abstimmender Tuner, TOT des Funkgeräts. Bei der Verbindung eines Operators liest die Station die im Gerätedatenblatt bekannten Einstellungen. Bei „auto“ stellt sie das Funkgerät für den Fernbetrieb ein und stellt es am Ende wieder her (letzter Operator geht, Ausschalten, Stationsstopp). Nur Einstellungen, deren Schreiben durch eine Qualifizierung des Geräts geprüft wurde, werden geändert; die anderen werden nur gelesen. In jedem Fall wird eine Aussendung abgelehnt, wenn das Funkgerät in dieser Betriebsart seine Modulation vom eigenen Mikrofon nimmt.</p>"
+ou = "Menü 8.1 (ein Konsolenmenü folgt)."
+relu = "redemarrage"
+
 [sections.spectrum]
 titre = "HF-Spektrum des Transceivers [spectrum]"
 intro = "<p>Das HF-Spektrum und der Wasserfall des Transceivers in der Webseite und der App, über einen zweiten Port des Transceivers (Icom) oder über Hamlib.</p>"
@@ -1000,6 +1006,14 @@ niveau = "expert"
 bornes = "Genau 10 Werte von 0 bis 1, streng steigend."
 exemple = "<code>points = [0.1176, 0.1608, 0.2039, 0.2471, 0.2902, 0.3333, 0.3765, 0.4196, 0.4706, 0.5373]</code>"
 depuis = "0.299.0"
+
+[reglages."rig_settings.mode"]
+role = "Was die Station bei der Verbindung eines Operators tut, für die GESAMTE Station: „auto“ stellt das Funkgerät für den Fernbetrieb ein und am Ende wieder zurück; „ask“ fragt den Operator; „never“ liest nur und warnt."
+niveau = "expert"
+bornes = "„auto“, „ask“ oder „never“."
+securite = "Nie während einer Aussendung; ursprüngliche Werte vor jedem Schreiben auf der Festplatte gespeichert; eine inzwischen am Funkgerät geänderte Einstellung bleibt so."
+exemple = "<code>mode = \"auto\"</code>"
+depuis = "0.328.0"
 
 # ---------------------------------------------------------------- breizh
 

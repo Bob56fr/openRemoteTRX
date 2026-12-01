@@ -29,3 +29,29 @@ source = "busy"         # commande BY : récepteur occupé, lu sur le poste (Ham
 query = "BY;"           # manuel FTDX10 CAT 2308-F : réponse « BY P1 P2; », P1 = 1 : RX BUSY ON (SQL OPEN), P2 = 0 fixe
 reply = 'BY([01])\d;'
 open_value = "1"
+
+# Réglages de menu utiles au distant (docs/bascule-distant-cahier-des-charges.md, lot 2) : D'APRÈS le manuel CAT
+# (FTDX10 CAT 2308-F, table des menus EX), JAMAIS LUS sur un vrai poste : verified_read = false = lus et montrés
+# seulement, aucun avis ni refus tant que la qualification ne les a pas confirmés à l'afficheur ; dialecte en lecture
+# seule. REAR = prise arrière ; REAR SELECT (01 01 14 / 01 04 16) doit aussi être sur USB pour le son de la station
+# (réglage à ajouter avec un rôle propre si besoin).
+[remote_settings]
+dialect = "ascii_ex"
+
+[remote_settings.menus.ssb_mod_source]   # MODE SSB > SSB MOD SOURCE
+role = "modulation_source"
+menu = "01 01 13"
+digits = 1
+label = "SSB MOD SOURCE"
+values = { 0 = ["MIC", "local_mic"], 1 = ["REAR", "remote_ok"] }
+remote = 1
+modes = ["USB", "LSB"]
+
+[remote_settings.menus.data_mod_source]   # MODE DATA > DATA MOD SOURCE
+role = "modulation_source"
+menu = "01 04 15"
+digits = 1
+label = "DATA MOD SOURCE"
+values = { 0 = ["MIC", "local_mic"], 1 = ["REAR", "remote_ok"] }
+remote = 1
+modes = ["PKTUSB", "PKTLSB"]

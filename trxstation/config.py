@@ -304,6 +304,17 @@ class SquelchCal:
 
 
 @dataclass
+class RigSettings:
+    """Réglages de menu du poste pour le distant (docs/bascule-distant-cahier-des-charges.md, menu 2.11) : à la
+    connexion d'un opérateur, la station lit les réglages connus de la fiche du poste ; « auto » (défaut, décision de
+    l'utilisateur du 2026-12-01) = elle règle le poste pour le distant puis le remet comme avant à la fin, « ask » =
+    elle demande à l'opérateur, « never » = elle lit et prévient seulement. Seuls les réglages dont l'écriture est
+    prouvée par la qualification sont jamais écrits ; le refus de l'émission sur le micro du poste vaut dans tous les
+    modes. Pour TOUTE la station (pas par compte)."""
+    mode: str = "auto"
+
+
+@dataclass
 class Freedv:
     """FreeDV RADE V1 en RÉCEPTION (lot F1, cahier des charges FreeDV) : deux décodeurs en processus enfants de la
     passerelle (trxstation/freedv/). Le choix du mode FreeDV (voix décodée à la place du son du poste) se fait depuis
@@ -645,6 +656,7 @@ class Config:
     remote_console: RemoteConsole = field(default_factory=RemoteConsole)
     dashboard: Dashboard = field(default_factory=Dashboard)
     squelch_cal: SquelchCal = field(default_factory=SquelchCal)
+    rig_settings: RigSettings = field(default_factory=RigSettings)
     freedv: Freedv = field(default_factory=Freedv)
     sdr: Sdr = field(default_factory=Sdr)
     bands: list[Band] = field(default_factory=list)
@@ -712,6 +724,8 @@ def validate(cfg: Config) -> list[str]:
     p += _remote_console_problems(cfg)
     p += _dashboard_problems(cfg)
     p += _squelch_cal_problems(cfg)
+    if cfg.rig_settings.mode not in ("never", "ask", "auto"):
+        p.append(_t("rig_settings.mode"))
     p += _freedv_problems(cfg.freedv)
     p += _sdr_problems(cfg.sdr, cfg.modules)
     if bool(cfg.network.tls_cert) != bool(cfg.network.tls_key):
@@ -1344,7 +1358,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
     problems: list[str] = []
     top_known = {"schema_version", "config_revision", "rig", "audio", "tools", "network",
                  "safety", "supervisor", "modules", "update", "spectrum", "cluster", "selcall", "access", "swr", "cw", "power", "breizh",
-                 "netprobe", "presence", "monitor_link", "diffusion", "remote_console", "dashboard", "squelch_cal", "freedv", "sdr", "bands",
+                 "netprobe", "presence", "monitor_link", "diffusion", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
                  "clients"}
     for key in sorted(set(d) - top_known):
         problems.append(_t("unknown_root_key", key=key))
@@ -1375,6 +1389,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
             remote_console=_build(RemoteConsole, _remote_console_compat(d), "remote_console", problems),
             dashboard=_build(Dashboard, d.get("dashboard", {}), "dashboard", problems),
             squelch_cal=_build(SquelchCal, d.get("squelch_cal", {}), "squelch_cal", problems),
+            rig_settings=_build(RigSettings, d.get("rig_settings", {}), "rig_settings", problems),
             freedv=_build(Freedv, d.get("freedv", {}), "freedv", problems),
             sdr=_build(Sdr, d.get("sdr", {}), "sdr", problems),
             bands=[_build(Band, b, "bands", problems) for b in d.get("bands", [])],
@@ -1666,6 +1681,9 @@ def render_toml(cfg: Config) -> str:
         "[squelch_cal]   # étalonnage du squelch (menu 2.10) : SQL de Hamlib quand le poste affiche 1 à 9 puis 9+10",
         f"model = {cfg.squelch_cal.model}   # numéro Hamlib du poste étalonné (ignoré si ce n'est plus celui de [rig])",
         f"points = [{', '.join(f'{float(v):.4f}' for v in cfg.squelch_cal.points)}]",
+        "",
+        "[rig_settings]   # réglages de menu du poste pour le distant (lus à la connexion d'un opérateur)",
+        f"mode = {_s(cfg.rig_settings.mode)}   # auto = régler puis remettre comme avant ; ask = demander ; never = jamais",
         "",
         "[freedv]   # FreeDV RADE V1 en réception : décodeurs freedv-ka9q et radae_rx (le mode se choisit depuis la page)",
         f"enabled = {str(cfg.freedv.enabled).lower()}",

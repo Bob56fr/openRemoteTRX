@@ -274,5 +274,10 @@
   "refus.host_wol_unarmed": "Wake-on-LAN not armed on the station's network card: it could not be switched on again.",
   "refus.host_rig_on": "Rig switched on: switch it off first (or unplug it from USB).",
   "refus.host_request_failed": "The station could not record the shutdown request.",
+  "refus.rig_mod_mic": "The rig's microphone is open in this mode (rig modulation source setting): your voice would not get through alone and the sound of the rig's room would go on the air. Set the rig up for remote use or change this setting on the rig.",
+  "refus.rig_settings_unavailable": "This station knows no menu setting of this rig.",
+  "refus.rig_settings_never": "The station is set never to touch the rig's settings.",
+  "refus.rig_settings_nothing": "None of these settings can be changed by the station (not yet qualified on this rig).",
+  "refus.rig_settings_file": "The station could not save the original values: nothing was changed on the rig.",
   "station.power_how.host_shutdown": "station PC shutdown"
 }

@@ -274,5 +274,10 @@
   "refus.host_wol_unarmed": "Wake-on-LAN an der Netzwerkkarte der Station nicht scharf geschaltet: sie könnte nicht wieder eingeschaltet werden.",
   "refus.host_rig_on": "Funkgerät eingeschaltet: schalten Sie es zuerst aus (oder stecken Sie es vom USB ab).",
   "refus.host_request_failed": "Die Station konnte die Anforderung zum Herunterfahren nicht speichern.",
+  "refus.rig_mod_mic": "Das Mikrofon des Funkgeräts ist in dieser Betriebsart offen (Einstellung der Modulationsquelle des Funkgeräts): Ihre Stimme käme nicht allein durch, und der Ton aus dem Raum des Funkgeräts ginge auf Sendung. Stellen Sie das Funkgerät für den Fernbetrieb ein oder ändern Sie diese Einstellung am Funkgerät.",
+  "refus.rig_settings_unavailable": "Diese Station kennt keine Menüeinstellung dieses Funkgeräts.",
+  "refus.rig_settings_never": "Die Station ist so eingestellt, dass sie die Einstellungen des Funkgeräts nie ändert.",
+  "refus.rig_settings_nothing": "Keine dieser Einstellungen kann von der Station geändert werden (an diesem Funkgerät noch nicht qualifiziert).",
+  "refus.rig_settings_file": "Die Station konnte die ursprünglichen Werte nicht speichern: Am Funkgerät wurde nichts geändert.",
   "station.power_how.host_shutdown": "Herunterfahren des Stations-PCs"
 }

@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-01"
+version = "0.328.0"
+type = "securite"
+postes = ["3094"]
+fr = "Émission refusée quand le poste prend sa modulation sur son propre micro (DATA MOD sur MIC ou MIC,USB) en mode données : votre voix ne passerait pas et le son de la pièce partirait sur l'air. Préparation du réglage automatique du poste pour le distant (lecture seule pour l'instant)."
+en = "Transmission refused when the rig takes its modulation from its own microphone (DATA MOD on MIC or MIC,USB) in data mode: your voice would not get through and the room sound would go on the air. Groundwork for automatic setup of the rig for remote use (read-only for now)."
+de = "Senden abgelehnt, wenn das Funkgerät in der Datenbetriebsart seine Modulation vom eigenen Mikrofon nimmt (DATA MOD auf MIC oder MIC,USB): Ihre Stimme käme nicht durch und der Raumton ginge auf Sendung. Vorbereitung der automatischen Einstellung des Funkgeräts für den Fernbetrieb (vorerst nur Lesen)."
+es = "Transmisión rechazada cuando el equipo toma su modulación de su propio micrófono (DATA MOD en MIC o MIC,USB) en modo datos: tu voz no pasaría y el sonido de la sala saldría al aire. Preparación del ajuste automático del equipo para el uso remoto (de momento solo lectura)."
+
+[[change]]
+date = "2026-12-01"
 version = "0.327.0"
 type = "nouveaute"
 postes = ["3094", "3085"]

@@ -151,6 +151,8 @@
   "power_on_result": {"type": "result", "id": 150, "ok": true, "result": "on", "seconds": 9.4, "rig": "7 074,00 kHz USB, en réception",
                       "power": {"state": "on", "available": true, "by": "phone", "how": "connect", "last": "on", "since": 1795000010.0}},
   "power_refused_result": {"type": "result", "id": 150, "ok": false, "reason": "power_on_timeout", "ort": "ORT-2803", "step": "wait", "detail": "le poste ne s'est pas allumé en 30 s"},
+  "rig_settings": {"type": "rig_settings", "mode": "ask", "items": [{"id": "data_mod", "role": "modulation_source", "label": "DATA MOD", "current": "MIC", "current_class": "local_mic", "remote": "USB", "verified": true, "state": "to_change"}, {"id": "tot", "role": "rig_tot", "label": "Time-Out Timer (CI-V)", "current": "3 min", "current_class": "remote_ok", "remote": "3 min", "verified": true, "state": "ok"}], "pending_restore": false},
+  "rig_settings_apply_result": {"type": "result", "id": 180, "ok": true, "switched": ["data_mod"], "failed": []},
   "wol_devices": {"type": "wol_devices", "devices": [{"name": "minix", "mac": "AA:BB:CC:DD:EE:01", "ip": "192.168.1.19", "station": true, "ping": true, "wifi": false, "wol_armed": false},
                                                      {"name": "NAS", "mac": "AA:BB:CC:DD:EE:03", "ip": "", "station": false, "ping": null}]},
   "wol_wake_result": {"type": "result", "id": 170, "ok": true, "name": "tour-radio", "sent": 2},

@@ -207,12 +207,16 @@ class RigctldClient:
             raise CatProtocolError(f"délai de cache illisible : {raw!r}") from None
 
     async def send_raw(self, command: str) -> str:
-        """Commande brute « W » de rigctld, LISTE FERMÉE : seulement une lecture fabriquée d'après les fiches des postes
-        (`trxstation/rigsettings/tot.py`, TOT du poste). Renvoie les octets reçus tels que rigctld les écrit (« \\0xFE\\0xFE… »)."""
-        from ...rigsettings.tot import allowed_raw_commands
-        if command not in allowed_raw_commands():
+        """Commande brute de rigctld (« W » octets CI-V, « w » texte CAT), LISTE FERMÉE : seulement une commande
+        fabriquée par un dialecte d'après les fiches des postes (`trxstation/rigsettings`, `allowed_commands`) : lecture
+        d'un réglage de menu, ou écriture d'une valeur de la fiche pour un réglage dont l'écriture est prouvée.
+        Renvoie la réponse telle que rigctld l'écrit (« \\0xFE\\0xFE… » ou « EX0101131; »)."""
+        from ...rigsettings import allowed_commands
+        if command not in allowed_commands():
             raise ValueError("commande brute hors de la liste fermée")
         values = await self._command(command)
+        if command.startswith("w "):
+            return self._pick(values, "Reply", "#1", command="w").strip()
         return self._pick(values, "Reply", "#2", command="W")
 
     async def read_ascii(self, query: str) -> str:

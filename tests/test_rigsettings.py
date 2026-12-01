@@ -100,8 +100,54 @@ def test_logic_has_no_brand_model_or_frame_outside_the_dialects():
         text = path.read_text(encoding="utf-8")
         assert not brands.search(text), (path.name, brands.search(text).group(0))
         assert not frames.search(text), (path.name, frames.search(text).group(0))
-    assert set(rigsettings.dialects.DIALECTS) == {"civ_menu"}
+    assert set(rigsettings.dialects.DIALECTS) == {"civ_menu", "ascii_ex"}
 
 
 def test_all_models_lists_only_sheets_with_settings():
-    assert set(all_models()) == {3085, 3094}
+    assert set(all_models()) == {1042, 3085, 3094}
+
+
+def test_ascii_dialect_reads_menus_and_never_writes():
+    from trxstation.rigsettings.dialects import ascii_ex
+    known = load(1042)
+    ssb, data = known.by_role("modulation_source", "USB"), known.by_role("modulation_source", "PKTUSB")
+    assert (ssb.id, data.id) == ("ssb_mod_source", "data_mod_source")
+    assert known.by_role("modulation_source", "FM") is None
+    assert ascii_ex.read_command(0, ssb) == "w EX010113;"
+    assert ascii_ex.parse_read(0, ssb, "EX0101131;") == 1
+    assert ascii_ex.parse_read(0, ssb, "?;") is None and ascii_ex.parse_read(0, ssb, "EX0101141;") is None
+    assert not any(s.verified_read or s.verified_write for s in known.settings)   # jamais lus sur un vrai poste
+    with pytest.raises(ValueError):
+        ascii_ex.write_command(0, ssb, 1)
+    data = {"dialect": "ascii_ex", "menus": {"x": {"role": "modulation_source", "menu": "01 01 13", "digits": 1,
+            "label": "X", "values": {"0": ["MIC", "local_mic"], "1": ["REAR", "remote_ok"]}, "remote": 1,
+            "verified_read": True, "verified_write": True}}}
+    with pytest.raises(RigSettingsError):
+        parse(data)                                       # dialecte en lecture seule : écriture refusée dans la fiche
+
+
+def test_civ_values_are_bcd_and_writes_only_for_proven_settings():
+    from trxstation.rigsettings import allowed_commands
+    from trxstation.rigsettings.dialects import civ_menu
+    assert civ_menu.to_bcd(10) == 0x10 and civ_menu.from_bcd(0x25) == 25 and civ_menu.from_bcd(0x0A) is None
+    s = load(3094).by_id("data_mod")
+    assert civ_menu.write_command(0xB6, s, 1) == "W \\0xFE\\0xFE\\0xB6\\0xE0\\0x1A\\0x05\\0x00\\0x85\\0x01\\0xFD 16"
+    with pytest.raises(ValueError):
+        civ_menu.write_command(0xB6, s, 9)                # valeur hors de la fiche
+    ack = "\\0xFE\\0xFE\\0xB6\\0xE0\\0x1A\\0x05\\0x00\\0x85\\0x01\\0xFD\\0xFE\\0xFE\\0xE0\\0xB6\\0xFB\\0xFD"
+    assert civ_menu.parse_write(0xB6, s, ack) is True
+    assert civ_menu.parse_write(0xB6, s, ack.replace("0xFB", "0xFA")) is False
+    assert civ_menu.parse_write(0xB6, s, "") is None
+    assert not any(c.startswith("W ") and c.endswith(" 16") for c in allowed_commands())   # aucune écriture prouvée
+
+
+def test_several_settings_of_one_role_need_distinct_modes():
+    base = {"role": "modulation_source", "label": "X", "values": {"0": ["MIC", "local_mic"], "1": ["USB", "remote_ok"]}}
+    ok = {"dialect": "civ_menu", "menus": {"a": {**base, "menu": "00 85", "modes": ["PKTUSB"]},
+                                          "b": {**base, "menu": "00 84", "modes": ["USB"]}}}
+    assert len(parse(ok).all_of("modulation_source")) == 2
+    for modes in ((["USB"], ["USB"]), (["PKTUSB"], [])):
+        bad = {"dialect": "civ_menu", "menus": {"a": {**base, "menu": "00 85", "modes": modes[0]},
+                                               "b": {**base, "menu": "00 84", "modes": modes[1]}}}
+        with pytest.raises(RigSettingsError):
+            parse(bad)

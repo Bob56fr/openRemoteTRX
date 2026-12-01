@@ -35,6 +35,7 @@ label = "DATA MOD"
 # MIC,USB laisse le micro du shack OUVERT (relevé de l'utilisateur, 2026-12-01) : comme MIC
 values = { 0 = ["MIC", "local_mic"], 1 = ["USB", "remote_ok"], 2 = ["ACC", "other"], 3 = ["MIC,USB", "local_mic"], 4 = ["MIC,ACC", "local_mic"], 5 = ["LAN", "other"] }
 remote = 1
+modes = ["PKTUSB", "PKTLSB", "PKTFM", "PKTAM"]   # DATA MOD ne vaut qu'en mode données (DATA OFF MOD sinon)
 verified_read = true
 
 [remote_settings.menus.tuner_switch]   # SET > Function > Tuner > [TUNER] Switch

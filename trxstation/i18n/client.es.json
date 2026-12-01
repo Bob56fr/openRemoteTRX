@@ -274,5 +274,10 @@
   "refus.host_wol_unarmed": "Wake-on-LAN no armado en la tarjeta de red de la estación: no podría volver a encenderse.",
   "refus.host_rig_on": "Equipo encendido: apágalo primero (o desconéctalo del USB).",
   "refus.host_request_failed": "La estación no pudo registrar la petición de apagado.",
+  "refus.rig_mod_mic": "El micrófono del equipo está abierto en este modo (ajuste de la fuente de modulación del equipo): tu voz no pasaría sola y el sonido de la sala del equipo saldría al aire. Ajusta el equipo para el uso remoto o cambia este ajuste en el equipo.",
+  "refus.rig_settings_unavailable": "Esta estación no conoce ningún ajuste de menú de este equipo.",
+  "refus.rig_settings_never": "La estación está configurada para no tocar nunca los ajustes del equipo.",
+  "refus.rig_settings_nothing": "Ninguno de estos ajustes puede cambiarlo la estación (aún no calificado en este equipo).",
+  "refus.rig_settings_file": "La estación no pudo guardar los valores de origen: no se cambió nada en el equipo.",
   "station.power_how.host_shutdown": "apagado del PC de la estación"
 }

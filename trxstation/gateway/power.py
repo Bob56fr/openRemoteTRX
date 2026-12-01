@@ -81,6 +81,9 @@ class PowerControl:
         self._last_activity = clock()
         self._idle_next = 0.0
         ctrl.power_busy = lambda: bool(self._phase)
+        # Réglages du poste basculés pour le distant (gateway/rig_settings.py) : remis comme avant JUSTE AVANT
+        # l'extinction (le poste éteint ne pourrait plus les recevoir) ; ne lève jamais
+        self.before_off: Callable[[], Awaitable] | None = None
 
     # ------------------------------------------------------------------ état
 
@@ -152,6 +155,8 @@ class PowerControl:
         if self.ctrl.snapshot().state == "RX" and (self.ctrl.starting or not self.ctrl.rx_settled):
             raise Refused("starting" if self.ctrl.starting else "not_idle",
                           "retour en réception pas encore confirmé par le poste : réessayez dans quelques secondes")
+        if self.before_off is not None:
+            await self.before_off()
         self._phase = "stopping"
         client = self.link.client
         try:

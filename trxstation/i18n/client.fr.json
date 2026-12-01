@@ -274,5 +274,10 @@
   "refus.host_wol_unarmed": "Wake-on-LAN non armé sur la carte réseau de la station : elle ne pourrait pas être rallumée.",
   "refus.host_rig_on": "TRX allumé : éteignez-le d'abord (ou débranchez-le de l'USB).",
   "refus.host_request_failed": "La station n'a pas pu enregistrer la demande d'arrêt.",
+  "refus.rig_mod_mic": "Le micro du poste est ouvert dans ce mode (réglage de la source de modulation du poste) : votre voix ne passerait pas seule et le son de la pièce du poste partirait sur l'air. Réglez le poste pour le distant ou changez ce réglage au poste.",
+  "refus.rig_settings_unavailable": "Cette station ne connaît aucun réglage de menu de ce poste.",
+  "refus.rig_settings_never": "La station est réglée pour ne jamais toucher aux réglages du poste.",
+  "refus.rig_settings_nothing": "Aucun de ces réglages ne peut être changé par la station (pas encore qualifié sur ce poste).",
+  "refus.rig_settings_file": "La station n'a pas pu enregistrer les valeurs d'origine : rien n'a été changé sur le poste.",
   "station.power_how.host_shutdown": "arrêt du PC de la station"
 }

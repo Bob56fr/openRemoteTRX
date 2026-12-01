@@ -201,6 +201,7 @@ class PeerManager:
         self.power = None                       # PowerControl (gateway/power.py) : allumage / extinction, opérateurs seulement
         self.rig_tot = None                     # RigTotStore (rigsettings/tot.py) : TOT du poste lu à la connexion, opérateurs seulement
         self.host_shutdown = None               # HostShutdown (gateway/host_shutdown.py, étape 429) : arrêt du PC, administrateurs
+        self.rig_settings = None                # RigSettingsManager (gateway/rig_settings.py) : réglages de menu du poste, opérateurs
         self.wol = None                         # WolList (gateway/wol_list.py, étape 428) : équipements à réveiller, opérateurs
         self.peers: dict[str, _Peer] = {}
         self._tasks: set[asyncio.Task] = set()
@@ -271,6 +272,7 @@ class PeerManager:
                 session.on_operator_activity = self.on_operator_activity
                 session.power = self.power
                 session.rig_tot = self.rig_tot
+                session.rig_settings = self.rig_settings
                 session.wol = self.wol
                 session.host_shutdown = self.host_shutdown
             peer.session = session
@@ -396,6 +398,8 @@ class PeerManager:
                 self.access.closed(client_id)                   # dernier opérateur parti : attente des visiteurs
         if peer.session is not None:
             await peer.session.close()                          # coupe l'émission si ce client la détenait
+        if self.rig_settings is not None and peer.role != LISTENER:
+            self.rig_settings.wake()                            # dernier opérateur parti : réglages du poste remis
         if peer.tx_task is not None:
             peer.tx_task.cancel()
         if peer.rx_track is not None:

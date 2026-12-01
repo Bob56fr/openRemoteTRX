@@ -39,7 +39,7 @@ import logging
 import math
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
 
 from ...config import Config
@@ -169,6 +169,10 @@ class PttController:
         self.audio_ready: Callable[[], bool] | None = None
         # Allumage ou extinction du poste en cours (gateway/power.py) : toute prise d'émission et tout réglage refusés
         self.power_busy: Callable[[], bool] | None = None
+        # Réglages de menu du poste (gateway/rig_settings.py, cahier « bascule-distant » § 7) : (mode lu) -> texte du
+        # refus « rig_mod_mic » si la source de modulation est lue sur le micro du poste, sinon None ; appelé sous le
+        # verrou de l'émission avant chaque prise ; une erreur ne refuse pas (valeur illisible = pas de refus)
+        self.tx_precheck: Callable[[str | None], Awaitable[str | None]] | None = None
 
     # ------------------------------------------------------------------ état
 
@@ -629,13 +633,20 @@ class PttController:
 
             allowed_modes = self.config.rig.tx_modes
             mode = None
-            if allowed_modes:                      # ex. Icom : l'audio USB n'existe qu'en modes données ; sinon le poste module son micro
+            if allowed_modes or self.tx_precheck is not None:   # ex. Icom : l'audio USB n'existe qu'en modes données
                 try:
                     mode, _ = await client.get_mode()
                 except _CAT_ERRORS as exc:
                     raise Refused("cat_error", f"mode illisible : {exc}") from exc
 
             tx_freq, plan = await self._transmit_plan(client, freq)
+            if self.tx_precheck is not None:
+                try:
+                    why = await self.tx_precheck(mode)
+                except Exception:                  # noqa: BLE001 : lecture ratée = pas de refus (cahier § 7)
+                    why = None
+                if why:
+                    raise Refused("rig_mod_mic", why)
 
             if self._epoch != epoch:
                 raise Refused("cancelled")

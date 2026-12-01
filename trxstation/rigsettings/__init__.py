@@ -24,6 +24,7 @@ Forme d'une entrée :
 """
 from __future__ import annotations
 
+import re
 import tomllib
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -36,6 +37,8 @@ MODELS = Path(__file__).resolve().parent.parent / "rigspec" / "models"
 ROLES = ("modulation_source", "tuner_auto", "tuner_ptt_start", "rig_tot", "auto_power_off", "ptt_line_on_port")
 # Classes des valeurs : les décisions de la station portent sur elles, jamais sur un nombre
 CLASSES = ("remote_ok", "local_mic", "keys_port", "off", "other")
+ID_RE = re.compile(r"[a-z][a-z0-9_]{0,31}")        # identifiant d'un réglage (envoyé par les clients)
+MODE_RE = re.compile(r"[A-Z][A-Z0-9-]{0,15}")      # nom de mode Hamlib (USB, PKTUSB…)
 
 
 class RigSettingsError(ValueError):
@@ -55,6 +58,12 @@ class Setting:
     ptt_types: tuple[str, ...] = ()              # méthodes PTT pour lesquelles le réglage a un effet ; () = toutes
     minutes: dict[int, int] = field(default_factory=dict)   # rôle rig_tot : valeur -> minutes (0 = arrêt)
     validated: str = ""                          # date de la qualification sur le poste ; vide = d'après le manuel
+    modes: tuple[str, ...] = ()                  # modes Hamlib où le réglage agit ; () = tous
+    digits: int = 0                              # nombre de chiffres de la valeur (dialectes ASCII) ; 0 = sans objet
+
+    def applies_to(self, mode: str | None) -> bool:
+        """Le réglage agit dans ce mode (mode inconnu : oui, en cas de doute)."""
+        return not self.modes or mode is None or mode in self.modes
 
     def name_of(self, value: int | None) -> str:
         return self.values[value][0] if value in self.values else f"valeur {value}"
@@ -69,8 +78,12 @@ class RemoteSettings:
     address: int
     settings: tuple[Setting, ...]
 
-    def by_role(self, role: str) -> Setting | None:
-        return next((s for s in self.settings if s.role == role), None)
+    def by_role(self, role: str, mode: str | None = None) -> Setting | None:
+        """Premier réglage de ce rôle (qui agit dans `mode` si donné)."""
+        return next((s for s in self.settings if s.role == role and (mode is None or s.applies_to(mode))), None)
+
+    def all_of(self, role: str) -> tuple[Setting, ...]:
+        return tuple(s for s in self.settings if s.role == role)
 
     def by_id(self, ident: str) -> Setting | None:
         return next((s for s in self.settings if s.id == ident), None)
@@ -82,7 +95,7 @@ class RemoteSettings:
 
 _EMPTY = RemoteSettings("", 0, ())
 _SETTING_KEYS = {"role", "menu", "label", "values", "remote", "verified_read", "verified_write", "ptt_types",
-                 "minutes", "validated"}
+                 "minutes", "validated", "modes", "digits"}
 
 
 def _int_keys(table: object, where: str) -> dict[int, object]:
@@ -102,6 +115,8 @@ def _setting(ident: str, data: object, dialect, where: str) -> Setting:
     unknown = set(data) - _SETTING_KEYS
     if unknown:
         raise RigSettingsError(f"{where} : réglage inconnu {sorted(unknown)}")
+    if not ID_RE.fullmatch(ident):
+        raise RigSettingsError(f"{where} : identifiant en minuscules, chiffres et _")
     role = data.get("role")
     if role not in ROLES:
         raise RigSettingsError(f"{where}.role parmi {ROLES}")
@@ -123,8 +138,12 @@ def _setting(ident: str, data: object, dialect, where: str) -> Setting:
     flags = {k: data.get(k, False) for k in ("verified_read", "verified_write")}
     if not all(isinstance(v, bool) for v in flags.values()):
         raise RigSettingsError(f"{where} : verified_read / verified_write booléens")
-    if flags["verified_write"] and (remote is None or not flags["verified_read"] or role == "ptt_line_on_port"):
-        raise RigSettingsError(f"{where} : verified_write seulement avec remote et verified_read, jamais {role}")
+    if flags["verified_write"] and (remote is None or not flags["verified_read"] or role == "ptt_line_on_port"
+                                   or not dialect.CAN_WRITE):
+        raise RigSettingsError(f"{where} : verified_write seulement avec remote et verified_read, pour un dialecte qui "
+                               f"sait écrire, jamais {role}")
+    if role == "ptt_line_on_port" and remote is not None:
+        raise RigSettingsError(f"{where} : ptt_line_on_port est en lecture seule (pas de remote)")
     ptt = data.get("ptt_types", [])
     if not isinstance(ptt, list) or not all(isinstance(p, str) and p for p in ptt):
         raise RigSettingsError(f"{where}.ptt_types : liste de méthodes PTT")
@@ -142,8 +161,14 @@ def _setting(ident: str, data: object, dialect, where: str) -> Setting:
     validated = data.get("validated", "")
     if not isinstance(validated, str):
         raise RigSettingsError(f"{where}.validated : date en texte")
+    modes = data.get("modes", [])
+    if not isinstance(modes, list) or not all(isinstance(m, str) and MODE_RE.fullmatch(m) for m in modes):
+        raise RigSettingsError(f"{where}.modes : liste de modes Hamlib")
+    digits = data.get("digits", 0)
+    if isinstance(digits, bool) or not isinstance(digits, int) or not dialect.digits_ok(digits, max(values)):
+        raise RigSettingsError(f"{where}.digits : nombre de chiffres de la valeur, selon le dialecte {dialect.NAME}")
     return Setting(ident, role, menu, label, values, remote, flags["verified_read"], flags["verified_write"],
-                   tuple(ptt), minutes, validated)
+                   tuple(ptt), minutes, validated, tuple(modes), digits)
 
 
 def parse(data: object, where: str = "fiche") -> RemoteSettings:
@@ -155,7 +180,7 @@ def parse(data: object, where: str = "fiche") -> RemoteSettings:
     dialect = DIALECTS.get(data.get("dialect"))
     if dialect is None:
         raise RigSettingsError(f"{where} [remote_settings] : dialect parmi {sorted(DIALECTS)}")
-    address = data.get("address")
+    address = data.get("address", 0)
     if isinstance(address, bool) or not isinstance(address, int) or not 0 <= address <= 255:
         raise RigSettingsError(f"{where} [remote_settings] : address de 0 à 255")
     menus = data.get("menus")
@@ -163,9 +188,12 @@ def parse(data: object, where: str = "fiche") -> RemoteSettings:
         raise RigSettingsError(f"{where} [remote_settings.menus] : au moins un réglage")
     settings = tuple(_setting(ident, entry, dialect, f"{where} [remote_settings.menus.{ident}]")
                      for ident, entry in menus.items())
-    roles = [s.role for s in settings]
-    if len(set(roles)) != len(roles):
-        raise RigSettingsError(f"{where} [remote_settings] : un seul réglage par rôle")
+    for role in {s.role for s in settings}:
+        same = [s for s in settings if s.role == role]
+        modes = [m for s in same for m in s.modes]
+        if len(same) > 1 and (any(not s.modes for s in same) or len(set(modes)) != len(modes)):
+            raise RigSettingsError(f"{where} [remote_settings] : plusieurs réglages « {role} » seulement pour des modes "
+                                   "distincts")
     if len({s.menu for s in settings}) != len(settings):
         raise RigSettingsError(f"{where} [remote_settings] : deux réglages sur le même menu")
     return RemoteSettings(dialect.NAME, address, settings)
@@ -204,3 +232,17 @@ def second_port_settings(model: int) -> tuple[Setting, ...]:
 def second_port_reads() -> set[bytes]:
     """Toutes les demandes de lecture du second port (liste fermée de spectrum/civ.py)."""
     return {s.menu for model in all_models() for s in second_port_settings(model)}
+
+
+def allowed_commands() -> set[str]:
+    """Liste FERMÉE des commandes brutes que la passerelle peut envoyer à rigctld pour les réglages de menu
+    (gateway/cat/client.py, `send_raw`) : la lecture de chaque réglage de chaque fiche livrée et, pour un réglage dont
+    l'écriture est prouvée (`verified_write`), l'écriture de chacune de SES valeurs. Rien d'autre."""
+    out: set[str] = set()
+    for known in all_models().values():
+        codec = known.codec
+        for s in known.settings:
+            out.add(codec.read_command(known.address, s))
+            if s.verified_write and codec.CAN_WRITE:
+                out.update(codec.write_command(known.address, s, value) for value in s.values)
+    return out

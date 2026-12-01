@@ -157,6 +157,8 @@ class ControlSession:
         self.power = None
         # TOT du poste (trxstation/rigsettings/tot.py, RigTotStore) : posé par webrtc pour un OPÉRATEUR si [safety] rig_tot_warn
         self.rig_tot = None
+        # Réglages de menu du poste (gateway/rig_settings.py) : posé par webrtc pour un OPÉRATEUR si la fiche en connaît
+        self.rig_settings = None
         # Liste Wake-on-LAN (gateway/wol_list.py, étape 428) : posée par webrtc pour un OPÉRATEUR ; None sinon
         self.wol = None
         # Arrêt du PC de la station (gateway/host_shutdown.py, étape 429) : posé par webrtc pour un OPÉRATEUR ; seuls
@@ -255,6 +257,13 @@ class ControlSession:
             await self._rig_tot_check(render)
         except Exception:                                # noqa: BLE001
             emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"TOT du poste pour {self.client_id}")
+        if self.rig_settings is not None and not self.listener and not self.closed:
+            self.rig_settings.add_listener(self._rig_settings_listener)
+            await self.rig_settings.on_operator(self.client_id)     # lecture, bascule en « auto » ; ne lève jamais
+
+    def _rig_settings_listener(self, message: dict) -> None:
+        if not self.closed:
+            self.send(message)
 
     async def _rig_tot_check(self, render) -> None:
         """TOT du poste (docs/tot-poste-cahier-des-charges.md, décisions du 2026-11-20) : LU à la connexion d'un
@@ -404,6 +413,7 @@ class ControlSession:
                    "power": self.power is not None and not self.listener and self.power.available,
                    "cw": self.cw is not None and self.cw.enabled,
                    "wol": self.wol is not None and not self.listener,
+                   "rig_settings": self.rig_settings is not None and not self.listener,
                    "host_shutdown": (self.host_shutdown is not None and not self.listener
                                      and self.host_shutdown.is_admin(self.client_id))}
         return [*BASE_FEATURES, *(name for name, on in offered.items() if on)]
@@ -515,6 +525,8 @@ class ControlSession:
             self.freedv.remove_listener(self._freedv_listener)
         if self.wol is not None:
             self.wol.remove_listener(self._wol_listener)
+        if self.rig_settings is not None:
+            self.rig_settings.remove_listener(self._rig_settings_listener)
         if self.probe is not None:
             try:
                 self.netprobe.close(self.probe)
@@ -1127,6 +1139,13 @@ class ControlSession:
                 await self._power_command(cmd)
             elif cmd.name == "wol_wake":                 # opérateur seulement (liste blanche) ; n'agit pas sur le poste
                 await self._wol_wake(cmd)
+            elif cmd.name == "rig_settings_apply":       # opérateur seulement (liste blanche) ; valeurs choisies par la station
+                if self.rig_settings is None or self.listener:
+                    self._result(cmd.id, False, reason="rig_settings_unavailable")
+                else:
+                    result = await self.rig_settings.apply(cmd.params["ids"], self.client_id)   # Refused : refus habituel
+                    emit_event(codes.ORT_4019, logger=log, compte=self.client_id, action="réglages du poste pour le distant")
+                    self._result(cmd.id, True, **result)
             elif cmd.name == "wol_probe":
                 if self.wol is None or self.listener:
                     self._result(cmd.id, False, reason="wol_unavailable")

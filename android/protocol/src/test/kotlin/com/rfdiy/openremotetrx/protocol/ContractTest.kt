@@ -253,6 +253,7 @@ class ContractTest {
             "wol_wake" -> Command.WolWake(e["mac"]!!.jsonPrimitive.content)
             "wol_probe" -> Command.WolProbe
             "host_shutdown" -> Command.HostShutdown
+            "rig_settings_apply" -> Command.RigSettingsApply(e["ids"]!!.jsonArray.map { it.jsonPrimitive.content })
             else -> fail("commande sans équivalent dans l'application : $name")
         }
     }

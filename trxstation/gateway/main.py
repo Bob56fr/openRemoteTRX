@@ -110,7 +110,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         tasks.append(asyncio.create_task(breizh_link.run(stop)))
     if parent_pid is not None:
         tasks.append(asyncio.create_task(_watch_parent(parent_pid, stop)))
-    manager = runner = None
+    manager = runner = rig_settings = None
     bridge = ModuleBridge(cfg, ctrl, link, clients=lambda: _client_sessions(manager))
     try:
         await ctrl.start()
@@ -139,6 +139,19 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
             tasks.append(asyncio.create_task(manager.wol.run(stop)))
             from .host_shutdown import HostShutdown          # arrêt du PC depuis l'application (étape 429)
             manager.host_shutdown = HostShutdown(cfg, link, ctrl, manager.wol, power if power.available else None)
+        rig_settings = None
+        if manager is not None:                     # réglages de menu du poste pour le distant (cahier « bascule-distant »)
+            from .rig_settings import RigSettingsManager
+            rig_settings = RigSettingsManager(
+                cfg.rig.model, cfg.rig_settings.mode, link, ctrl, cfg.supervisor.state_dir,
+                operators=lambda: sum(1 for p in manager.peers.values() if getattr(p, "role", "") != "listener"))
+            if rig_settings.available or rig_settings.pending_restore:
+                manager.rig_settings = rig_settings
+                ctrl.tx_precheck = rig_settings.tx_refusal          # refus « rig_mod_mic » (micro du poste)
+                power.before_off = lambda: rig_settings.restore("power_off")
+                tasks.append(asyncio.create_task(rig_settings.run(stop)))
+            else:
+                rig_settings = None
         if manager is not None and getattr(manager, "swr", None) is not None:
             publisher.swr_status = manager.swr.status                           # trx-monitor : mesure de TOS en cours
         selcall = getattr(pipeline, "selcall", None)
@@ -189,6 +202,11 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
             await runner.cleanup()                 # plus de nouvelle connexion
         if manager is not None:
             await manager.close_all()              # déconnecte les clients : coupe l'émission du propriétaire
+        if rig_settings is not None and rig_settings.pending_restore:
+            try:                                   # réglages du poste remis comme avant (arrêt, mise à jour, PC arrêté)
+                await asyncio.wait_for(rig_settings.restore("station_stop"), 8)
+            except Exception:                      # noqa: BLE001 : remis au prochain démarrage (fichier gardé)
+                pass
         await ctrl.close()
         if pipeline.freedv is not None:
             await pipeline.freedv.close()          # décodeurs FreeDV arrêtés (processus enfants)

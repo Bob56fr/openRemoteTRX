@@ -42,6 +42,7 @@ MAX_NET_BACKLOG_BYTES = 60_000
 LARGE_MESSAGES = {LAYOUT_SAVE_PREFIX: MAX_LAYOUT_MESSAGE_BYTES, BUG_REPORT_PREFIX: MAX_BUG_MESSAGE_BYTES,
                   NET_BACKLOG_PREFIX: MAX_NET_BACKLOG_BYTES}
 MODE_RE = re.compile(r"^[A-Za-z0-9\-]{1,16}$")
+RIG_SETTING_ID_RE = re.compile(r"[a-z][a-z0-9_]{0,31}")   # même forme que trxstation/rigsettings.ID_RE
 COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_state",
             "set_squelch", "set_function", "set_level", "memory_save", "memory_delete", "memory_recall",
             "layout_get", "layout_save", "layout_reset", "spectrum_set", "spectrum_watch", "beeps_set",
@@ -103,7 +104,10 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "wol_probe",                     # état de chaque équipement de la liste (on / off / unknown), sans paramètre
             # arrêt du PC de la station (étape 429) : ADMINISTRATEURS ; confirm = true exigé ; refusé pendant toute
             # émission, TRX allumé sans extinction à distance, station en Wi-Fi ou sans Wake-on-LAN armé
-            "host_shutdown")
+            "host_shutdown",
+            # réglages de menu du poste pour le distant (docs/bascule-distant-cahier-des-charges.md) : OPÉRATEURS ;
+            # ids = identifiants reçus dans le message rig_settings ; la STATION choisit les valeurs (fiche du poste)
+            "rig_settings_apply")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -127,6 +131,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "remote_console",            # lien vers openRemoteTRX Console sur le réseau (0.178.0+, opérateurs admin)
                      "cw",                        # manipulation CW, mode A (étape 413, [cw] enabled)
                      "host_shutdown",             # arrêt du PC de la station depuis l'application (0.319.0+, administrateurs)
+                     "rig_settings",              # réglages de menu du poste pour le distant (0.328.0+, message rig_settings)
                      "wol",                       # liste Wake-on-LAN (hello.wol, wol_devices) et wol_wake (0.318.0+, opérateurs)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
@@ -452,6 +457,12 @@ def parse_command(raw: str | bytes) -> Command:
     elif name == "host_shutdown":
         if data.get("confirm") is not True or set(data) - {"cmd", "id", "confirm"}:
             raise ProtocolError("invalid_params", "confirm doit valoir true (arrêt confirmé par l'opérateur)")
+    elif name == "rig_settings_apply":
+        ids = data.get("ids")
+        if (not isinstance(ids, list) or not 1 <= len(ids) <= 16 or set(data) - {"cmd", "id", "ids"}
+                or not all(isinstance(i, str) and RIG_SETTING_ID_RE.fullmatch(i) for i in ids) or len(set(ids)) != len(ids)):
+            raise ProtocolError("invalid_params", "ids : 1 à 16 identifiants de réglage (message rig_settings)")
+        params["ids"] = list(ids)
     elif name == "wol_wake":
         mac = parse_wol_mac(data.get("mac"))
         if mac is None or set(data) - {"cmd", "id", "mac"}:

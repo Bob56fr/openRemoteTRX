@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.327.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.328.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -306,6 +306,16 @@ Se modifie : Menu 2.10 de la console (Étalonner le squelch). (relu sans redéma
 |---|---|---|---|
 | `model` | expert | `0` | Numéro Hamlib du poste étalonné. L'étalonnage est ignoré si ce n'est plus le numéro de `[rig] model` (poste changé). 0 = aucun étalonnage. Valeurs : Entier, 0 ou plus. Exemple : `model = 3094` (depuis 0.299.0) |
 | `points` | expert | `[]` | Les 10 valeurs du réglage SQL (0 à 1), dans l'ordre 1, 2… 9, 9+10. Vide = aucun étalonnage. Valeurs : Exactement 10 valeurs de 0 à 1, strictement croissantes. Exemple : `points = [0.1176, 0.1608, 0.2039, 0.2471, 0.2902, 0.3333, 0.3765, 0.4196, 0.4706, 0.5373]` (depuis 0.299.0) |
+
+## Réglages du poste pour le distant [rig_settings]
+
+Certains réglages de menu du poste comptent pour l'usage à distance : source de la modulation, coupleur qui s'accorde seul, TOT du poste. À la connexion d'un opérateur, la station lit ceux que connaît la fiche du poste. En « automatique », elle règle le poste pour le distant puis le remet comme avant à la fin (départ du dernier opérateur, extinction, arrêt de la station). Seuls les réglages dont l'écriture a été vérifiée par une qualification du poste sont changés ; les autres sont seulement lus. Quel que soit le choix, une émission est refusée si le poste prend sa modulation sur son propre micro dans ce mode.
+
+Se modifie : Menu 8.1 (un menu de la console viendra). (au redémarrage).
+
+| Clé | Niveau | Par défaut | À quoi il sert |
+|---|---|---|---|
+| `mode` | expert | `"auto"` | Ce que fait la station à la connexion d'un opérateur, pour TOUTE la station : « auto » règle le poste pour le distant puis le remet comme avant à la fin ; « ask » demande à l'opérateur ; « never » lit seulement et prévient. Valeurs : « auto », « ask » ou « never ». **Sécurité** : Jamais pendant une émission ; valeurs d'origine enregistrées sur le disque avant toute écriture ; un réglage changé au poste entre-temps est laissé tel quel. Exemple : `mode = "auto"` (depuis 0.328.0) |
 
 ## FreeDV en réception [freedv]
 

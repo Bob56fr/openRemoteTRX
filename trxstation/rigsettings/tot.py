@@ -45,7 +45,7 @@ def raw_command(model: int) -> str | None:
     if found is None:
         return None
     known, setting = found
-    return known.codec.raw_read_command(known.address, setting.menu)
+    return known.codec.read_command(known.address, setting)
 
 
 def parse_reply(model: int, text: str) -> int | None:
@@ -54,12 +54,12 @@ def parse_reply(model: int, text: str) -> int | None:
     if found is None:
         return None
     known, setting = found
-    value = known.codec.parse_raw_reply(known.address, setting.menu, text)
+    value = known.codec.parse_read(known.address, setting, text)
     return value if value in setting.values else None
 
 
 def allowed_raw_commands() -> set[str]:
-    """Liste FERMÉE des commandes brutes « W » que la passerelle peut envoyer (gateway/cat/client.py)."""
+    """Lectures du TOT de toutes les fiches (sous-ensemble de `rigsettings.allowed_commands`)."""
     return {cmd for model in all_models() if (cmd := raw_command(model)) is not None}
 
 

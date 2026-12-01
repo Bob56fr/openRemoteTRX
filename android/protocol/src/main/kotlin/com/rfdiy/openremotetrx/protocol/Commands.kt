@@ -307,6 +307,12 @@ sealed class Command(val name: String) {
         override fun JsonObjectBuilder.params() { put("confirm", true) }
     }
 
+    /** Réglages de menu du poste à régler pour le distant (fonction « rig_settings », docs/protocole.md § 24) : `ids`
+     *  reçus dans le message `rig_settings` ; la station choisit les valeurs et les remet comme avant à la fin. */
+    data class RigSettingsApply(val ids: List<String>) : Command("rig_settings_apply") {
+        override fun JsonObjectBuilder.params() { put("ids", JsonArray(ids.map { JsonPrimitive(it) })) }
+    }
+
     /** Texte relu par l'utilisateur, sans mot de passe. */
     data class BugReport(val text: String) : Command("bug_report") {
         override fun JsonObjectBuilder.params() { put("text", text) }
@@ -324,7 +330,7 @@ sealed class Command(val name: String) {
             "breizh_set", "breizh_reactivate", "breizh_log",
             "net_ping", "net_pong", "net_report", "net_backlog", "net_stats", "net_clear", "net_thresholds", "net_vpn_ignore",
             "net_export", "friends", "freedv_set", "sdr", "monitoring", "diffusion", "power_on", "power_off",
-            "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown",
+            "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown", "rig_settings_apply",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

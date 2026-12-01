@@ -8001,6 +8001,177 @@ ORT-5042:
       apagado en el cuarto de radio)
     preconisation: Averigua por qué había fallado la vuelta a recepción (registro, menú 6.2) antes de volver a emitir.
 
+ORT-5043:
+  gravite: info
+  titre: 'Poste réglé pour le distant'
+  message: 'Réglages du poste changés pour le distant à la connexion de {client} : {reglages}. Ils seront remis comme avant à la fin.'
+  causes:
+  - 'Station réglée sur « automatique » ou réglage accepté par l''opérateur dans la fenêtre de connexion'
+  preconisation: 'Rien à faire : la station remet ces réglages au départ du dernier opérateur.'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5043/
+  depuis_version: 0.328.0
+  en:
+    titre: 'Rig set up for remote use'
+    message: 'Rig settings changed for remote use when {client} connected: {reglages}. They will be restored at the end.'
+    causes:
+    - 'Station set to automatic, or setting accepted by the operator in the connection window'
+    preconisation: 'Nothing to do: the station restores these settings when the last operator leaves.'
+  de:
+    titre: 'Funkgerät für den Fernbetrieb eingestellt'
+    message: 'Einstellungen des Funkgeräts bei der Verbindung von {client} für den Fernbetrieb geändert: {reglages}. Sie werden am Ende wiederhergestellt.'
+    causes:
+    - 'Station auf automatisch eingestellt oder Einstellung vom Operator im Verbindungsfenster angenommen'
+    preconisation: 'Nichts zu tun: Die Station stellt diese Einstellungen wieder her, wenn der letzte Operator geht.'
+  es:
+    titre: 'Equipo ajustado para el uso remoto'
+    message: 'Ajustes del equipo cambiados para el uso remoto al conectarse {client}: {reglages}. Se restablecerán al final.'
+    causes:
+    - 'Estación en automático o ajuste aceptado por el operador en la ventana de conexión'
+    preconisation: 'Nada que hacer: la estación restablece estos ajustes cuando se va el último operador.'
+
+ORT-5044:
+  gravite: info
+  titre: 'Réglages du poste remis comme avant'
+  message: 'Réglages du poste remis comme avant ({raison}) : {reglages}.'
+  causes:
+  - 'Départ du dernier opérateur, extinction du poste, arrêt ou démarrage de la station'
+  preconisation: 'Rien à faire.'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5044/
+  depuis_version: 0.328.0
+  en:
+    titre: 'Rig settings restored'
+    message: 'Rig settings restored ({raison}): {reglages}.'
+    causes:
+    - 'Last operator left, rig switched off, station stopped or started'
+    preconisation: 'Nothing to do.'
+  de:
+    titre: 'Einstellungen des Funkgeräts wiederhergestellt'
+    message: 'Einstellungen des Funkgeräts wiederhergestellt ({raison}): {reglages}.'
+    causes:
+    - 'Letzter Operator gegangen, Funkgerät ausgeschaltet, Station gestoppt oder gestartet'
+    preconisation: 'Nichts zu tun.'
+  es:
+    titre: 'Ajustes del equipo restablecidos'
+    message: 'Ajustes del equipo restablecidos ({raison}): {reglages}.'
+    causes:
+    - 'Se fue el último operador, equipo apagado, estación parada o arrancada'
+    preconisation: 'Nada que hacer.'
+
+ORT-5045:
+  gravite: avertissement
+  titre: 'Réglage du poste changé sur place, laissé'
+  message: '{reglage} a été changé sur le poste pendant la session ({valeur}) : la station le laisse tel quel au lieu de remettre la valeur d''avant.'
+  causes:
+  - 'Quelqu''un a changé ce réglage au menu du poste pendant le pilotage à distance'
+  preconisation: 'Vérifier ce réglage au poste si besoin.'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5045/
+  depuis_version: 0.328.0
+  en:
+    titre: 'Rig setting changed on site, left as is'
+    message: '{reglage} was changed on the rig during the session ({valeur}): the station leaves it as is instead of restoring the previous value.'
+    causes:
+    - 'Someone changed this setting in the rig menu during remote operation'
+    preconisation: 'Check this setting on the rig if needed.'
+  de:
+    titre: 'Einstellung am Funkgerät geändert, belassen'
+    message: '{reglage} wurde während der Sitzung am Funkgerät geändert ({valeur}): Die Station lässt sie so, statt den vorherigen Wert wiederherzustellen.'
+    causes:
+    - 'Jemand hat diese Einstellung während des Fernbetriebs im Menü des Funkgeräts geändert'
+    preconisation: 'Prüfen Sie diese Einstellung bei Bedarf am Funkgerät.'
+  es:
+    titre: 'Ajuste del equipo cambiado in situ, se deja'
+    message: '{reglage} se cambió en el equipo durante la sesión ({valeur}): la estación lo deja así en lugar de restablecer el valor anterior.'
+    causes:
+    - 'Alguien cambió este ajuste en el menú del equipo durante el uso remoto'
+    preconisation: 'Comprueba este ajuste en el equipo si hace falta.'
+
+ORT-5046:
+  gravite: avertissement
+  titre: 'Réglages du poste à remettre'
+  message: 'Réglages du poste pas encore remis comme avant ({raison}) : {reglages}. La station réessaiera (fichier reglages-poste.json gardé).'
+  causes:
+  - 'Poste éteint, débranché ou muet'
+  - 'Émission en cours'
+  - 'Fichier de remise en état illisible'
+  preconisation: 'Rallumer ou rebrancher le poste : la station remet les réglages dès qu''il répond ; sinon les remettre au menu du poste.'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5046/
+  depuis_version: 0.328.0
+  en:
+    titre: 'Rig settings still to restore'
+    message: 'Rig settings not yet restored ({raison}): {reglages}. The station will try again (file reglages-poste.json kept).'
+    causes:
+    - 'Rig switched off, unplugged or silent'
+    - 'Transmission in progress'
+    - 'Restore file unreadable'
+    preconisation: 'Switch the rig back on or plug it back in: the station restores the settings as soon as it answers; otherwise set them back in the rig menu.'
+  de:
+    titre: 'Einstellungen des Funkgeräts noch wiederherzustellen'
+    message: 'Einstellungen des Funkgeräts noch nicht wiederhergestellt ({raison}): {reglages}. Die Station versucht es erneut (Datei reglages-poste.json behalten).'
+    causes:
+    - 'Funkgerät ausgeschaltet, abgesteckt oder stumm'
+    - 'Aussendung läuft'
+    - 'Wiederherstellungsdatei unlesbar'
+    preconisation: 'Schalten Sie das Funkgerät wieder ein oder schließen Sie es wieder an: Die Station stellt die Einstellungen wieder her, sobald es antwortet; sonst stellen Sie sie im Menü des Funkgeräts zurück.'
+  es:
+    titre: 'Ajustes del equipo por restablecer'
+    message: 'Ajustes del equipo aún no restablecidos ({raison}): {reglages}. La estación lo volverá a intentar (se conserva el archivo reglages-poste.json).'
+    causes:
+    - 'Equipo apagado, desconectado o mudo'
+    - 'Transmisión en curso'
+    - 'Archivo de restablecimiento ilegible'
+    preconisation: 'Vuelve a encender o conectar el equipo: la estación restablece los ajustes en cuanto responde; si no, ponlos de nuevo en el menú del equipo.'
+
+ORT-5047:
+  gravite: avertissement
+  titre: 'Écriture d''un réglage du poste en échec'
+  message: 'Réglage {reglage} du poste pas écrit comme prévu ({detail}) : la station a remis la valeur d''origine si elle le pouvait.'
+  causes:
+  - 'Poste qui refuse la commande'
+  - 'Relecture différente de la valeur écrite'
+  - 'Liaison CAT perturbée'
+  preconisation: 'Vérifier ce réglage au poste ; si l''échec se répète, le signaler (rapport de dépannage, menu 6.3).'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5047/
+  depuis_version: 0.328.0
+  en:
+    titre: 'Writing a rig setting failed'
+    message: 'Rig setting {reglage} not written as expected ({detail}): the station restored the original value if it could.'
+    causes:
+    - 'Rig refusing the command'
+    - 'Read-back different from the written value'
+    - 'Disturbed CAT link'
+    preconisation: 'Check this setting on the rig; if the failure repeats, report it (troubleshooting report, menu 6.3).'
+  de:
+    titre: 'Schreiben einer Einstellung des Funkgeräts fehlgeschlagen'
+    message: 'Einstellung {reglage} des Funkgeräts nicht wie vorgesehen geschrieben ({detail}): Die Station hat den ursprünglichen Wert wiederhergestellt, wenn sie konnte.'
+    causes:
+    - 'Funkgerät lehnt den Befehl ab'
+    - 'Zurückgelesener Wert weicht vom geschriebenen ab'
+    - 'CAT-Verbindung gestört'
+    preconisation: 'Prüfen Sie diese Einstellung am Funkgerät; wiederholt sich der Fehler, melden Sie ihn (Fehlerbericht, Menü 6.3).'
+  es:
+    titre: 'Fallo al escribir un ajuste del equipo'
+    message: 'Ajuste {reglage} del equipo no escrito como estaba previsto ({detail}): la estación restableció el valor de origen si pudo.'
+    causes:
+    - 'El equipo rechaza la orden'
+    - 'Relectura distinta del valor escrito'
+    - 'Enlace CAT perturbado'
+    preconisation: 'Comprueba este ajuste en el equipo; si el fallo se repite, avisa (informe de diagnóstico, menú 6.3).'
+
 ORT-5101:
   gravite: erreur
   titre: 'Émission refusée : défaut verrouillé'
@@ -8749,6 +8920,39 @@ ORT-5118:
     - Respuesta inesperada del equipo a la lectura del desplazamiento de repetidor
     - Enlace CAT perturbado
     preconisation: Pasa el equipo a símplex (DUP OFF) o comprueba la separación del repetidor en el equipo y vuelve a intentarlo.
+
+ORT-5119:
+  gravite: erreur
+  titre: 'Émission refusée : micro du poste ouvert'
+  message: 'Émission refusée : {detail}'
+  causes:
+  - 'Source de modulation du poste réglée sur son micro dans ce mode (Icom DATA MOD sur MIC ou MIC,USB, Yaesu MOD SOURCE sur MIC)'
+  preconisation: 'Régler le poste pour le distant (fenêtre de connexion), ou mettre la source de modulation sur USB au menu du poste.'
+  action_auto: refus
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  codes_machine:
+  - rig_mod_mic
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5119/
+  depuis_version: 0.328.0
+  en:
+    titre: 'Transmit refused: rig microphone open'
+    message: 'Transmit refused: {detail}'
+    causes:
+    - 'Rig modulation source set to its microphone in this mode (Icom DATA MOD on MIC or MIC,USB, Yaesu MOD SOURCE on MIC)'
+    preconisation: 'Set the rig up for remote use (connection window), or set the modulation source to USB in the rig menu.'
+  de:
+    titre: 'Senden abgelehnt: Mikrofon des Funkgeräts offen'
+    message: 'Senden abgelehnt: {detail}'
+    causes:
+    - 'Modulationsquelle des Funkgeräts in dieser Betriebsart auf sein Mikrofon eingestellt (Icom DATA MOD auf MIC oder MIC,USB, Yaesu MOD SOURCE auf MIC)'
+    preconisation: 'Stellen Sie das Funkgerät für den Fernbetrieb ein (Verbindungsfenster) oder stellen Sie die Modulationsquelle im Menü des Funkgeräts auf USB.'
+  es:
+    titre: 'Transmisión rechazada: micrófono del equipo abierto'
+    message: 'Transmisión rechazada: {detail}'
+    causes:
+    - 'Fuente de modulación del equipo en su micrófono en este modo (Icom DATA MOD en MIC o MIC,USB, Yaesu MOD SOURCE en MIC)'
+    preconisation: 'Ajusta el equipo para el uso remoto (ventana de conexión) o pon la fuente de modulación en USB en el menú del equipo.'
 
 ORT-5501:
   gravite: info

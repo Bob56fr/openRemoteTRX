@@ -53,7 +53,8 @@ LISTENER_REFUSED = frozenset({
     "power_on", "power_off",        # allumage et extinction du poste : opérateurs seulement (le visiteur voit « éteint »)
     "cw_arm", "cw_disarm",          # manipulation CW (étape 413) : opérateurs seulement
     "wol_wake", "wol_probe",        # Wake-on-LAN : opérateurs seulement
-    "host_shutdown"})               # arrêt du PC de la station (étape 429) : administrateurs seulement                    # réveil Wake-on-LAN (étape 428) : opérateurs seulement
+    "host_shutdown",                # arrêt du PC de la station (étape 429) : administrateurs seulement
+    "rig_settings_apply"})          # réglages de menu du poste (cahier « bascule-distant ») : opérateurs seulement
 assert LISTENER_COMMANDS <= set(COMMANDS)
 
 MESSAGES = {

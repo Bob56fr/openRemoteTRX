@@ -262,11 +262,32 @@ session (laissé), deux opérateurs (une seule bascule, remise au départ du der
 
 ## 15. Lots
 
-1. Réorganisation neutre (`rigsettings/`, dialecte `civ_menu`, fiche 3094, lecture seule ; avis inchangés).
+1. Réorganisation neutre (`rigsettings/`, dialecte `civ_menu`, fiche 3094, lecture seule ; avis inchangés). FAIT
+   (étape 438, station 0.327.0).
 2. Station : dialecte `ascii_ex` en lecture (FTDX10), bascule, fichier, remise en état, refus `rig_mod_mic`, protocole,
-   tests de panne.
+   tests de panne. FAIT (étape 439, station 0.328.0 ; § 16).
 3. Page : fenêtre, ligne d'état.
 4. Application : fenêtre, mode conduite.
 5. TRX Console 2.11, trx-monitor, tableau de bord, notice station.toml, guide de l'opérateur (4 langues).
 6. Qualification : essai des menus (§ 10) et micrologiciels (§ 11) ; IC-7300MK2 qualifié AVANT d'activer
    `verified_write`.
+
+## 16. Précisions apportées en codant le lot 2 (étape 439)
+
+- `modes` par réglage (modes Hamlib où il agit ; vide = tous) : DATA MOD de l'IC-7300MK2 ne vaut qu'en PKTUSB, PKTLSB,
+  PKTFM, PKTAM (DATA OFF MOD sinon) ; plusieurs réglages d'un même rôle permis seulement pour des modes distincts
+  (FTDX10 : SSB MOD SOURCE en USB / LSB, DATA MOD SOURCE en PKTUSB / PKTLSB).
+- Refus `rig_mod_mic` et bascule seulement pour un réglage dont la LECTURE est confirmée à l'afficheur
+  (`verified_read = true`) : une fiche d'après le manuel seul (FTDX10) est lue et montrée, sans avis ni refus. Lecture
+  refaite à chaque prise d'émission (deux lectures identiques, port A) ; illisible = pas de refus.
+- `ascii_ex` en LECTURE seule (`CAN_WRITE = False`) : une fiche qui demanderait une écriture est refusée.
+- Valeurs CI-V en BCD (identiques aux anciennes lectures de 0 à 9).
+- Écritures : liste fermée `rigsettings.allowed_commands()` = lecture de chaque réglage livré + écriture de chacune de
+  ses valeurs pour les seuls réglages `verified_write = true` (aucun au lot 2 : rien n'est encore écrit sur un vrai
+  poste, défaut « auto » compris).
+- Codes : ORT-5043 (poste réglé), 5044 (remis), 5045 (changé au poste, laissé), 5046 (à remettre, une ligne par attente),
+  5047 (écriture en échec), 5119 (refus `rig_mod_mic`) ; refus `rig_settings_unavailable`, `rig_settings_never`,
+  `rig_settings_nothing`, `rig_settings_file`.
+- Remise en état aussi à l'ARRÊT de la passerelle (menus 1.2, 1.5, 1.6, mise à jour : 8 s au plus, sinon au prochain
+  démarrage), et avant l'arrêt du PC depuis l'application quand il passe par l'extinction du poste.
+- La fenêtre de la TOT (étapes 325-327) reste jusqu'aux lots 3 et 4.

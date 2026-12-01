@@ -118,6 +118,7 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 | `power_off` | `confirm` = `true` (exigé) | OPÉRATEUR (fonction `power`, § 21) : éteint le poste, refusé pendant toute émission et quand le poste est utilisé sur place ; réponse `power` |
 | `wol_probe` | aucun | OPÉRATEUR (station 0.319.0+, fonction `wol`, § 23) : la station sonde chaque équipement de la liste (ping, sinon connexion TCP) ; réponse `states` = {MAC: `on` / `off` / `unknown`}, la station toujours `on`, résultat gardé 3 s ; n'agit jamais sur le poste |
 | `host_shutdown` | `confirm` = `true` (exigé) | ADMINISTRATEUR (station 0.319.0+, fonction `host_shutdown`, § 23) : arrêt du PC de la station ; refus `host_not_admin`, `host_wol_unknown` / `host_wol_wifi` / `host_wol_unarmed` (la station ne pourrait pas être rallumée), `tx_active`, `host_rig_on` (TRX allumé sans extinction à distance), refus de `power_off`, `host_request_failed` (ORT-8035) ; réponse `rig` = `off`, `absent` ou `switched_off` (éteint d'abord par la station) ; puis `bye host_poweroff` à tous les terminaux et alerte ORT-8034 ; ne fait que couper |
+| `rig_settings_apply` | `ids` : 1 à 16 identifiants reçus dans `rig_settings` (aucune valeur) | OPÉRATEUR (station 0.328.0+, fonction `rig_settings`, § 24) : la station règle ces réglages de menu du poste pour le distant (valeur de la fiche du poste), puis les remet comme avant à la fin ; réponse `switched`, `failed` (identifiants) ; refus `rig_settings_unavailable`, `rig_settings_never` (station réglée sur « jamais »), `rig_settings_nothing` (aucun réglage modifiable par la station), `rig_settings_file`, `tx_active`, `rig_off`, `cat_error` ; jamais pendant une émission |
 | `wol_wake` | `mac` : adresse MAC d'un équipement de la liste `wol` (sinon `invalid_params`) | OPÉRATEUR (station 0.318.0+, fonction `wol`, § 23) : la station envoie le paquet magique sur son réseau local ; réponse `name`, `sent` (envois réussis) ; refus `wol_unavailable`, `wol_unknown` (MAC absente de la liste), `wol_send_failed` ; n'agit jamais sur le poste |
 | `set_lang` | `lang` : `fr`, `en`, `de` ou `es` (sinon `invalid_params`) | station 0.243.0+, fonction `set_lang` (toujours annoncée) : change la langue des textes que la station envoie à CE client (même rôle que `lang` de `POST /offer`), sans se reconnecter ; admise pour un VISITEUR (sa propre langue) ; n'agit ni sur le poste ni sur les autres clients ; réponse `lang` (langue retenue). Le client ne la refuse pas pendant une émission, mais l'application et la page ne changent pas de langue pendant une émission |
 | `cw_arm` | `mode` (`A`, défaut), `wpm` (5 à 40, défaut 20), `tone_hz` (300 à 1200), `delay_ms` (150 à 500, dans les bornes de `[cw]`), `align` (booléen), `interface` (`straight`, `iambic_a`, `iambic_b`, `single_lever`), `net` (`wifi`, `cellular`, `ethernet`, `vpn`, `other`) ; tout autre champ : `invalid_params` | station 0.301.0+, OPÉRATEUR, fonction `cw` (§ 22) : prise d'émission NORMALE (mêmes refus que `toggle`, battements, TOT), micro FERMÉ ; réponse `cw` (`carrier_hz`, `tone_hz`, `delay_ms`, `mode`…) et `ptt` ; refus `cw_unavailable`, `cw_busy`, `cw_mode`, `cw_carrier_changed`, `out_of_band` (porteuse ou fréquence affichée), `tx_active` et ceux de `toggle` |
@@ -562,3 +563,24 @@ Android seule (page CW, ouverte par le mode CW ou CWR) ; la page web ne s'en ser
   éteint) et dépose `host-poweroff-request.json` dans le dossier d'état ; le superviseur la lit (30 s au plus), lance
   l'arrêt du menu 1.5 (`host_power.py --depuis-application`), qui revérifie l'émission. L'application ne propose
   l'arrêt qu'après un réveil réussi depuis ce téléphone (preuve gardée dans le téléphone, décision du 2026-11-30).
+
+## 24. Réglages de menu du poste pour le distant (station 0.328.0+, fonction `rig_settings`)
+
+Cahier `docs/bascule-distant-cahier-des-charges.md`. Annoncée à un OPÉRATEUR seulement, quand la fiche du poste
+(`trxstation/rigspec/models/<n°>.toml`, `[remote_settings]`) connaît au moins un réglage. Aucun nom de marque ni de
+modèle dans le protocole : le client affiche les libellés reçus, tels quels (texte de l'afficheur du poste).
+
+- Message `rig_settings` (à la connexion de l'opérateur après la lecture, puis à chaque changement) : `mode` de la
+  station (`auto` = la station règle et remet seule, `ask` = elle demande à l'opérateur, `never` = lecture seule),
+  `items` = `{id, role, label, current, current_class, remote, verified, state}` et `pending_restore` (réglages basculés
+  qui restent à remettre). `current` / `remote` : libellés de la valeur lue et de la valeur pour le distant (`null` si
+  inconnue ou sans objet) ; `current_class` : `remote_ok`, `local_mic`, `keys_port`, `off`, `other` ou `null` ;
+  `verified` : lecture confirmée à l'afficheur par une qualification ; `state` : `ok`, `to_change` (la station peut le
+  régler), `switched` (réglé par la station, remis à la fin), `failed`, `unknown` (illisible), `read_only`.
+- `rig_settings_apply` {ids} : voir le tableau des commandes. La station choisit les valeurs (jamais le client),
+  enregistre les valeurs d'origine sur son disque AVANT d'écrire, relit chaque écriture et remet l'origine si la
+  relecture est fausse.
+- Remise en état : au départ du dernier opérateur, avant l'extinction du poste à distance, à l'arrêt de la passerelle,
+  au démarrage après un plantage ; un réglage changé au poste entre-temps est laissé.
+- Refus `rig_mod_mic` de toute prise d'émission (toggle, mesure de TOS, SELCALL, CW) quand la source de modulation est
+  lue sur le micro du poste dans le mode d'émission (réglage confirmé à l'afficheur) ; valeur illisible : pas de refus.
