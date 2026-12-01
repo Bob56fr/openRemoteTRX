@@ -64,3 +64,9 @@ remote = 1                         # 3 min : plus petite valeur au-dessus du pla
 ptt_types = ["RIG"]                # le manuel : seulement pour une émission lancée par la CI-V ou TRANSMIT
 verified_read = true
 validated = "2026-11-20"
+
+# Versions du micrologiciel relevées à chaque qualification (cahier bascule-distant § 11) : écran du poste, recopiées
+# par l'opérateur (aucune commande CI-V connue pour les lire sur ce poste).
+[firmware]
+parts = ["Main CPU", "Front CPU", "DSP programs", "DSP Data", "FPGA"]
+where = "MENU > SET > Others > Information > Version"

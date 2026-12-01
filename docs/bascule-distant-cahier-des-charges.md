@@ -272,7 +272,7 @@ session (laissé), deux opérateurs (une seule bascule, remise au départ du der
 5. TRX Console 2.11, trx-monitor, tableau de bord, notice station.toml, guide de l'opérateur (4 langues). FAIT
    (étape 442, station 0.330.0 ; § 18).
 6. Qualification : essai des menus (§ 10) et micrologiciels (§ 11) ; IC-7300MK2 qualifié AVANT d'activer
-   `verified_write`.
+   `verified_write`. OUTIL FAIT (étape 443, station 0.331.0 ; § 19) ; reste l'essai sur le vrai IC-7300MK2.
 
 ## 16. Précisions apportées en codant le lot 2 (étape 439)
 
@@ -314,3 +314,18 @@ session (laissé), deux opérateurs (une seule bascule, remise au départ du der
   opérateur n'est connecté (toutes les 10 s) ; à ajouter seulement si l'usage le demande.
 - trx-monitor et tableau de bord 1.3 : ligne « Réglages du poste » seulement s'il y a quelque chose à dire (micro du
   poste source de la modulation en rouge, réglages basculés, remise en état en attente).
+
+## 19. Précisions apportées en codant le lot 6 (étape 443)
+
+- `trx-qualif --menus` (menu 8.3, choix 7 de la console) : rigctld propre à l'outil (station arrêtée), AUCUNE émission
+  (PTT relu en réception avant chaque écriture, sinon arrêt), liste fermée À PART
+  (`rigsettings.qualification_commands`, `RigctldClient.send_raw_qualification`, jamais appelée par la passerelle :
+  test), écritures seulement pour un réglage qui a une valeur pour le distant, jamais `ptt_line_on_port`, et seulement
+  après la lecture CONFIRMÉE à l'afficheur.
+- Valeur d'essai : celle du distant ; si le poste y est déjà, une autre valeur SANS risque (classe remote_ok ou other :
+  jamais le micro du poste, une ligne du port ni l'arrêt ; IC-7300MK2 : DATA MOD USB -> ACC, TOT 3 -> 5 min).
+- Micrologiciel : parties dans la section `[firmware]` de la fiche (IC-7300MK2 : Main CPU, Front CPU, DSP programs,
+  DSP Data, FPGA ; « MENU > SET > Others > Information > Version »), RECOPIÉES par l'opérateur (aucune lecture CI-V
+  connue sur ce poste) ; sans fiche, une seule version demandée.
+- Sortie : `resultat.json` et `fiche-extrait.toml` (`verified_read` / `verified_write` / `validated` par menu) reportés
+  À LA MAIN par le développeur dans `trxstation/rigspec/models/<n°>.toml` : rien ne devient écrivable sans relecture.

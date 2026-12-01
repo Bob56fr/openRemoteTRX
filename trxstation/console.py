@@ -1419,7 +1419,8 @@ class Console:
             self.start()
 
     QUALIF_CHOICES = {"1": ("--plan",), "2": ("--explorer",), "3": ("--explorer", "--lecture-seule"),
-                      "4": ("--sans-emission",), "5": (), "6": ("--terrain",)}
+                      "4": ("--sans-emission",), "5": (), "6": ("--terrain",),
+                      "7": ("--menus",)}                  # réglages de menu du poste (cahier bascule-distant § 10)
     QUALIF_OWN_STATION = {"1", "6"}      # 1 : sans poste ; 6 : la valise arrête et démarre la station elle-même
 
     def qualif(self) -> None:

@@ -246,3 +246,37 @@ def allowed_commands() -> set[str]:
             if s.verified_write and codec.CAN_WRITE:
                 out.update(codec.write_command(known.address, s, value) for value in s.values)
     return out
+
+
+def qualification_commands() -> set[str]:
+    """Liste FERMÉE des commandes de l'essai des menus de la QUALIFICATION (`trx-qualif --menus`, jamais la
+    passerelle) : lecture de chaque réglage livré et, pour un réglage qui a une valeur pour le distant (jamais
+    `ptt_line_on_port`) dans un dialecte qui sait écrire, l'écriture de chacune de SES valeurs. L'opérateur confirme
+    chaque lecture à l'afficheur avant toute écriture de ce menu."""
+    out: set[str] = set()
+    for known in all_models().values():
+        codec = known.codec
+        for s in known.settings:
+            out.add(codec.read_command(known.address, s))
+            if qualifiable_write(known, s):
+                out.update(codec.write_command(known.address, s, value) for value in s.values)
+    return out
+
+
+def qualifiable_write(known: RemoteSettings, s: Setting) -> bool:
+    """L'essai de qualification peut-il essayer d'écrire ce réglage ?"""
+    return s.remote is not None and s.role != "ptt_line_on_port" and known.codec.CAN_WRITE
+
+
+def firmware(model: int) -> tuple[tuple[str, ...], str]:
+    """Parties du micrologiciel du modèle (section [firmware] de la fiche) et où les lire sur le poste ; ((), "") si
+    inconnues (une seule version est alors demandée)."""
+    path = MODELS / f"{int(model)}.toml" if isinstance(model, int) and not isinstance(model, bool) else None
+    if path is None or not path.is_file():
+        return (), ""
+    data = tomllib.loads(path.read_text(encoding="utf-8")).get("firmware") or {}
+    parts = data.get("parts") if isinstance(data, dict) else None
+    where = data.get("where", "") if isinstance(data, dict) else ""
+    if not (isinstance(parts, list) and all(isinstance(p, str) and p for p in parts) and isinstance(where, str)):
+        return (), ""
+    return tuple(parts), where

@@ -318,6 +318,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pilote", nargs="+", metavar="ACTION",
                     help="piloter une valise ouverte avec --page (Claude) : etat, lancer CLE [S], attendre [S], "
                          "demander [--oui-non|--fait] TEXTE, reponse N, journal, stop ; dossier : --output")
+    ap.add_argument("--menus", action="store_true",
+                    help="essai des réglages de menu du poste (lecture, écriture, remise, confirmés à l'afficheur), SANS émission")
     ap.add_argument("--comparer", type=Path, nargs=2, metavar=("A", "B"),
                     help="comparer deux rapports de la valise (zip ou dossier de session) du même poste")
     argv, pilot_words = _split_pilot(list(sys.argv[1:] if argv is None else argv))
@@ -395,6 +397,17 @@ def main(argv: list[str] | None = None) -> int:
                     stop_station=lambda: station_control(config_path, False),
                     pilot_file=args.output / "pilote.json")
             return run_terrain(cfg, profile, text, args.output, session_dir=args.session, config_path=config_path)
+        except KeyboardInterrupt:
+            print(_t("main.interrupted"), file=sys.stderr)
+            return 130
+    if args.menus:
+        from .menus import run_menus
+        try:
+            return asyncio.run(run_menus(cfg, args.output, session=rigctld_session(cfg, spawn=not args.no_spawn),
+                                         client_factory=lambda h, p: RigctldClient(h, p, timeout=3.0)))
+        except RigctldUnavailable as exc:
+            print(str(exc), file=sys.stderr)
+            return EXIT_HAMLIB
         except KeyboardInterrupt:
             print(_t("main.interrupted"), file=sys.stderr)
             return 130

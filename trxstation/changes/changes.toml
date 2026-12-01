@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-01"
+version = "0.331.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Qualification : menu 8.3, choix 7 (ou trx-qualif --menus) : essai des réglages de menu du poste (lecture, écriture, remise, chacune confirmée à l'afficheur, sans émission) et relevé des versions du micrologiciel, préalable au réglage automatique du poste pour le distant."
+en = "Qualification: menu 8.3, choice 7 (or trx-qualif --menus): test of the rig menu settings (read, write, restore, each confirmed on the display, without transmitting) and firmware versions, required before automatic setup of the rig for remote use."
+de = "Qualifizierung: Menü 8.3, Auswahl 7 (oder trx-qualif --menus): Test der Menüeinstellungen des Funkgeräts (Lesen, Schreiben, Zurückstellen, jeweils an der Anzeige bestätigt, ohne Aussendung) und Firmware-Versionen, Voraussetzung für die automatische Einstellung des Geräts für den Fernbetrieb."
+es = "Calificación: menú 8.3, opción 7 (o trx-qualif --menus): prueba de los ajustes de menú del equipo (lectura, escritura, restablecimiento, cada uno confirmado en la pantalla, sin transmitir) y versiones del firmware, requisito para el ajuste automático del equipo para el uso remoto."
+
+[[change]]
+date = "2026-12-01"
 version = "0.330.0"
 type = "nouveaute"
 postes = ["*"]

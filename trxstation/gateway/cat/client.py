@@ -214,6 +214,17 @@ class RigctldClient:
         from ...rigsettings import allowed_commands
         if command not in allowed_commands():
             raise ValueError("commande brute hors de la liste fermée")
+        return await self._raw(command)
+
+    async def send_raw_qualification(self, command: str) -> str:
+        """Même chose pour l'essai des menus de la QUALIFICATION (`trx-qualif --menus`, rigctld propre à l'outil, station
+        arrêtée), LISTE FERMÉE `rigsettings.qualification_commands` ; la passerelle ne l'appelle JAMAIS (test)."""
+        from ...rigsettings import qualification_commands
+        if command not in qualification_commands():
+            raise ValueError("commande brute hors de la liste fermée de la qualification")
+        return await self._raw(command)
+
+    async def _raw(self, command: str) -> str:
         values = await self._command(command)
         if command.startswith("w "):
             return self._pick(values, "Reply", "#1", command="w").strip()
