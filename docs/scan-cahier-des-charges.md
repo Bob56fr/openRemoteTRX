@@ -1,6 +1,6 @@
 # Scan de fréquences : mémoires et plage, squelch vocal
 
-Cahier des charges v1 (étape 444, 2026-12-01, demande et décisions de l'utilisateur du même jour). Aucun code.
+Cahier des charges v2 (étape 444, 2026-12-01, demande et décisions de l'utilisateur du même jour ; v2 : réponses du § 15). Aucun code.
 
 ## 1. Objet
 
@@ -29,6 +29,10 @@ reste donc dans UNE plage où rien ne commute, et le coupleur est coupé pendant
 9. **Largeur de filtre** changeable pendant le scan (§ 9).
 10. Scan par le **SDR** (TRX immobile) : bonne idée, surtout avec le squelch vocal (§ 11).
 11. 50 et 70 MHz : scan permis, chacun dans sa bande.
+12. Plages d'usage par défaut du § 4 VALIDÉES.
+13. Reprise après une voix : CHOISIE PAR L'OPÉRATEUR au lancement de chaque scan (reprendre après `hang`, ou rester arrêté).
+14. Silence pendant la recherche par défaut, avec un VISUEL toujours présent dans l'application et la page tant qu'un scan est actif (bandeau, § 13).
+15. Aucun enregistrement disponible pour le banc : il se construit en marchant (§ 7.5).
 
 ## 3. Ce qui existe déjà
 
@@ -102,8 +106,8 @@ mémorisé de la fréquence (à vérifier, SC0). Écriture permise seulement si 
    essais le demandent) ; arrêt seulement si la voix est CONFIRMÉE (score sur plusieurs fenêtres, rythme des syllabes
    3 à 8 Hz, part du temps en voix au-dessus d'un seuil).
 
-Pause : tant que la voix continue, puis `hang` (5 s par défaut) après la dernière syllabe, puis reprise. Choix :
-reprendre, ou s'arrêter sur la voix.
+Pause : tant que la voix continue, puis `hang` (5 s par défaut) après la dernière syllabe. Ensuite, selon le choix fait
+par l'opérateur au lancement : reprendre, ou rester arrêté sur la voix.
 
 ### 7.2 Contre les fausses ouvertures
 
@@ -112,7 +116,8 @@ reprendre, ou s'arrêter sur la voix.
   taux de voix manquées, mesurés avant de livrer. Enregistrements fournis par l'utilisateur.
 - Canal rejeté plusieurs fois de suite (porteuse permanente) : ignoré 10 min pour ce scan.
 - Bouton « Passer » (canal suivant) et « Ignorer ce canal » (pour ce scan).
-- Option « silence pendant la recherche » (par défaut) : le son n'est ouvert que sur une voix confirmée.
+- « Silence pendant la recherche » (par défaut) : le son n'est ouvert que sur une voix confirmée ; le bandeau du scan
+  reste visible tout le temps (§ 13), pour que le silence ne soit jamais pris pour une panne.
 
 ### 7.3 Où il tourne
 
@@ -120,6 +125,20 @@ reprendre, ou s'arrêter sur la voix.
 scan (la passerelle ne doit pas porter le calcul). Candidats : Silero VAD (onnxruntime, dépendance nouvelle), WebRTC
 VAD (petit, faible sur du bruit BLU), méthode maison (enveloppe et rythme syllabique). Choix après le banc (SC0) et la
 mesure de charge sur minix-bzh et un Pi 4. Même détecteur ensuite pour Android Auto (F2).
+
+### 7.5 Banc sans enregistrements fournis
+
+Pas d'enregistrement au départ : le banc n'est pas exigé pour SC1 (scan au squelch du poste seul), il l'est pour régler
+SC2. Il se construit ainsi :
+
+1. **Captures du scan lui-même** (SC1) : à chaque arrêt du scan au squelch du poste, la station garde 10 s du son reçu
+   (option de la station, hors visiteurs, effacées après 7 jours) avec fréquence, mode, S-mètre ; l'opérateur les
+   marque ensuite « voix » / « pas voix » dans une petite page de la console. Quelques soirées de scan = un banc réel,
+   avec SON antenne et SON QRM.
+2. **Enregistrements publics** de récepteurs en ligne (WebSDR, KiwiSDR) pour compléter (usage interne au banc, jamais
+   publiés).
+3. **Voix synthétiques** (corpus libre passé dans une simulation de BLU, bruit et décalage) : utiles pour les tests
+   automatiques, jamais seules pour régler les seuils.
 
 ### 7.4 Recalage (plus tard)
 
@@ -193,7 +212,7 @@ segment de relais.
 | Lot | Contenu |
 |---|---|
 | SC0 | Mesures sur l'IC-7300MK2, sans code de production : 1) délai d'un pas (QSY → S-mètre / `dcd` stables) ; 2) relais entendus à chaque borne de segment, coupleur en marche puis coupé (table des segments confirmée) ; 3) coupleur remis = accord rappelé sans nouvel accord ; 4) commandes CI-V du waterfall ; 5) banc de détecteurs de voix sur enregistrements réels, charge sur minix-bzh et Pi 4 ; 6) FI 12 kHz (largeur, effet des filtres), facultatif |
-| SC1 | Station : moteur de scan dans la passerelle (mémoires et plage), fiches `[scan] segments`, `[scan]` de station.toml, coupleur et filtre avec remise en état, squelch du poste, arrêts et PTT, protocole, tests de panne |
+| SC1 | Station : moteur de scan dans la passerelle (mémoires et plage), fiches `[scan] segments`, `[scan]` de station.toml, coupleur et filtre avec remise en état, squelch du poste, arrêts et PTT, protocole, tests de panne, captures pour le banc (§ 7.5) |
 | SC2 | Squelch vocal (processus enfant, banc, seuils, Passer / Ignorer) |
 | SC3 | Scan avec le spectre HF (réglages du waterfall, candidats) |
 | SC4 | Application |
@@ -204,7 +223,4 @@ segment de relais.
 
 ## 15. Questions ouvertes
 
-1. Plages d'usage par défaut : la liste du § 4 convient-elle (CB 27150-27970, 6125-6846, 2000-5000, 1600-2000) ?
-2. Reprise par défaut après une voix : reprendre après `hang`, ou rester arrêté ?
-3. Son pendant la recherche : silence par défaut (proposé) ?
-4. Enregistrements pour le banc : lesquels l'utilisateur peut-il fournir (BLU 40 / 80 m, CB, QRM) ?
+Aucune (réponses de l'utilisateur du 2026-12-01 reportées au § 2, points 12 à 15).
