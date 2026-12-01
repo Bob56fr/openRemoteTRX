@@ -150,7 +150,7 @@ relu = "chaud"
 [sections.rig_settings]
 titre = "Rig settings for remote use [rig_settings]"
 intro = "<p>Some rig menu settings matter for remote use: modulation source, tuner that tunes by itself, rig TOT. When an operator connects, the station reads those known by the rig sheet. In “auto”, it sets the rig up for remote use and puts it back as before at the end (last operator leaving, switch-off, station stop). Only settings whose writing was checked by a qualification of the rig are changed; the others are only read. Whatever the choice, a transmission is refused if the rig takes its modulation from its own microphone in this mode.</p>"
-ou = "Menu 8.1 (a console menu will follow)."
+ou = "Console menu 2.11 (Expert level), or menu 8.1."
 relu = "redemarrage"
 
 [sections.spectrum]

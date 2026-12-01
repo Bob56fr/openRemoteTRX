@@ -342,6 +342,12 @@ quand = "Wenn die Squelch-Markierung nicht der Anzeige des Geräts entspricht. S
 modifie = "Die Konfiguration der Station (<code>station.toml</code>, Abschnitt <code>[squelch_cal]</code>), mit Administratorrechten; die vorherige Fassung bleibt erhalten. Ohne Neustart gelesen: gilt ab der nächsten Verbindung der Seite und der App. Der Export wird auf den Desktop geschrieben (Download-Schaltfläche in der Web-Konsole)."
 admin = true
 
+[menus.rig_settings]
+role = "Legt fest, was die Station bei der Verbindung eines Operators mit den für den Fernbetrieb wichtigen <strong>Menüeinstellungen des Funkgeräts</strong> tut (Modulationsquelle, Tuner, TOT des Geräts), für die GESAMTE Station: <strong>1</strong> nie ändern (nur lesen und warnen), <strong>2</strong> den Operator fragen (Fenster „Funkgerät für den Fernbetrieb einstellen“ der Seite und der App), <strong>3</strong> automatisch einstellen und am Ende wiederherstellen (Standard). Zeigt auch die bekannten Einstellungen Ihres Geräts, ihre letzte Lesung und ob die Station sie ändern kann (qualifiziertes Schreiben). Nur qualifizierte Einstellungen werden je geschrieben; unabhängig von der Wahl wird das Senden abgelehnt, wenn das Funkgerät seine Modulation vom eigenen Mikrofon nimmt."
+quand = "Um zu entscheiden, ob die Station die Einstellungen des Funkgeräts ändern darf, oder um zu sehen, was sie gelesen hat."
+modifie = "Die Konfiguration der Station (<code>station.toml</code>, Abschnitt <code>[rig_settings]</code>), mit Administratorrechten; die alte Version bleibt erhalten. Wirksam beim nächsten Start der Station."
+admin = true
+
 [menus.bands]
 role = "Legt fest, wer das Senden außerhalb deiner Bänder verhindert: die Station (Liste erlaubter Bänder, Ausgangswerte IARU-Region 1, gemäß deiner Lizenz zu prüfen) oder der Transceiver selbst. <strong>Leere Liste = nur Empfang.</strong> Dieselben Fragen wie im entsprechenden Teil des vollständigen Assistenten (Menü 2.1), und nur diese: Eingabe behält jede aktuelle Einstellung, der Rest der Konfiguration bleibt unberührt."
 quand = "Bei der Inbetriebnahme, nach einer Lizenzänderung oder wenn die Station eine Sendung in einem erlaubten Band ablehnt."

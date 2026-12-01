@@ -49,7 +49,10 @@ essential:
 - **voice over USB**: otherwise the transceiver modulates with its own microphone, that is, the noise of the room. On
   an Icom (IC-7300MK2): MENU > SET > Connectors > MOD Input > **DATA MOD = USB** (the station only transmits in data
   mode); the transceiver accepts the USB input only in DATA MOD **or** DATA OFF MOD. With the second port set up, the
-  station checks it at each connection and warns you if it is not on USB;
+  station checks it at each connection and warns you if it is not on USB. On **MIC** or **MIC,USB** (the transceiver's
+  microphone stays open), the station **refuses to transmit** (code ORT-5119) and both the page and the app open the
+  "Set the rig up for remote use" window. Console menu 2.11 (Expert level) chooses what the station does with these
+  settings: never, ask the operator, or automatic (set, then restored at the end);
 - **no RTS/DTR line** for PTT or CW: otherwise the transceiver may go into transmit when the PC starts;
 - **VOX off**: a VOX that is on makes the transceiver transmit on a noise in the room, without any command. The
   station checks it each time an operator connects and **turns it off** if it is on (message in the page log, code

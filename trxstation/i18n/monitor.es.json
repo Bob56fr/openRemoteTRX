@@ -329,5 +329,9 @@
   "host.fix.dhcp": "El router puede dar otra dirección al ordenador (tras un corte, por ejemplo): la aplicación emparejada y el certificado ya no la reconocerían. Reserva esta dirección en el router (concesión estática) o fíjala en el ordenador.",
   "host.fix.wifi_powersave": "El Wi-Fi se adormece entre dos paquetes: sonido entrecortado, latencia. Mejor: un cable de red; si no, desactiva el ahorro de energía: sudo iw dev {iface} set power_save off (repetir tras un reinicio, o ajustarlo en el gestor de red).",
   "host.greeter_suspend": "pantalla de inicio de sesión: suspensión tras {minutes} min sin sesión abierta",
-  "host.fix.greeter_suspend": "Cuando no hay ninguna sesión de escritorio abierta (tras un reinicio o un apagado desde el menú 1.5), la pantalla de inicio de sesión suspende el ordenador al cabo de {minutes} min: la estación ya no responde. Desactiva la suspensión del sistema: sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target (lo hace la instalación desde la 0.312.0)."
+  "host.fix.greeter_suspend": "Cuando no hay ninguna sesión de escritorio abierta (tras un reinicio o un apagado desde el menú 1.5), la pantalla de inicio de sesión suspende el ordenador al cabo de {minutes} min: la estación ya no responde. Desactiva la suspensión del sistema: sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target (lo hace la instalación desde la 0.312.0).",
+  "label.rig_settings": "Ajustes del equipo",
+  "rig_settings.mic": "el micrófono del equipo es la fuente de modulación ({setting}): transmisión rechazada",
+  "rig_settings.switched": "ajustado para el uso remoto ({n}), restablecido al final",
+  "rig_settings.pending": "por restablecer (la estación lo vuelve a intentar)"
 }

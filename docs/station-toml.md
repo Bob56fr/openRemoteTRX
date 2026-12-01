@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.329.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.330.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -311,7 +311,7 @@ Se modifie : Menu 2.10 de la console (Étalonner le squelch). (relu sans redéma
 
 Certains réglages de menu du poste comptent pour l'usage à distance : source de la modulation, coupleur qui s'accorde seul, TOT du poste. À la connexion d'un opérateur, la station lit ceux que connaît la fiche du poste. En « automatique », elle règle le poste pour le distant puis le remet comme avant à la fin (départ du dernier opérateur, extinction, arrêt de la station). Seuls les réglages dont l'écriture a été vérifiée par une qualification du poste sont changés ; les autres sont seulement lus. Quel que soit le choix, une émission est refusée si le poste prend sa modulation sur son propre micro dans ce mode.
 
-Se modifie : Menu 8.1 (un menu de la console viendra). (au redémarrage).
+Se modifie : Menu 2.11 de la console (niveau Expert), ou menu 8.1. (au redémarrage).
 
 | Clé | Niveau | Par défaut | À quoi il sert |
 |---|---|---|---|

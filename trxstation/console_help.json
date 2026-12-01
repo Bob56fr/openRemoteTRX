@@ -247,6 +247,13 @@
      "quand": "Neuer Transceiver, geänderter serieller Port (anderes Kabel, andere\nUSB-Buchse), im Transceiver geänderte Baudrate, fehlgeschlagener\nVerbindungstest.",
      "role": "Ändert den Transceiver und seine Verbindung: Hamlib-Modell (mit den\nempfohlenen Einstellungen eines bekannten Transceivers), serieller CAT-Port,\nBaudrate, PTT-Methode, dann ein Verbindungstest nur lesend (keine Sendung).\nDie Station ist während der Fragen gestoppt: der serielle Port muss frei\nsein. Dieselben Fragen wie im entsprechenden Teil des vollständigen\nAssistenten (Menü 2.1), und nur diese: Eingabe behält jede aktuelle\nEinstellung, der Rest der Konfiguration bleibt unberührt. Erfasst auch die\nUSB-Kennung des Anschlusses, die vor jedem Fern-Einschalten geprüft wird\n(Menü 2.8)."
     },
+    "rig_settings": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Die Konfiguration der Station (station.toml, Abschnitt [rig_settings]), mit\nAdministratorrechten; die alte Version bleibt erhalten. Wirksam beim\nnächsten Start der Station.",
+     "quand": "Um zu entscheiden, ob die Station die Einstellungen des Funkgeräts ändern\ndarf, oder um zu sehen, was sie gelesen hat.",
+     "role": "Legt fest, was die Station bei der Verbindung eines Operators mit den für\nden Fernbetrieb wichtigen Menüeinstellungen des Funkgeräts tut\n(Modulationsquelle, Tuner, TOT des Geräts), für die GESAMTE Station: 1 nie\nändern (nur lesen und warnen), 2 den Operator fragen (Fenster „Funkgerät für\nden Fernbetrieb einstellen“ der Seite und der App), 3 automatisch einstellen\nund am Ende wiederherstellen (Standard). Zeigt auch die bekannten\nEinstellungen Ihres Geräts, ihre letzte Lesung und ob die Station sie ändern\nkann (qualifiziertes Schreiben). Nur qualifizierte Einstellungen werden je\ngeschrieben; unabhängig von der Wahl wird das Senden abgelehnt, wenn das\nFunkgerät seine Modulation vom eigenen Mikrofon nimmt."
+    },
     "rollback": {
      "admin": true,
      "expert": "",
@@ -600,6 +607,13 @@
      "modifie": "The station configuration (station.toml), with administrator rights; the\nprevious version is kept (station.toml.bak). Nothing is written if you give\nup. The station is restarted on request to take the change.",
      "quand": "New transceiver, serial port changed (other cable, other USB socket), speed\nchanged in the transceiver menus, failed link test.",
      "role": "Changes the transceiver and its link: Hamlib model (with the advised\nsettings of a known transceiver), CAT serial port, speed, PTT method, then a\nread-only link test (no transmission). The station is stopped during the\nquestions: the serial port must be free. The same questions as the matching\npart of the full wizard (menu 2.1), and only those: Enter keeps each current\nsetting, the rest of the configuration is not touched. Also records the USB\nidentity of the port, checked before every remote switch-on (menu 2.8)."
+    },
+    "rig_settings": {
+     "admin": true,
+     "expert": "",
+     "modifie": "The station configuration (station.toml, section [rig_settings]), with\nadministrator rights; the old version is kept. Taken at the next start of\nthe station.",
+     "quand": "To decide whether the station may change the rig's settings, or to see what\nit has read.",
+     "role": "Chooses what the station does, when an operator connects, with the rig menu\nsettings that matter for remote use (modulation source, tuner, rig TOT), for\nthe WHOLE station: 1 never touch them (read and warn only), 2 ask the\noperator (\"Set the rig up for remote use\" window of the page and the app), 3\nset them automatically and restore the rig at the end (default). Also shows\nthe settings known for your rig, their last reading and whether the station\ncan change them (qualified writing). Only qualified settings are ever\nwritten; whatever the choice, transmission is refused if the rig takes its\nmodulation from its own microphone."
     },
     "rollback": {
      "admin": true,
@@ -955,6 +969,13 @@
      "quand": "Transceptor nuevo, puerto serie cambiado (otro cable, otra toma USB),\nvelocidad cambiada en los menús del transceptor, prueba del enlace fallida.",
      "role": "Cambia el transceptor y su enlace: modelo Hamlib (con los ajustes\naconsejados de un transceptor conocido), puerto serie CAT, velocidad, método\nPTT y luego una prueba del enlace solo en lectura (sin emisión). La estación\nse detiene durante las preguntas: el puerto serie debe estar libre. Las\nmismas preguntas que la parte correspondiente del asistente completo (menú\n2.1), y solo esas: Intro conserva cada ajuste actual, el resto de la\nconfiguración no se toca. Registra también la identidad USB del puerto,\ncomprobada antes de cada encendido remoto (menú 2.8)."
     },
+    "rig_settings": {
+     "admin": true,
+     "expert": "",
+     "modifie": "La configuración de la estación (station.toml, sección [rig_settings]), con\nderechos de administración; se conserva la versión anterior. Se aplica en el\npróximo arranque de la estación.",
+     "quand": "Para decidir si la estación puede cambiar los ajustes del equipo, o para ver\nlo que ha leído.",
+     "role": "Elige lo que hace la estación al conectarse un operador con los ajustes del\nmenú del equipo que cuentan para el uso remoto (fuente de modulación,\nacoplador, TOT del equipo), para TODA la estación: 1 no tocarlos nunca (solo\nlectura y aviso), 2 preguntar al operador (ventana «Ajustar el equipo para\nel uso remoto» de la página y la aplicación), 3 ajustarlos automáticamente y\ndejar el equipo como estaba al final (por defecto). Muestra también los\najustes conocidos de tu equipo, su última lectura y si la estación puede\ncambiarlos (escritura calificada). Solo se escriben los ajustes calificados;\nsea cual sea la elección, se rechaza la transmisión si el equipo toma su\nmodulación de su propio micrófono."
+    },
     "rollback": {
      "admin": true,
      "expert": "",
@@ -1308,6 +1329,13 @@
      "modifie": "La configuration de la station (station.toml), avec les droits\nd'administration ; l'ancienne version est gardée (station.toml.bak). Rien\nn'est écrit si tu abandonnes. La station est redémarrée sur ta demande pour\nprendre le changement.",
      "quand": "Nouveau poste, port série changé (autre câble, autre prise USB), débit\nmodifié dans les menus du poste, test de liaison en échec.",
      "role": "Change le poste et sa liaison : modèle Hamlib (avec les réglages conseillés\nd'un poste connu), port série du CAT, débit, méthode PTT, puis un test de\nliaison en lecture seule (aucune émission). La station est arrêtée pendant\nles questions : le port série doit être libre. Les mêmes questions que la\npartie correspondante de l'assistant complet (menu 2.1), et seulement\nelles : Entrée garde chaque réglage actuel, le reste de la configuration\nn'est pas touché. Relève aussi l'identité USB du port, vérifiée avant chaque\nallumage à distance (menu 2.8)."
+    },
+    "rig_settings": {
+     "admin": true,
+     "expert": "",
+     "modifie": "La configuration de la station (station.toml, section [rig_settings]), avec\nles droits d'administration ; l'ancienne version est gardée. Pris au\nprochain démarrage de la station.",
+     "quand": "Pour décider si la station peut changer les réglages du poste, ou pour voir\nce qu'elle a lu.",
+     "role": "Choisit ce que fait la station à la connexion d'un opérateur avec les\nréglages du menu du poste utiles au distant (source de la modulation,\ncoupleur, TOT du poste), pour TOUTE la station : 1 ne jamais y toucher\n(lecture et avis seulement), 2 demander à l'opérateur (fenêtre « Régler le\nposte pour le distant » de la page et de l'application), 3 régler\nautomatiquement puis remettre le poste comme avant à la fin (choix par\ndéfaut). Montre aussi les réglages connus de ton poste, leur dernière\nlecture et s'ils peuvent être changés par la station (écriture qualifiée).\nSeuls les réglages qualifiés sont jamais écrits ; quel que soit le choix,\nl'émission est refusée si le poste prend sa modulation sur son propre micro."
     },
     "rollback": {
      "admin": true,

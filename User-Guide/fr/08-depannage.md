@@ -14,6 +14,7 @@
 | Le diagnostic ne trouve pas le poste | poste éteint ; mauvais port (le second port du poste, ou « Standard » chez Yaesu) ; débit du poste différent de celui de l'assistant ; pilote absent (Windows) | allumer ; reprendre le menu 2.5 avec le port de commande ; régler le débit (fiche du poste) |
 | Pas de son reçu | carte son du poste prise par le bureau ; micro interdit aux applications (Windows) ; niveau trop bas (réglage du poste, gain du menu 2.9) | partie 1.4 ; partie 2, onglet Windows ; fiche du poste |
 | L'émission part mais rien n'est modulé | le poste prend la voix de son micro, pas de l'USB, dans ce mode (Icom : DATA MOD ; Yaesu : MOD SOURCE et REAR SELECT) | fiche du poste, « Voix par l'USB » |
+| Émission refusée « micro du poste ouvert » (ORT-5119) | la source de la modulation du poste est son micro dans ce mode (Icom : DATA MOD sur MIC ou MIC,USB) | mettre DATA MOD sur USB au poste (fiche du poste, « Voix par l'USB ») ; menu 2.11 de la console |
 | Seuls les modes DATA peuvent émettre | l'assistant a noté que la voix ne passe pas par l'USB | régler le poste, puis relancer l'assistant et répondre « oui » |
 | ALC au maximum, son saturé | niveau d'entrée USB du poste trop haut (Icom : USB MOD Level ; Yaesu : RPORT GAIN) | partie 3.4 |
 | Le poste passe en émission au démarrage du PC | une ligne RTS ou DTR du port USB commande l'émission (Icom : USB SEND / USB Keying ; Yaesu : RPTT SELECT, PC KEYING) | **débrancher l'USB**, mettre ces réglages sur OFF (fiche du poste) |

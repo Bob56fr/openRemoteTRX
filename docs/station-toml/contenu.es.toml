@@ -150,7 +150,7 @@ relu = "chaud"
 [sections.rig_settings]
 titre = "Ajustes del equipo para el uso remoto [rig_settings]"
 intro = "<p>Algunos ajustes de menú del equipo cuentan para el uso remoto: fuente de modulación, acoplador que sintoniza solo, TOT del equipo. Al conectarse un operador, la estación lee los que conoce la ficha del equipo. En «auto», ajusta el equipo para el uso remoto y lo deja como antes al final (se va el último operador, apagado, parada de la estación). Solo se cambian los ajustes cuya escritura se ha comprobado en una calificación del equipo; los demás solo se leen. Sea cual sea la elección, se rechaza una transmisión si el equipo toma su modulación de su propio micrófono en ese modo.</p>"
-ou = "Menú 8.1 (vendrá un menú de la consola)."
+ou = "Menú 2.11 de la consola (nivel Experto) o menú 8.1."
 relu = "redemarrage"
 
 [sections.spectrum]

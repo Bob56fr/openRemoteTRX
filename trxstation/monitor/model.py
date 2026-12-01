@@ -135,6 +135,23 @@ def _rig_tot_row(rig_tot: dict, t: Translator) -> Row | None:
     return None
 
 
+def _rig_settings_row(summary: dict, t: Translator) -> Row | None:
+    """Réglages de menu du poste pour le distant (gateway/rig_settings.py) : micro du poste source de la modulation
+    (émission refusée, rouge), réglages basculés (remis à la fin), remise en état en attente (orange) ; rien sinon."""
+    if not isinstance(summary, dict) or not summary:
+        return None
+    items = [i for i in summary.get("items") or [] if isinstance(i, dict)]
+    mic = [i for i in items if i.get("verified") is True and i.get("current_class") == "local_mic" and i.get("state") != "switched"]
+    if mic:
+        return Row(t("label.rig_settings"), t("rig_settings.mic", setting=f"{mic[0].get('label')} = {mic[0].get('current')}"), "bad")
+    switched = summary.get("switched")
+    if isinstance(switched, int) and switched > 0:
+        return Row(t("label.rig_settings"), t("rig_settings.switched", n=switched), "info")
+    if summary.get("pending_restore") is True:
+        return Row(t("label.rig_settings"), t("rig_settings.pending"), "warn")
+    return None
+
+
 def _power_row(rig: dict, power: dict, t: Translator) -> Row | None:
     """Alimentation du poste (fonction « power ») : « éteint par X depuis HH:MM », éteint hors de la station, ou
     allumage / extinction en cours ; None quand le poste est allumé (ou ne dit rien)."""
@@ -186,6 +203,9 @@ def _radio_panel(snap: Snapshot, t: Translator | None = None) -> Panel:
     tot_row = _rig_tot_row(getattr(status, "rig_tot", None) or {}, t)   # TOT du poste lu à la connexion d'un opérateur
     if tot_row is not None:
         rows.append(tot_row)
+    settings_row = _rig_settings_row(getattr(status, "rig_settings", None) or {}, t)   # réglages de menu du poste
+    if settings_row is not None:
+        rows.append(settings_row)
     rows += [
         Row(t("label.frequency"), format_frequency(rig.get("frequency_hz")), dim),
         Row(t("label.mode"), str(rig.get("mode") or "--"), dim),

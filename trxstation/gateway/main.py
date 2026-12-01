@@ -149,6 +149,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 manager.rig_settings = rig_settings
                 ctrl.tx_precheck = rig_settings.tx_refusal          # refus « rig_mod_mic » (micro du poste)
                 power.before_off = lambda: rig_settings.restore("power_off")
+                publisher.rig_settings_status = rig_settings.summary            # console 2.11, trx-monitor, 1.3
                 tasks.append(asyncio.create_task(rig_settings.run(stop)))
             else:
                 rig_settings = None

@@ -72,7 +72,7 @@ GREEN, YELLOW, RED = "32", "33", "31"   # couleurs ANSI de l'en-tête et du menu
 MENU_THEMES = (
     ("1", "station", ("start", "stop", "monitor", "clear_safe_mode", "shutdown_host", "reboot_host")),
     ("2", "hardware", ("assistant", "hwtest", "profiles", "sdr", "rig", "sound", "hf_spectrum", "remote_power",
-                               "rx_gain", "squelch_cal")),
+                               "rx_gain", "squelch_cal", "rig_settings")),
     ("3", "safety", ("temperature", "bands", "transmit", "local_operator", "alerts")),
     ("4", "access", ("pairing", "visitors", "operators", "certificate", "access_network", "remote_console")),
     ("5", "features", ("cluster", "breizh", "friends", "swr_report", "features_switch", "diffusion")),
@@ -104,7 +104,7 @@ OLD_ACCEPTED = tuple(str(n) for n in range(10, 25))
 # outils de développement ; tout le reste = Normal. « 0 » (langue et niveau) est toujours montré.
 BASIC_MENUS = frozenset({"start", "stop", "monitor", "clear_safe_mode", "assistant", "hwtest", "pairing", "operators",
                          "diagnostic", "report", "analyzer", "update", "screen_share", "changes"})
-EXPERT_MENUS = frozenset({"temperature", "edit_config", "expert", "qualif"})
+EXPERT_MENUS = frozenset({"temperature", "edit_config", "expert", "qualif", "rig_settings"})
 
 
 def menu_level(method: str) -> str:
@@ -959,6 +959,45 @@ class Console:
         a.rx_limiter = self._ask_yes(self.t("rx_gain.3"), a.rx_limiter)
         if not a.rx_limiter:
             self.say(self.t("rx_gain.warning"))
+        self._save_accounts(original, cfg, live=False)
+
+    def rig_settings(self) -> None:
+        """Réglages de menu du poste pour le distant (menu 2.11, niveau Expert ; docs/bascule-distant-cahier-des-charges.md
+        § 9) : ce que fait la station à la connexion d'un opérateur, pour TOUTE la station (`[rig_settings] mode`) ;
+        réglages connus de la fiche du poste avec la dernière lecture publiée par la passerelle (LECTURE seule : la
+        console n'écrit jamais au poste). Pris au prochain démarrage de la station."""
+        from . import rigsettings
+        loaded = self._load_for_edit()
+        if loaded is None:
+            return
+        original, cfg = loaded
+        rs = cfg.rig_settings
+        self.say(self.t("rig_settings.1"))
+        self.say(self.t("rig_settings.current", mode=self.t(f"rig_settings.mode_{rs.mode}")))
+        known = rigsettings.load(cfg.rig.model)
+        if not known.settings:
+            self.say(self.t("rig_settings.none"))
+        else:
+            status = self._gateway_status()
+            summary = status.rig_settings if status is not None and isinstance(status.rig_settings, dict) else {}
+            read = {i.get("id"): i for i in summary.get("items") or [] if isinstance(i, dict)}
+            self.say(self.t("rig_settings.list"))
+            for s in known.settings:
+                current = read.get(s.id, {}).get("current") or self.t("rig_settings.unread")
+                access = (self.t("rig_settings.writable") if s.verified_write else
+                          self.t("rig_settings.read_only") if s.verified_read else self.t("rig_settings.unconfirmed"))
+                self.say(self.t("rig_settings.line", label=s.label, current=current,
+                                remote=s.name_of(s.remote) if s.remote is not None else "-", access=access))
+            if (Path(cfg.supervisor.state_dir) / "reglages-poste.json").exists():
+                self.say(self.t("rig_settings.pending"))
+        for n in ("never", "ask", "auto"):
+            self.say(self.t(f"rig_settings.choice_{n}"))
+        choice = self.ask(self.t("rig_settings.choose")).strip()
+        wanted = {"1": "never", "2": "ask", "3": "auto"}.get(choice)
+        if wanted is None:
+            self.say(self.t("save_accounts.1"))
+            return
+        rs.mode = wanted
         self._save_accounts(original, cfg, live=False)
 
     def squelch_cal(self) -> None:

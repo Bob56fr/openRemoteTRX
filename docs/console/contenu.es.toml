@@ -342,6 +342,12 @@ quand = "Cuando la marca del squelch no corresponde a la pantalla del equipo. Es
 modifie = "La configuración de la estación (<code>station.toml</code>, sección <code>[squelch_cal]</code>), con derechos de administración; se conserva la versión anterior. Releída sin reiniciar: se aplica en la próxima conexión de la página y de la aplicación. La exportación se escribe en el Escritorio (botón de descarga en la consola web)."
 admin = true
 
+[menus.rig_settings]
+role = "Elige lo que hace la estación al conectarse un operador con los <strong>ajustes del menú del equipo</strong> que cuentan para el uso remoto (fuente de modulación, acoplador, TOT del equipo), para TODA la estación: <strong>1</strong> no tocarlos nunca (solo lectura y aviso), <strong>2</strong> preguntar al operador (ventana «Ajustar el equipo para el uso remoto» de la página y la aplicación), <strong>3</strong> ajustarlos automáticamente y dejar el equipo como estaba al final (por defecto). Muestra también los ajustes conocidos de tu equipo, su última lectura y si la estación puede cambiarlos (escritura calificada). Solo se escriben los ajustes calificados; sea cual sea la elección, se rechaza la transmisión si el equipo toma su modulación de su propio micrófono."
+quand = "Para decidir si la estación puede cambiar los ajustes del equipo, o para ver lo que ha leído."
+modifie = "La configuración de la estación (<code>station.toml</code>, sección <code>[rig_settings]</code>), con derechos de administración; se conserva la versión anterior. Se aplica en el próximo arranque de la estación."
+admin = true
+
 [menus.bands]
 role = "Decide quién impide emitir fuera de tus bandas: la estación (lista de bandas permitidas, puntos de partida de la región 1 IARU a comprobar según tu licencia) o el propio transceptor. <strong>Lista vacía = solo recepción.</strong> Las mismas preguntas que la parte correspondiente del asistente completo (menú 2.1), y solo esas: Intro conserva cada ajuste actual, el resto de la configuración no se toca."
 quand = "En la puesta en servicio, tras un cambio de licencia, o si la estación rechaza una emisión en una banda permitida."

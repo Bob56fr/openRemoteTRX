@@ -150,7 +150,7 @@ relu = "chaud"
 [sections.rig_settings]
 titre = "Réglages du poste pour le distant [rig_settings]"
 intro = "<p>Certains réglages de menu du poste comptent pour l'usage à distance : source de la modulation, coupleur qui s'accorde seul, TOT du poste. À la connexion d'un opérateur, la station lit ceux que connaît la fiche du poste. En « automatique », elle règle le poste pour le distant puis le remet comme avant à la fin (départ du dernier opérateur, extinction, arrêt de la station). Seuls les réglages dont l'écriture a été vérifiée par une qualification du poste sont changés ; les autres sont seulement lus. Quel que soit le choix, une émission est refusée si le poste prend sa modulation sur son propre micro dans ce mode.</p>"
-ou = "Menu 8.1 (un menu de la console viendra)."
+ou = "Menu 2.11 de la console (niveau Expert), ou menu 8.1."
 relu = "redemarrage"
 
 [sections.spectrum]

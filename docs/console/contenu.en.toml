@@ -342,6 +342,12 @@ quand = "When the squelch marker does not match the rig's display. Station runni
 modifie = "The station configuration (<code>station.toml</code>, section <code>[squelch_cal]</code>), with administrator rights; the previous version is kept. Re-read without a restart: used at the next connection of the page and the app. The export is written to the Desktop (download button in the web console)."
 admin = true
 
+[menus.rig_settings]
+role = "Chooses what the station does, when an operator connects, with the <strong>rig menu settings</strong> that matter for remote use (modulation source, tuner, rig TOT), for the WHOLE station: <strong>1</strong> never touch them (read and warn only), <strong>2</strong> ask the operator (\"Set the rig up for remote use\" window of the page and the app), <strong>3</strong> set them automatically and restore the rig at the end (default). Also shows the settings known for your rig, their last reading and whether the station can change them (qualified writing). Only qualified settings are ever written; whatever the choice, transmission is refused if the rig takes its modulation from its own microphone."
+quand = "To decide whether the station may change the rig's settings, or to see what it has read."
+modifie = "The station configuration (<code>station.toml</code>, section <code>[rig_settings]</code>), with administrator rights; the old version is kept. Taken at the next start of the station."
+admin = true
+
 [menus.bands]
 role = "Decides who prevents transmitting outside your bands: the station (list of allowed bands, IARU region 1 starting points to check against your licence) or the transceiver itself. <strong>Empty list = receive only.</strong> The same questions as the matching part of the full wizard (menu 2.1), and only those: Enter keeps each current setting, the rest of the configuration is not touched."
 quand = "At commissioning, after a licence change, or if the station refuses a transmission in an allowed band."

@@ -269,7 +269,8 @@ session (laissé), deux opérateurs (une seule bascule, remise au départ du der
 3. Page : fenêtre, ligne d'état. FAIT (étape 440, station 0.329.0 ; § 17).
 4. Application : fenêtre, mode conduite. FAIT (étape 441, application 0.100.0 : même vue que la page, fenêtre dans
    l'écran normal seulement, donc en attente pendant le mode conduite ; Android Auto n'affiche rien).
-5. TRX Console 2.11, trx-monitor, tableau de bord, notice station.toml, guide de l'opérateur (4 langues).
+5. TRX Console 2.11, trx-monitor, tableau de bord, notice station.toml, guide de l'opérateur (4 langues). FAIT
+   (étape 442, station 0.330.0 ; § 18).
 6. Qualification : essai des menus (§ 10) et micrologiciels (§ 11) ; IC-7300MK2 qualifié AVANT d'activer
    `verified_write`.
 
@@ -302,3 +303,14 @@ session (laissé), deux opérateurs (une seule bascule, remise au départ du der
   avertit, la nouvelle fenêtre propose de régler ; elles se fondront quand le TOT sera qualifié en écriture.
 - Textes communs page / application (`shared.*.json`, clés `rigsettings.*`), une explication par rôle ; libellés et
   valeurs de l'afficheur reçus de la station, jamais traduits.
+
+## 18. Précisions apportées en codant le lot 5 (étape 442)
+
+- Menu 2.11 en niveau Expert : choix actuel, réglages connus de la fiche avec la dernière lecture PUBLIÉE par la
+  passerelle (champ `rig_settings` du fichier d'état, la console ne lit jamais le poste elle-même), droit de la station
+  sur chacun (« peut le changer », « lu seulement », « jamais confirmé à l'afficheur »), remise en état en attente ;
+  puis les trois choix explicites ; Entrée = rien ne change ; pris au prochain démarrage de la station.
+- « Remettre maintenant » (§ 9) PAS fait : la remise en état est déjà automatique dès que le poste répond et qu'aucun
+  opérateur n'est connecté (toutes les 10 s) ; à ajouter seulement si l'usage le demande.
+- trx-monitor et tableau de bord 1.3 : ligne « Réglages du poste » seulement s'il y a quelque chose à dire (micro du
+  poste source de la modulation en rouge, réglages basculés, remise en état en attente).

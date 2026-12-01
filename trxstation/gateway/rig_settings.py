@@ -97,6 +97,13 @@ class RigSettingsManager:
                         "verified": s.verified_read, "state": self.state_of(s)})
         return out
 
+    def summary(self) -> dict:
+        """Pour le fichier d'état (menu 2.11 de la console, trx-monitor, tableau de bord 1.3) : mêmes champs que le
+        message `rig_settings`, plus le nombre de réglages basculés."""
+        items = self.items()
+        return {"mode": self.mode, "items": items, "pending_restore": self.pending_restore,
+                "switched": sum(1 for i in items if i["state"] == "switched")}
+
     def message(self) -> dict:
         return {"type": "rig_settings", "mode": self.mode, "items": self.items(), "pending_restore": self.pending_restore}
 

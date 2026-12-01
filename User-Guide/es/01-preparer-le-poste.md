@@ -48,7 +48,10 @@ imprescindibles:
 - **voz por el USB**: si no, el transceptor modula con su propio micrófono, es decir, con el ruido de la habitación. En un Icom
   (IC-7300MK2): MENU > SET > Connectors > MOD Input > **DATA MOD = USB** (la estación solo transmite en modo datos);
   el transceptor solo acepta la toma USB en DATA MOD **o** DATA OFF MOD. Con el segundo puerto configurado, la estación lo
-  comprueba en cada conexión y te avisa si no está en USB;
+  comprueba en cada conexión y te avisa si no está en USB. En **MIC** o **MIC,USB** (el micrófono del transceptor
+  sigue abierto), la estación **se niega a transmitir** (código ORT-5119) y tanto la página como la aplicación abren
+  la ventana «Ajustar el equipo para el uso remoto». El menú 2.11 de la consola (nivel Experto) elige qué hace la
+  estación con estos ajustes: nunca, preguntar al operador o automático (ajustados y restablecidos al final);
 - **ninguna línea RTS/DTR** para el PTT ni la CW: si no, el transceptor puede pasar a transmisión al arrancar el PC;
 - **VOX apagado**: un VOX en marcha hace transmitir al transceptor con un ruido de la habitación, sin ninguna orden. La estación lo comprueba en cada conexión de un operador y lo **apaga** si está en marcha (mensaje en el registro de la página, código ORT-5034). En algunos transceptores sigue en marcha en un modo aunque esté apagado en otro (visto en el IC-7300MK2: apagado en modo datos, todavía en marcha en fonía);
 - **acoplador de antena integrado** (si la antena pasa por él): la sintonía debe arrancar sola al conmutar a TX

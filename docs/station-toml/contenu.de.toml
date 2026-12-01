@@ -150,7 +150,7 @@ relu = "chaud"
 [sections.rig_settings]
 titre = "Einstellungen des Funkgeräts für den Fernbetrieb [rig_settings]"
 intro = "<p>Einige Menüeinstellungen des Funkgeräts sind für den Fernbetrieb wichtig: Modulationsquelle, selbst abstimmender Tuner, TOT des Funkgeräts. Bei der Verbindung eines Operators liest die Station die im Gerätedatenblatt bekannten Einstellungen. Bei „auto“ stellt sie das Funkgerät für den Fernbetrieb ein und stellt es am Ende wieder her (letzter Operator geht, Ausschalten, Stationsstopp). Nur Einstellungen, deren Schreiben durch eine Qualifizierung des Geräts geprüft wurde, werden geändert; die anderen werden nur gelesen. In jedem Fall wird eine Aussendung abgelehnt, wenn das Funkgerät in dieser Betriebsart seine Modulation vom eigenen Mikrofon nimmt.</p>"
-ou = "Menü 8.1 (ein Konsolenmenü folgt)."
+ou = "Konsolenmenü 2.11 (Expertenstufe) oder Menü 8.1."
 relu = "redemarrage"
 
 [sections.spectrum]
