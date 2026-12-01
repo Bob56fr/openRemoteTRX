@@ -572,9 +572,8 @@ def ask_rig(cfg: Config, keep_offer: bool) -> None:
 def rig_tot_advice(model: int, ptt_type: str) -> str:
     """Rappel du TOT du poste à la configuration (docs/tot-poste-cahier-des-charges.md § 6) : lecture qualifiée pour ce
     poste => la station préviendra à la connexion ; sinon, l'opérateur doit le régler lui-même, sérieusement."""
-    from .rigtot import RIG_TOT
-    entry = RIG_TOT.get(model)
-    if entry is not None and ptt_type in entry.ptt_types:
+    from .rigsettings.tot import known_for
+    if known_for(model, ptt_type):
         return _t("rig_tot.known")
     return _t("rig_tot.unknown")
 
@@ -637,11 +636,11 @@ def ask_transmit(cfg: Config) -> None:
     if cfg.rig.model != DUMMY_MODEL:
         cfg.rig.tuner = ask_yes_no(_t("transmit.tuner"), cfg.rig.tuner)
         if cfg.rig.tuner:
-            from .spectrum.menus import RIG_MENUS
-            menus = RIG_MENUS.get(cfg.rig.model, {})
+            from .rigsettings import second_port_settings
+            menus = [s for s in second_port_settings(cfg.rig.model) if s.remote is not None]
             if menus:
-                print(_t("transmit.tuner_settings", settings=", ".join(f"{label} = {wanted}" for _, _, label, wanted
-                                                                       in menus.values())))
+                print(_t("transmit.tuner_settings", settings=", ".join(f"{s.label} = {s.name_of(s.remote)}"
+                                                                       for s in menus)))
             else:
                 print(_t("transmit.tuner_generic"))
     s.tot_s = ask_number(_t("transmit.tot"), s.tot_s, s.warn_before_s + 1, s.tot_ceiling_s,

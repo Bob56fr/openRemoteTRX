@@ -19,3 +19,19 @@ presets = 3
 
 [squelch]
 source = "dcd"          # Hamlib get_dcd (CI-V « 15 01 »), à vérifier sur le poste ; abandonné seul au premier refus
+
+# Réglages de menu utiles au distant (docs/bascule-distant-cahier-des-charges.md ; étape 438 : ex-rigtot.py). TOT
+# d'après le guide CI-V (IC-705 CI-V Reference Guide 2020-07-21, menu « 0043 Time-Out Timer », étape 402) ; PAS
+# ENCORE MESURÉ sur le poste (TP0 à faire).
+[remote_settings]
+dialect = "civ_menu"
+address = 0xA4                     # adresse CI-V d'usine, comme Hamlib
+
+[remote_settings.menus.tot]
+role = "rig_tot"
+menu = "00 43"
+label = "Time-Out Timer"
+values = { 0 = ["OFF", "off"], 1 = ["3 min", "remote_ok"], 2 = ["5 min", "remote_ok"], 3 = ["10 min", "remote_ok"], 4 = ["20 min", "remote_ok"], 5 = ["30 min", "remote_ok"] }
+minutes = { 0 = 0, 1 = 3, 2 = 5, 3 = 10, 4 = 20, 5 = 30 }
+remote = 1                         # 3 min : plus petite valeur au-dessus du plafond du TOT de la station (135 s)
+ptt_types = ["RIG"]                # le manuel : seulement pour une émission lancée par la CI-V ou TRANSMIT

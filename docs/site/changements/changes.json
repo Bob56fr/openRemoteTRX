@@ -3,6 +3,19 @@
  "change": [
   {
    "date": "2026-12-01",
+   "version": "0.327.0",
+   "type": "nouveaute",
+   "postes": [
+    "3094",
+    "3085"
+   ],
+   "fr": "Réglages de menu du poste (DATA MOD, coupleur, TOT) désormais décrits dans la fiche du poste : préparation du réglage automatique pour le distant. Avis à la connexion inchangés.",
+   "en": "Rig menu settings (DATA MOD, tuner, TOT) now described in the rig sheet: groundwork for automatic setup for remote use. Notices at connection unchanged.",
+   "de": "Menüeinstellungen des Geräts (DATA MOD, Tuner, TOT) jetzt im Gerätedatenblatt beschrieben: Vorbereitung der automatischen Einstellung für den Fernbetrieb. Hinweise bei der Verbindung unverändert.",
+   "es": "Ajustes de menú del equipo (DATA MOD, acoplador, TOT) ahora descritos en la ficha del equipo: preparación del ajuste automático para el uso remoto. Avisos al conectar sin cambios."
+  },
+  {
+   "date": "2026-12-01",
    "version": "0.326.0",
    "type": "correctif",
    "postes": [

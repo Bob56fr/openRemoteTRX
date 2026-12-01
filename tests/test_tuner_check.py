@@ -9,7 +9,9 @@ import asyncio
 from test_api import connect, run, station, until
 
 from trxstation.errors import codes
-from trxstation.spectrum.menus import RIG_MENUS, decode_menu, tuner_check
+from trxstation.rigsettings import all_models
+from trxstation.rigsettings.checks import tuner_check
+from trxstation.rigsettings.dialects.civ_menu import decode_reply as decode_menu
 
 
 def test_tuner_check_verdicts():
@@ -21,7 +23,7 @@ def test_tuner_check_verdicts():
     assert tuner_check(1042, {"tuner_switch": 1})[0] == "tuner_unverified"           # modèle sans table
     assert decode_menu(b"\x00\x38", b"\x1a\x05\x00\x38\x01") == 1
     assert decode_menu(b"\x00\x38", b"\x1a\x05\x00\x37\x01") is None and decode_menu(b"\x00\x38", b"\xfa") is None
-    assert all(len(sub) == 2 for menus in RIG_MENUS.values() for sub, *_ in menus.values())
+    assert all(len(s.menu) == 2 for known in all_models().values() for s in known.settings)
 
 
 class Spectrum:
@@ -109,7 +111,7 @@ def test_icom_nb_level_range_is_corrected_from_0_10_to_0_1():
 
 def test_data_mod_not_on_usb_warns_every_operator_even_without_the_tuner():
     """DATA MOD (2026-11-19) : la voix de la station ne module en mode données que s'il est sur USB."""
-    from trxstation.spectrum.menus import data_mod_check
+    from trxstation.rigsettings.checks import data_mod_check
 
     def notices(menus, **kw):
         seen = {}

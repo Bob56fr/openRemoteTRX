@@ -71,7 +71,7 @@ class SpectrumService:
     def __init__(self, cfg: Spectrum, link, ctrl, *, opener: Callable = open_serial,
                  clock: Callable[[], float] = time.monotonic, model: int | None = None):
         self.cfg, self.link, self.ctrl, self.opener, self.clock = cfg, link, ctrl, opener, clock
-        self.model = model                         # modèle Hamlib : réglages de menu lus (spectrum/menus.py)
+        self.model = model                         # modèle Hamlib : réglages de menu lus (rigsettings)
         self._menus: dict = {}
         self._menus_stamp = 0                      # +1 à chaque lecture des menus
         self._menus_due = threading.Event()        # relecture demandée (connexion d'un opérateur)
@@ -264,11 +264,12 @@ class SpectrumService:
         self._menus_due.set()
 
     def _read_menus(self, port: CivPort) -> None:
-        from .menus import RIG_MENUS, decode_menu
+        from ..rigsettings import second_port_settings
+        from ..rigsettings.dialects.civ_menu import decode_reply
         values = {}
-        for name, (sub, _, _, _) in RIG_MENUS.get(self.model, {}).items():
-            reply = port.request(0x1A, 0x05, sub, timeout=0.6)
-            values[name] = decode_menu(sub, reply.payload) if reply is not None else None
+        for setting in second_port_settings(self.model):
+            reply = port.request(0x1A, 0x05, setting.menu, timeout=0.6)
+            values[setting.id] = decode_reply(setting.menu, reply.payload) if reply is not None else None
         with self._lock:
             self._menus = values
             self._menus_stamp += 1

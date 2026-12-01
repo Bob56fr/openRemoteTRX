@@ -129,7 +129,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
             if power.available and cfg.power.idle_off:
                 tasks.append(asyncio.create_task(power.run_idle(stop, lambda: len(manager.peers), diffusing)))
         if manager is not None and cfg.safety.rig_tot_warn:
-            from ..rigtot import RigTotStore
+            from ..rigsettings.tot import RigTotStore
             manager.rig_tot = RigTotStore(Path(cfg.supervisor.state_dir) / "rig_tot.json")   # TOT du poste (lecture)
             publisher.rig_tot_status = manager.rig_tot.snapshot                 # trx-monitor : TOT du poste
         if manager is not None:                     # Wake-on-LAN (étape 428) : liste du menu 8.6, station comprise

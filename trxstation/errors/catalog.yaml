@@ -7800,7 +7800,7 @@ ORT-5038:
     que l''accord part tout seul à la prise d''émission.'
   causes:
   - Second port CI-V non réglé, pas encore ouvert ou muet
-  - Réglages de ce modèle pas encore relevés (spectrum/menus.py)
+  - Réglages de ce modèle pas encore relevés (rigspec/models, [remote_settings])
   preconisation: 'Vérifier sur le poste l''accord à la prise d''émission (Icom : PTT Start = ON, [TUNER] Switch = Auto).'
   action_auto: aucune
   ntfy_defaut: false
@@ -7815,7 +7815,7 @@ ORT-5038:
       starts by itself when transmitting.'
     causes:
     - Second CI-V port not set, not open yet or silent
-    - Settings of this model not recorded yet (spectrum/menus.py)
+    - Settings of this model not recorded yet (rigspec/models, [remote_settings])
     preconisation: 'Check on the rig that tuning starts when transmitting (Icom: PTT Start = ON, [TUNER] Switch = Auto).'
   de:
     titre: Tuner-Einstellungen des Transceivers nicht überprüfbar
@@ -7823,7 +7823,7 @@ ORT-5038:
       am Transceiver, ob die Abstimmung bei der Tastung von selbst startet.'
     causes:
     - Zweiter CI-V-Port nicht eingestellt, noch nicht geöffnet oder stumm
-    - Einstellungen dieses Modells noch nicht erfasst (spectrum/menus.py)
+    - Einstellungen dieses Modells noch nicht erfasst (rigspec/models, [remote_settings])
     preconisation: 'Prüfen Sie am Transceiver die Abstimmung bei der Tastung (Icom: PTT Start = ON, [TUNER] Switch = Auto).'
   es:
     titre: Ajustes del acoplador del equipo no comprobables
@@ -7831,7 +7831,7 @@ ORT-5038:
       la sintonía arranca sola al conmutar a TX.'
     causes:
     - Segundo puerto CI-V no ajustado, aún no abierto o mudo
-    - Ajustes de este modelo aún no relevados (spectrum/menus.py)
+    - Ajustes de este modelo aún no relevados (rigspec/models, [remote_settings])
     preconisation: 'Comprueba en el equipo la sintonía al conmutar a TX (Icom: PTT Start = ON, [TUNER] Switch = Auto).'
 ORT-5039:
   gravite: avertissement

@@ -123,7 +123,7 @@ def format_duration(seconds: float | None, t: Translator | None = None) -> str:
 # --------------------------------------------------------------------------- panneaux
 
 def _rig_tot_row(rig_tot: dict, t: Translator) -> Row | None:
-    """TOT du poste (trxstation/rigtot.py), dernière lecture : « 3 min », « ARRÊT » (orange) ou « inconnu » ; rien
+    """TOT du poste (trxstation/rigsettings/tot.py), dernière lecture : « 3 min », « ARRÊT » (orange) ou « inconnu » ; rien
     avant la première connexion d'un opérateur ni pour un poste dont la lecture n'est pas qualifiée."""
     state = rig_tot.get("state") if isinstance(rig_tot, dict) else None
     if state == "on" and isinstance(rig_tot.get("minutes"), int):

@@ -56,7 +56,7 @@ class GatewayStatus:
     selcall: dict = field(default_factory=dict)   # SELCALL (selcall/receiver.py summary) : état, code, dernier appel, trames
     freedv: dict = field(default_factory=dict)    # FreeDV (freedv/service.py summary) : mode, moteur, synchro, SNR, indicatif
     power: dict = field(default_factory=dict)     # alimentation (gateway/power.py snapshot) : state, by, how, since
-    rig_tot: dict = field(default_factory=dict)   # TOT du poste (rigtot.py) : state on/off/unknown, minutes, reason, at
+    rig_tot: dict = field(default_factory=dict)   # TOT du poste (rigsettings/tot.py) : state on/off/unknown, minutes, reason, at
 
 
 def write_status(path: str | Path, status: GatewayStatus) -> None:

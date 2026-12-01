@@ -141,6 +141,7 @@ def parse(text: str, where: str = "fiche") -> RigSpec:
         raw_squelch = {**raw_squelch, "calibration": tuple(raw_squelch["calibration"])}
     squelch = _section(Squelch, raw_squelch, f"{where} [squelch]")
     transmit = _section(Transmit, data.pop("transmit", {}), f"{where} [transmit]")
+    data.pop("remote_settings", None)   # réglages de menu : lus et validés par trxstation/rigsettings, hors de la fiche
     spec = _section(RigSpec, data, where)
     spec = RigSpec(model=spec.model, name=spec.name, receivers=spec.receivers, verified=spec.verified,
                    timing=timing, filters=filters, squelch=squelch, transmit=transmit)

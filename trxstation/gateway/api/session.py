@@ -155,7 +155,7 @@ class ControlSession:
         self.on_operator_activity: Callable[[], None] | None = None
         # Allumage et extinction du poste (gateway/power.py, PowerControl) : posé par webrtc pour un OPÉRATEUR ; None sinon
         self.power = None
-        # TOT du poste (trxstation/rigtot.py, RigTotStore) : posé par webrtc pour un OPÉRATEUR si [safety] rig_tot_warn
+        # TOT du poste (trxstation/rigsettings/tot.py, RigTotStore) : posé par webrtc pour un OPÉRATEUR si [safety] rig_tot_warn
         self.rig_tot = None
         # Liste Wake-on-LAN (gateway/wol_list.py, étape 428) : posée par webrtc pour un OPÉRATEUR ; None sinon
         self.wol = None
@@ -266,7 +266,7 @@ class ControlSession:
         snap = self.ctrl.snapshot()
         if snap.state != "RX" or self.link.state.ptt is not False or self.link.state.power == "off":
             return                                       # pas pendant une émission (locale comprise) ni poste éteint
-        from ...rigtot import read_tot
+        from ...rigsettings.tot import read_tot
         cfg = self.ctrl.config
         reading = await read_tot(self.link.client, cfg.rig.model, cfg.rig.ptt_type)
         store.record(reading)
@@ -283,9 +283,9 @@ class ControlSession:
         par modèle), JAMAIS écrits : coupleur déclaré utilisé (`[rig] tuner`) => accord automatique (faux ou illisible :
         avis) ; DATA MOD qui n'est pas sur USB => avis (la voix de la station ne modulerait pas en mode données)."""
         cfg = self.ctrl.config
-        from ...spectrum.menus import RIG_MENUS, data_mod_check, tuner_check
+        from ...rigsettings.checks import data_mod_check, has_modulation_source, tuner_check
         tuner = getattr(cfg.rig, "tuner", False)
-        if not tuner and "data_mod" not in RIG_MENUS.get(cfg.rig.model, {}):
+        if not tuner and not has_modulation_source(cfg.rig.model):
             return
         values: dict = {}
         spectrum = self.spectrum
@@ -303,7 +303,7 @@ class ControlSession:
                 await asyncio.sleep(0.1)
             else:
                 values = spectrum.rig_menus()            # pas de relecture à temps : dernière valeur connue
-        notices = [data_mod_check(cfg.rig.model, values)]        # voix de la station en mode données (Icom)
+        notices = [data_mod_check(cfg.rig.model, values)]        # voix de la station en mode données
         if tuner:
             notices.append(tuner_check(cfg.rig.model, values))
         codes_of = {"tuner_settings": codes.ORT_5037, "tuner_unverified": codes.ORT_5038, "data_mod": codes.ORT_5040}

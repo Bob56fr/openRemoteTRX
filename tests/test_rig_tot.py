@@ -12,9 +12,11 @@ from test_api import connect, run, station, until
 
 from trxstation.errors import codes
 from trxstation.gateway.cat.client import RigctldClient
-from trxstation.rigtot import RIG_TOT, RigTotStore, TotReading, civ_command, parse_civ_reply, read_tot
+from trxstation.rigsettings.tot import RigTotStore, TotReading, read_tot, tot_setting
+from trxstation.rigsettings.tot import parse_reply as parse_civ_reply
+from trxstation.rigsettings.tot import raw_command as civ_command
 
-IC7300MK2 = RIG_TOT[3094]
+IC7300MK2 = 3094
 TOT_FRAME = bytes.fromhex("FEFEB6E01A050032FD")
 
 
@@ -25,11 +27,11 @@ def test_command_is_the_frame_read_on_the_ic7300mk2_with_the_echo_counted():
 
 def test_ic705_reads_its_own_menu_at_its_own_address():
     # étape 402 : guide CI-V de l'IC-705 (menu 0043, adresse A4h), pas encore mesuré sur le poste
-    ic705 = RIG_TOT[3085]
+    ic705 = 3085
     assert civ_command(ic705) == "W \\0xFE\\0xFE\\0xA4\\0xE0\\0x1A\\0x05\\0x00\\0x43\\0xFD 19"
     reply = ("\\0xFE\\0xFE\\0xA4\\0xE0\\0x1A\\0x05\\0x00\\0x43\\0xFD"
              "\\0xFE\\0xFE\\0xE0\\0xA4\\0x1A\\0x05\\0x00\\0x43\\0x02\\0xFD 19")
-    assert parse_civ_reply(ic705, reply) == 2 and ic705.minutes[2] == 5
+    assert parse_civ_reply(ic705, reply) == 2 and tot_setting(ic705)[1].minutes[2] == 5
     mk2_menu = "\\0xFE\\0xFE\\0xE0\\0xA4\\0x1A\\0x05\\0x00\\0x32\\0x02\\0xFD"   # menu du MK2 : pas celui de l'IC-705
     assert parse_civ_reply(ic705, mk2_menu) is None
 

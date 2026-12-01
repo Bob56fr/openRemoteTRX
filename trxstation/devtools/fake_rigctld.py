@@ -69,7 +69,7 @@ class FakeRigctld:
         self.boot_s = 0.0                 # après « \set_powerstat 1 » : muet encore ce délai (le poste démarre)
         self.ptt_at_boot = 0              # 1 : le poste s'allume EN ÉMISSION (ligne RTS d'un PTT série, test de panne)
         self.off_refuses = False          # True : éteint, « \get_powerstat » REFUSÉ (RPRT -9) comme un IC-7300MK2
-        # Menus Icom lus par une trame CI-V brute (« W », TOT du poste, trxstation/rigtot.py) : trame de demande (octets
+        # Menus Icom lus par une trame CI-V brute (« W », TOT du poste, trxstation/rigsettings/tot.py) : trame de demande (octets
         # FE FE … FD) -> valeur ; trame absente = aucune réponse (RPRT -5, comme un poste muet). `civ_echo` : le poste
         # renvoie d'abord la demande (écho CI-V en marche), comme l'IC-7300MK2 relevé le 2026-11-20.
         self.civ_menus: dict[bytes, int] = {}

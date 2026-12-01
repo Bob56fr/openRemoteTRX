@@ -382,7 +382,7 @@ class Safety:
     allow_replay: bool = False
     swr_alert: float = 2.0            # TOS au-dessus pendant plus d'1 s d'émission : alerte à l'opérateur (jamais de coupure) ; 0 = arrêt
     # TOT du poste (minuterie d'émission interne) LU à la connexion d'un opérateur, jamais écrit ; sur OFF : avis une fois
-    # par jour et par compte (docs/tot-poste-cahier-des-charges.md). Seulement pour un modèle de trxstation/rigtot.py.
+    # par jour et par compte (docs/tot-poste-cahier-des-charges.md). Seulement pour un modèle dont la fiche connaît le TOT (rigsettings).
     rig_tot_warn: bool = True
 
 
