@@ -2,7 +2,7 @@
  "format": 1,
  "langue": "fr",
  "titre": "Dépanneur openRemoteTRX",
- "intro": "Une question à la fois, jusqu'à ce qu'il faut faire. Rien n'est envoyé : tout se passe dans ton navigateur.",
+ "intro": "Une question à la fois, jusqu'à ce qu'il faut faire. Rien n'est envoyé : tout se passe dans ton navigateur. D'autres sujets (poste muet, installation, spectre…) seront ajoutés ensuite.",
  "depart": "accueil",
  "codes": {
   "ORT-8008": "c-secu",
@@ -35,7 +35,7 @@
   "accueil": {
    "type": "question",
    "titre": "Que se passe-t-il ?",
-   "ou": "D'autres portes (poste muet, installation, spectre…) viendront ensuite.",
+   "ou": null,
    "reponses": [
     {
      "texte": "Je n'arrive pas à me connecter",
@@ -1963,7 +1963,7 @@
   "c-tx-micro": {
    "type": "conclusion",
    "titre": "On ne t'entend pas ou mal",
-   "cause": "La porte audio est ouverte, c'est le son de ton micro qui pose problème.",
+   "cause": "La station laisse bien passer ta voix vers le poste : c'est le son de ton micro qui pose problème.",
    "faire": [
     "Autoriser le micro au navigateur ou à l'application ; page ouverte en https:// (sinon « Micro indisponible »).",
     "Casque Bluetooth : son micro ne s'ouvre que pendant l'émission, attendre le bip.",
