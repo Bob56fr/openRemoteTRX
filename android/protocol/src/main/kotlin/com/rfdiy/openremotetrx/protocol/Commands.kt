@@ -319,6 +319,7 @@ sealed class Command(val name: String) {
         val source: String = "memories", val favoritesOnly: Boolean = false, val stepHz: Int? = null,
         val dwellMs: Int? = null, val hangS: Double = 5.0, val resume: String = "resume",
         val spectrum: Boolean = false, val acquireS: Int? = null, val presentS: Int? = null, val zone: String? = null,
+        val lowHz: Long? = null, val highHz: Long? = null, val modes: List<String>? = null,
     ) : Command("scan_start") {
         override fun JsonObjectBuilder.params() {
             put("source", source)
@@ -331,11 +332,27 @@ sealed class Command(val name: String) {
             acquireS?.let { put("acquire_s", it) }
             presentS?.let { put("present_s", it) }
             zone?.let { put("zone", it) }
+            if (lowHz != null && highHz != null) { put("low_hz", lowHz); put("high_hz", highHz) }
+            modes?.let { m -> put("modes", JsonArray(m.map { JsonPrimitive(it) })) }
         }
     }
     data object ScanStop : Command("scan_stop")
     data object ScanSkip : Command("scan_skip")
     data object ScanReturn : Command("scan_return")
+    /** Modèle de scan nommé (station 0.351.0+, fonction « scan_template ») : `replace` vrai = « Mettre à jour »,
+     *  faux = « Enregistrer sous » (refusé si le nom existe). */
+    data class ScanTemplateSave(val template: ScanTemplate, val replace: Boolean) : Command("scan_template_save") {
+        override fun JsonObjectBuilder.params() {
+            put("name", template.name)
+            if (template.lowHz != null && template.highHz != null) { put("low_hz", template.lowHz); put("high_hz", template.highHz) }
+            put("modes", JsonArray(template.modes.map { JsonPrimitive(it) }))
+            put("acquire_s", template.acquireS); put("present_s", template.presentS)
+            put("resume", template.resume); put("silence", template.silence); put("replace", replace)
+        }
+    }
+    data class ScanTemplateDelete(val template: String) : Command("scan_template_delete") {
+        override fun JsonObjectBuilder.params() { put("name", template) }
+    }
     /** Fréquences sautées par le scan guidé (station 0.350.0+, fonction « scan_exclude »), gardées sur la station. */
     data class ScanExcludeAdd(val hz: Long, val mode: String) : Command("scan_exclude_add") {
         override fun JsonObjectBuilder.params() { put("hz", hz); put("mode", mode) }
@@ -363,6 +380,7 @@ sealed class Command(val name: String) {
             "net_export", "friends", "freedv_set", "sdr", "monitoring", "diffusion", "power_on", "power_off",
             "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown", "rig_settings_apply",
             "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
+            "scan_template_save", "scan_template_delete",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

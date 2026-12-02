@@ -29,6 +29,7 @@ from ..errors.emit import emit_event
 from ..gateway.cat import RigError
 from ..gateway.safety import Refused
 from . import detect as detectmod
+from . import templates as templatesmod
 from . import plan as planmod
 
 log = logging.getLogger(__name__)
@@ -106,6 +107,7 @@ class ScanRunner:
         self._zoom = None                             # zoom en cours sur une station (scan guidé, lot SC3b)
         self._window = None                           # balayages en mode fixe du scan guidé en cours
         self._excludes: list[dict] = self._load_excludes()
+        self.templates = templatesmod.TemplateStore(self.path.parent)     # modèles de scan nommés (étape 466)
 
     # ------------------------------------------------------------------ état
 
@@ -220,7 +222,10 @@ class ScanRunner:
             freq = await client.get_frequency()
             mode, passband = await client.get_mode()
             try:
-                rng = planmod.apply_zone(planmod.scan_range(freq, self.spec), params.get("zone"))
+                if params.get("low_hz") is not None:        # plage choisie (modèle de scan) : dans UNE bande
+                    rng = planmod.custom_range(params["low_hz"], params["high_hz"], self.spec)
+                else:
+                    rng = planmod.apply_zone(planmod.scan_range(freq, self.spec), params.get("zone"))
                 source = params.get("source", "memories")
                 if source == "memories":
                     items = planmod.memory_channels(self.memories.list() if self.memories else [], rng,
@@ -253,6 +258,7 @@ class ScanRunner:
             present = min(MAX_PRESENT_S, max(MIN_PRESENT_S, int(params.get("present_s") or DEFAULT_PRESENT_S)))
             self._heard: dict[int, dict] = {}            # stations entendues de CE scan (demande du 2026-12-02)
             self._heard_seq = 0
+            self._modes = tuple(params.get("modes") or SIGNAL_MODES)   # modes cherchés (modèle de scan)
             self._guide = {"step": info["step_hz"] or planmod.default_step(rng), "channels": planmod.channelized(rng),
                            "usual": planmod.usual_mode(rng, freq), "acquire_s": acquire, "present_s": present,
                            "windows": planmod.scan_windows(rng), "range": rng}
@@ -577,6 +583,19 @@ class ScanRunner:
     def excludes(self) -> list[dict]:
         return sorted((dict(e) for e in self._excludes), key=lambda e: e["hz"])
 
+    def template_save(self, data: dict, replace: bool) -> list[dict]:
+        try:
+            items = self.templates.save(data, replace)
+        except templatesmod.TemplateError as exc:
+            raise Refused(exc.code, str(exc)) from exc
+        self._publish(templates=items)
+        return items
+
+    def template_delete(self, name: str) -> list[dict]:
+        items = self.templates.delete(name)
+        self._publish(templates=items)
+        return items
+
     def _save_excludes(self) -> None:
         path = self.path.parent / EXCLUDE_FILE
         tmp = path.with_suffix(".tmp")
@@ -670,6 +689,9 @@ class ScanRunner:
             if kind not in SIGNAL_MODES:
                 return None                                 # CW, porteuse, numérique, QRM, ambigu : jamais présentée
             kind = amateur_side(kind, guide.get("channels", False), guide.get("usual"))
+            if kind not in getattr(self, "_modes", SIGNAL_MODES):
+                log.info("scan guidé : %.3f kHz en %s sautée (mode non cherché)", hz / 1000, kind)
+                return None
             target = kind if kind in SIGNAL_MODES else (guide.get("usual") or state["mode"])
             if target != state["mode"]:
                 await self.ctrl.set_mode(target, 0)

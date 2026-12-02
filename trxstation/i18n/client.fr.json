@@ -287,6 +287,8 @@
   "refus.scan_range": "Fréquence du poste hors des plages de scan : placez-vous d'abord dans une bande.",
   "refus.scan_step": "Pas de scan impossible (0,5 à 100 kHz).",
   "refus.scan_too_many": "Trop de canaux dans la plage : choisissez un pas plus grand.",
+  "refus.scan_template": "Modèle de scan invalide (nom, plage, modes ou durées).",
+  "refus.scan_template_exists": "Un modèle de ce nom existe déjà : choisissez « Mettre à jour » ou un autre nom.",
   "refus.scan_no_channels": "Moins de 2 canaux dans cette plage (mémoires de la bande ?).",
   "refus.scan_file": "La station n'a pas pu enregistrer les réglages d'origine : scan non lancé.",
   "refus.scan_tuner": "Coupleur du poste pas remis en marche après le scan : remettez-le au poste avant d'émettre.",

@@ -287,6 +287,8 @@
   "refus.scan_range": "Frequenz des Transceivers außerhalb der Suchlaufbereiche: stellen Sie zuerst ein Band ein.",
   "refus.scan_step": "Unmögliche Schrittweite (0,5 bis 100 kHz).",
   "refus.scan_too_many": "Zu viele Kanäle im Bereich: wählen Sie eine größere Schrittweite.",
+  "refus.scan_template": "Ungültige Suchlauf-Vorlage (Name, Bereich, Betriebsarten oder Dauern).",
+  "refus.scan_template_exists": "Eine Vorlage mit diesem Namen existiert bereits: wählen Sie „Aktualisieren“ oder einen anderen Namen.",
   "refus.scan_no_channels": "Weniger als 2 Kanäle in diesem Bereich (Speicher des Bandes?).",
   "refus.scan_file": "Die Station konnte die ursprünglichen Einstellungen nicht speichern: Suchlauf nicht gestartet.",
   "refus.scan_tuner": "Tuner des Transceivers nach dem Suchlauf nicht wieder eingeschaltet: schalten Sie ihn am Transceiver ein, bevor Sie senden.",

@@ -146,6 +146,9 @@ data class RigState(
     /** Fréquences sautées par le scan guidé (liste de la station) ; `scanExcludeOffered` = la station la gère. */
     val scanExcludes: List<com.rfdiy.openremotetrx.protocol.ScanExclude> = emptyList(),
     val scanExcludeOffered: Boolean = false,
+    /** Modèles de scan de la station ; `scanTemplateOffered` = la station les gère (plage et modes au lancement). */
+    val scanTemplates: List<com.rfdiy.openremotetrx.protocol.ScanTemplate> = emptyList(),
+    val scanTemplateOffered: Boolean = false,
     val scanOffered: Boolean = false,
     /** Scan guidé par le waterfall du poste proposé par la station (fonction « scan_spectrum », 0.334.0+). */
     val scanSpectrumOffered: Boolean = false,
@@ -516,6 +519,7 @@ class RigSession(
         attemptActive = false
         hello = msg
         scanExcludes = msg.scanExcludes
+        scanTemplates = msg.scanTemplates
         beeps = BeepSettings.parse(msg.beeps)
         selcall = SelcallStatus.parse(msg.selcall)
         memories = Radio.sortMemories(msg.memories)
@@ -771,6 +775,8 @@ class RigSession(
         // Toute la bande seulement guidée par le waterfall du poste ; sans lui, mémoires seulement (2026-12-02)
         val source = if (choice.source == "range" && waterfall) "range" else "memories"     // i18n-ok
         val guided = source == "range"                                                     // i18n-ok
+        val templates = hello?.offers("scan_template") == true                             // i18n-ok
+        val custom = guided && templates && choice.lowKhz != null && choice.highKhz != null && Scan.rangeOk(choice)
         send(now, Command.ScanStart(
             source = source,
             favoritesOnly = choice.favoritesOnly,
@@ -780,7 +786,10 @@ class RigSession(
             spectrum = guided,
             acquireS = choice.acquireS.takeIf { guided && it != 20 },
             presentS = choice.presentS.takeIf { guided && it != 10 },
-            zone = choice.zone.takeIf { it.isNotEmpty() && hello?.offers("scan_zone") == true &&   // i18n-ok
+            lowHz = choice.lowKhz?.takeIf { custom }?.let { it * 1000 },
+            highHz = choice.highKhz?.takeIf { custom }?.let { it * 1000 },
+            modes = Scan.MODES.filter { it in choice.modes }.takeIf { guided && templates && it.size in 1..3 },
+            zone = choice.zone.takeIf { !custom && it.isNotEmpty() && hello?.offers("scan_zone") == true &&   // i18n-ok
                 Scan.zones(hello?.scanZones.orEmpty(), state?.rig?.frequencyHz).any { z -> z.id == it } },
         ))
         publish(now)
@@ -796,10 +805,21 @@ class RigSession(
     private var scanHeardSince: Long? = null
 
     private var scanExcludes: List<com.rfdiy.openremotetrx.protocol.ScanExclude> = emptyList()
+    private var scanTemplates: List<com.rfdiy.openremotetrx.protocol.ScanTemplate> = emptyList()
+
+    /** Modèle de scan : « Mettre à jour » (replace) ou « Enregistrer sous » ; supprimer. Gardés par la station. */
+    fun scanTemplateSave(now: Long, template: com.rfdiy.openremotetrx.protocol.ScanTemplate, replace: Boolean) {
+        if (connected && !listener && hello?.offers("scan_template") == true && template.name.isNotBlank())   // i18n-ok
+            send(now, Command.ScanTemplateSave(template, replace))
+    }
+    fun scanTemplateDelete(now: Long, name: String) {
+        if (connected && !listener && hello?.offers("scan_template") == true) send(now, Command.ScanTemplateDelete(name))   // i18n-ok
+    }
 
     private fun onScan(msg: com.rfdiy.openremotetrx.protocol.ScanMessage) {
         scanMsg = msg
         msg.excludes?.let { scanExcludes = it }
+        msg.templates?.let { scanTemplates = it }
         if (msg.active && msg.phase == "preparing") { scanHeard = emptyList(); scanHeardSince = null }   // i18n-ok
         if (msg.heard.isNotEmpty()) {
             scanHeard = msg.heard
@@ -2041,6 +2061,8 @@ class RigSession(
             scan = if (connected) Scan.view(scanMsg, hello?.clientId, scanSilence) else null,
             scanHeard = scanHeard.filter { it.hz > 0 && !Scan.excluded(scanExcludes, it.hz, it.mode) }.take(30).map { Scan.heardRow(it) },
             scanExcludes = scanExcludes,
+            scanTemplates = scanTemplates.sortedBy { it.name.lowercase() },
+            scanTemplateOffered = connected && scanOffered && !listener && hello?.offers("scan_template") == true,   // i18n-ok
             scanExcludeOffered = connected && scanOffered && !listener && hello?.offers("scan_exclude") == true,   // i18n-ok
             scanHeardSince = scanHeardSince,
             scanOffered = connected && scanOffered && !listener,

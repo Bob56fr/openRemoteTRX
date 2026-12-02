@@ -110,7 +110,8 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "rig_settings_apply",
             # scan de fréquences (docs/scan-cahier-des-charges.md) : OPÉRATEURS ; RÉCEPTION SEULE, piloté par la station
             # dans la plage de F (plage d'usage et segment de relais du poste) ; tout PTT ou STOP l'arrête
-            "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove")
+            "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
+            "scan_template_save", "scan_template_delete")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -140,6 +141,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "scan_spectrum",             # scan guidé par le waterfall du poste (0.334.0+, scan_start spectrum)
                      "scan_zone",                 # zones d'une plage (0.347.0+, hello.scan_zones, scan_start zone)
                      "scan_exclude",              # fréquences sautées (0.350.0+, hello.scan_excludes, scan_exclude_*)
+                     "scan_template",             # modèles de scan nommés (0.351.0+, hello.scan_templates, scan_template_*)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
                    "join", "leave", "delete", "exclude", "role", "share", "rename", "qsy_mark", "qsy_back")
@@ -472,7 +474,7 @@ def parse_command(raw: str | bytes) -> Command:
         params["ids"] = list(ids)
     elif name == "scan_start":
         extra = set(data) - {"cmd", "id", "source", "favorites_only", "step_hz", "dwell_ms", "hang_s", "resume",
-                             "spectrum", "acquire_s", "present_s", "zone"}
+                             "spectrum", "acquire_s", "present_s", "zone", "low_hz", "high_hz", "modes"}
         source = data.get("source", "memories")
         if extra or source not in ("memories", "range"):
             raise ProtocolError("invalid_params", "source : memories ou range ; champs : favorites_only, step_hz, "
@@ -507,6 +509,37 @@ def parse_command(raw: str | bytes) -> Command:
             if not isinstance(zone, str) or not zone.isascii() or not zone.isalpha() or not 1 <= len(zone) <= 16:
                 raise ProtocolError("invalid_params", "zone : identifiant d'une zone de hello.scan_zones")
             params["zone"] = zone
+        low, high = data.get("low_hz"), data.get("high_hz")
+        if low is not None or high is not None:             # plage choisie (modèle de scan)
+            if low is None or high is None or zone is not None:
+                raise ProtocolError("invalid_params", "low_hz et high_hz ensemble, jamais avec zone")
+            params["low_hz"] = _int(low, "low_hz", 100_000, 10_000_000_000)
+            params["high_hz"] = _int(high, "high_hz", 100_000, 10_000_000_000)
+            if params["high_hz"] <= params["low_hz"]:
+                raise ProtocolError("invalid_params", "high_hz doit dépasser low_hz")
+        modes = data.get("modes")
+        if modes is not None:                               # modes cherchés par le scan guidé
+            if not isinstance(modes, list) or not modes or any(m not in ("USB", "LSB", "AM", "FM") for m in modes):
+                raise ProtocolError("invalid_params", "modes : liste de USB, LSB, AM, FM")
+            params["modes"] = list(dict.fromkeys(modes))
+    elif name == "scan_template_save":                  # modèle de scan nommé (vérifié par scan/templates.py)
+        from ...scan.templates import TemplateError, check as check_template
+        replace = data.get("replace", False)
+        fields = {k: v for k, v in data.items() if k not in ("cmd", "id", "replace")}
+        if not isinstance(replace, bool) or set(fields) - {"name", "low_hz", "high_hz", "modes", "acquire_s",
+                                                           "present_s", "resume", "silence"}:
+            raise ProtocolError("invalid_params", "name, low_hz, high_hz, modes, acquire_s, present_s, resume, "
+                                                  "silence, replace")
+        try:
+            params.update(check_template(fields))
+        except TemplateError as exc:
+            raise ProtocolError("invalid_params", str(exc)) from None
+        params["replace"] = replace
+    elif name == "scan_template_delete":
+        tname = data.get("name")
+        if set(data) - {"cmd", "id", "name"} or not isinstance(tname, str) or not 1 <= len(tname) <= 40:
+            raise ProtocolError("invalid_params", "name : nom du modèle")
+        params["name"] = tname
     elif name in ("scan_exclude_add", "scan_exclude_remove"):     # fréquences sautées par le scan guidé
         mode = data.get("mode")
         if set(data) - {"cmd", "id", "hz", "mode"} or not isinstance(mode, str) or not MODE_RE.fullmatch(mode):

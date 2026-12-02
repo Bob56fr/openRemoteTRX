@@ -73,6 +73,21 @@ def zones() -> list[dict]:
     return out
 
 
+MIN_CUSTOM_HZ = 5_000
+
+
+def custom_range(low_hz: int, high_hz: int, spec: ScanSpec) -> Range:
+    """Plage choisie par l'opérateur (modèle de scan) : toujours DANS une seule plage d'usage et un seul segment de
+    relais du poste (jamais de changement de bande) ; ScanPlanError « scan_range » sinon."""
+    if high_hz - low_hz < MIN_CUSTOM_HZ:
+        raise ScanPlanError("scan_range", f"plage de {MIN_CUSTOM_HZ // 1000} kHz au moins")
+    rng = scan_range(low_hz, spec)
+    if not rng.contains(high_hz):
+        raise ScanPlanError("scan_range", f"{low_hz / 1e6:.4f}–{high_hz / 1e6:.4f} MHz : à cheval sur deux plages "
+                                          f"(ou deux segments du poste)")
+    return Range(rng.name, rng.kind, low_hz, high_hz)
+
+
 def apply_zone(rng: Range, zone: str | None) -> Range:
     """Plage restreinte à la zone ; ScanPlanError « scan_range » si la zone n'existe pas pour cette plage."""
     if not zone:

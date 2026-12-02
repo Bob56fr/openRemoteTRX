@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-02",
+   "version": "0.351.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Scan (application 0.109.0) : modèles de scan nommés gardés sur la station (plage De / À, modes USB LSB AM FM, durées, reprise) : charger, mettre à jour, enregistrer sous, supprimer.",
+   "en": "Scan (app 0.109.0): named scan templates kept on the station (From / To range, USB LSB AM FM modes, durations, resume): load, update, save as, delete.",
+   "de": "Suchlauf (App 0.109.0): benannte Suchlauf-Vorlagen auf der Station (Bereich Von / Bis, Betriebsarten USB LSB AM FM, Dauern, Fortsetzen): laden, aktualisieren, speichern unter, löschen.",
+   "es": "Exploración (aplicación 0.109.0): plantillas de exploración con nombre en la estación (gama Desde / Hasta, modos USB LSB AM FM, duraciones, reanudación): cargar, actualizar, guardar como, eliminar."
+  },
+  {
+   "date": "2026-12-02",
    "version": "0.350.0",
    "type": "nouveaute",
    "postes": [

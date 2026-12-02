@@ -2,6 +2,10 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.app
 
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import com.rfdiy.openremotetrx.protocol.ScanTemplate
 import androidx.compose.foundation.layout.height
 import com.rfdiy.openremotetrx.protocol.ScanZone
 import android.content.SharedPreferences
@@ -77,6 +81,21 @@ internal fun RigScope.ScanBanner() {
     if (rig.scanNotice.isNotEmpty() && view?.active != true) Banner(rig.scanNotice, Page.ALERTE)
 }
 
+/** « Enregistrer sous » : nom du modèle (refusé par la station s'il existe déjà : « Mettre à jour » à la place). */
+@Composable
+internal fun ScanSaveAsDialog(initial: String, onSave: (String) -> Unit, onClose: () -> Unit) {
+    var name by remember { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(Tr.t("scan.save_as_title")) },
+        text = {
+            OutlinedTextField(name, { name = it.take(40) }, label = { Text(Tr.t("scan.template_name")) }, singleLine = true)
+        },
+        confirmButton = { Button(onClick = { onSave(name.trim()); onClose() }, enabled = name.isNotBlank()) { Text(Tr.t("common.save")) } },
+        dismissButton = { LightButton(onClick = onClose) { Text(Tr.t("common.cancel")) } },
+    )
+}
+
 /** Fenêtre « Fréquences sautées » : liste de la station, ✕ = la rendre au scan. */
 @Composable
 internal fun ScanExcludesDialog(items: List<com.rfdiy.openremotetrx.protocol.ScanExclude>, canSet: Boolean, onClose: () -> Unit) {
@@ -124,16 +143,37 @@ private fun saveScanChoice(prefs: SharedPreferences, c: ScanChoice) {
 /** Fenêtre « Scan de fréquences » : ce qu'il faut balayer, pas, écoute, attente, reprise ; derniers choix gardés. */
 @Composable
 internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = false, zones: List<ScanZone> = emptyList(),
+                        templates: List<ScanTemplate> = emptyList(), templatesOffered: Boolean = false,
                         onClose: () -> Unit) {
+    var loaded by remember { mutableStateOf("") }               // modèle chargé (« Mettre à jour », « Supprimer »)
+    var saveAs by remember { mutableStateOf<String?>(null) }   // fenêtre « Enregistrer sous »
+    var deleting by remember { mutableStateOf(false) }
     // Sans waterfall du poste (scan guidé non annoncé) : mémoires seulement (demande de l'utilisateur du 2026-12-02)
     var c by remember { mutableStateOf(loadScanChoice(prefs).let { s -> if (zones.any { it.id == s.zone }) s else s.copy(zone = "") }
         .let { s -> if (spectrumOffered) s else s.copy(source = "memories") }) }
+    saveAs?.let { initial ->
+        ScanSaveAsDialog(initial, onSave = { n -> RigHub.scanTemplateSave(Scan.toTemplate(n, c), replace = false); loaded = n }) { saveAs = null }
+    }
+    if (deleting) AlertDialog(
+        onDismissRequest = { deleting = false },
+        title = { Text(Tr.t("scan.delete_title")) },
+        text = { Text(Tr.t("scan.delete_confirm", "name" to loaded)) },
+        confirmButton = { Button(onClick = { RigHub.scanTemplateDelete(loaded); loaded = ""; deleting = false }) { Text(Tr.t("common.delete")) } },
+        dismissButton = { LightButton(onClick = { deleting = false }) { Text(Tr.t("common.cancel")) } },
+    )
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(Tr.t("scan.title")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(Tr.t("scan.intro"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                // Modèles de scan de la station (étape 466) : un toucher remplit la fenêtre
+                if (templatesOffered && spectrumOffered && templates.isNotEmpty()) {
+                    Text(Tr.t("scan.templates"), fontWeight = FontWeight.Bold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (t in templates) FilterChip(loaded == t.name, { c = Scan.fromTemplate(t, c); loaded = t.name }, { Text(t.name) })
+                    }
+                }
                 Text(Tr.t("scan.source"), fontWeight = FontWeight.Bold)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(c.source == "memories", { c = c.copy(source = "memories") }, { Text(Tr.t("scan.source_memories")) })   // i18n-ok
@@ -146,6 +186,26 @@ internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = fal
                 } else {
                     if (spectrumOffered) {                          // toute la bande : toujours guidée par le waterfall
                         Text(Tr.t("scan.spectrum_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                        if (templatesOffered) {                     // plage choisie et modes cherchés
+                            Text(Tr.t("scan.range"), fontWeight = FontWeight.Bold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                OutlinedTextField(c.lowKhz?.toString().orEmpty(), { v -> c = c.copy(lowKhz = v.filter(Char::isDigit).take(8).toLongOrNull()) },
+                                    label = { Text(Tr.t("scan.from_khz")) }, singleLine = true, modifier = Modifier.weight(1f),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                                OutlinedTextField(c.highKhz?.toString().orEmpty(), { v -> c = c.copy(highKhz = v.filter(Char::isDigit).take(8).toLongOrNull()) },
+                                    label = { Text(Tr.t("scan.to_khz")) }, singleLine = true, modifier = Modifier.weight(1f),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                            }
+                            Text(if (Scan.rangeOk(c)) Tr.t("scan.range_hint") else Tr.t("scan.range_bad"),
+                                style = MaterialTheme.typography.bodySmall, color = if (Scan.rangeOk(c)) Page.TEXTE_2 else Page.ALERTE)
+                            Text(Tr.t("scan.modes"), fontWeight = FontWeight.Bold)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                for (m in Scan.MODES) FilterChip(m in c.modes, {
+                                    val next = if (m in c.modes) c.modes - m else c.modes + m
+                                    if (next.isNotEmpty()) c = c.copy(modes = next)                 // au moins un mode
+                                }, { Text(m) })
+                            }
+                        }
                         run {
                             Text(Tr.t("scan.acquire", "s" to c.acquireS.toString()))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -190,7 +250,15 @@ internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = fal
             }
         },
         confirmButton = {
-            Button(onClick = { saveScanChoice(prefs, c); RigHub.scanStart(c); onClose() }) { Text(Tr.t("scan.start")) }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (templatesOffered && spectrumOffered && c.source == "range") Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {   // i18n-ok
+                    if (loaded.isNotEmpty()) LightButton(onClick = { RigHub.scanTemplateSave(Scan.toTemplate(loaded, c), replace = true) },
+                        enabled = Scan.rangeOk(c)) { Text(Tr.t("scan.update")) }
+                    LightButton(onClick = { saveAs = loaded }, enabled = Scan.rangeOk(c)) { Text(Tr.t("scan.save_as")) }
+                    if (loaded.isNotEmpty()) LightButton(onClick = { deleting = true }) { Text(Tr.t("common.delete")) }
+                }
+                Button(onClick = { saveScanChoice(prefs, c); RigHub.scanStart(c); onClose() }, enabled = Scan.rangeOk(c)) { Text(Tr.t("scan.start")) }
+            }
         },
         dismissButton = { LightButton(onClick = onClose) { Text(Tr.t("common.cancel")) } },
     )

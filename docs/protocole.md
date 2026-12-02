@@ -633,6 +633,14 @@ mais aucune commande. RÉCEPTION SEULE : la station ne prend jamais l'émission 
   commune à tous les clients : `hello.scan_excludes` = `[{hz, mode}]`, champ `excludes` du message `scan` à chaque
   changement ; `scan_exclude_add` / `scan_exclude_remove` {`hz`, `mode`} (opérateurs ; résultat `excludes`) ; une
   station du scan guidé à moins de 1 kHz et du même mode n'est jamais présentée.
+- MODÈLES DE SCAN (station 0.351.0+, fonction `scan_template`, demande de l'utilisateur du 2026-12-02) : modèles
+  nommés gardés par la station (`<state_dir>/scan-modeles.json`, 50 au plus) : `{name, low_hz, high_hz, modes, acquire_s,
+  present_s, resume, silence}` (plage facultative = toute la bande ; `modes` parmi USB, LSB, AM, FM) ; `hello.scan_templates`,
+  champ `templates` du message `scan` à chaque changement ; `scan_template_save` (mêmes champs + `replace` : vrai =
+  « Mettre à jour », faux = « Enregistrer sous », refus `scan_template_exists` si le nom existe), `scan_template_delete`
+  {`name`} ; résultat `templates`. Un modèle ne lance rien : le client remplit sa fenêtre puis envoie `scan_start` avec
+  `low_hz` / `high_hz` (plage DANS une seule plage d'usage et un seul segment de relais, 5 kHz au moins, sinon refus
+  `scan_range`) et `modes` (stations d'un autre mode jamais présentées).
 - Silence pendant la recherche : fait par le CLIENT (son coupé tant que `phase` = `searching`), bandeau toujours visible.
 - Pendant le scan, la station coupe le coupleur et passe le CAG en FAST ; valeurs d'origine écrites sur son disque
   AVANT d'écrire, remises et relues à tout arrêt (et au démarrage après un plantage).

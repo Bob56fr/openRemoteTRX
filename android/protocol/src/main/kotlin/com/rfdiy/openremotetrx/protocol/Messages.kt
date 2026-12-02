@@ -104,6 +104,8 @@ data class Hello(
     @SerialName("scan_zones") val scanZones: List<ScanZone> = emptyList(),
     /** Fréquences sautées par le scan guidé (station 0.350.0+, opérateurs), gardées sur la station. */
     @SerialName("scan_excludes") val scanExcludes: List<ScanExclude> = emptyList(),
+    /** Modèles de scan nommés (station 0.351.0+, opérateurs), gardés sur la station. */
+    @SerialName("scan_templates") val scanTemplates: List<ScanTemplate> = emptyList(),
     /** Langue retenue par la station pour ses textes (`detail`, `message`) ; vide sur une station antérieure à 0.236.0. */
     val lang: String = "",
     val features: List<String> = emptyList(),
@@ -539,7 +541,18 @@ data class ScanMessage(
     val heard: List<ScanHeard> = emptyList(),
     /** Fréquences sautées, envoyées à chaque changement de la liste ; null = pas de changement dans ce message. */
     val excludes: List<ScanExclude>? = null,
+    /** Modèles de scan, envoyés à chaque changement ; null = pas de changement dans ce message. */
+    val templates: List<ScanTemplate>? = null,
 ) : ServerMessage
+
+/** Modèle de scan nommé (plage facultative = toute la bande ; modes cherchés ; durées ; reprise ; silence). */
+@Serializable
+data class ScanTemplate(
+    val name: String = "", @SerialName("low_hz") val lowHz: Long? = null, @SerialName("high_hz") val highHz: Long? = null,
+    val modes: List<String> = listOf("USB", "LSB", "AM", "FM"),
+    @SerialName("acquire_s") val acquireS: Int = 20, @SerialName("present_s") val presentS: Int = 10,
+    val resume: String = "resume", val silence: Boolean = true,
+)
 
 /** Une fréquence sautée par le scan guidé : jamais présentée à moins de 1 kHz dans ce mode. */
 @Serializable

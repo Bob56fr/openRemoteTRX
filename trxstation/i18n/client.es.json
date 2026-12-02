@@ -287,6 +287,8 @@
   "refus.scan_range": "Frecuencia del equipo fuera de los rangos de exploración: sitúate primero en una banda.",
   "refus.scan_step": "Paso de exploración imposible (0,5 a 100 kHz).",
   "refus.scan_too_many": "Demasiados canales en el rango: elige un paso mayor.",
+  "refus.scan_template": "Plantilla de exploración no válida (nombre, gama, modos o duraciones).",
+  "refus.scan_template_exists": "Ya existe una plantilla con este nombre: elija «Actualizar» u otro nombre.",
   "refus.scan_no_channels": "Menos de 2 canales en este rango (¿memorias de la banda?).",
   "refus.scan_file": "La estación no ha podido guardar los ajustes de origen: exploración no iniciada.",
   "refus.scan_tuner": "Acoplador del equipo no vuelto a poner en marcha tras la exploración: ponlo en marcha en el equipo antes de emitir.",

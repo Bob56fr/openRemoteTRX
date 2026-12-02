@@ -430,6 +430,58 @@ def test_excluded_stations_are_never_presented_and_the_list_is_kept_on_disk(tmp_
     run(scenario)
 
 
+def test_scan_templates_are_saved_updated_deleted_and_kept_on_disk(tmp_path):
+    from trxstation.scan.templates import TemplateError, TemplateStore
+    store = TemplateStore(tmp_path)
+    cb = {"name": "CB DX haut", "low_hz": 27_500_000, "high_hz": 27_700_000, "modes": ["LSB", "USB"]}
+    items = store.save(cb, replace=False)
+    assert items == [{"name": "CB DX haut", "low_hz": 27_500_000, "high_hz": 27_700_000, "modes": ["USB", "LSB"],
+                      "acquire_s": 20, "present_s": 10, "resume": "resume", "silence": True}]
+    with pytest.raises(TemplateError) as err:
+        store.save({**cb, "name": "cb dx HAUT"}, replace=False)                   # « Enregistrer sous » : nom pris
+    assert err.value.code == "scan_template_exists"
+    store.save({**cb, "modes": ["AM"], "present_s": 30}, replace=True)            # « Mettre à jour »
+    store.save({"name": "20 m"}, replace=False)                                   # toute la bande, tous les modes
+    again = TemplateStore(tmp_path)
+    assert [t["name"] for t in again.list()] == ["20 m", "CB DX haut"]
+    assert again.list()[1]["modes"] == ["AM"] and again.list()[1]["present_s"] == 30
+    assert again.list()[0]["modes"] == ["USB", "LSB", "AM", "FM"] and "low_hz" not in again.list()[0]
+    assert [t["name"] for t in again.delete("CB DX HAUT")] == ["20 m"]
+    for bad in ({"name": ""}, {"name": "x", "modes": []}, {"name": "x", "low_hz": 27_500_000},
+                {"name": "x", "acquire_s": 5}, {"name": "x" * 41}):
+        with pytest.raises(TemplateError):
+            store.save(bad, replace=True)
+    (tmp_path / "scan-modeles.json").write_text("pas du json", encoding="utf-8")
+    assert TemplateStore(tmp_path).list() == []                                    # fichier abîmé : ignoré
+
+
+def test_a_custom_range_stays_inside_one_band_and_one_relay_segment():
+    spec = plan.spec_for(3094)
+    rng = plan.custom_range(27_500_000, 27_700_000, spec)
+    assert (rng.name, rng.low_hz, rng.high_hz) == ("CB", 27_500_000, 27_700_000)
+    for low, high in ((27_500_000, 27_502_000), (14_300_000, 14_400_000), (26_000_000, 26_100_000)):
+        with pytest.raises(plan.ScanPlanError) as err:
+            plan.custom_range(low, high, spec)
+        assert err.value.code == "scan_range"
+
+
+def test_stations_of_a_mode_not_searched_are_never_presented(tmp_path):
+    async def scenario(fake):
+        prepare(fake)
+        async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
+            spectrum = FakeSpectrum()
+            runner, messages = make(ctrl, tmp_path, spectrum)
+            feeder = asyncio.create_task(spectrum.feed(fake, voices=(7_123_000, 7_160_500)))
+            info = await runner.start("phone", {"source": "range", "spectrum": True, "modes": ["USB", "AM"],
+                                                "low_hz": 7_100_000, "high_hz": 7_190_000, **FAST})
+            assert info["range"] == {"name": "40m", "low_hz": 7_100_000, "high_hz": 7_190_000}
+            await until(lambda: sum(m.get("phase") == "identifying" for m in messages) >= 3, 20)
+            assert not any(m.get("phase") == "listening" for m in messages)      # voix LSB : jamais présentées
+            await runner.stop("user")
+            feeder.cancel()
+    run(scenario)
+
+
 def test_heard_stations_get_stars_and_old_ones_go_down():
     runner = ScanRunner.__new__(ScanRunner)
     runner._heard, runner._heard_seq = {}, 0

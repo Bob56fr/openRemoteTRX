@@ -287,6 +287,8 @@
   "refus.scan_range": "Rig frequency outside the scan ranges: tune into a band first.",
   "refus.scan_step": "Impossible scan step (0.5 to 100 kHz).",
   "refus.scan_too_many": "Too many channels in the range: choose a larger step.",
+  "refus.scan_template": "Invalid scan template (name, range, modes or durations).",
+  "refus.scan_template_exists": "A template with this name already exists: choose \"Update\" or another name.",
   "refus.scan_no_channels": "Fewer than 2 channels in this range (memories of the band?).",
   "refus.scan_file": "The station could not save the original settings: scan not started.",
   "refus.scan_tuner": "Rig tuner not switched back on after the scan: switch it on at the rig before transmitting.",

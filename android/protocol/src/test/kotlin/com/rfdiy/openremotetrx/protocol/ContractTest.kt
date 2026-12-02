@@ -264,7 +264,17 @@ class ContractTest {
                 e["favorites_only"]?.jsonPrimitive?.boolean ?: false, e["step_hz"]?.jsonPrimitive?.int,
                 e["dwell_ms"]?.jsonPrimitive?.int, e["hang_s"]?.jsonPrimitive?.double ?: 5.0,
                 e["resume"]?.jsonPrimitive?.content ?: "resume", e["spectrum"]?.jsonPrimitive?.boolean ?: false,
-                e["acquire_s"]?.jsonPrimitive?.int, e["present_s"]?.jsonPrimitive?.int, e["zone"]?.jsonPrimitive?.content)
+                e["acquire_s"]?.jsonPrimitive?.int, e["present_s"]?.jsonPrimitive?.int, e["zone"]?.jsonPrimitive?.content,
+                e["low_hz"]?.jsonPrimitive?.long, e["high_hz"]?.jsonPrimitive?.long,
+                e["modes"]?.jsonArray?.map { it.jsonPrimitive.content })
+            "scan_template_save" -> Command.ScanTemplateSave(ScanTemplate(
+                name = e["name"]!!.jsonPrimitive.content, lowHz = e["low_hz"]?.jsonPrimitive?.long,
+                highHz = e["high_hz"]?.jsonPrimitive?.long,
+                modes = e["modes"]?.jsonArray?.map { it.jsonPrimitive.content } ?: listOf("USB", "LSB", "AM", "FM"),
+                acquireS = e["acquire_s"]?.jsonPrimitive?.int ?: 20, presentS = e["present_s"]?.jsonPrimitive?.int ?: 10,
+                resume = e["resume"]?.jsonPrimitive?.content ?: "resume", silence = e["silence"]?.jsonPrimitive?.boolean ?: true,
+            ), e["replace"]?.jsonPrimitive?.boolean ?: false)
+            "scan_template_delete" -> Command.ScanTemplateDelete(e["name"]!!.jsonPrimitive.content)
             "scan_stop" -> Command.ScanStop
             "scan_skip" -> Command.ScanSkip
             "scan_return" -> Command.ScanReturn

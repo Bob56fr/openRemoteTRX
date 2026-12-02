@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.logic
 
+import com.rfdiy.openremotetrx.protocol.ScanTemplate
 import com.rfdiy.openremotetrx.protocol.ScanExclude
 import com.rfdiy.openremotetrx.protocol.ScanHeard
 import com.rfdiy.openremotetrx.protocol.ScanZone
@@ -51,6 +52,11 @@ data class ScanChoice(
     val presentS: Int = 10,
     /** Zone de la plage (`hello.scan_zones`, ex. « dx ») ; vide = toute la plage. */
     val zone: String = "",
+    /** Plage choisie (modèle de scan), en kHz ; null = toute la bande (ou la zone). */
+    val lowKhz: Long? = null,
+    val highKhz: Long? = null,
+    /** Modes cherchés par le scan guidé (tous par défaut). */
+    val modes: Set<String> = Scan.MODES.toSet(),
 )
 
 object Scan {
@@ -73,6 +79,27 @@ object Scan {
     /** Libellé d'une zone : texte `scan.zone_<id>` s'il existe, sinon l'identifiant. */
     fun zoneText(z: ScanZone): String = Tr.t("scan.zone_${z.id}", "low" to Format.decimal(z.lowHz / 1e6, 3),
                                              "high" to Format.decimal(z.highHz / 1e6, 3))
+
+    val MODES = listOf("USB", "LSB", "AM", "FM")
+
+    /** Modèle chargé dans la fenêtre de lancement (scan guidé de toute la bande ou d'une plage). */
+    fun fromTemplate(t: ScanTemplate, base: ScanChoice): ScanChoice = base.copy(
+        source = "range", spectrum = true, zone = "",                                       // i18n-ok
+        lowKhz = t.lowHz?.let { it / 1000 }, highKhz = t.highHz?.let { it / 1000 },
+        modes = t.modes.filter { it in MODES }.toSet().ifEmpty { MODES.toSet() },
+        acquireS = t.acquireS, presentS = t.presentS, resume = t.resume, silence = t.silence,
+    )
+
+    fun toTemplate(name: String, c: ScanChoice): ScanTemplate = ScanTemplate(
+        name = name.trim().take(40), lowHz = c.lowKhz?.takeIf { c.highKhz != null }?.let { it * 1000 },
+        highHz = c.highKhz?.takeIf { c.lowKhz != null }?.let { it * 1000 },
+        modes = MODES.filter { it in c.modes }.ifEmpty { MODES }, acquireS = c.acquireS, presentS = c.presentS,
+        resume = if (c.resume == "stop") "stop" else "resume", silence = c.silence,                       // i18n-ok
+    )
+
+    /** Plage saisie valable : basse < haute, 5 kHz au moins (la station vérifie la bande et le segment). */
+    fun rangeOk(c: ScanChoice): Boolean =
+        (c.lowKhz == null && c.highKhz == null) || (c.lowKhz != null && c.highKhz != null && c.highKhz - c.lowKhz >= 5)
 
     /** Même règle que la station : à moins de 1 kHz et du même mode. */
     fun excluded(list: List<ScanExclude>, hz: Long, mode: String?): Boolean =

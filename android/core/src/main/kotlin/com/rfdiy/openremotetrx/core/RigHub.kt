@@ -251,6 +251,8 @@ object RigHub {
     fun scanQsy(hz: Long, mode: String?) { service?.onRig { session, now -> session.scanQsy(now, hz, mode) } }
     fun scanExclude(hz: Long, mode: String, skip: Boolean = false) { service?.onRig { session, now -> session.scanExclude(now, hz, mode, skip) } }
     fun scanUnexclude(hz: Long, mode: String) { service?.onRig { session, now -> session.scanUnexclude(now, hz, mode) } }
+    fun scanTemplateSave(t: com.rfdiy.openremotetrx.protocol.ScanTemplate, replace: Boolean) { service?.onRig { session, now -> session.scanTemplateSave(now, t, replace) } }
+    fun scanTemplateDelete(name: String) { service?.onRig { session, now -> session.scanTemplateDelete(now, name) } }
     // Allumage et extinction du poste (fonction « power », lot P3) : la station vérifie et fait tout
     fun powerOn() { service?.onRig { session, now -> session.powerOn(now, "button") } }
     fun powerOff() { service?.onRig { session, now -> session.powerOff(now) } }

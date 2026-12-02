@@ -417,3 +417,16 @@ Application : accordéons (`Accordion`, `LightButton`), liste gardée par `RigSe
 sur une station entendue, fenêtre « Fréquences sautées » (✕ = rendre au scan), écoute par canal 1 / 2 / 3 s, Cluster
 DX dans les Réglages.
 
+## 25. Modèles de scan nommés (demande de l'utilisateur du 2026-12-02, étape 466, station 0.351.0, application 0.109.0)
+
+« Sauvegarder les paramètres d'un scan avec WF sous un nom pour le rappeler, limiter un scan WF à une portion de
+fréquence, choisir les modes recherchés USB LSB FM AM (plusieurs, tous par défaut) ; ouvrir, mettre à jour, « mettre à
+jour » ou « enregistrer sous », supprimer. » Décisions : gardés sur la STATION (application et page) ; contenu = plage
+bas / haut, modes, durées (acquisition, présentation), reprise et silence. Station : `scan/templates.py`
+(`<state_dir>/scan-modeles.json`, 50 au plus, nom de 40 caractères, comparaison sans casse), `scan_template_save`
+(`replace`), `scan_template_delete`, `hello.scan_templates`, champ `templates` du message `scan`, fonction
+`scan_template` ; `scan_start` `low_hz` / `high_hz` (`plan.custom_range` : une seule plage d'usage et un seul segment de
+relais, 5 kHz au moins) et `modes` (station d'un autre mode jamais présentée, ligne « mode non cherché » au journal).
+Application : ligne « Modèles » de la fenêtre SCAN (un toucher remplit la fenêtre), champs De / À (kHz), modes en
+puces (un au moins), boutons « Mettre à jour », « Enregistrer sous… » (nom), « Supprimer » (confirmation).
+

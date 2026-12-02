@@ -242,4 +242,33 @@ class ScanTest {
         old.scanExclude(1, 27_430_000, "LSB")
         assertFalse(oldLink.sent.any { it.contains("scan_exclude") })
     }
+
+    @Test
+    fun `modeles de scan - charges, plage et modes envoyes, enregistrer sous et mettre a jour`() {
+        val link = ScanLink()
+        val s = RigSession(link) { 0L }
+        s.begin(0, 30)
+        s.answered(0)
+        s.onMessage(0, """{"type":"hello","protocol":1,"client_id":"phone","role":"operator","features":["ptt","scan","scan_spectrum","scan_template"],
+            "scan_templates":[{"name":"CB DX haut","low_hz":27500000,"high_hz":27700000,"modes":["USB","LSB"],"acquire_s":30,"present_s":15,"resume":"resume","silence":true}]}""")
+        assertTrue(s.snapshot.scanTemplateOffered)
+        val tpl = s.snapshot.scanTemplates.single()
+        val c = Scan.fromTemplate(tpl, ScanChoice())
+        assertEquals(27_500L, c.lowKhz)
+        assertEquals(setOf("USB", "LSB"), c.modes)
+        assertEquals("range", c.source)
+        s.scanStart(1, c)
+        val cmd = link.sent.last { it.contains("scan_start") }
+        assertTrue(cmd.contains("\"low_hz\":27500000") && cmd.contains("\"high_hz\":27700000") && cmd.contains("\"modes\":[\"USB\",\"LSB\"]"))
+        s.scanStart(2, c.copy(modes = Scan.MODES.toSet(), lowKhz = null, highKhz = null))
+        val all = link.sent.last { it.contains("scan_start") }
+        assertFalse(all.contains("modes") || all.contains("low_hz"))                // tous les modes, toute la bande
+        assertFalse(Scan.rangeOk(c.copy(highKhz = 27_502)))                          // moins de 5 kHz
+        s.scanTemplateSave(3, Scan.toTemplate("Copie", c), replace = false)
+        assertTrue(link.sent.last().contains("scan_template_save") && link.sent.last().contains("\"replace\":false"))
+        s.onMessage(4, """{"type":"scan","active":false,"phase":"stopped","templates":[]}""")
+        assertTrue(s.snapshot.scanTemplates.isEmpty())                               // liste changée par la station
+        s.scanTemplateDelete(5, "CB DX haut")
+        assertTrue(link.sent.last().contains("scan_template_delete"))
+    }
 }

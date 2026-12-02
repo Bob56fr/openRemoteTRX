@@ -118,7 +118,7 @@ internal fun RigScope.MemoriesTab(mini: Boolean = true) {
                 FriendsPanel(rig, canSet, compact = false, prefs = prefs)
             // Mémoires partagées de la station
             var scanDialog by remember { mutableStateOf(false) }
-            if (scanDialog) ScanDialog(prefs, rig.scanSpectrumOffered, rig.scanZones) { scanDialog = false }
+            if (scanDialog) ScanDialog(prefs, rig.scanSpectrumOffered, rig.scanZones, rig.scanTemplates, rig.scanTemplateOffered) { scanDialog = false }
             // Deux accordéons (demande de l'utilisateur du 2026-12-02) : Mémoires et Scan ; la liste du scan reste après
             // l'arrêt ou un QSY et ne s'efface qu'au scan suivant
             val scanning = rig.scan?.active == true
