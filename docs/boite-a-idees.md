@@ -80,3 +80,17 @@ allumé traverse le VPN, une diffusion non).
   troisième chemin à côté de « par la station » et « par le téléphone ».
 - **Alternative chez l'utilisateur** : la Freebox réveille déjà un périphérique (Freebox Connect, Freebox OS ; API
   `lan/wol` avec une autorisation donnée à la box, droits à vérifier).
+
+## Rapport de dépannage depuis l'application Android (2026-12-02, mis de côté)
+
+Idée de l'utilisateur : un menu de l'application qui lance le menu 6.3, ramène le rapport dans Téléchargements du
+téléphone et ouvre l'analyseur dans le navigateur. Décision : **mis de côté**, on passe par la console web (son menu 6.3
+a déjà « Télécharger le rapport » et le lien de l'analyseur).
+
+- **Piste la plus simple si l'on y revient** : la console web s'ouvre directement sur un menu
+  (`https://<station>:8444/#menu=6.3`, après la connexion), et l'application ou le widget ouvre ce lien. Aucune
+  fabrication du rapport par l'application.
+- **Écarté** : rapport fabriqué par la passerelle à la demande de l'application. Le rapport (station.toml, journaux,
+  matériel) est réservé aux administrateurs avec sudo ; la passerelle (compte `trx`) relit moins le journal système ;
+  un zip de plusieurs Mo ne passe pas par la liaison de l'application (messages de 64 ko), il faudrait un téléchargement
+  authentifié de plus.
