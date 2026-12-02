@@ -145,3 +145,12 @@ c-console-locale
 cx-android
 cx-console
 cx-web
+c-nav-ancien
+c-nav-webrtc
+c-test-ok
+cx-test-con
+cx-test-web
+nav-ici-son
+nav-ici-tx
+nav-son
+nav-tx

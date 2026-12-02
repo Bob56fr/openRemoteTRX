@@ -75,6 +75,10 @@ choix = [{ id = "op", texte = "Opérateur" }, { id = "vis", texte = "Visiteur (�
 
 # Sortie commune « Ça ne marche toujours pas ? », dans l'ordre.
 [[sortie]]
+titre = "Essayer un autre navigateur"
+texte = "Chrome ou Edge, à jour (le moteur de nos essais) : si ça marche là, la cause est le navigateur, pas la station ni le réseau."
+si = { cli = ["web", "con"] }
+[[sortie]]
 titre = "Diagnostic complet"
 texte = "menu 6.1, sur l'ordinateur de la station (clavier et écran, ou SSH si la station est injoignable autrement)."
 [[sortie]]
@@ -117,7 +121,7 @@ type = "question"
 titre = "Que se passe-t-il quand tu ouvres l'Application Web ?"
 ou = "Navigateur, adresse https://…:8443 de ta station."
 reponses = [
-  { texte = "La page ne s'ouvre pas, ou « La station est injoignable »", vers = "cx-ou" },
+  { texte = "La page ne s'ouvre pas, ou « La station est injoignable »", vers = "cx-test-web" },
   { texte = "Avertissement de sécurité du navigateur (« connexion non privée »)", vers = "k-installe" },
   { texte = "« Identifiant ou mot de passe refusé »", vers = "m-essais" },
   { texte = "Une page « Station mise en sécurité »", vers = "c-secu" },
@@ -143,7 +147,7 @@ type = "question"
 titre = "Que se passe-t-il quand tu ouvres la Console Web ?"
 ou = "Navigateur, adresse https://…:8444 de ta station."
 reponses = [
-  { texte = "La page ne s'ouvre pas", vers = "cx-ou" },
+  { texte = "La page ne s'ouvre pas", vers = "cx-test-con" },
   { texte = "Avertissement de sécurité du navigateur (« connexion non privée »)", vers = "k-installe" },
   { texte = "Compte ou mot de passe refusé", vers = "c-console-compte" },
   { texte = "Une page « Console Web désactivée » ou « Station mise en sécurité »", vers = "s-quelle" },
@@ -352,6 +356,92 @@ titre = "Ça coupe aussi à la maison, ou seulement dehors ?"
 reponses = [
   { texte = "Aussi à la maison", vers = "c-coupures-lan" },
   { texte = "Seulement dehors (4G, VPN)", vers = "v-partage" },
+]
+
+# ============================================================================ test guidé de la connexion (étape 472)
+[noeud.cx-test-web]
+type = "question"
+titre = "Fais le test : la station répond-elle à cet appareil ?"
+ou = "Sur l'appareil qui n'arrive pas à se connecter : tape l'adresse de ta station, touche « Ouvrir le test », puis regarde l'onglet qui s'ouvre."
+test = { port = 8443 }
+reponses = [
+  { texte = "{\"ok\":true} s'affiche", vers = "c-test-ok" },
+  { texte = "« Connexion non privée » ou « Votre connexion n'est pas sécurisée »", vers = "c-cert-installer" },
+  { texte = "Une page « Station mise en sécurité »", vers = "c-secu" },
+  { texte = "« Ce site est inaccessible », ou l'onglet attend sans fin", vers = "cx-ou" },
+]
+
+[noeud.cx-test-con]
+type = "question"
+titre = "Fais le test : la Console Web répond-elle à cet appareil ?"
+ou = "Sur l'appareil qui n'arrive pas à se connecter : tape l'adresse de ta station, touche « Ouvrir le test », puis regarde l'onglet qui s'ouvre."
+test = { port = 8444 }
+reponses = [
+  { texte = "{\"ok\":true} s'affiche, ou la page de connexion de la console", vers = "c-test-ok" },
+  { texte = "« Connexion non privée » ou « Votre connexion n'est pas sécurisée »", vers = "c-cert-installer" },
+  { texte = "Une page « Console Web désactivée » ou « Station mise en sécurité »", vers = "s-quelle" },
+  { texte = "« Ce site est inaccessible », ou l'onglet attend sans fin", vers = "cx-ou" },
+]
+
+[noeud.c-test-ok]
+type = "conclusion"
+titre = "La station répond à cette adresse"
+cause = "La station et son certificat sont bons depuis cet appareil : le problème vient de l'adresse utilisée ou du navigateur."
+faire = [
+  "Utiliser exactement l'adresse du test (https://, même adresse, même port).",
+  "Page blanche ou bloquée : recharger, puis fermer l'onglet et le rouvrir.",
+  "Essayer avec Chrome ou Edge à jour.",
+]
+voir_aussi = ["c-ip-changee"]
+
+# ============================================================================ contrôle du navigateur (étape 472)
+[noeud.nav-ici-son]
+type = "question"
+titre = "Le problème est-il sur l'appareil où tu lis cette page ?"
+ou = "Le dépanneur peut alors vérifier ce que ton navigateur sait faire (rien n'est envoyé)."
+reponses = [
+  { texte = "Oui, même appareil et même navigateur", vers = "nav-son" },
+  { texte = "Non, un autre appareil", vers = "son-sortie" },
+]
+
+[noeud.nav-son]
+type = "navigateur"
+titre = "Ce que ton navigateur sait faire"
+controles = ["ancien", "webrtc", "sortie"]
+echecs = { ancien = "c-nav-ancien", webrtc = "c-nav-webrtc" }
+vers = "son-sortie"
+
+[noeud.nav-ici-tx]
+type = "question"
+titre = "Tu émets depuis la page web, sur l'appareil où tu lis cette page ?"
+reponses = [
+  { texte = "Oui", vers = "nav-tx" },
+  { texte = "Non (application Android, ou un autre appareil)", vers = "c-tx-micro" },
+]
+
+[noeud.nav-tx]
+type = "navigateur"
+titre = "Ce que ton navigateur sait faire"
+controles = ["ancien", "webrtc"]
+echecs = { ancien = "c-nav-ancien", webrtc = "c-nav-webrtc" }
+vers = "c-tx-micro"
+
+[noeud.c-nav-webrtc]
+type = "conclusion"
+titre = "Ton navigateur ne sait pas faire le son en direct"
+cause = "La page de la station a besoin du son en direct (WebRTC) et du micro ; ce navigateur ne les offre pas."
+faire = [
+  "Ouvrir la page de la station dans Chrome ou Edge, à jour.",
+  "Sur téléphone : le navigateur intégré d'une autre application (messagerie, réseau social) ne suffit pas, ouvrir Chrome lui-même.",
+]
+
+[noeud.c-nav-ancien]
+type = "conclusion"
+titre = "Navigateur trop ancien"
+cause = "Les navigateurs anciens gèrent mal le son en direct et les certificats récents."
+faire = [
+  "Mettre le navigateur à jour, ou utiliser Chrome ou Edge à jour.",
+  "Appareil qui ne reçoit plus de mises à jour : utiliser un autre appareil, ou l'application Android.",
 ]
 
 # ============================================================================ connexion : conclusions
@@ -659,10 +749,10 @@ reponses = [
 type = "question"
 titre = "Page web ou application Android ?"
 reponses = [
-  { texte = "Page web", vers = "son-sortie" },
+  { texte = "Page web", vers = "nav-ici-son" },
   { texte = "Application Android", vers = "son-carte" },
 ]
-indices = [{ source = "profil", groupe = "cli", valeurs = { web = "son-sortie", and = "son-carte" } }]
+indices = [{ source = "profil", groupe = "cli", valeurs = { web = "nav-ici-son", and = "son-carte" } }]
 
 [noeud.son-sortie]
 type = "question"
@@ -897,7 +987,7 @@ ou = "Voyant TX du poste, puissance (Po) dans la page ou l'application."
 reponses = [
   { texte = "Non, il reste en réception", vers = "c-tx-nokey" },
   { texte = "Oui, mais Po faible ou nulle", vers = "c-tx-puissance" },
-  { texte = "Oui avec puissance, mais on ne m'entend pas ou mal", vers = "c-tx-micro" },
+  { texte = "Oui avec puissance, mais on ne m'entend pas ou mal", vers = "nav-ici-tx" },
 ]
 
 # ============================================================================ émission : conclusions

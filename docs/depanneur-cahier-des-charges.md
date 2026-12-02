@@ -387,6 +387,13 @@ Décisions du 2026-12-02 : six groupes (`[[profil]]` de l'arbre : ordinateur, li
 
 Demande de l'utilisateur du 2026-12-02 : un lien depuis la console vers la page WordPress du dépanneur, avec la version, le système et les derniers codes ORT. Proposition : paramètres dans le FRAGMENT (`#v=0.358.0&os=deb&s=…&ort=5256.5884`, jamais `?…`), car le fragment ne part pas vers le serveur du site (ni journaux du serveur, ni statistiques) ; le bloc WordPress le recopie dans l'iframe. Le profil est rempli par la station (`os`, `net` par hostcheck, `rig` par le modèle Hamlib, outils en service) ; les codes ORT récents (24 h, gravité avertissement et plus, 10 au plus) et les constats de hostcheck alimentent les indices `constat` et proposent les conclusions liées. Jamais de texte de journal, d'adresse, de nom de machine ni de numéro de série.
 
+## 8 quinquies. Navigateur et test guidé (étape 472)
+
+- Nœud `type = "navigateur"` : contrôles LOCAUX (`ancien`, `webrtc`, `sortie`), `echecs` vers une conclusion, `vers` sinon ; toujours précédé de « Le problème est-il sur l'appareil où tu lis cette page ? » (l'aide est souvent lue sur un autre appareil).
+- Champ `test = { port = 8443 | 8444 }` d'une question : l'opérateur tape l'adresse de sa station (gardée dans son navigateur, jamais dans le lien partagé) et ouvre https://<adresse>:<port>/health dans un onglet ; ses réponses distinguent « répond », « certificat non reconnu », « page de secours », « injoignable ». Aucun test automatique depuis la page publique (autorisation d'accès au réseau local de Chrome, erreur qui ne distingue pas certificat et station injoignable).
+- Sortie commune : `si` possible sur une entrée (« Essayer un autre navigateur » seulement pour l'Application Web et la Console Web).
+- Adresse WordPress définitive : https://rf-diy.com/assistance-depannage-pour-openremotetrxwan/ (lien de la console au lot D3).
+
 ## 9. Lots
 
 | Lot | Contenu |

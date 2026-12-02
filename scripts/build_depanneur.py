@@ -43,7 +43,9 @@ ID_RE = re.compile(r"^[a-z][a-z0-9-]{1,40}$")
 CODE_RE = re.compile(r"^[A-Z]{3}-\d{4}$")
 MENU_RE = re.compile(r"\bmenus? (\d+\.\d+)")
 IP_RE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
-TYPES = ("question", "conclusion", "renvoi")
+TYPES = ("question", "conclusion", "renvoi", "navigateur")
+CONTROLS = ("ancien", "webrtc", "sortie")   # contrôles locaux du navigateur (étape 472), rien n'est envoyé
+TEST_PORTS = (8443, 8444)                 # test guidé https://<adresse>:<port>/health
 SOURCES = {"constat": {"id"}, "toml": {"champ", "commence_par"}, "systeme": {"windows", "linux"},
            "profil": {"groupe", "valeurs"}}
 FORMAT = 2                           # format 2 (étape 471) : « Ta station », conditions `si`, étapes en objets
@@ -108,6 +110,8 @@ def _next(node: dict) -> list[str]:
         return [r["vers"] for r in node["reponses"]]
     if node["type"] == "renvoi":
         return [node["vers"]]
+    if node["type"] == "navigateur":
+        return [node["vers"], *node.get("echecs", {}).values()]
     return list(node.get("voir_aussi", []))
 
 
@@ -185,9 +189,20 @@ def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = Non
                 for k in ("present", "absent", "vrai", "faux", "windows", "linux"):
                     if k in hint and hint[k] not in nodes:
                         errors.append(f"{where} : indice vers {hint[k]!r} inconnu")
+            if "test" in node and (not isinstance(node["test"], dict) or node["test"].get("port") not in TEST_PORTS):
+                errors.append(f"{where} : test {node['test']!r} invalide (port 8443 ou 8444)")
         elif kind == "renvoi":
             if node.get("vers") not in nodes:
                 errors.append(f"{where} : renvoi vers {node.get('vers')!r} inconnu")
+        elif kind == "navigateur":
+            controls = node.get("controles") or []
+            if not controls or not set(controls) <= set(CONTROLS):
+                errors.append(f"{where} : contrôles {controls!r} inconnus")
+            if node.get("vers") not in nodes:
+                errors.append(f"{where} : vers {node.get('vers')!r} inconnu")
+            for control, goal in node.get("echecs", {}).items():
+                if control not in controls or goal not in nodes:
+                    errors.append(f"{where} : échec {control} vers {goal!r} invalide")
         else:
             if not node.get("cause") or not node.get("faire"):
                 errors.append(f"{where} : cause et faire obligatoires")
@@ -227,6 +242,7 @@ def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = Non
         if nodes.get(target, {}).get("type") != "conclusion":
             errors.append(f"raccourci {code} : {target!r} n'est pas une conclusion")
     for item in tree.get("sortie", []):
+        check_si(f"sortie {item.get('titre')!r}", item.get("si"))
         for m in MENU_RE.findall(item.get("texte", "")):
             if m not in menus:
                 errors.append(f"sortie : « menu {m} » inexistant")
@@ -247,7 +263,7 @@ def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = Non
     while changed:
         changed = False
         for ident, node in nodes.items():
-            if ident not in ends and node.get("type") in ("question", "renvoi") and any(n in ends for n in _next(node)):
+            if ident not in ends and node.get("type") in ("question", "renvoi", "navigateur") and any(n in ends for n in _next(node)):
                 ends.add(ident)
                 changed = True
     for ident in nodes:
@@ -284,9 +300,12 @@ def to_json(tree: dict, lang: str = "fr") -> dict:
             nodes[ident] = {"type": kind, "titre": node["titre"], "ou": node.get("ou"),
                             "reponses": [{"texte": r["texte"], "vers": r["vers"], **({"si": r["si"]} if "si" in r else {})}
                                          for r in node["reponses"]],
-                            "indices": node.get("indices", [])}
+                            "indices": node.get("indices", []), **({"test": node["test"]} if "test" in node else {})}
         elif kind == "renvoi":
             nodes[ident] = {"type": kind, "vers": node["vers"]}
+        elif kind == "navigateur":
+            nodes[ident] = {"type": kind, "titre": node["titre"], "controles": node["controles"],
+                            "echecs": node.get("echecs", {}), "vers": node["vers"]}
         else:
             faire = [{"texte": f} if isinstance(f, str) else {"texte": f["texte"], **({"si": f["si"]} if "si" in f else {})}
                      for f in node["faire"]]
@@ -302,7 +321,8 @@ def to_json(tree: dict, lang: str = "fr") -> dict:
     return {"format": FORMAT, "langue": lang, "titre": tree["titre"], "intro": tree["intro"], "depart": tree["depart"],
             "profil": profil,
             "codes": dict(tree.get("raccourcis", {})), "erreurs": f"{PAGES}erreurs/",
-            "sortie": [{"titre": s["titre"], "texte": s["texte"]} for s in tree.get("sortie", [])], "noeuds": nodes}
+            "sortie": [{"titre": s["titre"], "texte": s["texte"], **({"si": s["si"]} if "si" in s else {})}
+                       for s in tree.get("sortie", [])], "noeuds": nodes}
 
 
 def _json_text(data: dict) -> str:
@@ -371,6 +391,18 @@ button.principal{background:var(--accent);border-color:var(--accent);color:#fff}
 button.lien{background:none;border:0;padding:0 .2rem;color:var(--accent);text-decoration:underline;font-weight:500}
 .etape.deduite i{border-color:var(--ok);background:#163626}
 .etape.deduite small{color:var(--ok)}
+.test{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 1rem}
+.test input{font:inherit;flex:1 1 14rem;padding:.55rem .7rem;border:1px solid var(--ligne);border-radius:.5rem;background:var(--fond);color:var(--texte)}
+.bouton-test{font-weight:600;border-radius:.6rem;padding:.55rem .9rem;background:var(--accent);color:#fff;text-decoration:none}
+.bouton-test[aria-disabled=true]{opacity:.45;pointer-events:none}
+.test .aide{flex-basis:100%;margin:0;font-size:.9rem;overflow-wrap:anywhere}
+.controles{list-style:none;margin:.2rem 0 .8rem;padding:0}
+.controles li{padding:.45rem .7rem;border:1px solid var(--ligne);border-radius:.5rem;margin:.4rem 0}
+.controles li::before{margin-right:.4rem}
+.controles li.ok::before{content:"\\2713";color:var(--ok)}
+.controles li.doute::before{content:"!";color:#e0a040;font-weight:700}
+.controles li.echec{border-color:var(--emission)}
+.controles li.echec::before{content:"\\2717";color:var(--emission)}
 @media (max-width:46rem){.grille,.groupes{grid-template-columns:minmax(0,1fr)}.parcours{position:static}}
 @media print{.outils,#code-form,.parcours,.reponses,footer{display:none}.grille{display:block}}
 """
@@ -424,6 +456,7 @@ APP_JS = r"""
   function restart() { path = []; advance(data.depart); }
   function answerText(i) {
     var n = N[path[i].id], next = path[i + 1] && path[i + 1].id;
+    if (n && n.type === "navigateur" && next) return "vérifié sur cet appareil";
     if (!n || n.type !== "question" || !next) return "";
     for (var k = 0; k < n.reponses.length; k++) if (resolve(n.reponses[k].vers) === next) return n.reponses[k].texte;
     var t = N[next]; return t && t.titre ? t.titre : "";
@@ -468,9 +501,25 @@ APP_JS = r"""
       card.appendChild(el("div", "genre", asked <= 1 ? "Pour commencer" : "Question " + (asked - 1)));
       card.appendChild(el("h2", null, n.titre));
       if (n.ou) { var ou = el("p", "ou"); ou.appendChild(el("strong", null, "Où regarder : ")); ou.appendChild(document.createTextNode(n.ou)); card.appendChild(ou); }
+      if (n.test) card.appendChild(testBox(n.test.port));
       var list = el("div", "reponses");
       answers(n).forEach(function (r) { var b = el("button", null, r.texte); b.type = "button"; b.onclick = function () { advance(r.vers); go(); }; list.appendChild(b); });
       card.appendChild(list);
+    } else if (n.type === "navigateur") {
+      card.className = "carte";
+      card.appendChild(el("div", "genre", "Vérification sur cet appareil"));
+      card.appendChild(el("h2", null, n.titre));
+      var res = checks(n.controles), ul = el("ul", "controles"), failed = null;
+      res.forEach(function (r) {
+        var li = el("li", r.etat); li.appendChild(el("strong", null, r.titre + " : ")); li.appendChild(document.createTextNode(r.texte)); ul.appendChild(li);
+        if (r.etat === "echec" && !failed && n.echecs[r.id]) failed = n.echecs[r.id];
+      });
+      card.appendChild(ul);
+      card.appendChild(el("p", "aide", "Rien n'est envoyé : ces vérifications se font dans ton navigateur."));
+      var acts = el("div", "reponses");
+      if (failed) { var f = el("button", null, "Voir la solution"); f.type = "button"; f.onclick = function () { advance(failed); go(); }; acts.appendChild(f); }
+      var c = el("button", null, failed ? "Continuer quand même" : "Continuer"); c.type = "button"; c.onclick = function () { advance(n.vers); go(); }; acts.appendChild(c);
+      card.appendChild(acts);
     } else {
       card.className = "carte conclusion" + (n.securite ? " securite" : "");
       card.appendChild(el("div", "genre", "Cause probable"));
@@ -497,7 +546,7 @@ APP_JS = r"""
         card.appendChild(also);
       }
       var s = el("div", "sortie"); s.appendChild(el("h3", null, "Ça ne marche toujours pas ?"));
-      var so = el("ol"); data.sortie.forEach(function (x) { var li = el("li"); li.appendChild(el("strong", null, x.titre)); li.appendChild(document.createTextNode(" : " + x.texte)); so.appendChild(li); });
+      var so = el("ol"); data.sortie.filter(function (x) { return allowed(x.si); }).forEach(function (x) { var li = el("li"); li.appendChild(el("strong", null, x.titre)); li.appendChild(document.createTextNode(" : " + x.texte)); so.appendChild(li); });
       s.appendChild(so); card.appendChild(s);
     }
     var route = $("route"); route.textContent = "";
@@ -510,6 +559,57 @@ APP_JS = r"""
       route.appendChild(step);
     });
     $("retour").disabled = !path.slice(0, -1).some(function (p) { return !p.ded; });
+  }
+  // ------------------------------------------------------------------ contrôles locaux du navigateur (étape 472)
+  function browser() {
+    var ua = navigator.userAgent, m, rules = [
+      [/Edg\/(\d+)/, "Edge", 110], [/SamsungBrowser\/(\d+)/, "Samsung Internet", 20], [/OPR\/(\d+)/, "Opera", 95],
+      [/Firefox\/(\d+)/, "Firefox", 115], [/Chrome\/(\d+)/, "Chrome", 110], [/Version\/(\d+)[^ ]* .*Safari/, "Safari", 16]];
+    for (var i = 0; i < rules.length; i++) if ((m = rules[i][0].exec(ua))) return { nom: rules[i][1], v: +m[1], min: rules[i][2] };
+    return { nom: "", v: 0, min: 0 };
+  }
+  function checks(controls) {
+    var out = [], b = browser();
+    controls.forEach(function (c) {
+      if (c === "ancien") out.push(!b.nom ? { id: c, etat: "doute", titre: "Navigateur", texte: "non reconnu ; en cas de doute, essayer Chrome ou Edge à jour." }
+        : b.v < b.min ? { id: c, etat: "echec", titre: "Navigateur", texte: b.nom + " " + b.v + ", trop ancien." }
+        : { id: c, etat: "ok", titre: "Navigateur", texte: b.nom + " " + b.v + ", à jour." });
+      if (c === "webrtc") {
+        var ok = typeof RTCPeerConnection === "function" && !!navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function";
+        out.push({ id: c, etat: ok ? "ok" : "echec", titre: "Son en direct et micro", texte: ok ? "disponibles." : "absents de ce navigateur." });
+      }
+      if (c === "sortie") {
+        var sink = typeof HTMLMediaElement !== "undefined" && "setSinkId" in HTMLMediaElement.prototype;
+        out.push({ id: c, etat: sink ? "ok" : "doute", titre: "Choix de la sortie son",
+                   texte: sink ? "possible." : "absent : le son sort sur la sortie par défaut de l'appareil (réglage du système)." });
+      }
+    });
+    return out;
+  }
+  // ------------------------------------------------------------------ test guidé https://<adresse>:<port>/health
+  var ADDR = "trx-depanneur-adresse";
+  function host(raw) {
+    var h = String(raw || "").trim().replace(/^https?:\/\//i, "").split(/[\/?#]/)[0];
+    if (/^\[[0-9a-fA-F:.]+\](:\d+)?$/.test(h)) return h.replace(/\](:\d+)?$/, "]");
+    h = h.split(":")[0];
+    return /^[A-Za-z0-9.-]{1,253}$/.test(h) ? h : "";
+  }
+  function testBox(port) {
+    var box = el("div", "test"), input = el("input"), link = el("a", "bouton-test", "Ouvrir le test");
+    input.id = "adresse-test"; input.placeholder = "Adresse de ta station (sans https://)"; input.autocomplete = "off";
+    input.setAttribute("aria-label", "Adresse de ta station");
+    try { input.value = localStorage.getItem(ADDR) || ""; } catch (e) {}
+    link.target = "_blank"; link.rel = "noopener noreferrer";
+    var hint = el("p", "aide");
+    function update() {
+      var h = host(input.value);
+      if (h) { link.href = "https://" + h + ":" + port + "/health"; link.removeAttribute("aria-disabled"); hint.textContent = "Le test ouvre " + link.href + " dans un nouvel onglet."; }
+      else { link.removeAttribute("href"); link.setAttribute("aria-disabled", "true"); hint.textContent = "Adresse affichée par openRemoteTRX Console (« Application Web : https://… »), sans le port."; }
+      try { localStorage.setItem(ADDR, input.value.trim()); } catch (e) {}
+    }
+    input.oninput = update; update();
+    box.appendChild(input); box.appendChild(link); box.appendChild(hint);
+    return box;
   }
   function fill(text) {
     return text.replace(/\{address\}/g, "(adresse de ta station)").replace(/\{iface\}/g, "(carte Wi-Fi)")

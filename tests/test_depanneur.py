@@ -135,3 +135,18 @@ def test_profile_conditions_and_deductions_are_checked(tree: dict, refs: dict) -
 
 def test_a_shared_old_link_still_works_through_a_redirect(tree: dict) -> None:
     assert tree["noeud"]["m-quoi"] == {"type": "renvoi", "vers": "m-essais"}
+
+
+def test_browser_checks_guided_test_and_conditional_exit_are_checked(tree: dict, refs: dict) -> None:
+    assert tree["noeud"]["cx-test-web"]["test"] == {"port": 8443}
+    assert tree["noeud"]["cx-test-con"]["test"] == {"port": 8444}
+    assert tree["sortie"][0]["si"] == {"cli": ["web", "con"]}      # « essaie avec Chrome ou Edge » avant le reste
+    broken = copy.deepcopy(tree)
+    broken["noeud"]["cx-test-web"]["test"] = {"port": 22}
+    _fails(broken, refs, "port 8443 ou 8444")
+    broken = copy.deepcopy(tree)
+    broken["noeud"]["nav-son"]["controles"] = ["camera"]
+    _fails(broken, refs, "contrôles")
+    broken = copy.deepcopy(tree)
+    broken["noeud"]["nav-son"]["echecs"] = {"webrtc": "nulle-part"}
+    _fails(broken, refs, "échec webrtc")
