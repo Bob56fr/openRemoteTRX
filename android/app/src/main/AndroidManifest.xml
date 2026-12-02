@@ -19,6 +19,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Widget simple du bureau (étape 476) : boutons Connecter / Ouvrir / Dépanneur, aucun état, aucune émission -->
+        <receiver
+            android:name=".StationsWidget"
+            android:exported="false"
+            android:label="openRemoteTRX">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/stations_widget_info" />
+        </receiver>
         <!-- Partage du fichier de test SELCALL (WhatsApp, Signal…) : le cache « selcall/ » seulement, lecture accordée au partage -->
         <provider
             android:name="androidx.core.content.FileProvider"

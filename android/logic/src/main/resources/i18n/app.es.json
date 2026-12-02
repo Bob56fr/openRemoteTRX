@@ -627,5 +627,9 @@
   "wolviews.checking_more": "Comprobando los equipos de la red… un momento más",
   "wolviews.state_checking": "comprobando…",
   "wolviews.sending": "Enviando…",
-  "wolviews.sent": "Enviado ✓"
+  "wolviews.sent": "Enviado ✓",
+  "launchers.connect": "Conectar a {name}",
+  "launchers.open": "Abrir openRemoteTRX",
+  "launchers.troubleshooter": "Asistente de averías (en caso de fallo)",
+  "launchers.troubleshooter_short": "Averías"
 }

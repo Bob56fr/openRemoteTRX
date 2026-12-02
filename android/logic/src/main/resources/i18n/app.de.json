@@ -627,5 +627,9 @@
   "wolviews.checking_more": "Netzwerkgeräte werden geprüft… noch einen Moment",
   "wolviews.state_checking": "wird geprüft…",
   "wolviews.sending": "Senden…",
-  "wolviews.sent": "Gesendet ✓"
+  "wolviews.sent": "Gesendet ✓",
+  "launchers.connect": "Mit {name} verbinden",
+  "launchers.open": "openRemoteTRX öffnen",
+  "launchers.troubleshooter": "Fehlersuche (bei einer Störung)",
+  "launchers.troubleshooter_short": "Fehlersuche"
 }

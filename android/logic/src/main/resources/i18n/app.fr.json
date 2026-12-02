@@ -627,5 +627,9 @@
   "wolviews.checking_more": "Vérification des équipements du réseau… encore un instant",
   "wolviews.state_checking": "vérification…",
   "wolviews.sending": "Envoi…",
-  "wolviews.sent": "Envoyé ✓"
+  "wolviews.sent": "Envoyé ✓",
+  "launchers.connect": "Connecter à {name}",
+  "launchers.open": "Ouvrir openRemoteTRX",
+  "launchers.troubleshooter": "Dépanneur (en cas de panne)",
+  "launchers.troubleshooter_short": "Dépanneur"
 }

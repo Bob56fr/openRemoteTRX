@@ -19,7 +19,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import android.content.Intent
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -81,6 +84,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         volumeControlStream = AudioManager.STREAM_MUSIC          // touches de volume = volume de la réception
         val store = AccountStore(this)
+        handleLaunch(intent)
+        Launchers.refresh(this)
         setContent {
             MaterialTheme(
                 colorScheme = Page.scheme,                         // couleurs de la page web (thème par défaut)
@@ -104,7 +109,40 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         if (isChangingConfigurations) return
         RigHub.leaving(getSharedPreferences("ui", MODE_PRIVATE).getBoolean("keep_tx_background", false))
+        Launchers.refresh(this)                                   // raccourcis et widget : stations, dernière utilisée
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleLaunch(intent)
+    }
+
+    /**
+     * Ouverture par un raccourci de l'icône ou par le widget (étape 476). « Connecter à … » choisit cette station sur
+     * l'écran de connexion et se connecte seul si son mot de passe est mémorisé ; RIEN si une connexion est déjà
+     * ouverte (jamais de déconnexion par un raccourci). Une connexion ne fait jamais émettre. « Dépanneur » ouvre la
+     * page du dépanneur dans le navigateur. Les extras sont retirés : une rotation ne rejoue rien.
+     */
+    private fun handleLaunch(intent: Intent?) {
+        if (intent == null) return
+        val id = intent.getStringExtra(Launchers.EXTRA_STATION)
+        val open = intent.getStringExtra(Launchers.EXTRA_OPEN)
+        intent.removeExtra(Launchers.EXTRA_STATION)
+        intent.removeExtra(Launchers.EXTRA_OPEN)
+        if (open == Launchers.OPEN_TROUBLESHOOTER) Launchers.openTroubleshooter(this)
+        if (id != null && RigHub.ui.value.rig.status == LinkStatus.DISCONNECTED) {
+            val store = AccountStore(this)
+            if (store.list().any { it.id == id }) {
+                store.lastId = id
+                launchKey++                                       // écran de connexion refait sur cette station
+                autoConnect = id
+            }
+        }
+    }
+
+    private var launchKey by mutableIntStateOf(0)
+    private var autoConnect by mutableStateOf<String?>(null)
 
     /**
      * Image d'accueil à l'ouverture de l'application (comme la page web : `splash.webp`, 2 s, un toucher la passe) ;
@@ -135,20 +173,31 @@ class MainActivity : ComponentActivity() {
         val ui by RigHub.ui.collectAsStateWithLifecycle()
         // Autorisations demandées à la connexion : micro (sinon réception seule), notifications (Android 13+).
         val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { pending?.invoke() }
+        val connectTo: (com.rfdiy.openremotetrx.core.StationAccount, String) -> Unit = { account, password ->
+            val connect = {
+                pending = null
+                RigHub.connect(this, account, password, useMic = granted(Manifest.permission.RECORD_AUDIO))
+            }
+            val missing = buildList {
+                if (!granted(Manifest.permission.RECORD_AUDIO)) add(Manifest.permission.RECORD_AUDIO)
+                if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            if (missing.isEmpty()) connect() else {
+                pending = connect
+                ask.launch(missing.toTypedArray())
+            }
+        }
+        // Raccourci « Connecter à … » : connexion seule si le mot de passe de cette station est mémorisé
+        LaunchedEffect(autoConnect) {
+            val id = autoConnect ?: return@LaunchedEffect
+            autoConnect = null
+            val account = store.list().firstOrNull { it.id == id } ?: return@LaunchedEffect
+            val password = store.password(account)
+            if (password != null && RigHub.ui.value.rig.status == LinkStatus.DISCONNECTED) connectTo(account, password)
+        }
         if (ui.rig.status == LinkStatus.DISCONNECTED) {
-            StationScreen(store, ui, modifier, typedPassword, { typedPassword = it }) { account, password ->
-                val connect = {
-                    pending = null
-                    RigHub.connect(this, account, password, useMic = granted(Manifest.permission.RECORD_AUDIO))
-                }
-                val missing = buildList {
-                    if (!granted(Manifest.permission.RECORD_AUDIO)) add(Manifest.permission.RECORD_AUDIO)
-                    if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) add(Manifest.permission.POST_NOTIFICATIONS)
-                }
-                if (missing.isEmpty()) connect() else {
-                    pending = connect
-                    ask.launch(missing.toTypedArray())
-                }
+            key(launchKey) {
+                StationScreen(store, ui, modifier, typedPassword, { typedPassword = it }, connectTo)
             }
         } else {
             RigScreen(ui, modifier, onDisconnect = { RigHub.disconnect(this) })
