@@ -20,6 +20,8 @@ data class ScanView(
     /** Dernière fin (« Scan arrêté : … »), montrée sous le bandeau après l'arrêt ; vide = rien. */
     val ended: String,
     val canSkip: Boolean,
+    /** Scan guidé : une station est présentée son ouvert ; « Rester » l'arrête sur cette station. */
+    val presenting: Boolean = false,
 )
 
 /** Choix de l'opérateur pour lancer un scan (fenêtre « Scan de fréquences »), gardés dans le téléphone. */
@@ -33,10 +35,16 @@ data class ScanChoice(
     val silence: Boolean = true,
     /** Guidé par le waterfall du poste (toute la bande seulement, si la station l'annonce). */
     val spectrum: Boolean = true,
+    /** Scan guidé : acquisition large du waterfall (10 à 60 s) et présentation de chaque station (5 à 60 s). */
+    val acquireS: Int = 20,
+    val presentS: Int = 10,
 )
 
 object Scan {
-    val PHASES = setOf("preparing", "searching", "identifying", "listening", "pause", "watching", "stopped")
+    val PHASES = setOf("preparing", "searching", "acquiring", "identifying", "listening", "pause", "watching", "stopped")
+    val ACQUIRES = listOf(10, 20, 30, 60)
+    val PRESENTS = listOf(5, 10, 20, 30, 60)
+    private val MUTED = setOf("searching", "acquiring", "identifying")      // son ouvert seulement sur une station
     private val SIGNAL_MODES = setOf("AM", "FM", "LSB", "USB")
     val REASONS = setOf("user", "stop", "ptt", "qsy", "owner_left", "local", "rig", "cut", "tx", "found", "error",
                         "station_stop")
@@ -68,10 +76,14 @@ object Scan {
         }
         val owner = msg.owner
         val signal = msg.signalMode?.takeIf { it in SIGNAL_MODES && phase in setOf("listening", "pause") }   // i18n-ok
+        val left = msg.presentLeft?.takeIf { phase == "listening" && msg.spectrum }?.let { " · $it s" }.orEmpty()
         val guided = when {
-            signal != null -> " · $signal"
-            msg.spectrum -> " · " + Tr.t("scan.guided", "n" to (msg.candidates ?: 0).toString())
-            else -> ""
+            signal != null -> " · $signal$left"
+            phase == "acquiring" -> " · " + Tr.t("scan.acquiring", "s" to (msg.acquiredS ?: 0).toString(),
+                                                   "t" to (msg.acquireS ?: 0).toString()) +
+                ((msg.windows ?: 1).takeIf { it > 1 }?.let { " (${(msg.windowIndex ?: 0) + 1}/$it)" }.orEmpty())
+            msg.spectrum -> " · " + Tr.t("scan.guided", "n" to (msg.candidates ?: 0).toString()) + left
+            else -> left
         }
         val banner = (if (mine || owner == null)
             Tr.t("scan.banner", "range" to range, "freq" to freq, "phase" to Tr.t("scan.phase_$phase"))
@@ -81,8 +93,9 @@ object Scan {
         }.orEmpty()
         return ScanView(
             active = true, mine = mine, phase = phase, banner = banner,
-            mute = silence && phase == "searching", sideband = sideband, ended = "",
-            canSkip = phase == "listening" || phase == "pause",
+            mute = silence && phase in MUTED, sideband = sideband, ended = "",
+            canSkip = phase == "listening" || phase == "pause" || phase == "identifying",
+            presenting = msg.spectrum && phase == "listening",
         )
     }
 }

@@ -70,8 +70,9 @@ class SweepWindow:
         self.last_at = at
         return True
 
-    def stations(self, mode: str | None, step_hz: int = ROUND_HZ, channels: bool = False) -> list[Station]:
-        return find_stations(list(self.sweeps), self.low_hz, self.high_hz, mode, step_hz, channels)
+    def stations(self, mode: str | None, step_hz: int = ROUND_HZ, channels: bool = False,
+                 occupancy: float = OCCUPANCY) -> list[Station]:
+        return find_stations(list(self.sweeps), self.low_hz, self.high_hz, mode, step_hz, channels, occupancy)
 
     def clear(self) -> None:
         self.sweeps.clear()
@@ -86,7 +87,7 @@ class SweepWindow:
 
 
 def find_stations(sweeps: list[list[int]], low_hz: int, high_hz: int, mode: str | None,
-                  step_hz: int = ROUND_HZ, channels: bool = False) -> list[Station]:
+                  step_hz: int = ROUND_HZ, channels: bool = False, occupancy: float = OCCUPANCY) -> list[Station]:
     """Stations repérées (triées par fréquence) dans des balayages de même longueur couvrant [low_hz, high_hz] ;
     fréquence d'écoute arrondie au pas `step_hz` (centre du groupe si `channels`, sinon bord selon la BLU)."""
     if len(sweeps) < MIN_SWEEPS or high_hz <= low_hz:
@@ -107,7 +108,7 @@ def find_stations(sweeps: list[list[int]], low_hz: int, high_hz: int, mode: str 
     groups: list[tuple[int, int]] = []
     start = None
     for i in range(n + 1):
-        busy = i < n and hot[i][0] >= OCCUPANCY
+        busy = i < n and hot[i][0] >= occupancy
         if busy and start is None:
             start = i
         elif not busy and start is not None:

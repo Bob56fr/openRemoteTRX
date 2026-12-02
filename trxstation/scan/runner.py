@@ -44,16 +44,20 @@ HOLD_WINDOW_S = 1.0
 DEFAULT_LEVEL_DB = -24            # seuil du S-mètre (≈ S5) quand le poste ne donne pas son squelch
 RETRY_S = 10.0
 SCOPE_CENTER, SCOPE_FIXED = 1, 2                  # SPECTRUM_MODE de Hamlib
-SPECTRUM_STALE_S = 5.0                           # plus de balayage depuis : retour au scan avec un pas
-WATCH_S = 1.0                                    # bande silencieuse : nouvelle lecture du waterfall
 ZOOM_S = 2.0                                     # zoom sur une station : temps pour reconnaître son mode
 ZOOM_SWEEPS = 15                                 # ... ou ce nombre de balayages, si le poste les envoie vite
-PRESENCE_WINDOW_S = 1.5                          # station encore là : énergie vue dans les derniers balayages
 HOLD_PERIOD_S = 0.2
 REF_TARGET, REF_LOW, REF_HIGH = 30, 18, 45      # plancher du bruit visé dans l'échelle du poste (0 à 160)
 REF_STEP_DB_PER_UNIT = 0.5                       # approximation de l'échelle : réglage par petites touches, relu
 REF_TRIES = 4
 SIGNAL_MODES = ("AM", "FM", "LSB", "USB")
+# Cycle du scan guidé (décisions de l'utilisateur du 2026-12-02, lot SC3e) : acquisition large, raies, zoom et
+# présentation de chaque station son ouvert, puis nouvelle acquisition
+DEFAULT_ACQUIRE_S, MIN_ACQUIRE_S, MAX_ACQUIRE_S = 20, 10, 60
+DEFAULT_PRESENT_S, MIN_PRESENT_S, MAX_PRESENT_S = 10, 5, 60
+ACQUIRE_SWEEPS = 600                             # balayages gardés pendant une acquisition (3 à 10 par seconde)
+ACQUIRE_OCCUPANCY = 0.1                          # sur 20 s, une voix ne parle qu'une partie du temps
+NO_SWEEP_S = 5.0                                 # aucun balayage en mode fixe depuis le début de l'acquisition : arrêt
 RESUMES = ("resume", "stop")
 SOURCES = ("memories", "range")
 REASONS_TEXT = {"stop": "STOP", "ptt": "PTT appuyé", "owner_left": "connexion perdue", "local": "action sur le poste",
@@ -223,8 +227,14 @@ class ScanRunner:
             self._publish(type="scan", active=True, owner=client_id, phase="preparing", index=None, hz=None,
                           reason=None, differences=[], name=None, **info)
             window = detectmod.SweepWindow(rng.low_hz, rng.high_hz) if use_spectrum else None
+            acquire = min(MAX_ACQUIRE_S, max(MIN_ACQUIRE_S, int(params.get("acquire_s") or DEFAULT_ACQUIRE_S)))
+            present = min(MAX_PRESENT_S, max(MIN_PRESENT_S, int(params.get("present_s") or DEFAULT_PRESENT_S)))
             self._guide = {"step": info["step_hz"] or planmod.default_step(rng), "channels": planmod.channelized(rng),
-                           "usual": planmod.usual_mode(rng, freq)}
+                           "usual": planmod.usual_mode(rng, freq), "acquire_s": acquire, "present_s": present,
+                           "windows": planmod.sub_windows(rng)}
+            if use_spectrum:
+                self._publish(acquire_s=acquire, present_s=present)
+                info.update(acquire_s=acquire, present_s=present, windows=len(self._guide["windows"]))
             self.task = asyncio.get_running_loop().create_task(
                 self._run(client_id, channels, mode, dwell, hang, resume, window, freq))
             emit_event(codes.ORT_5601, logger=log, client=client_id, plage=rng.name, canaux=len(channels),
@@ -409,11 +419,6 @@ class ScanRunner:
                                                           "scan avec un pas")
         return settle, ok
 
-    async def _idle(self, seconds: float, epoch: int) -> None:
-        start = self.clock()
-        while self.clock() - start < seconds and self._why_stop(epoch, None) is None:
-            await self.sleep(READ_PERIOD_S)
-
     async def _visit(self, ch: dict, index, epoch: int, settle: float, dwell: float, hang: float,
                      resume: str, state: dict) -> str | None:
         """Un canal : QSY, retombée, écoute. « found » = rester sur le signal, « again » = raison d'arrêt à relire."""
@@ -439,6 +444,51 @@ class ScanRunner:
                 return "found"
         return None
 
+    async def _guided_cycle(self, epoch: int, state: dict, resume: str) -> str | None:
+        """Un cycle (décisions de l'utilisateur du 2026-12-02) : pour chaque fenêtre de la plage, acquisition LARGE du
+        waterfall (son coupé), raies repérées, puis chaque station zoomée, reconnue et présentée son ouvert ; « found »
+        (rester), « again » (arrêt à relire), « scan_spectrum » (waterfall muet), None (cycle fini : on recommence)."""
+        guide = getattr(self, "_guide", {})
+        windows = guide.get("windows") or [(self._window.low_hz, self._window.high_hz)]
+        acquire = guide.get("acquire_s", DEFAULT_ACQUIRE_S)
+        for w_index, (low, high) in enumerate(windows):
+            if self._why_stop(epoch, None) is not None:
+                return "again"
+            window = detectmod.SweepWindow(low, high, maxlen=ACQUIRE_SWEEPS)
+            self._window = window
+            await self.ctrl.set_scope_level("SPECTRUM_EDGE_LOW", low)
+            await self.ctrl.set_scope_level("SPECTRUM_EDGE_HIGH", high)
+            await self.ctrl.set_scope_level("SPECTRUM_MODE", SCOPE_FIXED)
+            if not getattr(self, "_ref_tuned", False):
+                self._ref_tuned = True
+                await self._tune_ref(window, epoch)
+                window.clear()
+            start, shown = self.clock(), -1
+            while self.clock() - start < acquire:          # acquisition : aucun QSY, son coupé côté client
+                if self._why_stop(epoch, None) is not None:
+                    return "again"
+                if window.last_at is None and self.clock() - start >= NO_SWEEP_S:
+                    emit_event(codes.ORT_5603, logger=log, ecarts=(
+                        f"waterfall du poste inutilisable pour le scan guidé ({window.received} balayages reçus"
+                        + (f", dernier refusé : {window.refused}" if window.refused else "") + ") : scan arrêté"))
+                    return "scan_spectrum"
+                done = int(self.clock() - start)
+                if done != shown:
+                    shown = done
+                    self._publish(phase="acquiring", acquired_s=done, window_index=w_index, windows=len(windows),
+                                  hz=None, index=None, signal_mode=None)
+                await self.sleep(0.25)
+            stations = window.stations(guide.get("usual") or state["mode"], guide.get("step", 100),
+                                       guide.get("channels", False), ACQUIRE_OCCUPANCY)
+            order = detectmod.visit_order(stations, state["hz"])
+            self._publish(candidates=len(order))
+            self._window = None                              # les balayages du zoom ne remplissent plus la fenêtre
+            for n, hz in enumerate(order):
+                outcome = await self._visit_guided(hz, n, epoch, 0.0, resume, state)
+                if outcome is not None:
+                    return outcome
+        return None
+
     async def _visit_guided(self, hz: int, index, epoch: int, hang: float, resume: str, state: dict) -> str | None:
         """Scan guidé (lot SC3b) : QSY, zoom sur la station, mode reconnu d'après la forme du signal, puis maintien et
         reprise jugés sur le WATERFALL SEUL (plus de squelch). « found » = rester ; « again » = arrêt à relire ; None =
@@ -453,7 +503,7 @@ class ScanRunner:
             await self.ctrl.set_scope_level("SPECTRUM_SPAN", detectmod.ZOOM_SPAN_HZ)
             await self.ctrl.set_scope_level("SPECTRUM_MODE", SCOPE_CENTER)
             start = self.clock()
-            while self.clock() - start < ZOOM_S and len(zoom.sweeps) < ZOOM_SWEEPS:
+            while self.clock() - start < ZOOM_S and len(zoom.sweeps) < ZOOM_SWEEPS:    # son coupé : analyse
                 if self._why_stop(epoch, None) is not None:
                     return "again"
                 if self._skip:
@@ -461,30 +511,31 @@ class ScanRunner:
                     return None
                 await self.sleep(READ_PERIOD_S)
             kind = zoom.classify(guide.get("channels", False))
+            if len(zoom.sweeps) < detectmod.ZOOM_MIN_SWEEPS:
+                return None                                 # trop peu vu : station suivante
             if kind == "narrow" or (kind is None and not zoom.present(start)):
                 return None                                 # CW, numérique étroit, ou station déjà partie
             target = kind if kind in SIGNAL_MODES else (guide.get("usual") or state["mode"])
             if target != state["mode"]:
                 await self.ctrl.set_mode(target, 0)
                 state["mode"] = target
-            self._publish(phase="listening", signal_mode=kind)
-            last = self.clock()
-            while True:
+            if resume == "stop":
+                self._publish(phase="listening", signal_mode=kind)
+                return "found"                              # « rester sur la première station »
+            present = guide.get("present_s", DEFAULT_PRESENT_S)
+            self._publish(phase="listening", signal_mode=kind, present_left=present)
+            start = self.clock()
+            while self.clock() - start < present:           # présentée son ouvert ; Rester = scan_stop, Passer = suivante
                 if self._why_stop(epoch, None) is not None:
                     return "again"
                 if self._skip:
                     self._skip = False
                     return None
-                if zoom.present(self.clock() - PRESENCE_WINDOW_S, wide=target == "FM"):
-                    if self._state.get("phase") != "listening":
-                        self._publish(phase="listening")
-                    last = self.clock()
-                elif self.clock() - last >= hang:
-                    break
-                elif self._state.get("phase") != "pause":
-                    self._publish(phase="pause")
+                left = max(0, int(round(present - (self.clock() - start))))
+                if left != self._state.get("present_left"):
+                    self._publish(present_left=left)
                 await self.sleep(HOLD_PERIOD_S)
-            return "found" if resume == "stop" else None
+            return None
         finally:
             self._zoom = None
 
@@ -498,6 +549,7 @@ class ScanRunner:
                 return
             if guided:
                 self._window = window
+                self._ref_tuned = True
 
                 def listener(sw):
                     if self._window is not None:
@@ -520,34 +572,17 @@ class ScanRunner:
                     reason = why
                     break
                 if window is not None:
-                    fresh = window.last_at is not None and self.clock() - window.last_at < SPECTRUM_STALE_S
-                    if not fresh and self.clock() - started >= SPECTRUM_STALE_S:
-                        emit_event(codes.ORT_5603, logger=log, ecarts=(
-                            f"waterfall du poste inutilisable pour le scan guidé ({window.received} balayages reçus"
-                            + (f", dernier refusé : {window.refused}" if window.refused else "") + ") : scan arrêté"))
+                    outcome = await self._guided_cycle(epoch, state, resume)
+                    if outcome == "scan_spectrum":
                         reason = "scan_spectrum"
                         break
-                    guide = getattr(self, "_guide", {})
-                    stations = (window.stations(guide.get("usual") or state["mode"], guide.get("step", 100),
-                                                guide.get("channels", False)) if fresh else [])
-                    batch = [{"hz": hz} for hz in detectmod.visit_order(stations, state["hz"])]
-                    self._publish(candidates=len(batch))
-                    if not batch:
-                        self._publish(phase="watching", hz=None, index=None)
-                        await self._idle(WATCH_S, epoch)    # bande silencieuse : aucun QSY, aucun relais
-                        continue
-                    outcome = None
-                    for n, ch in enumerate(batch):
-                        outcome = await self._visit_guided(ch["hz"], n, epoch, hang, resume, state)
-                        if outcome is not None:
-                            break
-                        await self.ctrl.set_scope_level("SPECTRUM_MODE", SCOPE_FIXED)   # retour au repérage large
-                        window.clear()
-                        started = self.clock()              # délai du « waterfall muet » reparti de zéro
-                else:
-                    outcome = await self._visit(channels[index], index, epoch, settle, dwell, hang, resume, state)
-                    if outcome is None:
-                        index = (index + 1) % len(channels)
+                    if outcome == "found":
+                        reason = "found"
+                        break
+                    continue
+                outcome = await self._visit(channels[index], index, epoch, settle, dwell, hang, resume, state)
+                if outcome is None:
+                    index = (index + 1) % len(channels)
                 if outcome == "found":
                     reason = "found"
                     break

@@ -470,7 +470,7 @@ def parse_command(raw: str | bytes) -> Command:
         params["ids"] = list(ids)
     elif name == "scan_start":
         extra = set(data) - {"cmd", "id", "source", "favorites_only", "step_hz", "dwell_ms", "hang_s", "resume",
-                             "spectrum"}
+                             "spectrum", "acquire_s", "present_s"}
         source = data.get("source", "memories")
         if extra or source not in ("memories", "range"):
             raise ProtocolError("invalid_params", "source : memories ou range ; champs : favorites_only, step_hz, "
@@ -496,6 +496,10 @@ def parse_command(raw: str | bytes) -> Command:
         if not isinstance(spectrum, bool):
             raise ProtocolError("invalid_params", "spectrum doit valoir true ou false (scan guidé par le waterfall)")
         params["spectrum"] = spectrum
+        if data.get("acquire_s") is not None:              # scan guidé : acquisition large du waterfall
+            params["acquire_s"] = _int(data.get("acquire_s"), "acquire_s", 10, 60)
+        if data.get("present_s") is not None:              # scan guidé : présentation de chaque station, son ouvert
+            params["present_s"] = _int(data.get("present_s"), "present_s", 5, 60)
     elif name in ("scan_stop", "scan_skip", "scan_return"):
         if set(data) - {"cmd", "id"}:
             raise ProtocolError("invalid_params", f"{name} ne prend aucun paramètre")

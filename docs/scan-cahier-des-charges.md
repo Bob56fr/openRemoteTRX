@@ -302,3 +302,16 @@ Correctif SC3d (étape 453, station 0.338.0) : centre accepté à ± 5 kHz, déc
 porteuse placée sur le cadran dans `classify` / `signal_present` ; délai du « waterfall muet » reparti à chaque retour au
 mode fixe.
 
+## 19. Cycle du scan guidé, lot SC3e (proposition et décisions de l'utilisateur du 2026-12-02, étape 454)
+
+1. ACQUISITION LARGE du waterfall pendant 20 s (réglable de 10 à 60 s), son coupé, aucun QSY : la plage est découpée
+   en fenêtres de 500 kHz au plus (~1 kHz par point ; CB : 2 fenêtres, 40 m : une seule) ; sur 20 s (~70 balayages à
+   3,4 par seconde, relevé sur l'IC-7300MK2) une raie occupée 10 % du temps suffit.
+2. Chaque raie : ZOOM étroit (son coupé) : station encore là, mode reconnu ; CW, numérique étroit ou plus rien =
+   station suivante sans ouvrir le son.
+3. Station validée : poste calé et mis dans son mode, SON OUVERT, présentée pendant 10 s (réglable de 5 à 60 s) ;
+   « Rester » (= arrêt du scan sur place), PTT, QSY ou mode changé = arrêt sur place ; « Passer » = suivante ; sans
+   action, suivante à la fin du temps.
+4. Liste épuisée : nouvelle acquisition large, en boucle. « Rester sur la première station » (resume = stop) : arrêt
+   sur la première station validée.
+

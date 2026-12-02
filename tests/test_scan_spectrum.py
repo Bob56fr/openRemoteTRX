@@ -15,6 +15,20 @@ from trxstation.scan import detect, plan
 from trxstation.scan.runner import FILE_NAME, SCOPE_CENTER, SCOPE_FIXED, ScanRunner
 from trxstation.setup_wizard import dummy_config
 
+import pytest
+
+import trxstation.scan.runner as runner_mod
+
+
+@pytest.fixture(autouse=True)
+def _short_cycle(monkeypatch):
+    """Cycle du scan guidé raccourci pour les tests : acquisition et présentation d'une seconde."""
+    monkeypatch.setattr(runner_mod, "MIN_ACQUIRE_S", 1)
+    monkeypatch.setattr(runner_mod, "MIN_PRESENT_S", 1)
+
+
+FAST = {"acquire_s": 1, "present_s": 1}
+
 LOW, HIGH, POINTS = 7_000_000, 7_200_000, 475
 HZ_PER_POINT = (HIGH - LOW) / (POINTS - 1)
 
@@ -147,14 +161,14 @@ def test_guided_scan_visits_only_the_stations_of_the_waterfall_then_restores_the
             runner, messages = make(ctrl, tmp_path, spectrum)
             feeder = asyncio.create_task(spectrum.feed(fake, voices=(7_123_000, 7_160_500)))
             info = await runner.start("phone", {"source": "range", "step_hz": 1000, "dwell_ms": 100,
-                                                "spectrum": True})
+                                                "spectrum": True, **FAST})
             assert info["spectrum"] is True
             await until(lambda: fake.levels["SPECTRUM_MODE"] == SCOPE_FIXED, 3)
             assert (fake.levels["SPECTRUM_EDGE_LOW"], fake.levels["SPECTRUM_EDGE_HIGH"]) == (LOW, HIGH)
             origin = json.loads((tmp_path / FILE_NAME).read_text(encoding="utf-8"))
             assert origin["scope_mode"] == SCOPE_CENTER and origin["edge_high"] == 7_050_000
             visited = set()
-            for _ in range(80):
+            for _ in range(250):
                 visited.add(fake.freq)
                 await asyncio.sleep(0.03)
             await runner.stop("user")
@@ -175,8 +189,8 @@ def test_silent_band_no_qsy_at_all(tmp_path):
             spectrum = FakeSpectrum()
             runner, messages = make(ctrl, tmp_path, spectrum)
             feeder = asyncio.create_task(spectrum.feed(fake))
-            await runner.start("phone", {"source": "range", "spectrum": True, "dwell_ms": 100})
-            await until(lambda: any(m.get("phase") == "watching" for m in messages), 5)
+            await runner.start("phone", {"source": "range", "spectrum": True, "dwell_ms": 100, **FAST})
+            await until(lambda: any(m.get("phase") == "acquiring" for m in messages), 5)
             await asyncio.sleep(1.0)
             assert fake.freq == 7_100_000                                  # aucun QSY, aucun relais
             await runner.stop("user")
@@ -189,13 +203,12 @@ def test_silent_spectrum_stops_the_guided_scan_with_its_reason(tmp_path):
         prepare(fake)
         async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
             runner, messages = make(ctrl, tmp_path, FakeSpectrum())          # aucun balayage ne vient
-            runner_mod = __import__("trxstation.scan.runner", fromlist=["x"])
-            old, runner_mod.SPECTRUM_STALE_S = runner_mod.SPECTRUM_STALE_S, 0.5
+            old, runner_mod.NO_SWEEP_S = runner_mod.NO_SWEEP_S, 0.5
             try:
-                await runner.start("phone", {"source": "range", "spectrum": True, "dwell_ms": 100})
+                await runner.start("phone", {"source": "range", "spectrum": True, "dwell_ms": 100, **FAST})
                 await until(lambda: not runner.busy, 8)
             finally:
-                runner_mod.SPECTRUM_STALE_S = old
+                runner_mod.NO_SWEEP_S = old
             assert messages[-1]["reason"] == "scan_spectrum"                # arrêt expliqué, jamais à l'aveugle
             assert fake.freq == 7_100_000                                    # aucun balayage avec un pas
             assert fake.levels["SPECTRUM_MODE"] == SCOPE_CENTER
@@ -210,7 +223,7 @@ def test_ref_is_tuned_to_put_the_noise_low_then_restored(tmp_path):
             spectrum = FakeSpectrum()
             runner, messages = make(ctrl, tmp_path, spectrum)
             feeder = asyncio.create_task(spectrum.feed(fake, voices=(7_123_000,)))
-            await runner.start("phone", {"source": "range", "spectrum": True, "dwell_ms": 100})
+            await runner.start("phone", {"source": "range", "spectrum": True, "dwell_ms": 100, **FAST})
             await until(lambda: fake.levels["SPECTRUM_REF"] < 20.0, 8)
             await until(lambda: any(m.get("candidates") for m in messages), 8)
             tuned = fake.levels["SPECTRUM_REF"]
@@ -320,14 +333,11 @@ def test_guided_scan_zooms_sets_the_recognised_mode_and_holds_on_the_waterfall(t
             spectrum = FakeSpectrum()
             runner, messages = make(ctrl, tmp_path, spectrum)
             feeder = asyncio.create_task(spectrum.feed(fake, voices=(7_123_000,), kind="AM"))
-            await runner.start("phone", {"source": "range", "spectrum": True, "hang_s": 0.5, "resume": "stop"})
-            await until(lambda: any(m.get("signal_mode") == "AM" for m in messages), 8)
+            await runner.start("phone", {"source": "range", "spectrum": True, "resume": "stop", **FAST})
+            await until(lambda: not runner.busy, 12)                        # « rester sur la première station »
+            feeder.cancel()
+            assert any(m.get("signal_mode") == "AM" for m in messages)
             assert fake.mode == "AM" and fake.freq == 7_123_000            # mode reconnu réglé sur le poste
-            assert fake.levels["SPECTRUM_SPAN"] == detect.ZOOM_SPAN_HZ and fake.levels["SPECTRUM_MODE"] == SCOPE_CENTER
-            feeder.cancel()                                                  # la station se tait : plus de balayage
-            spectrum2 = asyncio.create_task(spectrum.feed(fake, voices=()))
-            await until(lambda: not runner.busy, 8)                         # attente finie : arrêt « rester »
-            spectrum2.cancel()
             assert messages[-1]["reason"] == "found"
             assert any(m.get("phase") == "identifying" for m in messages)
     run(scenario)
@@ -340,8 +350,8 @@ def test_cw_seen_in_the_zoom_is_skipped(tmp_path):
             spectrum = FakeSpectrum()
             runner, messages = make(ctrl, tmp_path, spectrum)
             feeder = asyncio.create_task(spectrum.feed(fake, voices=(7_123_000,), kind="CW"))
-            await runner.start("phone", {"source": "range", "spectrum": True, "resume": "stop"})
-            await until(lambda: sum(m.get("phase") == "identifying" for m in messages) >= 2, 10)
+            await runner.start("phone", {"source": "range", "spectrum": True, "resume": "stop", **FAST})
+            await until(lambda: sum(m.get("phase") == "identifying" for m in messages) >= 2, 15)
             assert not any(m.get("phase") == "listening" for m in messages)   # jamais d'arrêt sur la CW
             await runner.stop("user")
             feeder.cancel()
@@ -358,3 +368,31 @@ def test_zoom_centred_on_the_filter_middle_like_the_icom():
         assert z.offset_hz == -1500 and z.classify(channels=True) == kind, kind
     far = detect.ZoomWindow(27_430_000)
     assert not far.add(0, 27_440_000, zoom_sweep(r, "LSB"), 0.0)          # autre station : refusé
+
+
+def test_cycle_acquires_then_presents_each_station_for_the_chosen_time(tmp_path):
+    async def scenario(fake):
+        prepare(fake)
+        async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
+            spectrum = FakeSpectrum()
+            runner, messages = make(ctrl, tmp_path, spectrum)
+            feeder = asyncio.create_task(spectrum.feed(fake, voices=(7_123_000, 7_160_500)))
+            info = await runner.start("phone", {"source": "range", "spectrum": True, **FAST})
+            assert info["acquire_s"] == 1 and info["present_s"] == 1 and info["windows"] == 1
+            await until(lambda: sum(m.get("phase") == "listening" for m in messages) >= 2, 15)
+            phases = [m.get("phase") for m in messages]
+            assert phases.index("acquiring") < phases.index("identifying") < phases.index("listening")
+            await until(lambda: phases.count("acquiring") > 0 and
+                        [m.get("phase") for m in messages][-1] in ("acquiring", "identifying", "listening"), 5)
+            await runner.stop("user")
+            feeder.cancel()
+            assert messages[-1]["reason"] == "user"
+    run(scenario)
+
+
+def test_cb_is_acquired_in_two_windows_of_at_most_500_khz():
+    rng = plan.scan_range(27_400_000, plan.spec_for(3094))
+    windows = plan.sub_windows(rng)
+    assert len(windows) == 2 and windows[0][0] == rng.low_hz and windows[-1][1] == rng.high_hz
+    assert all(b - a <= plan.MAX_WINDOW_HZ for a, b in windows)
+    assert len(plan.sub_windows(plan.scan_range(7_100_000, plan.spec_for(3094)))) == 1

@@ -125,6 +125,22 @@ class ScanTest {
     }
 
     @Test
+    fun `cycle guide - acquisition son coupe, presentation son ouvert avec Rester`() {
+        val (s, link) = session(features = "\"ptt\",\"scan\",\"scan_spectrum\"")
+        s.onMessage(1, example.replace("\"searching\"", "\"acquiring\"").replace("\"spectrum\":false", "\"spectrum\":true,\"acquired_s\":12,\"acquire_s\":20,\"window_index\":0,\"windows\":2"))
+        val acq = assertNotNull(s.snapshot.scan)
+        assertTrue(acq.mute && acq.banner.contains("acquisition 12/20 s (1/2)"))
+        assertFalse(acq.presenting)
+        s.onMessage(2, example.replace("\"searching\"", "\"listening\"").replace("\"spectrum\":false", "\"spectrum\":true,\"signal_mode\":\"USB\",\"present_left\":7"))
+        val shown = assertNotNull(s.snapshot.scan)
+        assertFalse(shown.mute)
+        assertTrue(shown.presenting && shown.banner.endsWith("· USB · 7 s"))
+        s.scanStart(3, ScanChoice(source = "range", spectrum = true, acquireS = 30, presentS = 15))
+        val cmd = link.sent.last { it.contains("scan_start") }
+        assertTrue(cmd.contains("\"acquire_s\":30") && cmd.contains("\"present_s\":15"))
+    }
+
+    @Test
     fun `sans la fonction ou visiteur - aucune commande, oubli a la deconnexion`() {
         val (old, link) = session(features = "\"ptt\"")
         old.scanStart(1, ScanChoice())

@@ -829,5 +829,10 @@
   "scan.guided": "Wasserfall: {n} Station(en)",
   "scan.spectrum": "Vom Wasserfall des Funkgeräts geführt",
   "scan.spectrum_hint": "Die Station besucht nur die Stationen, die der Wasserfall des Funkgeräts findet: auf einem ruhigen Band keinerlei Frequenzwechsel. Der Wasserfall wird beim Beenden wie vorher eingestellt.",
-  "scan.phase_identifying": "Signal wird analysiert"
+  "scan.phase_identifying": "Signal wird analysiert",
+  "scan.acquiring": "Erfassung {s}/{t} s",
+  "scan.phase_acquiring": "Erfassung des Wasserfalls",
+  "scan.acquire": "Erfassung des Wasserfalls: {s} s",
+  "scan.present": "Vorstellung jeder Station: {s} s",
+  "scan.keep": "Bleiben"
 }

@@ -829,5 +829,10 @@
   "scan.guided": "waterfall: {n} station(s)",
   "scan.spectrum": "Guided by the rig waterfall",
   "scan.spectrum_hint": "The station only visits the stations the rig waterfall finds: on a quiet band, no frequency change at all. The waterfall is set back as before when the scan stops.",
-  "scan.phase_identifying": "analysing the signal"
+  "scan.phase_identifying": "analysing the signal",
+  "scan.acquiring": "acquisition {s}/{t} s",
+  "scan.phase_acquiring": "waterfall acquisition",
+  "scan.acquire": "Waterfall acquisition: {s} s",
+  "scan.present": "Each station presented for: {s} s",
+  "scan.keep": "Stay"
 }

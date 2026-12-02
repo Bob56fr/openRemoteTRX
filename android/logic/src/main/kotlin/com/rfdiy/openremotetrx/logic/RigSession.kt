@@ -757,13 +757,16 @@ class RigSession(
         if (!connected || !scanOffered || listener) return
         scanSilence = choice.silence
         scanNotice = ""
+        val guided = choice.spectrum && choice.source == "range" && hello?.offers("scan_spectrum") == true   // i18n-ok
         send(now, Command.ScanStart(
             source = if (choice.source == "range") "range" else "memories",    // i18n-ok
             favoritesOnly = choice.favoritesOnly,
             stepHz = choice.stepHz.takeIf { it > 0 && choice.source == "range" },   // i18n-ok
             dwellMs = choice.dwellMs.takeIf { it != 200 },
             hangS = choice.hangS, resume = if (choice.resume == "stop") "stop" else "resume",   // i18n-ok
-            spectrum = choice.spectrum && choice.source == "range" && hello?.offers("scan_spectrum") == true,   // i18n-ok
+            spectrum = guided,
+            acquireS = choice.acquireS.takeIf { guided && it != 20 },
+            presentS = choice.presentS.takeIf { guided && it != 10 },
         ))
         publish(now)
     }

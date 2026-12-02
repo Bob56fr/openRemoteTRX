@@ -152,6 +152,17 @@ def usual_mode(rng: Range, freq_hz: int) -> str | None:
     return "USB" if freq_hz >= SIDEBAND_SPLIT_HZ or rng.name in USB_EXCEPTIONS else "LSB"
 
 
+MAX_WINDOW_HZ = 500_000          # acquisition : fenêtre fixe de 500 kHz au plus (~1 kHz par point du poste)
+
+
+def sub_windows(rng: Range, max_width: int = MAX_WINDOW_HZ) -> list[tuple[int, int]]:
+    """Fenêtres d'acquisition de même largeur couvrant la plage (CB : 2 fenêtres, 40 m : une seule)."""
+    width = rng.high_hz - rng.low_hz
+    n = max(1, -(-width // max_width))
+    step = width / n
+    return [(int(rng.low_hz + i * step), int(rng.low_hz + (i + 1) * step)) for i in range(n)]
+
+
 def channelized(rng: Range) -> bool:
     """Plage à canaux (CB) : stations sur des multiples du pas, quel que soit le mode."""
     return rng.kind == "cb"

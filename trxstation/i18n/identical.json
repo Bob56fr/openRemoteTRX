@@ -44,7 +44,8 @@
     "SCAN {range} · {freq} · {phase}",
     "STOP",
     "signal",
-    "{reason}"
+    "{reason}",
+    "acquisition {s}/{t} s"
   ],
   "de": [
     "Antenne",

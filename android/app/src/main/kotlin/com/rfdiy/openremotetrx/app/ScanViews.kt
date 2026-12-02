@@ -51,7 +51,9 @@ internal fun RigScope.ScanBanner() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(view.banner, Modifier.weight(1f), color = Page.TEXTE, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 if (view.canSkip && !listener) TextButton(onClick = { RigHub.scanSkip() }) { Text(Tr.t("scan.skip")) }
-                if (!listener) Button(onClick = { RigHub.scanStop() }) { Text(Tr.t("scan.stop")) }
+                if (!listener) Button(onClick = { RigHub.scanStop() }) {
+                    Text(if (view.presenting) Tr.t("scan.keep") else Tr.t("scan.stop"))   // Rester = arrêt sur la station
+                }
             }
             if (view.sideband.isNotEmpty() && view.mine) Text(view.sideband, color = Page.ALERTE, fontSize = 12.sp)
         }
@@ -79,13 +81,16 @@ internal fun loadScanChoice(prefs: SharedPreferences) = ScanChoice(
     resume = prefs.getString(PREF + "resume", "resume") ?: "resume",           // i18n-ok
     silence = prefs.getBoolean(PREF + "silence", true),
     spectrum = prefs.getBoolean(PREF + "spectrum", true),
+    acquireS = prefs.getInt(PREF + "acquire", 20).takeIf { it in Scan.ACQUIRES } ?: 20,
+    presentS = prefs.getInt(PREF + "present", 10).takeIf { it in Scan.PRESENTS } ?: 10,
 )
 
 private fun saveScanChoice(prefs: SharedPreferences, c: ScanChoice) {
     prefs.edit().putString(PREF + "source", c.source).putBoolean(PREF + "favorites", c.favoritesOnly)
         .putInt(PREF + "step", c.stepHz).putInt(PREF + "dwell", c.dwellMs).putFloat(PREF + "hang", c.hangS.toFloat())
         .putString(PREF + "resume", c.resume).putBoolean(PREF + "silence", c.silence)
-        .putBoolean(PREF + "spectrum", c.spectrum).apply()
+        .putBoolean(PREF + "spectrum", c.spectrum).putInt(PREF + "acquire", c.acquireS)
+        .putInt(PREF + "present", c.presentS).apply()
 }
 
 /** Fenêtre « Scan de fréquences » : ce qu'il faut balayer, pas, écoute, attente, reprise ; derniers choix gardés. */
@@ -113,6 +118,16 @@ internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = fal
                             Text(Tr.t("scan.spectrum"))
                         }
                         Text(Tr.t("scan.spectrum_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                        if (c.spectrum) {
+                            Text(Tr.t("scan.acquire", "s" to c.acquireS.toString()))
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                for (a in Scan.ACQUIRES) FilterChip(c.acquireS == a, { c = c.copy(acquireS = a) }, { Text(a.toString()) })
+                            }
+                            Text(Tr.t("scan.present", "s" to c.presentS.toString()))
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                for (s in Scan.PRESENTS) FilterChip(c.presentS == s, { c = c.copy(presentS = s) }, { Text(s.toString()) })
+                            }
+                        }
                     }
                     Text(Tr.t("scan.step", "step" to if (c.stepHz == 0) "auto" else (c.stepHz / 1000.0).toString()))   // i18n-ok
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

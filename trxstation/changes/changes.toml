@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.339.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Scan guidé par le waterfall en cycle : acquisition large de 20 s (10 à 60), puis chaque station zoomée et présentée son ouvert 10 s (5 à 60) ; Rester ou Passer ; puis nouvelle acquisition."
+en = "Waterfall-guided scan in cycles: 20 s wide acquisition (10 to 60), then each station zoomed and presented with sound for 10 s (5 to 60); Stay or Skip; then a new acquisition."
+de = "Vom Wasserfall geführter Suchlauf in Zyklen: 20 s breite Erfassung (10 bis 60), dann jede Station gezoomt und 10 s (5 bis 60) mit Ton vorgestellt; Bleiben oder Weiter; dann neue Erfassung."
+es = "Exploración guiada por la cascada en ciclos: adquisición amplia de 20 s (10 a 60), luego cada estación ampliada y presentada con sonido 10 s (5 a 60); Quedarse o Saltar; luego nueva adquisición."
+
+[[change]]
+date = "2026-12-02"
 version = "0.338.0"
 type = "correctif"
 postes = ["*"]

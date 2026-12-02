@@ -519,6 +519,10 @@ data class ScanMessage(
     val spectrum: Boolean = false, val candidates: Int? = null,
     /** Mode reconnu d'après la forme du signal dans le zoom du waterfall (AM, FM, LSB, USB ; null = ambigu). */
     @SerialName("signal_mode") val signalMode: String? = null,
+    /** Cycle du scan guidé : secondes d'acquisition faites / prévues, fenêtre en cours / nombre, présentation restante. */
+    @SerialName("acquired_s") val acquiredS: Int? = null, @SerialName("acquire_s") val acquireS: Int? = null,
+    @SerialName("window_index") val windowIndex: Int? = null, val windows: Int? = null,
+    @SerialName("present_left") val presentLeft: Int? = null,
 ) : ServerMessage
 
 /** Réglages de menu du poste pour le distant (opérateurs) : `mode` de la station (auto, ask, never), réglages,

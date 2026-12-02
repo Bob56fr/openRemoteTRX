@@ -829,5 +829,10 @@
   "scan.guided": "waterfall : {n} station(s)",
   "scan.spectrum": "Guidé par le waterfall du poste",
   "scan.spectrum_hint": "La station ne visite que les stations que le waterfall du poste repère : sur une bande calme, aucun changement de fréquence. Le waterfall est remis comme avant à l'arrêt.",
-  "scan.phase_identifying": "analyse du signal"
+  "scan.phase_identifying": "analyse du signal",
+  "scan.acquiring": "acquisition {s}/{t} s",
+  "scan.phase_acquiring": "acquisition du waterfall",
+  "scan.acquire": "Acquisition du waterfall : {s} s",
+  "scan.present": "Présentation de chaque station : {s} s",
+  "scan.keep": "Rester"
 }
