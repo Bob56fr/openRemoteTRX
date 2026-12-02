@@ -469,3 +469,56 @@ def test_waterfall_speed_is_fast_during_the_scan_then_restored(tmp_path):
             feeder.cancel()
             assert spectrum.speeds == ["fast", "mid"] and spectrum.speed == "mid"
     run(scenario)
+
+
+def test_20_m_edges_are_rounded_to_the_khz_like_the_rig(tmp_path):
+    """Essai du 2026-12-02 : le haut du 20 m (segment 14 349 999 Hz) relu 14 349 000 par le poste = scan arrêté."""
+    async def scenario(fake):
+        prepare(fake)
+        fake.freq, fake.mode = 14_200_000, "USB"
+        async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
+            real = ctrl.set_scope_level
+
+            async def rounding(name, value):                     # le poste arrondit les bornes au kHz
+                if name.startswith("SPECTRUM_EDGE"):
+                    value = int(value) // 1000 * 1000
+                await real(name, value)
+            ctrl.set_scope_level = rounding
+            spectrum = FakeSpectrum()
+            runner, messages = make(ctrl, tmp_path, spectrum)
+            feeder = asyncio.create_task(spectrum.feed(fake))
+            await runner.start("phone", {"source": "range", "spectrum": True, **FAST})
+            await until(lambda: any(m.get("phase") == "acquiring" for m in messages), 5)
+            assert runner.busy and fake.levels["SPECTRUM_EDGE_HIGH"] == 14_349_000
+            await runner.stop("user")
+            feeder.cancel()
+    run(scenario)
+
+
+def test_agc_is_restored_quietly_once_the_rig_leaves_fm(tmp_path):
+    from trxstation.gateway.cat import RigError
+
+    async def scenario(fake):
+        prepare(fake)
+        async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
+            real = ctrl.set_level
+
+            async def no_agc_in_fm(name, value):                 # IC-7300 : pas de CAG en FM (RPRT -9)
+                if name == "AGC" and fake.mode == "FM":
+                    raise RigError(-9, "commande rejetée par le poste")
+                await real(name, value)
+            ctrl.set_level = no_agc_in_fm
+            runner, messages = make(ctrl, tmp_path, None)
+            await runner.start("phone", {"source": "range", "step_hz": 1000, "dwell_ms": 100})
+            await until(lambda: fake.levels["AGC"] == 2, 5)
+            fake.mode = "FM"                                      # station FM présentée, puis arrêt
+            await runner.stop("user")
+            assert messages[-1]["differences"] == [] and fake.levels["AGC"] == 2 and runner.pending_restore
+            fake.mode = "USB"                                     # l'opérateur repasse en BLU
+            stop = asyncio.Event()
+            task = asyncio.create_task(runner.run(stop))
+            await until(lambda: fake.levels["AGC"] == 3, 15)
+            stop.set()
+            await task
+            assert not runner.pending_restore
+    run(scenario)

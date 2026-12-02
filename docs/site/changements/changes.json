@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-02",
+   "version": "0.341.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Scan guidé : démarre aussi sur 20 m (bornes du waterfall arrondies au kHz comme le poste) ; CAG remis sans erreur après un arrêt sur une station FM.",
+   "en": "Guided scan: also starts on 20 m (waterfall edges rounded to the kHz like the rig); AGC set back without an error after stopping on an FM station.",
+   "de": "Geführter Suchlauf: startet auch auf 20 m (Wasserfallgrenzen wie beim Gerät auf kHz gerundet); AGC nach einem Halt auf einer FM-Station ohne Fehler zurückgestellt.",
+   "es": "Exploración guiada: también arranca en 20 m (bordes de la cascada redondeados al kHz como el equipo); CAG restablecido sin error tras detenerse en una estación FM."
+  },
+  {
+   "date": "2026-12-02",
    "version": "0.340.0",
    "type": "correctif",
    "postes": [

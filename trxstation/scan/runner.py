@@ -51,6 +51,7 @@ REF_TARGET, REF_LOW, REF_HIGH = 30, 18, 45      # plancher du bruit visé dans l
 REF_STEP_DB_PER_UNIT = 0.5                       # approximation de l'échelle : réglage par petites touches, relu
 REF_TRIES = 4
 SIGNAL_MODES = ("AM", "FM", "LSB", "USB")
+EDGE_TOLERANCE_HZ = 1_000                        # bornes relues : arrondies au kHz par le poste
 SCAN_SPEED = "fast"                              # vitesse du waterfall pendant le scan (plus de balayages à analyser)
 # Cycle du scan guidé (décisions de l'utilisateur du 2026-12-02, lot SC3e) : acquisition large, raies, zoom et
 # présentation de chaque station son ouvert, puis nouvelle acquisition
@@ -371,6 +372,11 @@ class ScanRunner:
         except Exception:                                  # noqa: BLE001
             pass
 
+    async def _edges_are(self, low: int, high: int) -> bool:
+        lo, hi = await self._read_int("SPECTRUM_EDGE_LOW"), await self._read_int("SPECTRUM_EDGE_HIGH")
+        return (lo is not None and hi is not None and abs(lo - low) <= EDGE_TOLERANCE_HZ
+                and abs(hi - high) <= EDGE_TOLERANCE_HZ)
+
     async def _read_int(self, name: str) -> int | None:
         try:
             return int(round(float(await self.ctrl.link.client.get_level(name))))
@@ -432,18 +438,19 @@ class ScanRunner:
         if scope is None:
             return settle, False
         try:
+            window.low_hz = -(-window.low_hz // 1000) * 1000      # au kHz, comme le poste (essai du 2026-12-02 sur 20 m)
+            window.high_hz = window.high_hz // 1000 * 1000
             await self._set_edges(window.low_hz, window.high_hz)
             await self.ctrl.set_scope_level("SPECTRUM_MODE", SCOPE_FIXED)
             ok = (await self._read_int("SPECTRUM_MODE") == SCOPE_FIXED
-                  and await self._read_int("SPECTRUM_EDGE_LOW") == window.low_hz
-                  and await self._read_int("SPECTRUM_EDGE_HIGH") == window.high_hz)
+                  and await self._edges_are(window.low_hz, window.high_hz))
         except Exception:                                  # noqa: BLE001 : poste qui refuse ces bornes
             ok = False
         if ok and "scope_speed" in origin:
             await self._set_speed(SCAN_SPEED)              # plus de balayages pour reconnaître les raies
         if not ok:
             emit_event(codes.ORT_5603, logger=log, ecarts="spectre du poste pas réglé en mode fixe sur la plage : "
-                                                          "scan avec un pas")
+                                                          "scan guidé arrêté")
         return settle, ok
 
     async def _visit(self, ch: dict, index, epoch: int, settle: float, dwell: float, hang: float,
@@ -666,7 +673,13 @@ class ScanRunner:
             if self.ctrl.rx_settled:
                 break
             await self.sleep(0.05)
-        if "agc" in left:
+        try:
+            mode_now, _ = await client.get_mode()
+        except Exception:                                  # noqa: BLE001
+            mode_now = None
+        if "agc" in left and mode_now in NO_AGC_MODES:
+            pass                                            # pas de CAG en FM : remis dès que le poste en sort (run)
+        elif "agc" in left:
             try:
                 await self.ctrl.set_level("AGC", left["agc"])
                 if int(round(float(await client.get_level("AGC")))) == left["agc"]:
@@ -684,8 +697,7 @@ class ScanRunner:
                     await self._set_speed(left["scope_speed"])
                 await self.ctrl.set_scope_level("SPECTRUM_MODE", left["scope_mode"])
                 if (await self._read_int("SPECTRUM_MODE") == left["scope_mode"]
-                        and await self._read_int("SPECTRUM_EDGE_LOW") == left["edge_low"]
-                        and await self._read_int("SPECTRUM_EDGE_HIGH") == left["edge_high"]):
+                        and await self._edges_are(left["edge_low"], left["edge_high"])):
                     for key in ("scope_mode", "edge_low", "edge_high", "scope_span", "scope_ref", "scope_speed"):
                         left.pop(key, None)
             except Exception as exc:                        # noqa: BLE001
@@ -697,7 +709,7 @@ class ScanRunner:
                     left.pop("tuner")
             except Exception as exc:                        # noqa: BLE001
                 diffs.append(f"coupleur non remis ({exc})")
-        if "agc" in left and not any(d.startswith("CAG") for d in diffs):
+        if "agc" in left and mode_now not in NO_AGC_MODES and not any(d.startswith("CAG") for d in diffs):
             diffs.append("CAG relu différent")
         if left.get("tuner") and not any(d.startswith("coupleur") for d in diffs):
             diffs.append("coupleur relu coupé")

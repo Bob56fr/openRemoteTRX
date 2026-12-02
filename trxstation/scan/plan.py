@@ -157,10 +157,13 @@ MAX_WINDOW_HZ = 500_000          # acquisition : fenêtre fixe de 500 kHz au plu
 
 def sub_windows(rng: Range, max_width: int = MAX_WINDOW_HZ) -> list[tuple[int, int]]:
     """Fenêtres d'acquisition de même largeur couvrant la plage (CB : 2 fenêtres, 40 m : une seule)."""
-    width = rng.high_hz - rng.low_hz
+    low = -(-rng.low_hz // 1000) * 1000              # bornes au kHz : le poste les arrondit (14 349 999 -> 14 349 000)
+    high = rng.high_hz // 1000 * 1000
+    width = high - low
     n = max(1, -(-width // max_width))
     step = width / n
-    return [(int(rng.low_hz + i * step), int(rng.low_hz + (i + 1) * step)) for i in range(n)]
+    return [(int(round((low + i * step) / 1000)) * 1000, int(round((low + (i + 1) * step) / 1000)) * 1000)
+            for i in range(n)]
 
 
 def channelized(rng: Range) -> bool:

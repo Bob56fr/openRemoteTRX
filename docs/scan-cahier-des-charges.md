@@ -327,3 +327,11 @@ forme AMBIGUË écartée (changement de la décision du 2026-12-02 « mode coura
 Limite assumée : la forme seule ne prouve pas une voix humaine ; c'est le rôle du squelch vocal (SC2) : écoute du son
 démodulé, son coupé pour l'opérateur, ouvert seulement sur une voix confirmée.
 
+Essai suivant (2026-12-02, station 0.340.0) : cycle en 11 m « beaucoup mieux » (utilisateur) : fenêtres 1/2 et 2/2
+sans erreur, nombreuses raies sautées sans ouvrir le son, stations présentées en AM et en FM ; défauts : CAG pas remis
+après un arrêt sur une station FM (l'IC-7300 n'a pas de CAG en FM, RPRT -9, nouvel avertissement toutes les 10 s) et
+scan guidé impossible sur 20 m (haut de la plage = segment 14 349 999 Hz, relu 14 349 000 par le poste : « spectre pas
+réglé »). Correctif SC3g (étape 456, station 0.341.0) : bornes au kHz avant l'envoi et relecture à ± 1 kHz, fenêtres
+d'acquisition au kHz ; en FM la remise du CAG attend sans avertissement que le poste en sorte. Vitesse FAST relevée :
+4,0 à 4,2 balayages par seconde (3,4 avant).
+
