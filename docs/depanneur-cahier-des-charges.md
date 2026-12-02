@@ -132,37 +132,40 @@ Règles vérifiées par les tests (lot D1) :
 
 ## 6. Contrat JSON (publié, lu par la page et l'analyseur)
 
-### 6.1 Fichier publié
+### 6.1 Fichier publié (tel que fabriqué au D1)
 
-`https://bob56fr.github.io/openRemoteTRX/depanneur/arbre.fr.json` (puis `.en`, `.de`, `.es`), fabriqué par
-`scripts/build_depanneur.py` depuis le TOML, textes de la station (`textes_station`) **résolus** dans la langue :
+`https://bob56fr.github.io/openRemoteTRX/depanneur/arbre.fr.json` (puis `.en`, `.de`, `.es` au D2), fabriqué par
+`scripts/build_depanneur.py` depuis `docs/depanneur/arbre.fr.toml`, textes de la station (`textes_station`) et titres
+du guide **résolus** :
 
 ```json
 {
-  "format": 1,
-  "langue": "fr",
-  "station": "0.352.0",
-  "genere_utc": "2026-12-02T10:00:00Z",
-  "entrees": [{"id": "connexion", "titre": "…", "vers": "cx-quoi"}],
+  "format": 1, "langue": "fr", "titre": "…", "intro": "…", "depart": "accueil",
   "codes": {"ORT-8008": "c-secu"},
-  "sortie": [{"titre": "Diagnostic complet", "menu": "6.1", "lien": "…"}],
+  "erreurs": "https://bob56fr.github.io/openRemoteTRX/erreurs/",
+  "sortie": [{"titre": "Diagnostic complet", "texte": "menu 6.1, …"}],
   "noeuds": {
-    "cx-bind": {"type": "question", "titre": "…", "ou": "…", "image": null,
+    "cx-bind": {"type": "question", "titre": "…", "ou": "…",
                 "reponses": [{"texte": "…", "vers": "c-bind"}],
                 "indices": [{"source": "constat", "id": "bind_missing", "present": "c-bind", "absent": "cx-adresse"}]},
-    "c-bind": {"type": "conclusion", "titre": "…", "cause": "…", "faire": ["…"],
-               "textes_station": [{"cle": "host.fix.bind_missing", "texte": "…"}],
-               "menus": ["4.5"], "codes": [], "guide": [{"titre": "…", "lien": "https://…"}], "voir_aussi": ["c-ip-changee"]}
+    "c-bind": {"type": "conclusion", "titre": "…", "cause": "…", "faire": ["…"], "securite": false,
+               "textes_station": [{"cle": "host.fix.bind_missing", "texte": "…{address}…"}],
+               "menus": ["4.5"], "codes": [{"code": "ORT-…", "lien": "https://…"}],
+               "guide": [{"id": "p-04-41-…", "titre": "4.1 Une adresse fixe pour la station", "lien": "https://…"}],
+               "voir_aussi": ["c-ip-changee"]},
+    "x-ancien": {"type": "renvoi", "vers": "c-bind"}
   }
 }
 ```
 
 - **Ce format est figé** comme celui du rapport : une évolution AJOUTE des champs ; un changement incompatible augmente
   `format`. L'analyseur ignore ce qu'il ne connaît pas.
-- Une variable d'un texte de la station (`{address}`, `{iface}`) reste entre accolades dans le JSON ; l'analyseur la
-  remplit avec la valeur du rapport, la page l'écrit « (adresse de ta station) ».
-- Copie par version (`depanneur/0.352.0/arbre.fr.json`) comme le mode d'emploi de la console : l'analyseur prend celle
-  de la version du rapport si elle existe, sinon la dernière.
+- Les portes d'entrée sont les réponses du nœud `depart` (pas de liste `entrees` à part).
+- Une variable d'un texte de la station (`{address}`, `{iface}`, `{minutes}`) reste entre accolades dans le JSON ;
+  l'analyseur la remplit avec la valeur du rapport, la page l'écrit « (adresse de ta station) ».
+- **Pas de numéro de version ni de date** dans le fichier, **pas de copie par version** (décision du D1) : le fichier ne
+  change qu'avec l'arbre ou ce qu'il cite, et un changement de version de la station n'oblige pas à le refabriquer.
+  Les identifiants de nœuds sont stables (`docs/depanneur/ids.txt`), ce qui suffit à l'analyseur.
 
 ### 6.2 Indices pour l'analyseur
 
@@ -372,7 +375,8 @@ Une conclusion peut proposer des « voir aussi » (champ `voir_aussi` du § 5) v
 | Lot | Contenu |
 |---|---|
 | **D0** (étape 468) | Ce cahier, branche Connexion, contrat JSON, maquette cliquable. FAIT. |
-| D1 | `docs/depanneur/arbre.fr.toml` (branche Connexion), `scripts/build_depanneur.py`, page `docs/site/depanneur/` (HTML + JS sans dépendance, CSP stricte), JSON publié, bloc `docs/wordpress/depanneur-iframe.html`, tests (§ 5), lien depuis la partie 8 du guide et la tuile « Guides » de la console web. |
+| **D1** (étape 469, station 0.353.0) | FAIT : `docs/depanneur/arbre.fr.toml` (Connexion, Son, Émission), `scripts/build_depanneur.py`, page et JSON dans `docs/site/depanneur/`, `docs/wordpress/depanneur-iframe.html`, `tests/test_depanneur.py`, tuile « Guides » de la console web, partie 8.1 du guide (4 langues). |
+| ~~D1~~ | `docs/depanneur/arbre.fr.toml` (branche Connexion), `scripts/build_depanneur.py`, page `docs/site/depanneur/` (HTML + JS sans dépendance, CSP stricte), JSON publié, bloc `docs/wordpress/depanneur-iframe.html`, tests (§ 5), lien depuis la partie 8 du guide et la tuile « Guides » de la console web. |
 | D1b | Branches 2 à 8, une ou deux à la fois, d'après les pannes réelles. |
 | D2 | EN / DE (vouvoyé) / ES, mêmes nœuds (test). |
 | D3 | Liens contextuels : page de secours (`#n=c-secu`), console web, page de pilotage et application sur échec de connexion (`#n=cx-quoi`), fin du diagnostic 6.1 (premier constat grave -> son nœud), refus et coupures (code -> nœud). |

@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.353.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Dépanneur interactif (page publique, en français) : une question à la fois pour les problèmes de connexion, de son et d'émission refusée ; lien dans la tuile « Guides » de la console web et dans la partie 8 du guide."
+en = "Interactive troubleshooter (public page, in French for now): one question at a time for connection, sound and refused-transmission problems; link in the web console \"Guides\" tile and in part 8 of the guide."
+de = "Interaktive Fehlersuche (öffentliche Seite, vorerst auf Französisch): eine Frage nach der anderen bei Verbindungs-, Ton- und Sendeproblemen; Link in der Kachel „Anleitungen“ der Web-Konsole und in Teil 8 der Anleitung."
+es = "Asistente de averías (página pública, en francés por ahora): una pregunta tras otra para problemas de conexión, de sonido y de transmisión rechazada; enlace en el mosaico «Guías» de la consola web y en la parte 8 de la guía."
+
+[[change]]
+date = "2026-12-02"
 version = "0.352.0"
 type = "nouveaute"
 postes = ["*"]

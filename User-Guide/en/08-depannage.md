@@ -6,6 +6,8 @@
 2. **Log** (menu 6.2): messages start with an “ORT-NNNN” code.
 3. Each code has its own explanation page (cause, what to do): https://bob56fr.github.io/openRemoteTRX/erreurs/
    (search field: type the code).
+4. **Interactive troubleshooter** (in French for now): https://bob56fr.github.io/openRemoteTRX/depanneur/ : one
+   question at a time (connection, sound, transmission refused), down to what to do and which menu to open.
 
 ## 8.2 Common problems
 

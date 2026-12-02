@@ -876,6 +876,7 @@
   "web.docs.guides": "Guides",
   "web.docs.refs": "References",
   "web.docs.console": "Console user manual",
+  "web.docs.depanneur": "Interactive troubleshooter (French for now)",
   "web.docs.quick": "Quick start (15 min, French)",
   "web.docs.guide": "Operator guide (French)",
   "web.docs.pdf": "Guide as PDF (French, to print)",

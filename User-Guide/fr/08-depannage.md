@@ -6,6 +6,8 @@
 2. **Journal** (menu 6.2) : les messages commencent par un code « ORT-NNNN ».
 3. Chaque code a sa page d'explication (cause, que faire) : https://bob56fr.github.io/openRemoteTRX/erreurs/
    (champ de recherche : tape le code).
+4. **Dépanneur interactif** : https://bob56fr.github.io/openRemoteTRX/depanneur/ : une question à la fois
+   (connexion, son, émission refusée), jusqu'à ce qu'il faut faire et le menu à ouvrir.
 
 ## 8.2 Problèmes fréquents
 

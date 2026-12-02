@@ -6,6 +6,8 @@
 2. **Registro** (menú 6.2): los mensajes empiezan por un código «ORT-NNNN».
 3. Cada código tiene su página de explicación (causa, qué hacer): https://bob56fr.github.io/openRemoteTRX/erreurs/
    (campo de búsqueda: teclea el código).
+4. **Asistente de averías** (en francés por ahora): https://bob56fr.github.io/openRemoteTRX/depanneur/ : una
+   pregunta tras otra (conexión, sonido, transmisión rechazada), hasta qué hacer y qué menú abrir.
 
 ## 8.2 Problemas frecuentes
 

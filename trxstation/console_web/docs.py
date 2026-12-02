@@ -27,6 +27,7 @@ def _guide_lang(lang: str) -> str:
 GROUPS: tuple[tuple[str, str, str, tuple[tuple[str, Callable[[str], str]], ...]], ...] = (
     ("guides", "📚", "#38bdf8", (
         ("console", lambda lg: f"{SITE}console/{_in(CONSOLE_LANGS, lg)}"),
+        ("depanneur", lambda lg: f"{SITE}depanneur/"),       # dépanneur interactif (étape 469), français seul pour l'instant
         ("quick", lambda lg: f"{SITE}guide/{_in(GUIDE_LANGS, lg)}#demarrage-rapide"),
         ("guide", lambda lg: f"{SITE}guide/{_in(GUIDE_LANGS, lg)}"),
         ("pdf", lambda lg: f"{SITE}guide/{_in(GUIDE_LANGS, lg)}guide-openRemoteTRX-{_guide_lang(lg)}.pdf"),

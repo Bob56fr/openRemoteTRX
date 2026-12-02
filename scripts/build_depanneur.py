@@ -1,0 +1,488 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Fabrique le dépanneur interactif (docs/depanneur-cahier-des-charges.md, lot D1).
+
+Source : `docs/depanneur/arbre.<langue>.toml`. Résultat (GitHub Pages, iframe du site rf-diy.com) :
+  - `docs/site/depanneur/index.html` : la page (thème sombre, une question à la fois, aucune donnée envoyée) ;
+  - `docs/site/depanneur/arbre.<langue>.json` : l'arbre publié (contrat § 6, lu aussi par l'analyseur des rapports).
+Vérifie avant d'écrire : aucun lien cassé ni nœud injoignable, chaque parcours finit sur une conclusion, menus cités
+existants (MENU_THEMES), codes ORT existants et non abandonnés, marches à suivre de la station existantes, ancres du
+guide existantes, constats de hostcheck existants, aucune adresse IP ni « @ », identifiants publiés jamais retirés
+(`docs/depanneur/ids.txt`, complété par cette fabrique). Pas de numéro de version de la station dans la sortie : la
+page ne change qu'avec l'arbre ou ce qu'il cite.
+Usage : python scripts/build_depanneur.py
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import build_console_doc as base  # noqa: E402  (même style sombre, même ajustement de hauteur dans l'iframe)
+
+SOURCE = ROOT / "docs" / "depanneur"
+IDS = SOURCE / "ids.txt"
+SITE = ROOT / "docs" / "site"
+FOLDER = "depanneur"
+LANGS = ("fr",)                      # D2 : en, de, es (mêmes nœuds)
+PAGES = "https://bob56fr.github.io/openRemoteTRX/"
+GUIDE_HTML = SITE / "guide" / "index.html"
+CATALOG_JSON = ROOT / "trxstation" / "errors" / "catalog.json"
+STATION_TEXTS = ROOT / "trxstation" / "i18n" / "monitor.fr.json"
+HOSTCHECK = ROOT / "trxstation" / "hostcheck.py"
+
+ID_RE = re.compile(r"^[a-z][a-z0-9-]{1,40}$")
+CODE_RE = re.compile(r"^[A-Z]{3}-\d{4}$")
+MENU_RE = re.compile(r"\bmenus? (\d+\.\d+)")
+IP_RE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+TYPES = ("question", "conclusion", "renvoi")
+SOURCES = {"constat": {"id"}, "toml": {"champ", "commence_par"}, "systeme": {"windows", "linux"}}
+
+
+class DepanneurError(Exception):
+    pass
+
+
+# ----------------------------------------------------------------------------------------------- références
+def menu_numbers() -> set[str]:
+    from trxstation.console import MENU_THEMES
+    return {f"{i}.{j}" for i, theme in enumerate(MENU_THEMES, 1) for j, _ in enumerate(theme[-1], 1)}
+
+
+def error_codes() -> dict[str, dict]:
+    return json.loads(CATALOG_JSON.read_text(encoding="utf-8"))["codes"]
+
+
+def station_texts() -> dict[str, str]:
+    return json.loads(STATION_TEXTS.read_text(encoding="utf-8"))
+
+
+def finding_ids() -> set[str]:
+    return set(re.findall(r'Finding\("([a-z_]+)"', HOSTCHECK.read_text(encoding="utf-8")))
+
+
+def guide_headings(path: Path = GUIDE_HTML) -> dict[str, str]:
+    """{identifiant: titre} des titres du guide publié (page fabriquée par build_user_guide.py)."""
+    text = path.read_text(encoding="utf-8")
+    out = {}
+    for ident, inner in re.findall(r'<h[2-4] id="([^"]+)"[^>]*>(.*?)</h[2-4]>', text, flags=re.S):
+        out[html.unescape(ident)] = html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()
+    return out
+
+
+def guide_url(ident: str) -> str:
+    return f"{PAGES}guide/#{quote(ident, safe='-')}"
+
+
+def code_url(code: str) -> str:
+    return f"{PAGES}erreurs/{code}/"
+
+
+# ----------------------------------------------------------------------------------------------- chargement
+def load(lang: str = "fr") -> dict:
+    return tomllib.loads((SOURCE / f"arbre.{lang}.toml").read_text(encoding="utf-8"))
+
+
+def _strings(value) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [s for v in value for s in _strings(v)]
+    if isinstance(value, dict):
+        return [s for v in value.values() for s in _strings(v)]
+    return []
+
+
+def _next(node: dict) -> list[str]:
+    if node["type"] == "question":
+        return [r["vers"] for r in node["reponses"]]
+    if node["type"] == "renvoi":
+        return [node["vers"]]
+    return list(node.get("voir_aussi", []))
+
+
+def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = None, texts: dict | None = None,
+          findings: set[str] | None = None, headings: dict | None = None, published: list[str] | None = None) -> None:
+    """Lève DepanneurError avec TOUTES les fautes trouvées."""
+    menus = menu_numbers() if menus is None else menus
+    codes = error_codes() if codes is None else codes
+    texts = station_texts() if texts is None else texts
+    findings = finding_ids() if findings is None else findings
+    headings = guide_headings() if headings is None else headings
+    nodes: dict = tree.get("noeud", {})
+    errors: list[str] = []
+    if tree.get("format") != 1:
+        errors.append("format : 1 attendu")
+    for key in ("titre", "intro", "depart"):
+        if not isinstance(tree.get(key), str) or not tree[key]:
+            errors.append(f"{key} manquant")
+    if tree.get("depart") not in nodes:
+        errors.append(f"depart : nœud {tree.get('depart')!r} inconnu")
+    for ident, node in nodes.items():
+        where = f"nœud {ident}"
+        if not ID_RE.match(ident):
+            errors.append(f"{where} : identifiant invalide (minuscules, chiffres, tirets)")
+        kind = node.get("type")
+        if kind not in TYPES:
+            errors.append(f"{where} : type {kind!r} inconnu")
+            continue
+        if kind != "renvoi" and not node.get("titre"):
+            errors.append(f"{where} : titre manquant")
+        if kind == "question":
+            answers = node.get("reponses") or []
+            if len(answers) < 2:
+                errors.append(f"{where} : au moins deux réponses")
+            for answer in answers:
+                if not answer.get("texte") or answer.get("vers") not in nodes:
+                    errors.append(f"{where} : réponse {answer.get('texte')!r} vers {answer.get('vers')!r} inconnu")
+            for hint in node.get("indices", []):
+                need = SOURCES.get(hint.get("source"))
+                if need is None or not need <= set(hint):
+                    errors.append(f"{where} : indice {hint!r} incomplet")
+                    continue
+                if hint["source"] == "constat" and hint["id"] not in findings:
+                    errors.append(f"{where} : constat {hint['id']!r} inconnu de trxstation/hostcheck.py")
+                for k in ("present", "absent", "vrai", "faux", "windows", "linux"):
+                    if k in hint and hint[k] not in nodes:
+                        errors.append(f"{where} : indice vers {hint[k]!r} inconnu")
+        elif kind == "renvoi":
+            if node.get("vers") not in nodes:
+                errors.append(f"{where} : renvoi vers {node.get('vers')!r} inconnu")
+        else:
+            if not node.get("cause") or not node.get("faire"):
+                errors.append(f"{where} : cause et faire obligatoires")
+            for m in node.get("menus", []):
+                if m not in menus:
+                    errors.append(f"{where} : menu {m} inexistant")
+            for c in node.get("codes", []):
+                if not CODE_RE.match(c) or c not in codes:
+                    errors.append(f"{where} : code {c} absent du catalogue")
+                elif codes[c].get("deprecated"):
+                    errors.append(f"{where} : code {c} abandonné")
+            for key in node.get("textes_station", []):
+                if key not in texts:
+                    errors.append(f"{where} : texte de la station {key!r} inconnu")
+            for ident_g in node.get("guide", []):
+                if ident_g not in headings:
+                    errors.append(f"{where} : titre du guide {ident_g!r} introuvable (relancer build_user_guide.py ?)")
+            for other in node.get("voir_aussi", []):
+                if other not in nodes:
+                    errors.append(f"{where} : voir_aussi {other!r} inconnu")
+        for text in _strings(node):
+            for m in MENU_RE.findall(text):
+                if m not in menus:
+                    errors.append(f"{where} : « menu {m} » cité mais inexistant")
+            if IP_RE.search(text) or "@" in text:
+                errors.append(f"{where} : adresse IP ou « @ » interdite dans un contenu public")
+    for code, target in tree.get("raccourcis", {}).items():
+        if code not in codes:
+            errors.append(f"raccourci {code} : absent du catalogue")
+        if nodes.get(target, {}).get("type") != "conclusion":
+            errors.append(f"raccourci {code} : {target!r} n'est pas une conclusion")
+    for item in tree.get("sortie", []):
+        for m in MENU_RE.findall(item.get("texte", "")):
+            if m not in menus:
+                errors.append(f"sortie : « menu {m} » inexistant")
+    # Atteignables depuis le départ, et chaque question mène à une conclusion.
+    seen: set[str] = set()
+    stack = [tree.get("depart")]
+    while stack:
+        ident = stack.pop()
+        if ident in seen or ident not in nodes:
+            continue
+        seen.add(ident)
+        stack += _next(nodes[ident])
+    for ident in nodes:
+        if ident not in seen:
+            errors.append(f"nœud {ident} : injoignable depuis {tree.get('depart')!r}")
+    ends = {i for i, n in nodes.items() if n.get("type") == "conclusion"}
+    changed = True
+    while changed:
+        changed = False
+        for ident, node in nodes.items():
+            if ident not in ends and node.get("type") in ("question", "renvoi") and any(n in ends for n in _next(node)):
+                ends.add(ident)
+                changed = True
+    for ident in nodes:
+        if ident not in ends:
+            errors.append(f"nœud {ident} : aucun parcours ne mène à une conclusion")
+    for old in published if published is not None else read_ids():
+        if old not in nodes:
+            errors.append(f"nœud {old} : publié autrefois (ids.txt), ne peut pas disparaître (le garder en renvoi)")
+    if errors:
+        raise DepanneurError("\n".join(errors))
+
+
+def read_ids() -> list[str]:
+    if not IDS.exists():
+        return []
+    return [line.strip() for line in IDS.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")]
+
+
+def ids_text(tree: dict) -> str:
+    known = read_ids()
+    all_ids = known + sorted(i for i in tree["noeud"] if i not in known)
+    return ("# Identifiants des nœuds publiés du dépanneur : jamais retirés ni réutilisés (liens partagés, analyseur).\n"
+            "# Complété par python scripts/build_depanneur.py.\n" + "".join(f"{i}\n" for i in all_ids))
+
+
+# ----------------------------------------------------------------------------------------------- sortie
+def to_json(tree: dict, lang: str = "fr") -> dict:
+    texts = station_texts()
+    headings = guide_headings()
+    nodes = {}
+    for ident, node in tree["noeud"].items():
+        kind = node["type"]
+        if kind == "question":
+            nodes[ident] = {"type": kind, "titre": node["titre"], "ou": node.get("ou"),
+                            "reponses": [{"texte": r["texte"], "vers": r["vers"]} for r in node["reponses"]],
+                            "indices": node.get("indices", [])}
+        elif kind == "renvoi":
+            nodes[ident] = {"type": kind, "vers": node["vers"]}
+        else:
+            nodes[ident] = {"type": kind, "titre": node["titre"], "cause": node["cause"], "faire": node["faire"],
+                            "securite": bool(node.get("securite")),
+                            "textes_station": [{"cle": k, "texte": texts[k]} for k in node.get("textes_station", [])],
+                            "menus": node.get("menus", []),
+                            "codes": [{"code": c, "lien": code_url(c)} for c in node.get("codes", [])],
+                            "guide": [{"id": g, "titre": headings[g], "lien": guide_url(g)} for g in node.get("guide", [])],
+                            "voir_aussi": node.get("voir_aussi", [])}
+    return {"format": 1, "langue": lang, "titre": tree["titre"], "intro": tree["intro"], "depart": tree["depart"],
+            "codes": dict(tree.get("raccourcis", {})), "erreurs": f"{PAGES}erreurs/",
+            "sortie": [{"titre": s["titre"], "texte": s["texte"]} for s in tree.get("sortie", [])], "noeuds": nodes}
+
+
+def _json_text(data: dict) -> str:
+    return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+
+
+EXTRA_CSS = """
+main{max-width:68rem}
+.haut-page{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;align-items:end;justify-content:space-between}
+.haut-page p{color:var(--doux);margin:.2rem 0 0;max-width:40rem}
+#code-form{display:flex;gap:.5rem}
+#code-form input{font:inherit;width:11rem;padding:.5rem .7rem;border:1px solid var(--ligne);border-radius:.5rem;background:var(--carte);color:var(--texte)}
+button{font:inherit;font-weight:600;border:1px solid var(--ligne);background:var(--carte);color:var(--texte);border-radius:.6rem;padding:.6rem .8rem;cursor:pointer;text-align:left}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.grille{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.5rem;margin-top:1.2rem;align-items:start}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:.8rem;padding:1.2rem 1.4rem}
+.genre{color:var(--accent);font-weight:600;font-size:.92rem}
+.carte h2{border:0;margin:.2rem 0 .6rem;padding:0;font-size:1.45rem;line-height:1.25}
+.ou{background:var(--fond);border:1px dashed var(--ligne);border-radius:.5rem;padding:.5rem .8rem;color:var(--doux);margin:0 0 1rem}
+.ou strong{color:var(--texte)}
+.reponses{display:grid;gap:.55rem}
+.reponses button{display:flex;justify-content:space-between;gap:.8rem;align-items:center;min-height:3rem}
+.reponses button::after{content:"\\203A";color:var(--accent);font-size:1.3rem}
+.conclusion{border-left:.4rem solid var(--ok)}
+.conclusion.securite{border-left-color:var(--emission)}
+.cause{font-size:1.05rem}
+.puces{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 .9rem}
+.puce{font-size:.9rem;border:1px solid var(--ligne);border-radius:999px;padding:.1rem .7rem;background:var(--fond);white-space:nowrap}
+a.puce{color:var(--emission);border-color:var(--emission);text-decoration:none}
+.station{border-left:3px solid #e0a040;padding:.3rem .8rem;color:var(--doux);margin:.6rem 0}
+.station strong{color:#e0a040;font-weight:600}
+.aussi{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
+.sortie{border-top:1px solid var(--ligne);margin-top:1rem;padding-top:.8rem}
+.sortie h3{margin-bottom:.4rem}
+.sortie li strong{color:var(--texte)}
+.sortie ol{color:var(--doux)}
+.outils{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.outils button{font-weight:500;padding:.45rem .7rem}
+#message{color:var(--doux);font-size:.92rem;margin-top:.6rem;overflow-wrap:anywhere}
+.parcours{position:sticky;top:1rem}
+.parcours h3{margin-bottom:.7rem}
+.etape{position:relative;padding:0 0 .8rem 1.8rem;font-size:.95rem}
+.etape::before{content:"";position:absolute;left:.5rem;top:.4rem;bottom:-.3rem;width:2px;background:var(--accent)}
+.etape:last-child::before{display:none}
+.etape i{position:absolute;left:.1rem;top:.3rem;width:.9rem;height:.9rem;border-radius:50%;background:var(--fond);border:2px solid var(--accent)}
+.etape.ici i{background:var(--accent)}
+.etape a{color:var(--texte);font-weight:600;text-decoration:none}
+.etape a:hover{text-decoration:underline}
+.etape small{display:block;color:var(--doux)}
+noscript p{background:var(--carte);padding:1rem;border-radius:.5rem}
+@media (max-width:46rem){.grille{grid-template-columns:minmax(0,1fr)}.parcours{position:static}}
+@media print{.outils,#code-form,.parcours,.reponses,footer{display:none}.grille{display:block}}
+"""
+
+APP_JS = r"""
+(function () {
+  var data = JSON.parse(document.getElementById("arbre").textContent);
+  var N = data.noeuds, path = [data.depart];
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function fill(text) {   // variables des marches à suivre de la station : remplacées par une description
+    return text.replace(/\{address\}/g, "(adresse de ta station)").replace(/\{iface\}/g, "(carte Wi-Fi)")
+               .replace(/\{minutes\}/g, "N").replace(/\{[a-z_]+\}/g, "…");
+  }
+  function resolve(id) { var guard = 0; while (N[id] && N[id].type === "renvoi" && guard++ < 20) id = N[id].vers; return id; }
+  function push(id) { path.push(resolve(id)); go(); }
+  function answerOf(i) {
+    var n = N[path[i]]; if (!n || n.type !== "question") return "";
+    for (var k = 0; k < n.reponses.length; k++) if (resolve(n.reponses[k].vers) === path[i + 1]) return n.reponses[k].texte;
+    return "";
+  }
+  function render() {
+    var id = path[path.length - 1], n = N[id], card = $("carte");
+    card.textContent = "";
+    if (n.type === "question") {
+      card.className = "carte";
+      card.appendChild(el("div", "genre", path.length === 1 ? "Pour commencer" : "Question " + (path.length - 1)));
+      card.appendChild(el("h2", null, n.titre));
+      if (n.ou) { var ou = el("p", "ou"); ou.appendChild(el("strong", null, "Où regarder : ")); ou.appendChild(document.createTextNode(n.ou)); card.appendChild(ou); }
+      var list = el("div", "reponses");
+      n.reponses.forEach(function (r) { var b = el("button", null, r.texte); b.type = "button"; b.onclick = function () { push(r.vers); }; list.appendChild(b); });
+      card.appendChild(list);
+    } else {
+      card.className = "carte conclusion" + (n.securite ? " securite" : "");
+      card.appendChild(el("div", "genre", "Cause probable"));
+      card.appendChild(el("h2", null, n.titre));
+      card.appendChild(el("p", "cause", n.cause));
+      var ol = el("ol"); n.faire.forEach(function (f) { ol.appendChild(el("li", null, f)); }); card.appendChild(ol);
+      if (n.menus.length || n.codes.length) {
+        var p = el("div", "puces");
+        n.menus.forEach(function (m) { p.appendChild(el("span", "puce", "Menu " + m)); });
+        n.codes.forEach(function (c) { var a = el("a", "puce", c.code); a.href = c.lien; a.target = "_blank"; a.rel = "noopener noreferrer"; p.appendChild(a); });
+        card.appendChild(p);
+      }
+      n.textes_station.forEach(function (t) {
+        var q = el("p", "station"); q.appendChild(el("strong", null, "Tableau de bord de la station : ")); q.appendChild(document.createTextNode(fill(t.texte))); card.appendChild(q);
+      });
+      if (n.guide.length) {
+        var g = el("p"); g.appendChild(document.createTextNode("Guide de l'opérateur : "));
+        n.guide.forEach(function (x, i) { if (i) g.appendChild(document.createTextNode(" · ")); var a = el("a", null, x.titre); a.href = x.lien; a.target = "_blank"; a.rel = "noopener noreferrer"; g.appendChild(a); });
+        card.appendChild(g);
+      }
+      if (n.voir_aussi.length) {
+        var also = el("div", "aussi");
+        n.voir_aussi.forEach(function (v) { var t = N[resolve(v)]; var b = el("button", null, "Voir aussi : " + (t.titre || v)); b.type = "button"; b.onclick = function () { push(v); }; also.appendChild(b); });
+        card.appendChild(also);
+      }
+      var s = el("div", "sortie"); s.appendChild(el("h3", null, "Ça ne marche toujours pas ?"));
+      var so = el("ol"); data.sortie.forEach(function (x) { var li = el("li"); li.appendChild(el("strong", null, x.titre)); li.appendChild(document.createTextNode(" : " + x.texte)); so.appendChild(li); });
+      s.appendChild(so); card.appendChild(s);
+    }
+    var route = $("route"); route.textContent = "";
+    path.forEach(function (p, i) {
+      var step = el("div", "etape" + (i === path.length - 1 ? " ici" : "")); step.appendChild(el("i"));
+      var a = el("a", null, N[p].titre); a.href = "#n=" + p; a.onclick = function (e) { e.preventDefault(); path = path.slice(0, i + 1); go(); };
+      step.appendChild(a);
+      var ans = i < path.length - 1 ? answerOf(i) : ""; if (ans) step.appendChild(el("small", null, "→ " + ans));
+      route.appendChild(step);
+    });
+    $("retour").disabled = path.length < 2;
+  }
+  function hash() { var id = path[path.length - 1]; return "#n=" + id + (path.length > 2 ? "&p=" + path.slice(1, -1).join(".") : ""); }
+  function go() { try { history.replaceState(null, "", hash()); } catch (e) {} $("message").textContent = ""; render(); $("carte").scrollIntoView({ block: "nearest" }); }
+  function fromCode(raw) {
+    var c = String(raw || "").trim().toUpperCase(); if (/^\d{4}$/.test(c)) c = "ORT-" + c;
+    if (data.codes[c]) { path = [data.depart, data.codes[c]]; go(); return; }
+    if (/^[A-Z]{3}-\d{4}$/.test(c)) {
+      $("message").textContent = c + " n'est pas encore dans le dépanneur : ";
+      var a = el("a", null, "page du code " + c); a.href = data.erreurs + c + "/"; a.target = "_blank"; a.rel = "noopener noreferrer"; $("message").appendChild(a);
+    } else if (c) $("message").textContent = "Code attendu : ORT-1234.";
+  }
+  function fromHash() {
+    var h = location.hash.slice(1), q = {};
+    h.split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+    if (q.code) { fromCode(q.code); return; }
+    var id = q.n && N[q.n] ? resolve(q.n) : null;
+    if (!id) { render(); return; }
+    var mid = (q.p || "").split(".").filter(function (x) { return N[x]; }).map(resolve);
+    path = [data.depart].concat(mid, id === data.depart ? [] : [id]);
+    render();
+  }
+  $("retour").onclick = function () { if (path.length > 1) { path.pop(); go(); } };
+  $("recommencer").onclick = function () { path = [data.depart]; go(); };
+  $("copier").onclick = function () {
+    var url = location.href.split("#")[0] + "#n=" + path[path.length - 1];
+    var done = function () { $("message").textContent = "Lien copié : " + url; };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { $("message").textContent = url; });
+    else $("message").textContent = url;
+  };
+  $("code-form").onsubmit = function (e) { e.preventDefault(); fromCode($("code").value); };
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
+"""
+
+
+def render_page(data: dict) -> str:
+    esc = html.escape
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    out = ["<!doctype html>", "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->", "<!-- Copyright (C) 2026 RF-DIY.COM -->",
+           "<!-- Fabriqué par scripts/build_depanneur.py depuis docs/depanneur/arbre.fr.toml : ne pas modifier à la main. -->",
+           f'<html lang="{data["langue"]}">', "<head>", '<meta charset="utf-8">',
+           '<meta name="viewport" content="width=device-width, initial-scale=1">',
+           f"<title>{esc(data['titre'])}</title>",
+           f"<style>{base.CSS.strip()}{EXTRA_CSS.strip()}</style>", "</head>", "<body>", "<main>",
+           '<div class="haut-page"><div>', f"<h1>{esc(data['titre'])}</h1>", f"<p>{esc(data['intro'])}</p>", "</div>",
+           '<form id="code-form"><input id="code" placeholder="J\'ai un code ORT-…" aria-label="Code ORT" autocomplete="off">'
+           '<button type="submit">Aller</button></form></div>',
+           '<noscript><p>Le dépanneur a besoin de JavaScript. Sinon : '
+           f'<a href="{PAGES}guide/#p-08-82-probl%C3%A8mes-fr%C3%A9quents">guide, partie 8.2 « Problèmes fréquents »</a>.</p></noscript>',
+           '<div class="grille"><div>', '<div id="carte" class="carte"></div>',
+           '<div class="outils"><button id="retour" type="button">← Question précédente</button>'
+           '<button id="recommencer" type="button">Recommencer</button>'
+           '<button id="copier" type="button">Copier le lien de cette étape</button></div>',
+           '<p id="message" aria-live="polite"></p>', "</div>",
+           '<aside class="carte parcours"><h3>Ton parcours</h3><div id="route"></div></aside>', "</div>",
+           "<footer>",
+           f'<p><a href="../guide/">Guide de l\'opérateur</a> · <a href="../erreurs/">Codes d\'erreur</a> · '
+           f'<a href="../console/">openRemoteTRX Console</a> · <a href="arbre.{data["langue"]}.json">arbre (JSON)</a> · '
+           f'<a href="{base.REPO_URL}" target="_blank" rel="noopener noreferrer">code source</a> · '
+           f'<a href="{base.SITE_URL}" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>',
+           "</footer>", "</main>",
+           f'<script type="application/json" id="arbre">{payload}</script>',
+           f"<script>{APP_JS.strip()}</script>", f"<script>{base.RESIZE_JS.strip()}</script>",
+           "</body>", "</html>", ""]
+    return "\n".join(out)
+
+
+def build(site: Path = SITE) -> dict[Path, str]:
+    pages: dict[Path, str] = {}
+    for lang in LANGS:
+        tree = load(lang)
+        check(tree)
+        data = to_json(tree, lang)
+        pages[site / FOLDER / f"arbre.{lang}.json"] = _json_text(data)
+        if lang == "fr":
+            pages[site / FOLDER / "index.html"] = render_page(data)
+            pages[IDS] = ids_text(tree)
+    return pages
+
+
+def stale_pages(site: Path = SITE) -> list[Path]:
+    return [p for p, text in build(site).items()
+            if not p.exists() or p.read_bytes().replace(b"\r\n", b"\n") != text.encode("utf-8")]
+
+
+def main() -> int:
+    try:
+        pages = build()
+    except DepanneurError as exc:
+        print("Dépanneur NON fabriqué :\n" + str(exc), file=sys.stderr)
+        return 1
+    written = 0
+    for path, text in pages.items():
+        data = text.encode("utf-8")
+        if path.exists() and path.read_bytes().replace(b"\r\n", b"\n") == data:
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        written += 1
+    print(f"{written} fichier(s) écrit(s) sur {len(pages)} (docs/site/{FOLDER}, docs/depanneur/ids.txt)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
