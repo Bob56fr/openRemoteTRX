@@ -118,7 +118,27 @@ internal fun RigScope.MemoriesTab(mini: Boolean = true) {
             // Mémoires partagées de la station
             var scanDialog by remember { mutableStateOf(false) }
             if (scanDialog) ScanDialog(prefs, rig.scanSpectrumOffered, rig.scanZones) { scanDialog = false }
-            if (hello?.offers("memories") == true || rig.memories.isNotEmpty()) Panel {
+            // Pendant un scan : les stations entendues à la place des mémoires (demande de l'utilisateur du 2026-12-02)
+            val scanning = rig.scan?.active == true
+            if (scanning) Panel {
+                Text(Tr.t("scan.heard_title"), style = MaterialTheme.typography.titleSmall)
+                Text(Tr.t("scan.heard_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                val heard = rig.scan?.heard.orEmpty()
+                if (heard.isEmpty()) Text(Tr.t("scan.heard_empty"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                Column { for (h in heard) {
+                    Row(
+                        Modifier.fillMaxWidth().height(40.dp).clickable(enabled = canSet) { RigHub.scanQsy(h.hz, h.mode) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val colour = if (h.fresh) MaterialTheme.colorScheme.onSurface else Page.TEXTE_2
+                        Text(h.text, Modifier.weight(1f), fontFamily = FontFamily.Monospace,
+                            style = MaterialTheme.typography.bodyLarge, color = colour)
+                        Text(h.stars, color = if (h.fresh) MaterialTheme.colorScheme.primary else Page.TEXTE_2)
+                    }
+                    HorizontalDivider()
+                } }
+            }
+            if (!scanning && (hello?.offers("memories") == true || rig.memories.isNotEmpty())) Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(Tr.t("memoriestab.memories"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                     // Scan de fréquences (station 0.333.0+) : piloté par la station, réception seule

@@ -533,7 +533,17 @@ data class ScanMessage(
     @SerialName("acquired_s") val acquiredS: Int? = null, @SerialName("acquire_s") val acquireS: Int? = null,
     @SerialName("window_index") val windowIndex: Int? = null, val windows: Int? = null,
     @SerialName("present_left") val presentLeft: Int? = null,
+    /** Stations entendues pendant CE scan (station 0.349.0+) : dernière acquisition d'abord, anciennes ensuite. */
+    val heard: List<ScanHeard> = emptyList(),
 ) : ServerMessage
+
+/** Une station présentée par le scan guidé : fréquence du poste, mode reconnu, S-mètre le plus fort (dB / S9),
+ *  acquisitions où elle a été vue, étoiles (0 à 3), vue à la dernière acquisition. */
+@Serializable
+data class ScanHeard(
+    val hz: Long = 0, val mode: String? = null, @SerialName("s_db") val sDb: Double? = null,
+    val seen: Int = 0, val stars: Int = 0, val fresh: Boolean = false,
+)
 
 /** Réglages de menu du poste pour le distant (opérateurs) : `mode` de la station (auto, ask, never), réglages,
  *  réglages basculés restant à remettre. */

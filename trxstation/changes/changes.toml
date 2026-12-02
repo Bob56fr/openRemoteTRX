@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.349.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Scan (application 0.106.0) : pendant le scan, la liste des stations entendues (fréquence, mode, S-mètre, ★ si elle revient souvent) remplace les mémoires ; un toucher arrête le scan et y va ; sans waterfall du poste, scan des mémoires seulement."
+en = "Scan (app 0.106.0): during the scan, the list of stations heard (frequency, mode, S-meter, ★ if it comes back often) replaces the memories; a tap stops the scan and goes there; without the rig's waterfall, memories scan only."
+de = "Suchlauf (App 0.106.0): während des Suchlaufs ersetzt die Liste der gehörten Stationen (Frequenz, Betriebsart, S-Meter, ★ wenn sie oft vorkommt) die Speicher; Antippen beendet den Suchlauf und geht dorthin; ohne Wasserfall des Geräts nur Speicher-Suchlauf."
+es = "Exploración (aplicación 0.106.0): durante la exploración, la lista de estaciones oídas (frecuencia, modo, S-metro, ★ si vuelve a menudo) sustituye a las memorias; un toque detiene la exploración y va allí; sin cascada del equipo, solo exploración de memorias."
+
+[[change]]
+date = "2026-12-02"
 version = "0.348.0"
 type = "correctif"
 postes = ["*"]

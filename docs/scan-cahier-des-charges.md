@@ -392,3 +392,14 @@ recherche du signal (± 2 kHz) : un reste de bruit près du centre était pris p
 station 0.348.0) : porteuse (présente dans 80 % des balayages) au moins 5 fois plus forte que le signal analysé, à
 ± 3 kHz et hors de lui = « narrow », jamais présentée ; sur les 308 zooms relevés, seule cette porteuse change de verdict.
 
+## 23. Stations entendues (demandes de l'utilisateur du 2026-12-02, étape 464, station 0.349.0, application 0.106.0)
+
+« Masquer les mémoires pendant le SCAN pour afficher les fréquences avec audio (27.555 USB S-7) afin que l'opérateur
+puisse forcer un QSY s'il est un peu lent ; ne pas tout effacer à chaque passage : les fréquences qui disparaissent
+descendent ; une fréquence qui sort souvent : 1 à 3 étoiles. » « Si le TRX ne présente pas de WF, ne proposer que les
+mémoires. » Décisions (réponses du même jour) : toucher = arrêt du scan et QSY (fréquence et mode) ; étoiles à 2 / 4 / 6
+acquisitions, remises à zéro à chaque scan. Station : champ `heard` du message `scan` (30 au plus, S-mètre le plus fort de
+la présentation, `fresh` = vue à la dernière acquisition de sa fenêtre) ; application : panneau « Stations entendues »
+à la place des mémoires pendant tout scan, anciennes en gris plus bas ; « Toute la bande » proposé seulement si la
+station annonce `scan_spectrum`, toujours guidé (case « Guidé par le waterfall » retirée).
+

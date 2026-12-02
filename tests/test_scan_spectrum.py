@@ -397,10 +397,30 @@ def test_cycle_acquires_then_presents_each_station_for_the_chosen_time(tmp_path)
             assert phases.index("acquiring") < phases.index("identifying") < phases.index("listening")
             await until(lambda: phases.count("acquiring") > 0 and
                         [m.get("phase") for m in messages][-1] in ("acquiring", "identifying", "listening"), 5)
+            heard = next(m["heard"] for m in reversed(messages) if m.get("heard"))
+            assert {h["hz"] for h in heard} <= {7_123_000, 7_160_500} and heard[0]["mode"] == "LSB"
+            assert all(h["fresh"] and h["seen"] >= 1 and 0 <= h["stars"] <= 3 for h in heard)
             await runner.stop("user")
             feeder.cancel()
             assert messages[-1]["reason"] == "user"
     run(scenario)
+
+
+def test_heard_stations_get_stars_and_old_ones_go_down():
+    runner = ScanRunner.__new__(ScanRunner)
+    runner._heard, runner._heard_seq = {}, 0
+    for _ in range(6):
+        runner._note_acquisition(27_400_000, 27_800_000, [27_555_000, 27_455_000])
+    runner._note_presented(27_555_000, 27_555_000, "USB", -6.0)
+    runner._note_presented(27_455_000, 27_455_000, "USB", 4.0)
+    runner._note_acquisition(27_400_000, 27_800_000, [27_555_000, 27_600_000])     # 27 455 n'y est plus
+    heard = runner.heard_list()
+    assert [h["hz"] for h in heard] == [27_555_000, 27_455_000]                    # l'ancienne descend
+    assert heard[0] == {"hz": 27_555_000, "mode": "USB", "s_db": -6.0, "seen": 7, "stars": 3, "fresh": True}
+    assert heard[1]["fresh"] is False and heard[1]["stars"] == 3
+    runner._note_acquisition(27_400_000, 27_800_000, [27_600_000])
+    runner._note_presented(27_600_000, 27_600_000, "AM", None)
+    assert [(h["hz"], h["stars"]) for h in runner.heard_list()] == [(27_600_000, 1), (27_455_000, 3), (27_555_000, 3)]   # anciennes : la plus récente d'abord
 
 
 def test_cb_is_acquired_in_two_windows_of_at_most_500_khz():

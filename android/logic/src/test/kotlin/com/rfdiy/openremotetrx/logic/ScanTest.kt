@@ -83,7 +83,7 @@ class ScanTest {
 
     @Test
     fun `lancement - commande avec les choix, pas omis pour les memoires`() {
-        val (s, link) = session()
+        val (s, link) = session(features = "\"ptt\",\"scan\",\"scan_spectrum\"")
         s.scanStart(1, ScanChoice(source = "range", stepHz = 5000, resume = "stop", hangS = 8.0))
         val cmd = link.sent.last { it.contains("scan_start") }
         assertTrue(cmd.contains("\"source\":\"range\"") && cmd.contains("\"step_hz\":5000") && cmd.contains("\"resume\":\"stop\""))
@@ -113,6 +113,7 @@ class ScanTest {
         assertFalse(old.snapshot.scanSpectrumOffered)
         old.scanStart(1, ScanChoice(source = "range", spectrum = true))
         assertFalse(oldLink.sent.last { it.contains("scan_start") }.contains("spectrum"))
+        assertTrue(oldLink.sent.last { it.contains("scan_start") }.contains("\"source\":\"memories\""))   // sans waterfall : mémoires
     }
 
     @Test
@@ -173,5 +174,24 @@ class ScanTest {
         assertTrue(old.snapshot.scanZones.isEmpty())
         old.scanStart(2, ScanChoice(source = "range", zone = "dx"))
         assertFalse(oldLink.sent.last { it.contains("scan_start") }.contains("zone"))
+    }
+
+    @Test
+    fun `stations entendues - lignes, etoiles, anciennes grisees, toucher = QSY`() {
+        val heardMsg = run {
+            val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "tests/protocol").isDirectory }
+            Json.parseToJsonElement(File(root, "tests/protocol/messages.json").readText()).jsonObject["scan_watching"].toString()
+        }
+        val (s, link) = session(features = "\"ptt\",\"scan\",\"scan_spectrum\"")
+        s.onMessage(1, heardMsg)
+        val rows = assertNotNull(s.snapshot.scan).heard
+        assertEquals(2, rows.size)
+        assertEquals("${Radio.formatIcom(7_122_000)}  LSB  S7", rows[0].text)
+        assertEquals("★★", rows[0].stars)
+        assertTrue(rows[0].fresh && !rows[1].fresh && rows[1].stars.isEmpty())
+        assertEquals("S9+10", Scan.sLabel(10.0))
+        assertEquals("S0", Scan.sLabel(-80.0))
+        s.scanQsy(2, rows[0].hz, rows[0].mode)
+        assertTrue(link.sent.any { it.contains("set_frequency") && it.contains("7122000") })
     }
 }

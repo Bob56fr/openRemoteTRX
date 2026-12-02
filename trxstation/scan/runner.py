@@ -33,6 +33,8 @@ from . import plan as planmod
 log = logging.getLogger(__name__)
 
 FILE_NAME = "scan-origine.json"
+HEARD_MAX = 30                                   # stations entendues gardées dans le message `scan`
+HEARD_STARS = (2, 4, 6)                          # ★ / ★★ / ★★★ : vue dans 2 / 4 / 6 acquisitions de ce scan
 ZOOM_LOG = "scan-zoom.jsonl"                     # zooms enregistrés pour régler la reconnaissance (lecture seule)
 ZOOM_LOG_MAX = 150                               # derniers zooms gardés (~25 Ko chacun)
 AGC_FAST = 2                      # valeurs de Hamlib (RIG_AGC_*) : 2 FAST, 3 SLOW, 5 MEDIUM ; 0 OFF
@@ -240,10 +242,12 @@ class ScanRunner:
             self.home = {"hz": freq, "mode": mode, "passband": passband}
             self.owner, self._stop_reason, self._skip = client_id, None, False
             self._publish(type="scan", active=True, owner=client_id, phase="preparing", index=None, hz=None,
-                          reason=None, differences=[], name=None, **info)
+                          reason=None, differences=[], name=None, heard=[], **info)
             window = detectmod.SweepWindow(rng.low_hz, rng.high_hz) if use_spectrum else None
             acquire = min(MAX_ACQUIRE_S, max(MIN_ACQUIRE_S, int(params.get("acquire_s") or DEFAULT_ACQUIRE_S)))
             present = min(MAX_PRESENT_S, max(MIN_PRESENT_S, int(params.get("present_s") or DEFAULT_PRESENT_S)))
+            self._heard: dict[int, dict] = {}            # stations entendues de CE scan (demande du 2026-12-02)
+            self._heard_seq = 0
             self._guide = {"step": info["step_hz"] or planmod.default_step(rng), "channels": planmod.channelized(rng),
                            "usual": planmod.usual_mode(rng, freq), "acquire_s": acquire, "present_s": present,
                            "windows": planmod.scan_windows(rng), "range": rng}
@@ -545,7 +549,8 @@ class ScanRunner:
             rng = guide.get("range")
             stations = [s for s in stations if rng is None or planmod.voice_ok(rng, s.hz)]   # hors phonie : jamais
             order = detectmod.visit_order(stations, state["hz"])
-            self._publish(candidates=len(order))
+            self._note_acquisition(low, high, order)
+            self._publish(candidates=len(order), heard=self.heard_list())
             self._window = None                              # les balayages du zoom ne remplissent plus la fenêtre
             for n, hz in enumerate(order):
                 outcome = await self._visit_guided(hz, n, epoch, 0.0, resume, state)
@@ -553,11 +558,50 @@ class ScanRunner:
                     return outcome
         return None
 
+    def _note_acquisition(self, low: int, high: int, seen: list[int]) -> None:
+        """Acquisition de la fenêtre [low, high] : chaque raie compte une fois de plus ; celles de la liste qui n'y sont
+        plus passent « anciennes » (affichées plus bas, en grisé)."""
+        heard = getattr(self, "_heard", None)
+        if heard is None:
+            return
+        for hz in seen:
+            entry = heard.setdefault(hz, {"hz": hz, "dial_hz": hz, "mode": None, "s_db": None, "seen": 0,
+                                          "presented": False, "at": 0})
+            entry["seen"] += 1
+        for key, entry in heard.items():
+            if low <= key <= high:
+                entry["fresh"] = key in seen
+
+    def _note_presented(self, key: int, dial_hz: int, mode: str, s_db: float | None) -> None:
+        entry = getattr(self, "_heard", {}).get(key)
+        if entry is None:
+            return
+        self._heard_seq += 1
+        entry.update(dial_hz=dial_hz, mode=mode, presented=True, at=self._heard_seq, fresh=True)
+        if s_db is not None:
+            entry["s_db"] = s_db
+
+    def heard_list(self) -> list[dict]:
+        """Stations présentées pendant ce scan : celles de la dernière acquisition d'abord (la plus récente en tête),
+        puis les anciennes ; étoiles selon le nombre d'acquisitions où elles ont été vues (HEARD_STARS)."""
+        entries = [e for e in getattr(self, "_heard", {}).values() if e["presented"]]
+        entries.sort(key=lambda e: (not e.get("fresh", False), -e["at"]))
+        return [{"hz": e["dial_hz"], "mode": e["mode"], "s_db": e["s_db"], "seen": e["seen"],
+                 "stars": sum(e["seen"] >= n for n in HEARD_STARS), "fresh": bool(e.get("fresh", False))}
+                for e in entries[:HEARD_MAX]]
+
+    async def _strength(self) -> float | None:
+        try:
+            return float(await self.ctrl.link.client.get_strength())
+        except Exception:                                  # noqa: BLE001 : S-mètre absent ou illisible : sans
+            return None
+
     async def _visit_guided(self, hz: int, index, epoch: int, hang: float, resume: str, state: dict) -> str | None:
         """Scan guidé (lot SC3b) : QSY, zoom sur la station, mode reconnu d'après la forme du signal, puis maintien et
         reprise jugés sur le WATERFALL SEUL (plus de squelch). « found » = rester ; « again » = arrêt à relire ; None =
         station suivante (CW, numérique étroit, plus rien, Passer, fin de l'attente)."""
         guide = getattr(self, "_guide", {})
+        key = hz                                           # raie de l'acquisition (clé de la liste des stations entendues)
         await self.ctrl.set_frequency(hz)
         state["hz"] = hz
         self._publish(phase="identifying", index=index, hz=hz, name=None, signal_mode=None)
@@ -597,8 +641,9 @@ class ScanRunner:
                 self._publish(phase="listening", signal_mode=kind)
                 return "found"                              # « rester sur la première station »
             present = guide.get("present_s", DEFAULT_PRESENT_S)
-            self._publish(phase="listening", signal_mode=kind, present_left=present)
-            start = self.clock()
+            self._note_presented(key, hz, kind, await self._strength())
+            self._publish(phase="listening", signal_mode=kind, present_left=present, heard=self.heard_list())
+            start, best = self.clock(), None
             while self.clock() - start < present:           # présentée son ouvert ; Rester = scan_stop, Passer = suivante
                 if self._why_stop(epoch, None) is not None:
                     return "again"
@@ -607,7 +652,13 @@ class ScanRunner:
                     return None
                 left = max(0, int(round(present - (self.clock() - start))))
                 if left != self._state.get("present_left"):
-                    self._publish(present_left=left)
+                    s_db = await self._strength()               # S-mètre le plus fort de la présentation
+                    if s_db is not None and (best is None or s_db > best):
+                        best = s_db
+                        self._note_presented(key, hz, kind, best)
+                        self._publish(present_left=left, heard=self.heard_list())
+                    else:
+                        self._publish(present_left=left)
                 await self.sleep(HOLD_PERIOD_S)
             return None
         finally:

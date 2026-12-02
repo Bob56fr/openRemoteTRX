@@ -622,6 +622,12 @@ mais aucune commande. RÉCEPTION SEULE : la station ne prend jamais l'émission 
   client propose la zone quand le poste est entre `range_low_hz` et `range_high_hz` ; `scan_start` `zone` = `id`
   restreint la plage (mémoires et pas, scan guidé compris) ; zone inconnue pour la plage = refus `scan_range` ;
   champ `zone` repris dans le résultat et le message `scan`.
+- STATIONS ENTENDUES (station 0.349.0+, demande de l'utilisateur du 2026-12-02) : champ `heard` du message `scan`
+  (scan guidé) : stations présentées pendant CE scan, 30 au plus, `{hz, mode, s_db, seen, stars, fresh}` : `hz` =
+  fréquence du poste (après recalage), `s_db` = S-mètre le plus fort de la présentation (dB / S9, null sans mesure),
+  `seen` = acquisitions où la raie a été vue, `stars` 0 à 3 (vue dans 2 / 4 / 6 acquisitions), `fresh` = vue à la
+  dernière acquisition de sa fenêtre ; ordre : `fresh` d'abord, la plus récemment présentée en tête. Le client
+  l'affiche à la place des mémoires ; toucher une ligne = `set_mode` / `set_frequency` ordinaires (le scan s'arrête).
 - Silence pendant la recherche : fait par le CLIENT (son coupé tant que `phase` = `searching`), bandeau toujours visible.
 - Pendant le scan, la station coupe le coupleur et passe le CAG en FAST ; valeurs d'origine écrites sur son disque
   AVANT d'écrire, remises et relues à tout arrêt (et au démarrage après un plantage).

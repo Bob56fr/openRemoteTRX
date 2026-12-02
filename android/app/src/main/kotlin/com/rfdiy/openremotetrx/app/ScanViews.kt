@@ -99,7 +99,9 @@ private fun saveScanChoice(prefs: SharedPreferences, c: ScanChoice) {
 @Composable
 internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = false, zones: List<ScanZone> = emptyList(),
                         onClose: () -> Unit) {
-    var c by remember { mutableStateOf(loadScanChoice(prefs).let { s -> if (zones.any { it.id == s.zone }) s else s.copy(zone = "") }) }
+    // Sans waterfall du poste (scan guidé non annoncé) : mémoires seulement (demande de l'utilisateur du 2026-12-02)
+    var c by remember { mutableStateOf(loadScanChoice(prefs).let { s -> if (zones.any { it.id == s.zone }) s else s.copy(zone = "") }
+        .let { s -> if (spectrumOffered) s else s.copy(source = "memories") }) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(Tr.t("scan.title")) },
@@ -109,19 +111,16 @@ internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = fal
                 Text(Tr.t("scan.source"), fontWeight = FontWeight.Bold)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(c.source == "memories", { c = c.copy(source = "memories") }, { Text(Tr.t("scan.source_memories")) })   // i18n-ok
-                    FilterChip(c.source == "range", { c = c.copy(source = "range") }, { Text(Tr.t("scan.source_range")) })            // i18n-ok
+                    if (spectrumOffered)
+                        FilterChip(c.source == "range", { c = c.copy(source = "range") }, { Text(Tr.t("scan.source_range")) })        // i18n-ok
                 }
                 if (c.source == "memories") Row(verticalAlignment = Alignment.CenterVertically) {   // i18n-ok
                     Checkbox(c.favoritesOnly, { c = c.copy(favoritesOnly = it) })
                     Text(Tr.t("scan.favorites"))
                 } else {
-                    if (spectrumOffered) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(c.spectrum, { c = c.copy(spectrum = it) })
-                            Text(Tr.t("scan.spectrum"))
-                        }
+                    if (spectrumOffered) {                          // toute la bande : toujours guidée par le waterfall
                         Text(Tr.t("scan.spectrum_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
-                        if (c.spectrum) {
+                        run {
                             Text(Tr.t("scan.acquire", "s" to c.acquireS.toString()))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 for (a in Scan.ACQUIRES) FilterChip(c.acquireS == a, { c = c.copy(acquireS = a) }, { Text(a.toString()) })

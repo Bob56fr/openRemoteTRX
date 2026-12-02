@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.logic
 
+import com.rfdiy.openremotetrx.protocol.ScanHeard
 import com.rfdiy.openremotetrx.protocol.ScanZone
 import com.rfdiy.openremotetrx.protocol.ScanMessage
 
@@ -23,7 +24,12 @@ data class ScanView(
     val canSkip: Boolean,
     /** Scan guidé : une station est présentée son ouvert ; « Rester » l'arrête sur cette station. */
     val presenting: Boolean = false,
+    /** Stations entendues pendant ce scan (à la place des mémoires) ; toucher = arrêt du scan et QSY. */
+    val heard: List<HeardRow> = emptyList(),
 )
+
+/** Ligne « 27.555.00  USB  S7  ★★ » ; `fresh` faux = plus vue à la dernière acquisition (grisée, plus bas). */
+data class HeardRow(val hz: Long, val mode: String?, val text: String, val stars: String, val fresh: Boolean)
 
 /** Choix de l'opérateur pour lancer un scan (fenêtre « Scan de fréquences »), gardés dans le téléphone. */
 data class ScanChoice(
@@ -63,6 +69,19 @@ object Scan {
     /** Libellé d'une zone : texte `scan.zone_<id>` s'il existe, sinon l'identifiant. */
     fun zoneText(z: ScanZone): String = Tr.t("scan.zone_${z.id}", "low" to Format.decimal(z.lowHz / 1e6, 3),
                                              "high" to Format.decimal(z.highHz / 1e6, 3))
+
+    /** « S7 » ou « S9+10 » d'après le S-mètre en dB par rapport à S9 ; vide sans mesure. */
+    fun sLabel(db: Double?): String = when {
+        db == null -> ""
+        db <= 0 -> "S" + Math.round(9 + db / 6).coerceIn(0, 9)                           // i18n-ok
+        else -> "S9+" + Math.round(db)                                                       // i18n-ok
+    }
+
+    fun heardRow(h: ScanHeard): HeardRow {
+        val mode = h.mode?.takeIf { it in SIGNAL_MODES }
+        val text = listOf(Radio.formatIcom(h.hz), mode.orEmpty(), sLabel(h.sDb)).filter { it.isNotEmpty() }.joinToString("  ")
+        return HeardRow(h.hz, mode, text, "★".repeat(h.stars.coerceIn(0, 3)), h.fresh)
+    }
 
     fun reasonText(reason: String?): String = when (reason) {
         null, "" -> ""
@@ -107,6 +126,7 @@ object Scan {
             mute = silence && phase in MUTED, sideband = sideband, ended = "",
             canSkip = phase == "listening" || phase == "pause" || phase == "identifying",
             presenting = msg.spectrum && phase == "listening",
+            heard = msg.heard.filter { it.hz > 0 }.take(30).map { heardRow(it) },
         )
     }
 }

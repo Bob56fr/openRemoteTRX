@@ -760,11 +760,14 @@ class RigSession(
         if (!connected || !scanOffered || listener) return
         scanSilence = choice.silence
         scanNotice = ""
-        val guided = choice.spectrum && choice.source == "range" && hello?.offers("scan_spectrum") == true   // i18n-ok
+        val waterfall = hello?.offers("scan_spectrum") == true                               // i18n-ok
+        // Toute la bande seulement guidée par le waterfall du poste ; sans lui, mémoires seulement (2026-12-02)
+        val source = if (choice.source == "range" && waterfall) "range" else "memories"     // i18n-ok
+        val guided = source == "range"                                                     // i18n-ok
         send(now, Command.ScanStart(
-            source = if (choice.source == "range") "range" else "memories",    // i18n-ok
+            source = source,
             favoritesOnly = choice.favoritesOnly,
-            stepHz = choice.stepHz.takeIf { it > 0 && choice.source == "range" },   // i18n-ok
+            stepHz = choice.stepHz.takeIf { it > 0 && source == "range" },   // i18n-ok
             dwellMs = choice.dwellMs.takeIf { it != 200 },
             hangS = choice.hangS, resume = if (choice.resume == "stop") "stop" else "resume",   // i18n-ok
             spectrum = guided,
@@ -780,6 +783,8 @@ class RigSession(
     fun scanStop(now: Long) { if (connected && scanOffered) send(now, Command.ScanStop) }
     fun scanSkip(now: Long) { if (connected && scanOffered) send(now, Command.ScanSkip) }
     fun scanReturn(now: Long) { if (connected && scanOffered) send(now, Command.ScanReturn) }
+    /** Station entendue touchée : QSY (fréquence et mode) ; la station arrête le scan avant d'exécuter la commande. */
+    fun scanQsy(now: Long, hz: Long, mode: String?) { if (connected && !listener) qsyTo(now, hz, mode) }
 
     /** « Continuer sans » ou « Quitter » : rien n'est écrit sur le poste. */
     fun dismissRigSettings(now: Long) {
