@@ -357,12 +357,13 @@ Chaque conclusion se termine par la sortie commune (§ 4.1).
 | D3 | Liens contextuels : page de secours (`#n=c-secu`), console web, page de pilotage et application sur échec de connexion (`#n=cx-quoi`), fin du diagnostic 6.1 (premier constat grave -> son nœud), refus et coupures (code -> nœud). |
 | D4 | `constats.json` dans le rapport de dépannage (station, `docs/rapport-format.md`) ; puis l'analyseur lit l'arbre (dépôt `openRemoteTRX-analyseur`, autre conversation). |
 
-## 10. Questions ouvertes
+## 10. Questions tranchées (2026-12-02)
 
-1. Images « où regarder » (captures de l'en-tête de la console, de la ligne Démarrage et veille, de WireGuard) : dès
-   le D1 ou plus tard ? Elles vieillissent à chaque changement d'écran.
-2. Le dépanneur doit-il apparaître dans le menu de la console (tuile « Guides » de la console web, menu 6.x) dès le D1 ?
-3. Ordre des portes 2 à 8 après Connexion : lesquelles voient le plus les bêta-testeurs ?
+1. **Pas d'images** « où regarder » : texte seul (les captures vieilliraient à chaque changement d'écran).
+2. **Dès le D1**, le dépanneur figure dans la tuile « Guides » de la console web (`console_web/docs.py`, `GROUPS`), en
+   plus du lien depuis la partie 8 du guide. Le champ `image` du modèle (§ 5) reste prévu mais vide.
+3. **Ordre des branches** après Connexion : « Je n'entends rien » (son), puis « L'émission est refusée ou coupée » ;
+   les autres ensuite.
 
 ## 11. Maquette
 
