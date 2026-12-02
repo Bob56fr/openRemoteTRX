@@ -32,6 +32,7 @@ MAX_SWEEPS = 24                  # balayages gardés (quelques secondes)
 MIN_SWEEPS = 4                   # en dessous : pas d'avis (rien de repéré)
 MIN_MARGIN = 8                   # seuil minimal au-dessus du plancher (unités du poste, 0 à 160)
 MAD_FACTOR = 4.0
+NOISE_FACTOR = 2.5               # zoom : seuil = plancher + 2,5 fois la dispersion du bruit d'un balayage
 OCCUPANCY = 0.2                  # part des balayages où le point est occupé
 MIN_WIDTH_HZ, MAX_WIDTH_HZ = 800, 8000
 ROUND_HZ = 100
@@ -155,6 +156,11 @@ NARROW_MAX_HZ = 500
 QRM_MIN_WIDTH_HZ = 11_500        # presque toute la zone d'analyse occupée : QRM large bande (essai du 2026-12-02)
 ANALYSIS_HZ = 6_000              # zone d'analyse : ± 6 kHz autour du cadran (sur une bande chargée, les QSO voisins
                                  # du zoom de ± 10 kHz faisaient conclure « QRM » : essai du 2026-12-02 sur 20 m)
+SEED_HZ = 2_000                  # signal analysé : le plus fort à ± 2 kHz du cadran
+GAP_HZ = 400                     # trou toléré dans une même voix
+SSB_MAX_HZ = 3_800
+SSB_VOICE_HZ = 2_600             # gabarit du recalage : voix de la porteuse à + 2,6 kHz               # BLU : 3,8 kHz de large au plus
+SSB_CENTRE_MIN_HZ = 400          # milieu de la voix à 400 Hz au moins du cadran pour en lire le côté
 STEADY_CV = 0.15                 # chaque point de la bande presque constant d'un balayage à l'autre : numérique
                                  # (une voix, même sans pause, fait fluctuer chaque fréquence : syllabes, formants)
 SIDE_RATIO = 3.0                 # BLU : un côté au moins 3 fois plus chargé que l'autre
@@ -205,12 +211,15 @@ def _profile(sweeps: list[list[int]]) -> tuple[list[float], list[float], float, 
     n = len(sweeps[0])
     if any(len(s) != n for s in sweeps):
         return None
-    values = sorted(v for s in sweeps for v in s)
-    low = values[: max(1, len(values) // 5)]               # 20 % les plus bas : le bruit, même si le signal est large
-    floor = statistics.median(low)
-    mad = statistics.median(abs(v - floor) for v in low) or 1.0
-    margin = max(MIN_MARGIN, MAD_FACTOR * mad)
-    mean = [statistics.fmean(s[i] for s in sweeps) - floor for i in range(n)]
+    # Plancher = médiane des MOYENNES de la moitié la plus basse des points, seuil d'après la dispersion d'UN balayage
+    # sur ces points (essai sur 20 m du 2026-12-02 : en zoom le bruit va de 0 à 30 ; l'ancien plancher, pris sur les
+    # 20 % des valeurs les plus basses, était si bas que le bruit paraissait occupé 40 % du temps : tout en « QRM »).
+    raw = [statistics.fmean(s[i] for s in sweeps) for i in range(n)]
+    quiet = sorted(range(n), key=raw.__getitem__)[: max(1, n // 2)]
+    floor = statistics.median(raw[i] for i in quiet)
+    spread = statistics.median(abs(s[i] - floor) for s in sweeps for i in quiet) or 1.0
+    margin = max(MIN_MARGIN, NOISE_FACTOR * spread)
+    mean = [m - floor for m in raw]
     occ = [sum(s[i] > floor + margin for s in sweeps) / len(sweeps) for i in range(n)]
     return mean, occ, floor, margin
 
@@ -236,6 +245,32 @@ def _steady(sweeps: list[list[int]], idx: range, floor: float) -> bool:
     return len(cvs) >= 3 and statistics.median(cvs) < STEADY_CV
 
 
+def _cluster(mean: list[float], occ: list[float], span_hz: int, offset: float) -> list[int]:
+    """Points du signal analysé : le point occupé le plus fort près du cadran (± SEED_HZ), puis tous les points
+    occupés d'un seul tenant autour (trous de GAP_HZ au plus), dans la zone d'analyse. Un QSO voisin séparé par du
+    bruit n'en fait pas partie (essai du 2026-12-02 : voisins comptés dans la largeur = « QRM »)."""
+    n = len(mean)
+    per = span_hz / (n - 1)
+    zone = _band(n, span_hz, -ANALYSIS_HZ, ANALYSIS_HZ, offset)
+    seeds = [i for i in _band(n, span_hz, -SEED_HZ, SEED_HZ, offset) if occ[i] >= OCCUPANCY]
+    if not seeds:
+        return []
+    seed = max(seeds, key=lambda i: mean[i] * occ[i])
+    gap = max(1, round(GAP_HZ / per))
+    lo = hi = seed
+    while True:
+        nxt = [j for j in range(lo - gap, lo) if j >= zone.start and occ[j] >= OCCUPANCY]
+        if not nxt:
+            break
+        lo = min(nxt)
+    while True:
+        nxt = [j for j in range(hi + 1, hi + gap + 1) if j < zone.stop and occ[j] >= OCCUPANCY]
+        if not nxt:
+            break
+        hi = max(nxt)
+    return [i for i in range(lo, hi + 1) if occ[i] >= OCCUPANCY]
+
+
 def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False, offset: float = 0.0) -> str | None:
     """« AM », « FM », « LSB », « USB » ; écartés : « narrow » (CW, numérique étroit, PORTEUSE SEULE), « digital »
     (bande latérale à énergie constante), « qrm » (plus large que QRM_MIN_WIDTH_HZ) ; None = forme ambiguë (écartée
@@ -248,9 +283,9 @@ def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False, offs
     mean, occ, floor, margin = prof
     n = len(mean)
     per = span_hz / (n - 1)
-    busy = [i for i in _band(n, span_hz, -ANALYSIS_HZ, ANALYSIS_HZ, offset) if occ[i] >= OCCUPANCY]
-    if not busy:
-        return None
+    busy = _cluster(mean, occ, span_hz, offset)
+    if not busy or max(mean[i] for i in busy) < margin / 2:
+        return None                                         # trace de bruit, pas un signal
     width = (max(busy) - min(busy) + 1) * per
     carrier = max((mean[i] for i in _band(n, span_hz, -CARRIER_HZ, CARRIER_HZ, offset)), default=0.0)
     near = [mean[i] for i in list(_band(n, span_hz, -700, -300, offset)) + list(_band(n, span_hz, 300, 700, offset))]
@@ -278,6 +313,15 @@ def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False, offs
         return "digital" if _steady(sweeps, low_band, floor) else "LSB"
     if above >= SIDE_RATIO * max(below, 1e-9) and above > margin:
         return "digital" if _steady(sweeps, high_band, floor) else "USB"
+    if width <= SSB_MAX_HZ and not carrier_steady:
+        # Cadran du waterfall large faux d'environ 1 kHz : la voix déborde de l'autre côté ; le côté se lit au milieu
+        # du signal (essai du 2026-12-02 : QSO de 14,147 et 14,278 vus 1 kHz trop haut).
+        centre = (statistics.fmean(busy) - (n - 1) / 2) * per - offset
+        if abs(centre) >= SSB_CENTRE_MIN_HZ:
+            band = range(min(busy), max(busy) + 1)
+            if _steady(sweeps, band, floor):
+                return "digital"
+            return "USB" if centre > 0 else "LSB"
     return None
 
 
@@ -295,15 +339,29 @@ def refine_dial(sweeps: list[list[int]], span_hz: int, kind: str, offset: float,
     n = len(mean)
     per = span_hz / (n - 1)
     c = (n - 1) / 2
-    area = _band(n, span_hz, -4_000, 4_000, offset)
-    busy = [i for i in area if occ[i] >= OCCUPANCY and mean[i] >= margin / 2]
-    if len(busy) < 3:
-        return None
-    rel = [(i - c) * per - offset for i in busy]           # Hz par rapport au cadran
-    carrier = (min(rel) - VOICE_LOW_HZ) if kind == "USB" else (max(rel) + VOICE_LOW_HZ)
     step = max(ROUND_HZ, int(step_hz or ROUND_HZ))
-    shift = int(round(carrier / step) * step)
-    return shift or None
+
+    def level(low: float, high: float) -> float:
+        idx = _band(n, span_hz, low, high, offset)
+        return statistics.fmean(mean[i] for i in idx) if len(idx) else 0.0
+
+    # Gabarit d'une BLU (zooms réels du 2026-12-02 : la voix monte entre 0 et +250 Hz du cadran juste, jusqu'à
+    # +2,6 à +3 kHz) : voix dans la bande, rien juste en dessous de la porteuse ni au-delà de la voix ; chaque porteuse
+    # candidate au pas, à ± 2 kHz, la meilleure retenue.
+    sign = 1 if kind == "USB" else -1
+    best, best_score = 0, None
+    for k in range(-(2_000 // step), 2_000 // step + 1):
+        cand = k * step
+        lo, hi = sorted((cand, cand + sign * SSB_VOICE_HZ))
+        voice = level(lo, hi)
+        quiet_lo, quiet_hi = sorted((cand - sign * 700, cand - sign * 150))
+        out_lo, out_hi = sorted((cand + sign * 3_100, cand + sign * 3_700))
+        score = voice - max(level(quiet_lo, quiet_hi), level(out_lo, out_hi))
+        if best_score is None or score > best_score or (score == best_score and abs(cand) < abs(best)):
+            best, best_score = cand, score
+    if best_score is None or best_score < margin / 4:
+        return None
+    return best or None
 
 
 def signal_present(sweeps: list[list[int]], span_hz: int, wide: bool = False, offset: float = 0.0) -> bool:

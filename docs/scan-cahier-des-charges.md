@@ -361,3 +361,15 @@ bien meilleur calage même si parfois 1 kHz en moins ». Étape 459 (station 0.3
 journal (`scan guidé : <kHz>, <n> balayages, verdict <mode>`) et son zoom enregistré dans `<state_dir>/scan-zoom.jsonl`
 (150 derniers, points du waterfall seulement, aucun son) ; la reconnaissance sera réglée sur ces zooms réels.
 
+Essai sur 20 m (2026-12-02, station 0.344.0, zooms relevés) : TOUTES les raies jugées « QRM », aucun son ; QSO notés
+par l'utilisateur : 14 196, 208, 250, 279, 300, 307, 320, 160, et 147 / 278 vus 1 kHz trop bas. Cause lue dans les
+zooms : en zoom le bruit varie de 0 à 30 d'un balayage à l'autre ; le plancher pris sur les 20 % des valeurs les plus
+basses (~6) mettait le bruit au-dessus du seuil 40 % du temps : tout le zoom « occupé ». Correctif SC3k (étape 460,
+station 0.345.0) : plancher = médiane des moyennes de la moitié la plus basse des points, seuil = 2,5 fois la
+dispersion d'un balayage sur ces points ; signal analysé = le point occupé le plus fort à ± 2 kHz du cadran puis les
+points occupés d'un seul tenant (trous de 400 Hz), voisins exclus ; niveau minimal (trace de bruit écartée) ; côté
+d'une BLU lu au milieu de la voix quand le cadran est faux d'environ 1 kHz ; recalage par un GABARIT de BLU (voix de 0
+à +2,6 kHz, rien juste dessous ni au-delà de +3,1 kHz) essayé à chaque kHz à ± 2 kHz. Sur les 22 zooms : 18 justes
+(mode et kHz), 14 300 manqué (très faible pendant le zoom). Cinq zooms gardés pour les tests
+(`tests/data/scan_zooms_20m.jsonl`).
+

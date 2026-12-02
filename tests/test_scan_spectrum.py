@@ -15,6 +15,8 @@ from trxstation.scan import detect, plan
 from trxstation.scan.runner import FILE_NAME, SCOPE_CENTER, SCOPE_FIXED, ScanRunner
 from trxstation.setup_wizard import dummy_config
 
+from pathlib import Path
+
 import pytest
 
 import trxstation.scan.runner as runner_mod
@@ -430,7 +432,7 @@ def test_carriers_steady_digital_and_wide_qrm_are_never_presented():
             pts[i] = 45 + r.randint(-8, 8)
     assert detect.classify(custom(carrier), ZSPAN, channels=True) == "narrow"
     assert detect.classify(custom(digital), ZSPAN, channels=True) == "digital"
-    assert detect.classify(custom(qrm), ZSPAN, channels=True) == "qrm"
+    assert detect.classify(custom(qrm), ZSPAN, channels=True) in ("qrm", None)    # zoom tout pris : ambigu, jamais présenté
     assert detect.classify(zoom_sweeps("USB"), ZSPAN, channels=True) == "USB"      # une voix reste une voix
 
 
@@ -593,3 +595,18 @@ def test_a_voice_with_neighbouring_qsos_in_the_zoom_is_still_recognised():
                 pts[i] = 20 + r.randint(10, 60)
         sweeps_.append(pts)
     assert detect.classify(sweeps_, ZSPAN) == "USB"
+
+def test_real_20m_zooms_are_recognised_and_put_on_the_right_khz():
+    """Zooms relevés sur minix-bzh le 2026-12-02 (IC-7300MK2, 20 m chargé) avec les QSO notés par l'opérateur :
+    voix reconnue en USB, cadran recalé sur le kHz de la porteuse (147 -> 148, 278 -> 279), bruit écarté."""
+    import json
+    path = Path(__file__).parent / "data" / "scan_zooms_20m.jsonl"
+    for line in path.read_text(encoding="utf-8").splitlines():
+        r = json.loads(line)
+        kind = detect.classify(r["sweeps"], r["span_hz"], False, r["offset_hz"])
+        if r["qso_hz"] is None:
+            assert kind not in ("USB", "LSB", "AM", "FM"), r["hz"]
+            continue
+        assert kind == "USB", r["hz"]
+        shift = detect.refine_dial(r["sweeps"], r["span_hz"], kind, r["offset_hz"], 1000) or 0
+        assert r["hz"] + shift == r["qso_hz"], (r["hz"], shift)

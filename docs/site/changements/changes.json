@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-02",
+   "version": "0.345.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Scan guidé : les QSO en BLU sont enfin reconnus (bruit du zoom mieux estimé, voix suivie d'un seul tenant) et présentés sur le kHz de la porteuse ; réglé sur des QSO réels du 20 m.",
+   "en": "Guided scan: SSB QSOs are now recognised (zoom noise better estimated, voice followed as one block) and presented on the kHz of the carrier; tuned on real 20 m QSOs.",
+   "de": "Geführter Suchlauf: SSB-QSOs werden jetzt erkannt (Rauschen im Zoom besser geschätzt, Stimme als ein Block verfolgt) und auf dem kHz des Trägers angeboten; an echten 20-m-QSOs abgestimmt.",
+   "es": "Exploración guiada: los QSO en BLU ya se reconocen (ruido del zoom mejor estimado, voz seguida como un solo bloque) y se presentan en el kHz de la portadora; ajustado con QSO reales de 20 m."
+  },
+  {
+   "date": "2026-12-02",
    "version": "0.344.0",
    "type": "correctif",
    "postes": [
