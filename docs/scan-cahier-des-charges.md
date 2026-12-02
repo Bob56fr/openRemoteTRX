@@ -264,3 +264,18 @@ Station arrêtée, rigctld à part (Hamlib 5.0.0~git, `cache_timeout=0`), récep
 
 Restent : 3) accord du coupleur rappelé à sa remise (premier essai de SC1) ; 5) banc des détecteurs de voix (captures
 du scan, § 7.5) et leur charge ; 6) FI 12 kHz (facultatif).
+
+## 17. Scan guidé, lot SC3b (remarques et décisions de l'utilisateur du 2026-12-02, après l'essai en 11 m)
+
+1. **Fréquence d'arrêt sur le pas** : plage à canaux (CB) = CENTRE du signal arrondi au pas (5 kHz : un canal, quel
+   que soit le mode) ; bande amateur = bord du signal selon la BLU, arrondi au pas de 1 kHz.
+2. **Mode reconnu d'après la forme du signal** : zoom bref du spectre (mode centré, ±5 kHz, environ 20 Hz par point,
+   1 à 2 s) sur la station repérée : AM (porteuse fine au centre et bandes latérales symétriques), LSB (énergie sous
+   le canal, sans porteuse), USB (au-dessus), FM (bande d'environ 8 à 10 kHz à niveau presque constant) ; CW et
+   numérique étroit ÉCARTÉS (jamais d'arrêt) ; forme ambiguë = mode courant gardé (à revoir aux essais). L'analyse
+   COMMENCE par le mode habituel de la bande amateur scannée (LSB sous 10 MHz sauf 60 m, USB au-dessus).
+3. **Pause et reprise jugées sur le waterfall SEUL** en mode guidé (plus de squelch) : arrêt dès que la station est
+   vue, maintien tant qu'elle reste visible (zoom), reprise après le temps d'attente choisi sans elle ; le squelch reste
+   utilisé pour le scan des mémoires et le scan avec un pas sans waterfall.
+4. **Détection de la voix humaine** (demande de l'utilisateur) : c'est le lot SC2 ; en mode guidé elle devient l'étape
+   de CONFIRMATION (station repérée, mode reconnu, puis voix confirmée sur le son, sinon canal suivant).
