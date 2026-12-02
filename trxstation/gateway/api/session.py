@@ -375,6 +375,8 @@ class ControlSession:
                    "wol": {"devices": self.wol.devices()} if self.wol is not None and not self.listener else None,
                    # zones du scan (étape 462, « Zone DX » du 27 MHz) : opérateurs seulement
                    "scan_zones": scanplan.zones() if self.scan is not None and not self.listener else None,
+                   # fréquences sautées par le scan guidé (étape 465), gardées sur la station
+                   "scan_excludes": self.scan.excludes() if self.scan is not None and not self.listener else None,
                    "lang": self.lang,                                 # langue retenue pour les textes de ce client
                    "features": self.features()})
         if not self.listener:
@@ -435,6 +437,7 @@ class ControlSession:
                    "scan_spectrum": (self.scan is not None and not self.listener
                                      and self.scan.spectrum_available()),
                    "scan_zone": self.scan is not None and not self.listener,
+                   "scan_exclude": self.scan is not None and not self.listener,
                    "host_shutdown": (self.host_shutdown is not None and not self.listener
                                      and self.host_shutdown.is_admin(self.client_id))}
         return [*BASE_FEATURES, *(name for name, on in offered.items() if on)]
@@ -596,6 +599,14 @@ class ControlSession:
             elif cmd.name == "scan_skip":
                 self.scan.skip()
                 self._result(cmd.id, True)
+            elif cmd.name in ("scan_exclude_add", "scan_exclude_remove"):
+                p = cmd.params
+                items = (self.scan.exclude_add if cmd.name == "scan_exclude_add" else self.scan.exclude_remove)(
+                    p["hz"], p["mode"])
+                emit_event(codes.ORT_4019, logger=log, compte=self.client_id, action=(
+                    f"fréquence {'sautée' if cmd.name == 'scan_exclude_add' else 'rendue'} au scan : "
+                    f"{p['hz'] / 1000:.3f} kHz {p['mode']}"))
+                self._result(cmd.id, True, excludes=items)
             else:                                                # scan_return
                 self._result(cmd.id, True, home=await self.scan.go_home())
         except Refused as exc:

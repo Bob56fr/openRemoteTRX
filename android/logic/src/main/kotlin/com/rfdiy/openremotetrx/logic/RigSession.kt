@@ -140,6 +140,12 @@ data class RigState(
     /** Scan de fréquences piloté par la station (fonction « scan », station 0.333.0+) : null = jamais vu à cette
      *  connexion ; `scanOffered` = bouton SCAN permis (opérateur) ; dernier refus de lancement. */
     val scan: ScanView? = null,
+    /** Stations entendues du dernier scan (gardées jusqu'au scan suivant) et heure du téléphone de leur début. */
+    val scanHeard: List<HeardRow> = emptyList(),
+    val scanHeardSince: Long? = null,
+    /** Fréquences sautées par le scan guidé (liste de la station) ; `scanExcludeOffered` = la station la gère. */
+    val scanExcludes: List<com.rfdiy.openremotetrx.protocol.ScanExclude> = emptyList(),
+    val scanExcludeOffered: Boolean = false,
     val scanOffered: Boolean = false,
     /** Scan guidé par le waterfall du poste proposé par la station (fonction « scan_spectrum », 0.334.0+). */
     val scanSpectrumOffered: Boolean = false,
@@ -468,7 +474,7 @@ class RigSession(
             is BreizhEvent -> onBreizhEvent(msg)
             is RigNotice -> onRigNotice(msg)
             is RigSettingsMessage -> onRigSettings(msg)
-            is com.rfdiy.openremotetrx.protocol.ScanMessage -> scanMsg = msg
+            is com.rfdiy.openremotetrx.protocol.ScanMessage -> onScan(msg)
             is FreedvEvent -> onFreedvEvent(msg)
             is NetPing -> link.send(Command.NetPong(msg.seq, msg.t, now).encode())      // écho immédiat, sans file d'attente
             is NetPong -> net.pong(msg.seq, msg.t, now)
@@ -509,6 +515,7 @@ class RigSession(
         helloDeadline = null
         attemptActive = false
         hello = msg
+        scanExcludes = msg.scanExcludes
         beeps = BeepSettings.parse(msg.beeps)
         selcall = SelcallStatus.parse(msg.selcall)
         memories = Radio.sortMemories(msg.memories)
@@ -768,7 +775,7 @@ class RigSession(
             source = source,
             favoritesOnly = choice.favoritesOnly,
             stepHz = choice.stepHz.takeIf { it > 0 && source == "range" },   // i18n-ok
-            dwellMs = choice.dwellMs.takeIf { it != 200 },
+            dwellMs = choice.dwellMs,
             hangS = choice.hangS, resume = if (choice.resume == "stop") "stop" else "resume",   // i18n-ok
             spectrum = guided,
             acquireS = choice.acquireS.takeIf { guided && it != 20 },
@@ -783,8 +790,34 @@ class RigSession(
     fun scanStop(now: Long) { if (connected && scanOffered) send(now, Command.ScanStop) }
     fun scanSkip(now: Long) { if (connected && scanOffered) send(now, Command.ScanSkip) }
     fun scanReturn(now: Long) { if (connected && scanOffered) send(now, Command.ScanReturn) }
+    /** Liste des stations entendues GARDÉE après l'arrêt du scan ou un QSY (demande du 2026-12-02) ; effacée au
+     *  lancement d'un nouveau scan (phase « preparing ») ; `scanHeardSince` = heure du téléphone du premier élément. */
+    private var scanHeard: List<com.rfdiy.openremotetrx.protocol.ScanHeard> = emptyList()
+    private var scanHeardSince: Long? = null
+
+    private var scanExcludes: List<com.rfdiy.openremotetrx.protocol.ScanExclude> = emptyList()
+
+    private fun onScan(msg: com.rfdiy.openremotetrx.protocol.ScanMessage) {
+        scanMsg = msg
+        msg.excludes?.let { scanExcludes = it }
+        if (msg.active && msg.phase == "preparing") { scanHeard = emptyList(); scanHeardSince = null }   // i18n-ok
+        if (msg.heard.isNotEmpty()) {
+            scanHeard = msg.heard
+            if (scanHeardSince == null) scanHeardSince = wall()
+        }
+    }
+
     /** Station entendue touchée : QSY (fréquence et mode) ; la station arrête le scan avant d'exécuter la commande. */
     fun scanQsy(now: Long, hz: Long, mode: String?) { if (connected && !listener) qsyTo(now, hz, mode) }
+    /** Ne plus présenter cette station (liste de la station) ; pendant sa présentation, passe aussi à la suivante. */
+    fun scanExclude(now: Long, hz: Long, mode: String, skip: Boolean = false) {
+        if (!connected || listener || hello?.offers("scan_exclude") != true) return   // i18n-ok
+        send(now, Command.ScanExcludeAdd(hz, mode))
+        if (skip) send(now, Command.ScanSkip)
+    }
+    fun scanUnexclude(now: Long, hz: Long, mode: String) {
+        if (connected && !listener && hello?.offers("scan_exclude") == true) send(now, Command.ScanExcludeRemove(hz, mode))   // i18n-ok
+    }
 
     /** « Continuer sans » ou « Quitter » : rien n'est écrit sur le poste. */
     fun dismissRigSettings(now: Long) {
@@ -2006,6 +2039,10 @@ class RigSession(
             rigSettingsDialog = rigSettings?.takeIf { rigSettingsDialog && !listener },
             rigSettingsStatus = if (connected && !listener) rigSettings?.statusText.orEmpty() else "",
             scan = if (connected) Scan.view(scanMsg, hello?.clientId, scanSilence) else null,
+            scanHeard = scanHeard.filter { it.hz > 0 && !Scan.excluded(scanExcludes, it.hz, it.mode) }.take(30).map { Scan.heardRow(it) },
+            scanExcludes = scanExcludes,
+            scanExcludeOffered = connected && scanOffered && !listener && hello?.offers("scan_exclude") == true,   // i18n-ok
+            scanHeardSince = scanHeardSince,
             scanOffered = connected && scanOffered && !listener,
             scanSpectrumOffered = connected && scanOffered && !listener && hello?.offers("scan_spectrum") == true,   // i18n-ok
             scanZones = if (connected && scanOffered && !listener && hello?.offers("scan_zone") == true)   // i18n-ok

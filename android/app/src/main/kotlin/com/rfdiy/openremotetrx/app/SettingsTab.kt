@@ -234,6 +234,7 @@ internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit
             Panel { HeadsetSection(ui.headsetMic) }
             if (BuildConfig.CELL_INFO && rig.net != null) Panel { NetCellsSection() }   // absent de la version Google Play
             rig.presence?.takeIf { it.switchShown }?.let { p -> Panel { ListenersSwitch(p) } }   // opérateur seulement
+            ClusterPanel()                                    // état des flux du Cluster DX (déplacé de l'onglet Mémoires)
             // « Fonctionnalités mobiles » (étape 300) : affichage des fonctions ; une fonction en service reste affichée
             val voiceNow by com.rfdiy.openremotetrx.core.VoiceHub.ui.collectAsState()
             val spatialNow by com.rfdiy.openremotetrx.core.SpatialHub.ui.collectAsState()

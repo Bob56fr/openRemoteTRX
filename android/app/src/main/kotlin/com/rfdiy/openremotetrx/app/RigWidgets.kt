@@ -2,6 +2,9 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.app
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.PaddingValues
 import android.content.Context
 import android.content.res.Configuration
 import android.os.SystemClock
@@ -262,6 +265,32 @@ internal fun TabBar(current: Tab, tabs: List<Tab> = Tab.entries, onSelect: (Tab)
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
+    }
+}
+
+/** Bouton à filet léger (demande de l'utilisateur du 2026-12-02) : contour fin de la couleur des cadres. */
+@Composable
+internal fun LightButton(onClick: () -> Unit, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+    OutlinedButton(
+        onClick = onClick, enabled = enabled, border = BorderStroke(1.dp, if (enabled) Page.CADRE else Page.LIGNE),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp), modifier = Modifier.heightIn(min = 34.dp),
+        content = content,
+    )
+}
+
+/** Accordéon : titre cliquable (▸ / ▾), boutons à droite, contenu quand il est ouvert. */
+@Composable
+internal fun Accordion(
+    title: String, open: Boolean, onToggle: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
+) {
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text((if (open) "▾ " else "▸ ") + title, style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f).clickable(onClick = onToggle).padding(vertical = 6.dp))
+            actions()
+        }
+        if (open) content()
     }
 }
 

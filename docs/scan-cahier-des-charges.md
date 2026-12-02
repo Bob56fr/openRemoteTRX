@@ -403,3 +403,17 @@ la présentation, `fresh` = vue à la dernière acquisition de sa fenêtre) ; ap
 à la place des mémoires pendant tout scan, anciennes en gris plus bas ; « Toute la bande » proposé seulement si la
 station annonce `scan_spectrum`, toujours guidé (case « Guidé par le waterfall » retirée).
 
+## 24. Interface du scan et fréquences sautées (demandes de l'utilisateur du 2026-12-02, étape 465, station 0.350.0, application 0.108.0)
+
+« Quand on fait un QSY, on perd la liste : deux accordéons Mémoires et Scan ; la liste du scan ne s'efface qu'au
+lancement d'un nouveau scan, avec depuis combien de minutes elle existe ; lignes 15 % moins hautes ; filet léger autour
+des boutons ; écoute par canal 1 s par défaut, 2 s, 3 s ; Cluster DX dans les Réglages avant les fonctionnalités
+mobiles. » « 27,430 LSB sort souvent alors que c'est une porteuse pure : liste de fréquence / mode sautés par le scan,
+gardée sur le PC pour l'application et la page. » Station : `<state_dir>/scan-sauts.json` (200 au plus, à 1 kHz près et
+même mode), `scan_exclude_add` / `scan_exclude_remove`, `hello.scan_excludes`, champ `excludes` du message `scan`,
+fonction `scan_exclude` ; scan guidé : station de la liste jamais présentée (ligne « sautée » au journal).
+Application : accordéons (`Accordion`, `LightButton`), liste gardée par `RigSession` (effacée à la phase
+« preparing »), âge en minutes, lignes de 34 dp, « Exclure » dans le bandeau (ajout + station suivante), appui long
+sur une station entendue, fenêtre « Fréquences sautées » (✕ = rendre au scan), écoute par canal 1 / 2 / 3 s, Cluster
+DX dans les Réglages.
+

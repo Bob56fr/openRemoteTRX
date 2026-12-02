@@ -406,6 +406,30 @@ def test_cycle_acquires_then_presents_each_station_for_the_chosen_time(tmp_path)
     run(scenario)
 
 
+def test_excluded_stations_are_never_presented_and_the_list_is_kept_on_disk(tmp_path):
+    async def scenario(fake):
+        prepare(fake)
+        async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
+            spectrum = FakeSpectrum()
+            runner, messages = make(ctrl, tmp_path, spectrum)
+            assert runner.exclude_add(7_123_000, "LSB") == [{"hz": 7_123_000, "mode": "LSB"}]
+            assert runner.exclude_add(7_123_400, "LSB") == [{"hz": 7_123_000, "mode": "LSB"}]   # même station
+            assert messages[-1]["excludes"] == [{"hz": 7_123_000, "mode": "LSB"}]
+            feeder = asyncio.create_task(spectrum.feed(fake, voices=(7_123_000, 7_160_500)))
+            await runner.start("phone", {"source": "range", "spectrum": True, **FAST})
+            await until(lambda: sum(m.get("phase") == "listening" for m in messages) >= 2, 20)
+            presented = {m["hz"] for m in messages if m.get("phase") == "listening" and m.get("hz")}
+            assert presented and all(abs(hz - 7_123_000) >= 1_000 for hz in presented)
+            await runner.stop("user")
+            feeder.cancel()
+            again = ScanRunner(ctrl, dummy_config(), Memories(), tmp_path, spectrum=spectrum)    # relue au redémarrage
+            assert again.excludes() == [{"hz": 7_123_000, "mode": "LSB"}] and again.excluded(7_123_000, "LSB")
+            assert not again.excluded(7_123_000, "USB")
+            assert again.exclude_remove(7_123_000, "LSB") == []
+            assert ScanRunner(ctrl, dummy_config(), Memories(), tmp_path, spectrum=spectrum).excludes() == []
+    run(scenario)
+
+
 def test_heard_stations_get_stars_and_old_ones_go_down():
     runner = ScanRunner.__new__(ScanRunner)
     runner._heard, runner._heard_seq = {}, 0

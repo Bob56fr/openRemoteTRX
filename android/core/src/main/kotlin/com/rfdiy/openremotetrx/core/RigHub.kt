@@ -249,6 +249,8 @@ object RigHub {
     fun scanSkip() { service?.onRig { session, now -> session.scanSkip(now) } }
     fun scanReturn() { service?.onRig { session, now -> session.scanReturn(now) } }
     fun scanQsy(hz: Long, mode: String?) { service?.onRig { session, now -> session.scanQsy(now, hz, mode) } }
+    fun scanExclude(hz: Long, mode: String, skip: Boolean = false) { service?.onRig { session, now -> session.scanExclude(now, hz, mode, skip) } }
+    fun scanUnexclude(hz: Long, mode: String) { service?.onRig { session, now -> session.scanUnexclude(now, hz, mode) } }
     // Allumage et extinction du poste (fonction « power », lot P3) : la station vérifie et fait tout
     fun powerOn() { service?.onRig { session, now -> session.powerOn(now, "button") } }
     fun powerOff() { service?.onRig { session, now -> session.powerOff(now) } }

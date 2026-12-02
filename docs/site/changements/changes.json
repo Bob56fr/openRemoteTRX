@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-02",
+   "version": "0.350.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Scan (application 0.108.0) : fréquences sautées gardées sur la station (bouton « Exclure »), accordéons Mémoires et Scan, liste gardée jusqu'au scan suivant, écoute 1 à 3 s, Cluster DX dans les Réglages.",
+   "en": "Scan (app 0.108.0): skipped frequencies kept on the station (\"Exclude\" button), Memories and Scan accordions, list kept until the next scan, listen 1 to 3 s, DX Cluster in Settings.",
+   "de": "Suchlauf (App 0.108.0): übersprungene Frequenzen auf der Station („Ausschließen“), Akkordeons Speicher und Suchlauf, Liste bis zum nächsten Suchlauf, Hören 1 bis 3 s, DX-Cluster in den Einstellungen.",
+   "es": "Exploración (aplicación 0.108.0): frecuencias omitidas en la estación (botón «Excluir»), acordeones Memorias y Exploración, lista hasta la siguiente exploración, escucha 1 a 3 s, Cluster DX en Ajustes."
+  },
+  {
+   "date": "2026-12-02",
    "version": "0.349.0",
    "type": "nouveaute",
    "postes": [

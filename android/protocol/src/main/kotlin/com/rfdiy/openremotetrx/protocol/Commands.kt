@@ -336,6 +336,13 @@ sealed class Command(val name: String) {
     data object ScanStop : Command("scan_stop")
     data object ScanSkip : Command("scan_skip")
     data object ScanReturn : Command("scan_return")
+    /** Fréquences sautées par le scan guidé (station 0.350.0+, fonction « scan_exclude »), gardées sur la station. */
+    data class ScanExcludeAdd(val hz: Long, val mode: String) : Command("scan_exclude_add") {
+        override fun JsonObjectBuilder.params() { put("hz", hz); put("mode", mode) }
+    }
+    data class ScanExcludeRemove(val hz: Long, val mode: String) : Command("scan_exclude_remove") {
+        override fun JsonObjectBuilder.params() { put("hz", hz); put("mode", mode) }
+    }
 
     /** Texte relu par l'utilisateur, sans mot de passe. */
     data class BugReport(val text: String) : Command("bug_report") {
@@ -355,7 +362,7 @@ sealed class Command(val name: String) {
             "net_ping", "net_pong", "net_report", "net_backlog", "net_stats", "net_clear", "net_thresholds", "net_vpn_ignore",
             "net_export", "friends", "freedv_set", "sdr", "monitoring", "diffusion", "power_on", "power_off",
             "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown", "rig_settings_apply",
-            "scan_start", "scan_stop", "scan_skip", "scan_return",
+            "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

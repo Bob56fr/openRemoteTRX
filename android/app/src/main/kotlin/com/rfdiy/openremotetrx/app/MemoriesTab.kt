@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.app
 
+import com.rfdiy.openremotetrx.logic.Scan
 import android.content.Context
 import android.content.res.Configuration
 import android.os.SystemClock
@@ -118,19 +119,39 @@ internal fun RigScope.MemoriesTab(mini: Boolean = true) {
             // Mémoires partagées de la station
             var scanDialog by remember { mutableStateOf(false) }
             if (scanDialog) ScanDialog(prefs, rig.scanSpectrumOffered, rig.scanZones) { scanDialog = false }
-            // Pendant un scan : les stations entendues à la place des mémoires (demande de l'utilisateur du 2026-12-02)
+            // Deux accordéons (demande de l'utilisateur du 2026-12-02) : Mémoires et Scan ; la liste du scan reste après
+            // l'arrêt ou un QSY et ne s'efface qu'au scan suivant
             val scanning = rig.scan?.active == true
-            if (scanning) Panel {
-                Text(Tr.t("scan.heard_title"), style = MaterialTheme.typography.titleSmall)
+            var memoriesOpen by rememberSaveable { mutableStateOf(true) }
+            var scanOpen by rememberSaveable { mutableStateOf(true) }
+            LaunchedEffect(scanning) { if (scanning) scanOpen = true }
+            var excludesDialog by remember { mutableStateOf(false) }
+            if (excludesDialog) ScanExcludesDialog(rig.scanExcludes, canSet) { excludesDialog = false }
+            if (rig.scanOffered || rig.scanHeard.isNotEmpty()) Accordion(
+                Tr.t("scan.section"), scanOpen, { scanOpen = !scanOpen },
+                actions = {
+                    if (rig.scanExcludeOffered) LightButton(onClick = { excludesDialog = true }) {
+                        Text(Tr.t("scan.excludes_button", "n" to rig.scanExcludes.size.toString()))
+                    }
+                    // Scan de fréquences (station 0.333.0+) : piloté par la station, réception seule
+                    if (rig.scanOffered) LightButton(onClick = { scanDialog = true }, enabled = canSet && !scanning) {
+                        Text(Tr.t("scan.button"))
+                    }
+                },
+            ) {
                 Text(Tr.t("scan.heard_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
-                val heard = rig.scan?.heard.orEmpty()
+                val heard = rig.scanHeard
                 if (heard.isEmpty()) Text(Tr.t("scan.heard_empty"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                else Text(Scan.heardAge(rig.scanHeardSince, System.currentTimeMillis()),
+                    style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
                 Column { for (h in heard) {
                     Row(
-                        Modifier.fillMaxWidth().height(40.dp).clickable(enabled = canSet) { RigHub.scanQsy(h.hz, h.mode) },
+                        Modifier.fillMaxWidth().height(34.dp).combinedClickable(
+                            enabled = canSet, onClick = { RigHub.scanQsy(h.hz, h.mode) },
+                            onLongClick = { h.mode?.takeIf { rig.scanExcludeOffered }?.let { RigHub.scanExclude(h.hz, it) } }),   // appui long = ne plus présenter
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        val colour = if (h.fresh) MaterialTheme.colorScheme.onSurface else Page.TEXTE_2
+                        val colour = if (h.fresh && scanning) MaterialTheme.colorScheme.onSurface else Page.TEXTE_2
                         Text(h.text, Modifier.weight(1f), fontFamily = FontFamily.Monospace,
                             style = MaterialTheme.typography.bodyLarge, color = colour)
                         Text(h.stars, color = if (h.fresh) MaterialTheme.colorScheme.primary else Page.TEXTE_2)
@@ -138,23 +159,20 @@ internal fun RigScope.MemoriesTab(mini: Boolean = true) {
                     HorizontalDivider()
                 } }
             }
-            if (!scanning && (hello?.offers("memories") == true || rig.memories.isNotEmpty())) Panel {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(Tr.t("memoriestab.memories"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    // Scan de fréquences (station 0.333.0+) : piloté par la station, réception seule
-                    if (rig.scanOffered) TextButton(onClick = { scanDialog = true }, enabled = canSet && rig.scan?.active != true) {
-                        Text(Tr.t("scan.button"))
-                    }
-                    TextButton(onClick = { memoryDialog = MemoryEdit(null, "", shownHz, radio?.mode, false) }, enabled = connected) {
+            if (hello?.offers("memories") == true || rig.memories.isNotEmpty()) Accordion(
+                Tr.t("memoriestab.memories"), memoriesOpen, { memoriesOpen = !memoriesOpen },
+                actions = {
+                    LightButton(onClick = { memoryDialog = MemoryEdit(null, "", shownHz, radio?.mode, false) }, enabled = connected) {
                         Text(Tr.t("memoriestab.store_here"))
                     }
-                }
-                // Lignes de 40 dp (assez pour le doigt) : ★ favori, nom + fréquence = rappel, ✎ = modifier ; bloc sans
-                // l'espacement de l'écran (sinon 8 dp de plus de chaque côté du séparateur)
+                },
+            ) {
+                // Lignes de 34 dp (15 % de moins qu'avant, demande du 2026-12-02) : ★ favori, nom + fréquence = rappel,
+                // ✎ = modifier ; bloc sans l'espacement de l'écran (sinon 8 dp de plus de chaque côté du séparateur)
                 Column { for (m in rig.memories) {
-                    Row(Modifier.height(40.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.height(34.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
-                            Modifier.size(40.dp).clickable(enabled = connected) { RigHub.saveMemory(m.name, m.hz, m.mode, !m.favorite, m.id) },
+                            Modifier.size(34.dp).clickable(enabled = connected) { RigHub.saveMemory(m.name, m.hz, m.mode, !m.favorite, m.id) },
                             contentAlignment = Alignment.Center,
                         ) { Text(if (m.favorite) "★" else "☆", color = MaterialTheme.colorScheme.primary) }
                         Row(
@@ -166,7 +184,7 @@ internal fun RigScope.MemoriesTab(mini: Boolean = true) {
                                 style = MaterialTheme.typography.bodyMedium)
                         }
                         Box(
-                            Modifier.size(40.dp).clickable(enabled = connected) { memoryDialog = MemoryEdit(m.id, m.name, m.hz, m.mode, m.favorite) },
+                            Modifier.size(34.dp).clickable(enabled = connected) { memoryDialog = MemoryEdit(m.id, m.name, m.hz, m.mode, m.favorite) },
                             contentAlignment = Alignment.Center,
                         ) { Text("✎") }
                     }
@@ -174,12 +192,16 @@ internal fun RigScope.MemoriesTab(mini: Boolean = true) {
                 } }
             }
 
-            // Cluster DX : état des flux reçus par la station (comme la page)
+}
+
+/** Cluster DX : état des flux reçus par la station (comme la page) ; dans les Réglages depuis le 2026-12-02. */
+@Composable
+internal fun RigScope.ClusterPanel() {
             rig.clusterView(System.currentTimeMillis())?.let { cv -> Panel {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.size(10.dp).background(HEALTH[cv.health] ?: Page.TEXTE_2, CircleShape))
                     Text(Tr.t("memoriestab.cluster_title", "title" to cv.title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { spotsDialog = true }) { Text(Tr.t("memoriestab.show_all")) }
+                    LightButton(onClick = { spotsDialog = true }) { Text(Tr.t("memoriestab.show_all")) }
                 }
                 for (line in cv.lines) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

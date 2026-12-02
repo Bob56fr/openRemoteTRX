@@ -194,4 +194,52 @@ class ScanTest {
         s.scanQsy(2, rows[0].hz, rows[0].mode)
         assertTrue(link.sent.any { it.contains("set_frequency") && it.contains("7122000") })
     }
+
+    @Test
+    fun `liste des stations entendues gardee apres l'arret et effacee au scan suivant`() {
+        val heardMsg = run {
+            val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "tests/protocol").isDirectory }
+            Json.parseToJsonElement(File(root, "tests/protocol/messages.json").readText()).jsonObject["scan_watching"].toString()
+        }
+        val (s, _) = session(features = "\"ptt\",\"scan\",\"scan_spectrum\"")
+        s.onMessage(1, heardMsg)
+        assertEquals(2, s.snapshot.scanHeard.size)
+        assertNotNull(s.snapshot.scanHeardSince)
+        s.onMessage(2, """{"type":"scan","active":false,"phase":"stopped","reason":"qsy","heard":[]}""")
+        assertEquals(2, s.snapshot.scanHeard.size)                     // arrêt ou QSY : la liste reste
+        s.onMessage(3, """{"type":"scan","active":true,"phase":"preparing","heard":[]}""")
+        assertTrue(s.snapshot.scanHeard.isEmpty())                       // nouveau scan : effacée
+        assertEquals("", Scan.heardAge(null, 0))
+        assertTrue(Scan.heardAge(0, 180_000).contains("3"))
+        assertEquals(listOf(1_000, 2_000, 3_000), Scan.DWELLS)
+        assertEquals(1_000, ScanChoice().dwellMs)
+    }
+
+    @Test
+    fun `frequences sautees - liste de la station, exclure pendant la presentation, lignes masquees`() {
+        val heardMsg = run {
+            val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "tests/protocol").isDirectory }
+            Json.parseToJsonElement(File(root, "tests/protocol/messages.json").readText()).jsonObject["scan_watching"].toString()
+        }
+        val link = ScanLink()
+        val s = RigSession(link) { 0L }
+        s.begin(0, 30)
+        s.answered(0)
+        s.onMessage(0, """{"type":"hello","protocol":1,"client_id":"phone","role":"operator","features":["ptt","scan","scan_spectrum","scan_exclude"],
+            "scan_excludes":[{"hz":7122300,"mode":"LSB"}]}""")
+        assertTrue(s.snapshot.scanExcludeOffered)
+        s.onMessage(1, heardMsg)
+        assertEquals(listOf(7_160_500L), s.snapshot.scanHeard.map { it.hz })        // 7 122 LSB sautée : masquée
+        s.onMessage(2, """{"type":"scan","active":true,"phase":"listening","spectrum":true,"hz":27430000,"signal_mode":"LSB","excludes":[]}""")
+        assertTrue(s.snapshot.scanExcludes.isEmpty())                               // liste changée par la station
+        val view = assertNotNull(s.snapshot.scan)
+        assertEquals(27_430_000L, view.presentHz)
+        assertEquals("LSB", view.presentMode)
+        s.scanExclude(3, view.presentHz!!, view.presentMode!!, skip = true)
+        assertTrue(link.sent.any { it.contains("scan_exclude_add") && it.contains("27430000") && it.contains("LSB") })
+        assertTrue(link.sent.last().contains("scan_skip"))
+        val (old, oldLink) = session()                                            // station sans la fonction
+        old.scanExclude(1, 27_430_000, "LSB")
+        assertFalse(oldLink.sent.any { it.contains("scan_exclude") })
+    }
 }

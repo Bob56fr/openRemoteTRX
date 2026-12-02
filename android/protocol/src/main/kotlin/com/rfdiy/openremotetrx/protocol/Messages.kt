@@ -102,6 +102,8 @@ data class Hello(
     val wol: WolInfo? = null,
     /** Zones du scan (station 0.347.0+, opérateurs) : « Zone DX » du 27 MHz… ; vide sur une station ancienne. */
     @SerialName("scan_zones") val scanZones: List<ScanZone> = emptyList(),
+    /** Fréquences sautées par le scan guidé (station 0.350.0+, opérateurs), gardées sur la station. */
+    @SerialName("scan_excludes") val scanExcludes: List<ScanExclude> = emptyList(),
     /** Langue retenue par la station pour ses textes (`detail`, `message`) ; vide sur une station antérieure à 0.236.0. */
     val lang: String = "",
     val features: List<String> = emptyList(),
@@ -535,7 +537,13 @@ data class ScanMessage(
     @SerialName("present_left") val presentLeft: Int? = null,
     /** Stations entendues pendant CE scan (station 0.349.0+) : dernière acquisition d'abord, anciennes ensuite. */
     val heard: List<ScanHeard> = emptyList(),
+    /** Fréquences sautées, envoyées à chaque changement de la liste ; null = pas de changement dans ce message. */
+    val excludes: List<ScanExclude>? = null,
 ) : ServerMessage
+
+/** Une fréquence sautée par le scan guidé : jamais présentée à moins de 1 kHz dans ce mode. */
+@Serializable
+data class ScanExclude(val hz: Long = 0, val mode: String = "")
 
 /** Une station présentée par le scan guidé : fréquence du poste, mode reconnu, S-mètre le plus fort (dB / S9),
  *  acquisitions où elle a été vue, étoiles (0 à 3), vue à la dernière acquisition. */

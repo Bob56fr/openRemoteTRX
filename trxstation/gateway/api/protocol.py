@@ -110,7 +110,7 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "rig_settings_apply",
             # scan de fréquences (docs/scan-cahier-des-charges.md) : OPÉRATEURS ; RÉCEPTION SEULE, piloté par la station
             # dans la plage de F (plage d'usage et segment de relais du poste) ; tout PTT ou STOP l'arrête
-            "scan_start", "scan_stop", "scan_skip", "scan_return")
+            "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -139,6 +139,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "scan",                      # scan de fréquences piloté par la station (0.333.0+, message scan)
                      "scan_spectrum",             # scan guidé par le waterfall du poste (0.334.0+, scan_start spectrum)
                      "scan_zone",                 # zones d'une plage (0.347.0+, hello.scan_zones, scan_start zone)
+                     "scan_exclude",              # fréquences sautées (0.350.0+, hello.scan_excludes, scan_exclude_*)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
                    "join", "leave", "delete", "exclude", "role", "share", "rename", "qsy_mark", "qsy_back")
@@ -506,6 +507,12 @@ def parse_command(raw: str | bytes) -> Command:
             if not isinstance(zone, str) or not zone.isascii() or not zone.isalpha() or not 1 <= len(zone) <= 16:
                 raise ProtocolError("invalid_params", "zone : identifiant d'une zone de hello.scan_zones")
             params["zone"] = zone
+    elif name in ("scan_exclude_add", "scan_exclude_remove"):     # fréquences sautées par le scan guidé
+        mode = data.get("mode")
+        if set(data) - {"cmd", "id", "hz", "mode"} or not isinstance(mode, str) or not MODE_RE.fullmatch(mode):
+            raise ProtocolError("invalid_params", "hz (Hz) et mode (USB, LSB, AM, FM…) de la station à sauter")
+        params["hz"] = _int(data.get("hz"), "hz", 100_000, 10_000_000_000)
+        params["mode"] = mode.upper()
     elif name in ("scan_stop", "scan_skip", "scan_return"):
         if set(data) - {"cmd", "id"}:
             raise ProtocolError("invalid_params", f"{name} ne prend aucun paramètre")

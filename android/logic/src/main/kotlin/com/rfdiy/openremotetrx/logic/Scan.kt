@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.logic
 
+import com.rfdiy.openremotetrx.protocol.ScanExclude
 import com.rfdiy.openremotetrx.protocol.ScanHeard
 import com.rfdiy.openremotetrx.protocol.ScanZone
 import com.rfdiy.openremotetrx.protocol.ScanMessage
@@ -24,6 +25,9 @@ data class ScanView(
     val canSkip: Boolean,
     /** Scan guidé : une station est présentée son ouvert ; « Rester » l'arrête sur cette station. */
     val presenting: Boolean = false,
+    /** Station présentée (bouton « Exclure ») : fréquence et mode reconnu ; null hors présentation. */
+    val presentHz: Long? = null,
+    val presentMode: String? = null,
     /** Stations entendues pendant ce scan (à la place des mémoires) ; toucher = arrêt du scan et QSY. */
     val heard: List<HeardRow> = emptyList(),
 )
@@ -36,7 +40,7 @@ data class ScanChoice(
     val source: String = "memories",
     val favoritesOnly: Boolean = false,
     val stepHz: Int = 0,                   // 0 = pas proposé par la station (5 kHz CB, 1 kHz amateur)
-    val dwellMs: Int = 200,
+    val dwellMs: Int = 1_000,
     val hangS: Double = 5.0,
     val resume: String = "resume",
     val silence: Boolean = true,
@@ -59,7 +63,7 @@ object Scan {
                         "station_stop")
     /** Pas proposés (Hz) ; 0 = celui de la station. */
     val STEPS = listOf(0, 500, 1_000, 2_500, 5_000, 10_000, 12_500, 25_000)
-    val DWELLS = listOf(100, 200, 300, 500, 1_000, 2_000)
+    val DWELLS = listOf(1_000, 2_000, 3_000)          // écoute par canal (demande du 2026-12-02 : 1 s par défaut)
     val HANGS = listOf(0.0, 2.0, 5.0, 10.0, 20.0)
 
     /** Zones proposées quand le poste est dans leur plage (« Zone DX » sur le 27 MHz). */
@@ -69,6 +73,16 @@ object Scan {
     /** Libellé d'une zone : texte `scan.zone_<id>` s'il existe, sinon l'identifiant. */
     fun zoneText(z: ScanZone): String = Tr.t("scan.zone_${z.id}", "low" to Format.decimal(z.lowHz / 1e6, 3),
                                              "high" to Format.decimal(z.highHz / 1e6, 3))
+
+    /** Même règle que la station : à moins de 1 kHz et du même mode. */
+    fun excluded(list: List<ScanExclude>, hz: Long, mode: String?): Boolean =
+        mode != null && list.any { kotlin.math.abs(it.hz - hz) < 1_000 && it.mode == mode }
+
+    fun excludeText(e: ScanExclude): String = Radio.formatIcom(e.hz) + "  " + e.mode
+
+    /** « Liste commencée il y a 3 min » ; vide sans liste. */
+    fun heardAge(since: Long?, now: Long): String =
+        if (since == null) "" else Tr.t("scan.heard_age", "min" to maxOf(0L, (now - since) / 60_000).toString())
 
     /** « S7 » ou « S9+10 » d'après le S-mètre en dB par rapport à S9 ; vide sans mesure. */
     fun sLabel(db: Double?): String = when {
@@ -126,6 +140,8 @@ object Scan {
             mute = silence && phase in MUTED, sideband = sideband, ended = "",
             canSkip = phase == "listening" || phase == "pause" || phase == "identifying",
             presenting = msg.spectrum && phase == "listening",
+            presentHz = msg.hz.takeIf { msg.spectrum && phase == "listening" && signal != null },
+            presentMode = signal.takeIf { msg.spectrum && phase == "listening" },
             heard = msg.heard.filter { it.hz > 0 }.take(30).map { heardRow(it) },
         )
     }

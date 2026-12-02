@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.app
 
+import androidx.compose.foundation.layout.height
 import com.rfdiy.openremotetrx.protocol.ScanZone
 import android.content.SharedPreferences
 import androidx.compose.foundation.background
@@ -51,6 +52,11 @@ internal fun RigScope.ScanBanner() {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(view.banner, Modifier.weight(1f), color = Page.TEXTE, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                // Exclure : la station présentée ne le sera plus jamais (liste de la station), puis station suivante
+                val exHz = view.presentHz
+                val exMode = view.presentMode
+                if (!listener && rig.scanExcludeOffered && exHz != null && exMode != null)
+                    TextButton(onClick = { RigHub.scanExclude(exHz, exMode, skip = true) }) { Text(Tr.t("scan.exclude")) }
                 if (view.canSkip && !listener) TextButton(onClick = { RigHub.scanSkip() }) { Text(Tr.t("scan.skip")) }
                 if (!listener) Button(onClick = { RigHub.scanStop() }) {
                     Text(if (view.presenting) Tr.t("scan.keep") else Tr.t("scan.stop"))   // Rester = arrêt sur la station
@@ -71,13 +77,33 @@ internal fun RigScope.ScanBanner() {
     if (rig.scanNotice.isNotEmpty() && view?.active != true) Banner(rig.scanNotice, Page.ALERTE)
 }
 
+/** Fenêtre « Fréquences sautées » : liste de la station, ✕ = la rendre au scan. */
+@Composable
+internal fun ScanExcludesDialog(items: List<com.rfdiy.openremotetrx.protocol.ScanExclude>, canSet: Boolean, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(Tr.t("scan.excludes_title")) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(Tr.t("scan.excludes_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                if (items.isEmpty()) Text(Tr.t("scan.excludes_empty"), color = Page.TEXTE_2)
+                for (e in items) Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(Scan.excludeText(e), Modifier.weight(1f), fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                    TextButton(onClick = { RigHub.scanUnexclude(e.hz, e.mode) }, enabled = canSet) { Text("✕") }   // i18n-ok
+                }
+            }
+        },
+        confirmButton = { LightButton(onClick = onClose) { Text(Tr.t("common.close")) } },
+    )
+}
+
 private const val PREF = "scan_choice_"
 
 internal fun loadScanChoice(prefs: SharedPreferences) = ScanChoice(
     source = prefs.getString(PREF + "source", "memories") ?: "memories",       // i18n-ok
     favoritesOnly = prefs.getBoolean(PREF + "favorites", false),
     stepHz = prefs.getInt(PREF + "step", 0).takeIf { it in Scan.STEPS } ?: 0,
-    dwellMs = prefs.getInt(PREF + "dwell", 200).takeIf { it in Scan.DWELLS } ?: 200,
+    dwellMs = prefs.getInt(PREF + "dwell", 1_000).takeIf { it in Scan.DWELLS } ?: 1_000,
     hangS = prefs.getFloat(PREF + "hang", 5f).toDouble().takeIf { it in Scan.HANGS } ?: 5.0,
     resume = prefs.getString(PREF + "resume", "resume") ?: "resume",           // i18n-ok
     silence = prefs.getBoolean(PREF + "silence", true),
@@ -144,9 +170,9 @@ internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = fal
                         for (z in zones) FilterChip(c.zone == z.id, { c = c.copy(zone = z.id) }, { Text(Scan.zoneText(z)) })
                     }
                 }
-                Text(Tr.t("scan.dwell", "ms" to c.dwellMs.toString()))
+                Text(Tr.t("scan.dwell", "s" to (c.dwellMs / 1000).toString()))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (d in Scan.DWELLS) FilterChip(c.dwellMs == d, { c = c.copy(dwellMs = d) }, { Text(d.toString()) })
+                    for (d in Scan.DWELLS) FilterChip(c.dwellMs == d, { c = c.copy(dwellMs = d) }, { Text("${d / 1000} s") })   // i18n-ok
                 }
                 Text(Tr.t("scan.after"), fontWeight = FontWeight.Bold)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -166,6 +192,6 @@ internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = fal
         confirmButton = {
             Button(onClick = { saveScanChoice(prefs, c); RigHub.scanStart(c); onClose() }) { Text(Tr.t("scan.start")) }
         },
-        dismissButton = { OutlinedButton(onClick = onClose) { Text(Tr.t("common.cancel")) } },
+        dismissButton = { LightButton(onClick = onClose) { Text(Tr.t("common.cancel")) } },
     )
 }

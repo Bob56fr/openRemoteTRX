@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import logging
 import time
 from collections.abc import Callable
@@ -33,6 +34,9 @@ from . import plan as planmod
 log = logging.getLogger(__name__)
 
 FILE_NAME = "scan-origine.json"
+EXCLUDE_FILE = "scan-sauts.json"                 # fréquences sautées (demande du 2026-12-02), gardées sur la station
+EXCLUDE_MAX = 200
+EXCLUDE_TOL_HZ = 1_000                           # même station : à moins de 1 kHz et même mode
 HEARD_MAX = 30                                   # stations entendues gardées dans le message `scan`
 HEARD_STARS = (2, 4, 6)                          # ★ / ★★ / ★★★ : vue dans 2 / 4 / 6 acquisitions de ce scan
 ZOOM_LOG = "scan-zoom.jsonl"                     # zooms enregistrés pour régler la reconnaissance (lecture seule)
@@ -101,6 +105,7 @@ class ScanRunner:
         self._tuner_pending = False                   # coupleur d'origine en marche pas relu remis : émission refusée
         self._zoom = None                             # zoom en cours sur une station (scan guidé, lot SC3b)
         self._window = None                           # balayages en mode fixe du scan guidé en cours
+        self._excludes: list[dict] = self._load_excludes()
 
     # ------------------------------------------------------------------ état
 
@@ -558,6 +563,46 @@ class ScanRunner:
                     return outcome
         return None
 
+    # ------------------------------------------------------------------ fréquences sautées
+
+    def _load_excludes(self) -> list[dict]:
+        try:
+            data = json.loads((self.path.parent / EXCLUDE_FILE).read_text(encoding="utf-8"))
+            items = data.get("items", []) if isinstance(data, dict) else []
+            return [{"hz": int(e["hz"]), "mode": str(e["mode"])[:16]} for e in items
+                    if isinstance(e, dict) and isinstance(e.get("hz"), int) and isinstance(e.get("mode"), str)][:EXCLUDE_MAX]
+        except (OSError, ValueError, TypeError, KeyError):
+            return []
+
+    def excludes(self) -> list[dict]:
+        return sorted((dict(e) for e in self._excludes), key=lambda e: e["hz"])
+
+    def _save_excludes(self) -> None:
+        path = self.path.parent / EXCLUDE_FILE
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"items": self._excludes}, indent=1), encoding="utf-8")
+        os.replace(tmp, path)
+        self._publish(excludes=self.excludes())
+
+    def excluded(self, hz: int, mode: str | None) -> bool:
+        return any(abs(hz - e["hz"]) < EXCLUDE_TOL_HZ and e["mode"] == mode for e in self._excludes)
+
+    def exclude_add(self, hz: int, mode: str) -> list[dict]:
+        """Ajoute une fréquence / un mode à sauter (jamais présentée par le scan guidé) ; Refused si la liste est pleine."""
+        if not self.excluded(hz, mode):
+            if len(self._excludes) >= EXCLUDE_MAX:
+                raise Refused("scan_too_many", f"{EXCLUDE_MAX} fréquences sautées au plus")
+            self._excludes.append({"hz": int(hz), "mode": mode})
+            self._save_excludes()
+        return self.excludes()
+
+    def exclude_remove(self, hz: int, mode: str) -> list[dict]:
+        before = len(self._excludes)
+        self._excludes = [e for e in self._excludes if not (abs(hz - e["hz"]) < EXCLUDE_TOL_HZ and e["mode"] == mode)]
+        if len(self._excludes) != before:
+            self._save_excludes()
+        return self.excludes()
+
     def _note_acquisition(self, low: int, high: int, seen: list[int]) -> None:
         """Acquisition de la fenêtre [low, high] : chaque raie compte une fois de plus ; celles de la liste qui n'y sont
         plus passent « anciennes » (affichées plus bas, en grisé)."""
@@ -636,6 +681,9 @@ class ScanRunner:
                     await self.ctrl.set_frequency(hz)
                     state["hz"] = hz
                     self._publish(hz=hz)
+            if self.excluded(hz, kind) or self.excluded(key, kind):
+                log.info("scan guidé : %.3f kHz en %s sautée (liste des fréquences sautées)", hz / 1000, kind)
+                return None
             log.info("scan guidé : station présentée sur %.3f kHz en %s", hz / 1000, kind)
             if resume == "stop":
                 self._publish(phase="listening", signal_mode=kind)

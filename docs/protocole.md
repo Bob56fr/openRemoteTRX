@@ -628,6 +628,11 @@ mais aucune commande. RÉCEPTION SEULE : la station ne prend jamais l'émission 
   `seen` = acquisitions où la raie a été vue, `stars` 0 à 3 (vue dans 2 / 4 / 6 acquisitions), `fresh` = vue à la
   dernière acquisition de sa fenêtre ; ordre : `fresh` d'abord, la plus récemment présentée en tête. Le client
   l'affiche à la place des mémoires ; toucher une ligne = `set_mode` / `set_frequency` ordinaires (le scan s'arrête).
+- FRÉQUENCES SAUTÉES (station 0.350.0+, fonction `scan_exclude`, demande de l'utilisateur du 2026-12-02 : porteuse
+  pure de 27,430 MHz présentée souvent) : liste gardée par la station (`<state_dir>/scan-sauts.json`, 200 au plus),
+  commune à tous les clients : `hello.scan_excludes` = `[{hz, mode}]`, champ `excludes` du message `scan` à chaque
+  changement ; `scan_exclude_add` / `scan_exclude_remove` {`hz`, `mode`} (opérateurs ; résultat `excludes`) ; une
+  station du scan guidé à moins de 1 kHz et du même mode n'est jamais présentée.
 - Silence pendant la recherche : fait par le CLIENT (son coupé tant que `phase` = `searching`), bandeau toujours visible.
 - Pendant le scan, la station coupe le coupleur et passe le CAG en FAST ; valeurs d'origine écrites sur son disque
   AVANT d'écrire, remises et relues à tout arrêt (et au démarrage après un plantage).

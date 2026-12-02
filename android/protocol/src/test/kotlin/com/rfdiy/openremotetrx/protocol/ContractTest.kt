@@ -268,6 +268,8 @@ class ContractTest {
             "scan_stop" -> Command.ScanStop
             "scan_skip" -> Command.ScanSkip
             "scan_return" -> Command.ScanReturn
+            "scan_exclude_add" -> Command.ScanExcludeAdd(e["hz"]!!.jsonPrimitive.long, e["mode"]!!.jsonPrimitive.content)
+            "scan_exclude_remove" -> Command.ScanExcludeRemove(e["hz"]!!.jsonPrimitive.long, e["mode"]!!.jsonPrimitive.content)
             else -> fail("commande sans équivalent dans l'application : $name")
         }
     }
