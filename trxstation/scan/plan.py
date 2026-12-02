@@ -145,6 +145,18 @@ def memory_channels(memories: list[dict], rng: Range, favorites_only: bool) -> l
     return sorted(picked, key=lambda m: (m["mode"], int(m["hz"])))
 
 
+def usual_mode(rng: Range, freq_hz: int) -> str | None:
+    """Mode habituel de la phonie sur une bande amateur (LSB sous 10 MHz sauf 60 m, USB au-dessus) ; None ailleurs."""
+    if rng.kind != "amateur":
+        return None
+    return "USB" if freq_hz >= SIDEBAND_SPLIT_HZ or rng.name in USB_EXCEPTIONS else "LSB"
+
+
+def channelized(rng: Range) -> bool:
+    """Plage à canaux (CB) : stations sur des multiples du pas, quel que soit le mode."""
+    return rng.kind == "cb"
+
+
 def sideband_warning(rng: Range, freq_hz: int, mode: str | None) -> str | None:
     """Bande latérale d'usage attendue (« LSB » / « USB ») si le mode BLU du poste n'est pas celle-là, sinon None.
     Seulement sur une bande amateur ; le scan garde le mode du poste (simple avertissement)."""

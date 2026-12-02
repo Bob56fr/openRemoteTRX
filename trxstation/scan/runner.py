@@ -46,6 +46,11 @@ RETRY_S = 10.0
 SCOPE_CENTER, SCOPE_FIXED = 1, 2                  # SPECTRUM_MODE de Hamlib
 SPECTRUM_STALE_S = 5.0                           # plus de balayage depuis : retour au scan avec un pas
 WATCH_S = 1.0                                    # bande silencieuse : nouvelle lecture du waterfall
+ZOOM_S = 2.0                                     # zoom sur une station : temps pour reconnaître son mode
+ZOOM_SWEEPS = 15                                 # ... ou ce nombre de balayages, si le poste les envoie vite
+PRESENCE_WINDOW_S = 1.5                          # station encore là : énergie vue dans les derniers balayages
+HOLD_PERIOD_S = 0.2
+SIGNAL_MODES = ("AM", "FM", "LSB", "USB")
 RESUMES = ("resume", "stop")
 SOURCES = ("memories", "range")
 REASONS_TEXT = {"stop": "STOP", "ptt": "PTT appuyé", "owner_left": "connexion perdue", "local": "action sur le poste",
@@ -72,6 +77,7 @@ class ScanRunner:
         self._skip = False
         self._lock = asyncio.Lock()
         self._tuner_pending = False                   # coupleur d'origine en marche pas relu remis : émission refusée
+        self._zoom = None                             # zoom en cours sur une station (scan guidé, lot SC3b)
 
     # ------------------------------------------------------------------ état
 
@@ -118,7 +124,7 @@ class ScanRunner:
         out = {}
         if isinstance(data.get("tuner"), bool):
             out["tuner"] = data["tuner"]
-        for key in ("agc", "scope_mode", "edge_low", "edge_high"):
+        for key in ("agc", "scope_mode", "edge_low", "edge_high", "scope_span"):
             if isinstance(data.get(key), int) and not isinstance(data.get(key), bool):
                 out[key] = data[key]
         return out or None
@@ -211,6 +217,8 @@ class ScanRunner:
             self._publish(type="scan", active=True, owner=client_id, phase="preparing", index=None, hz=None,
                           reason=None, differences=[], name=None, **info)
             window = detectmod.SweepWindow(rng.low_hz, rng.high_hz) if use_spectrum else None
+            self._guide = {"step": info["step_hz"] or planmod.default_step(rng), "channels": planmod.channelized(rng),
+                           "usual": planmod.usual_mode(rng, freq)}
             self.task = asyncio.get_running_loop().create_task(
                 self._run(client_id, channels, mode, dwell, hang, resume, window, freq))
             emit_event(codes.ORT_5601, logger=log, client=client_id, plage=rng.name, canaux=len(channels),
@@ -316,7 +324,8 @@ class ScanRunner:
         if window is not None:
             scope = {"scope_mode": await self._read_int("SPECTRUM_MODE"),
                      "edge_low": await self._read_int("SPECTRUM_EDGE_LOW"),
-                     "edge_high": await self._read_int("SPECTRUM_EDGE_HIGH")}
+                     "edge_high": await self._read_int("SPECTRUM_EDGE_HIGH"),
+                     "scope_span": await self._read_int("SPECTRUM_SPAN")}
             if None in scope.values():
                 scope = None                               # spectre illisible : scan avec un pas
             else:
@@ -385,6 +394,55 @@ class ScanRunner:
                 return "found"
         return None
 
+    async def _visit_guided(self, hz: int, index, epoch: int, hang: float, resume: str, state: dict) -> str | None:
+        """Scan guidé (lot SC3b) : QSY, zoom sur la station, mode reconnu d'après la forme du signal, puis maintien et
+        reprise jugés sur le WATERFALL SEUL (plus de squelch). « found » = rester ; « again » = arrêt à relire ; None =
+        station suivante (CW, numérique étroit, plus rien, Passer, fin de l'attente)."""
+        guide = getattr(self, "_guide", {})
+        await self.ctrl.set_frequency(hz)
+        state["hz"] = hz
+        self._publish(phase="identifying", index=index, hz=hz, name=None, signal_mode=None)
+        zoom = detectmod.ZoomWindow(hz)
+        self._zoom = zoom
+        try:
+            await self.ctrl.set_scope_level("SPECTRUM_SPAN", detectmod.ZOOM_SPAN_HZ)
+            await self.ctrl.set_scope_level("SPECTRUM_MODE", SCOPE_CENTER)
+            start = self.clock()
+            while self.clock() - start < ZOOM_S and len(zoom.sweeps) < ZOOM_SWEEPS:
+                if self._why_stop(epoch, None) is not None:
+                    return "again"
+                if self._skip:
+                    self._skip = False
+                    return None
+                await self.sleep(READ_PERIOD_S)
+            kind = zoom.classify(guide.get("channels", False))
+            if kind == "narrow" or (kind is None and not zoom.present(start)):
+                return None                                 # CW, numérique étroit, ou station déjà partie
+            target = kind if kind in SIGNAL_MODES else (guide.get("usual") or state["mode"])
+            if target != state["mode"]:
+                await self.ctrl.set_mode(target, 0)
+                state["mode"] = target
+            self._publish(phase="listening", signal_mode=kind)
+            last = self.clock()
+            while True:
+                if self._why_stop(epoch, None) is not None:
+                    return "again"
+                if self._skip:
+                    self._skip = False
+                    return None
+                if zoom.present(self.clock() - PRESENCE_WINDOW_S, wide=target == "FM"):
+                    if self._state.get("phase") != "listening":
+                        self._publish(phase="listening")
+                    last = self.clock()
+                elif self.clock() - last >= hang:
+                    break
+                elif self._state.get("phase") != "pause":
+                    self._publish(phase="pause")
+                await self.sleep(HOLD_PERIOD_S)
+            return "found" if resume == "stop" else None
+        finally:
+            self._zoom = None
+
     async def _run(self, client_id: str, channels: list[dict], mode: str, dwell: float, hang: float,
                    resume: str, window=None, freq: int = 0) -> None:
         reason, epoch, listener = "error", self.ctrl.epoch, None
@@ -393,12 +451,18 @@ class ScanRunner:
             if guided:
                 def listener(sw):
                     window.add(sw.mode, sw.f1_hz, sw.f2_hz, sw.points, self.clock())
+                    if self._zoom is not None:
+                        self._zoom.add(sw.mode, sw.f1_hz, sw.points, self.clock())
                 self.spectrum.add_listener(listener)
             else:
                 window = None
                 if self._state.get("spectrum"):
                     self._publish(spectrum=False)           # spectre pas réglé : scan avec un pas
             state, index, started = {"mode": mode, "hz": freq}, 0, self.clock()
+            usual = getattr(self, "_guide", {}).get("usual")
+            if window is not None and usual and mode in ("USB", "LSB") and mode != usual:
+                await self.ctrl.set_mode(usual, 0)            # l'analyse commence par la BLU d'usage de la bande
+                state["mode"] = usual
             while True:
                 if (why := self._why_stop(epoch, None)) is not None:
                     reason = why
@@ -409,7 +473,9 @@ class ScanRunner:
                         window = None                       # spectre muet : retour au scan avec un pas
                         self._publish(spectrum=False)
                         continue
-                    stations = window.stations(state["mode"]) if fresh else []
+                    guide = getattr(self, "_guide", {})
+                    stations = (window.stations(guide.get("usual") or state["mode"], guide.get("step", 100),
+                                                guide.get("channels", False)) if fresh else [])
                     batch = [{"hz": hz} for hz in detectmod.visit_order(stations, state["hz"])]
                     self._publish(candidates=len(batch))
                     if not batch:
@@ -418,9 +484,11 @@ class ScanRunner:
                         continue
                     outcome = None
                     for n, ch in enumerate(batch):
-                        outcome = await self._visit(ch, n, epoch, settle, dwell, hang, resume, state)
+                        outcome = await self._visit_guided(ch["hz"], n, epoch, hang, resume, state)
                         if outcome is not None:
                             break
+                        await self.ctrl.set_scope_level("SPECTRUM_MODE", SCOPE_FIXED)   # retour au repérage large
+                        window.clear()
                 else:
                     outcome = await self._visit(channels[index], index, epoch, settle, dwell, hang, resume, state)
                     if outcome is None:
@@ -492,12 +560,14 @@ class ScanRunner:
             try:                                            # bornes d'abord (gardées par le poste), puis le mode
                 await self.ctrl.set_scope_level("SPECTRUM_EDGE_LOW", left["edge_low"])
                 await self.ctrl.set_scope_level("SPECTRUM_EDGE_HIGH", left["edge_high"])
+                if left.get("scope_span"):
+                    await self.ctrl.set_scope_level("SPECTRUM_SPAN", left["scope_span"])
                 await self.ctrl.set_scope_level("SPECTRUM_MODE", left["scope_mode"])
                 if (await self._read_int("SPECTRUM_MODE") == left["scope_mode"]
                         and await self._read_int("SPECTRUM_EDGE_LOW") == left["edge_low"]
                         and await self._read_int("SPECTRUM_EDGE_HIGH") == left["edge_high"]):
-                    for key in ("scope_mode", "edge_low", "edge_high"):
-                        left.pop(key)
+                    for key in ("scope_mode", "edge_low", "edge_high", "scope_span"):
+                        left.pop(key, None)
             except Exception as exc:                        # noqa: BLE001
                 diffs.append(f"spectre non remis ({exc})")
         if left.get("tuner"):

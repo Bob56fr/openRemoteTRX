@@ -597,14 +597,18 @@ mais aucune commande. RÉCEPTION SEULE : la station ne prend jamais l'émission 
 - Plage : la plus petite plage d'usage (bandes amateur, CB, plages de l'utilisateur) qui contient la fréquence du poste,
   coupée au segment de relais du poste (fiche technique, `[scan] segments_khz`) : jamais de changement de bande.
 - Message `scan` (à tous, à chaque changement) : `active`, `owner` (identifiant de l'opérateur), `phase` (`preparing`,
-  `searching`, `listening`, `pause`, `watching`, `stopped`), `index` / `total`, `hz`, `name` (mémoire), `range` {name, low_hz,
+  `searching`, `identifying` (zoom sur une station, scan guidé), `listening`, `pause`, `watching`, `stopped`), `index` / `total`, `hz`, `name` (mémoire), `range` {name, low_hz,
   high_hz}, `source`, `step_hz`, `sideband` (`LSB` / `USB` attendue quand le mode BLU n'est pas celui d'usage, sinon
   `null`), `dwell_ms`, `hang_s`, `resume`, `reason` (fin : `user`, `stop`, `ptt`, `qsy`, `owner_left`, `local`, `rig`,
   `cut`, `tx`, `found`, `error`, `station_stop`, ou un motif de refus) et `differences` (réglages pas remis).
 - Scan GUIDÉ PAR LE WATERFALL (station 0.334.0+, fonction `scan_spectrum`, `scan_start` `spectrum` = vrai) : la station
   met le spectre du poste en mode FIXE sur la plage (remis à l'arrêt) et ne visite que les stations qu'il y repère ;
   phase `watching` = bande silencieuse, aucun QSY ; champs `spectrum` (vrai tant que le waterfall guide le scan, faux
-  s'il ne répond plus : retour au pas) et `candidates` (stations repérées au dernier passage). Outil de DÉTECTION, pas
+  s'il ne répond plus : retour au pas), `candidates` (stations repérées au dernier passage) et `signal_mode`
+  (station 0.335.0+ : AM, FM, LSB, USB reconnu dans le zoom, null = ambigu ; le poste est mis dans ce mode).
+  Station 0.335.0+ : arrêt sur le pas (CB = centre du signal sur le canal de 5 kHz ; amateur = kHz de la porteuse
+  supprimée, la BLU d'usage de la bande d'abord), zoom du spectre (centré, ± 10 kHz) pour reconnaître le mode, CW et
+  numérique étroit jamais retenus, maintien et reprise jugés sur le waterfall seul (plus de squelch). Outil de DÉTECTION, pas
   un affichage pour l'opérateur.
 - Silence pendant la recherche : fait par le CLIENT (son coupé tant que `phase` = `searching`), bandeau toujours visible.
 - Pendant le scan, la station coupe le coupleur et passe le CAG en FAST ; valeurs d'origine écrites sur son disque

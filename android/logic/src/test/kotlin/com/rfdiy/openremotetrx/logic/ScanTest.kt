@@ -116,6 +116,15 @@ class ScanTest {
     }
 
     @Test
+    fun `scan guide - analyse puis mode reconnu dans le bandeau`() {
+        val (s, _) = session()
+        s.onMessage(1, example.replace("\"searching\"", "\"identifying\"").replace("\"spectrum\":false", "\"spectrum\":true"))
+        assertTrue(assertNotNull(s.snapshot.scan).banner.contains("analyse du signal"))
+        s.onMessage(2, example.replace("\"searching\"", "\"listening\"").replace("\"spectrum\":false", "\"spectrum\":true,\"signal_mode\":\"AM\""))
+        assertTrue(assertNotNull(s.snapshot.scan).banner.endsWith("· AM"))
+    }
+
+    @Test
     fun `sans la fonction ou visiteur - aucune commande, oubli a la deconnexion`() {
         val (old, link) = session(features = "\"ptt\"")
         old.scanStart(1, ScanChoice())

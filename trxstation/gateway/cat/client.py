@@ -31,7 +31,7 @@ FLOAT_LEVELS = {"SQL": (0.0, 1.0), "NR": (0.0, 1.0), "NB": (0.0, 10.0)}
 # Spectre du poste réglé par la STATION seulement (scan guidé par le waterfall, docs/scan-cahier-des-charges.md § 8) :
 # jamais une commande d'un client ; mode 1 CENTER / 2 FIXED de Hamlib, bornes du mode fixe en Hz
 SCOPE_LEVELS = {"SPECTRUM_MODE": (1, 2), "SPECTRUM_EDGE_LOW": (1, 10_000_000_000),
-                "SPECTRUM_EDGE_HIGH": (1, 10_000_000_000)}
+                "SPECTRUM_EDGE_HIGH": (1, 10_000_000_000), "SPECTRUM_SPAN": (1_000, 10_000_000)}
 _HEADER_RE = re.compile(r"^(get|set)_[a-z_]+:")        # écho de la commande : « get_level: STRENGTH »
 
 VFO_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,11}")

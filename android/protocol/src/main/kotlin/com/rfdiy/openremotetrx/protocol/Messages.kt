@@ -517,6 +517,8 @@ data class ScanMessage(
     val resume: String = "",
     /** Scan guidé par le waterfall du poste (fonction « scan_spectrum ») ; stations repérées au dernier passage. */
     val spectrum: Boolean = false, val candidates: Int? = null,
+    /** Mode reconnu d'après la forme du signal dans le zoom du waterfall (AM, FM, LSB, USB ; null = ambigu). */
+    @SerialName("signal_mode") val signalMode: String? = null,
 ) : ServerMessage
 
 /** Réglages de menu du poste pour le distant (opérateurs) : `mode` de la station (auto, ask, never), réglages,

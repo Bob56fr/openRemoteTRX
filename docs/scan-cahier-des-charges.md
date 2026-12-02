@@ -237,7 +237,7 @@ segment de relais.
 | SC0 | FAIT le 2026-12-01 (§ 16), sauf 3), 5) et 6). Mesures sur l'IC-7300MK2, sans code de production : 1) délai d'un pas (QSY → S-mètre / `dcd` stables) ; 2) relais entendus à chaque borne de segment, coupleur en marche puis coupé (table des segments confirmée) ; 3) coupleur remis = accord rappelé sans nouvel accord ; 4) commandes CI-V du waterfall ; 5) banc de détecteurs de voix sur enregistrements réels, charge sur minix-bzh et Pi 4 ; 6) FI 12 kHz (largeur, effet des filtres), facultatif |
 | SC1 | Station : moteur de scan dans la passerelle (mémoires et plage), fiches `[scan] segments`, `[scan]` de station.toml, coupleur, CAG et filtre avec remise en état, squelch du poste, arrêts et PTT, protocole, tests de panne, captures pour le banc (§ 7.5) |
 | SC2 | Squelch vocal (processus enfant, banc, seuils, Passer / Ignorer) |
-| SC3 | FAIT (étape 449, station 0.334.0, application 0.102.0) : scan guidé par le waterfall (`scan/detect.py`, spectre FIXE sur la plage par Hamlib, remis à l'arrêt ; bande calme = aucun QSY ; spectre muet = retour au pas) |
+| SC3 | FAIT (étape 449, station 0.334.0, application 0.102.0 ; SC3b étape 451, station 0.336.0, application 0.103.0 : pas de 5 kHz / 1 kHz, mode reconnu par zoom, maintien sur le waterfall, § 17) : scan guidé par le waterfall (`scan/detect.py`, spectre FIXE sur la plage par Hamlib, remis à l'arrêt ; bande calme = aucun QSY ; spectre muet = retour au pas) |
 | SC4 | Application |
 | SC5 | Page web |
 | SC6 | TRX Console, trx-monitor, tableau de bord, guide en 4 langues |

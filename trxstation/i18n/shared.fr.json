@@ -828,5 +828,6 @@
   "scan.phase_watching": "bande calme, veille du waterfall",
   "scan.guided": "waterfall : {n} station(s)",
   "scan.spectrum": "Guidé par le waterfall du poste",
-  "scan.spectrum_hint": "La station ne visite que les stations que le waterfall du poste repère : sur une bande calme, aucun changement de fréquence. Le waterfall est remis comme avant à l'arrêt."
+  "scan.spectrum_hint": "La station ne visite que les stations que le waterfall du poste repère : sur une bande calme, aucun changement de fréquence. Le waterfall est remis comme avant à l'arrêt.",
+  "scan.phase_identifying": "analyse du signal"
 }

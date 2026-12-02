@@ -83,8 +83,8 @@ def test_visit_order_starts_above_f():
 # ---------------------------------------------------------------- moteur (faux rigctld, faux spectre)
 
 class FakeSweep:
-    def __init__(self, points):
-        self.mode, self.f1_hz, self.f2_hz, self.points = 1, LOW, HIGH, points
+    def __init__(self, points, mode=1, f1=LOW, f2=HIGH):
+        self.mode, self.f1_hz, self.f2_hz, self.points = mode, f1, f2, points
 
 
 class FakeSpectrum:
@@ -100,13 +100,18 @@ class FakeSpectrum:
     def remove_listener(self, cb):
         self.listeners.remove(cb)
 
-    async def feed(self, fake, voices=(), seconds=30.0):
+    async def feed(self, fake, voices=(), seconds=30.0, kind="LSB"):
+        """Mode FIXE : balayages de toute la plage ; mode CENTRÉ (zoom) : signal `kind` si le poste est sur une voix."""
         r, loop = random.Random(3), asyncio.get_running_loop()
         end = loop.time() + seconds
         while loop.time() < end:
             if fake.levels.get("SPECTRUM_MODE") == SCOPE_FIXED:       # le poste n'envoie ces bornes qu'en mode fixe
                 for cb in list(self.listeners):
                     cb(FakeSweep(sweep(r, voices=voices)))
+            elif fake.levels.get("SPECTRUM_MODE") == SCOPE_CENTER:
+                on_voice = any(abs(fake.freq - v) <= 600 for v in voices)
+                for cb in list(self.listeners):
+                    cb(FakeSweep(zoom_sweep(r, kind if on_voice else "none"), 0, fake.freq, 10_000))
             await asyncio.sleep(0.03)
 
 
@@ -119,8 +124,8 @@ def prepare(fake):
     fake.freq, fake.mode, fake.passband = 7_100_000, "LSB", 2400
     fake.funcs["TUNER"] = 0
     fake.levels.update({"AGC": 3, "SPECTRUM_MODE": SCOPE_CENTER, "SPECTRUM_EDGE_LOW": 7_000_000,
-                        "SPECTRUM_EDGE_HIGH": 7_050_000})
-    fake.writable_levels |= {"SPECTRUM_MODE", "SPECTRUM_EDGE_LOW", "SPECTRUM_EDGE_HIGH"}
+                        "SPECTRUM_EDGE_HIGH": 7_050_000, "SPECTRUM_SPAN": 50_000})
+    fake.writable_levels |= {"SPECTRUM_MODE", "SPECTRUM_EDGE_LOW", "SPECTRUM_EDGE_HIGH", "SPECTRUM_SPAN"}
     fake.dcd = False
 
 
@@ -154,9 +159,9 @@ def test_guided_scan_visits_only_the_stations_of_the_waterfall_then_restores_the
             await runner.stop("user")
             feeder.cancel()
             visited.discard(7_100_000)
-            assert visited and all(abs(f - 7_123_000) <= 600 or abs(f - 7_160_500) <= 600 for f in visited), visited
-            assert (fake.levels["SPECTRUM_MODE"], fake.levels["SPECTRUM_EDGE_LOW"],
-                    fake.levels["SPECTRUM_EDGE_HIGH"]) == (SCOPE_CENTER, 7_000_000, 7_050_000)
+            assert visited and visited <= {7_123_000, 7_160_000, 7_161_000}, visited        # kHz ronds
+            assert (fake.levels["SPECTRUM_MODE"], fake.levels["SPECTRUM_EDGE_LOW"], fake.levels["SPECTRUM_EDGE_HIGH"],
+                    fake.levels["SPECTRUM_SPAN"]) == (SCOPE_CENTER, 7_000_000, 7_050_000, 50_000)
             assert not (tmp_path / FILE_NAME).exists() and messages[-1]["differences"] == []
             assert any(m.get("candidates") == 2 for m in messages)
     run(scenario)
@@ -207,4 +212,117 @@ def test_guided_scan_refused_without_spectrum(tmp_path):
             assert await refusal(runner.start("phone", {"source": "range", "spectrum": True})) == "scan_spectrum"
             runner2, _ = make(ctrl, tmp_path, None)
             assert await refusal(runner2.start("phone", {"source": "range", "spectrum": True})) == "scan_spectrum"
+    run(scenario)
+
+
+# ---------------------------------------------------------------- lot SC3b : pas, mode d'après la forme, présence
+
+ZN, ZSPAN = 475, detect.ZOOM_SPAN_HZ
+
+
+def zidx(offset_hz: float) -> int:
+    return round((ZN - 1) / 2 + offset_hz / (ZSPAN / (ZN - 1)))
+
+
+def zoom_sweep(r: random.Random, kind: str, duty: float = 0.6) -> list[int]:
+    pts = [20 + r.randint(-3, 3) for _ in range(ZN)]
+    talking = r.random() < duty
+
+    def fill(a, b, level):
+        for i in range(zidx(a), zidx(b) + 1):
+            pts[i] = level + r.randint(-6, 6)
+    if kind == "LSB" and talking:
+        fill(-2700, -300, 60)
+    elif kind == "USB" and talking:
+        fill(300, 2700, 60)
+    elif kind == "AM":
+        pts[zidx(0)] = 95                                  # porteuse toujours là
+        if talking:
+            fill(-2700, -300, 50)
+            fill(300, 2700, 50)
+    elif kind == "FM":
+        for i in range(zidx(-5000), zidx(5000) + 1):        # enveloppe constante
+            pts[i] = 60 + r.randint(-2, 2)
+    elif kind == "CW" and talking:
+        pts[zidx(700)] = 90
+    return pts
+
+
+def zoom_sweeps(kind: str, n: int = 20, seed: int = 5) -> list[list[int]]:
+    r = random.Random(seed)
+    return [zoom_sweep(r, kind) for _ in range(n)]
+
+
+def test_mode_is_recognised_from_the_shape_of_the_signal():
+    for kind in ("LSB", "USB", "AM", "FM"):
+        assert detect.classify(zoom_sweeps(kind), ZSPAN, channels=True) == kind, kind
+    assert detect.classify(zoom_sweeps("CW"), ZSPAN) == "narrow"
+    assert detect.classify(zoom_sweeps("none"), ZSPAN) is None
+    assert detect.classify(zoom_sweeps("LSB", n=3), ZSPAN) is None          # trop peu de balayages
+
+
+def test_presence_follows_the_signal_in_the_zoom():
+    assert detect.signal_present(zoom_sweeps("LSB", n=6), ZSPAN)
+    assert not detect.signal_present(zoom_sweeps("none", n=6), ZSPAN)
+
+
+def test_cb_stops_on_the_5_khz_channel_whatever_the_sideband():
+    lo, hi, n = 27_150_000, 27_970_000, 475
+    per = (hi - lo) / (n - 1)
+    r = random.Random(2)
+
+    def cb_sweep(top_or_bottom):
+        pts = [20 + r.randint(-3, 3) for _ in range(n)]
+        a, b = top_or_bottom
+        if r.random() < 0.7:
+            for i in range(round((a - lo) / per), round((b - lo) / per) + 1):
+                pts[i] = 60
+        return pts
+    for band in ((27_552_300, 27_554_700), (27_555_300, 27_557_700)):        # LSB puis USB sur le canal 27,555
+        found = detect.find_stations([cb_sweep(band) for _ in range(16)], lo, hi, "USB", 5_000, channels=True)
+        assert [s.hz for s in found] == [27_555_000], (band, found)
+
+
+def test_amateur_stops_on_the_khz_of_the_suppressed_carrier():
+    found = detect.find_stations(sweeps(voices=(7_123_000,)), LOW, HIGH, "LSB", 1_000)
+    assert [s.hz for s in found] == [7_123_000]
+    assert plan.usual_mode(plan.scan_range(7_100_000, plan.spec_for(3094)), 7_100_000) == "LSB"
+    assert plan.usual_mode(plan.scan_range(14_200_000, plan.spec_for(3094)), 14_200_000) == "USB"
+    assert plan.usual_mode(plan.scan_range(27_400_000, plan.spec_for(3094)), 27_400_000) is None
+
+
+def test_guided_scan_zooms_sets_the_recognised_mode_and_holds_on_the_waterfall(tmp_path):
+    async def scenario(fake):
+        prepare(fake)
+        fake.mode = "USB"                                   # 40 m en USB : la BLU d'usage (LSB) d'abord
+        fake.dcd = True                                    # squelch ouvert en permanence : ne doit RIEN changer
+        async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
+            spectrum = FakeSpectrum()
+            runner, messages = make(ctrl, tmp_path, spectrum)
+            feeder = asyncio.create_task(spectrum.feed(fake, voices=(7_123_000,), kind="AM"))
+            await runner.start("phone", {"source": "range", "spectrum": True, "hang_s": 0.5, "resume": "stop"})
+            await until(lambda: any(m.get("signal_mode") == "AM" for m in messages), 8)
+            assert fake.mode == "AM" and fake.freq == 7_123_000            # mode reconnu réglé sur le poste
+            assert fake.levels["SPECTRUM_SPAN"] == detect.ZOOM_SPAN_HZ and fake.levels["SPECTRUM_MODE"] == SCOPE_CENTER
+            feeder.cancel()                                                  # la station se tait : plus de balayage
+            spectrum2 = asyncio.create_task(spectrum.feed(fake, voices=()))
+            await until(lambda: not runner.busy, 8)                         # attente finie : arrêt « rester »
+            spectrum2.cancel()
+            assert messages[-1]["reason"] == "found"
+            assert any(m.get("phase") == "identifying" for m in messages)
+    run(scenario)
+
+
+def test_cw_seen_in_the_zoom_is_skipped(tmp_path):
+    async def scenario(fake):
+        prepare(fake)
+        async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
+            spectrum = FakeSpectrum()
+            runner, messages = make(ctrl, tmp_path, spectrum)
+            feeder = asyncio.create_task(spectrum.feed(fake, voices=(7_123_000,), kind="CW"))
+            await runner.start("phone", {"source": "range", "spectrum": True, "resume": "stop"})
+            await until(lambda: sum(m.get("phase") == "identifying" for m in messages) >= 2, 10)
+            assert not any(m.get("phase") == "listening" for m in messages)   # jamais d'arrêt sur la CW
+            await runner.stop("user")
+            feeder.cancel()
     run(scenario)

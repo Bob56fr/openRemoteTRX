@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.336.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Scan guidé par le waterfall : arrêt sur le canal de 5 kHz en CB et sur le kHz en bande amateur, mode (AM, FM, LSB, USB) reconnu d'après la forme du signal et réglé, CW écartée ; pause et reprise jugées sur le waterfall."
+en = "Waterfall-guided scan: stops on the 5 kHz channel in CB and on the kHz on amateur bands, mode (AM, FM, LSB, USB) recognised from the signal shape and set, CW skipped; pause and resume judged on the waterfall."
+de = "Vom Wasserfall geführter Suchlauf: Halt auf dem 5-kHz-Kanal im CB und auf dem kHz in Amateurbändern, Betriebsart (AM, FM, LSB, USB) aus der Signalform erkannt und eingestellt, CW übersprungen; Pause und Fortsetzung nach dem Wasserfall."
+es = "Exploración guiada por la cascada: parada en el canal de 5 kHz en CB y en el kHz en bandas de aficionado, modo (AM, FM, LSB, USB) reconocido por la forma de la señal y ajustado, CW descartada; pausa y reanudación según la cascada."
+
+[[change]]
+date = "2026-12-02"
 version = "0.335.0"
 type = "nouveaute"
 postes = ["*"]

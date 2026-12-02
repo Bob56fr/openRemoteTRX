@@ -828,5 +828,6 @@
   "scan.phase_watching": "banda tranquila, vigilando la cascada",
   "scan.guided": "cascada: {n} estación(es)",
   "scan.spectrum": "Guiado por la cascada del equipo",
-  "scan.spectrum_hint": "La estación solo visita las estaciones que encuentra la cascada del equipo: en una banda tranquila, ningún cambio de frecuencia. La cascada vuelve a como estaba al detener la exploración."
+  "scan.spectrum_hint": "La estación solo visita las estaciones que encuentra la cascada del equipo: en una banda tranquila, ningún cambio de frecuencia. La cascada vuelve a como estaba al detener la exploración.",
+  "scan.phase_identifying": "análisis de la señal"
 }

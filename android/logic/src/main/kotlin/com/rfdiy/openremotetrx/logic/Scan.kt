@@ -36,7 +36,8 @@ data class ScanChoice(
 )
 
 object Scan {
-    val PHASES = setOf("preparing", "searching", "listening", "pause", "watching", "stopped")
+    val PHASES = setOf("preparing", "searching", "identifying", "listening", "pause", "watching", "stopped")
+    private val SIGNAL_MODES = setOf("AM", "FM", "LSB", "USB")
     val REASONS = setOf("user", "stop", "ptt", "qsy", "owner_left", "local", "rig", "cut", "tx", "found", "error",
                         "station_stop")
     /** Pas proposés (Hz) ; 0 = celui de la station. */
@@ -66,7 +67,12 @@ object Scan {
             return ScanView(false, mine, "stopped", "", false, "", ended, false)
         }
         val owner = msg.owner
-        val guided = if (msg.spectrum) " · " + Tr.t("scan.guided", "n" to (msg.candidates ?: 0).toString()) else ""
+        val signal = msg.signalMode?.takeIf { it in SIGNAL_MODES && phase in setOf("listening", "pause") }   // i18n-ok
+        val guided = when {
+            signal != null -> " · $signal"
+            msg.spectrum -> " · " + Tr.t("scan.guided", "n" to (msg.candidates ?: 0).toString())
+            else -> ""
+        }
         val banner = (if (mine || owner == null)
             Tr.t("scan.banner", "range" to range, "freq" to freq, "phase" to Tr.t("scan.phase_$phase"))
         else Tr.t("scan.banner_other", "owner" to owner.take(24), "range" to range, "freq" to freq)) + guided
