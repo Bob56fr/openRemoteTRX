@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.337.0"
+type = "correctif"
+postes = ["*"]
+fr = "Scan guidé par le waterfall : la station règle la REF du spectre pour mieux voir les stations dans le bruit (remise à l'arrêt) ; waterfall inutilisable = scan arrêté avec sa raison, plus jamais de balayage à l'aveugle."
+en = "Waterfall-guided scan: the station sets the spectrum REF to see stations better in the noise (set back when stopping); unusable waterfall = scan stopped with its reason, never a blind sweep again."
+de = "Vom Wasserfall geführter Suchlauf: die Station stellt die REF des Spektrums ein, um Stationen im Rauschen besser zu sehen (beim Beenden zurückgestellt); unbrauchbarer Wasserfall = Suchlauf mit Grund beendet, nie mehr blind."
+es = "Exploración guiada por la cascada: la estación ajusta la REF del espectro para ver mejor las estaciones en el ruido (restablecida al detener); cascada inutilizable = exploración detenida con su motivo, nunca más a ciegas."
+
+[[change]]
+date = "2026-12-02"
 version = "0.336.0"
 type = "nouveaute"
 postes = ["*"]

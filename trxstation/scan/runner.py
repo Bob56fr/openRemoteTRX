@@ -50,6 +50,9 @@ ZOOM_S = 2.0                                     # zoom sur une station : temps 
 ZOOM_SWEEPS = 15                                 # ... ou ce nombre de balayages, si le poste les envoie vite
 PRESENCE_WINDOW_S = 1.5                          # station encore là : énergie vue dans les derniers balayages
 HOLD_PERIOD_S = 0.2
+REF_TARGET, REF_LOW, REF_HIGH = 30, 18, 45      # plancher du bruit visé dans l'échelle du poste (0 à 160)
+REF_STEP_DB_PER_UNIT = 0.5                       # approximation de l'échelle : réglage par petites touches, relu
+REF_TRIES = 4
 SIGNAL_MODES = ("AM", "FM", "LSB", "USB")
 RESUMES = ("resume", "stop")
 SOURCES = ("memories", "range")
@@ -78,6 +81,7 @@ class ScanRunner:
         self._lock = asyncio.Lock()
         self._tuner_pending = False                   # coupleur d'origine en marche pas relu remis : émission refusée
         self._zoom = None                             # zoom en cours sur une station (scan guidé, lot SC3b)
+        self._window = None                           # balayages en mode fixe du scan guidé en cours
 
     # ------------------------------------------------------------------ état
 
@@ -127,6 +131,8 @@ class ScanRunner:
         for key in ("agc", "scope_mode", "edge_low", "edge_high", "scope_span"):
             if isinstance(data.get(key), int) and not isinstance(data.get(key), bool):
                 out[key] = data[key]
+        if isinstance(data.get("scope_ref"), (int, float)) and not isinstance(data.get("scope_ref"), bool):
+            out["scope_ref"] = float(data["scope_ref"])
         return out or None
 
     def _save(self) -> None:
@@ -296,6 +302,42 @@ class ScanRunner:
             await self.sleep(READ_PERIOD_S)
         return opened / reads if reads else 0.0
 
+    async def _read_float(self, name: str) -> float | None:
+        try:
+            return float(await self.ctrl.link.client.get_level(name))
+        except Exception:                                  # noqa: BLE001
+            return None
+
+    async def _tune_ref(self, window, epoch: int) -> None:
+        """REF du spectre réglée pour poser le bruit de fond bas dans l'échelle du poste (raies des stations visibles
+        au-dessus du QRM, sans saturer) ; remise à l'arrêt (origine). Jamais d'exception."""
+        ref = await self._read_float("SPECTRUM_REF")
+        if ref is None:
+            return
+        gain, before = REF_STEP_DB_PER_UNIT, None
+        for _ in range(REF_TRIES):
+            window.clear()
+            start = self.clock()
+            while len(window.sweeps) < 6 and self.clock() - start < 3.0:
+                if self._why_stop(epoch, None) is not None:
+                    return
+                await self.sleep(READ_PERIOD_S)
+            floor = window.floor()
+            if floor is None or REF_LOW <= floor <= REF_HIGH:
+                return
+            if before is not None and abs(floor - REF_TARGET) > abs(before - REF_TARGET):
+                gain = -gain                                # le poste réagit dans l'autre sens : on inverse
+            before = floor
+            new = max(-20.0, min(20.0, round((ref + (REF_TARGET - floor) * gain) * 2) / 2))
+            if new == ref:
+                return
+            try:
+                await self.ctrl.set_scope_level("SPECTRUM_REF", new)
+            except Exception:                              # noqa: BLE001
+                return
+            ref = new
+            self._publish(scope_ref=ref)
+
     async def _read_int(self, name: str) -> int | None:
         try:
             return int(round(float(await self.ctrl.link.client.get_level(name))))
@@ -326,10 +368,13 @@ class ScanRunner:
                      "edge_low": await self._read_int("SPECTRUM_EDGE_LOW"),
                      "edge_high": await self._read_int("SPECTRUM_EDGE_HIGH"),
                      "scope_span": await self._read_int("SPECTRUM_SPAN")}
+            ref = await self._read_float("SPECTRUM_REF")
             if None in scope.values():
-                scope = None                               # spectre illisible : scan avec un pas
+                scope = None                               # spectre illisible : scan guidé impossible
             else:
                 origin.update(scope)
+                if ref is not None:
+                    origin["scope_ref"] = ref
         self.origin = origin or None
         try:
             self._save()
@@ -448,12 +493,19 @@ class ScanRunner:
         reason, epoch, listener = "error", self.ctrl.epoch, None
         try:
             settle, guided = await self._prepare(mode, window)
+            if window is not None and not guided:
+                reason = "scan_spectrum"                    # spectre pas réglé en mode fixe : pas de scan à l'aveugle
+                return
             if guided:
+                self._window = window
+
                 def listener(sw):
-                    window.add(sw.mode, sw.f1_hz, sw.f2_hz, sw.points, self.clock())
+                    if self._window is not None:
+                        self._window.add(sw.mode, sw.f1_hz, sw.f2_hz, sw.points, self.clock())
                     if self._zoom is not None:
                         self._zoom.add(sw.mode, sw.f1_hz, sw.points, self.clock())
                 self.spectrum.add_listener(listener)
+                await self._tune_ref(window, epoch)
             else:
                 window = None
                 if self._state.get("spectrum"):
@@ -470,9 +522,11 @@ class ScanRunner:
                 if window is not None:
                     fresh = window.last_at is not None and self.clock() - window.last_at < SPECTRUM_STALE_S
                     if not fresh and self.clock() - started >= SPECTRUM_STALE_S:
-                        window = None                       # spectre muet : retour au scan avec un pas
-                        self._publish(spectrum=False)
-                        continue
+                        emit_event(codes.ORT_5603, logger=log, ecarts=(
+                            f"waterfall du poste inutilisable pour le scan guidé ({window.received} balayages reçus"
+                            + (f", dernier refusé : {window.refused}" if window.refused else "") + ") : scan arrêté"))
+                        reason = "scan_spectrum"
+                        break
                     guide = getattr(self, "_guide", {})
                     stations = (window.stations(guide.get("usual") or state["mode"], guide.get("step", 100),
                                                 guide.get("channels", False)) if fresh else [])
@@ -505,6 +559,7 @@ class ScanRunner:
             emit_event(codes.ORT_5603, logger=log, trace=True, ecarts=f"scan interrompu par une erreur : {exc}")
             reason = "error"
         finally:
+            self._window = None
             if listener is not None and self.spectrum is not None:
                 try:
                     self.spectrum.remove_listener(listener)
@@ -562,11 +617,13 @@ class ScanRunner:
                 await self.ctrl.set_scope_level("SPECTRUM_EDGE_HIGH", left["edge_high"])
                 if left.get("scope_span"):
                     await self.ctrl.set_scope_level("SPECTRUM_SPAN", left["scope_span"])
+                if left.get("scope_ref") is not None:
+                    await self.ctrl.set_scope_level("SPECTRUM_REF", left["scope_ref"])
                 await self.ctrl.set_scope_level("SPECTRUM_MODE", left["scope_mode"])
                 if (await self._read_int("SPECTRUM_MODE") == left["scope_mode"]
                         and await self._read_int("SPECTRUM_EDGE_LOW") == left["edge_low"]
                         and await self._read_int("SPECTRUM_EDGE_HIGH") == left["edge_high"]):
-                    for key in ("scope_mode", "edge_low", "edge_high", "scope_span"):
+                    for key in ("scope_mode", "edge_low", "edge_high", "scope_span", "scope_ref"):
                         left.pop(key, None)
             except Exception as exc:                        # noqa: BLE001
                 diffs.append(f"spectre non remis ({exc})")

@@ -387,8 +387,15 @@ class RigctldClient:
             text = f"{float(value):.3f}"
         await self._command(f"L {name} {text}")
 
-    async def set_scope_level(self, name: str, value: int) -> None:
-        """Mode et bornes du spectre du poste (liste FERMÉE SCOPE_LEVELS, station seulement : scan guidé par le waterfall)."""
+    async def set_scope_level(self, name: str, value) -> None:
+        """Mode, bornes, largeur et niveau de référence du spectre du poste (liste FERMÉE SCOPE_LEVELS, station
+        seulement : scan guidé par le waterfall)."""
+        if name == "SPECTRUM_REF":
+            if (isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
+                    or not -20.0 <= float(value) <= 20.0):
+                raise ValueError(f"référence du spectre invalide (-20 à 20 dB) : {value!r}")
+            await self._command(f"L SPECTRUM_REF {round(float(value) * 2) / 2:.1f}")
+            return
         bounds = SCOPE_LEVELS.get(name)
         if bounds is None:
             raise ValueError(f"réglage du spectre non modifiable : {name!r}")

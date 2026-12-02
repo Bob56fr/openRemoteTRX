@@ -279,3 +279,17 @@ du scan, § 7.5) et leur charge ; 6) FI 12 kHz (facultatif).
    utilisé pour le scan des mémoires et le scan avec un pas sans waterfall.
 4. **Détection de la voix humaine** (demande de l'utilisateur) : c'est le lot SC2 ; en mode guidé elle devient l'étape
    de CONFIRMATION (station repérée, mode reconnu, puis voix confirmée sur le son, sinon canal suivant).
+
+## 18. Essai du 2026-12-02 en 11 m et correctif SC3c (étape 452, station 0.337.0)
+
+Constat de l'utilisateur : « le repérage par raie ne fonctionne pas, il s'arrête partout ». Cause trouvée dans le
+journal de minix-bzh : aucun balayage en mode fixe n'a été accepté par le scan en 5 s, qui est RETOMBÉ sur le scan avec
+un pas au squelch (165 canaux de la CB, arrêts partout), puis l'écouteur des balayages a planté (défaut corrigé).
+Décisions et correctifs :
+- en mode guidé, plus JAMAIS de retour au pas : waterfall inutilisable = scan arrêté avec sa raison (`scan_spectrum`)
+  et au journal ORT-5603 le nombre de balayages reçus et l'en-tête du dernier refusé (mode, bornes, points), pour
+  trouver la vraie cause au prochain essai ;
+- REF du spectre réglée par la station (demande de l'utilisateur) : bruit de fond posé bas dans l'échelle du poste
+  (cible 30 sur 160, entre 18 et 45), au plus 4 réglages relus, sens inversé si le poste réagit à l'envers ; REF
+  d'origine sur disque et remise à l'arrêt.
+

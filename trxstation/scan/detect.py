@@ -54,11 +54,15 @@ class SweepWindow:
         self.low_hz, self.high_hz = low_hz, high_hz
         self.sweeps: deque[list[int]] = deque(maxlen=maxlen)
         self.last_at: float | None = None
+        self.received = 0                               # balayages reçus du poste (gardés ou non)
+        self.refused: str = ""                          # en-tête du dernier balayage refusé (diagnostic)
 
     def add(self, mode: int | None, f1_hz: int | None, f2_hz: int | None, points: list[int], at: float) -> bool:
         """Ajoute un balayage s'il est en mode fixe sur les bornes du scan ; True s'il a été gardé."""
+        self.received += 1
         if (mode != 1 or f1_hz is None or f2_hz is None or len(points) < 20
                 or abs(f1_hz - self.low_hz) > EDGE_TOLERANCE_HZ or abs(f2_hz - self.high_hz) > EDGE_TOLERANCE_HZ):
+            self.refused = f"mode {mode}, bornes {f1_hz}-{f2_hz} Hz, {len(points)} points"
             return False
         if self.sweeps and len(points) != len(self.sweeps[0]):
             self.sweeps.clear()                         # autre résolution : on repart de zéro
@@ -72,6 +76,13 @@ class SweepWindow:
     def clear(self) -> None:
         self.sweeps.clear()
         self.last_at = None
+
+    def floor(self) -> float | None:
+        """Plancher du bruit (20 % des points les plus bas) des balayages gardés ; None si trop peu."""
+        values = sorted(v for s in self.sweeps for v in s)
+        if len(self.sweeps) < 3 or not values:
+            return None
+        return statistics.median(values[: max(1, len(values) // 5)])
 
 
 def find_stations(sweeps: list[list[int]], low_hz: int, high_hz: int, mode: str | None,

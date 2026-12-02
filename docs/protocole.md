@@ -605,7 +605,9 @@ mais aucune commande. RÉCEPTION SEULE : la station ne prend jamais l'émission 
   met le spectre du poste en mode FIXE sur la plage (remis à l'arrêt) et ne visite que les stations qu'il y repère ;
   phase `watching` = bande silencieuse, aucun QSY ; champs `spectrum` (vrai tant que le waterfall guide le scan, faux
   s'il ne répond plus : retour au pas), `candidates` (stations repérées au dernier passage) et `signal_mode`
-  (station 0.335.0+ : AM, FM, LSB, USB reconnu dans le zoom, null = ambigu ; le poste est mis dans ce mode).
+  (station 0.335.0+ : AM, FM, LSB, USB reconnu dans le zoom, null = ambigu ; le poste est mis dans ce mode) ;
+  station 0.337.0+ : REF du spectre réglée par la station (`scope_ref`, remise à l'arrêt) et waterfall
+  inutilisable = scan ARRÊTÉ (`reason` = `scan_spectrum`), plus de retour au pas.
   Station 0.335.0+ : arrêt sur le pas (CB = centre du signal sur le canal de 5 kHz ; amateur = kHz de la porteuse
   supprimée, la BLU d'usage de la bande d'abord), zoom du spectre (centré, ± 10 kHz) pour reconnaître le mode, CW et
   numérique étroit jamais retenus, maintien et reprise jugés sur le waterfall seul (plus de squelch). Outil de DÉTECTION, pas

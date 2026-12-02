@@ -23,10 +23,10 @@ def index(hz: float) -> int:
     return round((hz - LOW) / HZ_PER_POINT)
 
 
-def sweep(rng: random.Random, voices=(), carriers=(), wide=(), duty=0.6) -> list[int]:
+def sweep(rng: random.Random, voices=(), carriers=(), wide=(), duty=0.6, base=20) -> list[int]:
     """Bruit de 20 ± 3 ; voix BLU (2,4 kHz sous la porteuse supprimée en LSB) présente `duty` du temps ; porteuse sur un
     point ; QRM large bande."""
-    pts = [20 + rng.randint(-3, 3) for _ in range(POINTS)]
+    pts = [base + rng.randint(-3, 3) for _ in range(POINTS)]
     for top in voices:                                   # LSB : de top - 2 700 Hz à top - 300 Hz
         if rng.random() < duty:
             for i in range(index(top - 2700), index(top - 300) + 1):
@@ -88,8 +88,8 @@ class FakeSweep:
 
 
 class FakeSpectrum:
-    def __init__(self):
-        self.listeners, self.state = [], "ok"
+    def __init__(self, ref0: float = 0.0):
+        self.listeners, self.state, self.ref0 = [], "ok", ref0
 
     def snapshot(self):
         return {"state": self.state}
@@ -106,8 +106,9 @@ class FakeSpectrum:
         end = loop.time() + seconds
         while loop.time() < end:
             if fake.levels.get("SPECTRUM_MODE") == SCOPE_FIXED:       # le poste n'envoie ces bornes qu'en mode fixe
+                base = int(20 + 2 * (fake.levels.get("SPECTRUM_REF", 0.0) - self.ref0))   # la REF déplace le bruit
                 for cb in list(self.listeners):
-                    cb(FakeSweep(sweep(r, voices=voices)))
+                    cb(FakeSweep(sweep(r, voices=voices, base=base)))
             elif fake.levels.get("SPECTRUM_MODE") == SCOPE_CENTER:
                 on_voice = any(abs(fake.freq - v) <= 600 for v in voices)
                 for cb in list(self.listeners):
@@ -124,8 +125,8 @@ def prepare(fake):
     fake.freq, fake.mode, fake.passband = 7_100_000, "LSB", 2400
     fake.funcs["TUNER"] = 0
     fake.levels.update({"AGC": 3, "SPECTRUM_MODE": SCOPE_CENTER, "SPECTRUM_EDGE_LOW": 7_000_000,
-                        "SPECTRUM_EDGE_HIGH": 7_050_000, "SPECTRUM_SPAN": 50_000})
-    fake.writable_levels |= {"SPECTRUM_MODE", "SPECTRUM_EDGE_LOW", "SPECTRUM_EDGE_HIGH", "SPECTRUM_SPAN"}
+                        "SPECTRUM_EDGE_HIGH": 7_050_000, "SPECTRUM_SPAN": 50_000, "SPECTRUM_REF": 0.0})
+    fake.writable_levels |= {"SPECTRUM_MODE", "SPECTRUM_EDGE_LOW", "SPECTRUM_EDGE_HIGH", "SPECTRUM_SPAN", "SPECTRUM_REF"}
     fake.dcd = False
 
 
@@ -183,7 +184,7 @@ def test_silent_band_no_qsy_at_all(tmp_path):
     run(scenario)
 
 
-def test_silent_spectrum_falls_back_to_the_step_scan(tmp_path):
+def test_silent_spectrum_stops_the_guided_scan_with_its_reason(tmp_path):
     async def scenario(fake):
         prepare(fake)
         async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
@@ -192,12 +193,31 @@ def test_silent_spectrum_falls_back_to_the_step_scan(tmp_path):
             old, runner_mod.SPECTRUM_STALE_S = runner_mod.SPECTRUM_STALE_S, 0.5
             try:
                 await runner.start("phone", {"source": "range", "spectrum": True, "dwell_ms": 100})
-                await until(lambda: fake.freq != 7_100_000, 5)             # retour au scan avec un pas
-                assert any(m.get("spectrum") is False for m in messages)
-                await runner.stop("user")
+                await until(lambda: not runner.busy, 8)
             finally:
                 runner_mod.SPECTRUM_STALE_S = old
+            assert messages[-1]["reason"] == "scan_spectrum"                # arrêt expliqué, jamais à l'aveugle
+            assert fake.freq == 7_100_000                                    # aucun balayage avec un pas
             assert fake.levels["SPECTRUM_MODE"] == SCOPE_CENTER
+    run(scenario)
+
+
+def test_ref_is_tuned_to_put_the_noise_low_then_restored(tmp_path):
+    async def scenario(fake):
+        prepare(fake)
+        fake.levels["SPECTRUM_REF"] = 20.0                                   # REF au maximum : bruit haut (60)
+        async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
+            spectrum = FakeSpectrum()
+            runner, messages = make(ctrl, tmp_path, spectrum)
+            feeder = asyncio.create_task(spectrum.feed(fake, voices=(7_123_000,)))
+            await runner.start("phone", {"source": "range", "spectrum": True, "dwell_ms": 100})
+            await until(lambda: fake.levels["SPECTRUM_REF"] < 20.0, 8)
+            await until(lambda: any(m.get("candidates") for m in messages), 8)
+            tuned = fake.levels["SPECTRUM_REF"]
+            assert -10.0 <= tuned <= 15.0, tuned
+            await runner.stop("user")
+            feeder.cancel()
+            assert fake.levels["SPECTRUM_REF"] == 20.0                       # REF d'origine remise
     run(scenario)
 
 
