@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.346.0"
+type = "correctif"
+postes = ["*"]
+fr = "Scan guidé : sur les bandes amateur, une BLU est toujours présentée sur la bande latérale d'usage (USB au-dessus de 10 MHz, LSB en dessous) ; recalage sur le kHz amélioré ; fréquence de présentation notée au journal."
+en = "Guided scan: on amateur bands, an SSB station is always presented on the usual sideband (USB above 10 MHz, LSB below); better kHz correction; presentation frequency logged."
+de = "Geführter Suchlauf: auf Amateurbändern wird eine SSB-Station immer im üblichen Seitenband angeboten (USB über 10 MHz, LSB darunter); bessere kHz-Korrektur; Frequenz der Anzeige protokolliert."
+es = "Exploración guiada: en las bandas de aficionado, una BLU se presenta siempre en la banda lateral habitual (USB por encima de 10 MHz, LSB por debajo); mejor corrección al kHz; frecuencia de presentación anotada en el registro."
+
+[[change]]
+date = "2026-12-02"
 version = "0.345.0"
 type = "correctif"
 postes = ["*"]

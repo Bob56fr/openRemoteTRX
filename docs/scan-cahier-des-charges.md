@@ -373,3 +373,8 @@ d'une BLU lu au milieu de la voix quand le cadran est faux d'environ 1 kHz ; rec
 (mode et kHz), 14 300 manqué (très faible pendant le zoom). Cinq zooms gardés pour les tests
 (`tests/data/scan_zooms_20m.jsonl`).
 
+Essai sur 20 m (2026-12-02, station 0.345.0) : stations enfin présentées (14 196, 200, 226, 240, 244, 250, 256, 273 en
+USB) ; une voix vue en LSB (14 215, cadran 1,5 kHz trop haut) a basculé le poste en LSB pour la suite. Correctif SC3l
+(étape 461, station 0.346.0) : bande amateur = BLU toujours sur la bande latérale d'usage (`runner.amateur_side`), le
+côté lu sur le zoom ne sert qu'en CB ; ligne « station présentée sur … » au journal. Essai noté par l'utilisateur : « beaucoup mieux » (200, 226, 240, 244, 250, 256 justes, 147 -> 148 corrigé ; 195 au lieu de 196 et 274 au lieu de 275) ; recalage : le premier kHz de la voix compte double dans le gabarit (le plus fort d'une voix), 22 justes sur 26 zooms réels.
+

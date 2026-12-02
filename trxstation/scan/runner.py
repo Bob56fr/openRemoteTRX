@@ -70,6 +70,15 @@ REASONS_TEXT = {"stop": "STOP", "ptt": "PTT appuyé", "owner_left": "connexion p
                 "error": "erreur", "station_stop": "arrêt de la station", "startup": "démarrage de la station"}
 
 
+def amateur_side(kind: str, channels: bool, usual: str | None) -> str:
+    """Bande amateur : une BLU est TOUJOURS sur la bande latérale d'usage (LSB sous 10 MHz, USB au-dessus) ; le côté
+    lu sur le zoom ne sert qu'en CB (essai sur 20 m du 2026-12-02 : voix USB vue en LSB, cadran 1,5 kHz trop haut,
+    poste basculé en LSB pour la suite)."""
+    if not channels and kind in ("USB", "LSB") and usual in ("USB", "LSB"):
+        return usual
+    return kind
+
+
 class ScanRunner:
     def __init__(self, ctrl, cfg, memories, state_dir: str | Path, *, clock: Callable[[], float] = time.monotonic,
                  sleep=asyncio.sleep, wall: Callable[[], float] = time.time, spectrum=None):
@@ -571,6 +580,7 @@ class ScanRunner:
                 return None                                 # trop peu vu : station suivante
             if kind not in SIGNAL_MODES:
                 return None                                 # CW, porteuse, numérique, QRM, ambigu : jamais présentée
+            kind = amateur_side(kind, guide.get("channels", False), guide.get("usual"))
             target = kind if kind in SIGNAL_MODES else (guide.get("usual") or state["mode"])
             if target != state["mode"]:
                 await self.ctrl.set_mode(target, 0)
@@ -582,6 +592,7 @@ class ScanRunner:
                     await self.ctrl.set_frequency(hz)
                     state["hz"] = hz
                     self._publish(hz=hz)
+            log.info("scan guidé : station présentée sur %.3f kHz en %s", hz / 1000, kind)
             if resume == "stop":
                 self._publish(phase="listening", signal_mode=kind)
                 return "found"                              # « rester sur la première station »

@@ -159,7 +159,8 @@ ANALYSIS_HZ = 6_000              # zone d'analyse : ± 6 kHz autour du cadran (s
 SEED_HZ = 2_000                  # signal analysé : le plus fort à ± 2 kHz du cadran
 GAP_HZ = 400                     # trou toléré dans une même voix
 SSB_MAX_HZ = 3_800
-SSB_VOICE_HZ = 2_600             # gabarit du recalage : voix de la porteuse à + 2,6 kHz               # BLU : 3,8 kHz de large au plus
+SSB_VOICE_HZ = 2_600
+SSB_RISE_WEIGHT = 2.0            # poids du premier kHz de la voix (22 recalages justes sur 26 zooms réels, 19 sans)             # gabarit du recalage : voix de la porteuse à + 2,6 kHz               # BLU : 3,8 kHz de large au plus
 SSB_CENTRE_MIN_HZ = 400          # milieu de la voix à 400 Hz au moins du cadran pour en lire le côté
 STEADY_CV = 0.15                 # chaque point de la bande presque constant d'un balayage à l'autre : numérique
                                  # (une voix, même sans pause, fait fluctuer chaque fréquence : syllabes, formants)
@@ -356,7 +357,10 @@ def refine_dial(sweeps: list[list[int]], span_hz: int, kind: str, offset: float,
         voice = level(lo, hi)
         quiet_lo, quiet_hi = sorted((cand - sign * 700, cand - sign * 150))
         out_lo, out_hi = sorted((cand + sign * 3_100, cand + sign * 3_700))
-        score = voice - max(level(quiet_lo, quiet_hi), level(out_lo, out_hi))
+        rise_lo, rise_hi = sorted((cand + sign * 250, cand + sign * 1_250))
+        # Le plus fort d'une voix est dans son premier kHz : décide entre deux débuts de voix à 1 kHz l'un de l'autre
+        # (les deux correspondants d'un QSO rarement calés pareil ; essai du 2026-12-02 : 195 pour 196, 274 pour 275).
+        score = voice + SSB_RISE_WEIGHT * level(rise_lo, rise_hi) - max(level(quiet_lo, quiet_hi), level(out_lo, out_hi))
         if best_score is None or score > best_score or (score == best_score and abs(cand) < abs(best)):
             best, best_score = cand, score
     if best_score is None or best_score < margin / 4:

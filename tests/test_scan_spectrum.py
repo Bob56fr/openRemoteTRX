@@ -610,3 +610,12 @@ def test_real_20m_zooms_are_recognised_and_put_on_the_right_khz():
         assert kind == "USB", r["hz"]
         shift = detect.refine_dial(r["sweeps"], r["span_hz"], kind, r["offset_hz"], 1000) or 0
         assert r["hz"] + shift == r["qso_hz"], (r["hz"], shift)
+
+
+def test_an_amateur_ssb_always_takes_the_usual_sideband():
+    assert runner_mod.amateur_side("LSB", False, "USB") == "USB"          # 20 m : voix vue en LSB = USB
+    assert runner_mod.amateur_side("USB", False, "LSB") == "LSB"          # 40 m
+    assert runner_mod.amateur_side("LSB", True, "USB") == "LSB"           # CB : côté lu sur le zoom
+    assert runner_mod.amateur_side("AM", False, "USB") == "AM"
+    assert runner_mod.amateur_side("FM", False, "USB") == "FM"
+
