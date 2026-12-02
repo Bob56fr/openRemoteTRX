@@ -48,7 +48,7 @@ titre = "Ordinateur de la station"
 choix = [{ id = "win", texte = "Windows" }, { id = "deb", texte = "Debian" }, { id = "pi", texte = "Raspberry Pi" }]
 [[profil]]
 id = "net"
-titre = "Relié à la box"
+titre = "Ordinateur de la station relié à la box par"
 choix = [{ id = "lan", texte = "Câble réseau" }, { id = "wifi", texte = "Wi-Fi" }]
 [[profil]]
 id = "cli"
@@ -62,7 +62,7 @@ choix = [
 ]
 [[profil]]
 id = "ou"
-titre = "D'où tu te connectes"
+titre = "D'où tu te connectes (ton téléphone ou ton PC)"
 choix = [{ id = "home", texte = "À la maison" }, { id = "vpn", texte = "Dehors, par VPN" }, { id = "open", texte = "Dehors, sans VPN" }]
 [[profil]]
 id = "rig"

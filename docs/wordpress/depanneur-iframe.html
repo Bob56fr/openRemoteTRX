@@ -3,7 +3,8 @@
 <!-- Dépanneur interactif d'openRemoteTRX, affiché depuis GitHub Pages. À coller UNE FOIS dans un bloc « HTML
      personnalisé » de WordPress : la page se met à jour toute seule à chaque changement de l'arbre.
      Liens directs : adresse de la page WordPress suivie de ?n=c-ip-changee (une étape du dépanneur) ou de
-     ?code=ORT-8008 (la conclusion liée à ce code).
+     ?code=ORT-8008 (la conclusion liée à ce code), ou de #… (mêmes paramètres que la page, profil « Ta station »
+     compris : #s=os:deb,net:wifi&n=c-ip-changee ; ce qui suit « # » n'est jamais envoyé au serveur du site).
      La page envoie sa hauteur ; ce petit script l'applique à l'iframe (pas de double barre de défilement).
      Seuls les messages venant de GitHub Pages du projet sont acceptés.
      « allow-same-origin » est NÉCESSAIRE : sans lui, la page reçoit une origine anonyme (« null »), ce script
@@ -21,7 +22,11 @@
   var frame = document.getElementById("trx-depanneur");
   var q = new URLSearchParams(window.location.search);
   var n = q.get("n"), code = q.get("code");
-  if (n && /^[a-z][a-z0-9-]{1,40}$/.test(n)) frame.src = base + "#n=" + n;
+  // Paramètres après « # » (jamais envoyés au serveur du site) : recopiés tels quels dans l'iframe,
+  // ex. #s=os:deb,net:wifi,cli:and&n=c-ip-changee. Caractères permis seulement, longueur bornée.
+  var h = window.location.hash.slice(1);
+  if (h && h.length <= 600 && /^[A-Za-z0-9=&:,+.~_-]+$/.test(h)) frame.src = base + "#" + h;
+  else if (n && /^[a-z][a-z0-9-]{1,40}$/.test(n)) frame.src = base + "#n=" + n;
   else if (code && /^[A-Za-z]{3}-\d{4}$/.test(code)) frame.src = base + "#code=" + code.toUpperCase();
   window.addEventListener("message", function (event) {
     if (event.origin !== "https://bob56fr.github.io" || event.source !== frame.contentWindow) return;

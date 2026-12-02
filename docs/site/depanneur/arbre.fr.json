@@ -26,7 +26,7 @@
   },
   {
    "id": "net",
-   "titre": "Relié à la box",
+   "titre": "Ordinateur de la station relié à la box par",
    "multiple": false,
    "choix": [
     {
@@ -64,7 +64,7 @@
   },
   {
    "id": "ou",
-   "titre": "D'où tu te connectes",
+   "titre": "D'où tu te connectes (ton téléphone ou ton PC)",
    "multiple": false,
    "choix": [
     {
