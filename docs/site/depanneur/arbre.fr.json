@@ -2,7 +2,7 @@
  "format": 1,
  "langue": "fr",
  "titre": "Dépanneur openRemoteTRX",
- "intro": "Une question à la fois, jusqu'à ce qu'il faut faire. Rien n'est envoyé : tout se passe dans ton navigateur. D'autres sujets (poste muet, installation, spectre…) seront ajoutés ensuite.",
+ "intro": "Une question à la fois, jusqu'à ce qu'il faut faire. Rien n'est envoyé : tout se passe dans ton navigateur. D'autres sujets seront ajoutés selon vos retours.",
  "depart": "accueil",
  "codes": {
   "ORT-8008": "c-secu",
@@ -10,7 +10,30 @@
   "ORT-3012": "c-son-carte",
   "ORT-5119": "c-tx-mode",
   "ORT-5040": "c-tx-mode",
-  "ORT-5020": "c-tx-defaut"
+  "ORT-5020": "c-tx-defaut",
+  "ORT-2015": "c-pm-eteint",
+  "ORT-2016": "c-pm-eteint",
+  "ORT-2005": "c-pm-rigctld",
+  "ORT-2002": "c-pm-rigctld",
+  "ORT-2010": "c-pm-liaison",
+  "ORT-2104": "c-pm-liaison",
+  "ORT-2018": "c-pm-modele",
+  "ORT-2019": "c-pm-port-pris",
+  "ORT-1501": "c-in-internet",
+  "ORT-1505": "c-in-emission",
+  "ORT-1506": "c-in-signature",
+  "ORT-1510": "c-in-echec",
+  "ORT-9306": "c-in-internet",
+  "ORT-9311": "c-in-empreinte",
+  "ORT-9310": "c-in-config",
+  "ORT-9001": "c-in-config",
+  "ORT-2302": "c-sp-port",
+  "ORT-2305": "c-sp-port",
+  "ORT-2304": "c-sp-pas-de-spectre",
+  "ORT-2307": "c-sp-perdu",
+  "ORT-6001": "c-sdr-introuvable",
+  "ORT-6002": "c-sdr-service",
+  "ORT-6006": "c-sdr-bride"
  },
  "erreurs": "https://bob56fr.github.io/openRemoteTRX/erreurs/",
  "sortie": [
@@ -48,6 +71,18 @@
     {
      "texte": "L'émission est refusée ou coupée",
      "vers": "tx-quoi"
+    },
+    {
+     "texte": "Le poste ne répond pas",
+     "vers": "pm-quoi"
+    },
+    {
+     "texte": "L'installation ou la mise à jour échoue",
+     "vers": "in-quoi"
+    },
+    {
+     "texte": "Le spectre, le waterfall ou le SDR ne s'affiche pas",
+     "vers": "sp-quoi"
     }
    ],
    "indices": []
@@ -1981,6 +2016,1237 @@
      "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-03-34-d%C3%A9marrer-la-station-et-r%C3%A9gler-la-modulation"
     }
    ],
+   "voir_aussi": []
+  },
+  "pm-quoi": {
+   "type": "question",
+   "titre": "Que montre la station pour le poste ?",
+   "ou": "Page ou application (fréquence, S-mètre), ou openRemoteTRX Console, menu 1.3, carte Radio et services.",
+   "reponses": [
+    {
+     "texte": "« Poste éteint ou débranché » ou « POSTE ÉTEINT »",
+     "vers": "pm-allume"
+    },
+    {
+     "texte": "Service Hamlib (rigctld) arrêté ou injoignable",
+     "vers": "c-pm-rigctld"
+    },
+    {
+     "texte": "« Le poste ne répond pas » ou « Délai de réponse CAT dépassé »",
+     "vers": "pm-premiere"
+    },
+    {
+     "texte": "« Modèle du poste inconnu de ce Hamlib »",
+     "vers": "c-pm-modele"
+    },
+    {
+     "texte": "La fréquence affichée ne bouge plus, sans message",
+     "vers": "pm-premiere"
+    }
+   ],
+   "indices": []
+  },
+  "pm-allume": {
+   "type": "question",
+   "titre": "Le poste est-il vraiment allumé, et son câble USB branché ?",
+   "ou": "Afficheur du poste ; câble USB entre le poste et l'ordinateur de la station.",
+   "reponses": [
+    {
+     "texte": "Non, ou je ne sais pas",
+     "vers": "c-pm-eteint"
+    },
+    {
+     "texte": "Oui, allumé et branché",
+     "vers": "pm-premiere"
+    }
+   ],
+   "indices": []
+  },
+  "pm-premiere": {
+   "type": "question",
+   "titre": "Le poste a-t-il déjà marché avec cette station ?",
+   "ou": "Une première mise en service ne se dépanne pas comme une panne nouvelle.",
+   "reponses": [
+    {
+     "texte": "Oui, ça marchait avant",
+     "vers": "pm-change"
+    },
+    {
+     "texte": "Non, c'est la première fois",
+     "vers": "pm-systeme"
+    }
+   ],
+   "indices": []
+  },
+  "pm-change": {
+   "type": "question",
+   "titre": "Qu'est-ce qui a changé depuis ?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Câble ou prise USB changés, ou un autre appareil USB ajouté",
+     "vers": "c-pm-port"
+    },
+    {
+     "texte": "Une mise à jour (station, système, Hamlib)",
+     "vers": "c-pm-apres-maj"
+    },
+    {
+     "texte": "Un réglage du menu du poste, ou un reset du poste",
+     "vers": "c-pm-reglages"
+    },
+    {
+     "texte": "Rien que je sache",
+     "vers": "c-pm-liaison"
+    }
+   ],
+   "indices": []
+  },
+  "pm-systeme": {
+   "type": "question",
+   "titre": "L'ordinateur de la station est-il sous Windows ?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Oui",
+     "vers": "pm-pilote"
+    },
+    {
+     "texte": "Non (Debian, Raspberry Pi)",
+     "vers": "pm-linux"
+    }
+   ],
+   "indices": [
+    {
+     "source": "systeme",
+     "windows": "pm-pilote",
+     "linux": "pm-linux"
+    }
+   ]
+  },
+  "pm-pilote": {
+   "type": "question",
+   "titre": "Le pilote USB du fabricant est-il installé ?",
+   "ou": "Gestionnaire de périphériques > Ports (COM et LPT) : le poste doit y avoir un ou deux ports COM, sans point d'exclamation.",
+   "reponses": [
+    {
+     "texte": "Non, ou un point d'exclamation",
+     "vers": "c-pm-pilote"
+    },
+    {
+     "texte": "Oui, les ports COM sont là",
+     "vers": "c-pm-port"
+    }
+   ],
+   "indices": []
+  },
+  "pm-linux": {
+   "type": "question",
+   "titre": "Le diagnostic (menu 6.1) parle-t-il d'un service qui perturbe le port série ?",
+   "ou": "Menu 6.1, rubrique du poste (ModemManager, afficheur braille…).",
+   "reponses": [
+    {
+     "texte": "Oui",
+     "vers": "c-pm-port-pris"
+    },
+    {
+     "texte": "Non",
+     "vers": "c-pm-port"
+    }
+   ],
+   "indices": []
+  },
+  "c-pm-eteint": {
+   "type": "conclusion",
+   "titre": "Poste éteint ou débranché",
+   "cause": "La station ne voit plus le port USB du poste : il est éteint, débranché, ou son câble est fatigué.",
+   "faire": [
+    "Allumer le poste, rebrancher le câble USB (de préférence directement sur l'ordinateur, sans concentrateur).",
+    "La station retrouve le poste toute seule en quelques secondes.",
+    "Allumage à distance possible si la station le permet (menu 2.8) : se reconnecter."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.8",
+    "1.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2015",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2015/"
+    },
+    {
+     "code": "ORT-2016",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2016/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-01-12-brancher",
+     "titre": "1.2 Brancher",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-01-12-brancher"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-pm-rigctld": {
+   "type": "conclusion",
+   "titre": "Le service Hamlib (rigctld) ne tourne pas",
+   "cause": "rigctld est le programme qui parle au poste ; sans lui, la station ne lit plus rien.",
+   "faire": [
+    "Redémarrer la station : menu 1.2 puis menu 1.1 (rigctld est relancé avec elle).",
+    "Journal (menu 6.2) : la raison de l'arrêt de rigctld (port, modèle, débit).",
+    "S'il ne démarre jamais : reprendre la partie poste de l'assistant, menu 2.5."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "1.2",
+    "1.1",
+    "6.2",
+    "2.5"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2005",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2005/"
+    },
+    {
+     "code": "ORT-2002",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2002/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-pm-liaison": {
+   "type": "conclusion",
+   "titre": "Le poste ne répond pas sur sa liaison CAT",
+   "cause": "rigctld parle au port, mais le poste ne répond pas comme prévu : mauvais port, mauvais débit ou réglage du poste.",
+   "faire": [
+    "Menu 2.5 : refaire le test de liaison (il essaie le port et le débit choisis).",
+    "Bon port : celui de commande du poste, pas le second (Icom : le premier port ; Yaesu : « Enhanced »).",
+    "Débit et réglages de liaison du poste : fiche de ton poste dans le guide, rubrique « Liaison ».",
+    "Essai complet du poste, station arrêtée : menu 2.2."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5",
+    "2.2"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2010",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2010/"
+    },
+    {
+     "code": "ORT-2104",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2104/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-01-13-régler-les-menus-du-poste",
+     "titre": "1.3 Régler les menus du poste",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-01-13-r%C3%A9gler-les-menus-du-poste"
+    },
+    {
+     "id": "p-03-33-lessai-guidé-du-poste-menu-22",
+     "titre": "3.3 L'essai guidé du poste (menu 2.2)",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-03-33-lessai-guid%C3%A9-du-poste-menu-22"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-pm-port": {
+   "type": "conclusion",
+   "titre": "Le port du poste a changé",
+   "cause": "Après un changement de câble, de prise ou un nouvel appareil USB, le poste peut changer de port (COM ou nom du port).",
+   "faire": [
+    "Menu 2.5 : choisir de nouveau le port du poste dans la liste.",
+    "Sous Linux, la station utilise un nom stable (by-id) : vérifier que c'est bien celui du poste.",
+    "Puis redémarrer la station si le menu ne l'a pas fait."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-03-31-lassistant-de-configuration-menu-21",
+     "titre": "3.1 L'assistant de configuration (menu 2.1)",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-03-31-lassistant-de-configuration-menu-21"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-pm-apres-maj": {
+   "type": "conclusion",
+   "titre": "Le poste ne répond plus depuis une mise à jour",
+   "cause": "Une nouvelle version (station, système ou Hamlib) peut changer un détail de la liaison.",
+   "faire": [
+    "Menu 6.1 : le diagnostic dit ce qui coince.",
+    "Revenir à la version précédente de la station si besoin : menu 7.2.",
+    "Signaler le problème avec le rapport (menu 6.3), en précisant la version d'avant et d'après."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.1",
+    "7.2",
+    "6.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2200",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2200/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-pm-reglages": {
+   "type": "conclusion",
+   "titre": "Réglages de liaison du poste changés",
+   "cause": "Un reset ou un réglage du menu du poste remet souvent la liaison USB à ses valeurs d'usine (débit, adresse, écho).",
+   "faire": [
+    "Reprendre les réglages de liaison du poste : fiche de ton poste dans le guide.",
+    "Puis menu 2.5 : test de liaison."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-01-13-régler-les-menus-du-poste",
+     "titre": "1.3 Régler les menus du poste",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-01-13-r%C3%A9gler-les-menus-du-poste"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-pm-modele": {
+   "type": "conclusion",
+   "titre": "Modèle du poste inconnu de cette version de Hamlib",
+   "cause": "Hamlib ne connaît pas ce numéro de modèle : il est trop ancien pour ce poste.",
+   "faire": [
+    "Debian et Raspberry Pi : relancer l'installation, qui installe ou compile un Hamlib récent.",
+    "Windows : mettre à jour Hamlib (l'assistant, menu 2.1, indique la version trouvée).",
+    "Vérifier le modèle choisi : menu 2.5."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.1",
+    "2.5"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2018",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2018/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-pm-pilote": {
+   "type": "conclusion",
+   "titre": "Pilote USB du poste manquant (Windows)",
+   "cause": "Sans le pilote du fabricant, Windows ne crée pas les ports COM du poste.",
+   "faire": [
+    "Installer le pilote USB du fabricant (guide, partie 1.1), puis débrancher et rebrancher le poste.",
+    "Puis menu 2.5 : choisir le port COM du poste."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-01-11-installer-le-pilote-usb-windows-seulement",
+     "titre": "1.1 Installer le pilote USB (Windows seulement)",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-01-11-installer-le-pilote-usb-windows-seulement"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-pm-port-pris": {
+   "type": "conclusion",
+   "titre": "Un service du système perturbe le port du poste (Linux)",
+   "cause": "Certains services (ModemManager, afficheur braille) ouvrent les ports série dès qu'ils apparaissent et gênent le poste.",
+   "faire": [
+    "Relancer l'installation : elle fait ignorer les ports série à ModemManager.",
+    "Répondre « non » à la question sur l'afficheur braille.",
+    "Puis menu 2.5 : test de liaison."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2019",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2019/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "in-quoi": {
+   "type": "question",
+   "titre": "Qu'est-ce qui échoue ?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "La première installation",
+     "vers": "in-premiere"
+    },
+    {
+     "texte": "La mise à jour depuis la console (menu 7.1)",
+     "vers": "in-maj"
+    },
+    {
+     "texte": "L'installation d'un zip déposé (menu 7.3)",
+     "vers": "in-zip"
+    },
+    {
+     "texte": "Après une mise à jour, la station ne marche plus",
+     "vers": "in-apres"
+    }
+   ],
+   "indices": []
+  },
+  "in-premiere": {
+   "type": "question",
+   "titre": "Que dit le message de l'installation ?",
+   "ou": "Dernières lignes affichées par install.sh (Debian, Raspberry Pi) ou installer.cmd (Windows).",
+   "reponses": [
+    {
+     "texte": "« Pas d'accès Internet »",
+     "vers": "c-in-internet"
+    },
+    {
+     "texte": "« Droits administrateur nécessaires »",
+     "vers": "c-in-admin"
+    },
+    {
+     "texte": "« Installation des paquets Debian impossible »",
+     "vers": "c-in-apt"
+    },
+    {
+     "texte": "« Installation des modules Python impossible »",
+     "vers": "c-in-python"
+    },
+    {
+     "texte": "« Empreinte d'un module Python différente »",
+     "vers": "c-in-empreinte"
+    },
+    {
+     "texte": "« Python absent ou trop ancien »",
+     "vers": "c-in-python-version"
+    },
+    {
+     "texte": "« Paquet d'installation incomplet »",
+     "vers": "c-in-incomplet"
+    },
+    {
+     "texte": "Autre message",
+     "vers": "c-in-autre"
+    }
+   ],
+   "indices": []
+  },
+  "in-maj": {
+   "type": "question",
+   "titre": "Que dit le menu 7.1 ?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "« Recherche de mise à jour impossible » ou « Téléchargement impossible »",
+     "vers": "c-in-internet"
+    },
+    {
+     "texte": "« Mise à jour refusée : émission en cours… »",
+     "vers": "c-in-emission"
+    },
+    {
+     "texte": "« SIGNATURE REFUSÉE »",
+     "vers": "c-in-signature"
+    },
+    {
+     "texte": "« L'installation a échoué… la version … reste active »",
+     "vers": "c-in-echec"
+    },
+    {
+     "texte": "Il ne propose aucune nouvelle version",
+     "vers": "c-in-a-jour"
+    }
+   ],
+   "indices": []
+  },
+  "in-zip": {
+   "type": "question",
+   "titre": "Que se passe-t-il au menu 7.3 ?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Il ne trouve pas le zip",
+     "vers": "c-in-zip-place"
+    },
+    {
+     "texte": "« Le poste ne répond pas… »",
+     "vers": "c-in-zip-poste"
+    },
+    {
+     "texte": "« SIGNATURE REFUSÉE »",
+     "vers": "c-in-signature"
+    },
+    {
+     "texte": "« L'installation a échoué… »",
+     "vers": "c-in-echec"
+    }
+   ],
+   "indices": []
+  },
+  "in-apres": {
+   "type": "question",
+   "titre": "Que dit l'en-tête d'openRemoteTRX Console ?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "« Configuration refusée par la version… » ou station.toml invalide",
+     "vers": "c-in-config"
+    },
+    {
+     "texte": "« Station arrêtée »",
+     "vers": "c-arretee"
+    },
+    {
+     "texte": "« Mise en sécurité » (cadre rouge)",
+     "vers": "c-secu"
+    },
+    {
+     "texte": "« Station en marche », mais la page ou l'application ne se connectent plus",
+     "vers": "cx-quoi"
+    },
+    {
+     "texte": "Le poste ne répond plus",
+     "vers": "c-pm-apres-maj"
+    }
+   ],
+   "indices": []
+  },
+  "c-in-internet": {
+   "type": "conclusion",
+   "titre": "Pas d'accès à Internet depuis la station",
+   "cause": "L'installation et la recherche de mise à jour téléchargent depuis GitHub et les dépôts du système.",
+   "faire": [
+    "Vérifier que l'ordinateur de la station navigue sur Internet (câble, box).",
+    "Horloge à l'heure (une horloge fausse fait échouer les connexions sécurisées) : diagnostic, menu 6.1.",
+    "Sinon : télécharger le zip sur un autre ordinateur, le déposer sur le Bureau de la station, puis menu 7.3."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.1",
+    "7.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-9306",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9306/"
+    },
+    {
+     "code": "ORT-1501",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1501/"
+    },
+    {
+     "code": "ORT-1508",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1508/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-admin": {
+   "type": "conclusion",
+   "titre": "Droits administrateur nécessaires",
+   "cause": "L'installation pose des services et des règles du système : il lui faut les droits d'administration.",
+   "faire": [
+    "Debian, Raspberry Pi : lancer l'installation avec sudo, depuis un compte qui en a le droit.",
+    "Windows : accepter la demande d'autorisation qui s'affiche."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9305",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9305/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-02",
+     "titre": "2. Installer la station",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-02"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-in-apt": {
+   "type": "conclusion",
+   "titre": "Paquets du système impossibles à installer",
+   "cause": "Le gestionnaire de paquets (apt) est occupé ou en erreur.",
+   "faire": [
+    "Attendre la fin d'une mise à jour automatique du système, puis relancer.",
+    "Dans un terminal : sudo apt update, lire l'erreur, la corriger, puis relancer l'installation."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9307",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9307/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-02",
+     "titre": "2. Installer la station",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-02"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-in-python": {
+   "type": "conclusion",
+   "titre": "Modules Python impossibles à installer",
+   "cause": "Le téléchargement des modules a échoué, ou un module doit être compilé sur cette machine.",
+   "faire": [
+    "Vérifier l'accès à Internet, puis relancer l'installation.",
+    "Joindre le compte-rendu d'installation à la demande d'aide (rapport, menu 6.3 : installation.log)."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-9308",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9308/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-empreinte": {
+   "type": "conclusion",
+   "titre": "Empreinte d'un module différente : installation arrêtée",
+   "cause": "Un module téléchargé ne correspond pas à celui attendu : la station refuse de l'installer, par sécurité.",
+   "faire": [
+    "Ne pas contourner ce refus.",
+    "Réessayer plus tard (fichier abîmé pendant le téléchargement), puis signaler le problème s'il revient."
+   ],
+   "securite": true,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9311",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9311/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-python-version": {
+   "type": "conclusion",
+   "titre": "Python absent ou trop ancien",
+   "cause": "La station a besoin de Python 3.11 ou plus récent.",
+   "faire": [
+    "Debian 12 ou 13, Raspberry Pi OS récent : Python est fourni par le système.",
+    "Windows : le paquet installe ce qu'il faut ; relancer installer.cmd."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9301",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9301/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-02",
+     "titre": "2. Installer la station",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-02"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-in-incomplet": {
+   "type": "conclusion",
+   "titre": "Paquet d'installation incomplet",
+   "cause": "Le zip a été mal téléchargé ou mal décompressé.",
+   "faire": [
+    "Retélécharger le zip depuis la page des versions du projet.",
+    "Le décompresser en entier, puis relancer l'installation depuis le dossier décompressé."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9304",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9304/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-autre": {
+   "type": "conclusion",
+   "titre": "Autre erreur d'installation",
+   "cause": "Chaque erreur d'installation a un code ORT dans le message.",
+   "faire": [
+    "Taper le code dans le champ « J'ai un code ORT » en haut de cette page.",
+    "Rapport de dépannage (menu 6.3) : il contient le compte-rendu d'installation."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.3"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-emission": {
+   "type": "conclusion",
+   "titre": "Mise à jour refusée pendant une émission",
+   "cause": "La station refuse de s'installer pendant une émission ou quand l'état du poste est inconnu : dans le doute, elle refuse.",
+   "faire": [
+    "Couper l'émission, ou arrêter la station (menu 1.2), puis relancer la mise à jour."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "1.2",
+    "7.1"
+   ],
+   "codes": [
+    {
+     "code": "ORT-1505",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1505/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-signature": {
+   "type": "conclusion",
+   "titre": "Signature du paquet refusée",
+   "cause": "Le paquet ou sa signature a été abîmé ou modifié : la station refuse de l'installer.",
+   "faire": [
+    "Ne pas installer ce paquet.",
+    "Le retélécharger depuis la page officielle des versions, avec son fichier .sig."
+   ],
+   "securite": true,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-1506",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1506/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-echec": {
+   "type": "conclusion",
+   "titre": "L'installation de la nouvelle version a échoué",
+   "cause": "La nouvelle version n'a pas pu s'installer ; l'ancienne reste active, rien n'est cassé.",
+   "faire": [
+    "Lire les détails du message (ou installation.log dans le rapport, menu 6.3).",
+    "Corriger la cause (espace disque, Internet), puis recommencer."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-1510",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1510/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-07-72-mettre-à-jour",
+     "titre": "7.2 Mettre à jour",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-07-72-mettre-%C3%A0-jour"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-in-a-jour": {
+   "type": "conclusion",
+   "titre": "Aucune nouvelle version proposée",
+   "cause": "La station est déjà à jour, ou la dernière recherche est trop ancienne.",
+   "faire": [
+    "Comparer la version de l'en-tête de la console avec la dernière publiée (page des versions du projet).",
+    "Changements qui concernent ton poste : menu 7.4."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "7.4"
+   ],
+   "codes": [
+    {
+     "code": "ORT-1502",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1502/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-zip-place": {
+   "type": "conclusion",
+   "titre": "Le menu 7.3 ne trouve pas le zip",
+   "cause": "Il cherche le paquet sur le Bureau et dans Téléchargements du compte qui lance la console.",
+   "faire": [
+    "Déposer le zip tel quel (sans le décompresser) sur le Bureau ou dans Téléchargements de ce compte.",
+    "Debian et Raspberry Pi : un paquet trx-remote-debian-….zip ; Windows : trx-remote-windows-….zip."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "7.3"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-zip-poste": {
+   "type": "conclusion",
+   "titre": "Installation bloquée : le poste ne répond pas",
+   "cause": "La station vérifie que le poste est en réception avant de s'arrêter pour s'installer.",
+   "faire": [
+    "Allumer ou rebrancher le poste, puis relancer le menu 7.3.",
+    "Ou taper OUI : la station est arrêtée et le paquet installé quand même ; Entrée seule annule."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "7.3"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-config": {
+   "type": "conclusion",
+   "titre": "Configuration refusée par la nouvelle version",
+   "cause": "La nouvelle version vérifie station.toml plus strictement et refuse un réglage.",
+   "faire": [
+    "Lire le réglage en cause dans le message.",
+    "Le corriger : menu 8.1 (ou la partie concernée de l'assistant).",
+    "Ou revenir à la version précédente (menu 7.2) : la configuration d'avant est remise."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "8.1",
+    "7.2"
+   ],
+   "codes": [
+    {
+     "code": "ORT-9310",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9310/"
+    },
+    {
+     "code": "ORT-9001",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9001/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "sp-quoi": {
+   "type": "question",
+   "titre": "Quel affichage manque ?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Le spectre HF (waterfall du poste)",
+     "vers": "sp-hf"
+    },
+    {
+     "texte": "Le SDR de la station",
+     "vers": "sdr-quoi"
+    },
+    {
+     "texte": "Le spectre audio (son reçu)",
+     "vers": "son-quoi"
+    }
+   ],
+   "indices": []
+  },
+  "sp-hf": {
+   "type": "question",
+   "titre": "Ton poste fournit-il son spectre par un second port USB (Icom IC-7300, IC-705…) ?",
+   "ou": "Fiche de ton poste dans le guide ; aujourd'hui seuls des Icom le font.",
+   "reponses": [
+    {
+     "texte": "Oui (Icom avec second port)",
+     "vers": "sp-service"
+    },
+    {
+     "texte": "Non, ou je ne sais pas",
+     "vers": "c-sp-pas-de-spectre"
+    }
+   ],
+   "indices": []
+  },
+  "sp-service": {
+   "type": "question",
+   "titre": "Le spectre HF est-il en service sur la station ?",
+   "ou": "openRemoteTRX Console, menu 2.7.",
+   "reponses": [
+    {
+     "texte": "Non",
+     "vers": "c-sp-activer"
+    },
+    {
+     "texte": "Oui",
+     "vers": "sp-message"
+    }
+   ],
+   "indices": []
+  },
+  "sp-message": {
+   "type": "question",
+   "titre": "Que montre la page ou l'application ?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "« En attente du spectre du poste… » qui ne finit pas, ou « Le poste n'envoie pas de spectre »",
+     "vers": "c-sp-port"
+    },
+    {
+     "texte": "Le spectre se fige pendant que j'émets",
+     "vers": "c-sp-emission"
+    },
+    {
+     "texte": "Il marchait, puis il s'est arrêté",
+     "vers": "c-sp-perdu"
+    },
+    {
+     "texte": "Il s'affiche, mais tout bleu ou tout rouge",
+     "vers": "c-sp-reglage"
+    }
+   ],
+   "indices": []
+  },
+  "sdr-quoi": {
+   "type": "question",
+   "titre": "Que dit la rubrique SDR de la page ?",
+   "ou": "Rubrique « SDR » de la page ; openRemoteTRX Console, menu 1.3, rubrique SDR.",
+   "reponses": [
+    {
+     "texte": "Pas de rubrique SDR, ou « SDR indisponible »",
+     "vers": "c-sdr-module"
+    },
+    {
+     "texte": "« SDR introuvable »",
+     "vers": "c-sdr-introuvable"
+    },
+    {
+     "texte": "« Service du SDR injoignable »",
+     "vers": "c-sdr-service"
+    },
+    {
+     "texte": "« SDR en veille… réveil en cours » qui ne finit pas",
+     "vers": "c-sdr-reveil"
+    },
+    {
+     "texte": "« Bridé » ou waterfall saccadé",
+     "vers": "c-sdr-bride"
+    },
+    {
+     "texte": "Le waterfall marche, mais pas le son du SDR",
+     "vers": "c-son-sdr"
+    }
+   ],
+   "indices": []
+  },
+  "c-sp-pas-de-spectre": {
+   "type": "conclusion",
+   "titre": "Ce poste ne fournit pas de spectre à la station",
+   "cause": "La plupart des postes n'envoient pas leur spectre par leur liaison CAT ; la station ne peut pas l'inventer.",
+   "faire": [
+    "Le spectre audio (son reçu) reste disponible dans la page et l'application.",
+    "Un SDR branché sur la station peut donner un waterfall de la bande (menu 2.4)."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.4"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2304",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2304/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sp-activer": {
+   "type": "conclusion",
+   "titre": "Spectre HF hors service",
+   "cause": "Le spectre HF passe par le second port du poste, à régler une fois.",
+   "faire": [
+    "Menu 2.7 : choisir le second port du poste et le mettre en service.",
+    "Régler d'abord le poste comme indiqué dans sa fiche (rubrique « Spectre HF par le second port »)."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.7"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "poste-ic7300mk2-spectre-hf-par-le-second-port",
+     "titre": "Spectre HF par le second port",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#poste-ic7300mk2-spectre-hf-par-le-second-port"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-sp-port": {
+   "type": "conclusion",
+   "titre": "Le second port ne donne pas de spectre",
+   "cause": "Mauvais port, adresse CI-V différente, ou second port du poste mal réglé.",
+   "faire": [
+    "Menu 2.7 : vérifier le port (sous Linux, celui qui finit par -if02 ; sous Windows, l'autre port COM du poste).",
+    "Réglages du second port dans le menu du poste : fiche de ton poste.",
+    "Attention : un second port mal réglé peut mettre le poste en émission (réglages d'émission par l'USB sur OFF)."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.7"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2302",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2302/"
+    },
+    {
+     "code": "ORT-2305",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2305/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "poste-ic7300mk2-spectre-hf-par-le-second-port",
+     "titre": "Spectre HF par le second port",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#poste-ic7300mk2-spectre-hf-par-le-second-port"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-sp-emission": {
+   "type": "conclusion",
+   "titre": "Spectre figé pendant l'émission",
+   "cause": "Le poste arrête d'envoyer son spectre pendant qu'il émet : c'est normal.",
+   "faire": [
+    "Rien à faire : le spectre repart au retour en réception."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sp-perdu": {
+   "type": "conclusion",
+   "titre": "Le spectre s'est arrêté en route",
+   "cause": "Le second port a disparu (câble, USB) ou le poste n'envoie plus rien.",
+   "faire": [
+    "Vérifier le câble USB du poste ; le spectre reprend seul si le port revient.",
+    "Sinon : redémarrer la station (menu 1.2 puis menu 1.1).",
+    "Ports USB trop chargés (SDR sur le même bus) : menu 1.3, ligne « Ports USB »."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "1.2",
+    "1.1",
+    "1.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2307",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2307/"
+    },
+    {
+     "code": "ORT-2308",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2308/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sp-reglage": {
+   "type": "conclusion",
+   "titre": "Couleurs du spectre mal réglées",
+   "cause": "Le niveau de référence ou la plage du spectre ne conviennent pas à la bande.",
+   "faire": [
+    "Toucher le waterfall pour ouvrir ses réglages : référence, plage, vitesse.",
+    "Bande très calme ou très forte : ajuster la référence par petits pas."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sdr-module": {
+   "type": "conclusion",
+   "titre": "Le SDR n'est pas en service",
+   "cause": "Le SDR est une fonction facultative de la station, arrêtée par défaut.",
+   "faire": [
+    "Menu 2.4 : rechercher et choisir le SDR de la station.",
+    "Menu 5.5 : mettre la fonction en service, puis redémarrer la station."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.4",
+    "5.5"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-09",
+     "titre": "9. Fonctions facultatives",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-09"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-sdr-introuvable": {
+   "type": "conclusion",
+   "titre": "SDR introuvable",
+   "cause": "Le SDR choisi (par son numéro de série) n'est pas branché, ou un autre logiciel l'utilise déjà.",
+   "faire": [
+    "Vérifier qu'il est branché ; menu 2.4 : rechercher les SDR.",
+    "Fermer un autre logiciel qui l'utiliserait.",
+    "Clé RTL-SDR sous Linux : pilote TV du noyau qui la prend (relancer l'installation), ou deux clés au même numéro (menu 2.4, nouveau numéro)."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.4"
+   ],
+   "codes": [
+    {
+     "code": "ORT-6001",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6001/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sdr-service": {
+   "type": "conclusion",
+   "titre": "Service du fabricant du SDR injoignable",
+   "cause": "Les SDR SDRplay passent par le service de leur fabricant (API) ; la station ne le redémarre jamais, d'autres logiciels peuvent s'en servir.",
+   "faire": [
+    "Installer l'API du fabricant si ce n'est pas fait.",
+    "Vérifier son service (Linux : systemctl status sdrplay) ; un redémarrage de l'ordinateur suffit souvent."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-6002",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6002/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sdr-reveil": {
+   "type": "conclusion",
+   "titre": "Le SDR ne se réveille pas",
+   "cause": "Le SDR se met en veille quand personne ne le regarde ; s'il ne repart pas, son programme a un problème.",
+   "faire": [
+    "Fermer puis rouvrir la rubrique SDR.",
+    "Menu 1.3, rubrique SDR : état du module.",
+    "Sinon : redémarrer la station (menu 1.2 puis menu 1.1)."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "1.3",
+    "1.2",
+    "1.1"
+   ],
+   "codes": [
+    {
+     "code": "ORT-6004",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6004/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sdr-bride": {
+   "type": "conclusion",
+   "titre": "SDR bridé par la station",
+   "cause": "L'ordinateur est trop chargé : la station réduit le SDR pour protéger le reste (poste, son, émission).",
+   "faire": [
+    "Réduire la largeur du SDR (rubrique SDR, ou menu 2.4).",
+    "Menu 1.3 : charge et température de l'ordinateur.",
+    "Le SDR revient seul à la normale après quelques minutes au calme."
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.4",
+    "1.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-6006",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6006/"
+    }
+   ],
+   "guide": [],
    "voir_aussi": []
   }
  }

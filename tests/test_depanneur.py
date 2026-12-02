@@ -42,7 +42,8 @@ def test_page_json_and_ids_are_up_to_date() -> None:
 def test_the_tree_is_valid_and_has_the_three_first_branches(tree: dict, refs: dict) -> None:
     dep.check(tree, **refs)
     first = [a["vers"] for a in tree["noeud"][tree["depart"]]["reponses"]]
-    assert first == ["cx-quoi", "son-quoi", "tx-quoi"]          # décision du 2026-12-02 : connexion, son, émission
+    assert first[:3] == ["cx-quoi", "son-quoi", "tx-quoi"]      # décision du 2026-12-02 : connexion, son, émission
+    assert first[3:] == ["pm-quoi", "in-quoi", "sp-quoi"]       # puis poste muet, installation, spectre
 
 
 def test_a_dead_link_an_orphan_and_a_dead_end_are_refused(tree: dict, refs: dict) -> None:

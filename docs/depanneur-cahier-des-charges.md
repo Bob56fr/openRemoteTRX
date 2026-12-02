@@ -370,6 +370,10 @@ micro) ; bouton absent ou grisé (visiteur, mode conduite, aucune bande, poste �
 
 Une conclusion peut proposer des « voir aussi » (champ `voir_aussi` du § 5) vers une autre branche.
 
+## 8 ter. Branches « Le poste ne répond pas », « Installation ou mise à jour », « Spectre, waterfall ou SDR » (étape 470)
+
+Écrites directement dans `docs/depanneur/arbre.fr.toml` (nœuds `pm-*`, `in-*`, `sp-*`, `sdr-*` et leurs conclusions `c-pm-*`, `c-in-*`, `c-sp-*`, `c-sdr-*`), qui fait foi ; chaque conclusion cite le code ORT que la station affiche dans ce cas, et le champ « J'ai un code » y mène (table `raccourcis`).
+
 ## 9. Lots
 
 | Lot | Contenu |
