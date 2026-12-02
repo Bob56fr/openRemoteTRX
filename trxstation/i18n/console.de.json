@@ -696,6 +696,8 @@
   "web.stopped": "Station gestoppt",
   "web.webapp": "Web-App: {url}",
   "web.webapp_open": "Steuerseite der Station in einem neuen Tab öffnen",
+  "web.depanneur": "Fehlersuche: die Ursache einer Störung finden",
+  "web.depanneur_open": "Öffnet die Fehlersuche auf rf-diy.com (vorerst auf Französisch), vorausgefüllt mit Version, System, Gerätemarke und den letzten Fehlercodes dieser Station (nie eine Adresse oder ein Rechnername)",
   "web.dashboard": "Web-Dashboard: {url}",
   "web.dashboard_open": "Dashboard der Vitalwerte der Station in einem neuen Tab öffnen",
   "web.discussions": "Fehler & Funktionswünsche über GitHub",

@@ -696,6 +696,8 @@
   "web.stopped": "Station stopped",
   "web.webapp": "Web app: {url}",
   "web.webapp_open": "Open the station's control page in a new tab",
+  "web.depanneur": "Troubleshooter: find the cause of a problem",
+  "web.depanneur_open": "Opens the troubleshooter on rf-diy.com (in French for now), prefilled with this station's version, system, rig brand and latest error codes (never an address or machine name)",
   "web.dashboard": "Web dashboard: {url}",
   "web.dashboard_open": "Open the station's vital signs dashboard in a new tab",
   "web.discussions": "Bugs & feature requests on GitHub",

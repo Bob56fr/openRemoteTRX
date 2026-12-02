@@ -8,6 +8,7 @@
    (search field: type the code).
 4. **Interactive troubleshooter** (in French for now): https://bob56fr.github.io/openRemoteTRX/depanneur/ : one
    question at a time (connection, sound, transmission refused), down to what to do and which menu to open.
+   In the web console, the "Troubleshooter" link at the top left opens it already filled in for your station.
 
 ## 8.2 Common problems
 

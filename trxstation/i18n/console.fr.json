@@ -696,6 +696,8 @@
   "web.stopped": "Station arrêtée",
   "web.webapp": "Application Web : {url}",
   "web.webapp_open": "Ouvrir la page de pilotage de la station dans un nouvel onglet",
+  "web.depanneur": "Dépanneur : chercher la cause d'une panne",
+  "web.depanneur_open": "Ouvre le dépanneur sur rf-diy.com, déjà rempli avec la version, le système, la marque du poste et les derniers codes d'erreur de cette station (jamais d'adresse ni de nom de machine)",
   "web.dashboard": "Tableau de bord Web : {url}",
   "web.dashboard_open": "Ouvrir le tableau de bord des signes vitaux de la station dans un nouvel onglet",
   "web.discussions": "Bug & demande de fonctionnalité via GitHub",

@@ -4,7 +4,7 @@
  "titre": "Dépanneur openRemoteTRX",
  "intro": "Une question à la fois, jusqu'à ce qu'il faut faire. Rien n'est envoyé : tout se passe dans ton navigateur. D'autres sujets seront ajoutés selon vos retours.",
  "depart": "accueil",
- "titre_suffixe": "LAN",
+ "titre_suffixe": "WAN",
  "profil": [
   {
    "id": "os",

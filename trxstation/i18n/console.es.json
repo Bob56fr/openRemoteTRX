@@ -696,6 +696,8 @@
   "web.stopped": "Estación parada",
   "web.webapp": "Aplicación web: {url}",
   "web.webapp_open": "Abrir la página de control de la estación en una pestaña nueva",
+  "web.depanneur": "Asistente de averías: encontrar la causa de un fallo",
+  "web.depanneur_open": "Abre el asistente de averías en rf-diy.com (en francés por ahora), ya rellenado con la versión, el sistema, la marca del equipo y los últimos códigos de error de esta estación (nunca una dirección ni un nombre de máquina)",
   "web.dashboard": "Panel de control web: {url}",
   "web.dashboard_open": "Abrir el panel de constantes vitales de la estación en una pestaña nueva",
   "web.discussions": "Errores y peticiones de funciones en GitHub",

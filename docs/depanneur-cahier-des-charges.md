@@ -383,7 +383,11 @@ Décisions du 2026-12-02 : six groupes (`[[profil]]` de l'arbre : ordinateur, li
 - JSON en **format 2** : champ `profil`, `si` des réponses, `faire` en objets `{texte, si}` (aucun lecteur du format 1 n'existait).
 - Lien partageable : `#n=<nœud>&p=<étapes, ~ = déduite>&s=os:win,cli:and+web`.
 
-### Proposition à décider : ouvrir le dépanneur depuis la station avec ses paramètres (lot D3)
+### Ouvrir le dépanneur depuis la station avec ses paramètres (lot D3) : FAIT pour la console web (étape 474)
+
+Fait : `trxstation/depanneur_link.py`, lien « Dépanneur » en haut à gauche de la console web ; `cli` non envoyé (la station ne sait pas avec quel outil l'opérateur a un problème). Restent : la console texte, la page de secours, l'application et la page de pilotage.
+
+Proposition d'origine :
 
 Demande de l'utilisateur du 2026-12-02 : un lien depuis la console vers la page WordPress du dépanneur, avec la version, le système et les derniers codes ORT. Proposition : paramètres dans le FRAGMENT (`#v=0.358.0&os=deb&s=…&ort=5256.5884`, jamais `?…`), car le fragment ne part pas vers le serveur du site (ni journaux du serveur, ni statistiques) ; le bloc WordPress le recopie dans l'iframe. Le profil est rempli par la station (`os`, `net` par hostcheck, `rig` par le modèle Hamlib, outils en service) ; les codes ORT récents (24 h, gravité avertissement et plus, 10 au plus) et les constats de hostcheck alimentent les indices `constat` et proposent les conclusions liées. Jamais de texte de journal, d'adresse, de nom de machine ni de numéro de série.
 

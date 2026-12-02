@@ -335,7 +335,7 @@ main{max-width:68rem}
 .haut-page{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;align-items:end;justify-content:space-between}
 .haut-page p{color:var(--doux);margin:.2rem 0 0;max-width:40rem}
 #code-form{display:flex;gap:.5rem}
-#code-form input{font:inherit;width:11rem;padding:.5rem .7rem;border:1px solid var(--ligne);border-radius:.5rem;background:var(--carte);color:var(--texte)}
+#code-form input{font:inherit;width:17rem;max-width:100%;padding:.5rem .7rem;border:1px solid var(--ligne);border-radius:.5rem;background:var(--carte);color:var(--texte)}
 button{font:inherit;font-weight:600;border:1px solid var(--ligne);background:var(--carte);color:var(--texte);border-radius:.6rem;padding:.6rem .8rem;cursor:pointer;text-align:left}
 button:hover{border-color:var(--accent)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -378,6 +378,10 @@ a.puce{color:var(--emission);border-color:var(--emission);text-decoration:none}
 noscript p{background:var(--carte);padding:1rem;border-radius:.5rem}
 [hidden]{display:none!important}
 h1 .suffixe{font-size:.55em;font-weight:600;margin-left:.08em;letter-spacing:.02em}
+.infos{background:var(--carte);border:1px solid var(--ligne);border-left:.3rem solid #e0a040;border-radius:.6rem;padding:.5rem .9rem;margin-top:1.2rem}
+.infos p{margin:.2rem 0}
+.codes-recents{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.3rem 0}
+.puce-code{font-size:.92rem;font-weight:500;border:1px solid #e0a040;border-radius:999px;padding:.2rem .7rem;background:var(--fond);color:var(--texte);text-decoration:none}
 #profil .carte,.bandeau{margin-top:1.2rem}
 #profil h2{border:0;margin:0 0 .3rem;padding:0;font-size:1.4rem}
 .aide{color:var(--doux)}
@@ -413,7 +417,7 @@ APP_JS = r"""
 (function () {
   var data = JSON.parse(document.getElementById("arbre").textContent);
   var N = data.noeuds, G = data.profil, KEY = "trx-depanneur-station";
-  var S = {}, path = [];
+  var S = {}, path = [], C = null, ORT = [], V = "";   // C, ORT, V : envoyés par la station (étape 474)
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function group(id) { for (var i = 0; i < G.length; i++) if (G[i].id === id) return G[i]; return null; }
@@ -441,6 +445,11 @@ APP_JS = r"""
     var hints = n.indices || [];
     for (var i = 0; i < hints.length; i++) {
       var h = hints[i];
+      if (h.source === "constat" && C) {       // constats envoyés par la station (lien de la console, étape 474)
+        if (C.indexOf(h.id) >= 0 && h.present) return h.present;
+        if (C.indexOf(h.id) < 0 && h.absent) return h.absent;
+        continue;
+      }
       if (h.source !== "profil" || !known(h.groupe)) continue;
       var hit = S[h.groupe].filter(function (v) { return h.valeurs[v]; });
       if (hit.length === 1) return h.valeurs[hit[0]];
@@ -621,7 +630,29 @@ APP_JS = r"""
   function hash() {
     var last = path[path.length - 1].id, mid = path.slice(1, -1).map(function (p) { return (p.ded ? "~" : "") + p.id; });
     var s = encodeProfile();
-    return "#n=" + last + (mid.length ? "&p=" + mid.join(".") : "") + (s ? "&s=" + s : "");
+    return "#n=" + last + (mid.length ? "&p=" + mid.join(".") : "") + (s ? "&s=" + s : "") + extra();
+  }
+  function extra() {
+    return (V ? "&v=" + V : "") + (C ? "&c=" + (C.length ? C.join(".") : "-") : "") + (ORT.length ? "&ort=" + ORT.join(".") : "");
+  }
+  function renderInfos() {   // version et derniers codes d'erreur envoyés par la station
+    var box = $("infos"); box.textContent = "";
+    if (!V && !ORT.length) { box.hidden = true; return; }
+    if (V) box.appendChild(el("p", null, "Version de ta station : " + V));
+    if (ORT.length) {
+      var p = el("div", "codes-recents"); p.appendChild(el("strong", null, "Derniers codes d'erreur de ta station : "));
+      ORT.forEach(function (n) {
+        var code = "ORT-" + n, target = data.codes[code];
+        if (target) {
+          var b = el("button", "puce-code", code + " · " + N[target].titre); b.type = "button";
+          b.onclick = function () { path = [{ id: data.depart }, { id: target }]; go(); }; p.appendChild(b);
+        } else {
+          var a = el("a", "puce-code", code); a.href = data.erreurs + code + "/"; a.target = "_blank"; a.rel = "noopener noreferrer"; p.appendChild(a);
+        }
+      });
+      box.appendChild(p);
+    }
+    box.hidden = false;
   }
   function go() { try { history.replaceState(null, "", hash()); } catch (e) {} $("message").textContent = ""; render(); $("carte").scrollIntoView({ block: "nearest" }); }
   function fromCode(raw) {
@@ -641,6 +672,10 @@ APP_JS = r"""
       var x = {}; q.s.split(",").forEach(function (part) { var j = part.indexOf(":"); if (j > 0) x[part.slice(0, j)] = part.slice(j + 1).split("+"); });
       S = clean(x);
     }
+    V = q.v && /^\d+\.\d+\.\d+$/.test(q.v) ? q.v : "";
+    C = q.c == null ? null : q.c === "-" ? [] : q.c.split(".").filter(function (x) { return /^[a-z][a-z0-9_]{0,40}$/.test(x); });
+    ORT = (q.ort || "").split(".").filter(function (x) { return /^\d{4}$/.test(x); }).slice(0, 10);
+    renderInfos();
     if (q.code) { restart(); fromCode(q.code); return; }
     var id = q.n && N[q.n] ? resolve(q.n) : null;
     if (!id) { showProfile(); return; }   // chaque visite commence par « Ta station » (décision du 2026-12-02)
@@ -683,10 +718,11 @@ def render_page(data: dict) -> str:
            f"<style>{base.CSS.strip()}{EXTRA_CSS.strip()}</style>", "</head>", "<body>", "<main>",
            '<div class="haut-page"><div>', f"<h1>{esc(data['titre'])}" + (f'<small class="suffixe"><em>{esc(data["titre_suffixe"])}</em></small>'
                                            if data.get("titre_suffixe") else "") + "</h1>", f"<p>{esc(data['intro'])}</p>", "</div>",
-           '<form id="code-form"><input id="code" placeholder="J\'ai un code ORT-…" aria-label="Code ORT" autocomplete="off">'
+           '<form id="code-form"><input id="code" placeholder="J\'ai un code d\'erreur ORT" aria-label="J\'ai un code d\'erreur ORT" autocomplete="off">'
            '<button type="submit">Aller</button></form></div>',
            '<noscript><p>Le dépanneur a besoin de JavaScript. Sinon : '
            f'<a href="{PAGES}guide/#p-08-82-probl%C3%A8mes-fr%C3%A9quents">guide, partie 8.2 « Problèmes fréquents »</a>.</p></noscript>',
+           '<div id="infos" class="infos" hidden></div>',
            '<section id="profil" hidden><div class="carte">',
            "<h2>Avant de commencer : ta station</h2>",
            '<p class="aide">Touche ce qui correspond à ta station. Tout est facultatif : ce que tu laisses gris, '

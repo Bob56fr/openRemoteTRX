@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-02",
+   "version": "0.354.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Console Web : lien « Dépanneur » en haut à gauche, qui ouvre le dépanneur de rf-diy.com déjà rempli (version, système, marque du poste, constats de l'ordinateur de la station, derniers codes d'erreur ; jamais d'adresse ni de nom de machine).",
+   "en": "Web console: \"Troubleshooter\" link at the top left, opening the rf-diy.com troubleshooter already filled in (version, system, rig brand, station computer findings, latest error codes; never an address or machine name).",
+   "de": "Web-Konsole: Link „Fehlersuche“ oben links, der die Fehlersuche auf rf-diy.com bereits ausgefüllt öffnet (Version, System, Gerätemarke, Befunde des Stationsrechners, letzte Fehlercodes; nie eine Adresse oder ein Rechnername).",
+   "es": "Consola web: enlace «Asistente de averías» arriba a la izquierda, que abre el asistente de rf-diy.com ya rellenado (versión, sistema, marca del equipo, hallazgos del ordenador de la estación, últimos códigos de error; nunca una dirección ni un nombre de máquina)."
+  },
+  {
+   "date": "2026-12-02",
    "version": "0.353.0",
    "type": "nouveaute",
    "postes": [

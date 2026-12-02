@@ -96,6 +96,16 @@
     a.title = ui("web.dashboard_open");
     a.hidden = false;
   }
+  // Dépanneur interactif (étape 474) : lien fabriqué par la station (version, système, marque du poste, constats,
+  // derniers codes ORT, jamais d'adresse ni de nom de machine), paramètres après « # » jamais envoyés au site.
+  function depanneurLink() {
+    const a = $("#depanneur");
+    if (!state.depanneur) { a.hidden = true; return; }
+    a.href = state.depanneur;
+    a.textContent = ui("web.depanneur");
+    a.title = ui("web.depanneur_open");
+    a.hidden = false;
+  }
   // Console web sur le réseau désactivée (étape 405) : dit à côté des liens, un clic ouvre le menu 4.6. Jamais
   // dans la console ouverte par le réseau (elle est donc activée).
   // Mise en sécurité : le menu 1.4 « Réactiver la station » clignote en rouge (et la tuile de son thème) tant qu'elle dure
@@ -151,6 +161,7 @@
       p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
     }
     webappLink();
+    depanneurLink();
     consoleOff();
     const rig = state.rig || {};
     $("#freq").textContent = rig.frequency_hz ? fmtFreq(rig.frequency_hz) : "--.---.--";

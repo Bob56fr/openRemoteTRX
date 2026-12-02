@@ -367,3 +367,18 @@ def test_station_toml_copy_of_menu_8_5_is_downloadable_and_nothing_else(tmp_path
                     "station-20261125-2300.toml.txt"):
             assert (await client.get("/api/config/" + bad)).status == 404, bad
     scenario(tmp_path, body)
+
+
+def test_state_gives_the_troubleshooter_link_filled_by_the_station(tmp_path):
+    """Lien « Dépanneur » en haut à gauche (étape 474) : page WordPress, paramètres après « # » seulement (version,
+    « Ta station », constats, derniers codes), jamais d'adresse ni de nom de machine."""
+    import re
+    from trxstation import depanneur_link
+    async def body(wc, client):
+        await login(wc, client)
+        data = await (await client.get("/api/state")).json()
+        url = data["depanneur"]
+        assert url.startswith(depanneur_link.URL + "#") and "acc:op" in url and "v=" in url
+        assert not re.search(r"\d{1,3}(\.\d{1,3}){3}|@|localhost", url)
+        assert data["ui"]["web.depanneur"] and data["ui"]["web.depanneur_open"]
+    scenario(tmp_path, body)

@@ -8,6 +8,7 @@
    (campo de búsqueda: teclea el código).
 4. **Asistente de averías** (en francés por ahora): https://bob56fr.github.io/openRemoteTRX/depanneur/ : una
    pregunta tras otra (conexión, sonido, transmisión rechazada), hasta qué hacer y qué menú abrir.
+   En la consola web, el enlace «Asistente de averías» arriba a la izquierda lo abre ya rellenado para tu estación.
 
 ## 8.2 Problemas frecuentes
 

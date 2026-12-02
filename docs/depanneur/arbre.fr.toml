@@ -4,7 +4,7 @@
 # Contenu public : jamais d'adresse IP (sauf localhost), de nom de machine ni de « @ ».
 format = 1
 titre = "Dépanneur openRemoteTRX"
-titre_suffixe = "LAN"
+titre_suffixe = "WAN"
 intro = "Une question à la fois, jusqu'à ce qu'il faut faire. Rien n'est envoyé : tout se passe dans ton navigateur. D'autres sujets seront ajoutés selon vos retours."
 depart = "accueil"
 

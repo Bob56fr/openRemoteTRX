@@ -328,7 +328,39 @@ class WebConsole:
                 "idle": self.idle and self.terminal is not None and self.terminal.alive,
                 "assistant": menu_number("assistant"), "update_menu": menu_number("update"), "ui": {k: t(k) for k in UI_KEYS}, "themes": themes,
                 "level": con.level, "langs": [[code, NAMES[code]] for code in LANGS],
-                "network": self.network, "docs": doc_tiles(t, t.lang)}
+                "network": self.network, "docs": doc_tiles(t, t.lang), "depanneur": self.depanneur(con)}
+
+    DEPANNEUR_CACHE_S = 30.0
+
+    def depanneur(self, con: Console) -> str:
+        """Lien du dépanneur rempli par la station (étape 474) : recalculé au plus toutes les 30 s (la page interroge
+        l'état toutes les secondes ; les journaux sont lus en fin de fichier seulement). Jamais d'exception."""
+        cache = getattr(self, "_depanneur_cache", None)
+        now = self.clock()
+        if cache is not None and now - cache[0] < self.DEPANNEUR_CACHE_S:
+            return cache[1]
+        from .. import depanneur_link as dl
+        url = dl.URL
+        try:
+            from .. import config as cfgmod
+            from ..console import config_state_dir
+            kwargs: dict = {"version": __version__, "os": dl.os_kind(), "wifi": dl.route_is_wifi(),
+                            "safe_mode": bool(con.safe_mode_reason())}
+            if con.config.exists():
+                cfg, _ = cfgmod.load_unchecked(con.config)
+                kwargs["rig"] = dl.rig_brand(cfg.rig.model)
+                if getattr(self, "_host_reader", None) is None:
+                    from .. import hostcheck
+                    self._host_reader = hostcheck.cached_reader(cfg)
+                report = self._host_reader()
+                if report is not None:
+                    kwargs["findings"] = [f.code for f in report.findings]
+                kwargs["codes"] = dl.recent_codes(config_state_dir(con.config))
+            url = dl.link(**kwargs)
+        except Exception:                                  # un lien moins rempli plutôt qu'une console en panne
+            pass
+        self._depanneur_cache = (now, url)
+        return url
 
     @staticmethod
     def webapp(con: Console) -> dict | None:
@@ -761,7 +793,7 @@ UI_KEYS = ("web.title", "web.search", "web.expand", "web.collapse", "web.languag
            "web.flow.sudo_bad", "web.flow.input", "web.flow.done", "web.flow.running", "web.flow.terminal", "web.max",
            "web.flow.busy", "web.flow.tab", "web.version", "web.update_open", "web.dash.stop", "web.dash.close", "web.dash.stale", "web.report.download",
            "web.dash.log", "web.edit.save", "web.edit.cancel", "web.edit.hint", "web.webapp", "web.webapp_open", "web.dashboard",
-           "web.dashboard_open", "web.discussions", "web.discord")
+           "web.dashboard_open", "web.discussions", "web.discord", "web.depanneur", "web.depanneur_open")
 
 UI_START = ("\nConsole web de la station : {url}\n"
             "  Adresse à usage unique, à ouvrir sur CETTE machine (navigateur ouvert tout seul s'il y en a un).\n"

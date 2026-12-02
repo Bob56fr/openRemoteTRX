@@ -8,6 +8,7 @@
    (champ de recherche : tape le code).
 4. **Dépanneur interactif** : https://bob56fr.github.io/openRemoteTRX/depanneur/ : une question à la fois
    (connexion, son, émission refusée), jusqu'à ce qu'il faut faire et le menu à ouvrir.
+   Dans la Console Web, le lien « Dépanneur » en haut à gauche l'ouvre déjà rempli pour ta station.
 
 ## 8.2 Problèmes fréquents
 

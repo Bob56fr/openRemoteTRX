@@ -8,6 +8,7 @@
    (Suchfeld: geben Sie den Code ein).
 4. **Interaktive Fehlersuche** (vorerst auf Französisch): https://bob56fr.github.io/openRemoteTRX/depanneur/ :
    eine Frage nach der anderen (Verbindung, Ton, Senden verweigert), bis zur Lösung und zum passenden Menü.
+   In der Web-Konsole öffnet der Link „Fehlersuche“ oben links sie bereits für Ihre Station ausgefüllt.
 
 ## 8.2 Häufige Probleme
 
