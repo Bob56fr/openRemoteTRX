@@ -465,6 +465,20 @@ def test_safe_mode_persists_and_keeps_gateway_stopped(tmp_path):
     assert w.calls == []
 
 
+def test_a_forced_safety_lockout_is_applied_and_alerted_once(tmp_path):
+    """Menu 8.7 (essai volontaire, 2026-12-02) : fichier posé par `trx-supervisor --force-safe-mode` pendant que le
+    superviseur tourne : poste en réception, passerelle arrêtée et UNE alerte ORT-8008."""
+    w = W(tmp_path)
+    w.run(1)
+    assert w.alerts == []
+    w.store.set_safe_mode("essai volontaire de l'opérateur (menu 8.7 de la console)")
+    w.rig = RigProbe(True, True, FREQ)
+    report = w.run(0.5)[0]
+    assert report.safe_mode and "stop_gateway" in w.calls and "force_rx" in w.calls
+    w.run(60)
+    assert w.alerts.count("safe_mode") == 1
+
+
 def test_ladder_level_resets_after_healthy_period(tmp_path):
     w = W(tmp_path)
     w.run(2)

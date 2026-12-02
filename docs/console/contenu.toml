@@ -584,6 +584,12 @@ quand = "Pour allumer à distance un équipement relié par câble au même rés
 modifie = "La liste des équipements (<code>wol.json</code>, à côté de station.toml), avec les droits d'administration. La configuration de la station n'est pas changée."
 admin = true
 
+[menus.special]
+role = "Force une <strong>mise en sécurité</strong> de la station pour un <strong>essai volontaire</strong> : le superviseur en marche fait exactement ce qu'il fait après des pannes répétées (poste remis en réception, passerelle arrêtée, page de secours sur la page et l'application, alerte ORT-8008 au téléphone). Le mot OUI est demandé. Réactivation ensuite par le menu 1.4."
+quand = "Pour vérifier une fois que la mise en sécurité marche (alerte reçue, page de secours, réactivation) sans attendre une vraie panne ; la station doit être démarrée."
+modifie = "Le fichier de mise en sécurité du dossier d'état (<code>safe_mode</code>), avec les droits d'administration. La configuration de la station n'est pas changée."
+admin = true
+
 [[expert]]
 titre = "En-tête de la console"
 texte = """

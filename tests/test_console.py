@@ -127,6 +127,31 @@ def test_leaving_safe_mode_requires_an_explicit_yes(tmp_path):
     assert fake.calls[1][0] == ["systemctl", "restart", TARGET]
 
 
+def test_menu_8_7_forces_a_safety_lockout_only_with_the_word_and_a_running_station(tmp_path):
+    write_config(tmp_path)
+    con, fake, out = console(tmp_path, answers=["1"])                      # station arrêtée : refus
+    con.special()
+    assert not any("--force-safe-mode" in c for c, _ in fake.calls) and "1.1" in out[-1]
+    con, fake, out = console(tmp_path, answers=["1", ""], running=True)    # Entrée : annulé
+    con.special()
+    assert not any("--force-safe-mode" in c for c, _ in fake.calls) and "Annulé" in out[-1]
+    con, fake, out = console(tmp_path, answers=["1", "OUI"], running=True)
+    con.special()
+    call = next((c, admin) for c, admin in fake.calls if "--force-safe-mode" in c)
+    assert call[1] is True and "trxstation.supervisor.main" in call[0] and "1.4" in out[-1]
+
+
+def test_force_safe_mode_writes_the_lockout_file_read_by_the_supervisor(tmp_path):
+    from trxstation.supervisor import main as supmain
+    from trxstation.supervisor.state import StateStore
+    cfg = dummy_config()
+    cfg.supervisor.state_dir = str(tmp_path / "etat")
+    (tmp_path / "etat").mkdir()
+    (tmp_path / "station.toml").write_text(cfgmod.render_toml(cfg), encoding="utf-8")
+    assert supmain.main(["--config", str(tmp_path / "station.toml"), "--force-safe-mode"]) == 0
+    assert StateStore(tmp_path / "etat").safe_mode() == supmain.FORCED_REASON
+
+
 def test_station_restart_also_restarts_the_dashboard_outside_the_target(tmp_path, monkeypatch):
     """Étape 385 : trx-dashboard est hors trx-remote.target ; sans relance à part, un [dashboard] listen changé au menu
     8.1 n'était jamais relu (essai réel du 2026-11-24 : page refusée sur l'adresse du réseau)."""
@@ -251,7 +276,7 @@ def test_every_menu_has_a_number_and_old_numbers_all_lead_somewhere():
                                                                  "rig", "sound", "hf_spectrum", "bands", "transmit", "access_network",
                                                                  "local_operator", "alerts", "features_switch",
                                                                  "remote_console", "diffusion", "remote_power", "rx_gain",
-                                                                 "analyzer", "config_download", "screen_share", "squelch_cal", "wake_on_lan",
+                                                                 "analyzer", "config_download", "screen_share", "squelch_cal", "wake_on_lan", "special",
                                                                  "shutdown_host", "reboot_host", "rig_settings"}
     assert set(module.OLD_NUMBERS.values()) <= set(methods)
     assert module.menu_number("install_zip") == "7.3" and module.UPDATE_MENU == module.menu_number("update")

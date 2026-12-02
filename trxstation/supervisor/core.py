@@ -517,6 +517,12 @@ class Supervisor:
             self._last_stop_gateway = now
             self._act(report, "stop_gateway", self.actions.stop_gateway)
         shown = self._safe_reason if self._safe_reason is not None and str(self._safe_reason) == reason else reason
+        if self._safe_reason is None and "safe_mode" not in self._notified:
+            # mise en sécurité posée hors de ce superviseur (menu 8.7, essai volontaire du 2026-12-02 ; avant un
+            # redémarrage) : l'alerte part une fois, comme pour une vraie mise en sécurité
+            self._safe_reason = reason
+            self._alert(codes.ORT_8008, key="safe_mode", raison=reason)
+            self._notified["safe_mode"] = now
         self._notify(now, [Problem("safe_mode", reason, None, False, fields={"raison": shown})])
         return report
 

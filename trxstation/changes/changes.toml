@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.352.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Console : menu 8.7 « Fonctions spéciales », choix 1 = forcer une mise en sécurité pour un essai volontaire (alerte ORT-8008, page de secours, réactivation par le menu 1.4)."
+en = "Console: menu 8.7 \"Special functions\", choice 1 = force a safety lockout for a voluntary test (ORT-8008 alert, fallback page, reactivation with menu 1.4)."
+de = "Konsole: Menü 8.7 „Sonderfunktionen“, Auswahl 1 = Sicherheitsabschaltung für einen freiwilligen Test erzwingen (Alarm ORT-8008, Ersatzseite, Wiederinbetriebnahme mit Menü 1.4)."
+es = "Consola: menú 8.7 «Funciones especiales», opción 1 = forzar un bloqueo de seguridad para una prueba voluntaria (alerta ORT-8008, página de reserva, reactivación con el menú 1.4)."
+
+[[change]]
+date = "2026-12-02"
 version = "0.351.0"
 type = "nouveaute"
 postes = ["*"]

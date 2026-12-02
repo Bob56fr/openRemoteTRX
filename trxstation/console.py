@@ -79,7 +79,7 @@ MENU_THEMES = (
     ("6", "troubleshooting", ("diagnostic", "journal", "report", "network", "monitoring", "analyzer",
                                      "screen_share")),
     ("7", "updates", ("update", "rollback", "install_zip", "changes")),
-    ("8", "expert", ("edit_config", "expert", "qualif", "indicator", "config_download", "wake_on_lan")),
+    ("8", "expert", ("edit_config", "expert", "qualif", "indicator", "config_download", "wake_on_lan", "special")),
 )
 # Numéros d'avant la station 0.166.0 (deux niveaux, 0.126.0 à 0.165.0) -> méthode : rappelés dans l'en-tête
 # jusqu'à RENUMBER_NOTICE_UNTIL, jamais acceptés à la saisie (« 6.3 » désigne désormais le rapport de dépannage).
@@ -104,7 +104,7 @@ OLD_ACCEPTED = tuple(str(n) for n in range(10, 25))
 # outils de développement ; tout le reste = Normal. « 0 » (langue et niveau) est toujours montré.
 BASIC_MENUS = frozenset({"start", "stop", "monitor", "clear_safe_mode", "assistant", "hwtest", "pairing", "operators",
                          "diagnostic", "report", "analyzer", "update", "screen_share", "changes"})
-EXPERT_MENUS = frozenset({"temperature", "edit_config", "expert", "qualif", "rig_settings"})
+EXPERT_MENUS = frozenset({"temperature", "edit_config", "expert", "qualif", "rig_settings", "special"})
 
 
 def menu_level(method: str) -> str:
@@ -123,6 +123,7 @@ UPDATE_MENU = menu_number("update")
 # Analyseur des rapports de dépannage (dépôt à part, page du site) : le zip est lu DANS LE NAVIGATEUR, rien n'est
 # envoyé au serveur (étape 352).
 ANALYZER_MENU, REPORT_MENU, MONITORING_MENU = menu_number("analyzer"), menu_number("report"), menu_number("monitoring")
+START_MENU, SAFE_MODE_MENU = menu_number("start"), menu_number("clear_safe_mode")   # menu 8.7
 ANALYZER_URL = "https://rf-diy.com/analyseur-de-fichier-de-log-depannage-openremotetrx/"
 # Console web (étape 229) : la console texte tourne dans le terminal intégré de la page ; elle écrit cette séquence
 # OSC (invisible) quand elle attend au menu, seul moment où la page peut taper un numéro de menu à sa place.
@@ -1647,6 +1648,32 @@ class Console:
             return
         self.say(self.t("config_download.done", path=str(path)))
         self.say(self.t("config_download.warning"))
+
+    def special(self) -> None:
+        """Fonctions spéciales (menu 8.7, demande de l'utilisateur du 2026-12-02) : essais volontaires de la sécurité.
+        Choix 1 : forcer une mise en sécurité (le superviseur en marche l'applique ; réactivation par le menu 1.4)."""
+        while True:
+            self.say(self.t("special.title"))
+            choice = self.ask(self.t("special.choose")).strip()
+            if not choice:
+                return
+            if choice == "1":
+                self._force_safe_mode()
+                return
+            self.say(self.t("special.unknown"))
+
+    def _force_safe_mode(self) -> None:
+        if not self.station_running():
+            self.say(self.t("special.safe.not_running", start=START_MENU))
+            return
+        self.say(self.t("special.safe.explain", clear=SAFE_MODE_MENU))
+        if not self.typed_word(self.ask(self.t("special.safe.type_word", word=self.t("word.yes"))), "word.yes", "OUI"):
+            self.say(self.t("special.safe.cancelled"))
+            return
+        code = self.runner.run(self.module("trxstation.supervisor.main", "--config", str(self.config),
+                                           "--force-safe-mode"), admin=True)
+        self.say(self.t("special.safe.done", clear=SAFE_MODE_MENU) if code == 0
+                 else self.t("special.safe.failed"))
 
     def wake_on_lan(self) -> None:
         """Réveil d'équipements du réseau local par Wake-on-LAN (étape 426, demande et décisions de l'utilisateur du
@@ -3266,7 +3293,7 @@ class Console:
 
     def diffusion_summary(self, status: dict | None) -> str:
         if not status:
-            return self.t("diffusion.no_module", menu=menu_number("features_switch"), start=menu_number("start"))
+            return self.t("diffusion.no_module", menu=menu_number("features_switch"), start=START_MENU)
         if not status.get("enabled"):
             return self.t("diffusion.off", menu=menu_number("features_switch"))
         lines = []

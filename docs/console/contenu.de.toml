@@ -450,6 +450,12 @@ quand = "Um ein Gerät aus der Ferne einzuschalten, das per Kabel im selben Netz
 modifie = "Die Geräteliste (<code>wol.json</code>, neben station.toml), mit Administratorrechten. Die Konfiguration der Station wird nicht geändert."
 admin = true
 
+[menus.special]
+role = "Erzwingt eine <strong>Sicherheitsabschaltung</strong> der Station für einen <strong>freiwilligen Test</strong>: der laufende Supervisor macht genau das, was er nach wiederholten Störungen tut (Gerät zurück auf Empfang, Gateway gestoppt, Ersatzseite auf der Seite und in der App, Alarm ORT-8008 auf dem Telefon). Das Wort JA wird verlangt. Danach mit Menü 1.4 wieder in Betrieb nehmen."
+quand = "Um einmal zu prüfen, dass die Sicherheitsabschaltung funktioniert (Alarm erhalten, Ersatzseite, Wiederinbetriebnahme), ohne auf eine echte Störung zu warten; die Station muss gestartet sein."
+modifie = "Die Abschaltdatei im Zustandsordner (<code>safe_mode</code>), mit Administratorrechten. Die Konfiguration der Station wird nicht geändert."
+admin = true
+
 [[expert]]
 titre = "Kopfzeilen der Konsole"
 texte = """

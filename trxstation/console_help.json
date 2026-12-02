@@ -296,6 +296,13 @@
      "quand": "Kein empfangener Ton, Stimme geht nicht hinaus, Soundkarte gewechselt oder\nan einer anderen Buchse.",
      "role": "Wählt die Soundkarten: die den Ton vom Transceiver empfängt und die die\nStimme zum Transceiver sendet. Die Station ist während der Fragen gestoppt:\neine belegte Karte erscheint nicht in der Liste. Dieselben Fragen wie im\nentsprechenden Teil des vollständigen Assistenten (Menü 2.1), und nur diese:\nEingabe behält jede aktuelle Einstellung, der Rest der Konfiguration bleibt\nunberührt."
     },
+    "special": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Die Abschaltdatei im Zustandsordner (safe_mode), mit Administratorrechten.\nDie Konfiguration der Station wird nicht geändert.",
+     "quand": "Um einmal zu prüfen, dass die Sicherheitsabschaltung funktioniert (Alarm\nerhalten, Ersatzseite, Wiederinbetriebnahme), ohne auf eine echte Störung zu\nwarten; die Station muss gestartet sein.",
+     "role": "Erzwingt eine Sicherheitsabschaltung der Station für einen freiwilligen\nTest: der laufende Supervisor macht genau das, was er nach wiederholten\nStörungen tut (Gerät zurück auf Empfang, Gateway gestoppt, Ersatzseite auf\nder Seite und in der App, Alarm ORT-8008 auf dem Telefon). Das Wort JA wird\nverlangt. Danach mit Menü 1.4 wieder in Betrieb nehmen."
+    },
     "squelch_cal": {
      "admin": true,
      "expert": "",
@@ -656,6 +663,13 @@
      "modifie": "The station configuration (station.toml), with administrator rights; the\nprevious version is kept (station.toml.bak). Nothing is written if you give\nup. The station is restarted on request to take the change.",
      "quand": "No received audio, voice not going out, sound card changed or plugged into\nanother socket.",
      "role": "Chooses the sound cards: the one receiving the audio from the transceiver\nand the one sending the voice to it. The station is stopped during the\nquestions: a busy card does not show in the list. The same questions as the\nmatching part of the full wizard (menu 2.1), and only those: Enter keeps\neach current setting, the rest of the configuration is not touched."
+    },
+    "special": {
+     "admin": true,
+     "expert": "",
+     "modifie": "The lockout file of the state folder (safe_mode), with administrator rights.\nThe station configuration is not changed.",
+     "quand": "To check once that the safety lockout works (alert received, fallback page,\nreactivation) without waiting for a real failure; the station must be\nstarted.",
+     "role": "Forces a safety lockout of the station for a voluntary test: the running\nsupervisor does exactly what it does after repeated failures (rig back to\nreceive, gateway stopped, fallback page on the page and the app, ORT-8008\nalert on the phone). The word YES is required. Reactivate afterwards with\nmenu 1.4."
     },
     "squelch_cal": {
      "admin": true,
@@ -1018,6 +1032,13 @@
      "quand": "Sin audio recibido, voz que no sale, tarjeta de sonido cambiada o conectada\nen otra toma.",
      "role": "Elige las tarjetas de sonido: la que recibe el audio del transceptor y la\nque envía la voz hacia él. La estación se detiene durante las preguntas: una\ntarjeta ocupada no aparece en la lista. Las mismas preguntas que la parte\ncorrespondiente del asistente completo (menú 2.1), y solo esas: Intro\nconserva cada ajuste actual, el resto de la configuración no se toca."
     },
+    "special": {
+     "admin": true,
+     "expert": "",
+     "modifie": "El archivo de bloqueo de la carpeta de estado (safe_mode), con derechos de\nadministrador. La configuración de la estación no se cambia.",
+     "quand": "Para comprobar una vez que el bloqueo de seguridad funciona (alerta\nrecibida, página de reserva, reactivación) sin esperar a un fallo real; la\nestación debe estar iniciada.",
+     "role": "Fuerza un bloqueo de seguridad de la estación para una prueba voluntaria: el\nsupervisor en marcha hace exactamente lo que hace tras fallos repetidos\n(equipo de vuelta a recepción, pasarela detenida, página de reserva en la\npágina y la aplicación, alerta ORT-8008 en el teléfono). Se pide la palabra\nSI. Reactivar después con el menú 1.4."
+    },
     "squelch_cal": {
      "admin": true,
      "expert": "",
@@ -1378,6 +1399,13 @@
      "modifie": "La configuration de la station (station.toml), avec les droits\nd'administration ; l'ancienne version est gardée (station.toml.bak). Rien\nn'est écrit si tu abandonnes. La station est redémarrée sur ta demande pour\nprendre le changement.",
      "quand": "Pas de son reçu, voix qui ne part pas, carte son changée ou rebranchée sur\nune autre prise.",
      "role": "Choisit les cartes son : celle qui reçoit le son du poste et celle qui\nenvoie la voix vers le poste. La station est arrêtée pendant les questions :\nune carte occupée n'apparaît pas dans la liste. Les mêmes questions que la\npartie correspondante de l'assistant complet (menu 2.1), et seulement\nelles : Entrée garde chaque réglage actuel, le reste de la configuration\nn'est pas touché."
+    },
+    "special": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Le fichier de mise en sécurité du dossier d'état (safe_mode), avec les\ndroits d'administration. La configuration de la station n'est pas changée.",
+     "quand": "Pour vérifier une fois que la mise en sécurité marche (alerte reçue, page de\nsecours, réactivation) sans attendre une vraie panne ; la station doit être\ndémarrée.",
+     "role": "Force une mise en sécurité de la station pour un essai volontaire : le\nsuperviseur en marche fait exactement ce qu'il fait après des pannes\nrépétées (poste remis en réception, passerelle arrêtée, page de secours sur\nla page et l'application, alerte ORT-8008 au téléphone). Le mot OUI est\ndemandé. Réactivation ensuite par le menu 1.4."
     },
     "squelch_cal": {
      "admin": true,

@@ -450,6 +450,12 @@ quand = "Para encender a distancia un equipo conectado por cable a la misma red 
 modifie = "La lista de equipos (<code>wol.json</code>, junto a station.toml), con derechos de administración. La configuración de la estación no cambia."
 admin = true
 
+[menus.special]
+role = "Fuerza un <strong>bloqueo de seguridad</strong> de la estación para una <strong>prueba voluntaria</strong>: el supervisor en marcha hace exactamente lo que hace tras fallos repetidos (equipo de vuelta a recepción, pasarela detenida, página de reserva en la página y la aplicación, alerta ORT-8008 en el teléfono). Se pide la palabra SI. Reactivar después con el menú 1.4."
+quand = "Para comprobar una vez que el bloqueo de seguridad funciona (alerta recibida, página de reserva, reactivación) sin esperar a un fallo real; la estación debe estar iniciada."
+modifie = "El archivo de bloqueo de la carpeta de estado (<code>safe_mode</code>), con derechos de administrador. La configuración de la estación no se cambia."
+admin = true
+
 [[expert]]
 titre = "Cabecera de la consola"
 texte = """

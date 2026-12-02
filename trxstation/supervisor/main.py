@@ -127,10 +127,15 @@ def _wait_fallback_released(cfg, timeout_s: float = 3.0) -> None:
         time.sleep(0.2)
 
 
+FORCED_REASON = "essai volontaire de l'opérateur (menu 8.7 de la console)"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="trx-supervisor", description="Superviseur autonome de la station TRX")
     ap.add_argument("--config", type=Path, default=default_config_path())
     ap.add_argument("--clear-safe-mode", action="store_true", help="réactive la station après une mise en sécurité (action de l'opérateur)")
+    ap.add_argument("--force-safe-mode", action="store_true",
+                    help="essai volontaire : met la station en sécurité (menu 8.7 ; réactivation : menu 1.4)")
     ap.add_argument("--status", action="store_true", help="affiche la mise en sécurité et l'historique des redémarrages")
     ap.add_argument("--stop", action="store_true", help="arrête proprement le superviseur en marche (et la station)")
     ap.add_argument("--log-dir", type=Path, help="journaux dans ce dossier (aussi pour la passerelle et rigctld)")
@@ -155,6 +160,12 @@ def main(argv: list[str] | None = None) -> int:
         store.clear_safe_mode()
         _wait_fallback_released(cfg)                          # page de secours (étape 405) : port rendu à la passerelle
         print("Station réactivée (mise en sécurité levée). La passerelle peut être relancée : systemctl start", cfg.supervisor.gateway_unit)
+        return 0
+    if args.force_safe_mode:
+        # Le superviseur EN MARCHE lit ce fichier à son tour suivant et fait la vraie mise en sécurité : retour en
+        # réception, passerelle arrêtée, page de secours, alerte ORT-8008 (demande de l'utilisateur du 2026-12-02)
+        store.set_safe_mode(FORCED_REASON)
+        print("Mise en sécurité demandée (essai volontaire) : le superviseur l'applique dans quelques secondes.")
         return 0
     if args.status:
         print("mise en sécurité :", store.safe_mode() or "non")

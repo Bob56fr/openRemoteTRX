@@ -450,6 +450,12 @@ quand = "To switch on remotely a device connected by cable to the same network a
 modifie = "The device list (<code>wol.json</code>, next to station.toml), with administrator rights. The station configuration is not changed."
 admin = true
 
+[menus.special]
+role = "Forces a <strong>safety lockout</strong> of the station for a <strong>voluntary test</strong>: the running supervisor does exactly what it does after repeated failures (rig back to receive, gateway stopped, fallback page on the page and the app, ORT-8008 alert on the phone). The word YES is required. Reactivate afterwards with menu 1.4."
+quand = "To check once that the safety lockout works (alert received, fallback page, reactivation) without waiting for a real failure; the station must be started."
+modifie = "The lockout file of the state folder (<code>safe_mode</code>), with administrator rights. The station configuration is not changed."
+admin = true
+
 [[expert]]
 titre = "Console header"
 texte = """
