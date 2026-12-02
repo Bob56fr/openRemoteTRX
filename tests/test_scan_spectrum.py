@@ -112,7 +112,7 @@ class FakeSpectrum:
             elif fake.levels.get("SPECTRUM_MODE") == SCOPE_CENTER:
                 on_voice = any(abs(fake.freq - v) <= 600 for v in voices)
                 for cb in list(self.listeners):
-                    cb(FakeSweep(zoom_sweep(r, kind if on_voice else "none"), 0, fake.freq, 10_000))
+                    cb(FakeSweep(zoom_sweep(r, kind if on_voice else "none", shift=-1500), 0, fake.freq + 1500, 10_000))
             await asyncio.sleep(0.03)
 
 
@@ -244,27 +244,27 @@ def zidx(offset_hz: float) -> int:
     return round((ZN - 1) / 2 + offset_hz / (ZSPAN / (ZN - 1)))
 
 
-def zoom_sweep(r: random.Random, kind: str, duty: float = 0.6) -> list[int]:
+def zoom_sweep(r: random.Random, kind: str, duty: float = 0.6, shift: float = 0.0) -> list[int]:
     pts = [20 + r.randint(-3, 3) for _ in range(ZN)]
     talking = r.random() < duty
 
     def fill(a, b, level):
-        for i in range(zidx(a), zidx(b) + 1):
+        for i in range(zidx(a + shift), zidx(b + shift) + 1):
             pts[i] = level + r.randint(-6, 6)
     if kind == "LSB" and talking:
         fill(-2700, -300, 60)
     elif kind == "USB" and talking:
         fill(300, 2700, 60)
     elif kind == "AM":
-        pts[zidx(0)] = 95                                  # porteuse toujours là
+        pts[zidx(shift)] = 95                              # porteuse toujours là
         if talking:
             fill(-2700, -300, 50)
             fill(300, 2700, 50)
     elif kind == "FM":
-        for i in range(zidx(-5000), zidx(5000) + 1):        # enveloppe constante
+        for i in range(zidx(-5000 + shift), zidx(5000 + shift) + 1):        # enveloppe constante
             pts[i] = 60 + r.randint(-2, 2)
     elif kind == "CW" and talking:
-        pts[zidx(700)] = 90
+        pts[zidx(700 + shift)] = 90
     return pts
 
 
@@ -346,3 +346,15 @@ def test_cw_seen_in_the_zoom_is_skipped(tmp_path):
             await runner.stop("user")
             feeder.cancel()
     run(scenario)
+
+
+def test_zoom_centred_on_the_filter_middle_like_the_icom():
+    """IC-7300MK2 en USB : centre du zoom = cadran + 1,5 kHz (essai du 2026-12-02) ; le mode reste reconnu."""
+    r = random.Random(9)
+    for kind in ("LSB", "USB", "AM", "FM"):
+        z = detect.ZoomWindow(27_430_000)
+        for i in range(20):
+            assert z.add(0, 27_431_500, zoom_sweep(r, kind, shift=-1500), float(i))
+        assert z.offset_hz == -1500 and z.classify(channels=True) == kind, kind
+    far = detect.ZoomWindow(27_430_000)
+    assert not far.add(0, 27_440_000, zoom_sweep(r, "LSB"), 0.0)          # autre station : refusé

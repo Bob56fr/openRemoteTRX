@@ -293,3 +293,12 @@ Décisions et correctifs :
   (cible 30 sur 160, entre 18 et 45), au plus 4 réglages relus, sens inversé si le poste réagit à l'envers ; REF
   d'origine sur disque et remise à l'arrêt.
 
+Second essai du 2026-12-02 (station 0.337.0) : arrêt « spectre du poste indisponible » ; diagnostic au journal =
+balayages en mode CENTRÉ (27 431 500 Hz, ± 10 kHz) refusés ; essai d'écriture du mode par le rigctld de la station : le
+port B suit le mode aussitôt (fixe = bornes de la CB, centré = 27 431 500 ± 10 kHz). Causes : (1) en mode centré l'Icom
+centre le spectre sur le MILIEU DU FILTRE (+1,5 kHz en USB), le zoom refusait tout centre décalé de plus de 200 Hz et ne
+reconnaissait donc aucune station ; (2) après chaque zoom, la fenêtre vidée déclenchait aussitôt « waterfall muet ».
+Correctif SC3d (étape 453, station 0.338.0) : centre accepté à ± 5 kHz, décalage mesuré (`ZoomWindow.offset_hz`) et
+porteuse placée sur le cadran dans `classify` / `signal_present` ; délai du « waterfall muet » reparti à chaque retour au
+mode fixe.
+

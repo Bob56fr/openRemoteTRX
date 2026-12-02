@@ -155,18 +155,26 @@ SIDE_RATIO = 3.0                 # BLU : un côté au moins 3 fois plus chargé 
 CARRIER_MARGIN = 10              # porteuse AM : au-dessus des bandes latérales (unités du poste)
 
 
+ZOOM_CENTER_TOLERANCE_HZ = 5_000  # Icom : le centre du mode centré est le MILIEU DU FILTRE (+1,5 kHz en USB), pas le
+                                  # cadran (essai du 2026-12-02 : 27 431 500 Hz pour 27 430 000 en USB)
+
+
 class ZoomWindow:
-    """Derniers balayages en mode CENTRÉ sur la station écoutée (`center_hz`, largeur totale `span_hz`)."""
+    """Derniers balayages en mode CENTRÉ autour de la station écoutée (`center_hz` = fréquence du cadran, largeur totale
+    `span_hz`) ; `offset_hz` = cadran - centre des balayages, pour placer la porteuse au bon point."""
 
     def __init__(self, center_hz: int, span_hz: int = ZOOM_SPAN_HZ, maxlen: int = 40):
         self.center_hz, self.span_hz = center_hz, span_hz
+        self.offset_hz = 0
         self.sweeps: deque[tuple[float, list[int]]] = deque(maxlen=maxlen)
 
     def add(self, mode: int | None, f1_hz: int | None, points: list[int], at: float) -> bool:
-        if mode != 0 or f1_hz is None or abs(f1_hz - self.center_hz) > 200 or len(points) < 50:
+        if (mode != 0 or f1_hz is None or abs(f1_hz - self.center_hz) > ZOOM_CENTER_TOLERANCE_HZ
+                or len(points) < 50):
             return False
         if self.sweeps and len(points) != len(self.sweeps[0][1]):
             self.sweeps.clear()
+        self.offset_hz = self.center_hz - f1_hz
         self.sweeps.append((at, list(points)))
         return True
 
@@ -174,11 +182,11 @@ class ZoomWindow:
         return [s for t, s in self.sweeps if since is None or t >= since]
 
     def classify(self, channels: bool) -> str | None:
-        return classify(self.recent(), self.span_hz, channels)
+        return classify(self.recent(), self.span_hz, channels, self.offset_hz)
 
     def present(self, since: float, wide: bool = False) -> bool:
         """Station encore là : énergie dans la bande de la voix (± 3 kHz, ± 8 kHz pour une FM) depuis `since`."""
-        return signal_present(self.recent(since), self.span_hz, wide)
+        return signal_present(self.recent(since), self.span_hz, wide, self.offset_hz)
 
 
 def _profile(sweeps: list[list[int]]) -> tuple[list[float], list[float], float, float] | None:
@@ -198,14 +206,15 @@ def _profile(sweeps: list[list[int]]) -> tuple[list[float], list[float], float, 
     return mean, occ, floor, margin
 
 
-def _band(n: int, span_hz: int, low: float, high: float) -> range:
-    """Indices des points entre `low` et `high` Hz autour du centre (négatif = sous le centre)."""
+def _band(n: int, span_hz: int, low: float, high: float, offset: float = 0.0) -> range:
+    """Indices des points entre `low` et `high` Hz autour du CADRAN (négatif = dessous) ; `offset` = cadran - centre
+    des balayages."""
     per = span_hz / (n - 1)
     c = (n - 1) / 2
-    return range(max(0, round(c + low / per)), min(n, round(c + high / per) + 1))
+    return range(max(0, round(c + (offset + low) / per)), min(n, round(c + (offset + high) / per) + 1))
 
 
-def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False) -> str | None:
+def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False, offset: float = 0.0) -> str | None:
     """« AM », « FM », « LSB », « USB », « narrow » (CW, numérique étroit, porteuse seule en bande amateur) ou None."""
     if len(sweeps) < ZOOM_MIN_SWEEPS:
         return None
@@ -219,15 +228,15 @@ def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False) -> s
     if not busy:
         return None
     width = (max(busy) - min(busy) + 1) * per
-    carrier = max((mean[i] for i in _band(n, span_hz, -CARRIER_HZ, CARRIER_HZ)), default=0.0)
-    near = [mean[i] for i in list(_band(n, span_hz, -700, -300)) + list(_band(n, span_hz, 300, 700))]
+    carrier = max((mean[i] for i in _band(n, span_hz, -CARRIER_HZ, CARRIER_HZ, offset)), default=0.0)
+    near = [mean[i] for i in list(_band(n, span_hz, -700, -300, offset)) + list(_band(n, span_hz, 300, 700, offset))]
     peak = carrier - (statistics.median(near) if near else 0.0)          # raie fine au-dessus de ses voisines
-    carrier_steady = (max((occ[i] for i in _band(n, span_hz, -CARRIER_HZ, CARRIER_HZ)), default=0.0) >= 0.8
+    carrier_steady = (max((occ[i] for i in _band(n, span_hz, -CARRIER_HZ, CARRIER_HZ, offset)), default=0.0) >= 0.8
                       and peak >= CARRIER_MARGIN)
-    below = sum(max(0.0, mean[i]) for i in _band(n, span_hz, -VOICE_HIGH_HZ, -VOICE_LOW_HZ))
-    above = sum(max(0.0, mean[i]) for i in _band(n, span_hz, VOICE_LOW_HZ, VOICE_HIGH_HZ))
-    side_level = max((mean[i] for i in _band(n, span_hz, -VOICE_HIGH_HZ, -VOICE_LOW_HZ)), default=0.0)
-    side_level = max(side_level, max((mean[i] for i in _band(n, span_hz, VOICE_LOW_HZ, VOICE_HIGH_HZ)), default=0.0))
+    below = sum(max(0.0, mean[i]) for i in _band(n, span_hz, -VOICE_HIGH_HZ, -VOICE_LOW_HZ, offset))
+    above = sum(max(0.0, mean[i]) for i in _band(n, span_hz, VOICE_LOW_HZ, VOICE_HIGH_HZ, offset))
+    side_level = max((mean[i] for i in _band(n, span_hz, -VOICE_HIGH_HZ, -VOICE_LOW_HZ, offset)), default=0.0)
+    side_level = max(side_level, max((mean[i] for i in _band(n, span_hz, VOICE_LOW_HZ, VOICE_HIGH_HZ, offset)), default=0.0))
     if width <= NARROW_MAX_HZ:
         return "AM" if channels and carrier_steady else "narrow"      # porteuse seule : AM en CB, CW ailleurs
     if width >= FM_MIN_WIDTH_HZ and not carrier_steady:
@@ -244,13 +253,13 @@ def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False) -> s
     return None
 
 
-def signal_present(sweeps: list[list[int]], span_hz: int, wide: bool = False) -> bool:
+def signal_present(sweeps: list[list[int]], span_hz: int, wide: bool = False, offset: float = 0.0) -> bool:
     prof = _profile(sweeps) if len(sweeps) >= 2 else None
     if prof is None:
         return False
     _, occ, _, _ = prof
     reach = 8_000 if wide else VOICE_HIGH_HZ
-    return any(occ[i] > 0 for i in _band(len(occ), span_hz, -reach, reach))
+    return any(occ[i] > 0 for i in _band(len(occ), span_hz, -reach, reach, offset))
 
 
 def visit_order(stations: list[Station], freq_hz: int) -> list[int]:

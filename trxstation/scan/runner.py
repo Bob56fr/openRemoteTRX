@@ -543,6 +543,7 @@ class ScanRunner:
                             break
                         await self.ctrl.set_scope_level("SPECTRUM_MODE", SCOPE_FIXED)   # retour au repérage large
                         window.clear()
+                        started = self.clock()              # délai du « waterfall muet » reparti de zéro
                 else:
                     outcome = await self._visit(channels[index], index, epoch, settle, dwell, hang, resume, state)
                     if outcome is None:

@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-02",
+   "version": "0.338.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Scan guidé par le waterfall : le zoom sur une station tient compte du centre décalé du spectre des Icom (milieu du filtre), et le scan ne s'arrête plus à tort après un zoom.",
+   "en": "Waterfall-guided scan: the zoom on a station accounts for the offset centre of the Icom spectrum (filter middle), and the scan no longer stops wrongly after a zoom.",
+   "de": "Vom Wasserfall geführter Suchlauf: der Zoom auf eine Station berücksichtigt die versetzte Mitte des Icom-Spektrums (Filtermitte), und der Suchlauf stoppt nach einem Zoom nicht mehr fälschlich.",
+   "es": "Exploración guiada por la cascada: el zoom sobre una estación tiene en cuenta el centro desplazado del espectro de los Icom (centro del filtro), y la exploración ya no se detiene por error tras un zoom."
+  },
+  {
+   "date": "2026-12-02",
    "version": "0.337.0",
    "type": "correctif",
    "postes": [
