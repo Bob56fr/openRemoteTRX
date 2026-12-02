@@ -335,3 +335,12 @@ réglé »). Correctif SC3g (étape 456, station 0.341.0) : bornes au kHz avant 
 d'acquisition au kHz ; en FM la remise du CAG attend sans avertissement que le poste en sorte. Vitesse FAST relevée :
 4,0 à 4,2 balayages par seconde (3,4 avant).
 
+Essai sur 20 m (2026-12-02, station 0.341.0) : « QSO sur 14,250 détecté en 14,249 sans ouvrir le son ; 14,225 QSO
+mais sans ouvrir le son ; souvent calé à 1 kHz de la bonne fréquence ». Causes : le waterfall large ne voit qu'à
+~735 Hz par point sur 20 m (arrondi au kHz voisin une fois sur deux) ; le critère « numérique » de SC3f (énergie TOTALE
+constante) écartait une voix qui parle sans pause. Correctif SC3h (étape 457, station 0.342.0) : fréquence recalée
+d'après le zoom (~40 Hz par point : la voix commence 300 Hz au-dessus de la porteuse en USB, finit 300 Hz au-dessous en
+LSB, arrondi au pas, bandes amateur seulement) ; « numérique » = chaque point OCCUPÉ presque constant (écart-type
+relatif médian < 0,15), une voix fait fluctuer chaque fréquence ; zoom de 4 s (~16 balayages). La preuve d'une voix
+humaine reste le squelch vocal (SC2).
+

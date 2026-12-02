@@ -522,3 +522,39 @@ def test_agc_is_restored_quietly_once_the_rig_leaves_fm(tmp_path):
             await task
             assert not runner.pending_restore
     run(scenario)
+
+
+def test_a_voice_talking_without_pause_is_not_taken_for_digital():
+    """Essai du 2026-12-02 (14,250 et 14,225 MHz) : voix continue = énergie totale constante, mais chaque fréquence
+    fluctue ; un mode numérique garde des raies stables."""
+    r = random.Random(11)
+    voice, digital = [], []
+    for _ in range(16):
+        v = [20 + r.randint(-3, 3) for _ in range(ZN)]
+        d = list(v)
+        for i in range(zidx(300), zidx(2700) + 1):
+            v[i] = 20 + r.randint(10, 60)                       # formants qui bougent, sans aucune pause
+            d[i] = 60 + r.randint(-2, 2)
+        voice.append(v)
+        digital.append(d)
+    assert detect.classify(voice, ZSPAN) == "USB"
+    assert detect.classify(digital, ZSPAN) == "digital"
+
+
+def test_dial_is_corrected_from_the_zoom_to_the_khz_of_the_carrier():
+    r = random.Random(12)
+
+    def talking(lo, hi, shift):                                # voix sans pause, formants qui bougent
+        pts = [20 + r.randint(-3, 3) for _ in range(ZN)]
+        for i in range(zidx(lo + shift), zidx(hi + shift) + 1):
+            pts[i] = 20 + r.randint(10, 60)
+        return pts
+    z = detect.ZoomWindow(14_249_000)                          # repéré 1 kHz trop bas dans le waterfall large
+    for i in range(16):                                        # QSO sur 14,250 : voix de +1 300 à +3 700 Hz du cadran
+        assert z.add(0, 14_250_500, talking(300, 2700, 1000 - 1500), float(i))
+    assert z.classify(False) == "USB"
+    assert z.refine("USB", 1000) == 1000                       # porteuse du QSO : 14,250 MHz
+    lsb = detect.ZoomWindow(7_123_000)
+    for i in range(16):
+        lsb.add(0, 7_121_500, talking(-2700, -300, 1500), float(i))
+    assert lsb.refine("LSB", 1000) is None                     # déjà sur la porteuse : rien à corriger

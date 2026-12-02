@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.342.0"
+type = "correctif"
+postes = ["*"]
+fr = "Scan guidé : fréquence d'une BLU recalée sur le kHz de la porteuse par le zoom (fini 14,249 pour 14,250) ; une voix qui parle sans pause n'est plus prise pour du numérique ; zoom de 4 s."
+en = "Guided scan: SSB frequency corrected to the kHz of the carrier by the zoom (no more 14.249 for 14.250); a voice talking without pause is no longer taken for digital; 4 s zoom."
+de = "Geführter Suchlauf: SSB-Frequenz per Zoom auf das kHz des Trägers korrigiert (kein 14,249 mehr für 14,250); eine Stimme ohne Pause gilt nicht mehr als Digitalbetrieb; Zoom von 4 s."
+es = "Exploración guiada: frecuencia de una BLU corregida al kHz de la portadora por el zoom (no más 14,249 por 14,250); una voz que habla sin pausa ya no se toma por digital; zoom de 4 s."
+
+[[change]]
+date = "2026-12-02"
 version = "0.341.0"
 type = "correctif"
 postes = ["*"]

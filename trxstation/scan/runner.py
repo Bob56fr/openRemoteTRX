@@ -44,8 +44,8 @@ HOLD_WINDOW_S = 1.0
 DEFAULT_LEVEL_DB = -24            # seuil du S-mètre (≈ S5) quand le poste ne donne pas son squelch
 RETRY_S = 10.0
 SCOPE_CENTER, SCOPE_FIXED = 1, 2                  # SPECTRUM_MODE de Hamlib
-ZOOM_S = 2.0                                     # zoom sur une station : temps pour reconnaître son mode
-ZOOM_SWEEPS = 15                                 # ... ou ce nombre de balayages, si le poste les envoie vite
+ZOOM_S = 4.0                                     # zoom sur une station : temps pour reconnaître son mode
+ZOOM_SWEEPS = 16                                 # ... ou ce nombre de balayages (IC-7300MK2 : ~4 par seconde)
 HOLD_PERIOD_S = 0.2
 REF_TARGET, REF_LOW, REF_HIGH = 30, 18, 45      # plancher du bruit visé dans l'échelle du poste (0 à 160)
 REF_STEP_DB_PER_UNIT = 0.5                       # approximation de l'échelle : réglage par petites touches, relu
@@ -552,6 +552,13 @@ class ScanRunner:
             if target != state["mode"]:
                 await self.ctrl.set_mode(target, 0)
                 state["mode"] = target
+            if not guide.get("channels"):                    # bande amateur : porteuse de la BLU recalée par le zoom
+                shift = zoom.refine(kind, guide.get("step", 1000))
+                if shift and abs(shift) <= 3_000:
+                    hz += shift
+                    await self.ctrl.set_frequency(hz)
+                    state["hz"] = hz
+                    self._publish(hz=hz)
             if resume == "stop":
                 self._publish(phase="listening", signal_mode=kind)
                 return "found"                              # « rester sur la première station »

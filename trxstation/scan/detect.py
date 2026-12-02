@@ -153,7 +153,8 @@ VOICE_LOW_HZ, VOICE_HIGH_HZ = 300, 3_000
 FM_MIN_WIDTH_HZ = 5_000
 NARROW_MAX_HZ = 500
 QRM_MIN_WIDTH_HZ = 14_000        # plus large dans le zoom : QRM large bande, jamais une station (essai du 2026-12-02)
-STEADY_CV = 0.2                  # énergie d'une bande latérale presque constante d'un balayage à l'autre : numérique
+STEADY_CV = 0.15                 # chaque point de la bande presque constant d'un balayage à l'autre : numérique
+                                 # (une voix, même sans pause, fait fluctuer chaque fréquence : syllabes, formants)
 SIDE_RATIO = 3.0                 # BLU : un côté au moins 3 fois plus chargé que l'autre
 CARRIER_MARGIN = 10              # porteuse AM : au-dessus des bandes latérales (unités du poste)
 
@@ -187,6 +188,9 @@ class ZoomWindow:
     def classify(self, channels: bool) -> str | None:
         return classify(self.recent(), self.span_hz, channels, self.offset_hz)
 
+    def refine(self, kind: str, step_hz: int) -> int | None:
+        return refine_dial(self.recent(), self.span_hz, kind, self.offset_hz, step_hz)
+
     def present(self, since: float, wide: bool = False) -> bool:
         """Station encore là : énergie dans la bande de la voix (± 3 kHz, ± 8 kHz pour une FM) depuis `since`."""
         return signal_present(self.recent(since), self.span_hz, wide, self.offset_hz)
@@ -218,10 +222,16 @@ def _band(n: int, span_hz: int, low: float, high: float, offset: float = 0.0) ->
 
 
 def _steady(sweeps: list[list[int]], idx: range, floor: float) -> bool:
-    """Énergie de la bande `idx` presque constante d'un balayage à l'autre (mode numérique) ; une voix fluctue."""
-    energy = [sum(max(0.0, s[i] - floor) for i in idx) for s in sweeps]
-    mean = statistics.fmean(energy)
-    return mean > 0 and statistics.pstdev(energy) / mean < STEADY_CV
+    """Mode numérique : les points OCCUPÉS de la bande `idx` restent presque constants d'un balayage à l'autre
+    (écart-type relatif médian sous STEADY_CV). Une voix fait fluctuer chaque fréquence, même quand l'énergie totale
+    de la bande reste constante (personne qui parle sans pause : essai du 2026-12-02 sur 14,250 et 14,225 MHz)."""
+    cvs = []
+    for i in idx:
+        column = [max(0.0, s[i] - floor) for s in sweeps]
+        mean = statistics.fmean(column)
+        if mean >= MIN_MARGIN:
+            cvs.append(statistics.pstdev(column) / mean)
+    return len(cvs) >= 3 and statistics.median(cvs) < STEADY_CV
 
 
 def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False, offset: float = 0.0) -> str | None:
@@ -267,6 +277,31 @@ def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False, offs
     if above >= SIDE_RATIO * max(below, 1e-9) and above > margin:
         return "digital" if _steady(sweeps, high_band, floor) else "USB"
     return None
+
+
+def refine_dial(sweeps: list[list[int]], span_hz: int, kind: str, offset: float, step_hz: int) -> int | None:
+    """Décalage (Hz) à ajouter au cadran pour tomber sur la porteuse d'une BLU, d'après le zoom (~40 Hz par point) :
+    la voix commence 300 Hz AU-DESSUS de la porteuse en USB et finit 300 Hz AU-DESSOUS en LSB ; arrondi au pas.
+    Le waterfall large ne voit qu'à ~700 Hz près (essai du 2026-12-02 : 14,249 pour un QSO sur 14,250). None = rien à
+    corriger (AM, FM, bord illisible)."""
+    if kind not in ("USB", "LSB"):
+        return None
+    prof = _profile(sweeps)
+    if prof is None:
+        return None
+    mean, occ, _, margin = prof
+    n = len(mean)
+    per = span_hz / (n - 1)
+    c = (n - 1) / 2
+    area = _band(n, span_hz, -4_000, 4_000, offset)
+    busy = [i for i in area if occ[i] >= OCCUPANCY and mean[i] >= margin / 2]
+    if len(busy) < 3:
+        return None
+    rel = [(i - c) * per - offset for i in busy]           # Hz par rapport au cadran
+    carrier = (min(rel) - VOICE_LOW_HZ) if kind == "USB" else (max(rel) + VOICE_LOW_HZ)
+    step = max(ROUND_HZ, int(step_hz or ROUND_HZ))
+    shift = int(round(carrier / step) * step)
+    return shift or None
 
 
 def signal_present(sweeps: list[list[int]], span_hz: int, wide: bool = False, offset: float = 0.0) -> bool:
