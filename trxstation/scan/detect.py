@@ -152,7 +152,9 @@ CARRIER_HZ = 150                 # porteuse AM : raie dans ± 150 Hz du centre
 VOICE_LOW_HZ, VOICE_HIGH_HZ = 300, 3_000
 FM_MIN_WIDTH_HZ = 5_000
 NARROW_MAX_HZ = 500
-QRM_MIN_WIDTH_HZ = 14_000        # plus large dans le zoom : QRM large bande, jamais une station (essai du 2026-12-02)
+QRM_MIN_WIDTH_HZ = 11_500        # presque toute la zone d'analyse occupée : QRM large bande (essai du 2026-12-02)
+ANALYSIS_HZ = 6_000              # zone d'analyse : ± 6 kHz autour du cadran (sur une bande chargée, les QSO voisins
+                                 # du zoom de ± 10 kHz faisaient conclure « QRM » : essai du 2026-12-02 sur 20 m)
 STEADY_CV = 0.15                 # chaque point de la bande presque constant d'un balayage à l'autre : numérique
                                  # (une voix, même sans pause, fait fluctuer chaque fréquence : syllabes, formants)
 SIDE_RATIO = 3.0                 # BLU : un côté au moins 3 fois plus chargé que l'autre
@@ -246,7 +248,7 @@ def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False, offs
     mean, occ, floor, margin = prof
     n = len(mean)
     per = span_hz / (n - 1)
-    busy = [i for i in range(n) if occ[i] >= OCCUPANCY]
+    busy = [i for i in _band(n, span_hz, -ANALYSIS_HZ, ANALYSIS_HZ, offset) if occ[i] >= OCCUPANCY]
     if not busy:
         return None
     width = (max(busy) - min(busy) + 1) * per

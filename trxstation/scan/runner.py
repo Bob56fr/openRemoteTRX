@@ -33,6 +33,8 @@ from . import plan as planmod
 log = logging.getLogger(__name__)
 
 FILE_NAME = "scan-origine.json"
+ZOOM_LOG = "scan-zoom.jsonl"                     # zooms enregistrés pour régler la reconnaissance (lecture seule)
+ZOOM_LOG_MAX = 150                               # derniers zooms gardés (~25 Ko chacun)
 AGC_FAST = 2                      # valeurs de Hamlib (RIG_AGC_*) : 2 FAST, 3 SLOW, 5 MEDIUM ; 0 OFF
 NO_AGC_MODES = ("FM", "WFM", "PKTFM", "FM-D")     # pas de CAG réglable : rien d'écrit
 SETTLE_FAST_S, SETTLE_SLOW_S = 0.15, 1.2         # retombée du S-mètre après un pas (SC0, § 16)
@@ -478,6 +480,22 @@ class ScanRunner:
                 return "found"
         return None
 
+    def _log_zoom(self, hz: int, zoom, kind: str | None, mode: str) -> None:
+        """Verdict de chaque raie au journal, et le zoom lui-même dans `scan-zoom.jsonl` (derniers ZOOM_LOG_MAX) pour
+        régler la reconnaissance sur les signaux réels de l'opérateur (essai du 2026-12-02 : voix non reconnues).
+        Jamais d'exception ; aucun son, seulement les points du waterfall."""
+        try:
+            log.info("scan guidé : %.3f kHz, %d balayages, verdict %s (mode %s, décalage %d Hz)", hz / 1000,
+                     len(zoom.sweeps), kind or "ambigu", mode, zoom.offset_hz)
+            path = self.path.parent / ZOOM_LOG
+            record = json.dumps({"at": self.wall(), "hz": hz, "mode": mode, "kind": kind, "offset_hz": zoom.offset_hz,
+                                 "span_hz": zoom.span_hz, "channels": getattr(self, "_guide", {}).get("channels"),
+                                 "sweeps": zoom.recent()}, separators=(",", ":"))
+            lines = path.read_text(encoding="utf-8").splitlines()[-(ZOOM_LOG_MAX - 1):] if path.exists() else []
+            path.write_text("\n".join(lines + [record]) + "\n", encoding="utf-8")
+        except Exception:                                  # noqa: BLE001 : un diagnostic ne gêne jamais le scan
+            pass
+
     async def _guided_cycle(self, epoch: int, state: dict, resume: str) -> str | None:
         """Un cycle (décisions de l'utilisateur du 2026-12-02) : pour chaque fenêtre de la plage, acquisition LARGE du
         waterfall (son coupé), raies repérées, puis chaque station zoomée, reconnue et présentée son ouvert ; « found »
@@ -548,6 +566,7 @@ class ScanRunner:
                     return None
                 await self.sleep(READ_PERIOD_S)
             kind = zoom.classify(guide.get("channels", False))
+            self._log_zoom(hz, zoom, kind, state["mode"])
             if len(zoom.sweeps) < detectmod.ZOOM_MIN_SWEEPS:
                 return None                                 # trop peu vu : station suivante
             if kind not in SIGNAL_MODES:

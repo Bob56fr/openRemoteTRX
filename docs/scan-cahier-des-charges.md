@@ -356,3 +356,8 @@ guidé : fenêtres d'acquisition sur ces portions seulement (40 m : 147 kHz au l
 station repérée hors phonie jamais présentée ; mémoires NON filtrées (choix de l'opérateur) ; CB, 6 m et 4 m inchangés
 (hors du plan HF). Données : `PHONE_KHZ` de `trxstation/scan/plan.py` (Région 1 seulement).
 
+Essai du 2026-12-02 (station 0.343.0) : « pas d'audio dans le S25, la reconnaissance de la voix humaine pose problème,
+bien meilleur calage même si parfois 1 kHz en moins ». Étape 459 (station 0.344.0) : chaque raie analysée est notée au
+journal (`scan guidé : <kHz>, <n> balayages, verdict <mode>`) et son zoom enregistré dans `<state_dir>/scan-zoom.jsonl`
+(150 derniers, points du waterfall seulement, aucun son) ; la reconnaissance sera réglée sur ces zooms réels.
+

@@ -347,6 +347,8 @@ def test_guided_scan_zooms_sets_the_recognised_mode_and_holds_on_the_waterfall(t
             feeder.cancel()
             assert any(m.get("signal_mode") == "AM" for m in messages)
             assert fake.mode == "AM" and fake.freq == 7_123_000            # mode reconnu réglé sur le poste
+            records = [json.loads(l) for l in (tmp_path / runner_mod.ZOOM_LOG).read_text().splitlines()]
+            assert records[-1]["kind"] == "AM" and records[-1]["hz"] == 7_123_000 and len(records[-1]["sweeps"]) >= 6
             assert messages[-1]["reason"] == "found"
             assert any(m.get("phase") == "identifying" for m in messages)
     run(scenario)
@@ -578,3 +580,16 @@ def test_amateur_bands_scan_only_their_iaru_phone_portions():
     assert plan.phone_parts(thirty) == [] and plan.range_channels(thirty, 10_120_000, 1000) == []
     cb = plan.scan_range(27_400_000, spec)
     assert plan.phone_parts(cb) == [(cb.low_hz, cb.high_hz)]      # CB : aucune restriction
+
+
+def test_a_voice_with_neighbouring_qsos_in_the_zoom_is_still_recognised():
+    """Essai du 2026-12-02 sur 20 m (QSO sur 14 178, 14 186, 14 192…) : les voisins du zoom faisaient conclure « QRM »."""
+    r = random.Random(13)
+    sweeps_ = []
+    for _ in range(16):
+        pts = [20 + r.randint(-3, 3) for _ in range(ZN)]
+        for lo, hi in ((300, 2700), (6300, 8700), (-8700, -6300)):     # la station et deux QSO voisins (USB)
+            for i in range(zidx(lo), zidx(hi) + 1):
+                pts[i] = 20 + r.randint(10, 60)
+        sweeps_.append(pts)
+    assert detect.classify(sweeps_, ZSPAN) == "USB"

@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.344.0"
+type = "correctif"
+postes = ["*"]
+fr = "Scan guidé : une voix entourée de QSO voisins n'est plus prise pour du QRM (analyse à ± 6 kHz) ; chaque raie est notée au journal et son zoom enregistré, pour régler la reconnaissance."
+en = "Guided scan: a voice surrounded by neighbouring QSOs is no longer taken for QRM (analysis within ± 6 kHz); each line is logged and its zoom recorded, to tune recognition."
+de = "Geführter Suchlauf: eine Stimme mit benachbarten QSOs gilt nicht mehr als QRM (Analyse in ± 6 kHz); jede Linie wird protokolliert und ihr Zoom gespeichert, um die Erkennung abzustimmen."
+es = "Exploración guiada: una voz rodeada de QSO vecinos ya no se toma por QRM (análisis en ± 6 kHz); cada raya se anota en el registro y su zoom se guarda, para ajustar el reconocimiento."
+
+[[change]]
+date = "2026-12-02"
 version = "0.343.0"
 type = "nouveaute"
 postes = ["*"]
