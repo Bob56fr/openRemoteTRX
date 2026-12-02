@@ -732,7 +732,7 @@ def render_page(data: dict) -> str:
            f'<a href="{PAGES}guide/#p-08-82-probl%C3%A8mes-fr%C3%A9quents">guide, partie 8.2 « Problèmes fréquents »</a>.</p></noscript>',
            '<div id="infos" class="infos" hidden></div>',
            '<section id="profil" hidden><div class="carte">',
-           "<h2>Avant de commencer : ta station</h2>",
+           "<h2>Avant de commencer : décris ta station</h2>",
            '<p class="aide">Touche ce qui correspond à ta station. Tout est facultatif : ce que tu laisses gris, '
            "le dépanneur te le demandera s'il en a besoin. Tes choix restent dans ce navigateur.</p>",
            '<p id="source-profil" class="source" hidden></p>',
