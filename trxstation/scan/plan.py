@@ -62,6 +62,35 @@ EXCLUDED_KHZ: tuple[tuple[float, float], ...] = (
     (28200, 1), (50313, 3), (50318, 2),
 )
 
+# Portions de PHONIE des bandes amateur HF (demande de l'utilisateur du 2026-12-02) : plan de bandes IARU Région 1,
+# HF, en vigueur depuis le 16 octobre 2020 (édité par DF5JL) ; CW, modes étroits, numériques, balises, satellites et
+# canal de garde retirés ; plus bas réglage LSB 1843 / 3603 / 7053 kHz, plus haut réglage USB 5363 kHz sur 60 m, voix
+# 3 kHz sous le haut de bande de 20 à 10 m (notes du plan). Bande absente = pas de restriction (CB, 6 m, 4 m) ; liste
+# vide = aucune phonie (30 m).
+PHONE_KHZ: dict[str, tuple[tuple[float, float], ...]] = {
+    "160m": ((1843, 2000),), "80m": ((3603, 3800),), "60m": ((5354, 5363),), "40m": ((7053, 7200),),
+    "30m": (), "20m": ((14112, 14347),), "17m": ((18120, 18165),), "15m": ((21151, 21447),),
+    "12m": ((24940, 24987),), "10m": ((28320, 29200), (29520, 29697)),
+}
+
+
+def phone_parts(rng: Range) -> list[tuple[int, int]]:
+    """Portions de la plage où la phonie est permise (Hz) ; toute la plage hors des bandes amateur HF."""
+    parts = PHONE_KHZ.get(rng.name) if rng.kind == "amateur" else None
+    if parts is None:
+        return [(rng.low_hz, rng.high_hz)]
+    out = []
+    for low_khz, high_khz in parts:
+        low, high = max(rng.low_hz, int(low_khz * 1000)), min(rng.high_hz, int(high_khz * 1000))
+        if low < high:
+            out.append((low, high))
+    return out
+
+
+def voice_ok(rng: Range, hz: int) -> bool:
+    return any(low <= hz <= high for low, high in phone_parts(rng))
+
+
 # Bande latérale d'usage en BLU : LSB sous 10 MHz, sauf 60 m (USB), USB au-dessus (bandes amateur seulement)
 SIDEBAND_SPLIT_HZ = 10_000_000
 USB_EXCEPTIONS = ("60m",)
@@ -135,7 +164,7 @@ def range_channels(rng: Range, freq_hz: int, step_hz: int) -> list[int]:
         raise ScanPlanError("scan_too_many", f"{len(grid)} canaux : pas plus grand nécessaire ({MAX_CHANNELS} au plus)")
     above = [f for f in grid if f > freq_hz]
     below = [f for f in grid if f <= freq_hz]
-    return [f for f in above + below if not excluded(f)]
+    return [f for f in above + below if not excluded(f) and voice_ok(rng, f)]       # portions de phonie seulement
 
 
 def memory_channels(memories: list[dict], rng: Range, favorites_only: bool) -> list[dict]:
@@ -153,6 +182,15 @@ def usual_mode(rng: Range, freq_hz: int) -> str | None:
 
 
 MAX_WINDOW_HZ = 500_000          # acquisition : fenêtre fixe de 500 kHz au plus (~1 kHz par point du poste)
+
+
+def scan_windows(rng: Range, max_width: int = MAX_WINDOW_HZ) -> list[tuple[int, int]]:
+    """Fenêtres d'acquisition du scan guidé : les portions de phonie de la plage, chacune découpée en fenêtres de
+    `max_width` au plus (40 m : 7053-7200 ; 10 m : 28320-29200 en 2 fenêtres et 29520-29697)."""
+    out = []
+    for low, high in phone_parts(rng):
+        out += sub_windows(Range(rng.name, rng.kind, low, high), max_width)
+    return out
 
 
 def sub_windows(rng: Range, max_width: int = MAX_WINDOW_HZ) -> list[tuple[int, int]]:

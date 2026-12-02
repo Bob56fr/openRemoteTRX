@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-02",
+   "version": "0.343.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Scan des bandes amateur HF limité aux portions de phonie du plan de bandes IARU Région 1 (CW, numérique, balises et satellites jamais scannés ; 30 m exclu) ; mémoires et CB inchangées.",
+   "en": "HF amateur band scan limited to the phone portions of the IARU Region 1 band plan (CW, digital, beacons and satellites never scanned; 30 m excluded); memories and CB unchanged.",
+   "de": "Suchlauf der KW-Amateurbänder auf die Sprechfunk-Abschnitte des IARU-Region-1-Bandplans begrenzt (CW, Digital, Baken und Satelliten nie; 30 m ausgeschlossen); Speicher und CB unverändert.",
+   "es": "Exploración de las bandas de aficionado HF limitada a los segmentos de fonía del plan de bandas de la IARU Región 1 (CW, digital, balizas y satélites nunca; 30 m excluida); memorias y CB sin cambios."
+  },
+  {
+   "date": "2026-12-02",
    "version": "0.342.0",
    "type": "correctif",
    "postes": [

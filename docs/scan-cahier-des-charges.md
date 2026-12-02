@@ -344,3 +344,15 @@ LSB, arrondi au pas, bandes amateur seulement) ; « numérique » = chaque point
 relatif médian < 0,15), une voix fait fluctuer chaque fréquence ; zoom de 4 s (~16 balayages). La preuve d'une voix
 humaine reste le squelch vocal (SC2).
 
+## 21. Portions de phonie des bandes amateur (demande de l'utilisateur du 2026-12-02, étape 458, station 0.343.0)
+
+Source : plan de bandes IARU Région 1, HF, en vigueur depuis le 16 octobre 2020 (édité par DF5JL, PDF de l'UBA et de
+l'IRTS). Portions SCANNÉES (kHz, réglage du poste) : 160 m 1843-2000 ; 80 m 3603-3800 ; 60 m 5354-5363 ; 40 m
+7053-7200 ; 30 m aucune (CW et numérique seulement) ; 20 m 14112-14347 ; 17 m 18120-18165 ; 15 m 21151-21447 ; 12 m
+24940-24987 ; 10 m 28320-29200 et 29520-29697. Règles du plan appliquées : plus bas réglage LSB 1843 / 3603 / 7053
+kHz, plus haut réglage USB 5363 kHz sur 60 m, voix 3 kHz sous le haut de bande de 20 à 10 m ; CW, modes étroits,
+numériques, balises, satellites et canal de garde retirés. Effets : scan avec un pas limité à ces portions ; scan
+guidé : fenêtres d'acquisition sur ces portions seulement (40 m : 147 kHz au lieu de 200, meilleure résolution) et
+station repérée hors phonie jamais présentée ; mémoires NON filtrées (choix de l'opérateur) ; CB, 6 m et 4 m inchangés
+(hors du plan HF). Données : `PHONE_KHZ` de `trxstation/scan/plan.py` (Région 1 seulement).
+

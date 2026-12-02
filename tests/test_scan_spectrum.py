@@ -33,22 +33,22 @@ LOW, HIGH, POINTS = 7_000_000, 7_200_000, 475
 HZ_PER_POINT = (HIGH - LOW) / (POINTS - 1)
 
 
-def index(hz: float) -> int:
-    return round((hz - LOW) / HZ_PER_POINT)
+def index(hz: float, lo: int = LOW, hi: int = HIGH) -> int:
+    return round((hz - lo) / ((hi - lo) / (POINTS - 1)))
 
 
-def sweep(rng: random.Random, voices=(), carriers=(), wide=(), duty=0.6, base=20) -> list[int]:
+def sweep(rng: random.Random, voices=(), carriers=(), wide=(), duty=0.6, base=20, lo=LOW, hi=HIGH) -> list[int]:
     """Bruit de 20 ± 3 ; voix BLU (2,4 kHz sous la porteuse supprimée en LSB) présente `duty` du temps ; porteuse sur un
     point ; QRM large bande."""
     pts = [base + rng.randint(-3, 3) for _ in range(POINTS)]
     for top in voices:                                   # LSB : de top - 2 700 Hz à top - 300 Hz
         if rng.random() < duty:
-            for i in range(index(top - 2700), index(top - 300) + 1):
+            for i in range(max(0, index(top - 2700, lo, hi)), min(POINTS, index(top - 300, lo, hi) + 1)):
                 pts[i] = 60 + rng.randint(-5, 5)
     for hz in carriers:
-        pts[index(hz)] = 90
+        pts[index(hz, lo, hi)] = 90
     for a, b in wide:
-        for i in range(index(a), index(b) + 1):
+        for i in range(index(a, lo, hi), index(b, lo, hi) + 1):
             pts[i] = 55
     return pts
 
@@ -128,8 +128,10 @@ class FakeSpectrum:
         while loop.time() < end:
             if fake.levels.get("SPECTRUM_MODE") == SCOPE_FIXED:       # le poste n'envoie ces bornes qu'en mode fixe
                 base = int(20 + 2 * (fake.levels.get("SPECTRUM_REF", 0.0) - self.ref0))   # la REF déplace le bruit
+                lo, hi = int(fake.levels["SPECTRUM_EDGE_LOW"]), int(fake.levels["SPECTRUM_EDGE_HIGH"])
+                inside = tuple(v for v in voices if lo + 3000 <= v <= hi)
                 for cb in list(self.listeners):
-                    cb(FakeSweep(sweep(r, voices=voices, base=base)))
+                    cb(FakeSweep(sweep(r, voices=inside, base=base, lo=lo, hi=hi), 1, lo, hi))
             elif fake.levels.get("SPECTRUM_MODE") == SCOPE_CENTER:
                 on_voice = any(abs(fake.freq - v) <= 600 for v in voices)
                 for cb in list(self.listeners):
@@ -489,7 +491,7 @@ def test_20_m_edges_are_rounded_to_the_khz_like_the_rig(tmp_path):
             feeder = asyncio.create_task(spectrum.feed(fake))
             await runner.start("phone", {"source": "range", "spectrum": True, **FAST})
             await until(lambda: any(m.get("phase") == "acquiring" for m in messages), 5)
-            assert runner.busy and fake.levels["SPECTRUM_EDGE_HIGH"] == 14_349_000
+            assert runner.busy and fake.levels["SPECTRUM_EDGE_HIGH"] == 14_347_000         # phonie IARU : 3 kHz sous le haut
             await runner.stop("user")
             feeder.cancel()
     run(scenario)
@@ -558,3 +560,21 @@ def test_dial_is_corrected_from_the_zoom_to_the_khz_of_the_carrier():
     for i in range(16):
         lsb.add(0, 7_121_500, talking(-2700, -300, 1500), float(i))
     assert lsb.refine("LSB", 1000) is None                     # déjà sur la porteuse : rien à corriger
+
+
+def test_amateur_bands_scan_only_their_iaru_phone_portions():
+    """Plan de bandes IARU Région 1 (HF, 16 octobre 2020) : CW, numérique, balises et satellites jamais scannés."""
+    spec = plan.spec_for(3094)
+    forty = plan.scan_range(7_100_000, spec)
+    assert plan.scan_windows(forty) == [(7_053_000, 7_200_000)]
+    channels = plan.range_channels(forty, 7_100_000, 1000)
+    assert min(channels) == 7_053_000 and 7_040_000 not in channels
+    twenty = plan.scan_range(14_200_000, spec)
+    assert plan.scan_windows(twenty) == [(14_112_000, 14_347_000)]
+    ten = plan.scan_range(28_500_000, spec)
+    assert plan.phone_parts(ten) == [(28_320_000, 29_200_000), (29_520_000, 29_697_000)]
+    assert not plan.voice_ok(ten, 29_400_000)                     # satellites
+    thirty = plan.scan_range(10_120_000, spec)
+    assert plan.phone_parts(thirty) == [] and plan.range_channels(thirty, 10_120_000, 1000) == []
+    cb = plan.scan_range(27_400_000, spec)
+    assert plan.phone_parts(cb) == [(cb.low_hz, cb.high_hz)]      # CB : aucune restriction

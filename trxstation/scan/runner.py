@@ -235,7 +235,7 @@ class ScanRunner:
             present = min(MAX_PRESENT_S, max(MIN_PRESENT_S, int(params.get("present_s") or DEFAULT_PRESENT_S)))
             self._guide = {"step": info["step_hz"] or planmod.default_step(rng), "channels": planmod.channelized(rng),
                            "usual": planmod.usual_mode(rng, freq), "acquire_s": acquire, "present_s": present,
-                           "windows": planmod.sub_windows(rng)}
+                           "windows": planmod.scan_windows(rng), "range": rng}
             if use_spectrum:
                 self._publish(acquire_s=acquire, present_s=present)
                 info.update(acquire_s=acquire, present_s=present, windows=len(self._guide["windows"]))
@@ -483,7 +483,9 @@ class ScanRunner:
         waterfall (son coupé), raies repérées, puis chaque station zoomée, reconnue et présentée son ouvert ; « found »
         (rester), « again » (arrêt à relire), « scan_spectrum » (waterfall muet), None (cycle fini : on recommence)."""
         guide = getattr(self, "_guide", {})
-        windows = guide.get("windows") or [(self._window.low_hz, self._window.high_hz)]
+        windows = guide.get("windows")
+        if not windows:
+            return "scan_spectrum"                           # aucune portion de phonie dans la plage
         acquire = guide.get("acquire_s", DEFAULT_ACQUIRE_S)
         for w_index, (low, high) in enumerate(windows):
             if self._why_stop(epoch, None) is not None:
@@ -513,6 +515,8 @@ class ScanRunner:
                 await self.sleep(0.25)
             stations = window.stations(guide.get("usual") or state["mode"], guide.get("step", 100),
                                        guide.get("channels", False), ACQUIRE_OCCUPANCY)
+            rng = guide.get("range")
+            stations = [s for s in stations if rng is None or planmod.voice_ok(rng, s.hz)]   # hors phonie : jamais
             order = detectmod.visit_order(stations, state["hz"])
             self._publish(candidates=len(order))
             self._window = None                              # les balayages du zoom ne remplissent plus la fenêtre
