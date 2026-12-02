@@ -385,6 +385,7 @@ h1 .suffixe{font-size:.55em;font-weight:600;margin-left:.08em;letter-spacing:.02
 #profil .carte,.bandeau{margin-top:1.2rem}
 #profil h2{border:0;margin:0 0 .3rem;padding:0;font-size:1.4rem}
 .aide{color:var(--doux)}
+.source{border-left:.25rem solid #e0a040;padding:.2rem .7rem;margin:.4rem 0;color:var(--texte)}
 .groupes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem 1.8rem;margin:.8rem 0}
 .groupe h3{margin:.4rem 0 .5rem;font-size:1rem}
 .choix{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -418,6 +419,7 @@ APP_JS = r"""
   var data = JSON.parse(document.getElementById("arbre").textContent);
   var N = data.noeuds, G = data.profil, KEY = "trx-depanneur-station";
   var S = {}, path = [], C = null, ORT = [], V = "";   // C, ORT, V : envoyés par la station (étape 474)
+  var SRC = "";                                        // d'où viennent les choix de « Ta station » : lien ou visite
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function group(id) { for (var i = 0; i < G.length; i++) if (G[i].id === id) return G[i]; return null; }
@@ -480,6 +482,10 @@ APP_JS = r"""
   // ------------------------------------------------------------------------------------------- « Ta station »
   function showProfile() {
     $("depannage").hidden = true; $("profil").hidden = false;
+    var src = $("source-profil");
+    src.textContent = SRC === "lien" ? "Rempli d'après le lien de ta station : vérifie et corrige si besoin."
+                    : SRC === "visite" ? "Tes choix de la dernière visite sur cet appareil : vérifie qu'ils sont toujours justes." : "";
+    src.hidden = !src.textContent;
     var box = $("groupes"); box.textContent = "";
     G.forEach(function (g) {
       var d = el("div", "groupe"); d.appendChild(el("h3", null, g.titre));
@@ -668,7 +674,9 @@ APP_JS = r"""
     var h = location.hash.slice(1), q = {};
     h.split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
     S = stored();
+    SRC = Object.keys(S).length ? "visite" : "";
     if (q.s != null) {
+      SRC = "lien";
       var x = {}; q.s.split(",").forEach(function (part) { var j = part.indexOf(":"); if (j > 0) x[part.slice(0, j)] = part.slice(j + 1).split("+"); });
       S = clean(x);
     }
@@ -727,6 +735,7 @@ def render_page(data: dict) -> str:
            "<h2>Avant de commencer : ta station</h2>",
            '<p class="aide">Touche ce qui correspond à ta station. Tout est facultatif : ce que tu laisses gris, '
            "le dépanneur te le demandera s'il en a besoin. Tes choix restent dans ce navigateur.</p>",
+           '<p id="source-profil" class="source" hidden></p>',
            '<div id="groupes" class="groupes"></div>',
            '<div class="outils"><button id="commencer" type="button" class="principal">Commencer le dépannage</button>'
            '<button id="effacer" type="button">Tout effacer</button><button id="passer" type="button">Passer cette étape</button></div>',

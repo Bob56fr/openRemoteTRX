@@ -72,9 +72,11 @@ def test_the_link_carries_only_known_values_after_the_hash() -> None:
 def test_the_wordpress_block_and_the_page_accept_the_link() -> None:
     frag = dl.fragment(version="0.354.0", os="win", wifi=False, rig="yaesu", findings=["public_network"], codes=["2015"])
     block = (ROOT / "docs" / "wordpress" / "depanneur-iframe.html").read_text(encoding="utf-8")
-    allowed = re.search(r"h\.length <= (\d+) && (/\^\[[^/]+\]\+\$/)\.test\(h\)", block)
-    assert allowed and len(frag) <= int(allowed.group(1))
-    assert re.match(allowed.group(2).strip("/").replace("\\\\", "\\"), frag)
+    allowed = re.search(r"/\^\[([^\]]+)\]\{1,(\d+)\}\$/\.test\(h\)", block)
+    assert allowed and len(frag) <= int(allowed.group(2))
+    assert re.fullmatch("[" + allowed.group(1) + "]+", frag)
+    script = block.split("<script>", 1)[1].split("</script>", 1)[0]
+    assert "&" not in script                # WordPress change « & » en « &#038; » et casse le script (2026-12-02)
     page = (ROOT / "docs" / "site" / "depanneur" / "index.html").read_text(encoding="utf-8")
     assert 'q.c == null' in page and 'q.ort' in page and 'renderInfos' in page
     assert dl.URL == "https://rf-diy.com/assistance-depannage-pour-openremotetrxwan/"
