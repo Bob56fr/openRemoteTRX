@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import statistics
 import time
 from collections import deque
 from pathlib import Path
@@ -81,7 +82,31 @@ class History:
             "temp": agg("temp", max),
             "internet": agg("net", lambda v: sum(v) / len(v)),     # part du quart d'heure avec Internet
             "alerts": alerts,
+            "stats": self.stats(),                                 # écran USB LITE (étape 450)
         }
+
+    def stats(self) -> dict:
+        """Chiffres de l'écran USB LITE (étape 450) sur 12 h et 24 h, depuis les mesures de chaque minute : médiane
+        du processeur et de la mémoire, MAXIMUM de la température (une chauffe ne doit pas disparaître dans la
+        médiane), part du temps avec Internet, nombre d'alertes (avertissements, graves ; aussi sur 15 min)."""
+        self._trim()
+        now = self.clock()
+        out: dict = {"cpu": {}, "mem": {}, "temp": {}, "net": {}, "alerts": {}}
+        for name, span in (("12h", DAY_S // 2), ("24h", DAY_S)):
+            rows = [s for s in self.samples if s["t"] >= now - span]
+
+            def vals(key: str) -> list:
+                return [s[key] for s in rows if s[key] is not None]
+            cpu, mem, temp, net = vals("cpu"), vals("mem"), vals("temp"), vals("net")
+            out["cpu"][name] = round(statistics.median(cpu), 1) if cpu else None
+            out["mem"][name] = round(statistics.median(mem), 1) if mem else None
+            out["temp"][name] = max(temp) if temp else None
+            out["net"][name] = round(100.0 * sum(net) / len(net), 1) if net else None
+        for name, span in (("15m", 900), ("12h", DAY_S // 2), ("24h", DAY_S)):
+            recent = [a for a in self.alerts if a["t"] >= now - span]
+            crit = sum(1 for a in recent if a["level"] == "crit")
+            out["alerts"][name] = [len(recent) - crit, crit]
+        return out
 
     def internet_pct(self) -> float | None:
         vals = [s["net"] for s in self.samples if s["net"] is not None]

@@ -98,7 +98,9 @@ class ScreenLoop:
             return render.to_jpeg(_notice_image(render, notice, now), self.screen.size, self.rotate)
         if now - self._history_at >= HISTORY_EVERY_S:
             self._history, self._history_at = self.get_history(), now
-        return render.to_jpeg(render.draw(self.get_state(), self._history, now), self.screen.size, self.rotate)
+        # écran petit : image LITE (étape 450) ; le tableau complet reste sur la page web
+        from .render_lite import draw_lite
+        return render.to_jpeg(draw_lite(self.get_state(), self._history, now), self.screen.size, self.rotate)
 
     @staticmethod
     def _safe(fn: Callable[[], dict | None]) -> dict | None:

@@ -2,6 +2,18 @@
  "schema": 1,
  "change": [
   {
+   "date": "2026-12-02",
+   "version": "0.335.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Écran d'état USB : version simplifiée en gros caractères (TUNER seul gardé parmi les fonctions, chiffres LIVE / 12 h / 24 h à la place des courbes, pannes de services en premier, ligne SDR). Le tableau complet reste sur la page web.",
+   "en": "USB status screen: simplified version in large print (only TUNER kept among the functions, LIVE / 12 h / 24 h figures instead of the curves, failed services first, SDR line). The full dashboard stays on the web page.",
+   "de": "USB-Statusbildschirm: vereinfachte Fassung in großer Schrift (von den Funktionen nur TUNER, Zahlen LIVE / 12 h / 24 h statt der Kurven, gestörte Dienste zuerst, SDR-Zeile). Das vollständige Dashboard bleibt auf der Webseite.",
+   "es": "Pantalla de estado USB: versión simplificada en letra grande (de las funciones solo TUNER, cifras LIVE / 12 h / 24 h en lugar de las curvas, servicios en fallo primero, línea SDR). El panel completo sigue en la página web."
+  },
+  {
    "date": "2026-12-01",
    "version": "0.334.0",
    "type": "nouveaute",
