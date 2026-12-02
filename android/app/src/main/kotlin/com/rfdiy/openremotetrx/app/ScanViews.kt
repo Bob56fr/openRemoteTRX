@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.app
 
+import com.rfdiy.openremotetrx.protocol.ScanZone
 import android.content.SharedPreferences
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -83,6 +84,7 @@ internal fun loadScanChoice(prefs: SharedPreferences) = ScanChoice(
     spectrum = prefs.getBoolean(PREF + "spectrum", true),
     acquireS = prefs.getInt(PREF + "acquire", 20).takeIf { it in Scan.ACQUIRES } ?: 20,
     presentS = prefs.getInt(PREF + "present", 10).takeIf { it in Scan.PRESENTS } ?: 10,
+    zone = prefs.getString(PREF + "zone", "") ?: "",
 )
 
 private fun saveScanChoice(prefs: SharedPreferences, c: ScanChoice) {
@@ -90,13 +92,14 @@ private fun saveScanChoice(prefs: SharedPreferences, c: ScanChoice) {
         .putInt(PREF + "step", c.stepHz).putInt(PREF + "dwell", c.dwellMs).putFloat(PREF + "hang", c.hangS.toFloat())
         .putString(PREF + "resume", c.resume).putBoolean(PREF + "silence", c.silence)
         .putBoolean(PREF + "spectrum", c.spectrum).putInt(PREF + "acquire", c.acquireS)
-        .putInt(PREF + "present", c.presentS).apply()
+        .putInt(PREF + "present", c.presentS).putString(PREF + "zone", c.zone).apply()
 }
 
 /** Fenêtre « Scan de fréquences » : ce qu'il faut balayer, pas, écoute, attente, reprise ; derniers choix gardés. */
 @Composable
-internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = false, onClose: () -> Unit) {
-    var c by remember { mutableStateOf(loadScanChoice(prefs)) }
+internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = false, zones: List<ScanZone> = emptyList(),
+                        onClose: () -> Unit) {
+    var c by remember { mutableStateOf(loadScanChoice(prefs).let { s -> if (zones.any { it.id == s.zone }) s else s.copy(zone = "") }) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(Tr.t("scan.title")) },
@@ -133,6 +136,13 @@ internal fun ScanDialog(prefs: SharedPreferences, spectrumOffered: Boolean = fal
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (s in Scan.STEPS) FilterChip(c.stepHz == s, { c = c.copy(stepHz = s) },
                             { Text(if (s == 0) "auto" else (s / 1000.0).toString().removeSuffix(".0")) })   // i18n-ok
+                    }
+                }
+                if (zones.isNotEmpty()) {                       // « Zone DX » sur le 27 MHz (hello.scan_zones)
+                    Text(Tr.t("scan.zone"), fontWeight = FontWeight.Bold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(c.zone.isEmpty(), { c = c.copy(zone = "") }, { Text(Tr.t("scan.zone_all")) })
+                        for (z in zones) FilterChip(c.zone == z.id, { c = c.copy(zone = z.id) }, { Text(Scan.zoneText(z)) })
                     }
                 }
                 Text(Tr.t("scan.dwell", "ms" to c.dwellMs.toString()))

@@ -35,6 +35,7 @@
     "cw": null,
     "wol": {"devices": [{"name": "minix", "mac": "AA:BB:CC:DD:EE:01", "ip": "192.168.1.19", "station": true, "ping": true, "wifi": false, "wol_armed": true},
                         {"name": "tour-radio", "mac": "AA:BB:CC:DD:EE:02", "ip": "192.168.1.193", "station": false, "ping": false}]},
+    "scan_zones": [{"id": "dx", "range": "CB", "range_low_hz": 27150000, "range_high_hz": 27970000, "low_hz": 27400000, "high_hz": 27800000}],
     "updates": {"station": {"version": "0.283.0", "page_url": "https://github.com/Bob56fr/openRemoteTRX/releases/tag/v0.283.0"}, "app": {"version": "0.91.0", "code": 98, "page_url": "https://github.com/Bob56fr/openRemoteTRX/releases/tag/v0.283.0"}}
   },
   "state": {

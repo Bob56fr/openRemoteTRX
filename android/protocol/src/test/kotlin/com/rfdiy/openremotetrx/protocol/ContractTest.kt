@@ -264,7 +264,7 @@ class ContractTest {
                 e["favorites_only"]?.jsonPrimitive?.boolean ?: false, e["step_hz"]?.jsonPrimitive?.int,
                 e["dwell_ms"]?.jsonPrimitive?.int, e["hang_s"]?.jsonPrimitive?.double ?: 5.0,
                 e["resume"]?.jsonPrimitive?.content ?: "resume", e["spectrum"]?.jsonPrimitive?.boolean ?: false,
-                e["acquire_s"]?.jsonPrimitive?.int, e["present_s"]?.jsonPrimitive?.int)
+                e["acquire_s"]?.jsonPrimitive?.int, e["present_s"]?.jsonPrimitive?.int, e["zone"]?.jsonPrimitive?.content)
             "scan_stop" -> Command.ScanStop
             "scan_skip" -> Command.ScanSkip
             "scan_return" -> Command.ScanReturn

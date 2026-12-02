@@ -617,6 +617,11 @@ mais aucune commande. RÉCEPTION SEULE : la station ne prend jamais l'émission 
   supprimée, la BLU d'usage de la bande d'abord), zoom du spectre (centré, ± 10 kHz) pour reconnaître le mode, CW et
   numérique étroit jamais retenus, maintien et reprise jugés sur le waterfall seul (plus de squelch). Outil de DÉTECTION, pas
   un affichage pour l'opérateur.
+- ZONES (station 0.347.0+, fonction `scan_zone`, demande de l'utilisateur du 2026-12-02) : `hello.scan_zones` =
+  liste `{id, range, range_low_hz, range_high_hz, low_hz, high_hz}` (aujourd'hui `dx` : CB, 27 400 à 27 800 kHz) ; le
+  client propose la zone quand le poste est entre `range_low_hz` et `range_high_hz` ; `scan_start` `zone` = `id`
+  restreint la plage (mémoires et pas, scan guidé compris) ; zone inconnue pour la plage = refus `scan_range` ;
+  champ `zone` repris dans le résultat et le message `scan`.
 - Silence pendant la recherche : fait par le CLIENT (son coupé tant que `phase` = `searching`), bandeau toujours visible.
 - Pendant le scan, la station coupe le coupleur et passe le CAG en FAST ; valeurs d'origine écrites sur son disque
   AVANT d'écrire, remises et relues à tout arrêt (et au démarrage après un plantage).

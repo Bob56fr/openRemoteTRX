@@ -138,6 +138,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "wol",                       # liste Wake-on-LAN (hello.wol, wol_devices) et wol_wake (0.318.0+, opérateurs)
                      "scan",                      # scan de fréquences piloté par la station (0.333.0+, message scan)
                      "scan_spectrum",             # scan guidé par le waterfall du poste (0.334.0+, scan_start spectrum)
+                     "scan_zone",                 # zones d'une plage (0.347.0+, hello.scan_zones, scan_start zone)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
                    "join", "leave", "delete", "exclude", "role", "share", "rename", "qsy_mark", "qsy_back")
@@ -470,7 +471,7 @@ def parse_command(raw: str | bytes) -> Command:
         params["ids"] = list(ids)
     elif name == "scan_start":
         extra = set(data) - {"cmd", "id", "source", "favorites_only", "step_hz", "dwell_ms", "hang_s", "resume",
-                             "spectrum", "acquire_s", "present_s"}
+                             "spectrum", "acquire_s", "present_s", "zone"}
         source = data.get("source", "memories")
         if extra or source not in ("memories", "range"):
             raise ProtocolError("invalid_params", "source : memories ou range ; champs : favorites_only, step_hz, "
@@ -500,6 +501,11 @@ def parse_command(raw: str | bytes) -> Command:
             params["acquire_s"] = _int(data.get("acquire_s"), "acquire_s", 10, 60)
         if data.get("present_s") is not None:              # scan guidé : présentation de chaque station, son ouvert
             params["present_s"] = _int(data.get("present_s"), "present_s", 5, 60)
+        zone = data.get("zone")
+        if zone is not None:                                # zone de la plage (hello.scan_zones, ex. « dx » du 27 MHz)
+            if not isinstance(zone, str) or not zone.isascii() or not zone.isalpha() or not 1 <= len(zone) <= 16:
+                raise ProtocolError("invalid_params", "zone : identifiant d'une zone de hello.scan_zones")
+            params["zone"] = zone
     elif name in ("scan_stop", "scan_skip", "scan_return"):
         if set(data) - {"cmd", "id"}:
             raise ProtocolError("invalid_params", f"{name} ne prend aucun paramètre")

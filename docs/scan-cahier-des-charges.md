@@ -378,3 +378,11 @@ USB) ; une voix vue en LSB (14 215, cadran 1,5 kHz trop haut) a basculé le post
 (étape 461, station 0.346.0) : bande amateur = BLU toujours sur la bande latérale d'usage (`runner.amateur_side`), le
 côté lu sur le zoom ne sert qu'en CB ; ligne « station présentée sur … » au journal. Essai noté par l'utilisateur : « beaucoup mieux » (200, 226, 240, 244, 250, 256 justes, 147 -> 148 corrigé ; 195 au lieu de 196 et 274 au lieu de 275) ; recalage : le premier kHz de la voix compte double dans le gabarit (le plus fort d'une voix), 22 justes sur 26 zooms réels.
 
+## 22. Zone DX du 27 MHz (demande de l'utilisateur du 2026-12-02, étape 462, station 0.347.0, application 0.105.0)
+
+« Quand on est sur la bande 27 MHz, proposer un bouton Zone DX qui ne scanne que du 27,400 au 27,800. » Zones = données
+de la station (`plan.ZONES_KHZ`, aujourd'hui `dx` : CB, 27 400 à 27 800 kHz), annoncées dans `hello.scan_zones` avec la
+plage parente (fonction `scan_zone`) ; l'application propose « Toute la plage » / « Zone DX (27,400–27,800 MHz) » dans
+la fenêtre de lancement quand le poste est dans la plage CB ; `scan_start` `zone` restreint la plage (mémoires, pas,
+scan guidé : une seule fenêtre d'acquisition de 400 kHz). Aucune fréquence en dur dans l'application.
+

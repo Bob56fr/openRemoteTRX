@@ -21,6 +21,7 @@ import time
 from collections import deque
 from collections.abc import Awaitable, Callable
 
+from ...scan import plan as scanplan
 from ... import __version__, squelchcal
 from ...errors import codes
 from ...errors.emit import by_machine
@@ -372,6 +373,8 @@ class ControlSession:
                           if self.cw is not None and self.cw.enabled and not self.listener else None),
                    # équipements à réveiller (étape 428) : opérateurs seulement, gardés par l'application
                    "wol": {"devices": self.wol.devices()} if self.wol is not None and not self.listener else None,
+                   # zones du scan (étape 462, « Zone DX » du 27 MHz) : opérateurs seulement
+                   "scan_zones": scanplan.zones() if self.scan is not None and not self.listener else None,
                    "lang": self.lang,                                 # langue retenue pour les textes de ce client
                    "features": self.features()})
         if not self.listener:
@@ -431,6 +434,7 @@ class ControlSession:
                    "scan": self.scan is not None and not self.listener,
                    "scan_spectrum": (self.scan is not None and not self.listener
                                      and self.scan.spectrum_available()),
+                   "scan_zone": self.scan is not None and not self.listener,
                    "host_shutdown": (self.host_shutdown is not None and not self.listener
                                      and self.host_shutdown.is_admin(self.client_id))}
         return [*BASE_FEATURES, *(name for name, on in offered.items() if on)]

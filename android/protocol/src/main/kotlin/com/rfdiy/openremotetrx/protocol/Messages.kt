@@ -100,6 +100,8 @@ data class Hello(
     val cw: CwInfo? = null,
     /** Équipements à réveiller par Wake-on-LAN (étape 428, opérateurs) : station en tête ; null pour un visiteur. */
     val wol: WolInfo? = null,
+    /** Zones du scan (station 0.347.0+, opérateurs) : « Zone DX » du 27 MHz… ; vide sur une station ancienne. */
+    @SerialName("scan_zones") val scanZones: List<ScanZone> = emptyList(),
     /** Langue retenue par la station pour ses textes (`detail`, `message`) ; vide sur une station antérieure à 0.236.0. */
     val lang: String = "",
     val features: List<String> = emptyList(),
@@ -257,6 +259,14 @@ data class WolDevice(
     val ping: Boolean? = null,
     /** Station seulement (0.319.0+) : Wake-on-LAN armé sur sa carte réseau ; null = illisible. */
     @SerialName("wol_armed") val wolArmed: Boolean? = null,
+)
+
+/** `hello.scan_zones` (étape 462) : zone `id` de la plage `range` (bornes en Hz). */
+@Serializable
+data class ScanZone(
+    val id: String = "", val range: String = "",
+    @SerialName("range_low_hz") val rangeLowHz: Long = 0, @SerialName("range_high_hz") val rangeHighHz: Long = 0,
+    @SerialName("low_hz") val lowHz: Long = 0, @SerialName("high_hz") val highHz: Long = 0,
 )
 
 /** `hello.wol` (étape 428). */

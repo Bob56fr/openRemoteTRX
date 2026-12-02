@@ -65,6 +65,31 @@ def test_memory_channels_stay_in_the_range_and_honour_favorites():
     assert [m["name"] for m in plan.memory_channels(memories, rng, True)] == ["a"]
 
 
+def test_the_dx_zone_narrows_the_cb_range_and_is_refused_elsewhere():
+    spec = plan.spec_for(IC7300MK2)
+    cb = plan.scan_range(27_205_000, spec)
+    dx = plan.apply_zone(cb, "dx")
+    assert (dx.name, dx.low_hz, dx.high_hz) == ("CB", 27_400_000, 27_800_000)
+    assert plan.apply_zone(cb, None) == cb
+    channels = plan.range_channels(dx, 27_205_000, 5_000)
+    assert channels and all(27_400_000 <= f <= 27_800_000 for f in channels) and len(channels) == 81
+    with pytest.raises(plan.ScanPlanError) as err:
+        plan.apply_zone(plan.scan_range(14_200_000, spec), "dx")          # pas de zone DX sur 20 m
+    assert err.value.code == "scan_range"
+    with pytest.raises(plan.ScanPlanError):
+        plan.apply_zone(cb, "nord")
+    zones = plan.zones()
+    assert zones == [{"id": "dx", "range": "CB", "range_low_hz": 27_150_000, "range_high_hz": 27_970_000,
+                      "low_hz": 27_400_000, "high_hz": 27_800_000}]
+
+
+def test_protocol_accepts_a_zone_identifier_only():
+    assert parse_command(json.dumps({"cmd": "scan_start", "source": "range", "zone": "dx"})).params["zone"] == "dx"
+    for bad in ("", "../dx", 3, "a" * 17):
+        with pytest.raises(ProtocolError):
+            parse_command(json.dumps({"cmd": "scan_start", "source": "range", "zone": bad}))
+
+
 def test_sideband_warning_lsb_below_10_mhz_usb_above_and_on_60_m():
     spec = plan.spec_for(IC7300MK2)
     assert plan.sideband_warning(plan.scan_range(7_100_000, spec), 7_100_000, "USB") == "LSB"
@@ -140,6 +165,26 @@ def test_scan_cuts_the_tuner_sets_agc_fast_then_restores_both_on_stop(tmp_path):
             assert messages[-1]["differences"] == []
             assert fake.ptt == 0
             assert not any(opened for opened, _ in gate)                   # porte audio jamais ouverte
+    run(scenario)
+
+
+def test_a_dx_zone_scan_stays_between_27400_and_27800(tmp_path):
+    async def scenario(fake):
+        prepare(fake, tuner=False)
+        fake.freq, fake.mode = 27_205_000, "AM"
+        cfg = config()
+        async with station(fake, cfg=cfg, limits=fast_limits()) as (ctrl, link, gate):
+            runner, messages = make(ctrl, cfg, tmp_path)
+            info = await started(runner, messages, {"source": "range", "step_hz": 5000, "dwell_ms": 100, "zone": "dx"})
+            assert info["range"] == {"name": "CB", "low_hz": 27_400_000, "high_hz": 27_800_000}
+            assert info["zone"] == "dx" and info["total"] == 81
+            seen = set()
+            for _ in range(30):
+                await asyncio.sleep(0.03)
+                seen.add(fake.freq)
+            await runner.stop("user", by="phone")
+            assert all(27_400_000 <= f <= 27_800_000 for f in seen - {27_205_000})
+            assert fake.ptt == 0
     run(scenario)
 
 

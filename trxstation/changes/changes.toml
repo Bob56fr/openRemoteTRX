@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.347.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Scan : bouton « Zone DX » sur le 27 MHz (application 0.105.0) qui ne scanne que de 27,400 à 27,800 MHz, mémoires, pas et scan guidé compris."
+en = "Scan: \"DX zone\" button on 27 MHz (app 0.105.0) that only scans from 27.400 to 27.800 MHz, memories, step and guided scan included."
+de = "Suchlauf: Schaltfläche „DX-Bereich“ auf 27 MHz (App 0.105.0), die nur von 27,400 bis 27,800 MHz sucht, Speicher, Schrittweite und geführter Suchlauf eingeschlossen."
+es = "Exploración: botón «Zona DX» en 27 MHz (aplicación 0.105.0) que solo explora de 27,400 a 27,800 MHz, memorias, paso y exploración guiada incluidos."
+
+[[change]]
+date = "2026-12-02"
 version = "0.346.0"
 type = "correctif"
 postes = ["*"]

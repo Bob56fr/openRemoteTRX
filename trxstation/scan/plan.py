@@ -55,6 +55,37 @@ USAGE_RANGES: tuple[Range, ...] = (
     _r("2000-5000 kHz", "other", 2000, 5000), _r("1600-2000 kHz", "other", 1600, 2000),
 )
 
+# Zones d'une plage (demande de l'utilisateur du 2026-12-02 : « Zone DX » du 27 MHz) : identifiant -> (plage, bas,
+# haut en kHz). Annoncées aux clients dans `hello.scan_zones` (bouton proposé quand le poste est dans la plage) ;
+# `scan_start` `zone` restreint la plage du scan, mémoires comprises.
+ZONES_KHZ: dict[str, tuple[str, float, float]] = {
+    "dx": ("CB", 27400, 27800),
+}
+
+
+def zones() -> list[dict]:
+    """Zones pour `hello.scan_zones` : identifiant, plage parente et ses bornes, bornes de la zone (Hz)."""
+    out = []
+    for zid, (name, low, high) in ZONES_KHZ.items():
+        parent = next(r for r in USAGE_RANGES if r.name == name)
+        out.append({"id": zid, "range": name, "range_low_hz": parent.low_hz, "range_high_hz": parent.high_hz,
+                    "low_hz": int(low * 1000), "high_hz": int(high * 1000)})
+    return out
+
+
+def apply_zone(rng: Range, zone: str | None) -> Range:
+    """Plage restreinte à la zone ; ScanPlanError « scan_range » si la zone n'existe pas pour cette plage."""
+    if not zone:
+        return rng
+    found = ZONES_KHZ.get(zone)
+    if found is None or found[0] != rng.name:
+        raise ScanPlanError("scan_range", f"zone « {zone} » inconnue pour la plage {rng.name}")
+    low, high = max(rng.low_hz, int(found[1] * 1000)), min(rng.high_hz, int(found[2] * 1000))
+    if low >= high:
+        raise ScanPlanError("scan_range", f"zone « {zone} » hors du segment du poste")
+    return Range(rng.name, rng.kind, low, high)
+
+
 # Fréquences jamais visitées (modes numériques et balises : jamais de la voix ; § 4) : (centre kHz, demi-largeur kHz)
 EXCLUDED_KHZ: tuple[tuple[float, float], ...] = (
     (1840, 3), (3573, 3), (5357, 3), (7047.5, 2), (7074, 3), (10136, 3), (14074, 3), (14080, 2), (14100, 1),

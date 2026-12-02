@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.logic
 
+import com.rfdiy.openremotetrx.protocol.ScanZone
 import com.rfdiy.openremotetrx.protocol.Beeps
 import com.rfdiy.openremotetrx.protocol.BreizhEvent
 import com.rfdiy.openremotetrx.protocol.RigNotice
@@ -142,6 +143,8 @@ data class RigState(
     val scanOffered: Boolean = false,
     /** Scan guidé par le waterfall du poste proposé par la station (fonction « scan_spectrum », 0.334.0+). */
     val scanSpectrumOffered: Boolean = false,
+    /** Zones du scan proposées pour la fréquence du poste (fonction « scan_zone », 0.347.0+). */
+    val scanZones: List<ScanZone> = emptyList(),
     val scanNotice: String = "",
     /** Allumage et extinction du poste (fonction « power », lot P3) : fenêtre « Allumage du TRX » (null = rien à
      *  montrer), bandeau « POSTE ÉTEINT » (null = poste allumé ou inconnu), choix de STOP maintenu 3 s, dernier refus
@@ -767,6 +770,8 @@ class RigSession(
             spectrum = guided,
             acquireS = choice.acquireS.takeIf { guided && it != 20 },
             presentS = choice.presentS.takeIf { guided && it != 10 },
+            zone = choice.zone.takeIf { it.isNotEmpty() && hello?.offers("scan_zone") == true &&   // i18n-ok
+                Scan.zones(hello?.scanZones.orEmpty(), state?.rig?.frequencyHz).any { z -> z.id == it } },
         ))
         publish(now)
     }
@@ -1998,6 +2003,8 @@ class RigSession(
             scan = if (connected) Scan.view(scanMsg, hello?.clientId, scanSilence) else null,
             scanOffered = connected && scanOffered && !listener,
             scanSpectrumOffered = connected && scanOffered && !listener && hello?.offers("scan_spectrum") == true,   // i18n-ok
+            scanZones = if (connected && scanOffered && !listener && hello?.offers("scan_zone") == true)   // i18n-ok
+                Scan.zones(hello?.scanZones.orEmpty(), state?.rig?.frequencyHz) else emptyList(),
             scanNotice = scanNotice,
             powerDialog = if (listener) null else Power.dialog(powerRun),
             powerBanner = if (connected) Power.banner(state?.rig?.power, hello, powerRun?.status == "running") else null,

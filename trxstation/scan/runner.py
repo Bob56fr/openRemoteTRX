@@ -213,7 +213,7 @@ class ScanRunner:
             freq = await client.get_frequency()
             mode, passband = await client.get_mode()
             try:
-                rng = planmod.scan_range(freq, self.spec)
+                rng = planmod.apply_zone(planmod.scan_range(freq, self.spec), params.get("zone"))
                 source = params.get("source", "memories")
                 if source == "memories":
                     items = planmod.memory_channels(self.memories.list() if self.memories else [], rng,
@@ -236,7 +236,7 @@ class ScanRunner:
                     "total": len(channels), "step_hz": params.get("step_hz") or (planmod.default_step(rng)
                                                                                 if source == "range" else None),
                     "sideband": planmod.sideband_warning(rng, freq, mode), "dwell_ms": int(dwell * 1000),
-                    "hang_s": hang, "resume": resume, "spectrum": use_spectrum}
+                    "hang_s": hang, "resume": resume, "spectrum": use_spectrum, "zone": params.get("zone")}
             self.home = {"hz": freq, "mode": mode, "passband": passband}
             self.owner, self._stop_reason, self._skip = client_id, None, False
             self._publish(type="scan", active=True, owner=client_id, phase="preparing", index=None, hz=None,

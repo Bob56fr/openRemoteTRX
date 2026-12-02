@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.logic
 
+import com.rfdiy.openremotetrx.protocol.ScanZone
 import com.rfdiy.openremotetrx.protocol.ScanMessage
 
 /** Vue du scan de fréquences (message `scan`, station 0.333.0+, docs/scan-cahier-des-charges.md, lot SC4).
@@ -38,6 +39,8 @@ data class ScanChoice(
     /** Scan guidé : acquisition large du waterfall (10 à 60 s) et présentation de chaque station (5 à 60 s). */
     val acquireS: Int = 20,
     val presentS: Int = 10,
+    /** Zone de la plage (`hello.scan_zones`, ex. « dx ») ; vide = toute la plage. */
+    val zone: String = "",
 )
 
 object Scan {
@@ -52,6 +55,14 @@ object Scan {
     val STEPS = listOf(0, 500, 1_000, 2_500, 5_000, 10_000, 12_500, 25_000)
     val DWELLS = listOf(100, 200, 300, 500, 1_000, 2_000)
     val HANGS = listOf(0.0, 2.0, 5.0, 10.0, 20.0)
+
+    /** Zones proposées quand le poste est dans leur plage (« Zone DX » sur le 27 MHz). */
+    fun zones(offered: List<ScanZone>, freqHz: Long?): List<ScanZone> =
+        if (freqHz == null) emptyList() else offered.filter { freqHz in it.rangeLowHz..it.rangeHighHz && it.lowHz < it.highHz }
+
+    /** Libellé d'une zone : texte `scan.zone_<id>` s'il existe, sinon l'identifiant. */
+    fun zoneText(z: ScanZone): String = Tr.t("scan.zone_${z.id}", "low" to Format.decimal(z.lowHz / 1e6, 3),
+                                             "high" to Format.decimal(z.highHz / 1e6, 3))
 
     fun reasonText(reason: String?): String = when (reason) {
         null, "" -> ""

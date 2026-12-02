@@ -151,4 +151,27 @@ class ScanTest {
         assertNull(s.snapshot.scan)
         assertFalse(s.snapshot.scanOffered)
     }
+
+    @Test
+    fun `zone DX proposee sur le 27 MHz seulement et envoyee au lancement`() {
+        val link = ScanLink()
+        val s = RigSession(link) { 0L }
+        s.begin(0, 30)
+        s.answered(0)
+        s.onMessage(0, """{"type":"hello","protocol":1,"client_id":"phone","role":"operator","features":["ptt","scan","scan_zone"],
+            "scan_zones":[{"id":"dx","range":"CB","range_low_hz":27150000,"range_high_hz":27970000,"low_hz":27400000,"high_hz":27800000}]}""")
+        s.onMessage(1, """{"type":"state","rig":{"frequency_hz":14200000}}""")
+        assertTrue(s.snapshot.scanZones.isEmpty())                        // 20 m : pas de zone DX
+        s.onMessage(2, """{"type":"state","rig":{"frequency_hz":27205000}}""")
+        val zone = s.snapshot.scanZones.single()
+        assertEquals("dx", zone.id)
+        assertTrue(Scan.zoneText(zone).contains("DX") && Scan.zoneText(zone).contains("27"))
+        s.scanStart(3, ScanChoice(source = "range", zone = "dx"))
+        assertTrue(link.sent.last { it.contains("scan_start") }.contains("\"zone\":\"dx\""))
+        val (old, oldLink) = session()                                  // station sans zones : jamais envoyée
+        old.onMessage(1, """{"type":"state","rig":{"frequency_hz":27205000}}""")
+        assertTrue(old.snapshot.scanZones.isEmpty())
+        old.scanStart(2, ScanChoice(source = "range", zone = "dx"))
+        assertFalse(oldLink.sent.last { it.contains("scan_start") }.contains("zone"))
+    }
 }
