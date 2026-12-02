@@ -4,6 +4,7 @@
 # Contenu public : jamais d'adresse IP (sauf localhost), de nom de machine ni de « @ ».
 format = 1
 titre = "Dépanneur openRemoteTRX"
+titre_suffixe = "LAN"
 intro = "Une question à la fois, jusqu'à ce qu'il faut faire. Rien n'est envoyé : tout se passe dans ton navigateur. D'autres sujets seront ajoutés selon vos retours."
 depart = "accueil"
 
@@ -197,7 +198,7 @@ indices = [
 [noeud.cx-bind]
 type = "question"
 titre = "Le tableau de bord signale-t-il une adresse absente ?"
-ou = "Menu 1.3, carte « Ordinateur », ligne « Démarrage et veille » (ou le diagnostic, menu 6.1)."
+ou = "openRemoteTRX Console, menu 1.3, carte « Ordinateur » (celui de la station), ligne « Démarrage et veille » (ou le diagnostic, menu 6.1)."
 reponses = [
   { texte = "Oui : « adresse … de la station absente de l'ordinateur »", vers = "c-bind" },
   { texte = "Non", vers = "cx-adresse" },
@@ -229,7 +230,7 @@ indices = [
 [noeud.cx-public]
 type = "question"
 titre = "La ligne « Démarrage et veille » parle-t-elle d'un réseau Windows « Public » ?"
-ou = "Menu 1.3, carte « Ordinateur »."
+ou = "openRemoteTRX Console, menu 1.3, carte « Ordinateur » (celui de la station)."
 reponses = [
   { texte = "Oui", vers = "c-public" },
   { texte = "Non", vers = "cx-localhost" },
@@ -450,8 +451,8 @@ type = "conclusion"
 titre = "L'ordinateur de la station dort ou est éteint"
 cause = "Une station en veille ou éteinte ne répond à rien, ni page ni application."
 faire = [
-  "Rallumer l'ordinateur (sur place).",
-  "Couper la veille : le diagnostic (menu 6.1) dit laquelle est active et comment la couper.",
+  "Rallumer l'ordinateur de la station, sur place (pas ton téléphone ni ton PC).",
+  "Couper la veille de l'ordinateur de la station : le diagnostic (menu 6.1) dit laquelle est active et comment la couper.",
   "De loin : « Réveiller… » sous « Connecter » dans l'application (Wake-on-LAN), si un réveil a déjà réussi depuis ce téléphone ; liste des équipements : menu 8.6.",
 ]
 textes_station = ["host.fix.sleep_possible", "host.fix.greeter_suspend"]
@@ -461,7 +462,7 @@ guide = ["p-06-63-après-une-coupure-de-courant"]
 [noeud.c-arretee]
 type = "conclusion"
 titre = "La station est arrêtée"
-cause = "L'ordinateur tourne, mais pas openRemoteTRX."
+cause = "L'ordinateur de la station tourne, mais pas openRemoteTRX."
 faire = [
   "Menu 1.1 : démarrer la station.",
   "Si elle ne démarre pas : journal (menu 6.2), puis diagnostic (menu 6.1).",
@@ -476,20 +477,21 @@ guide = ["p-06-63-après-une-coupure-de-courant"]
 type = "conclusion"
 securite = true
 titre = "Station mise en sécurité"
-cause = "Le superviseur a coupé la station pour une raison de sécurité ; la cause est écrite dans le cadre rouge et dans l'alerte reçue au téléphone."
+cause = "Le superviseur a coupé la station pour une raison de sécurité ; la cause est écrite dans le cadre rouge de la console."
 faire = [
-  "Lire la cause (cadre rouge de la console, alerte ORT-8008, page du code).",
+  "Lire la cause dans le cadre rouge en tête d'openRemoteTRX Console.",
+  "Si les alertes sur le téléphone sont réglées (menu 3.5), l'alerte ORT-8008 donne aussi la cause et le lien de la page du code.",
   "Corriger cette cause d'abord (poste, câble, rigctld…).",
   "Puis menu 1.4 : réactiver la station.",
 ]
-menus = ["1.4"]
+menus = ["1.4", "3.5"]
 codes = ["ORT-8008"]
 guide = ["p-06-62-la-mise-en-sécurité"]
 
 [noeud.c-bind]
 type = "conclusion"
-titre = "La station écoute sur une adresse que l'ordinateur n'a plus"
-cause = "La box a donné une autre adresse à l'ordinateur ; la passerelle attend toujours l'ancienne."
+titre = "La station écoute sur une adresse que son ordinateur n'a plus"
+cause = "La box a donné une autre adresse à l'ordinateur de la station ; la passerelle attend toujours l'ancienne."
 faire = [
   "Menu 4.5 : choisir « toutes les adresses » ou la nouvelle adresse.",
   "Puis réserver l'adresse dans la box (bail statique) pour que ça ne revienne pas.",
@@ -502,7 +504,7 @@ voir_aussi = ["c-ip-changee"]
 [noeud.c-ip-changee]
 type = "conclusion"
 titre = "L'adresse de la station a changé"
-cause = "L'ordinateur reçoit son adresse de la box (DHCP) ; après une coupure, elle peut changer."
+cause = "L'ordinateur de la station reçoit son adresse de la box (DHCP) ; après une coupure, elle peut changer."
 faire = [
   "Réserver l'adresse dans la box (bail statique, réglage « DHCP » de la box).",
   "Application : nouvelle adresse dans le champ « Adresse », ou scanner de nouveau le QR code du menu 4.1.",
@@ -518,7 +520,7 @@ titre = "Réseau Windows « Public » : le pare-feu bloque"
 cause = "Windows n'ouvre les ports de la station que sur un réseau « Privé »."
 faire = [
   "Paramètres > Réseau et Internet > ta connexion > Type de profil réseau : Privé.",
-  "Réessayer depuis le téléphone.",
+  "Réessayer depuis ton téléphone ou ton PC.",
 ]
 textes_station = ["host.fix.public_network"]
 
@@ -548,7 +550,7 @@ menus = ["6.4"]
 [noeud.c-passerelle]
 type = "conclusion"
 titre = "La passerelle ne répond pas, même sur la station"
-cause = "La console dit « en marche » mais la page ne s'ouvre pas sur l'ordinateur lui-même."
+cause = "La console dit « en marche » mais la page ne s'ouvre pas sur l'ordinateur de la station lui-même."
 faire = [
   "Journal, menu 6.2 : relever les derniers codes ORT.",
   "Redémarrer la station : menu 1.2 puis menu 1.1.",
@@ -671,7 +673,7 @@ type = "conclusion"
 titre = "Ordinateur de la station en Wi-Fi"
 cause = "Le Wi-Fi s'endort et change parfois d'adresse : coupures, son haché."
 faire = [
-  "Le mieux : un câble réseau entre l'ordinateur et la box.",
+  "Le mieux : un câble réseau entre l'ordinateur de la station et la box.",
   "Sinon couper l'économie d'énergie du Wi-Fi.",
   "Et réserver l'adresse dans la box.",
 ]
@@ -818,7 +820,7 @@ cause = "Le problème est l'appareil, pas la station."
 faire = [
   "Volume média du téléphone (pas la sonnerie).",
   "Casque Bluetooth connecté à un autre appareil ? Le déconnecter ou le reconnecter ici.",
-  "Mode silencieux, ne pas déranger, ou sortie son du PC (icône de volume).",
+  "Mode silencieux, ne pas déranger, ou sortie son de ton PC (icône de volume).",
 ]
 
 [noeud.c-son-sortie]
@@ -836,7 +838,7 @@ titre = "Carte son du poste absente"
 cause = "Poste éteint, débranché de l'USB, ou câble changé de prise : la station n'a plus de son à envoyer."
 faire = [
   "Allumer le poste, vérifier le câble USB.",
-  "La station retrouve la carte toute seule en quelques secondes (alerte ORT-3013 au retour).",
+  "La station retrouve la carte toute seule en quelques secondes (alerte ORT-3013 au retour, si les alertes sur le téléphone sont réglées).",
   "Windows : prise USB changée = autre nom de carte ; si elle n'est pas retrouvée, menu 2.6.",
 ]
 menus = ["2.6", "1.3"]
@@ -905,7 +907,7 @@ type = "conclusion"
 titre = "Son haché sans réseau en cause"
 cause = "Ordinateur de la station surchargé, ou port USB du son trop chargé."
 faire = [
-  "Menu 1.3, carte Ordinateur : charge, température, ligne « Ports USB ».",
+  "Menu 1.3, carte « Ordinateur » (celui de la station) : charge, température, ligne « Ports USB ».",
   "Un SDR à grande largeur sur le même bus USB que le poste peut tout saturer (menu 2.4).",
   "Raspberry Pi : alimentation trop faible ou surchauffe (guide, partie 8.2).",
   "Qualité du réseau : menu 6.4.",
@@ -1070,7 +1072,7 @@ titre = "Défaut verrouillé"
 cause = "Une coupure d'émission a échoué pendant une émission : la station bloque l'émission jusqu'à preuve du retour en réception."
 faire = [
   "Vérifier au poste qu'il est bien en réception.",
-  "Le défaut s'efface seul 30 s après une relecture en réception (alerte ORT-5042).",
+  "Le défaut s'efface seul 30 s après une relecture en réception (alerte ORT-5042, si les alertes sur le téléphone sont réglées).",
   "Sinon : journal (menu 6.2), puis redémarrer la station (menu 1.2 puis menu 1.1).",
 ]
 menus = ["6.2", "1.2", "1.1"]
@@ -1251,7 +1253,7 @@ type = "conclusion"
 titre = "Poste éteint ou débranché"
 cause = "La station ne voit plus le port USB du poste : il est éteint, débranché, ou son câble est fatigué."
 faire = [
-  "Allumer le poste, rebrancher le câble USB (de préférence directement sur l'ordinateur, sans concentrateur).",
+  "Allumer le poste, rebrancher le câble USB (de préférence directement sur l'ordinateur de la station, sans concentrateur).",
   "La station retrouve le poste toute seule en quelques secondes.",
   "Allumage à distance possible si la station le permet (menu 2.8) : se reconnecter.",
 ]
@@ -1423,7 +1425,7 @@ cause = "L'installation et la recherche de mise à jour téléchargent depuis Gi
 faire = [
   "Vérifier que l'ordinateur de la station navigue sur Internet (câble, box).",
   "Horloge à l'heure (une horloge fausse fait échouer les connexions sécurisées) : diagnostic, menu 6.1.",
-  "Sinon : télécharger le zip sur un autre ordinateur, le déposer sur le Bureau de la station, puis menu 7.3.",
+  "Sinon : télécharger le zip sur un autre appareil (ton PC par exemple), le déposer sur le Bureau de l'ordinateur de la station, puis menu 7.3.",
 ]
 menus = ["6.1", "7.3"]
 codes = ["ORT-9306", "ORT-1501", "ORT-1508"]
@@ -1727,7 +1729,7 @@ cause = "Les SDR SDRplay passent par le service de leur fabricant (API) ; la sta
 faire = [
   "Installer l'API du fabricant si ce n'est pas fait.",
   { texte = "Vérifier son service : systemctl status sdrplay.", si = { os = ["deb", "pi"] } },
-  "Un redémarrage de l'ordinateur suffit souvent.",
+  "Un redémarrage de l'ordinateur de la station suffit souvent.",
 ]
 codes = ["ORT-6002"]
 
@@ -1746,10 +1748,10 @@ codes = ["ORT-6004"]
 [noeud.c-sdr-bride]
 type = "conclusion"
 titre = "SDR bridé par la station"
-cause = "L'ordinateur est trop chargé : la station réduit le SDR pour protéger le reste (poste, son, émission)."
+cause = "L'ordinateur de la station est trop chargé : elle réduit le SDR pour protéger le reste (poste, son, émission)."
 faire = [
   "Réduire la largeur du SDR (rubrique SDR, ou menu 2.4).",
-  "Menu 1.3 : charge et température de l'ordinateur.",
+  "Menu 1.3 : charge et température de l'ordinateur de la station.",
   "Le SDR revient seul à la normale après quelques minutes au calme.",
 ]
 menus = ["2.4", "1.3"]

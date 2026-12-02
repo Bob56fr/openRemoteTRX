@@ -4,6 +4,7 @@
  "titre": "Dépanneur openRemoteTRX",
  "intro": "Une question à la fois, jusqu'à ce qu'il faut faire. Rien n'est envoyé : tout se passe dans ton navigateur. D'autres sujets seront ajoutés selon vos retours.",
  "depart": "accueil",
+ "titre_suffixe": "LAN",
  "profil": [
   {
    "id": "os",
@@ -496,7 +497,7 @@
   "cx-bind": {
    "type": "question",
    "titre": "Le tableau de bord signale-t-il une adresse absente ?",
-   "ou": "Menu 1.3, carte « Ordinateur », ligne « Démarrage et veille » (ou le diagnostic, menu 6.1).",
+   "ou": "openRemoteTRX Console, menu 1.3, carte « Ordinateur » (celui de la station), ligne « Démarrage et veille » (ou le diagnostic, menu 6.1).",
    "reponses": [
     {
      "texte": "Oui : « adresse … de la station absente de l'ordinateur »",
@@ -570,7 +571,7 @@
   "cx-public": {
    "type": "question",
    "titre": "La ligne « Démarrage et veille » parle-t-elle d'un réseau Windows « Public » ?",
-   "ou": "Menu 1.3, carte « Ordinateur ».",
+   "ou": "openRemoteTRX Console, menu 1.3, carte « Ordinateur » (celui de la station).",
    "reponses": [
     {
      "texte": "Oui",
@@ -1022,10 +1023,10 @@
    "cause": "Une station en veille ou éteinte ne répond à rien, ni page ni application.",
    "faire": [
     {
-     "texte": "Rallumer l'ordinateur (sur place)."
+     "texte": "Rallumer l'ordinateur de la station, sur place (pas ton téléphone ni ton PC)."
     },
     {
-     "texte": "Couper la veille : le diagnostic (menu 6.1) dit laquelle est active et comment la couper."
+     "texte": "Couper la veille de l'ordinateur de la station : le diagnostic (menu 6.1) dit laquelle est active et comment la couper."
     },
     {
      "texte": "De loin : « Réveiller… » sous « Connecter » dans l'application (Wake-on-LAN), si un réveil a déjà réussi depuis ce téléphone ; liste des équipements : menu 8.6."
@@ -1059,7 +1060,7 @@
   "c-arretee": {
    "type": "conclusion",
    "titre": "La station est arrêtée",
-   "cause": "L'ordinateur tourne, mais pas openRemoteTRX.",
+   "cause": "L'ordinateur de la station tourne, mais pas openRemoteTRX.",
    "faire": [
     {
      "texte": "Menu 1.1 : démarrer la station."
@@ -1108,10 +1109,13 @@
   "c-secu": {
    "type": "conclusion",
    "titre": "Station mise en sécurité",
-   "cause": "Le superviseur a coupé la station pour une raison de sécurité ; la cause est écrite dans le cadre rouge et dans l'alerte reçue au téléphone.",
+   "cause": "Le superviseur a coupé la station pour une raison de sécurité ; la cause est écrite dans le cadre rouge de la console.",
    "faire": [
     {
-     "texte": "Lire la cause (cadre rouge de la console, alerte ORT-8008, page du code)."
+     "texte": "Lire la cause dans le cadre rouge en tête d'openRemoteTRX Console."
+    },
+    {
+     "texte": "Si les alertes sur le téléphone sont réglées (menu 3.5), l'alerte ORT-8008 donne aussi la cause et le lien de la page du code."
     },
     {
      "texte": "Corriger cette cause d'abord (poste, câble, rigctld…)."
@@ -1123,7 +1127,8 @@
    "securite": true,
    "textes_station": [],
    "menus": [
-    "1.4"
+    "1.4",
+    "3.5"
    ],
    "codes": [
     {
@@ -1142,8 +1147,8 @@
   },
   "c-bind": {
    "type": "conclusion",
-   "titre": "La station écoute sur une adresse que l'ordinateur n'a plus",
-   "cause": "La box a donné une autre adresse à l'ordinateur ; la passerelle attend toujours l'ancienne.",
+   "titre": "La station écoute sur une adresse que son ordinateur n'a plus",
+   "cause": "La box a donné une autre adresse à l'ordinateur de la station ; la passerelle attend toujours l'ancienne.",
    "faire": [
     {
      "texte": "Menu 4.5 : choisir « toutes les adresses » ou la nouvelle adresse."
@@ -1181,7 +1186,7 @@
   "c-ip-changee": {
    "type": "conclusion",
    "titre": "L'adresse de la station a changé",
-   "cause": "L'ordinateur reçoit son adresse de la box (DHCP) ; après une coupure, elle peut changer.",
+   "cause": "L'ordinateur de la station reçoit son adresse de la box (DHCP) ; après une coupure, elle peut changer.",
    "faire": [
     {
      "texte": "Réserver l'adresse dans la box (bail statique, réglage « DHCP » de la box)."
@@ -1223,7 +1228,7 @@
      "texte": "Paramètres > Réseau et Internet > ta connexion > Type de profil réseau : Privé."
     },
     {
-     "texte": "Réessayer depuis le téléphone."
+     "texte": "Réessayer depuis ton téléphone ou ton PC."
     }
    ],
    "securite": false,
@@ -1296,7 +1301,7 @@
   "c-passerelle": {
    "type": "conclusion",
    "titre": "La passerelle ne répond pas, même sur la station",
-   "cause": "La console dit « en marche » mais la page ne s'ouvre pas sur l'ordinateur lui-même.",
+   "cause": "La console dit « en marche » mais la page ne s'ouvre pas sur l'ordinateur de la station lui-même.",
    "faire": [
     {
      "texte": "Journal, menu 6.2 : relever les derniers codes ORT."
@@ -1632,7 +1637,7 @@
    "cause": "Le Wi-Fi s'endort et change parfois d'adresse : coupures, son haché.",
    "faire": [
     {
-     "texte": "Le mieux : un câble réseau entre l'ordinateur et la box."
+     "texte": "Le mieux : un câble réseau entre l'ordinateur de la station et la box."
     },
     {
      "texte": "Sinon couper l'économie d'énergie du Wi-Fi."
@@ -1975,7 +1980,7 @@
      "texte": "Casque Bluetooth connecté à un autre appareil ? Le déconnecter ou le reconnecter ici."
     },
     {
-     "texte": "Mode silencieux, ne pas déranger, ou sortie son du PC (icône de volume)."
+     "texte": "Mode silencieux, ne pas déranger, ou sortie son de ton PC (icône de volume)."
     }
    ],
    "securite": false,
@@ -2013,7 +2018,7 @@
      "texte": "Allumer le poste, vérifier le câble USB."
     },
     {
-     "texte": "La station retrouve la carte toute seule en quelques secondes (alerte ORT-3013 au retour)."
+     "texte": "La station retrouve la carte toute seule en quelques secondes (alerte ORT-3013 au retour, si les alertes sur le téléphone sont réglées)."
     },
     {
      "texte": "Windows : prise USB changée = autre nom de carte ; si elle n'est pas retrouvée, menu 2.6."
@@ -2198,7 +2203,7 @@
    "cause": "Ordinateur de la station surchargé, ou port USB du son trop chargé.",
    "faire": [
     {
-     "texte": "Menu 1.3, carte Ordinateur : charge, température, ligne « Ports USB »."
+     "texte": "Menu 1.3, carte « Ordinateur » (celui de la station) : charge, température, ligne « Ports USB »."
     },
     {
      "texte": "Un SDR à grande largeur sur le même bus USB que le poste peut tout saturer (menu 2.4)."
@@ -2608,7 +2613,7 @@
      "texte": "Vérifier au poste qu'il est bien en réception."
     },
     {
-     "texte": "Le défaut s'efface seul 30 s après une relecture en réception (alerte ORT-5042)."
+     "texte": "Le défaut s'efface seul 30 s après une relecture en réception (alerte ORT-5042, si les alertes sur le téléphone sont réglées)."
     },
     {
      "texte": "Sinon : journal (menu 6.2), puis redémarrer la station (menu 1.2 puis menu 1.1)."
@@ -3075,7 +3080,7 @@
    "cause": "La station ne voit plus le port USB du poste : il est éteint, débranché, ou son câble est fatigué.",
    "faire": [
     {
-     "texte": "Allumer le poste, rebrancher le câble USB (de préférence directement sur l'ordinateur, sans concentrateur)."
+     "texte": "Allumer le poste, rebrancher le câble USB (de préférence directement sur l'ordinateur de la station, sans concentrateur)."
     },
     {
      "texte": "La station retrouve le poste toute seule en quelques secondes."
@@ -3568,7 +3573,7 @@
      "texte": "Horloge à l'heure (une horloge fausse fait échouer les connexions sécurisées) : diagnostic, menu 6.1."
     },
     {
-     "texte": "Sinon : télécharger le zip sur un autre ordinateur, le déposer sur le Bureau de la station, puis menu 7.3."
+     "texte": "Sinon : télécharger le zip sur un autre appareil (ton PC par exemple), le déposer sur le Bureau de l'ordinateur de la station, puis menu 7.3."
     }
    ],
    "securite": false,
@@ -4375,7 +4380,7 @@
      }
     },
     {
-     "texte": "Un redémarrage de l'ordinateur suffit souvent."
+     "texte": "Un redémarrage de l'ordinateur de la station suffit souvent."
     }
    ],
    "securite": false,
@@ -4424,13 +4429,13 @@
   "c-sdr-bride": {
    "type": "conclusion",
    "titre": "SDR bridé par la station",
-   "cause": "L'ordinateur est trop chargé : la station réduit le SDR pour protéger le reste (poste, son, émission).",
+   "cause": "L'ordinateur de la station est trop chargé : elle réduit le SDR pour protéger le reste (poste, son, émission).",
    "faire": [
     {
      "texte": "Réduire la largeur du SDR (rubrique SDR, ou menu 2.4)."
     },
     {
-     "texte": "Menu 1.3 : charge et température de l'ordinateur."
+     "texte": "Menu 1.3 : charge et température de l'ordinateur de la station."
     },
     {
      "texte": "Le SDR revient seul à la normale après quelques minutes au calme."

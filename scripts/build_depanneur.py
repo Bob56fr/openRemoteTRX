@@ -319,6 +319,7 @@ def to_json(tree: dict, lang: str = "fr") -> dict:
     profil = [{"id": g["id"], "titre": g["titre"], "multiple": bool(g.get("multiple")),
                "choix": [{"id": c["id"], "texte": c["texte"]} for c in g["choix"]]} for g in tree.get("profil", [])]
     return {"format": FORMAT, "langue": lang, "titre": tree["titre"], "intro": tree["intro"], "depart": tree["depart"],
+            **({"titre_suffixe": tree["titre_suffixe"]} if tree.get("titre_suffixe") else {}),
             "profil": profil,
             "codes": dict(tree.get("raccourcis", {})), "erreurs": f"{PAGES}erreurs/",
             "sortie": [{"titre": s["titre"], "texte": s["texte"], **({"si": s["si"]} if "si" in s else {})}
@@ -376,6 +377,7 @@ a.puce{color:var(--emission);border-color:var(--emission);text-decoration:none}
 .etape small{display:block;color:var(--doux)}
 noscript p{background:var(--carte);padding:1rem;border-radius:.5rem}
 [hidden]{display:none!important}
+h1 .suffixe{font-size:.55em;font-weight:600;margin-left:.08em;letter-spacing:.02em}
 #profil .carte,.bandeau{margin-top:1.2rem}
 #profil h2{border:0;margin:0 0 .3rem;padding:0;font-size:1.4rem}
 .aide{color:var(--doux)}
@@ -677,9 +679,10 @@ def render_page(data: dict) -> str:
            "<!-- Fabriqué par scripts/build_depanneur.py depuis docs/depanneur/arbre.fr.toml : ne pas modifier à la main. -->",
            f'<html lang="{data["langue"]}">', "<head>", '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
-           f"<title>{esc(data['titre'])}</title>",
+           f"<title>{esc(data['titre'] + data.get('titre_suffixe', ''))}</title>",
            f"<style>{base.CSS.strip()}{EXTRA_CSS.strip()}</style>", "</head>", "<body>", "<main>",
-           '<div class="haut-page"><div>', f"<h1>{esc(data['titre'])}</h1>", f"<p>{esc(data['intro'])}</p>", "</div>",
+           '<div class="haut-page"><div>', f"<h1>{esc(data['titre'])}" + (f'<small class="suffixe"><em>{esc(data["titre_suffixe"])}</em></small>'
+                                           if data.get("titre_suffixe") else "") + "</h1>", f"<p>{esc(data['intro'])}</p>", "</div>",
            '<form id="code-form"><input id="code" placeholder="J\'ai un code ORT-…" aria-label="Code ORT" autocomplete="off">'
            '<button type="submit">Aller</button></form></div>',
            '<noscript><p>Le dépanneur a besoin de JavaScript. Sinon : '
