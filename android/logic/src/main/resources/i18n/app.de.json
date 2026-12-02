@@ -629,7 +629,15 @@
   "wolviews.sending": "Senden…",
   "wolviews.sent": "Gesendet ✓",
   "launchers.connect": "Mit {name} verbinden",
-  "launchers.open": "openRemoteTRX öffnen",
   "launchers.troubleshooter": "Fehlersuche (bei einer Störung)",
-  "launchers.troubleshooter_short": "Fehlersuche"
+  "launchers.troubleshooter_short": "Fehlersuche",
+  "launchers.connect_station": "Mit der Station verbinden",
+  "launchers.webapp": "Web-App",
+  "launchers.console": "Web-Konsole",
+  "launchers.dashboard": "Dashboard",
+  "launchers.invite_title": "openRemoteTRX-Widget",
+  "launchers.invite_text": "Das Widget zum Startbildschirm hinzufügen? Mit einem Fingertipp: mit der Station verbinden, Web-App, Web-Konsole, Dashboard, Fehlersuche und Community-Links. Es zeigt nie den Zustand der Station und sendet nie.",
+  "launchers.invite_add": "Hinzufügen",
+  "launchers.invite_later": "Später",
+  "launchers.invite_never": "Nicht mehr fragen"
 }

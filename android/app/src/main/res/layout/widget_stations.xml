@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Copyright (C) 2026 RF-DIY.COM -->
-<!-- Widget simple du bureau (étape 476) : textes posés par StationsWidget (Launchers.kt), dans la langue de
-     l'application. Aucun état de la station, aucun bouton d'émission. -->
+<!-- Widget du bureau (étapes 476 et 477) : textes posés par StationsWidget (Launchers.kt), dans la langue de
+     l'application. Un bouton principal « Se connecter à la station » (sans nom de station), les pages de la station
+     (cachées sans station enregistrée), puis les liens. Fond opaque, boutons qui se partagent la hauteur. Aucun état
+     de la station, aucun bouton d'émission. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -15,54 +17,115 @@
         android:id="@+id/widget_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
         android:paddingBottom="6dp"
-        android:textColor="#DBE3EE"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/widget_connect"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/widget_button_main"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
-        android:minHeight="44dp"
-        android:paddingHorizontal="10dp"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
+        android:textColor="#9AA8BB"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <LinearLayout
+        android:id="@+id/widget_connect_button"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1.3"
+        android:background="@drawable/widget_button_main"
+        android:gravity="center"
+        android:minHeight="44dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="8dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_widget_connect" />
+
+        <TextView
+            android:id="@+id/widget_connect"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Pages de la station (App Web 8443, Console Web 8444, tableau de bord 8450) -->
+    <LinearLayout
+        android:id="@+id/widget_station_row"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
         android:layout_marginTop="6dp"
+        android:layout_weight="1"
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/widget_open"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_button"
-            android:gravity="center"
-            android:maxLines="1"
-            android:minHeight="40dp"
-            android:textColor="#DBE3EE"
-            android:textSize="14sp" />
+            android:id="@+id/widget_webapp"
+            style="@style/WidgetLink"
+            android:layout_marginEnd="6dp" />
 
         <TextView
-            android:id="@+id/widget_troubleshooter"
+            android:id="@+id/widget_console"
+            style="@style/WidgetLink"
+            android:layout_marginEnd="6dp" />
+
+        <TextView
+            android:id="@+id/widget_dashboard"
+            style="@style/WidgetLink" />
+    </LinearLayout>
+
+    <!-- Liens : dépanneur, site, communauté -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/widget_troubleshooter_button"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1.4"
             android:background="@drawable/widget_button"
             android:gravity="center"
-            android:maxLines="1"
             android:minHeight="40dp"
-            android:textColor="#DBE3EE"
-            android:textSize="14sp" />
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="4dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_widget_troubleshooter" />
+
+            <TextView
+                android:id="@+id/widget_troubleshooter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#DBE3EE"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_site"
+            style="@style/WidgetLink"
+            android:layout_marginEnd="6dp" />
+
+        <TextView
+            android:id="@+id/widget_discord"
+            style="@style/WidgetLink"
+            android:layout_marginEnd="6dp" />
+
+        <TextView
+            android:id="@+id/widget_github"
+            style="@style/WidgetLink" />
     </LinearLayout>
 </LinearLayout>

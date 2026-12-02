@@ -629,7 +629,15 @@
   "wolviews.sending": "Enviando…",
   "wolviews.sent": "Enviado ✓",
   "launchers.connect": "Conectar a {name}",
-  "launchers.open": "Abrir openRemoteTRX",
   "launchers.troubleshooter": "Asistente de averías (en caso de fallo)",
-  "launchers.troubleshooter_short": "Averías"
+  "launchers.troubleshooter_short": "Averías",
+  "launchers.connect_station": "Conectar a la estación",
+  "launchers.webapp": "App web",
+  "launchers.console": "Consola web",
+  "launchers.dashboard": "Panel",
+  "launchers.invite_title": "Widget de openRemoteTRX",
+  "launchers.invite_text": "¿Añadir el widget a la pantalla de inicio? De un toque: conectar a la estación, app web, consola web, panel, asistente de averías y enlaces de la comunidad. Nunca muestra el estado de la estación y nunca transmite.",
+  "launchers.invite_add": "Añadir",
+  "launchers.invite_later": "Más tarde",
+  "launchers.invite_never": "No volver a preguntar"
 }

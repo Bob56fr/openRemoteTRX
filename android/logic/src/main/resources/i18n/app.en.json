@@ -629,7 +629,15 @@
   "wolviews.sending": "Sending…",
   "wolviews.sent": "Sent ✓",
   "launchers.connect": "Connect to {name}",
-  "launchers.open": "Open openRemoteTRX",
   "launchers.troubleshooter": "Troubleshooter (when something fails)",
-  "launchers.troubleshooter_short": "Troubleshooter"
+  "launchers.troubleshooter_short": "Troubleshooter",
+  "launchers.connect_station": "Connect to the station",
+  "launchers.webapp": "Web app",
+  "launchers.console": "Web console",
+  "launchers.dashboard": "Dashboard",
+  "launchers.invite_title": "openRemoteTRX widget",
+  "launchers.invite_text": "Add the widget to the home screen? One tap to connect to the station, open the web app, the web console, the dashboard, the troubleshooter and the community links. It never shows the station state and never transmits.",
+  "launchers.invite_add": "Add",
+  "launchers.invite_later": "Later",
+  "launchers.invite_never": "Don't ask again"
 }

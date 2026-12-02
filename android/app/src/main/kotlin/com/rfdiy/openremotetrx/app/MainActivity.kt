@@ -86,6 +86,11 @@ class MainActivity : ComponentActivity() {
         val store = AccountStore(this)
         handleLaunch(intent)
         Launchers.refresh(this)
+        // Invitation à poser le widget (étape 477) : une fois par version (premier lancement, mise à jour), seulement si
+        // aucun widget n'est posé et que le lanceur sait le poser ; « Ne plus demander » est définitif.
+        val ui = getSharedPreferences("ui", MODE_PRIVATE)
+        inviteWidget = !ui.getBoolean(WIDGET_NEVER, false) && ui.getInt(WIDGET_ASKED, 0) < BuildConfig.VERSION_CODE &&
+            Launchers.canPinWidget(this) && !Launchers.widgetPlaced(this)
         setContent {
             MaterialTheme(
                 colorScheme = Page.scheme,                         // couleurs de la page web (thème par défaut)
@@ -139,6 +144,43 @@ class MainActivity : ComponentActivity() {
                 autoConnect = id
             }
         }
+    }
+
+    private var inviteWidget by mutableStateOf(false)
+
+    /** Invitation à poser le widget : « Plus tard » = redemandé à la prochaine version, « Ne plus demander » = jamais. */
+    @Composable
+    private fun WidgetInvite() {
+        fun close(never: Boolean) {
+            getSharedPreferences("ui", MODE_PRIVATE).edit().putInt(WIDGET_ASKED, BuildConfig.VERSION_CODE)
+                .apply { if (never) putBoolean(WIDGET_NEVER, true) }.apply()
+            inviteWidget = false
+        }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { close(false) },
+            title = { androidx.compose.material3.Text(com.rfdiy.openremotetrx.logic.Tr.t("launchers.invite_title")) },
+            text = { androidx.compose.material3.Text(com.rfdiy.openremotetrx.logic.Tr.t("launchers.invite_text")) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { close(false); Launchers.pinWidget(this) }) {
+                    androidx.compose.material3.Text(com.rfdiy.openremotetrx.logic.Tr.t("launchers.invite_add"))
+                }
+            },
+            dismissButton = {
+                androidx.compose.foundation.layout.Row {
+                    androidx.compose.material3.TextButton(onClick = { close(true) }) {
+                        androidx.compose.material3.Text(com.rfdiy.openremotetrx.logic.Tr.t("launchers.invite_never"))
+                    }
+                    androidx.compose.material3.TextButton(onClick = { close(false) }) {
+                        androidx.compose.material3.Text(com.rfdiy.openremotetrx.logic.Tr.t("launchers.invite_later"))
+                    }
+                }
+            },
+        )
+    }
+
+    private companion object {
+        const val WIDGET_ASKED = "widget_invite_code"
+        const val WIDGET_NEVER = "widget_invite_never"
     }
 
     private var launchKey by mutableIntStateOf(0)
@@ -199,6 +241,7 @@ class MainActivity : ComponentActivity() {
             key(launchKey) {
                 StationScreen(store, ui, modifier, typedPassword, { typedPassword = it }, connectTo)
             }
+            if (inviteWidget) WidgetInvite()                      // seulement sur l'écran de connexion, jamais en liaison
         } else {
             RigScreen(ui, modifier, onDisconnect = { RigHub.disconnect(this) })
         }

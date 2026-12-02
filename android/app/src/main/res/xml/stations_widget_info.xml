@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Copyright (C) 2026 RF-DIY.COM -->
-<!-- Widget simple (étape 476) : aucune mise à jour périodique (updatePeriodMillis = 0, aucune batterie consommée) ;
-     remis à jour par l'application quand elle s'ouvre ou se ferme. -->
+<!-- Widget simple (étapes 476 et 477) : aucune mise à jour périodique (updatePeriodMillis = 0, aucune batterie
+     consommée) ; remis à jour par l'application quand elle s'ouvre ou se ferme. 4 × 3 cases : trois rangées de
+     boutons. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_stations"
     android:previewLayout="@layout/widget_stations"
-    android:minWidth="180dp"
-    android:minHeight="110dp"
-    android:targetCellWidth="3"
-    android:targetCellHeight="2"
+    android:minWidth="250dp"
+    android:minHeight="170dp"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="140dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" />
