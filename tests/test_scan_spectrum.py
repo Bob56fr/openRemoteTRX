@@ -603,7 +603,7 @@ def test_real_20m_zooms_are_recognised_and_put_on_the_right_khz():
     path = Path(__file__).parent / "data" / "scan_zooms_20m.jsonl"
     for line in path.read_text(encoding="utf-8").splitlines():
         r = json.loads(line)
-        kind = detect.classify(r["sweeps"], r["span_hz"], False, r["offset_hz"])
+        kind = detect.classify(r["sweeps"], r["span_hz"], r.get("channels", False), r["offset_hz"])
         if r["qso_hz"] is None:
             assert kind not in ("USB", "LSB", "AM", "FM"), r["hz"]
             continue

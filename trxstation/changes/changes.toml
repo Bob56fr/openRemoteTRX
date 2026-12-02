@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-02"
+version = "0.348.0"
+type = "correctif"
+postes = ["*"]
+fr = "Scan guidé : une porteuse pure (un « tune ») décalée du canal n'est plus présentée comme une station BLU."
+en = "Guided scan: a pure carrier (a \"tune\") offset from the channel is no longer presented as an SSB station."
+de = "Geführter Suchlauf: ein reiner Träger (ein „Tune“) neben dem Kanal wird nicht mehr als SSB-Station angeboten."
+es = "Exploración guiada: una portadora pura (un «tune») desplazada del canal ya no se presenta como una estación de BLU."
+
+[[change]]
+date = "2026-12-02"
 version = "0.347.0"
 type = "nouveaute"
 postes = ["*"]

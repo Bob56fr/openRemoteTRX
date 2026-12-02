@@ -156,6 +156,9 @@ NARROW_MAX_HZ = 500
 QRM_MIN_WIDTH_HZ = 11_500        # presque toute la zone d'analyse occupée : QRM large bande (essai du 2026-12-02)
 ANALYSIS_HZ = 6_000              # zone d'analyse : ± 6 kHz autour du cadran (sur une bande chargée, les QSO voisins
                                  # du zoom de ± 10 kHz faisaient conclure « QRM » : essai du 2026-12-02 sur 20 m)
+DOMINANT_HZ = 3_000              # signal bien plus fort (DOMINANT_RATIO) à ± 3 kHz hors du signal analysé : écarté
+DOMINANT_RATIO = 5.0
+CARRIER_OCCUPANCY = 0.8         # présente dans 80 % des balayages : porteuse, jamais une voix
 SEED_HZ = 2_000                  # signal analysé : le plus fort à ± 2 kHz du cadran
 GAP_HZ = 400                     # trou toléré dans une même voix
 SSB_MAX_HZ = 3_800
@@ -287,6 +290,10 @@ def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False, offs
     busy = _cluster(mean, occ, span_hz, offset)
     if not busy or max(mean[i] for i in busy) < margin / 2:
         return None                                         # trace de bruit, pas un signal
+    near = _band(n, span_hz, -DOMINANT_HZ, DOMINANT_HZ, offset)
+    others = [mean[i] for i in near if not min(busy) <= i <= max(busy) and occ[i] >= CARRIER_OCCUPANCY]
+    if others and max(others) >= DOMINANT_RATIO * max(mean[i] for i in busy):
+        return "narrow"     # porteuse bien plus forte à côté : c'est elle que le waterfall a vue (« tune » de 27,425 MHz)
     width = (max(busy) - min(busy) + 1) * per
     carrier = max((mean[i] for i in _band(n, span_hz, -CARRIER_HZ, CARRIER_HZ, offset)), default=0.0)
     near = [mean[i] for i in list(_band(n, span_hz, -700, -300, offset)) + list(_band(n, span_hz, 300, 700, offset))]

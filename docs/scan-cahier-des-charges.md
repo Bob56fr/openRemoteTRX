@@ -386,3 +386,9 @@ plage parente (fonction `scan_zone`) ; l'application propose « Toute la plage �
 la fenêtre de lancement quand le poste est dans la plage CB ; `scan_start` `zone` restreint la plage (mémoires, pas,
 scan guidé : une seule fenêtre d'acquisition de 400 kHz). Aucune fréquence en dur dans l'application.
 
+Essai de la zone DX (2026-12-02, station 0.347.0) : « ça marche plutôt bien » ; QSO 27,585, 490, 540, 455 présentés en
+USB ; 27,425 présenté alors que c'était une porteuse pure (un « tune ») à +2,5 kHz du canal, hors de la zone de
+recherche du signal (± 2 kHz) : un reste de bruit près du centre était pris pour une voix faible. Correctif (étape 463,
+station 0.348.0) : porteuse (présente dans 80 % des balayages) au moins 5 fois plus forte que le signal analysé, à
+± 3 kHz et hors de lui = « narrow », jamais présentée ; sur les 308 zooms relevés, seule cette porteuse change de verdict.
+
