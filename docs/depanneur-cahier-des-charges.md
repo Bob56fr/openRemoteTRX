@@ -346,6 +346,27 @@ indices : constat `wifi_powersave` présent, ou interface Wi-Fi active dans `res
 
 Chaque conclusion se termine par la sortie commune (§ 4.1).
 
+## 8 bis. Branches « Son » et « Émission refusée ou coupée » (D0, 2026-12-02)
+
+Écrites dans la maquette (§ 11), qui fait foi pour leurs textes jusqu'au D1 ; une page d'accueil `accueil` propose les
+trois portes. Les réponses reprennent mot pour mot les refus et coupures des clients (`refus.*`, `coupure.*` de
+`trxstation/i18n/client.fr.json`).
+
+**Son** (`son-quoi`) : rien du tout ➜ Muet / volume ➜ appareil ➜ sortie choisie de la page ➜ « Carte son du poste
+absente » (ORT-3012) ➜ ligne « Niveau reçu » du menu 1.3 ➜ poste lui-même (squelch fermé, poste qui ne reçoit rien,
+sortie USB du poste) ; souffle sans station ➜ poste ; trop faible / fort ➜ menu 2.9 ; haché ➜ branche Connexion
+(Wi-Fi) ou charge / ports USB (1.3, 2.4) ; voyant FDV ➜ mode FreeDV ; visiteur ➜ silence voulu ; son du SDR ➜ veille
+du SDR, rechargement, coupure pendant l'émission. 14 conclusions `c-son-*`.
+
+**Émission** (`tx-quoi`) : message de refus (bandes 3.2 ; poste utilisé sur place 3.4 ; mode données ou micro du
+poste ouvert ORT-5119 / ORT-5040, menu 2.11 ; réglage illisible ; poste ou carte son absents ; défaut verrouillé
+ORT-5020 / 5042 ; attendre ; poste trop chaud 3.1 ; scan ; autre = champ du code) ; coupure (TOT 3.3 et TOT du poste ;
+poste touché pendant l'émission ; signal de vie perdu = réseau ; liaison ou carte son perdues ; mise en sécurité) ;
+pas de puissance ou pas entendu (PTT 2.5 / 2.2, puissance 3.3, volume Windows de la carte du poste, niveau USB,
+micro) ; bouton absent ou grisé (visiteur, mode conduite, aucune bande, poste éteint). 18 conclusions `c-tx-*`.
+
+Une conclusion peut proposer des « voir aussi » (champ `voir_aussi` du § 5) vers une autre branche.
+
 ## 9. Lots
 
 | Lot | Contenu |
@@ -367,5 +388,5 @@ Chaque conclusion se termine par la sortie commune (§ 4.1).
 
 ## 11. Maquette
 
-Maquette cliquable de la branche Connexion (artefact privé, textes du § 8) : https://claude.ai/artifact/1pZQ1MzQBRiE9Zy2p13UDu
+Maquette cliquable des branches Connexion, Son et Émission (artefact privé, textes des § 8 et 8 bis) : https://claude.ai/artifact/1pZQ1MzQBRiE9Zy2p13UDu
 Elle sert à essayer le parcours et à corriger les questions avant le D1 ; ce n'est pas le code du D1.
