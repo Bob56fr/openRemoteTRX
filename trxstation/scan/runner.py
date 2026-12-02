@@ -51,6 +51,7 @@ REF_TARGET, REF_LOW, REF_HIGH = 30, 18, 45      # plancher du bruit visé dans l
 REF_STEP_DB_PER_UNIT = 0.5                       # approximation de l'échelle : réglage par petites touches, relu
 REF_TRIES = 4
 SIGNAL_MODES = ("AM", "FM", "LSB", "USB")
+SCAN_SPEED = "fast"                              # vitesse du waterfall pendant le scan (plus de balayages à analyser)
 # Cycle du scan guidé (décisions de l'utilisateur du 2026-12-02, lot SC3e) : acquisition large, raies, zoom et
 # présentation de chaque station son ouvert, puis nouvelle acquisition
 DEFAULT_ACQUIRE_S, MIN_ACQUIRE_S, MAX_ACQUIRE_S = 20, 10, 60
@@ -137,6 +138,8 @@ class ScanRunner:
                 out[key] = data[key]
         if isinstance(data.get("scope_ref"), (int, float)) and not isinstance(data.get("scope_ref"), bool):
             out["scope_ref"] = float(data["scope_ref"])
+        if data.get("scope_speed") in ("fast", "mid", "slow"):
+            out["scope_speed"] = data["scope_speed"]
         return out or None
 
     def _save(self) -> None:
@@ -348,6 +351,26 @@ class ScanRunner:
             ref = new
             self._publish(scope_ref=ref)
 
+    async def _set_edges(self, low: int, high: int) -> None:
+        """Bornes du mode fixe : le poste refuse une borne basse au-dessus de la borne haute en place (essai du
+        2026-12-02, RPRT -9 en passant à la fenêtre 2/2 de la CB) : la haute d'abord quand on monte."""
+        current_high = await self._read_int("SPECTRUM_EDGE_HIGH")
+        if current_high is not None and low >= current_high:
+            await self.ctrl.set_scope_level("SPECTRUM_EDGE_HIGH", high)
+            await self.ctrl.set_scope_level("SPECTRUM_EDGE_LOW", low)
+        else:
+            await self.ctrl.set_scope_level("SPECTRUM_EDGE_LOW", low)
+            await self.ctrl.set_scope_level("SPECTRUM_EDGE_HIGH", high)
+
+    async def _set_speed(self, name: str) -> None:
+        """Vitesse du waterfall par le port B (relue par son nom) ; jamais d'exception."""
+        if self.spectrum is None or not hasattr(self.spectrum, "set_setting"):
+            return
+        try:
+            await self.spectrum.set_setting("speed", name)
+        except Exception:                                  # noqa: BLE001
+            pass
+
     async def _read_int(self, name: str) -> int | None:
         try:
             return int(round(float(await self.ctrl.link.client.get_level(name))))
@@ -385,6 +408,9 @@ class ScanRunner:
                 origin.update(scope)
                 if ref is not None:
                     origin["scope_ref"] = ref
+                speed = (self.spectrum.snapshot().get("settings") or {}).get("speed") if self.spectrum else None
+                if isinstance(speed, str) and speed != SCAN_SPEED:
+                    origin["scope_speed"] = speed
         self.origin = origin or None
         try:
             self._save()
@@ -406,14 +432,15 @@ class ScanRunner:
         if scope is None:
             return settle, False
         try:
-            await self.ctrl.set_scope_level("SPECTRUM_EDGE_LOW", window.low_hz)
-            await self.ctrl.set_scope_level("SPECTRUM_EDGE_HIGH", window.high_hz)
+            await self._set_edges(window.low_hz, window.high_hz)
             await self.ctrl.set_scope_level("SPECTRUM_MODE", SCOPE_FIXED)
             ok = (await self._read_int("SPECTRUM_MODE") == SCOPE_FIXED
                   and await self._read_int("SPECTRUM_EDGE_LOW") == window.low_hz
                   and await self._read_int("SPECTRUM_EDGE_HIGH") == window.high_hz)
         except Exception:                                  # noqa: BLE001 : poste qui refuse ces bornes
             ok = False
+        if ok and "scope_speed" in origin:
+            await self._set_speed(SCAN_SPEED)              # plus de balayages pour reconnaître les raies
         if not ok:
             emit_event(codes.ORT_5603, logger=log, ecarts="spectre du poste pas réglé en mode fixe sur la plage : "
                                                           "scan avec un pas")
@@ -456,8 +483,7 @@ class ScanRunner:
                 return "again"
             window = detectmod.SweepWindow(low, high, maxlen=ACQUIRE_SWEEPS)
             self._window = window
-            await self.ctrl.set_scope_level("SPECTRUM_EDGE_LOW", low)
-            await self.ctrl.set_scope_level("SPECTRUM_EDGE_HIGH", high)
+            await self._set_edges(low, high)
             await self.ctrl.set_scope_level("SPECTRUM_MODE", SCOPE_FIXED)
             if not getattr(self, "_ref_tuned", False):
                 self._ref_tuned = True
@@ -513,8 +539,8 @@ class ScanRunner:
             kind = zoom.classify(guide.get("channels", False))
             if len(zoom.sweeps) < detectmod.ZOOM_MIN_SWEEPS:
                 return None                                 # trop peu vu : station suivante
-            if kind == "narrow" or (kind is None and not zoom.present(start)):
-                return None                                 # CW, numérique étroit, ou station déjà partie
+            if kind not in SIGNAL_MODES:
+                return None                                 # CW, porteuse, numérique, QRM, ambigu : jamais présentée
             target = kind if kind in SIGNAL_MODES else (guide.get("usual") or state["mode"])
             if target != state["mode"]:
                 await self.ctrl.set_mode(target, 0)
@@ -649,17 +675,18 @@ class ScanRunner:
                 diffs.append(f"CAG non remis ({exc})")
         if "scope_mode" in left:
             try:                                            # bornes d'abord (gardées par le poste), puis le mode
-                await self.ctrl.set_scope_level("SPECTRUM_EDGE_LOW", left["edge_low"])
-                await self.ctrl.set_scope_level("SPECTRUM_EDGE_HIGH", left["edge_high"])
+                await self._set_edges(left["edge_low"], left["edge_high"])
                 if left.get("scope_span"):
                     await self.ctrl.set_scope_level("SPECTRUM_SPAN", left["scope_span"])
                 if left.get("scope_ref") is not None:
                     await self.ctrl.set_scope_level("SPECTRUM_REF", left["scope_ref"])
+                if left.get("scope_speed"):
+                    await self._set_speed(left["scope_speed"])
                 await self.ctrl.set_scope_level("SPECTRUM_MODE", left["scope_mode"])
                 if (await self._read_int("SPECTRUM_MODE") == left["scope_mode"]
                         and await self._read_int("SPECTRUM_EDGE_LOW") == left["edge_low"]
                         and await self._read_int("SPECTRUM_EDGE_HIGH") == left["edge_high"]):
-                    for key in ("scope_mode", "edge_low", "edge_high", "scope_span", "scope_ref"):
+                    for key in ("scope_mode", "edge_low", "edge_high", "scope_span", "scope_ref", "scope_speed"):
                         left.pop(key, None)
             except Exception as exc:                        # noqa: BLE001
                 diffs.append(f"spectre non remis ({exc})")

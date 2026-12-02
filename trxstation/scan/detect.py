@@ -152,6 +152,8 @@ CARRIER_HZ = 150                 # porteuse AM : raie dans ± 150 Hz du centre
 VOICE_LOW_HZ, VOICE_HIGH_HZ = 300, 3_000
 FM_MIN_WIDTH_HZ = 5_000
 NARROW_MAX_HZ = 500
+QRM_MIN_WIDTH_HZ = 14_000        # plus large dans le zoom : QRM large bande, jamais une station (essai du 2026-12-02)
+STEADY_CV = 0.2                  # énergie d'une bande latérale presque constante d'un balayage à l'autre : numérique
 SIDE_RATIO = 3.0                 # BLU : un côté au moins 3 fois plus chargé que l'autre
 CARRIER_MARGIN = 10              # porteuse AM : au-dessus des bandes latérales (unités du poste)
 
@@ -215,14 +217,23 @@ def _band(n: int, span_hz: int, low: float, high: float, offset: float = 0.0) ->
     return range(max(0, round(c + (offset + low) / per)), min(n, round(c + (offset + high) / per) + 1))
 
 
+def _steady(sweeps: list[list[int]], idx: range, floor: float) -> bool:
+    """Énergie de la bande `idx` presque constante d'un balayage à l'autre (mode numérique) ; une voix fluctue."""
+    energy = [sum(max(0.0, s[i] - floor) for i in idx) for s in sweeps]
+    mean = statistics.fmean(energy)
+    return mean > 0 and statistics.pstdev(energy) / mean < STEADY_CV
+
+
 def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False, offset: float = 0.0) -> str | None:
-    """« AM », « FM », « LSB », « USB », « narrow » (CW, numérique étroit, porteuse seule en bande amateur) ou None."""
+    """« AM », « FM », « LSB », « USB » ; écartés : « narrow » (CW, numérique étroit, PORTEUSE SEULE), « digital »
+    (bande latérale à énergie constante), « qrm » (plus large que QRM_MIN_WIDTH_HZ) ; None = forme ambiguë (écartée
+    aussi par le scan : essai du 2026-12-02, beaucoup d'arrêts sur du QRM, des porteuses et du numérique)."""
     if len(sweeps) < ZOOM_MIN_SWEEPS:
         return None
     prof = _profile(sweeps)
     if prof is None:
         return None
-    mean, occ, _, margin = prof
+    mean, occ, floor, margin = prof
     n = len(mean)
     per = span_hz / (n - 1)
     busy = [i for i in range(n) if occ[i] >= OCCUPANCY]
@@ -239,18 +250,22 @@ def classify(sweeps: list[list[int]], span_hz: int, channels: bool = False, offs
     side_level = max((mean[i] for i in _band(n, span_hz, -VOICE_HIGH_HZ, -VOICE_LOW_HZ, offset)), default=0.0)
     side_level = max(side_level, max((mean[i] for i in _band(n, span_hz, VOICE_LOW_HZ, VOICE_HIGH_HZ, offset)), default=0.0))
     if width <= NARROW_MAX_HZ:
-        return "AM" if channels and carrier_steady else "narrow"      # porteuse seule : AM en CB, CW ailleurs
+        return "narrow"                                     # porteuse seule, CW : jamais présentée
+    if width >= QRM_MIN_WIDTH_HZ:
+        return "qrm"
     if width >= FM_MIN_WIDTH_HZ and not carrier_steady:
         levels = [mean[i] for i in busy]
         if statistics.pstdev(levels) <= 0.35 * max(1.0, statistics.fmean(levels)):
             return "FM"
+    low_band = _band(n, span_hz, -VOICE_HIGH_HZ, -VOICE_LOW_HZ, offset)
+    high_band = _band(n, span_hz, VOICE_LOW_HZ, VOICE_HIGH_HZ, offset)
     if carrier_steady and carrier >= side_level + CARRIER_MARGIN and below > 0 and above > 0:
         if max(below, above) / max(1e-9, min(below, above)) < SIDE_RATIO:
-            return "AM"
+            return "digital" if _steady(sweeps, high_band, floor) and _steady(sweeps, low_band, floor) else "AM"
     if below >= SIDE_RATIO * max(above, 1e-9) and below > margin:
-        return "LSB"
+        return "digital" if _steady(sweeps, low_band, floor) else "LSB"
     if above >= SIDE_RATIO * max(below, 1e-9) and above > margin:
-        return "USB"
+        return "digital" if _steady(sweeps, high_band, floor) else "USB"
     return None
 
 

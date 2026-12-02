@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-02",
+   "version": "0.340.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Scan guidé : porteuses, numérique, QRM large et formes ambiguës ne sont plus présentés ; waterfall en vitesse FAST pendant le scan (remise à l'arrêt) ; fenêtre suivante de la CB sans erreur du poste.",
+   "en": "Guided scan: carriers, digital, wide QRM and ambiguous shapes are no longer presented; waterfall on FAST during the scan (set back when stopping); next CB window without a rig error.",
+   "de": "Geführter Suchlauf: Träger, Digitalbetrieb, breites QRM und unklare Formen werden nicht mehr vorgestellt; Wasserfall während des Suchlaufs auf FAST (beim Beenden zurückgestellt); nächstes CB-Fenster ohne Gerätefehler.",
+   "es": "Exploración guiada: portadoras, digital, QRM ancho y formas ambiguas ya no se presentan; cascada en FAST durante la exploración (restablecida al detener); siguiente ventana de la CB sin error del equipo."
+  },
+  {
+   "date": "2026-12-02",
    "version": "0.339.0",
    "type": "nouveaute",
    "postes": [

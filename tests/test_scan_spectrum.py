@@ -104,9 +104,16 @@ class FakeSweep:
 class FakeSpectrum:
     def __init__(self, ref0: float = 0.0):
         self.listeners, self.state, self.ref0 = [], "ok", ref0
+        self.speed, self.speeds = "mid", []
 
     def snapshot(self):
-        return {"state": self.state}
+        return {"state": self.state, "settings": {"speed": self.speed}}
+
+    async def set_setting(self, name, value):
+        assert name == "speed"
+        self.speed = value
+        self.speeds.append(value)
+        return True, ""
 
     def add_listener(self, cb):
         self.listeners.append(cb)
@@ -396,3 +403,69 @@ def test_cb_is_acquired_in_two_windows_of_at_most_500_khz():
     assert len(windows) == 2 and windows[0][0] == rng.low_hz and windows[-1][1] == rng.high_hz
     assert all(b - a <= plan.MAX_WINDOW_HZ for a, b in windows)
     assert len(plan.sub_windows(plan.scan_range(7_100_000, plan.spec_for(3094)))) == 1
+
+
+def test_carriers_steady_digital_and_wide_qrm_are_never_presented():
+    r = random.Random(4)
+
+    def custom(fill_fn, n=20):
+        out = []
+        for _ in range(n):
+            pts = [20 + r.randint(-3, 3) for _ in range(ZN)]
+            fill_fn(pts)
+            out.append(pts)
+        return out
+
+    def carrier(pts):
+        pts[zidx(0)] = 95                                              # porteuse seule, même en CB
+    def digital(pts):
+        for i in range(zidx(500), zidx(2500) + 1):                     # bande latérale à énergie constante
+            pts[i] = 60 + r.randint(-1, 1)
+    def qrm(pts):
+        for i in range(zidx(-9500), zidx(9500) + 1):                   # bruit large bande
+            pts[i] = 45 + r.randint(-8, 8)
+    assert detect.classify(custom(carrier), ZSPAN, channels=True) == "narrow"
+    assert detect.classify(custom(digital), ZSPAN, channels=True) == "digital"
+    assert detect.classify(custom(qrm), ZSPAN, channels=True) == "qrm"
+    assert detect.classify(zoom_sweeps("USB"), ZSPAN, channels=True) == "USB"      # une voix reste une voix
+
+
+def test_moving_up_to_the_next_window_sets_the_high_edge_first(tmp_path):
+    async def scenario(fake):
+        prepare(fake)
+        fake.freq = 27_400_000
+        fake.levels.update({"SPECTRUM_EDGE_LOW": 27_150_000, "SPECTRUM_EDGE_HIGH": 27_560_000})
+        async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
+            runner, _ = make(ctrl, tmp_path, FakeSpectrum())
+            order = []
+            real = ctrl.set_scope_level
+
+            async def watch(name, value):
+                if name.startswith("SPECTRUM_EDGE"):
+                    order.append(name)
+                    low, high = fake.levels["SPECTRUM_EDGE_LOW"], fake.levels["SPECTRUM_EDGE_HIGH"]
+                    if name.endswith("LOW") and value >= high or name.endswith("HIGH") and value <= low:
+                        raise AssertionError(f"borne refusée par le poste : {name} {value}")
+                await real(name, value)
+            ctrl.set_scope_level = watch
+            await runner._set_edges(27_560_000, 27_970_000)                  # fenêtre 2/2 de la CB
+            assert order == ["SPECTRUM_EDGE_HIGH", "SPECTRUM_EDGE_LOW"]
+            order.clear()
+            await runner._set_edges(27_150_000, 27_560_000)                  # retour vers le bas
+            assert order == ["SPECTRUM_EDGE_LOW", "SPECTRUM_EDGE_HIGH"]
+    run(scenario)
+
+
+def test_waterfall_speed_is_fast_during_the_scan_then_restored(tmp_path):
+    async def scenario(fake):
+        prepare(fake)
+        async with station(fake, limits=fast_limits()) as (ctrl, link, gate):
+            spectrum = FakeSpectrum()
+            runner, messages = make(ctrl, tmp_path, spectrum)
+            feeder = asyncio.create_task(spectrum.feed(fake))
+            await runner.start("phone", {"source": "range", "spectrum": True, **FAST})
+            await until(lambda: spectrum.speed == "fast", 5)
+            await runner.stop("user")
+            feeder.cancel()
+            assert spectrum.speeds == ["fast", "mid"] and spectrum.speed == "mid"
+    run(scenario)

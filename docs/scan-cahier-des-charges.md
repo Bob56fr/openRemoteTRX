@@ -315,3 +315,15 @@ mode fixe.
 4. Liste épuisée : nouvelle acquisition large, en boucle. « Rester sur la première station » (resume = stop) : arrêt
    sur la première station validée.
 
+## 20. Essai du cycle en 11 m (2026-12-02) et correctif SC3f (étape 455, station 0.340.0)
+
+Constats de l'utilisateur : « beaucoup d'arrêts avec audio ouvert sur du QRM, des porteuses ou du numérique, un seul
+arrêt sur une station humaine » ; journal : arrêt en erreur en passant à la fenêtre 2/2 (borne basse 27 560 kHz
+envoyée avant la haute, refusée par le poste, RPRT -9). Demande : vitesse du waterfall sur FAST pour l'analyse.
+Correctifs : bornes envoyées dans l'ordre du déplacement (`_set_edges`) ; vitesse FAST pendant le scan par le port B,
+d'origine remise à l'arrêt ; tri : PORTEUSE SEULE toujours écartée (plus de « AM » en CB), bande latérale à énergie
+CONSTANTE d'un balayage à l'autre = numérique écarté (une voix fluctue), plus de 14 kHz dans le zoom = QRM écarté,
+forme AMBIGUË écartée (changement de la décision du 2026-12-02 « mode courant gardé », vu les arrêts sur du bruit).
+Limite assumée : la forme seule ne prouve pas une voix humaine ; c'est le rôle du squelch vocal (SC2) : écoute du son
+démodulé, son coupé pour l'opérateur, ouvert seulement sur une voix confirmée.
+
