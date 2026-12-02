@@ -39,6 +39,40 @@ depart = "accueil"
 "ORT-6002" = "c-sdr-service"
 "ORT-6006" = "c-sdr-bride"
 
+# « Ta station » : questions préliminaires, posées à chaque visite (décision du 2026-12-02 : 6 groupes, 4 marques).
+# Un choix laissé gris = inconnu : rien n'est déduit, rien n'est caché. Utilisées par les indices `source = "profil"`
+# des questions et par les conditions `si = { groupe = [valeurs] }` des réponses et des étapes.
+[[profil]]
+id = "os"
+titre = "Ordinateur de la station"
+choix = [{ id = "win", texte = "Windows" }, { id = "deb", texte = "Debian" }, { id = "pi", texte = "Raspberry Pi" }]
+[[profil]]
+id = "net"
+titre = "Relié à la box"
+choix = [{ id = "lan", texte = "Câble réseau" }, { id = "wifi", texte = "Wi-Fi" }]
+[[profil]]
+id = "cli"
+titre = "Ce que tu utilises"
+multiple = true
+choix = [
+  { id = "web", texte = "Application Web (port 8443)" },
+  { id = "and", texte = "Application Android" },
+  { id = "con", texte = "Console Web (port 8444)" },
+  { id = "loc", texte = "Console sur l'ordinateur de la station" },
+]
+[[profil]]
+id = "ou"
+titre = "D'où tu te connectes"
+choix = [{ id = "home", texte = "À la maison" }, { id = "vpn", texte = "Dehors, par VPN" }, { id = "open", texte = "Dehors, sans VPN" }]
+[[profil]]
+id = "rig"
+titre = "Ton poste"
+choix = [{ id = "icom", texte = "Icom" }, { id = "yaesu", texte = "Yaesu" }, { id = "kenwood", texte = "Kenwood" }, { id = "other", texte = "Autre" }]
+[[profil]]
+id = "acc"
+titre = "Ton compte"
+choix = [{ id = "op", texte = "Opérateur" }, { id = "vis", texte = "Visiteur (écoute seule)" }]
+
 # Sortie commune « Ça ne marche toujours pas ? », dans l'ordre.
 [[sortie]]
 titre = "Diagnostic complet"
@@ -60,24 +94,60 @@ titre = "Que se passe-t-il ?"
 reponses = [
   { texte = "Je n'arrive pas à me connecter", vers = "cx-quoi" },
   { texte = "Je suis connecté, mais je n'entends rien", vers = "son-quoi" },
-  { texte = "L'émission est refusée ou coupée", vers = "tx-quoi" },
-  { texte = "Le poste ne répond pas", vers = "pm-quoi" },
-  { texte = "L'installation ou la mise à jour échoue", vers = "in-quoi" },
-  { texte = "Le spectre, le waterfall ou le SDR ne s'affiche pas", vers = "sp-quoi" },
+  { texte = "L'émission est refusée ou coupée", vers = "tx-quoi", si = { acc = ["op"] } },
+  { texte = "Le poste ne répond pas", vers = "pm-quoi", si = { acc = ["op"] } },
+  { texte = "L'installation ou la mise à jour échoue", vers = "in-quoi", si = { acc = ["op"] } },
+  { texte = "Le spectre, le waterfall ou le SDR ne s'affiche pas", vers = "sp-quoi", si = { acc = ["op"] } },
 ]
 
 # ============================================================================ connexion : questions
 [noeud.cx-quoi]
 type = "question"
-titre = "Que se passe-t-il quand tu te connectes ?"
-ou = "Page web, application Android ou console web : le message affiché compte."
+titre = "Avec quoi n'arrives-tu pas à te connecter ?"
 reponses = [
-  { texte = "« La station est injoignable » / la page ne s'ouvre pas", vers = "cx-ou" },
-  { texte = "Avertissement du navigateur, ou « TLS : … » dans l'application", vers = "k-installe" },
-  { texte = "« Identifiant ou mot de passe refusé »", vers = "m-quoi" },
-  { texte = "Page « Station mise en sécurité » ou « Console Web désactivée »", vers = "s-quelle" },
+  { texte = "L'Application Web (port 8443)", vers = "cx-web", si = { cli = ["web"] } },
+  { texte = "L'application Android", vers = "cx-android", si = { cli = ["and"] } },
+  { texte = "La Console Web (port 8444)", vers = "cx-console", si = { cli = ["con"] } },
+  { texte = "La console sur l'ordinateur de la station ne s'ouvre pas", vers = "c-console-locale", si = { cli = ["loc"] } },
+]
+indices = [{ source = "profil", groupe = "cli", valeurs = { web = "cx-web", and = "cx-android", con = "cx-console", loc = "c-console-locale" } }]
+
+[noeud.cx-web]
+type = "question"
+titre = "Que se passe-t-il quand tu ouvres l'Application Web ?"
+ou = "Navigateur, adresse https://…:8443 de ta station."
+reponses = [
+  { texte = "La page ne s'ouvre pas, ou « La station est injoignable »", vers = "cx-ou" },
+  { texte = "Avertissement de sécurité du navigateur (« connexion non privée »)", vers = "k-installe" },
+  { texte = "« Identifiant ou mot de passe refusé »", vers = "m-essais" },
+  { texte = "Une page « Station mise en sécurité »", vers = "c-secu" },
   { texte = "Ça se connecte, puis ça coupe souvent", vers = "w-wifi" },
-  { texte = "Je suis visiteur : écoute refusée", vers = "c-visiteur" },
+  { texte = "Je suis visiteur : écoute refusée", vers = "c-visiteur", si = { acc = ["vis"] } },
+]
+
+[noeud.cx-android]
+type = "question"
+titre = "Que se passe-t-il quand tu te connectes avec l'application Android ?"
+ou = "Écran de connexion de l'application : message sous « Connecter »."
+reponses = [
+  { texte = "« La station est injoignable »", vers = "cx-ou" },
+  { texte = "« TLS : … » ou certificat refusé", vers = "k-change" },
+  { texte = "« Identifiant ou mot de passe refusé »", vers = "m-essais" },
+  { texte = "« Station mise en sécurité »", vers = "c-secu" },
+  { texte = "Ça se connecte, puis ça coupe souvent", vers = "w-wifi" },
+  { texte = "Je suis visiteur : écoute refusée", vers = "c-visiteur", si = { acc = ["vis"] } },
+]
+
+[noeud.cx-console]
+type = "question"
+titre = "Que se passe-t-il quand tu ouvres la Console Web ?"
+ou = "Navigateur, adresse https://…:8444 de ta station."
+reponses = [
+  { texte = "La page ne s'ouvre pas", vers = "cx-ou" },
+  { texte = "Avertissement de sécurité du navigateur (« connexion non privée »)", vers = "k-installe" },
+  { texte = "Compte ou mot de passe refusé", vers = "c-console-compte" },
+  { texte = "Une page « Console Web désactivée » ou « Station mise en sécurité »", vers = "s-quelle" },
+  { texte = "Ça se connecte, puis ça coupe souvent", vers = "w-wifi" },
 ]
 
 [noeud.cx-ou]
@@ -87,6 +157,7 @@ reponses = [
   { texte = "À la maison, sur le même réseau que la station", vers = "cx-allume" },
   { texte = "Dehors (4G / 5G, autre Wi-Fi)", vers = "v-vpn" },
 ]
+indices = [{ source = "profil", groupe = "ou", valeurs = { home = "cx-allume", vpn = "v-vpn", open = "v-vpn" } }]
 
 [noeud.cx-allume]
 type = "question"
@@ -146,7 +217,10 @@ reponses = [
   { texte = "Oui", vers = "cx-public" },
   { texte = "Non (Debian, Raspberry Pi)", vers = "cx-localhost" },
 ]
-indices = [{ source = "systeme", windows = "cx-public", linux = "cx-localhost" }]
+indices = [
+  { source = "profil", groupe = "os", valeurs = { win = "cx-public", deb = "cx-localhost", pi = "cx-localhost" } },
+  { source = "systeme", windows = "cx-public", linux = "cx-localhost" },
+]
 
 [noeud.cx-public]
 type = "question"
@@ -185,6 +259,7 @@ reponses = [
   { texte = "Non", vers = "c-pas-de-vpn" },
   { texte = "Je ne sais pas", vers = "c-pas-de-vpn" },
 ]
+indices = [{ source = "profil", groupe = "ou", valeurs = { vpn = "v-maison", open = "c-pas-de-vpn" } }]
 
 [noeud.v-maison]
 type = "question"
@@ -238,12 +313,8 @@ reponses = [
 ]
 
 [noeud.m-quoi]
-type = "question"
-titre = "Où le mot de passe est-il refusé ?"
-reponses = [
-  { texte = "Page web ou application", vers = "m-essais" },
-  { texte = "Console web (port 8444)", vers = "c-console-compte" },
-]
+type = "renvoi"
+vers = "m-essais"
 
 [noeud.m-essais]
 type = "question"
@@ -270,7 +341,10 @@ reponses = [
   { texte = "Non, câble", vers = "w-ou" },
   { texte = "Je ne sais pas", vers = "c-wifi" },
 ]
-indices = [{ source = "constat", id = "wifi_powersave", present = "c-wifi" }]
+indices = [
+  { source = "profil", groupe = "net", valeurs = { wifi = "c-wifi", lan = "w-ou" } },
+  { source = "constat", id = "wifi_powersave", present = "c-wifi" },
+]
 
 [noeud.w-ou]
 type = "question"
@@ -301,7 +375,8 @@ cause = "L'ordinateur tourne, mais pas openRemoteTRX."
 faire = [
   "Menu 1.1 : démarrer la station.",
   "Si elle ne démarre pas : journal (menu 6.2), puis diagnostic (menu 6.1).",
-  "Si c'est arrivé après un redémarrage : vérifier le démarrage automatique (Windows : ouverture de session).",
+  "Si c'est arrivé après un redémarrage : vérifier le démarrage automatique.",
+  { texte = "La station démarre à l'ouverture de session : sans session ouverte, elle reste arrêtée.", si = { os = ["win"] } },
 ]
 textes_station = ["host.fix.not_at_boot", "host.fix.no_autologon"]
 menus = ["1.1", "6.2", "6.1"]
@@ -524,6 +599,19 @@ faire = [
 ]
 menus = ["6.4"]
 
+[noeud.c-console-locale]
+type = "conclusion"
+titre = "La console ne s'ouvre pas sur l'ordinateur de la station"
+cause = "La console se lance par son raccourci ou par la commande trx-console ; elle s'ouvre même station arrêtée."
+faire = [
+  { texte = "Raccourci « openRemoteTRX » du menu Démarrer.", si = { os = ["win"] } },
+  { texte = "Raccourci « openRemoteTRX Console » du menu des applications, ou trx-console dans un terminal.", si = { os = ["deb", "pi"] } },
+  "« Commande introuvable » : ouvrir un NOUVEAU terminal après l'installation ; sinon relancer l'installation.",
+  "Message « ORT-9312 … erreur inattendue » : le fichier de détail indiqué (dossier plantages) est à joindre à la demande d'aide.",
+]
+codes = ["ORT-9714", "ORT-9312"]
+guide = ["p-07-71-démarrer-arrêter-surveiller"]
+
 [noeud.c-visiteur]
 type = "conclusion"
 titre = "Écoute des visiteurs refusée"
@@ -545,7 +633,7 @@ reponses = [
   { texte = "Un son trop faible, trop fort ou saturé", vers = "c-son-niveau" },
   { texte = "Un son haché, avec des trous", vers = "son-hache" },
   { texte = "Le voyant FDV est allumé et je n'entends rien", vers = "c-son-freedv" },
-  { texte = "Je suis visiteur et c'est silencieux", vers = "c-son-visiteur" },
+  { texte = "Je suis visiteur et c'est silencieux", vers = "c-son-visiteur", si = { acc = ["vis"] } },
   { texte = "Seulement le son du SDR manque", vers = "c-son-sdr" },
 ]
 
@@ -574,6 +662,7 @@ reponses = [
   { texte = "Page web", vers = "son-sortie" },
   { texte = "Application Android", vers = "son-carte" },
 ]
+indices = [{ source = "profil", groupe = "cli", valeurs = { web = "son-sortie", and = "son-carte" } }]
 
 [noeud.son-sortie]
 type = "question"
@@ -714,7 +803,8 @@ cause = "Le son du haut-parleur du poste et celui de sa prise USB sont réglés 
 faire = [
   "Menu du poste : niveau de sortie audio USB (fiche de ton poste dans le guide).",
   "Menu 2.6 : la bonne carte son est-elle choisie pour le son reçu ?",
-  "Debian : carte son du poste prise par le bureau (guide, partie 1.4). Windows : autoriser le micro aux applications de bureau (Paramètres > Confidentialité > Microphone).",
+  { texte = "Autoriser le micro aux applications de bureau (Paramètres > Confidentialité > Microphone) : la carte son du poste est vue comme un micro.", si = { os = ["win"] } },
+  { texte = "Carte son du poste prise par le bureau (guide, partie 1.4).", si = { os = ["deb", "pi"] } },
   "Puis menu 2.9 pour ajuster le gain.",
 ]
 menus = ["2.6", "2.9"]
@@ -850,7 +940,9 @@ titre = "Mode ou source de modulation du poste"
 cause = "Beaucoup de postes ne modulent par l'USB qu'en mode données ; et si le micro du poste est ouvert, le son de la pièce partirait sur l'air."
 faire = [
   "Passer en mode données (PKTUSB, USB-D…).",
-  "Source de modulation du poste sur l'USB seulement (Icom : DATA MOD sur USB ; Yaesu : MOD SOURCE et REAR SELECT).",
+  { texte = "Source de modulation du poste sur l'USB seulement : DATA MOD sur USB.", si = { rig = ["icom"] } },
+  { texte = "Source de modulation du poste sur l'USB seulement : MOD SOURCE et REAR SELECT.", si = { rig = ["yaesu"] } },
+  { texte = "Source de modulation du poste sur l'USB seulement (menu du poste : voir sa fiche ou son manuel).", si = { rig = ["kenwood", "other"] } },
   "Menu 2.11 : la station peut régler ces menus elle-même si ton poste est qualifié.",
 ]
 menus = ["2.11"]
@@ -957,7 +1049,9 @@ titre = "Le poste ne passe pas en émission"
 cause = "La station a donné l'ordre, le poste n'a pas suivi (« le poste n'a pas émis »)."
 faire = [
   "Méthode de PTT : menu 2.5 (CAT, RTS, DTR…).",
-  "Réglages USB du poste (Icom : USB SEND / USB Keying ; Yaesu : RPTT SELECT, PC KEYING).",
+  { texte = "Réglages USB du poste : USB SEND / USB Keying.", si = { rig = ["icom"] } },
+  { texte = "Réglages USB du poste : RPTT SELECT, PC KEYING.", si = { rig = ["yaesu"] } },
+  { texte = "Réglages d'émission par l'USB du poste (voir sa fiche ou son manuel).", si = { rig = ["kenwood", "other"] } },
   "Essai du poste : menu 2.2, sur charge fictive.",
 ]
 menus = ["2.5", "2.2"]
@@ -969,8 +1063,10 @@ titre = "Pas de puissance en émission"
 cause = "Le poste émet mais sans modulation suffisante."
 faire = [
   "Puissance maximale de la station : menu 3.3.",
-  "Windows : volume de la carte son du poste à 100 % (Paramètres > Son), améliorations désactivées.",
-  "Niveau d'entrée USB du poste (Icom : USB MOD Level ; Yaesu : RPORT GAIN) ; ALC à surveiller.",
+  { texte = "Volume de la carte son du poste à 100 % (Paramètres > Son), améliorations désactivées.", si = { os = ["win"] } },
+  { texte = "Niveau d'entrée USB du poste : USB MOD Level ; ALC à surveiller.", si = { rig = ["icom"] } },
+  { texte = "Niveau d'entrée USB du poste : RPORT GAIN ; ALC à surveiller.", si = { rig = ["yaesu"] } },
+  { texte = "Niveau d'entrée USB du poste (voir sa fiche ou son manuel) ; ALC à surveiller.", si = { rig = ["kenwood", "other"] } },
   "Mode données sur les postes qui ne modulent par l'USB qu'ainsi.",
 ]
 menus = ["3.3"]
@@ -1036,7 +1132,10 @@ reponses = [
   { texte = "Oui", vers = "pm-pilote" },
   { texte = "Non (Debian, Raspberry Pi)", vers = "pm-linux" },
 ]
-indices = [{ source = "systeme", windows = "pm-pilote", linux = "pm-linux" }]
+indices = [
+  { source = "profil", groupe = "os", valeurs = { win = "pm-pilote", deb = "pm-linux", pi = "pm-linux" } },
+  { source = "systeme", windows = "pm-pilote", linux = "pm-linux" },
+]
 
 [noeud.pm-pilote]
 type = "question"
@@ -1088,7 +1187,9 @@ titre = "Le poste ne répond pas sur sa liaison CAT"
 cause = "rigctld parle au port, mais le poste ne répond pas comme prévu : mauvais port, mauvais débit ou réglage du poste."
 faire = [
   "Menu 2.5 : refaire le test de liaison (il essaie le port et le débit choisis).",
-  "Bon port : celui de commande du poste, pas le second (Icom : le premier port ; Yaesu : « Enhanced »).",
+  { texte = "Bon port : le premier port du poste (le second sert au spectre).", si = { rig = ["icom"] } },
+  { texte = "Bon port : le port « Enhanced » (pas « Standard »).", si = { rig = ["yaesu"] } },
+  { texte = "Bon port : celui de commande du poste (voir sa fiche ou son manuel).", si = { rig = ["kenwood", "other"] } },
   "Débit et réglages de liaison du poste : fiche de ton poste dans le guide, rubrique « Liaison ».",
   "Essai complet du poste, station arrêtée : menu 2.2.",
 ]
@@ -1102,7 +1203,7 @@ titre = "Le port du poste a changé"
 cause = "Après un changement de câble, de prise ou un nouvel appareil USB, le poste peut changer de port (COM ou nom du port)."
 faire = [
   "Menu 2.5 : choisir de nouveau le port du poste dans la liste.",
-  "Sous Linux, la station utilise un nom stable (by-id) : vérifier que c'est bien celui du poste.",
+  { texte = "La station utilise un nom de port stable (by-id) : vérifier que c'est bien celui du poste.", si = { os = ["deb", "pi"] } },
   "Puis redémarrer la station si le menu ne l'a pas fait.",
 ]
 menus = ["2.5"]
@@ -1136,8 +1237,8 @@ type = "conclusion"
 titre = "Modèle du poste inconnu de cette version de Hamlib"
 cause = "Hamlib ne connaît pas ce numéro de modèle : il est trop ancien pour ce poste."
 faire = [
-  "Debian et Raspberry Pi : relancer l'installation, qui installe ou compile un Hamlib récent.",
-  "Windows : mettre à jour Hamlib (l'assistant, menu 2.1, indique la version trouvée).",
+  { texte = "Mettre à jour Hamlib (l'assistant, menu 2.1, indique la version trouvée).", si = { os = ["win"] } },
+  { texte = "Relancer l'installation, qui installe ou compile un Hamlib récent.", si = { os = ["deb", "pi"] } },
   "Vérifier le modèle choisi : menu 2.5.",
 ]
 menus = ["2.1", "2.5"]
@@ -1184,7 +1285,7 @@ ou = "Dernières lignes affichées par install.sh (Debian, Raspberry Pi) ou inst
 reponses = [
   { texte = "« Pas d'accès Internet »", vers = "c-in-internet" },
   { texte = "« Droits administrateur nécessaires »", vers = "c-in-admin" },
-  { texte = "« Installation des paquets Debian impossible »", vers = "c-in-apt" },
+  { texte = "« Installation des paquets Debian impossible »", vers = "c-in-apt", si = { os = ["deb", "pi"] } },
   { texte = "« Installation des modules Python impossible »", vers = "c-in-python" },
   { texte = "« Empreinte d'un module Python différente »", vers = "c-in-empreinte" },
   { texte = "« Python absent ou trop ancien »", vers = "c-in-python-version" },
@@ -1242,8 +1343,8 @@ type = "conclusion"
 titre = "Droits administrateur nécessaires"
 cause = "L'installation pose des services et des règles du système : il lui faut les droits d'administration."
 faire = [
-  "Debian, Raspberry Pi : lancer l'installation avec sudo, depuis un compte qui en a le droit.",
-  "Windows : accepter la demande d'autorisation qui s'affiche.",
+  { texte = "Accepter la demande d'autorisation qui s'affiche.", si = { os = ["win"] } },
+  { texte = "Lancer l'installation avec sudo, depuis un compte qui en a le droit.", si = { os = ["deb", "pi"] } },
 ]
 codes = ["ORT-9305"]
 guide = ["p-02"]
@@ -1286,8 +1387,8 @@ type = "conclusion"
 titre = "Python absent ou trop ancien"
 cause = "La station a besoin de Python 3.11 ou plus récent."
 faire = [
-  "Debian 12 ou 13, Raspberry Pi OS récent : Python est fourni par le système.",
-  "Windows : le paquet installe ce qu'il faut ; relancer installer.cmd.",
+  { texte = "Le paquet installe ce qu'il faut : relancer installer.cmd.", si = { os = ["win"] } },
+  { texte = "Debian 12 ou 13, Raspberry Pi OS récent : Python est fourni par le système.", si = { os = ["deb", "pi"] } },
 ]
 codes = ["ORT-9301"]
 guide = ["p-02"]
@@ -1362,7 +1463,8 @@ titre = "Le menu 7.3 ne trouve pas le zip"
 cause = "Il cherche le paquet sur le Bureau et dans Téléchargements du compte qui lance la console."
 faire = [
   "Déposer le zip tel quel (sans le décompresser) sur le Bureau ou dans Téléchargements de ce compte.",
-  "Debian et Raspberry Pi : un paquet trx-remote-debian-….zip ; Windows : trx-remote-windows-….zip.",
+  { texte = "Le paquet s'appelle trx-remote-windows-….zip.", si = { os = ["win"] } },
+  { texte = "Le paquet s'appelle trx-remote-debian-….zip.", si = { os = ["deb", "pi"] } },
 ]
 menus = ["7.3"]
 
@@ -1406,6 +1508,7 @@ reponses = [
   { texte = "Oui (Icom avec second port)", vers = "sp-service" },
   { texte = "Non, ou je ne sais pas", vers = "c-sp-pas-de-spectre" },
 ]
+indices = [{ source = "profil", groupe = "rig", valeurs = { icom = "sp-service", yaesu = "c-sp-pas-de-spectre", kenwood = "c-sp-pas-de-spectre" } }]
 
 [noeud.sp-service]
 type = "question"
@@ -1467,7 +1570,8 @@ type = "conclusion"
 titre = "Le second port ne donne pas de spectre"
 cause = "Mauvais port, adresse CI-V différente, ou second port du poste mal réglé."
 faire = [
-  "Menu 2.7 : vérifier le port (sous Linux, celui qui finit par -if02 ; sous Windows, l'autre port COM du poste).",
+  { texte = "Menu 2.7 : vérifier le port (l'autre port COM du poste).", si = { os = ["win"] } },
+  { texte = "Menu 2.7 : vérifier le port (celui qui finit par -if02).", si = { os = ["deb", "pi"] } },
   "Réglages du second port dans le menu du poste : fiche de ton poste.",
   "Attention : un second port mal réglé peut mettre le poste en émission (réglages d'émission par l'USB sur OFF).",
 ]
@@ -1520,7 +1624,8 @@ cause = "Le SDR choisi (par son numéro de série) n'est pas branché, ou un aut
 faire = [
   "Vérifier qu'il est branché ; menu 2.4 : rechercher les SDR.",
   "Fermer un autre logiciel qui l'utiliserait.",
-  "Clé RTL-SDR sous Linux : pilote TV du noyau qui la prend (relancer l'installation), ou deux clés au même numéro (menu 2.4, nouveau numéro).",
+  { texte = "Clé RTL-SDR : pilote TV du noyau qui la prend (relancer l'installation).", si = { os = ["deb", "pi"] } },
+  "Deux clés au même numéro de série : menu 2.4, nouveau numéro.",
 ]
 menus = ["2.4"]
 codes = ["ORT-6001"]
@@ -1531,7 +1636,8 @@ titre = "Service du fabricant du SDR injoignable"
 cause = "Les SDR SDRplay passent par le service de leur fabricant (API) ; la station ne le redémarre jamais, d'autres logiciels peuvent s'en servir."
 faire = [
   "Installer l'API du fabricant si ce n'est pas fait.",
-  "Vérifier son service (Linux : systemctl status sdrplay) ; un redémarrage de l'ordinateur suffit souvent.",
+  { texte = "Vérifier son service : systemctl status sdrplay.", si = { os = ["deb", "pi"] } },
+  "Un redémarrage de l'ordinateur suffit souvent.",
 ]
 codes = ["ORT-6002"]
 

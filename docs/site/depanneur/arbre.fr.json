@@ -1,9 +1,125 @@
 {
- "format": 1,
+ "format": 2,
  "langue": "fr",
  "titre": "Dépanneur openRemoteTRX",
  "intro": "Une question à la fois, jusqu'à ce qu'il faut faire. Rien n'est envoyé : tout se passe dans ton navigateur. D'autres sujets seront ajoutés selon vos retours.",
  "depart": "accueil",
+ "profil": [
+  {
+   "id": "os",
+   "titre": "Ordinateur de la station",
+   "multiple": false,
+   "choix": [
+    {
+     "id": "win",
+     "texte": "Windows"
+    },
+    {
+     "id": "deb",
+     "texte": "Debian"
+    },
+    {
+     "id": "pi",
+     "texte": "Raspberry Pi"
+    }
+   ]
+  },
+  {
+   "id": "net",
+   "titre": "Relié à la box",
+   "multiple": false,
+   "choix": [
+    {
+     "id": "lan",
+     "texte": "Câble réseau"
+    },
+    {
+     "id": "wifi",
+     "texte": "Wi-Fi"
+    }
+   ]
+  },
+  {
+   "id": "cli",
+   "titre": "Ce que tu utilises",
+   "multiple": true,
+   "choix": [
+    {
+     "id": "web",
+     "texte": "Application Web (port 8443)"
+    },
+    {
+     "id": "and",
+     "texte": "Application Android"
+    },
+    {
+     "id": "con",
+     "texte": "Console Web (port 8444)"
+    },
+    {
+     "id": "loc",
+     "texte": "Console sur l'ordinateur de la station"
+    }
+   ]
+  },
+  {
+   "id": "ou",
+   "titre": "D'où tu te connectes",
+   "multiple": false,
+   "choix": [
+    {
+     "id": "home",
+     "texte": "À la maison"
+    },
+    {
+     "id": "vpn",
+     "texte": "Dehors, par VPN"
+    },
+    {
+     "id": "open",
+     "texte": "Dehors, sans VPN"
+    }
+   ]
+  },
+  {
+   "id": "rig",
+   "titre": "Ton poste",
+   "multiple": false,
+   "choix": [
+    {
+     "id": "icom",
+     "texte": "Icom"
+    },
+    {
+     "id": "yaesu",
+     "texte": "Yaesu"
+    },
+    {
+     "id": "kenwood",
+     "texte": "Kenwood"
+    },
+    {
+     "id": "other",
+     "texte": "Autre"
+    }
+   ]
+  },
+  {
+   "id": "acc",
+   "titre": "Ton compte",
+   "multiple": false,
+   "choix": [
+    {
+     "id": "op",
+     "texte": "Opérateur"
+    },
+    {
+     "id": "vis",
+     "texte": "Visiteur (écoute seule)"
+    }
+   ]
+  }
+ ],
  "codes": {
   "ORT-8008": "c-secu",
   "ORT-4023": "c-console-compte",
@@ -70,43 +186,118 @@
     },
     {
      "texte": "L'émission est refusée ou coupée",
-     "vers": "tx-quoi"
+     "vers": "tx-quoi",
+     "si": {
+      "acc": [
+       "op"
+      ]
+     }
     },
     {
      "texte": "Le poste ne répond pas",
-     "vers": "pm-quoi"
+     "vers": "pm-quoi",
+     "si": {
+      "acc": [
+       "op"
+      ]
+     }
     },
     {
      "texte": "L'installation ou la mise à jour échoue",
-     "vers": "in-quoi"
+     "vers": "in-quoi",
+     "si": {
+      "acc": [
+       "op"
+      ]
+     }
     },
     {
      "texte": "Le spectre, le waterfall ou le SDR ne s'affiche pas",
-     "vers": "sp-quoi"
+     "vers": "sp-quoi",
+     "si": {
+      "acc": [
+       "op"
+      ]
+     }
     }
    ],
    "indices": []
   },
   "cx-quoi": {
    "type": "question",
-   "titre": "Que se passe-t-il quand tu te connectes ?",
-   "ou": "Page web, application Android ou console web : le message affiché compte.",
+   "titre": "Avec quoi n'arrives-tu pas à te connecter ?",
+   "ou": null,
    "reponses": [
     {
-     "texte": "« La station est injoignable » / la page ne s'ouvre pas",
+     "texte": "L'Application Web (port 8443)",
+     "vers": "cx-web",
+     "si": {
+      "cli": [
+       "web"
+      ]
+     }
+    },
+    {
+     "texte": "L'application Android",
+     "vers": "cx-android",
+     "si": {
+      "cli": [
+       "and"
+      ]
+     }
+    },
+    {
+     "texte": "La Console Web (port 8444)",
+     "vers": "cx-console",
+     "si": {
+      "cli": [
+       "con"
+      ]
+     }
+    },
+    {
+     "texte": "La console sur l'ordinateur de la station ne s'ouvre pas",
+     "vers": "c-console-locale",
+     "si": {
+      "cli": [
+       "loc"
+      ]
+     }
+    }
+   ],
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "cli",
+     "valeurs": {
+      "web": "cx-web",
+      "and": "cx-android",
+      "con": "cx-console",
+      "loc": "c-console-locale"
+     }
+    }
+   ]
+  },
+  "cx-web": {
+   "type": "question",
+   "titre": "Que se passe-t-il quand tu ouvres l'Application Web ?",
+   "ou": "Navigateur, adresse https://…:8443 de ta station.",
+   "reponses": [
+    {
+     "texte": "La page ne s'ouvre pas, ou « La station est injoignable »",
      "vers": "cx-ou"
     },
     {
-     "texte": "Avertissement du navigateur, ou « TLS : … » dans l'application",
+     "texte": "Avertissement de sécurité du navigateur (« connexion non privée »)",
      "vers": "k-installe"
     },
     {
      "texte": "« Identifiant ou mot de passe refusé »",
-     "vers": "m-quoi"
+     "vers": "m-essais"
     },
     {
-     "texte": "Page « Station mise en sécurité » ou « Console Web désactivée »",
-     "vers": "s-quelle"
+     "texte": "Une page « Station mise en sécurité »",
+     "vers": "c-secu"
     },
     {
      "texte": "Ça se connecte, puis ça coupe souvent",
@@ -114,7 +305,77 @@
     },
     {
      "texte": "Je suis visiteur : écoute refusée",
-     "vers": "c-visiteur"
+     "vers": "c-visiteur",
+     "si": {
+      "acc": [
+       "vis"
+      ]
+     }
+    }
+   ],
+   "indices": []
+  },
+  "cx-android": {
+   "type": "question",
+   "titre": "Que se passe-t-il quand tu te connectes avec l'application Android ?",
+   "ou": "Écran de connexion de l'application : message sous « Connecter ».",
+   "reponses": [
+    {
+     "texte": "« La station est injoignable »",
+     "vers": "cx-ou"
+    },
+    {
+     "texte": "« TLS : … » ou certificat refusé",
+     "vers": "k-change"
+    },
+    {
+     "texte": "« Identifiant ou mot de passe refusé »",
+     "vers": "m-essais"
+    },
+    {
+     "texte": "« Station mise en sécurité »",
+     "vers": "c-secu"
+    },
+    {
+     "texte": "Ça se connecte, puis ça coupe souvent",
+     "vers": "w-wifi"
+    },
+    {
+     "texte": "Je suis visiteur : écoute refusée",
+     "vers": "c-visiteur",
+     "si": {
+      "acc": [
+       "vis"
+      ]
+     }
+    }
+   ],
+   "indices": []
+  },
+  "cx-console": {
+   "type": "question",
+   "titre": "Que se passe-t-il quand tu ouvres la Console Web ?",
+   "ou": "Navigateur, adresse https://…:8444 de ta station.",
+   "reponses": [
+    {
+     "texte": "La page ne s'ouvre pas",
+     "vers": "cx-ou"
+    },
+    {
+     "texte": "Avertissement de sécurité du navigateur (« connexion non privée »)",
+     "vers": "k-installe"
+    },
+    {
+     "texte": "Compte ou mot de passe refusé",
+     "vers": "c-console-compte"
+    },
+    {
+     "texte": "Une page « Console Web désactivée » ou « Station mise en sécurité »",
+     "vers": "s-quelle"
+    },
+    {
+     "texte": "Ça se connecte, puis ça coupe souvent",
+     "vers": "w-wifi"
     }
    ],
    "indices": []
@@ -133,7 +394,17 @@
      "vers": "v-vpn"
     }
    ],
-   "indices": []
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "ou",
+     "valeurs": {
+      "home": "cx-allume",
+      "vpn": "v-vpn",
+      "open": "v-vpn"
+     }
+    }
+   ]
   },
   "cx-allume": {
    "type": "question",
@@ -271,6 +542,15 @@
    ],
    "indices": [
     {
+     "source": "profil",
+     "groupe": "os",
+     "valeurs": {
+      "win": "cx-public",
+      "deb": "cx-localhost",
+      "pi": "cx-localhost"
+     }
+    },
+    {
      "source": "systeme",
      "windows": "cx-public",
      "linux": "cx-localhost"
@@ -358,7 +638,16 @@
      "vers": "c-pas-de-vpn"
     }
    ],
-   "indices": []
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "ou",
+     "valeurs": {
+      "vpn": "v-maison",
+      "open": "c-pas-de-vpn"
+     }
+    }
+   ]
   },
   "v-maison": {
    "type": "question",
@@ -457,20 +746,8 @@
    "indices": []
   },
   "m-quoi": {
-   "type": "question",
-   "titre": "Où le mot de passe est-il refusé ?",
-   "ou": null,
-   "reponses": [
-    {
-     "texte": "Page web ou application",
-     "vers": "m-essais"
-    },
-    {
-     "texte": "Console web (port 8444)",
-     "vers": "c-console-compte"
-    }
-   ],
-   "indices": []
+   "type": "renvoi",
+   "vers": "m-essais"
   },
   "m-essais": {
    "type": "question",
@@ -524,6 +801,14 @@
    ],
    "indices": [
     {
+     "source": "profil",
+     "groupe": "net",
+     "valeurs": {
+      "wifi": "c-wifi",
+      "lan": "w-ou"
+     }
+    },
+    {
      "source": "constat",
      "id": "wifi_powersave",
      "present": "c-wifi"
@@ -551,9 +836,15 @@
    "titre": "L'ordinateur de la station dort ou est éteint",
    "cause": "Une station en veille ou éteinte ne répond à rien, ni page ni application.",
    "faire": [
-    "Rallumer l'ordinateur (sur place).",
-    "Couper la veille : le diagnostic (menu 6.1) dit laquelle est active et comment la couper.",
-    "De loin : « Réveiller… » sous « Connecter » dans l'application (Wake-on-LAN), si un réveil a déjà réussi depuis ce téléphone ; liste des équipements : menu 8.6."
+    {
+     "texte": "Rallumer l'ordinateur (sur place)."
+    },
+    {
+     "texte": "Couper la veille : le diagnostic (menu 6.1) dit laquelle est active et comment la couper."
+    },
+    {
+     "texte": "De loin : « Réveiller… » sous « Connecter » dans l'application (Wake-on-LAN), si un réveil a déjà réussi depuis ce téléphone ; liste des équipements : menu 8.6."
+    }
    ],
    "securite": false,
    "textes_station": [
@@ -585,9 +876,23 @@
    "titre": "La station est arrêtée",
    "cause": "L'ordinateur tourne, mais pas openRemoteTRX.",
    "faire": [
-    "Menu 1.1 : démarrer la station.",
-    "Si elle ne démarre pas : journal (menu 6.2), puis diagnostic (menu 6.1).",
-    "Si c'est arrivé après un redémarrage : vérifier le démarrage automatique (Windows : ouverture de session)."
+    {
+     "texte": "Menu 1.1 : démarrer la station."
+    },
+    {
+     "texte": "Si elle ne démarre pas : journal (menu 6.2), puis diagnostic (menu 6.1)."
+    },
+    {
+     "texte": "Si c'est arrivé après un redémarrage : vérifier le démarrage automatique."
+    },
+    {
+     "texte": "La station démarre à l'ouverture de session : sans session ouverte, elle reste arrêtée.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    }
    ],
    "securite": false,
    "textes_station": [
@@ -620,9 +925,15 @@
    "titre": "Station mise en sécurité",
    "cause": "Le superviseur a coupé la station pour une raison de sécurité ; la cause est écrite dans le cadre rouge et dans l'alerte reçue au téléphone.",
    "faire": [
-    "Lire la cause (cadre rouge de la console, alerte ORT-8008, page du code).",
-    "Corriger cette cause d'abord (poste, câble, rigctld…).",
-    "Puis menu 1.4 : réactiver la station."
+    {
+     "texte": "Lire la cause (cadre rouge de la console, alerte ORT-8008, page du code)."
+    },
+    {
+     "texte": "Corriger cette cause d'abord (poste, câble, rigctld…)."
+    },
+    {
+     "texte": "Puis menu 1.4 : réactiver la station."
+    }
    ],
    "securite": true,
    "textes_station": [],
@@ -649,8 +960,12 @@
    "titre": "La station écoute sur une adresse que l'ordinateur n'a plus",
    "cause": "La box a donné une autre adresse à l'ordinateur ; la passerelle attend toujours l'ancienne.",
    "faire": [
-    "Menu 4.5 : choisir « toutes les adresses » ou la nouvelle adresse.",
-    "Puis réserver l'adresse dans la box (bail statique) pour que ça ne revienne pas."
+    {
+     "texte": "Menu 4.5 : choisir « toutes les adresses » ou la nouvelle adresse."
+    },
+    {
+     "texte": "Puis réserver l'adresse dans la box (bail statique) pour que ça ne revienne pas."
+    }
    ],
    "securite": false,
    "textes_station": [
@@ -683,9 +998,15 @@
    "titre": "L'adresse de la station a changé",
    "cause": "L'ordinateur reçoit son adresse de la box (DHCP) ; après une coupure, elle peut changer.",
    "faire": [
-    "Réserver l'adresse dans la box (bail statique, réglage « DHCP » de la box).",
-    "Application : nouvelle adresse dans le champ « Adresse », ou scanner de nouveau le QR code du menu 4.1.",
-    "Si le navigateur avertit ensuite : certificat à refaire pour cette adresse (menu 4.4)."
+    {
+     "texte": "Réserver l'adresse dans la box (bail statique, réglage « DHCP » de la box)."
+    },
+    {
+     "texte": "Application : nouvelle adresse dans le champ « Adresse », ou scanner de nouveau le QR code du menu 4.1."
+    },
+    {
+     "texte": "Si le navigateur avertit ensuite : certificat à refaire pour cette adresse (menu 4.4)."
+    }
    ],
    "securite": false,
    "textes_station": [
@@ -713,8 +1034,12 @@
    "titre": "Réseau Windows « Public » : le pare-feu bloque",
    "cause": "Windows n'ouvre les ports de la station que sur un réseau « Privé ».",
    "faire": [
-    "Paramètres > Réseau et Internet > ta connexion > Type de profil réseau : Privé.",
-    "Réessayer depuis le téléphone."
+    {
+     "texte": "Paramètres > Réseau et Internet > ta connexion > Type de profil réseau : Privé."
+    },
+    {
+     "texte": "Réessayer depuis le téléphone."
+    }
    ],
    "securite": false,
    "textes_station": [
@@ -733,8 +1058,12 @@
    "titre": "La station n'écoute que sur elle-même",
    "cause": "Réglage « machine seule » : rien n'entre depuis le réseau, c'est le réglage par défaut.",
    "faire": [
-    "Menu 4.5 : écouter sur le réseau (HTTPS obligatoire).",
-    "Certificat de la station : menu 4.4."
+    {
+     "texte": "Menu 4.5 : écouter sur le réseau (HTTPS obligatoire)."
+    },
+    {
+     "texte": "Certificat de la station : menu 4.4."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -757,10 +1086,18 @@
    "titre": "La station répond, mais pas sur ton réseau",
    "cause": "La station marche ; c'est le chemin entre ton appareil et elle qui manque.",
    "faire": [
-    "Ton appareil est-il sur le Wi-Fi « invités » ou un réseau isolé de la box ? Passer sur le Wi-Fi principal.",
-    "Répéteur ou seconde box : les deux doivent être sur le même réseau.",
-    "Vérifier l'adresse tapée, puis essayer depuis un autre appareil.",
-    "Qualité du réseau : menu 6.4."
+    {
+     "texte": "Ton appareil est-il sur le Wi-Fi « invités » ou un réseau isolé de la box ? Passer sur le Wi-Fi principal."
+    },
+    {
+     "texte": "Répéteur ou seconde box : les deux doivent être sur le même réseau."
+    },
+    {
+     "texte": "Vérifier l'adresse tapée, puis essayer depuis un autre appareil."
+    },
+    {
+     "texte": "Qualité du réseau : menu 6.4."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -776,9 +1113,15 @@
    "titre": "La passerelle ne répond pas, même sur la station",
    "cause": "La console dit « en marche » mais la page ne s'ouvre pas sur l'ordinateur lui-même.",
    "faire": [
-    "Journal, menu 6.2 : relever les derniers codes ORT.",
-    "Redémarrer la station : menu 1.2 puis menu 1.1.",
-    "Diagnostic, menu 6.1 ; rapport, menu 6.3."
+    {
+     "texte": "Journal, menu 6.2 : relever les derniers codes ORT."
+    },
+    {
+     "texte": "Redémarrer la station : menu 1.2 puis menu 1.1."
+    },
+    {
+     "texte": "Diagnostic, menu 6.1 ; rapport, menu 6.3."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -798,8 +1141,12 @@
    "titre": "Pas de chemin entre toi et la maison",
    "cause": "Depuis l'extérieur, la station n'est joignable que par un VPN (ou un port ouvert sur la box, avec HTTPS).",
    "faire": [
-    "Guide de l'opérateur, partie 5 : mettre en place le VPN (conseillé).",
-    "Un profil VPN par appareil."
+    {
+     "texte": "Guide de l'opérateur, partie 5 : mettre en place le VPN (conseillé)."
+    },
+    {
+     "texte": "Un profil VPN par appareil."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -824,9 +1171,15 @@
    "titre": "Le VPN n'est pas établi",
    "cause": "Sans poignée de main récente, le tunnel n'existe pas.",
    "faire": [
-    "Activer le VPN sur l'appareil.",
-    "Box : port du VPN bien redirigé vers le serveur VPN.",
-    "Adresse publique de la maison changée ? (nom DNS dynamique)"
+    {
+     "texte": "Activer le VPN sur l'appareil."
+    },
+    {
+     "texte": "Box : port du VPN bien redirigé vers le serveur VPN."
+    },
+    {
+     "texte": "Adresse publique de la maison changée ? (nom DNS dynamique)"
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -851,8 +1204,12 @@
    "titre": "Un même profil VPN sur deux appareils",
    "cause": "Deux appareils sur un même profil se volent le tunnel : pertes, console lente, connexion jamais ouverte.",
    "faire": [
-    "Créer un profil par appareil (PC, téléphone, tablette).",
-    "La rubrique « Qualité du réseau » signale « profil VPN partagé ? » (menu 6.4)."
+    {
+     "texte": "Créer un profil par appareil (PC, téléphone, tablette)."
+    },
+    {
+     "texte": "La rubrique « Qualité du réseau » signale « profil VPN partagé ? » (menu 6.4)."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -874,9 +1231,15 @@
    "titre": "Le VPN marche, mais la station ne répond pas par lui",
    "cause": "Le tunnel est là, mais il ne mène pas à la station.",
    "faire": [
-    "Profil VPN : « adresses autorisées » qui comprennent le réseau de la maison.",
-    "Utiliser l'adresse de la station sur le réseau local.",
-    "Menu 4.5 : la station écoute-t-elle sur cette adresse ?"
+    {
+     "texte": "Profil VPN : « adresses autorisées » qui comprennent le réseau de la maison."
+    },
+    {
+     "texte": "Utiliser l'adresse de la station sur le réseau local."
+    },
+    {
+     "texte": "Menu 4.5 : la station écoute-t-elle sur cette adresse ?"
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -898,9 +1261,15 @@
    "titre": "Le certificat de la station n'est pas reconnu",
    "cause": "L'appareil ne connaît pas l'autorité de la station.",
    "faire": [
-    "Installer l'autorité de la station (guide, partie 4.2).",
-    "Windows : dans « Autorités de certification racines de confiance », pas dans « Personnel ».",
-    "Recharger la page."
+    {
+     "texte": "Installer l'autorité de la station (guide, partie 4.2)."
+    },
+    {
+     "texte": "Windows : dans « Autorités de certification racines de confiance », pas dans « Personnel »."
+    },
+    {
+     "texte": "Recharger la page."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -922,9 +1291,15 @@
    "titre": "Certificat à refaire pour la nouvelle adresse",
    "cause": "Le certificat contient les adresses de la station ; une nouvelle adresse n'y est pas.",
    "faire": [
-    "Menu 4.4 : refaire le certificat.",
-    "Réinstaller l'autorité sur chaque appareil si elle a changé.",
-    "Application : scanner de nouveau le QR code du menu 4.1."
+    {
+     "texte": "Menu 4.4 : refaire le certificat."
+    },
+    {
+     "texte": "Réinstaller l'autorité sur chaque appareil si elle a changé."
+    },
+    {
+     "texte": "Application : scanner de nouveau le QR code du menu 4.1."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -947,7 +1322,9 @@
    "titre": "L'application ne reconnaît plus le certificat",
    "cause": "Le certificat de la station a changé ; l'application garde l'ancienne empreinte.",
    "faire": [
-    "Scanner de nouveau le QR code du menu 4.1 : « empreinte du certificat MISE À JOUR »."
+    {
+     "texte": "Scanner de nouveau le QR code du menu 4.1 : « empreinte du certificat MISE À JOUR »."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -969,8 +1346,12 @@
    "titre": "Console web : compte refusé",
    "cause": "Seuls les comptes opérateurs marqués administrateurs ouvrent la console web.",
    "faire": [
-    "Menu 4.6 : vérifier que ce compte est administrateur.",
-    "5 essais ratés = adresse bloquée 15 minutes : attendre."
+    {
+     "texte": "Menu 4.6 : vérifier que ce compte est administrateur."
+    },
+    {
+     "texte": "5 essais ratés = adresse bloquée 15 minutes : attendre."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -998,8 +1379,12 @@
    "titre": "Trop d'essais",
    "cause": "Après plusieurs essais ratés, la station refuse quelques minutes.",
    "faire": [
-    "Attendre quelques minutes.",
-    "Un seul essai soigné : identifiant puis mot de passe."
+    {
+     "texte": "Attendre quelques minutes."
+    },
+    {
+     "texte": "Un seul essai soigné : identifiant puis mot de passe."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1013,7 +1398,9 @@
    "titre": "Identifiant ou mot de passe faux",
    "cause": "Un compte par appareil ; l'identifiant ignore les majuscules, le mot de passe non.",
    "faire": [
-    "Menu 4.3 : vérifier le compte (actif ?), donner un nouveau mot de passe si besoin."
+    {
+     "texte": "Menu 4.3 : vérifier le compte (actif ?), donner un nouveau mot de passe si besoin."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1035,7 +1422,9 @@
    "titre": "Console web désactivée",
    "cause": "La console web n'est pas en service sur cette station.",
    "faire": [
-    "Sur l'ordinateur de la station : menu 4.6."
+    {
+     "texte": "Sur l'ordinateur de la station : menu 4.6."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1057,9 +1446,15 @@
    "titre": "Ordinateur de la station en Wi-Fi",
    "cause": "Le Wi-Fi s'endort et change parfois d'adresse : coupures, son haché.",
    "faire": [
-    "Le mieux : un câble réseau entre l'ordinateur et la box.",
-    "Sinon couper l'économie d'énergie du Wi-Fi.",
-    "Et réserver l'adresse dans la box."
+    {
+     "texte": "Le mieux : un câble réseau entre l'ordinateur et la box."
+    },
+    {
+     "texte": "Sinon couper l'économie d'énergie du Wi-Fi."
+    },
+    {
+     "texte": "Et réserver l'adresse dans la box."
+    }
    ],
    "securite": false,
    "textes_station": [
@@ -1090,8 +1485,12 @@
    "titre": "Coupures sur le réseau de la maison",
    "cause": "Il faut trouver quel tronçon coupe : box, Wi-Fi, téléphone.",
    "faire": [
-    "Rubrique « Qualité du réseau » de la page, ou menu 6.4.",
-    "Câble pour la station ; box redémarrée si besoin."
+    {
+     "texte": "Rubrique « Qualité du réseau » de la page, ou menu 6.4."
+    },
+    {
+     "texte": "Câble pour la station ; box redémarrée si besoin."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1102,13 +1501,68 @@
    "guide": [],
    "voir_aussi": []
   },
+  "c-console-locale": {
+   "type": "conclusion",
+   "titre": "La console ne s'ouvre pas sur l'ordinateur de la station",
+   "cause": "La console se lance par son raccourci ou par la commande trx-console ; elle s'ouvre même station arrêtée.",
+   "faire": [
+    {
+     "texte": "Raccourci « openRemoteTRX » du menu Démarrer.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Raccourci « openRemoteTRX Console » du menu des applications, ou trx-console dans un terminal.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "« Commande introuvable » : ouvrir un NOUVEAU terminal après l'installation ; sinon relancer l'installation."
+    },
+    {
+     "texte": "Message « ORT-9312 … erreur inattendue » : le fichier de détail indiqué (dossier plantages) est à joindre à la demande d'aide."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9714",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9714/"
+    },
+    {
+     "code": "ORT-9312",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9312/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-07-71-démarrer-arrêter-surveiller",
+     "titre": "7.1 Démarrer, arrêter, surveiller",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-07-71-d%C3%A9marrer-arr%C3%AAter-surveiller"
+    }
+   ],
+   "voir_aussi": []
+  },
   "c-visiteur": {
    "type": "conclusion",
    "titre": "Écoute des visiteurs refusée",
    "cause": "C'est normal sans opérateur connecté, ou quand l'opérateur a fermé l'écoute.",
    "faire": [
-    "Demander à l'opérateur de se connecter et d'ouvrir « Écoute des visiteurs ».",
-    "Compte visiteur : menu 4.2."
+    {
+     "texte": "Demander à l'opérateur de se connecter et d'ouvrir « Écoute des visiteurs »."
+    },
+    {
+     "texte": "Compte visiteur : menu 4.2."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1146,7 +1600,12 @@
     },
     {
      "texte": "Je suis visiteur et c'est silencieux",
-     "vers": "c-son-visiteur"
+     "vers": "c-son-visiteur",
+     "si": {
+      "acc": [
+       "vis"
+      ]
+     }
     },
     {
      "texte": "Seulement le son du SDR manque",
@@ -1201,7 +1660,16 @@
      "vers": "son-carte"
     }
    ],
-   "indices": []
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "cli",
+     "valeurs": {
+      "web": "son-sortie",
+      "and": "son-carte"
+     }
+    }
+   ]
   },
   "son-sortie": {
    "type": "question",
@@ -1296,8 +1764,12 @@
    "titre": "Le son est coupé de ton côté",
    "cause": "« Muet » ou le volume coupent le son pour toi seul, la station n'y est pour rien.",
    "faire": [
-    "Couper « Muet ».",
-    "Monter le volume de la page ou de l'application, puis celui du téléphone (volume média)."
+    {
+     "texte": "Couper « Muet »."
+    },
+    {
+     "texte": "Monter le volume de la page ou de l'application, puis celui du téléphone (volume média)."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1311,9 +1783,15 @@
    "titre": "Ton appareil ne sort aucun son",
    "cause": "Le problème est l'appareil, pas la station.",
    "faire": [
-    "Volume média du téléphone (pas la sonnerie).",
-    "Casque Bluetooth connecté à un autre appareil ? Le déconnecter ou le reconnecter ici.",
-    "Mode silencieux, ne pas déranger, ou sortie son du PC (icône de volume)."
+    {
+     "texte": "Volume média du téléphone (pas la sonnerie)."
+    },
+    {
+     "texte": "Casque Bluetooth connecté à un autre appareil ? Le déconnecter ou le reconnecter ici."
+    },
+    {
+     "texte": "Mode silencieux, ne pas déranger, ou sortie son du PC (icône de volume)."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1327,8 +1805,12 @@
    "titre": "Le son part vers une autre sortie",
    "cause": "La page envoie le son sur la sortie choisie, qui n'est peut-être pas celle que tu écoutes.",
    "faire": [
-    "Rubrique Audio : choisir la bonne sortie (haut-parleurs, casque).",
-    "La page refuse la sortie qui est l'entrée du poste : c'est voulu, pour ne pas renvoyer le son sur l'air."
+    {
+     "texte": "Rubrique Audio : choisir la bonne sortie (haut-parleurs, casque)."
+    },
+    {
+     "texte": "La page refuse la sortie qui est l'entrée du poste : c'est voulu, pour ne pas renvoyer le son sur l'air."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1342,9 +1824,15 @@
    "titre": "Carte son du poste absente",
    "cause": "Poste éteint, débranché de l'USB, ou câble changé de prise : la station n'a plus de son à envoyer.",
    "faire": [
-    "Allumer le poste, vérifier le câble USB.",
-    "La station retrouve la carte toute seule en quelques secondes (alerte ORT-3013 au retour).",
-    "Windows : prise USB changée = autre nom de carte ; si elle n'est pas retrouvée, menu 2.6."
+    {
+     "texte": "Allumer le poste, vérifier le câble USB."
+    },
+    {
+     "texte": "La station retrouve la carte toute seule en quelques secondes (alerte ORT-3013 au retour)."
+    },
+    {
+     "texte": "Windows : prise USB changée = autre nom de carte ; si elle n'est pas retrouvée, menu 2.6."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1368,9 +1856,15 @@
    "titre": "Niveau reçu mal réglé",
    "cause": "La station règle le niveau du son du poste avant de l'envoyer ; un limiteur évite la saturation.",
    "faire": [
-    "Menu 2.9 « Gain audio de réception » : il propose un gain pour un niveau d'environ -20 dBFS.",
-    "Niveau de sortie USB du poste (menu du poste : voir la fiche de ton poste dans le guide).",
-    "Garder le limiteur en service."
+    {
+     "texte": "Menu 2.9 « Gain audio de réception » : il propose un gain pour un niveau d'environ -20 dBFS."
+    },
+    {
+     "texte": "Niveau de sortie USB du poste (menu du poste : voir la fiche de ton poste dans le guide)."
+    },
+    {
+     "texte": "Garder le limiteur en service."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1393,10 +1887,18 @@
    "titre": "La station envoie du son : il se perd en route",
    "cause": "Le niveau est bon à la station ; c'est le client, ou le réseau entre les deux, qui ne fait pas passer le son.",
    "faire": [
-    "Se déconnecter puis reconnecter.",
-    "Page : recharger l'onglet ; essayer un autre navigateur. Application : la fermer complètement puis la rouvrir.",
-    "De loin sans VPN (port ouvert sur la box) : le son passe en UDP, souvent bloqué ; passer par un VPN (guide, partie 5).",
-    "Essayer depuis un autre appareil pour savoir lequel est en cause."
+    {
+     "texte": "Se déconnecter puis reconnecter."
+    },
+    {
+     "texte": "Page : recharger l'onglet ; essayer un autre navigateur. Application : la fermer complètement puis la rouvrir."
+    },
+    {
+     "texte": "De loin sans VPN (port ouvert sur la box) : le son passe en UDP, souvent bloqué ; passer par un VPN (guide, partie 5)."
+    },
+    {
+     "texte": "Essayer depuis un autre appareil pour savoir lequel est en cause."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1416,8 +1918,12 @@
    "titre": "Squelch du poste fermé",
    "cause": "Le squelch coupe le son tant qu'aucun signal ne dépasse son seuil : c'est normal.",
    "faire": [
-    "Baisser le squelch (curseur SQL de la page ou de l'application, ou bouton du poste).",
-    "Le voyant « SQL » vert montre quand il s'ouvre."
+    {
+     "texte": "Baisser le squelch (curseur SQL de la page ou de l'application, ou bouton du poste)."
+    },
+    {
+     "texte": "Le voyant « SQL » vert montre quand il s'ouvre."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1431,9 +1937,15 @@
    "titre": "Le poste ne reçoit rien",
    "cause": "Bande calme, antenne, atténuateur ou mauvais mode : la station transmet fidèlement un poste muet.",
    "faire": [
-    "Essayer une bande active (7 MHz le soir, 14 MHz le jour) ou une station connue.",
-    "Vérifier l'antenne et son câble, l'atténuateur (ATT) et le préampli.",
-    "Mode adapté : LSB sous 10 MHz, USB au-dessus ; AM ou FM en CB selon le canal."
+    {
+     "texte": "Essayer une bande active (7 MHz le soir, 14 MHz le jour) ou une station connue."
+    },
+    {
+     "texte": "Vérifier l'antenne et son câble, l'atténuateur (ATT) et le préampli."
+    },
+    {
+     "texte": "Mode adapté : LSB sous 10 MHz, USB au-dessus ; AM ou FM en CB selon le canal."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1447,10 +1959,32 @@
    "titre": "Le poste reçoit mais n'envoie rien par l'USB",
    "cause": "Le son du haut-parleur du poste et celui de sa prise USB sont réglés séparément ; la carte son peut aussi être prise par un autre logiciel.",
    "faire": [
-    "Menu du poste : niveau de sortie audio USB (fiche de ton poste dans le guide).",
-    "Menu 2.6 : la bonne carte son est-elle choisie pour le son reçu ?",
-    "Debian : carte son du poste prise par le bureau (guide, partie 1.4). Windows : autoriser le micro aux applications de bureau (Paramètres > Confidentialité > Microphone).",
-    "Puis menu 2.9 pour ajuster le gain."
+    {
+     "texte": "Menu du poste : niveau de sortie audio USB (fiche de ton poste dans le guide)."
+    },
+    {
+     "texte": "Menu 2.6 : la bonne carte son est-elle choisie pour le son reçu ?"
+    },
+    {
+     "texte": "Autoriser le micro aux applications de bureau (Paramètres > Confidentialité > Microphone) : la carte son du poste est vue comme un micro.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Carte son du poste prise par le bureau (guide, partie 1.4).",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Puis menu 2.9 pour ajuster le gain."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1478,10 +2012,18 @@
    "titre": "Son haché sans réseau en cause",
    "cause": "Ordinateur de la station surchargé, ou port USB du son trop chargé.",
    "faire": [
-    "Menu 1.3, carte Ordinateur : charge, température, ligne « Ports USB ».",
-    "Un SDR à grande largeur sur le même bus USB que le poste peut tout saturer (menu 2.4).",
-    "Raspberry Pi : alimentation trop faible ou surchauffe (guide, partie 8.2).",
-    "Qualité du réseau : menu 6.4."
+    {
+     "texte": "Menu 1.3, carte Ordinateur : charge, température, ligne « Ports USB »."
+    },
+    {
+     "texte": "Un SDR à grande largeur sur le même bus USB que le poste peut tout saturer (menu 2.4)."
+    },
+    {
+     "texte": "Raspberry Pi : alimentation trop faible ou surchauffe (guide, partie 8.2)."
+    },
+    {
+     "texte": "Qualité du réseau : menu 6.4."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1505,8 +2047,12 @@
    "titre": "Mode FreeDV : on n'entend que la voix décodée",
    "cause": "En FreeDV, la station remplace le son du poste par la voix décodée : sans signal FreeDV, c'est le silence.",
    "faire": [
-    "Quitter le mode FreeDV pour entendre le son normal du poste.",
-    "Liste « Activité FreeDV » pour trouver une station qui émet."
+    {
+     "texte": "Quitter le mode FreeDV pour entendre le son normal du poste."
+    },
+    {
+     "texte": "Liste « Activité FreeDV » pour trouver une station qui émet."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1520,8 +2066,12 @@
    "titre": "Silence pour les visiteurs",
    "cause": "Pour un visiteur, la station se tait hors des bandes autorisées et quand l'opérateur s'en va.",
    "faire": [
-    "Normal hors bandes : rien à faire.",
-    "Demander à l'opérateur s'il est toujours connecté."
+    {
+     "texte": "Normal hors bandes : rien à faire."
+    },
+    {
+     "texte": "Demander à l'opérateur s'il est toujours connecté."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1535,9 +2085,15 @@
    "titre": "Son du SDR absent",
    "cause": "Le SDR a sa propre piste son et se met en veille quand personne ne l'écoute.",
    "faire": [
-    "Rubrique SDR : attendre « réveil en cours » quelques secondes.",
-    "Page : « Son du SDR indisponible » = recharger la page.",
-    "Pendant toute émission, le son du SDR est coupé : c'est voulu."
+    {
+     "texte": "Rubrique SDR : attendre « réveil en cours » quelques secondes."
+    },
+    {
+     "texte": "Page : « Son du SDR indisponible » = recharger la page."
+    },
+    {
+     "texte": "Pendant toute émission, le son du SDR est coupé : c'est voulu."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1673,10 +2229,18 @@
    "titre": "Émission impossible depuis ce client",
    "cause": "Plusieurs cas où l'émission n'est volontairement pas proposée.",
    "faire": [
-    "Compte visiteur : réception seule.",
-    "Application en mode conduite : pas de PTT à l'écran en roulant (« Je suis passager » par appui long).",
-    "Aucune bande d'émission dans la configuration : menu 3.2.",
-    "Poste éteint : se reconnecter pour l'allumer (menu 2.8 en service)."
+    {
+     "texte": "Compte visiteur : réception seule."
+    },
+    {
+     "texte": "Application en mode conduite : pas de PTT à l'écran en roulant (« Je suis passager » par appui long)."
+    },
+    {
+     "texte": "Aucune bande d'émission dans la configuration : menu 3.2."
+    },
+    {
+     "texte": "Poste éteint : se reconnecter pour l'allumer (menu 2.8 en service)."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1693,9 +2257,15 @@
    "titre": "Fréquence hors des bandes autorisées",
    "cause": "La station n'émet que dans les bandes de station.toml, vérifiées sur la fréquence d'émission réelle.",
    "faire": [
-    "Revenir dans une bande autorisée.",
-    "Ajouter une bande à laquelle tu as droit : menu 3.2.",
-    "Split, ΔTX ou relais : c'est la fréquence d'ÉMISSION qui compte."
+    {
+     "texte": "Revenir dans une bande autorisée."
+    },
+    {
+     "texte": "Ajouter une bande à laquelle tu as droit : menu 3.2."
+    },
+    {
+     "texte": "Split, ΔTX ou relais : c'est la fréquence d'ÉMISSION qui compte."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1711,8 +2281,12 @@
    "titre": "Le poste est utilisé sur place",
    "cause": "Une action sur le poste (micro, bouton, mode) bloque le PTT à distance 2 minutes, pour ne pas gêner l'opérateur présent.",
    "faire": [
-    "« Reprendre la main » dans la page ou l'application (jamais pendant une émission locale).",
-    "Réglage « station partagée » : menu 3.4."
+    {
+     "texte": "« Reprendre la main » dans la page ou l'application (jamais pendant une émission locale)."
+    },
+    {
+     "texte": "Réglage « station partagée » : menu 3.4."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1728,9 +2302,37 @@
    "titre": "Mode ou source de modulation du poste",
    "cause": "Beaucoup de postes ne modulent par l'USB qu'en mode données ; et si le micro du poste est ouvert, le son de la pièce partirait sur l'air.",
    "faire": [
-    "Passer en mode données (PKTUSB, USB-D…).",
-    "Source de modulation du poste sur l'USB seulement (Icom : DATA MOD sur USB ; Yaesu : MOD SOURCE et REAR SELECT).",
-    "Menu 2.11 : la station peut régler ces menus elle-même si ton poste est qualifié."
+    {
+     "texte": "Passer en mode données (PKTUSB, USB-D…)."
+    },
+    {
+     "texte": "Source de modulation du poste sur l'USB seulement : DATA MOD sur USB.",
+     "si": {
+      "rig": [
+       "icom"
+      ]
+     }
+    },
+    {
+     "texte": "Source de modulation du poste sur l'USB seulement : MOD SOURCE et REAR SELECT.",
+     "si": {
+      "rig": [
+       "yaesu"
+      ]
+     }
+    },
+    {
+     "texte": "Source de modulation du poste sur l'USB seulement (menu du poste : voir sa fiche ou son manuel).",
+     "si": {
+      "rig": [
+       "kenwood",
+       "other"
+      ]
+     }
+    },
+    {
+     "texte": "Menu 2.11 : la station peut régler ces menus elle-même si ton poste est qualifié."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1761,9 +2363,15 @@
    "titre": "Réglage du poste illisible : refus par sécurité",
    "cause": "Sans connaître la vraie fréquence d'émission (split, ΔTX, relais, côté MAIN / SUB), la station ne peut pas vérifier la bande.",
    "faire": [
-    "Couper le split, le ΔTX ou le décalage relais au poste, puis réessayer.",
-    "Si le PTT lui-même est illisible : essai du poste, menu 2.2.",
-    "Signaler le poste (ticket) : il manque peut-être à Hamlib."
+    {
+     "texte": "Couper le split, le ΔTX ou le décalage relais au poste, puis réessayer."
+    },
+    {
+     "texte": "Si le PTT lui-même est illisible : essai du poste, menu 2.2."
+    },
+    {
+     "texte": "Signaler le poste (ticket) : il manque peut-être à Hamlib."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1779,9 +2387,15 @@
    "titre": "Le poste ne répond pas, ou n'a plus de son",
    "cause": "Câble USB, poste éteint, rigctld arrêté : la station refuse d'émettre sans liaison sûre.",
    "faire": [
-    "Allumer le poste, vérifier le câble USB.",
-    "Menu 1.3 : services (rigctld), carte Radio.",
-    "Essai du poste : menu 2.2 (station arrêtée)."
+    {
+     "texte": "Allumer le poste, vérifier le câble USB."
+    },
+    {
+     "texte": "Menu 1.3 : services (rigctld), carte Radio."
+    },
+    {
+     "texte": "Essai du poste : menu 2.2 (station arrêtée)."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1805,9 +2419,15 @@
    "titre": "Défaut verrouillé",
    "cause": "Une coupure d'émission a échoué pendant une émission : la station bloque l'émission jusqu'à preuve du retour en réception.",
    "faire": [
-    "Vérifier au poste qu'il est bien en réception.",
-    "Le défaut s'efface seul 30 s après une relecture en réception (alerte ORT-5042).",
-    "Sinon : journal (menu 6.2), puis redémarrer la station (menu 1.2 puis menu 1.1)."
+    {
+     "texte": "Vérifier au poste qu'il est bien en réception."
+    },
+    {
+     "texte": "Le défaut s'efface seul 30 s après une relecture en réception (alerte ORT-5042)."
+    },
+    {
+     "texte": "Sinon : journal (menu 6.2), puis redémarrer la station (menu 1.2 puis menu 1.1)."
+    }
    ],
    "securite": true,
    "textes_station": [],
@@ -1834,7 +2454,9 @@
    "titre": "Attendre un instant",
    "cause": "Deux prises trop rapprochées, station qui démarre ou coupure en cours : refus de quelques secondes.",
    "faire": [
-    "Attendre une ou deux secondes, puis réessayer."
+    {
+     "texte": "Attendre une ou deux secondes, puis réessayer."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1848,8 +2470,12 @@
    "titre": "Poste trop chaud",
    "cause": "La station refuse d'émettre au-dessus du seuil de température du poste.",
    "faire": [
-    "Laisser refroidir, ventiler le poste, baisser la puissance.",
-    "Seuils : menu 3.1."
+    {
+     "texte": "Laisser refroidir, ventiler le poste, baisser la puissance."
+    },
+    {
+     "texte": "Seuils : menu 3.1."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1865,8 +2491,12 @@
    "titre": "Le scan vient de s'arrêter",
    "cause": "Le premier appui pendant un scan arrête le scan sans émettre ; le coupleur doit être remis avant d'émettre.",
    "faire": [
-    "Appuyer de nouveau pour émettre.",
-    "« Coupleur pas remis » : remettre le coupleur en marche au poste."
+    {
+     "texte": "Appuyer de nouveau pour émettre."
+    },
+    {
+     "texte": "« Coupleur pas remis » : remettre le coupleur en marche au poste."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1880,8 +2510,12 @@
    "titre": "Autre refus",
    "cause": "Chaque refus a son texte et souvent un code [ORT-…].",
    "faire": [
-    "Taper le code dans le champ « J'ai un code ORT » en haut de cette page.",
-    "Journal de la station : menu 6.2."
+    {
+     "texte": "Taper le code dans le champ « J'ai un code ORT » en haut de cette page."
+    },
+    {
+     "texte": "Journal de la station : menu 6.2."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1897,9 +2531,15 @@
    "titre": "Durée maximale d'émission (TOT)",
    "cause": "C'est une sécurité : la station coupe après le TOT (90 s par défaut), avec un bip 10 s avant.",
    "faire": [
-    "Relancer l'émission (un nouvel appui).",
-    "Changer la durée sous le plafond : menu 3.3.",
-    "Le poste a aussi son propre TOT (ex. 3 min) : il peut couper avant la station."
+    {
+     "texte": "Relancer l'émission (un nouvel appui)."
+    },
+    {
+     "texte": "Changer la durée sous le plafond : menu 3.3."
+    },
+    {
+     "texte": "Le poste a aussi son propre TOT (ex. 3 min) : il peut couper avant la station."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1915,8 +2555,12 @@
    "titre": "Fréquence ou mode changés pendant l'émission",
    "cause": "Toute modification au poste pendant l'émission coupe, pour ne jamais émettre hors bande.",
    "faire": [
-    "Ne pas toucher au poste pendant une émission à distance.",
-    "Certains postes affichent la fréquence d'émission en split ou en relais : passer en simplex."
+    {
+     "texte": "Ne pas toucher au poste pendant une émission à distance."
+    },
+    {
+     "texte": "Certains postes affichent la fréquence d'émission en split ou en relais : passer en simplex."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1930,8 +2574,12 @@
    "titre": "Perte du signal de vie du client",
    "cause": "Pendant l'émission, ton appareil envoie un signal toutes les 500 ms ; sans nouvelles 2 s, la station repasse en réception.",
    "faire": [
-    "Améliorer le réseau : Wi-Fi plus proche, 4G meilleure.",
-    "Un profil VPN par appareil."
+    {
+     "texte": "Améliorer le réseau : Wi-Fi plus proche, 4G meilleure."
+    },
+    {
+     "texte": "Un profil VPN par appareil."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1950,9 +2598,37 @@
    "titre": "Le poste ne passe pas en émission",
    "cause": "La station a donné l'ordre, le poste n'a pas suivi (« le poste n'a pas émis »).",
    "faire": [
-    "Méthode de PTT : menu 2.5 (CAT, RTS, DTR…).",
-    "Réglages USB du poste (Icom : USB SEND / USB Keying ; Yaesu : RPTT SELECT, PC KEYING).",
-    "Essai du poste : menu 2.2, sur charge fictive."
+    {
+     "texte": "Méthode de PTT : menu 2.5 (CAT, RTS, DTR…)."
+    },
+    {
+     "texte": "Réglages USB du poste : USB SEND / USB Keying.",
+     "si": {
+      "rig": [
+       "icom"
+      ]
+     }
+    },
+    {
+     "texte": "Réglages USB du poste : RPTT SELECT, PC KEYING.",
+     "si": {
+      "rig": [
+       "yaesu"
+      ]
+     }
+    },
+    {
+     "texte": "Réglages d'émission par l'USB du poste (voir sa fiche ou son manuel).",
+     "si": {
+      "rig": [
+       "kenwood",
+       "other"
+      ]
+     }
+    },
+    {
+     "texte": "Essai du poste : menu 2.2, sur charge fictive."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -1975,10 +2651,45 @@
    "titre": "Pas de puissance en émission",
    "cause": "Le poste émet mais sans modulation suffisante.",
    "faire": [
-    "Puissance maximale de la station : menu 3.3.",
-    "Windows : volume de la carte son du poste à 100 % (Paramètres > Son), améliorations désactivées.",
-    "Niveau d'entrée USB du poste (Icom : USB MOD Level ; Yaesu : RPORT GAIN) ; ALC à surveiller.",
-    "Mode données sur les postes qui ne modulent par l'USB qu'ainsi."
+    {
+     "texte": "Puissance maximale de la station : menu 3.3."
+    },
+    {
+     "texte": "Volume de la carte son du poste à 100 % (Paramètres > Son), améliorations désactivées.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Niveau d'entrée USB du poste : USB MOD Level ; ALC à surveiller.",
+     "si": {
+      "rig": [
+       "icom"
+      ]
+     }
+    },
+    {
+     "texte": "Niveau d'entrée USB du poste : RPORT GAIN ; ALC à surveiller.",
+     "si": {
+      "rig": [
+       "yaesu"
+      ]
+     }
+    },
+    {
+     "texte": "Niveau d'entrée USB du poste (voir sa fiche ou son manuel) ; ALC à surveiller.",
+     "si": {
+      "rig": [
+       "kenwood",
+       "other"
+      ]
+     }
+    },
+    {
+     "texte": "Mode données sur les postes qui ne modulent par l'USB qu'ainsi."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2000,10 +2711,18 @@
    "titre": "On ne t'entend pas ou mal",
    "cause": "La station laisse bien passer ta voix vers le poste : c'est le son de ton micro qui pose problème.",
    "faire": [
-    "Autoriser le micro au navigateur ou à l'application ; page ouverte en https:// (sinon « Micro indisponible »).",
-    "Casque Bluetooth : son micro ne s'ouvre que pendant l'émission, attendre le bip.",
-    "Égaliseur et effets : revenir à « Neutre ».",
-    "Niveau du micro : regarder l'ALC pendant l'émission."
+    {
+     "texte": "Autoriser le micro au navigateur ou à l'application ; page ouverte en https:// (sinon « Micro indisponible »)."
+    },
+    {
+     "texte": "Casque Bluetooth : son micro ne s'ouvre que pendant l'émission, attendre le bip."
+    },
+    {
+     "texte": "Égaliseur et effets : revenir à « Neutre »."
+    },
+    {
+     "texte": "Niveau du micro : regarder l'ALC pendant l'émission."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2118,6 +2837,15 @@
    ],
    "indices": [
     {
+     "source": "profil",
+     "groupe": "os",
+     "valeurs": {
+      "win": "pm-pilote",
+      "deb": "pm-linux",
+      "pi": "pm-linux"
+     }
+    },
+    {
      "source": "systeme",
      "windows": "pm-pilote",
      "linux": "pm-linux"
@@ -2161,9 +2889,15 @@
    "titre": "Poste éteint ou débranché",
    "cause": "La station ne voit plus le port USB du poste : il est éteint, débranché, ou son câble est fatigué.",
    "faire": [
-    "Allumer le poste, rebrancher le câble USB (de préférence directement sur l'ordinateur, sans concentrateur).",
-    "La station retrouve le poste toute seule en quelques secondes.",
-    "Allumage à distance possible si la station le permet (menu 2.8) : se reconnecter."
+    {
+     "texte": "Allumer le poste, rebrancher le câble USB (de préférence directement sur l'ordinateur, sans concentrateur)."
+    },
+    {
+     "texte": "La station retrouve le poste toute seule en quelques secondes."
+    },
+    {
+     "texte": "Allumage à distance possible si la station le permet (menu 2.8) : se reconnecter."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2195,9 +2929,15 @@
    "titre": "Le service Hamlib (rigctld) ne tourne pas",
    "cause": "rigctld est le programme qui parle au poste ; sans lui, la station ne lit plus rien.",
    "faire": [
-    "Redémarrer la station : menu 1.2 puis menu 1.1 (rigctld est relancé avec elle).",
-    "Journal (menu 6.2) : la raison de l'arrêt de rigctld (port, modèle, débit).",
-    "S'il ne démarre jamais : reprendre la partie poste de l'assistant, menu 2.5."
+    {
+     "texte": "Redémarrer la station : menu 1.2 puis menu 1.1 (rigctld est relancé avec elle)."
+    },
+    {
+     "texte": "Journal (menu 6.2) : la raison de l'arrêt de rigctld (port, modèle, débit)."
+    },
+    {
+     "texte": "S'il ne démarre jamais : reprendre la partie poste de l'assistant, menu 2.5."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2225,10 +2965,40 @@
    "titre": "Le poste ne répond pas sur sa liaison CAT",
    "cause": "rigctld parle au port, mais le poste ne répond pas comme prévu : mauvais port, mauvais débit ou réglage du poste.",
    "faire": [
-    "Menu 2.5 : refaire le test de liaison (il essaie le port et le débit choisis).",
-    "Bon port : celui de commande du poste, pas le second (Icom : le premier port ; Yaesu : « Enhanced »).",
-    "Débit et réglages de liaison du poste : fiche de ton poste dans le guide, rubrique « Liaison ».",
-    "Essai complet du poste, station arrêtée : menu 2.2."
+    {
+     "texte": "Menu 2.5 : refaire le test de liaison (il essaie le port et le débit choisis)."
+    },
+    {
+     "texte": "Bon port : le premier port du poste (le second sert au spectre).",
+     "si": {
+      "rig": [
+       "icom"
+      ]
+     }
+    },
+    {
+     "texte": "Bon port : le port « Enhanced » (pas « Standard »).",
+     "si": {
+      "rig": [
+       "yaesu"
+      ]
+     }
+    },
+    {
+     "texte": "Bon port : celui de commande du poste (voir sa fiche ou son manuel).",
+     "si": {
+      "rig": [
+       "kenwood",
+       "other"
+      ]
+     }
+    },
+    {
+     "texte": "Débit et réglages de liaison du poste : fiche de ton poste dans le guide, rubrique « Liaison »."
+    },
+    {
+     "texte": "Essai complet du poste, station arrêtée : menu 2.2."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2265,9 +3035,21 @@
    "titre": "Le port du poste a changé",
    "cause": "Après un changement de câble, de prise ou un nouvel appareil USB, le poste peut changer de port (COM ou nom du port).",
    "faire": [
-    "Menu 2.5 : choisir de nouveau le port du poste dans la liste.",
-    "Sous Linux, la station utilise un nom stable (by-id) : vérifier que c'est bien celui du poste.",
-    "Puis redémarrer la station si le menu ne l'a pas fait."
+    {
+     "texte": "Menu 2.5 : choisir de nouveau le port du poste dans la liste."
+    },
+    {
+     "texte": "La station utilise un nom de port stable (by-id) : vérifier que c'est bien celui du poste.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Puis redémarrer la station si le menu ne l'a pas fait."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2289,9 +3071,15 @@
    "titre": "Le poste ne répond plus depuis une mise à jour",
    "cause": "Une nouvelle version (station, système ou Hamlib) peut changer un détail de la liaison.",
    "faire": [
-    "Menu 6.1 : le diagnostic dit ce qui coince.",
-    "Revenir à la version précédente de la station si besoin : menu 7.2.",
-    "Signaler le problème avec le rapport (menu 6.3), en précisant la version d'avant et d'après."
+    {
+     "texte": "Menu 6.1 : le diagnostic dit ce qui coince."
+    },
+    {
+     "texte": "Revenir à la version précédente de la station si besoin : menu 7.2."
+    },
+    {
+     "texte": "Signaler le problème avec le rapport (menu 6.3), en précisant la version d'avant et d'après."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2314,8 +3102,12 @@
    "titre": "Réglages de liaison du poste changés",
    "cause": "Un reset ou un réglage du menu du poste remet souvent la liaison USB à ses valeurs d'usine (débit, adresse, écho).",
    "faire": [
-    "Reprendre les réglages de liaison du poste : fiche de ton poste dans le guide.",
-    "Puis menu 2.5 : test de liaison."
+    {
+     "texte": "Reprendre les réglages de liaison du poste : fiche de ton poste dans le guide."
+    },
+    {
+     "texte": "Puis menu 2.5 : test de liaison."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2337,9 +3129,26 @@
    "titre": "Modèle du poste inconnu de cette version de Hamlib",
    "cause": "Hamlib ne connaît pas ce numéro de modèle : il est trop ancien pour ce poste.",
    "faire": [
-    "Debian et Raspberry Pi : relancer l'installation, qui installe ou compile un Hamlib récent.",
-    "Windows : mettre à jour Hamlib (l'assistant, menu 2.1, indique la version trouvée).",
-    "Vérifier le modèle choisi : menu 2.5."
+    {
+     "texte": "Mettre à jour Hamlib (l'assistant, menu 2.1, indique la version trouvée).",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Relancer l'installation, qui installe ou compile un Hamlib récent.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Vérifier le modèle choisi : menu 2.5."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2361,8 +3170,12 @@
    "titre": "Pilote USB du poste manquant (Windows)",
    "cause": "Sans le pilote du fabricant, Windows ne crée pas les ports COM du poste.",
    "faire": [
-    "Installer le pilote USB du fabricant (guide, partie 1.1), puis débrancher et rebrancher le poste.",
-    "Puis menu 2.5 : choisir le port COM du poste."
+    {
+     "texte": "Installer le pilote USB du fabricant (guide, partie 1.1), puis débrancher et rebrancher le poste."
+    },
+    {
+     "texte": "Puis menu 2.5 : choisir le port COM du poste."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2384,9 +3197,15 @@
    "titre": "Un service du système perturbe le port du poste (Linux)",
    "cause": "Certains services (ModemManager, afficheur braille) ouvrent les ports série dès qu'ils apparaissent et gênent le poste.",
    "faire": [
-    "Relancer l'installation : elle fait ignorer les ports série à ModemManager.",
-    "Répondre « non » à la question sur l'afficheur braille.",
-    "Puis menu 2.5 : test de liaison."
+    {
+     "texte": "Relancer l'installation : elle fait ignorer les ports série à ModemManager."
+    },
+    {
+     "texte": "Répondre « non » à la question sur l'afficheur braille."
+    },
+    {
+     "texte": "Puis menu 2.5 : test de liaison."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2441,7 +3260,13 @@
     },
     {
      "texte": "« Installation des paquets Debian impossible »",
-     "vers": "c-in-apt"
+     "vers": "c-in-apt",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
     },
     {
      "texte": "« Installation des modules Python impossible »",
@@ -2551,9 +3376,15 @@
    "titre": "Pas d'accès à Internet depuis la station",
    "cause": "L'installation et la recherche de mise à jour téléchargent depuis GitHub et les dépôts du système.",
    "faire": [
-    "Vérifier que l'ordinateur de la station navigue sur Internet (câble, box).",
-    "Horloge à l'heure (une horloge fausse fait échouer les connexions sécurisées) : diagnostic, menu 6.1.",
-    "Sinon : télécharger le zip sur un autre ordinateur, le déposer sur le Bureau de la station, puis menu 7.3."
+    {
+     "texte": "Vérifier que l'ordinateur de la station navigue sur Internet (câble, box)."
+    },
+    {
+     "texte": "Horloge à l'heure (une horloge fausse fait échouer les connexions sécurisées) : diagnostic, menu 6.1."
+    },
+    {
+     "texte": "Sinon : télécharger le zip sur un autre ordinateur, le déposer sur le Bureau de la station, puis menu 7.3."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2583,8 +3414,23 @@
    "titre": "Droits administrateur nécessaires",
    "cause": "L'installation pose des services et des règles du système : il lui faut les droits d'administration.",
    "faire": [
-    "Debian, Raspberry Pi : lancer l'installation avec sudo, depuis un compte qui en a le droit.",
-    "Windows : accepter la demande d'autorisation qui s'affiche."
+    {
+     "texte": "Accepter la demande d'autorisation qui s'affiche.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Lancer l'installation avec sudo, depuis un compte qui en a le droit.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2609,8 +3455,12 @@
    "titre": "Paquets du système impossibles à installer",
    "cause": "Le gestionnaire de paquets (apt) est occupé ou en erreur.",
    "faire": [
-    "Attendre la fin d'une mise à jour automatique du système, puis relancer.",
-    "Dans un terminal : sudo apt update, lire l'erreur, la corriger, puis relancer l'installation."
+    {
+     "texte": "Attendre la fin d'une mise à jour automatique du système, puis relancer."
+    },
+    {
+     "texte": "Dans un terminal : sudo apt update, lire l'erreur, la corriger, puis relancer l'installation."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2635,8 +3485,12 @@
    "titre": "Modules Python impossibles à installer",
    "cause": "Le téléchargement des modules a échoué, ou un module doit être compilé sur cette machine.",
    "faire": [
-    "Vérifier l'accès à Internet, puis relancer l'installation.",
-    "Joindre le compte-rendu d'installation à la demande d'aide (rapport, menu 6.3 : installation.log)."
+    {
+     "texte": "Vérifier l'accès à Internet, puis relancer l'installation."
+    },
+    {
+     "texte": "Joindre le compte-rendu d'installation à la demande d'aide (rapport, menu 6.3 : installation.log)."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2657,8 +3511,12 @@
    "titre": "Empreinte d'un module différente : installation arrêtée",
    "cause": "Un module téléchargé ne correspond pas à celui attendu : la station refuse de l'installer, par sécurité.",
    "faire": [
-    "Ne pas contourner ce refus.",
-    "Réessayer plus tard (fichier abîmé pendant le téléchargement), puis signaler le problème s'il revient."
+    {
+     "texte": "Ne pas contourner ce refus."
+    },
+    {
+     "texte": "Réessayer plus tard (fichier abîmé pendant le téléchargement), puis signaler le problème s'il revient."
+    }
    ],
    "securite": true,
    "textes_station": [],
@@ -2677,8 +3535,23 @@
    "titre": "Python absent ou trop ancien",
    "cause": "La station a besoin de Python 3.11 ou plus récent.",
    "faire": [
-    "Debian 12 ou 13, Raspberry Pi OS récent : Python est fourni par le système.",
-    "Windows : le paquet installe ce qu'il faut ; relancer installer.cmd."
+    {
+     "texte": "Le paquet installe ce qu'il faut : relancer installer.cmd.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Debian 12 ou 13, Raspberry Pi OS récent : Python est fourni par le système.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2703,8 +3576,12 @@
    "titre": "Paquet d'installation incomplet",
    "cause": "Le zip a été mal téléchargé ou mal décompressé.",
    "faire": [
-    "Retélécharger le zip depuis la page des versions du projet.",
-    "Le décompresser en entier, puis relancer l'installation depuis le dossier décompressé."
+    {
+     "texte": "Retélécharger le zip depuis la page des versions du projet."
+    },
+    {
+     "texte": "Le décompresser en entier, puis relancer l'installation depuis le dossier décompressé."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2723,8 +3600,12 @@
    "titre": "Autre erreur d'installation",
    "cause": "Chaque erreur d'installation a un code ORT dans le message.",
    "faire": [
-    "Taper le code dans le champ « J'ai un code ORT » en haut de cette page.",
-    "Rapport de dépannage (menu 6.3) : il contient le compte-rendu d'installation."
+    {
+     "texte": "Taper le code dans le champ « J'ai un code ORT » en haut de cette page."
+    },
+    {
+     "texte": "Rapport de dépannage (menu 6.3) : il contient le compte-rendu d'installation."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2740,7 +3621,9 @@
    "titre": "Mise à jour refusée pendant une émission",
    "cause": "La station refuse de s'installer pendant une émission ou quand l'état du poste est inconnu : dans le doute, elle refuse.",
    "faire": [
-    "Couper l'émission, ou arrêter la station (menu 1.2), puis relancer la mise à jour."
+    {
+     "texte": "Couper l'émission, ou arrêter la station (menu 1.2), puis relancer la mise à jour."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2762,8 +3645,12 @@
    "titre": "Signature du paquet refusée",
    "cause": "Le paquet ou sa signature a été abîmé ou modifié : la station refuse de l'installer.",
    "faire": [
-    "Ne pas installer ce paquet.",
-    "Le retélécharger depuis la page officielle des versions, avec son fichier .sig."
+    {
+     "texte": "Ne pas installer ce paquet."
+    },
+    {
+     "texte": "Le retélécharger depuis la page officielle des versions, avec son fichier .sig."
+    }
    ],
    "securite": true,
    "textes_station": [],
@@ -2782,8 +3669,12 @@
    "titre": "L'installation de la nouvelle version a échoué",
    "cause": "La nouvelle version n'a pas pu s'installer ; l'ancienne reste active, rien n'est cassé.",
    "faire": [
-    "Lire les détails du message (ou installation.log dans le rapport, menu 6.3).",
-    "Corriger la cause (espace disque, Internet), puis recommencer."
+    {
+     "texte": "Lire les détails du message (ou installation.log dans le rapport, menu 6.3)."
+    },
+    {
+     "texte": "Corriger la cause (espace disque, Internet), puis recommencer."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2810,8 +3701,12 @@
    "titre": "Aucune nouvelle version proposée",
    "cause": "La station est déjà à jour, ou la dernière recherche est trop ancienne.",
    "faire": [
-    "Comparer la version de l'en-tête de la console avec la dernière publiée (page des versions du projet).",
-    "Changements qui concernent ton poste : menu 7.4."
+    {
+     "texte": "Comparer la version de l'en-tête de la console avec la dernière publiée (page des versions du projet)."
+    },
+    {
+     "texte": "Changements qui concernent ton poste : menu 7.4."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2832,8 +3727,26 @@
    "titre": "Le menu 7.3 ne trouve pas le zip",
    "cause": "Il cherche le paquet sur le Bureau et dans Téléchargements du compte qui lance la console.",
    "faire": [
-    "Déposer le zip tel quel (sans le décompresser) sur le Bureau ou dans Téléchargements de ce compte.",
-    "Debian et Raspberry Pi : un paquet trx-remote-debian-….zip ; Windows : trx-remote-windows-….zip."
+    {
+     "texte": "Déposer le zip tel quel (sans le décompresser) sur le Bureau ou dans Téléchargements de ce compte."
+    },
+    {
+     "texte": "Le paquet s'appelle trx-remote-windows-….zip.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Le paquet s'appelle trx-remote-debian-….zip.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2849,8 +3762,12 @@
    "titre": "Installation bloquée : le poste ne répond pas",
    "cause": "La station vérifie que le poste est en réception avant de s'arrêter pour s'installer.",
    "faire": [
-    "Allumer ou rebrancher le poste, puis relancer le menu 7.3.",
-    "Ou taper OUI : la station est arrêtée et le paquet installé quand même ; Entrée seule annule."
+    {
+     "texte": "Allumer ou rebrancher le poste, puis relancer le menu 7.3."
+    },
+    {
+     "texte": "Ou taper OUI : la station est arrêtée et le paquet installé quand même ; Entrée seule annule."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2866,9 +3783,15 @@
    "titre": "Configuration refusée par la nouvelle version",
    "cause": "La nouvelle version vérifie station.toml plus strictement et refuse un réglage.",
    "faire": [
-    "Lire le réglage en cause dans le message.",
-    "Le corriger : menu 8.1 (ou la partie concernée de l'assistant).",
-    "Ou revenir à la version précédente (menu 7.2) : la configuration d'avant est remise."
+    {
+     "texte": "Lire le réglage en cause dans le message."
+    },
+    {
+     "texte": "Le corriger : menu 8.1 (ou la partie concernée de l'assistant)."
+    },
+    {
+     "texte": "Ou revenir à la version précédente (menu 7.2) : la configuration d'avant est remise."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -2923,7 +3846,17 @@
      "vers": "c-sp-pas-de-spectre"
     }
    ],
-   "indices": []
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "rig",
+     "valeurs": {
+      "icom": "sp-service",
+      "yaesu": "c-sp-pas-de-spectre",
+      "kenwood": "c-sp-pas-de-spectre"
+     }
+    }
+   ]
   },
   "sp-service": {
    "type": "question",
@@ -3002,8 +3935,12 @@
    "titre": "Ce poste ne fournit pas de spectre à la station",
    "cause": "La plupart des postes n'envoient pas leur spectre par leur liaison CAT ; la station ne peut pas l'inventer.",
    "faire": [
-    "Le spectre audio (son reçu) reste disponible dans la page et l'application.",
-    "Un SDR branché sur la station peut donner un waterfall de la bande (menu 2.4)."
+    {
+     "texte": "Le spectre audio (son reçu) reste disponible dans la page et l'application."
+    },
+    {
+     "texte": "Un SDR branché sur la station peut donner un waterfall de la bande (menu 2.4)."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -3024,8 +3961,12 @@
    "titre": "Spectre HF hors service",
    "cause": "Le spectre HF passe par le second port du poste, à régler une fois.",
    "faire": [
-    "Menu 2.7 : choisir le second port du poste et le mettre en service.",
-    "Régler d'abord le poste comme indiqué dans sa fiche (rubrique « Spectre HF par le second port »)."
+    {
+     "texte": "Menu 2.7 : choisir le second port du poste et le mettre en service."
+    },
+    {
+     "texte": "Régler d'abord le poste comme indiqué dans sa fiche (rubrique « Spectre HF par le second port »)."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -3047,9 +3988,29 @@
    "titre": "Le second port ne donne pas de spectre",
    "cause": "Mauvais port, adresse CI-V différente, ou second port du poste mal réglé.",
    "faire": [
-    "Menu 2.7 : vérifier le port (sous Linux, celui qui finit par -if02 ; sous Windows, l'autre port COM du poste).",
-    "Réglages du second port dans le menu du poste : fiche de ton poste.",
-    "Attention : un second port mal réglé peut mettre le poste en émission (réglages d'émission par l'USB sur OFF)."
+    {
+     "texte": "Menu 2.7 : vérifier le port (l'autre port COM du poste).",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Menu 2.7 : vérifier le port (celui qui finit par -if02).",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Réglages du second port dans le menu du poste : fiche de ton poste."
+    },
+    {
+     "texte": "Attention : un second port mal réglé peut mettre le poste en émission (réglages d'émission par l'USB sur OFF)."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -3080,7 +4041,9 @@
    "titre": "Spectre figé pendant l'émission",
    "cause": "Le poste arrête d'envoyer son spectre pendant qu'il émet : c'est normal.",
    "faire": [
-    "Rien à faire : le spectre repart au retour en réception."
+    {
+     "texte": "Rien à faire : le spectre repart au retour en réception."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -3094,9 +4057,15 @@
    "titre": "Le spectre s'est arrêté en route",
    "cause": "Le second port a disparu (câble, USB) ou le poste n'envoie plus rien.",
    "faire": [
-    "Vérifier le câble USB du poste ; le spectre reprend seul si le port revient.",
-    "Sinon : redémarrer la station (menu 1.2 puis menu 1.1).",
-    "Ports USB trop chargés (SDR sur le même bus) : menu 1.3, ligne « Ports USB »."
+    {
+     "texte": "Vérifier le câble USB du poste ; le spectre reprend seul si le port revient."
+    },
+    {
+     "texte": "Sinon : redémarrer la station (menu 1.2 puis menu 1.1)."
+    },
+    {
+     "texte": "Ports USB trop chargés (SDR sur le même bus) : menu 1.3, ligne « Ports USB »."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -3123,8 +4092,12 @@
    "titre": "Couleurs du spectre mal réglées",
    "cause": "Le niveau de référence ou la plage du spectre ne conviennent pas à la bande.",
    "faire": [
-    "Toucher le waterfall pour ouvrir ses réglages : référence, plage, vitesse.",
-    "Bande très calme ou très forte : ajuster la référence par petits pas."
+    {
+     "texte": "Toucher le waterfall pour ouvrir ses réglages : référence, plage, vitesse."
+    },
+    {
+     "texte": "Bande très calme ou très forte : ajuster la référence par petits pas."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -3138,8 +4111,12 @@
    "titre": "Le SDR n'est pas en service",
    "cause": "Le SDR est une fonction facultative de la station, arrêtée par défaut.",
    "faire": [
-    "Menu 2.4 : rechercher et choisir le SDR de la station.",
-    "Menu 5.5 : mettre la fonction en service, puis redémarrer la station."
+    {
+     "texte": "Menu 2.4 : rechercher et choisir le SDR de la station."
+    },
+    {
+     "texte": "Menu 5.5 : mettre la fonction en service, puis redémarrer la station."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -3162,9 +4139,24 @@
    "titre": "SDR introuvable",
    "cause": "Le SDR choisi (par son numéro de série) n'est pas branché, ou un autre logiciel l'utilise déjà.",
    "faire": [
-    "Vérifier qu'il est branché ; menu 2.4 : rechercher les SDR.",
-    "Fermer un autre logiciel qui l'utiliserait.",
-    "Clé RTL-SDR sous Linux : pilote TV du noyau qui la prend (relancer l'installation), ou deux clés au même numéro (menu 2.4, nouveau numéro)."
+    {
+     "texte": "Vérifier qu'il est branché ; menu 2.4 : rechercher les SDR."
+    },
+    {
+     "texte": "Fermer un autre logiciel qui l'utiliserait."
+    },
+    {
+     "texte": "Clé RTL-SDR : pilote TV du noyau qui la prend (relancer l'installation).",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Deux clés au même numéro de série : menu 2.4, nouveau numéro."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -3185,8 +4177,21 @@
    "titre": "Service du fabricant du SDR injoignable",
    "cause": "Les SDR SDRplay passent par le service de leur fabricant (API) ; la station ne le redémarre jamais, d'autres logiciels peuvent s'en servir.",
    "faire": [
-    "Installer l'API du fabricant si ce n'est pas fait.",
-    "Vérifier son service (Linux : systemctl status sdrplay) ; un redémarrage de l'ordinateur suffit souvent."
+    {
+     "texte": "Installer l'API du fabricant si ce n'est pas fait."
+    },
+    {
+     "texte": "Vérifier son service : systemctl status sdrplay.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Un redémarrage de l'ordinateur suffit souvent."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -3205,9 +4210,15 @@
    "titre": "Le SDR ne se réveille pas",
    "cause": "Le SDR se met en veille quand personne ne le regarde ; s'il ne repart pas, son programme a un problème.",
    "faire": [
-    "Fermer puis rouvrir la rubrique SDR.",
-    "Menu 1.3, rubrique SDR : état du module.",
-    "Sinon : redémarrer la station (menu 1.2 puis menu 1.1)."
+    {
+     "texte": "Fermer puis rouvrir la rubrique SDR."
+    },
+    {
+     "texte": "Menu 1.3, rubrique SDR : état du module."
+    },
+    {
+     "texte": "Sinon : redémarrer la station (menu 1.2 puis menu 1.1)."
+    }
    ],
    "securite": false,
    "textes_station": [],
@@ -3230,9 +4241,15 @@
    "titre": "SDR bridé par la station",
    "cause": "L'ordinateur est trop chargé : la station réduit le SDR pour protéger le reste (poste, son, émission).",
    "faire": [
-    "Réduire la largeur du SDR (rubrique SDR, ou menu 2.4).",
-    "Menu 1.3 : charge et température de l'ordinateur.",
-    "Le SDR revient seul à la normale après quelques minutes au calme."
+    {
+     "texte": "Réduire la largeur du SDR (rubrique SDR, ou menu 2.4)."
+    },
+    {
+     "texte": "Menu 1.3 : charge et température de l'ordinateur."
+    },
+    {
+     "texte": "Le SDR revient seul à la normale après quelques minutes au calme."
+    }
    ],
    "securite": false,
    "textes_station": [],

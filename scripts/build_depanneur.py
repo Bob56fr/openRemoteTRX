@@ -44,7 +44,9 @@ CODE_RE = re.compile(r"^[A-Z]{3}-\d{4}$")
 MENU_RE = re.compile(r"\bmenus? (\d+\.\d+)")
 IP_RE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
 TYPES = ("question", "conclusion", "renvoi")
-SOURCES = {"constat": {"id"}, "toml": {"champ", "commence_par"}, "systeme": {"windows", "linux"}}
+SOURCES = {"constat": {"id"}, "toml": {"champ", "commence_par"}, "systeme": {"windows", "linux"},
+           "profil": {"groupe", "valeurs"}}
+FORMAT = 2                           # format 2 (étape 471) : « Ta station », conditions `si`, étapes en objets
 
 
 class DepanneurError(Exception):
@@ -121,6 +123,24 @@ def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = Non
     errors: list[str] = []
     if tree.get("format") != 1:
         errors.append("format : 1 attendu")
+    profile: dict[str, set[str]] = {}
+    for g in tree.get("profil", []):
+        if not ID_RE.match(str(g.get("id", ""))) or not g.get("titre") or not g.get("choix"):
+            errors.append(f"profil {g.get('id')!r} : id, titre et choix obligatoires")
+            continue
+        profile[g["id"]] = {c.get("id") for c in g["choix"]}
+        if len(profile[g["id"]]) != len(g["choix"]) or not all(c.get("texte") for c in g["choix"]):
+            errors.append(f"profil {g['id']} : choix en double ou sans texte")
+
+    def check_si(where: str, si) -> None:
+        if si is None:
+            return
+        if not isinstance(si, dict) or not si:
+            errors.append(f"{where} : condition si invalide")
+            return
+        for g, values in si.items():
+            if g not in profile or not isinstance(values, list) or not values or not set(values) <= profile[g]:
+                errors.append(f"{where} : condition si {g} = {values!r} inconnue du profil")
     for key in ("titre", "intro", "depart"):
         if not isinstance(tree.get(key), str) or not tree[key]:
             errors.append(f"{key} manquant")
@@ -143,6 +163,11 @@ def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = Non
             for answer in answers:
                 if not answer.get("texte") or answer.get("vers") not in nodes:
                     errors.append(f"{where} : réponse {answer.get('texte')!r} vers {answer.get('vers')!r} inconnu")
+                check_si(f"{where}, réponse {answer.get('texte')!r}", answer.get("si"))
+            for g, values in profile.items():          # quel que soit un choix, il reste au moins une réponse
+                for v in values:
+                    if answers and not any(v in a.get("si", {}).get(g, [v]) for a in answers):
+                        errors.append(f"{where} : aucune réponse pour {g} = {v}")
             for hint in node.get("indices", []):
                 need = SOURCES.get(hint.get("source"))
                 if need is None or not need <= set(hint):
@@ -150,6 +175,13 @@ def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = Non
                     continue
                 if hint["source"] == "constat" and hint["id"] not in findings:
                     errors.append(f"{where} : constat {hint['id']!r} inconnu de trxstation/hostcheck.py")
+                if hint["source"] == "profil":
+                    targets = {a.get("vers") for a in answers}
+                    if hint["groupe"] not in profile or not set(hint["valeurs"]) <= profile[hint["groupe"]]:
+                        errors.append(f"{where} : indice profil {hint['groupe']} inconnu")
+                    for v, goal in hint["valeurs"].items():
+                        if goal not in targets:
+                            errors.append(f"{where} : indice profil {v} vers {goal!r}, qui n'est pas une réponse")
                 for k in ("present", "absent", "vrai", "faux", "windows", "linux"):
                     if k in hint and hint[k] not in nodes:
                         errors.append(f"{where} : indice vers {hint[k]!r} inconnu")
@@ -159,6 +191,13 @@ def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = Non
         else:
             if not node.get("cause") or not node.get("faire"):
                 errors.append(f"{where} : cause et faire obligatoires")
+            for step in node.get("faire", []):
+                if isinstance(step, dict):
+                    if not step.get("texte"):
+                        errors.append(f"{where} : étape sans texte")
+                    check_si(f"{where}, étape {step.get('texte')!r}", step.get("si"))
+                elif not isinstance(step, str) or not step:
+                    errors.append(f"{where} : étape invalide")
             for m in node.get("menus", []):
                 if m not in menus:
                     errors.append(f"{where} : menu {m} inexistant")
@@ -200,8 +239,8 @@ def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = Non
             continue
         seen.add(ident)
         stack += _next(nodes[ident])
-    for ident in nodes:
-        if ident not in seen:
+    for ident, node in nodes.items():
+        if ident not in seen and node.get("type") != "renvoi":     # un renvoi garde un lien déjà partagé
             errors.append(f"nœud {ident} : injoignable depuis {tree.get('depart')!r}")
     ends = {i for i, n in nodes.items() if n.get("type") == "conclusion"}
     changed = True
@@ -243,19 +282,25 @@ def to_json(tree: dict, lang: str = "fr") -> dict:
         kind = node["type"]
         if kind == "question":
             nodes[ident] = {"type": kind, "titre": node["titre"], "ou": node.get("ou"),
-                            "reponses": [{"texte": r["texte"], "vers": r["vers"]} for r in node["reponses"]],
+                            "reponses": [{"texte": r["texte"], "vers": r["vers"], **({"si": r["si"]} if "si" in r else {})}
+                                         for r in node["reponses"]],
                             "indices": node.get("indices", [])}
         elif kind == "renvoi":
             nodes[ident] = {"type": kind, "vers": node["vers"]}
         else:
-            nodes[ident] = {"type": kind, "titre": node["titre"], "cause": node["cause"], "faire": node["faire"],
+            faire = [{"texte": f} if isinstance(f, str) else {"texte": f["texte"], **({"si": f["si"]} if "si" in f else {})}
+                     for f in node["faire"]]
+            nodes[ident] = {"type": kind, "titre": node["titre"], "cause": node["cause"], "faire": faire,
                             "securite": bool(node.get("securite")),
                             "textes_station": [{"cle": k, "texte": texts[k]} for k in node.get("textes_station", [])],
                             "menus": node.get("menus", []),
                             "codes": [{"code": c, "lien": code_url(c)} for c in node.get("codes", [])],
                             "guide": [{"id": g, "titre": headings[g], "lien": guide_url(g)} for g in node.get("guide", [])],
                             "voir_aussi": node.get("voir_aussi", [])}
-    return {"format": 1, "langue": lang, "titre": tree["titre"], "intro": tree["intro"], "depart": tree["depart"],
+    profil = [{"id": g["id"], "titre": g["titre"], "multiple": bool(g.get("multiple")),
+               "choix": [{"id": c["id"], "texte": c["texte"]} for c in g["choix"]]} for g in tree.get("profil", [])]
+    return {"format": FORMAT, "langue": lang, "titre": tree["titre"], "intro": tree["intro"], "depart": tree["depart"],
+            "profil": profil,
             "codes": dict(tree.get("raccourcis", {})), "erreurs": f"{PAGES}erreurs/",
             "sortie": [{"titre": s["titre"], "texte": s["texte"]} for s in tree.get("sortie", [])], "noeuds": nodes}
 
@@ -310,44 +355,128 @@ a.puce{color:var(--emission);border-color:var(--emission);text-decoration:none}
 .etape a:hover{text-decoration:underline}
 .etape small{display:block;color:var(--doux)}
 noscript p{background:var(--carte);padding:1rem;border-radius:.5rem}
-@media (max-width:46rem){.grille{grid-template-columns:minmax(0,1fr)}.parcours{position:static}}
+[hidden]{display:none!important}
+#profil .carte,.bandeau{margin-top:1.2rem}
+#profil h2{border:0;margin:0 0 .3rem;padding:0;font-size:1.4rem}
+.aide{color:var(--doux)}
+.groupes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem 1.8rem;margin:.8rem 0}
+.groupe h3{margin:.4rem 0 .5rem;font-size:1rem}
+.choix{display:flex;flex-wrap:wrap;gap:.5rem}
+.puce-choix{font-weight:500;border-radius:999px;padding:.45rem .9rem;color:var(--doux);background:var(--fond);min-height:2.5rem}
+.puce-choix[aria-pressed=true]{background:#163626;border-color:var(--ok);color:var(--texte);font-weight:600}
+.puce-choix[aria-pressed=true]::before{content:"\\2713  ";color:var(--ok)}
+button.principal{background:var(--accent);border-color:var(--accent);color:#fff}
+.bandeau{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.5rem .9rem;margin-bottom:0}
+.bandeau strong{color:var(--ok)}
+button.lien{background:none;border:0;padding:0 .2rem;color:var(--accent);text-decoration:underline;font-weight:500}
+.etape.deduite i{border-color:var(--ok);background:#163626}
+.etape.deduite small{color:var(--ok)}
+@media (max-width:46rem){.grille,.groupes{grid-template-columns:minmax(0,1fr)}.parcours{position:static}}
 @media print{.outils,#code-form,.parcours,.reponses,footer{display:none}.grille{display:block}}
 """
 
 APP_JS = r"""
 (function () {
   var data = JSON.parse(document.getElementById("arbre").textContent);
-  var N = data.noeuds, path = [data.depart];
+  var N = data.noeuds, G = data.profil, KEY = "trx-depanneur-station";
+  var S = {}, path = [];
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function fill(text) {   // variables des marches à suivre de la station : remplacées par une description
-    return text.replace(/\{address\}/g, "(adresse de ta station)").replace(/\{iface\}/g, "(carte Wi-Fi)")
-               .replace(/\{minutes\}/g, "N").replace(/\{[a-z_]+\}/g, "…");
+  function group(id) { for (var i = 0; i < G.length; i++) if (G[i].id === id) return G[i]; return null; }
+  function label(g, v) { var gr = group(g); for (var i = 0; gr && i < gr.choix.length; i++) if (gr.choix[i].id === v) return gr.choix[i].texte; return v; }
+  function clean(x) {   // garde seulement des groupes et des choix connus ; un seul choix si le groupe n'est pas multiple
+    var out = {};
+    G.forEach(function (g) {
+      var v = ((x && x[g.id]) || []).filter(function (c) { return g.choix.some(function (o) { return o.id === c; }); });
+      if (!g.multiple) v = v.slice(0, 1);
+      if (v.length) out[g.id] = v;
+    });
+    return out;
   }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function stored() { try { return clean(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return {}; } }
+  function known(g) { return S[g] && S[g].length; }
+  function allowed(si) {   // condition `si` : vraie si le groupe est inconnu ou si l'un des choix correspond
+    if (!si) return true;
+    for (var g in si) if (known(g) && !si[g].some(function (v) { return S[g].indexOf(v) >= 0; })) return false;
+    return true;
+  }
+  function answers(n) { var a = n.reponses.filter(function (r) { return allowed(r.si); }); return a.length ? a : n.reponses; }
   function resolve(id) { var guard = 0; while (N[id] && N[id].type === "renvoi" && guard++ < 20) id = N[id].vers; return id; }
-  function push(id) { path.push(resolve(id)); go(); }
-  function answerOf(i) {
-    var n = N[path[i]]; if (!n || n.type !== "question") return "";
-    for (var k = 0; k < n.reponses.length; k++) if (resolve(n.reponses[k].vers) === path[i + 1]) return n.reponses[k].texte;
-    return "";
+  function deduce(n) {     // réponse déduite de « Ta station », ou null
+    var hints = n.indices || [];
+    for (var i = 0; i < hints.length; i++) {
+      var h = hints[i];
+      if (h.source !== "profil" || !known(h.groupe)) continue;
+      var hit = S[h.groupe].filter(function (v) { return h.valeurs[v]; });
+      if (hit.length === 1) return h.valeurs[hit[0]];
+    }
+    return null;
   }
+  function advance(id) {
+    id = resolve(id);
+    for (var guard = 0; N[id] && N[id].type === "question" && guard < 30; guard++) {
+      var t = deduce(N[id]); if (!t) break;
+      path.push({ id: id, ded: true }); id = resolve(t);
+    }
+    path.push({ id: id });
+  }
+  function restart() { path = []; advance(data.depart); }
+  function answerText(i) {
+    var n = N[path[i].id], next = path[i + 1] && path[i + 1].id;
+    if (!n || n.type !== "question" || !next) return "";
+    for (var k = 0; k < n.reponses.length; k++) if (resolve(n.reponses[k].vers) === next) return n.reponses[k].texte;
+    var t = N[next]; return t && t.titre ? t.titre : "";
+  }
+  function summary() {
+    var parts = [];
+    G.forEach(function (g) { if (known(g.id)) parts.push(S[g.id].map(function (v) { return label(g.id, v); }).join(" + ")); });
+    return parts.length ? parts.join(" · ") : "rien d'indiqué (toutes les questions seront posées)";
+  }
+  // ------------------------------------------------------------------------------------------- « Ta station »
+  function showProfile() {
+    $("depannage").hidden = true; $("profil").hidden = false;
+    var box = $("groupes"); box.textContent = "";
+    G.forEach(function (g) {
+      var d = el("div", "groupe"); d.appendChild(el("h3", null, g.titre));
+      var chips = el("div", "choix");
+      g.choix.forEach(function (o) {
+        var b = el("button", "puce-choix", o.texte); b.type = "button";
+        b.setAttribute("aria-pressed", known(g.id) && S[g.id].indexOf(o.id) >= 0 ? "true" : "false");
+        b.onclick = function () {
+          var cur = S[g.id] || [], on = cur.indexOf(o.id) >= 0;
+          if (g.multiple) cur = on ? cur.filter(function (x) { return x !== o.id; }) : cur.concat([o.id]);
+          else cur = on ? [] : [o.id];
+          if (cur.length) S[g.id] = cur; else delete S[g.id];
+          showProfile();
+        };
+        chips.appendChild(b);
+      });
+      d.appendChild(chips); box.appendChild(d);
+    });
+  }
+  function start(keep) { if (keep) save(); restart(); go(); }
+  // ------------------------------------------------------------------------------------------- dépannage
   function render() {
-    var id = path[path.length - 1], n = N[id], card = $("carte");
+    $("profil").hidden = true; $("depannage").hidden = false;
+    $("station-texte").textContent = summary();
+    var cur = path[path.length - 1], n = N[cur.id], card = $("carte");
     card.textContent = "";
     if (n.type === "question") {
       card.className = "carte";
-      card.appendChild(el("div", "genre", path.length === 1 ? "Pour commencer" : "Question " + (path.length - 1)));
+      var asked = path.filter(function (p) { return !p.ded && N[p.id].type === "question"; }).length;
+      card.appendChild(el("div", "genre", asked <= 1 ? "Pour commencer" : "Question " + (asked - 1)));
       card.appendChild(el("h2", null, n.titre));
       if (n.ou) { var ou = el("p", "ou"); ou.appendChild(el("strong", null, "Où regarder : ")); ou.appendChild(document.createTextNode(n.ou)); card.appendChild(ou); }
       var list = el("div", "reponses");
-      n.reponses.forEach(function (r) { var b = el("button", null, r.texte); b.type = "button"; b.onclick = function () { push(r.vers); }; list.appendChild(b); });
+      answers(n).forEach(function (r) { var b = el("button", null, r.texte); b.type = "button"; b.onclick = function () { advance(r.vers); go(); }; list.appendChild(b); });
       card.appendChild(list);
     } else {
       card.className = "carte conclusion" + (n.securite ? " securite" : "");
       card.appendChild(el("div", "genre", "Cause probable"));
       card.appendChild(el("h2", null, n.titre));
       card.appendChild(el("p", "cause", n.cause));
-      var ol = el("ol"); n.faire.forEach(function (f) { ol.appendChild(el("li", null, f)); }); card.appendChild(ol);
+      var ol = el("ol"); n.faire.forEach(function (f) { if (allowed(f.si)) ol.appendChild(el("li", null, f.texte)); }); card.appendChild(ol);
       if (n.menus.length || n.codes.length) {
         var p = el("div", "puces");
         n.menus.forEach(function (m) { p.appendChild(el("span", "puce", "Menu " + m)); });
@@ -364,7 +493,7 @@ APP_JS = r"""
       }
       if (n.voir_aussi.length) {
         var also = el("div", "aussi");
-        n.voir_aussi.forEach(function (v) { var t = N[resolve(v)]; var b = el("button", null, "Voir aussi : " + (t.titre || v)); b.type = "button"; b.onclick = function () { push(v); }; also.appendChild(b); });
+        n.voir_aussi.forEach(function (v) { var t = N[resolve(v)]; var b = el("button", null, "Voir aussi : " + (t.titre || v)); b.type = "button"; b.onclick = function () { advance(v); go(); }; also.appendChild(b); });
         card.appendChild(also);
       }
       var s = el("div", "sortie"); s.appendChild(el("h3", null, "Ça ne marche toujours pas ?"));
@@ -373,19 +502,30 @@ APP_JS = r"""
     }
     var route = $("route"); route.textContent = "";
     path.forEach(function (p, i) {
-      var step = el("div", "etape" + (i === path.length - 1 ? " ici" : "")); step.appendChild(el("i"));
-      var a = el("a", null, N[p].titre); a.href = "#n=" + p; a.onclick = function (e) { e.preventDefault(); path = path.slice(0, i + 1); go(); };
+      var step = el("div", "etape" + (i === path.length - 1 ? " ici" : "") + (p.ded ? " deduite" : "")); step.appendChild(el("i"));
+      var a = el("a", null, N[p.id].titre); a.href = "#n=" + p.id;
+      a.onclick = function (e) { e.preventDefault(); path = path.slice(0, i); path.push({ id: p.id }); go(); };
       step.appendChild(a);
-      var ans = i < path.length - 1 ? answerOf(i) : ""; if (ans) step.appendChild(el("small", null, "→ " + ans));
+      var ans = answerText(i); if (ans) step.appendChild(el("small", null, (p.ded ? "d'après ta station : " : "→ ") + ans));
       route.appendChild(step);
     });
-    $("retour").disabled = path.length < 2;
+    $("retour").disabled = !path.slice(0, -1).some(function (p) { return !p.ded; });
   }
-  function hash() { var id = path[path.length - 1]; return "#n=" + id + (path.length > 2 ? "&p=" + path.slice(1, -1).join(".") : ""); }
+  function fill(text) {
+    return text.replace(/\{address\}/g, "(adresse de ta station)").replace(/\{iface\}/g, "(carte Wi-Fi)")
+               .replace(/\{minutes\}/g, "N").replace(/\{[a-z_]+\}/g, "…");
+  }
+  function encodeProfile() { return G.filter(function (g) { return known(g.id); }).map(function (g) { return g.id + ":" + S[g.id].join("+"); }).join(","); }
+  function hash() {
+    var last = path[path.length - 1].id, mid = path.slice(1, -1).map(function (p) { return (p.ded ? "~" : "") + p.id; });
+    var s = encodeProfile();
+    return "#n=" + last + (mid.length ? "&p=" + mid.join(".") : "") + (s ? "&s=" + s : "");
+  }
   function go() { try { history.replaceState(null, "", hash()); } catch (e) {} $("message").textContent = ""; render(); $("carte").scrollIntoView({ block: "nearest" }); }
   function fromCode(raw) {
     var c = String(raw || "").trim().toUpperCase(); if (/^\d{4}$/.test(c)) c = "ORT-" + c;
-    if (data.codes[c]) { path = [data.depart, data.codes[c]]; go(); return; }
+    if (data.codes[c]) { path = [{ id: data.depart }, { id: data.codes[c] }]; go(); return; }
+    render();
     if (/^[A-Z]{3}-\d{4}$/.test(c)) {
       $("message").textContent = c + " n'est pas encore dans le dépanneur : ";
       var a = el("a", null, "page du code " + c); a.href = data.erreurs + c + "/"; a.target = "_blank"; a.rel = "noopener noreferrer"; $("message").appendChild(a);
@@ -394,23 +534,37 @@ APP_JS = r"""
   function fromHash() {
     var h = location.hash.slice(1), q = {};
     h.split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
-    if (q.code) { fromCode(q.code); return; }
+    S = stored();
+    if (q.s != null) {
+      var x = {}; q.s.split(",").forEach(function (part) { var j = part.indexOf(":"); if (j > 0) x[part.slice(0, j)] = part.slice(j + 1).split("+"); });
+      S = clean(x);
+    }
+    if (q.code) { restart(); fromCode(q.code); return; }
     var id = q.n && N[q.n] ? resolve(q.n) : null;
-    if (!id) { render(); return; }
-    var mid = (q.p || "").split(".").filter(function (x) { return N[x]; }).map(resolve);
-    path = [data.depart].concat(mid, id === data.depart ? [] : [id]);
+    if (!id) { showProfile(); return; }   // chaque visite commence par « Ta station » (décision du 2026-12-02)
+    path = [{ id: data.depart }];
+    (q.p || "").split(".").forEach(function (x) { var ded = x.charAt(0) === "~", k = ded ? x.slice(1) : x; if (N[k]) path.push({ id: resolve(k), ded: ded }); });
+    if (id !== data.depart) path.push({ id: id });
     render();
   }
-  $("retour").onclick = function () { if (path.length > 1) { path.pop(); go(); } };
-  $("recommencer").onclick = function () { path = [data.depart]; go(); };
+  $("commencer").onclick = function () { start(true); };
+  $("effacer").onclick = function () { S = {}; try { localStorage.removeItem(KEY); } catch (e) {} showProfile(); };
+  $("passer").onclick = function () { S = {}; start(false); };
+  $("modifier").onclick = function () { showProfile(); };
+  $("retour").onclick = function () {
+    while (path.length > 1) { path.pop(); if (!path[path.length - 1].ded) break; }
+    if (path[path.length - 1].ded) { var keep = path[path.length - 1]; path.pop(); path.push({ id: keep.id }); }
+    go();
+  };
+  $("recommencer").onclick = function () { restart(); go(); };
   $("copier").onclick = function () {
-    var url = location.href.split("#")[0] + "#n=" + path[path.length - 1];
+    var url = location.href.split("#")[0] + hash();
     var done = function () { $("message").textContent = "Lien copié : " + url; };
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { $("message").textContent = url; });
     else $("message").textContent = url;
   };
-  $("code-form").onsubmit = function (e) { e.preventDefault(); fromCode($("code").value); };
-  window.addEventListener("hashchange", fromHash);
+  $("code-form").onsubmit = function (e) { e.preventDefault(); if (!path.length) restart(); fromCode($("code").value); };
+  window.addEventListener("hashchange", function () { if (location.hash.slice(1) !== hash().slice(1)) fromHash(); });
   fromHash();
 })();
 """
@@ -430,12 +584,23 @@ def render_page(data: dict) -> str:
            '<button type="submit">Aller</button></form></div>',
            '<noscript><p>Le dépanneur a besoin de JavaScript. Sinon : '
            f'<a href="{PAGES}guide/#p-08-82-probl%C3%A8mes-fr%C3%A9quents">guide, partie 8.2 « Problèmes fréquents »</a>.</p></noscript>',
+           '<section id="profil" hidden><div class="carte">',
+           "<h2>Avant de commencer : ta station</h2>",
+           '<p class="aide">Touche ce qui correspond à ta station. Tout est facultatif : ce que tu laisses gris, '
+           "le dépanneur te le demandera s'il en a besoin. Tes choix restent dans ce navigateur.</p>",
+           '<div id="groupes" class="groupes"></div>',
+           '<div class="outils"><button id="commencer" type="button" class="principal">Commencer le dépannage</button>'
+           '<button id="effacer" type="button">Tout effacer</button><button id="passer" type="button">Passer cette étape</button></div>',
+           "</div></section>",
+           '<section id="depannage" hidden>',
+           '<p class="bandeau"><strong>Ta station :</strong> <span id="station-texte"></span> '
+           '<button id="modifier" type="button" class="lien">Modifier</button></p>',
            '<div class="grille"><div>', '<div id="carte" class="carte"></div>',
            '<div class="outils"><button id="retour" type="button">← Question précédente</button>'
            '<button id="recommencer" type="button">Recommencer</button>'
            '<button id="copier" type="button">Copier le lien de cette étape</button></div>',
            '<p id="message" aria-live="polite"></p>', "</div>",
-           '<aside class="carte parcours"><h3>Ton parcours</h3><div id="route"></div></aside>', "</div>",
+           '<aside class="carte parcours"><h3>Ton parcours</h3><div id="route"></div></aside>', "</div>", "</section>",
            "<footer>",
            f'<p><a href="../guide/">Guide de l\'opérateur</a> · <a href="../erreurs/">Codes d\'erreur</a> · '
            f'<a href="../console/">openRemoteTRX Console</a> · <a href="arbre.{data["langue"]}.json">arbre (JSON)</a> · '

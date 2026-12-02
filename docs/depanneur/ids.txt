@@ -141,3 +141,7 @@ sp-hf
 sp-message
 sp-quoi
 sp-service
+c-console-locale
+cx-android
+cx-console
+cx-web

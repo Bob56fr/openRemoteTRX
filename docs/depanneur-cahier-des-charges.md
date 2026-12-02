@@ -374,6 +374,19 @@ Une conclusion peut proposer des « voir aussi » (champ `voir_aussi` du § 5) v
 
 Écrites directement dans `docs/depanneur/arbre.fr.toml` (nœuds `pm-*`, `in-*`, `sp-*`, `sdr-*` et leurs conclusions `c-pm-*`, `c-in-*`, `c-sp-*`, `c-sdr-*`), qui fait foi ; chaque conclusion cite le code ORT que la station affiche dans ce cas, et le champ « J'ai un code » y mène (table `raccourcis`).
 
+## 8 quater. Écran « Ta station » (étape 471)
+
+Décisions du 2026-12-02 : six groupes (`[[profil]]` de l'arbre : ordinateur, liaison à la box, outils utilisés, d'où l'on se connecte, marque du poste parmi quatre, compte), écran proposé à CHAQUE visite, prérempli avec les choix précédents du navigateur ; aucun panneau d'explication des déductions (jugé brouillon) : seule trace, « d'après ta station » dans le parcours.
+
+- Indice `{ source = "profil", groupe = "…", valeurs = { choix = "nœud" } }` : la question est sautée quand UN SEUL choix coché du groupe y figure ; un groupe gris ne déduit rien.
+- Condition `si = { groupe = [valeurs] }` sur une réponse ou une étape : montrée si le groupe est gris ou si un choix correspond.
+- JSON en **format 2** : champ `profil`, `si` des réponses, `faire` en objets `{texte, si}` (aucun lecteur du format 1 n'existait).
+- Lien partageable : `#n=<nœud>&p=<étapes, ~ = déduite>&s=os:win,cli:and+web`.
+
+### Proposition à décider : ouvrir le dépanneur depuis la station avec ses paramètres (lot D3)
+
+Demande de l'utilisateur du 2026-12-02 : un lien depuis la console vers la page WordPress du dépanneur, avec la version, le système et les derniers codes ORT. Proposition : paramètres dans le FRAGMENT (`#v=0.358.0&os=deb&s=…&ort=5256.5884`, jamais `?…`), car le fragment ne part pas vers le serveur du site (ni journaux du serveur, ni statistiques) ; le bloc WordPress le recopie dans l'iframe. Le profil est rempli par la station (`os`, `net` par hostcheck, `rig` par le modèle Hamlib, outils en service) ; les codes ORT récents (24 h, gravité avertissement et plus, 10 au plus) et les constats de hostcheck alimentent les indices `constat` et proposent les conclusions liées. Jamais de texte de journal, d'adresse, de nom de machine ni de numéro de série.
+
 ## 9. Lots
 
 | Lot | Contenu |

@@ -94,7 +94,10 @@ def test_public_content_has_no_address_and_published_ids_never_disappear(tree: d
 
 def test_the_json_contract_and_the_page(tree: dict) -> None:
     data = json.loads((dep.SITE / "depanneur" / "arbre.fr.json").read_text(encoding="utf-8"))
-    assert data["format"] == 1 and data["langue"] == "fr" and data["depart"] == "accueil"
+    assert data["format"] == dep.FORMAT == 2 and data["langue"] == "fr" and data["depart"] == "accueil"
+    assert [g["id"] for g in data["profil"]] == ["os", "net", "cli", "ou", "rig", "acc"]   # décision du 2026-12-02
+    assert [c["id"] for c in data["profil"][4]["choix"]] == ["icom", "yaesu", "kenwood", "other"]
+    assert all(isinstance(f, dict) and f["texte"] for n in data["noeuds"].values() if n["type"] == "conclusion" for f in n["faire"])
     bind = data["noeuds"]["c-bind"]
     assert bind["textes_station"][0]["cle"] == "host.fix.bind_missing" and "{address}" in bind["textes_station"][0]["texte"]
     assert bind["guide"][0]["lien"].startswith(dep.PAGES + "guide/#p-04-41")
@@ -113,3 +116,22 @@ def test_wordpress_block_and_console_tile() -> None:
     from trxstation.console_web import docs
     guides = {d["id"]: {l["key"]: l["url"] for l in d["links"]} for d in docs.doc_tiles(lambda k: k, "de")}["guides"]
     assert guides["depanneur"] == docs.SITE + "depanneur/"
+
+
+def test_profile_conditions_and_deductions_are_checked(tree: dict, refs: dict) -> None:
+    broken = copy.deepcopy(tree)
+    broken["noeud"]["cx-web"]["reponses"][0]["si"] = {"inconnu": ["x"]}
+    _fails(broken, refs, "condition si inconnu")
+    broken = copy.deepcopy(tree)
+    broken["noeud"]["c-pm-modele"]["faire"][0]["si"] = {"os": ["macos"]}
+    _fails(broken, refs, "condition si os")
+    broken = copy.deepcopy(tree)
+    broken["noeud"]["cx-ou"]["indices"][0]["valeurs"]["home"] = "c-secu"
+    _fails(broken, refs, "qui n'est pas une réponse")
+    broken = copy.deepcopy(tree)                                  # une réponse pour chaque choix du profil
+    broken["noeud"]["cx-quoi"]["reponses"] = [r for r in broken["noeud"]["cx-quoi"]["reponses"] if r["vers"] != "cx-console"]
+    _fails(broken, {**refs, "published": []}, "aucune réponse pour cli = con")
+
+
+def test_a_shared_old_link_still_works_through_a_redirect(tree: dict) -> None:
+    assert tree["noeud"]["m-quoi"] == {"type": "renvoi", "vers": "m-essais"}
