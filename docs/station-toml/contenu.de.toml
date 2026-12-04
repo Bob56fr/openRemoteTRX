@@ -902,6 +902,19 @@ niveau = "courant"
 bornes = "AA00 oder AA00aa."
 depuis = "0.356.0"
 
+[reglages."journal.lookup"]
+role = "Rufzeichenverzeichnisse, die die Station während der Eingabe eines QSO abfragt (Name, QTH, Locator, Land, QSL), nach Priorität: Bei unterschiedlichen Antworten gilt das erste. Abgefragt werden nur die mit einem Konto in <code>journal.key</code> (Menü 5.7 der Konsole). [] = keine Abfrage."
+niveau = "expert"
+bornes = "\"hamqth\" und \"qrz\", ohne Doppelungen."
+exemple = "lookup = [\"qrz\", \"hamqth\"]"
+depuis = "0.358.0"
+
+[reglages."journal.lookup_cache_days"]
+role = "Wie lange ein Verzeichniseintrag auf der Station bleibt, bevor er neu abgefragt wird; ältere Einträge werden gelöscht (personenbezogene Daten). Ein in den Verzeichnissen fehlendes Rufzeichen wird nach einem Tag erneut abgefragt."
+niveau = "expert"
+bornes = "1 bis 365 Tage."
+depuis = "0.358.0"
+
 # ---------------------------------------------------------------- diffusion
 
 [reglages."diffusion.enabled"]

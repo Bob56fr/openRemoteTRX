@@ -664,6 +664,9 @@ ni aucun message du journal. Le module n'a AUCUN droit sur le poste.
   fréquence et le mode du poste), `history` {`activity`, `call`} -> `count`, `last`, `qsos` (10), `note`, `equipment`, `suggest` {`activity`,
   `text`} -> `text`, `calls` (8 indicatifs validés qui contiennent le texte, ceux qui commencent par lui d'abord),
   `country`, `continent` (RA, d'après le cty.dat du Cluster DX, `null` sans lui) (grand clavier, station 0.357.0),
+  `lookup` {`activity`, `call`, `refresh`} -> fiche annuaire HamQTH / QRZ.com depuis le cache (`found`, `fields`,
+  `sources`, `pending`, `problems`), la suite par le message du module `kind` = `lookup` (station 0.358.0,
+  `docs/protocole-journal.md` § 7),
   `note` {`activity`, `call`, `note`}, `settings` {`probable`: seuils} -> `probable`, `export` {`activity`, `from_ms`,
   `to_ms`, `part`} -> ADIF par morceaux de 48 000 octets (`part`, `parts`, `size`, `name`, `data` en base64 ; partie 0
   = nouvel export, gardé 120 s). Réponse : `result` avec `action` et `data`.

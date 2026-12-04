@@ -698,5 +698,15 @@
   "journal.kbd_cluster": "Cluster: {call} en {mhz}",
   "journal.kbd_setting": "Teclado grande para el indicativo y el locator",
   "journal.kbd_layout": "Disposición",
-  "journal.kbd_left": "Teclado para zurdos (Validar y borrar a la izquierda)"
+  "journal.kbd_left": "Teclado para zurdos (Validar y borrar a la izquierda)",
+  "journal.lookup_title": "Directorio ({sources})",
+  "journal.lookup_pending": "Buscando en el directorio…",
+  "journal.lookup_none": "No figura en los directorios.",
+  "journal.lookup_qsl": "QSL: {v}",
+  "journal.lookup_local": "Hora local: {time}",
+  "journal.lookup_nokey": "Ninguna cuenta de directorio en la estación (menú 5.7 de la consola).",
+  "journal.lookup_keyfile": "Archivo de cuentas de directorio rechazado (menú 5.7 de la consola).",
+  "journal.lookup_auth": "{source}: credenciales rechazadas (menú 5.7 de la consola).",
+  "journal.lookup_network": "{source} inaccesible por ahora.",
+  "journal.lookup_format": "{source}: respuesta ilegible."
 }

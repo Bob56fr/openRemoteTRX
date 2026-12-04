@@ -252,6 +252,8 @@ class Journal:
     callsign: str = ""                # indicatif radioamateur de la station (STATION_CALLSIGN des QSO RA)
     cb_callsign: str = ""             # identifiant CB de la station (QSO CB)
     locator: str = ""                 # locator de la station (MY_GRIDSQUARE ; distance et azimut)
+    lookup: list[str] = field(default_factory=lambda: ["hamqth", "qrz"])   # annuaires, par priorité (comptes : journal.key)
+    lookup_cache_days: int = 30       # durée du cache des fiches d'annuaire (1 à 365 jours)
 
 
 @dataclass
@@ -1150,6 +1152,12 @@ def _journal_problems(jc: Journal, modules: Modules) -> list[str]:
             p.append(_t("journal.callsign", name=name))
     if not isinstance(jc.locator, str) or (jc.locator and not geo.valid_locator(jc.locator)):
         p.append(_t("journal.locator"))
+    if (not isinstance(jc.lookup, list) or any(x not in ("hamqth", "qrz") for x in jc.lookup)
+            or len(set(jc.lookup)) != len(jc.lookup)):
+        p.append(_t("journal.lookup"))
+    if isinstance(jc.lookup_cache_days, bool) or not isinstance(jc.lookup_cache_days, int) \
+            or not 1 <= jc.lookup_cache_days <= 365:
+        p.append(_t("out_of_range", where="[journal]", name="lookup_cache_days"))
     if jc.enabled is True and "journal" not in modules.run:
         p.append(_t("module_not_run", where="[journal]", module="journal"))
     return p
@@ -1704,6 +1712,8 @@ def render_toml(cfg: Config) -> str:
         f"callsign = {_s(cfg.journal.callsign)}   # indicatif radioamateur de la station",
         f"cb_callsign = {_s(cfg.journal.cb_callsign)}   # identifiant CB de la station",
         f"locator = {_s(cfg.journal.locator)}   # locator de la station (AA00aa)",
+        f"lookup = {_list(cfg.journal.lookup)}   # annuaires par priorité : \"hamqth\", \"qrz\" (comptes : journal.key, console)",
+        f"lookup_cache_days = {cfg.journal.lookup_cache_days}   # durée du cache des fiches d'annuaire (1 à 365 jours)",
         "",
         "[remote_console]   # openRemoteTRX Console sur le réseau (HTTPS, comptes opérateurs admin = true) : menu 4.6",
         f"enabled = {str(cfg.remote_console.enabled).lower()}",

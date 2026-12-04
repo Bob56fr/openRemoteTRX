@@ -698,5 +698,15 @@
   "journal.kbd_cluster": "Cluster: {call} auf {mhz}",
   "journal.kbd_setting": "Große Tastatur für Rufzeichen und Locator",
   "journal.kbd_layout": "Tastaturbelegung",
-  "journal.kbd_left": "Tastatur für Linkshänder (Übernehmen und Löschen links)"
+  "journal.kbd_left": "Tastatur für Linkshänder (Übernehmen und Löschen links)",
+  "journal.lookup_title": "Verzeichnis ({sources})",
+  "journal.lookup_pending": "Verzeichnisabfrage läuft…",
+  "journal.lookup_none": "Nicht in den Verzeichnissen.",
+  "journal.lookup_qsl": "QSL: {v}",
+  "journal.lookup_local": "Ortszeit: {time}",
+  "journal.lookup_nokey": "Kein Verzeichniskonto auf der Station (Menü 5.7 der Konsole).",
+  "journal.lookup_keyfile": "Datei der Verzeichniskonten abgelehnt (Menü 5.7 der Konsole).",
+  "journal.lookup_auth": "{source}: Zugangsdaten abgelehnt (Menü 5.7 der Konsole).",
+  "journal.lookup_network": "{source} derzeit nicht erreichbar.",
+  "journal.lookup_format": "{source}: unlesbare Antwort."
 }

@@ -439,7 +439,7 @@ Relecture du cahier face à ce qu'est la station aujourd'hui (station 0.354.0). 
   - J1 : module « journal » de la station : base SQLite par activité, brouillons par passages PTT, journal des émissions, corrections tracées, export ADIF, commande client, tests (dont 100 000 QSO).
   - J2 : page QSO de l'application (saisie, historique, préfixe, notes, « Marquer QSO », Android Auto).
   - J3 : grand clavier. FAIT (étape 484, station 0.357.0, application 0.113.0) ; restent le drapeau du pays et le fichier Super Check Partial de Club Log (avec les annuaires, J4), le réglage « Indicatif spécial » par profil de station.
-  - J4 : annuaires HamQTH / QRZ avec cache.
+  - J4 : annuaires HamQTH / QRZ avec cache. FAIT (étape 485, station 0.358.0, application 0.114.0 : `journal.key` écrit par le menu 5.7 de la console, cache borné, recherche en tâche de fond) ; restent QRZCQ et services 11 m, Super Check Partial.
   - J5 : page web.
   - J6 : console (assistant, destinations, menu en 4 langues) + envoi ADIF UDP (Log4OM) + Wavelog.
   - J7 : panneau Correspondant complet, champs par mode, champs personnalisés, PDF.

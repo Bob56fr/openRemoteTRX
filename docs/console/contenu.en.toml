@@ -396,6 +396,12 @@ quand = "To let friends or a club hear the rig for an evening or a contest; at s
 modifie = "<code>[diffusion]</code> in <code>station.toml</code> (server, station, codec, outside bands) through the checked path of menu 8.1, and the <code>diffusion.key</code> file (0600, readable by the service only). Nothing touches the rig: the \"diffusion\" module has no right on it; what you broadcast is your responsibility."
 admin = true
 
+[menus.logbook]
+role = "Saves the <strong>callsign directory accounts</strong> of the logbook: <strong>HamQTH</strong> (free) and <strong>QRZ.com</strong> (full record with an XML subscription). While a QSO is being entered, the station looks up the <strong>name</strong>, <strong>QTH</strong>, <strong>locator</strong>, country and QSL details of the other station, keeps the records in a <strong>cache</strong> on the station and fills the empty fields of the QSO. An account is <strong>tested before it is saved</strong>; saved accounts can also be <strong>tested</strong> or <strong>deleted</strong>. Passwords are never shown."
+quand = "When putting the logbook into service, after a password change at HamQTH or QRZ.com, or when the app reports \"credentials refused\"."
+modifie = "The <code>journal.key</code> file, next to <code>station.toml</code> (same permissions, never readable by every account), read again by the \"journal\" module within a minute. The order of the directories and the cache duration are set in <code>[journal]</code> (<code>lookup</code>, <code>lookup_cache_days</code>). Nothing touches the rig."
+admin = true
+
 [menus.breizh]
 role = "Links the station to <strong>Breizh Audio Box</strong>, the voice processing that runs on a PC on the same local network: the operator's voice goes through Breizh before reaching the transceiver. Here you <strong>create the pairing key</strong> (shown <strong>only once</strong>, to copy into the \"OpenRemoteTRX\" tab of the Breizh settings together with the station address and port), set the <strong>IP address</strong> and <strong>UDP port</strong> of the Breizh PC, <strong>enable or disable</strong> routing through Breizh, run a <strong>link test without audio</strong> and read the <strong>log</strong> (connections, fallbacks, refusals). The current link state (ready, transmitting through Breizh, fallback, refused, round trip) is shown at the top."
 quand = "When setting up Breizh, after reinstalling Breizh (new key), when the page or the app report a fallback, or to check the link before transmitting."

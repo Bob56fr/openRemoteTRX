@@ -226,6 +226,55 @@ data class JournalQso(
 /** Historique d'un correspondant (action `history`). */
 data class JournalHistory(val call: String, val count: Int, val last: JournalQso?, val note: String)
 
+/**
+ * Fiche annuaire (action `lookup`, lot J4) : champs fusionnés (source la plus prioritaire), source de chaque champ,
+ * recherche en cours, problèmes ({source, kind} : nokey, keyfile, auth, network, format).
+ */
+data class JournalCard(
+    val call: String,
+    val callKey: String,
+    val found: Boolean,
+    val fields: Map<String, String>,
+    val sources: Map<String, String>,
+    val pending: Boolean,
+    val problems: List<Pair<String, String>>,
+) {
+    companion object {
+        /** Noms des annuaires (noms propres, non traduits). */
+        val SOURCE_NAMES = mapOf("hamqth" to "HamQTH", "qrz" to "QRZ.com") // i18n-ok
+        val FIELDS = listOf("name", "qth", "gridsquare", "state", "country", "dxcc", "cqz", "ituz", "utc_offset", "qsl_via",
+                            "lotw", "eqsl")
+
+        fun of(e: JsonElement?): JournalCard? {
+            val o = e as? JsonObject ?: return null
+            fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
+            fun map(k: String) = (o[k] as? JsonObject)?.mapNotNull { (key, v) ->
+                (v as? JsonPrimitive)?.contentOrNull?.take(100)?.let { key to it }
+            }?.toMap().orEmpty()
+            val call = s("call") ?: return null
+            return JournalCard(
+                call = call, callKey = s("call_key") ?: call,
+                found = (o["found"] as? JsonPrimitive)?.booleanOrNull ?: false,
+                fields = map("fields").filterKeys { it in FIELDS }, sources = map("sources"),
+                pending = (o["pending"] as? JsonPrimitive)?.booleanOrNull ?: false,
+                problems = (o["problems"] as? JsonArray)?.mapNotNull { p ->
+                    val po = p as? JsonObject ?: return@mapNotNull null
+                    val src = (po["source"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
+                    val kind = (po["kind"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
+                    src to kind
+                }.orEmpty(),
+            )
+        }
+
+        /** Heure locale du correspondant « HH:MM » d'après son décalage UTC en heures (« -5 », « 5.5 ») ; null sinon. */
+        fun localTime(utcOffset: String?, nowMs: Long): String? {
+            val h = utcOffset?.trim()?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in -12.0..14.0 } ?: return null
+            val min = Math.floorMod((nowMs + (h * 3_600_000).toLong()) / 60_000, 1440L)
+            return "%02d:%02d".format(min / 60, min % 60)
+        }
+    }
+}
+
 /** Suggestions du grand clavier (action `suggest`, lot J3) : indicatifs du journal, pays d'après le préfixe (RA). */
 data class JournalSuggest(val text: String, val calls: List<String>, val country: String?)
 
@@ -241,6 +290,7 @@ data class JournalState(
     val editing: JournalQso?,
     val history: JournalHistory?,
     val suggest: JournalSuggest?,
+    val card: JournalCard?,
     val notice: String,
     val noticeBad: Boolean,
     /** Nombre de QSO enregistrés depuis la connexion : l'écran ferme la fiche quand il augmente. */
@@ -260,6 +310,7 @@ class JournalClient {
     private var editing: JournalQso? = null
     private var history: JournalHistory? = null
     private var suggest: JournalSuggest? = null
+    private var card: JournalCard? = null
     private var notice = ""
     private var noticeBad = false
     private var saved = 0
@@ -272,7 +323,7 @@ class JournalClient {
 
     fun reset(offeredNow: Boolean, send: (Command, String) -> Unit) {
         offered = offeredNow
-        info = null; activity = Journals.RA; drafts.clear(); recent = emptyList(); editing = null; history = null; suggest = null
+        info = null; activity = Journals.RA; drafts.clear(); recent = emptyList(); editing = null; history = null; suggest = null; card = null
         notice = ""; noticeBad = false; saved = 0
         if (offered) send(Command.Journal("info"), "info")
     }
@@ -302,7 +353,7 @@ class JournalClient {
         send(Command.Journal("get", args("activity" to activityOf, "id" to id)), "open")
     }
 
-    fun close() { editing = null; history = null; notice = ""; noticeBad = false }
+    fun close() { editing = null; history = null; card = null; notice = ""; noticeBad = false }
 
     fun mark(send: (Command, String) -> Unit) { if (offered) send(Command.Journal("mark"), "mark") }
 
@@ -329,6 +380,12 @@ class JournalClient {
         send(Command.Journal("suggest", args("activity" to activityOf, "text" to text)), "suggest:$text")
     }
 
+    /** Fiche annuaire (station 0.358.0 ; refus ignoré avant) : réponse du cache, la suite par le message `lookup`. */
+    fun askLookup(activityOf: String, call: String, send: (Command, String) -> Unit) {
+        if (!offered || call.isBlank()) return
+        send(Command.Journal("lookup", args("activity" to activityOf, "call" to call)), "lookup:$call")
+    }
+
     fun note(activityOf: String, call: String, note: String, send: (Command, String) -> Unit) {
         if (!offered || call.isBlank()) return
         send(Command.Journal("note", args("activity" to activityOf, "call" to call, "note" to note)), "note")
@@ -336,7 +393,13 @@ class JournalClient {
 
     /** Message du module : brouillons en attente d'une activité (poussés à chaque changement). */
     fun onModule(data: JsonObject, send: (Command, String) -> Unit) {
-        if (!offered || (data["kind"] as? JsonPrimitive)?.contentOrNull != "journal") return
+        if (!offered) return
+        if ((data["kind"] as? JsonPrimitive)?.contentOrNull == "lookup") {   // fin d'une recherche sur Internet (lot J4)
+            val c = JournalCard.of(data["card"]) ?: return
+            if (card?.callKey == c.callKey) card = c
+            return
+        }
+        if ((data["kind"] as? JsonPrimitive)?.contentOrNull != "journal") return
         val a = (data["activity"] as? JsonPrimitive)?.contentOrNull ?: return
         drafts[a] = JournalQso.list(data["drafts"], a)
         if (a == activity) send(Command.Journal("list", args("activity" to a, "status" to "valid", "limit" to 30)), "recent")
@@ -344,7 +407,7 @@ class JournalClient {
 
     fun onResult(tag: String, ok: Boolean, data: JsonObject?, refusal: () -> String, send: (Command, String) -> Unit) {
         if (!ok) {
-            if (tag.startsWith("suggest:")) return                // station plus ancienne : pas de suggestions, sans message
+            if (tag.startsWith("suggest:") || tag.startsWith("lookup:")) return   // station plus ancienne : sans message
             notice = refusal(); noticeBad = true
             return
         }
@@ -371,6 +434,7 @@ class JournalClient {
                     country = (o["country"] as? JsonPrimitive)?.contentOrNull?.take(60),
                 )
             }
+            tag.startsWith("lookup:") -> card = JournalCard.of(data)
             tag.startsWith("history:") -> {
                 val o = data ?: return
                 history = JournalHistory(
@@ -392,7 +456,7 @@ class JournalClient {
             enabled = (i?.get("enabled") as? JsonPrimitive)?.booleanOrNull ?: false,
             activities = activities(), activity = activity, callsigns = calls, locator = s("locator"),
             drafts = activities().flatMap { drafts[it].orEmpty() }.sortedByDescending { it.timeOnMs },
-            recent = recent, editing = editing, history = history, suggest = suggest, notice = notice, noticeBad = noticeBad, saved = saved,
+            recent = recent, editing = editing, history = history, suggest = suggest, card = card, notice = notice, noticeBad = noticeBad, saved = saved,
         )
     }
 }

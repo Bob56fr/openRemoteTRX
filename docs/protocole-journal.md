@@ -124,6 +124,7 @@ Actions (avec `activity` dans `args`, opérateurs seulement) :
 | `mark` | (rien : heure, fréquence, mode du poste) | `qso` (brouillon `mark`) |
 | `history` | `call` | `count`, `last`, `qsos` (10), `note`, `equipment` |
 | `suggest` | `text` (1 à 64 caractères) | `text`, `calls` (8 indicatifs validés qui contiennent le texte, ceux qui commencent par lui d'abord, puis les plus récents), `country`, `continent` (RA seulement, d'après le `cty.dat` du Cluster DX, `null` sans lui) ; grand clavier (lot J3, station 0.357.0) |
+| `lookup` | `call`, `refresh` (vrai : ignorer le cache) | Fiche annuaire (lot J4, station 0.358.0) répondue AUSSITÔT depuis le cache : `call`, `call_key` (indicatif de base cherché), `found`, `fields` (`name`, `qth`, `gridsquare`, `state`, `country`, `dxcc`, `cqz`, `ituz`, `utc_offset`, `qsl_via`, `lotw` / `eqsl` = `Y` ou `N` ; jamais d'adresse ni de courriel), `sources` (champ -> `hamqth` / `qrz`, la source la plus prioritaire de `[journal] lookup` l'emporte), `fetched_ms`, `pending` (vrai : recherche sur Internet en cours, la fiche complète arrive par le message `lookup`), `problems` (liste de {`source`, `kind`} : `nokey` aucun compte, `keyfile` journal.key refusé, `auth` identifiants refusés (pause 10 min), `network`, `format`) ; RA seulement (CB : fiche vide) |
 | `note` | `call`, `note` | `note` |
 | `settings` | seuils du § 5 | `probable` |
 | `export` | `from_ms`, `to_ms`, `part` | ADIF par morceaux de 48 000 octets : `part`, `parts`, `size`, `name`, `data` (base64) ; partie 0 = nouvel export, gardé 120 s |
@@ -136,6 +137,11 @@ Refus : `journal_unavailable`, `journal_error`, `journal_off`, `journal_activity
 changement : `kind` = `journal`, `activity`, `drafts` (brouillons en attente : `id`, `origin`, `call`, `time_on_ms`,
 `freq_hz`, `mode`, `revision`), `changed`. Les mises à jour d'heure de fin d'un brouillon probable par la station
 augmentent sa révision sans ligne d'historique (corrections tracées pour les changements des opérateurs).
+Message `kind` = `lookup` (lot J4) : `activity`, `card` (même forme que la réponse de l'action `lookup`, `pending` faux),
+envoyé aux opérateurs quand une recherche sur Internet se termine. Comptes des annuaires dans `journal.key` (JSON
+{`hamqth`: {`user`, `password`}, `qrz`: {…}}, menu 5.7 de la console), jamais envoyés à un client ; cache dans la
+table `lookup_cache` (durée `[journal] lookup_cache_days`, 30 jours ; indicatif absent : un jour), effacé au-delà ;
+au plus 20 recherches sur Internet par minute.
 
 ## 8. Application et page
 

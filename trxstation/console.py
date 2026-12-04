@@ -75,7 +75,7 @@ MENU_THEMES = (
                                "rx_gain", "squelch_cal", "rig_settings")),
     ("3", "safety", ("temperature", "bands", "transmit", "local_operator", "alerts")),
     ("4", "access", ("pairing", "visitors", "operators", "certificate", "access_network", "remote_console")),
-    ("5", "features", ("cluster", "breizh", "friends", "swr_report", "features_switch", "diffusion")),
+    ("5", "features", ("cluster", "breizh", "friends", "swr_report", "features_switch", "diffusion", "logbook")),
     ("6", "troubleshooting", ("diagnostic", "journal", "report", "network", "monitoring", "analyzer",
                                      "screen_share")),
     ("7", "updates", ("update", "rollback", "install_zip", "changes")),
@@ -144,6 +144,7 @@ FEATURES = (
     ("features.breizh", "breizh", None, "breizh"),
     ("features.netprobe", "netprobe", None, "network"),
     ("features.swr", "swr", None, "swr_report"),
+    ("features.journal", "journal", "journal", "logbook"),
 )
 
 
@@ -3471,6 +3472,123 @@ class Console:
         self.say(self.t("diffusion.secrets_saved", file=path.name))
         if not data.get("listener_password"):
             self.say(self.t("diffusion.secrets_listener_note"))
+
+    def logbook(self) -> None:
+        """Journal de trafic, annuaires (lot J4, cahier § 8) : comptes HamQTH et QRZ.com dans journal.key (à côté de
+        station.toml, droits de la configuration, jamais lisible par tous) ; mots de passe jamais affichés, essayés
+        avant d'être enregistrés ; le module « journal » relit le fichier tout seul (aucun redémarrage)."""
+        from .journal import keyfile
+        from .journal.lookup import NAMES, SOURCES
+        loaded = self._load_for_edit()
+        if loaded is None:
+            return
+        _, cfg = loaded
+        path = keyfile.key_path(self.config)
+        edit_menu = menu_number("edit_config")
+        while True:
+            try:
+                accounts, problem = keyfile.read(path), ""
+            except keyfile.KeyFileError as exc:
+                accounts, problem = {}, str(exc)
+            self.say("\n" + self.t("logbook.title"))
+            if not cfg.journal.enabled:
+                self.say(self.t("logbook.off", menu=edit_menu))
+            if problem:
+                self.say(self.t("logbook.key_bad", v=problem))
+            for src in SOURCES:
+                acc = accounts.get(src)
+                self.say(self.t("logbook.account", src=NAMES[src], user=acc["user"]) if acc
+                         else self.t("logbook.none", src=NAMES[src]))
+            self.say(self.t("logbook.order", v=", ".join(NAMES.get(s, s) for s in cfg.journal.lookup) or "—",
+                            menu=edit_menu))
+            choice = self.ask(self.t("logbook.menu")).strip()
+            if not choice:
+                return
+            if choice in ("1", "2"):
+                self._logbook_account(path, accounts, SOURCES[int(choice) - 1])
+            elif choice == "3":
+                self._logbook_test(accounts)
+            elif choice == "4":
+                self._logbook_forget(path, accounts)
+            else:
+                self.say(self.t("loop.unknown"))
+
+    def _logbook_try(self, src: str, user: str, password: str) -> str:
+        """Connexion à l'annuaire : "ok", "auth", "network" ou "format" (le mot de passe n'est jamais affiché)."""
+        from .journal import lookup
+        self.say(self.t("logbook.testing", src=lookup.NAMES[src]))
+        try:
+            lookup.make(src, user, password).login()
+        except lookup.LookupFailed as exc:
+            return exc.kind
+        return "ok"
+
+    def _logbook_account(self, path: Path, accounts: dict, src: str) -> None:
+        from .journal.lookup import NAMES
+        user = self.ask(self.t("logbook.ask_user", src=NAMES[src])).strip()
+        if not user:
+            self.say(self.t("logbook.unchanged"))
+            return
+        self.hint = {"kind": "password"}
+        password = self.ask(self.t("logbook.ask_password")).strip()
+        if not password or len(user) > 64 or len(password) > 128:
+            self.say(self.t("logbook.unchanged"))
+            return
+        result = self._logbook_try(src, user, password)
+        self.say(self.t(f"logbook.result_{result}", src=NAMES[src]))
+        if result == "auth" or (result != "ok" and not self.yes(self.t("logbook.save_anyway"), False)):
+            if result == "auth":
+                self.say(self.t("logbook.unchanged"))
+            return
+        self._logbook_write(path, {**accounts, src: {"user": user, "password": password}})
+
+    def _logbook_test(self, accounts: dict) -> None:
+        from .journal.lookup import NAMES
+        if not accounts:
+            self.say(self.t("logbook.nothing"))
+        for src, acc in accounts.items():
+            self.say(self.t(f"logbook.result_{self._logbook_try(src, acc['user'], acc['password'])}", src=NAMES[src]))
+
+    def _logbook_forget(self, path: Path, accounts: dict) -> None:
+        from .journal.lookup import NAMES
+        names = list(accounts)
+        if not names:
+            self.say(self.t("logbook.nothing"))
+            return
+        for i, src in enumerate(names, 1):
+            self.say(f"  {i}) {NAMES[src]}")
+        choice = self.ask(self.t("logbook.forget_which")).strip()
+        if not choice.isdigit() or not 1 <= int(choice) <= len(names):
+            return
+        src = names[int(choice) - 1]
+        if self._logbook_write(path, {k: v for k, v in accounts.items() if k != src}):
+            self.say(self.t("logbook.forgotten", src=NAMES[src]))
+
+    def _logbook_write(self, path: Path, accounts: dict) -> bool:
+        """journal.key avec les droits de station.toml (jamais lisible par les autres comptes)."""
+        from .journal import keyfile
+        text = keyfile.dumps(accounts)
+        if os.name == "posix":
+            work = Path(tempfile.mkdtemp(prefix="trx-journal-"))
+            try:
+                draft = work / keyfile.FILE
+                draft.write_text(text, encoding="utf-8")
+                os.chmod(draft, 0o600)
+                mode = (self.config.stat().st_mode & 0o660) or 0o600
+                code = self._install_file(draft, path, mode=f"{mode:o}", like=self.config)
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+        else:
+            try:
+                path.write_text(text, encoding="utf-8")
+                code = 0
+            except OSError:
+                code = 1
+        if code != 0:
+            self.say(self.t("logbook.failed", code=code))
+            return False
+        self.say(self.t("logbook.saved", file=path.name))
+        return True
 
     # Rôle choisi à l'entrée du menu 6.5 (étape 420) -> rôle des liaisons de ce côté (monlink : receiver = aide).
     MON_SIDE = {"helper": "receiver", "aided": "emitter"}

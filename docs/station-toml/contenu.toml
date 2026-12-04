@@ -902,6 +902,19 @@ niveau = "courant"
 bornes = "AA00 ou AA00aa."
 depuis = "0.356.0"
 
+[reglages."journal.lookup"]
+role = "Annuaires d'indicatifs interrogés par la station pendant la saisie d'un QSO (nom, QTH, locator, pays, QSL), par ordre de priorité : en cas de réponses différentes, le premier l'emporte. Seuls ceux qui ont un compte dans <code>journal.key</code> (menu 5.7 de la console) sont interrogés. [] = aucune recherche."
+niveau = "expert"
+bornes = "\"hamqth\" et \"qrz\", sans doublon."
+exemple = "lookup = [\"qrz\", \"hamqth\"]"
+depuis = "0.358.0"
+
+[reglages."journal.lookup_cache_days"]
+role = "Durée pendant laquelle une fiche d'annuaire reste sur la station avant d'être redemandée ; plus vieille, elle est effacée (données personnelles). Un indicatif absent des annuaires est redemandé au bout d'un jour."
+niveau = "expert"
+bornes = "1 à 365 jours."
+depuis = "0.358.0"
+
 # ---------------------------------------------------------------- diffusion
 
 [reglages."diffusion.enabled"]

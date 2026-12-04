@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-04",
+   "version": "0.358.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Journal de trafic : fiche du correspondant cherchée par la station dans les annuaires HamQTH et QRZ.com (comptes au menu 5.7 de la console, gardés sur la station), nom, QTH et locator pré-remplis ; le journal s'active au menu 5.5.",
+   "en": "Logbook: the station looks up the other station in the HamQTH and QRZ.com directories (accounts in console menu 5.7, kept on the station) and fills in name, QTH and locator; the logbook is enabled in menu 5.5.",
+   "de": "Logbuch: Die Station sucht die Gegenstation in den Verzeichnissen HamQTH und QRZ.com (Konten im Menü 5.7 der Konsole, auf der Station gespeichert) und füllt Name, QTH und Locator aus; das Logbuch wird im Menü 5.5 eingeschaltet.",
+   "es": "Libro de guardia: la estación busca al corresponsal en los directorios HamQTH y QRZ.com (cuentas en el menú 5.7 de la consola, guardadas en la estación) y rellena nombre, QTH y locator; el libro se activa en el menú 5.5."
+  },
+  {
+   "date": "2026-12-04",
    "version": "0.357.0",
    "type": "nouveaute",
    "postes": [

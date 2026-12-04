@@ -142,6 +142,23 @@ class JournalTest {
         client.onResult("suggest:F4AB", true, JsonObject(mapOf("calls" to JsonArray(listOf(JsonPrimitive("F4ABC"))),
                                                                "country" to JsonPrimitive("France"))), { "" }, send)
         assertEquals(JournalSuggest("F4AB", listOf("F4ABC"), "France"), client.view()!!.suggest)
+        val card = JsonObject(mapOf("call" to JsonPrimitive("EA8XYZ/P"), "call_key" to JsonPrimitive("EA8XYZ"),
+                                    "found" to JsonPrimitive(false), "pending" to JsonPrimitive(true),
+                                    "fields" to JsonObject(emptyMap()), "sources" to JsonObject(emptyMap()),
+                                    "problems" to JsonArray(emptyList())))
+        client.onResult("lookup:EA8XYZ/P", true, card, { "" }, send)
+        assertTrue(client.view()!!.card!!.pending)
+        client.onModule(JsonObject(mapOf("kind" to JsonPrimitive("lookup"), "card" to JsonObject(card + mapOf(
+            "found" to JsonPrimitive(true), "pending" to JsonPrimitive(false),
+            "fields" to JsonObject(mapOf("name" to JsonPrimitive("Juan"), "email" to JsonPrimitive("x"))),
+            "sources" to JsonObject(mapOf("name" to JsonPrimitive("hamqth"))),
+            "problems" to JsonArray(listOf(JsonObject(mapOf("source" to JsonPrimitive("qrz"), "kind" to JsonPrimitive("auth"))))))))), send)
+        val c = client.view()!!.card!!
+        assertEquals(mapOf("name" to "Juan"), c.fields)
+        assertEquals(listOf("qrz" to "auth"), c.problems)
+        assertTrue(!c.pending && c.found)
+        assertEquals("15:30", JournalCard.localTime("5.5", 1_788_000_000_000 - 1_788_000_000_000 % 86_400_000 + 10 * 3_600_000))
+        assertNull(JournalCard.localTime("abc", 0))
         client.onResult("history:EA8XYZ", true, JsonObject(mapOf("count" to JsonPrimitive(3), "note" to JsonPrimitive("Juan"))), { "" }, send)
         assertEquals(3, client.view()!!.history!!.count)
     }

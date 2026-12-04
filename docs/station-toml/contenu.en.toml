@@ -902,6 +902,19 @@ niveau = "courant"
 bornes = "AA00 or AA00aa."
 depuis = "0.356.0"
 
+[reglages."journal.lookup"]
+role = "Callsign directories queried by the station while a QSO is being entered (name, QTH, locator, country, QSL), in priority order: when answers differ, the first one wins. Only those with an account in <code>journal.key</code> (console menu 5.7) are queried. [] = no lookup."
+niveau = "expert"
+bornes = "\"hamqth\" and \"qrz\", no duplicates."
+exemple = "lookup = [\"qrz\", \"hamqth\"]"
+depuis = "0.358.0"
+
+[reglages."journal.lookup_cache_days"]
+role = "How long a directory record stays on the station before it is requested again; older records are deleted (personal data). A callsign missing from the directories is requested again after one day."
+niveau = "expert"
+bornes = "1 to 365 days."
+depuis = "0.358.0"
+
 # ---------------------------------------------------------------- diffusion
 
 [reglages."diffusion.enabled"]

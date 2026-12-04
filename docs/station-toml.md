@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.357.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.358.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -281,6 +281,8 @@ Se modifie : Menu 8.1, et ajouter « journal » à `[modules] run`. (au redémar
 | `callsign` | courant | `""` | Indicatif radioamateur de la station, écrit dans chaque QSO radioamateur (STATION_CALLSIGN de l'ADIF). Valeurs : Lettres, chiffres et « / », sans espace, 20 caractères au plus. (depuis 0.356.0) |
 | `cb_callsign` | courant | `""` | Identifiant CB de la station, écrit dans chaque QSO CB. Valeurs : Lettres, chiffres, « / », « - » et espaces, 64 caractères au plus. (depuis 0.356.0) |
 | `locator` | courant | `""` | Locator Maidenhead de la station : distance et azimut des correspondants, MY_GRIDSQUARE de l'ADIF. Valeurs : AA00 ou AA00aa. (depuis 0.356.0) |
+| `lookup` | expert | `["hamqth", "qrz"]` | Annuaires d'indicatifs interrogés par la station pendant la saisie d'un QSO (nom, QTH, locator, pays, QSL), par ordre de priorité : en cas de réponses différentes, le premier l'emporte. Seuls ceux qui ont un compte dans `journal.key` (menu 5.7 de la console) sont interrogés. [] = aucune recherche. Valeurs : "hamqth" et "qrz", sans doublon. Exemple : lookup = ["qrz", "hamqth"] (depuis 0.358.0) |
+| `lookup_cache_days` | expert | `30` | Durée pendant laquelle une fiche d'annuaire reste sur la station avant d'être redemandée ; plus vieille, elle est effacée (données personnelles). Un indicatif absent des annuaires est redemandé au bout d'un jour. Valeurs : 1 à 365 jours. (depuis 0.358.0) |
 
 ## openRemoteTRX Console sur le réseau [remote_console]
 

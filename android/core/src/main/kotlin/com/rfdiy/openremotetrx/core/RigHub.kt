@@ -276,6 +276,7 @@ object RigHub {
     }
     fun journalDelete(q: com.rfdiy.openremotetrx.logic.JournalQso) { service?.onRig { session, now -> session.journalDelete(now, q) } }
     fun journalHistory(activity: String, call: String) { service?.onRig { session, now -> session.journalHistory(now, activity, call) } }
+    fun journalLookup(activity: String, call: String) { service?.onRig { session, now -> session.journalLookup(now, activity, call) } }
     fun journalSuggest(activity: String, text: String) { service?.onRig { session, now -> session.journalSuggest(now, activity, text) } }
     fun journalNote(activity: String, call: String, note: String) {
         service?.onRig { session, now -> session.journalNote(now, activity, call, note) }

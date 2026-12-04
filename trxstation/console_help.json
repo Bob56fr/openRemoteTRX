@@ -163,6 +163,13 @@
      "quand": "Bei der Inbetriebnahme, wenn ein Operator den Transceiver vor Ort benutzt,\noder wenn die Station nach Sendungen mit dem Mikrofon des Transceivers in\ndie Sicherheitsabschaltung geht.",
      "role": "Legt fest, was die Station tut, wenn jemand mit dem Mikrofon des\nTransceivers sendet, direkt am Gerät. Geteilte Station (Standard): eine\nsolche Sendung wird nur durch den absoluten TOT des Supervisors abgeschaltet\n(standardmäßig 135 s), oder nach der geduldeten Dauer (standardmäßig 300 s),\nwenn die Anwesenheit des Operators nachgewiesen ist (er hat den Transceiver\nkurz zuvor bedient). Sonst wird jede lokale Sendung sofort abgeschaltet. Das\nSenden aus der Ferne bleibt während einer lokalen Sendung und 2 Minuten\ndanach gesperrt."
     },
+    "logbook": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Die Datei journal.key neben station.toml (gleiche Rechte, nie für alle\nKonten lesbar), vom Modul „journal“ innerhalb einer Minute neu gelesen.\nReihenfolge der Verzeichnisse und Dauer des Zwischenspeichers stehen in\n[journal] (lookup, lookup_cache_days). Am Funkgerät wird nichts verändert.",
+     "quand": "Bei der Inbetriebnahme des Logbuchs, nach einer Passwortänderung bei HamQTH\noder QRZ.com oder wenn die App „Zugangsdaten abgelehnt“ meldet.",
+     "role": "Speichert die Konten der Rufzeichenverzeichnisse des Logbuchs: HamQTH\n(kostenlos) und QRZ.com (vollständiger Eintrag mit XML-Abonnement). Während\nSie ein QSO eingeben, sucht die Station dort Name, QTH, Locator, Land und\nQSL-Angaben der Gegenstation, hält die Einträge in einem Zwischenspeicher\nauf der Station und füllt leere Felder des QSO aus. Ein Konto wird vor dem\nSpeichern getestet; gespeicherte Konten lassen sich auch testen oder\nlöschen. Passwörter werden nie angezeigt."
+    },
     "monitor": {
      "admin": false,
      "expert": "",
@@ -530,6 +537,13 @@
      "modifie": "The [supervisor] section of station.toml (allow_local_tx, tot_abs_s,\nlocal_tx_max_s), through the checked path of menu 8.1; the station restarts\non request.",
      "quand": "At commissioning, if an operator uses the transceiver on site, or if the\nstation goes into safety lockout after transmissions with the transceiver\nmicrophone.",
      "role": "Sets what the station does when someone transmits with the transceiver\nmicrophone, in front of it. Shared station (default): such a transmission is\nonly cut by the supervisor absolute TOT (135 s by default), or after the\nallowed time (300 s by default) when the operator presence is proven (they\ntouched the transceiver just before). Otherwise any local transmission is\ncut at once. Remote transmission stays blocked during a local transmission\nand 2 minutes after."
+    },
+    "logbook": {
+     "admin": true,
+     "expert": "",
+     "modifie": "The journal.key file, next to station.toml (same permissions, never readable\nby every account), read again by the \"journal\" module within a minute. The\norder of the directories and the cache duration are set in [journal]\n(lookup, lookup_cache_days). Nothing touches the rig.",
+     "quand": "When putting the logbook into service, after a password change at HamQTH or\nQRZ.com, or when the app reports \"credentials refused\".",
+     "role": "Saves the callsign directory accounts of the logbook: HamQTH (free) and\nQRZ.com (full record with an XML subscription). While a QSO is being\nentered, the station looks up the name, QTH, locator, country and QSL\ndetails of the other station, keeps the records in a cache on the station\nand fills the empty fields of the QSO. An account is tested before it is\nsaved; saved accounts can also be tested or deleted. Passwords are never\nshown."
     },
     "monitor": {
      "admin": false,
@@ -899,6 +913,13 @@
      "quand": "En la puesta en servicio, si un operador usa el transceptor en el lugar, o\nsi la estación pasa a bloqueo de seguridad tras emisiones con el micrófono\ndel transceptor.",
      "role": "Ajusta lo que hace la estación cuando alguien emite con el micrófono del\ntransceptor, delante de él. Estación compartida (por defecto): esa emisión\nsolo la corta el TOT absoluto del supervisor (135 s por defecto), o tras la\nduración tolerada (300 s por defecto) cuando la presencia del operador está\nprobada (tocó el transceptor justo antes). Si no, toda emisión local se\ncorta en el acto. La emisión remota queda bloqueada durante una emisión\nlocal y 2 minutos después."
     },
+    "logbook": {
+     "admin": true,
+     "expert": "",
+     "modifie": "El archivo journal.key, junto a station.toml (mismos permisos, nunca legible\npor todas las cuentas), releído por el módulo «journal» en menos de un\nminuto. El orden de los directorios y la duración de la caché se ajustan en\n[journal] (lookup, lookup_cache_days). Nada toca al equipo.",
+     "quand": "Al poner en servicio el libro de guardia, tras un cambio de contraseña en\nHamQTH o QRZ.com, o cuando la aplicación indica «credenciales rechazadas».",
+     "role": "Guarda las cuentas de los directorios de indicativos del libro de guardia:\nHamQTH (gratuito) y QRZ.com (ficha completa con suscripción XML). Mientras\nse escribe un QSO, la estación busca allí el nombre, el QTH, el locator, el\npaís y los datos de QSL del corresponsal, guarda las fichas en una caché en\nla estación y rellena los campos vacíos del QSO. Una cuenta se prueba antes\nde guardarla; las cuentas guardadas también se pueden probar o borrar. Las\ncontraseñas nunca se muestran."
+    },
     "monitor": {
      "admin": false,
      "expert": "",
@@ -1266,6 +1287,13 @@
      "modifie": "La section [supervisor] de station.toml (allow_local_tx, tot_abs_s,\nlocal_tx_max_s), par le chemin vérifié du menu 8.1 ; la station redémarre\nsur ta demande.",
      "quand": "À la mise en service, si un opérateur se sert du poste sur place, ou si la\nstation est mise en sécurité après des émissions au micro du poste.",
      "role": "Règle ce que fait la station quand quelqu'un émet au micro du poste, devant\nlui. Station partagée (défaut) : cette émission n'est coupée que par le TOT\nabsolu du superviseur (135 s par défaut), ou après la durée tolérée (300 s\npar défaut) quand la présence de l'opérateur est prouvée (il a touché le\nposte juste avant). Sinon, toute émission locale est coupée aussitôt.\nL'émission à distance reste bloquée pendant une émission locale puis 2\nminutes."
+    },
+    "logbook": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Le fichier journal.key, à côté de station.toml (mêmes droits, jamais lisible\npar tous les comptes), relu par le module « journal » dans la minute.\nL'ordre des annuaires et la durée du cache se règlent dans [journal]\n(lookup, lookup_cache_days). Rien ne touche au poste.",
+     "quand": "À la mise en service du journal de trafic, après un changement de mot de\npasse chez HamQTH ou QRZ.com, ou quand l'application signale « identifiants\nrefusés ».",
+     "role": "Enregistre les comptes des annuaires d'indicatifs du journal de trafic :\nHamQTH (gratuit) et QRZ.com (fiche complète avec un abonnement XML). Pendant\nla saisie d'un QSO, la station y cherche le nom, le QTH, le locator, le pays\net la gestion des QSL du correspondant, garde les fiches en cache sur la\nstation et pré-remplit les champs vides de la fiche du QSO. Un compte est\nessayé avant d'être enregistré ; on peut aussi essayer les comptes\nenregistrés ou en effacer un. Les mots de passe ne sont jamais affichés."
     },
     "monitor": {
      "admin": false,

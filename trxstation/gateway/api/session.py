@@ -1100,7 +1100,7 @@ class ControlSession:
                 and not (cmd.name == "sdr" and cmd.params.get("action") in ("watch", "state", "listen"))
                 and not (cmd.name == "diffusion" and cmd.params.get("action") in ("status", "reveal"))
                 and not (cmd.name == "journal" and cmd.params.get("action") in ("info", "list", "get", "history",
-                                                                                "export", "suggest"))):
+                                                                                "export", "suggest", "lookup"))):
             try:
                 self.on_operator_activity()                      # statut « En RX » de la présence de groupe
             except Exception:

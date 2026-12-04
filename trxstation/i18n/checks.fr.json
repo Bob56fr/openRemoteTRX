@@ -167,5 +167,6 @@
   "squelch_cal.points": "[squelch_cal] points : 10 valeurs de 0 à 1, strictement croissantes (refaire le menu 2.10)",
   "rig_settings.mode": "[rig_settings] mode : « auto », « ask » ou « never »",
   "journal.callsign": "[journal] {name} : indicatif refusé (radioamateur : lettres, chiffres et « / » sans espace ; CB : lettres, chiffres, « / », « - » et espaces, 64 caractères au plus)",
-  "journal.locator": "[journal] locator : locator Maidenhead attendu (AA00 ou AA00aa)"
+  "journal.locator": "[journal] locator : locator Maidenhead attendu (AA00 ou AA00aa)",
+  "journal.lookup": "[journal] lookup : liste d'annuaires sans doublon, parmi \"hamqth\" et \"qrz\""
 }

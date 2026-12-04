@@ -902,6 +902,19 @@ niveau = "courant"
 bornes = "AA00 o AA00aa."
 depuis = "0.356.0"
 
+[reglages."journal.lookup"]
+role = "Directorios de indicativos que consulta la estación mientras se escribe un QSO (nombre, QTH, locator, país, QSL), por orden de prioridad: si las respuestas difieren, gana el primero. Solo se consultan los que tienen una cuenta en <code>journal.key</code> (menú 5.7 de la consola). [] = ninguna búsqueda."
+niveau = "expert"
+bornes = "\"hamqth\" y \"qrz\", sin duplicados."
+exemple = "lookup = [\"qrz\", \"hamqth\"]"
+depuis = "0.358.0"
+
+[reglages."journal.lookup_cache_days"]
+role = "Tiempo que una ficha de directorio permanece en la estación antes de volver a pedirse; las más antiguas se borran (datos personales). Un indicativo ausente de los directorios se vuelve a pedir al cabo de un día."
+niveau = "expert"
+bornes = "1 a 365 días."
+depuis = "0.358.0"
+
 # ---------------------------------------------------------------- diffusion
 
 [reglages."diffusion.enabled"]

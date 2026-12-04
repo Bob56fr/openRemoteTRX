@@ -156,7 +156,7 @@ MONITORING_ACTIONS = ("view", "pseudo", "invite", "join", "confirm", "profile", 
                       "request_report", "answer", "received", "send_report", "report_part")
 MAX_MONITORING_ARGS_BYTES = 1500
 JOURNAL_ACTIONS = ("info", "list", "get", "save", "validate", "delete", "restore", "mark", "history", "note", "settings",
-                   "export", "suggest")
+                   "export", "suggest", "lookup")
 MAX_JOURNAL_ARGS_BYTES = 8000         # un QSO complet avec ses notes (2 000 caractères au plus chacune)
 # Diffusion en direct : état, lancement, arrêt, identifiants des auditeurs (choisis, générés, montrés sur demande).
 DIFFUSION_ACTIONS = ("status", "start", "stop", "listener", "reveal")

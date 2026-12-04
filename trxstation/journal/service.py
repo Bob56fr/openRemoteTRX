@@ -29,7 +29,7 @@ from .. import config as cfgmod
 from ..errors import codes
 from ..errors.emit import emit_event
 from ..cluster import cty as ctymod
-from . import adif, fields as fieldsmod, model, probable
+from . import adif, fields as fieldsmod, keyfile, lookup as lookupmod, model, probable
 from .store import JournalStore, StoreRefused
 
 log = logging.getLogger("trxstation.journal")
@@ -39,9 +39,16 @@ SETTINGS = "settings.json"
 EXPORT_PART = 48_000          # octets par morceau (canal de données des clients limité à 64 ko)
 EXPORT_KEEP_S = 120.0
 ACTIONS = ("info", "list", "get", "save", "validate", "delete", "restore", "mark", "history", "note", "settings",
-           "export", "suggest")
-READ_ONLY = ("info", "list", "get", "history", "export", "suggest")
+           "export", "suggest", "lookup")
+READ_ONLY = ("info", "list", "get", "history", "export", "suggest", "lookup")
 CTY_CHECK_S = 60.0            # cty.dat du Cluster DX relu s'il a changé (pays pendant la frappe, lot J3)
+# Annuaires (lot J4) : journal.key relu s'il change ; indicatif absent gardé un jour ; pauses après une erreur ;
+# au plus LOOKUP_PER_MIN recherches sur Internet par minute (quotas des services)
+KEY_CHECK_S = 30.0
+NOT_FOUND_TTL_MS = 24 * 3600 * 1000
+PAUSE_S = {"auth": 600.0, "network": 60.0, "format": 60.0}
+LOOKUP_PER_MIN = 20
+PURGE_EVERY_S = 3600.0
 
 
 class Refused(Exception):
@@ -66,7 +73,8 @@ def _arg_int(args: dict, name: str, lo: int, hi: int, default: int | None = None
 
 class JournalService:
     def __init__(self, cfg: cfgmod.Config, bus_client=None, *, clock: Callable[[], float] = time.time,
-                 folder: Path | None = None) -> None:
+                 folder: Path | None = None, key_file: Path | None = None,
+                 opener: Callable[..., Any] | None = None) -> None:
         self.cfg, self.bus, self.clock = cfg, bus_client, clock
         self.jc = cfg.journal
         self.folder = folder or Path(cfg.supervisor.state_dir) / "journal"
@@ -82,6 +90,20 @@ class JournalService:
         self._cty = ctymod.Cty()                   # table vide tant que le Cluster DX n'a pas téléchargé cty.dat
         self._cty_mtime: float | None = None
         self._cty_checked = float("-inf")
+        self.key_file = key_file                   # journal.key (secrets des annuaires) ; None = aucun
+        self._opener = opener                      # essais : faux urlopen
+        self._accounts: dict[str, dict[str, str]] = {}
+        self._key_problem = ""
+        self._key_mtime: float | None = None
+        self._key_checked = float("-inf")
+        self._directories: dict[str, Any] = {}
+        self._dir_problems: dict[str, str] = {}    # source -> "auth" / "network" / "format" (dernière erreur)
+        self._paused: dict[str, float] = {}
+        self._fetch_times: list[float] = []
+        self._inflight: set[str] = set()
+        self._lookup_lock = asyncio.Lock()
+        self._lookup_tasks: set[asyncio.Task] = set()
+        self._last_purge = float("-inf")
 
     # ------------------------------------------------------------- réglages et bases
     def load_settings(self) -> probable.Thresholds:
@@ -151,6 +173,141 @@ class JournalService:
                 out["country"], out["continent"] = m.entity.name, m.continent
         return out
 
+    # ------------------------------------------------------------------ annuaires (lot J4)
+    def accounts(self) -> dict[str, dict[str, str]]:
+        """Comptes de journal.key (relu s'il a changé) ; jamais envoyés à un client."""
+        now = self.clock()
+        if self.key_file is not None and now - self._key_checked >= KEY_CHECK_S:
+            self._key_checked = now
+            try:
+                mtime = self.key_file.stat().st_mtime
+            except OSError:
+                mtime = None
+            if mtime != self._key_mtime:
+                self._key_mtime = mtime
+                try:
+                    self._accounts, self._key_problem = keyfile.read(self.key_file), ""
+                except keyfile.KeyFileError as exc:
+                    self._accounts, self._key_problem = {}, str(exc)
+                    log.info("journal.key refusé : %s", exc)
+                self._directories.clear()
+                self._dir_problems.clear()
+                self._paused.clear()
+        return self._accounts
+
+    def sources(self) -> list[str]:
+        """Annuaires interrogés, dans l'ordre de [journal] lookup, seulement ceux qui ont un compte."""
+        acc = self.accounts()
+        return [s for s in self.jc.lookup if s in acc]
+
+    def _ttl_ms(self) -> int:
+        return int(self.jc.lookup_cache_days) * 24 * 3600 * 1000
+
+    def card(self, s: JournalStore, key: str, call: str, now_ms: int, refresh: bool = False) -> tuple[dict, list[str]]:
+        """Fiche fusionnée depuis le cache ; (fiche, sources à interroger sur Internet)."""
+        order = self.sources()
+        cards: dict[str, dict | None] = {}
+        missing: list[str] = []
+        fetched = 0
+        for src in order:
+            got = s.lookup_get(key, src)
+            if got is None:
+                missing.append(src)
+                continue
+            at, data = got
+            found = bool(data.get("found"))
+            age = now_ms - at
+            if refresh or age > (self._ttl_ms() if found else NOT_FOUND_TTL_MS):
+                missing.append(src)
+            cards[src] = data.get("fields") if found else None
+            fetched = max(fetched, at)
+        fields, origin = lookupmod.merge(order, cards)
+        return {"call": call, "call_key": key, "found": bool(fields), "fields": fields, "sources": origin,
+                "fetched_ms": fetched or None}, missing
+
+    def lookup_problems(self) -> list[dict]:
+        if self._key_problem:
+            return [{"source": "*", "kind": "keyfile"}]
+        if self.jc.lookup and not self.sources():
+            return [{"source": "*", "kind": "nokey"}]
+        return [{"source": src, "kind": k} for src, k in self._dir_problems.items()]
+
+    def lookup(self, s: JournalStore, args: dict) -> dict:
+        """Fiche annuaire (cahier § 8) : réponse IMMÉDIATE depuis le cache ; ce qui manque est cherché sur Internet en
+        tâche de fond (le bus traite une commande à la fois) et arrive par un message `lookup` aux opérateurs."""
+        call = fieldsmod.clean({"call": args.get("call")}, s.activity).get("call")
+        if not call:
+            raise Refused("journal_call", "indicatif obligatoire")
+        refresh = args.get("refresh", False)
+        if not isinstance(refresh, bool):
+            raise Refused("journal_args", "refresh : vrai ou faux")
+        if s.activity != "ra" or not self.jc.lookup:
+            return {"call": call, "call_key": call, "found": False, "fields": {}, "sources": {}, "fetched_ms": None,
+                    "pending": False, "problems": []}
+        key = model.base_call(call, "ra")
+        now_ms = int(self.clock() * 1000)
+        card, missing = self.card(s, key, call, now_ms, refresh)
+        pending = bool(missing) and self._start_fetch(s, key, call, missing)
+        return {**card, "pending": pending, "problems": self.lookup_problems()}
+
+    def _start_fetch(self, s: JournalStore, key: str, call: str, missing: list[str]) -> bool:
+        now = self.clock()
+        todo = [src for src in missing if self._paused.get(src, 0.0) <= now]
+        self._fetch_times = [t for t in self._fetch_times if now - t < 60.0]
+        if not todo or key in self._inflight or len(self._fetch_times) >= LOOKUP_PER_MIN:
+            return key in self._inflight
+        self._fetch_times.append(now)
+        self._inflight.add(key)
+        task = asyncio.get_running_loop().create_task(self._fetch(s, key, call, todo))
+        self._lookup_tasks.add(task)
+        task.add_done_callback(self._lookup_tasks.discard)
+        return True
+
+    def _directory(self, src: str):
+        d = self._directories.get(src)
+        if d is None:
+            acc = self._accounts[src]
+            kw = {"opener": self._opener} if self._opener is not None else {}
+            d = self._directories[src] = lookupmod.make(src, acc["user"], acc["password"], **kw)
+        return d
+
+    async def _fetch(self, s: JournalStore, key: str, call: str, todo: list[str]) -> None:
+        try:
+            async with self._lookup_lock:                     # une recherche à la fois (sessions des annuaires)
+                for src in todo:
+                    if src not in self._accounts:
+                        continue
+                    d = self._directory(src)
+                    try:
+                        fields = await asyncio.to_thread(d.fetch, key)
+                    except lookupmod.LookupFailed as exc:
+                        self._dir_problems[src] = exc.kind
+                        self._paused[src] = self.clock() + PAUSE_S.get(exc.kind, 60.0)
+                        log.info("annuaire %s : %s (%s)", src, exc.kind, exc)
+                        continue
+                    self._dir_problems.pop(src, None)
+                    s.lookup_put(key, src, int(self.clock() * 1000), {"found": fields is not None, "fields": fields or {}})
+            card, _ = self.card(s, key, call, int(self.clock() * 1000))
+            if self.bus is not None:
+                try:
+                    await self.bus.client_message(kind="lookup", scope="operators", activity=s.activity,
+                                                  card={**card, "pending": False, "problems": self.lookup_problems()})
+                except Exception:
+                    pass                                      # bus coupé : le client redemandera
+        except Exception:
+            emit_event(codes.ORT_6202, logger=log, trace=True, contexte="recherche dans les annuaires")
+        finally:
+            self._inflight.discard(key)
+
+    def purge_lookups(self) -> None:
+        now = self.clock()
+        if now - self._last_purge < PURGE_EVERY_S:
+            return
+        self._last_purge = now
+        limit = int(now * 1000) - self._ttl_ms()
+        for s in self.stores.values():
+            s.lookup_purge(limit)
+
     def station_fields(self, activity: str) -> dict:
         out = {}
         call = self.jc.callsign if activity == "ra" else self.jc.cb_callsign
@@ -219,6 +376,7 @@ class JournalService:
 
     async def tick(self) -> None:
         await self.apply(self.tracker.tick(self.clock()))
+        self.purge_lookups()
 
     async def apply(self, events: list) -> None:
         """Brouillons des QSO probables : ouverts, mis à jour (heure de fin), oubliés quand ils se ferment."""
@@ -316,6 +474,8 @@ class JournalService:
             return s.history(call)
         if action == "suggest":
             return self.suggest(s, args)
+        if action == "lookup":
+            return self.lookup(s, args)
         if action == "note":
             call = fieldsmod.clean({"call": args.get("call")}, s.activity).get("call")
             note = args.get("note", "")
@@ -483,7 +643,7 @@ def main(argv: list[str] | None = None) -> int:
         from ..modules.client import ModuleClient       # droits du manifeste : ptt, freq_mode, messages aux opérateurs
         bus = ModuleClient.from_env()
     try:
-        asyncio.run(JournalService(cfg, bus_client=bus).run())
+        asyncio.run(JournalService(cfg, bus_client=bus, key_file=keyfile.key_path(args.config)).run())
     except KeyboardInterrupt:
         pass
     return 0

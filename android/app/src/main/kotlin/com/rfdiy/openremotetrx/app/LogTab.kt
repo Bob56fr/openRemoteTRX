@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rfdiy.openremotetrx.core.RigHub
+import com.rfdiy.openremotetrx.logic.JournalCard
 import com.rfdiy.openremotetrx.logic.JournalQso
 import com.rfdiy.openremotetrx.logic.JournalState
 import com.rfdiy.openremotetrx.logic.Journals
@@ -164,6 +165,17 @@ private fun QsoForm(j: JournalState, q: JournalQso?, rigHz: Long?, rigMode: Stri
         if (normalized == null) return@LaunchedEffect
         delay(500)
         RigHub.journalHistory(activity, normalized)
+        if (activity == Journals.RA && (special || Journals.raLooksValid(normalized))) RigHub.journalLookup(activity, normalized)
+    }
+    // Fiche annuaire (lot J4) : pré-remplit les champs VIDES (l'opérateur garde la main)
+    val card = j.card?.takeIf { normalized != null && it.callKey == Journals.baseCall(normalized, activity) }
+    LaunchedEffect(card) {
+        if (card == null) return@LaunchedEffect
+        for (k in listOf("name", "qth", "gridsquare", "qsl_via")) {
+            val v = card.fields[k] ?: continue
+            val st = f.getValue(k)
+            if (st.value.isBlank()) st.value = v
+        }
     }
     LaunchedEffect(history?.note) { if (note == null && history != null) note = history.note }
 
@@ -264,6 +276,8 @@ private fun QsoForm(j: JournalState, q: JournalQso?, rigHz: Long?, rigMode: Stri
             }
         }
 
+        if (card != null) CardBox(card)
+
         Section(Tr.t("journal.section_essential"), "essential", open, { open = it },
                 summary = listOf(f.getValue("name").value, grid).filter { it.isNotEmpty() }.joinToString(" · ")) {
             Field(Tr.t("journal.name"), f.getValue("name"))
@@ -335,6 +349,33 @@ private fun Section(title: String, id: String, open: String, onOpen: (String) ->
         if (!isOpen) Text(summary, color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall, maxLines = 1)
     }
     if (isOpen) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { content() }
+}
+
+/** Fiche annuaire (lot J4, cahier § 8) : chaque information indique discrètement sa source. */
+@Composable
+private fun CardBox(card: JournalCard) {
+    Column(Modifier.fillMaxWidth().background(Page.PANNEAU, RoundedCornerShape(10.dp)).padding(8.dp)) {
+        val names = card.sources.values.distinct().map { JournalCard.SOURCE_NAMES[it] ?: it }
+        Text(Tr.t("journal.lookup_title", "sources" to names.joinToString(", ").ifEmpty { "—" }),
+             color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
+        val f = card.fields
+        val main = listOfNotNull(f["name"], f["qth"], f["gridsquare"], f["state"], f["country"]).joinToString(" · ")
+        if (main.isNotEmpty()) Text(main, fontWeight = FontWeight.Bold)
+        val qsl = listOfNotNull(f["qsl_via"], "LoTW".takeIf { f["lotw"] == "Y" }, "eQSL".takeIf { f["eqsl"] == "Y" }) // i18n-ok
+        if (qsl.isNotEmpty()) Text(Tr.t("journal.lookup_qsl", "v" to qsl.joinToString(", ")), style = MaterialTheme.typography.bodySmall)
+        JournalCard.localTime(f["utc_offset"], System.currentTimeMillis())?.let {
+            Text(Tr.t("journal.lookup_local", "time" to it), color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
+        }
+        when {
+            card.pending -> Text(Tr.t("journal.lookup_pending"), color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
+            !card.found && card.problems.isEmpty() -> Text(Tr.t("journal.lookup_none"), color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
+        }
+        for ((src, kind) in card.problems) {
+            val key = "journal.lookup_" + (if (kind in listOf("nokey", "keyfile", "auth", "network", "format")) kind else "format")
+            Text(Tr.t(key, "source" to (JournalCard.SOURCE_NAMES[src] ?: src)), color = Page.ALERTE,
+                 style = MaterialTheme.typography.bodySmall)
+        }
+    }
 }
 
 /** Champ ouvert au grand clavier (lot J3) : un appui ouvre le clavier, aucun clavier du système. */

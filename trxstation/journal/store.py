@@ -229,6 +229,27 @@ class JournalStore:
             (f"%{pat}%", f"{pat}%", limit)).fetchall()
         return [r[0] for r in rows]
 
+    # ------------------------------------------------------------------ cache des annuaires (lot J4)
+    def lookup_get(self, call_key: str, source: str) -> tuple[int, dict] | None:
+        row = self.conn.execute("SELECT fetched_ms, data_json FROM lookup_cache WHERE call_key = ? AND source = ?",
+                                (call_key, source)).fetchone()
+        if row is None:
+            return None
+        try:
+            return row[0], json.loads(row[1])
+        except ValueError:
+            return None
+
+    def lookup_put(self, call_key: str, source: str, fetched_ms: int, data: dict) -> None:
+        with self.conn:
+            self.conn.execute("INSERT OR REPLACE INTO lookup_cache (call_key, source, fetched_ms, data_json) "
+                              "VALUES (?, ?, ?, ?)", (call_key, source, fetched_ms, json.dumps(data, ensure_ascii=False)))
+
+    def lookup_purge(self, older_than_ms: int) -> int:
+        """Fiches plus vieilles que la durée du cache : effacées (données personnelles, durée bornée)."""
+        with self.conn:
+            return self.conn.execute("DELETE FROM lookup_cache WHERE fetched_ms < ?", (older_than_ms,)).rowcount
+
     def export(self, from_ms: int | None = None, to_ms: int | None = None) -> list[dict]:
         where, args = ["status = 'valid'"], []
         if from_ms is not None:

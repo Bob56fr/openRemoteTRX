@@ -167,5 +167,6 @@
   "squelch_cal.points": "[squelch_cal] points: 10 Werte von 0 bis 1, streng steigend (Menü 2.10 erneut ausführen)",
   "rig_settings.mode": "[rig_settings] mode: „auto“, „ask“ oder „never“",
   "journal.callsign": "[journal] {name}: Rufzeichen abgelehnt (Amateurfunk: Buchstaben, Ziffern und „/“ ohne Leerzeichen; CB: Buchstaben, Ziffern, „/“, „-“ und Leerzeichen, höchstens 64 Zeichen)",
-  "journal.locator": "[journal] locator: Maidenhead-Locator erwartet (AA00 oder AA00aa)"
+  "journal.locator": "[journal] locator: Maidenhead-Locator erwartet (AA00 oder AA00aa)",
+  "journal.lookup": "[journal] lookup: Liste von Verzeichnissen ohne Doppelungen, aus \"hamqth\" und \"qrz\""
 }

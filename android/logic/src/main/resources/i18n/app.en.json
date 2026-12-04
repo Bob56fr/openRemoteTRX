@@ -698,5 +698,15 @@
   "journal.kbd_cluster": "Cluster: {call} on {mhz}",
   "journal.kbd_setting": "Large keyboard for the callsign and the locator",
   "journal.kbd_layout": "Layout",
-  "journal.kbd_left": "Left-handed keyboard (Done and delete on the left)"
+  "journal.kbd_left": "Left-handed keyboard (Done and delete on the left)",
+  "journal.lookup_title": "Directory ({sources})",
+  "journal.lookup_pending": "Looking up the directory…",
+  "journal.lookup_none": "Not in the directories.",
+  "journal.lookup_qsl": "QSL: {v}",
+  "journal.lookup_local": "Local time: {time}",
+  "journal.lookup_nokey": "No directory account on the station (console menu 5.7).",
+  "journal.lookup_keyfile": "Directory account file refused (console menu 5.7).",
+  "journal.lookup_auth": "{source}: credentials refused (console menu 5.7).",
+  "journal.lookup_network": "{source} unreachable for now.",
+  "journal.lookup_format": "{source}: unreadable answer."
 }
