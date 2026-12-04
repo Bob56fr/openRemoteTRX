@@ -263,6 +263,22 @@ object RigHub {
     fun diffusionStart(form: com.rfdiy.openremotetrx.logic.Diffusions.Form) { service?.onRig { session, now -> session.diffusionStart(now, form) } }
     fun diffusionConfirm(yes: Boolean) { service?.onRig { session, now -> session.diffusionConfirm(now, yes) } }
     fun diffusionStop() { service?.onRig { session, now -> session.diffusionStop(now) } }
+    // Journal de trafic (lot J2) : tenu par la station
+    fun journalSelect(activity: String) { service?.onRig { session, now -> session.journalSelect(now, activity) } }
+    fun journalRefresh() { service?.onRig { session, now -> session.journalRefresh(now) } }
+    fun journalOpen(q: com.rfdiy.openremotetrx.logic.JournalQso) { service?.onRig { session, now -> session.journalOpen(now, q) } }
+    fun journalClose() { service?.onRig { session, now -> session.journalClose(now) } }
+    fun journalMark() { service?.onRig { session, now -> session.journalMark(now) } }
+    /** `form` : valeurs saisies dans la fiche (texte), converties en champs du QSO par [com.rfdiy.openremotetrx.logic.Journals.formFields]. */
+    fun journalSave(activity: String, id: String?, revision: Int?, form: Map<String, String>, validate: Boolean) {
+        val fields = com.rfdiy.openremotetrx.logic.Journals.formFields(form)
+        service?.onRig { session, now -> session.journalSave(now, activity, id, revision, fields, validate) }
+    }
+    fun journalDelete(q: com.rfdiy.openremotetrx.logic.JournalQso) { service?.onRig { session, now -> session.journalDelete(now, q) } }
+    fun journalHistory(activity: String, call: String) { service?.onRig { session, now -> session.journalHistory(now, activity, call) } }
+    fun journalNote(activity: String, call: String, note: String) {
+        service?.onRig { session, now -> session.journalNote(now, activity, call, note) }
+    }
     fun diffusionReveal() { service?.onRig { session, now -> session.diffusionReveal(now) } }
     fun diffusionNewPassword() { service?.onRig { session, now -> session.diffusionNewPassword(now) } }
     fun diffusionForget() { service?.onRig { session, now -> session.diffusionForget(now) } }

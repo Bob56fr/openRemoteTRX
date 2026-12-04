@@ -118,6 +118,8 @@ data class RigState(
     val monitoring: MonitoringState? = null,
     /** Diffusion en direct (fonction « diffusion », opérateurs) ; null = pas offerte par la station, ou visiteur. */
     val diffusion: DiffusionState? = null,
+    /** Journal de trafic (fonction « journal », opérateurs, lot J2) ; null = pas offert par la station, ou visiteur. */
+    val journal: JournalState? = null,
     /** FreeDV RADE V1 en réception (state.freedv, TOUS les comptes) ; null = station sans FreeDV. */
     val freedv: FreeDvView? = null,
     /** Dernier refus du mode FreeDV (montré dans sa fenêtre, là où l'on a cliqué) ; vide sinon. */
@@ -297,6 +299,7 @@ class RigSession(
     private var friendsAskedAt = Long.MIN_VALUE / 2
     private var monitoringOffered = false               // la station a annoncé « monitoring » (opérateur)
     private var diffusionOffered = false                // la station a annoncé « diffusion » (opérateur)
+    private val journal = JournalClient()               // journal de trafic (fonction « journal », opérateurs)
     private var diffusionNotice = ""
     private var diffusionNoticeBad = false
     private var diffusionUser: String? = null           // identifiants des auditeurs révélés à la demande
@@ -500,6 +503,7 @@ class RigSession(
                 Spots.recentOf(msg.data, wall())?.let { recentSpots = it }
                 if (msg.module == "presence" && friendsOffered &&
                     ((msg.data as? JsonObject)?.get("kind") as? JsonPrimitive)?.contentOrNull == "friends_changed") friendsAsk(now)
+                if (msg.module == "journal") (msg.data as? JsonObject)?.let { d -> journal.onModule(d) { c, t -> send(now, c, t) } }
                 if (msg.module == "cluster") {
                     val data = msg.data as? JsonObject
                     (data?.get("health") as? JsonPrimitive)?.contentOrNull?.let { clusterHealth = it }
@@ -556,6 +560,8 @@ class RigSession(
         diffusionOffered = protocolOk && !msg.listener && msg.offers("diffusion")
         diffusionNotice = ""; diffusionNoticeBad = false; diffusionUser = null; diffusionPassword = null
         diffusionStartArgs = null; diffusionConfirm = false
+        // Journal de trafic : tenu par la station, relu à chaque connexion (opérateurs seulement)
+        journal.reset(protocolOk && !msg.listener && msg.offers("journal")) { c, t -> send(now, c, t) }
         // Allumage et extinction du poste : opérateurs seulement
         powerOffered = protocolOk && !msg.listener && msg.offers("power")
         powerRun = null; powerOffNotice = ""
@@ -664,6 +670,11 @@ class RigSession(
         }
         if (entry.cmd == "diffusion") {
             onDiffusionResult(entry.tag, msg)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "journal") {
+            journal.onResult(entry.tag, msg.ok, msg.raw["data"] as? JsonObject, { refusalOf(msg) }) { c, t -> send(now, c, t) }
             publish(now)
             return
         }
@@ -1557,6 +1568,22 @@ class RigSession(
     private fun refusalOf(msg: Result): String =
         Texts.withCode(Texts.refusal(msg.reason, msg.detail), (msg.raw["ort"] as? JsonPrimitive)?.contentOrNull)
 
+    // ------------------------------------------------------------------ journal de trafic (opérateurs, lot J2)
+    private fun journalSend(now: Long): (Command, String) -> Unit = { c, t -> if (connected && protocolOk) send(now, c, t) }
+
+    fun journalSelect(now: Long, activity: String) { journal.select(activity, journalSend(now)); publish(now) }
+    fun journalRefresh(now: Long) { journal.refresh(journalSend(now)) }
+    fun journalOpen(now: Long, q: JournalQso) { journal.open(q.id, q.activity, journalSend(now)) }
+    fun journalClose(now: Long) { journal.close(); publish(now) }
+    /** « Marquer QSO » : la station fige l'heure, la fréquence et le mode du poste dans un brouillon. */
+    fun journalMark(now: Long) { journal.mark(journalSend(now)) }
+    fun journalSave(now: Long, activity: String, id: String?, revision: Int?, fields: JsonObject, validate: Boolean) {
+        journal.save(activity, id, revision, fields, validate, journalSend(now))
+    }
+    fun journalDelete(now: Long, q: JournalQso) { journal.delete(q, journalSend(now)) }
+    fun journalHistory(now: Long, activity: String, call: String) { journal.askHistory(activity, call, journalSend(now)) }
+    fun journalNote(now: Long, activity: String, call: String, note: String) { journal.note(activity, call, note, journalSend(now)) }
+
     // ------------------------------------------------------------------ diffusion en direct (opérateurs)
     private fun diffusionOk() = diffusionOffered && connected && protocolOk && !listener
 
@@ -2047,6 +2074,7 @@ class RigSession(
             diffusion = if (diffusionOffered && !listener) DiffusionState(state?.diffusion, diffusionNotice, diffusionNoticeBad,
                                                                           diffusionUser ?: state?.diffusion?.listenerUser,
                                                                           diffusionPassword, diffusionConfirm) else null,
+            journal = if (listener) null else journal.view(),
             friends = if (friendsOffered && !listener) FriendsState(friendsData, friendsAt, friendsBackPoint != null,
                                                                     friendsStats, friendsInvite, friendsNotice) else null,
             freedv = if (hello?.offers("freedv") == true) FreeDvs.view(state?.freedv ?: hello?.freedv, wall() / 1000.0) else null,

@@ -199,6 +199,7 @@ internal object RigMedia {
         CarIcon.LOCK_UNKNOWN -> R.drawable.ic_car_lock_unknown
         CarIcon.MEM_PREV -> R.drawable.ic_car_mem_prev
         CarIcon.MEM_NEXT -> R.drawable.ic_car_mem_next
+        CarIcon.MARK -> R.drawable.ic_car_mark
     }
 
     /**
@@ -315,6 +316,7 @@ internal object RigMedia {
                 CarAction.LOCK_INFO -> note(lockInfo(), warn = false)
                 CarAction.MEM_PREV -> skip(forward = false)
                 CarAction.MEM_NEXT -> skip(forward = true)
+                CarAction.MARK_QSO -> { RigHub.journalMark(); note(Tr.t("rigmedia.qso_marked"), warn = false) }
             }
         }
 

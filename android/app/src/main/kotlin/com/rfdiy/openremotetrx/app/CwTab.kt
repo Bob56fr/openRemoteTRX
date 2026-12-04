@@ -124,7 +124,7 @@ internal fun RigScope.CwScreen(modifier: Modifier, tablet: Boolean, onQuit: () -
             }
             Column(Modifier.width(84.dp).fillMaxHeight().background(Page.PANNEAU).padding(vertical = 10.dp),
                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (t in Tab.entries.filter { it != Tab.CW && (it != Tab.AMIS || friendsTab(rig)) }) {
+                for (t in phoneTabs(rig)) {
                     val on = t == Tab.CW
                     Column(Modifier.fillMaxWidth().height(64.dp).background(if (on) Page.SELECTION else Color.Transparent)
                         .clickable { if (!on) onSection(t) },

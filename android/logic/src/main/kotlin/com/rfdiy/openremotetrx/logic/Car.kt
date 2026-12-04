@@ -25,6 +25,8 @@ enum class CarAction(val id: String) {
     /** Mémoire favorite précédente / suivante (F1) : boutons à nous, À DROITE (demande de l'utilisateur). */
     MEM_PREV("mem_prev"),
     MEM_NEXT("mem_next"),
+    /** « Marquer QSO » (journal de trafic, cahier § 4) : la station fige l'instant dans un brouillon ; aucune saisie. */
+    MARK_QSO("mark_qso"),
     ;
 
     /** Prend l'émission ou l'autorise : réservé à l'écran de la voiture et à l'application elle-même. */
@@ -36,7 +38,7 @@ enum class CarAction(val id: String) {
 }
 
 /** Pictogramme d'un bouton de la voiture ; le cadenas suit l'état réel de « Émission autorisée » (F6). */
-enum class CarIcon { PTT, STOP, HAND, LOCK_CLOSED, LOCK_OPEN, LOCK_TX, LOCK_UNKNOWN, MEM_PREV, MEM_NEXT }
+enum class CarIcon { PTT, STOP, HAND, LOCK_CLOSED, LOCK_OPEN, LOCK_TX, LOCK_UNKNOWN, MEM_PREV, MEM_NEXT, MARK }
 
 /** `label` sert aussi de texte d'accessibilité : il dit l'ÉTAT montré par le pictogramme. */
 data class CarButton(val action: CarAction, val label: String, val icon: CarIcon = defaultIcon(action))
@@ -50,6 +52,7 @@ private fun defaultIcon(action: CarAction): CarIcon = when (action) {
     CarAction.LOCK_INFO -> CarIcon.LOCK_UNKNOWN
     CarAction.MEM_PREV -> CarIcon.MEM_PREV
     CarAction.MEM_NEXT -> CarIcon.MEM_NEXT
+    CarAction.MARK_QSO -> CarIcon.MARK
 }
 
 /** Ce que montre l'écran de la voiture : texte seulement (aucun graphique, aucune saisie). */
@@ -161,6 +164,8 @@ object Car {
                 else -> add(CarButton(CarAction.ARM, Tr.t("car.lock_tx_locked"), CarIcon.LOCK_CLOSED))
             }
             if (ptt?.canReleaseLocal == true) add(CarButton(CarAction.RELEASE_LOCAL, Tr.t("car.release_local")))
+            // Journal de trafic : « Marquer QSO » en réception seulement (dans le menu « ⋯ », après les mémoires)
+            if (rig.journal?.enabled == true && !rig.listener && ptt?.transmitting != true) add(CarButton(CarAction.MARK_QSO, Tr.t("car.mark_qso")))
         }
         val canSkip = !rig.listener && favorites.isNotEmpty()
         // Sous-titre (la voiture n'affiche pas la ligne secondaire) : niveau, puis « M: <nom du favori> » ou « VFO », puis

@@ -47,7 +47,13 @@
     "STOP",
     "signal",
     "{reason}",
-    "acquisition {s}/{t} s"
+    "acquisition {s}/{t} s",
+    "Log",
+    "CB",
+    "QSL",
+    "QTH",
+    "Locator (AA00aa)",
+    "QSL via (bureau, direct, LoTW, eQSL, manager)"
   ],
   "de": [
     "Antenne",
@@ -78,7 +84,12 @@
     "SCAN",
     "SCAN {range} · {freq} · {phase}",
     "STOP",
-    "{reason}"
+    "{reason}",
+    "Log",
+    "CB",
+    "QSL",
+    "QTH",
+    "Locator (AA00aa)"
   ],
   "es": [
     " · FI auto",
@@ -120,6 +131,12 @@
     "SCAN de {owner} · {range} · {freq}",
     "SCAN {range} · {freq} · {phase}",
     "STOP",
-    "{reason}"
+    "{reason}",
+    "Log",
+    "RA",
+    "CB",
+    "{km} km · azimut {az}°",
+    "QSL",
+    "QTH"
   ]
 }

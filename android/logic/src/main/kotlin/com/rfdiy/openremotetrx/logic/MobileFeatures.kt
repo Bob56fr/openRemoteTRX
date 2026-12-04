@@ -24,6 +24,8 @@ enum class MobileFeature(val key: String, val default: Boolean) {
     SCRAMBLER("scrambler", true),
     REPLAY("replay", true),
     FRIENDS("friends", true),
+    /** Onglet « Log » du journal de trafic (décision de l'utilisateur du 2026-12-04 : masquable). */
+    LOG("log", true),
     BIG_PTT("big_ptt", true);
 
     /** Nom de la fonction (clé `mobilefeatures.<clé>_label`), lu à l'affichage. */
@@ -50,6 +52,7 @@ object MobileFeatures {
         MobileFeature.FREEDV to ("freedv" to "5.5"),
         MobileFeature.DIFFUSION to ("diffusion" to "5.5"),
         MobileFeature.FRIENDS to ("friends" to "5.5"),
+        MobileFeature.LOG to ("journal" to "8.1"),
         MobileFeature.WATERFALL to ("spectrum" to "2.7"),
         MobileFeature.REPLAY to ("replay" to "2.1"),
     )

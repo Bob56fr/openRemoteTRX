@@ -138,7 +138,7 @@ augmentent sa révision sans ligne d'historique (corrections tracées pour les c
 
 ## 8. Application et page
 
-- Application : ONGLET « Log » en bas, entre « Mémoires » et « Amis » (décision de l'utilisateur du 2026-12-04),
+- Application (lot J2 FAIT, application 0.112.0 : `logic/Journal.kt`, `app/LogTab.kt`) : ONGLET « Log » en bas, entre « Mémoires » et « Amis » (décision de l'utilisateur du 2026-12-04),
   qu'on peut masquer dans les Réglages ; absent si la station n'annonce pas `journal`. Page QSO, grand clavier
   (trois dispositions ABCD / AZERTY / QWERTY, sans mot phonétique), mini-bandeau PTT. Android Auto : « Marquer
   QSO » seul.
