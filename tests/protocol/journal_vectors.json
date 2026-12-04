@@ -1,0 +1,1323 @@
+{
+ "protocole": "journal de trafic openRemoteTRX (docs/protocole-journal.md). Fabriqué par python -m trxstation.journal.vectors : ne pas modifier à la main.",
+ "locators": {
+  "depuis": "IN87kq",
+  "cas": [
+   {
+    "locator": "IL18",
+    "normalise": "IL18",
+    "distance_km": 2446,
+    "azimut": 214
+   },
+   {
+    "locator": "PM95",
+    "normalise": "PM95",
+    "distance_km": 10028,
+    "azimut": 30
+   },
+   {
+    "locator": "JN18eu",
+    "normalise": "JN18eu",
+    "distance_km": 427,
+    "azimut": 70
+   },
+   {
+    "locator": "in88gs",
+    "normalise": "IN88gs",
+    "distance_km": 123,
+    "azimut": 349
+   },
+   {
+    "locator": "FN31pr",
+    "normalise": "FN31pr",
+    "distance_km": 5352,
+    "azimut": 290
+   },
+   {
+    "locator": "IN87kq",
+    "normalise": "IN87kq",
+    "distance_km": 0,
+    "azimut": null
+   },
+   {
+    "locator": "KO85",
+    "normalise": "KO85",
+    "distance_km": 2859,
+    "azimut": 57
+   },
+   {
+    "locator": "JJ00aa",
+    "normalise": "JJ00aa",
+    "distance_km": 5309,
+    "azimut": 176
+   },
+   {
+    "locator": "XX00",
+    "normalise": "",
+    "distance_km": null,
+    "azimut": null
+   },
+   {
+    "locator": "IN8",
+    "normalise": "",
+    "distance_km": null,
+    "azimut": null
+   },
+   {
+    "locator": "",
+    "normalise": "",
+    "distance_km": null,
+    "azimut": null
+   }
+  ]
+ },
+ "frequences": [
+  {
+   "freq_hz": 137000,
+   "bande_adif": "2190m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 1840000,
+   "bande_adif": "160m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 3573000,
+   "bande_adif": "80m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 3450000,
+   "bande_adif": null,
+   "activite": "cb",
+   "bande_cb": "85m"
+  },
+  {
+   "freq_hz": 5357000,
+   "bande_adif": "60m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 6650000,
+   "bande_adif": null,
+   "activite": "cb",
+   "bande_cb": "45m"
+  },
+  {
+   "freq_hz": 7074000,
+   "bande_adif": "40m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 14195000,
+   "bande_adif": "20m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 14350000,
+   "bande_adif": "20m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 18100000,
+   "bande_adif": "17m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 26965000,
+   "bande_adif": null,
+   "activite": "cb",
+   "bande_cb": "11m"
+  },
+  {
+   "freq_hz": 27555000,
+   "bande_adif": null,
+   "activite": "cb",
+   "bande_cb": "11m"
+  },
+  {
+   "freq_hz": 28074000,
+   "bande_adif": "10m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 50313000,
+   "bande_adif": "6m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 145500000,
+   "bande_adif": "2m",
+   "activite": "ra",
+   "bande_cb": null
+  },
+  {
+   "freq_hz": 433500000,
+   "bande_adif": "70cm",
+   "activite": "ra",
+   "bande_cb": null
+  }
+ ],
+ "modes": [
+  {
+   "mode_poste": "USB",
+   "decode": null,
+   "adif": [
+    "SSB",
+    "USB"
+   ],
+   "report": "59"
+  },
+  {
+   "mode_poste": "PKTUSB",
+   "decode": null,
+   "adif": [
+    "SSB",
+    "USB"
+   ],
+   "report": "59"
+  },
+  {
+   "mode_poste": "LSB",
+   "decode": null,
+   "adif": [
+    "SSB",
+    "LSB"
+   ],
+   "report": "59"
+  },
+  {
+   "mode_poste": "PKTLSB",
+   "decode": null,
+   "adif": [
+    "SSB",
+    "LSB"
+   ],
+   "report": "59"
+  },
+  {
+   "mode_poste": "AM",
+   "decode": null,
+   "adif": [
+    "AM",
+    null
+   ],
+   "report": "59"
+  },
+  {
+   "mode_poste": "FM",
+   "decode": null,
+   "adif": [
+    "FM",
+    null
+   ],
+   "report": "59"
+  },
+  {
+   "mode_poste": "PKTFM",
+   "decode": null,
+   "adif": [
+    "FM",
+    null
+   ],
+   "report": "59"
+  },
+  {
+   "mode_poste": "CW",
+   "decode": null,
+   "adif": [
+    "CW",
+    null
+   ],
+   "report": "599"
+  },
+  {
+   "mode_poste": "CWR",
+   "decode": null,
+   "adif": [
+    "CW",
+    null
+   ],
+   "report": "599"
+  },
+  {
+   "mode_poste": "RTTY",
+   "decode": null,
+   "adif": [
+    "RTTY",
+    null
+   ],
+   "report": "599"
+  },
+  {
+   "mode_poste": "USB",
+   "decode": "FT8",
+   "adif": [
+    "FT8",
+    null
+   ],
+   "report": null
+  },
+  {
+   "mode_poste": "PKTUSB",
+   "decode": "FT4",
+   "adif": [
+    "MFSK",
+    "FT4"
+   ],
+   "report": null
+  },
+  {
+   "mode_poste": "USB",
+   "decode": "FREEDV",
+   "adif": [
+    "DIGITALVOICE",
+    "FREEDV"
+   ],
+   "report": null
+  },
+  {
+   "mode_poste": "USB",
+   "decode": "psk31",
+   "adif": [
+    "PSK",
+    "PSK31"
+   ],
+   "report": "599"
+  },
+  {
+   "mode_poste": "XYZ",
+   "decode": null,
+   "adif": null,
+   "report": null
+  },
+  {
+   "mode_poste": "USB",
+   "decode": "INCONNU",
+   "adif": null,
+   "report": null
+  }
+ ],
+ "indicatifs": [
+  {
+   "saisie": "f4abc",
+   "activite": "ra",
+   "enregistre": "F4ABC",
+   "forme_ra": true,
+   "base": "F4ABC"
+  },
+  {
+   "saisie": "F4ABC/P",
+   "activite": "ra",
+   "enregistre": "F4ABC/P",
+   "forme_ra": true,
+   "base": "F4ABC"
+  },
+  {
+   "saisie": " ea8 xyz ",
+   "activite": "ra",
+   "enregistre": "EA8XYZ",
+   "forme_ra": true,
+   "base": "EA8XYZ"
+  },
+  {
+   "saisie": "F/EA8XYZ/P",
+   "activite": "ra",
+   "enregistre": "F/EA8XYZ/P",
+   "forme_ra": true,
+   "base": "EA8XYZ"
+  },
+  {
+   "saisie": "TM2026XYZ/P",
+   "activite": "ra",
+   "enregistre": "TM2026XYZ/P",
+   "forme_ra": true,
+   "base": "TM2026XYZ"
+  },
+  {
+   "saisie": "JA1ABC",
+   "activite": "ra",
+   "enregistre": "JA1ABC",
+   "forme_ra": true,
+   "base": "JA1ABC"
+  },
+  {
+   "saisie": "3DA0RU",
+   "activite": "ra",
+   "enregistre": "3DA0RU",
+   "forme_ra": true,
+   "base": "3DA0RU"
+  },
+  {
+   "saisie": "F4AB-C",
+   "activite": "ra",
+   "enregistre": null,
+   "forme_ra": null,
+   "base": null
+  },
+  {
+   "saisie": "ABCDEFGHIJKLMNOPQRSTU",
+   "activite": "ra",
+   "enregistre": null,
+   "forme_ra": null,
+   "base": null
+  },
+  {
+   "saisie": "",
+   "activite": "ra",
+   "enregistre": null,
+   "forme_ra": null,
+   "base": null
+  },
+  {
+   "saisie": "14 ALFA TANGO 123 OPERATEUR",
+   "activite": "cb",
+   "enregistre": "14 ALFA TANGO 123 OPERATEUR",
+   "forme_ra": null,
+   "base": "14ALFATANGO123OPERATEUR"
+  },
+  {
+   "saisie": "14at123",
+   "activite": "cb",
+   "enregistre": "14AT123",
+   "forme_ra": null,
+   "base": "14AT123"
+  },
+  {
+   "saisie": "  14  AT   123 ",
+   "activite": "cb",
+   "enregistre": "14 AT 123",
+   "forme_ra": null,
+   "base": "14AT123"
+  },
+  {
+   "saisie": "1AT001/MM",
+   "activite": "cb",
+   "enregistre": "1AT001/MM",
+   "forme_ra": null,
+   "base": "1AT001/MM"
+  },
+  {
+   "saisie": "14AT123!",
+   "activite": "cb",
+   "enregistre": null,
+   "forme_ra": null,
+   "base": null
+  },
+  {
+   "saisie": "É14",
+   "activite": "cb",
+   "enregistre": null,
+   "forme_ra": null,
+   "base": null
+  },
+  {
+   "saisie": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "activite": "cb",
+   "enregistre": null,
+   "forme_ra": null,
+   "base": null
+  }
+ ],
+ "doublons": [
+  {
+   "nom": "même QSO 2 min plus tard",
+   "a": {
+    "call": "F4ABC",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 14195000,
+    "mode": "SSB"
+   },
+   "b": {
+    "call": "F4ABC/P",
+    "time_on_ms": 1788000120000,
+    "freq_hz": 14250000,
+    "mode": "SSB"
+   },
+   "doublon": true
+  },
+  {
+   "nom": "6 min plus tard",
+   "a": {
+    "call": "F4ABC",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 14195000,
+    "mode": "SSB"
+   },
+   "b": {
+    "call": "F4ABC",
+    "time_on_ms": 1788000360000,
+    "freq_hz": 14195000,
+    "mode": "SSB"
+   },
+   "doublon": false
+  },
+  {
+   "nom": "autre bande",
+   "a": {
+    "call": "F4ABC",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 14195000,
+    "mode": "SSB"
+   },
+   "b": {
+    "call": "F4ABC",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 7100000,
+    "mode": "SSB"
+   },
+   "doublon": false
+  },
+  {
+   "nom": "autre mode",
+   "a": {
+    "call": "F4ABC",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 14195000,
+    "mode": "SSB"
+   },
+   "b": {
+    "call": "F4ABC",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 14195000,
+    "mode": "CW"
+   },
+   "doublon": false
+  },
+  {
+   "nom": "CB à 5 kHz",
+   "a": {
+    "activity": "cb",
+    "call": "14 AT 123",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 27555000,
+    "mode": "SSB"
+   },
+   "b": {
+    "activity": "cb",
+    "call": "14AT123",
+    "time_on_ms": 1788000060000,
+    "freq_hz": 27560000,
+    "mode": "SSB"
+   },
+   "doublon": true
+  },
+  {
+   "nom": "CB à 20 kHz",
+   "a": {
+    "activity": "cb",
+    "call": "14AT123",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 27555000,
+    "mode": "SSB"
+   },
+   "b": {
+    "activity": "cb",
+    "call": "14AT123",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 27575000,
+    "mode": "SSB"
+   },
+   "doublon": false
+  },
+  {
+   "nom": "RA et CB",
+   "a": {
+    "activity": "ra",
+    "call": "F4ABC",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 27555000,
+    "mode": "SSB"
+   },
+   "b": {
+    "activity": "cb",
+    "call": "F4ABC",
+    "time_on_ms": 1788000000000,
+    "freq_hz": 27555000,
+    "mode": "SSB"
+   },
+   "doublon": false
+  }
+ ],
+ "qso_probables": {
+  "seuils_par_defaut": {
+   "enabled": true,
+   "min_tx_s": 1.0,
+   "min_passes": 2,
+   "min_rx_s": 2.0,
+   "freq_tol_hz": 500,
+   "close_after_s": 600.0
+  },
+  "scenarios": [
+   {
+    "nom": "QSO en deux passages",
+    "seuils": {},
+    "evenements": [
+     [
+      "on",
+      0,
+      14195000,
+      "USB"
+     ],
+     [
+      "off",
+      20
+     ],
+     [
+      "on",
+      60,
+      14195200,
+      "USB"
+     ],
+     [
+      "off",
+      90
+     ],
+     [
+      "tick",
+      700
+     ],
+     [
+      "tick",
+      700
+     ]
+    ],
+    "resultats": [
+     [],
+     [],
+     [],
+     [
+      {
+       "event": "opened",
+       "freq_hz": 14195000,
+       "mode": "USB",
+       "time_on": 0,
+       "time_off": 90,
+       "passes": 2
+      }
+     ],
+     [
+      {
+       "event": "closed",
+       "freq_hz": 14195000,
+       "mode": "USB",
+       "time_on": 0,
+       "time_off": 90,
+       "passes": 2
+      }
+     ],
+     []
+    ]
+   },
+   {
+    "nom": "appel sans réponse",
+    "seuils": {},
+    "evenements": [
+     [
+      "on",
+      0,
+      14195000,
+      "USB"
+     ],
+     [
+      "off",
+      30
+     ],
+     [
+      "tick",
+      700
+     ]
+    ],
+    "resultats": [
+     [],
+     [],
+     []
+    ]
+   },
+   {
+    "nom": "appuis brefs ignorés",
+    "seuils": {},
+    "evenements": [
+     [
+      "on",
+      0,
+      7100000,
+      "LSB"
+     ],
+     [
+      "off",
+      0.4
+     ],
+     [
+      "on",
+      5,
+      7100000,
+      "LSB"
+     ],
+     [
+      "off",
+      5.5
+     ],
+     [
+      "tick",
+      700
+     ]
+    ],
+    "resultats": [
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   },
+   {
+    "nom": "deux émissions sans réception",
+    "seuils": {},
+    "evenements": [
+     [
+      "on",
+      0,
+      7100000,
+      "LSB"
+     ],
+     [
+      "off",
+      10
+     ],
+     [
+      "on",
+      11,
+      7100000,
+      "LSB"
+     ],
+     [
+      "off",
+      20
+     ],
+     [
+      "tick",
+      700
+     ]
+    ],
+    "resultats": [
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   },
+   {
+    "nom": "QSY ferme le brouillon",
+    "seuils": {},
+    "evenements": [
+     [
+      "on",
+      0,
+      14195000,
+      "USB"
+     ],
+     [
+      "off",
+      10
+     ],
+     [
+      "on",
+      30,
+      14195000,
+      "USB"
+     ],
+     [
+      "off",
+      40
+     ],
+     [
+      "on",
+      50,
+      14250000,
+      "USB"
+     ],
+     [
+      "off",
+      60
+     ]
+    ],
+    "resultats": [
+     [],
+     [],
+     [],
+     [
+      {
+       "event": "opened",
+       "freq_hz": 14195000,
+       "mode": "USB",
+       "time_on": 0,
+       "time_off": 40,
+       "passes": 2
+      }
+     ],
+     [
+      {
+       "event": "closed",
+       "freq_hz": 14195000,
+       "mode": "USB",
+       "time_on": 0,
+       "time_off": 40,
+       "passes": 2
+      }
+     ],
+     []
+    ]
+   },
+   {
+    "nom": "changement de mode",
+    "seuils": {},
+    "evenements": [
+     [
+      "on",
+      0,
+      14195000,
+      "USB"
+     ],
+     [
+      "off",
+      10
+     ],
+     [
+      "on",
+      30,
+      14195000,
+      "CW"
+     ],
+     [
+      "off",
+      40
+     ]
+    ],
+    "resultats": [
+     [],
+     [],
+     [],
+     []
+    ]
+   },
+   {
+    "nom": "trois passages, mise à jour",
+    "seuils": {},
+    "evenements": [
+     [
+      "on",
+      0,
+      27555000,
+      "USB"
+     ],
+     [
+      "off",
+      10
+     ],
+     [
+      "on",
+      30,
+      27555000,
+      "USB"
+     ],
+     [
+      "off",
+      40
+     ],
+     [
+      "on",
+      70,
+      27555000,
+      "USB"
+     ],
+     [
+      "off",
+      85
+     ]
+    ],
+    "resultats": [
+     [],
+     [],
+     [],
+     [
+      {
+       "event": "opened",
+       "freq_hz": 27555000,
+       "mode": "USB",
+       "time_on": 0,
+       "time_off": 40,
+       "passes": 2
+      }
+     ],
+     [],
+     [
+      {
+       "event": "updated",
+       "freq_hz": 27555000,
+       "mode": "USB",
+       "time_on": 0,
+       "time_off": 85,
+       "passes": 3
+      }
+     ]
+    ]
+   },
+   {
+    "nom": "un seul passage suffit",
+    "seuils": {
+     "min_passes": 1
+    },
+    "evenements": [
+     [
+      "on",
+      0,
+      14195000,
+      "USB"
+     ],
+     [
+      "off",
+      10
+     ]
+    ],
+    "resultats": [
+     [],
+     [
+      {
+       "event": "opened",
+       "freq_hz": 14195000,
+       "mode": "USB",
+       "time_on": 0,
+       "time_off": 10,
+       "passes": 1
+      }
+     ]
+    ]
+   },
+   {
+    "nom": "fonction coupée",
+    "seuils": {
+     "enabled": false
+    },
+    "evenements": [
+     [
+      "on",
+      0,
+      14195000,
+      "USB"
+     ],
+     [
+      "off",
+      10
+     ],
+     [
+      "on",
+      30,
+      14195000,
+      "USB"
+     ],
+     [
+      "off",
+      40
+     ]
+    ],
+    "resultats": [
+     [],
+     [],
+     [],
+     []
+    ]
+   }
+  ]
+ },
+ "adif": [
+  {
+   "qso": {
+    "id": "0b5e1f2a8c3d4e5f9a0b1c2d3e4f5a6b",
+    "activity": "ra",
+    "call": "EA8XYZ",
+    "time_on_ms": 1788000000000,
+    "time_off_ms": 1788000300000,
+    "freq_hz": 14195000,
+    "mode": "SSB",
+    "submode": "USB",
+    "rst_sent": "59",
+    "rst_rcvd": "57",
+    "tx_pwr_w": 100,
+    "station_callsign": "F4XYZ",
+    "operator": "F4XYZ",
+    "my_gridsquare": "IN87kq",
+    "name": "Juan",
+    "qth": "Las Palmas",
+    "gridsquare": "IL18",
+    "rig": "Icom IC-7300",
+    "rx_pwr_w": 500,
+    "comment": "Très bon signal, QSB",
+    "app": {
+     "AMP_W": "500",
+     "ANTENNA": "Yagi 3 él."
+    }
+   },
+   "champs": [
+    [
+     "CALL",
+     "EA8XYZ"
+    ],
+    [
+     "QSO_DATE",
+     "20260829"
+    ],
+    [
+     "TIME_ON",
+     "104000"
+    ],
+    [
+     "QSO_DATE_OFF",
+     "20260829"
+    ],
+    [
+     "TIME_OFF",
+     "104500"
+    ],
+    [
+     "BAND",
+     "20m"
+    ],
+    [
+     "FREQ",
+     "14.195"
+    ],
+    [
+     "MODE",
+     "SSB"
+    ],
+    [
+     "SUBMODE",
+     "USB"
+    ],
+    [
+     "TX_PWR",
+     "100"
+    ],
+    [
+     "RX_PWR",
+     "500"
+    ],
+    [
+     "STATION_CALLSIGN",
+     "F4XYZ"
+    ],
+    [
+     "OPERATOR",
+     "F4XYZ"
+    ],
+    [
+     "MY_GRIDSQUARE",
+     "IN87kq"
+    ],
+    [
+     "RST_SENT",
+     "59"
+    ],
+    [
+     "RST_RCVD",
+     "57"
+    ],
+    [
+     "NAME",
+     "Juan"
+    ],
+    [
+     "QTH",
+     "Las Palmas"
+    ],
+    [
+     "GRIDSQUARE",
+     "IL18"
+    ],
+    [
+     "RIG",
+     "Icom IC-7300"
+    ],
+    [
+     "COMMENT",
+     "Très bon signal, QSB [openRemoteTRX: AMP_W=500; ANTENNA=Yagi 3 él.]"
+    ],
+    [
+     "APP_OPENREMOTETRX_AMP_W",
+     "500"
+    ],
+    [
+     "APP_OPENREMOTETRX_ANTENNA",
+     "Yagi 3 él."
+    ],
+    [
+     "APP_OPENREMOTETRX_QSO_ID",
+     "0b5e1f2a8c3d4e5f9a0b1c2d3e4f5a6b"
+    ],
+    [
+     "APP_OPENREMOTETRX_ACTIVITY",
+     "ra"
+    ]
+   ],
+   "enregistrement": "<CALL:6>EA8XYZ <QSO_DATE:8>20260829 <TIME_ON:6>104000 <QSO_DATE_OFF:8>20260829 <TIME_OFF:6>104500 <BAND:3>20m <FREQ:6>14.195 <MODE:3>SSB <SUBMODE:3>USB <TX_PWR:3>100 <RX_PWR:3>500 <STATION_CALLSIGN:5>F4XYZ <OPERATOR:5>F4XYZ <MY_GRIDSQUARE:6>IN87kq <RST_SENT:2>59 <RST_RCVD:2>57 <NAME:4>Juan <QTH:10>Las Palmas <GRIDSQUARE:4>IL18 <RIG:12>Icom IC-7300 <COMMENT:69>Très bon signal, QSB [openRemoteTRX: AMP_W=500; ANTENNA=Yagi 3 él.] <APP_OPENREMOTETRX_AMP_W:3>500 <APP_OPENREMOTETRX_ANTENNA:11>Yagi 3 él. <APP_OPENREMOTETRX_QSO_ID:32>0b5e1f2a8c3d4e5f9a0b1c2d3e4f5a6b <APP_OPENREMOTETRX_ACTIVITY:2>ra <EOR>\n"
+  },
+  {
+   "qso": {
+    "id": "1c6f2a3b9d4e5f6a0b1c2d3e4f5a6b7c",
+    "activity": "ra",
+    "call": "TM2026XYZ/P",
+    "time_on_ms": 1788003600000,
+    "freq_hz": 7100500,
+    "freq_rx_hz": 7095000,
+    "mode": "SSB",
+    "submode": "LSB",
+    "rst_sent": "59",
+    "rst_rcvd": "59",
+    "station_callsign": "F4XYZ",
+    "pota_ref": "FR-0001",
+    "sig": "DFCF",
+    "sig_info": "56-001"
+   },
+   "champs": [
+    [
+     "CALL",
+     "TM2026XYZ/P"
+    ],
+    [
+     "QSO_DATE",
+     "20260829"
+    ],
+    [
+     "TIME_ON",
+     "114000"
+    ],
+    [
+     "BAND",
+     "40m"
+    ],
+    [
+     "FREQ",
+     "7.1005"
+    ],
+    [
+     "BAND_RX",
+     "40m"
+    ],
+    [
+     "FREQ_RX",
+     "7.095"
+    ],
+    [
+     "MODE",
+     "SSB"
+    ],
+    [
+     "SUBMODE",
+     "LSB"
+    ],
+    [
+     "STATION_CALLSIGN",
+     "F4XYZ"
+    ],
+    [
+     "RST_SENT",
+     "59"
+    ],
+    [
+     "RST_RCVD",
+     "59"
+    ],
+    [
+     "SIG",
+     "DFCF"
+    ],
+    [
+     "SIG_INFO",
+     "56-001"
+    ],
+    [
+     "POTA_REF",
+     "FR-0001"
+    ],
+    [
+     "APP_OPENREMOTETRX_QSO_ID",
+     "1c6f2a3b9d4e5f6a0b1c2d3e4f5a6b7c"
+    ],
+    [
+     "APP_OPENREMOTETRX_ACTIVITY",
+     "ra"
+    ]
+   ],
+   "enregistrement": "<CALL:11>TM2026XYZ/P <QSO_DATE:8>20260829 <TIME_ON:6>114000 <BAND:3>40m <FREQ:6>7.1005 <BAND_RX:3>40m <FREQ_RX:5>7.095 <MODE:3>SSB <SUBMODE:3>LSB <STATION_CALLSIGN:5>F4XYZ <RST_SENT:2>59 <RST_RCVD:2>59 <SIG:4>DFCF <SIG_INFO:6>56-001 <POTA_REF:7>FR-0001 <APP_OPENREMOTETRX_QSO_ID:32>1c6f2a3b9d4e5f6a0b1c2d3e4f5a6b7c <APP_OPENREMOTETRX_ACTIVITY:2>ra <EOR>\n"
+  },
+  {
+   "qso": {
+    "id": "2d7a3b4c0e5f6a7b1c2d3e4f5a6b7c8d",
+    "activity": "cb",
+    "call": "14 ALFA TANGO 123 OPERATEUR",
+    "time_on_ms": 1788007200000,
+    "time_off_ms": 1788007500000,
+    "freq_hz": 27555000,
+    "mode": "SSB",
+    "submode": "USB",
+    "rst_sent": "59",
+    "rst_rcvd": "58",
+    "tx_pwr_w": 10,
+    "station_callsign": "14 XY 001",
+    "comment": "Groupe Alfa Tango, division 14",
+    "app": {
+     "ORIGIN": "probable"
+    }
+   },
+   "champs": [
+    [
+     "CALL",
+     "14 ALFA TANGO 123 OPERATEUR"
+    ],
+    [
+     "QSO_DATE",
+     "20260829"
+    ],
+    [
+     "TIME_ON",
+     "124000"
+    ],
+    [
+     "QSO_DATE_OFF",
+     "20260829"
+    ],
+    [
+     "TIME_OFF",
+     "124500"
+    ],
+    [
+     "FREQ",
+     "27.555"
+    ],
+    [
+     "MODE",
+     "SSB"
+    ],
+    [
+     "SUBMODE",
+     "USB"
+    ],
+    [
+     "TX_PWR",
+     "10"
+    ],
+    [
+     "STATION_CALLSIGN",
+     "14 XY 001"
+    ],
+    [
+     "RST_SENT",
+     "59"
+    ],
+    [
+     "RST_RCVD",
+     "58"
+    ],
+    [
+     "COMMENT",
+     "Groupe Alfa Tango, division 14 [openRemoteTRX: ORIGIN=probable; BAND=11m]"
+    ],
+    [
+     "APP_OPENREMOTETRX_ORIGIN",
+     "probable"
+    ],
+    [
+     "APP_OPENREMOTETRX_QSO_ID",
+     "2d7a3b4c0e5f6a7b1c2d3e4f5a6b7c8d"
+    ],
+    [
+     "APP_OPENREMOTETRX_ACTIVITY",
+     "cb"
+    ],
+    [
+     "APP_OPENREMOTETRX_BAND",
+     "11m"
+    ]
+   ],
+   "enregistrement": "<CALL:27>14 ALFA TANGO 123 OPERATEUR <QSO_DATE:8>20260829 <TIME_ON:6>124000 <QSO_DATE_OFF:8>20260829 <TIME_OFF:6>124500 <FREQ:6>27.555 <MODE:3>SSB <SUBMODE:3>USB <TX_PWR:2>10 <STATION_CALLSIGN:9>14 XY 001 <RST_SENT:2>59 <RST_RCVD:2>58 <COMMENT:73>Groupe Alfa Tango, division 14 [openRemoteTRX: ORIGIN=probable; BAND=11m] <APP_OPENREMOTETRX_ORIGIN:8>probable <APP_OPENREMOTETRX_QSO_ID:32>2d7a3b4c0e5f6a7b1c2d3e4f5a6b7c8d <APP_OPENREMOTETRX_ACTIVITY:2>cb <APP_OPENREMOTETRX_BAND:3>11m <EOR>\n"
+  },
+  {
+   "qso": {
+    "id": "3e8b4c5d1f6a7b8c2d3e4f5a6b7c8d9e",
+    "activity": "ra",
+    "call": "JA1ABC",
+    "time_on_ms": 1788009000000,
+    "freq_hz": 14075500,
+    "mode": "FT8",
+    "rst_sent": "-12",
+    "rst_rcvd": "-15",
+    "tx_pwr_w": 30,
+    "gridsquare": "PM95"
+   },
+   "champs": [
+    [
+     "CALL",
+     "JA1ABC"
+    ],
+    [
+     "QSO_DATE",
+     "20260829"
+    ],
+    [
+     "TIME_ON",
+     "131000"
+    ],
+    [
+     "BAND",
+     "20m"
+    ],
+    [
+     "FREQ",
+     "14.0755"
+    ],
+    [
+     "MODE",
+     "FT8"
+    ],
+    [
+     "TX_PWR",
+     "30"
+    ],
+    [
+     "RST_SENT",
+     "-12"
+    ],
+    [
+     "RST_RCVD",
+     "-15"
+    ],
+    [
+     "GRIDSQUARE",
+     "PM95"
+    ],
+    [
+     "APP_OPENREMOTETRX_QSO_ID",
+     "3e8b4c5d1f6a7b8c2d3e4f5a6b7c8d9e"
+    ],
+    [
+     "APP_OPENREMOTETRX_ACTIVITY",
+     "ra"
+    ]
+   ],
+   "enregistrement": "<CALL:6>JA1ABC <QSO_DATE:8>20260829 <TIME_ON:6>131000 <BAND:3>20m <FREQ:7>14.0755 <MODE:3>FT8 <TX_PWR:2>30 <RST_SENT:3>-12 <RST_RCVD:3>-15 <GRIDSQUARE:4>PM95 <APP_OPENREMOTETRX_QSO_ID:32>3e8b4c5d1f6a7b8c2d3e4f5a6b7c8d9e <APP_OPENREMOTETRX_ACTIVITY:2>ra <EOR>\n"
+  }
+ ]
+}

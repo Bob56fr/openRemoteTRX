@@ -10,6 +10,16 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-12-04"
+version = "0.355.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Préparation du journal de trafic (log des QSO) : calculs ADIF, locator et QSO probables ; rien de visible pour l'instant."
+en = "Groundwork for the logbook (QSO log): ADIF, locator and probable-QSO calculations; nothing visible yet."
+de = "Vorbereitung des Logbuchs (QSO-Log): ADIF-, Locator- und QSO-Erkennungsberechnungen; noch nichts sichtbar."
+es = "Preparación del libro de guardia (registro de QSO): cálculos ADIF, de localizador y de QSO probables; nada visible por ahora."
+
+[[change]]
 date = "2026-12-02"
 version = "0.354.0"
 type = "nouveaute"

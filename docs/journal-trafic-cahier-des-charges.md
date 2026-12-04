@@ -466,5 +466,6 @@ Réponses au § 16, appliquées dans le texte ci-dessus.
 7. **Données personnelles, export PDF, taille de la V1** : propositions du § 16.2 acceptées.
 8. **Grand clavier** : pas de mot phonétique sous les lettres ; trois claviers au choix dans le menu : ABCD, AZERTY, QWERTY.
 9. **Maquettes** : fournies, rangées dans `docs/journal-trafic/` (la maquette 2 montre encore les mots phonétiques, abandonnés).
+10. **Accès dans l'application** (2026-12-04, pendant le lot J0) : nouvel ONGLET « Log » en bas, entre « Mémoires » et « Amis » ; masquable dans les Réglages pour qui ne s'en sert pas.
 
-Prochain lot : J1 (module « journal » de la station). Avant d'écrire le code, J0 fige le contrat : messages du protocole client, schéma SQLite, correspondance ADIF et vecteurs de test.
+Lot J0 FAIT (étape 480, station 0.355.0) : contrat `docs/protocole-journal.md`, calculs `trxstation/journal/`, vecteurs `tests/protocol/journal_vectors.json`. Prochain lot : J1 (module « journal » de la station).
