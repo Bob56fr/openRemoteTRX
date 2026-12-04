@@ -58,12 +58,11 @@ internal fun RigScope.LogTab() {
     LaunchedEffect(connected) { if (connected) RigHub.journalRefresh() }
     val formOpen = j.enabled && (j.editing != null || newOpen)
     LaunchedEffect(formOpen) { if (!formOpen) kbd = "" }
-    if (formOpen && kbd.isNotEmpty()) {                          // grand clavier : seul dans l'onglet (bandeau PTT visible)
-        QsoForm(j, j.editing, radio?.frequencyHz, radio?.mode, rig.spots, kbd, { kbd = it }) { newOpen = false; RigHub.journalClose() }
-        return
-    }
+    // Grand clavier ouvert : seule la fiche reste (bandeau PTT visible). La fiche garde LE MÊME emplacement dans
+    // l'écran, sinon Compose en recrée une autre et l'indicatif tapé est perdu à la fermeture (essai du 2026-12-04).
+    val kbdOpen = formOpen && kbd.isNotEmpty()
 
-    Panel {
+    if (!kbdOpen) Panel {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(Tr.t("journal.title"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             if (j.activities.size > 1) ActivityBadge(j) { RigHub.journalSelect(it) }
@@ -90,6 +89,7 @@ internal fun RigScope.LogTab() {
         QsoForm(j, editing, radio?.frequencyHz, radio?.mode, rig.spots, kbd, { kbd = it }) { newOpen = false; RigHub.journalClose() }
     }
 
+    if (kbdOpen) return
     Panel {
         Text(Tr.plural("journal.drafts_title", j.drafts.size), style = MaterialTheme.typography.titleSmall)
         if (j.drafts.isEmpty()) Text(Tr.t("journal.drafts_none"), color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
@@ -240,9 +240,12 @@ private fun QsoForm(j: JournalState, q: JournalQso?, rigHz: Long?, rigMode: Stri
         if (activity == Journals.RA) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 for (sfx in Journals.QUICK_SUFFIXES) {
-                    TextButton(onClick = { if (!call.endsWith(sfx)) call = call.trimEnd() + sfx }) { Text(sfx, fontSize = 13.sp) }
+                    TextButton(onClick = { if (call.isNotBlank() && !call.endsWith(sfx)) call = call.trimEnd() + sfx },
+                               modifier = Modifier.weight(1f)) { Text(sfx, fontSize = 13.sp, maxLines = 1) }
                 }
-                Text(Tr.t("journal.special"), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(Tr.t("journal.special"), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 AppSwitch(special, { special = it })
             }
         }
