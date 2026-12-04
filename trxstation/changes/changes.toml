@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-04"
+version = "0.357.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Journal de trafic : grand clavier de l'application (ABCD, AZERTY ou QWERTY, option gaucher) pour l'indicatif et le locator, avec les indicatifs déjà contactés, les spots du cluster sur la fréquence et le pays pendant la frappe."
+en = "Logbook: large in-app keyboard (ABCD, AZERTY or QWERTY, left-handed option) for the callsign and the locator, with already worked calls, cluster spots on the frequency and the country while typing."
+de = "Logbuch: große Tastatur in der App (ABCD, AZERTY oder QWERTY, Option für Linkshänder) für Rufzeichen und Locator, mit bereits gearbeiteten Rufzeichen, Cluster-Spots auf der Frequenz und dem Land während der Eingabe."
+es = "Libro de guardia: teclado grande en la aplicación (ABCD, AZERTY o QWERTY, opción para zurdos) para el indicativo y el locator, con los indicativos ya contactados, los spots del cluster en la frecuencia y el país mientras se escribe."
+
+[[change]]
+date = "2026-12-04"
 version = "0.356.0"
 type = "nouveaute"
 postes = ["*"]

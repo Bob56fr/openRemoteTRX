@@ -692,5 +692,11 @@
   "journal.permanent_note": "Dauerhafte Notiz zum Operator",
   "journal.validate": "QSO bestätigen",
   "journal.save_draft": "Als Entwurf behalten",
-  "journal.delete": "Löschen"
+  "journal.delete": "Löschen",
+  "journal.kbd_ok": "Übernehmen",
+  "journal.kbd_gestures": "Nach unten wischen zum Schließen · nach links wischen zum Löschen",
+  "journal.kbd_cluster": "Cluster: {call} auf {mhz}",
+  "journal.kbd_setting": "Große Tastatur für Rufzeichen und Locator",
+  "journal.kbd_layout": "Tastaturbelegung",
+  "journal.kbd_left": "Tastatur für Linkshänder (Übernehmen und Löschen links)"
 }

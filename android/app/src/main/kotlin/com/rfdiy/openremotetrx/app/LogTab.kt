@@ -3,6 +3,7 @@
 package com.rfdiy.openremotetrx.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -36,6 +39,7 @@ import com.rfdiy.openremotetrx.core.RigHub
 import com.rfdiy.openremotetrx.logic.JournalQso
 import com.rfdiy.openremotetrx.logic.JournalState
 import com.rfdiy.openremotetrx.logic.Journals
+import com.rfdiy.openremotetrx.logic.Spot
 import com.rfdiy.openremotetrx.logic.Tr
 import kotlinx.coroutines.delay
 
@@ -48,8 +52,15 @@ import kotlinx.coroutines.delay
 internal fun RigScope.LogTab() {
     val j = rig.journal ?: return
     var newOpen by rememberSaveable { mutableStateOf(false) }
+    var kbd by rememberSaveable { mutableStateOf("") }          // grand clavier ouvert : "call", "grid" ou ""
     LaunchedEffect(j.saved) { newOpen = false }
     LaunchedEffect(connected) { if (connected) RigHub.journalRefresh() }
+    val formOpen = j.enabled && (j.editing != null || newOpen)
+    LaunchedEffect(formOpen) { if (!formOpen) kbd = "" }
+    if (formOpen && kbd.isNotEmpty()) {                          // grand clavier : seul dans l'onglet (bandeau PTT visible)
+        QsoForm(j, j.editing, radio?.frequencyHz, radio?.mode, rig.spots, kbd, { kbd = it }) { newOpen = false; RigHub.journalClose() }
+        return
+    }
 
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -75,7 +86,7 @@ internal fun RigScope.LogTab() {
 
     val editing = j.editing
     if (editing != null || newOpen) {
-        QsoForm(j, editing, radio?.frequencyHz, radio?.mode) { newOpen = false; RigHub.journalClose() }
+        QsoForm(j, editing, radio?.frequencyHz, radio?.mode, rig.spots, kbd, { kbd = it }) { newOpen = false; RigHub.journalClose() }
     }
 
     Panel {
@@ -123,7 +134,8 @@ private fun QsoRow(q: JournalQso, draft: Boolean, onOpen: () -> Unit) {
  * (heure, fréquence et mode remplis par la station).
  */
 @Composable
-private fun QsoForm(j: JournalState, q: JournalQso?, rigHz: Long?, rigMode: String?, onClose: () -> Unit) {
+private fun QsoForm(j: JournalState, q: JournalQso?, rigHz: Long?, rigMode: String?, spots: List<Spot>, kbd: String,
+                    onKbd: (String) -> Unit, onClose: () -> Unit) {
     val activity = q?.activity ?: j.activity
     val key = q?.id + ":" + q?.revision
     val adif = q?.let { it.mode to it.submode } ?: Journals.adifMode(rigMode)
@@ -155,6 +167,41 @@ private fun QsoForm(j: JournalState, q: JournalQso?, rigHz: Long?, rigMode: Stri
     }
     LaunchedEffect(history?.note) { if (note == null && history != null) note = history.note }
 
+    // Grand clavier (lot J3) : proposé si le réglage est en service et sans clavier physique
+    val big = BigKeyboardPrefs.active(LocalContext.current, LocalConfiguration.current)
+    val typed = call.trim()
+    LaunchedEffect(typed, kbd, activity) {
+        if (kbd != "call" || typed.length < 2) return@LaunchedEffect
+        delay(300)
+        RigHub.journalSuggest(activity, typed)
+    }
+    if (big && kbd == "call") {
+        val hz = q?.freqHz ?: rigHz
+        val near = if (hz == null) emptyList() else spots.filter { kotlin.math.abs(it.hz - hz) <= 3000 }
+        val fromCluster = near.filter { typed.isEmpty() || it.dx.contains(typed, ignoreCase = true) }.map { it.dx }.distinct().take(3)
+        val sug = j.suggest?.takeIf { typed.length >= 2 && it.text.equals(typed, ignoreCase = true) }
+        val list = fromCluster.map { KeySuggestion(it, cluster = true) } +
+            sug?.calls.orEmpty().filter { it !in fromCluster && it != typed }.take(6).map { KeySuggestion(it, cluster = false) }
+        val spot = near.firstOrNull()
+        val line = spot?.let { s ->
+            Tr.t("journal.kbd_cluster", "call" to s.dx, "mhz" to Journals.mhz(s.hz)) + s.comment.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+        }
+        val country = sug?.country ?: near.firstOrNull { it.dx.equals(typed, ignoreCase = true) }?.country?.takeIf { it.isNotEmpty() }
+        Panel {
+            BigKeyboard(call, activity, special, locator = false, country = country, suggestions = list, clusterLine = line,
+                        onChange = { call = it }, onClose = { onKbd("") })
+        }
+        return
+    }
+    if (big && kbd == "grid") {
+        val g = f.getValue("gridsquare")
+        Panel {
+            BigKeyboard(g.value.uppercase(), activity, special, locator = true, country = null, suggestions = emptyList(),
+                        clusterLine = null, onChange = { g.value = it }, onClose = { onKbd("") })
+        }
+        return
+    }
+
     fun save(validate: Boolean) {
         val form = f.mapValues { it.value.value } + mapOf("call" to normalized.orEmpty(), "rst_sent" to rstSent, "rst_rcvd" to rstRcvd)
         RigHub.journalSave(activity, q?.id, q?.revision, form, validate)
@@ -168,7 +215,9 @@ private fun QsoForm(j: JournalState, q: JournalQso?, rigHz: Long?, rigMode: Stri
                  style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             TextButton(onClick = onClose) { Text("✕") }
         }
-        OutlinedTextField(
+        if (big) {
+            BigField(Tr.t("journal.call"), call, large = true, bad = call.isNotBlank() && normalized == null) { onKbd("call") }
+        } else OutlinedTextField(
             value = call, onValueChange = { call = if (activity == Journals.RA) it.uppercase() else it },
             label = { Text(Tr.t("journal.call")) }, singleLine = true,
             textStyle = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold),
@@ -219,7 +268,8 @@ private fun QsoForm(j: JournalState, q: JournalQso?, rigHz: Long?, rigMode: Stri
                 summary = listOf(f.getValue("name").value, grid).filter { it.isNotEmpty() }.joinToString(" · ")) {
             Field(Tr.t("journal.name"), f.getValue("name"))
             Field(Tr.t("journal.qth"), f.getValue("qth"))
-            Field(Tr.t("journal.locator"), f.getValue("gridsquare"), caps = true)
+            if (big) BigField(Tr.t("journal.locator"), grid, large = false, bad = false) { onKbd("grid") }
+            else Field(Tr.t("journal.locator"), f.getValue("gridsquare"), caps = true)
         }
         Section(Tr.t("journal.section_station"), "station", open, { open = it },
                 summary = listOf(f.getValue("rig").value, f.getValue("AMP_W").value.takeIf { it.isNotEmpty() }?.let { "$it W" }.orEmpty(),
@@ -285,6 +335,18 @@ private fun Section(title: String, id: String, open: String, onOpen: (String) ->
         if (!isOpen) Text(summary, color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall, maxLines = 1)
     }
     if (isOpen) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { content() }
+}
+
+/** Champ ouvert au grand clavier (lot J3) : un appui ouvre le clavier, aucun clavier du système. */
+@Composable
+private fun BigField(label: String, value: String, large: Boolean, bad: Boolean, onOpen: () -> Unit) {
+    Column(Modifier.fillMaxWidth().border(if (bad) 2.dp else 1.dp, if (bad) Page.TX else Page.TEXTE_2.copy(alpha = 0.6f),
+                                          RoundedCornerShape(6.dp))
+               .clickable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 6.dp)) {
+        Text(label, color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
+        Text(value.ifEmpty { "⌨" }, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+             style = if (large) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.bodyLarge)
+    }
 }
 
 @Composable

@@ -230,6 +230,7 @@ internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit
                 Text(Tr.t("settingstab.driving_auto"), style = MaterialTheme.typography.bodyMedium)
             }
             }
+            if (rig.journal?.enabled == true && !listener) Panel { BigKeyboardSettings() }   // grand clavier du journal (lot J3)
             Panel { MicSection() }
             Panel { HeadsetSection(ui.headsetMic) }
             if (BuildConfig.CELL_INFO && rig.net != null) Panel { NetCellsSection() }   // absent de la version Google Play

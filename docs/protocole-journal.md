@@ -123,6 +123,7 @@ Actions (avec `activity` dans `args`, opérateurs seulement) :
 | `delete` / `restore` | `id`, `revision` | `qso` |
 | `mark` | (rien : heure, fréquence, mode du poste) | `qso` (brouillon `mark`) |
 | `history` | `call` | `count`, `last`, `qsos` (10), `note`, `equipment` |
+| `suggest` | `text` (1 à 64 caractères) | `text`, `calls` (8 indicatifs validés qui contiennent le texte, ceux qui commencent par lui d'abord, puis les plus récents), `country`, `continent` (RA seulement, d'après le `cty.dat` du Cluster DX, `null` sans lui) ; grand clavier (lot J3, station 0.357.0) |
 | `note` | `call`, `note` | `note` |
 | `settings` | seuils du § 5 | `probable` |
 | `export` | `from_ms`, `to_ms`, `part` | ADIF par morceaux de 48 000 octets : `part`, `parts`, `size`, `name`, `data` (base64) ; partie 0 = nouvel export, gardé 120 s |

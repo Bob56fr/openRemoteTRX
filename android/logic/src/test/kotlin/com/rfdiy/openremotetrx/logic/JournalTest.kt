@@ -137,6 +137,11 @@ class JournalTest {
         client.onResult("save", false, null, { "refus" }, send)
         assertEquals("refus", client.view()!!.notice)
         assertTrue(client.view()!!.noticeBad)
+        client.onResult("suggest:F4AB", false, null, { "refus" }, send)        // station 0.356.0 : ignoré
+        assertEquals("refus", client.view()!!.notice)
+        client.onResult("suggest:F4AB", true, JsonObject(mapOf("calls" to JsonArray(listOf(JsonPrimitive("F4ABC"))),
+                                                               "country" to JsonPrimitive("France"))), { "" }, send)
+        assertEquals(JournalSuggest("F4AB", listOf("F4ABC"), "France"), client.view()!!.suggest)
         client.onResult("history:EA8XYZ", true, JsonObject(mapOf("count" to JsonPrimitive(3), "note" to JsonPrimitive("Juan"))), { "" }, send)
         assertEquals(3, client.view()!!.history!!.count)
     }

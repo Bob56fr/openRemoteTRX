@@ -692,5 +692,11 @@
   "journal.permanent_note": "Permanent note on the operator",
   "journal.validate": "Confirm the QSO",
   "journal.save_draft": "Keep as draft",
-  "journal.delete": "Delete"
+  "journal.delete": "Delete",
+  "journal.kbd_ok": "Done",
+  "journal.kbd_gestures": "Swipe down to close · swipe left to delete",
+  "journal.kbd_cluster": "Cluster: {call} on {mhz}",
+  "journal.kbd_setting": "Large keyboard for the callsign and the locator",
+  "journal.kbd_layout": "Layout",
+  "journal.kbd_left": "Left-handed keyboard (Done and delete on the left)"
 }

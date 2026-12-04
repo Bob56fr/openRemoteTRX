@@ -692,5 +692,11 @@
   "journal.permanent_note": "Note permanente sur l'opérateur",
   "journal.validate": "Valider le QSO",
   "journal.save_draft": "Garder en brouillon",
-  "journal.delete": "Supprimer"
+  "journal.delete": "Supprimer",
+  "journal.kbd_ok": "Valider",
+  "journal.kbd_gestures": "Glisser vers le bas pour fermer · vers la gauche pour effacer",
+  "journal.kbd_cluster": "Cluster : {call} sur {mhz}",
+  "journal.kbd_setting": "Grand clavier pour l'indicatif et le locator",
+  "journal.kbd_layout": "Disposition",
+  "journal.kbd_left": "Clavier pour gaucher (Valider et effacer à gauche)"
 }

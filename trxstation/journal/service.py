@@ -28,6 +28,7 @@ from .. import __version__
 from .. import config as cfgmod
 from ..errors import codes
 from ..errors.emit import emit_event
+from ..cluster import cty as ctymod
 from . import adif, fields as fieldsmod, model, probable
 from .store import JournalStore, StoreRefused
 
@@ -38,8 +39,9 @@ SETTINGS = "settings.json"
 EXPORT_PART = 48_000          # octets par morceau (canal de données des clients limité à 64 ko)
 EXPORT_KEEP_S = 120.0
 ACTIONS = ("info", "list", "get", "save", "validate", "delete", "restore", "mark", "history", "note", "settings",
-           "export")
-READ_ONLY = ("info", "list", "get", "history", "export")
+           "export", "suggest")
+READ_ONLY = ("info", "list", "get", "history", "export", "suggest")
+CTY_CHECK_S = 60.0            # cty.dat du Cluster DX relu s'il a changé (pays pendant la frappe, lot J3)
 
 
 class Refused(Exception):
@@ -77,6 +79,9 @@ class JournalService:
         self.tracker = probable.Tracker(self.load_settings())
         self._exports: dict[tuple, tuple[float, bytes]] = {}
         self._owner: str | None = None             # opérateur de la dernière émission (brouillon ouvert après)
+        self._cty = ctymod.Cty()                   # table vide tant que le Cluster DX n'a pas téléchargé cty.dat
+        self._cty_mtime: float | None = None
+        self._cty_checked = float("-inf")
 
     # ------------------------------------------------------------- réglages et bases
     def load_settings(self) -> probable.Thresholds:
@@ -115,6 +120,36 @@ class JournalService:
         if s is None:
             raise Refused("journal_off", "base du journal indisponible (voir le journal de la station)")
         return s
+
+    def cty(self) -> ctymod.Cty:
+        """Table des pays du Cluster DX (`<state_dir>/cluster/cty.dat`, lecture seule) ; vide si absente."""
+        now = self.clock()
+        if now - self._cty_checked >= CTY_CHECK_S:
+            self._cty_checked = now
+            path = self.folder.parent / "cluster" / "cty.dat"
+            try:
+                mtime = path.stat().st_mtime
+            except OSError:
+                mtime = None
+            if mtime != self._cty_mtime:
+                self._cty_mtime = mtime
+                self._cty = ctymod.load_or_empty(path)[0] if mtime is not None else ctymod.Cty()
+        return self._cty
+
+    def suggest(self, s: JournalStore, args: dict) -> dict:
+        """Grand clavier (lot J3) : indicatifs du journal qui contiennent le texte tapé, pays d'après le préfixe (RA)."""
+        text = args.get("text")
+        if not isinstance(text, str) or not 1 <= len(text.strip()) <= 64:
+            raise Refused("journal_args", "text : 1 à 64 caractères")
+        text = text.strip()
+        if s.activity == "ra":
+            text = text.upper()
+        out: dict = {"text": text, "calls": s.suggest(text), "country": None, "continent": None}
+        if s.activity == "ra":
+            m = self.cty().lookup(text)
+            if m is not None:
+                out["country"], out["continent"] = m.entity.name, m.continent
+        return out
 
     def station_fields(self, activity: str) -> dict:
         out = {}
@@ -279,6 +314,8 @@ class JournalService:
             if not call:
                 raise Refused("journal_call", "indicatif obligatoire")
             return s.history(call)
+        if action == "suggest":
+            return self.suggest(s, args)
         if action == "note":
             call = fieldsmod.clean({"call": args.get("call")}, s.activity).get("call")
             note = args.get("note", "")

@@ -226,6 +226,9 @@ data class JournalQso(
 /** Historique d'un correspondant (action `history`). */
 data class JournalHistory(val call: String, val count: Int, val last: JournalQso?, val note: String)
 
+/** Suggestions du grand clavier (action `suggest`, lot J3) : indicatifs du journal, pays d'après le préfixe (RA). */
+data class JournalSuggest(val text: String, val calls: List<String>, val country: String?)
+
 /** Ce que l'écran du journal affiche ; null dans RigState = station sans journal, ou visiteur. */
 data class JournalState(
     val enabled: Boolean,
@@ -237,6 +240,7 @@ data class JournalState(
     val recent: List<JournalQso>,
     val editing: JournalQso?,
     val history: JournalHistory?,
+    val suggest: JournalSuggest?,
     val notice: String,
     val noticeBad: Boolean,
     /** Nombre de QSO enregistrés depuis la connexion : l'écran ferme la fiche quand il augmente. */
@@ -255,6 +259,7 @@ class JournalClient {
     private var recent: List<JournalQso> = emptyList()
     private var editing: JournalQso? = null
     private var history: JournalHistory? = null
+    private var suggest: JournalSuggest? = null
     private var notice = ""
     private var noticeBad = false
     private var saved = 0
@@ -267,7 +272,7 @@ class JournalClient {
 
     fun reset(offeredNow: Boolean, send: (Command, String) -> Unit) {
         offered = offeredNow
-        info = null; activity = Journals.RA; drafts.clear(); recent = emptyList(); editing = null; history = null
+        info = null; activity = Journals.RA; drafts.clear(); recent = emptyList(); editing = null; history = null; suggest = null
         notice = ""; noticeBad = false; saved = 0
         if (offered) send(Command.Journal("info"), "info")
     }
@@ -318,6 +323,12 @@ class JournalClient {
         send(Command.Journal("history", args("activity" to activityOf, "call" to call)), "history:$call")
     }
 
+    /** Grand clavier : indicatifs du journal qui contiennent `text` et pays (station 0.357.0 ; refus ignoré avant). */
+    fun askSuggest(activityOf: String, text: String, send: (Command, String) -> Unit) {
+        if (!offered || text.isBlank()) return
+        send(Command.Journal("suggest", args("activity" to activityOf, "text" to text)), "suggest:$text")
+    }
+
     fun note(activityOf: String, call: String, note: String, send: (Command, String) -> Unit) {
         if (!offered || call.isBlank()) return
         send(Command.Journal("note", args("activity" to activityOf, "call" to call, "note" to note)), "note")
@@ -333,6 +344,7 @@ class JournalClient {
 
     fun onResult(tag: String, ok: Boolean, data: JsonObject?, refusal: () -> String, send: (Command, String) -> Unit) {
         if (!ok) {
+            if (tag.startsWith("suggest:")) return                // station plus ancienne : pas de suggestions, sans message
             notice = refusal(); noticeBad = true
             return
         }
@@ -351,6 +363,14 @@ class JournalClient {
             tag == "validate" -> { editing = null; history = null; saved++; notice = Tr.t("journal.saved"); noticeBad = false; refresh(send) }
             tag == "delete" -> { editing = null; history = null; notice = Tr.t("journal.deleted"); noticeBad = false; refresh(send) }
             tag == "note" -> { notice = Tr.t("journal.note_saved"); noticeBad = false }
+            tag.startsWith("suggest:") -> {
+                val o = data ?: return
+                suggest = JournalSuggest(
+                    text = tag.removePrefix("suggest:"),
+                    calls = (o["calls"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.take(8).orEmpty(),
+                    country = (o["country"] as? JsonPrimitive)?.contentOrNull?.take(60),
+                )
+            }
             tag.startsWith("history:") -> {
                 val o = data ?: return
                 history = JournalHistory(
@@ -372,7 +392,7 @@ class JournalClient {
             enabled = (i?.get("enabled") as? JsonPrimitive)?.booleanOrNull ?: false,
             activities = activities(), activity = activity, callsigns = calls, locator = s("locator"),
             drafts = activities().flatMap { drafts[it].orEmpty() }.sortedByDescending { it.timeOnMs },
-            recent = recent, editing = editing, history = history, notice = notice, noticeBad = noticeBad, saved = saved,
+            recent = recent, editing = editing, history = history, suggest = suggest, notice = notice, noticeBad = noticeBad, saved = saved,
         )
     }
 }

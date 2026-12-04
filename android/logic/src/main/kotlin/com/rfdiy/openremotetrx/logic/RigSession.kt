@@ -1582,6 +1582,7 @@ class RigSession(
     }
     fun journalDelete(now: Long, q: JournalQso) { journal.delete(q, journalSend(now)) }
     fun journalHistory(now: Long, activity: String, call: String) { journal.askHistory(activity, call, journalSend(now)) }
+    fun journalSuggest(now: Long, activity: String, text: String) { journal.askSuggest(activity, text, journalSend(now)) }
     fun journalNote(now: Long, activity: String, call: String, note: String) { journal.note(activity, call, note, journalSend(now)) }
 
     // ------------------------------------------------------------------ diffusion en direct (opérateurs)

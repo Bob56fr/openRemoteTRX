@@ -23,6 +23,7 @@ DIRECT = ("call", "time_on_ms", "time_off_ms", "freq_hz", "freq_rx_hz", "mode", 
 ORIGINS = ("probable", "mark", "manual", "decoded", "import")
 LIST_MAX = 100
 HISTORY_QSOS = 10
+SUGGEST_MAX = 8              # suggestions du grand clavier (lot J3)
 NOTE_MAX = 2000
 
 
@@ -217,6 +218,16 @@ class JournalStore:
         qsos = [self._to_dict(r) for r in rows]
         return {"call_key": key, "count": count, "last": qsos[0] if qsos else None, "qsos": qsos,
                 "note": corr["note"] if corr else "", "equipment": json.loads(corr["equipment_json"]) if corr else {}}
+
+    def suggest(self, text: str, limit: int = SUGGEST_MAX) -> list[str]:
+        """Indicatifs déjà validés qui contiennent `text` (grand clavier, lot J3) : ceux qui COMMENCENT par `text`
+        d'abord, puis les plus récents."""
+        pat = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        rows = self.conn.execute(
+            "SELECT call, MAX(time_on_ms) AS last FROM qso WHERE status = 'valid' AND call LIKE ? ESCAPE '\\' "
+            "GROUP BY call ORDER BY (call LIKE ? ESCAPE '\\') DESC, last DESC LIMIT ?",
+            (f"%{pat}%", f"{pat}%", limit)).fetchall()
+        return [r[0] for r in rows]
 
     def export(self, from_ms: int | None = None, to_ms: int | None = None) -> list[dict]:
         where, args = ["status = 'valid'"], []

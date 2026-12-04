@@ -111,9 +111,11 @@ def test_a_hundred_thousand_qsos_stay_fast(tmp_path):
     qsos, more = s.list(limit=50)
     h = s.history("F3ABC3")
     d = s.drafts()
+    sug = s.suggest("F3ABC3")
     took = time.perf_counter() - t
     expected = sum(1 for i in range(100_000) if i % 9 == 3 and i % 500 == 3)
     assert len(qsos) == 50 and more and h["count"] == expected and d == []
+    assert sug and all("F3ABC3" in c for c in sug)
     assert took < 0.5, f"{took:.3f} s"
 
 
@@ -190,6 +192,30 @@ def test_operator_commands_mark_save_validate_conflict_and_export(tmp_path):
     assert part["parts"] == 1 and part["name"] == "journal-ra.adi"
     _, recs = adif.parse(base64.b64decode(part["data"]))
     assert {r["CALL"] for r in recs} == {"EA8XYZ", "JA1ABC"}
+
+
+def test_suggest_gives_logged_calls_and_the_country_while_typing(tmp_path):
+    """Grand clavier (lot J3) : indicatifs du journal (commençant par le texte d'abord), pays d'après cty.dat."""
+    svc, clock, _ = _service(tmp_path)
+    for i, c in enumerate(("EA8XYZ", "F4ABC", "F4ABD", "XF4ABZ", "F4ABE")):
+        clock.t += 60
+        call(svc, "save", {"activity": "ra", "fields": {"call": c, "freq_hz": 14195000, "mode": "SSB"},
+                               "validate": i != 4})
+    r = call(svc, "suggest", {"activity": "ra", "text": "f4ab"})
+    assert r["text"] == "F4AB" and r["calls"][:2] == ["F4ABD", "F4ABC"] and r["calls"][2] == "XF4ABZ"
+    assert r["country"] is None                                   # pas encore de cty.dat
+    assert call(svc, "suggest", {"activity": "ra", "text": "%"})["calls"] == []   # joker pris à la lettre
+    cty_dir = tmp_path / "etat" / "cluster"
+    cty_dir.mkdir(parents=True)
+    from trxstation.cluster import cty as ctymod
+    ent = "".join(f"Pays {n}:  14:  27:  EU:  46.00:  -2.00:  -1.0:  Q{n}:\n    Q{n};\n" for n in range(300))
+    (cty_dir / "cty.dat").write_text("France:  14:  27:  EU:  46.00:  -2.00:  -1.0:  F:\n    F,TM;\n" + ent,
+                                     encoding="latin-1")
+    assert len(ctymod.Cty.load(cty_dir / "cty.dat")) >= 300
+    clock.t += 61
+    r = call(svc, "suggest", {"activity": "ra", "text": "F4AB"})
+    assert r["country"] == "France" and r["continent"] == "EU"
+    assert refused(svc, "suggest", {"activity": "ra", "text": " "}) == "journal_args"
 
 
 def test_settings_change_the_probable_thresholds_and_are_kept(tmp_path):
