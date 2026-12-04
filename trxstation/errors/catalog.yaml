@@ -5017,6 +5017,7 @@ ORT-4018:
   - sdr_error
   - monitoring_error
   - diffusion_error
+  - journal_error
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4018/
   depuis_version: 0.126.0
   en:
@@ -10545,6 +10546,80 @@ ORT-6110:
   es:
     titre: 'Error inesperado: módulo de difusión'
     message: 'Difusión: error inesperado ({contexte}); el módulo continúa.'
+    causes:
+    - Defecto del programa (caso no previsto)
+    preconisation: Informa del problema con el registro de la estación (menú 6.3 de openRemoteTRX Console).
+
+ORT-6201:
+  gravite: erreur
+  titre: Base du journal de trafic inutilisable
+  message: 'Journal de trafic : base {fichier} impossible à ouvrir ({detail}) ; les commandes du journal sont refusées.'
+  causes:
+  - Disque plein ou en lecture seule
+  - Droits du dossier d'état modifiés à la main
+  - Fichier abîmé (coupure de courant pendant une écriture)
+  preconisation: Vérifier la place sur le disque et les droits du dossier journal de la station (rapport de dépannage, menu
+    6.3), puis redémarrer la station (menus 1.2 et 1.1).
+  action_auto: aucune
+  ntfy_defaut: true
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6201/
+  depuis_version: 0.356.0
+  en:
+    titre: Logbook database unusable
+    message: 'Logbook: database {fichier} cannot be opened ({detail}); logbook commands are refused.'
+    causes:
+    - Disk full or read-only
+    - State folder permissions changed by hand
+    - Damaged file (power cut during a write)
+    preconisation: Check the disk space and the permissions of the station logbook folder (troubleshooting report, menu
+      6.3), then restart the station (menus 1.2 and 1.1).
+  de:
+    titre: Datenbank des Logbuchs unbrauchbar
+    message: 'Logbuch: Datenbank {fichier} kann nicht geöffnet werden ({detail}); Logbuch-Befehle werden abgelehnt.'
+    causes:
+    - Datenträger voll oder schreibgeschützt
+    - Rechte des Statusordners von Hand geändert
+    - Beschädigte Datei (Stromausfall während eines Schreibvorgangs)
+    preconisation: Prüfen Sie den freien Platz und die Rechte des Logbuch-Ordners der Station (Fehlerbericht, Menü 6.3)
+      und starten Sie dann die Station neu (Menüs 1.2 und 1.1).
+  es:
+    titre: Base de datos del libro de guardia inutilizable
+    message: 'Libro de guardia: no se puede abrir la base {fichier} ({detail}); se rechazan las órdenes del libro.'
+    causes:
+    - Disco lleno o de solo lectura
+    - Permisos de la carpeta de estado cambiados a mano
+    - Archivo dañado (corte de corriente durante una escritura)
+    preconisation: Comprueba el espacio en disco y los permisos de la carpeta del libro de la estación (informe de averías,
+      menú 6.3) y reinicia la estación (menús 1.2 y 1.1).
+
+ORT-6202:
+  gravite: erreur
+  titre: 'Erreur inattendue : module du journal de trafic'
+  message: 'Journal de trafic : erreur inattendue ({contexte}) ; le module continue.'
+  causes:
+  - Défaut du programme (cas non prévu)
+  preconisation: Signaler le problème avec le journal de la station (menu 6.3 d'openRemoteTRX Console).
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6202/
+  depuis_version: 0.356.0
+  en:
+    titre: 'Unexpected error: logbook module'
+    message: 'Logbook: unexpected error ({contexte}); the module goes on.'
+    causes:
+    - Program defect (unforeseen case)
+    preconisation: Report the problem with the station log (menu 6.3 of openRemoteTRX Console).
+  de:
+    titre: 'Unerwarteter Fehler: Logbuch-Modul'
+    message: 'Logbuch: unerwarteter Fehler ({contexte}); das Modul läuft weiter.'
+    causes:
+    - Programmfehler (unvorhergesehener Fall)
+    preconisation: Melden Sie das Problem mit dem Protokoll der Station (Menü 6.3 von openRemoteTRX Console).
+  es:
+    titre: 'Error inesperado: módulo del libro de guardia'
+    message: 'Libro de guardia: error inesperado ({contexte}); el módulo continúa.'
     causes:
     - Defecto del programa (caso no previsto)
     preconisation: Informa del problema con el registro de la estación (menú 6.3 de openRemoteTRX Console).

@@ -151,9 +151,10 @@ def test_evenements_ptt_frequence_et_poste_publies(tmp_path):
         link.change(connected=False)
         assert await wait_until(lambda: len(got) >= 5)
         await asyncio.sleep(0.05)
-        assert got == [("ptt", {"active": True, "state": "KEYING"}),
-                       ("ptt", {"active": True, "state": "TX"}),
-                       ("ptt", {"active": False, "state": "RX"}),
+        none = {"owner": None, "reason": None}     # compte qui émet, motif de coupure (journal, étape 482)
+        assert got == [("ptt", {"active": True, "state": "KEYING", **none}),
+                       ("ptt", {"active": True, "state": "TX", **none}),
+                       ("ptt", {"active": False, "state": "RX", **none}),
                        ("freq_mode", {"freq": 7_074_000, "mode": "PKTUSB"}),
                        ("trx_state", {"connected": False})]
         await disconnect(client, task, bridge)

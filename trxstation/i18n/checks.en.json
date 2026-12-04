@@ -165,5 +165,7 @@
   "cw.delay_order": "[cw] delay_min_ms <= delay_ms <= delay_max_ms is required",
   "squelch_cal.model": "[squelch_cal] model: integer Hamlib number, 0 or more",
   "squelch_cal.points": "[squelch_cal] points: 10 values from 0 to 1, strictly increasing (run menu 2.10 again)",
-  "rig_settings.mode": "[rig_settings] mode: \"auto\", \"ask\" or \"never\""
+  "rig_settings.mode": "[rig_settings] mode: \"auto\", \"ask\" or \"never\"",
+  "journal.callsign": "[journal] {name}: callsign refused (amateur: letters, digits and \"/\" without spaces; CB: letters, digits, \"/\", \"-\" and spaces, 64 characters at most)",
+  "journal.locator": "[journal] locator: Maidenhead locator expected (AA00 or AA00aa)"
 }

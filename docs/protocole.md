@@ -648,3 +648,29 @@ mais aucune commande. RÉCEPTION SEULE : la station ne prend jamais l'émission 
   émission sur cet appui, un second appui émet normalement), fréquence, mode ou réglage changé par un opérateur
   (commande exécutée après l'arrêt), connexion du propriétaire perdue, action sur le poste, poste éteint.
 - Coupleur d'origine pas relu remis : toute prise d'émission est refusée (`scan_tuner`) jusqu'à sa remise.
+
+## 26. Journal de trafic (station 0.356.0+, fonction `journal`)
+
+Contrat complet : `docs/protocole-journal.md` ; cahier `docs/journal-trafic-cahier-des-charges.md`. Annoncé aux
+OPÉRATEURS seulement quand `[journal] enabled` et le module « journal » tourne ; un visiteur ne reçoit ni la fonction
+ni aucun message du journal. Le module n'a AUCUN droit sur le poste.
+
+- Commande `journal` {`action`, `args`} (args : objet JSON de 8 000 octets au plus, vérifié par le module), actions :
+  `info` (activités tenues, seuils des QSO probables, indicatifs et locator de la station, fréquence, mode et activité
+  du poste), `list` {`activity`, `status` (draft / valid / deleted), `call`, `before_ms`, `limit` ≤ 100} -> `qsos`,
+  `more`, `get` {`activity`, `id`} -> `qso`, `revisions`, `save` {`activity`, `id` (absent = saisie manuelle :
+  heure, fréquence, mode et station remplis par la station), `revision`, `fields`, `validate`}, `validate`, `delete`,
+  `restore` {`activity`, `id`, `revision`}, `mark` {`activity` facultatif} (« Marquer QSO » : brouillon à l'heure, la
+  fréquence et le mode du poste), `history` {`activity`, `call`} -> `count`, `last`, `qsos` (10), `note`, `equipment`,
+  `note` {`activity`, `call`, `note`}, `settings` {`probable`: seuils} -> `probable`, `export` {`activity`, `from_ms`,
+  `to_ms`, `part`} -> ADIF par morceaux de 48 000 octets (`part`, `parts`, `size`, `name`, `data` en base64 ; partie 0
+  = nouvel export, gardé 120 s). Réponse : `result` avec `action` et `data`.
+- Champs d'un QSO (`fields`, liste fermée) : contrat § 3. L'opérateur enregistré est le pseudo du compte, fabriqué par
+  la passerelle. Une `revision` qui n'est plus la dernière = refus `journal_conflict`.
+- Refus : `journal_unavailable` (module absent), `journal_error`, `journal_off`, `journal_activity`, `journal_unknown`,
+  `journal_conflict`, `journal_call`, `journal_field`, `journal_status`, `journal_rig`, `journal_args`.
+- Message du module (type `module`, module `journal`, opérateurs seulement) à chaque changement : `kind` = `journal`,
+  `activity`, `drafts` (brouillons en attente : `id`, `origin`, `call`, `time_on_ms`, `freq_hz`, `mode`, `revision`),
+  `changed` (id du QSO changé ou null).
+- Événement `ptt` du bus des modules : champs `owner` (compte qui émet, null = micro du poste) et `reason` (motif de
+  la dernière coupure) ajoutés (0.356.0+).

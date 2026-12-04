@@ -128,6 +128,13 @@ intro = "<p>Let a few Internet users who have NO account on the station hear the
 ou = "Menu 8.1, and add “diffusion” to <code>[modules] run</code>. Protocol: <code>docs/protocole-diffusion.md</code> in the repository."
 relu = "redemarrage"
 
+[sections.journal]
+titre = "Logbook [journal]"
+intro = "<p>A logbook kept by the station: each QSO with its frequency, mode, UTC time and the connected operator; drafts of probable QSOs opened from the transmissions; technical log of every transmission. QSOs, notes and probable-QSO settings are stored in the state folder (<code>journal</code> subfolder), never in station.toml. The « journal » module has no right on the radio: it only reads. Visitors: no access.</p>"
+ou = "Menu 8.1, and add « journal » to <code>[modules] run</code>."
+relu = "redemarrage"
+depuis = "0.356.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console on the network [remote_console]"
 intro = "<p>openRemoteTRX Console in the browser, from any PC, tablet or phone on the local network or the VPN, without SSH: <code>https://&lt;station&gt;:8444/</code>. You log in with an <strong>operator account marked as administrator</strong> (<code>admin = true</code> in <code>[[clients]]</code>); the session closes after 30 minutes without activity. The console runs under an ordinary Linux account, never root: the sudo password is still asked in the terminal, once per session. Never reachable from the Internet (public addresses refused).</p>"
@@ -863,6 +870,37 @@ role = "File with the station's keys for monitoring (signing, encryption of link
 niveau = "expert"
 securite = "This file identifies the station to its monitoring partners: never copy it to another station."
 depuis = "0.159.0"
+
+# ---------------------------------------------------------------- journal
+
+[reglages."journal.enabled"]
+role = "true: the « journal » module records transmissions, opens drafts of probable QSOs and answers operators (« journal » must also be in <code>[modules] run</code>)."
+niveau = "courant"
+securite = "The logbook only reads the radio: it can neither change the frequency nor transmit."
+depuis = "0.356.0"
+
+[reglages."journal.cb"]
+role = "true: the CB activity is kept in a separate logbook (QSOs outside the amateur bands, never mixed with amateur QSOs nor sent to an amateur service). false: no draft outside the amateur bands."
+niveau = "courant"
+depuis = "0.356.0"
+
+[reglages."journal.callsign"]
+role = "Amateur callsign of the station, written in every amateur QSO (ADIF STATION_CALLSIGN)."
+niveau = "courant"
+bornes = "Letters, digits and \"/\", no space, 20 characters at most."
+depuis = "0.356.0"
+
+[reglages."journal.cb_callsign"]
+role = "CB identifier of the station, written in every CB QSO."
+niveau = "courant"
+bornes = "Letters, digits, \"/\", \"-\" and spaces, 64 characters at most."
+depuis = "0.356.0"
+
+[reglages."journal.locator"]
+role = "Maidenhead locator of the station: distance and bearing of correspondents, ADIF MY_GRIDSQUARE."
+niveau = "courant"
+bornes = "AA00 or AA00aa."
+depuis = "0.356.0"
 
 # ---------------------------------------------------------------- diffusion
 

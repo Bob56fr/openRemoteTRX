@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.355.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.356.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -267,6 +267,20 @@ Se modifie : Menu 8.1, et ajouter « diffusion » à `[modules] run`. Protocole 
 | `key_file` | expert | `""` | Fichier des secrets de la diffusion (mot de passe source, clé des métadonnées, identifiant et mot de passe des auditeurs). Vide : `diffusion.key` dans le dossier d'état (sous-dossier `diffusion`). Relatif : à côté de station.toml. **Sécurité** : Droits 0600 exigés sous Linux : un fichier lisible par d'autres comptes est refusé. Ne jamais le joindre à un message. (depuis 0.188.0) |
 | `tls` | expert | `true` | true : connexions chiffrées et certificat du serveur vérifié. false seulement vers 127.0.0.1 (faux serveur d'essai, `python -m trxstation.devtools.fake_icecast`). **Sécurité** : Refusé vers tout autre serveur : le mot de passe source passerait en clair. (depuis 0.188.0) |
 | `outside_bands` | courant | `false` | false (défaut) : silence pour les auditeurs quand la réception sort des bandes autorisées (`[[bands]]`) ou que la fréquence est inconnue, sans arrêter la diffusion : le son revient dès que le poste rentre dans une bande. true : tout est diffusé, quelle que soit la fréquence. Indépendant de `[access] listeners_outside_bands` (visiteurs). **Sécurité** : Ce qui est diffusé est de la responsabilité de l'opérateur (décision de l'utilisateur du 2026-11-17). (depuis 0.189.0) |
+
+## Journal de trafic [journal]
+
+Un carnet de trafic tenu par la station : chaque QSO avec sa fréquence, son mode, son heure UTC et l'opérateur connecté ; brouillons des QSO probables ouverts d'après les passages en émission ; journal technique de toutes les émissions. Les QSO, les notes et les réglages des QSO probables sont rangés dans le dossier d'état (sous-dossier `journal`), jamais dans station.toml. Le module « journal » n'a aucun droit sur le poste : il ne fait que lire. Visiteurs : aucun accès.
+
+Se modifie : Menu 8.1, et ajouter « journal » à `[modules] run`. (au redémarrage).
+
+| Clé | Niveau | Par défaut | À quoi il sert |
+|---|---|---|---|
+| `enabled` | courant | `false` | true : le module « journal » enregistre les émissions, ouvre les brouillons des QSO probables et répond aux opérateurs (« journal » doit aussi figurer dans `[modules] run`). **Sécurité** : Le journal ne fait que lire le poste : il ne peut ni changer la fréquence ni émettre. (depuis 0.356.0) |
+| `cb` | courant | `false` | true : l'activité CB est tenue dans un journal à part (QSO hors des bandes amateur, jamais mélangés aux QSO radioamateur ni envoyés à un service radioamateur). false : aucun brouillon hors des bandes amateur. (depuis 0.356.0) |
+| `callsign` | courant | `""` | Indicatif radioamateur de la station, écrit dans chaque QSO radioamateur (STATION_CALLSIGN de l'ADIF). Valeurs : Lettres, chiffres et « / », sans espace, 20 caractères au plus. (depuis 0.356.0) |
+| `cb_callsign` | courant | `""` | Identifiant CB de la station, écrit dans chaque QSO CB. Valeurs : Lettres, chiffres, « / », « - » et espaces, 64 caractères au plus. (depuis 0.356.0) |
+| `locator` | courant | `""` | Locator Maidenhead de la station : distance et azimut des correspondants, MY_GRIDSQUARE de l'ADIF. Valeurs : AA00 ou AA00aa. (depuis 0.356.0) |
 
 ## openRemoteTRX Console sur le réseau [remote_console]
 

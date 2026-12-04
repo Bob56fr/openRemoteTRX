@@ -115,7 +115,10 @@ class ModuleBridge:
         if self.bus is None or snap.state == self._last_ptt:
             return
         self._last_ptt = snap.state
-        self.bus.publish("ptt", {"active": snap.state != "RX", "state": snap.state})
+        # owner : compte du client qui émet (None : micro du poste) ; reason : motif de la dernière coupure (journal)
+        self.bus.publish("ptt", {"active": snap.state != "RX", "state": snap.state,
+                                 "owner": getattr(snap, "owner", None),
+                                 "reason": getattr(snap, "last_cut_reason", "") or None})
 
     def _on_rig(self, state) -> None:
         if self.bus is None:

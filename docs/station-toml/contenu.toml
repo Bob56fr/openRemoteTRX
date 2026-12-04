@@ -128,6 +128,13 @@ intro = "<p>Faire entendre le son du TRX à quelques internautes qui n'ont AUCUN
 ou = "Menu 8.1, et ajouter « diffusion » à <code>[modules] run</code>. Protocole : <code>docs/protocole-diffusion.md</code> du dépôt."
 relu = "redemarrage"
 
+[sections.journal]
+titre = "Journal de trafic [journal]"
+intro = "<p>Un carnet de trafic tenu par la station : chaque QSO avec sa fréquence, son mode, son heure UTC et l'opérateur connecté ; brouillons des QSO probables ouverts d'après les passages en émission ; journal technique de toutes les émissions. Les QSO, les notes et les réglages des QSO probables sont rangés dans le dossier d'état (sous-dossier <code>journal</code>), jamais dans station.toml. Le module « journal » n'a aucun droit sur le poste : il ne fait que lire. Visiteurs : aucun accès.</p>"
+ou = "Menu 8.1, et ajouter « journal » à <code>[modules] run</code>."
+relu = "redemarrage"
+depuis = "0.356.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console sur le réseau [remote_console]"
 intro = "<p>openRemoteTRX Console dans le navigateur, depuis n'importe quel PC, tablette ou téléphone du réseau local ou du VPN, sans SSH : <code>https://&lt;station&gt;:8444/</code>. On s'y connecte avec un compte <strong>opérateur marqué administrateur</strong> (<code>admin = true</code> dans <code>[[clients]]</code>) ; la session se ferme après 30 minutes sans action. La console tourne sous un compte Linux ordinaire, jamais root : le mot de passe sudo reste demandé dans le terminal, une fois par session. Jamais joignable depuis Internet (adresses publiques refusées).</p>"
@@ -863,6 +870,37 @@ role = "Fichier des clés de la station pour le monitoring (signature, chiffreme
 niveau = "expert"
 securite = "Ce fichier identifie la station auprès de ses partenaires de monitoring : ne jamais le copier sur une autre station."
 depuis = "0.159.0"
+
+# ---------------------------------------------------------------- journal
+
+[reglages."journal.enabled"]
+role = "true : le module « journal » enregistre les émissions, ouvre les brouillons des QSO probables et répond aux opérateurs (« journal » doit aussi figurer dans <code>[modules] run</code>)."
+niveau = "courant"
+securite = "Le journal ne fait que lire le poste : il ne peut ni changer la fréquence ni émettre."
+depuis = "0.356.0"
+
+[reglages."journal.cb"]
+role = "true : l'activité CB est tenue dans un journal à part (QSO hors des bandes amateur, jamais mélangés aux QSO radioamateur ni envoyés à un service radioamateur). false : aucun brouillon hors des bandes amateur."
+niveau = "courant"
+depuis = "0.356.0"
+
+[reglages."journal.callsign"]
+role = "Indicatif radioamateur de la station, écrit dans chaque QSO radioamateur (STATION_CALLSIGN de l'ADIF)."
+niveau = "courant"
+bornes = "Lettres, chiffres et « / », sans espace, 20 caractères au plus."
+depuis = "0.356.0"
+
+[reglages."journal.cb_callsign"]
+role = "Identifiant CB de la station, écrit dans chaque QSO CB."
+niveau = "courant"
+bornes = "Lettres, chiffres, « / », « - » et espaces, 64 caractères au plus."
+depuis = "0.356.0"
+
+[reglages."journal.locator"]
+role = "Locator Maidenhead de la station : distance et azimut des correspondants, MY_GRIDSQUARE de l'ADIF."
+niveau = "courant"
+bornes = "AA00 ou AA00aa."
+depuis = "0.356.0"
 
 # ---------------------------------------------------------------- diffusion
 

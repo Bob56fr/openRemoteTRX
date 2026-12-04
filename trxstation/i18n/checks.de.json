@@ -165,5 +165,7 @@
   "cw.delay_order": "[cw] es muss delay_min_ms <= delay_ms <= delay_max_ms gelten",
   "squelch_cal.model": "[squelch_cal] model: ganzzahlige Hamlib-Nummer, 0 oder mehr",
   "squelch_cal.points": "[squelch_cal] points: 10 Werte von 0 bis 1, streng steigend (Menü 2.10 erneut ausführen)",
-  "rig_settings.mode": "[rig_settings] mode: „auto“, „ask“ oder „never“"
+  "rig_settings.mode": "[rig_settings] mode: „auto“, „ask“ oder „never“",
+  "journal.callsign": "[journal] {name}: Rufzeichen abgelehnt (Amateurfunk: Buchstaben, Ziffern und „/“ ohne Leerzeichen; CB: Buchstaben, Ziffern, „/“, „-“ und Leerzeichen, höchstens 64 Zeichen)",
+  "journal.locator": "[journal] locator: Maidenhead-Locator erwartet (AA00 oder AA00aa)"
 }

@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-04",
+   "version": "0.356.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Journal de trafic côté station (hors service par défaut, [journal] et « journal » dans [modules] run) : brouillons des QSO probables, journal des émissions, export ADIF ; écrans dans l'application et la page plus tard.",
+   "en": "Station-side logbook (disabled by default, [journal] and \"journal\" in [modules] run): probable-QSO drafts, transmission log, ADIF export; app and page screens later.",
+   "de": "Logbuch auf der Station (standardmäßig aus, [journal] und „journal“ in [modules] run): Entwürfe wahrscheinlicher QSOs, Sendeprotokoll, ADIF-Export; Bildschirme in App und Seite später.",
+   "es": "Libro de guardia en la estación (desactivado por defecto, [journal] y «journal» en [modules] run): borradores de QSO probables, registro de transmisiones, exportación ADIF; pantallas en la aplicación y la página más adelante."
+  },
+  {
+   "date": "2026-12-04",
    "version": "0.355.0",
    "type": "nouveaute",
    "postes": [

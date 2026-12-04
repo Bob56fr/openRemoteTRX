@@ -149,6 +149,7 @@ class ControlSession:
         # Diffusion en direct (lot D2) : commande relayée au module « diffusion » et état résumé pour state ; posés par
         # gateway/main, None sans le module. Jamais pour un visiteur.
         self.diffusion_call: Callable[[dict], Awaitable] | None = None
+        self.journal_call: Callable[[dict], Awaitable] | None = None     # module journal (opérateurs, lot J1)
         self.diffusion_status: Callable[[], dict | None] | None = None
         # Module SDR : commande relayée au module « sdr » (ModuleBridge.call) et rejeu de son état à l'ouverture de la
         # rubrique (ModuleBridge.on_sdr_view) ; posés par gateway/main, None sans le module. Jamais pour un visiteur.
@@ -428,6 +429,7 @@ class ControlSession:
                    "friends": self.friends_call is not None and not self.listener,
                    "monitoring": self.monitoring_call is not None and not self.listener,
                    "diffusion": self.diffusion_call is not None and not self.listener,
+                   "journal": self.journal_call is not None and not self.listener,
                    "freedv": self.freedv is not None,
                    "sdr": self.sdr_call is not None and not self.listener,
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
@@ -927,6 +929,30 @@ class ControlSession:
             return
         self._result(cmd.id, True, action=cmd.params["action"], data=data)
 
+    async def _journal(self, cmd: Command) -> None:
+        """Journal de trafic (lot J1) : relayé au module « journal », qui n'agit JAMAIS sur le poste ; l'opérateur
+        enregistré dans les QSO est fabriqué ICI (pseudo du compte), jamais choisi par le client. Jamais un visiteur."""
+        if self.journal_call is None or self.listener:
+            self._result(cmd.id, False, reason="journal_unavailable", detail="journal de trafic non disponible")
+            return
+        who = self.client_id
+        if self.access is not None:
+            try:
+                who = self.access.pseudo(self.client_id) or self.client_id
+            except Exception:
+                who = self.client_id
+        try:
+            data = await self.journal_call({"action": cmd.params["action"], "args": cmd.params["args"],
+                                            "client": self.client_id, "operator": str(who)[:32]})
+        except CommandRefused as exc:
+            self._result(cmd.id, False, reason=exc.code, detail=str(exc))
+            return
+        except Exception:
+            emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"commande journal de {self.client_id}")
+            self._result(cmd.id, False, reason="journal_error")
+            return
+        self._result(cmd.id, True, action=cmd.params["action"], data=data)
+
     def _diffusion_args(self, action: str, args: dict) -> dict:
         """Arguments transmis au module : liste FERMÉE par action, fabriquée ici. Un client ne peut ni choisir la
         cause d'un arrêt (surcharge…), ni se faire passer pour un autre opérateur."""
@@ -1072,7 +1098,9 @@ class ControlSession:
                 and not (cmd.name == "friends" and cmd.params.get("action") in ("view", "stats"))
                 and not (cmd.name == "monitoring" and cmd.params.get("action") in ("view", "received", "report_part"))
                 and not (cmd.name == "sdr" and cmd.params.get("action") in ("watch", "state", "listen"))
-                and not (cmd.name == "diffusion" and cmd.params.get("action") in ("status", "reveal"))):
+                and not (cmd.name == "diffusion" and cmd.params.get("action") in ("status", "reveal"))
+                and not (cmd.name == "journal" and cmd.params.get("action") in ("info", "list", "get", "history",
+                                                                                "export"))):
             try:
                 self.on_operator_activity()                      # statut « En RX » de la présence de groupe
             except Exception:
@@ -1086,6 +1114,9 @@ class ControlSession:
             return
         if cmd.name == "diffusion":
             await self._diffusion(cmd)                           # opérateur seulement (liste blanche des visiteurs)
+            return
+        if cmd.name == "journal":
+            await self._journal(cmd)                             # opérateur seulement (liste blanche des visiteurs)
             return
         if cmd.name == "sdr":
             await self._sdr(cmd)                                 # opérateur seulement (liste blanche des visiteurs)

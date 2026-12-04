@@ -243,6 +243,18 @@ class MonitorLink:
 
 
 @dataclass
+class Journal:
+    """Journal de trafic (docs/journal-trafic-cahier-des-charges.md, docs/protocole-journal.md) : module « journal »,
+    sans AUCUN droit sur le poste. Les QSO, les réglages des QSO probables (choisis par l'opérateur) et les notes sont
+    dans state_dir/journal/, jamais ici ; secrets des services en ligne : fichier à part (lot J4)."""
+    enabled: bool = False             # false : le module attend sans rien enregistrer
+    cb: bool = False                  # activité CB tenue (journal à part) ; false : rien hors des bandes amateur
+    callsign: str = ""                # indicatif radioamateur de la station (STATION_CALLSIGN des QSO RA)
+    cb_callsign: str = ""             # identifiant CB de la station (QSO CB)
+    locator: str = ""                 # locator de la station (MY_GRIDSQUARE ; distance et azimut)
+
+
+@dataclass
 class Diffusion:
     """Diffusion en direct du TRX vers des internautes (docs/diffusion-cahier-des-charges.md, docs/protocole-diffusion.md) :
     module « diffusion », sans AUCUN droit sur le poste. Aucun serveur imposé (rien par défaut). Secrets (mot de passe
@@ -653,6 +665,7 @@ class Config:
     presence: Presence = field(default_factory=Presence)
     monitor_link: MonitorLink = field(default_factory=MonitorLink)
     diffusion: Diffusion = field(default_factory=Diffusion)
+    journal: Journal = field(default_factory=Journal)
     remote_console: RemoteConsole = field(default_factory=RemoteConsole)
     dashboard: Dashboard = field(default_factory=Dashboard)
     squelch_cal: SquelchCal = field(default_factory=SquelchCal)
@@ -721,6 +734,7 @@ def validate(cfg: Config) -> list[str]:
     p += _presence_problems(cfg.presence)
     p += _monitor_link_problems(cfg.monitor_link, cfg.modules)
     p += _diffusion_problems(cfg.diffusion, cfg.modules, cfg.sdr)
+    p += _journal_problems(cfg.journal, cfg.modules)
     p += _remote_console_problems(cfg)
     p += _dashboard_problems(cfg)
     p += _squelch_cal_problems(cfg)
@@ -1124,6 +1138,23 @@ def _sdr_problems(sd: Sdr, modules: Modules) -> list[str]:
     return p
 
 
+def _journal_problems(jc: Journal, modules: Modules) -> list[str]:
+    from .journal import geo, model
+    p = []
+    for name in ("enabled", "cb"):
+        if not isinstance(getattr(jc, name), bool):
+            p.append(_t("bool", where="[journal]", name=name))
+    for name, act in (("callsign", "ra"), ("cb_callsign", "cb")):
+        v = getattr(jc, name)
+        if not isinstance(v, str) or (v and model.normalize_call(v, act) != (v.upper() if act == "ra" else " ".join(v.split()).upper())):
+            p.append(_t("journal.callsign", name=name))
+    if not isinstance(jc.locator, str) or (jc.locator and not geo.valid_locator(jc.locator)):
+        p.append(_t("journal.locator"))
+    if jc.enabled is True and "journal" not in modules.run:
+        p.append(_t("module_not_run", where="[journal]", module="journal"))
+    return p
+
+
 def _monitor_link_problems(ml: MonitorLink, modules: Modules) -> list[str]:
     p = []
     if not isinstance(ml.enabled, bool):
@@ -1358,7 +1389,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
     problems: list[str] = []
     top_known = {"schema_version", "config_revision", "rig", "audio", "tools", "network",
                  "safety", "supervisor", "modules", "update", "spectrum", "cluster", "selcall", "access", "swr", "cw", "power", "breizh",
-                 "netprobe", "presence", "monitor_link", "diffusion", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
+                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
                  "clients"}
     for key in sorted(set(d) - top_known):
         problems.append(_t("unknown_root_key", key=key))
@@ -1386,6 +1417,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
             presence=_build(Presence, d.get("presence", {}), "presence", problems),
             monitor_link=_build(MonitorLink, d.get("monitor_link", {}), "monitor_link", problems),
             diffusion=_build(Diffusion, d.get("diffusion", {}), "diffusion", problems),
+            journal=_build(Journal, d.get("journal", {}), "journal", problems),
             remote_console=_build(RemoteConsole, _remote_console_compat(d), "remote_console", problems),
             dashboard=_build(Dashboard, d.get("dashboard", {}), "dashboard", problems),
             squelch_cal=_build(SquelchCal, d.get("squelch_cal", {}), "squelch_cal", problems),
@@ -1665,6 +1697,13 @@ def render_toml(cfg: Config) -> str:
         f"key_file = {_s(cfg.diffusion.key_file)}   # secrets ; vide = state_dir/diffusion/diffusion.key (0600)",
         f"tls = {str(cfg.diffusion.tls).lower()}   # false seulement vers 127.0.0.1 (faux serveur d'essai)",
         f"outside_bands = {str(cfg.diffusion.outside_bands).lower()}   # false : silence hors des [[bands]] ; true : tout diffuser",
+        "",
+        "[journal]   # journal de trafic (docs/protocole-journal.md) : module « journal » de [modules] run",
+        f"enabled = {str(cfg.journal.enabled).lower()}",
+        f"cb = {str(cfg.journal.cb).lower()}   # activité CB tenue à part (rien hors des bandes amateur sinon)",
+        f"callsign = {_s(cfg.journal.callsign)}   # indicatif radioamateur de la station",
+        f"cb_callsign = {_s(cfg.journal.cb_callsign)}   # identifiant CB de la station",
+        f"locator = {_s(cfg.journal.locator)}   # locator de la station (AA00aa)",
         "",
         "[remote_console]   # openRemoteTRX Console sur le réseau (HTTPS, comptes opérateurs admin = true) : menu 4.6",
         f"enabled = {str(cfg.remote_console.enabled).lower()}",

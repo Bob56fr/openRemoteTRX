@@ -1,0 +1,29 @@
+# Module « journal » : journal de trafic (docs/journal-trafic-cahier-des-charges.md, docs/protocole-journal.md, lot J1).
+# AUCUN droit sur le poste : il lit les passages en émission et la fréquence (événements), tient les QSO dans
+# state_dir/journal/ et répond aux commandes « journal » des OPÉRATEURS relayées par la passerelle. Ses messages ne
+# vont qu'aux opérateurs (scope « operators »), jamais aux visiteurs.
+[module]
+name = "journal"
+version = "0.1.0"
+api = "1.0"
+entry = "trxstation.journal.service"
+start = "auto"
+description = "Journal de trafic : QSO, brouillons des QSO probables, journal des émissions (lecture seule du poste)"
+
+[rights]
+events = ["ptt", "freq_mode"]     # lecture seule : début et fin des émissions, fréquence et mode
+commands = []
+client_messages = true            # brouillons en attente, aux OPÉRATEURS seulement
+verify_tokens = false
+client_commands = true            # commandes « journal » des opérateurs, jamais d'un visiteur
+
+[resources]
+cpu_quota = 10        # % d'un cœur (export ADIF : quelques secondes pour 100 000 QSO)
+memory_max_mb = 128
+nice = 10
+
+[degradation]
+levels = [5]          # arrêt seulement : un journal en pause perdrait des émissions
+
+[network]
+ports = []            # n'écoute sur aucun port

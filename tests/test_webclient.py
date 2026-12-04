@@ -60,7 +60,8 @@ def test_script_only_sends_commands_the_server_knows():
     page_never = {"set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown"}   # wol_wake : application seule (étape 428)
     # scan de fréquences : station faite (étape 447), écrans de la page au lot SC5 (docs/scan-cahier-des-charges.md)
     page_later = {"scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
-                  "scan_template_save", "scan_template_delete"}
+                  "scan_template_save", "scan_template_delete",
+                  "journal"}                  # journal de trafic : station faite (étape 482), page au lot J5
     assert sent == set(COMMANDS) - page_never - page_later, (sent ^ (set(COMMANDS) - page_never - page_later))    # ni inconnue, ni oubliée
 
 

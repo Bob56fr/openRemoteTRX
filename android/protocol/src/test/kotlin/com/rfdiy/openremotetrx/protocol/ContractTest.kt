@@ -246,6 +246,7 @@ class ContractTest {
             "sdr" -> Command.Sdr(p("action").content, e["args"]?.jsonObject)
             "monitoring" -> Command.Monitoring(p("action").content, e["args"]?.jsonObject)
             "diffusion" -> Command.Diffusion(p("action").content, e["args"]?.jsonObject)
+            "journal" -> Command.Journal(p("action").content, e["args"]?.jsonObject)
             "power_on" -> Command.PowerOn(e["how"]?.jsonPrimitive?.content)
             "power_off" -> Command.PowerOff
             "set_lang" -> Command.SetLang(p("lang").content)

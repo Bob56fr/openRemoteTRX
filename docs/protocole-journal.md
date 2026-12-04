@@ -6,8 +6,8 @@ l'application et la page. Calculs de référence : `trxstation/journal/` ; vecte
 `tests/protocol/journal_vectors.json` (fabriqués par `python -m trxstation.journal.vectors`, relus par les tests
 de la station, puis de l'application et de la page : mêmes entrées, mêmes résultats).
 
-Les commandes du § 7 entreront dans `docs/protocole.md` (§ 26) et dans `tests/protocol/` au lot J1, avec leur
-code ; d'ici là elles ne sont pas annoncées par `hello.features`.
+Lot J1 FAIT (station 0.356.0) : module `trxstation/journal/service.py`, base `store.py`, champs `fields.py`,
+commande `journal` en § 26 de `docs/protocole.md`.
 
 ## 1. Place dans la station
 
@@ -106,31 +106,35 @@ SQLite, `<state_dir>/journal/journal-ra.sqlite` et `journal-cb.sqlite`, écrites
 `correspondent` (note permanente, équipement connu), `tx_log`, `lookup_cache`, `outbox` (file d'envoi par
 destination et révision). Cible : 100 000 QSO sans ralentissement de la page QSO (essai du lot J1).
 
-## 7. Protocole client (prévu, lot J1)
+## 7. Protocole client (lot J1, `docs/protocole.md` § 26)
 
-Fonction `journal` dans `hello.features` (opérateurs seulement) et `hello.journal` = `{activities: ["ra", "cb"],
-probable: {seuils du § 5}, keyboard: null}`.
+Fonction `journal` dans `hello.features` (opérateurs seulement). UNE commande `journal` {`action`, `args`}, comme
+`friends`, `monitoring` ou `diffusion` : la passerelle vérifie l'action et la taille (8 000 octets), ajoute le
+compte et le pseudo de l'opérateur, le module vérifie le reste. Activités, seuils et indicatifs : action `info`.
 
-Commandes (toutes avec `activity`, opérateurs seulement) :
+Actions (avec `activity` dans `args`, opérateurs seulement) :
 
-| Commande | Paramètres | Résultat |
+| Action | Paramètres (`args`) | Résultat |
 | --- | --- | --- |
-| `journal_list` | `status`, `call`, `before_ms`, `limit` (100 au plus) | `qsos`, `more` |
-| `journal_get` | `id` | `qso`, `history` (révisions) |
-| `journal_save` | `id` (absent = saisie manuelle), `revision`, `fields` | `qso` |
-| `journal_validate` | `id`, `revision` | `qso` (refus sans `call`) |
-| `journal_delete` / `journal_restore` | `id`, `revision` | `qso` |
-| `journal_mark` | (rien : heure, fréquence, mode du poste) | `qso` (brouillon `mark`) |
-| `journal_history` | `call` | `count`, `last`, `qsos` (10), `note`, `equipment` |
-| `journal_note` | `call`, `note` | `note` |
-| `journal_settings` | seuils du § 5 | `probable` |
-| `journal_export` | `from_ms`, `to_ms` | morceaux `journal_export_part` {`seq`, `last`, `data`} de 48 ko au plus (canal de données limité à 64 ko) |
+| `list` | `status`, `call`, `before_ms`, `limit` (100 au plus) | `qsos`, `more` |
+| `get` | `id` | `qso`, `revisions` (corrections tracées) |
+| `save` | `id` (absent = saisie manuelle), `revision`, `fields`, `validate` | `qso` |
+| `validate` | `id`, `revision` | `qso` (refus sans `call`) |
+| `delete` / `restore` | `id`, `revision` | `qso` |
+| `mark` | (rien : heure, fréquence, mode du poste) | `qso` (brouillon `mark`) |
+| `history` | `call` | `count`, `last`, `qsos` (10), `note`, `equipment` |
+| `note` | `call`, `note` | `note` |
+| `settings` | seuils du § 5 | `probable` |
+| `export` | `from_ms`, `to_ms`, `part` | ADIF par morceaux de 48 000 octets : `part`, `parts`, `size`, `name`, `data` (base64) ; partie 0 = nouvel export, gardé 120 s |
+| `info` | (rien) | `enabled`, `activities`, `probable`, `callsigns`, `locator`, fréquence, mode et activité du poste |
 
 Une `revision` qui n'est plus la dernière = refus `journal_conflict` (deux écrans qui modifient le même QSO).
-Refus : `journal_off`, `journal_activity`, `journal_call`, `journal_conflict`, `journal_unknown`, `journal_status`
-(textes dans les 4 `client.<langue>.json` au lot J1). Message `journal` à chaque changement : `drafts` (brouillons
-en attente : `id`, `activity`, `origin`, `time_on_ms`, `freq_hz`, `mode`), `last` (dernier QSO validé), `outbox`
-(état par destination, V2).
+Refus : `journal_unavailable`, `journal_error`, `journal_off`, `journal_activity`, `journal_unknown`,
+`journal_conflict`, `journal_call`, `journal_field`, `journal_status`, `journal_rig`, `journal_args` (4 langues dans
+`client.<langue>.json`). Message du module (type `module`, module `journal`, opérateurs seulement) à chaque
+changement : `kind` = `journal`, `activity`, `drafts` (brouillons en attente : `id`, `origin`, `call`, `time_on_ms`,
+`freq_hz`, `mode`, `revision`), `changed`. Les mises à jour d'heure de fin d'un brouillon probable par la station
+augmentent sa révision sans ligne d'historique (corrections tracées pour les changements des opérateurs).
 
 ## 8. Application et page
 

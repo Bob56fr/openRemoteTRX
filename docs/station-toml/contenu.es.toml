@@ -128,6 +128,13 @@ intro = "<p>Hacer oír el sonido del TRX a algunos internautas que NO tienen cue
 ou = "Menú 8.1, y añadir « diffusion » a <code>[modules] run</code>. Protocolo: <code>docs/protocole-diffusion.md</code> del repositorio."
 relu = "redemarrage"
 
+[sections.journal]
+titre = "Libro de guardia [journal]"
+intro = "<p>Un libro de guardia llevado por la estación: cada QSO con su frecuencia, su modo, su hora UTC y el operador conectado; borradores de los QSO probables abiertos a partir de las transmisiones; registro técnico de todas las transmisiones. Los QSO, las notas y los ajustes de los QSO probables se guardan en la carpeta de estado (subcarpeta <code>journal</code>), nunca en station.toml. El módulo « journal » no tiene ningún derecho sobre el equipo: solo lee. Visitantes: ningún acceso.</p>"
+ou = "Menú 8.1, y añadir « journal » a <code>[modules] run</code>."
+relu = "redemarrage"
+depuis = "0.356.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console en la red [remote_console]"
 intro = "<p>openRemoteTRX Console en el navegador, desde cualquier PC, tableta o teléfono de la red local o del VPN, sin SSH: <code>https://&lt;station&gt;:8444/</code>. Se entra con una cuenta de <strong>operador marcada como administrador</strong> (<code>admin = true</code> en <code>[[clients]]</code>); la sesión se cierra tras 30 minutos sin actividad. La consola funciona con una cuenta Linux normal, nunca root: la contraseña de sudo se sigue pidiendo en el terminal, una vez por sesión. Nunca accesible desde Internet (direcciones públicas rechazadas).</p>"
@@ -863,6 +870,37 @@ role = "Archivo de las claves de la estación para la monitorización (firma, ci
 niveau = "expert"
 securite = "Este archivo identifica la estación ante sus compañeros de monitorización: nunca lo copies en otra estación."
 depuis = "0.159.0"
+
+# ---------------------------------------------------------------- journal
+
+[reglages."journal.enabled"]
+role = "true: el módulo « journal » registra las transmisiones, abre los borradores de los QSO probables y responde a los operadores (« journal » también debe figurar en <code>[modules] run</code>)."
+niveau = "courant"
+securite = "El libro solo lee el equipo: no puede ni cambiar la frecuencia ni transmitir."
+depuis = "0.356.0"
+
+[reglages."journal.cb"]
+role = "true: la actividad CB se lleva en un libro aparte (QSO fuera de las bandas de radioaficionado, nunca mezclados con los QSO de radioaficionado ni enviados a un servicio de radioaficionado). false: ningún borrador fuera de las bandas de radioaficionado."
+niveau = "courant"
+depuis = "0.356.0"
+
+[reglages."journal.callsign"]
+role = "Indicativo de radioaficionado de la estación, escrito en cada QSO de radioaficionado (STATION_CALLSIGN del ADIF)."
+niveau = "courant"
+bornes = "Letras, cifras y «/», sin espacios, 20 caracteres como máximo."
+depuis = "0.356.0"
+
+[reglages."journal.cb_callsign"]
+role = "Identificador CB de la estación, escrito en cada QSO CB."
+niveau = "courant"
+bornes = "Letras, cifras, «/», «-» y espacios, 64 caracteres como máximo."
+depuis = "0.356.0"
+
+[reglages."journal.locator"]
+role = "Localizador Maidenhead de la estación: distancia y azimut de los corresponsales, MY_GRIDSQUARE del ADIF."
+niveau = "courant"
+bornes = "AA00 o AA00aa."
+depuis = "0.356.0"
 
 # ---------------------------------------------------------------- diffusion
 

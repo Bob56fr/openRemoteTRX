@@ -111,7 +111,10 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             # scan de fréquences (docs/scan-cahier-des-charges.md) : OPÉRATEURS ; RÉCEPTION SEULE, piloté par la station
             # dans la plage de F (plage d'usage et segment de relais du poste) ; tout PTT ou STOP l'arrête
             "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
-            "scan_template_save", "scan_template_delete")
+            "scan_template_save", "scan_template_delete",
+            # journal de trafic (docs/protocole-journal.md) : OPÉRATEURS ; relayé au module « journal », qui n'a AUCUN
+            # droit sur le poste ; action dans JOURNAL_ACTIONS, args validés par le module
+            "journal")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -138,6 +141,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "rig_settings",              # réglages de menu du poste pour le distant (0.328.0+, message rig_settings)
                      "wol",                       # liste Wake-on-LAN (hello.wol, wol_devices) et wol_wake (0.318.0+, opérateurs)
                      "scan",                      # scan de fréquences piloté par la station (0.333.0+, message scan)
+                     "journal",                   # journal de trafic (0.356.0+, [journal] enabled, module journal)
                      "scan_spectrum",             # scan guidé par le waterfall du poste (0.334.0+, scan_start spectrum)
                      "scan_zone",                 # zones d'une plage (0.347.0+, hello.scan_zones, scan_start zone)
                      "scan_exclude",              # fréquences sautées (0.350.0+, hello.scan_excludes, scan_exclude_*)
@@ -151,6 +155,9 @@ SDR_ACTIONS = ("watch", "listen", "state", "set")
 MONITORING_ACTIONS = ("view", "pseudo", "invite", "join", "confirm", "profile", "pause", "end", "request_assist",
                       "request_report", "answer", "received", "send_report", "report_part")
 MAX_MONITORING_ARGS_BYTES = 1500
+JOURNAL_ACTIONS = ("info", "list", "get", "save", "validate", "delete", "restore", "mark", "history", "note", "settings",
+                   "export")
+MAX_JOURNAL_ARGS_BYTES = 8000         # un QSO complet avec ses notes (2 000 caractères au plus chacune)
 # Diffusion en direct : état, lancement, arrêt, identifiants des auditeurs (choisis, générés, montrés sur demande).
 DIFFUSION_ACTIONS = ("status", "start", "stop", "listener", "reveal")
 MAX_DIFFUSION_ARGS_BYTES = 600
@@ -404,6 +411,14 @@ def parse_command(raw: str | bytes) -> Command:
         args = data.get("args", {})
         if not isinstance(args, dict) or len(json.dumps(args, ensure_ascii=False)) > MAX_FRIENDS_ARGS_BYTES:
             raise ProtocolError("invalid_params", f"args : objet JSON de {MAX_FRIENDS_ARGS_BYTES} octets au plus")
+        params["action"], params["args"] = data["action"], args
+    elif name == "journal":
+        unknown = set(data) - {"cmd", "id", "action", "args"}
+        if unknown or data.get("action") not in JOURNAL_ACTIONS:
+            raise ProtocolError("invalid_params", f"action : une de {', '.join(JOURNAL_ACTIONS)}")
+        args = data.get("args", {})
+        if not isinstance(args, dict) or len(json.dumps(args, ensure_ascii=False).encode("utf-8")) > MAX_JOURNAL_ARGS_BYTES:
+            raise ProtocolError("invalid_params", f"args : objet JSON de {MAX_JOURNAL_ARGS_BYTES} octets au plus")
         params["action"], params["args"] = data["action"], args
     elif name == "monitoring":
         unknown = set(data) - {"cmd", "id", "action", "args"}
