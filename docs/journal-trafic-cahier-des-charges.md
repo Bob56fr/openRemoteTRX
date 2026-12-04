@@ -1,6 +1,6 @@
 # openRemoteTRX — Cahier des charges du module Journal de trafic
 
-Version 1 (cahier de l'utilisateur du 2026-12-03, étape 478). Aucun code. Le § 16 rassemble l'avis technique de Claude et les points à trancher avant le premier lot.
+Version 2 (cahier de l'utilisateur du 2026-12-03, étape 478 ; décisions de l'utilisateur du 2026-12-04, étape 479). Aucun code. Le § 16 rassemble l'avis technique de Claude, le § 17 les décisions prises ; les passages changés par ces décisions sont corrigés dans le texte.
 
 ## 1. Objet et périmètre
 
@@ -25,7 +25,7 @@ Le module Journal de trafic ajoute à openRemoteTRX un carnet de trafic léger, 
 2. **Un seul champ obligatoire : l'indicatif.** Tout le reste est pré-rempli (station, cluster, décodeur, annuaires) ou facultatif.
 3. **Un seul journal de référence.** Soit openRemoteTRX, soit le logiciel de log de l'opérateur ; l'autre reçoit une copie. Aucun doublon, aucune perte.
 4. **Compatibilité ADIF.** Tout ce qui sort de la station est en ADIF standard ; ce qui n'a pas de champ standard part dans des champs `APP_OPENREMOTETRX_…`, avec une copie lisible en commentaire.
-5. **Secrets sur la station uniquement.** Identifiants et clés API vivent dans `station.toml`, jamais sur le téléphone.
+5. **Secrets sur la station uniquement.** Identifiants et clés API vivent dans un fichier à part de la station, `journal.key` (0600, écrit par la console), jamais dans `station.toml` ni sur le téléphone (décision v2).
 6. **Responsabilité de l'opérateur.** Le module ne bloque aucune émission et n'impose aucune règle réglementaire (bande, puissance, matériel). Une mention dans la documentation et à l'installation rappelle que l'opérateur est seul responsable du respect de la réglementation de son pays.
 7. **Complexité cachée.** Assistants, réglages pré-remplis et onglet « Avancé » replié par défaut.
 
@@ -50,7 +50,7 @@ Un opérateur peut être à la fois radioamateur et cibiste. Le module introduit
 **Badge RA / CB.** Affiché seulement si les deux activités sont actives, en haut de l'écran, d'une couleur différente pour chacune. Il indique quel indicatif annoncer, dans quel journal le QSO sera enregistré et quels services sont utilisés.
 
 - Il change automatiquement selon le TRX et la fréquence.
-- Un appui bascule manuellement l'activité pour : la saisie manuelle d'un QSO, la consultation du journal, une station équipée de deux TRX (le badge indique alors celui que l'écran commande).
+- Un appui bascule manuellement l'activité pour : la saisie manuelle d'un QSO, la consultation du journal, une station équipée d'un TRX et d'un SDR. La station ne pilote qu'UN TRX ; le badge est une indication pour l'opérateur (décision v2).
 
 **Rappel non bloquant.** Si un QSO s'apprête à être enregistré avec un indicatif radioamateur hors des bandes amateur (ou l'inverse), un rappel s'affiche. Il peut être désactivé dans les réglages.
 
@@ -60,13 +60,15 @@ La station connaît déjà l'essentiel d'un QSO. Elle crée les entrées du jour
 
 **QSO probables (phonie, CW)**
 
-- Une séquence de passages PTT sur une même fréquence crée un brouillon « QSO probable ».
+- Fonction avec un interrupteur marche / arrêt (décision v2).
+- Une séquence de passages PTT sur une même fréquence crée un brouillon « QSO probable » ; seuils par défaut (nombre de passages, écart de fréquence, durée sans émission qui ferme le brouillon) réglés après essais réels, modifiables par l'opérateur.
 - Le brouillon contient : heure UTC de début (premier PTT) et de fin (dernier PTT), fréquence (et fréquence de réception en split), mode, puissance, profil de station, opérateur connecté.
 - Le brouillon reste en attente jusqu'à saisie de l'indicatif ou suppression d'un geste.
 
 **Modes numériques**
 
-- Les QSO décodés par les modems de la station (FT8, FT4, RTTY, PSK…) sont enregistrés automatiquement, indicatif et report compris.
+- Les modems (FT8, FT4, RTTY, PSK…) feront l'objet d'un PROJET SUIVANT (décision v2) : la station n'en a aucun aujourd'hui. Le journal les PRÉVOIT dès la V1 (modes, sous-modes, reports en dB, champs remplis par un décodeur, entrée « décodée » au protocole), sans source de QSO numériques tant que les modems n'existent pas.
+- Les QSO décodés par les modems de la station sont alors enregistrés automatiquement, indicatif et report compris.
 - Les informations transmises dans les macros (nom, QTH, station) sont extraites quand c'est possible.
 
 **Cluster DX**
@@ -123,8 +125,8 @@ Option on/off dans les réglages de l'application. Activée, un appui sur le cha
 
 - Indicatif saisi affiché en très grand en haut.
 - Grille de 39 touches : 26 lettres, 10 chiffres, `/`, effacer, valider (environ 1,5 cm par touche en portrait).
-- Sous chaque lettre, son mot de l'alphabet phonétique en petit (Alpha, Bravo…).
-- Ordre des lettres au choix : alphabétique ou AZERTY.
+- Pas de mot de l'alphabet phonétique sous les lettres (décision v2 ; la maquette 2 le montre encore).
+- Trois claviers au choix dans le menu de l'application : ABCD (alphabétique), AZERTY, QWERTY.
 - Retour haptique, aucun appui long.
 - Mode paysage et option gaucher (valider et effacer à gauche).
 
@@ -193,7 +195,7 @@ Un champ masqué n'est jamais effacé. Un lien « Afficher tous les champs » re
 
 ## 8. Recherche d'indicatif (annuaires)
 
-C'est la station qui interroge les annuaires, dès que l'indicatif a un format valide et que la frappe s'arrête environ 0,5 s. Les identifiants restent dans `station.toml`.
+C'est la station qui interroge les annuaires, dès que l'indicatif a un format valide et que la frappe s'arrête environ 0,5 s. Les identifiants restent dans `journal.key` sur la station.
 
 **Sources, par ordre de priorité configurable**
 
@@ -252,8 +254,8 @@ Si le PC est éteint, les QSO restent en file d'attente et partent au retour du 
 
 **Partage du CAT**
 
-- Les logiciels de log n'ouvrent jamais le port série du TRX. Ils se connectent à rigctld sur la station (modèle Hamlib « NET rigctl ») ; openRemoteTRX garde la main sur les commandes.
-- La station peut publier fréquence et mode en continu (N1MM « RadioInfo », API radio de Wavelog).
+- Les logiciels de log n'ouvrent jamais le port série du TRX et ne se connectent JAMAIS à rigctld (aucune authentification, émission possible : interdit, décision v2). C'est pourquoi le journal est intégré à la station.
+- La station publie fréquence et mode en continu, en LECTURE SEULE (N1MM « RadioInfo », API radio de Wavelog).
 
 **Aucun logiciel à installer côté PC** : il suffit d'activer la réception dans le logiciel de log. Un agent Windows d'auto-configuration est envisageable plus tard.
 
@@ -291,7 +293,7 @@ La configuration passe par un assistant, pas par un menu exhaustif. Les sections
 - Sources d'annuaire et ordre de priorité, durée du cache.
 - Champs personnalisés.
 - Sauvegardes (fréquence, destinations, test de restauration).
-- Secrets enregistrés dans `station.toml`.
+- Secrets enregistrés dans `journal.key` (0600), jamais dans `station.toml`.
 
 **Sans configuration**, le journal fonctionne quand même : stockage sur la station et bouton « Exporter ADIF ».
 
@@ -357,27 +359,27 @@ Ces maquettes fixent la disposition et la hiérarchie de l'information, pas le s
 
 ### Maquette 1 — Page QSO en phonie
 
-*(Maquette 1 · page QSO en phonie BLU : image du document d'origine, non reçue avec le texte ; à fournir.)*
+![Maquette 1 · page QSO en phonie BLU](journal-trafic/maquette-1-qso-phonie.png)
 
 L'opérateur tape l'indicatif ; tout le reste vient de la station, de l'historique et de l'annuaire.
 
 ### Maquette 2 — Grand clavier
 
-*(Maquette 2 · grand clavier plein écran : image du document d'origine, non reçue avec le texte ; à fournir.)*
+![Maquette 2 · grand clavier plein écran](journal-trafic/maquette-2-grand-clavier.png)
 
-Après « F4AB », un appui sur la première suggestion suffit souvent à terminer la saisie.
+Après « F4AB », un appui sur la première suggestion suffit souvent à terminer la saisie. Les mots phonétiques sous les lettres sont abandonnés (§ 6, décision v2).
 
 ### Maquette 3 — Accordéon Station du correspondant
 
-*(Maquette 3 · accordéon Station du correspondant ouvert : image du document d'origine, non reçue avec le texte ; à fournir.)*
+![Maquette 3 · accordéon Station du correspondant ouvert](journal-trafic/maquette-3-station-correspondant.png)
 
 Au deuxième QSO avec un même correspondant, l'équipement se reprend d'un seul appui.
 
 ### Maquette 4 — Page QSO en FT8
 
-*(Maquette 4 · page QSO en FT8, opérateur RA et CB : image du document d'origine, non reçue avec le texte ; à fournir.)*
+![Maquette 4 · page QSO en FT8, opérateur RA et CB](journal-trafic/maquette-4-qso-ft8.png)
 
-En FT8, l'opérateur n'a rien à saisir : la page sert à vérifier l'enregistrement et les envois.
+En FT8, l'opérateur n'a rien à saisir : la page sert à vérifier l'enregistrement et les envois. Écran prévu pour le projet des modems (décision v2).
 
 ## 14. Découpage en versions
 
@@ -385,7 +387,7 @@ Le module journal de trafic est livré juste après le module cluster DX, dont i
 
 | Version | Contenu |
 | --- | --- |
-| V1 — indispensable | Capture automatique (QSO probables, numérique, journal des émissions, « Marquer QSO ») ; page QSO Android et web ; grand clavier ; panneau Correspondant et champs selon le mode ; recherche HamQTH et QRZ avec cache ; activités RA / CB ; NTP ; profils de station ; opérateur ; sauvegardes ; corrections tracées ; saisie manuelle ; export ADIF et PDF ; envoi ADIF par UDP ; Wavelog ; assistant de configuration |
+| V1 — indispensable | Capture automatique (QSO probables, numérique PRÉVU sans modem, journal des émissions, « Marquer QSO ») ; page QSO Android et web ; grand clavier ; panneau Correspondant et champs selon le mode ; recherche HamQTH et QRZ avec cache ; activités RA / CB ; NTP ; profils de station ; opérateur ; sauvegardes ; corrections tracées ; saisie manuelle ; export ADIF et PDF ; envoi ADIF par UDP ; Wavelog ; assistant de configuration |
 | V2 — très utile | Diffusion N1MM et protocole WSJT-X ; QRZ Logbook, Club Log, eQSL ; statistiques et diplômes (DXCC, DDFM) ; spots manquants en couleur ; gestion des QSL papier ; trafic en split ; recherche et filtres ; verrouillage d'édition simultanée |
 | V3 — plus tard | LoTW ; mode concours et Cabrillo ; journal d'écoute SWL ; propagation enregistrée avec chaque QSO ; enregistrement audio du QSO (option, consentement du correspondant) ; satellites et EME ; agent Windows d'auto-configuration |
 
@@ -403,7 +405,7 @@ Le module journal de trafic est livré juste après le module cluster DX, dont i
 **Critères d'acceptation (V1)**
 
 1. Un QSO en phonie se journalise avec la seule saisie de l'indicatif.
-2. Un QSO FT8 se journalise sans aucune action de l'opérateur.
+2. Un QSO FT8 se journalise sans aucune action de l'opérateur (reporté au projet des modems ; en V1 : une entrée FT8 de test passe par le même chemin que celle d'un décodeur).
 3. La fiche annuaire s'affiche en moins de 2 s avec Internet, en moins de 300 ms depuis le cache (à confirmer).
 4. Un QSO envoyé à Log4OM (ADIF UDP) et à Wavelog apparaît une seule fois dans chacun, même si le PC était éteint au moment du QSO puis rallumé.
 5. Un QSO CB n'apparaît jamais dans le journal RA ni dans un service radioamateur, et inversement.
@@ -450,3 +452,19 @@ Relecture du cahier face à ce qu'est la station aujourd'hui (station 0.354.0). 
 3. Secrets dans un fichier séparé (`journal.key`) plutôt que dans `station.toml` ?
 4. Ordre des lots ci-dessus (application d'abord, page ensuite, comme le scan) ?
 5. Maquettes : fournir les quatre images (non reçues avec le texte).
+
+## 17. Décisions de l'utilisateur (2026-12-04, étape 479)
+
+Réponses au § 16, appliquées dans le texte ci-dessus.
+
+1. **Modes numériques** : réalisés dans un PROJET SUIVANT ; le journal les prévoit dès la V1 (champs, modes, entrée « décodée »), critère 2 reporté.
+2. **rigctld** : jamais partagé ; c'est la raison d'intégrer le journal à la station. Fréquence et mode publiés en lecture seule.
+3. **Secrets** : fichier `journal.key` (0600, écrit par la console), pas dans `station.toml`.
+4. **Ordre** : application d'abord, page web ensuite ; découpage J1 à J7 du § 16.2 accepté.
+5. **QSO probables** : interrupteur marche / arrêt ; seuils par défaut réglés après essais réels et modifiables par l'opérateur.
+6. **TRX** : un seul TRX, un SDR possible ; le badge RA / CB est une indication pour l'opérateur.
+7. **Données personnelles, export PDF, taille de la V1** : propositions du § 16.2 acceptées.
+8. **Grand clavier** : pas de mot phonétique sous les lettres ; trois claviers au choix dans le menu : ABCD, AZERTY, QWERTY.
+9. **Maquettes** : fournies, rangées dans `docs/journal-trafic/` (la maquette 2 montre encore les mots phonétiques, abandonnés).
+
+Prochain lot : J1 (module « journal » de la station). Avant d'écrire le code, J0 fige le contrat : messages du protocole client, schéma SQLite, correspondance ADIF et vecteurs de test.
