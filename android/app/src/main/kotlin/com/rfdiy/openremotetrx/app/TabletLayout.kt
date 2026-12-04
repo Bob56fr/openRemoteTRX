@@ -2,6 +2,8 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.app
 
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -195,7 +197,9 @@ internal fun RigScope.TabletLayout(
                                 label = { Text(s.label) })
                         }
                     }
-                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                    val viewportBottom = remember { androidx.compose.runtime.mutableFloatStateOf(Float.NaN) }
+                    Column(Modifier.weight(1f).fillMaxHeight().onGloballyPositioned { viewportBottom.floatValue = it.boundsInRoot().bottom }) {
+                      CompositionLocalProvider(LocalViewportBottom provides viewportBottom) {
                         if (expanded) TextButton(onClick = { expanded = false }, modifier = Modifier.align(Alignment.End)) { Text("▾ Replier") }
                         Column(
                             Modifier.weight(1f).fillMaxWidth().verticalScroll(sectionScroll).padding(horizontal = 10.dp, vertical = 6.dp),
@@ -218,6 +222,7 @@ internal fun RigScope.TabletLayout(
                                 else -> MemoriesTab(mini = false)
                             }
                         }
+                      }
                     }
                 }
             }

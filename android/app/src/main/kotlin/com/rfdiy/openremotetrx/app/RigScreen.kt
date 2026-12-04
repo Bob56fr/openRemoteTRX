@@ -2,6 +2,8 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.app
 
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import android.content.Context
 import android.content.res.Configuration
 import android.os.SystemClock
@@ -258,8 +260,10 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
     }
     if (tab == Tab.AMIS && !friendsTab(rig)) tab = Tab.MEMOIRES
     if (tab == Tab.LOG && !logTab(rig)) tab = Tab.MEMOIRES
+    val viewportBottom = remember { androidx.compose.runtime.mutableFloatStateOf(Float.NaN) }
     Column(modifier.fillMaxSize()) {
-      Box(Modifier.weight(1f).fillMaxWidth()) {
+      Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { viewportBottom.floatValue = it.boundsInRoot().bottom }) {
+       androidx.compose.runtime.CompositionLocalProvider(LocalViewportBottom provides viewportBottom) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -289,6 +293,7 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
                     }
             }
         }
+       }
         scope.BigPttLayer(pttEnabled, debounce)
       }
 

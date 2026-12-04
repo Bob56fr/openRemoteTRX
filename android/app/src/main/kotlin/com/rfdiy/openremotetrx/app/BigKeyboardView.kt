@@ -33,7 +33,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -65,6 +71,12 @@ internal object BigKeyboardPrefs {
             !(config.keyboard == Configuration.KEYBOARD_QWERTY && config.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO)
 }
 
+/**
+ * Bas de la zone visible de l'onglet (en pixels, repère de la racine), au-dessus du bandeau PTT / STOP / onglets :
+ * le grand clavier y ajuste la hauteur de ses touches pour tenir en entier (essai de l'utilisateur, 2026-12-04).
+ */
+internal val LocalViewportBottom = staticCompositionLocalOf<MutableFloatState> { mutableFloatStateOf(Float.NaN) }
+
 /** Suggestion en gros bouton : indicatif et d'où il vient (cluster sur la fréquence, journal). */
 internal data class KeySuggestion(val call: String, val cluster: Boolean)
 
@@ -92,14 +104,31 @@ internal fun BigKeyboard(
     val cur by rememberUpdatedState(value)
     val change by rememberUpdatedState(onChange)
     val close by rememberUpdatedState(onClose)
-    val swipe = with(LocalDensity.current) { 90.dp.toPx() }
+    val density = LocalDensity.current
+    val swipe = with(density) { 90.dp.toPx() }
+    val bottomPx = LocalViewportBottom.current.floatValue
+    var topPx by remember { mutableFloatStateOf(Float.NaN) }
+    val showSug = !locator && suggestions.isNotEmpty()
+    val showCluster = !locator && clusterLine != null
+    val showSuffix = !locator && activity == Journals.RA
+    // Hauteur des touches : la place entre le haut du clavier et le bas de la zone visible, partagée entre les rangées
+    // (bornée à 30..56 dp) ; sans mesure, la taille d'origine.
+    val keyH = run {
+        val default = if (landscape) 44f else if (rows[0].size <= 5) 56f else 52f
+        if (bottomPx.isNaN() || topPx.isNaN()) return@run default
+        val avail = with(density) { (bottomPx - topPx).toDp().value } - 20f          // marge du panneau
+        val children = 2 + rows.size + listOf(showSug, showCluster, showSuffix).count { it }
+        val fixed = 56f + (if (showSug) 40f else 0f) + (if (showCluster) 18f else 0f) + (if (showSuffix) 40f else 0f) + 16f +
+            6f * (children - 1) + 5f * 0
+        ((avail - fixed - 5f * (rows.size - 1)) / rows.size).coerceIn(30f, default)
+    }.dp
     fun tap(code: String) {
         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         if (code == BigKeyboards.OK) close() else change(BigKeyboards.type(cur, code, activity, locator))
     }
 
     Column(
-        Modifier.fillMaxWidth().pointerInput(Unit) {
+        Modifier.fillMaxWidth().onGloballyPositioned { topPx = it.positionInRoot().y }.pointerInput(Unit) {
             var dx = 0f
             var dy = 0f
             detectDragGestures(
@@ -118,28 +147,28 @@ internal fun BigKeyboard(
     ) {
         // Valeur en très grand, pays pendant la frappe
         Row(
-            Modifier.fillMaxWidth().border(2.dp, Page.ACCENT, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().height(56.dp).border(2.dp, Page.ACCENT, RoundedCornerShape(12.dp)).padding(start = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(value.ifEmpty { if (locator) "AA00aa" else "—" }, fontSize = if (landscape) 30.sp else 40.sp, // i18n-ok
+            Text(value.ifEmpty { if (locator) "AA00aa" else "—" }, fontSize = if (landscape || keyH < 44.dp) 28.sp else 34.sp, // i18n-ok
                  fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, maxLines = 1,
                  color = if (value.isEmpty()) Page.TEXTE_2 else Page.TEXTE, modifier = Modifier.weight(1f))
             if (!locator && country != null) Text(country, color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = onClose) { Text("✕") }
         }
-        if (!locator && suggestions.isNotEmpty()) {
+        if (showSug) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (s in suggestions) {
                     OutlinedButton(
                         onClick = { view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); change(s.call) },
                         border = BorderStroke(if (s.cluster) 2.dp else 1.dp, if (s.cluster) Page.ACCENT else Page.TEXTE_2),
+                        modifier = Modifier.height(40.dp), contentPadding = PaddingValues(horizontal = 12.dp),
                     ) { Text(s.call, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace) }
                 }
             }
         }
-        if (!locator && clusterLine != null) Text(clusterLine, color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
+        if (showCluster && clusterLine != null) Text(clusterLine, color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
 
-        val keyH = if (landscape) 44.dp else if (rows[0].size <= 5) 56.dp else 52.dp
         for (row in rows) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 for (k in row) {
@@ -160,7 +189,7 @@ internal fun BigKeyboard(
                             .clickable(enabled = hint != KeyHint.OFF) { tap(k.code) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(label, fontSize = if (ok) 18.sp else 24.sp, fontWeight = FontWeight.Bold,
+                        Text(label, fontSize = if (ok) 16.sp else if (keyH < 40.dp) 18.sp else 24.sp, fontWeight = FontWeight.Bold,
                              color = when (hint) {
                                  KeyHint.NORMAL -> Page.TEXTE
                                  KeyHint.DIM -> Page.TEXTE_2.copy(alpha = 0.55f)
@@ -170,7 +199,7 @@ internal fun BigKeyboard(
                 }
             }
         }
-        if (!locator && activity == Journals.RA) {
+        if (showSuffix) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (sfx in Journals.QUICK_SUFFIXES) {
                     OutlinedButton(
@@ -178,12 +207,12 @@ internal fun BigKeyboard(
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             if (value.isNotEmpty() && !value.endsWith(sfx)) change((value + sfx).take(20))
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).height(40.dp), contentPadding = PaddingValues(0.dp),
                     ) { Text(sfx, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
                 }
             }
         }
-        Text(Tr.t("journal.kbd_gestures"), color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall,
+        Text(Tr.t("journal.kbd_gestures"), color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall, maxLines = 1,
              modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }
