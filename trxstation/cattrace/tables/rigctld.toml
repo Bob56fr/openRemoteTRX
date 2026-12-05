@@ -11,6 +11,8 @@ op = "read"
 target = "rx"
 fr = "Lecture de la fréquence"
 en = "Read frequency"
+de = "Frequenz lesen"
+es = "Lectura de la frecuencia"
 
 [commands.F]
 name = "set_freq"
@@ -18,6 +20,8 @@ op = "write"
 target = "rx"
 fr = "Changement de fréquence"
 en = "Set frequency"
+de = "Frequenz setzen"
+es = "Cambio de frecuencia"
 
 [commands.m]
 name = "get_mode"
@@ -25,6 +29,8 @@ op = "read"
 target = "rx"
 fr = "Lecture du mode et du filtre"
 en = "Read mode and passband"
+de = "Betriebsart und Filter lesen"
+es = "Lectura del modo y del filtro"
 
 [commands.M]
 name = "set_mode"
@@ -32,6 +38,8 @@ op = "write"
 target = "rx"
 fr = "Changement de mode"
 en = "Set mode"
+de = "Betriebsart setzen"
+es = "Cambio de modo"
 
 [commands.t]
 name = "get_ptt"
@@ -39,6 +47,8 @@ op = "read"
 target = "common"
 fr = "Lecture du PTT"
 en = "Read PTT"
+de = "PTT lesen"
+es = "Lectura del PTT"
 
 [commands.T]
 name = "set_ptt"
@@ -46,6 +56,8 @@ op = "write"
 target = "common"
 fr = "Émission ou ordre de retour en réception (T 0)"
 en = "Transmit, or return-to-receive command (T 0)"
+de = "Senden oder Befehl zum Zurückschalten auf Empfang (T 0)"
+es = "Emisión u orden de vuelta a recepción (T 0)"
 
 [commands.v]
 name = "get_vfo"
@@ -53,6 +65,8 @@ op = "read"
 target = "common"
 fr = "Lecture du VFO actif"
 en = "Read active VFO"
+de = "Aktiven VFO lesen"
+es = "Lectura del VFO activo"
 
 [commands.s]
 name = "get_split_vfo"
@@ -60,6 +74,8 @@ op = "read"
 target = "common"
 fr = "Lecture du split"
 en = "Read split"
+de = "Split lesen"
+es = "Lectura del split"
 
 [commands.i]
 name = "get_split_freq"
@@ -67,6 +83,8 @@ op = "read"
 target = "common"
 fr = "Lecture de la fréquence d'émission en split"
 en = "Read split TX frequency"
+de = "Sendefrequenz im Split lesen"
+es = "Lectura de la frecuencia de emisión en split"
 
 [commands.j]
 name = "get_rit"
@@ -74,6 +92,8 @@ op = "read"
 target = "rx"
 fr = "Lecture du décalage RIT"
 en = "Read RIT offset"
+de = "RIT-Ablage lesen"
+es = "Lectura del desplazamiento RIT"
 
 [commands.J]
 name = "set_rit"
@@ -81,6 +101,8 @@ op = "write"
 target = "rx"
 fr = "Réglage du décalage RIT"
 en = "Set RIT offset"
+de = "RIT-Ablage setzen"
+es = "Ajuste del desplazamiento RIT"
 
 [commands.z]
 name = "get_xit"
@@ -88,6 +110,8 @@ op = "read"
 target = "common"
 fr = "Lecture du décalage XIT"
 en = "Read XIT offset"
+de = "XIT-Ablage lesen"
+es = "Lectura del desplazamiento XIT"
 
 [commands.Z]
 name = "set_xit"
@@ -95,6 +119,8 @@ op = "write"
 target = "common"
 fr = "Réglage du décalage XIT"
 en = "Set XIT offset"
+de = "XIT-Ablage setzen"
+es = "Ajuste del desplazamiento XIT"
 
 [commands.r]
 name = "get_rptr_shift"
@@ -102,6 +128,8 @@ op = "read"
 target = "rx"
 fr = "Lecture du sens du décalage relais"
 en = "Read repeater shift"
+de = "Richtung der Relaisablage lesen"
+es = "Lectura del sentido del desplazamiento de repetidor"
 
 [commands.o]
 name = "get_rptr_offs"
@@ -109,6 +137,8 @@ op = "read"
 target = "rx"
 fr = "Lecture du décalage relais"
 en = "Read repeater offset"
+de = "Relaisablage lesen"
+es = "Lectura del desplazamiento de repetidor"
 
 [commands.l]
 name = "get_level"
@@ -116,6 +146,8 @@ op = "read"
 target = "arg"
 fr = "Lecture d'un niveau"
 en = "Read level"
+de = "Pegel lesen"
+es = "Lectura de un nivel"
 
 [commands.L]
 name = "set_level"
@@ -123,6 +155,8 @@ op = "write"
 target = "arg"
 fr = "Réglage d'un niveau"
 en = "Set level"
+de = "Pegel setzen"
+es = "Ajuste de un nivel"
 
 [commands.u]
 name = "get_func"
@@ -130,6 +164,8 @@ op = "read"
 target = "arg"
 fr = "Lecture d'une fonction"
 en = "Read function"
+de = "Funktion lesen"
+es = "Lectura de una función"
 
 [commands.U]
 name = "set_func"
@@ -137,6 +173,8 @@ op = "write"
 target = "arg"
 fr = "Marche / arrêt d'une fonction"
 en = "Set function"
+de = "Funktion ein / aus"
+es = "Activar / desactivar una función"
 
 [commands.w]
 name = "send_cmd"
@@ -144,6 +182,8 @@ op = "raw"
 target = "cat"
 fr = "Commande CAT brute (texte)"
 en = "Raw CAT command (text)"
+de = "CAT-Rohbefehl (Text)"
+es = "Orden CAT en bruto (texto)"
 
 [commands.W]
 name = "send_cmd_rx"
@@ -151,6 +191,8 @@ op = "raw"
 target = "cat"
 fr = "Commande CAT brute (octets)"
 en = "Raw CAT command (bytes)"
+de = "CAT-Rohbefehl (Bytes)"
+es = "Orden CAT en bruto (bytes)"
 
 [commands.'\get_powerstat']
 name = "get_powerstat"
@@ -158,6 +200,8 @@ op = "read"
 target = "common"
 fr = "Lecture de l'alimentation du poste"
 en = "Read power status"
+de = "Stromversorgung des Funkgeräts lesen"
+es = "Lectura de la alimentación del equipo"
 
 [commands.'\set_powerstat']
 name = "set_powerstat"
@@ -165,6 +209,8 @@ op = "write"
 target = "common"
 fr = "Allumage ou extinction du poste"
 en = "Power on or off"
+de = "Funkgerät ein- oder ausschalten"
+es = "Encendido o apagado del equipo"
 
 [commands.'\get_dcd']
 name = "get_dcd"
@@ -172,6 +218,8 @@ op = "read"
 target = "rx"
 fr = "Lecture du squelch (signal présent)"
 en = "Read squelch status (DCD)"
+de = "Squelch lesen (Signal vorhanden)"
+es = "Lectura del silenciador (señal presente)"
 
 [commands.'\set_cache']
 name = "set_cache"
@@ -179,6 +227,8 @@ op = "meta"
 target = "common"
 fr = "Réglage du cache de rigctld"
 en = "Set rigctld cache"
+de = "Cache von rigctld einstellen"
+es = "Ajuste de la caché de rigctld"
 
 [commands.'\get_cache']
 name = "get_cache"
@@ -186,165 +236,231 @@ op = "meta"
 target = "common"
 fr = "Lecture du cache de rigctld"
 en = "Read rigctld cache"
+de = "Cache von rigctld lesen"
+es = "Lectura de la caché de rigctld"
 
 # Niveaux (l / L) : target par défaut ; fr / en = ce que mesure ou règle le niveau.
 [levels.STRENGTH]
 target = "rx"
 fr = "S-mètre"
 en = "S-meter"
+de = "S-Meter"
+es = "S-metro"
 
 [levels.PREAMP]
 target = "rx"
 fr = "Préamplificateur"
 en = "Preamplifier"
+de = "Vorverstärker"
+es = "Preamplificador"
 
 [levels.ATT]
 target = "rx"
 fr = "Atténuateur"
 en = "Attenuator"
+de = "Abschwächer"
+es = "Atenuador"
 
 [levels.AGC]
 target = "rx"
 fr = "AGC"
 en = "AGC"
+de = "AGC"
+es = "AGC"
 
 [levels.SQL]
 target = "rx"
 fr = "Squelch"
 en = "Squelch"
+de = "Squelch"
+es = "Silenciador"
 
 [levels.AF]
 target = "rx"
 fr = "Volume AF"
 en = "AF gain"
+de = "NF-Lautstärke"
+es = "Volumen de audio"
 
 [levels.RF]
 target = "rx"
 fr = "Gain HF"
 en = "RF gain"
+de = "HF-Verstärkung"
+es = "Ganancia de RF"
 
 [levels.NR]
 target = "rx"
 fr = "Niveau de réduction de bruit"
 en = "Noise reduction level"
+de = "Pegel der Rauschminderung"
+es = "Nivel de reducción de ruido"
 
 [levels.NB]
 target = "rx"
 fr = "Niveau du noise blanker"
 en = "Noise blanker level"
+de = "Pegel des Störaustasters"
+es = "Nivel del supresor de ruido"
 
 [levels.RFPOWER]
 target = "common"
 fr = "Puissance d'émission"
 en = "RF power"
+de = "Sendeleistung"
+es = "Potencia de emisión"
 
 [levels.RFPOWER_METER]
 target = "common"
 fr = "Puissance mesurée"
 en = "Power meter"
+de = "Gemessene Leistung"
+es = "Potencia medida"
 
 [levels.SWR]
 target = "common"
 fr = "TOS"
 en = "SWR"
+de = "SWR"
+es = "ROE"
 
 [levels.ALC]
 target = "common"
 fr = "ALC"
 en = "ALC"
+de = "ALC"
+es = "ALC"
 
 [levels.COMP_METER]
 target = "common"
 fr = "Compression mesurée"
 en = "Compression meter"
+de = "Gemessene Kompression"
+es = "Compresión medida"
 
 [levels.VD_METER]
 target = "common"
 fr = "Tension d'alimentation"
 en = "Supply voltage"
+de = "Versorgungsspannung"
+es = "Tensión de alimentación"
 
 [levels.TEMP_METER]
 target = "common"
 fr = "Température du poste"
 en = "Temperature"
+de = "Temperatur des Funkgeräts"
+es = "Temperatura del equipo"
 
 [levels.SPECTRUM_MODE]
 target = "common"
 fr = "Mode du spectre"
 en = "Spectrum mode"
+de = "Modus des Spektrums"
+es = "Modo del espectro"
 
 [levels.SPECTRUM_SPAN]
 target = "common"
 fr = "Largeur du spectre"
 en = "Spectrum span"
+de = "Breite des Spektrums"
+es = "Anchura del espectro"
 
 [levels.SPECTRUM_EDGE_LOW]
 target = "common"
 fr = "Bord bas du spectre"
 en = "Spectrum low edge"
+de = "Untere Grenze des Spektrums"
+es = "Borde inferior del espectro"
 
 [levels.SPECTRUM_EDGE_HIGH]
 target = "common"
 fr = "Bord haut du spectre"
 en = "Spectrum high edge"
+de = "Obere Grenze des Spektrums"
+es = "Borde superior del espectro"
 
 [levels.SPECTRUM_REF]
 target = "common"
 fr = "Niveau de référence du spectre"
 en = "Spectrum reference level"
+de = "Referenzpegel des Spektrums"
+es = "Nivel de referencia del espectro"
 
 # Fonctions (u / U).
 [funcs.NR]
 target = "rx"
 fr = "Réduction de bruit"
 en = "Noise reduction"
+de = "Rauschminderung"
+es = "Reducción de ruido"
 
 [funcs.NB]
 target = "rx"
 fr = "Noise blanker"
 en = "Noise blanker"
+de = "Störaustaster"
+es = "Supresor de ruido"
 
 [funcs.ANF]
 target = "rx"
 fr = "Notch automatique"
 en = "Auto notch"
+de = "Automatisches Notch"
+es = "Notch automático"
 
 [funcs.MN]
 target = "rx"
 fr = "Notch manuel"
 en = "Manual notch"
+de = "Manuelles Notch"
+es = "Notch manual"
 
 [funcs.AIP]
 target = "rx"
 fr = "IP+"
 en = "IP+"
+de = "IP+"
+es = "IP+"
 
 [funcs.RIT]
 target = "rx"
 fr = "RIT"
 en = "RIT"
+de = "RIT"
+es = "RIT"
 
 [funcs.XIT]
 target = "common"
 fr = "XIT"
 en = "XIT"
+de = "XIT"
+es = "XIT"
 
 [funcs.COMP]
 target = "common"
 fr = "Compresseur"
 en = "Speech compressor"
+de = "Sprachkompressor"
+es = "Compresor de voz"
 
 [funcs.VOX]
 target = "common"
 fr = "VOX"
 en = "VOX"
+de = "VOX"
+es = "VOX"
 
 [funcs.TUNER]
 target = "common"
 fr = "Coupleur d'antenne"
 en = "Antenna tuner"
+de = "Antennenkoppler"
+es = "Acoplador de antena"
 
 [funcs.DUAL_WATCH]
 target = "common"
 fr = "Double veille"
 en = "Dual watch"
+de = "Zweitempfang"
+es = "Doble escucha"

@@ -168,5 +168,8 @@
   "rig_settings.mode": "[rig_settings] mode: \"auto\", \"ask\" or \"never\"",
   "journal.callsign": "[journal] {name}: callsign refused (amateur: letters, digits and \"/\" without spaces; CB: letters, digits, \"/\", \"-\" and spaces, 64 characters at most)",
   "journal.locator": "[journal] locator: Maidenhead locator expected (AA00 or AA00aa)",
-  "journal.lookup": "[journal] lookup: list of directories without duplicates, among \"hamqth\" and \"qrz\""
+  "journal.lookup": "[journal] lookup: list of directories without duplicates, among \"hamqth\" and \"qrz\"",
+  "cattrace.triggers": "[cattrace] triggers: list without duplicates, among {names}",
+  "cattrace.commands": "[cattrace] commands: at most 10 command beginnings (letters, digits, spaces, 32 characters)",
+  "cattrace.ort_codes": "[cattrace] ort_codes: at most 10 codes, in the form ORT-1234"
 }

@@ -246,6 +246,7 @@ def report_meta(sysm: System, now_utc: datetime.datetime | None = None) -> str:
 
 MAX_CRASH_FILES = 10
 HEAT_LINES = 8640            # historique de chauffe joint : 24 h de relevés toutes les 10 s (étape 377)
+MAX_CAT_TRACES = 5           # traces CAT figées jointes (les plus récentes ; traceur CAT, étape 493)
 
 
 def heat_history(sysm: System, state_dir: Path | None) -> str | None:
@@ -258,6 +259,17 @@ def heat_history(sysm: System, state_dir: Path | None) -> str | None:
         return None
     lines = "".join(p for p in parts if p).splitlines()[-HEAT_LINES:]
     return "\n".join(lines) + "\n" if lines else ""
+
+
+def cat_traces(state_dir: Path | None) -> list[Path]:
+    """Traces CAT figées (`<state_dir>/traces/`, trxstation/cattrace), les plus anciennes d'abord."""
+    from .cattrace.tracer import FILE_RE
+    if state_dir is None:
+        return []
+    try:
+        return sorted(p for p in (state_dir / "traces").glob("trace-*.jsonl") if FILE_RE.fullmatch(p.name))
+    except OSError:
+        return []
 
 
 def crash_files(state_dir: Path | None) -> list[Path]:
@@ -317,6 +329,10 @@ def make_report(destination: Path | None = None, *, sysm: System | None = None,
             text = sysm.read_text(crash)
             if text is not None:
                 archive.writestr(f"plantages/{crash.name}", text)
+        for trace in cat_traces(state_dir)[-MAX_CAT_TRACES:]:        # traces CAT figées (traceur CAT, étape 493)
+            text = sysm.read_text(trace)
+            if text is not None:
+                archive.writestr(f"traces-cat/{trace.name}", text)
         history, note = network_history(state_dir, (station_id or "").strip())
         archive.writestr("reseau.txt", network_output(sysm) + "\n" + note + "\n")
         if history is not None:

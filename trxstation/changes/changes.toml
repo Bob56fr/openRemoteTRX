@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-05"
+version = "0.364.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page web, comptes administrateurs : rubrique « Traceur CAT » (échanges de la station avec le poste, rôle de chaque commande, anomalies, traces figées à ouvrir ou télécharger), en lecture seule ; réglages [cattrace] ; les traces sont jointes au rapport de dépannage."
+en = "Web page, administrator accounts: “CAT tracer” section (the station's exchanges with the radio, role of each command, anomalies, frozen traces to open or download), read only; [cattrace] settings; traces are attached to the troubleshooting report."
+de = "Webseite, Administratorkonten: Rubrik „CAT-Aufzeichnung“ (Abfragen der Station an das Funkgerät, Bedeutung jedes Befehls, Auffälligkeiten, festgehaltene Aufzeichnungen zum Öffnen oder Herunterladen), nur lesend; Einstellungen [cattrace]; Aufzeichnungen liegen dem Fehlerbericht bei."
+es = "Página web, cuentas de administrador: sección «Trazador CAT» (intercambios de la estación con el equipo, función de cada orden, anomalías, trazas congeladas para abrir o descargar), solo lectura; ajustes [cattrace]; las trazas se adjuntan al informe de diagnóstico."
+
+[[change]]
+date = "2026-12-05"
 version = "0.363.0"
 type = "nouveaute"
 postes = ["*"]

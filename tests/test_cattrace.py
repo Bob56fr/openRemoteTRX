@@ -340,3 +340,139 @@ def test_tracer_never_sends_anything():
                     for p in (Path(__file__).parents[1] / "trxstation/cattrace").glob("*.py"))
     for forbidden in ("._command(", "open_connection", "socket", "write_ptt", "RigctldClient", "send_raw"):
         assert forbidden not in src, forbidden
+
+
+# ---------------------------------------------------------------------- lot T2 : réglages, déclencheurs, fichiers
+
+def test_configuration_section_and_its_checks():
+    from trxstation import config
+    cfg = config.from_dict({"rig": {"model": 1}})
+    assert cfg.cattrace.enabled is True and cfg.cattrace.triggers == config.CATTRACE_DEFAULT_TRIGGERS
+    assert set(config.CATTRACE_DEFAULT_TRIGGERS) <= set(config.CATTRACE_TRIGGERS)
+    with pytest.raises(config.ConfigError) as exc:
+        config.from_dict({"rig": {"model": 1}, "cattrace": {"triggers": ["rprt", "rprt"], "post_s": 500,
+                                                           "commands": ["T 1\nT 1"], "ort_codes": ["2005"]}})
+    text = " ".join(exc.value.args[0]) if isinstance(exc.value.args[0], list) else str(exc.value)
+    for name in ("triggers", "post_s", "commands", "ort_codes"):
+        assert name in text, name
+    text = config.render_toml(cfg)
+    assert "[cattrace]" in text and "max_file_kb = 2048" in text
+    import tomllib
+    again = config.from_dict(tomllib.loads(text))
+    assert again.cattrace == cfg.cattrace
+
+
+def test_every_trigger_the_tracer_can_raise_is_a_known_setting():
+    from trxstation import config
+    from trxstation.cattrace import tracer as module
+    assert module.TRIGGERS <= set(config.CATTRACE_TRIGGERS)
+
+
+def test_events_freq_change_ptt_change_and_watched_commands(tmp_path):
+    tr, clock = tracer(trace_dir=tmp_path, triggers={"freq_change"}, commands=["L RFPOWER"], cooldown_s=10, post_s=1)
+    rec(tr, clock, "f", ["Frequency: 7074000"])
+    e = rec(tr, clock, "f", ["Frequency: 7075000"])          # bouton du poste
+    assert e["events"] == ["freq_change"] and e["anomalies"] == []
+    assert tr._pending["reason"] == "freq_change"
+    rec(tr, clock, "t", ["PTT: 0"])
+    assert rec(tr, clock, "t", ["PTT: 1"])["events"] == ["ptt_change"]   # émission locale : changement d'état
+    clock.now += 11
+    tr.flush()
+    assert rec(tr, clock, "L RFPOWER 0.250", [])["events"] == ["command"]
+    assert tr._pending["reason"] == "command"
+
+
+def test_safety_cut_and_chosen_ort_codes_freeze_but_normal_releases_do_not(tmp_path):
+    from types import SimpleNamespace
+    tr, clock = tracer(trace_dir=tmp_path, ort_codes={"ORT-2005"})
+    tr.on_event(SimpleNamespace(code="ORT-5031", contexte={"raison": "toggle"}))
+    rec(tr, clock, "t", ["PTT: 0"])
+    assert tr._pending is None                                # relâchement ordinaire
+    tr.on_event(SimpleNamespace(code="ORT-5031", contexte={"raison": "heartbeat_lost"}))
+    rec(tr, clock, "t", ["PTT: 0"])
+    assert tr._pending["reason"] == "safety_cut"
+    tr2, clock2 = tracer(trace_dir=tmp_path, ort_codes={"ORT-2005"})
+    tr2.on_event(SimpleNamespace(code="ORT-2005", contexte={}))
+    rec(tr2, clock2, "f", ["Frequency: 7074000"])
+    assert tr2._pending["reason"] == "ort_2005"
+    tr2.on_event(None)                                        # jamais d'exception vers l'émetteur
+
+
+def test_frozen_file_size_limit_files_list_and_pages(tmp_path):
+    tr, clock = tracer(trace_dir=tmp_path, max_file_kb=64, pre_s=100, post_s=1)
+    for i in range(600):
+        rec(tr, clock, "l STRENGTH", [f"Level Value: {i % 50}", "x" * 150])
+    assert tr.freeze("manual")
+    clock.now += 2
+    tr.flush()
+    files = tr.files()
+    assert len(files) == 1 and files[0]["size"] <= 64 * 1024 + 2048
+    page = tr.read_file(files[0]["name"])
+    head = json.loads(page["lines"][0])
+    assert head["dropped"] > 0 and head["entries"] + head["dropped"] == 600
+    assert page["total"] == head["entries"] + 1 and len(page["lines"]) <= 400
+    second = tr.read_file(files[0]["name"], offset=400)
+    assert second["offset"] == 400 and second["lines"] ==         (tmp_path / files[0]["name"]).read_text(encoding="utf-8").splitlines()[400:800]
+    for bad in ("../station.toml", "trace-1.jsonl", "trace-20261205-143209-rprt.jsonl"):
+        with pytest.raises(ValueError):
+            tr.read_file(bad)
+
+
+def test_view_since_and_roles_in_the_client_language():
+    tr, clock = tracer()
+    rec(tr, clock, "l STRENGTH", ["Level Value: -54"])
+    rec(tr, clock, "w FT;", ["Reply: FT0;"])
+    assert [e["seq"] for e in tr.view(since=1, collapse=False)] == [2]
+    de = tr.view(lang="de", collapse=False)
+    assert de[0]["role"] == "Pegel lesen: S-Meter" and "mono" not in de[0]
+    assert de[1]["cat"]["frames"][0]["role"].startswith("Sendeseite") and "fr" not in de[1]["cat"]["frames"][0]
+    assert tr.view(lang="xx", collapse=False)[0]["role"].startswith("Read level")
+    assert "fr" in tr.entries()[1]["cat"]["frames"][0]       # le tampon garde les quatre langues
+
+
+def test_session_serves_administrators_only_and_never_a_listener():
+    from types import SimpleNamespace
+    from trxstation.gateway.api.protocol import parse_command
+    from trxstation.gateway.api.session import ControlSession
+    tr, clock = tracer()
+    rec(tr, clock, "f", ["Frequency: 7074000"])
+    results = []
+
+    def session(client_id, admin, listener=False):
+        s = SimpleNamespace(cattrace=tr, listener=listener, client_id=client_id, lang="en",
+                            ctrl=SimpleNamespace(config=SimpleNamespace(clients=[SimpleNamespace(id="PC", admin=True),
+                                                                               SimpleNamespace(id="bob", admin=False)])),
+                            _result=lambda cid, ok, **kw: results.append((ok, kw)))
+        s._cattrace_admin = lambda: ControlSession._cattrace_admin(s)
+        return s
+
+    for who, listener, ok in (("PC", False, True), ("bob", False, False), ("PC", True, False)):
+        results.clear()
+        cmd = parse_command(json.dumps({"cmd": "cattrace", "id": 1, "action": "view", "args": {"limit": 5}}))
+        asyncio.run(ControlSession._cattrace(session(who, None, listener), cmd))
+        assert results[0][0] is ok, who
+        if ok:
+            assert results[0][1]["data"]["entries"][0]["role"] == "Read frequency"
+        else:
+            assert results[0][1]["reason"] == "cattrace_unavailable"
+    results.clear()
+    cmd = parse_command(json.dumps({"cmd": "cattrace", "id": 2, "action": "file", "args": {"name": "../x"}}))
+    asyncio.run(ControlSession._cattrace(session("PC", True), cmd))
+    assert results[0] == (False, {"reason": "cattrace_file", "detail": "nom de trace refusé"})
+
+
+def test_troubleshooting_report_contains_the_latest_frozen_traces(tmp_path, monkeypatch):
+    import zipfile
+    from trxstation import crashguard, report
+    traces = tmp_path / "etat" / "traces"
+    traces.mkdir(parents=True)
+    names = [f"trace-202612{d:02d}-101010-rprt.jsonl" for d in range(1, 8)]
+    for n in names:
+        (traces / n).write_text('{"format": "openremotetrx-cattrace"}\n', encoding="utf-8")
+    (traces / "autre.txt").write_text("x", encoding="utf-8")
+    monkeypatch.setattr(crashguard, "crash_dirs", lambda: [])
+    monkeypatch.setattr(report, "_state_dir", lambda sysm, path: tmp_path / "etat")
+    path = report.make_report(tmp_path, config_path=tmp_path / "absent.toml")
+    with zipfile.ZipFile(path) as z:
+        got = sorted(n for n in z.namelist() if n.startswith("traces-cat/"))
+    assert got == [f"traces-cat/{n}" for n in names[-report.MAX_CAT_TRACES:]]

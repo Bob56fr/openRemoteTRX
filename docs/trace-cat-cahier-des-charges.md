@@ -138,7 +138,7 @@ une entrée par ligne), écrit hors de la boucle de la passerelle.
 | Lot | Contenu |
 |---|---|
 | **T1** (étape 492) | capture de la couche A dans la passerelle, tampon, décodage (rigctld, CAT ASCII Yaesu, en-tête CI-V), récepteur, détection des anomalies, traces figées en JSONL ; tables rigctld, Yaesu (FTDX101D, annexe A), CI-V ; tests. Rien d'affiché. |
-| T2 | `[cattrace]` dans station.toml, API réservée à l'administrateur, page du traceur, déclencheurs réglables, rapport de dépannage, tables en 4 langues |
+| **T2** (étape 493) | `[cattrace]` dans station.toml, commande `cattrace` réservée aux administrateurs (docs/protocole.md § 27), rubrique « Traceur CAT » de la page (`cattrace.js`), déclencheurs réglables (`freq_change`, `ptt_change`, commandes surveillées, coupure de sécurité, codes ORT), taille des traces, rapport de dépannage (`traces-cat/`), tables en 4 langues |
 | T3 | façade reconstituée (ancrée / volante), `[trace]` des fiches de poste, curseur de temps |
 | T4 | couche B en mode diagnostic (journal de rigctld), décodeur CI-V complet, basculements de VFO |
 | T5 | export pcapng + décodeur Lua, CAT Kenwood |

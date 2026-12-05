@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 493 (station 0.364.0) : page web avec un compte ADMINISTRATEUR : rubrique « Traceur CAT » visible (absente avec un compte non administrateur et pour un visiteur) ; échanges qui défilent, vues rapides, regroupement, pause, détail d'un échange (rôle traduit, trames CAT du FTDX10 pour « w FT; ») ; « Figer maintenant » puis la trace dans « Traces figées » après 10 s (ouvrir, télécharger) ; menu 6.3 : dossier `traces-cat/` dans le rapport ; une émission sur charge fictive coupée par le TOT doit figer une trace « safety_cut ».
+
 Étape 492 (station 0.363.0) : rien de visible ; après installation, vérifier seulement que la station marche comme avant (relecture, émission sur charge fictive) ; une trace figée n'apparaît dans le dossier d'état (`traces/`) que sur une erreur réelle du poste (ordre refusé, poste muet).
 
 Étape 491 (station 0.362.0) : menu 5.7 choix 7 puis 5 « Modifier » : fiche Log4OM passée du journal CB au journal radioamateur (Entrée garde l'adresse et le port), état activé / désactivé gardé, QSO radioamateur validé arrivé dans Log4OM ; Wavelog ou Cloudlog : Entrée garde l'adresse, la clé et le profil.

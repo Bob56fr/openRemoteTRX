@@ -18,11 +18,11 @@ import math
 import re
 import time
 from collections import deque
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .decode import decode_cat_ascii, decode_civ, decode_command, first_number, reply_values, vfo_receiver
+from .decode import LANGS, decode_cat_ascii, decode_civ, decode_command, first_number, reply_values, vfo_receiver
 
 log = logging.getLogger(__name__)
 
@@ -33,11 +33,19 @@ SLOW_MS = 500.0             # échange plus long : « slow »
 PRE_S, POST_S = 30.0, 10.0  # fenêtre d'une trace figée autour du déclencheur
 COOLDOWN_S = 60.0           # une trace figée au plus par minute
 MAX_FILES = 20              # traces figées gardées sur le disque (les plus anciennes supprimées)
+MAX_FILE_KB = 2048          # taille d'une trace figée : au-delà, les plus anciens échanges de la fenêtre tombent
 PTT_CHECK_S = 2.0           # PTT relu dans ce délai après un « T x » accepté : comparé à la valeur commandée
 VFO_FRESH_S = 10.0          # VFO actif lu il y a moins de 10 s : sert à attribuer une commande sans VFO
 MAX_REPLY_LINES, MAX_REPLY_CHARS = 8, 200
 NOT_SUPPORTED = (-4, -11)   # « non implémenté », « fonction indisponible » : refus normal, pas une anomalie
-TRIGGERS = frozenset({"rprt", "timeout", "link", "freq_jump", "ptt_mismatch", "reply_mismatch"})
+# Déclencheurs par défaut ([cattrace] triggers) ; `command` (début de commande) et les codes ORT s'y ajoutent.
+TRIGGERS = frozenset({"rprt", "timeout", "link", "freq_jump", "ptt_mismatch", "reply_mismatch", "safety_cut"})
+# Coupures ORDINAIRES (ORT-5031) : relâchement par l'opérateur, STOP, CW, mesure de TOS, arrêt, essais ; toute autre
+# coupure est une coupure de SÉCURITÉ (TOT, battements perdus, fréquence changée, poste qui ne passe pas en émission…).
+NORMAL_CUTS = frozenset({"toggle", "stop", "cw_hang", "cw_disarm", "swr_point", "swr_end", "swr_cancel", "shutdown",
+                         "hwtest", "release", "owner_release"})
+FILE_RE = re.compile(r"trace-\d{8}-\d{6}-[a-z0-9_]{1,32}\.jsonl")
+FILE_PAGE_LINES = 400       # lignes d'une trace figée envoyées en une fois
 _REASON_RE = re.compile(r"[^a-z0-9_]+")
 
 ORIGIN: contextvars.ContextVar[str] = contextvars.ContextVar("cattrace_origin", default="commande")
@@ -71,12 +79,19 @@ class CatTracer:
     def __init__(self, *, capacity: int = CAPACITY, receivers: int = 1, trace_dir: Path | None = None,
                  model: int | None = None, version: str = "", slow_ms: float = SLOW_MS, pre_s: float = PRE_S,
                  post_s: float = POST_S, cooldown_s: float = COOLDOWN_S, max_files: int = MAX_FILES,
+                 max_file_kb: int = MAX_FILE_KB, triggers: Iterable[str] = TRIGGERS, commands: Iterable[str] = (),
+                 ort_codes: Iterable[str] = (),
                  clock: Callable[[], float] = time.monotonic, wall: Callable[[], float] = time.time):
         self.receivers = 2 if receivers == 2 else 1
         self.trace_dir = Path(trace_dir) if trace_dir is not None else None
         self.model, self.version = model, version
         self.slow_ms, self.pre_s, self.post_s = slow_ms, pre_s, post_s
-        self.cooldown_s, self.max_files = cooldown_s, max_files
+        self.cooldown_s, self.max_files, self.max_file_bytes = cooldown_s, max_files, max(64, max_file_kb) * 1024
+        self.triggers = frozenset(triggers)
+        self.commands = tuple(c for c in commands if c)
+        self.ort_codes = frozenset(ort_codes)
+        self._requested: str | None = None               # déclencheur venu d'un événement ORT (autre fil possible)
+        self._ptt_read: float | None = None              # dernier PTT relu (changement d'état)
         self.clock, self.wall = clock, wall
         self._entries: deque[dict] = deque(maxlen=max(100, capacity))
         self._seq = 0
@@ -155,10 +170,17 @@ class CatTracer:
         entry["changed"] = self._last_reply.get(key) != signature
         self._last_reply[key] = signature
         self._entries.append(entry)
+        if self.commands and any(line.startswith(c) for c in self.commands):
+            entry.setdefault("events", []).append("command")
         if self._pending is not None and now >= self._pending["until"]:
             self._finish()
-        if TRIGGERS.intersection(entry["anomalies"]):
-            self._trigger(entry)
+        requested, self._requested = self._requested, None
+        if requested:
+            self._start_freeze(requested, entry["seq"])
+        reason = next((c for c in (*entry["anomalies"], *entry.get("events", ()))
+                       if c in self.triggers or c == "command"), None)
+        if reason:
+            self._start_freeze(reason, entry["seq"])
 
     def _decode_raw(self, head: str, arg: str, values: dict[str, str]) -> dict:
         """Commande brute « w » (CAT ASCII) ou « W » (octets CI-V) et sa réponse."""
@@ -202,11 +224,20 @@ class CatTracer:
                     entry["anomalies"].append("freq_jump")
                     entry["state"] = "anomaly"
                     entry["expected"] = old
+                elif old is not None and rx not in self._freq_set and freq != old:
+                    entry.setdefault("events", []).append("freq_change")     # bouton du poste ou autre logiciel
                 self._freq[rx] = freq
                 self._freq_set.discard(rx)
         elif name == "set_ptt" and dec["args"]:
             self._ptt_cmd = (dec["args"][-1] not in ("0",), now)
-        elif name == "get_ptt" and self._ptt_cmd is not None:
+            entry.setdefault("events", []).append("ptt_change")
+        if name == "get_ptt":
+            value = first_number(values, "PTT")
+            if value is not None:
+                if self._ptt_read is not None and (value != 0) != (self._ptt_read != 0):
+                    entry.setdefault("events", []).append("ptt_change")
+                self._ptt_read = value
+        if name == "get_ptt" and self._ptt_cmd is not None:
             value = first_number(values, "PTT")
             wanted, at = self._ptt_cmd
             if value is not None and now - at <= PTT_CHECK_S:
@@ -235,30 +266,64 @@ class CatTracer:
     def entries(self) -> list[dict]:
         return list(self._entries)
 
-    def view(self, *, collapse: bool = True, show: str = "all", limit: int = 500) -> list[dict]:
+    def view(self, *, collapse: bool = True, show: str = "all", limit: int = 500, since: int = 0,
+             lang: str | None = None) -> list[dict]:
         """Vue de la capture. `collapse` : lectures inchangées regroupées (« repeat ») ; `show` : all, anomalies (et
-        changements), errors (erreurs et lenteurs), ptt, main, sub. Le tampon, lui, garde tout."""
+        changements), errors (erreurs et lenteurs), ptt, main, sub ; `since` : seulement après ce numéro. Le tampon,
+        lui, garde tout. Sans `mono` (horloge interne)."""
         out: list[dict] = []
         last_index: dict[str, int] = {}
-        for entry in self._entries:
-            if not _shown(entry, show):
+        for entry in list(self._entries):
+            if entry["seq"] <= since or not _shown(entry, show):
                 continue
             if collapse and entry["state"] == "ok" and not entry["changed"] and entry["cmd"] in last_index:
                 kept = out[last_index[entry["cmd"]]]
                 kept["repeat"] = kept.get("repeat", 1) + 1
                 kept["last_t"] = entry["t"]
                 continue
-            item = dict(entry)
+            item = {k: v for k, v in entry.items() if k != "mono"}
+            if lang is not None:
+                item = _localized(item, lang)
             out.append(item)
             last_index[entry["cmd"]] = len(out) - 1
         return out[-limit:]
 
     def summary(self) -> dict:
-        entries = self._entries
-        return {"entries": len(entries), "capacity": entries.maxlen, "seq": self._seq,
+        entries = list(self._entries)
+        span = entries[-1]["mono"] - entries[0]["mono"] if len(entries) > 1 else 0.0
+        recent = [e for e in entries if entries and e["mono"] >= entries[-1]["mono"] - 10]
+        return {"entries": len(entries), "capacity": self._entries.maxlen, "seq": self._seq,
+                "span_s": round(span, 1), "rate": round(len(recent) / 10, 1) if recent else 0.0,
                 "anomalies": sum(1 for e in entries if e["anomalies"]),
                 "errors": sum(1 for e in entries if e["state"] == "error"),
-                "frozen": [p.name for p in self.frozen], "internal_errors": self.internal_errors}
+                "pending": self._pending is not None, "internal_errors": self.internal_errors,
+                "receivers": self.receivers, "triggers": sorted(self.triggers), "commands": list(self.commands),
+                "ort_codes": sorted(self.ort_codes), "pre_s": self.pre_s, "post_s": self.post_s}
+
+    # ------------------------------------------------------------------ fichiers (lus dans un fil séparé)
+
+    def files(self) -> list[dict]:
+        """Traces figées, la plus récente d'abord : nom, taille, date."""
+        if self.trace_dir is None or not self.trace_dir.is_dir():
+            return []
+        out = []
+        for path in self.trace_dir.glob("trace-*.jsonl"):
+            if FILE_RE.fullmatch(path.name):
+                st = path.stat()
+                out.append({"name": path.name, "size": st.st_size, "mtime": round(st.st_mtime)})
+        return sorted(out, key=lambda f: f["name"], reverse=True)
+
+    def read_file(self, name: str, offset: int = 0, limit: int = FILE_PAGE_LINES) -> dict:
+        """Une page d'une trace figée (lignes JSON brutes). ValueError : nom refusé ou fichier absent."""
+        if not isinstance(name, str) or not FILE_RE.fullmatch(name) or self.trace_dir is None:
+            raise ValueError("nom de trace refusé")
+        path = self.trace_dir / name
+        if not path.is_file():
+            raise ValueError("trace absente")
+        lines = path.read_text(encoding="utf-8").splitlines()
+        offset = max(0, int(offset))
+        limit = max(1, min(int(limit), FILE_PAGE_LINES))
+        return {"name": name, "total": len(lines), "offset": offset, "lines": lines[offset:offset + limit]}
 
     # ------------------------------------------------------------------ traces figées
 
@@ -271,9 +336,21 @@ class CatTracer:
             self.internal_errors += 1
             return False
 
-    def _trigger(self, entry: dict) -> None:
-        reason = next(a for a in entry["anomalies"] if a in TRIGGERS)
-        self._start_freeze(reason, entry["seq"])
+    # ------------------------------------------------------------------ événements ORT (déclencheurs)
+
+    def on_event(self, event) -> None:
+        """Abonné aux événements ORT (errors.emit.add_sink), appelé dans le fil de l'émetteur : note seulement la
+        demande, traitée au prochain échange. Coupure de sécurité (ORT-5031 hors coupures ordinaires) ou code choisi."""
+        try:
+            code = getattr(event, "code", "")
+            if code == "ORT-5031" and "safety_cut" in self.triggers:
+                reason = str((getattr(event, "contexte", None) or {}).get("raison", ""))
+                if reason not in NORMAL_CUTS:
+                    self._requested = "safety_cut"
+            if code in self.ort_codes:
+                self._requested = code.lower()
+        except Exception:
+            self.internal_errors += 1
 
     def _start_freeze(self, reason: str, seq: int) -> bool:
         now = self.clock()
@@ -311,8 +388,14 @@ class CatTracer:
                   "trigger_seq": pending["seq"], "created": datetime.fromtimestamp(pending["at"], timezone.utc)
                   .isoformat(timespec="seconds"), "station": self.version, "model": self.model,
                   "receivers": self.receivers, "pre_s": self.pre_s, "post_s": self.post_s, "entries": len(rows)}
-        lines = [json.dumps(header, ensure_ascii=False)]
-        lines += [json.dumps({k: v for k, v in e.items() if k != "mono"}, ensure_ascii=False) for e in rows]
+        body = [json.dumps({k: v for k, v in e.items() if k != "mono"}, ensure_ascii=False) for e in rows]
+        size = sum(len(x.encode("utf-8")) + 1 for x in body)
+        cut = 0
+        while cut < len(body) and size > self.max_file_bytes:     # trop gros : les plus anciens échanges tombent
+            size -= len(body[cut].encode("utf-8")) + 1
+            cut += 1
+        header["entries"], header["dropped"] = len(body) - cut, cut
+        lines = [json.dumps(header, ensure_ascii=False)] + body[cut:]
         self.frozen.append(path)
         try:
             loop = asyncio.get_running_loop()
@@ -342,6 +425,20 @@ def _write_lines(path: Path, lines: list[str]) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     tmp.replace(path)
+
+
+def _localized(item: dict, lang: str) -> dict:
+    """Rôle de la commande et des trames CAT dans la langue du client (`role`), sans les autres langues."""
+    lang = lang if lang in LANGS else "en"
+    dec = decode_command(item["cmd"])
+    item["role"] = dec.get(lang) or dec.get("en") or ""
+    cat = item.get("cat")
+    if cat:
+        def frames(seq: list[dict]) -> list[dict]:
+            return [{**{k: v for k, v in f.items() if k not in LANGS}, "role": f.get(lang) or f.get("en") or ""}
+                    for f in seq]
+        item["cat"] = {**cat, "frames": frames(cat.get("frames", [])), "reply": frames(cat.get("reply", []))}
+    return item
 
 
 def _shown(entry: dict, show: str) -> bool:

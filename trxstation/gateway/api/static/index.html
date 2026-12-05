@@ -880,6 +880,27 @@
       </div>
     </details>
 
+    <details id="sec-cattrace" class="listener-hide" hidden>
+      <summary><span data-t="cattrace.title">Traceur CAT</span> <span id="ct-badge" class="note"></span></summary>
+      <div class="body">
+        <p class="note" data-t="cattrace.intro">Échanges de la station avec le poste (par rigctld), réservés aux administrateurs. Lecture seule : rien n'est envoyé au poste. Sur une erreur, la station fige une trace (fenêtre avant et après) gardée dans son dossier d'état.</p>
+        <div id="ct-views" class="row ct-views"></div>
+        <div class="row ct-tools">
+          <label class="check"><input id="ct-collapse" type="checkbox" checked> <span data-t="cattrace.collapse">Regrouper les lectures inchangées</span></label>
+          <button id="ct-pause" class="chip" data-t="cattrace.pause">Pause de l'affichage</button>
+          <button id="ct-freeze" class="chip" data-t="cattrace.freeze">Figer maintenant</button>
+          <button id="ct-export" class="chip" data-t="cattrace.export">Exporter la vue (JSONL)</button>
+          <button id="ct-live" class="chip" hidden data-t="cattrace.back_live">Revenir au direct</button>
+        </div>
+        <p id="ct-status" class="note"></p>
+        <div id="ct-list" class="ct-list"></div>
+        <div id="ct-detail" class="ct-detail" hidden></div>
+        <h4 data-t="cattrace.files_title">Traces figées</h4>
+        <div class="row"><button id="ct-files-refresh" class="chip" data-t="cattrace.files_refresh">Actualiser la liste</button></div>
+        <div id="ct-files"></div>
+      </div>
+    </details>
+
     <details id="sec-bug" class="listener-hide">
       <summary data-t="problemreportdialog.title">Signaler un problème</summary>
       <div class="body">
@@ -1087,6 +1108,7 @@
 <script src="layout.js"></script>
 <script src="friends.js"></script>
 <script src="journal.js"></script>
+<script src="cattrace.js"></script>
 <script src="monitoring.js"></script>
 <script src="diffusion.js"></script>
 <script src="sdr.js"></script>

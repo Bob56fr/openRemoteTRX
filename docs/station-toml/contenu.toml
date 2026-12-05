@@ -135,6 +135,13 @@ ou = "Menu 8.1, et ajouter « journal » à <code>[modules] run</code>."
 relu = "redemarrage"
 depuis = "0.356.0"
 
+[sections.cattrace]
+titre = "Traceur CAT [cattrace]"
+intro = "<p>Le traceur CAT garde EN MÉMOIRE les derniers échanges de la station avec le poste (par rigctld) : nom et rôle de chaque commande, réponse, durée, récepteur MAIN ou SUB, anomalies (ordre refusé, poste muet, fréquence incohérente, PTT relu différent…). Sur un déclencheur, il fige une copie de la fenêtre autour de l'événement dans le dossier d'état (sous-dossier <code>traces</code>), jointe au rapport de dépannage. Lecture seule : il n'envoie jamais rien au poste. Rubrique « Traceur CAT » de la page : comptes administrateurs seulement.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.364.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console sur le réseau [remote_console]"
 intro = "<p>openRemoteTRX Console dans le navigateur, depuis n'importe quel PC, tablette ou téléphone du réseau local ou du VPN, sans SSH : <code>https://&lt;station&gt;:8444/</code>. On s'y connecte avec un compte <strong>opérateur marqué administrateur</strong> (<code>admin = true</code> dans <code>[[clients]]</code>) ; la session se ferme après 30 minutes sans action. La console tourne sous un compte Linux ordinaire, jamais root : le mot de passe sudo reste demandé dans le terminal, une fois par session. Jamais joignable depuis Internet (adresses publiques refusées).</p>"
@@ -914,6 +921,74 @@ role = "Durée pendant laquelle une fiche d'annuaire reste sur la station avant 
 niveau = "expert"
 bornes = "1 à 365 jours."
 depuis = "0.358.0"
+
+# ---------------------------------------------------------------- cattrace
+
+[reglages."cattrace.enabled"]
+role = "true : la station garde ses derniers échanges avec le poste et fige une trace sur une erreur. false : aucune capture, rubrique absente de la page."
+niveau = "courant"
+securite = "Lecture seule : le traceur ne peut ni émettre ni changer un réglage du poste."
+depuis = "0.364.0"
+
+[reglages."cattrace.buffer_entries"]
+role = "Nombre d'échanges gardés en mémoire ; les plus anciens tombent. 20 000 = environ 8 minutes à 40 échanges par seconde."
+niveau = "expert"
+bornes = "1 000 à 200 000."
+depuis = "0.364.0"
+
+[reglages."cattrace.slow_ms"]
+role = "Un échange plus long est marqué « lent » (déclencheur <code>slow</code>)."
+niveau = "expert"
+bornes = "50 à 10 000 ms."
+depuis = "0.364.0"
+
+[reglages."cattrace.pre_s"]
+role = "Trace figée : secondes gardées AVANT le déclencheur."
+niveau = "expert"
+bornes = "0 à 300 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.post_s"]
+role = "Trace figée : secondes gardées APRÈS le déclencheur ; le fichier est écrit à la fin de cette fenêtre."
+niveau = "expert"
+bornes = "0 à 120 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.cooldown_s"]
+role = "Une trace figée au plus par période : une rafale d'erreurs ne donne qu'un fichier."
+niveau = "expert"
+bornes = "10 à 3 600 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.max_files"]
+role = "Traces figées gardées dans le dossier d'état ; les plus anciennes sont supprimées."
+niveau = "expert"
+bornes = "1 à 200."
+depuis = "0.364.0"
+
+[reglages."cattrace.max_file_kb"]
+role = "Taille d'une trace figée ; au-delà, les plus anciens échanges de la fenêtre tombent (compté dans l'en-tête du fichier)."
+niveau = "expert"
+bornes = "64 à 16 384 Ko."
+depuis = "0.364.0"
+
+[reglages."cattrace.triggers"]
+role = "Événements qui figent une trace : <code>rprt</code> (ordre refusé), <code>timeout</code> (poste muet), <code>link</code> (rigctld perdu), <code>protocol</code> (réponse illisible), <code>slow</code>, <code>freq_jump</code> (fréquence ×10ⁿ sans commande), <code>freq_change</code> (fréquence changée sur le poste), <code>ptt_mismatch</code> (PTT relu différent de l'ordre), <code>ptt_change</code> (tout changement d'état du PTT), <code>reply_mismatch</code> (réponse CAT à une autre question), <code>unknown_cmd</code>, <code>safety_cut</code> (coupure de sécurité : TOT, battements perdus…)."
+niveau = "expert"
+bornes = "Liste sans doublon parmi : rprt, timeout, link, protocol, slow, freq_jump, freq_change, ptt_mismatch, ptt_change, reply_mismatch, unknown_cmd, safety_cut."
+depuis = "0.364.0"
+
+[reglages."cattrace.commands"]
+role = "Commandes rigctld surveillées : un échange qui commence par l'un de ces textes fige une trace (ex. <code>\"L RFPOWER\"</code>, <code>\"w FT;\"</code>)."
+niveau = "expert"
+bornes = "10 au plus, 32 caractères chacun (lettres, chiffres, espaces, « ; », « . », « - »)."
+depuis = "0.364.0"
+
+[reglages."cattrace.ort_codes"]
+role = "Codes d'erreur de la station qui figent une trace quand ils sont émis (ex. <code>\"ORT-2005\"</code>, liaison rigctld perdue)."
+niveau = "expert"
+bornes = "10 au plus, de la forme ORT-1234."
+depuis = "0.364.0"
 
 # ---------------------------------------------------------------- diffusion
 

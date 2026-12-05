@@ -1,0 +1,298 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+/* Traceur CAT dans la page (lot T2 ; cahier docs/trace-cat-cahier-des-charges.md, protocole docs/protocole.md § 27) :
+   ADMINISTRATEURS seulement, LECTURE SEULE (rien n'est jamais envoyé au poste). La station capture ; la page relit la
+   capture une fois par seconde (200 échanges au plus par lecture), la filtre et regroupe les lectures inchangées
+   elle-même. Calculs purs testés sous Node (tests/js/cattrace_test.js) ; mount() construit l'affichage. */
+(function (root) {
+  "use strict";   // i18n-ok
+
+  const I18N = root.TrxI18n || (typeof require === "function" ? require("./i18n.js") : null);
+
+  const SHOWS = ["all", "anomalies", "errors", "ptt", "main", "sub"];
+  const STATES = ["ok", "slow", "error", "refused", "anomaly", "unknown"];
+  const ORIGINS = ["relecture", "ptt", "commande"];
+  const CODES = ["rprt", "timeout", "link", "protocol", "slow", "freq_jump", "ptt_mismatch", "reply_mismatch",
+                 "unknown_cmd", "freq_change", "ptt_change", "command"];
+  const RX = { main: "MAIN", sub: "SUB", both: "MAIN+SUB", common: "—", "?": "?" };   // i18n-ok (noms des récepteurs)
+  const MAX_LOCAL = 2000;          // échanges gardés par la page (les plus anciens tombent)
+  const PAGE = 200;                // échanges demandés par lecture (limite de la station)
+  const POLL_MS = 1000;
+  const FILE_PAGES = 20;           // trace figée : 20 pages de 400 lignes au plus
+
+  // ------------------------------------------------------------------ calculs purs
+
+  function shown(e, show) {
+    if (show === "anomalies") return e.state !== "ok" || !!e.changed;
+    if (show === "errors") return e.state === "error" || e.state === "slow";
+    if (show === "ptt") return e.name === "get_ptt" || e.name === "set_ptt" || e.origin === "ptt";
+    if (show === "main" || show === "sub") return e.rx === show;
+    return true;
+  }
+
+  /* Lectures inchangées regroupées sur la première (`repeat`, `last_t`), comme la station (tracer.view). */
+  function collapse(entries) {
+    const out = [];
+    const last = new Map();
+    for (const e of entries) {
+      if (e.state === "ok" && !e.changed && last.has(e.cmd)) {
+        const kept = out[last.get(e.cmd)];
+        kept.repeat = (kept.repeat || 1) + 1;
+        kept.last_t = e.t;
+        continue;
+      }
+      out.push(Object.assign({}, e));
+      last.set(e.cmd, out.length - 1);
+    }
+    return out;
+  }
+
+  function view(entries, show, grouped) {
+    const list = entries.filter((e) => shown(e, show));
+    return grouped ? collapse(list) : list;
+  }
+
+  /* Ajoute les échanges reçus (numéros croissants) ; `missed` = échanges sautés faute de les avoir lus à temps. */
+  function merge(list, incoming, lastSeq) {
+    let missed = 0;
+    const fresh = (incoming || []).filter((e) => e && typeof e.seq === "number" && e.seq > lastSeq);
+    if (fresh.length && lastSeq > 0 && fresh[0].seq > lastSeq + 1) missed = fresh[0].seq - lastSeq - 1;
+    const all = list.concat(fresh);
+    const kept = all.length > MAX_LOCAL ? all.slice(all.length - MAX_LOCAL) : all;
+    return { list: kept, missed: missed, lastSeq: fresh.length ? fresh[fresh.length - 1].seq : lastSeq };
+  }
+
+  /* Réponse utile en une ligne : valeurs, sans l'écho de la commande ni « RPRT 0 ». */
+  function replySummary(e) {
+    if (e.error) return anomalyText(e.error);
+    const lines = (e.reply || []).filter((l) => l && !/^RPRT /.test(l) && !/^[a-z]+_[a-z_]+:/.test(l));   // écho : « get_freq: », « send_cmd: FT; »
+    const text = lines.map((l) => (l.indexOf(": ") > 0 ? l.slice(l.indexOf(": ") + 2) : l)).join(" · ");
+    if (typeof e.rprt === "number" && e.rprt !== 0) return (text ? text + " · " : "") + "RPRT " + e.rprt;   // i18n-ok
+    return text;
+  }
+
+  function rxText(rx) { return RX[rx] || rx || ""; }
+
+  function pad(n, w) { return String(n).padStart(w, "0"); }
+
+  function timeText(t) {
+    if (typeof t !== "number") return "";
+    const d = new Date(t * 1000);
+    return pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2) + ":" + pad(d.getSeconds(), 2) + "." + pad(d.getMilliseconds(), 3);
+  }
+
+  function stateText(state) { return STATES.includes(state) ? I18N.t("cattrace.state_" + state) : String(state || ""); }
+
+  function originText(origin) { return ORIGINS.includes(origin) ? I18N.t("cattrace.origin_" + origin) : String(origin || ""); }
+
+  function anomalyText(code) { return CODES.includes(code) ? I18N.t("cattrace.anom_" + code) : String(code || ""); }
+
+  function msText(ms) { return typeof ms === "number" ? (ms >= 1000 ? (ms / 1000).toFixed(2) + " s" : Math.round(ms) + " ms") : ""; }   // i18n-ok (unités)
+
+  /* Détail d'un échange : groupes { title, rows: [[libellé, valeur, état]] } (l'état colore la valeur). */
+  function detail(e) {
+    const groups = [];
+    const L = (key) => I18N.t("cattrace.d_" + key);
+    groups.push({ title: L("exchange"), rows: [
+      [L("seq"), String(e.seq), ""], [L("time"), timeText(e.t), ""], [L("duration"), msText(e.ms), e.state === "slow" ? "warn" : ""],
+      [L("origin"), originText(e.origin), ""], [L("layer"), I18N.t("cattrace.layer_" + (e.layer === "B" ? "b" : "a")), ""]] });
+    const cmdRows = [[L("command"), e.cmd, ""], [L("function"), (e.name || "") + (e.op ? " (" + e.op + ")" : ""), ""],
+                     [L("role"), e.role || "", ""], [L("receiver"), rxText(e.rx), e.rx === "?" ? "warn" : ""]];
+    if (e.arg && !e.cat) cmdRows.push([L("arg"), e.arg, ""]);
+    if (e.vfo) cmdRows.push([L("vfo"), e.vfo, ""]);
+    groups.push({ title: L("command_title"), rows: cmdRows });
+    const replyRows = (e.reply || []).map((l) => ["", l, /^RPRT -/.test(l) ? "bad" : ""]);
+    if (e.error) replyRows.push([L("error"), anomalyText(e.error), "bad"]);
+    if (typeof e.rprt === "number") replyRows.push([L("rprt"), String(e.rprt), e.rprt < 0 ? "bad" : ""]);
+    if (e.expected !== undefined) replyRows.push([L("expected"), String(e.expected), "warn"]);
+    if (e.repeat) replyRows.push([L("repeat"), I18N.t("cattrace.repeat", { n: e.repeat }), ""]);
+    groups.push({ title: L("reply_title"), rows: replyRows });
+    if (e.cat) {
+      const frame = (f, dir) => [dir + " " + (f.code || f.cmd || "") + (f.sub ? " " + f.sub : ""),
+                                 (f.name || "") + (f.role ? " — " + f.role : "") + " · " + rxText(f.rx)
+                                 + (f.params ? " · " + f.params : "") + (f.data ? " · " + f.data : ""),
+                                 f.known === false ? "unknown" : ""];
+      groups.push({ title: L("cat_title"), rows: (e.cat.frames || []).map((f) => frame(f, "→"))   // i18n-ok (flèches)
+                                                  .concat((e.cat.reply || []).map((f) => frame(f, "←"))) });   // i18n-ok
+    }
+    const codes = (e.anomalies || []).concat(e.events || []);
+    if (codes.length) groups.push({ title: L("anomalies_title"), rows: codes.map((c) => ["", anomalyText(c), (e.anomalies || []).includes(c) ? "bad" : ""]) });
+    return groups;
+  }
+
+  /* Trace figée (lignes JSON) : première ligne = en-tête ; lignes illisibles ignorées. */
+  function parseTrace(lines) {
+    const out = { header: null, entries: [] };
+    for (const line of lines || []) {
+      let obj;
+      try { obj = JSON.parse(line); } catch (err) { continue; }
+      if (!out.header && obj && obj.format) out.header = obj;
+      else if (obj && typeof obj.seq === "number") out.entries.push(obj);
+    }
+    return out;
+  }
+
+  function toJsonl(entries) { return entries.map((e) => JSON.stringify(e)).join("\n") + "\n"; }
+
+  function summaryText(s) {
+    if (!s) return "";
+    return I18N.t("cattrace.summary", { entries: s.entries, capacity: s.capacity, rate: s.rate, anomalies: s.anomalies,
+                                         errors: s.errors });
+  }
+
+  // ------------------------------------------------------------------ affichage
+
+  function mount(doc, client) {
+    const $ = (id) => doc.getElementById(id);
+    const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+    let list = [], lastSeq = 0, missed = 0, show = "all", paused = false, selected = null, timer = null, busy = false;
+    let summary = null, frozen = null;       // frozen = trace figée ouverte (sinon : le direct)
+
+    function offered() { return !!client.cattraceOffered && !!client.connected; }
+
+    function shownEntries() { return view(frozen ? frozen.entries : list, show, $("ct-collapse").checked); }
+
+    function renderViews() {
+      const box = $("ct-views");
+      box.textContent = "";
+      for (const s of SHOWS) {
+        const b = el("button", "chip" + (s === show ? " on" : ""), I18N.t("cattrace.view_" + s));
+        b.setAttribute("aria-pressed", s === show ? "true" : "false");
+        b.addEventListener("click", () => { show = s; renderViews(); renderList(); });
+        box.appendChild(b);
+      }
+    }
+
+    function row(e) {
+      const b = el("button", "ct-row ct-" + (e.state || "ok") + (selected && selected.seq === e.seq ? " sel" : ""));   // i18n-ok (classes CSS)
+      const cells = [String(e.seq), timeText(e.t), e.layer || "A", rxText(e.rx), originText(e.origin), e.cmd,
+                     (e.role || "") + (e.repeat ? " ×" + e.repeat : ""), replySummary(e), msText(e.ms), stateText(e.state)];   // i18n-ok
+      cells.forEach((c, i) => b.appendChild(el("span", "ct-c" + i, c)));
+      b.addEventListener("click", () => { selected = e; renderList(); renderDetail(); });
+      return b;
+    }
+
+    function renderList() {
+      const box = $("ct-list");
+      const rows = shownEntries();
+      box.textContent = "";
+      const head = el("div", "ct-row ct-head");   // i18n-ok (classes CSS)
+      ["seq", "time", "layer", "rx", "origin", "command", "role", "reply", "duration", "state"]
+        .forEach((k, i) => head.appendChild(el("span", "ct-c" + i, I18N.t("cattrace.col_" + k))));
+      box.appendChild(head);
+      if (!rows.length) box.appendChild(el("p", "note", I18N.t("cattrace.empty")));
+      for (const e of rows.slice(-500)) box.appendChild(row(e));
+      if (!paused && !frozen) box.scrollTop = box.scrollHeight;
+      $("ct-status").textContent = frozen
+        ? I18N.t("cattrace.frozen_open", { name: frozen.name, n: frozen.entries.length })
+        : summaryText(summary) + (missed ? " · " + I18N.t("cattrace.missed", { n: missed }) : "");
+      $("ct-badge").textContent = summary && summary.anomalies ? "⚠ " + summary.anomalies : "";   // i18n-ok
+      $("ct-live").hidden = !frozen;
+      $("ct-pause").textContent = I18N.t(paused ? "cattrace.resume" : "cattrace.pause");
+    }
+
+    function renderDetail() {
+      const box = $("ct-detail");
+      box.textContent = "";
+      box.hidden = !selected;
+      if (!selected) return;
+      for (const g of detail(selected)) {
+        box.appendChild(el("h4", "", g.title));
+        const dl = el("dl", "ct-dl");
+        for (const [k, v, cls] of g.rows) { dl.appendChild(el("dt", "", k)); dl.appendChild(el("dd", cls ? "ct-" + cls : "", v)); }
+        box.appendChild(dl);
+      }
+    }
+
+    async function poll() {
+      if (busy || paused || frozen || !offered() || !$("sec-cattrace").open) return;
+      busy = true;
+      try {
+        const res = await client.cattrace("view", { show: "all", collapse: false, limit: PAGE, since: lastSeq });
+        if (res && res.ok && res.data) {
+          if (res.data.summary && lastSeq > res.data.summary.seq) { list = []; lastSeq = 0; }   // passerelle redémarrée
+          const m = merge(list, res.data.entries, lastSeq);
+          list = m.list; lastSeq = m.lastSeq; missed += m.missed; summary = res.data.summary || summary;
+          renderList();
+        }
+      } catch (err) { /* connexion perdue : la prochaine lecture réessaie */ } finally { busy = false; }
+    }
+
+    async function refreshFiles() {
+      if (!offered()) return;
+      const box = $("ct-files");
+      const res = await client.cattrace("files").catch(() => null);
+      box.textContent = "";
+      const files = res && res.ok && res.data ? res.data.files || [] : [];
+      if (!files.length) box.appendChild(el("p", "note", I18N.t("cattrace.files_none")));
+      for (const f of files) {
+        const line = el("div", "row");
+        line.appendChild(el("span", "ct-file", f.name + " · " + Math.ceil(f.size / 1024) + " ko"));   // i18n-ok (unité)
+        const open = el("button", "chip", I18N.t("cattrace.open"));
+        open.addEventListener("click", () => openFile(f.name, false));
+        const save = el("button", "chip", I18N.t("cattrace.download"));
+        save.addEventListener("click", () => openFile(f.name, true));
+        line.appendChild(open); line.appendChild(save);
+        box.appendChild(line);
+      }
+    }
+
+    async function readFile(name) {
+      const lines = [];
+      for (let page = 0; page < FILE_PAGES; page++) {
+        const res = await client.cattrace("file", { name: name, offset: lines.length });
+        if (!res || !res.ok || !res.data) throw new Error((res && res.detail) || I18N.t("cattrace.file_error"));
+        lines.push(...res.data.lines);
+        if (!res.data.lines.length || lines.length >= res.data.total) break;
+      }
+      return lines;
+    }
+
+    function download(name, text) {
+      const link = el("a", "");
+      link.href = URL.createObjectURL(new Blob([text], { type: "application/x-ndjson" }));   // i18n-ok
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    }
+
+    async function openFile(name, save) {
+      try {
+        const lines = await readFile(name);
+        if (save) { download(name, lines.join("\n") + "\n"); return; }
+        const t = parseTrace(lines);
+        frozen = { name: name, header: t.header, entries: t.entries };
+        selected = null;
+        renderList(); renderDetail();
+      } catch (err) { client.ui.log(I18N.t("cattrace.file_error"), "warn"); }
+    }
+
+    function reset() {
+      list = []; lastSeq = 0; missed = 0; summary = null; selected = null; frozen = null;
+      $("sec-cattrace").hidden = !offered();
+      if (!offered()) return;
+      renderViews(); renderList(); renderDetail();
+    }
+
+    $("ct-collapse").addEventListener("change", renderList);
+    $("ct-pause").addEventListener("click", () => { paused = !paused; renderList(); });
+    $("ct-live").addEventListener("click", () => { frozen = null; selected = null; renderList(); renderDetail(); });
+    $("ct-export").addEventListener("click", () => download((frozen ? "vue-" + frozen.name : "trace-direct.jsonl"), toJsonl(shownEntries())));   // i18n-ok (noms de fichier)
+    $("ct-files-refresh").addEventListener("click", refreshFiles);
+    $("ct-freeze").addEventListener("click", async () => {
+      const res = await client.cattrace("freeze").catch(() => null);
+      const started = !!(res && res.ok && res.data && res.data.started);
+      client.ui.log(I18N.t(started ? "cattrace.freeze_started" : "cattrace.freeze_refused"), started ? "" : "warn");
+      if (started) setTimeout(refreshFiles, ((summary && summary.post_s) || 10) * 1000 + 1500);
+    });
+    $("sec-cattrace").addEventListener("toggle", () => { if ($("sec-cattrace").open) { poll(); refreshFiles(); } });
+    timer = setInterval(poll, POLL_MS);
+
+    return { update(kind) { if (kind === "reset") reset(); }, stop() { clearInterval(timer); } };
+  }
+
+  const api = { SHOWS, STATES, CODES, MAX_LOCAL, shown, collapse, view, merge, replySummary, rxText, timeText, stateText,
+                originText, anomalyText, msText, detail, parseTrace, toJsonl, summaryText, mount };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.TrxCattrace = api;
+})(typeof window !== "undefined" ? window : globalThis);

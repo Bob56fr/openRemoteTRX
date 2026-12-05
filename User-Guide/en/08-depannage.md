@@ -60,3 +60,11 @@
    stops sharing (your console goes on); quitting the console stops everything; 2 hours at most. Also from the command
    line: `trx-console --partage` (you) and `trx-console --voir CODE` (them). Their window must be at least as large as
    yours (their window title tells them).
+6. **See what the station tells the radio** (CAT tracer, web page, **administrator** accounts only, `[cattrace]`
+   setting, on by default): “CAT tracer” section. Each exchange with the radio (through rigctld) appears with the
+   name and role of the command, the reply, the time taken, the receiver (MAIN or SUB) and its state; the
+   “Anomalies and changes” and “Errors and slow replies” views keep the essentials, and unchanged reads are grouped.
+   The tracer only reads: it never sends anything to the radio. On an error (command refused, silent radio,
+   inconsistent frequency, safety cut), the station **freezes a trace** (30 s before, 10 s after): it appears in
+   “Frozen traces” (open, download) and the troubleshooting report (point 1) attaches the 5 most recent ones.
+   “Freeze now” freezes one on request.

@@ -1580,6 +1580,8 @@
         this._netStart(msg);
         this._friendsStart(msg);
         this._journalStart(msg);
+        this.cattraceOffered = !!(Array.isArray(msg.features) && msg.features.includes("cattrace") && msg.role !== "listener");
+        if (this.ui.cattrace) this.ui.cattrace("reset");                 // traceur CAT : administrateurs (lot T2)
         this._monitoringStart(msg);
         this.diffusionOffered = !!(Array.isArray(msg.features) && msg.features.includes("diffusion")
                                    && msg.role !== "listener");
@@ -2735,6 +2737,12 @@
       /* Journal de trafic (fonction « journal », docs/protocole.md § 26, lot J5) : relayé au module « journal », qui
          n'agit jamais sur le poste ; réponse { ok, action, data } ou { ok: false, reason, detail }. */
       return this.send("journal", { action: action, args: args || {} });
+    }
+
+    async cattrace(action, args) {
+      /* Traceur CAT (fonction « cattrace », docs/protocole.md § 27) : ADMINISTRATEURS, lecture seule ; réponse
+         { ok, action, data } ou { ok: false, reason, detail }. */
+      return this.send("cattrace", { action: action, args: args || {} });
     }
 
     _journalStart(hello) {

@@ -2020,6 +2020,7 @@
       breizhEvent(entry, alarm) { bzhLogRender(); if (alarm) playSequence([[660, 120], [0, 60], [440, 200]]); },   // repli pendant MON émission
       friends(view) { frRender(view); },                                       // présence de groupe : vue relue
       journal(event, data) { jrEvent(event, data); },                         // journal de trafic : info, brouillons, annuaire
+      cattrace(kind) { if (ctx) ctx.update(kind); },                           // traceur CAT (cattrace.js) : administrateurs
       monitoring(view) { moRender(view); },                                    // monitoring inter-stations : vue relue
       sdrState(st) { sdrRender(st); },                                         // module SDR : état (opérateurs)
       sdrLine(data) { sdrDraw(data); },
@@ -2188,6 +2189,7 @@
     };
 
     const client = new TrxClient(browserEnv(), ui);
+    const ctx = root.TrxCattrace ? root.TrxCattrace.mount(document, client) : null;   // traceur CAT (lot T2)
 
     // ---- SELCALL (selcall.js) : squelch numérique de la station ; panneau seulement si la station l'offre
     const scx = root.TrxSelcall || null;

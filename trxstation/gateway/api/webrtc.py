@@ -195,6 +195,7 @@ class PeerManager:
         self.monitoring_call = None             # monitoring inter-stations : (données) -> résultat du module monlink
         self.diffusion_call = None              # diffusion en direct : (données) -> résultat du module diffusion
         self.journal_call = None                # journal de trafic : (données) -> résultat du module journal
+        self.cattrace = None                    # CatTracer (traceur CAT, lecture seule) : servi aux administrateurs
         self.diffusion_status = None            # () -> état résumé de la diffusion (state.diffusion), ou None
         self.sdr_audio = None                   # SdrAudio : son du module SDR (seconde piste des opérateurs), ou None
         self.on_sdr_view = None                 # (session, ouverte) -> None : état du SDR rejoué (ModuleBridge.on_sdr_view)
@@ -268,6 +269,7 @@ class PeerManager:
                 session.monitoring_call = self.monitoring_call
                 session.diffusion_call = self.diffusion_call
                 session.journal_call = self.journal_call
+                session.cattrace = self.cattrace
                 session.diffusion_status = self.diffusion_status
                 session.on_sdr_view = self.on_sdr_view
                 session.sdr_audio_offered = peer.sdr_track is not None

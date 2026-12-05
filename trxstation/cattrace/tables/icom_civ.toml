@@ -7,32 +7,32 @@ format = 1
 protocol = "icom_civ"
 
 [codes]
-"00" = { name = "TRANSFER FREQUENCY", rx = "common", fr = "Annonce de fréquence (non demandée)", en = "Frequency announcement" }
-"01" = { name = "TRANSFER MODE", rx = "common", fr = "Annonce de mode (non demandée)", en = "Mode announcement" }
-"03" = { name = "READ FREQUENCY", rx = "common", fr = "Lecture de la fréquence", en = "Read frequency" }
-"04" = { name = "READ MODE", rx = "common", fr = "Lecture du mode", en = "Read mode" }
-"05" = { name = "SET FREQUENCY", rx = "common", fr = "Changement de fréquence", en = "Set frequency" }
-"06" = { name = "SET MODE", rx = "common", fr = "Changement de mode", en = "Set mode" }
-"07" = { name = "SELECT VFO", rx = "common", fr = "Choix du VFO (D0 MAIN, D1 SUB)", en = "Select VFO (D0 MAIN, D1 SUB)" }
-"0F" = { name = "SPLIT / DUPLEX", rx = "common", fr = "Split / duplex", en = "Split / duplex" }
-"11" = { name = "ATTENUATOR", rx = "common", fr = "Atténuateur", en = "Attenuator" }
-"14" = { name = "LEVEL", rx = "common", fr = "Niveau", en = "Level" }
-"14 01" = { name = "AF LEVEL", rx = "common", fr = "Volume AF", en = "AF level" }
-"14 02" = { name = "RF LEVEL", rx = "common", fr = "Gain HF", en = "RF level" }
-"14 03" = { name = "SQL LEVEL", rx = "common", fr = "Squelch", en = "Squelch level" }
-"14 0A" = { name = "RF POWER", rx = "common", fr = "Puissance d'émission", en = "RF power" }
-"15" = { name = "METER", rx = "common", fr = "Mesure", en = "Meter" }
-"15 02" = { name = "S METER", rx = "common", fr = "S-mètre", en = "S-meter" }
-"16" = { name = "FUNCTION", rx = "common", fr = "Fonction", en = "Function" }
-"16 02" = { name = "PREAMP", rx = "common", fr = "Préamplificateur", en = "Preamplifier" }
-"16 22" = { name = "NB", rx = "common", fr = "Noise blanker", en = "Noise blanker" }
-"16 40" = { name = "NR", rx = "common", fr = "Réduction de bruit", en = "Noise reduction" }
-"19 00" = { name = "READ TRANSCEIVER ID", rx = "common", fr = "Lecture de l'adresse du poste", en = "Read transceiver ID" }
-"1A 05" = { name = "MENU SETTING", rx = "common", fr = "Réglage de menu", en = "Menu setting" }
-"1C 00" = { name = "TX / RX", rx = "common", fr = "Émission / réception", en = "TX / RX" }
-"1C 01" = { name = "ANTENNA TUNER", rx = "common", fr = "Coupleur d'antenne", en = "Antenna tuner" }
-"25" = { name = "SELECTED / UNSELECTED VFO FREQUENCY", rx = "select", fr = "Fréquence d'un récepteur", en = "Receiver frequency" }
-"26" = { name = "SELECTED / UNSELECTED VFO MODE", rx = "select", fr = "Mode d'un récepteur", en = "Receiver mode" }
-"27" = { name = "SCOPE", rx = "common", fr = "Spectre", en = "Scope" }
-"FB" = { name = "OK", rx = "common", fr = "Accepté par le poste", en = "OK" }
-"FA" = { name = "NG", rx = "common", fr = "Refusé par le poste", en = "NG" }
+"00" = { name = "TRANSFER FREQUENCY", rx = "common", fr = "Annonce de fréquence (non demandée)", en = "Frequency announcement", de = "Frequenzmeldung (unaufgefordert)", es = "Aviso de frecuencia (no solicitado)" }
+"01" = { name = "TRANSFER MODE", rx = "common", fr = "Annonce de mode (non demandée)", en = "Mode announcement", de = "Betriebsartmeldung (unaufgefordert)", es = "Aviso de modo (no solicitado)" }
+"03" = { name = "READ FREQUENCY", rx = "common", fr = "Lecture de la fréquence", en = "Read frequency", de = "Frequenz lesen", es = "Lectura de la frecuencia" }
+"04" = { name = "READ MODE", rx = "common", fr = "Lecture du mode", en = "Read mode", de = "Betriebsart lesen", es = "Lectura del modo" }
+"05" = { name = "SET FREQUENCY", rx = "common", fr = "Changement de fréquence", en = "Set frequency", de = "Frequenz setzen", es = "Cambio de frecuencia" }
+"06" = { name = "SET MODE", rx = "common", fr = "Changement de mode", en = "Set mode", de = "Betriebsart setzen", es = "Cambio de modo" }
+"07" = { name = "SELECT VFO", rx = "common", fr = "Choix du VFO (D0 MAIN, D1 SUB)", en = "Select VFO (D0 MAIN, D1 SUB)", de = "VFO-Wahl (D0 MAIN, D1 SUB)", es = "Selección del VFO (D0 MAIN, D1 SUB)" }
+"0F" = { name = "SPLIT / DUPLEX", rx = "common", fr = "Split / duplex", en = "Split / duplex", de = "Split / Duplex", es = "Split / dúplex" }
+"11" = { name = "ATTENUATOR", rx = "common", fr = "Atténuateur", en = "Attenuator", de = "Abschwächer", es = "Atenuador" }
+"14" = { name = "LEVEL", rx = "common", fr = "Niveau", en = "Level", de = "Pegel", es = "Nivel" }
+"14 01" = { name = "AF LEVEL", rx = "common", fr = "Volume AF", en = "AF level", de = "NF-Lautstärke", es = "Volumen de audio" }
+"14 02" = { name = "RF LEVEL", rx = "common", fr = "Gain HF", en = "RF level", de = "HF-Verstärkung", es = "Ganancia de RF" }
+"14 03" = { name = "SQL LEVEL", rx = "common", fr = "Squelch", en = "Squelch level", de = "Squelch", es = "Silenciador" }
+"14 0A" = { name = "RF POWER", rx = "common", fr = "Puissance d'émission", en = "RF power", de = "Sendeleistung", es = "Potencia de emisión" }
+"15" = { name = "METER", rx = "common", fr = "Mesure", en = "Meter", de = "Messwert", es = "Medida" }
+"15 02" = { name = "S METER", rx = "common", fr = "S-mètre", en = "S-meter", de = "S-Meter", es = "S-metro" }
+"16" = { name = "FUNCTION", rx = "common", fr = "Fonction", en = "Function", de = "Funktion", es = "Función" }
+"16 02" = { name = "PREAMP", rx = "common", fr = "Préamplificateur", en = "Preamplifier", de = "Vorverstärker", es = "Preamplificador" }
+"16 22" = { name = "NB", rx = "common", fr = "Noise blanker", en = "Noise blanker", de = "Störaustaster", es = "Supresor de ruido" }
+"16 40" = { name = "NR", rx = "common", fr = "Réduction de bruit", en = "Noise reduction", de = "Rauschminderung", es = "Reducción de ruido" }
+"19 00" = { name = "READ TRANSCEIVER ID", rx = "common", fr = "Lecture de l'adresse du poste", en = "Read transceiver ID", de = "Adresse des Geräts lesen", es = "Lectura de la dirección del equipo" }
+"1A 05" = { name = "MENU SETTING", rx = "common", fr = "Réglage de menu", en = "Menu setting", de = "Menüeinstellung", es = "Ajuste de menú" }
+"1C 00" = { name = "TX / RX", rx = "common", fr = "Émission / réception", en = "TX / RX", de = "Senden / Empfang", es = "Emisión / recepción" }
+"1C 01" = { name = "ANTENNA TUNER", rx = "common", fr = "Coupleur d'antenne", en = "Antenna tuner", de = "Antennenkoppler", es = "Acoplador de antena" }
+"25" = { name = "SELECTED / UNSELECTED VFO FREQUENCY", rx = "select", fr = "Fréquence d'un récepteur", en = "Receiver frequency", de = "Frequenz eines Empfängers", es = "Frecuencia de un receptor" }
+"26" = { name = "SELECTED / UNSELECTED VFO MODE", rx = "select", fr = "Mode d'un récepteur", en = "Receiver mode", de = "Betriebsart eines Empfängers", es = "Modo de un receptor" }
+"27" = { name = "SCOPE", rx = "common", fr = "Spectre", en = "Scope", de = "Spektrum", es = "Espectro" }
+"FB" = { name = "OK", rx = "common", fr = "Accepté par le poste", en = "OK", de = "Vom Gerät angenommen", es = "Aceptado por el equipo" }
+"FA" = { name = "NG", rx = "common", fr = "Refusé par le poste", en = "NG", de = "Vom Gerät abgelehnt", es = "Rechazado por el equipo" }

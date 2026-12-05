@@ -53,7 +53,7 @@ from ..swr.store import SwrStore
 from .safety import PttController
 from .status import StatusPublisher
 from ..errors import codes
-from ..errors.emit import emit_event
+from ..errors.emit import add_sink, emit_event, remove_sink
 
 log = logging.getLogger("trx-gateway")
 
@@ -238,17 +238,26 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
         if link.client.tracer is not None:
+            remove_sink(link.client.tracer.on_event)
             link.client.tracer.flush()             # trace figée en attente : écrite avant l'arrêt
 
 
-def _start_cattrace(cfg: Config) -> CatTracer:
-    """Traceur CAT (docs/trace-cat-cahier-des-charges.md) : nombre de récepteurs lu dans la fiche du poste."""
+def _start_cattrace(cfg: Config) -> CatTracer | None:
+    """Traceur CAT (docs/trace-cat-cahier-des-charges.md) : réglages [cattrace], nombre de récepteurs lu dans la fiche
+    du poste ; abonné aux événements ORT (coupure de sécurité, codes choisis). None : [cattrace] enabled = false."""
+    ct = cfg.cattrace
+    if ct.enabled is not True:
+        return None
     try:
         receivers = rigspec.load(cfg.rig.model).receivers
     except Exception:                              # noqa: BLE001 : fiche illisible = un récepteur (attribution prudente)
         receivers = 1
-    return CatTracer(receivers=receivers, trace_dir=Path(cfg.supervisor.state_dir) / "traces",
-                     model=cfg.rig.model, version=__version__)
+    tracer = CatTracer(receivers=receivers, trace_dir=Path(cfg.supervisor.state_dir) / "traces",
+                       model=cfg.rig.model, version=__version__, capacity=ct.buffer_entries, slow_ms=ct.slow_ms,
+                       pre_s=ct.pre_s, post_s=ct.post_s, cooldown_s=ct.cooldown_s, max_files=ct.max_files,
+                       max_file_kb=ct.max_file_kb, triggers=ct.triggers, commands=ct.commands, ort_codes=ct.ort_codes)
+    add_sink(tracer.on_event)
+    return tracer
 
 
 def _rig_card(cfg: Config):
@@ -495,6 +504,7 @@ async def _start_api(cfg: Config, ctrl, link, pipeline, capabilities, spectrum=N
                           muted=None if access is None else
                           lambda: listener_muted(access.settings, cfg, link.state.frequency_hz),
                           alert=notifier.alert, voices=voices, swr=swr, netprobe=netprobe, cw=cw)
+    manager.cattrace = getattr(getattr(link, "client", None), "tracer", None)   # traceur CAT (lot T2), lecture seule
     registry = ClientRegistry(cfg.clients)
     app = make_app(registry, manager, web_client=cfg.network.web_client,
                    trusted_proxies=cfg.network.trusted_proxies, ice_servers=cfg.network.ice_servers,

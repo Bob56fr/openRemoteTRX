@@ -135,6 +135,13 @@ ou = "Menú 8.1, y añadir « journal » a <code>[modules] run</code>."
 relu = "redemarrage"
 depuis = "0.356.0"
 
+[sections.cattrace]
+titre = "Trazador CAT [cattrace]"
+intro = "<p>El trazador CAT guarda EN MEMORIA los últimos intercambios de la estación con el equipo (a través de rigctld): nombre y función de cada orden, respuesta, duración, receptor MAIN o SUB, anomalías (orden rechazada, equipo mudo, frecuencia incoherente, PTT releído distinto…). Ante un disparador, congela una copia de la ventana alrededor del suceso en la carpeta de estado (subcarpeta <code>traces</code>), adjunta al informe de diagnóstico. Solo lectura: nunca envía nada al equipo. Sección «Trazador CAT» de la página: solo cuentas de administrador.</p>"
+ou = "Menú 8.1."
+relu = "redemarrage"
+depuis = "0.364.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console en la red [remote_console]"
 intro = "<p>openRemoteTRX Console en el navegador, desde cualquier PC, tableta o teléfono de la red local o del VPN, sin SSH: <code>https://&lt;station&gt;:8444/</code>. Se entra con una cuenta de <strong>operador marcada como administrador</strong> (<code>admin = true</code> en <code>[[clients]]</code>); la sesión se cierra tras 30 minutos sin actividad. La consola funciona con una cuenta Linux normal, nunca root: la contraseña de sudo se sigue pidiendo en el terminal, una vez por sesión. Nunca accesible desde Internet (direcciones públicas rechazadas).</p>"
@@ -914,6 +921,74 @@ role = "Tiempo que una ficha de directorio permanece en la estación antes de vo
 niveau = "expert"
 bornes = "1 a 365 días."
 depuis = "0.358.0"
+
+# ---------------------------------------------------------------- cattrace
+
+[reglages."cattrace.enabled"]
+role = "true: la estación guarda sus últimos intercambios con el equipo y congela una traza ante un error. false: ninguna captura, sección ausente de la página."
+niveau = "courant"
+securite = "Solo lectura: el trazador no puede emitir ni cambiar un ajuste del equipo."
+depuis = "0.364.0"
+
+[reglages."cattrace.buffer_entries"]
+role = "Número de intercambios guardados en memoria; los más antiguos se descartan. 20 000 = unos 8 minutos a 40 intercambios por segundo."
+niveau = "expert"
+bornes = "1 000 a 200 000."
+depuis = "0.364.0"
+
+[reglages."cattrace.slow_ms"]
+role = "Un intercambio más largo se marca «lento» (disparador <code>slow</code>)."
+niveau = "expert"
+bornes = "50 a 10 000 ms."
+depuis = "0.364.0"
+
+[reglages."cattrace.pre_s"]
+role = "Traza congelada: segundos guardados ANTES del disparador."
+niveau = "expert"
+bornes = "0 a 300 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.post_s"]
+role = "Traza congelada: segundos guardados DESPUÉS del disparador; el archivo se escribe al final de esta ventana."
+niveau = "expert"
+bornes = "0 a 120 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.cooldown_s"]
+role = "Como máximo una traza congelada por periodo: una ráfaga de errores da un solo archivo."
+niveau = "expert"
+bornes = "10 a 3 600 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.max_files"]
+role = "Trazas congeladas guardadas en la carpeta de estado; las más antiguas se borran."
+niveau = "expert"
+bornes = "1 a 200."
+depuis = "0.364.0"
+
+[reglages."cattrace.max_file_kb"]
+role = "Tamaño de una traza congelada; por encima, los intercambios más antiguos de la ventana se descartan (contados en la cabecera del archivo)."
+niveau = "expert"
+bornes = "64 a 16 384 KB."
+depuis = "0.364.0"
+
+[reglages."cattrace.triggers"]
+role = "Sucesos que congelan una traza: <code>rprt</code> (orden rechazada), <code>timeout</code> (equipo mudo), <code>link</code> (rigctld perdido), <code>protocol</code> (respuesta ilegible), <code>slow</code>, <code>freq_jump</code> (frecuencia ×10ⁿ sin orden), <code>freq_change</code> (frecuencia cambiada en el equipo), <code>ptt_mismatch</code> (PTT releído distinto de la orden), <code>ptt_change</code> (todo cambio de estado del PTT), <code>reply_mismatch</code> (respuesta CAT a otra pregunta), <code>unknown_cmd</code>, <code>safety_cut</code> (corte de seguridad: TOT, latidos perdidos…)."
+niveau = "expert"
+bornes = "Lista sin duplicados entre: rprt, timeout, link, protocol, slow, freq_jump, freq_change, ptt_mismatch, ptt_change, reply_mismatch, unknown_cmd, safety_cut."
+depuis = "0.364.0"
+
+[reglages."cattrace.commands"]
+role = "Órdenes de rigctld vigiladas: un intercambio que empieza por uno de estos textos congela una traza (p. ej. <code>\"L RFPOWER\"</code>, <code>\"w FT;\"</code>)."
+niveau = "expert"
+bornes = "10 como máximo, 32 caracteres cada uno (letras, cifras, espacios, «;», «.», «-»)."
+depuis = "0.364.0"
+
+[reglages."cattrace.ort_codes"]
+role = "Códigos de error de la estación que congelan una traza cuando se emiten (p. ej. <code>\"ORT-2005\"</code>, enlace con rigctld perdido)."
+niveau = "expert"
+bornes = "10 como máximo, con la forma ORT-1234."
+depuis = "0.364.0"
 
 # ---------------------------------------------------------------- diffusion
 

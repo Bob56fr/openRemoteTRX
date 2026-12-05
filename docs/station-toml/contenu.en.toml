@@ -135,6 +135,13 @@ ou = "Menu 8.1, and add « journal » to <code>[modules] run</code>."
 relu = "redemarrage"
 depuis = "0.356.0"
 
+[sections.cattrace]
+titre = "CAT tracer [cattrace]"
+intro = "<p>The CAT tracer keeps IN MEMORY the station's latest exchanges with the radio (through rigctld): name and role of each command, reply, time taken, MAIN or SUB receiver, anomalies (command refused, silent radio, inconsistent frequency, PTT read back differently…). On a trigger, it freezes a copy of the window around the event in the state folder (<code>traces</code> subfolder), attached to the troubleshooting report. Read only: it never sends anything to the radio. “CAT tracer” section of the page: administrator accounts only.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.364.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console on the network [remote_console]"
 intro = "<p>openRemoteTRX Console in the browser, from any PC, tablet or phone on the local network or the VPN, without SSH: <code>https://&lt;station&gt;:8444/</code>. You log in with an <strong>operator account marked as administrator</strong> (<code>admin = true</code> in <code>[[clients]]</code>); the session closes after 30 minutes without activity. The console runs under an ordinary Linux account, never root: the sudo password is still asked in the terminal, once per session. Never reachable from the Internet (public addresses refused).</p>"
@@ -914,6 +921,74 @@ role = "How long a directory record stays on the station before it is requested 
 niveau = "expert"
 bornes = "1 to 365 days."
 depuis = "0.358.0"
+
+# ---------------------------------------------------------------- cattrace
+
+[reglages."cattrace.enabled"]
+role = "true: the station keeps its latest exchanges with the radio and freezes a trace on an error. false: no capture, section absent from the page."
+niveau = "courant"
+securite = "Read only: the tracer can neither transmit nor change a radio setting."
+depuis = "0.364.0"
+
+[reglages."cattrace.buffer_entries"]
+role = "Number of exchanges kept in memory; the oldest drop out. 20,000 = about 8 minutes at 40 exchanges per second."
+niveau = "expert"
+bornes = "1,000 to 200,000."
+depuis = "0.364.0"
+
+[reglages."cattrace.slow_ms"]
+role = "A longer exchange is marked “slow” (<code>slow</code> trigger)."
+niveau = "expert"
+bornes = "50 to 10,000 ms."
+depuis = "0.364.0"
+
+[reglages."cattrace.pre_s"]
+role = "Frozen trace: seconds kept BEFORE the trigger."
+niveau = "expert"
+bornes = "0 to 300 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.post_s"]
+role = "Frozen trace: seconds kept AFTER the trigger; the file is written at the end of this window."
+niveau = "expert"
+bornes = "0 to 120 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.cooldown_s"]
+role = "At most one frozen trace per period: a burst of errors gives a single file."
+niveau = "expert"
+bornes = "10 to 3,600 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.max_files"]
+role = "Frozen traces kept in the state folder; the oldest are deleted."
+niveau = "expert"
+bornes = "1 to 200."
+depuis = "0.364.0"
+
+[reglages."cattrace.max_file_kb"]
+role = "Size of a frozen trace; beyond it, the oldest exchanges of the window drop out (counted in the file header)."
+niveau = "expert"
+bornes = "64 to 16,384 KB."
+depuis = "0.364.0"
+
+[reglages."cattrace.triggers"]
+role = "Events that freeze a trace: <code>rprt</code> (command refused), <code>timeout</code> (silent radio), <code>link</code> (rigctld lost), <code>protocol</code> (unreadable reply), <code>slow</code>, <code>freq_jump</code> (frequency ×10ⁿ without a command), <code>freq_change</code> (frequency changed on the radio), <code>ptt_mismatch</code> (PTT read back differs from the command), <code>ptt_change</code> (any PTT state change), <code>reply_mismatch</code> (CAT reply to another question), <code>unknown_cmd</code>, <code>safety_cut</code> (safety cut: TOT, lost heartbeats…)."
+niveau = "expert"
+bornes = "List without duplicates among: rprt, timeout, link, protocol, slow, freq_jump, freq_change, ptt_mismatch, ptt_change, reply_mismatch, unknown_cmd, safety_cut."
+depuis = "0.364.0"
+
+[reglages."cattrace.commands"]
+role = "Watched rigctld commands: an exchange that starts with one of these texts freezes a trace (e.g. <code>\"L RFPOWER\"</code>, <code>\"w FT;\"</code>)."
+niveau = "expert"
+bornes = "At most 10, 32 characters each (letters, digits, spaces, “;”, “.”, “-”)."
+depuis = "0.364.0"
+
+[reglages."cattrace.ort_codes"]
+role = "Station error codes that freeze a trace when they are raised (e.g. <code>\"ORT-2005\"</code>, rigctld link lost)."
+niveau = "expert"
+bornes = "At most 10, in the form ORT-1234."
+depuis = "0.364.0"
 
 # ---------------------------------------------------------------- diffusion
 

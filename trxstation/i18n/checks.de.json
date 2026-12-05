@@ -168,5 +168,8 @@
   "rig_settings.mode": "[rig_settings] mode: „auto“, „ask“ oder „never“",
   "journal.callsign": "[journal] {name}: Rufzeichen abgelehnt (Amateurfunk: Buchstaben, Ziffern und „/“ ohne Leerzeichen; CB: Buchstaben, Ziffern, „/“, „-“ und Leerzeichen, höchstens 64 Zeichen)",
   "journal.locator": "[journal] locator: Maidenhead-Locator erwartet (AA00 oder AA00aa)",
-  "journal.lookup": "[journal] lookup: Liste von Verzeichnissen ohne Doppelungen, aus \"hamqth\" und \"qrz\""
+  "journal.lookup": "[journal] lookup: Liste von Verzeichnissen ohne Doppelungen, aus \"hamqth\" und \"qrz\"",
+  "cattrace.triggers": "[cattrace] triggers: Liste ohne Doppelungen, aus {names}",
+  "cattrace.commands": "[cattrace] commands: höchstens 10 Befehlsanfänge (Buchstaben, Ziffern, Leerzeichen, 32 Zeichen)",
+  "cattrace.ort_codes": "[cattrace] ort_codes: höchstens 10 Codes in der Form ORT-1234"
 }

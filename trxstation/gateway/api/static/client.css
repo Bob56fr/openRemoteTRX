@@ -564,3 +564,25 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 .jr-act-cb.on { background: var(--alerte); color: var(--alerte-sur); }
 .jr-sugg { font-family: ui-monospace, Consolas, monospace; }
 #jr-notice:empty, #jr-export-status:empty { display: none; }
+
+/* Traceur CAT (cattrace.js, lot T2) : liste type Wireshark, détail en groupes */
+.ct-views { flex-wrap: wrap; } .ct-tools { flex-wrap: wrap; align-items: center; }
+.ct-list { max-height: 26rem; overflow: auto; border: 1px solid var(--ligne); border-radius: .4rem; background: var(--fond-champ); }
+.ct-row { display: grid; grid-template-columns: 3.5rem 7rem 1.5rem 4.5rem 6rem 10rem minmax(10rem, 1fr) 9rem 4.5rem 7rem;
+          gap: 0 .5rem; min-width: 62rem; width: 100%; padding: .2rem .5rem; border: 0; border-bottom: 1px solid var(--ligne);
+          background: transparent; color: var(--texte); font-size: .8rem; text-align: left; cursor: pointer; }
+.ct-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-row .ct-c5, .ct-row .ct-c1, .ct-row .ct-c0, .ct-row .ct-c7 { font-family: ui-monospace, Consolas, monospace; }
+.ct-row.ct-head { position: sticky; top: 0; background: var(--fond-entete); color: var(--texte-secondaire); cursor: default; }
+.ct-row:hover { background: var(--fond-instrument); }
+.ct-row.ct-error { background: var(--tx-fond); } .ct-row.ct-error .ct-c9 { color: var(--erreur); font-weight: 600; }
+.ct-row.ct-anomaly { background: var(--securite-fond); } .ct-row.ct-anomaly .ct-c9, .ct-row.ct-slow .ct-c9 { color: var(--alerte); }
+.ct-row.ct-unknown .ct-c9 { color: var(--sdr-teinte); } .ct-row.ct-refused .ct-c9 { color: var(--texte-secondaire); }
+.ct-row.ct-ok .ct-c9 { color: var(--succes); }
+.ct-row.sel { background: var(--selection-fond); color: var(--selection-texte); box-shadow: inset 3px 0 0 var(--accent); }   /* après les états : toujours visible */
+.ct-detail { margin-top: .5rem; padding: .5rem .75rem; border: 1px solid var(--ligne); border-radius: .4rem; background: var(--fond-panneau); }
+.ct-detail h4 { margin: .4rem 0 .2rem; font-size: .85rem; }
+.ct-dl { display: grid; grid-template-columns: minmax(7rem, 12rem) 1fr; gap: .1rem .75rem; margin: 0; font-size: .8rem; }
+.ct-dl dt { color: var(--texte-secondaire); } .ct-dl dd { margin: 0; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.ct-dl dd.ct-bad { color: var(--erreur); } .ct-dl dd.ct-warn { color: var(--alerte); } .ct-dl dd.ct-unknown { color: var(--sdr-teinte); }
+.ct-file { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; align-self: center; }

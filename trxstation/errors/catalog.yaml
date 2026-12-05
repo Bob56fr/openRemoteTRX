@@ -4775,6 +4775,7 @@ ORT-4012:
   - invalid
   - voice_profile_refused
   - layout_invalid
+  - cattrace_file
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4012/
   depuis_version: 0.123.0
   en:
@@ -5018,6 +5019,7 @@ ORT-4018:
   - monitoring_error
   - diffusion_error
   - journal_error
+  - cattrace_error
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4018/
   depuis_version: 0.126.0
   en:

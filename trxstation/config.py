@@ -256,6 +256,31 @@ class Journal:
     lookup_cache_days: int = 30       # durée du cache des fiches d'annuaire (1 à 365 jours)
 
 
+CATTRACE_TRIGGERS = ("rprt", "timeout", "link", "protocol", "slow", "freq_jump", "freq_change", "ptt_mismatch",
+                     "ptt_change", "reply_mismatch", "unknown_cmd", "safety_cut")
+CATTRACE_DEFAULT_TRIGGERS = ["rprt", "timeout", "link", "freq_jump", "ptt_mismatch", "reply_mismatch", "safety_cut"]
+_CATTRACE_COMMAND_RE = re.compile(r"[A-Za-z\\][A-Za-z0-9_ ;.\-]{0,31}")
+_ORT_RE = re.compile(r"ORT-\d{4}")
+
+
+@dataclass
+class Cattrace:
+    """Traceur CAT (docs/trace-cat-cahier-des-charges.md) : capture EN LECTURE SEULE des échanges avec rigctld, en
+    mémoire ; un déclencheur fige une copie de la fenêtre autour de lui dans state_dir/traces/. Rien n'est jamais
+    envoyé au poste ; page réservée aux comptes administrateurs."""
+    enabled: bool = True              # false : aucune capture, rubrique absente de la page
+    buffer_entries: int = 20_000      # échanges gardés en mémoire (1 000 à 200 000)
+    slow_ms: int = 500                # échange plus long = « lent » (50 à 10 000 ms)
+    pre_s: int = 30                   # trace figée : secondes avant le déclencheur (0 à 300)
+    post_s: int = 10                  # trace figée : secondes après (0 à 120)
+    cooldown_s: int = 60              # une trace figée au plus par période (10 à 3 600 s)
+    max_files: int = 20               # traces figées gardées (1 à 200), les plus anciennes supprimées
+    max_file_kb: int = 2048           # taille d'une trace figée (64 à 16 384 Ko) : au-delà, les plus anciens échanges tombent
+    triggers: list[str] = field(default_factory=lambda: list(CATTRACE_DEFAULT_TRIGGERS))   # parmi CATTRACE_TRIGGERS
+    commands: list[str] = field(default_factory=list)   # début de commande qui fige (« L RFPOWER », « w FT; »), 10 au plus
+    ort_codes: list[str] = field(default_factory=list)  # codes d'erreur qui figent (« ORT-2005 »), 10 au plus
+
+
 @dataclass
 class Diffusion:
     """Diffusion en direct du TRX vers des internautes (docs/diffusion-cahier-des-charges.md, docs/protocole-diffusion.md) :
@@ -668,6 +693,7 @@ class Config:
     monitor_link: MonitorLink = field(default_factory=MonitorLink)
     diffusion: Diffusion = field(default_factory=Diffusion)
     journal: Journal = field(default_factory=Journal)
+    cattrace: Cattrace = field(default_factory=Cattrace)
     remote_console: RemoteConsole = field(default_factory=RemoteConsole)
     dashboard: Dashboard = field(default_factory=Dashboard)
     squelch_cal: SquelchCal = field(default_factory=SquelchCal)
@@ -737,6 +763,7 @@ def validate(cfg: Config) -> list[str]:
     p += _monitor_link_problems(cfg.monitor_link, cfg.modules)
     p += _diffusion_problems(cfg.diffusion, cfg.modules, cfg.sdr)
     p += _journal_problems(cfg.journal, cfg.modules)
+    p += _cattrace_problems(cfg.cattrace)
     p += _remote_console_problems(cfg)
     p += _dashboard_problems(cfg)
     p += _squelch_cal_problems(cfg)
@@ -1140,6 +1167,28 @@ def _sdr_problems(sd: Sdr, modules: Modules) -> list[str]:
     return p
 
 
+def _cattrace_problems(ct: Cattrace) -> list[str]:
+    p = []
+    if not isinstance(ct.enabled, bool):
+        p.append(_t("bool", where="[cattrace]", name="enabled"))
+    for name, low, high in (("buffer_entries", 1_000, 200_000), ("slow_ms", 50, 10_000), ("pre_s", 0, 300),
+                            ("post_s", 0, 120), ("cooldown_s", 10, 3_600), ("max_files", 1, 200),
+                            ("max_file_kb", 64, 16_384)):
+        v = getattr(ct, name)
+        if isinstance(v, bool) or not isinstance(v, int) or not low <= v <= high:
+            p.append(_t("out_of_range", where="[cattrace]", name=name))
+    if (not isinstance(ct.triggers, list) or any(t not in CATTRACE_TRIGGERS for t in ct.triggers)
+            or len(set(ct.triggers)) != len(ct.triggers)):
+        p.append(_t("cattrace.triggers", names=", ".join(CATTRACE_TRIGGERS)))
+    if (not isinstance(ct.commands, list) or len(ct.commands) > 10
+            or any(not isinstance(c, str) or not _CATTRACE_COMMAND_RE.fullmatch(c) for c in ct.commands)):
+        p.append(_t("cattrace.commands"))
+    if (not isinstance(ct.ort_codes, list) or len(ct.ort_codes) > 10
+            or any(not isinstance(c, str) or not _ORT_RE.fullmatch(c) for c in ct.ort_codes)):
+        p.append(_t("cattrace.ort_codes"))
+    return p
+
+
 def _journal_problems(jc: Journal, modules: Modules) -> list[str]:
     from .journal import geo, model
     p = []
@@ -1397,7 +1446,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
     problems: list[str] = []
     top_known = {"schema_version", "config_revision", "rig", "audio", "tools", "network",
                  "safety", "supervisor", "modules", "update", "spectrum", "cluster", "selcall", "access", "swr", "cw", "power", "breizh",
-                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
+                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
                  "clients"}
     for key in sorted(set(d) - top_known):
         problems.append(_t("unknown_root_key", key=key))
@@ -1426,6 +1475,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
             monitor_link=_build(MonitorLink, d.get("monitor_link", {}), "monitor_link", problems),
             diffusion=_build(Diffusion, d.get("diffusion", {}), "diffusion", problems),
             journal=_build(Journal, d.get("journal", {}), "journal", problems),
+            cattrace=_build(Cattrace, d.get("cattrace", {}), "cattrace", problems),
             remote_console=_build(RemoteConsole, _remote_console_compat(d), "remote_console", problems),
             dashboard=_build(Dashboard, d.get("dashboard", {}), "dashboard", problems),
             squelch_cal=_build(SquelchCal, d.get("squelch_cal", {}), "squelch_cal", problems),
@@ -1714,6 +1764,19 @@ def render_toml(cfg: Config) -> str:
         f"locator = {_s(cfg.journal.locator)}   # locator de la station (AA00aa)",
         f"lookup = {_list(cfg.journal.lookup)}   # annuaires par priorité : \"hamqth\", \"qrz\" (comptes : journal.key, console)",
         f"lookup_cache_days = {cfg.journal.lookup_cache_days}   # durée du cache des fiches d'annuaire (1 à 365 jours)",
+        "",
+        "[cattrace]   # traceur CAT : échanges avec rigctld gardés en mémoire, lecture seule (page : administrateurs)",
+        f"enabled = {str(cfg.cattrace.enabled).lower()}",
+        f"buffer_entries = {cfg.cattrace.buffer_entries}   # échanges gardés en mémoire (1 000 à 200 000)",
+        f"slow_ms = {cfg.cattrace.slow_ms}   # échange plus long = lent (50 à 10 000 ms)",
+        f"pre_s = {cfg.cattrace.pre_s}   # trace figée : secondes avant le déclencheur (0 à 300)",
+        f"post_s = {cfg.cattrace.post_s}   # trace figée : secondes après (0 à 120)",
+        f"cooldown_s = {cfg.cattrace.cooldown_s}   # une trace figée au plus par période (10 à 3 600 s)",
+        f"max_files = {cfg.cattrace.max_files}   # traces figées gardées dans state_dir/traces (1 à 200)",
+        f"max_file_kb = {cfg.cattrace.max_file_kb}   # taille d'une trace figée (64 à 16 384 Ko)",
+        f"triggers = {_list(cfg.cattrace.triggers)}   # déclencheurs (docs/trace-cat-cahier-des-charges.md § 6)",
+        f"commands = {_list(cfg.cattrace.commands)}   # début de commande qui fige (« L RFPOWER »), 10 au plus",
+        f"ort_codes = {_list(cfg.cattrace.ort_codes)}   # codes d'erreur qui figent (« ORT-2005 »), 10 au plus",
         "",
         "[remote_console]   # openRemoteTRX Console sur le réseau (HTTPS, comptes opérateurs admin = true) : menu 4.6",
         f"enabled = {str(cfg.remote_console.enabled).lower()}",

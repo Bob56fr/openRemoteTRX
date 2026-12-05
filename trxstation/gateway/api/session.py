@@ -46,7 +46,7 @@ log = logging.getLogger(__name__)
 
 # Commandes qui ne disent pas qu'un opérateur est actif (présence de groupe) : battement, état, consultations.
 PASSIVE_COMMANDS = frozenset({"heartbeat", "get_state", "layout_get", "spectrum_watch", "host_info", "voice_profiles",
-                              "swr_last", "swr_plan", "breizh_log", "set_lang"})
+                              "swr_last", "swr_plan", "breizh_log", "set_lang", "cattrace"})
 _hamlib_version: str | None = None                # version de Hamlib (synthèse host_info), lue une fois
 FORBIDDEN_LIMIT, FORBIDDEN_WINDOW_S = 20, 60.0
 # Pendant une mesure de TOS, aucun client ne change les réglages du poste (la mesure les a pris et les remettra) ;
@@ -150,6 +150,7 @@ class ControlSession:
         # gateway/main, None sans le module. Jamais pour un visiteur.
         self.diffusion_call: Callable[[dict], Awaitable] | None = None
         self.journal_call: Callable[[dict], Awaitable] | None = None     # module journal (opérateurs, lot J1)
+        self.cattrace = None     # CatTracer (trxstation/cattrace, lecture seule) : opérateurs ; servi aux ADMINISTRATEURS
         self.diffusion_status: Callable[[], dict | None] | None = None
         # Module SDR : commande relayée au module « sdr » (ModuleBridge.call) et rejeu de son état à l'ouverture de la
         # rubrique (ModuleBridge.on_sdr_view) ; posés par gateway/main, None sans le module. Jamais pour un visiteur.
@@ -430,6 +431,7 @@ class ControlSession:
                    "monitoring": self.monitoring_call is not None and not self.listener,
                    "diffusion": self.diffusion_call is not None and not self.listener,
                    "journal": self.journal_call is not None and not self.listener,
+                   "cattrace": self._cattrace_admin(),
                    "freedv": self.freedv is not None,
                    "sdr": self.sdr_call is not None and not self.listener,
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
@@ -446,6 +448,15 @@ class ControlSession:
                    "host_shutdown": (self.host_shutdown is not None and not self.listener
                                      and self.host_shutdown.is_admin(self.client_id))}
         return [*BASE_FEATURES, *(name for name, on in offered.items() if on)]
+
+    def _cattrace_admin(self) -> bool:
+        """Traceur CAT : opérateur marqué administrateur (admin = true dans [[clients]]), jamais un visiteur."""
+        if self.cattrace is None or self.listener:
+            return False
+        try:
+            return any(c.id == self.client_id and c.admin is True for c in self.ctrl.config.clients)
+        except Exception:
+            return False
 
     def _remote_console(self) -> dict | None:
         cfg = self.ctrl.config
@@ -929,6 +940,34 @@ class ControlSession:
             return
         self._result(cmd.id, True, action=cmd.params["action"], data=data)
 
+    async def _cattrace(self, cmd: Command) -> None:
+        """Traceur CAT (docs/trace-cat-cahier-des-charges.md, lot T2) : ADMINISTRATEURS ; LECTURE SEULE, n'agit
+        jamais sur le poste (« freeze » ne fait que copier la capture dans un fichier). Fichiers lus hors de la boucle."""
+        if not self._cattrace_admin():
+            self._result(cmd.id, False, reason="cattrace_unavailable", detail="traceur CAT réservé aux administrateurs")
+            return
+        tracer, action, args = self.cattrace, cmd.params["action"], cmd.params["args"]
+        try:
+            if action == "info":
+                data = tracer.summary()
+            elif action == "view":
+                data = {"entries": tracer.view(show=args["show"], collapse=args["collapse"], limit=args["limit"],
+                                               since=args["since"], lang=self.lang), "summary": tracer.summary()}
+            elif action == "freeze":
+                data = {"started": tracer.freeze("manual")}
+            elif action == "files":
+                data = {"files": await asyncio.to_thread(tracer.files)}
+            else:
+                data = await asyncio.to_thread(tracer.read_file, args["name"], args["offset"])
+        except ValueError as exc:
+            self._result(cmd.id, False, reason="cattrace_file", detail=str(exc))
+            return
+        except Exception:
+            emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"commande cattrace de {self.client_id}")
+            self._result(cmd.id, False, reason="cattrace_error")
+            return
+        self._result(cmd.id, True, action=action, data=data)
+
     async def _journal(self, cmd: Command) -> None:
         """Journal de trafic (lot J1) : relayé au module « journal », qui n'agit JAMAIS sur le poste ; l'opérateur
         enregistré dans les QSO est fabriqué ICI (pseudo du compte), jamais choisi par le client. Jamais un visiteur."""
@@ -1117,6 +1156,9 @@ class ControlSession:
             return
         if cmd.name == "journal":
             await self._journal(cmd)                             # opérateur seulement (liste blanche des visiteurs)
+            return
+        if cmd.name == "cattrace":
+            await self._cattrace(cmd)                            # administrateurs seulement, lecture seule
             return
         if cmd.name == "sdr":
             await self._sdr(cmd)                                 # opérateur seulement (liste blanche des visiteurs)

@@ -114,7 +114,10 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "scan_template_save", "scan_template_delete",
             # journal de trafic (docs/protocole-journal.md) : OPÉRATEURS ; relayé au module « journal », qui n'a AUCUN
             # droit sur le poste ; action dans JOURNAL_ACTIONS, args validés par le module
-            "journal")
+            "journal",
+            # traceur CAT (docs/trace-cat-cahier-des-charges.md, lot T2) : ADMINISTRATEURS ; LECTURE SEULE (vue de la
+            # capture, traces figées) ; « freeze » fige une copie de la capture, n'envoie rien au poste
+            "cattrace")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -142,6 +145,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "wol",                       # liste Wake-on-LAN (hello.wol, wol_devices) et wol_wake (0.318.0+, opérateurs)
                      "scan",                      # scan de fréquences piloté par la station (0.333.0+, message scan)
                      "journal",                   # journal de trafic (0.356.0+, [journal] enabled, module journal)
+                     "cattrace",                  # traceur CAT (0.364.0+, [cattrace] enabled, administrateurs seulement)
                      "scan_spectrum",             # scan guidé par le waterfall du poste (0.334.0+, scan_start spectrum)
                      "scan_zone",                 # zones d'une plage (0.347.0+, hello.scan_zones, scan_start zone)
                      "scan_exclude",              # fréquences sautées (0.350.0+, hello.scan_excludes, scan_exclude_*)
@@ -158,6 +162,9 @@ MAX_MONITORING_ARGS_BYTES = 1500
 JOURNAL_ACTIONS = ("info", "list", "get", "save", "validate", "delete", "restore", "mark", "history", "note", "settings",
                    "export", "suggest", "lookup")
 MAX_JOURNAL_ARGS_BYTES = 8000         # un QSO complet avec ses notes (2 000 caractères au plus chacune)
+CATTRACE_ACTIONS = ("info", "view", "freeze", "files", "file")
+CATTRACE_SHOW = ("all", "anomalies", "errors", "ptt", "main", "sub")
+CATTRACE_MAX_LIMIT = 200              # échanges par réponse « view » (message du canal de données raisonnable)
 # Diffusion en direct : état, lancement, arrêt, identifiants des auditeurs (choisis, générés, montrés sur demande).
 DIFFUSION_ACTIONS = ("status", "start", "stop", "listener", "reveal")
 MAX_DIFFUSION_ARGS_BYTES = 600
@@ -192,6 +199,34 @@ def _memory_id(value) -> str:
     if not isinstance(value, str) or not ID_RE.fullmatch(value):
         raise ProtocolError("invalid_params", "identifiant de mémoire invalide")
     return value
+
+
+def _cattrace_args(action: str, args: object) -> dict:
+    """Arguments du traceur CAT : liste FERMÉE par action, valeurs bornées ; défauts remplis ici."""
+    if not isinstance(args, dict):
+        raise ProtocolError("invalid_params", "args : objet JSON")
+
+    def integer(key: str, low: int, high: int, default: int) -> int:
+        v = args.get(key, default)
+        if isinstance(v, bool) or not isinstance(v, int) or not low <= v <= high:
+            raise ProtocolError("invalid_params", f"args.{key} : entier de {low} à {high}")
+        return v
+
+    if action == "view":
+        if set(args) - {"show", "collapse", "limit", "since"}:
+            raise ProtocolError("invalid_params", "args : show, collapse, limit, since")
+        show, collapse = args.get("show", "all"), args.get("collapse", True)
+        if show not in CATTRACE_SHOW or not isinstance(collapse, bool):
+            raise ProtocolError("invalid_params", f"args.show : une de {', '.join(CATTRACE_SHOW)} ; collapse : booléen")
+        return {"show": show, "collapse": collapse, "limit": integer("limit", 1, CATTRACE_MAX_LIMIT, 100),
+                "since": integer("since", 0, 2**53, 0)}
+    if action == "file":
+        if set(args) - {"name", "offset"} or not isinstance(args.get("name"), str) or len(args["name"]) > 64:
+            raise ProtocolError("invalid_params", "args : name (64 caractères au plus), offset")
+        return {"name": args["name"], "offset": integer("offset", 0, 10_000_000, 0)}
+    if args:
+        raise ProtocolError("invalid_params", "args : aucun argument pour cette action")
+    return {}
 
 
 def parse_command(raw: str | bytes) -> Command:
@@ -420,6 +455,11 @@ def parse_command(raw: str | bytes) -> Command:
         if not isinstance(args, dict) or len(json.dumps(args, ensure_ascii=False).encode("utf-8")) > MAX_JOURNAL_ARGS_BYTES:
             raise ProtocolError("invalid_params", f"args : objet JSON de {MAX_JOURNAL_ARGS_BYTES} octets au plus")
         params["action"], params["args"] = data["action"], args
+    elif name == "cattrace":
+        unknown = set(data) - {"cmd", "id", "action", "args"}
+        if unknown or data.get("action") not in CATTRACE_ACTIONS:
+            raise ProtocolError("invalid_params", f"action : une de {', '.join(CATTRACE_ACTIONS)}")
+        params["action"], params["args"] = data["action"], _cattrace_args(data["action"], data.get("args", {}))
     elif name == "monitoring":
         unknown = set(data) - {"cmd", "id", "action", "args"}
         if unknown or data.get("action") not in MONITORING_ACTIONS:

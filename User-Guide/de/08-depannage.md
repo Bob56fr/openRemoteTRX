@@ -64,3 +64,11 @@
    (Ihre Konsole läuft weiter); das Beenden der Konsole beendet alles; höchstens 2 Stunden. Auch auf der
    Kommandozeile: `trx-console --partage` (Sie) und `trx-console --voir CODE` (die helfende Person). Ihr Fenster muss
    mindestens so groß sein wie Ihres (der Fenstertitel sagt es ihr).
+6. **Sehen, was die Station dem Funkgerät sagt** (CAT-Aufzeichnung, Webseite, nur **Administrator**konten,
+   Einstellung `[cattrace]`, standardmäßig eingeschaltet): Rubrik „CAT-Aufzeichnung“. Jede Abfrage an das Funkgerät
+   (über rigctld) erscheint dort mit Name und Bedeutung des Befehls, Antwort, Dauer, Empfänger (MAIN oder SUB) und
+   Zustand; die Ansichten „Auffälligkeiten und Änderungen“ und „Fehler und langsame Antworten“ zeigen das Wesentliche,
+   unveränderte Abfragen werden zusammengefasst. Die Aufzeichnung liest nur: Sie sendet nie etwas an das Funkgerät.
+   Bei einem Fehler (Befehl abgelehnt, Gerät stumm, unstimmige Frequenz, Sicherheitsabschaltung) **hält die Station
+   eine Aufzeichnung fest** (30 s davor, 10 s danach): Sie erscheint unter „Festgehaltene Aufzeichnungen“ (öffnen,
+   herunterladen), und der Fehlerbericht (Punkt 1) fügt die 5 neuesten bei. „Jetzt festhalten“ hält auf Wunsch eine fest.

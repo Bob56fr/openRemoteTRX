@@ -13,6 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 
 TABLES = Path(__file__).with_name("tables")
+LANGS = ("fr", "en", "de", "es")                 # rôles des commandes : langues des tables
 # Jetons de VFO de Hamlib (mode VFO de rigctld : le VFO vient en premier argument).
 VFO_TOKENS = frozenset({
     "VFOA", "VFOB", "VFOC", "currVFO", "VFO", "MEM", "Main", "Sub", "MainA", "MainB", "MainC", "SubA", "SubB", "SubC",
@@ -48,10 +49,10 @@ def decode_command(line: str) -> dict:
     commands = table("rigctld")["commands"]
     spec = commands.get(head)
     out: dict = {"name": head, "op": "?", "target": "common", "arg": None, "vfo": None, "args": tokens[1:],
-                 "known": spec is not None, "fr": "", "en": ""}
+                 "known": spec is not None, **{lang: "" for lang in LANGS}}
     if spec is None:
         return out
-    out.update(name=spec["name"], op=spec["op"], target=spec["target"], fr=spec["fr"], en=spec["en"])
+    out.update(name=spec["name"], op=spec["op"], target=spec["target"], **{lang: spec[lang] for lang in LANGS})
     rest = tokens[1:]
     if spec["target"] == "cat":
         out["arg"] = line[len(head):].strip()
@@ -68,7 +69,8 @@ def decode_command(line: str) -> dict:
             out["known"], out["target"] = False, "common"
         else:
             out["target"] = sub["target"]
-            out["fr"], out["en"] = f"{spec['fr']} : {sub['fr']}", f"{spec['en']}: {sub['en']}"
+            for lang in LANGS:
+                out[lang] = f"{spec[lang]}{' : ' if lang == 'fr' else ': '}{sub[lang]}"
     return out
 
 
@@ -111,13 +113,14 @@ def decode_cat_ascii(text: str) -> list[dict]:
     for match in _CAT_FRAME.finditer(text or ""):
         code, params = match.group(1).upper(), match.group(2)
         spec = codes.get(code)
-        frame = {"code": code, "params": params, "known": spec is not None, "name": code, "rx": "?", "fr": "", "en": ""}
+        frame = {"code": code, "params": params, "known": spec is not None, "name": code, "rx": "?"}
         if spec is not None:
-            frame.update(name=spec["name"], rx=_cat_receiver(spec["rx"], params), fr=spec["fr"], en=spec["en"])
+            frame.update(name=spec["name"], rx=_cat_receiver(spec["rx"], params), **{lang: spec[lang] for lang in LANGS})
         frames.append(frame)
     if text and text.strip() == "?;":
         frames.append({"code": "?", "params": "", "known": True, "name": "?", "rx": "common",
-                       "fr": "Commande refusée par le poste", "en": "Command rejected by the radio"})
+                       "fr": "Commande refusée par le poste", "en": "Command rejected by the radio",
+                       "de": "Befehl vom Gerät abgelehnt", "es": "Orden rechazada por el equipo"})
     return frames
 
 
@@ -147,11 +150,11 @@ def decode_civ(text: str) -> list[dict]:
             spec = codes.get(f"{cmd:02X}")
         frame = {"to": f"{to:02X}", "frm": f"{frm:02X}", "cmd": f"{cmd:02X}",
                  "sub": f"{rest[0]:02X}" if used else None, "data": " ".join(f"{b:02X}" for b in rest[used:]),
-                 "known": spec is not None, "name": f"{cmd:02X}", "rx": "?", "fr": "", "en": ""}
+                 "known": spec is not None, "name": f"{cmd:02X}", "rx": "?"}
         if spec is not None:
             rx = spec["rx"]
             if rx == "select":
                 rx = {0: "selected", 1: "unselected"}.get(rest[0] if rest else -1, "?")
-            frame.update(name=spec["name"], rx=rx, fr=spec["fr"], en=spec["en"])
+            frame.update(name=spec["name"], rx=rx, **{lang: spec[lang] for lang in LANGS})
         frames.append(frame)
     return frames

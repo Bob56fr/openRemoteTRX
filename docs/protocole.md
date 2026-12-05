@@ -679,3 +679,23 @@ ni aucun message du journal. Le module n'a AUCUN droit sur le poste.
   `changed` (id du QSO changé ou null).
 - Événement `ptt` du bus des modules : champs `owner` (compte qui émet, null = micro du poste) et `reason` (motif de
   la dernière coupure) ajoutés (0.356.0+).
+
+## 27. Traceur CAT (station 0.364.0+, fonction `cattrace`)
+
+Cahier : `docs/trace-cat-cahier-des-charges.md`. Annoncé aux seuls opérateurs ADMINISTRATEURS (`admin = true` dans
+`[[clients]]`) quand `[cattrace] enabled` ; jamais à un visiteur. LECTURE SEULE : aucune action ne parle au poste.
+
+- Commande `cattrace` {`action`, `args`}, actions :
+  `info` -> résumé (`entries`, `capacity`, `seq`, `span_s`, `rate` échanges/s sur 10 s, `anomalies`, `errors`,
+  `pending`, `receivers`, `triggers`, `commands`, `ort_codes`, `pre_s`, `post_s`) ;
+  `view` {`show` : all | anomalies | errors | ptt | main | sub, `collapse` (booléen, défaut true : lectures inchangées
+  regroupées, champ `repeat`), `limit` 1 à 200 (défaut 100, les plus récents), `since` (numéro : seulement après)}
+  -> `entries` (champs du cahier § 2 : `seq`, `t`, `ms`, `layer`, `origin`, `cmd`, `name`, `op`, `arg`, `vfo`, `rx`,
+  `reply`, `rprt`, `error`, `cat`, `state`, `anomalies`, `events`, `changed`, `expected`, `repeat`, `last_t`) et
+  `summary` ;
+  `freeze` -> `started` (false : trace déjà en cours ou trop récente) ;
+  `files` -> `files` (`name`, `size`, `mtime`, la plus récente d'abord) ;
+  `file` {`name` (trace-AAAAMMJJ-HHMMSS-motif.jsonl), `offset`} -> `name`, `total`, `offset`, `lines` (400 lignes
+  JSON au plus ; la première ligne du fichier est l'en-tête). Réponse : `result` avec `action` et `data`.
+- Refus : `cattrace_unavailable` (pas administrateur, ou traceur coupé), `cattrace_file` (nom refusé, trace absente),
+  `cattrace_error`.

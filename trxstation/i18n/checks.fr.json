@@ -168,5 +168,8 @@
   "rig_settings.mode": "[rig_settings] mode : « auto », « ask » ou « never »",
   "journal.callsign": "[journal] {name} : indicatif refusé (radioamateur : lettres, chiffres et « / » sans espace ; CB : lettres, chiffres, « / », « - » et espaces, 64 caractères au plus)",
   "journal.locator": "[journal] locator : locator Maidenhead attendu (AA00 ou AA00aa)",
-  "journal.lookup": "[journal] lookup : liste d'annuaires sans doublon, parmi \"hamqth\" et \"qrz\""
+  "journal.lookup": "[journal] lookup : liste d'annuaires sans doublon, parmi \"hamqth\" et \"qrz\"",
+  "cattrace.triggers": "[cattrace] triggers : liste sans doublon, parmi {names}",
+  "cattrace.commands": "[cattrace] commands : 10 débuts de commande au plus (lettres, chiffres, espaces, 32 caractères)",
+  "cattrace.ort_codes": "[cattrace] ort_codes : 10 codes au plus, de la forme ORT-1234"
 }

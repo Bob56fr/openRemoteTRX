@@ -160,6 +160,16 @@ def test_journal_logic_of_the_page_matches_the_station_vectors():
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+def test_cattrace_logic_of_the_page():
+    """cattrace.js (traceur CAT, lot T2) : filtres, regroupement des lectures inchangées, échanges sautés, détail,
+    trace figée relue."""
+    node = shutil.which("node")
+    if not node:
+        return
+    done = subprocess.run([node, str(ROOT / "tests" / "js" / "cattrace_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
 def test_page_display_with_a_fake_browser_loading_the_real_page():
     node = shutil.which("node")
     if not node:

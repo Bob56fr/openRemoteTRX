@@ -50,6 +50,7 @@ LISTENER_REFUSED = frozenset({
     "monitoring",                   # monitoring inter-stations : opérateurs seulement (lot R5)
     "diffusion",                    # diffusion en direct : opérateurs seulement (lot D2)
     "journal",                      # journal de trafic : opérateurs seulement (données personnelles)
+    "cattrace",                     # traceur CAT : administrateurs seulement (lecture seule)
     "freedv_set",                   # mode FreeDV de la station : opérateurs seulement (le visiteur en voit l'état)
     "power_on", "power_off",        # allumage et extinction du poste : opérateurs seulement (le visiteur voit « éteint »)
     "cw_arm", "cw_disarm",          # manipulation CW (étape 413) : opérateurs seulement

@@ -60,3 +60,11 @@
    par exemple). **Ctrl+]** arrête le partage (ta console continue) ; quitter la console arrête tout ; 2 heures au
    plus. Aussi en ligne de commande : `trx-console --partage` (toi) et `trx-console --voir CODE` (elle). Sa fenêtre
    doit être au moins aussi grande que la tienne (le titre de sa fenêtre le lui dit).
+6. **Voir ce que la station dit au poste** (traceur CAT, page web, comptes **administrateurs** seulement, réglage
+   `[cattrace]`, en service par défaut) : rubrique « Traceur CAT ». Chaque échange avec le poste (par rigctld) y
+   paraît avec le nom et le rôle de la commande, la réponse, la durée, le récepteur (MAIN ou SUB) et son état ; les
+   vues « Anomalies et changements » et « Erreurs et lenteurs » trient l'essentiel, et les lectures inchangées sont
+   regroupées. Le traceur ne fait que lire : il n'envoie jamais rien au poste. Sur une erreur (ordre refusé, poste
+   muet, fréquence incohérente, coupure de sécurité), la station **fige une trace** (30 s avant, 10 s après) : elle
+   apparaît dans « Traces figées » (ouvrir, télécharger) et le rapport de dépannage (point 1) joint les 5 plus récentes.
+   « Figer maintenant » en fige une à la demande.

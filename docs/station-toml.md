@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.363.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.364.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -283,6 +283,26 @@ Se modifie : Menu 8.1, et ajouter « journal » à `[modules] run`. (au redémar
 | `locator` | courant | `""` | Locator Maidenhead de la station : distance et azimut des correspondants, MY_GRIDSQUARE de l'ADIF. Valeurs : AA00 ou AA00aa. (depuis 0.356.0) |
 | `lookup` | expert | `["hamqth", "qrz"]` | Annuaires d'indicatifs interrogés par la station pendant la saisie d'un QSO (nom, QTH, locator, pays, QSL), par ordre de priorité : en cas de réponses différentes, le premier l'emporte. Seuls ceux qui ont un compte dans `journal.key` (menu 5.7 de la console) sont interrogés. [] = aucune recherche. Valeurs : "hamqth" et "qrz", sans doublon. Exemple : lookup = ["qrz", "hamqth"] (depuis 0.358.0) |
 | `lookup_cache_days` | expert | `30` | Durée pendant laquelle une fiche d'annuaire reste sur la station avant d'être redemandée ; plus vieille, elle est effacée (données personnelles). Un indicatif absent des annuaires est redemandé au bout d'un jour. Valeurs : 1 à 365 jours. (depuis 0.358.0) |
+
+## Traceur CAT [cattrace]
+
+Le traceur CAT garde EN MÉMOIRE les derniers échanges de la station avec le poste (par rigctld) : nom et rôle de chaque commande, réponse, durée, récepteur MAIN ou SUB, anomalies (ordre refusé, poste muet, fréquence incohérente, PTT relu différent…). Sur un déclencheur, il fige une copie de la fenêtre autour de l'événement dans le dossier d'état (sous-dossier `traces`), jointe au rapport de dépannage. Lecture seule : il n'envoie jamais rien au poste. Rubrique « Traceur CAT » de la page : comptes administrateurs seulement.
+
+Se modifie : Menu 8.1. (au redémarrage).
+
+| Clé | Niveau | Par défaut | À quoi il sert |
+|---|---|---|---|
+| `enabled` | courant | `true` | true : la station garde ses derniers échanges avec le poste et fige une trace sur une erreur. false : aucune capture, rubrique absente de la page. **Sécurité** : Lecture seule : le traceur ne peut ni émettre ni changer un réglage du poste. (depuis 0.364.0) |
+| `buffer_entries` | expert | `20000` | Nombre d'échanges gardés en mémoire ; les plus anciens tombent. 20 000 = environ 8 minutes à 40 échanges par seconde. Valeurs : 1 000 à 200 000. (depuis 0.364.0) |
+| `slow_ms` | expert | `500` | Un échange plus long est marqué « lent » (déclencheur `slow`). Valeurs : 50 à 10 000 ms. (depuis 0.364.0) |
+| `pre_s` | expert | `30` | Trace figée : secondes gardées AVANT le déclencheur. Valeurs : 0 à 300 s. (depuis 0.364.0) |
+| `post_s` | expert | `10` | Trace figée : secondes gardées APRÈS le déclencheur ; le fichier est écrit à la fin de cette fenêtre. Valeurs : 0 à 120 s. (depuis 0.364.0) |
+| `cooldown_s` | expert | `60` | Une trace figée au plus par période : une rafale d'erreurs ne donne qu'un fichier. Valeurs : 10 à 3 600 s. (depuis 0.364.0) |
+| `max_files` | expert | `20` | Traces figées gardées dans le dossier d'état ; les plus anciennes sont supprimées. Valeurs : 1 à 200. (depuis 0.364.0) |
+| `max_file_kb` | expert | `2048` | Taille d'une trace figée ; au-delà, les plus anciens échanges de la fenêtre tombent (compté dans l'en-tête du fichier). Valeurs : 64 à 16 384 Ko. (depuis 0.364.0) |
+| `triggers` | expert | `["rprt", "timeout", "link", "freq_jump", "ptt_mismatch", "reply_mismatch", "safety_cut"]` | Événements qui figent une trace : `rprt` (ordre refusé), `timeout` (poste muet), `link` (rigctld perdu), `protocol` (réponse illisible), `slow`, `freq_jump` (fréquence ×10ⁿ sans commande), `freq_change` (fréquence changée sur le poste), `ptt_mismatch` (PTT relu différent de l'ordre), `ptt_change` (tout changement d'état du PTT), `reply_mismatch` (réponse CAT à une autre question), `unknown_cmd`, `safety_cut` (coupure de sécurité : TOT, battements perdus…). Valeurs : Liste sans doublon parmi : rprt, timeout, link, protocol, slow, freq_jump, freq_change, ptt_mismatch, ptt_change, reply_mismatch, unknown_cmd, safety_cut. (depuis 0.364.0) |
+| `commands` | expert | `[]` | Commandes rigctld surveillées : un échange qui commence par l'un de ces textes fige une trace (ex. `"L RFPOWER"`, `"w FT;"`). Valeurs : 10 au plus, 32 caractères chacun (lettres, chiffres, espaces, « ; », « . », « - »). (depuis 0.364.0) |
+| `ort_codes` | expert | `[]` | Codes d'erreur de la station qui figent une trace quand ils sont émis (ex. `"ORT-2005"`, liaison rigctld perdue). Valeurs : 10 au plus, de la forme ORT-1234. (depuis 0.364.0) |
 
 ## openRemoteTRX Console sur le réseau [remote_console]
 

@@ -60,3 +60,11 @@
    ejemplo). **Ctrl+]** detiene la compartición (tu consola sigue); salir de la consola lo detiene todo; 2 horas como
    máximo. También en línea de órdenes: `trx-console --partage` (tú) y `trx-console --voir CÓDIGO` (ella). Su ventana
    debe ser al menos tan grande como la tuya (el título de su ventana se lo indica).
+6. **Ver lo que la estación dice al equipo** (trazador CAT, página web, solo cuentas de **administrador**, ajuste
+   `[cattrace]`, activo por defecto): sección «Trazador CAT». Cada intercambio con el equipo (a través de rigctld)
+   aparece con el nombre y la función de la orden, la respuesta, la duración, el receptor (MAIN o SUB) y su estado;
+   las vistas «Anomalías y cambios» y «Errores y lentitud» muestran lo esencial, y las lecturas sin cambios se
+   agrupan. El trazador solo lee: nunca envía nada al equipo. Ante un error (orden rechazada, equipo mudo, frecuencia
+   incoherente, corte de seguridad), la estación **congela una traza** (30 s antes, 10 s después): aparece en «Trazas
+   congeladas» (abrir, descargar) y el informe de diagnóstico (punto 1) adjunta las 5 más recientes. «Congelar ahora»
+   congela una a petición.

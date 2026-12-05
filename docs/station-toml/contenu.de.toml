@@ -135,6 +135,13 @@ ou = "Menü 8.1, und „journal“ zu <code>[modules] run</code> hinzufügen."
 relu = "redemarrage"
 depuis = "0.356.0"
 
+[sections.cattrace]
+titre = "CAT-Aufzeichnung [cattrace]"
+intro = "<p>Die CAT-Aufzeichnung behält IM SPEICHER die letzten Abfragen der Station an das Funkgerät (über rigctld): Name und Bedeutung jedes Befehls, Antwort, Dauer, Empfänger MAIN oder SUB, Auffälligkeiten (Befehl abgelehnt, Gerät stumm, unstimmige Frequenz, abweichend zurückgelesenes PTT…). Bei einem Auslöser hält sie eine Kopie des Zeitfensters um das Ereignis im Statusordner fest (Unterordner <code>traces</code>), die dem Fehlerbericht beigefügt wird. Nur lesend: Sie sendet nie etwas an das Funkgerät. Rubrik „CAT-Aufzeichnung“ der Seite: nur Administratorkonten.</p>"
+ou = "Menü 8.1."
+relu = "redemarrage"
+depuis = "0.364.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console im Netzwerk [remote_console]"
 intro = "<p>Die openRemoteTRX Console im Browser, von jedem PC, Tablet oder Telefon im lokalen Netzwerk oder im VPN, ohne SSH: <code>https://&lt;station&gt;:8444/</code>. Man meldet sich mit einem <strong>als Administrator markierten Operatorkonto</strong> an (<code>admin = true</code> in <code>[[clients]]</code>); die Sitzung wird nach 30 Minuten ohne Aktion geschlossen. Die Konsole läuft unter einem gewöhnlichen Linux-Konto, niemals root: Das sudo-Passwort wird weiterhin im Terminal abgefragt, einmal pro Sitzung. Niemals aus dem Internet erreichbar (öffentliche Adressen werden abgelehnt).</p>"
@@ -914,6 +921,74 @@ role = "Wie lange ein Verzeichniseintrag auf der Station bleibt, bevor er neu ab
 niveau = "expert"
 bornes = "1 bis 365 Tage."
 depuis = "0.358.0"
+
+# ---------------------------------------------------------------- cattrace
+
+[reglages."cattrace.enabled"]
+role = "true: Die Station behält ihre letzten Abfragen an das Funkgerät und hält bei einem Fehler eine Aufzeichnung fest. false: keine Aufzeichnung, Rubrik nicht auf der Seite."
+niveau = "courant"
+securite = "Nur lesend: Die Aufzeichnung kann weder senden noch eine Einstellung des Funkgeräts ändern."
+depuis = "0.364.0"
+
+[reglages."cattrace.buffer_entries"]
+role = "Anzahl der im Speicher behaltenen Abfragen; die ältesten fallen weg. 20 000 = etwa 8 Minuten bei 40 Abfragen pro Sekunde."
+niveau = "expert"
+bornes = "1 000 bis 200 000."
+depuis = "0.364.0"
+
+[reglages."cattrace.slow_ms"]
+role = "Eine längere Abfrage wird als „langsam“ markiert (Auslöser <code>slow</code>)."
+niveau = "expert"
+bornes = "50 bis 10 000 ms."
+depuis = "0.364.0"
+
+[reglages."cattrace.pre_s"]
+role = "Festgehaltene Aufzeichnung: Sekunden VOR dem Auslöser."
+niveau = "expert"
+bornes = "0 bis 300 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.post_s"]
+role = "Festgehaltene Aufzeichnung: Sekunden NACH dem Auslöser; die Datei wird am Ende dieses Zeitfensters geschrieben."
+niveau = "expert"
+bornes = "0 bis 120 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.cooldown_s"]
+role = "Höchstens eine festgehaltene Aufzeichnung pro Zeitraum: Eine Fehlerserie ergibt nur eine Datei."
+niveau = "expert"
+bornes = "10 bis 3 600 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.max_files"]
+role = "Im Statusordner behaltene Aufzeichnungen; die ältesten werden gelöscht."
+niveau = "expert"
+bornes = "1 bis 200."
+depuis = "0.364.0"
+
+[reglages."cattrace.max_file_kb"]
+role = "Größe einer festgehaltenen Aufzeichnung; darüber hinaus fallen die ältesten Abfragen des Zeitfensters weg (im Dateikopf gezählt)."
+niveau = "expert"
+bornes = "64 bis 16 384 KB."
+depuis = "0.364.0"
+
+[reglages."cattrace.triggers"]
+role = "Ereignisse, die eine Aufzeichnung festhalten: <code>rprt</code> (Befehl abgelehnt), <code>timeout</code> (Gerät stumm), <code>link</code> (rigctld verloren), <code>protocol</code> (unlesbare Antwort), <code>slow</code>, <code>freq_jump</code> (Frequenz ×10ⁿ ohne Befehl), <code>freq_change</code> (Frequenz am Gerät geändert), <code>ptt_mismatch</code> (zurückgelesenes PTT weicht vom Befehl ab), <code>ptt_change</code> (jede Änderung des PTT-Zustands), <code>reply_mismatch</code> (CAT-Antwort auf eine andere Frage), <code>unknown_cmd</code>, <code>safety_cut</code> (Sicherheitsabschaltung: TOT, verlorene Lebenszeichen…)."
+niveau = "expert"
+bornes = "Liste ohne Doppelungen aus: rprt, timeout, link, protocol, slow, freq_jump, freq_change, ptt_mismatch, ptt_change, reply_mismatch, unknown_cmd, safety_cut."
+depuis = "0.364.0"
+
+[reglages."cattrace.commands"]
+role = "Überwachte rigctld-Befehle: Eine Abfrage, die mit einem dieser Texte beginnt, hält eine Aufzeichnung fest (z. B. <code>\"L RFPOWER\"</code>, <code>\"w FT;\"</code>)."
+niveau = "expert"
+bornes = "Höchstens 10, je 32 Zeichen (Buchstaben, Ziffern, Leerzeichen, „;“, „.“, „-“)."
+depuis = "0.364.0"
+
+[reglages."cattrace.ort_codes"]
+role = "Fehlercodes der Station, die beim Auftreten eine Aufzeichnung festhalten (z. B. <code>\"ORT-2005\"</code>, Verbindung zu rigctld verloren)."
+niveau = "expert"
+bornes = "Höchstens 10, in der Form ORT-1234."
+depuis = "0.364.0"
 
 # ---------------------------------------------------------------- diffusion
 
