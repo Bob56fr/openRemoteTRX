@@ -22,6 +22,7 @@ from .crashguard import guarded
 
 import argparse
 import codecs
+import dataclasses
 import difflib
 import json
 import getpass
@@ -3491,9 +3492,9 @@ class Console:
             _, cfg = loaded
             jc = cfg.journal
             try:
-                accounts, problem = keyfile.read(path), ""
+                (accounts, dests), problem = keyfile.read_all(path), ""
             except keyfile.KeyFileError as exc:
-                accounts, problem = {}, str(exc)
+                accounts, dests, problem = {}, [], str(exc)
             self.say("\n" + self.t("logbook.title"))
             if not jc.enabled:
                 self.say(self.t("logbook.off", menu=switch_menu))
@@ -3507,6 +3508,7 @@ class Console:
                          else self.t("logbook.none", src=NAMES[src]))
             self.say(self.t("logbook.order", v=", ".join(NAMES.get(s, s) for s in jc.lookup) or "—",
                             menu=edit_menu))
+            self.say(self.t("logbook.dests", v=", ".join(d.label for d in dests) or "—"))
             choice = self.ask(self.t("logbook.menu")).strip()
             if not choice:
                 return
@@ -3520,6 +3522,8 @@ class Console:
                 self._logbook_station()
             elif choice == "6":
                 self._logbook_cb()
+            elif choice == "7":
+                self._logbook_destinations()
             else:
                 self.say(self.t("loop.unknown"))
 
@@ -3619,10 +3623,17 @@ class Console:
         if self._logbook_write(path, {k: v for k, v in accounts.items() if k != src}):
             self.say(self.t("logbook.forgotten", src=NAMES[src]))
 
-    def _logbook_write(self, path: Path, accounts: dict) -> bool:
-        """journal.key avec les droits de station.toml (jamais lisible par les autres comptes)."""
+    def _logbook_write(self, path: Path, accounts: dict, destinations: list | None = None,
+                       saved: str = "logbook.saved") -> bool:
+        """journal.key avec les droits de station.toml (jamais lisible par les autres comptes) ; destinations None =
+        celles du fichier, gardées telles quelles."""
         from .journal import keyfile
-        text = keyfile.dumps(accounts)
+        if destinations is None:
+            try:
+                destinations = keyfile.read_all(path)[1]
+            except keyfile.KeyFileError:
+                destinations = []
+        text = keyfile.dumps(accounts, destinations)
         if os.name == "posix":
             work = Path(tempfile.mkdtemp(prefix="trx-journal-"))
             try:
@@ -3642,7 +3653,164 @@ class Console:
         if code != 0:
             self.say(self.t("logbook.failed", code=code))
             return False
-        self.say(self.t("logbook.saved", file=path.name))
+        self.say(self.t(saved, file=path.name))
+        return True
+
+    # ------------------------------------------------------------- destinations du journal (lot J6, cahier § 9-10)
+    def _logbook_destinations(self) -> None:
+        """Fiches des destinations (Log4OM et autres logiciels par ADIF UDP, Wavelog, Cloudlog) : état lu dans
+        <state_dir>/journal/destinations.json (écrit par le module « journal »), ajout guidé, essai, activer /
+        désactiver, supprimer ; réglages et clés dans journal.key (jamais une clé affichée)."""
+        from .journal import keyfile
+        path = keyfile.key_path(self.config)
+        status_file = config_state_dir(self.config) / "journal" / "destinations.json"
+        while True:
+            loaded = self._load_for_edit()
+            if loaded is None:
+                return
+            cfg = loaded[1]
+            try:
+                accounts, dests = keyfile.read_all(path)
+            except keyfile.KeyFileError as exc:
+                self.say(self.t("logbook.key_bad", v=str(exc)))
+                return
+            try:
+                status = json.loads(status_file.read_text(encoding="utf-8")).get("destinations") or {}
+            except (OSError, ValueError, AttributeError):
+                status = {}
+            self.say("\n" + self.t("logbook.dest_title"))
+            if not dests:
+                self.say(self.t("logbook.dest_none"))
+            for i, d in enumerate(dests, 1):
+                self.say(f"  {i}) " + self._dest_line(d, status.get(d.id) if isinstance(status, dict) else None))
+            choice = self.ask(self.t("logbook.dest_menu")).strip()
+            if not choice:
+                return
+            if choice == "1":
+                self._dest_add(path, accounts, dests, cfg)
+                continue
+            if choice not in ("2", "3", "4"):
+                self.say(self.t("loop.unknown"))
+                continue
+            if not dests:
+                continue
+            pick = self.ask(self.t("logbook.dest_which")).strip()
+            if not pick.isdigit() or not 1 <= int(pick) <= len(dests):
+                continue
+            d = dests[int(pick) - 1]
+            if choice == "2":
+                self._dest_test(d, cfg)
+            elif choice == "3":
+                new = dataclasses.replace(d, enabled=not d.enabled)
+                done = "on" if new.enabled else "off_done"
+                if self._logbook_write(path, accounts, [new if x.id == d.id else x for x in dests],
+                                       saved="logbook.dest_saved"):
+                    self.say(self.t(f"logbook.dest_{done}", name=d.label))
+            elif self.yes(self.t("logbook.dest_delete", name=d.label), False):
+                if self._logbook_write(path, accounts, [x for x in dests if x.id != d.id],
+                                       saved="logbook.dest_saved"):
+                    self.say(self.t("logbook.dest_deleted", name=d.label))
+
+    def _dest_line(self, d, st: dict | None) -> str:
+        st = st if isinstance(st, dict) else {}
+        act = self.t(f"logbook.dest_act_{d.activity}")
+        if not d.enabled:
+            state = self.t("logbook.dest_off")
+        elif st.get("pending"):
+            err = st.get("last_error")
+            state = (self.t("logbook.dest_pending_err", n=st["pending"], err=self.t(f"logbook.dest_err_{err}"))
+                     if err in ("network", "auth", "format", "rejected") else
+                     self.t("logbook.dest_pending", n=st["pending"]))
+        elif st.get("sent"):
+            state = self.t("logbook.dest_uptodate", n=st["sent"])
+        else:
+            state = self.t("logbook.dest_never")
+        if st.get("failed"):
+            state += self.t("logbook.dest_failed", n=st["failed"])
+        return self.t("logbook.dest_line", name=d.label, act=act, state=state)
+
+    def _dest_add(self, path: Path, accounts: dict, dests: list, cfg) -> None:
+        """Assistant d'ajout (cahier § 10) : logiciel, puis adresse et port, ou adresse, clé et profil de station."""
+        from .journal import destinations as dm
+        if len(dests) >= dm.MAX_DESTINATIONS:
+            self.say(self.t("logbook.dest_full", n=len(dests)))
+            return
+        software = {"1": "log4om", "2": "adif_udp", "3": "wavelog", "4": "cloudlog"}.get(
+            self.ask(self.t("logbook.dest_software")).strip())
+        if software is None:
+            return
+        did = dm.new_id(software, [d.id for d in dests])
+        name = dm.NAMES[software]
+        try:
+            if dm.KIND[software] == "adif_udp":
+                activity = "ra"
+                if cfg.journal.cb and self.ask(self.t("logbook.dest_activity")).strip() == "2":
+                    activity = "cb"
+                host = self.ask(self.t("logbook.dest_ask_host")).strip()
+                if not host:
+                    self.say(self.t("logbook.unchanged"))
+                    return
+                port_text = self.ask(self.t("logbook.dest_ask_port", v=dm.DEFAULT_UDP_PORT)).strip()
+                port = int(port_text) if port_text.isdigit() else (dm.DEFAULT_UDP_PORT if not port_text else -1)
+                d = dm.check(dm.Destination(did, software, activity, True, host=host, port=port))
+                howto = "logbook.dest_howto_log4om" if software == "log4om" else "logbook.dest_howto_udp"
+                self.say(self.t(howto, port=port))
+                if self.yes(self.t("logbook.dest_test_now"), True):
+                    self._dest_test(d, cfg)
+            else:
+                url = dm.clean_url(self.ask(self.t("logbook.dest_ask_url")).strip())
+                self.hint = {"kind": "password"}
+                key = self.ask(self.t("logbook.dest_ask_key")).strip()
+                if not key:
+                    self.say(self.t("logbook.unchanged"))
+                    return
+                self.say(self.t("logbook.dest_checking", name=name))
+                try:
+                    dm.wavelog_auth(url, key)
+                    stations = dm.wavelog_stations(url, key)
+                except dm.DeliveryFailed as exc:
+                    kind = "readonly" if str(exc) == "readonly" else exc.kind
+                    kind = kind if kind in ("auth", "readonly", "network") else "format"
+                    self.say(self.t(f"logbook.dest_key_{kind}", name=name))
+                    return
+                if not stations:
+                    self.say(self.t("logbook.dest_no_station", name=name))
+                    return
+                st = stations[0]
+                if len(stations) > 1:
+                    for i, x in enumerate(stations, 1):
+                        self.say(self.t("logbook.dest_station", i=i, name=x["name"] or "—", call=x["callsign"] or "—",
+                                        grid=x["gridsquare"] or "—"))
+                    pick = self.ask(self.t("logbook.dest_ask_station")).strip()
+                    if not pick.isdigit() or not 1 <= int(pick) <= len(stations):
+                        self.say(self.t("logbook.unchanged"))
+                        return
+                    st = stations[int(pick) - 1]
+                mine = (cfg.journal.callsign or "").upper()
+                if st["callsign"] and mine and st["callsign"].upper() != mine:
+                    self.say(self.t("logbook.dest_call_differs", v=st["callsign"], call=mine, name=name))
+                d = dm.check(dm.Destination(did, software, "ra", True, url=url, key=key, station_id=st["id"]))
+                if self.yes(self.t("logbook.dest_test_now"), False):
+                    self._dest_test(d, cfg)
+        except dm.DestError as exc:
+            self.say(self.t("logbook.dest_bad", v=str(exc)))
+            return
+        self._logbook_write(path, accounts, [*dests, d], saved="logbook.dest_saved")
+
+    def _dest_test(self, d, cfg) -> bool:
+        """« Tester » (cahier § 10) : un QSO à l'indicatif TEST, à supprimer ensuite dans le logiciel cible."""
+        from .journal import destinations as dm
+        name = dm.NAMES[d.software]
+        self.say(self.t("logbook.dest_sending", name=d.label))
+        q = dm.test_qso(callsign=cfg.journal.callsign, locator=cfg.journal.locator)
+        try:
+            dm.send(d, q)
+        except dm.DeliveryFailed as exc:
+            kind = exc.kind if exc.kind in ("network", "auth", "rejected") else "format"
+            self.say(self.t(f"logbook.dest_test_{kind}", name=name, v=str(exc)))
+            return False
+        ok = "ok_udp" if d.kind == "adif_udp" else "ok"
+        self.say(self.t(f"logbook.dest_test_{ok}", name=name))
         return True
 
     # Rôle choisi à l'entrée du menu 6.5 (étape 420) -> rôle des liaisons de ce côté (monlink : receiver = aide).

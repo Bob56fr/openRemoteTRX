@@ -154,8 +154,29 @@ au plus 20 recherches sur Internet par minute.
   historique et fiche juste sous l'indicatif), saisie au clavier physique (suggestions en liste du navigateur et en
   boutons), brouillons, journal par correspondant avec « Plus anciens » (`before_ms`), export ADIF réuni par morceaux.
 
+## 8 bis. Destinations (lot J6, `destinations.py`)
+
+- Réglages dans `journal.key`, champ `destinations` (8 fiches au plus) : `{id, software, activity, enabled}` plus
+  `host`, `port` (`software` = `log4om` ou `adif_udp`) ou `url`, `key`, `station_id` (`wavelog`, `cloudlog` ; journal
+  radioamateur seulement). Écrit par la console (menu 5.7, choix 7), relu par le module dans la minute.
+- Un QSO qui passe à `valid` (validation, enregistrement validé, restauration) entre dans `outbox` pour chaque
+  destination ACTIVE de son activité, UNE fois par destination : une correction faite après l'envoi n'est pas renvoyée,
+  une suppression non plus. Un QSO supprimé avant l'envoi est sauté (`skipped`).
+- Envoi en tâche de fond toutes les 5 s : enregistrement ADIF du § 4 (une ligne, `<EOR>`). ADIF UDP : un datagramme,
+  socket connectée, attente d'une erreur ICMP (4 s pour le premier envoi d'une passe, 0,3 s ensuite) : port fermé ou PC
+  injoignable = nouvel essai ; sans erreur = envoyé (UDP n'a pas d'accusé : sur un réseau local un PC éteint se voit en
+  général, derrière un routeur ce n'est pas garanti). Wavelog / Cloudlog : `POST <url>/index.php/api/qso`
+  (`key`, `station_profile_id`, `type: "adif"`, `string`), sans `STATION_CALLSIGN` (celui du profil) ; « duplicate »
+  = envoyé ; refus du QSO = `failed` sans nouvel essai ; clé refusée, erreur 5xx ou réseau = nouvel essai.
+- Nouvel essai après 30 s × 2^essais (plafond 15 min), sans limite de durée ; une destination muette n'est plus
+  essayée pendant la passe.
+- État pour la console : `<state_dir>/journal/destinations.json`, `{"destinations": {id: {pending, sent, failed,
+  last_ok_ms, last_error, last_error_ms}}, "updated_ms"}` (ni clé ni adresse).
+- Rien n'est envoyé aux clients : la page et l'application ne changent pas.
+
 ## 9. À vérifier en vrai (critère 7 du cahier)
 
 - Longueurs ADIF en octets avec accents : relecture par Log4OM et Wavelog.
 - Indicatif CB avec espaces dans `CALL` et QSO CB sans `BAND` : acceptés par Log4OM et Wavelog ?
 - `DIGITALVOICE` / `FREEDV` (ADIF 3.1.4) reconnu par les logiciels visés.
+- Lot J6 : chemin des menus de Log4OM (connexion « UDP inbound », ADIF_MESSAGE), PC éteint vu par l'erreur ICMP sur le réseau local et par le VPN, réponse de Wavelog à un doublon (texte « duplicate » ?), refus d'un `STATION_CALLSIGN` différent du profil.

@@ -250,6 +250,37 @@ class JournalStore:
         with self.conn:
             return self.conn.execute("DELETE FROM lookup_cache WHERE fetched_ms < ?", (older_than_ms,)).rowcount
 
+    # ------------------------------------------------------------- file d'envoi (lot J6)
+    def outbox_add(self, qso_id: str, revision: int, destinations: list[str], now_ms: int) -> int:
+        """Met un QSO VALIDÉ en file pour chaque destination ; une seule fois par destination (une correction faite
+        après l'envoi n'est pas renvoyée : à refaire dans le logiciel cible). Nombre de lignes ajoutées."""
+        n = 0
+        with self.conn:
+            for dest in destinations:
+                n += self.conn.execute(
+                    "INSERT OR IGNORE INTO outbox (qso_id, destination, revision, state, tries, next_try_ms) "
+                    "VALUES (?, ?, ?, 'pending', 0, ?)", (qso_id, dest, revision, now_ms)).rowcount
+        return n
+
+    def outbox_due(self, now_ms: int, limit: int = 50) -> list[dict]:
+        rows = self.conn.execute("SELECT qso_id, destination, revision, tries FROM outbox WHERE state = 'pending' "
+                                 "AND (next_try_ms IS NULL OR next_try_ms <= ?) ORDER BY next_try_ms, qso_id LIMIT ?",
+                                 (now_ms, limit))
+        return [dict(r) for r in rows]
+
+    def outbox_set(self, qso_id: str, destination: str, state: str, *, tries: int, next_try_ms: int | None = None,
+                   error: str | None = None) -> None:
+        with self.conn:
+            self.conn.execute("UPDATE outbox SET state = ?, tries = ?, next_try_ms = ?, last_error = ? "
+                              "WHERE qso_id = ? AND destination = ?",
+                              (state, tries, next_try_ms, error, qso_id, destination))
+
+    def outbox_counts(self) -> dict[str, dict[str, int]]:
+        out: dict[str, dict[str, int]] = {}
+        for r in self.conn.execute("SELECT destination, state, COUNT(*) AS n FROM outbox GROUP BY destination, state"):
+            out.setdefault(r["destination"], {})[r["state"]] = r["n"]
+        return out
+
     def export(self, from_ms: int | None = None, to_ms: int | None = None) -> list[dict]:
         where, args = ["status = 'valid'"], []
         if from_ms is not None:

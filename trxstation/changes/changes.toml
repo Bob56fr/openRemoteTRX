@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-05"
+version = "0.361.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Journal de trafic : chaque QSO validé part tout seul vers Log4OM (ADIF par UDP), Wavelog ou Cloudlog ; destinations réglées, testées et suivies au menu 5.7 de la console (choix 7) ; un PC éteint ne fait rien perdre, le QSO repart plus tard."
+en = "Logbook: every confirmed QSO is sent automatically to Log4OM (ADIF over UDP), Wavelog or Cloudlog; destinations set up, tested and followed in console menu 5.7 (choice 7); a PC that is off loses nothing, the QSO is sent later."
+de = "Logbuch: jedes bestätigte QSO geht automatisch an Log4OM (ADIF über UDP), Wavelog oder Cloudlog; Ziele werden im Menü 5.7 der Konsole (Auswahl 7) eingerichtet, getestet und verfolgt; ein ausgeschalteter PC verliert nichts, das QSO wird später gesendet."
+es = "Libro de guardia: cada QSO validado se envía solo a Log4OM (ADIF por UDP), Wavelog o Cloudlog; destinos configurados, probados y seguidos en el menú 5.7 de la consola (opción 7); un PC apagado no pierde nada, el QSO sale más tarde."
+
+[[change]]
+date = "2026-12-05"
 version = "0.360.0"
 type = "nouveaute"
 postes = ["*"]

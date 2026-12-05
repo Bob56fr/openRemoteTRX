@@ -441,7 +441,7 @@ Relecture du cahier face à ce qu'est la station aujourd'hui (station 0.354.0). 
   - J3 : grand clavier. FAIT (étape 484, station 0.357.0, application 0.113.0) ; restent le drapeau du pays et le fichier Super Check Partial de Club Log (avec les annuaires, J4), le réglage « Indicatif spécial » par profil de station.
   - J4 : annuaires HamQTH / QRZ avec cache. FAIT (étape 485, station 0.358.0, application 0.114.0 : `journal.key` écrit par le menu 5.7 de la console, cache borné, recherche en tâche de fond) ; restent QRZCQ et services 11 m, Super Check Partial.
   - J5 : page web. FAIT (étape 488, station 0.359.0 : rubrique « Journal de trafic » de la page, `journal.js`, fiche sur deux colonnes, recherche, export ADIF ; textes communs déplacés dans `shared.<langue>.json`) ; grand clavier non proposé sur la page (clavier physique, cahier § 13).
-  - J6 : console (assistant, destinations, menu en 4 langues) + envoi ADIF UDP (Log4OM) + Wavelog.
+  - J6 : console (assistant, destinations, menu en 4 langues) + envoi ADIF UDP (Log4OM) + Wavelog. FAIT (étape 490, station 0.361.0 : `journal/destinations.py`, menu 5.7 choix 7, file `outbox`, `docs/protocole-journal.md` § 8 bis) ; Wavelog et Cloudlog par la même API ; restent la diffusion N1MM, le protocole WSJT-X, QRZ Logbook, Club Log, eQSL, LoTW, la lecture de l'API Wavelog pour l'historique et la publication fréquence / mode (API radio de Wavelog).
   - J7 : panneau Correspondant complet, champs par mode, champs personnalisés, PDF.
 - **Liste des antennes sur GitHub.** Projet qui n'existe pas encore : V1 sans liste (saisie libre mémorisée), liste en V2.
 

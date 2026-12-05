@@ -29,7 +29,7 @@ from .. import config as cfgmod
 from ..errors import codes
 from ..errors.emit import emit_event
 from ..cluster import cty as ctymod
-from . import adif, fields as fieldsmod, keyfile, lookup as lookupmod, model, probable
+from . import adif, destinations as destmod, fields as fieldsmod, keyfile, lookup as lookupmod, model, probable
 from .store import JournalStore, StoreRefused
 
 log = logging.getLogger("trxstation.journal")
@@ -49,6 +49,12 @@ NOT_FOUND_TTL_MS = 24 * 3600 * 1000
 PAUSE_S = {"auth": 600.0, "network": 60.0, "format": 60.0}
 LOOKUP_PER_MIN = 20
 PURGE_EVERY_S = 3600.0
+# Destinations (lot J6) : envoi en tâche de fond, nouvel essai après RETRY_S * 2^essais (plafond RETRY_MAX_S) ; un QSO
+# en attente le reste tant que la destination existe (PC éteint plusieurs jours) ; état lu par la console
+RETRY_S = 30.0
+RETRY_MAX_S = 900.0
+SEND_BATCH = 50
+DEST_STATUS = "destinations.json"
 
 
 class Refused(Exception):
@@ -104,6 +110,10 @@ class JournalService:
         self._lookup_lock = asyncio.Lock()
         self._lookup_tasks: set[asyncio.Task] = set()
         self._last_purge = float("-inf")
+        self._destinations: list[destmod.Destination] = []
+        self._dest_status: dict[str, dict] = {}    # id -> dernier succès, dernière erreur (fichier destinations.json)
+        self._send_task: asyncio.Task | None = None
+        self._status_written = ""
 
     # ------------------------------------------------------------- réglages et bases
     def load_settings(self) -> probable.Thresholds:
@@ -189,9 +199,9 @@ class JournalService:
             if mtime != self._key_mtime:
                 self._key_mtime = mtime
                 try:
-                    self._accounts, self._key_problem = keyfile.read(self.key_file), ""
+                    (self._accounts, self._destinations), self._key_problem = keyfile.read_all(self.key_file), ""
                 except keyfile.KeyFileError as exc:
-                    self._accounts, self._key_problem = {}, str(exc)
+                    self._accounts, self._destinations, self._key_problem = {}, [], str(exc)
                     log.info("journal.key refusé : %s", exc)
                 self._directories.clear()
                 self._dir_problems.clear()
@@ -380,6 +390,105 @@ class JournalService:
     async def tick(self) -> None:
         await self.apply(self.tracker.tick(self.clock()))
         self.purge_lookups()
+        self.start_sending()
+
+    # ------------------------------------------------------------- destinations (lot J6)
+    def destinations(self) -> list[destmod.Destination]:
+        self.accounts()                                   # journal.key relu s'il a changé
+        return self._destinations
+
+    def enqueue(self, s: JournalStore, q: dict) -> None:
+        """QSO validé : en file pour chaque destination active de son activité (une seule fois par destination)."""
+        if q.get("status") != "valid":
+            return
+        ids = [d.id for d in self.destinations() if d.enabled and d.activity == s.activity]
+        if ids and s.outbox_add(q["id"], int(q["revision"]), ids, int(self.clock() * 1000)):
+            self.start_sending()
+
+    def start_sending(self) -> None:
+        if self._send_task is not None and not self._send_task.done():
+            return
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        self._send_task = loop.create_task(self.send_pending())
+
+    async def send_pending(self) -> None:
+        """Une passe d'envoi : les QSO dus, une destination muette n'est plus essayée pendant la passe."""
+        try:
+            dests = {d.id: d for d in self.destinations()}
+            down: set[str] = set()
+            tried: set[str] = set()
+            for s in list(self.stores.values()):
+                for row in s.outbox_due(int(self.clock() * 1000), SEND_BATCH):
+                    did, qid, tries = row["destination"], row["qso_id"], int(row["tries"])
+                    d = dests.get(did)
+                    if d is None or d.activity != s.activity:
+                        s.outbox_set(qid, did, "skipped", tries=tries, error="destination")
+                        continue
+                    if not d.enabled or did in down:
+                        continue
+                    try:
+                        q = s.get(qid)
+                    except Exception:
+                        q = None
+                    if q is None or q.get("status") != "valid":
+                        s.outbox_set(qid, did, "skipped", tries=tries, error="status")
+                        continue
+                    wait = destmod.UDP_NEXT_WAIT_S if did in tried else destmod.UDP_FIRST_WAIT_S
+                    tried.add(did)
+                    kw = {"opener": self._opener} if self._opener is not None else {}
+                    try:
+                        await asyncio.to_thread(destmod.send, d, q, wait_s=wait, **kw)
+                    except destmod.DeliveryFailed as exc:
+                        st = self._dest_status.setdefault(did, {})
+                        st.update({"last_error": exc.kind, "last_error_ms": int(self.clock() * 1000)})
+                        if exc.kind == "rejected":
+                            s.outbox_set(qid, did, "failed", tries=tries + 1, error=str(exc)[:120])
+                            log.info("destination %s : QSO refusé (%s)", did, exc)
+                            continue
+                        delay = min(RETRY_S * 2 ** min(tries, 10), RETRY_MAX_S)
+                        s.outbox_set(qid, did, "pending", tries=tries + 1,
+                                     next_try_ms=int((self.clock() + delay) * 1000), error=exc.kind)
+                        down.add(did)
+                        log.info("destination %s : %s, nouvel essai dans %d s", did, exc.kind, delay)
+                        continue
+                    s.outbox_set(qid, did, "sent", tries=tries + 1)
+                    st = self._dest_status.setdefault(did, {})
+                    st.update({"last_ok_ms": int(self.clock() * 1000), "last_error": None})
+            self.write_dest_status()
+        except Exception:
+            emit_event(codes.ORT_6202, logger=log, trace=True, contexte="envoi vers les destinations")
+
+    def dest_status(self) -> dict:
+        """État des destinations pour la console (aucune clé, aucune adresse) : file et dernier résultat."""
+        counts: dict[str, dict[str, int]] = {}
+        for s in self.stores.values():
+            for did, c in s.outbox_counts().items():
+                tot = counts.setdefault(did, {})
+                for k, n in c.items():
+                    tot[k] = tot.get(k, 0) + n
+        out = {}
+        for d in self._destinations:
+            c = counts.get(d.id, {})
+            st = self._dest_status.get(d.id, {})
+            out[d.id] = {"pending": c.get("pending", 0), "sent": c.get("sent", 0), "failed": c.get("failed", 0),
+                         "last_ok_ms": st.get("last_ok_ms"), "last_error": st.get("last_error"),
+                         "last_error_ms": st.get("last_error_ms")}
+        return {"destinations": out}
+
+    def write_dest_status(self) -> None:
+        data = self.dest_status()
+        text = json.dumps(data, sort_keys=True)
+        if text == self._status_written:
+            return
+        from ..presence.store import write_json
+        try:
+            write_json(self.folder / DEST_STATUS, {**data, "updated_ms": int(self.clock() * 1000)}, private=False)
+            self._status_written = text
+        except OSError:
+            pass
 
     async def apply(self, events: list) -> None:
         """Brouillons des QSO probables : ouverts, mis à jour (heure de fin), oubliés quand ils se ferment."""
@@ -511,6 +620,7 @@ class JournalService:
             q = s.delete(qid, self._rev(args), by=who, now_ms=now_ms)
         else:
             q = s.restore(qid, self._rev(args), by=who, now_ms=now_ms)
+        self.enqueue(s, q)
         await self.notify(s.activity, q["id"])
         return {"qso": q}
 
