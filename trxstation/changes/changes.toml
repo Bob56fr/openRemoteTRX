@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-05"
+version = "0.362.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Journal de trafic : une destination (Log4OM, Wavelog, Cloudlog) se modifie au menu 5.7, choix 7 puis 5 (Entrée garde chaque valeur, la clé n'est jamais affichée) ; l'aide rappelle que le pare-feu de Windows doit laisser entrer le port UDP pour le profil réseau « Privé »."
+en = "Logbook: a destination (Log4OM, Wavelog, Cloudlog) can be edited in menu 5.7, choice 7 then 5 (Enter keeps each value, the key is never shown); the help reminds you that the Windows firewall must let the UDP port in for the “Private” network profile."
+de = "Logbuch: ein Ziel (Log4OM, Wavelog, Cloudlog) lässt sich im Menü 5.7, Auswahl 7 und dann 5 ändern (Eingabe behält jeden Wert, der Schlüssel wird nie angezeigt); die Hilfe erinnert daran, dass die Windows-Firewall den UDP-Port für das Netzwerkprofil „Privat“ hereinlassen muss."
+es = "Libro de guardia: un destino (Log4OM, Wavelog, Cloudlog) se modifica en el menú 5.7, opción 7 y luego 5 (Intro conserva cada valor, la clave nunca se muestra); la ayuda recuerda que el cortafuegos de Windows debe dejar entrar el puerto UDP para el perfil de red «Privada»."
+
+[[change]]
+date = "2026-12-05"
 version = "0.361.0"
 type = "nouveaute"
 postes = ["*"]

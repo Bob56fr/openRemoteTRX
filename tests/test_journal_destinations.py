@@ -292,11 +292,22 @@ def test_console_adds_tests_disables_and_deletes_destinations(tmp_path, monkeypa
     install(con)
     con.logbook()
     assert keyfile.read_all(key)[1][0].enabled is False
+    con, _, out = make(tmp_path, answers=["7", "5", "1", "192.168.0.50", "", "n", "", ""])   # modifier Log4OM
+    install(con)
+    con.logbook()
+    d0 = keyfile.read_all(key)[1][0]
+    assert (d0.id, d0.host, d0.port, d0.enabled) == ("log4om-1", "192.168.0.50", port, False)   # port et état gardés
+    assert any("modifiée" in line for line in out)
+    con, _, out = make(tmp_path, answers=["7", "5", "2", "", "", "n", "", ""])          # Wavelog : tout gardé
+    install(con)
+    con.logbook()
+    d1 = keyfile.read_all(key)[1][1]
+    assert (d1.id, d1.url, d1.key, d1.station_id) == ("wavelog-1", "https://log.example.org", "cle-secrete", 3)
     con, _, out = make(tmp_path, answers=["7", "4", "2", "o", "", ""])      # supprimer Wavelog
     install(con)
     con.logbook()
     assert [d.id for d in keyfile.read_all(key)[1]] == ["log4om-1"]
-    assert any("Log4OM (127.0.0.1:" in line and "désactivée" in line for line in out)
+    assert any("Log4OM (192.168.0.50:" in line and "désactivée" in line for line in out)
     con, _, out = make(tmp_path, answers=["4", "1", ""])                    # compte effacé : destinations gardées
     install(con)
     con.logbook()

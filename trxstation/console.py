@@ -3660,7 +3660,7 @@ class Console:
     def _logbook_destinations(self) -> None:
         """Fiches des destinations (Log4OM et autres logiciels par ADIF UDP, Wavelog, Cloudlog) : état lu dans
         <state_dir>/journal/destinations.json (écrit par le module « journal »), ajout guidé, essai, activer /
-        désactiver, supprimer ; réglages et clés dans journal.key (jamais une clé affichée)."""
+        désactiver, supprimer, modifier ; réglages et clés dans journal.key (jamais une clé affichée)."""
         from .journal import keyfile
         path = keyfile.key_path(self.config)
         status_file = config_state_dir(self.config) / "journal" / "destinations.json"
@@ -3689,7 +3689,7 @@ class Console:
             if choice == "1":
                 self._dest_add(path, accounts, dests, cfg)
                 continue
-            if choice not in ("2", "3", "4"):
+            if choice not in ("2", "3", "4", "5"):
                 self.say(self.t("loop.unknown"))
                 continue
             if not dests:
@@ -3706,6 +3706,8 @@ class Console:
                 if self._logbook_write(path, accounts, [new if x.id == d.id else x for x in dests],
                                        saved="logbook.dest_saved"):
                     self.say(self.t(f"logbook.dest_{done}", name=d.label))
+            elif choice == "5":
+                self._dest_edit(path, accounts, dests, d, cfg)
             elif self.yes(self.t("logbook.dest_delete", name=d.label), False):
                 if self._logbook_write(path, accounts, [x for x in dests if x.id != d.id],
                                        saved="logbook.dest_saved"):
@@ -3739,63 +3741,101 @@ class Console:
             self.ask(self.t("logbook.dest_software")).strip())
         if software is None:
             return
-        did = dm.new_id(software, [d.id for d in dests])
+        d = self._dest_form(software, dm.new_id(software, [x.id for x in dests]), cfg, None)
+        if d is not None:
+            self._logbook_write(path, accounts, [*dests, d], saved="logbook.dest_saved")
+
+    def _dest_edit(self, path: Path, accounts: dict, dests: list, old, cfg) -> None:
+        """« Modifier » (étape 491) : mêmes questions que l'ajout, Entrée = valeur actuelle ; même identifiant (la file
+        d'envoi et l'état suivent la fiche), activée ou non comme avant."""
+        import dataclasses as dc
+        d = self._dest_form(old.software, old.id, cfg, old)
+        if d is None:
+            return
+        d = dc.replace(d, enabled=old.enabled)
+        if self._logbook_write(path, accounts, [d if x.id == old.id else x for x in dests], saved="logbook.dest_saved"):
+            self.say(self.t("logbook.dest_edited", name=d.label))
+
+    def _dest_form(self, software: str, did: str, cfg, cur):
+        """Questions d'une fiche ; cur = fiche modifiée (Entrée garde chaque valeur) ou None (ajout). Rend la fiche
+        vérifiée, ou None si l'opérateur abandonne ou si une réponse est refusée (message déjà dit)."""
+        from .journal import destinations as dm
         name = dm.NAMES[software]
         try:
             if dm.KIND[software] == "adif_udp":
-                activity = "ra"
-                if cfg.journal.cb and self.ask(self.t("logbook.dest_activity")).strip() == "2":
-                    activity = "cb"
-                host = self.ask(self.t("logbook.dest_ask_host")).strip()
+                activity = cur.activity if cur else "ra"
+                if cfg.journal.cb:
+                    if cur:
+                        act_name = self.t(f"logbook.dest_act_{activity}")
+                        answer = self.ask(self.t("logbook.dest_activity_keep", v=act_name)).strip()
+                    else:
+                        answer = self.ask(self.t("logbook.dest_activity")).strip()
+                    activity = {"1": "ra", "2": "cb"}.get(answer, activity)
+                if cur:
+                    host = self.ask(self.t("logbook.dest_ask_host_keep", v=cur.host)).strip() or cur.host
+                else:
+                    host = self.ask(self.t("logbook.dest_ask_host")).strip()
                 if not host:
                     self.say(self.t("logbook.unchanged"))
-                    return
-                port_text = self.ask(self.t("logbook.dest_ask_port", v=dm.DEFAULT_UDP_PORT)).strip()
-                port = int(port_text) if port_text.isdigit() else (dm.DEFAULT_UDP_PORT if not port_text else -1)
+                    return None
+                default_port = cur.port if cur else dm.DEFAULT_UDP_PORT
+                port_text = self.ask(self.t("logbook.dest_ask_port", v=default_port)).strip()
+                port = int(port_text) if port_text.isdigit() else (default_port if not port_text else -1)
                 d = dm.check(dm.Destination(did, software, activity, True, host=host, port=port))
                 howto = "logbook.dest_howto_log4om" if software == "log4om" else "logbook.dest_howto_udp"
                 self.say(self.t(howto, port=port))
                 if self.yes(self.t("logbook.dest_test_now"), True):
                     self._dest_test(d, cfg)
+                return d
+            if cur:
+                url_text = self.ask(self.t("logbook.dest_ask_url_keep", v=cur.url)).strip()
+                url = dm.clean_url(url_text) if url_text else cur.url
             else:
                 url = dm.clean_url(self.ask(self.t("logbook.dest_ask_url")).strip())
-                self.hint = {"kind": "password"}
+            self.hint = {"kind": "password"}
+            if cur:
+                key = self.ask(self.t("logbook.dest_ask_key_keep")).strip() or cur.key
+            else:
                 key = self.ask(self.t("logbook.dest_ask_key")).strip()
-                if not key:
-                    self.say(self.t("logbook.unchanged"))
-                    return
-                self.say(self.t("logbook.dest_checking", name=name))
-                try:
-                    dm.wavelog_auth(url, key)
-                    stations = dm.wavelog_stations(url, key)
-                except dm.DeliveryFailed as exc:
-                    kind = "readonly" if str(exc) == "readonly" else exc.kind
-                    kind = kind if kind in ("auth", "readonly", "network") else "format"
-                    self.say(self.t(f"logbook.dest_key_{kind}", name=name))
-                    return
-                if not stations:
-                    self.say(self.t("logbook.dest_no_station", name=name))
-                    return
-                st = stations[0]
-                if len(stations) > 1:
-                    for i, x in enumerate(stations, 1):
-                        self.say(self.t("logbook.dest_station", i=i, name=x["name"] or "—", call=x["callsign"] or "—",
-                                        grid=x["gridsquare"] or "—"))
+            if not key:
+                self.say(self.t("logbook.unchanged"))
+                return None
+            self.say(self.t("logbook.dest_checking", name=name))
+            try:
+                dm.wavelog_auth(url, key)
+                stations = dm.wavelog_stations(url, key)
+            except dm.DeliveryFailed as exc:
+                kind = "readonly" if str(exc) == "readonly" else exc.kind
+                kind = kind if kind in ("auth", "readonly", "network") else "format"
+                self.say(self.t(f"logbook.dest_key_{kind}", name=name))
+                return None
+            if not stations:
+                self.say(self.t("logbook.dest_no_station", name=name))
+                return None
+            st = stations[0]
+            if len(stations) > 1:
+                for i, x in enumerate(stations, 1):
+                    self.say(self.t("logbook.dest_station", i=i, name=x["name"] or "—", call=x["callsign"] or "—",
+                                    grid=x["gridsquare"] or "—"))
+                keep = next((i for i, x in enumerate(stations, 1) if cur and x["id"] == cur.station_id), None)
+                if keep:
+                    pick = self.ask(self.t("logbook.dest_ask_station_keep", v=keep)).strip() or str(keep)
+                else:
                     pick = self.ask(self.t("logbook.dest_ask_station")).strip()
-                    if not pick.isdigit() or not 1 <= int(pick) <= len(stations):
-                        self.say(self.t("logbook.unchanged"))
-                        return
-                    st = stations[int(pick) - 1]
-                mine = (cfg.journal.callsign or "").upper()
-                if st["callsign"] and mine and st["callsign"].upper() != mine:
-                    self.say(self.t("logbook.dest_call_differs", v=st["callsign"], call=mine, name=name))
-                d = dm.check(dm.Destination(did, software, "ra", True, url=url, key=key, station_id=st["id"]))
-                if self.yes(self.t("logbook.dest_test_now"), False):
-                    self._dest_test(d, cfg)
+                if not pick.isdigit() or not 1 <= int(pick) <= len(stations):
+                    self.say(self.t("logbook.unchanged"))
+                    return None
+                st = stations[int(pick) - 1]
+            mine = (cfg.journal.callsign or "").upper()
+            if st["callsign"] and mine and st["callsign"].upper() != mine:
+                self.say(self.t("logbook.dest_call_differs", v=st["callsign"], call=mine, name=name))
+            d = dm.check(dm.Destination(did, software, "ra", True, url=url, key=key, station_id=st["id"]))
+            if self.yes(self.t("logbook.dest_test_now"), False):
+                self._dest_test(d, cfg)
+            return d
         except dm.DestError as exc:
             self.say(self.t("logbook.dest_bad", v=str(exc)))
-            return
-        self._logbook_write(path, accounts, [*dests, d], saved="logbook.dest_saved")
+            return None
 
     def _dest_test(self, d, cfg) -> bool:
         """« Tester » (cahier § 10) : un QSO à l'indicatif TEST, à supprimer ensuite dans le logiciel cible."""
