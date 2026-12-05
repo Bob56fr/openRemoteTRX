@@ -146,6 +146,7 @@ global.TrxSpots = require(path.join(STATIC, "spots.js"));
 global.TrxVoice = require(path.join(STATIC, "voice.js"));
 global.TrxSwr = require(path.join(STATIC, "swr.js"));
 global.TrxFriends = require(path.join(STATIC, "friends.js"));
+global.TrxJournal = require(path.join(STATIC, "journal.js"));
 const FACTORY = require("./factory_profile.json");                                     // copie du profil d'usine (vérifiée par pytest)
 require(path.join(STATIC, "ui.js"));
 
@@ -1623,6 +1624,106 @@ step("Amis : rubrique et pastilles, membre puis QSY confirmé et Retour, partage
   answerAll(); await wait();
   await $("disconnect").click(); await wait();
   assert.equal($("sec-friends").hidden, true);
+});
+
+step("Journal de trafic : rubrique, brouillon ouvert, historique, annuaire, report, validation, recherche, export ADIF", async () => {
+  const jAnswer = (action, data) => {                    // répond à la dernière commande « journal » de cette action
+    const m = sent("journal").filter((c) => c.action === action && !answered.has(c.id)).pop();
+    assert.ok(m, "commande journal « " + action + " » attendue");
+    answered.add(m.id);
+    send({ type: "result", id: m.id, ok: true, action: action, data: data });
+  };
+  $("client-id").value = "phone"; $("password").value = "mot de passe";
+  await $("connect").click(); await wait();
+  send({ type: "hello", protocol: 1, client_id: "phone", role: "operator", capabilities: { modes: ["USB", "LSB", "PKTUSB"] }, tx_modes: [],
+         memories: [], features: ["ptt", "journal"] });
+  await wait(30);
+  send({ type: "state", ptt: { state: "RX", owner: null }, rig: { connected: true, frequency_hz: 14195000, mode: "USB" }, clients: ["phone"] });
+  await wait(30);
+  jAnswer("info", { enabled: true, activities: ["ra", "cb"], activity: "ra", callsigns: { ra: "F4ABC" }, locator: "IN87kq" }); await wait();
+  assert.equal($("sec-journal").hidden, false); assert.equal($("jr-on").hidden, false); assert.equal($("jr-off").hidden, true);
+  assert.deepEqual($("jr-activities").children.map((c) => c.textContent), ["RA", "CB"]);
+  const D = { id: "d".repeat(32), activity: "ra", status: "draft", origin: "probable", call: null, time_on_ms: Date.UTC(2026, 11, 5, 9, 7),
+              freq_hz: 14195000, mode: "SSB", submode: "USB", revision: 2 };
+  jAnswer("list", { activity: "ra", qsos: [D], more: false }); await wait();            // brouillons RA
+  jAnswer("list", { activity: "cb", qsos: [], more: false }); await wait();             // brouillons CB
+  jAnswer("list", { activity: "ra", qsos: [], more: false }); await wait();             // journal
+  assert.equal($("jr-drafts-title").textContent, "Brouillon en attente (1)");
+  assert.equal($("jr-badge").textContent, "1");
+  assert.equal($("jr-list").children[0].textContent, "Aucun QSO.");
+  // ouvrir le brouillon : fiche, report par défaut du mode
+  $("jr-drafts").children[0].click(); await wait();
+  assert.deepEqual(sent("journal").at(-1).args, { activity: "ra", id: D.id });
+  jAnswer("get", { qso: D, revisions: [] }); await wait();
+  assert.equal($("jr-form").hidden, false);
+  assert.equal($("jr-form-title").textContent, "Brouillon à compléter");
+  assert.equal($("jr-f-rst_sent").value, "59");
+  assert.equal($("jr-validate").disabled, true);                                         // pas encore d'indicatif
+  assert.match($("jr-auto").textContent, /^09:07 UTC · 14\.195 MHz · USB$/);
+  // indicatif tapé : majuscules, suggestions et pays, historique, annuaire
+  $("jr-call").value = "ea8xyz"; await $("jr-call").dispatch("input");
+  assert.equal($("jr-call").value, "EA8XYZ"); assert.equal($("jr-validate").disabled, false);
+  await wait(650);
+  jAnswer("suggest", { text: "EA8XYZ", calls: ["EA8XYZ", "EA8XYA"], country: "Canary Islands", continent: "AF" }); await wait();
+  assert.equal($("jr-country").textContent, "Pays d'après le préfixe : Canary Islands");
+  assert.deepEqual($("jr-suggest-chips").children.map((c) => c.textContent), ["EA8XYA"]);
+  jAnswer("history", { count: 2, last: Object.assign({}, D, { id: "f".repeat(32), status: "valid", call: "EA8XYZ" }), qsos: [], note: "Aime la CW" });
+  await wait();
+  assert.match($("jr-history").children[0].textContent, /^2 QSO · dernier le 05\/12\/2026 en USB$/);
+  assert.equal($("jr-note").value, "Aime la CW");
+  jAnswer("lookup", { call: "EA8XYZ", call_key: "EA8XYZ", found: true, pending: true, fields: { name: "Juan" }, sources: { name: "qrz" }, problems: [] });
+  await wait();
+  assert.equal($("jr-f-name").value, "Juan");
+  assert.ok($("jr-card").children.some((c) => c.textContent === "Recherche dans l'annuaire…"));
+  send({ type: "module", module: "journal", data: { kind: "lookup", scope: "operators", activity: "ra", card: { call: "EA8XYZ", call_key: "EA8XYZ",
+         found: true, pending: false, fields: { name: "Juan", qth: "Las Palmas", gridsquare: "IL18" },
+         sources: { name: "qrz", qth: "qrz", gridsquare: "qrz" }, problems: [] } } });
+  await wait();
+  assert.equal($("jr-f-qth").value, "Las Palmas"); assert.equal($("jr-f-gridsquare").value, "IL18");
+  assert.match($("jr-distance").textContent, /^2446 km · azimut 214°$/);
+  assert.ok(!$("jr-card").children.some((c) => c.textContent === "Recherche dans l'annuaire…"));
+  // report −, validation : un seul envoi « save » avec la révision lue
+  await $("jr-rs-minus").click(); assert.equal($("jr-f-rst_sent").value, "58");
+  $("jr-validate").click(); await wait();
+  const save = sent("journal").at(-1);
+  assert.equal(save.action, "save");
+  assert.deepEqual([save.args.id, save.args.revision, save.args.validate, save.args.fields.call, save.args.fields.rst_sent,
+                    save.args.fields.gridsquare, save.args.fields.name, save.args.fields.comment],
+                   [D.id, 2, true, "EA8XYZ", "58", "IL18", "Juan", null]);
+  const V = Object.assign({}, D, { status: "valid", call: "EA8XYZ", revision: 3 });
+  jAnswer("save", { qso: V }); await wait();
+  assert.equal(sent("journal").filter((c) => c.action === "note").length, 0);           // note permanente inchangée : pas envoyée
+  assert.equal($("jr-form").hidden, true); assert.equal($("jr-notice").textContent, "QSO enregistré dans le journal.");
+  jAnswer("list", { activity: "ra", qsos: [], more: false }); await wait();
+  jAnswer("list", { activity: "cb", qsos: [], more: false }); await wait();
+  jAnswer("list", { activity: "ra", qsos: [V], more: true }); await wait();
+  assert.equal($("jr-list").children[0].children[0].textContent, "EA8XYZ"); assert.equal($("jr-more").hidden, false);
+  assert.equal($("jr-drafts-title").textContent, "Brouillon en attente (0)");
+  // recherche d'un correspondant
+  $("jr-search").value = "ea8xyz/p"; await $("jr-search-go").click(); await wait();
+  assert.deepEqual(sent("journal").at(-1).args, { activity: "ra", status: "valid", limit: 30, call: "EA8XYZ/P" });
+  jAnswer("list", { activity: "ra", qsos: [V], more: false }); await wait();
+  assert.equal($("jr-more").hidden, true);
+  // brouillons poussés par le module (autre activité : la liste du journal n'est pas relue)
+  const lists = sent("journal").filter((c) => c.action === "list").length;
+  send({ type: "module", module: "journal", data: { kind: "journal", scope: "operators", activity: "cb",
+         drafts: [Object.assign({}, D, { id: "e".repeat(32), activity: "cb", freq_hz: 27555000 })], changed: [] } });
+  await wait();
+  assert.equal($("jr-drafts-title").textContent, "Brouillon en attente (1)");
+  assert.match($("jr-drafts").children[0].children[2].textContent, /· CB$/);
+  assert.equal(sent("journal").filter((c) => c.action === "list").length, lists);
+  // export ADIF en deux morceaux, réunis
+  const adi = "<ADIF_VER:5>3.1.4\n<EOH>\n<CALL:6>EA8XYZ <EOR>\n";
+  const b64 = Buffer.from(adi, "utf-8").toString("base64");
+  const exporting = $("jr-export").click(); await wait();
+  assert.deepEqual(sent("journal").at(-1).args, { activity: "ra", part: 0 });
+  jAnswer("export", { activity: "ra", part: 0, parts: 2, size: adi.length, name: "journal-ra.adi", data: b64.slice(0, 12) }); await wait();
+  assert.equal(sent("journal").at(-1).args.part, 1);
+  jAnswer("export", { activity: "ra", part: 1, parts: 2, size: adi.length, name: "journal-ra.adi", data: b64.slice(12) }); await exporting; await wait();
+  assert.equal($("jr-export-status").textContent, "journal-ra.adi enregistré (" + adi.length + " octets).");
+  answerAll(); await wait();
+  await $("disconnect").click(); await wait();
+  assert.equal($("sec-journal").hidden, true);
 });
 
 (async () => {

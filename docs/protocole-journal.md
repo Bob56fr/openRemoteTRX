@@ -149,7 +149,10 @@ au plus 20 recherches sur Internet par minute.
   qu'on peut masquer dans les Réglages ; absent si la station n'annonce pas `journal`. Page QSO, grand clavier
   (trois dispositions ABCD / AZERTY / QWERTY, sans mot phonétique), mini-bandeau PTT. Android Auto : « Marquer
   QSO » seul.
-- Page web : même page QSO sur deux colonnes, saisie au clavier physique (lot J5).
+- Page web (lot J5 FAIT, station 0.359.0 : `static/journal.js`, rubrique « Journal de trafic » de ui.js) : même page QSO
+  sur deux colonnes (saisie et notes à gauche, historique et fiche annuaire à droite ; une colonne sur un écran étroit,
+  historique et fiche juste sous l'indicatif), saisie au clavier physique (suggestions en liste du navigateur et en
+  boutons), brouillons, journal par correspondant avec « Plus anciens » (`before_ms`), export ADIF réuni par morceaux.
 
 ## 9. À vérifier en vrai (critère 7 du cahier)
 

@@ -733,5 +733,21 @@
   "ui.layout_factory_restored": "Interfaz de fábrica restablecida.",
   "index.lang_label": "Idioma",
   "index.lang_connected": "Idioma: desconéctate para cambiarlo.",
-  "index.lang_auto": "Idioma del navegador"
+  "index.lang_auto": "Idioma del navegador",
+  "journalweb.log_title": "Libro de guardia",
+  "journalweb.search": "Corresponsal",
+  "journalweb.search_placeholder": "indicativo (vacío: todo el libro)",
+  "journalweb.search_go": "Buscar",
+  "journalweb.more": "Más antiguos",
+  "journalweb.list_none": "Ningún QSO.",
+  "journalweb.draft": "borrador",
+  "journalweb.export_title": "Exportación ADIF",
+  "journalweb.export_from": "Desde (UTC)",
+  "journalweb.export_to": "Hasta (UTC)",
+  "journalweb.export": "Exportar en ADIF",
+  "journalweb.export_progress": "Exportación: parte {part} de {parts}…",
+  "journalweb.export_done": "{name} guardado ({size} bytes).",
+  "journalweb.refused": "Libro de guardia: {detail}",
+  "journalweb.country": "País según el prefijo: {country}",
+  "journalweb.intro": "Libro llevado por la estación: QSO probables y «Marcar QSO» como borrador, entrada con el teclado, historial del corresponsal, ficha del directorio y exportación ADIF (fechas vacías: todo el libro de la actividad mostrada). Nada aquí actúa sobre el equipo."
 }

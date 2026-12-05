@@ -733,5 +733,21 @@
   "ui.layout_factory_restored": "Interface d'usine rétablie.",
   "index.lang_label": "Langue",
   "index.lang_connected": "Langue : se déconnecter pour la changer.",
-  "index.lang_auto": "Langue du navigateur"
+  "index.lang_auto": "Langue du navigateur",
+  "journalweb.log_title": "Journal",
+  "journalweb.search": "Correspondant",
+  "journalweb.search_placeholder": "indicatif (vide : tout le journal)",
+  "journalweb.search_go": "Chercher",
+  "journalweb.more": "Plus anciens",
+  "journalweb.list_none": "Aucun QSO.",
+  "journalweb.draft": "brouillon",
+  "journalweb.export_title": "Export ADIF",
+  "journalweb.export_from": "Du (UTC)",
+  "journalweb.export_to": "Au (UTC)",
+  "journalweb.export": "Exporter en ADIF",
+  "journalweb.export_progress": "Export : morceau {part} sur {parts}…",
+  "journalweb.export_done": "{name} enregistré ({size} octets).",
+  "journalweb.refused": "Journal : {detail}",
+  "journalweb.country": "Pays d'après le préfixe : {country}",
+  "journalweb.intro": "Journal tenu par la station : QSO probables et « Marquer QSO » en brouillon, saisie au clavier, historique du correspondant, fiche annuaire et export ADIF (dates vides : tout le journal de l'activité affichée). Rien ici n'agit sur le poste."
 }

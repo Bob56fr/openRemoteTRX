@@ -10,6 +10,16 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-12-05"
+version = "0.359.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Journal de trafic dans la page web : rubrique « Journal de trafic » (brouillons, « Marquer QSO », fiche du QSO sur deux colonnes avec historique et fiche annuaire, recherche d'un correspondant, export ADIF)."
+en = "Logbook in the web page: “Logbook” section (drafts, “Mark QSO”, two-column QSO form with history and directory card, contact search, ADIF export)."
+de = "Logbuch in der Webseite: Rubrik „Logbuch“ (Entwürfe, „QSO markieren“, QSO-Formular in zwei Spalten mit Verlauf und Verzeichniseintrag, Suche nach einer Gegenstation, ADIF-Export)."
+es = "Libro de guardia en la página web: sección «Libro de guardia» (borradores, «Marcar QSO», ficha del QSO en dos columnas con historial y ficha del directorio, búsqueda de un corresponsal, exportación ADIF)."
+
+[[change]]
 date = "2026-12-04"
 version = "0.358.0"
 type = "nouveaute"

@@ -2019,6 +2019,7 @@
       },
       breizhEvent(entry, alarm) { bzhLogRender(); if (alarm) playSequence([[660, 120], [0, 60], [440, 200]]); },   // repli pendant MON émission
       friends(view) { frRender(view); },                                       // présence de groupe : vue relue
+      journal(event, data) { jrEvent(event, data); },                         // journal de trafic : info, brouillons, annuaire
       monitoring(view) { moRender(view); },                                    // monitoring inter-stations : vue relue
       sdrState(st) { sdrRender(st); },                                         // module SDR : état (opérateurs)
       sdrLine(data) { sdrDraw(data); },
@@ -2039,6 +2040,7 @@
           fdvRender(null);                                                       // plus de rubrique ni de voyant FreeDV
           fdvaRender();                                                          // plus de liste « Activité FreeDV »
           frRender(null);                                                        // plus de rubrique « Amis »
+          jrRender();                                                            // plus de rubrique « Journal de trafic »
           sdrRender(null);                                                       // plus de rubrique « SDR »
           paintNet({ connected: false });                                        // plus d'indicateur de liaison
           presenceOpen = false; $("presence-dialog").hidden = true;
@@ -3854,6 +3856,383 @@
       $("fr-create").addEventListener("click", frCreate);
       $("fr-join").addEventListener("click", frJoin);
       $("sec-friends").addEventListener("toggle", () => { if ($("sec-friends").open && frOffered()) client.friendsRefresh().catch(() => {}); });
+    }
+
+    // ---- journal de trafic (journal.js, lot J5 ; cahier docs/journal-trafic-cahier-des-charges.md § 13 : même page QSO que
+    // l'application, sur deux colonnes, saisie au clavier physique ; consultation, recherche, export ADIF). Fonction
+    // « journal », OPÉRATEURS. Le journal est tenu par la station ; le module n'agit jamais sur le poste.
+    const jx = root.TrxJournal || null;
+    const JR_FORM = ["rst_sent", "rst_rcvd", "name", "qth", "gridsquare", "rig", "AMP_W", "rx_pwr_w", "ANTENNA", "pota_ref",
+                     "sota_ref", "iota", "wwff_ref", "qsl_via", "comment"];
+    const JR_PREFILL = ["name", "qth", "gridsquare", "qsl_via"];
+    let jrAct = "ra";                  // activité affichée (badge RA / CB)
+    let jrEdit = null, jrNew = false;  // QSO ouvert ; jrNew : nouveau QSO saisi à la main
+    let jrHistory = null, jrCard = null, jrSuggest = null, jrNoteTouched = false;
+    let jrRows = [], jrMore = false, jrQuery = "", jrHistTimer = null, jrSugTimer = null, jrExporting = false;
+    function jrOffered() { return !!(jx && client.journalOffered && client.connected && !client.isListener()); }
+    function jrInfo() { return client.journalInfo || {}; }
+    function jrActivities() {
+      const a = Array.isArray(jrInfo().activities) ? jrInfo().activities.filter((x) => x === jx.RA || x === jx.CB) : [];
+      return a.length ? a : [jx.RA];
+    }
+    function jrRig() {
+      const r = client.state && client.state.rig ? client.state.rig : {};
+      return { hz: Number.isFinite(r.frequency_hz) ? r.frequency_hz : null, mode: typeof r.mode === "string" ? r.mode : "" };
+    }
+    function jrFormOpen() { return !!(jrEdit || jrNew); }
+    function jrFormAct() { return jrEdit ? jrEdit.activity : jrAct; }
+    function jrNotice(text, bad) { $("jr-notice").textContent = text || ""; $("jr-notice").className = "note" + (bad ? " jr-warn" : (text ? " jr-ok" : "")); }
+    async function jrDo(action, args, quiet) {
+      /* Commande au module ; un refus s'affiche (sauf `quiet` : suggestions et annuaire, absents d'une station plus ancienne). */
+      let res;
+      try { res = await client.journal(action, args || {}); } catch (e) { res = { ok: false, reason: "journal_unavailable", detail: e && e.message }; }
+      if (res && res.ok) return res.data || {};
+      if (!quiet) jrNotice(I18N.t("journalweb.refused", { detail: web.reasonText(res && res.reason, res && res.detail, res && res.ort) }), true);
+      return null;
+    }
+
+    function jrEvent(event, data) {
+      if (!jx) return;
+      if (event === "reset") {
+        jrEdit = null; jrNew = false; jrHistory = null; jrCard = null; jrSuggest = null; jrRows = []; jrMore = false;
+        jrNotice(""); jrRender(); return;
+      }
+      if (event === "info") {
+        const acts = jrActivities();
+        if (acts.includes(jrInfo().activity)) jrAct = jrInfo().activity;
+        else if (!acts.includes(jrAct)) jrAct = acts[0];
+        jrRender(); jrLoad(); return;
+      }
+      if (event === "drafts") { jrRenderDrafts(); if (data && data.activity === jrAct) jrLoadList(false); return; }
+      if (event === "lookup") {                                          // fin d'une recherche sur Internet (lot J4)
+        const c = jx.card(data);
+        if (c && jrCard && jrCard.callKey === c.callKey) { jrCard = c; jrRenderSide(); jrPrefill(); }
+      }
+    }
+
+    async function jrLoad() {
+      if (!jrOffered() || !jrInfo().enabled) return;
+      for (const a of jrActivities()) {
+        const data = await jrDo("list", { activity: a, status: "draft", limit: 30 });
+        if (data) client.journalDraftsBy[a] = Array.isArray(data.qsos) ? data.qsos : [];
+      }
+      jrRenderDrafts();
+      jrLoadList(false);
+    }
+
+    async function jrLoadList(more) {
+      if (!jrOffered() || !jrInfo().enabled) return;
+      const args = { activity: jrAct, status: "valid", limit: 30 };
+      if (jrQuery) args.call = jrQuery;
+      if (more && jrRows.length) args.before_ms = jrRows[jrRows.length - 1].time_on_ms;
+      const data = await jrDo("list", args);
+      if (!data) return;
+      const rows = jx.qsoList(data.qsos, jrAct);
+      jrRows = more ? jrRows.concat(rows) : rows;
+      jrMore = data.more === true;
+      jrRenderList();
+    }
+
+    function jrRow(q, draft) {
+      const r = jx.qsoRow(q, draft);
+      const b = el("button", "jr-row");
+      b.appendChild(el("span", "jr-row-call", r.call));
+      b.appendChild(el("span", "dim", r.what + (q.status === "draft" && !draft ? " · " + I18N.t("journalweb.draft") : "")));
+      b.appendChild(el("span", "dim", r.when + (draft && jrActivities().length > 1 ? " · " + I18N.t("journal.activity_" + q.activity) : "")));
+      b.addEventListener("click", () => jrOpen(q));
+      return b;
+    }
+
+    function jrRenderDrafts() {
+      if (!jx) return;
+      const all = [];
+      for (const a of jrActivities()) all.push(...jx.qsoList(client.journalDraftsBy ? client.journalDraftsBy[a] : [], a));
+      all.sort((x, y) => y.time_on_ms - x.time_on_ms);
+      $("jr-drafts-title").textContent = I18N.plural("journal.drafts_title", all.length);
+      $("jr-badge").textContent = all.length ? String(all.length) : "";
+      const box = $("jr-drafts");
+      box.textContent = "";
+      if (!all.length) box.appendChild(el("p", "note", I18N.t("journal.drafts_none")));
+      for (const q of all) box.appendChild(jrRow(q, true));
+    }
+
+    function jrRenderList() {
+      const box = $("jr-list");
+      box.textContent = "";
+      if (!jrRows.length) box.appendChild(el("p", "note", I18N.t("journalweb.list_none")));
+      for (const q of jrRows) box.appendChild(jrRow(q, false));
+      $("jr-more").hidden = !jrMore;
+    }
+
+    function jrRender() {
+      const on = jrOffered();
+      $("sec-journal").hidden = !on;
+      if (!on) { jrCloseForm(); return; }
+      const enabled = jrInfo().enabled === true;
+      $("jr-off").hidden = enabled || client.journalInfo === null;
+      $("jr-on").hidden = !enabled;
+      $("jr-mark").hidden = $("jr-new").hidden = !enabled;
+      const acts = jrActivities(), box = $("jr-activities");
+      box.textContent = "";
+      if (acts.length > 1) {
+        for (const a of acts) {
+          const b = el("button", "chip jr-act-" + a + (a === jrAct ? " on" : ""), I18N.t("journal.activity_" + a));   // i18n-ok
+          b.addEventListener("click", () => jrSelect(a));
+          box.appendChild(b);
+        }
+      }
+      jrRenderDrafts();
+    }
+
+    function jrSelect(a) {
+      if (a === jrAct || !jrActivities().includes(a)) return;
+      jrAct = a; jrRows = []; jrMore = false;
+      if (jrNew) jrCloseForm();
+      jrRender(); jrLoadList(false);
+    }
+
+    // ---- fiche d'un QSO
+    function jrCloseForm() {
+      jrEdit = null; jrNew = false; jrHistory = null; jrCard = null; jrSuggest = null;
+      clearTimeout(jrHistTimer); clearTimeout(jrSugTimer);
+      $("jr-form").hidden = true;
+    }
+
+    function jrFill(q) {
+      const rig = jrRig();
+      const v = jx.formValues(q, rig.mode);
+      $("jr-call").value = v.call;
+      for (const k of JR_FORM) $("jr-f-" + k).value = v[k];
+      $("jr-special").checked = false;
+      $("jr-note").value = "";
+      jrNoteTouched = false; jrHistory = null; jrCard = null; jrSuggest = null;
+    }
+
+    function jrShowForm(q) {
+      jrEdit = q; jrNew = !q;
+      jrFill(q);
+      $("jr-form").hidden = false;
+      jrUpdateForm();
+      jrCallChanged(true);
+      $("jr-call").focus();
+    }
+
+    async function jrOpen(q) {
+      const data = await jrDo("get", { activity: q.activity, id: q.id });
+      const got = data ? jx.qso(data.qso, q.activity) : null;
+      if (got) { jrNotice(""); jrShowForm(got); }
+    }
+
+    function jrCall() { return jx.normalizeCall($("jr-call").value, jrFormAct()); }
+
+    function jrUpdateForm() {
+      if (!jrFormOpen()) return;
+      const q = jrEdit, act = jrFormAct(), call = jrCall(), rig = jrRig();
+      $("jr-form-title").textContent = !q ? I18N.t("journal.form_new") : I18N.t(q.status === "valid" ? "journal.form_edit" : "journal.form_draft");
+      const ra = act === jx.RA;
+      $("jr-special-row").hidden = $("jr-suffixes").hidden = !ra;
+      const sfx = $("jr-suffixes");
+      if (!sfx.children.length) {
+        for (const s of jx.QUICK_SUFFIXES) {
+          const b = el("button", "chip", s);
+          b.addEventListener("click", () => {
+            const v = $("jr-call").value.trim();
+            if (v && !v.endsWith(s)) { $("jr-call").value = v + s; jrCallChanged(false); }
+          });
+          sfx.appendChild(b);
+        }
+      }
+      $("jr-call").className = "jr-call" + ($("jr-call").value.trim() && !call ? " bad" : "");
+      $("jr-hint").textContent = jx.hint(act, call, $("jr-special").checked) || "";
+      const adif = q ? [q.mode, q.submode] : jx.adifMode(rig.mode);
+      const hz = q ? q.freq_hz : rig.hz;
+      const modeText = adif ? (adif[1] || adif[0]) : rig.mode;
+      $("jr-auto").textContent = [jx.utc(q ? q.time_on_ms : Date.now()), Number.isFinite(hz) ? jx.mhz(hz) + " MHz" : null, modeText || null,
+                                  q && Number.isFinite(q.tx_pwr_w) ? q.tx_pwr_w + " W" : null].filter(Boolean).join(" · ");
+      const grid = jx.normalizeLocator($("jr-f-gridsquare").value);
+      const km = jx.distanceKm(jrInfo().locator, grid), az = jx.azimuthDeg(jrInfo().locator, grid);
+      $("jr-distance").textContent = km === null ? "" : I18N.t("journal.distance", { km: km, az: az === null ? "—" : az });
+      $("jr-validate").disabled = !call;
+      $("jr-draft").hidden = !!q && q.status !== "draft";
+      $("jr-delete").hidden = !q;
+      $("jr-note-row").hidden = !call;
+      jrRenderSide();
+    }
+
+    function jrRenderSide() {
+      const act = jrFormAct(), call = jrCall(), typed = $("jr-call").value.trim().toUpperCase();
+      // historique : seulement s'il est celui de l'indicatif affiché
+      const h = jrHistory && call && jrHistory.call === call ? jrHistory.data : null;
+      const hist = $("jr-history");
+      hist.textContent = "";
+      hist.hidden = !h;
+      if (h) {
+        hist.appendChild(el("p", h.count ? "jr-strong" : "jr-strong jr-ok", jx.historyText(h)));   // i18n-ok
+        if (h.note) hist.appendChild(el("p", "", I18N.t("journal.history_note", { note: h.note })));
+      }
+      // fiche annuaire
+      const c = jrCard && call && jrCard.callKey === jx.baseCall(call, act) ? jrCard : null;
+      const cardBox = $("jr-card");
+      cardBox.textContent = "";
+      cardBox.hidden = !c;
+      if (c) for (const [text, cls] of jx.cardLines(c, Date.now())) cardBox.appendChild(el("p", cls === "bold" ? "jr-strong" : (cls === "warn" ? "jr-warn" : (cls === "dim" ? "note" : "")), text));
+      // pays et suggestions (spots du cluster autour de la fréquence, journal)
+      const sug = jrSuggest && typed.length >= 2 && jrSuggest.text === typed ? jrSuggest : null;
+      $("jr-country").textContent = sug && sug.country ? I18N.t("journalweb.country", { country: sug.country }) : "";
+      const hz = jrEdit ? jrEdit.freq_hz : jrRig().hz;
+      const list = jx.suggestions(typed, hz, spotBook ? spotBook.all() : [], sug ? sug.calls : []);
+      const chips = $("jr-suggest-chips"), dl = $("jr-suggest");
+      chips.textContent = ""; dl.textContent = "";
+      for (const s of list) {
+        const opt = el("option", ""); opt.value = s; dl.appendChild(opt);
+        if (s === typed) continue;
+        const b = el("button", "chip jr-sugg", s);   // i18n-ok
+        b.addEventListener("click", () => { $("jr-call").value = s; jrCallChanged(false); $("jr-call").focus(); });
+        chips.appendChild(b);
+      }
+    }
+
+    function jrPrefill() {
+      /* Fiche annuaire : pré-remplit les champs VIDES (l'opérateur garde la main). */
+      const call = jrCall();
+      if (!jrCard || !call || jrCard.callKey !== jx.baseCall(call, jrFormAct())) return;
+      for (const k of JR_PREFILL) {
+        const v = jrCard.fields[k];
+        if (v && !$("jr-f-" + k).value.trim()) $("jr-f-" + k).value = v;
+      }
+      jrUpdateForm();
+    }
+
+    function jrCallChanged(now) {
+      const act = jrFormAct();
+      if (act === jx.RA) {
+        const up = $("jr-call").value.toUpperCase();
+        if (up !== $("jr-call").value) $("jr-call").value = up;
+      }
+      jrUpdateForm();
+      const call = jrCall(), typed = $("jr-call").value.trim();
+      clearTimeout(jrHistTimer); clearTimeout(jrSugTimer);
+      // historique et annuaire quand la frappe s'arrête (cahier § 8 : environ 0,5 s) ; suggestions dès 2 caractères
+      if (call) jrHistTimer = setTimeout(() => jrAskHistory(act, call), now ? 0 : 500);
+      if (typed.length >= 2) jrSugTimer = setTimeout(() => jrAskSuggest(act, typed.toUpperCase()), now ? 0 : 300);
+    }
+
+    async function jrAskHistory(act, call) {
+      if (jrCall() !== call) return;
+      const data = await jrDo("history", { activity: act, call: call });
+      if (data && jrCall() === call) {
+        jrHistory = { call: call, data: data };
+        if (!jrNoteTouched) $("jr-note").value = typeof data.note === "string" ? data.note : "";
+        jrRenderSide();
+      }
+      if (act === jx.RA && ($("jr-special").checked || jx.raLooksValid(call))) {
+        const card = await jrDo("lookup", { activity: act, call: call }, true);
+        const c = card ? jx.card(card) : null;
+        if (c && jrCall() === call) { jrCard = c; jrRenderSide(); jrPrefill(); }
+      }
+    }
+
+    async function jrAskSuggest(act, text) {
+      const data = await jrDo("suggest", { activity: act, text: text }, true);
+      if (!data) return;
+      jrSuggest = { text: text, calls: Array.isArray(data.calls) ? data.calls.filter((c) => typeof c === "string").slice(0, 8) : [],
+                    country: typeof data.country === "string" ? data.country.slice(0, 60) : null };
+      jrRenderSide();
+    }
+
+    async function jrSave(validate) {
+      const act = jrFormAct(), call = jrCall();
+      if (validate && !call) return;
+      const form = { call: call || "" };
+      for (const k of JR_FORM) form[k] = $("jr-f-" + k).value;
+      const args = { activity: act, fields: jx.formFields(form), validate: !!validate };
+      if (jrEdit) { args.id = jrEdit.id; args.revision = jrEdit.revision; }
+      const data = await jrDo("save", args);
+      if (!data) return;
+      const note = $("jr-note").value.trim();
+      const before = jrHistory && jrHistory.call === call && typeof jrHistory.data.note === "string" ? jrHistory.data.note : "";
+      if (call && jrNoteTouched && note !== before) await jrDo("note", { activity: act, call: call, note: note });
+      if (validate) {
+        jrCloseForm(); jrNotice(I18N.t("journal.saved"), false); jrLoad();
+      } else {
+        const q = jx.qso(data.qso, act);
+        if (q) { jrEdit = q; jrNew = false; }
+        jrNotice(I18N.t("journal.saved_draft"), false); jrUpdateForm();
+      }
+    }
+
+    async function jrDelete() {
+      if (!jrEdit) return;
+      const data = await jrDo("delete", { activity: jrEdit.activity, id: jrEdit.id, revision: jrEdit.revision });
+      if (!data) return;
+      jrCloseForm(); jrNotice(I18N.t("journal.deleted"), false); jrLoad();
+    }
+
+    async function jrMark() {
+      const data = await jrDo("mark", {});
+      const q = data ? jx.qso(data.qso, jrAct) : null;
+      if (!q) return;
+      jrShowForm(q); jrNotice(I18N.t("journal.marked"), false);
+    }
+
+    async function jrExport() {
+      /* Export ADIF par morceaux de 48 000 octets (action `export`), réunis puis enregistrés par le navigateur. */
+      if (jrExporting) return;
+      const from = jx.dayMs($("jr-from").value, false), to = jx.dayMs($("jr-to").value, true);
+      const args = { activity: jrAct, part: 0 };
+      if (from !== null) args.from_ms = from;
+      if (to !== null) args.to_ms = to;
+      jrExporting = true; $("jr-export").disabled = true;
+      try {
+        let res = await jrDo("export", args);
+        if (!res || !Number.isInteger(res.parts) || typeof res.data !== "string") return;
+        const parts = [res.data];
+        for (let i = 1; i < res.parts; i++) {
+          $("jr-export-status").textContent = I18N.t("journalweb.export_progress", { part: i + 1, parts: res.parts });
+          const next = await jrDo("export", Object.assign({}, args, { part: i }));
+          if (!next || typeof next.data !== "string") return;
+          parts.push(next.data);
+        }
+        const bytes = jx.joinParts(parts);
+        const name = typeof res.name === "string" && /^[\w.-]{1,64}$/.test(res.name) ? res.name : "journal.adi";
+        const link = el("a", "");
+        link.href = URL.createObjectURL(new Blob([bytes], { type: "text/plain" }));
+        link.download = name;
+        link.click();
+        $("jr-export-status").textContent = I18N.t("journalweb.export_done", { name: name, size: bytes.length });
+      } finally {
+        jrExporting = false; $("jr-export").disabled = false;
+      }
+    }
+
+    if (jx) {
+      $("jr-mark").addEventListener("click", () => jrMark().catch(fail));
+      $("jr-new").addEventListener("click", () => { jrNotice(""); jrShowForm(null); });
+      $("jr-refresh").addEventListener("click", () => client.journalRefreshInfo().catch(fail));
+      $("jr-close").addEventListener("click", jrCloseForm);
+      $("jr-call").addEventListener("input", () => jrCallChanged(false));
+      $("jr-special").addEventListener("change", () => { jrUpdateForm(); jrCallChanged(false); });
+      $("jr-f-gridsquare").addEventListener("input", jrUpdateForm);
+      $("jr-note").addEventListener("input", () => { jrNoteTouched = true; });
+      for (const [id, field, delta] of [["jr-rs-minus", "rst_sent", -1], ["jr-rs-plus", "rst_sent", 1],
+                                        ["jr-rr-minus", "rst_rcvd", -1], ["jr-rr-plus", "rst_rcvd", 1]]) {
+        $(id).addEventListener("click", () => {
+          const q = jrEdit, adif = q ? [q.mode, q.submode] : jx.adifMode(jrRig().mode);
+          $("jr-f-" + field).value = jx.rstStep($("jr-f-" + field).value, adif ? adif[0] : null, delta);
+        });
+      }
+      $("jr-validate").addEventListener("click", () => jrSave(true).catch(fail));
+      $("jr-draft").addEventListener("click", () => jrSave(false).catch(fail));
+      $("jr-delete").addEventListener("click", () => jrDelete().catch(fail));
+      $("jr-search-go").addEventListener("click", () => {
+        const v = $("jr-search").value.trim();
+        jrQuery = v ? (jx.normalizeCall(v, jrAct) || v) : "";
+        jrLoadList(false).catch(fail);
+      });
+      $("jr-search").addEventListener("keydown", (ev) => { if (ev.key === "Enter") $("jr-search-go").click(); });   // i18n-ok
+      $("jr-more").addEventListener("click", () => jrLoadList(true).catch(fail));
+      $("jr-export").addEventListener("click", () => jrExport().catch(fail));
+      $("sec-journal").addEventListener("toggle", () => { if ($("sec-journal").open && jrOffered()) client.journalRefreshInfo().catch(() => {}); });
     }
 
     // ---- monitoring inter-stations (monitoring.js, docs/cdc-monitoring.md § 17, fonction « monitoring », OPÉRATEURS) :

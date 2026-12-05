@@ -733,5 +733,21 @@
   "ui.layout_factory_restored": "Factory interface restored.",
   "index.lang_label": "Language",
   "index.lang_connected": "Language: disconnect to change it.",
-  "index.lang_auto": "Browser language"
+  "index.lang_auto": "Browser language",
+  "journalweb.log_title": "Log",
+  "journalweb.search": "Contact",
+  "journalweb.search_placeholder": "call sign (empty: whole log)",
+  "journalweb.search_go": "Search",
+  "journalweb.more": "Older",
+  "journalweb.list_none": "No QSO.",
+  "journalweb.draft": "draft",
+  "journalweb.export_title": "ADIF export",
+  "journalweb.export_from": "From (UTC)",
+  "journalweb.export_to": "To (UTC)",
+  "journalweb.export": "Export to ADIF",
+  "journalweb.export_progress": "Export: part {part} of {parts}…",
+  "journalweb.export_done": "{name} saved ({size} bytes).",
+  "journalweb.refused": "Log: {detail}",
+  "journalweb.country": "Country from the prefix: {country}",
+  "journalweb.intro": "Log kept by the station: likely QSOs and “Mark QSO” as drafts, keyboard entry, contact history, directory card and ADIF export (empty dates: the whole log of the activity shown). Nothing here acts on the transceiver."
 }

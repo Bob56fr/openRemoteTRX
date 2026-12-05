@@ -412,6 +412,64 @@
       </div>
     </details>
 
+    <details id="sec-journal" class="listener-hide" hidden>
+      <summary><span data-t="journal.title">Journal de trafic</span> <span id="jr-badge" class="note"></span></summary>
+      <div class="body">
+        <div class="row"><span id="jr-activities" class="jr-activities"></span><button id="jr-mark" class="chip" data-t="journal.mark">Marquer QSO</button><button id="jr-new" class="chip" data-t="journal.new">Nouveau QSO</button><button id="jr-refresh" class="chip" data-t="common.refresh">Actualiser</button></div>
+        <p id="jr-off" class="note" hidden data-t="journal.off">Journal de trafic hors service sur cette station (console : menu 5.5, puis l'indicatif et le locator au menu 8.1).</p>
+        <div id="jr-on">
+        <p id="jr-notice" class="note"></p>
+        <div id="jr-form" class="jr-form" hidden>
+          <div class="row"><strong id="jr-form-title" class="grow"></strong><button id="jr-close" class="chip" data-t="common.close">Fermer</button></div>
+          <div class="jr-cols">
+            <div class="jr-col jr-head">
+              <label class="jr-call-label"><span data-t="journal.call">Indicatif</span> <input id="jr-call" class="jr-call" list="jr-suggest" maxlength="64" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+              <datalist id="jr-suggest"></datalist>
+              <div id="jr-suffixes" class="row"></div>
+              <label class="check" id="jr-special-row"><input id="jr-special" type="checkbox"> <span data-t="journal.special">Indicatif spécial</span></label>
+              <p id="jr-hint" class="note jr-warn"></p>
+              <p id="jr-auto" class="note"></p>
+              <p id="jr-distance" class="note"></p>
+            </div>
+            <div class="jr-col jr-side">
+              <p id="jr-country" class="note"></p>
+              <div id="jr-suggest-chips" class="row"></div>
+              <div id="jr-history" class="jr-box" hidden></div>
+              <div id="jr-card" class="jr-box" hidden></div>
+            </div>
+            <div class="jr-col jr-rest">
+              <div class="row jr-reports">
+                <span class="jr-report"><span data-t="journal.rst_sent">Envoyé</span> <button id="jr-rs-minus" class="chip">−</button><input id="jr-f-rst_sent" maxlength="8" autocomplete="off"><button id="jr-rs-plus" class="chip">+</button></span>
+                <span class="jr-report"><span data-t="journal.rst_rcvd">Reçu</span> <button id="jr-rr-minus" class="chip">−</button><input id="jr-f-rst_rcvd" maxlength="8" autocomplete="off"><button id="jr-rr-plus" class="chip">+</button></span>
+              </div>
+              <h4 data-t="journal.section_essential">Essentiel</h4>
+              <div class="jr-grid"><label><span data-t="journal.name">Nom</span> <input id="jr-f-name" autocomplete="off" spellcheck="false" maxlength="100"></label><label><span data-t="journal.qth">QTH</span> <input id="jr-f-qth" autocomplete="off" spellcheck="false" maxlength="100"></label><label><span data-t="journal.locator">Locator (AA00aa)</span> <input id="jr-f-gridsquare" autocomplete="off" spellcheck="false" maxlength="8"></label></div>
+              <h4 data-t="journal.section_station">Station du correspondant</h4>
+              <div class="jr-grid"><label><span data-t="journal.rig">TRX (marque et modèle)</span> <input id="jr-f-rig" autocomplete="off" spellcheck="false" maxlength="100"></label><label><span data-t="journal.amp_w">Ampli (W)</span> <input id="jr-f-AMP_W" autocomplete="off" spellcheck="false" maxlength="10" inputmode="decimal"></label><label><span data-t="journal.rx_pwr">Puissance d'émission (W)</span> <input id="jr-f-rx_pwr_w" autocomplete="off" spellcheck="false" maxlength="10" inputmode="decimal"></label><label><span data-t="journal.antenna">Antenne</span> <input id="jr-f-ANTENNA" autocomplete="off" spellcheck="false" maxlength="100"></label></div>
+              <h4 data-t="journal.section_refs">Références</h4>
+              <div class="jr-grid"><label><span>POTA</span> <input id="jr-f-pota_ref" maxlength="30" autocomplete="off"></label><label><span>SOTA</span> <input id="jr-f-sota_ref" maxlength="30" autocomplete="off"></label><label><span>IOTA</span> <input id="jr-f-iota" maxlength="30" autocomplete="off"></label><label><span>WWFF</span> <input id="jr-f-wwff_ref" maxlength="30" autocomplete="off"></label></div>
+              <h4 data-t="journal.section_qsl">QSL</h4>
+              <div class="jr-grid"><label><span data-t="journal.qsl_via">QSL via (bureau, direct, LoTW, eQSL, manager)</span> <input id="jr-f-qsl_via" autocomplete="off" spellcheck="false" maxlength="100"></label></div>
+              <label class="jr-text"><span data-t="journal.comment">Note du QSO</span> <textarea id="jr-f-comment" rows="2" maxlength="2000"></textarea></label>
+              <label class="jr-text" id="jr-note-row"><span data-t="journal.permanent_note">Note permanente sur l'opérateur</span> <textarea id="jr-note" rows="2" maxlength="2000"></textarea></label>
+              <div class="row"><button id="jr-validate" class="primary" data-t="journal.validate">Valider le QSO</button><button id="jr-draft" class="chip" data-t="journal.save_draft">Garder en brouillon</button><button id="jr-delete" class="chip" data-t="journal.delete">Supprimer</button></div>
+            </div>
+          </div>
+        </div>
+        <h4 id="jr-drafts-title"></h4>
+        <div id="jr-drafts" class="jr-list"></div>
+        <h4 data-t="journalweb.log_title">Journal</h4>
+        <div class="row"><label class="grow"><span data-t="journalweb.search">Correspondant</span> <input id="jr-search" maxlength="64" autocomplete="off" spellcheck="false" placeholder="indicatif (vide : tout le journal)" data-t-placeholder="journalweb.search_placeholder"></label><button id="jr-search-go" class="chip" data-t="journalweb.search_go">Chercher</button></div>
+        <div id="jr-list" class="jr-list"></div>
+        <div class="row"><button id="jr-more" class="chip" hidden data-t="journalweb.more">Plus anciens</button></div>
+        <h4 data-t="journalweb.export_title">Export ADIF</h4>
+        <div class="row"><label><span data-t="journalweb.export_from">Du (UTC)</span> <input id="jr-from" type="date"></label><label><span data-t="journalweb.export_to">Au (UTC)</span> <input id="jr-to" type="date"></label><button id="jr-export" class="chip" data-t="journalweb.export">Exporter en ADIF</button></div>
+        <p id="jr-export-status" class="note"></p>
+        <p class="note" data-t="journalweb.intro">Journal tenu par la station : QSO probables et « Marquer QSO » en brouillon, saisie au clavier, historique du correspondant, fiche annuaire et export ADIF (dates vides : tout le journal de l'activité affichée). Rien ici n'agit sur le poste.</p>
+        </div>
+      </div>
+    </details>
+
     <details id="sec-friends" class="listener-hide" hidden>
       <summary><span data-t="friendsviews.friends">Amis</span> <span id="fr-badges" class="fr-badges"></span></summary>
       <div class="body">
@@ -1027,6 +1085,7 @@
 <script src="selcall.js"></script>
 <script src="layout.js"></script>
 <script src="friends.js"></script>
+<script src="journal.js"></script>
 <script src="monitoring.js"></script>
 <script src="diffusion.js"></script>
 <script src="sdr.js"></script>

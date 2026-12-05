@@ -1579,6 +1579,7 @@
         this.breizhEvents = [];                                          // journal de Breizh : relu sur la station à l'ouverture
         this._netStart(msg);
         this._friendsStart(msg);
+        this._journalStart(msg);
         this._monitoringStart(msg);
         this.diffusionOffered = !!(Array.isArray(msg.features) && msg.features.includes("diffusion")
                                    && msg.role !== "listener");
@@ -1667,6 +1668,14 @@
         if (data.kind === "sdr_state") {                                // état du module SDR (opérateurs)
           this.sdrState = data;
           if (this.ui.sdrState) this.ui.sdrState(data);
+          return;
+        }
+        if (data.kind === "journal" && name === "journal") {           // journal de trafic : brouillons d'une activité
+          this._journalDrafts(data);
+          return;
+        }
+        if (data.kind === "lookup" && name === "journal") {            // journal de trafic : recherche dans les annuaires finie
+          if (this.journalOffered && this.ui.journal) this.ui.journal("lookup", data.card);
           return;
         }
         if (data.kind === "friends_changed") {                         // présence de groupe : la vue a changé, on la relit
@@ -2720,6 +2729,39 @@
       if (res && res.ok) this.friendsRefresh().catch(() => {});
       else this.ui.log(I18N.t("rigsession.friends_refused", { detail: reasonText(res && res.reason, res && res.detail, res && res.ort) }), "warn");
       return res;
+    }
+
+    async journal(action, args) {
+      /* Journal de trafic (fonction « journal », docs/protocole.md § 26, lot J5) : relayé au module « journal », qui
+         n'agit jamais sur le poste ; réponse { ok, action, data } ou { ok: false, reason, detail }. */
+      return this.send("journal", { action: action, args: args || {} });
+    }
+
+    _journalStart(hello) {
+      /* Opérateurs seulement : la rubrique se montre si la station annonce la fonction ; `info` lu à la connexion. */
+      this.journalOffered = !!(hello && Array.isArray(hello.features) && hello.features.includes("journal")
+                               && hello.role !== "listener");
+      this.journalInfo = null;
+      this.journalDraftsBy = {};
+      if (this.ui.journal) this.ui.journal("reset");
+      if (this.journalOffered) this.journalRefreshInfo().catch(() => {});
+    }
+
+    async journalRefreshInfo() {
+      if (!this.journalOffered || !this.connected) return null;
+      const res = await this.journal("info");
+      if (res && res.ok) {
+        this.journalInfo = res.data && typeof res.data === "object" ? res.data : {};
+        if (this.ui.journal) this.ui.journal("info");
+      }
+      return res;
+    }
+
+    _journalDrafts(data) {
+      /* Message du module à chaque changement : brouillons en attente d'une activité. */
+      if (!this.journalOffered || (data.activity !== "ra" && data.activity !== "cb")) return;
+      this.journalDraftsBy[data.activity] = Array.isArray(data.drafts) ? data.drafts : [];
+      if (this.ui.journal) this.ui.journal("drafts", data);
     }
 
     async diffusion(action, args) {

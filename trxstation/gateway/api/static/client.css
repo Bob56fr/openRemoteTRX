@@ -530,3 +530,37 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 .dif-ind.live { background: var(--danger-fond); color: var(--tx-texte); border-color: var(--tx-actif-bord); font-weight: 600; }
 .dif-ind.retry { background: var(--alerte-fond); color: var(--alerte-texte); border-color: var(--alerte-vive); }
 .dif-stop { background: var(--stop-fond); color: var(--stop-texte); border-color: var(--stop-bord); }
+
+/* Journal de trafic (lot J5) : page QSO sur deux colonnes (saisie et notes à gauche, historique et fiche annuaire à
+   droite), l'une sous l'autre sur un écran étroit. */
+.jr-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: "head side" "rest side";
+           grid-template-rows: auto 1fr; gap: .3rem .8rem; }
+.jr-head { grid-area: head; } .jr-side { grid-area: side; } .jr-rest { grid-area: rest; }
+@media (max-width: 760px) { .jr-cols { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "side" "rest"; grid-template-rows: auto; } }
+.jr-col > p:empty, .jr-col > .row:empty { display: none; }
+.jr-call::-webkit-calendar-picker-indicator { display: none !important; }
+.jr-col { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.jr-col h4 { margin: .5rem 0 .1rem; }
+.jr-call-label { display: flex; flex-direction: column; gap: .2rem; }
+.jr-call { font-family: ui-monospace, Consolas, monospace; font-size: 1.6rem; font-weight: 700; text-transform: uppercase; width: 100%; }
+.jr-call.bad { outline: 2px solid var(--erreur); }
+.jr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .3rem .6rem; }
+.jr-grid label, .jr-text { display: flex; flex-direction: column; gap: .1rem; }
+.jr-grid input, .jr-text textarea { width: 100%; box-sizing: border-box; }
+.jr-reports { gap: .4rem 1rem; flex-wrap: wrap; }
+.jr-report { display: inline-flex; align-items: center; gap: .3rem; flex: none; }
+.jr-col > p { margin: .1rem 0; }
+.jr-report input { flex: 0 0 3.6rem; width: 3.6rem; min-width: 3.6rem; text-align: center; font-family: ui-monospace, Consolas, monospace; font-size: 1.1rem; font-weight: 700; }
+.jr-box { background: var(--fond); border: 1px solid var(--ligne); border-radius: .5rem; padding: .4rem .6rem; }
+.jr-box p { margin: .2rem 0; }
+.jr-strong { font-weight: 700; }
+.jr-ok { color: var(--succes); } .jr-warn { color: var(--alerte); }
+.jr-list { margin: .3rem 0; }
+.jr-row { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .35rem .2rem; border: 0; border-bottom: 1px solid var(--ligne);
+          background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.jr-row .dim { color: var(--texte-secondaire); }
+.jr-row-call { flex: 1; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.jr-activities { display: inline-flex; gap: .2rem; }
+.jr-act-cb.on { background: var(--alerte); color: var(--alerte-sur); }
+.jr-sugg { font-family: ui-monospace, Consolas, monospace; }
+#jr-notice:empty, #jr-export-status:empty { display: none; }

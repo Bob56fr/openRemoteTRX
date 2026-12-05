@@ -733,5 +733,21 @@
   "ui.layout_factory_restored": "Werksoberfläche wiederhergestellt.",
   "index.lang_label": "Sprache",
   "index.lang_connected": "Sprache: zum Ändern die Verbindung trennen.",
-  "index.lang_auto": "Sprache des Browsers"
+  "index.lang_auto": "Sprache des Browsers",
+  "journalweb.log_title": "Logbuch",
+  "journalweb.search": "Gegenstation",
+  "journalweb.search_placeholder": "Rufzeichen (leer: ganzes Logbuch)",
+  "journalweb.search_go": "Suchen",
+  "journalweb.more": "Ältere",
+  "journalweb.list_none": "Keine QSOs.",
+  "journalweb.draft": "Entwurf",
+  "journalweb.export_title": "ADIF-Export",
+  "journalweb.export_from": "Von (UTC)",
+  "journalweb.export_to": "Bis (UTC)",
+  "journalweb.export": "Als ADIF exportieren",
+  "journalweb.export_progress": "Export: Teil {part} von {parts} …",
+  "journalweb.export_done": "{name} gespeichert ({size} Byte).",
+  "journalweb.refused": "Logbuch: {detail}",
+  "journalweb.country": "Land nach dem Präfix: {country}",
+  "journalweb.intro": "Von der Station geführtes Logbuch: wahrscheinliche QSOs und „QSO markieren“ als Entwurf, Eingabe über die Tastatur, Verlauf der Gegenstation, Verzeichniseintrag und ADIF-Export (leere Daten: das ganze Logbuch der angezeigten Aktivität). Nichts hier wirkt auf das Funkgerät."
 }
