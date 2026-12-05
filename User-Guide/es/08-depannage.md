@@ -68,3 +68,7 @@
    incoherente, corte de seguridad), la estación **congela una traza** (30 s antes, 10 s después): aparece en «Trazas
    congeladas» (abrir, descargar) y el informe de diagnóstico (punto 1) adjunta las 5 más recientes. «Congelar ahora»
    congela una a petición.
+   El botón **«Frontal del equipo»** dibuja los botones del equipo según esos intercambios (encendido, apagado,
+   valor, «nunca visto» en discontinuo, ◆ = cambiado en el equipo, columnas MAIN / COMÚN / SUB con dos
+   receptores); «Separar (otra pantalla)» lo abre en otra ventana (permitir ventanas emergentes); en una traza
+   congelada, un cursor de tiempo lo muestra en cada instante. Pulsar un botón muestra su detalle, nunca una acción.

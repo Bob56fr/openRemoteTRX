@@ -29,3 +29,8 @@ sub_value = "1"         # « FT1; » : le SUB émet
 main_freq_query = "FA;"
 sub_freq_query = "FB;"
 freq_reply = 'F[AB](\d{9});'
+
+[trace]                 # traceur CAT (lot T3) : manuel CAT FTDX101D 1904-A et code de Hamlib (newcat : VS0 = MAIN, VS1 = SUB)
+vfo_a = "main"          # Hamlib vise le MAIN avec VFOA (FA) et le SUB avec VFOB (FB)
+vfo_b = "sub"
+common = ["level SQL", "level NB"]   # SQ et NL : P1 fixé à 0, communs ; NB, NR, PA, RA, GT, AG, RG par récepteur

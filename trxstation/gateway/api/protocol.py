@@ -162,7 +162,7 @@ MAX_MONITORING_ARGS_BYTES = 1500
 JOURNAL_ACTIONS = ("info", "list", "get", "save", "validate", "delete", "restore", "mark", "history", "note", "settings",
                    "export", "suggest", "lookup")
 MAX_JOURNAL_ARGS_BYTES = 8000         # un QSO complet avec ses notes (2 000 caractères au plus chacune)
-CATTRACE_ACTIONS = ("info", "view", "freeze", "files", "file")
+CATTRACE_ACTIONS = ("info", "view", "freeze", "files", "file", "panel")
 CATTRACE_SHOW = ("all", "anomalies", "errors", "ptt", "main", "sub")
 CATTRACE_MAX_LIMIT = 200              # échanges par réponse « view » (message du canal de données raisonnable)
 # Diffusion en direct : état, lancement, arrêt, identifiants des auditeurs (choisis, générés, montrés sur demande).
@@ -224,6 +224,13 @@ def _cattrace_args(action: str, args: object) -> dict:
         if set(args) - {"name", "offset"} or not isinstance(args.get("name"), str) or len(args["name"]) > 64:
             raise ProtocolError("invalid_params", "args : name (64 caractères au plus), offset")
         return {"name": args["name"], "offset": integer("offset", 0, 10_000_000, 0)}
+    if action == "panel":                     # façade (lot T3) : en direct, ou trace figée `name` à l'échange `upto`
+        if set(args) - {"name", "upto"} or ("upto" in args and "name" not in args):
+            raise ProtocolError("invalid_params", "args : name, upto (avec name)")
+        name = args.get("name")
+        if name is not None and (not isinstance(name, str) or len(name) > 64):
+            raise ProtocolError("invalid_params", "args.name : 64 caractères au plus")
+        return {"name": name, "upto": integer("upto", 0, 2**53, 0) if "upto" in args else None}
     if args:
         raise ProtocolError("invalid_params", "args : aucun argument pour cette action")
     return {}

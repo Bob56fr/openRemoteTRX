@@ -8,6 +8,7 @@
   "use strict";   // i18n-ok
 
   const I18N = root.TrxI18n || (typeof require === "function" ? require("./i18n.js") : null);
+  const PANEL = root.TrxCattracePanel || (typeof require === "function" ? require("./cattrace-panel.js") : null);
 
   const SHOWS = ["all", "anomalies", "errors", "ptt", "main", "sub"];
   const STATES = ["ok", "slow", "error", "refused", "anomaly", "unknown"];
@@ -19,6 +20,7 @@
   const PAGE = 200;                // échanges demandés par lecture (limite de la station)
   const POLL_MS = 1000;
   const FILE_PAGES = 20;           // trace figée : 20 pages de 400 lignes au plus
+  const PANEL_EVERY = 2;           // façade en direct relue toutes les 2 lectures (2 s)
 
   // ------------------------------------------------------------------ calculs purs
 
@@ -147,10 +149,16 @@
     const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
     let list = [], lastSeq = 0, missed = 0, show = "all", paused = false, selected = null, timer = null, busy = false;
     let summary = null, frozen = null;       // frozen = trace figée ouverte (sinon : le direct)
+    // Façade reconstituée (lot T3, cattrace-panel.js) : ancrée (facadeOn) ou détachée dans une autre fenêtre (win)
+    let facadeOn = false, win = null, channel = null, ticks = 0, panelBusy = false, filterKey = null, filterLabel = "";
+    let model = { panel: null, mode: "live", sel: null };
 
     function offered() { return !!client.cattraceOffered && !!client.connected; }
 
-    function shownEntries() { return view(frozen ? frozen.entries : list, show, $("ct-collapse").checked); }
+    function shownEntries() {
+      const all = frozen ? frozen.entries : list;
+      return view(filterKey ? all.filter((e) => PANEL.matchesKey(e, filterKey)) : all, show, $("ct-collapse").checked);
+    }
 
     function renderViews() {
       const box = $("ct-views");
@@ -188,6 +196,8 @@
         : summaryText(summary) + (missed ? " · " + I18N.t("cattrace.missed", { n: missed }) : "");
       $("ct-badge").textContent = summary && summary.anomalies ? "⚠ " + summary.anomalies : "";   // i18n-ok
       $("ct-live").hidden = !frozen;
+      $("ct-filter").hidden = !filterKey;
+      $("ct-filter").textContent = I18N.t("cattrace.filter_on", { label: filterLabel });
       $("ct-pause").textContent = I18N.t(paused ? "cattrace.resume" : "cattrace.pause");
     }
 
@@ -204,7 +214,78 @@
       }
     }
 
+    // ---------------------------------------------------------------- façade
+
+    function facadeShown() { return (facadeOn && $("sec-cattrace").open) || !!win; }
+
+    const handlers = {
+      select(sel) { model.sel = sel; renderFacade(); },
+      cursor(upto) { if (frozen) loadFilePanel(frozen.name, upto); },
+      live() { frozen = null; selected = null; model = { panel: null, mode: "live", sel: model.sel }; renderList(); renderDetail(); pollPanel(true); },
+      filter(key, label) { filterKey = key; filterLabel = label; renderList(); },
+      detach() { detach(); },
+      dock() { dock(); },
+    };
+
+    function renderFacade() {
+      const box = $("ct-facade");
+      box.hidden = !facadeOn || !!win;
+      $("ct-facade-toggle").textContent = I18N.t(facadeOn || win ? "cattrace.facade_hide" : "cattrace.facade");
+      if (win && channel) channel.postMessage({ type: "model", model: model });   // i18n-ok (message technique)
+      if (!box.hidden) PANEL.render(doc, box, model, { select: handlers.select, cursor: handlers.cursor,
+        live: frozen ? handlers.live : null, filter: handlers.filter, detach: channel ? handlers.detach : null });
+    }
+
+    async function pollPanel(force) {
+      if (panelBusy || frozen || !offered() || !facadeShown() || (!force && paused)) return;
+      panelBusy = true;
+      try {
+        const res = await client.cattrace("panel");
+        if (res && res.ok && res.data && !frozen) { model = { panel: res.data.panel, mode: "live", sel: model.sel }; renderFacade(); }
+      } catch (err) { /* connexion perdue : la prochaine lecture réessaie */ } finally { panelBusy = false; }
+    }
+
+    async function loadFilePanel(name, upto) {
+      if (!facadeShown() || !offered()) return;
+      const args = typeof upto === "number" ? { name: name, upto: upto } : { name: name };
+      const res = await client.cattrace("panel", args).catch(() => null);
+      if (!res || !res.ok || !res.data || !frozen || frozen.name !== name) return;
+      const d = res.data;
+      model = { panel: d.panel, mode: "file", name: name, range: d.range, upto: d.upto, marks: d.marks, sel: model.sel };
+      renderFacade();
+    }
+
+    function openChannel() {
+      if (channel || typeof root.BroadcastChannel !== "function") return;
+      channel = new root.BroadcastChannel(PANEL.CHANNEL);
+      channel.onmessage = (ev) => {
+        const msg = ev.data || {};
+        if (msg.type === "hello") renderFacade();
+        else if (msg.type === "select") handlers.select(String(msg.sel || ""));
+        else if (msg.type === "cursor" && typeof msg.upto === "number") handlers.cursor(msg.upto);
+        else if (msg.type === "live") handlers.live();
+        else if (msg.type === "filter") handlers.filter(String(msg.key || ""), String(msg.label || ""));
+        else if (msg.type === "dock" || msg.type === "bye") { win = null; facadeOn = true; renderFacade(); }
+      };
+    }
+
+    function detach() {
+      openChannel();
+      const w = root.open("facade.html", "openremotetrx-facade", "popup,width=1400,height=900");   // i18n-ok
+      if (!w) { client.ui.log(I18N.t("cattrace.popup_blocked"), "warn"); return; }
+      win = w;
+      renderFacade();
+    }
+
+    function dock() {
+      if (channel) channel.postMessage({ type: "close" });   // i18n-ok
+      win = null; facadeOn = true;
+      renderFacade(); pollPanel(true);
+    }
+
     async function poll() {
+      if (win && win.closed) { win = null; renderFacade(); }
+      if (++ticks % PANEL_EVERY === 0) pollPanel(false);
       if (busy || paused || frozen || !offered() || !$("sec-cattrace").open) return;
       busy = true;
       try {
@@ -264,19 +345,29 @@
         frozen = { name: name, header: t.header, entries: t.entries };
         selected = null;
         renderList(); renderDetail();
+        loadFilePanel(name, null);
       } catch (err) { client.ui.log(I18N.t("cattrace.file_error"), "warn"); }
     }
 
     function reset() {
       list = []; lastSeq = 0; missed = 0; summary = null; selected = null; frozen = null;
+      model = { panel: null, mode: "live", sel: model.sel };
       $("sec-cattrace").hidden = !offered();
-      if (!offered()) return;
-      renderViews(); renderList(); renderDetail();
+      if (!offered()) { if (channel) channel.postMessage({ type: "close" }); win = null; return; }   // i18n-ok
+      renderViews(); renderList(); renderDetail(); renderFacade();
     }
 
     $("ct-collapse").addEventListener("change", renderList);
     $("ct-pause").addEventListener("click", () => { paused = !paused; renderList(); });
-    $("ct-live").addEventListener("click", () => { frozen = null; selected = null; renderList(); renderDetail(); });
+    $("ct-live").addEventListener("click", handlers.live);
+    $("ct-filter").addEventListener("click", () => { filterKey = null; filterLabel = ""; renderList(); });
+    $("ct-facade-toggle").addEventListener("click", () => {
+      if (win) { dock(); facadeOn = false; renderFacade(); return; }
+      facadeOn = !facadeOn;
+      if (facadeOn) openChannel();
+      renderFacade();
+      if (facadeOn) { if (frozen) loadFilePanel(frozen.name, model.upto); else pollPanel(true); }
+    });
     $("ct-export").addEventListener("click", () => download((frozen ? "vue-" + frozen.name : "trace-direct.jsonl"), toJsonl(shownEntries())));   // i18n-ok (noms de fichier)
     $("ct-files-refresh").addEventListener("click", refreshFiles);
     $("ct-freeze").addEventListener("click", async () => {
@@ -285,7 +376,7 @@
       client.ui.log(I18N.t(started ? "cattrace.freeze_started" : "cattrace.freeze_refused"), started ? "" : "warn");
       if (started) setTimeout(refreshFiles, ((summary && summary.post_s) || 10) * 1000 + 1500);
     });
-    $("sec-cattrace").addEventListener("toggle", () => { if ($("sec-cattrace").open) { poll(); refreshFiles(); } });
+    $("sec-cattrace").addEventListener("toggle", () => { if ($("sec-cattrace").open) { poll(); refreshFiles(); pollPanel(true); } });
     timer = setInterval(poll, POLL_MS);
 
     return { update(kind) { if (kind === "reset") reset(); }, stop() { clearInterval(timer); } };

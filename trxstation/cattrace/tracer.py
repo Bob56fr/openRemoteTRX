@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .decode import LANGS, decode_cat_ascii, decode_civ, decode_command, first_number, reply_values, vfo_receiver
+from .panel import Panel, entry_key, from_trace
 
 log = logging.getLogger(__name__)
 
@@ -80,7 +81,8 @@ class CatTracer:
                  model: int | None = None, version: str = "", slow_ms: float = SLOW_MS, pre_s: float = PRE_S,
                  post_s: float = POST_S, cooldown_s: float = COOLDOWN_S, max_files: int = MAX_FILES,
                  max_file_kb: int = MAX_FILE_KB, triggers: Iterable[str] = TRIGGERS, commands: Iterable[str] = (),
-                 ort_codes: Iterable[str] = (),
+                 ort_codes: Iterable[str] = (), overrides: dict[str, str] | None = None,
+                 vfo_map: dict[str, str] | None = None,
                  clock: Callable[[], float] = time.monotonic, wall: Callable[[], float] = time.time):
         self.receivers = 2 if receivers == 2 else 1
         self.trace_dir = Path(trace_dir) if trace_dir is not None else None
@@ -90,6 +92,14 @@ class CatTracer:
         self.triggers = frozenset(triggers)
         self.commands = tuple(c for c in commands if c)
         self.ort_codes = frozenset(ort_codes)
+        # Fiche du poste ([trace], lot T3) : commande commune ou par récepteur ; récepteur des jetons VFOA / VFOB
+        self.overrides = dict(overrides or {})
+        self.vfo_map = {k: v for k, v in (vfo_map or {}).items() if v in ("main", "sub")}
+        # Façade reconstituée (lot T3) : en direct, et retardée de `pre_s` (état connu au début d'une trace figée)
+        tokens = frozenset(self.vfo_map) if self.receivers == 2 else frozenset()
+        self.panel = Panel(self.receivers, self.overrides, receiver_tokens=tokens)
+        self._lag_panel = Panel(self.receivers, self.overrides, receiver_tokens=tokens)
+        self._lag: deque[dict] = deque()
         self._requested: str | None = None               # déclencheur venu d'un événement ORT (autre fil possible)
         self._ptt_read: float | None = None              # dernier PTT relu (changement d'état)
         self.clock, self.wall = clock, wall
@@ -140,6 +150,8 @@ class CatTracer:
             entry["arg"] = dec["arg"]
         if dec["vfo"]:
             entry["vfo"] = dec["vfo"]
+        if dec["target"] != "cat":
+            entry["key"] = entry_key(dec["name"], dec["arg"])
         if rprt is not None:
             entry["rprt"] = rprt
         if error:
@@ -170,6 +182,7 @@ class CatTracer:
         entry["changed"] = self._last_reply.get(key) != signature
         self._last_reply[key] = signature
         self._entries.append(entry)
+        self._feed_panels(entry, now)
         if self.commands and any(line.startswith(c) for c in self.commands):
             entry.setdefault("events", []).append("command")
         if self._pending is not None and now >= self._pending["until"]:
@@ -181,6 +194,18 @@ class CatTracer:
                        if c in self.triggers or c == "command"), None)
         if reason:
             self._start_freeze(reason, entry["seq"])
+
+    def _feed_panels(self, entry: dict, now: float) -> None:
+        try:
+            self.panel.feed(entry)
+            self._lag.append(entry)
+            while self._lag and self._lag[0]["mono"] < now - self.pre_s:
+                self._lag_panel.feed(self._lag.popleft())
+        except Exception:                                 # la façade ne doit jamais gêner la capture
+            self.internal_errors += 1
+
+    def _vfo_receiver(self, token: str | None) -> str | None:
+        return vfo_receiver(token) or (self.vfo_map.get(token) if token else None)
 
     def _decode_raw(self, head: str, arg: str, values: dict[str, str]) -> dict:
         """Commande brute « w » (CAT ASCII) ou « W » (octets CI-V) et sa réponse."""
@@ -198,15 +223,18 @@ class CatTracer:
             if self.receivers == 1 and rx != "common":
                 return "main"
             return rx
-        if dec["target"] != "rx":
+        target = dec["target"]
+        if dec["arg"] and dec["name"] in ("get_level", "set_level", "get_func", "set_func"):
+            target = self.overrides.get(entry_key(dec["name"], dec["arg"]), target)
+        if target != "rx":
             return "common"
         if self.receivers == 1:
             return "main"
-        rx = vfo_receiver(dec["vfo"])
+        rx = self._vfo_receiver(dec["vfo"])
         if rx:
             return rx
         if dec["vfo"] is None and self._vfo is not None and self.clock() - self._vfo[1] <= VFO_FRESH_S:
-            return vfo_receiver(self._vfo[0]) or "?"
+            return self._vfo_receiver(self._vfo[0]) or "?"
         return "?"
 
     def _check_values(self, entry: dict, dec: dict, values: dict[str, str], now: float) -> None:
@@ -300,6 +328,10 @@ class CatTracer:
                 "receivers": self.receivers, "triggers": sorted(self.triggers), "commands": list(self.commands),
                 "ort_codes": sorted(self.ort_codes), "pre_s": self.pre_s, "post_s": self.post_s}
 
+    def panel_view(self) -> dict:
+        """Façade reconstituée en direct (lot T3)."""
+        return self.panel.snapshot()
+
     # ------------------------------------------------------------------ fichiers (lus dans un fil séparé)
 
     def files(self) -> list[dict]:
@@ -324,6 +356,17 @@ class CatTracer:
         offset = max(0, int(offset))
         limit = max(1, min(int(limit), FILE_PAGE_LINES))
         return {"name": name, "total": len(lines), "offset": offset, "lines": lines[offset:offset + limit]}
+
+    def file_panel(self, name: str, upto: int | None = None) -> dict:
+        """Façade d'une trace figée à l'échange `upto` (curseur de temps). ValueError : nom refusé ou fichier absent."""
+        if not isinstance(name, str) or not FILE_RE.fullmatch(name) or self.trace_dir is None:
+            raise ValueError("nom de trace refusé")
+        path = self.trace_dir / name
+        if not path.is_file():
+            raise ValueError("trace absente")
+        data = from_trace(path.read_text(encoding="utf-8").splitlines(), upto, self.overrides,
+                          self.panel.receiver_tokens)
+        return {"name": name, **data}
 
     # ------------------------------------------------------------------ traces figées
 
@@ -358,7 +401,8 @@ class CatTracer:
             return False
         self._last_freeze = now
         self._pending = {"reason": _REASON_RE.sub("_", reason.lower())[:32] or "manual", "seq": seq,
-                         "since": now - self.pre_s, "until": now + self.post_s, "at": self.wall()}
+                         "since": now - self.pre_s, "until": now + self.post_s, "at": self.wall(),
+                         "initial": self._lag_panel.state()}       # façade connue au début de la fenêtre
         try:
             asyncio.get_running_loop().call_later(self.post_s + 0.05, self._finish_if_due)
         except RuntimeError:
@@ -387,7 +431,8 @@ class CatTracer:
         header = {"format": FORMAT, "version": FORMAT_VERSION, "reason": pending["reason"],
                   "trigger_seq": pending["seq"], "created": datetime.fromtimestamp(pending["at"], timezone.utc)
                   .isoformat(timespec="seconds"), "station": self.version, "model": self.model,
-                  "receivers": self.receivers, "pre_s": self.pre_s, "post_s": self.post_s, "entries": len(rows)}
+                  "receivers": self.receivers, "pre_s": self.pre_s, "post_s": self.post_s, "entries": len(rows),
+                  "panel_initial": pending.get("initial")}
         body = [json.dumps({k: v for k, v in e.items() if k != "mono"}, ensure_ascii=False) for e in rows]
         size = sum(len(x.encode("utf-8")) + 1 for x in body)
         cut = 0

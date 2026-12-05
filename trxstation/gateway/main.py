@@ -24,6 +24,7 @@ from .. import __version__
 from .. import config as cfgmod
 from .. import rigspec
 from ..cattrace import CatTracer
+from ..cattrace.panel import overrides_of
 from ..asyncio_noise import install_quiet_handler
 from ..audio_devices import real_device_names
 from ..config import Config, exposure_problem
@@ -249,10 +250,13 @@ def _start_cattrace(cfg: Config) -> CatTracer | None:
     if ct.enabled is not True:
         return None
     try:
-        receivers = rigspec.load(cfg.rig.model).receivers
+        spec = rigspec.load(cfg.rig.model)
+        receivers, overrides = spec.receivers, overrides_of(spec)
+        vfo_map = {"VFOA": spec.trace.vfo_a, "VFOB": spec.trace.vfo_b}
     except Exception:                              # noqa: BLE001 : fiche illisible = un récepteur (attribution prudente)
-        receivers = 1
-    tracer = CatTracer(receivers=receivers, trace_dir=Path(cfg.supervisor.state_dir) / "traces",
+        receivers, overrides, vfo_map = 1, {}, {}
+    tracer = CatTracer(receivers=receivers, overrides=overrides, vfo_map=vfo_map,
+                       trace_dir=Path(cfg.supervisor.state_dir) / "traces",
                        model=cfg.rig.model, version=__version__, capacity=ct.buffer_entries, slow_ms=ct.slow_ms,
                        pre_s=ct.pre_s, post_s=ct.post_s, cooldown_s=ct.cooldown_s, max_files=ct.max_files,
                        max_file_kb=ct.max_file_kb, triggers=ct.triggers, commands=ct.commands, ort_codes=ct.ort_codes)

@@ -891,10 +891,13 @@
           <button id="ct-freeze" class="chip" data-t="cattrace.freeze">Figer maintenant</button>
           <button id="ct-export" class="chip" data-t="cattrace.export">Exporter la vue (JSONL)</button>
           <button id="ct-live" class="chip" hidden data-t="cattrace.back_live">Revenir au direct</button>
+          <button id="ct-facade-toggle" class="chip" data-t="cattrace.facade">Façade du poste</button>
+          <button id="ct-filter" class="chip" hidden></button>
         </div>
         <p id="ct-status" class="note"></p>
         <div id="ct-list" class="ct-list"></div>
         <div id="ct-detail" class="ct-detail" hidden></div>
+        <div id="ct-facade" class="ct-facade" hidden></div>
         <h4 data-t="cattrace.files_title">Traces figées</h4>
         <div class="row"><button id="ct-files-refresh" class="chip" data-t="cattrace.files_refresh">Actualiser la liste</button></div>
         <div id="ct-files"></div>
@@ -1108,6 +1111,7 @@
 <script src="layout.js"></script>
 <script src="friends.js"></script>
 <script src="journal.js"></script>
+<script src="cattrace-panel.js"></script>
 <script src="cattrace.js"></script>
 <script src="monitoring.js"></script>
 <script src="diffusion.js"></script>

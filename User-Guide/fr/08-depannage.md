@@ -68,3 +68,7 @@
    muet, fréquence incohérente, coupure de sécurité), la station **fige une trace** (30 s avant, 10 s après) : elle
    apparaît dans « Traces figées » (ouvrir, télécharger) et le rapport de dépannage (point 1) joint les 5 plus récentes.
    « Figer maintenant » en fige une à la demande.
+   Le bouton **« Façade du poste »** dessine les boutons du poste d'après ces échanges (marche, arrêt, valeur,
+   « jamais vu » en pointillés, ◆ = changé sur le poste, colonnes MAIN / COMMUN / SUB pour deux récepteurs) ;
+   « Détacher (autre écran) » l'ouvre dans une autre fenêtre (autoriser les fenêtres surgissantes) ; dans une
+   trace figée, un curseur de temps la montre à chaque instant. Cliquer un bouton montre son détail, jamais une action.

@@ -24,6 +24,8 @@ SQUELCH_SOURCES = ("estimate", "busy", "dcd")
 MAX_DELAY_S = 30.0
 READ_QUERY_RE = re.compile(r"[A-Z]{2};")           # lecture CAT ASCII sans paramètre (jamais une écriture)
 MODE_RE = re.compile(r"[A-Z][A-Z0-9-]{0,15}")      # nom de mode Hamlib (USB, PKTUSB, CWR...)
+TRACE_VFO = ("", "main", "sub")                     # [trace] vfo_a / vfo_b : récepteur du jeton, "" = inconnu
+TRACE_KEY_RE = re.compile(r"(level|func) [A-Z][A-Z0-9_]{0,31}")   # « level SQL », « func NB » (traceur CAT)
 
 
 class RigSpecError(ValueError):
@@ -90,6 +92,17 @@ class Transmit:
 
 
 @dataclass(frozen=True)
+class Trace:
+    """Traceur CAT, lot T3 (docs/trace-cat-cahier-des-charges.md § 4) : ce que la table rigctld ne peut pas savoir du
+    poste. Sert SEULEMENT au traceur (attribution d'un échange à un récepteur, façade reconstituée) : jamais envoyé
+    aux clients dans `hello.rig_spec`, ne permet rien au poste."""
+    vfo_a: str = ""              # récepteur visé par le jeton VFOA de Hamlib sur ce poste : main, sub ; "" = inconnu
+    vfo_b: str = ""              # idem pour VFOB (FTDX101 : VFOA = MAIN, VFOB = SUB)
+    common: tuple = ()           # « level SQL », « func NB » : COMMUN aux deux récepteurs sur ce poste
+    per_receiver: tuple = ()     # propre à chaque récepteur sur ce poste (alors que la table le dit commun)
+
+
+@dataclass(frozen=True)
 class RigSpec:
     model: int = 0                       # 0 = fiche générique
     name: str = ""
@@ -99,9 +112,13 @@ class RigSpec:
     filters: Filters = field(default_factory=Filters)
     squelch: Squelch = field(default_factory=Squelch)
     transmit: Transmit = field(default_factory=Transmit)
+    trace: Trace = field(default_factory=Trace)
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        """Fiche envoyée aux clients (`hello.rig_spec`) : sans [trace], propre au traceur de la station."""
+        out = asdict(self)
+        out.pop("trace", None)
+        return out
 
 
 def _section(cls, data: object, where: str):
@@ -141,12 +158,16 @@ def parse(text: str, where: str = "fiche") -> RigSpec:
         raw_squelch = {**raw_squelch, "calibration": tuple(raw_squelch["calibration"])}
     squelch = _section(Squelch, raw_squelch, f"{where} [squelch]")
     transmit = _section(Transmit, data.pop("transmit", {}), f"{where} [transmit]")
+    raw_trace = data.pop("trace", {})
+    if isinstance(raw_trace, dict):
+        raw_trace = {k: tuple(v) if isinstance(v, list) else v for k, v in raw_trace.items()}
+    trace = _section(Trace, raw_trace, f"{where} [trace]")
     data.pop("remote_settings", None)   # réglages de menu : lus et validés par trxstation/rigsettings, hors de la fiche
     data.pop("firmware", None)          # parties du micrologiciel (qualification, trxstation/rigsettings.firmware)
     data.pop("scan", None)              # segments de relais du scan : lus et validés par trxstation/scan/plan.py
     spec = _section(RigSpec, data, where)
     spec = RigSpec(model=spec.model, name=spec.name, receivers=spec.receivers, verified=spec.verified,
-                   timing=timing, filters=filters, squelch=squelch, transmit=transmit)
+                   timing=timing, filters=filters, squelch=squelch, transmit=transmit, trace=trace)
     problem = check(spec)
     if problem:
         raise RigSpecError(f"{where} : {problem}")
@@ -204,6 +225,16 @@ def check(spec: RigSpec) -> str | None:
             return f"[squelch] : expression illisible « {s.reply} »"
     elif any(raw_read):
         return "[squelch] : query, reply et open_value seulement pour source = busy"
+    tr = spec.trace
+    if tr.vfo_a not in TRACE_VFO or tr.vfo_b not in TRACE_VFO:
+        return f"[trace] vfo_a / vfo_b parmi {TRACE_VFO}"
+    if (tr.vfo_a or tr.vfo_b) and (spec.receivers != 2 or tr.vfo_a == tr.vfo_b):
+        return "[trace] vfo_a / vfo_b : récepteurs distincts, seulement pour receivers = 2"
+    for key in (*tr.common, *tr.per_receiver):
+        if not isinstance(key, str) or not TRACE_KEY_RE.fullmatch(key):
+            return f"[trace] : « {key} » attendu sous la forme « level NOM » ou « func NOM »"
+    if set(tr.common) & set(tr.per_receiver):
+        return "[trace] : une même clé à la fois dans common et per_receiver"
     if s.calibration:
         from ..squelchcal import problem as cal_problem
         if (bad := cal_problem(list(s.calibration))) is not None:

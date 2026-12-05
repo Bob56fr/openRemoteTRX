@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-05"
+version = "0.365.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Traceur CAT (comptes administrateurs) : « Façade du poste », reconstituée d'après les échanges (marche, arrêt, jamais vu, changé sur le poste, MAIN / COMMUN / SUB), à détacher sur un autre écran ; curseur de temps dans une trace figée."
+en = "CAT tracer (administrator accounts): “Radio front panel” rebuilt from the exchanges (on, off, never seen, changed on the radio, MAIN / COMMON / SUB), can be detached to another screen; time cursor in a frozen trace."
+de = "CAT-Aufzeichnung (Administratorkonten): „Frontplatte des Geräts“, aus den Abfragen nachgebildet (ein, aus, nie gesehen, am Gerät geändert, MAIN / GEMEINSAM / SUB), auf einen anderen Bildschirm abtrennbar; Zeitregler in einer festgehaltenen Aufzeichnung."
+es = "Trazador CAT (cuentas de administrador): «Frontal del equipo» reconstruido a partir de los intercambios (encendido, apagado, nunca visto, cambiado en el equipo, MAIN / COMÚN / SUB), separable en otra pantalla; cursor de tiempo en una traza congelada."
+
+[[change]]
+date = "2026-12-05"
 version = "0.364.0"
 type = "nouveaute"
 postes = ["*"]

@@ -696,6 +696,18 @@ Cahier : `docs/trace-cat-cahier-des-charges.md`. Annoncé aux seuls opérateurs 
   `freeze` -> `started` (false : trace déjà en cours ou trop récente) ;
   `files` -> `files` (`name`, `size`, `mtime`, la plus récente d'abord) ;
   `file` {`name` (trace-AAAAMMJJ-HHMMSS-motif.jsonl), `offset`} -> `name`, `total`, `offset`, `lines` (400 lignes
-  JSON au plus ; la première ligne du fichier est l'en-tête). Réponse : `result` avec `action` et `data`.
+  JSON au plus ; la première ligne du fichier est l'en-tête) ;
+  `panel` (station 0.365.0+, lot T3) {} -> `panel` = façade reconstituée en direct ; {`name`, `upto` (numéro
+  d'échange, facultatif, seulement avec `name`)} -> façade d'une trace figée à cet échange : `name`, `panel`, `upto`,
+  `range` {`first_seq`, `last_seq`, `first_t`, `last_t`, `trigger_seq`, `initial` (état d'avant la fenêtre connu :
+  en-tête `panel_initial`, traces de la 0.365.0+)}, `marks` [{`seq`, `t`, `bad`}] (anomalies et événements, 300 au
+  plus). Une façade : `receivers`, `seq`, `t`, `vfo`, `columns` {`main`, `common`, et `sub` pour deux récepteurs} =
+  [{`id` (groupe : display, rx, mode, tx, meters, rig, raw), `controls` [{`id`, `label`, `key`, `fmt`, `state` (on,
+  off, val, never = jamais vu, uncertain = vu sans savoir pour quel récepteur, refused = refusé par le poste),
+  `display`, et selon le cas `value`, `n`, `errors`, `refused`, `last_t`, `last_seq`, `cmd`, `origin`, `local` (changé
+  sur le poste) et `local_t`, `via` (vfo, active, unknown, cat), `src` (read, write), `uncertain` {`n`, `display`,
+  `last_t`}, `name` (trame brute)}]}], `unknown` [{`id`, `n`, `value`, `last_t`, `last_seq`, `cmd`, `errors`}]
+  (inconnues de nos tables). Disposition : `trxstation/cattrace/tables/panel.toml`. Chaque échange de `view` porte
+  aussi `key` (« freq », « level AF », « func NB »…). Réponse : `result` avec `action` et `data`.
 - Refus : `cattrace_unavailable` (pas administrateur, ou traceur coupé), `cattrace_file` (nom refusé, trace absente),
   `cattrace_error`.

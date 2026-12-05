@@ -72,3 +72,7 @@
    Bei einem Fehler (Befehl abgelehnt, Gerät stumm, unstimmige Frequenz, Sicherheitsabschaltung) **hält die Station
    eine Aufzeichnung fest** (30 s davor, 10 s danach): Sie erscheint unter „Festgehaltene Aufzeichnungen“ (öffnen,
    herunterladen), und der Fehlerbericht (Punkt 1) fügt die 5 neuesten bei. „Jetzt festhalten“ hält auf Wunsch eine fest.
+   Die Taste **„Frontplatte des Geräts“** zeichnet die Tasten des Geräts nach diesen Abfragen (ein, aus, Wert,
+   „nie gesehen“ gestrichelt, ◆ = am Gerät geändert, Spalten MAIN / GEMEINSAM / SUB bei zwei Empfängern);
+   „Abtrennen (anderer Bildschirm)“ öffnet sie in einem anderen Fenster (Pop-ups erlauben); in einer
+   festgehaltenen Aufzeichnung zeigt ein Zeitregler sie zu jedem Zeitpunkt. Ein Klick zeigt Details, nie eine Aktion.

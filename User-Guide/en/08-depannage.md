@@ -68,3 +68,7 @@
    inconsistent frequency, safety cut), the station **freezes a trace** (30 s before, 10 s after): it appears in
    “Frozen traces” (open, download) and the troubleshooting report (point 1) attaches the 5 most recent ones.
    “Freeze now” freezes one on request.
+   The **“Radio front panel”** button draws the radio's buttons from these exchanges (on, off, value, “never
+   seen” dashed, ◆ = changed on the radio, MAIN / COMMON / SUB columns for two receivers); “Detach (other
+   screen)” opens it in another window (allow pop-ups); in a frozen trace, a time cursor shows it at any moment.
+   Clicking a button shows its details, never an action.

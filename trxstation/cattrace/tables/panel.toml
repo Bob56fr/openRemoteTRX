@@ -1,0 +1,81 @@
+# Façade reconstituée du traceur CAT (lot T3, docs/trace-cat-cahier-des-charges.md § 7) : DONNÉES, jamais de dessin
+# propre à un modèle. Un groupe = un cadre de la façade. La COLONNE d'une commande (un récepteur, ou commun) vient de
+# la table rigctld (`target`), corrigée par la fiche du poste (`[trace] common / per_receiver`).
+# Une commande = `key` (nom de la fonction Hamlib sans get_ / set_, suivi du niveau ou de la fonction : « level AF »,
+# « func NB ») ; `part` = rang de la valeur dans la réponse (m : 0 = mode, 1 = filtre) ; `vfo` = A ou B (fréquence) ;
+# `fmt` = présentation de la valeur :
+#   onoff (0 / 1), db (0 = arrêt), pct (0 à 1), agc (code AGC de Hamlib), hz (fréquence), width (largeur en Hz),
+#   offset (Hz, 0 = arrêt), text,
+#   ptt (0 / 1 : RX / TX), strength (dB par rapport à S9), meter (valeur brute)
+# Les libellés sont ceux des faces avant (identiques dans les 4 langues) ; les titres des groupes sont traduits par
+# la page (`cattrace.grp_<id>`).
+format = 1
+
+[[groups]]
+id = "display"
+controls = [
+  { id = "FREQ", label = "VFO A", key = "freq", vfo = "A", fmt = "hz" },
+  { id = "FREQB", label = "VFO B", key = "freq", vfo = "B", fmt = "hz" },
+  { id = "S", label = "S", key = "level STRENGTH", fmt = "strength" },
+]
+
+[[groups]]
+id = "rx"
+controls = [
+  { id = "PREAMP", label = "P.AMP", key = "level PREAMP", fmt = "db" },
+  { id = "ATT", label = "ATT", key = "level ATT", fmt = "db" },
+  { id = "AGC", label = "AGC", key = "level AGC", fmt = "agc" },
+  { id = "NB", label = "NB", key = "func NB", fmt = "onoff" },
+  { id = "NBL", label = "NB LVL", key = "level NB", fmt = "pct" },
+  { id = "NR", label = "NR", key = "func NR", fmt = "onoff" },
+  { id = "NRL", label = "NR LVL", key = "level NR", fmt = "pct" },
+  { id = "ANF", label = "ANF", key = "func ANF", fmt = "onoff" },
+  { id = "MN", label = "NOTCH", key = "func MN", fmt = "onoff" },
+  { id = "AIP", label = "AIP", key = "func AIP", fmt = "onoff" },
+  { id = "SQL", label = "SQL", key = "level SQL", fmt = "pct" },
+  { id = "AF", label = "AF", key = "level AF", fmt = "pct" },
+  { id = "RF", label = "RF GAIN", key = "level RF", fmt = "pct" },
+]
+
+[[groups]]
+id = "mode"
+controls = [
+  { id = "MODE", label = "MODE", key = "mode", part = 0, fmt = "text" },
+  { id = "FIL", label = "FIL", key = "mode", part = 1, fmt = "width" },
+  { id = "RIT", label = "RIT", key = "rit", fmt = "offset" },
+  { id = "RITF", label = "RIT ON", key = "func RIT", fmt = "onoff" },
+  { id = "DCD", label = "BUSY", key = "dcd", fmt = "onoff" },
+]
+
+[[groups]]
+id = "tx"
+controls = [
+  { id = "PTT", label = "PTT", key = "ptt", fmt = "ptt" },
+  { id = "RFPOWER", label = "RF PWR", key = "level RFPOWER", fmt = "pct" },
+  { id = "COMP", label = "COMP", key = "func COMP", fmt = "onoff" },
+  { id = "VOX", label = "VOX", key = "func VOX", fmt = "onoff" },
+  { id = "TUNER", label = "TUNER", key = "func TUNER", fmt = "onoff" },
+  { id = "SPLIT", label = "SPLIT", key = "split_vfo", part = 0, fmt = "onoff" },
+  { id = "TXVFO", label = "TX VFO", key = "split_vfo", part = 1, fmt = "text" },
+  { id = "XIT", label = "XIT", key = "xit", fmt = "offset" },
+  { id = "XITF", label = "XIT ON", key = "func XIT", fmt = "onoff" },
+]
+
+[[groups]]
+id = "meters"
+controls = [
+  { id = "PO", label = "PO", key = "level RFPOWER_METER", fmt = "meter" },
+  { id = "SWR", label = "SWR", key = "level SWR", fmt = "meter" },
+  { id = "ALC", label = "ALC", key = "level ALC", fmt = "meter" },
+  { id = "COMPM", label = "COMP", key = "level COMP_METER", fmt = "meter" },
+  { id = "VD", label = "VD", key = "level VD_METER", fmt = "meter" },
+  { id = "TEMP", label = "TEMP", key = "level TEMP_METER", fmt = "meter" },
+]
+
+[[groups]]
+id = "rig"
+controls = [
+  { id = "POWER", label = "POWER", key = "powerstat", fmt = "onoff" },
+  { id = "VFO", label = "VFO", key = "vfo", fmt = "text" },
+  { id = "DUAL", label = "DUAL RX", key = "func DUAL_WATCH", fmt = "onoff" },
+]

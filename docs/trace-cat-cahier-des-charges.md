@@ -125,7 +125,9 @@ une entrée par ligne), écrit hors de la boucle de la passerelle.
 - **Traceur** (lot T2, page web réservée à l'administrateur ; plus tard console web) : liste (n°, heure, Δt, couche,
   récepteur, origine, commande, rôle en clair, réponse, latence, état), détail décodé en arbre (transport, protocole
   rigctld, fonction Hamlib, trame CI-V ou CAT champ par champ), octets, déclencheurs, traces figées.
-- **Façade reconstituée** (lot T3) : construite d'après le descripteur de capacités et la fiche du poste ; colonnes
+- **Façade reconstituée** (lot T3, étape 494 ; ≈ cache et ⇄ basculement attendent la couche B, lot T4 ; une
+  commande que le poste refuse est « refusé par le poste » ; état d'avant la fenêtre d'une trace figée = façade
+  retardée de `pre_s` copiée au déclenchement) : construite d'après la table `panel.toml` et la fiche du poste ; colonnes
   MAIN / COMMUN / SUB pour deux récepteurs ; afficheur par récepteur (VFO A / B, mode, filtre, RIT, mesures) ; états :
   marche, arrêt, valeur, jamais vu, récepteur incertain, inconnu de nos tables ; marques ◆ (changé sur le poste),
   ≈ (cache), ⇄ (basculement de VFO) ; curseur de temps dans une trace figée ; ancrée dans la page ou détachée dans
@@ -139,7 +141,7 @@ une entrée par ligne), écrit hors de la boucle de la passerelle.
 |---|---|
 | **T1** (étape 492) | capture de la couche A dans la passerelle, tampon, décodage (rigctld, CAT ASCII Yaesu, en-tête CI-V), récepteur, détection des anomalies, traces figées en JSONL ; tables rigctld, Yaesu (FTDX101D, annexe A), CI-V ; tests. Rien d'affiché. |
 | **T2** (étape 493) | `[cattrace]` dans station.toml, commande `cattrace` réservée aux administrateurs (docs/protocole.md § 27), rubrique « Traceur CAT » de la page (`cattrace.js`), déclencheurs réglables (`freq_change`, `ptt_change`, commandes surveillées, coupure de sécurité, codes ORT), taille des traces, rapport de dépannage (`traces-cat/`), tables en 4 langues |
-| T3 | façade reconstituée (ancrée / volante), `[trace]` des fiches de poste, curseur de temps |
+| **T3** (étape 494) | façade reconstituée (`cattrace/panel.py`, disposition `tables/panel.toml`, action `panel`) ancrée dans la rubrique ou détachée dans une autre fenêtre (`facade.html`, BroadcastChannel) ; `[trace]` des fiches de poste (`vfo_a`, `vfo_b`, `common`, `per_receiver` ; FTDX101D / MP : VFOA = MAIN, VFOB = SUB, SQL et niveau du NB communs) ; état connu au début d'une trace figée (`panel_initial`) et curseur de temps ; filtre de la capture sur un bouton |
 | T4 | couche B en mode diagnostic (journal de rigctld), décodeur CI-V complet, basculements de VFO |
 | T5 | export pcapng + décodeur Lua, CAT Kenwood |
 

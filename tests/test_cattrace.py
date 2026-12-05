@@ -91,7 +91,8 @@ def test_every_command_the_client_sends_is_in_the_table():
 def test_tables_are_shipped_with_the_package():
     data = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
     assert "tables/*.toml" in data["tool"]["setuptools"]["package-data"]["trxstation.cattrace"]
-    assert sorted(p.name for p in TABLES.glob("*.toml")) == ["icom_civ.toml", "rigctld.toml", "yaesu_newcat.toml"]
+    assert sorted(p.name for p in TABLES.glob("*.toml")) == ["icom_civ.toml", "panel.toml", "rigctld.toml",
+                                                         "yaesu_newcat.toml"]
 
 
 # ---------------------------------------------------------------------- décodage
@@ -154,7 +155,7 @@ def test_two_receivers_attribution_never_guesses_main():
     clock.now += 11
     assert rec(tr, clock, "l AF", ["Level Value: 0.4"])["rx"] == "?"         # lecture du VFO trop ancienne
     rec(tr, clock, "v", ["VFO: VFOB"])
-    assert rec(tr, clock, "l AF", ["Level Value: 0.4"])["rx"] == "?"         # VFOA / VFOB : dépend du poste (lot T3)
+    assert rec(tr, clock, "l AF", ["Level Value: 0.4"])["rx"] == "?"         # VFOA / VFOB : sans fiche, inconnu
     assert rec(tr, clock, "L RFPOWER 0.5", [])["rx"] == "common"
 
 

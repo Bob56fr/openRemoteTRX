@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 RF-DIY.COM -->
+<!-- Façade reconstituée du traceur CAT détachée dans une autre fenêtre (lot T3) : aucune connexion à la station ;
+     la page de la station lui envoie la façade (BroadcastChannel, cattrace-panel.js). Lecture seule. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title data-t="cattrace.facade_window">Façade du poste</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="client.css">
+</head>
+<body class="ct-window">
+  <main id="ct-facade-window" class="ct-facade"><p class="note" data-t="cattrace.facade_waiting">En attente de la page de la station…</p></main>
+  <script src="i18n.js"></script>
+  <script src="cattrace-panel.js"></script>
+</body>
+</html>

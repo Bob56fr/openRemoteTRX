@@ -957,6 +957,11 @@ class ControlSession:
                 data = {"started": tracer.freeze("manual")}
             elif action == "files":
                 data = {"files": await asyncio.to_thread(tracer.files)}
+            elif action == "panel":                           # façade reconstituée (lot T3)
+                if args["name"] is None:
+                    data = {"panel": tracer.panel_view()}
+                else:
+                    data = await asyncio.to_thread(tracer.file_panel, args["name"], args["upto"])
             else:
                 data = await asyncio.to_thread(tracer.read_file, args["name"], args["offset"])
         except ValueError as exc:
