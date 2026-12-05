@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import math
 import re
+import time
 
 MAX_RESPONSE_LINES = 64
 MODE_RE = re.compile(r"^[A-Za-z0-9\-]{1,16}$")
@@ -70,6 +71,7 @@ class RigctldClient:
     def __init__(self, host: str = "127.0.0.1", port: int = 4532, timeout: float = 3.0):
         self.mode_width = 0      # largeur envoyée avec un mode sans largeur choisie : 0 ou -1 (fiche du poste, étape 402)
         self.host, self.port, self.timeout = host, port, timeout
+        self.tracer = None       # traceur CAT (trxstation.cattrace, lecture seule) ; None = pas de capture
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
         self._lock = asyncio.Lock()  # une seule commande en vol à la fois
@@ -105,6 +107,8 @@ class RigctldClient:
             if not self.connected:
                 raise CatConnectionError("non connecté à rigctld")
             assert self._reader is not None and self._writer is not None
+            started = time.monotonic()
+            received: list[str] = []            # lignes reçues, pour le traceur CAT (lecture seule)
             try:
                 self._writer.write(f"+{line}\n".encode())
                 await asyncio.wait_for(self._writer.drain(), wait)
@@ -115,11 +119,13 @@ class RigctldClient:
                     if not raw:
                         raise CatConnectionError("connexion fermée par rigctld")
                     text = raw.decode(errors="replace").strip()
+                    received.append(text)
                     if text.startswith("RPRT"):
                         try:
                             code = int(text.split()[1])
                         except (IndexError, ValueError):
                             raise CatConnectionError(f"ligne RPRT illisible : {text!r}") from None
+                        self._trace(line, started, received, code, None)
                         if code != 0:
                             raise RigError(code, line)  # le flux reste synchronisé
                         values.update({f"#{i}": p for i, p in enumerate(payloads, 1)})
@@ -134,17 +140,26 @@ class RigctldClient:
                         payloads.append(text)    # valeur sans libellé (selon la version de Hamlib)
                 raise CatConnectionError("réponse trop longue, flux désynchronisé")
             except (asyncio.TimeoutError, OSError, CatConnectionError) as exc:
+                self._trace(line, started, received, None,
+                            "timeout" if isinstance(exc, asyncio.TimeoutError) else "link")
                 await self.close()  # après un délai ou une erreur, le flux n'est plus fiable
                 if isinstance(exc, CatConnectionError):
                     raise
                 raise CatConnectionError(f"liaison rigctld perdue : {exc!r}") from exc
 
-    @staticmethod
-    def _pick(values: dict[str, str], *keys: str, command: str) -> str:
+    def _trace(self, line: str, started: float, received: list[str], rprt: int | None, error: str | None) -> None:
+        """Échange terminé, remis au traceur CAT s'il y en a un. `record` ne lève jamais (lecture seule, en mémoire)."""
+        tracer = self.tracer
+        if tracer is not None:
+            tracer.record(line, started, received, rprt, error)
+
+    def _pick(self, values: dict[str, str], *keys: str, command: str) -> str:
         """Premier libellé présent, sinon la valeur par position (#1, #2...). Le message d'erreur montre la réponse."""
         for key in keys:
             if key in values:
                 return values[key]
+        if self.tracer is not None:
+            self.tracer.mark_protocol(command)
         seen = {k: v for k, v in values.items()} or "réponse vide"
         raise CatProtocolError(f"réponse inattendue à '{command}' : {str(seen)[:200]}")
 

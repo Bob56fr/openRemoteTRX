@@ -22,6 +22,8 @@ from pathlib import Path
 
 from .. import __version__
 from .. import config as cfgmod
+from .. import rigspec
+from ..cattrace import CatTracer
 from ..asyncio_noise import install_quiet_handler
 from ..audio_devices import real_device_names
 from ..config import Config, exposure_problem
@@ -83,7 +85,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         await pipeline.stop()
         raise
     link = CatLink(cfg.network.rigctld_host, cfg.network.rigctld_port, capabilities=capabilities)
-    beeps = BeepStore(Path(cfg.supervisor.state_dir) / "beeps.json")   # roger bip, bip de liaison perdue (téléphone)
+    link.client.tracer = _start_cattrace(cfg)      # traceur CAT, lecture seule, en mémoire (étape 492, lot T1)
+    beeps =BeepStore(Path(cfg.supervisor.state_dir) / "beeps.json")   # roger bip, bip de liaison perdue (téléphone)
     tail = TailPlayer(pipeline.tx_sink, beeps, gain_db=cfg.audio.tx_gain_db)   # bips et trame SELCALL entendus aussi des visiteurs
     ctrl = PttController(link, cfg, audio_gate=pipeline.gate.set_open, tail=tail)
     ctrl.alert = Notifier(cfg.supervisor.notify_url, lang=cfg.supervisor.notify_lang,   # ORT-5020 / 5042 (étape 418)
@@ -234,6 +237,18 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
             if not task.done():
                 task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+        if link.client.tracer is not None:
+            link.client.tracer.flush()             # trace figée en attente : écrite avant l'arrêt
+
+
+def _start_cattrace(cfg: Config) -> CatTracer:
+    """Traceur CAT (docs/trace-cat-cahier-des-charges.md) : nombre de récepteurs lu dans la fiche du poste."""
+    try:
+        receivers = rigspec.load(cfg.rig.model).receivers
+    except Exception:                              # noqa: BLE001 : fiche illisible = un récepteur (attribution prudente)
+        receivers = 1
+    return CatTracer(receivers=receivers, trace_dir=Path(cfg.supervisor.state_dir) / "traces",
+                     model=cfg.rig.model, version=__version__)
 
 
 def _rig_card(cfg: Config):

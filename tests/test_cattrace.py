@@ -1,0 +1,342 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Traceur CAT, lot T1 (docs/trace-cat-cahier-des-charges.md) : décodage, récepteurs, anomalies, traces figées, et
+surtout : la capture ne change JAMAIS le comportement du client rigctld (modèle factice, jamais un vrai poste)."""
+import asyncio
+import json
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from trxstation.cattrace import CatTracer, origin
+from trxstation.cattrace.decode import (TABLES, decode_cat_ascii, decode_civ, decode_command, reply_values,
+                                        table)
+from trxstation.devtools.fake_rigctld import FakeRigctld
+from trxstation.gateway.cat import CatConnectionError, CatProtocolError, RigctldClient, RigError
+
+
+class Clock:
+    def __init__(self):
+        self.now = 1000.0
+
+    def __call__(self):
+        return self.now
+
+
+def tracer(**kw):
+    clock = kw.pop("clock", Clock())
+    return CatTracer(clock=clock, wall=lambda: 1_765_000_000.0 + clock.now, **kw), clock
+
+
+def rec(tr, clock, line, reply, rprt=0, error=None, ms=5.0):
+    started = clock.now
+    clock.now += ms / 1000
+    tr.record(line, started, reply, rprt, error)
+    return tr.entries()[-1]
+
+
+def run(coro_fn):
+    async def wrapper():
+        fake = FakeRigctld()
+        await fake.start()
+        try:
+            await asyncio.wait_for(coro_fn(fake), 10)
+        finally:
+            await fake.stop()
+    asyncio.run(wrapper())
+
+
+# ---------------------------------------------------------------------- tables
+
+def test_tables_are_complete_and_consistent():
+    rig = table("rigctld")
+    for key, spec in rig["commands"].items():
+        assert spec["op"] in ("read", "write", "raw", "meta"), key
+        assert spec["target"] in ("rx", "common", "arg", "cat"), key
+        assert spec["fr"] and spec["en"], key
+    for kind in ("levels", "funcs"):
+        for key, spec in rig[kind].items():
+            assert spec["target"] in ("rx", "common") and spec["fr"] and spec["en"], key
+    yaesu = table("yaesu_newcat")["codes"]
+    assert len(yaesu) == 101                     # les 101 commandes de la notice CAT du FTDX101D (1904-A)
+    for key, spec in yaesu.items():
+        assert len(key) == 2 and key.isupper(), key
+        assert spec["rx"] in ("p1", "main", "sub", "common", "combined", "both"), key
+    for key, spec in table("icom_civ")["codes"].items():
+        assert spec["rx"] in ("common", "select"), key
+
+
+def test_every_command_the_client_sends_is_in_the_table():
+    """Toute commande du client rigctld est connue du traceur (sinon elle serait affichée « inconnue »)."""
+    src = (Path(__file__).parents[1] / "trxstation/gateway/cat/client.py").read_text(encoding="utf-8")
+    import re
+    heads = set()
+    for raw in re.findall(r'_command\(f?"([^"]*)"', src):
+        head = raw.split()[0] if raw.split() else raw
+        if head.startswith("{"):
+            continue                                 # « {letter} {hz} » : J / Z, vérifiés ci-dessous
+        heads.add(head.replace("\\\\", "\\"))
+    heads |= {"J", "Z", "j", "z", "w", "W"}
+    missing = heads - set(table("rigctld")["commands"])
+    assert not missing, missing
+    from trxstation.gateway.cat.client import WRITABLE_FUNCS, WRITABLE_LEVELS
+    from trxstation.gateway.cat.link import EXTRA_FUNCTIONS, EXTRA_LEVELS, POWER_METER, TX_METERS
+    levels = set(WRITABLE_LEVELS) | set(EXTRA_LEVELS) | set(TX_METERS) | {POWER_METER, "STRENGTH"}
+    assert levels <= set(table("rigctld")["levels"]), levels - set(table("rigctld")["levels"])
+    funcs = set(WRITABLE_FUNCS) | set(EXTRA_FUNCTIONS)
+    assert funcs <= set(table("rigctld")["funcs"]), funcs - set(table("rigctld")["funcs"])
+
+
+def test_tables_are_shipped_with_the_package():
+    data = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
+    assert "tables/*.toml" in data["tool"]["setuptools"]["package-data"]["trxstation.cattrace"]
+    assert sorted(p.name for p in TABLES.glob("*.toml")) == ["icom_civ.toml", "rigctld.toml", "yaesu_newcat.toml"]
+
+
+# ---------------------------------------------------------------------- décodage
+
+def test_decode_rigctld_commands_levels_and_vfo_tokens():
+    d = decode_command("l STRENGTH")
+    assert (d["name"], d["op"], d["target"], d["arg"], d["known"]) == ("get_level", "read", "rx", "STRENGTH", True)
+    assert "S-mètre" in d["fr"]
+    d = decode_command("L Sub AF 0.5")                     # mode VFO de rigctld : le VFO vient d'abord
+    assert (d["vfo"], d["arg"], d["target"]) == ("Sub", "AF", "rx")
+    assert decode_command("L RFPOWER 0.250")["target"] == "common"
+    assert decode_command("\\get_powerstat")["name"] == "get_powerstat"
+    assert decode_command("l MYSTERY")["known"] is False
+    assert decode_command("Q")["known"] is False
+
+
+def test_decode_yaesu_cat_with_main_and_sub():
+    frames = decode_cat_ascii("NB01;")
+    assert (frames[0]["code"], frames[0]["rx"], frames[0]["name"]) == ("NB", "main", "NOISE BLANKER")
+    assert decode_cat_ascii("MD1C;")[0]["rx"] == "sub"
+    assert decode_cat_ascii("FB007074000;")[0]["rx"] == "sub"
+    assert decode_cat_ascii("SQ0050;")[0]["rx"] == "common"       # squelch commun sur le FTDX101D
+    assert decode_cat_ascii("BY10;")[0]["rx"] == "both"
+    assert decode_cat_ascii("FA014250000;BY10;")[1]["code"] == "BY"
+    assert decode_cat_ascii("ZZ1;")[0]["known"] is False
+    assert decode_cat_ascii("?;")[-1]["code"] == "?"
+
+
+def test_decode_civ_frames():
+    text = "\\0xFE\\0xFE\\0x94\\0xE0\\0x1A\\0x05\\0x01\\0x71\\0xFD"
+    f = decode_civ(text)[0]
+    assert (f["to"], f["frm"], f["cmd"], f["sub"], f["data"], f["name"]) == ("94", "E0", "1A", "05", "01 71", "MENU SETTING")
+    ng = decode_civ("\\0xFE\\0xFE\\0xE0\\0x94\\0xFA\\0xFD")[0]
+    assert ng["name"] == "NG"
+    assert decode_civ("\\0xFE\\0xFE\\0xE0\\0x94\\0x25\\0x01\\0x00\\0xFD")[0]["rx"] == "unselected"
+    assert decode_civ("\\0xFE\\0xFE\\0xE0\\0x94\\0x5B\\0xFD")[0]["known"] is False
+
+
+def test_reply_values_with_and_without_labels():
+    assert reply_values(["get_freq:", "Frequency: 7074000", "RPRT 0"]) == {"Frequency": "7074000"}
+    assert reply_values(["7074000", "RPRT 0"]) == {"#1": "7074000"}
+
+
+# ---------------------------------------------------------------------- récepteurs
+
+def test_single_receiver_everything_is_main_or_common():
+    tr, clock = tracer(receivers=1)
+    assert rec(tr, clock, "l NB", ["Level Value: 5"])["rx"] == "main"
+    assert rec(tr, clock, "L RFPOWER 0.250", [])["rx"] == "common"
+    assert rec(tr, clock, "w MD1;", ["Reply: MD1C;"])["rx"] == "main"
+
+
+def test_two_receivers_attribution_never_guesses_main():
+    tr, clock = tracer(receivers=2)
+    assert rec(tr, clock, "u NB", ["Func Status: 1"])["rx"] == "?"          # aucun VFO connu : incertain
+    assert rec(tr, clock, "u Sub NB", ["Func Status: 1"])["rx"] == "sub"     # jeton de VFO
+    assert rec(tr, clock, "w NB1;", ["Reply: NB11;"])["rx"] == "sub"        # paramètre P1 de la commande CAT
+    rec(tr, clock, "v", ["VFO: Main"])
+    assert rec(tr, clock, "l AF", ["Level Value: 0.4"])["rx"] == "main"      # VFO actif lu récemment
+    clock.now += 11
+    assert rec(tr, clock, "l AF", ["Level Value: 0.4"])["rx"] == "?"         # lecture du VFO trop ancienne
+    rec(tr, clock, "v", ["VFO: VFOB"])
+    assert rec(tr, clock, "l AF", ["Level Value: 0.4"])["rx"] == "?"         # VFOA / VFOB : dépend du poste (lot T3)
+    assert rec(tr, clock, "L RFPOWER 0.5", [])["rx"] == "common"
+
+
+# ---------------------------------------------------------------------- anomalies
+
+def test_refusals_errors_and_slow_replies():
+    tr, clock = tracer()
+    assert rec(tr, clock, "l TEMP_METER", [], rprt=-11)["state"] == "refused"
+    e = rec(tr, clock, "T 0", [], rprt=-5)
+    assert (e["state"], e["anomalies"], e["origin"]) == ("error", ["rprt"], "ptt")
+    assert rec(tr, clock, "f", [], rprt=None, error="timeout")["anomalies"] == ["timeout"]
+    assert rec(tr, clock, "u COMP", ["Func Status: 0"], ms=2500)["state"] == "slow"
+    assert rec(tr, clock, "l MYSTERY", ["Level Value: 1"])["state"] == "unknown"
+
+
+def test_frequency_jump_by_a_power_of_ten_is_an_anomaly():
+    tr, clock = tracer()
+    rec(tr, clock, "f", ["Frequency: 7074000"])
+    e = rec(tr, clock, "f", ["Frequency: 70740"])
+    assert e["anomalies"] == ["freq_jump"] and e["expected"] == 7074000
+    assert rec(tr, clock, "f", ["Frequency: 7074000"])["anomalies"] == ["freq_jump"]   # retour : aussi suspect
+    assert rec(tr, clock, "f", ["Frequency: 14074000"])["anomalies"] == []            # changement de bande normal
+    rec(tr, clock, "F 1407400", [])                                                    # commandé : pas une anomalie
+    assert rec(tr, clock, "f", ["Frequency: 1407400"])["anomalies"] == []
+
+
+def test_ptt_read_back_different_from_the_command():
+    tr, clock = tracer()
+    rec(tr, clock, "T 0", [])
+    e = rec(tr, clock, "t", ["PTT: 1"])
+    assert e["anomalies"] == ["ptt_mismatch"] and e["expected"] == 0
+    rec(tr, clock, "T 1", [])
+    assert rec(tr, clock, "t", ["PTT: 1"])["anomalies"] == []
+    rec(tr, clock, "T 0", [])
+    clock.now += 3
+    assert rec(tr, clock, "t", ["PTT: 1"])["anomalies"] == []      # trop tard : l'opérateur a pu émettre lui-même
+
+
+def test_cat_reply_with_another_code_is_an_anomaly():
+    tr, clock = tracer()
+    assert rec(tr, clock, "w FT;", ["Reply: FA014250000;"])["anomalies"] == ["reply_mismatch"]
+    assert rec(tr, clock, "w FT;", ["Reply: FT0;"])["anomalies"] == []
+    e = rec(tr, clock, "w ZZ;", ["Reply: ?;"])                      # code inconnu, refusé par le poste
+    assert e["anomalies"] == ["unknown_cmd", "reply_mismatch"]
+
+
+def test_protocol_mark_and_origin():
+    tr, clock = tracer()
+    rec(tr, clock, "l STRENGTH", ["RPRT 0"])
+    tr.mark_protocol("l STRENGTH")
+    assert tr.entries()[-1]["anomalies"] == ["protocol"]
+    with origin("scan"):
+        assert rec(tr, clock, "F 7074000", [])["origin"] == "scan"
+    assert rec(tr, clock, "f", ["Frequency: 7074000"])["origin"] == "commande"
+
+
+# ---------------------------------------------------------------------- vue
+
+def test_view_collapses_unchanged_reads_and_filters():
+    tr, clock = tracer()
+    for _ in range(50):
+        rec(tr, clock, "f", ["Frequency: 7074000"])
+    rec(tr, clock, "f", ["Frequency: 7075000"])
+    rec(tr, clock, "T 0", [], rprt=-5)
+    view = tr.view()
+    assert [v.get("repeat", 1) for v in view] == [50, 1, 1]
+    assert len(tr.view(collapse=False)) == 52
+    assert [v["cmd"] for v in tr.view(show="errors")] == ["T 0"]
+    assert [v["cmd"] for v in tr.view(show="ptt")] == ["T 0"]
+    assert len(tr.view(show="anomalies")) == 3                   # premier relevé, changement, erreur
+    assert tr.summary()["errors"] == 1
+
+
+def test_buffer_is_bounded():
+    tr, clock = tracer(capacity=100)
+    for i in range(500):
+        rec(tr, clock, "f", [f"Frequency: {7000000 + i}"])
+    assert len(tr.entries()) == 100 and tr.entries()[-1]["seq"] == 500
+
+
+# ---------------------------------------------------------------------- traces figées
+
+def test_trigger_freezes_window_once_per_cooldown_and_prunes(tmp_path):
+    tr, clock = tracer(trace_dir=tmp_path, pre_s=5, post_s=2, cooldown_s=60, max_files=2, model=1040, version="0.363.0")
+    rec(tr, clock, "f", ["Frequency: 7074000"])          # trop ancien : hors fenêtre
+    clock.now += 10
+    rec(tr, clock, "f", ["Frequency: 7074000"])
+    rec(tr, clock, "T 0", [], rprt=-5)                   # déclencheur
+    rec(tr, clock, "T 0", [], rprt=-5)                   # même rafale : pas de seconde trace
+    clock.now += 3
+    rec(tr, clock, "t", ["PTT: 0"])                      # hors fenêtre « après » : termine la trace
+    files = sorted(tmp_path.glob("trace-*.jsonl"))
+    assert len(files) == 1 and files[0].name.endswith("-rprt.jsonl")
+    lines = files[0].read_text(encoding="utf-8").splitlines()
+    head = json.loads(lines[0])
+    assert (head["format"], head["reason"], head["model"], head["station"], head["entries"]) == \
+        ("openremotetrx-cattrace", "rprt", 1040, "0.363.0", 3)
+    assert [json.loads(x)["cmd"] for x in lines[1:]] == ["f", "T 0", "T 0"]
+    assert "mono" not in json.loads(lines[1])
+    for _ in range(3):                                   # trois autres traces : seules les 2 dernières restent
+        clock.now += 61
+        assert tr.freeze("Figer maintenant!")
+        clock.now += 3
+        tr.flush()
+    files = sorted(tmp_path.glob("trace-*.jsonl"))
+    assert len(files) == 2 and all("figer_maintenant_" in f.name for f in files)
+
+
+def test_freeze_without_trace_dir_or_too_soon_does_nothing(tmp_path):
+    tr, _ = tracer()
+    assert tr.freeze() is False
+    tr, clock = tracer(trace_dir=tmp_path, cooldown_s=60)
+    assert tr.freeze() is True and tr.freeze() is False
+
+
+def test_tracer_failure_never_reaches_the_command():
+    tr, clock = tracer()
+    tr._record = None                                    # n'importe quelle erreur interne
+    tr.record("f", clock.now, [], 0, None)
+    tr.mark_protocol("f")
+    assert tr.internal_errors == 1
+
+
+# ---------------------------------------------------------------------- client rigctld réel (faux rigctld)
+
+def test_client_records_every_exchange_and_behaves_the_same():
+    async def scenario(fake):
+        c = RigctldClient("127.0.0.1", fake.port, timeout=0.3)
+        c.tracer, clock = CatTracer(), None
+        await c.connect()
+        assert await c.get_frequency() == 14_200_000
+        fake.errors["l"] = -11
+        with pytest.raises(RigError):
+            await c.get_strength()
+        del fake.errors["l"]
+        fake.broken_strength = True
+        with pytest.raises(CatProtocolError):
+            await c.get_strength()
+        fake.delay_s = 1.0
+        with pytest.raises(CatConnectionError):
+            await c.get_frequency()
+        assert not c.connected
+        entries = c.tracer.entries()
+        assert [e["cmd"] for e in entries] == ["f", "l STRENGTH", "l STRENGTH", "f"]
+        assert entries[0]["reply"][-1] == "RPRT 0" and entries[0]["rprt"] == 0
+        assert entries[1]["state"] == "refused"
+        assert entries[2]["anomalies"] == ["protocol"]
+        assert entries[3]["anomalies"] == ["timeout"]
+    run(scenario)
+
+
+def test_client_with_a_broken_tracer_still_works():
+    async def scenario(fake):
+        class Broken:
+            def record(self, *a):
+                raise RuntimeError("panne du traceur")
+        c = RigctldClient("127.0.0.1", fake.port)
+        c.tracer = CatTracer()
+        c.tracer._record = Broken().record               # record() avale l'erreur
+        await c.connect()
+        assert await c.get_frequency() == 14_200_000
+        assert c.tracer.internal_errors == 1
+        await c.close()
+    run(scenario)
+
+
+def test_dropped_connection_is_recorded_as_link():
+    async def scenario(fake):
+        c = RigctldClient("127.0.0.1", fake.port)
+        c.tracer = CatTracer()
+        await c.connect()
+        fake.drop_connections()
+        await asyncio.sleep(0.05)
+        with pytest.raises(CatConnectionError):
+            await c.get_frequency()
+        assert c.tracer.entries()[-1]["anomalies"] == ["link"]
+    run(scenario)
+
+
+def test_tracer_never_sends_anything():
+    """Lecture seule : le traceur n'a aucun moyen de parler à rigctld (ni client, ni socket)."""
+    src = "\n".join(p.read_text(encoding="utf-8")
+                    for p in (Path(__file__).parents[1] / "trxstation/cattrace").glob("*.py"))
+    for forbidden in ("._command(", "open_connection", "socket", "write_ptt", "RigctldClient", "send_raw"):
+        assert forbidden not in src, forbidden

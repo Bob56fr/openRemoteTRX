@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-05"
+version = "0.363.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Dépannage : sur une erreur du poste (ordre refusé, poste muet, fréquence incohérente), la station enregistre la trace de ses derniers échanges avec lui dans son dossier d'état (sous-dossier traces). Rien ne change à l'écran pour l'instant."
+en = "Troubleshooting: on a radio error (command refused, silent radio, inconsistent frequency), the station saves a trace of its latest exchanges with it in its state folder (traces subfolder). Nothing changes on screen for now."
+de = "Fehlersuche: Bei einem Fehler des Funkgeräts (Befehl abgelehnt, Gerät stumm, unstimmige Frequenz) speichert die Station die letzten Abfragen im Statusordner (Unterordner traces). Am Bildschirm ändert sich vorerst nichts."
+es = "Diagnóstico: ante un error del equipo (orden rechazada, equipo mudo, frecuencia incoherente), la estación guarda una traza de sus últimos intercambios en su carpeta de estado (subcarpeta traces). Por ahora nada cambia en pantalla."
+
+[[change]]
+date = "2026-12-05"
 version = "0.362.0"
 type = "nouveaute"
 postes = ["*"]

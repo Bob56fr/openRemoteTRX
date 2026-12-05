@@ -18,6 +18,7 @@ from dataclasses import asdict, dataclass, field, replace
 from .capabilities import RIT_LIMIT_HZ, Capabilities
 from .client import (RIG_ENAVAIL, RIG_ENIMPL, CatConnectionError, CatProtocolError,
                      RigctldClient, RigError)
+from ...cattrace import set_task_origin
 from ...errors import codes
 from ...errors.emit import emit_event
 
@@ -193,6 +194,7 @@ class CatLink:
             return False
 
     async def run(self) -> None:
+        set_task_origin("relecture")                # traceur CAT : commandes de cette tâche = relecture périodique
         backoff = self.backoff_min_s
         while not self._stop.is_set():
             connected_at: float | None = None

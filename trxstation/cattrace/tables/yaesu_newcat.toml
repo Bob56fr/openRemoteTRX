@@ -1,0 +1,111 @@
+# Commandes CAT ASCII des Yaesu récents (FTDX101D / MP, FTDX10, FT-710 : même famille), d'après le
+# « FTDX101D CAT Operation Reference Manual » 1904-A (annexe A de docs/trace-cat-cahier-des-charges.md).
+# Une commande = deux lettres, paramètres de longueur fixe, « ; » final.
+# rx : p1 = premier chiffre après le code (0 MAIN, 1 SUB) ; main / sub = fixé par le code ; common = commun au
+#      poste ; combined = un chiffre code MAIN et SUB ensemble (LK, FS) ; both = la réponse porte MAIN puis SUB (BY)
+# name : nom de la notice (anglais, comme sur le poste) ; fr / en : rôle.
+format = 1
+protocol = "yaesu_newcat"
+
+[codes]
+AB = { name = "MAIN BAND TO SUB BAND", rx = "common", fr = "Copie MAIN vers SUB", en = "Copy MAIN to SUB" }
+AC = { name = "ANTENNA TUNER CONTROL", rx = "common", fr = "Coupleur d'antenne", en = "Antenna tuner" }
+AG = { name = "AF GAIN", rx = "p1", fr = "Volume AF", en = "AF gain" }
+AI = { name = "AUTO INFORMATION", rx = "common", fr = "Annonces automatiques du poste", en = "Auto information" }
+AM = { name = "MAIN BAND TO MEMORY CHANNEL", rx = "main", fr = "MAIN vers mémoire", en = "MAIN to memory" }
+AN = { name = "ANTENNA NUMBER", rx = "p1", fr = "Antenne", en = "Antenna" }
+BA = { name = "SUB BAND TO MAIN BAND", rx = "common", fr = "Copie SUB vers MAIN", en = "Copy SUB to MAIN" }
+BC = { name = "AUTO NOTCH", rx = "p1", fr = "Notch automatique", en = "Auto notch" }
+BD = { name = "BAND DOWN", rx = "p1", fr = "Bande inférieure", en = "Band down" }
+BI = { name = "BREAK-IN", rx = "common", fr = "Break-in", en = "Break-in" }
+BM = { name = "SUB BAND TO MEMORY CHANNEL", rx = "sub", fr = "SUB vers mémoire", en = "SUB to memory" }
+BP = { name = "MANUAL NOTCH", rx = "p1", fr = "Notch manuel", en = "Manual notch" }
+BS = { name = "BAND SELECT", rx = "common", fr = "Choix de bande", en = "Band select" }
+BU = { name = "BAND UP", rx = "p1", fr = "Bande supérieure", en = "Band up" }
+BY = { name = "BUSY", rx = "both", fr = "Récepteur occupé (squelch ouvert)", en = "Busy (squelch open)" }
+CH = { name = "CHANNEL UP/DOWN", rx = "common", fr = "Canal mémoire suivant / précédent", en = "Memory channel up/down" }
+CN = { name = "CTCSS/DCS NUMBER", rx = "p1", fr = "Numéro CTCSS / DCS", en = "CTCSS/DCS number" }
+CO = { name = "CONTOUR", rx = "p1", fr = "Contour et APF", en = "Contour and APF" }
+CS = { name = "CW SPOT", rx = "common", fr = "Repère CW", en = "CW spot" }
+CT = { name = "CTCSS", rx = "p1", fr = "Mode CTCSS / DCS", en = "CTCSS mode" }
+DA = { name = "DIMMER", rx = "common", fr = "Luminosité", en = "Dimmer" }
+DN = { name = "DOWN", rx = "common", fr = "Touche DOWN du micro", en = "Microphone DOWN" }
+DT = { name = "DATE AND TIME", rx = "common", fr = "Date et heure", en = "Date and time" }
+ED = { name = "ENCODER DOWN", rx = "p1", fr = "Molette vers le bas", en = "Encoder down" }
+EM = { name = "ENCODE MEMORY", rx = "common", fr = "Mémoire de codage", en = "Encode memory" }
+EN = { name = "ENCODE", rx = "common", fr = "Codage", en = "Encode" }
+EU = { name = "ENCODER UP", rx = "p1", fr = "Molette vers le haut", en = "Encoder up" }
+EX = { name = "MENU", rx = "common", fr = "Réglage de menu", en = "Menu setting" }
+FA = { name = "FREQUENCY MAIN BAND", rx = "main", fr = "Fréquence du MAIN", en = "MAIN frequency" }
+FB = { name = "FREQUENCY SUB BAND", rx = "sub", fr = "Fréquence du SUB", en = "SUB frequency" }
+FN = { name = "FINE TUNING", rx = "common", fr = "Accord fin", en = "Fine tuning" }
+FS = { name = "FAST STEP", rx = "combined", fr = "Pas rapide", en = "Fast step" }
+FT = { name = "FUNCTION TX", rx = "common", fr = "Côté d'émission (0 MAIN, 1 SUB)", en = "TX side (0 MAIN, 1 SUB)" }
+GT = { name = "AGC FUNCTION", rx = "p1", fr = "AGC", en = "AGC" }
+ID = { name = "IDENTIFICATION", rx = "common", fr = "Identification du poste", en = "Radio identification" }
+IF = { name = "INFORMATION", rx = "main", fr = "Informations du MAIN", en = "MAIN information" }
+IS = { name = "IF-SHIFT", rx = "p1", fr = "Décalage FI", en = "IF shift" }
+KM = { name = "KEYER MEMORY", rx = "common", fr = "Mémoire du manipulateur", en = "Keyer memory" }
+KP = { name = "KEY PITCH", rx = "common", fr = "Tonalité CW", en = "Key pitch" }
+KR = { name = "KEYER", rx = "common", fr = "Manipulateur électronique", en = "Keyer" }
+KS = { name = "KEY SPEED", rx = "common", fr = "Vitesse CW", en = "Key speed" }
+KY = { name = "CW KEYING", rx = "common", fr = "Message CW", en = "CW keying" }
+LK = { name = "LOCK", rx = "combined", fr = "Verrouillage des molettes", en = "Dial lock" }
+LM = { name = "LOAD MESSAGE", rx = "common", fr = "Enregistrement de message", en = "Load message" }
+MA = { name = "MEMORY CHANNEL TO MAIN BAND", rx = "main", fr = "Mémoire vers MAIN", en = "Memory to MAIN" }
+MB = { name = "MEMORY CHANNEL TO SUB BAND", rx = "sub", fr = "Mémoire vers SUB", en = "Memory to SUB" }
+MC = { name = "MEMORY CHANNEL", rx = "common", fr = "Canal mémoire", en = "Memory channel" }
+MD = { name = "OPERATING MODE", rx = "p1", fr = "Mode", en = "Operating mode" }
+MG = { name = "MIC GAIN", rx = "common", fr = "Gain micro", en = "Mic gain" }
+ML = { name = "MONITOR LEVEL", rx = "common", fr = "Moniteur", en = "Monitor" }
+MR = { name = "MEMORY READ", rx = "common", fr = "Lecture d'une mémoire", en = "Memory read" }
+MS = { name = "METER SW", rx = "common", fr = "Choix des galvanomètres", en = "Meter select" }
+MT = { name = "MEMORY CHANNEL WRITE/TAG", rx = "common", fr = "Écriture d'une mémoire", en = "Memory write/tag" }
+MW = { name = "MEMORY WRITE", rx = "common", fr = "Écriture d'une mémoire", en = "Memory write" }
+MX = { name = "MOX SET", rx = "common", fr = "Émission (MOX)", en = "MOX" }
+NA = { name = "NARROW", rx = "p1", fr = "Filtre étroit", en = "Narrow" }
+NB = { name = "NOISE BLANKER", rx = "p1", fr = "Noise blanker", en = "Noise blanker" }
+NL = { name = "NOISE BLANKER LEVEL", rx = "common", fr = "Niveau du noise blanker", en = "Noise blanker level" }
+NR = { name = "NOISE REDUCTION", rx = "p1", fr = "Réduction de bruit", en = "Noise reduction" }
+OI = { name = "OPPOSITE BAND INFORMATION", rx = "sub", fr = "Informations du SUB", en = "SUB information" }
+OS = { name = "OFFSET (REPEATER SHIFT)", rx = "p1", fr = "Décalage relais", en = "Repeater shift" }
+PA = { name = "PRE-AMP (IPO)", rx = "p1", fr = "Préamplificateur (IPO)", en = "Preamplifier (IPO)" }
+PB = { name = "PLAY BACK", rx = "common", fr = "Lecture d'un message vocal", en = "Voice playback" }
+PC = { name = "POWER CONTROL", rx = "common", fr = "Puissance d'émission", en = "RF power" }
+PL = { name = "SPEECH PROCESSOR LEVEL", rx = "common", fr = "Niveau du processeur", en = "Processor level" }
+PR = { name = "SPEECH PROCESSOR", rx = "common", fr = "Processeur et égaliseur", en = "Processor and equalizer" }
+PS = { name = "POWER SWITCH", rx = "common", fr = "Alimentation", en = "Power switch" }
+QI = { name = "QMB STORE", rx = "common", fr = "Mémoire rapide (écriture)", en = "QMB store" }
+QR = { name = "QMB RECALL", rx = "common", fr = "Mémoire rapide (rappel)", en = "QMB recall" }
+QS = { name = "QUICK SPLIT", rx = "common", fr = "Split rapide", en = "Quick split" }
+RA = { name = "RF ATTENUATOR", rx = "p1", fr = "Atténuateur", en = "Attenuator" }
+RC = { name = "CLAR CLEAR", rx = "common", fr = "Remise à zéro du clarifieur", en = "Clarifier clear" }
+RD = { name = "CLAR DOWN", rx = "common", fr = "Clarifieur vers le bas", en = "Clarifier down" }
+RF = { name = "ROOFING FILTER", rx = "p1", fr = "Filtre de toit", en = "Roofing filter" }
+RG = { name = "RF GAIN", rx = "p1", fr = "Gain HF", en = "RF gain" }
+RI = { name = "RADIO INFORMATION", rx = "common", fr = "État du poste (TOS élevé, enregistrement)", en = "Radio information" }
+RL = { name = "NOISE REDUCTION LEVEL", rx = "p1", fr = "Niveau de réduction de bruit", en = "Noise reduction level" }
+RM = { name = "READ METER", rx = "common", fr = "Mesures (1 S MAIN, 2 S SUB, 3 COMP … 9 TEMP)", en = "Read meter" }
+RS = { name = "RADIO STATUS", rx = "common", fr = "État du poste", en = "Radio status" }
+RT = { name = "CLAR", rx = "common", fr = "Clarifieur RX", en = "RX clarifier" }
+RU = { name = "CLAR UP", rx = "common", fr = "Clarifieur vers le haut", en = "Clarifier up" }
+SC = { name = "SCAN", rx = "common", fr = "Balayage", en = "Scan" }
+SD = { name = "SEMI BREAK-IN DELAY TIME", rx = "common", fr = "Délai du semi break-in", en = "Break-in delay" }
+SF = { name = "SUB DIAL", rx = "common", fr = "Fonction de la petite molette", en = "Sub dial" }
+SH = { name = "WIDTH", rx = "p1", fr = "Largeur du filtre", en = "Width" }
+SM = { name = "S METER", rx = "p1", fr = "S-mètre", en = "S-meter" }
+SQ = { name = "SQUELCH LEVEL", rx = "common", fr = "Squelch (commun sur ce poste)", en = "Squelch (shared on this radio)" }
+ST = { name = "SPLIT", rx = "common", fr = "Split", en = "Split" }
+SV = { name = "SWAP VFO", rx = "common", fr = "Échange MAIN / SUB", en = "Swap MAIN / SUB" }
+SY = { name = "SYNC", rx = "common", fr = "Synchronisation MAIN / SUB", en = "MAIN / SUB sync" }
+TX = { name = "TX SET", rx = "common", fr = "Émission", en = "Transmit" }
+UL = { name = "UNLOCK", rx = "common", fr = "Déverrouillage de la PLL", en = "PLL unlock" }
+UP = { name = "UP", rx = "common", fr = "Touche UP du micro", en = "Microphone UP" }
+VD = { name = "VOX DELAY TIME", rx = "common", fr = "Délai du VOX", en = "VOX delay" }
+VG = { name = "VOX GAIN", rx = "common", fr = "Gain du VOX", en = "VOX gain" }
+VM = { name = "V/M KEY FUNCTION", rx = "common", fr = "Touche V/M", en = "V/M key" }
+VS = { name = "VFO SELECT", rx = "common", fr = "Récepteur actif (0 MAIN, 1 SUB)", en = "Active receiver (0 MAIN, 1 SUB)" }
+VT = { name = "VC TUNE", rx = "p1", fr = "Présélecteur VC", en = "VC tune" }
+VX = { name = "VOX", rx = "common", fr = "VOX", en = "VOX" }
+XT = { name = "TX CLAR", rx = "common", fr = "Clarifieur TX", en = "TX clarifier" }
+ZI = { name = "ZERO IN", rx = "common", fr = "Calage CW automatique", en = "CW zero in" }

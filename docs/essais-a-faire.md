@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 492 (station 0.363.0) : rien de visible ; après installation, vérifier seulement que la station marche comme avant (relecture, émission sur charge fictive) ; une trace figée n'apparaît dans le dossier d'état (`traces/`) que sur une erreur réelle du poste (ordre refusé, poste muet).
+
 Étape 491 (station 0.362.0) : menu 5.7 choix 7 puis 5 « Modifier » : fiche Log4OM passée du journal CB au journal radioamateur (Entrée garde l'adresse et le port), état activé / désactivé gardé, QSO radioamateur validé arrivé dans Log4OM ; Wavelog ou Cloudlog : Entrée garde l'adresse, la clé et le profil.
 
 Étape 490 (station 0.361.0, installée sur minix-bzh) : QSO TEST reçu dans Log4OM le 2026-12-05 (VALIDÉ, après la règle du pare-feu de Windows pour le profil « Privé ») ; reste : menu 5.7 choix 7 « Destinations » : Log4OM sur le PC de bureau (connexion « UDP inbound » ADIF_MESSAGE au port proposé, chemin des menus de Log4OM à vérifier, pare-feu de Windows), QSO TEST reçu puis supprimé ; QSO validé dans l'application = présent dans Log4OM (accents, indicatif /P) ; Log4OM fermé puis PC éteint pendant un QSO = « QSO en attente (dernier essai : injoignable) » au menu, puis QSO arrivé une seule fois au retour du PC ; par le VPN loin de la maison ; Wavelog ou Cloudlog si l'utilisateur en a un (clé lecture seule refusée, profil de station, doublon) ; désactiver / supprimer une destination.

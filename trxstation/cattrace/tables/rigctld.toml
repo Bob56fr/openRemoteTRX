@@ -1,0 +1,350 @@
+# Commandes du protocole rigctld que la station envoie (docs/trace-cat-cahier-des-charges.md § 2 et § 4).
+# op : read | write | raw | meta (réglage de rigctld lui-même, jamais le poste)
+# target : rx = vise un récepteur (le VFO actif, ou celui de la commande) ; common = réglage commun au poste ;
+#          arg = dépend du niveau ou de la fonction ([levels], [funcs])
+# Valeurs par défaut : une fiche de poste pourra les corriger (lot T3).
+format = 1
+
+[commands.f]
+name = "get_freq"
+op = "read"
+target = "rx"
+fr = "Lecture de la fréquence"
+en = "Read frequency"
+
+[commands.F]
+name = "set_freq"
+op = "write"
+target = "rx"
+fr = "Changement de fréquence"
+en = "Set frequency"
+
+[commands.m]
+name = "get_mode"
+op = "read"
+target = "rx"
+fr = "Lecture du mode et du filtre"
+en = "Read mode and passband"
+
+[commands.M]
+name = "set_mode"
+op = "write"
+target = "rx"
+fr = "Changement de mode"
+en = "Set mode"
+
+[commands.t]
+name = "get_ptt"
+op = "read"
+target = "common"
+fr = "Lecture du PTT"
+en = "Read PTT"
+
+[commands.T]
+name = "set_ptt"
+op = "write"
+target = "common"
+fr = "Émission ou ordre de retour en réception (T 0)"
+en = "Transmit, or return-to-receive command (T 0)"
+
+[commands.v]
+name = "get_vfo"
+op = "read"
+target = "common"
+fr = "Lecture du VFO actif"
+en = "Read active VFO"
+
+[commands.s]
+name = "get_split_vfo"
+op = "read"
+target = "common"
+fr = "Lecture du split"
+en = "Read split"
+
+[commands.i]
+name = "get_split_freq"
+op = "read"
+target = "common"
+fr = "Lecture de la fréquence d'émission en split"
+en = "Read split TX frequency"
+
+[commands.j]
+name = "get_rit"
+op = "read"
+target = "rx"
+fr = "Lecture du décalage RIT"
+en = "Read RIT offset"
+
+[commands.J]
+name = "set_rit"
+op = "write"
+target = "rx"
+fr = "Réglage du décalage RIT"
+en = "Set RIT offset"
+
+[commands.z]
+name = "get_xit"
+op = "read"
+target = "common"
+fr = "Lecture du décalage XIT"
+en = "Read XIT offset"
+
+[commands.Z]
+name = "set_xit"
+op = "write"
+target = "common"
+fr = "Réglage du décalage XIT"
+en = "Set XIT offset"
+
+[commands.r]
+name = "get_rptr_shift"
+op = "read"
+target = "rx"
+fr = "Lecture du sens du décalage relais"
+en = "Read repeater shift"
+
+[commands.o]
+name = "get_rptr_offs"
+op = "read"
+target = "rx"
+fr = "Lecture du décalage relais"
+en = "Read repeater offset"
+
+[commands.l]
+name = "get_level"
+op = "read"
+target = "arg"
+fr = "Lecture d'un niveau"
+en = "Read level"
+
+[commands.L]
+name = "set_level"
+op = "write"
+target = "arg"
+fr = "Réglage d'un niveau"
+en = "Set level"
+
+[commands.u]
+name = "get_func"
+op = "read"
+target = "arg"
+fr = "Lecture d'une fonction"
+en = "Read function"
+
+[commands.U]
+name = "set_func"
+op = "write"
+target = "arg"
+fr = "Marche / arrêt d'une fonction"
+en = "Set function"
+
+[commands.w]
+name = "send_cmd"
+op = "raw"
+target = "cat"
+fr = "Commande CAT brute (texte)"
+en = "Raw CAT command (text)"
+
+[commands.W]
+name = "send_cmd_rx"
+op = "raw"
+target = "cat"
+fr = "Commande CAT brute (octets)"
+en = "Raw CAT command (bytes)"
+
+[commands.'\get_powerstat']
+name = "get_powerstat"
+op = "read"
+target = "common"
+fr = "Lecture de l'alimentation du poste"
+en = "Read power status"
+
+[commands.'\set_powerstat']
+name = "set_powerstat"
+op = "write"
+target = "common"
+fr = "Allumage ou extinction du poste"
+en = "Power on or off"
+
+[commands.'\get_dcd']
+name = "get_dcd"
+op = "read"
+target = "rx"
+fr = "Lecture du squelch (signal présent)"
+en = "Read squelch status (DCD)"
+
+[commands.'\set_cache']
+name = "set_cache"
+op = "meta"
+target = "common"
+fr = "Réglage du cache de rigctld"
+en = "Set rigctld cache"
+
+[commands.'\get_cache']
+name = "get_cache"
+op = "meta"
+target = "common"
+fr = "Lecture du cache de rigctld"
+en = "Read rigctld cache"
+
+# Niveaux (l / L) : target par défaut ; fr / en = ce que mesure ou règle le niveau.
+[levels.STRENGTH]
+target = "rx"
+fr = "S-mètre"
+en = "S-meter"
+
+[levels.PREAMP]
+target = "rx"
+fr = "Préamplificateur"
+en = "Preamplifier"
+
+[levels.ATT]
+target = "rx"
+fr = "Atténuateur"
+en = "Attenuator"
+
+[levels.AGC]
+target = "rx"
+fr = "AGC"
+en = "AGC"
+
+[levels.SQL]
+target = "rx"
+fr = "Squelch"
+en = "Squelch"
+
+[levels.AF]
+target = "rx"
+fr = "Volume AF"
+en = "AF gain"
+
+[levels.RF]
+target = "rx"
+fr = "Gain HF"
+en = "RF gain"
+
+[levels.NR]
+target = "rx"
+fr = "Niveau de réduction de bruit"
+en = "Noise reduction level"
+
+[levels.NB]
+target = "rx"
+fr = "Niveau du noise blanker"
+en = "Noise blanker level"
+
+[levels.RFPOWER]
+target = "common"
+fr = "Puissance d'émission"
+en = "RF power"
+
+[levels.RFPOWER_METER]
+target = "common"
+fr = "Puissance mesurée"
+en = "Power meter"
+
+[levels.SWR]
+target = "common"
+fr = "TOS"
+en = "SWR"
+
+[levels.ALC]
+target = "common"
+fr = "ALC"
+en = "ALC"
+
+[levels.COMP_METER]
+target = "common"
+fr = "Compression mesurée"
+en = "Compression meter"
+
+[levels.VD_METER]
+target = "common"
+fr = "Tension d'alimentation"
+en = "Supply voltage"
+
+[levels.TEMP_METER]
+target = "common"
+fr = "Température du poste"
+en = "Temperature"
+
+[levels.SPECTRUM_MODE]
+target = "common"
+fr = "Mode du spectre"
+en = "Spectrum mode"
+
+[levels.SPECTRUM_SPAN]
+target = "common"
+fr = "Largeur du spectre"
+en = "Spectrum span"
+
+[levels.SPECTRUM_EDGE_LOW]
+target = "common"
+fr = "Bord bas du spectre"
+en = "Spectrum low edge"
+
+[levels.SPECTRUM_EDGE_HIGH]
+target = "common"
+fr = "Bord haut du spectre"
+en = "Spectrum high edge"
+
+[levels.SPECTRUM_REF]
+target = "common"
+fr = "Niveau de référence du spectre"
+en = "Spectrum reference level"
+
+# Fonctions (u / U).
+[funcs.NR]
+target = "rx"
+fr = "Réduction de bruit"
+en = "Noise reduction"
+
+[funcs.NB]
+target = "rx"
+fr = "Noise blanker"
+en = "Noise blanker"
+
+[funcs.ANF]
+target = "rx"
+fr = "Notch automatique"
+en = "Auto notch"
+
+[funcs.MN]
+target = "rx"
+fr = "Notch manuel"
+en = "Manual notch"
+
+[funcs.AIP]
+target = "rx"
+fr = "IP+"
+en = "IP+"
+
+[funcs.RIT]
+target = "rx"
+fr = "RIT"
+en = "RIT"
+
+[funcs.XIT]
+target = "common"
+fr = "XIT"
+en = "XIT"
+
+[funcs.COMP]
+target = "common"
+fr = "Compresseur"
+en = "Speech compressor"
+
+[funcs.VOX]
+target = "common"
+fr = "VOX"
+en = "VOX"
+
+[funcs.TUNER]
+target = "common"
+fr = "Coupleur d'antenne"
+en = "Antenna tuner"
+
+[funcs.DUAL_WATCH]
+target = "common"
+fr = "Double veille"
+en = "Dual watch"
