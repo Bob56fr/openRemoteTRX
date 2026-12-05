@@ -70,6 +70,7 @@
   "refus.journal_error": "Das Logbuch konnte die Anfrage nicht bearbeiten.",
   "refus.journal_off": "Logbuch auf dieser Station außer Betrieb.",
   "refus.journal_activity": "Diese Tätigkeit (Amateurfunk oder CB) wird im Logbuch dieser Station nicht geführt.",
+  "refus.journal_cb_off": "Das Funkgerät ist außerhalb der Amateurfunkbänder (CB, 11 m …) und das CB-Logbuch ist auf dieser Station nicht eingeschaltet: Konsole, Menü 5.7 „Logbuch“, Auswahl „CB-Logbuch“.",
   "refus.journal_unknown": "QSO nicht im Logbuch gefunden.",
   "refus.journal_conflict": "Dieses QSO wurde inzwischen anderswo geändert: Laden Sie es neu und versuchen Sie es erneut.",
   "refus.journal_call": "Rufzeichen fehlt oder wurde abgelehnt.",

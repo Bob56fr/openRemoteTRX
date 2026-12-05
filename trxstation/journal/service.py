@@ -94,7 +94,7 @@ class JournalService:
         self._opener = opener                      # essais : faux urlopen
         self._accounts: dict[str, dict[str, str]] = {}
         self._key_problem = ""
-        self._key_mtime: float | None = None
+        self._key_mtime: tuple[int, int] | None = None
         self._key_checked = float("-inf")
         self._directories: dict[str, Any] = {}
         self._dir_problems: dict[str, str] = {}    # source -> "auth" / "network" / "format" (dernière erreur)
@@ -137,6 +137,8 @@ class JournalService:
     def store(self, args: dict) -> JournalStore:
         act = args.get("activity", "ra")
         if act not in self.activities():
+            if act == "cb":                              # poste hors des bandes radioamateur, journal CB pas activé
+                raise Refused("journal_cb_off", "journal CB non activé ([journal] cb, menu « Journal de trafic »)")
             raise Refused("journal_activity", f"activité non tenue sur cette station : {act}")
         s = self.stores.get(act)
         if s is None:
@@ -179,8 +181,9 @@ class JournalService:
         now = self.clock()
         if self.key_file is not None and now - self._key_checked >= KEY_CHECK_S:
             self._key_checked = now
-            try:
-                mtime = self.key_file.stat().st_mtime
+            try:                                         # date ET taille : deux écritures dans le même instant
+                st = self.key_file.stat()                # (horloge du système de fichiers) restent distinguées
+                mtime = (st.st_mtime_ns, st.st_size)
             except OSError:
                 mtime = None
             if mtime != self._key_mtime:

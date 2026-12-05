@@ -131,7 +131,7 @@ Actions (avec `activity` dans `args`, opérateurs seulement) :
 | `info` | (rien) | `enabled`, `activities`, `probable`, `callsigns`, `locator`, fréquence, mode et activité du poste |
 
 Une `revision` qui n'est plus la dernière = refus `journal_conflict` (deux écrans qui modifient le même QSO).
-Refus : `journal_unavailable`, `journal_error`, `journal_off`, `journal_activity`, `journal_unknown`,
+Refus : `journal_unavailable`, `journal_error`, `journal_off`, `journal_activity`, `journal_cb_off` (poste hors bandes radioamateur, journal CB pas activé), `journal_unknown`,
 `journal_conflict`, `journal_call`, `journal_field`, `journal_status`, `journal_rig`, `journal_args` (4 langues dans
 `client.<langue>.json`). Message du module (type `module`, module `journal`, opérateurs seulement) à chaque
 changement : `kind` = `journal`, `activity`, `drafts` (brouillons en attente : `id`, `origin`, `call`, `time_on_ms`,

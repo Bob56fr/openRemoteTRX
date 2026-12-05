@@ -71,13 +71,16 @@ internal fun RigScope.LogTab() {
             Text(Tr.t("journal.off"), color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
             return@Panel
         }
+        // Poste hors des bandes radioamateur et journal CB pas activé : « Marquer QSO » grisé, avec la raison (étape 489)
+        val cbBlocked = radio?.frequencyHz?.let { Journals.activityOf(it) == Journals.CB && Journals.CB !in j.activities } == true
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { RigHub.journalMark() }, enabled = connected, modifier = Modifier.weight(1f)) {
+            Button(onClick = { RigHub.journalMark() }, enabled = connected && !cbBlocked, modifier = Modifier.weight(1f)) {
                 Text(Tr.t("journal.mark"))
             }
             OutlinedButton(onClick = { RigHub.journalClose(); newOpen = true }, enabled = connected,
                            modifier = Modifier.weight(1f)) { Text(Tr.t("journal.new")) }
         }
+        if (cbBlocked) Text(Tr.t("refus.journal_cb_off"), color = Page.ALERTE, style = MaterialTheme.typography.bodySmall)
         if (j.notice.isNotEmpty()) {
             Text(j.notice, color = if (j.noticeBad) Page.TX else Page.SUCCES, style = MaterialTheme.typography.bodySmall)
         }

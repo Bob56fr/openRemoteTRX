@@ -862,7 +862,7 @@
   "scan.present": "Vorstellung jeder Station: {s} s",
   "scan.keep": "Bleiben",
   "journal.title": "Logbuch",
-  "journal.off": "Logbuch auf dieser Station ausgeschaltet (Konsole: Menü 5.5, dann Rufzeichen und Locator in Menü 8.1).",
+  "journal.off": "Logbuch auf dieser Station ausgeschaltet (Konsole: Menü 5.5, dann Rufzeichen und Locator in Menü 5.7).",
   "journal.mark": "QSO markieren",
   "journal.new": "Neues QSO",
   "journal.marked": "QSO markiert: Entwurf mit Uhrzeit, Frequenz und Betriebsart des Geräts angelegt.",

@@ -70,6 +70,7 @@
   "refus.journal_error": "Le journal de trafic n'a pas pu traiter la demande.",
   "refus.journal_off": "Journal de trafic hors service sur cette station.",
   "refus.journal_activity": "Cette activité (RA ou CB) n'est pas tenue dans le journal de cette station.",
+  "refus.journal_cb_off": "Le poste est hors des bandes radioamateur (CB, 11 m…) et le journal CB n'est pas activé sur cette station : console, menu 5.7 « Journal de trafic », choix « Journal CB ».",
   "refus.journal_unknown": "QSO introuvable dans le journal.",
   "refus.journal_conflict": "Ce QSO a été modifié ailleurs entre-temps : relisez-le puis recommencez.",
   "refus.journal_call": "Indicatif manquant ou refusé.",

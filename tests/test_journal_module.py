@@ -181,7 +181,11 @@ def test_operator_commands_mark_save_validate_conflict_and_export(tmp_path):
     assert refused(svc, "save", {"activity": "ra", "id": q["id"], "revision": 1, "fields": {"name": "X"}}) == \
         "journal_conflict"
     assert refused(svc, "save", {"activity": "ra", "fields": {"rig": 3}}) == "journal_field"
-    assert refused(svc, "list", {"activity": "cb"}) == "journal_activity"
+    assert refused(svc, "list", {"activity": "cb"}) == "journal_cb_off"
+    assert refused(svc, "list", {"activity": "xx"}) == "journal_activity"
+    asyncio.run(svc.on_event("freq_mode", {"freq": 27430000, "mode": "USB"}))     # 11 m, journal CB pas activé
+    assert refused(svc, "mark") == "journal_cb_off"
+    asyncio.run(svc.on_event("freq_mode", {"freq": 7100000, "mode": "LSB"}))
     assert refused(svc, "get", {"activity": "ra", "id": "0" * 32}) == "journal_unknown"
     manual = call(svc, "save", {"activity": "ra", "fields": {"call": "JA1ABC", "freq_hz": 14075500, "mode": "FT8",
                                                              "rst_sent": "-12"}, "validate": True})["qso"]

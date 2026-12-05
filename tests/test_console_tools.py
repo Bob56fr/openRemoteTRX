@@ -663,6 +663,28 @@ def test_features_switch_sets_enabled_and_the_module_together(tmp_path):
     assert not feature_on(cfgmod.load(path), "cluster", "cluster")
 
 
+def test_logbook_menu_sets_call_locator_and_the_cb_logbook(tmp_path):
+    """Menu 5.7 (étape 489) : indicatif, locator et journal CB écrits dans [journal] sans passer par le menu 8.1."""
+    path = write_config(tmp_path)
+    con, _, out = make(tmp_path, answers=["5", "f4abc", "in87kq", "o", "", ""])     # choix 5, puis enregistrer, puis retour
+    con.logbook()
+    cfg = cfgmod.load(path)
+    assert cfg.journal.callsign == "F4ABC" and cfg.journal.locator == "IN87kq"
+    assert any("Journal CB : désactivé" in line for line in out)
+    con, _, out = make(tmp_path, answers=["6", "o", "14 at  123", "o", "", ""])
+    con.logbook()
+    cfg = cfgmod.load(path)
+    assert cfg.journal.cb is True and cfg.journal.cb_callsign == "14 AT 123"
+    assert any("Journal CB : activé (identifiant CB 14 AT 123)" in line for line in out)
+    con, _, _ = make(tmp_path, answers=["6", "o", "o", "", ""])                      # désactiver : QSO CB gardés
+    con.logbook()
+    assert cfgmod.load(path).journal.cb is False
+    before = path.read_bytes()
+    con, _, out = make(tmp_path, answers=["5", "", "", ""])                         # rien de tapé : rien d'écrit
+    con.logbook()
+    assert path.read_bytes() == before and any("Rien n'est changé." in line for line in out)
+
+
 # --------------------------------------------------------------------------- openRemoteTRX Console sous Windows (étape 222)
 
 def test_windows_saves_station_toml_without_sudo_cp_or_install(tmp_path, monkeypatch):

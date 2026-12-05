@@ -862,7 +862,7 @@
   "scan.present": "Présentation de chaque station : {s} s",
   "scan.keep": "Rester",
   "journal.title": "Journal de trafic",
-  "journal.off": "Journal de trafic hors service sur cette station (console : menu 5.5, puis l'indicatif et le locator au menu 8.1).",
+  "journal.off": "Journal de trafic hors service sur cette station (console : menu 5.5, puis l'indicatif et le locator au menu 5.7).",
   "journal.mark": "Marquer QSO",
   "journal.new": "Nouveau QSO",
   "journal.marked": "QSO marqué : brouillon créé à l'heure, la fréquence et le mode du poste.",

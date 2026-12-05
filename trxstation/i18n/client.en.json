@@ -70,6 +70,7 @@
   "refus.journal_error": "The logbook could not handle the request.",
   "refus.journal_off": "Logbook disabled on this station.",
   "refus.journal_activity": "This activity (amateur or CB) is not kept in this station's logbook.",
+  "refus.journal_cb_off": "The transceiver is outside the amateur bands (CB, 11 m…) and the CB logbook is not enabled on this station: console, menu 5.7 “Logbook”, choice “CB logbook”.",
   "refus.journal_unknown": "QSO not found in the logbook.",
   "refus.journal_conflict": "This QSO was changed elsewhere in the meantime: reload it and try again.",
   "refus.journal_call": "Callsign missing or refused.",

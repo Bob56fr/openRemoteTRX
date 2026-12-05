@@ -672,7 +672,7 @@ ni aucun message du journal. Le module n'a AUCUN droit sur le poste.
   = nouvel export, gardé 120 s). Réponse : `result` avec `action` et `data`.
 - Champs d'un QSO (`fields`, liste fermée) : contrat § 3. L'opérateur enregistré est le pseudo du compte, fabriqué par
   la passerelle. Une `revision` qui n'est plus la dernière = refus `journal_conflict`.
-- Refus : `journal_unavailable` (module absent), `journal_error`, `journal_off`, `journal_activity`, `journal_unknown`,
+- Refus : `journal_unavailable` (module absent), `journal_error`, `journal_off`, `journal_activity`, `journal_cb_off` (poste hors bandes radioamateur, journal CB pas activé), `journal_unknown`,
   `journal_conflict`, `journal_call`, `journal_field`, `journal_status`, `journal_rig`, `journal_args`.
 - Message du module (type `module`, module `journal`, opérateurs seulement) à chaque changement : `kind` = `journal`,
   `activity`, `drafts` (brouillons en attente : `id`, `origin`, `call`, `time_on_ms`, `freq_hz`, `mode`, `revision`),

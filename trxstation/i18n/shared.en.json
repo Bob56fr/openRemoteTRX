@@ -862,7 +862,7 @@
   "scan.present": "Each station presented for: {s} s",
   "scan.keep": "Stay",
   "journal.title": "Logbook",
-  "journal.off": "Logbook disabled on this station (console: menu 5.5, then the call sign and locator in menu 8.1).",
+  "journal.off": "Logbook disabled on this station (console: menu 5.5, then the call sign and locator in menu 5.7).",
   "journal.mark": "Mark QSO",
   "journal.new": "New QSO",
   "journal.marked": "QSO marked: draft created with the rig's time, frequency and mode.",

@@ -70,6 +70,7 @@
   "refus.journal_error": "El libro de guardia no ha podido tratar la petición.",
   "refus.journal_off": "Libro de guardia fuera de servicio en esta estación.",
   "refus.journal_activity": "Esta actividad (radioaficionado o CB) no se lleva en el libro de esta estación.",
+  "refus.journal_cb_off": "El equipo está fuera de las bandas de radioaficionado (CB, 11 m…) y el libro CB no está activado en esta estación: consola, menú 5.7 «Libro de guardia», opción «Libro CB».",
   "refus.journal_unknown": "QSO no encontrado en el libro.",
   "refus.journal_conflict": "Este QSO se ha modificado en otro sitio entretanto: vuelve a cargarlo y repite.",
   "refus.journal_call": "Indicativo ausente o rechazado.",

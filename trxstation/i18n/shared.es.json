@@ -862,7 +862,7 @@
   "scan.present": "Presentación de cada estación: {s} s",
   "scan.keep": "Quedarse",
   "journal.title": "Libro de guardia",
-  "journal.off": "Libro de guardia desactivado en esta estación (consola: menú 5.5, luego el indicativo y el locator en el menú 8.1).",
+  "journal.off": "Libro de guardia desactivado en esta estación (consola: menú 5.5, luego el indicativo y el locator en el menú 5.7).",
   "journal.mark": "Marcar QSO",
   "journal.new": "Nuevo QSO",
   "journal.marked": "QSO marcado: borrador creado con la hora, la frecuencia y el modo del equipo.",

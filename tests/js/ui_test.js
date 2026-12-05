@@ -1721,6 +1721,20 @@ step("Journal de trafic : rubrique, brouillon ouvert, historique, annuaire, repo
   assert.equal(sent("journal").at(-1).args.part, 1);
   jAnswer("export", { activity: "ra", part: 1, parts: 2, size: adi.length, name: "journal-ra.adi", data: b64.slice(12) }); await exporting; await wait();
   assert.equal($("jr-export-status").textContent, "journal-ra.adi enregistré (" + adi.length + " octets).");
+  // journal CB pas activé : sur le 11 m, « Marquer QSO » grisé avec la raison (étape 489)
+  assert.equal($("jr-mark").disabled, false); assert.equal($("jr-cb-off").hidden, true);
+  $("jr-refresh").click(); await wait();
+  jAnswer("info", { enabled: true, activities: ["ra"], activity: "ra", callsigns: { ra: "F4ABC" }, locator: "IN87kq" }); await wait();
+  jAnswer("list", { activity: "ra", qsos: [], more: false }); await wait();
+  jAnswer("list", { activity: "ra", qsos: [], more: false }); await wait();
+  assert.equal($("jr-activities").children.length, 0);
+  send({ type: "state", ptt: { state: "RX", owner: null }, rig: { connected: true, frequency_hz: 27430000, mode: "USB" }, clients: ["phone"] });
+  await wait();
+  assert.equal($("jr-mark").disabled, true); assert.equal($("jr-cb-off").hidden, false);
+  assert.match($("jr-cb-off").textContent, /journal CB n'est pas activé.*menu 5\.7/);
+  send({ type: "state", ptt: { state: "RX", owner: null }, rig: { connected: true, frequency_hz: 14195000, mode: "USB" }, clients: ["phone"] });
+  await wait();
+  assert.equal($("jr-mark").disabled, false); assert.equal($("jr-cb-off").hidden, true);
   answerAll(); await wait();
   await $("disconnect").click(); await wait();
   assert.equal($("sec-journal").hidden, true);

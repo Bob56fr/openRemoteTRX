@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-05"
+version = "0.360.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Journal de trafic : indicatif, locator et journal CB réglés au menu 5.7 de la console (plus besoin du menu 8.1) ; hors des bandes radioamateur sans journal CB, « Marquer QSO » est grisé avec la raison."
+en = "Logbook: call sign, locator and CB logbook set in console menu 5.7 (menu 8.1 no longer needed); outside the amateur bands without a CB logbook, “Mark QSO” is greyed out with the reason."
+de = "Logbuch: Rufzeichen, Locator und CB-Logbuch werden im Menü 5.7 der Konsole eingestellt (Menü 8.1 nicht mehr nötig); außerhalb der Amateurfunkbänder ohne CB-Logbuch ist „QSO markieren“ mit Begründung ausgegraut."
+es = "Libro de guardia: indicativo, locator y libro CB se ajustan en el menú 5.7 de la consola (ya no hace falta el menú 8.1); fuera de las bandas de radioaficionado sin libro CB, «Marcar QSO» aparece en gris con el motivo."
+
+[[change]]
+date = "2026-12-05"
 version = "0.359.0"
 type = "nouveaute"
 postes = ["*"]

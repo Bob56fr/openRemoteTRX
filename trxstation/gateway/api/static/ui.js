@@ -2077,6 +2077,7 @@
       },
       state(v) {
         lastView = v;
+        if (jx && jrOffered()) jrMarkState();                                       // journal : « Marquer QSO » selon la fréquence
         renderFrequency(v.frequencyHz);
         $("freq").className = "freq" + (v.frequencyPending ? " pending" : "") + (v.controlsLocked ? " locked" : "");
         for (const [key, button] of bandButtons) {
@@ -3982,6 +3983,17 @@
         }
       }
       jrRenderDrafts();
+      jrMarkState();
+    }
+
+    function jrMarkState() {
+      /* Poste hors des bandes radioamateur et journal CB pas activé : « Marquer QSO » grisé, avec la raison. */
+      if (!jx) return;
+      const hz = jrRig().hz;
+      const blocked = hz !== null && jx.activityOf(hz) === jx.CB && !jrActivities().includes(jx.CB);
+      $("jr-mark").disabled = blocked;
+      $("jr-cb-off").hidden = !blocked;
+      $("jr-cb-off").textContent = blocked ? I18N.t("refus.journal_cb_off") : "";
     }
 
     function jrSelect(a) {

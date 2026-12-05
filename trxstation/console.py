@@ -3474,32 +3474,38 @@ class Console:
             self.say(self.t("diffusion.secrets_listener_note"))
 
     def logbook(self) -> None:
-        """Journal de trafic, annuaires (lot J4, cahier § 8) : comptes HamQTH et QRZ.com dans journal.key (à côté de
-        station.toml, droits de la configuration, jamais lisible par tous) ; mots de passe jamais affichés, essayés
-        avant d'être enregistrés ; le module « journal » relit le fichier tout seul (aucun redémarrage)."""
+        """Journal de trafic : indicatif et locator de la station, journal CB (activé ou non), comptes des annuaires
+        HamQTH et QRZ.com (lot J4, cahier § 8) dans journal.key (à côté de station.toml, droits de la configuration,
+        jamais lisible par tous) ; mots de passe jamais affichés, essayés avant d'être enregistrés ; le module
+        « journal » relit journal.key tout seul ; indicatif, locator et journal CB vont dans [journal] de station.toml
+        par le chemin vérifié du menu 8.1 (redémarrage proposé)."""
         from .journal import keyfile
         from .journal.lookup import NAMES, SOURCES
-        loaded = self._load_for_edit()
-        if loaded is None:
-            return
-        _, cfg = loaded
         path = keyfile.key_path(self.config)
         edit_menu = menu_number("edit_config")
+        switch_menu = menu_number("features_switch")
         while True:
+            loaded = self._load_for_edit()
+            if loaded is None:
+                return
+            _, cfg = loaded
+            jc = cfg.journal
             try:
                 accounts, problem = keyfile.read(path), ""
             except keyfile.KeyFileError as exc:
                 accounts, problem = {}, str(exc)
             self.say("\n" + self.t("logbook.title"))
-            if not cfg.journal.enabled:
-                self.say(self.t("logbook.off", menu=edit_menu))
+            if not jc.enabled:
+                self.say(self.t("logbook.off", menu=switch_menu))
+            self.say(self.t("logbook.station", call=jc.callsign or "—", locator=jc.locator or "—"))
+            self.say(self.t("logbook.cb_on", call=jc.cb_callsign or "—") if jc.cb else self.t("logbook.cb_off"))
             if problem:
                 self.say(self.t("logbook.key_bad", v=problem))
             for src in SOURCES:
                 acc = accounts.get(src)
                 self.say(self.t("logbook.account", src=NAMES[src], user=acc["user"]) if acc
                          else self.t("logbook.none", src=NAMES[src]))
-            self.say(self.t("logbook.order", v=", ".join(NAMES.get(s, s) for s in cfg.journal.lookup) or "—",
+            self.say(self.t("logbook.order", v=", ".join(NAMES.get(s, s) for s in jc.lookup) or "—",
                             menu=edit_menu))
             choice = self.ask(self.t("logbook.menu")).strip()
             if not choice:
@@ -3510,8 +3516,57 @@ class Console:
                 self._logbook_test(accounts)
             elif choice == "4":
                 self._logbook_forget(path, accounts)
+            elif choice == "5":
+                self._logbook_station()
+            elif choice == "6":
+                self._logbook_cb()
             else:
                 self.say(self.t("loop.unknown"))
+
+    def _logbook_station(self) -> None:
+        """Indicatif radioamateur et locator de la station ([journal] callsign, locator) : Entrée = inchangé."""
+        loaded = self._load_for_edit()
+        if loaded is None:
+            return
+        original, cfg = loaded
+        jc = cfg.journal
+        call = self.ask(self.t("logbook.ask_call", v=jc.callsign or "—")).strip().upper()
+        locator = self.ask(self.t("logbook.ask_locator", v=jc.locator or "—")).strip()
+        if not call and not locator:
+            self.say(self.t("logbook.unchanged"))
+            return
+        if call:
+            jc.callsign = call
+        if locator:
+            jc.locator = locator[:4].upper() + locator[4:6].lower() + locator[6:]
+        self._save_accounts(original, cfg, live=False)
+
+    def _logbook_cb(self) -> None:
+        """Journal CB ([journal] cb, cb_callsign) : QSO hors des bandes radioamateur (11 m…) dans un journal à part,
+        jamais mélangés au journal radioamateur ni envoyés à un service radioamateur."""
+        loaded = self._load_for_edit()
+        if loaded is None:
+            return
+        original, cfg = loaded
+        jc = cfg.journal
+        self.say(self.t("logbook.cb_explain"))
+        if jc.cb:
+            if self.yes(self.t("logbook.cb_disable"), False):
+                jc.cb = False
+                self._save_accounts(original, cfg, live=False)
+            else:
+                ident = self.ask(self.t("logbook.ask_cb_call", v=jc.cb_callsign or "—")).strip()
+                if ident:
+                    jc.cb_callsign = " ".join(ident.split()).upper()
+                    self._save_accounts(original, cfg, live=False)
+            return
+        if not self.yes(self.t("logbook.cb_enable"), True):
+            return
+        ident = self.ask(self.t("logbook.ask_cb_call", v=jc.cb_callsign or "—")).strip()
+        if ident:
+            jc.cb_callsign = " ".join(ident.split()).upper()
+        jc.cb = True
+        self._save_accounts(original, cfg, live=False)
 
     def _logbook_try(self, src: str, user: str, password: str) -> str:
         """Connexion à l'annuaire : "ok", "auth", "network" ou "format" (le mot de passe n'est jamais affiché)."""
