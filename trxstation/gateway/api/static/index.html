@@ -86,7 +86,7 @@
     <div id="blk-smeter" class="meters">
       <div class="meter">
         <span id="smeter-label" class="mlabel">S</span>
-        <div class="mtrack s-track"><div id="sql-marker" class="sqlmark" title="Niveau du squelch" hidden data-t-title="index.sql_marker_title"></div><div id="smeter-mask" class="mmask"></div></div>
+        <div class="mtrack s-track"><div id="sql-marker" class="sqlmark" title="Niveau du squelch" hidden data-t-title="index.sql_marker_title"></div><div id="smeter-mask" class="mmask"></div><div id="smeter-peak" class="mpeak" hidden></div></div>
         <span id="smeter-text" class="mval">—</span>
       </div>
       <div class="scale s-scale"><span class="at-1">1</span><span class="at-3">3</span><span class="at-5">5</span><span class="at-7">7</span><span class="at-9">9</span><span class="at-20">+20</span><span class="at-40">+40</span><span class="at-60">+60dB</span></div>
@@ -102,7 +102,7 @@
       <div id="blk-po">
       <div class="meter">
         <span class="mlabel">Po</span>
-        <div class="mtrack po-track"><div id="po-mask" class="mmask"></div></div>
+        <div class="mtrack po-track"><div id="po-mask" class="mmask"></div><div id="po-peak" class="mpeak" hidden></div></div>
         <span id="po-text" class="mval">—</span>
       </div>
       <div class="scale po-scale"><span class="at-p0">0</span><span class="at-p25">25</span><span class="at-p50">50</span><span class="at-p100">100%</span></div>
@@ -112,7 +112,7 @@
       <div id="blk-swr" class="mini">
         <div class="meter">
           <span class="mlabel">SWR</span>
-          <div class="mtrack swr-track"><div id="swr-mask" class="mmask"></div></div>
+          <div class="mtrack swr-track"><div id="swr-mask" class="mmask"></div><div id="swr-peak" class="mpeak" hidden></div></div>
           <span id="swr-text" class="mval">—</span>
         </div>
         <div class="scale"><span class="at-p0">1</span><span class="at-p25">1.5</span><span class="at-p50">2</span><span class="at-p75">2.5</span><span class="at-p100">3</span></div>
@@ -120,7 +120,7 @@
       <div id="blk-alc" class="mini">
         <div class="meter">
           <span class="mlabel">ALC</span>
-          <div class="mtrack alc-track"><div id="alc-mask" class="mmask"></div></div>
+          <div class="mtrack alc-track"><div id="alc-mask" class="mmask"></div><div id="alc-peak" class="mpeak" hidden></div></div>
           <span id="alc-text" class="mval">—</span>
         </div>
         <div class="scale"><span class="at-p0">0</span><span class="at-p50">50</span><span class="at-p100">100%</span></div>
@@ -1108,6 +1108,7 @@
 <script src="netprobe.js"></script>
 <script src="client.js"></script>
 <script src="waterfall.js"></script>
+<script src="peakhold.js"></script>
 <script src="hfscope.js"></script>
 <script src="spots.js"></script>
 <script src="voice.js"></script>

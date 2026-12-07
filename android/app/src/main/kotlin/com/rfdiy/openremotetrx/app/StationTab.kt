@@ -45,6 +45,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,6 +61,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -168,11 +170,14 @@ internal fun RigScope.StationDisplay() {
                     val sqlCal = Radio.squelchCal(hello?.squelchCal?.points)
                     val sqlMark = if (radio?.dcd != null && sqlCal == null) null
                         else Radio.squelchMarkerFraction(squelchDrag?.toDouble() ?: radio?.levels?.get("SQL"), sqlCal)
+                    val sFraction = Radio.sMeterFraction(radio?.strengthDb)
+                    val sPeak = peakFraction(sFraction)                     // barre de pic (étape 496)
                     Box(Modifier.fillMaxWidth().height(15.dp)) {
                         LinearProgressIndicator(
-                            progress = { Radio.sMeterFraction(radio?.strengthDb) },
+                            progress = { sFraction },
                             drawStopIndicator = {},                       // pas de point en bout de barre : il ferait croire à S9+60
-                            modifier = Modifier.fillMaxWidth().height(8.dp).align(Alignment.BottomStart),
+                            modifier = Modifier.fillMaxWidth().height(8.dp).align(Alignment.BottomStart)
+                                .peakLine(sPeak, MaterialTheme.colorScheme.onSurface),
                         )
                         if (sqlMark != null) {
                             Canvas(Modifier.fillMaxSize()) {
@@ -186,7 +191,9 @@ internal fun RigScope.StationDisplay() {
                     SMeterScale()
                     // Bargraphs POWER, SWR, ALC toujours visibles (comme sur un poste ; à zéro en réception)
                     for (m in Indicators.txMeters(rig.state)) {
-                        MeterRow(m, warn = (m.key == "SWR" && m.fraction >= 0.5f) || (m.key == "ALC" && m.fraction >= 0.9f))
+                        key(m.key) {                                       // une barre de pic par mesure, gardée par sa clé
+                            MeterRow(m, warn = (m.key == "SWR" && m.fraction >= 0.5f) || (m.key == "ALC" && m.fraction >= 0.9f))
+                        }
                     }
                     // État de l'émission (station), bien visible dans l'afficheur, au-dessus du squelch
                     if (ptt != null) {
@@ -206,11 +213,15 @@ internal fun RigScope.StationDisplay() {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             // Vert : squelch ouvert (le son passe) : lu sur le poste si sa fiche le permet, sinon estimé
                             val sqlOpen = Radio.squelchOpen(sql, radio.strengthDb, radio.dcd)
+                            // vert plus pâle quand l'ouverture n'est qu'ESTIMÉE (poste sans état du squelch), comme la page
+                            val sqlColor = if (radio.dcd == null) SQL_OPEN.copy(alpha = 0.6f) else SQL_OPEN
                             Text("SQL", style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(36.dp),
-                                color = if (sqlOpen) SQL_OPEN else Color.Unspecified,
+                                color = if (sqlOpen) sqlColor else Color.Unspecified,
                                 fontWeight = if (sqlOpen) FontWeight.Bold else FontWeight.Normal)
                             Slider(
                                 value = shown, onValueChange = { squelchDrag = it }, enabled = canSet,
+                                // curseur vert aussi quand le son passe (étape 496), couleurs habituelles sinon
+                                colors = if (sqlOpen) SliderDefaults.colors(thumbColor = sqlColor, activeTrackColor = sqlColor) else SliderDefaults.colors(),
                                 onValueChangeFinished = { squelchDrag?.let { RigHub.setSquelch(it.toDouble()) }; squelchDrag = null },
                                 modifier = Modifier.weight(1f),
                             )

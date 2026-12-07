@@ -23,18 +23,20 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);
 [hidden]{display:none!important}
 .wrap{max-width:1760px;margin:0 auto;display:grid;gap:16px}
 
-.hero{position:relative;overflow:hidden;border-radius:16px;background:var(--vfo-bg);color:#e6f6f2;padding:20px 22px;
-  display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)}
+.hero{position:relative;overflow:hidden;border-radius:16px;background:var(--vfo-bg);color:#e6f6f2;padding:12px 20px;
+  display:grid;grid-template-columns:auto 1fr auto;gap:10px 28px;align-items:center;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
 .hero > *{position:relative}
-.brand{display:grid;gap:6px;min-width:0}
-.brand h1{margin:0;font:700 1.5rem/1.15 var(--f-display);letter-spacing:.03em}
+.brand{display:grid;gap:4px;min-width:0}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:4px 28px;align-items:start;min-width:0}
+.links-col{display:grid;gap:5px;min-width:0}
+.brand h1{margin:0;font:700 1.35rem/1.15 var(--f-display);letter-spacing:.03em}
 .sub{color:#9cc2bb;font-size:13px;overflow-wrap:anywhere}
 .webapp{justify-self:start;color:#7fe0d0;font-size:13px;text-decoration:none;border-bottom:1px dotted currentColor;overflow-wrap:anywhere}
 .community{color:#b9c7ff}
 .webapp:hover,.webapp:focus-visible{color:#fff;outline:none;border-bottom-style:solid}
 .consoleoff{background:none;border:0;border-bottom:1px dotted currentColor;padding:0;font:inherit;font-size:13px;color:#ffb340;cursor:pointer;text-align:left}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .pill{display:inline-flex;align-items:center;gap:7px;font:600 12px var(--f-display);letter-spacing:.07em;text-transform:uppercase;
   padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
 .dot{width:9px;height:9px;border-radius:50%;background:#4ade80}
@@ -129,7 +131,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .term-tab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:19;
   background:var(--term-bg);color:#53f3d8;border:1px solid #2a3f46;border-radius:999px;padding:9px 16px;font:600 13px var(--f-mono);cursor:pointer;
   box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
-@media (max-width:860px){.hero{grid-template-columns:1fr}.vfo{text-align:left}}
+@media (max-width:1150px){.hero{grid-template-columns:1fr auto}.links{grid-column:1/-1;grid-row:2}}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.links{grid-row:auto;grid-template-columns:1fr}.vfo{text-align:left}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Connexion d'openRemoteTRX Console sur le réseau (étape 232) */
 .login{max-width:380px;margin:12vh auto 0;padding:28px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px}

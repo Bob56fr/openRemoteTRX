@@ -77,6 +77,7 @@ button, input, select, textarea { font: inherit; }
 .at-1 { left: 5.3%; } .at-3 { left: 15.8%; } .at-5 { left: 26.3%; } .at-7 { left: 36.8%; } .at-9 { left: 47.4%; }
 .at-20 { left: 64.9%; } .at-40 { left: 82.5%; } .at-60 { left: 100%; transform: translateX(-100%) !important; }
 .at-p0 { left: 0; transform: none !important; } .at-p25 { left: 25%; } .at-p50 { left: 50%; } .at-p75 { left: 75%; } .at-p100 { left: 100%; transform: translateX(-100%) !important; }
+.mpeak { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -2px; background: var(--texte); opacity: .85; z-index: 1; pointer-events: none; }   /* barre de pic (étape 496) */
 .sqlmark { position: absolute; top: -1px; bottom: -1px; width: 3px; transform: translateX(-50%); background: var(--alerte); box-shadow: 0 0 0 1px var(--contour); z-index: 2; }
 .swr-track { background: linear-gradient(90deg, var(--mesure) 0 50%, var(--alerte) 50% 75%, var(--mesure-haut) 75% 100%); }
 .alc-track { background: linear-gradient(90deg, var(--mesure) 0 80%, var(--mesure-haut) 80% 100%); }
@@ -108,6 +109,9 @@ button:disabled { opacity: .4; }
 .subrow { display: flex; align-items: center; gap: .8rem; justify-content: space-between; padding: .15rem 0; }
 .sql { display: flex; align-items: center; gap: .4rem; flex: 1; color: var(--mesure); font-weight: 700; font-size: .8rem; justify-content: flex-end; }
 .sql.sql-open { color: var(--succes); }   /* squelch ouvert d'après le poste (étape 396) */
+.sql.sql-open input[type=range] { accent-color: var(--succes); }   /* curseur vert aussi (étape 496) */
+.sql.sql-est { color: color-mix(in srgb, var(--succes) 55%, var(--texte-secondaire)); }   /* ouverture ESTIMÉE (poste sans état du squelch) */
+.sql.sql-est input[type=range] { accent-color: color-mix(in srgb, var(--succes) 55%, var(--texte-secondaire)); }
 .sql input[type=range] { flex: 1; max-width: 11rem; } #squelch-text { min-width: 3rem; text-align: right; color: var(--texte-secondaire); font-weight: 400; }
 .statusline { display: flex; align-items: center; gap: .6rem; justify-content: space-between; }
 .ptt-state { padding: .1rem .6rem; border-radius: .3rem; font-weight: 700; font-size: .78rem; letter-spacing: .05em; }

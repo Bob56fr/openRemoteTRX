@@ -65,6 +65,15 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import com.rfdiy.openremotetrx.logic.PeakHold
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -181,13 +190,50 @@ internal fun LandscapeScope(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, 
 internal fun MeterRow(meter: Meter, warn: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(meter.label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(48.dp))
+        val peak = peakFraction(meter.fraction)
         LinearProgressIndicator(
             progress = { meter.fraction },
             drawStopIndicator = {},
             color = if (warn) WARN else MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f).height(6.dp),
+            modifier = Modifier.weight(1f).height(6.dp).peakLine(peak, MaterialTheme.colorScheme.onSurface),
         )
         Text(meter.text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(48.dp), textAlign = TextAlign.End)
+    }
+}
+
+/**
+ * Barre de pic d'un bargraph (étape 496, calcul `PeakHold` identique à la page) : position 0..1, null si rien à montrer.
+ * Animée image par image seulement tant qu'elle est au-dessus de la mesure ; une nouvelle mesure relance l'animation.
+ */
+@Composable
+internal fun peakFraction(fraction: Float): Float? {
+    val hold = remember { PeakHold() }
+    val latest by rememberUpdatedState(fraction)
+    var shown by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(hold) {
+        snapshotFlow { latest }.collectLatest { f ->
+            hold.step(f.toDouble(), 0.0)
+            shown = if (hold.visible()) hold.pos.toFloat() else 0f
+            var last = 0L
+            while (hold.moving()) {
+                withFrameNanos { now ->
+                    hold.step(f.toDouble(), if (last == 0L) 0.0 else (now - last) / 1e9)
+                    last = now
+                }
+                shown = if (hold.visible()) hold.pos.toFloat() else 0f
+            }
+        }
+    }
+    return if (shown > 0f) shown else null
+}
+
+/** Trait vertical de la barre de pic par-dessus un bargraph (2 dp, finit au bord droit sans déborder). */
+internal fun Modifier.peakLine(peak: Float?, color: Color): Modifier = drawWithContent {
+    drawContent()
+    if (peak != null) {
+        val w = 2.dp.toPx()
+        val x = (peak * size.width - w).coerceIn(0f, size.width - w)
+        drawRect(color, topLeft = Offset(x, 0f), size = Size(w, size.height))
     }
 }
 

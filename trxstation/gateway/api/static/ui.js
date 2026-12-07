@@ -33,6 +33,35 @@
   const DOUBLE_CLICK_MS = 260;
   const percentLeft = (fraction) => (100 - Math.round(fraction * 100)) + "%";                    // largeur du masque : la partie VIDE de la barre
 
+  // Barres de pic du S-mètre, de la puissance, du TOS et de l'ALC (étape 496) : calcul dans peakhold.js, animées image par
+  // image seulement tant qu'une barre bouge (maintien ou chute), arrêtées sinon ; sans peakhold.js ni
+  // requestAnimationFrame, pas de barre de pic.
+  const peakApi = root.TrxPeakHold || null;
+  const peakRaf = typeof root.requestAnimationFrame === "function" ? root.requestAnimationFrame.bind(root) : null;
+  const peaks = new Map();                           // id du bargraph -> { hold, value }
+  let peakFrame = null, peakLast = 0;
+  function feedPeak(id, fraction) {
+    if (!peakApi || !peakRaf) return;
+    let p = peaks.get(id);
+    if (!p) { p = { hold: new peakApi.PeakHold(), value: 0 }; peaks.set(id, p); }
+    p.value = Number.isFinite(fraction) ? fraction : 0;
+    if (peakFrame === null) { peakLast = performance.now(); peakFrame = peakRaf(drawPeaks); }
+  }
+  function drawPeaks(now) {
+    const dt = Math.max(0, (now - peakLast) / 1000);
+    peakLast = now;
+    let busy = false;
+    for (const [id, p] of peaks) {
+      const pos = p.hold.step(p.value, dt), bar = $(id + "-peak");
+      if (bar) {
+        bar.hidden = !p.hold.visible();
+        bar.style.left = (pos * 100).toFixed(2) + "%";
+      }
+      busy = busy || p.hold.moving();
+    }
+    peakFrame = busy ? peakRaf(drawPeaks) : null;
+  }
+
   function browserEnv() {
     return {
       RTCPeerConnection: window.RTCPeerConnection,
@@ -2117,6 +2146,7 @@
         $("smeter-mask").style.width = (100 - Math.round(v.sFraction * 100)) + "%";
         $("po-text").textContent = v.powerText;
         $("po-mask").style.width = (100 - Math.round((v.power || 0) * 100)) + "%";
+        feedPeak("smeter", v.sFraction); feedPeak("po", v.power || 0);
         for (const [key, id] of CONTROLS) {
           const item = v.controls.find((c) => c.key === key), button = $(id);
           button.hidden = !item;
@@ -2134,9 +2164,13 @@
         if (v.squelchMark !== null) mark.style.left = (v.squelchMark * 100).toFixed(1) + "%";   // repère du squelch sur l'échelle du S-mètre
         $("swr-text").textContent = v.swr ? v.swr.text : "—"; $("swr-mask").style.width = percentLeft(v.swr ? v.swr.fraction : 0);
         $("alc-text").textContent = v.alc ? v.alc.text : "—"; $("alc-mask").style.width = percentLeft(v.alc ? v.alc.fraction : 0);
+        feedPeak("swr", v.swr ? v.swr.fraction : 0); feedPeak("alc", v.alc ? v.alc.fraction : 0);
         const squelch = $("squelch");
         squelch.disabled = !v.connected || v.squelch === null;
-        $("blk-sql").className = "sql listener-off" + (v.squelchOpen === true ? " sql-open" : "");   // squelch ouvert lu sur le poste  // i18n-ok (classes CSS)
+        // Squelch ouvert (le son passe) : mot SQL et curseur en vert (étape 496). Lu sur le poste quand sa fiche le permet ;
+        // sinon ESTIMÉ comme l'application (réglé à 0, ou S-mètre au-dessus du repère) et montré en vert plus pâle.
+        const sqlEstimated = v.squelchOpen === null && v.squelch !== null && (v.squelchMark === null || v.sFraction >= v.squelchMark);
+        $("blk-sql").className = "sql listener-off" + (v.squelchOpen === true ? " sql-open" : sqlEstimated ? " sql-open sql-est" : "");   // i18n-ok (classes CSS)
         if (v.squelch !== null && performance.now() - squelchTouched > 1500) {          // pas de saut pendant que le doigt règle
           squelch.value = String(Math.round(v.squelch * 100));
           $("squelch-text").textContent = squelchLabel(Math.round(v.squelch * 100));

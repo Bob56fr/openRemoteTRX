@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-07",
+   "version": "0.367.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page web et application : barre de pic sur le S-mètre, la puissance, le TOS et l'ALC (maintien 1,5 s puis descente amortie) ; mot SQL et curseur du squelch en vert quand le son passe (vert pâle si l'état n'est qu'estimé). Console web : bandeau du haut moins haut.",
+   "en": "Web page and app: peak-hold marker on the S-meter, power, SWR and ALC bars (held 1.5 s, then a smooth fall); SQL label and squelch slider turn green while audio passes (pale green when only estimated). Web console: lower top banner.",
+   "de": "Webseite und App: Spitzenwertanzeige auf S-Meter, Leistung, SWR und ALC (1,5 s gehalten, dann sanft fallend); SQL-Beschriftung und Squelch-Regler werden grün, solange Ton durchkommt (blassgrün, wenn nur geschätzt). Web-Konsole: niedrigeres Kopfband.",
+   "es": "Página web y aplicación: marca de pico en el S-metro, la potencia, la ROE y el ALC (mantenida 1,5 s y luego bajada suave); la palabra SQL y el cursor del squelch en verde cuando pasa el audio (verde pálido si solo es estimado). Consola web: banda superior más baja."
+  },
+  {
+   "date": "2026-12-07",
    "version": "0.366.0",
    "type": "nouveaute",
    "postes": [

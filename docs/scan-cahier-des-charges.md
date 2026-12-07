@@ -430,3 +430,20 @@ relais, 5 kHz au moins) et `modes` (station d'un autre mode jamais présentée, 
 Application : ligne « Modèles » de la fenêtre SCAN (un toucher remplit la fenêtre), champs De / À (kHz), modes en
 puces (un au moins), boutons « Mettre à jour », « Enregistrer sous… » (nom), « Supprimer » (confirmation).
 
+## 26. SQLvox : le squelch vocal hors scan (demande et décisions de l'utilisateur du 2026-12-07, étape 496)
+
+Demande : un appui sur le mot « SQL » (page et application) passe en « SQLvox » ; le son ne s'ouvre plus sur la force du
+signal mais sur la PRÉSENCE D'UNE VOIX HUMAINE ; le curseur règle alors la sensibilité du détecteur. Constat : aucun
+détecteur de voix n'existe encore (la reconnaissance du scan guidé, § 20, juge la FORME d'un signal sur le waterfall,
+pas la voix) ; le SQLvox est donc le détecteur du lot SC2, servi en continu. Décisions de l'utilisateur (« ok pour
+tout ») :
+
+1. Détecteur à la STATION, sur le son du poste, dans un processus enfant lancé seulement quand au moins un client a
+   choisi SQLvox (comme le § 7.3) ; candidat Silero VAD, dépendance onnxruntime ACCEPTÉE (charge à mesurer sur
+   minix-bzh et un Pi 4).
+2. Choix PROPRE À CHAQUE CLIENT (un client en SQLvox ne coupe pas le son des autres) ; le détecteur tourne une fois.
+3. Son retardé d'environ 0,3 s en SQLvox seulement, pour ne pas couper la première syllabe ; maintien 1 à 2 s après
+   la dernière syllabe.
+4. Le squelch du poste n'est pas touché ; s'il est fermé, rien n'arrive au détecteur : l'afficher clairement.
+5. Seuils réglés sur le banc d'enregistrements réels (§ 7.2) AVANT de livrer ; même détecteur pour le scan et Android
+   Auto (livraison 3).

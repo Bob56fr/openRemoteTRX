@@ -239,6 +239,20 @@ def test_waterfall_logic_with_node():
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+def test_peak_hold_bars_are_loaded_served_and_their_logic_passes_with_node():
+    """Barre de pic des bargraphs (étape 496) : script chargé avant ui.js, servi, une barre par bargraph, calcul testé."""
+    assert HTML.index('src="peakhold.js"') < HTML.index('src="ui.js"')
+    server = (ROOT / "trxstation" / "gateway" / "api" / "server.py").read_text(encoding="utf-8")
+    assert '"/peakhold.js": ("peakhold.js", "text/javascript")' in server
+    for meter in ("smeter", "po", "swr", "alc"):
+        assert f'id="{meter}-peak" class="mpeak"' in HTML, meter
+    node = shutil.which("node")
+    if not node:
+        return
+    done = subprocess.run([node, str(ROOT / "tests" / "js" / "peakhold_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
 
 def test_hf_scope_view_is_loaded_served_and_its_logic_passes_with_node():
     assert HTML.index('src="client.js"') < HTML.index('src="hfscope.js"') < HTML.index('src="ui.js"')
