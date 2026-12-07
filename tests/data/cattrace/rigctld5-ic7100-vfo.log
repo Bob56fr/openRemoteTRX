@@ -1,0 +1,132 @@
+2026-12-07T16:01:53.502233-0000: rigctld.c(688) Startup: rigctld -m 3070 -r /dev/pts/0 -s 19200 -T 127.0.0.1 -t 4599 -o -C cache_timeout=0 -vvvvv -Z
+2026-12-07T16:01:53.502299-0000: rigctld Hamlib 5.0.0~git 2026-10-19T18:09:55Z SHA=fa0ed6d6a 64-bit
+2026-12-07T16:01:53.655166-0000: rig_get_freq: cache miss age=1000000ms, cached_vfo=VFOA, asked_vfo=VFOA, use_cached_freq=0
+2026-12-07T16:01:53.655322-0000: write_block(): TX 6 bytes
+2026-12-07T16:01:53.655336-0000: 0000    fe fe 88 e0 03 fd                                   ......
+2026-12-07T16:01:53.655644-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:53.655659-0000: 0000    fe fe 88 e0 03 fd                                   ......
+2026-12-07T16:01:53.655724-0000: read_string_generic(): RX 11 characters, direct=1
+2026-12-07T16:01:53.655736-0000: 0000    fe fe e0 88 03 00 40 07 07 00 fd                    ......@....
+2026-12-07T16:01:53.655908-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:53.655918-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:53.656308-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:53.656332-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:53.656386-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:53.656396-0000: 0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:53.656631-0000: write_block(): TX 6 bytes
+2026-12-07T16:01:53.656641-0000: 0000    fe fe 88 e0 03 fd                                   ......
+2026-12-07T16:01:53.656959-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:53.656979-0000: 0000    fe fe 88 e0 03 fd                                   ......
+2026-12-07T16:01:53.657038-0000: read_string_generic(): RX 11 characters, direct=1
+2026-12-07T16:01:53.657048-0000: 0000    fe fe e0 88 03 00 40 07 07 00 fd                    ......@....
+2026-12-07T16:01:53.657230-0000: rig_get_freq: cache miss age=10000ms, cached_vfo=currVFO, asked_vfo=currVFO, use_cached_freq=0
+2026-12-07T16:01:53.657308-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:53.657318-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:53.657547-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:53.657566-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:53.657611-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:53.657620-0000: 0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:53.657736-0000: icom_rig_open: rig error getting frequency retry=1, err=read_string_generic(): RX 7 characters, direct=1
+0000    fe fe 88 e0 25 00 fd                                ....%..
+read_string_generic called, rxmax=200 direct=1, expected_len=1
+read_string_generic(): RX 6 characters, direct=1
+0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:54.157851-0000: write_block(): TX 6 bytes
+2026-12-07T16:01:54.157856-0000: 0000    fe fe 88 e0 03 fd                                   ......
+2026-12-07T16:01:54.158007-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:54.158014-0000: 0000    fe fe 88 e0 03 fd                                   ......
+2026-12-07T16:01:54.158035-0000: read_string_generic(): RX 11 characters, direct=1
+2026-12-07T16:01:54.158039-0000: 0000    fe fe e0 88 03 00 40 07 07 00 fd                    ......@....
+2026-12-07T16:01:54.158108-0000: rig_get_freq: cache miss age=10500ms, cached_vfo=currVFO, asked_vfo=currVFO, use_cached_freq=0
+2026-12-07T16:01:54.158140-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:54.158144-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:54.158304-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:54.158311-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:54.158327-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:54.158344-0000: 0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:54.158377-0000: icom_rig_open: rig error getting frequency retry=0, err=read_string_generic(): RX 7 characters, direct=1
+0000    fe fe 88 e0 25 00 fd                                ....%..
+read_string_generic called, rxmax=200 direct=1, expected_len=1
+read_string_generic(): RX 6 characters, direct=1
+0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:54.158427-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:54.158430-0000: 0000    fe fe 88 e0 14 0c fd                                .......
+2026-12-07T16:01:54.158554-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:54.158558-0000: 0000    fe fe 88 e0 14 0c fd                                .......
+2026-12-07T16:01:54.158574-0000: read_string_generic(): RX 9 characters, direct=1
+2026-12-07T16:01:54.158576-0000: 0000    fe fe e0 88 14 0c 01 28 fd                          .......(.
+2026-12-07T16:01:54.158705-0000: rig_get_freq: cache miss age=10000ms, cached_vfo=VFOA, asked_vfo=VFOA, use_cached_freq=0
+2026-12-07T16:01:54.158745-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:54.158748-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:54.158891-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:54.158899-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:54.158917-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:54.158921-0000: 0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:56.521454-0000: Connection opened from 127.0.0.1:60602 (client 1)
+2026-12-07T16:01:56.521677-0000: rig_get_freq: cache miss age=12362ms, cached_vfo=VFOA, asked_vfo=VFOA, use_cached_freq=0
+2026-12-07T16:01:56.521710-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:56.521714-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:56.521878-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:56.521882-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:56.521894-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:56.521897-0000: 0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:56.521958-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:56.522010-0000: rigctl_parse.c(2508):rigctl_get_freq entered
+2026-12-07T16:01:56.522051-0000: rig_get_freq: cache miss age=10000ms, cached_vfo=VFOA, asked_vfo=VFOA, use_cached_freq=0
+2026-12-07T16:01:56.522086-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:56.522089-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:56.522239-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:56.522243-0000: 0000    fe fe 88 e0 25 00 fd                                ....%..
+2026-12-07T16:01:56.522258-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:56.522261-0000: 0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:56.522296-0000: rigctl_parse: return#1 RPRT -11
+2026-12-07T16:01:56.522352-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:56.522493-0000: rigctl_parse.c(2508):rigctl_get_freq entered
+2026-12-07T16:01:56.522528-0000: rig_get_freq: cache miss age=1000000ms, cached_vfo=VFOB, asked_vfo=VFOB, use_cached_freq=0
+2026-12-07T16:01:56.522561-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:56.522564-0000: 0000    fe fe 88 e0 25 01 fd                                ....%..
+2026-12-07T16:01:56.522732-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:56.522736-0000: 0000    fe fe 88 e0 25 01 fd                                ....%..
+2026-12-07T16:01:56.522747-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:56.522750-0000: 0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:56.522799-0000: rigctl_parse: return#1 RPRT -11
+2026-12-07T16:01:56.522821-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:56.522919-0000: rigctl_parse.c(2651):rigctl_get_mode entered
+2026-12-07T16:01:56.522943-0000: rig_get_mode: cache miss age mode=0ms, width=0ms
+2026-12-07T16:01:56.522994-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:56.522997-0000: 0000    fe fe 88 e0 26 01 fd                                ....&..
+2026-12-07T16:01:56.523157-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:56.523161-0000: 0000    fe fe 88 e0 26 01 fd                                ....&..
+2026-12-07T16:01:56.523175-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:56.523178-0000: 0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:56.523249-0000: rigctl_parse: return#3 RPRT 0
+2026-12-07T16:01:56.523272-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:56.523369-0000: rigctl_parse.c(3784):rigctl_get_level entered
+2026-12-07T16:01:56.523409-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:56.523413-0000: 0000    fe fe 88 e0 07 00 fd                                .......
+2026-12-07T16:01:56.523526-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:56.523534-0000: 0000    fe fe 88 e0 07 00 fd                                .......
+2026-12-07T16:01:56.523548-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:56.523551-0000: 0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:56.523593-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:56.523597-0000: 0000    fe fe 88 e0 15 02 fd                                .......
+2026-12-07T16:01:56.523624-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:56.523628-0000: 0000    fe fe 88 e0 15 02 fd                                .......
+2026-12-07T16:01:56.523649-0000: read_string_generic(): RX 9 characters, direct=1
+2026-12-07T16:01:56.523652-0000: 0000    fe fe e0 88 15 02 01 20 fd                          ....... .
+2026-12-07T16:01:56.523694-0000: rigctl_parse: return#3 RPRT 0
+2026-12-07T16:01:56.523736-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:56.523758-0000: rigctl_parse.c(2484):rigctl_set_freq entered
+2026-12-07T16:01:56.523875-0000: rig_get_freq: cache miss age=10001ms, cached_vfo=VFOB, asked_vfo=VFOB, use_cached_freq=0
+2026-12-07T16:01:56.523918-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:56.523922-0000: 0000    fe fe 88 e0 25 01 fd                                ....%..
+2026-12-07T16:01:56.524025-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:56.524030-0000: 0000    fe fe 88 e0 25 01 fd                                ....%..
+2026-12-07T16:01:56.524041-0000: read_string_generic(): RX 6 characters, direct=1
+2026-12-07T16:01:56.524044-0000: 0000    fe fe e0 88 fb fd                                   ......
+2026-12-07T16:01:56.524086-0000: rigctl_parse: return#1 RPRT -11
+2026-12-07T16:01:56.524111-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:56.524204-0000: rigctl_parse.c(2735):rigctl_get_vfo entered
+2026-12-07T16:01:56.524228-0000: rigctl_parse: return#1 RPRT -11
+2026-12-07T16:01:56.524244-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:56.525335-0000: Connection closed from 127.0.0.1:60602

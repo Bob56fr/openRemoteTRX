@@ -51,6 +51,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Protocol
 
+from ..cattrace import diag
 from ..cpu_temp import cpu_celsius
 from ..config import DUMMY_MODEL, Config
 from ..errors import codes
@@ -170,6 +171,9 @@ class Supervisor:
         self._next_alive_at = self._started + self.sup.startup_grace_s   # premier battement après le délai de grâce
         self._covered: set[str] = set()         # problèmes déjà dits par l'alerte de reprise de CE passage
         self._safe_reason = None                # raison de la mise en sécurité (traduisible) tant que le processus vit
+        self._diag_target: str | None = None    # mode diagnostic du traceur CAT (lot T4) : cible visée, essais
+        self._diag_tries = 0
+        self._diag_last = -1e9
 
     @property
     def tx_active(self) -> bool:
@@ -213,6 +217,7 @@ class Supervisor:
             self._act(report, "force_rx", self.actions.force_rx)   # à chaque passage tant que le poste émet
         self._escalate(now, problems, report)
         self._restart_silent_gateway_while_absent(now, problems, report)
+        self._diag_tick(now, rig, status, problems, report)
         self._notify(now, problems)
         self._alive(now, rig, gateway_fresh, "", report.problems)
         return report
@@ -412,6 +417,33 @@ class Supervisor:
                 emit_event(codes.ORT_5027, logger=log, moment="supervision")
         except Exception:
             emit_event(codes.ORT_8010, logger=log, trace=True, action=name, detail="erreur inattendue (voir la trace)")
+
+    def _diag_tick(self, now: float, rig: RigProbe, status: GatewayStatus | None, problems: list[Problem],
+                   report: StepReport) -> None:
+        """Mode diagnostic du traceur CAT (couche B, lot T4 ; cattrace/diag.py) : relance rigctld quand la demande de
+        la passerelle (ou son échéance) et ce que rigctld applique diffèrent. SEULEMENT en réception confirmée (poste
+        relu, passerelle sans émission), sans aucun problème ni reprise en cours ; deux essais au plus par cible, 30 s
+        d'écart. Jamais en mise en sécurité (step ne vient pas ici)."""
+        try:
+            due, target = diag.needs_restart(self.sup.state_dir, self.wall())
+        except Exception:                                          # noqa: BLE001 - fichier illisible : rien
+            return
+        if not due:
+            self._diag_target, self._diag_tries = None, 0
+            return
+        if problems or self._level or not (rig.ok and rig.ptt is False):
+            return
+        if status is None or status.ptt.get("state") in ACTIVE_STATES:
+            return
+        if self._diag_target != target:
+            self._diag_target, self._diag_tries = target, 0
+        if self._diag_tries >= 2 or now - self._diag_last < 30.0:
+            return
+        self._diag_tries += 1
+        self._diag_last = now
+        log.info("traceur CAT : rigctld relancé %s (demande d'un administrateur, poste en réception)",
+                 "en mode normal" if target == "normal" else "en mode diagnostic")
+        self._act(report, "restart_rigctld", self.actions.restart_rigctld)
 
     def _escalate(self, now: float, problems: list[Problem], report: StepReport) -> None:
         actionable = [p for p in problems if p.level is not None]

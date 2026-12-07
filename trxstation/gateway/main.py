@@ -24,6 +24,7 @@ from .. import __version__
 from .. import config as cfgmod
 from .. import rigspec
 from ..cattrace import CatTracer
+from ..cattrace.layerb import LayerBReader
 from ..cattrace.panel import overrides_of
 from ..asyncio_noise import install_quiet_handler
 from ..audio_devices import real_device_names
@@ -112,6 +113,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         tasks.append(asyncio.create_task(card.watch(stop)))           # recherche de la carte absente
     if breizh_link is not None:
         tasks.append(asyncio.create_task(breizh_link.run(stop)))
+    if link.client.tracer is not None:            # couche B du traceur CAT (mode diagnostic, lot T4) : lecture seule
+        tasks.append(asyncio.create_task(LayerBReader(cfg.supervisor.state_dir, link.client.tracer).run(stop)))
     if parent_pid is not None:
         tasks.append(asyncio.create_task(_watch_parent(parent_pid, stop)))
     manager = runner = rig_settings = None

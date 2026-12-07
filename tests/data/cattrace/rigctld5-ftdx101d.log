@@ -1,0 +1,122 @@
+2026-12-07T16:01:39.442465-0000: rigctld.c(688) Startup: rigctld -m 1040 -r /dev/pts/0 -s 19200 -T 127.0.0.1 -t 4599 -C cache_timeout=0 -vvvvv -Z
+2026-12-07T16:01:39.442535-0000: rigctld Hamlib 5.0.0~git 2026-10-19T18:09:55Z SHA=fa0ed6d6a 64-bit
+2026-12-07T16:01:39.593409-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:39.593417-0000: 0000    50 53 3b                                            PS;
+2026-12-07T16:01:39.598495-0000: read_string_generic(): RX 4 characters, direct=1
+2026-12-07T16:01:39.598515-0000: 0000    50 53 31 3b                                         PS1;
+2026-12-07T16:01:39.598659-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:39.598665-0000: 0000    41 49 3b                                            AI;
+2026-12-07T16:01:39.603739-0000: read_string_generic(): RX 4 characters, direct=1
+2026-12-07T16:01:39.603771-0000: 0000    41 49 30 3b                                         AI0;
+2026-12-07T16:01:39.603880-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:39.603887-0000: 0000    49 44 3b                                            ID;
+2026-12-07T16:01:39.608950-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:39.608975-0000: 0000    49 44 30 36 38 31 3b                                ID0681;
+2026-12-07T16:01:39.609041-0000: rig_get_vfo: cache miss age=1000000ms
+2026-12-07T16:01:39.609116-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:39.609123-0000: 0000    56 53 3b                                            VS;
+2026-12-07T16:01:39.615283-0000: read_string_generic(): RX 4 characters, direct=1
+2026-12-07T16:01:39.615320-0000: 0000    56 53 30 3b                                         VS0;
+2026-12-07T16:01:39.615434-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:39.615482-0000: 0000    49 46 3b                                            IF;
+2026-12-07T16:01:39.621714-0000: read_string_generic(): RX 28 characters, direct=1
+2026-12-07T16:01:39.621743-0000: 0000    49 46 30 30 31 30 31 34 30 37 34 30 30 30 2b 30     IF001014074000+0
+2026-12-07T16:01:39.621754-0000: 0010    30 30 30 30 30 32 30 30 30 30 30 3b                 00000200000;
+2026-12-07T16:01:39.622064-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:39.622073-0000: 0000    4b 53 3b                                            KS;
+2026-12-07T16:01:39.627125-0000: read_string_generic(): RX 4 characters, direct=1
+2026-12-07T16:01:39.627148-0000: 0000    4b 53 30 3b                                         KS0;
+2026-12-07T16:01:39.627400-0000: rig_get_freq: cache miss age=1000000ms, cached_vfo=Main, asked_vfo=Main, use_cached_freq=0
+2026-12-07T16:01:39.627511-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:39.627516-0000: 0000    46 41 3b                                            FA;
+2026-12-07T16:01:39.633625-0000: read_string_generic(): RX 12 characters, direct=1
+2026-12-07T16:01:39.633643-0000: 0000    46 41 30 31 34 30 37 34 30 30 30 3b                 FA014074000;
+2026-12-07T16:01:42.461712-0000: Connection opened from 127.0.0.1:54484 (client 1)
+2026-12-07T16:01:42.461972-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:42.461975-0000: 0000    50 53 3b                                            PS;
+2026-12-07T16:01:42.467004-0000: read_string_generic(): RX 4 characters, direct=1
+2026-12-07T16:01:42.467016-0000: 0000    50 53 31 3b                                         PS1;
+2026-12-07T16:01:42.467039-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:42.467080-0000: rigctl_parse.c(2508):rigctl_get_freq entered
+2026-12-07T16:01:42.467115-0000: rig_get_freq: cache miss age=2833ms, cached_vfo=Main, asked_vfo=Main, use_cached_freq=0
+2026-12-07T16:01:42.467163-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:42.467166-0000: 0000    46 41 3b                                            FA;
+2026-12-07T16:01:42.473313-0000: read_string_generic(): RX 12 characters, direct=1
+2026-12-07T16:01:42.473326-0000: 0000    46 41 30 31 34 30 37 34 30 30 30 3b                 FA014074000;
+2026-12-07T16:01:42.473403-0000: rigctl_parse: return#3 RPRT 0
+2026-12-07T16:01:42.473468-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:42.473651-0000: rigctl_parse.c(2651):rigctl_get_mode entered
+2026-12-07T16:01:42.473685-0000: rig_get_mode: cache miss age mode=2846ms, width=2846ms
+2026-12-07T16:01:42.473735-0000: write_block(): TX 4 bytes
+2026-12-07T16:01:42.473739-0000: 0000    4d 44 30 3b                                         MD0;
+2026-12-07T16:01:42.478817-0000: read_string_generic(): RX 5 characters, direct=1
+2026-12-07T16:01:42.478837-0000: 0000    4d 44 30 32 3b                                      MD02;
+2026-12-07T16:01:42.478957-0000: write_block(): TX 4 bytes
+2026-12-07T16:01:42.478964-0000: 0000    53 48 30 3b                                         SH0;
+2026-12-07T16:01:42.485076-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:42.485096-0000: 0000    53 48 30 30 31 32 3b                                SH0012;
+2026-12-07T16:01:42.485208-0000: rigctl_parse: return#3 RPRT 0
+2026-12-07T16:01:42.485269-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:42.485467-0000: rigctl_parse.c(3784):rigctl_get_level entered
+2026-12-07T16:01:42.485540-0000: write_block(): TX 4 bytes
+2026-12-07T16:01:42.485546-0000: 0000    53 4d 30 3b                                         SM0;
+2026-12-07T16:01:42.490632-0000: read_string_generic(): RX 8 characters, direct=1
+2026-12-07T16:01:42.490660-0000: 0000    53 4d 30 30 31 32 30 3b                             SM00120;
+2026-12-07T16:01:42.490730-0000: rigctl_parse: return#3 RPRT 0
+2026-12-07T16:01:42.490796-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:42.491018-0000: rigctl_parse.c(3964):rigctl_get_func entered
+2026-12-07T16:01:42.491085-0000: write_block(): TX 4 bytes
+2026-12-07T16:01:42.491091-0000: 0000    4e 42 30 3b                                         NB0;
+2026-12-07T16:01:42.497174-0000: read_string_generic(): RX 5 characters, direct=1
+2026-12-07T16:01:42.497207-0000: 0000    4e 42 30 31 3b                                      NB01;
+2026-12-07T16:01:42.497250-0000: rigctl_parse: return#3 RPRT 0
+2026-12-07T16:01:42.497325-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:42.497585-0000: rigctl_parse.c(3647):rigctl_set_level entered
+2026-12-07T16:01:42.497810-0000: write_block(): TX 7 bytes
+2026-12-07T16:01:42.497838-0000: 0000    41 47 30 31 32 37 3b                                AG0127;
+2026-12-07T16:01:42.503954-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:42.503965-0000: 0000    49 44 3b                                            ID;
+2026-12-07T16:01:42.509032-0000: read_string_generic(): RX 7 characters, direct=1
+2026-12-07T16:01:42.509060-0000: 0000    49 44 30 36 38 31 3b                                ID0681;
+2026-12-07T16:01:42.509098-0000: rigctl_parse: return#3 RPRT 0
+2026-12-07T16:01:42.509173-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:42.509396-0000: rigctl_parse.c(3784):rigctl_get_level entered
+2026-12-07T16:01:42.509493-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:42.509500-0000: 0000    50 43 3b                                            PC;
+2026-12-07T16:01:42.514568-0000: read_string_generic(): RX 4 characters, direct=1
+2026-12-07T16:01:42.514595-0000: 0000    50 43 30 3b                                         PC0;
+2026-12-07T16:01:42.514675-0000: rigctl_parse: return#3 RPRT 0
+2026-12-07T16:01:42.514754-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:42.514939-0000: rigctl_parse.c(2484):rigctl_set_freq entered
+2026-12-07T16:01:42.515161-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:42.515171-0000: 0000    49 46 3b                                            IF;
+2026-12-07T16:01:42.521485-0000: read_string_generic(): RX 28 characters, direct=1
+2026-12-07T16:01:42.521523-0000: 0000    49 46 30 30 31 30 31 34 30 37 34 30 30 30 2b 30     IF001014074000+0
+2026-12-07T16:01:42.521538-0000: 0010    30 30 30 30 30 32 30 30 30 30 30 3b                 00000200000;
+2026-12-07T16:01:42.521820-0000: rig_get_freq: cache miss age=10000ms, cached_vfo=Main, asked_vfo=Main, use_cached_freq=0
+2026-12-07T16:01:42.522029-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:42.522041-0000: 0000    46 41 3b                                            FA;
+2026-12-07T16:01:42.527152-0000: read_string_generic(): RX 12 characters, direct=1
+2026-12-07T16:01:42.527185-0000: 0000    46 41 30 31 34 30 37 34 30 30 30 3b                 FA014074000;
+2026-12-07T16:01:42.527404-0000: write_block(): TX 12 bytes
+2026-12-07T16:01:42.527412-0000: 0000    46 41 30 31 34 30 37 35 30 30 30 3b                 FA014075000;
+2026-12-07T16:01:42.533525-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:42.533553-0000: 0000    46 41 3b                                            FA;
+2026-12-07T16:01:42.538705-0000: read_string_generic(): RX 12 characters, direct=1
+2026-12-07T16:01:42.538743-0000: 0000    46 41 30 31 34 30 37 34 30 30 30 3b                 FA014074000;
+2026-12-07T16:01:42.538908-0000: rigctl_parse: return#3 RPRT 0
+2026-12-07T16:01:42.539081-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:42.539427-0000: rigctl_parse.c(5620):rigctl_send_cmd entered
+2026-12-07T16:01:42.539561-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:42.539576-0000: 0000    46 41 3b                                            FA;
+2026-12-07T16:01:42.545728-0000: read_string_generic(): RX 12 characters, direct=1
+2026-12-07T16:01:42.545739-0000: 0000    46 41 30 31 34 30 37 34 30 30 30 3b                 FA014074000;
+2026-12-07T16:01:42.545768-0000: rigctl_parse: return#3 RPRT 0
+2026-12-07T16:01:42.545845-0000: rigctl_parse: called, interactive=1
+2026-12-07T16:01:47.563874-0000: Connection closed from 127.0.0.1:54484
+2026-12-07T16:01:47.771228-0000: write_block(): TX 4 bytes
+2026-12-07T16:01:47.771235-0000: 0000    41 49 30 3b                                         AI0;
+2026-12-07T16:01:47.777408-0000: write_block(): TX 3 bytes
+2026-12-07T16:01:47.777462-0000: 0000    41 49 3b                                            AI;
+2026-12-07T16:01:47.782637-0000: read_string_generic(): RX 4 characters, direct=1
+2026-12-07T16:01:47.782703-0000: 0000    41 49 30 3b                                         AI0;

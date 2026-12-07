@@ -104,7 +104,7 @@ UP = { name = "UP", rx = "common", fr = "Touche UP du micro", en = "Microphone U
 VD = { name = "VOX DELAY TIME", rx = "common", fr = "Délai du VOX", en = "VOX delay", de = "VOX-Verzögerung", es = "Retardo del VOX" }
 VG = { name = "VOX GAIN", rx = "common", fr = "Gain du VOX", en = "VOX gain", de = "VOX-Verstärkung", es = "Ganancia del VOX" }
 VM = { name = "V/M KEY FUNCTION", rx = "common", fr = "Touche V/M", en = "V/M key", de = "Taste V/M", es = "Tecla V/M" }
-VS = { name = "VFO SELECT", rx = "common", fr = "Récepteur actif (0 MAIN, 1 SUB)", en = "Active receiver (0 MAIN, 1 SUB)", de = "Aktiver Empfänger (0 MAIN, 1 SUB)", es = "Receptor activo (0 MAIN, 1 SUB)" }
+VS = { name = "VFO SELECT", rx = "common", vfo_switch = true, fr = "Récepteur actif (0 MAIN, 1 SUB)", en = "Active receiver (0 MAIN, 1 SUB)", de = "Aktiver Empfänger (0 MAIN, 1 SUB)", es = "Receptor activo (0 MAIN, 1 SUB)" }
 VT = { name = "VC TUNE", rx = "p1", fr = "Présélecteur VC", en = "VC tune", de = "VC-Preselektor", es = "Preselector VC" }
 VX = { name = "VOX", rx = "common", fr = "VOX", en = "VOX", de = "VOX", es = "VOX" }
 XT = { name = "TX CLAR", rx = "common", fr = "Clarifieur TX", en = "TX clarifier", de = "TX-Clarifier", es = "Clarificador TX" }

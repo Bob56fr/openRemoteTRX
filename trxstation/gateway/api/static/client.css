@@ -585,6 +585,7 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 .ct-dl { display: grid; grid-template-columns: minmax(7rem, 12rem) 1fr; gap: .1rem .75rem; margin: 0; font-size: .8rem; }
 .ct-dl dt { color: var(--texte-secondaire); } .ct-dl dd { margin: 0; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 .ct-dl dd.ct-bad { color: var(--erreur); } .ct-dl dd.ct-warn { color: var(--alerte); } .ct-dl dd.ct-unknown { color: var(--sdr-teinte); }
+.ct-diag { align-items: center; gap: .5rem; flex-wrap: wrap; } .ct-diag .note.ct-warn { color: var(--alerte); }
 .ct-file { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; align-self: center; }
 /* ---- façade reconstituée du traceur CAT (lot T3, cattrace-panel.js) : ancrée ou détachée (facade.html) */
 .ct-window { height: auto; min-height: 100%; overflow: auto; padding: .75rem; box-sizing: border-box; }

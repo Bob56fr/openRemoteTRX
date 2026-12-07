@@ -72,3 +72,8 @@
    seen” dashed, ◆ = changed on the radio, MAIN / COMMON / SUB columns for two receivers); “Detach (other
    screen)” opens it in another window (allow pop-ups); in a frozen trace, a time cursor shows it at any moment.
    Clicking a button shows its details, never an action.
+   **“Layer B (bytes, diagnostic mode)”**: pick a duration (1 to 30 min) then “Start” to also see the bytes rigctld
+   exchanges with the radio, decoded (“Layer B” view); ≈ = answered without asking the radio, ⇄ = Hamlib switched
+   VFO for the command. The supervisor restarts rigctld for this (2 to 3 s break, only while the radio is
+   receiving) and puts it back to normal when the time is up or on “Stop”; measured durations are then slightly
+   longer. Hamlib 5 is needed (otherwise the page says so).

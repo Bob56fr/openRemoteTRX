@@ -10,6 +10,16 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-12-07"
+version = "0.366.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Traceur CAT (administrateurs) : mode diagnostic à durée bornée qui montre aussi les octets échangés par rigctld avec le poste (couche B), décodés ; marques ≈ (réponse sans interroger le poste) et ⇄ (changement de VFO par Hamlib). rigctld est relancé en réception seulement."
+en = "CAT tracer (administrators): time-limited diagnostic mode that also shows the bytes rigctld exchanges with the radio (layer B), decoded; ≈ (answered without asking the radio) and ⇄ (VFO switch by Hamlib) marks. rigctld is restarted only while receiving."
+de = "CAT-Aufzeichnung (Administratoren): zeitlich begrenzter Diagnosemodus, der auch die Bytes zwischen rigctld und dem Gerät zeigt (Schicht B), entschlüsselt; Zeichen ≈ (ohne Abfrage des Geräts) und ⇄ (VFO-Wechsel durch Hamlib). rigctld wird nur auf Empfang neu gestartet."
+es = "Trazador CAT (administradores): modo de diagnóstico de duración limitada que muestra también los bytes que rigctld intercambia con el equipo (capa B), descodificados; marcas ≈ (sin consultar el equipo) y ⇄ (cambio de VFO por Hamlib). rigctld se reinicia solo en recepción."
+
+[[change]]
 date = "2026-12-05"
 version = "0.365.0"
 type = "nouveaute"

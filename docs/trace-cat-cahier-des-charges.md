@@ -23,9 +23,13 @@ lots T2 et T3.
    - **Couche B** : rigctld ↔ poste (octets CI-V, CAT ASCII). rigctld est seul maître du port série : on ne la
      voit que (a) dans les commandes brutes que la station envoie elle-même (« w FT; », « W \0xFE… », déjà dans la
      couche A, décodées par les tables du § 4), (b) en MODE DIAGNOSTIC, par le journal le plus bavard de rigctld
-     (lot T4, durée bornée, retour automatique, temps mesurés faussés : à vérifier d'abord que Hamlib 5 y écrit les
-     octets ; Hamlib 4.7.2 en -vvvv n'écrit que des noms de fonctions). Pas de relais série (processus de plus dans
-     le chemin du PTT), pas de port B (indépendant du port A, vérifié).
+     (lot T4, étape 495 : durée bornée, retour automatique, temps mesurés un peu faussés). VÉRIFIÉ le 2026-12-07 sur
+     un vrai rigctld Hamlib 5.0.0 : en « -vvvvv -Z » (niveau TRACE), il écrit chaque trame envoyée et reçue
+     (« write_block(): TX n bytes », « read_string_generic(): RX n characters », puis le vidage hexadécimal, 16
+     octets par ligne) et les bornes de chaque commande d'un client (« rigctl_parse: called », « rigctl_<fonction>
+     entered », « return#n RPRT x ») ; en -vvvv (Hamlib 4.7.2) seulement des noms de fonctions. Pas de relais série
+     (processus de plus dans le chemin du PTT), pas de port B (indépendant du port A, vérifié).
+     Mise en œuvre (§ 9) : la passerelle n'écrit qu'une DEMANDE ; le superviseur relance rigctld.
 4. **Aucun code propre à un modèle.** Les noms, rôles et la cible (récepteur ou commun) de chaque commande sont des
    DONNÉES : tables par protocole (`trxstation/cattrace/tables/`) et, pour ce qui varie d'un poste à l'autre, la
    fiche `rigspec` (lot T3).
@@ -68,7 +72,8 @@ lots T2 et T3.
 | `reply_mismatch` | commande CAT ASCII brute dont la réponse porte un autre code (« FT; » → « FA… ») |
 | `unknown_cmd` | commande, niveau, fonction ou code CAT absents des tables : gardée et montrée telle quelle |
 
-Valeur du cache de rigctld : invisible en couche A (la station coupe le cache, étape 176) ; repérée en couche B.
+Valeur du cache de rigctld : invisible en couche A (la station coupe le cache, étape 176) ; repérée en couche B
+(lot T4) : une lecture (`get_…`) acceptée (RPRT 0) SANS aucune trame vers le poste est marquée ≈.
 
 ## 4. Récepteurs, VFO, bandes
 
@@ -125,7 +130,7 @@ une entrée par ligne), écrit hors de la boucle de la passerelle.
 - **Traceur** (lot T2, page web réservée à l'administrateur ; plus tard console web) : liste (n°, heure, Δt, couche,
   récepteur, origine, commande, rôle en clair, réponse, latence, état), détail décodé en arbre (transport, protocole
   rigctld, fonction Hamlib, trame CI-V ou CAT champ par champ), octets, déclencheurs, traces figées.
-- **Façade reconstituée** (lot T3, étape 494 ; ≈ cache et ⇄ basculement attendent la couche B, lot T4 ; une
+- **Façade reconstituée** (lot T3, étape 494 ; ≈ et ⇄ depuis le lot T4, étape 495, en mode diagnostic ; une
   commande que le poste refuse est « refusé par le poste » ; état d'avant la fenêtre d'une trace figée = façade
   retardée de `pre_s` copiée au déclenchement) : construite d'après la table `panel.toml` et la fiche du poste ; colonnes
   MAIN / COMMUN / SUB pour deux récepteurs ; afficheur par récepteur (VFO A / B, mode, filtre, RIT, mesures) ; états :
@@ -142,8 +147,30 @@ une entrée par ligne), écrit hors de la boucle de la passerelle.
 | **T1** (étape 492) | capture de la couche A dans la passerelle, tampon, décodage (rigctld, CAT ASCII Yaesu, en-tête CI-V), récepteur, détection des anomalies, traces figées en JSONL ; tables rigctld, Yaesu (FTDX101D, annexe A), CI-V ; tests. Rien d'affiché. |
 | **T2** (étape 493) | `[cattrace]` dans station.toml, commande `cattrace` réservée aux administrateurs (docs/protocole.md § 27), rubrique « Traceur CAT » de la page (`cattrace.js`), déclencheurs réglables (`freq_change`, `ptt_change`, commandes surveillées, coupure de sécurité, codes ORT), taille des traces, rapport de dépannage (`traces-cat/`), tables en 4 langues |
 | **T3** (étape 494) | façade reconstituée (`cattrace/panel.py`, disposition `tables/panel.toml`, action `panel`) ancrée dans la rubrique ou détachée dans une autre fenêtre (`facade.html`, BroadcastChannel) ; `[trace]` des fiches de poste (`vfo_a`, `vfo_b`, `common`, `per_receiver` ; FTDX101D / MP : VFOA = MAIN, VFOB = SUB, SQL et niveau du NB communs) ; état connu au début d'une trace figée (`panel_initial`) et curseur de temps ; filtre de la capture sur un bouton |
-| T4 | couche B en mode diagnostic (journal de rigctld), décodeur CI-V complet, basculements de VFO |
+| **T4** (étape 495) | couche B en mode diagnostic (§ 9 : demande de la page, relance de rigctld par le superviseur en réception confirmée, journal filtré `cattrace/rigctld-b.log`, lecteur de la passerelle `layerb.py`, décodeur `hamlog.py`) ; table CI-V complétée (sous-commandes 14 / 15 / 16 / 1A / 1C / 21, valeurs lues : fréquence, mode, niveaux, PTT…) ; marques ≈ (réponse sans interroger le poste) et ⇄ (basculement de VFO par Hamlib) dans la liste et sur la façade ; vues « Couche A » / « Couche B » |
 | T5 | export pcapng + décodeur Lua, CAT Kenwood |
+
+## 9. Couche B : le mode diagnostic (lot T4, étape 495)
+
+- **Demande** : un administrateur choisit une durée (1, 5, 10 ou 30 min, 30 au plus) dans la rubrique « Traceur
+  CAT » et confirme ; la passerelle écrit `<state_dir>/cattrace/diag-request.json` (identifiant, échéance, compte).
+  « Arrêter » efface la demande.
+- **Relance** : le SUPERVISEUR compare la demande (pas échue) à ce que rigctld applique (`diag-applied.json`, écrit
+  par `trx-rigctld` ou par le superviseur Windows à CHAQUE lancement) et relance rigctld quand ils diffèrent,
+  SEULEMENT en réception confirmée (PTT relu à 0, passerelle sans émission), sans aucun problème ni reprise en
+  cours ; deux essais au plus par cible, 30 s d'écart (rigctld lancé à part : la page reste « demandée »). Même
+  chose à l'échéance ou à l'arrêt : retour au mode normal, même si la passerelle est arrêtée. Coupure de 2 à 3 s,
+  comme une relance de l'échelle de reprise (la passerelle remet le poste en réception à la reconnexion).
+- **Journal** : rigctld reçoit « -vvvvv -Z » ; sa sortie d'erreur passe par une tuyau vidée par `diag.Pump` : un
+  fil ne fait QUE lire (file en mémoire bornée, les plus anciennes lignes tombent : rigctld n'est JAMAIS bloqué sur
+  son journal, sinon « T 0 » le serait aussi), un autre écrit les seules lignes utiles (≈ 15 %) dans
+  `rigctld-b.log` (20 Mo, puis renommé en `.1`) ; écriture coupée 2 min après l'échéance même sans relance.
+- **Lecture** : la passerelle lit le fichier hors de sa boucle (0,5 s), le découpe en blocs (une commande d'un
+  client, ou une interrogation de Hamlib lui-même) et rattache chaque bloc à l'échange de la couche A de même
+  fonction dont la fenêtre le contient (le plus proche si plusieurs). Le traceur reste en lecture seule.
+- **Limites** : les interrogations de Hamlib lui-même (fil d'interrogation périodique) peuvent se glisser dans une
+  commande d'un client (le journal ne dit pas de quel fil vient une ligne) ; un Hamlib qui n'écrit pas les octets
+  est signalé (« no_bytes ») ; journaux d'essai : `tests/data/cattrace/` (vrai rigctld 5.0.0, faux poste).
 
 ## Annexe A. FTDX101D : ce que dit la notice CAT (Yaesu « FTDX101D CAT Operation Reference Manual » 1904-A)
 

@@ -63,6 +63,10 @@ test("détail : jamais vu n'est pas arrêt, changé sur le poste, vu sans récep
   assert.ok(keys.includes(FR["cattrace.f_origin"]) && keys.includes(FR["cattrace.f_uncertain"]));
   assert.ok(nb.rows.find(([k]) => k === FR["cattrace.f_origin"])[1].startsWith(FR["cattrace.src_local"]));
   assert.equal(P.marks(P.findControl(PANEL, "main|NB")), " ◆ ?");
+  const cached = P.detailOf(Object.assign({}, P.findControl(PANEL, "main|NB"), { cache: true, cache_t: 1765000031, swap: true }), 2);
+  assert.ok(cached.rows.some(([k, v]) => k === FR["cattrace.f_cache"] && v.startsWith(FR["cattrace.cache_note"])));
+  assert.ok(cached.rows.some(([k, v]) => k === FR["cattrace.f_swap"] && v === FR["cattrace.swap_note"]));
+  assert.equal(P.marks({ local: true, cache: true, swap: true, uncertain: {} }), " ◆ ≈ ⇄ ?");
   const sub = P.detailOf(P.findControl(PANEL, "sub|NB"), 2);
   assert.ok(sub.rows.some(([k, v]) => v === FR["cattrace.via_unknown"]));
   assert.equal(P.detailOf(null, 2), null);

@@ -894,6 +894,13 @@
           <button id="ct-facade-toggle" class="chip" data-t="cattrace.facade">Façade du poste</button>
           <button id="ct-filter" class="chip" hidden></button>
         </div>
+        <div id="ct-diag" class="row ct-diag" hidden>
+          <span data-t="cattrace.diag_title">Couche B (octets, mode diagnostic)</span>
+          <select id="ct-diag-min" aria-label="Durée" data-t-aria-label="cattrace.diag_duration"></select>
+          <button id="ct-diag-start" class="chip" data-t="cattrace.diag_start">Démarrer</button>
+          <button id="ct-diag-stop" class="chip" hidden data-t="cattrace.diag_stop">Arrêter</button>
+          <span id="ct-diag-state" class="note"></span>
+        </div>
         <p id="ct-status" class="note"></p>
         <div id="ct-list" class="ct-list"></div>
         <div id="ct-detail" class="ct-detail" hidden></div>

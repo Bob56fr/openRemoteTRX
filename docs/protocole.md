@@ -709,5 +709,22 @@ Cahier : `docs/trace-cat-cahier-des-charges.md`. Annoncé aux seuls opérateurs 
   `last_t`}, `name` (trame brute)}]}], `unknown` [{`id`, `n`, `value`, `last_t`, `last_seq`, `cmd`, `errors`}]
   (inconnues de nos tables). Disposition : `trxstation/cattrace/tables/panel.toml`. Chaque échange de `view` porte
   aussi `key` (« freq », « level AF », « func NB »…). Réponse : `result` avec `action` et `data`.
-- Refus : `cattrace_unavailable` (pas administrateur, ou traceur coupé), `cattrace_file` (nom refusé, trace absente),
+  COUCHE B (station 0.366.0+, lot T4) : `diag_start` {`minutes` 1 à 30, défaut 5} -> `diag` {`requested`, `until`,
+  `minutes`} : DEMANDE du mode diagnostic (la passerelle écrit la demande, le SUPERVISEUR relance rigctld en
+  « -vvvvv -Z », en réception confirmée seulement, puis le remet en mode normal à l'échéance) ; `diag_stop` {} ->
+  `diag` {`requested` : false, `stopped`}. `info` et `summary` portent alors `layer_b` (entrées de la couche B reçues)
+  et `diag` {`requested`, `until`, `minutes`, `by`, `active` (rigctld applique CETTE demande), `applied` (rigctld en
+  mode diagnostic), `since`, `blocks`, `frames`, `commands`, `no_bytes` (rigctld en diagnostic, commandes vues, aucun
+  octet : ce Hamlib ne les écrit pas), `errors`} (null si la passerelle n'a pas de lecteur). `view` accepte aussi
+  `show` = `layer_a` | `layer_b`. Une entrée de la couche B (`layer` « B ») : `name` (fonction de Hamlib, « hamlib »
+  pour ses propres interrogations, `origin` « hamlib »), `cmd` (trame envoyée : « FA; » ou « FE FE 94 E0 03 FD » ;
+  « — » sans trame), `ms`, `rprt`, `protocol` (icom_civ, yaesu_newcat, bytes), `frames` [{`dir` (tx, rx), `ms` (depuis
+  le début du bloc), `hex`, `echo` (écho du bus CI-V), `dec` [trames décodées : comme `cat` (`code` / `cmd`, `sub`,
+  `params` / `data`, `name`, `rx`, `known`, `role`) plus `value` (fréquence, mode, niveau… lus d'après la table) et
+  `vfo_switch`]}], `a_seq` (échange de la couche A rattaché), `cache` (≈ : réponse donnée par rigctld SANS octet vers
+  le poste), `swap` (⇄ : Hamlib a changé de VFO ou de récepteur au milieu de la commande), `truncated`. L'échange de
+  la couche A rattaché reçoit `b_seq`, `cache`, `swap` ; une commande de la façade, `cache`, `cache_t`, `swap`,
+  `swap_t`.
+- Refus : `cattrace_unavailable` (pas administrateur, ou traceur coupé, ou mode diagnostic indisponible),
+  `cattrace_file` (nom refusé, trace absente),
   `cattrace_error`.

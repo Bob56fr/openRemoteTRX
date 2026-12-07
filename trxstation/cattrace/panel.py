@@ -126,7 +126,8 @@ def state_of(value: str | None, fmt: str) -> str:
 
 def _slot() -> dict:
     return {"value": None, "n": 0, "errors": 0, "refused": 0, "last_t": None, "last_seq": None, "cmd": "",
-            "origin": "", "local": False, "local_t": None, "pending": False, "via": "", "src": ""}
+            "origin": "", "local": False, "local_t": None, "pending": False, "via": "", "src": "",
+            "cache": False, "cache_t": None, "swap": False, "swap_t": None}
 
 
 class Panel:
@@ -158,6 +159,8 @@ class Panel:
     # ------------------------------------------------------------------ nourrir
 
     def feed(self, entry: dict) -> None:
+        if entry.get("layer") == "B":
+            return                                   # couche B : ses marques (≈, ⇄) passent par l'échange de la couche A
         self.seq, self.t = entry.get("seq", self.seq), entry.get("t", self.t)
         ok = entry.get("error") is None and entry.get("rprt") == 0
         if entry.get("cat"):
@@ -186,6 +189,7 @@ class Panel:
                 continue
             slot = self.slots.setdefault(f"{control['id']}|{column}", _slot())
             self._touch(slot, entry, via)
+            self._flags(slot, entry)
             if not ok:
                 slot["errors"] += 1
                 if entry.get("rprt") in NOT_SUPPORTED:
@@ -194,6 +198,31 @@ class Panel:
             part = control.get("part", 0)
             if part < len(values):
                 self._set(slot, _norm(values[part]), read, entry)
+
+    def mark(self, entry: dict) -> None:
+        """Marques ≈ (réponse sans interroger le poste) et ⇄ (basculement de VFO par Hamlib) apprises APRÈS coup par la
+        couche B (lot T4) pour un échange de la couche A déjà donné à `feed`."""
+        if entry.get("cat") or entry.get("layer") == "B":
+            return
+        dec = decode_command(entry.get("cmd", ""))
+        if not dec["known"]:
+            return
+        key = entry.get("key") or entry_key(dec["name"], dec["arg"])
+        column = self._column(key, entry.get("rx", "?"))
+        for control in _by_key().get(key, ()):
+            if control.get("vfo") and (control["vfo"] == "B") != self._is_b(dec["vfo"]):
+                continue
+            slot = self.slots.get(f"{control['id']}|{column}")
+            if slot is not None and slot.get("last_seq") == entry.get("seq"):
+                self._flags(slot, entry)
+
+    @staticmethod
+    def _flags(slot: dict, entry: dict) -> None:
+        """Dernière lecture : venue du cache (≈) ? basculement de VFO (⇄) ? Seulement quand la couche B l'a dit."""
+        for name in ("cache", "swap"):
+            if name in entry:
+                slot[name] = bool(entry[name])
+                slot[name + "_t"] = entry.get("t") if entry[name] else slot.get(name + "_t")
 
     def _is_b(self, token: str | None) -> bool:
         if token in VFO_B:
@@ -302,13 +331,14 @@ class Panel:
         fmt = control.get("fmt", "text")
         item = {"id": control["id"], "label": control["label"], "key": control["key"], "fmt": fmt}
         if slot is not None:
-            item.update({k: slot[k] for k in ("n", "errors", "refused", "last_t", "last_seq", "cmd", "origin", "local",
-                                               "local_t", "via", "src")})
+            item.update({k: slot.get(k) for k in ("n", "errors", "refused", "last_t", "last_seq", "cmd", "origin",
+                                                   "local", "local_t", "via", "src", "cache", "cache_t", "swap",
+                                                   "swap_t")})
         if slot is not None and slot["value"] is not None:
             item.update(state=state_of(slot["value"], fmt), value=slot["value"], display=display(slot["value"], fmt))
         elif unsure is not None and unsure["value"] is not None:
-            item.update({k: unsure[k] for k in ("n", "errors", "last_t", "last_seq", "cmd", "origin", "local", "local_t",
-                                                "via", "src")})
+            item.update({k: unsure.get(k) for k in ("n", "errors", "last_t", "last_seq", "cmd", "origin", "local",
+                                                    "local_t", "via", "src", "cache", "cache_t", "swap", "swap_t")})
             item.update(state="uncertain", value=unsure["value"], display=display(unsure["value"], fmt))
         elif slot is not None and slot["refused"]:
             item.update(state="refused", display="—")

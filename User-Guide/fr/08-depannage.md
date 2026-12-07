@@ -72,3 +72,8 @@
    « jamais vu » en pointillés, ◆ = changé sur le poste, colonnes MAIN / COMMUN / SUB pour deux récepteurs) ;
    « Détacher (autre écran) » l'ouvre dans une autre fenêtre (autoriser les fenêtres surgissantes) ; dans une
    trace figée, un curseur de temps la montre à chaque instant. Cliquer un bouton montre son détail, jamais une action.
+   **« Couche B (octets, mode diagnostic) »** : choisir une durée (1 à 30 min) puis « Démarrer » montre aussi les
+   octets que rigctld échange avec le poste, décodés (vue « Couche B ») ; ≈ = réponse donnée sans interroger le
+   poste, ⇄ = Hamlib a changé de VFO pour la commande. Le superviseur relance rigctld pour cela (coupure de 2 à
+   3 s, seulement quand le poste est en réception) puis le remet en mode normal à l'échéance ou sur « Arrêter » ;
+   les durées mesurées sont alors un peu plus longues. Il faut Hamlib 5 (sinon la page le signale).

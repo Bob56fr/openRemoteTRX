@@ -58,9 +58,11 @@
     return pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2) + ":" + pad(d.getSeconds(), 2) + "." + pad(d.getMilliseconds(), 3);
   }
 
-  /* Marques d'une commande : ◆ changé sur le poste, ? aussi vu sans savoir pour quel récepteur. */
+  /* Marques d'une commande : ◆ changé sur le poste, ≈ dernière réponse donnée par rigctld sans interroger le poste,
+     ⇄ basculement de VFO fait par Hamlib (≈ et ⇄ : couche B, mode diagnostic, lot T4), ? aussi vu sans savoir pour
+     quel récepteur. */
   function marks(c) {
-    return (c.local ? " ◆" : "") + (c.uncertain ? " ?" : "");   // i18n-ok (symboles)
+    return (c.local ? " ◆" : "") + (c.cache ? " ≈" : "") + (c.swap ? " ⇄" : "") + (c.uncertain ? " ?" : "");   // i18n-ok (symboles)
   }
 
   function findControl(panel, sel) {
@@ -96,6 +98,8 @@
     if (c.via && VIAS.includes(c.via)) rows.push([L("attrib"), I18N.t("cattrace.via_" + c.via)]);
     if (c.local) rows.push([L("origin"), I18N.t("cattrace.src_local") + (c.local_t ? " · " + timeText(c.local_t) : "")]);   // i18n-ok
     else if (c.src === "read" || c.src === "write") rows.push([L("origin"), I18N.t("cattrace.src_" + c.src)]);
+    if (c.cache) rows.push([L("cache"), I18N.t("cattrace.cache_note") + (c.cache_t ? " · " + timeText(c.cache_t) : "")]);   // i18n-ok
+    if (c.swap) rows.push([L("swap"), I18N.t("cattrace.swap_note") + (c.swap_t ? " · " + timeText(c.swap_t) : "")]);   // i18n-ok
     if (c.errors) rows.push([L("errors"), String(c.errors)]);
     if (c.uncertain) rows.push([L("uncertain"), c.uncertain.display + " · " + I18N.t("cattrace.f_seen_n", { n: c.uncertain.n })]);   // i18n-ok
     return { title: name, state: c.state, rows: rows };
@@ -135,6 +139,8 @@
       legend.appendChild(item);
     }
     legend.appendChild(el("span", "ct-leg", "◆ " + I18N.t("cattrace.mark_local")));   // i18n-ok
+    legend.appendChild(el("span", "ct-leg", "≈ " + I18N.t("cattrace.mark_cache")));   // i18n-ok
+    legend.appendChild(el("span", "ct-leg", "⇄ " + I18N.t("cattrace.mark_swap")));   // i18n-ok
     box.appendChild(legend);
 
     const layout = el("div", "ct-flayout");

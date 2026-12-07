@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from ..cattrace import diag
 from ..config import Config
 from ..errors import codes
 from ..errors.emit import emit_event
@@ -135,6 +136,7 @@ class ManagedBackend:
         if getattr(getattr(cfg, "remote_console", None), "enabled", False) is True:
             self.children["console_web"] = _Child("console_web")
         self.rigctld_adopted = False
+        self._diag_pump = None          # journal de rigctld en mode diagnostic (traceur CAT, lot T4)
 
     # ------------------------------------------------------------------ commandes
 
@@ -205,13 +207,22 @@ class ManagedBackend:
                     output = open(folder / "rigctld.log", "ab")          # noqa: SIM115 - gardé ouvert par le processus
                 except OSError:
                     output = subprocess.DEVNULL
-        if output is None:
+        state_dir = self.cfg.supervisor.state_dir
+        req = diag.wanted(state_dir) if child.name == "rigctld" else None
+        if req is not None:
+            # Mode diagnostic du traceur CAT (couche B, lot T4) : « -vvvvv -Z », journal filtré par diag.Pump
+            extra = {} if output is None else {"stdin": subprocess.DEVNULL, "stdout": output}
+            child.proc, self._diag_pump = diag.start_logged(self._command(child.name), req, state_dir,
+                                                            creationflags=flags, **extra)
+        elif output is None:
             child.proc = subprocess.Popen(self._command(child.name), creationflags=flags)
         else:
             child.proc = subprocess.Popen(self._command(child.name), creationflags=flags, stdin=subprocess.DEVNULL,
                                           stdout=output, stderr=subprocess.STDOUT)
+        if child.name == "rigctld":
+            diag.mark_applied(state_dir, req, child.proc.pid)
         child.last_start, child.stopped, child.safe_mode_hold = self._clock(), False, False
-        log.info("%s lancé (pid %d)", child.name, child.proc.pid)
+        log.info("%s lancé (pid %d)%s", child.name, child.proc.pid, " en mode diagnostic" if req else "")
         if child.name == "rigctld" and self.guard:
             guard_mod.write_rigctld_pid(self.cfg.supervisor.state_dir, child.proc.pid, None)
 

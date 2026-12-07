@@ -940,6 +940,21 @@ class ControlSession:
             return
         self._result(cmd.id, True, action=cmd.params["action"], data=data)
 
+    async def _cattrace_diag(self, cmd_id, action: str, args: dict) -> dict | None:
+        """Mode diagnostic du traceur CAT (couche B) : la passerelle n'écrit qu'une DEMANDE à durée bornée ; c'est le
+        superviseur qui relance rigctld, en réception confirmée seulement (cattrace/diag.py). Rien vers le poste."""
+        reader = getattr(self.cattrace, "layer_b", None)
+        if reader is None:
+            self._result(cmd_id, False, reason="cattrace_unavailable", detail="mode diagnostic indisponible")
+            return None
+        if action == "diag_start":
+            req = await asyncio.to_thread(reader.request, args["minutes"], self.client_id)
+            log.info("traceur CAT : mode diagnostic demandé par %s pour %d min", self.client_id, req["minutes"])
+            return {"diag": {"requested": True, "until": req["until"], "minutes": req["minutes"]}}
+        stopped = await asyncio.to_thread(reader.cancel)
+        log.info("traceur CAT : fin du mode diagnostic demandée par %s", self.client_id)
+        return {"diag": {"requested": False, "stopped": stopped}}
+
     async def _cattrace(self, cmd: Command) -> None:
         """Traceur CAT (docs/trace-cat-cahier-des-charges.md, lot T2) : ADMINISTRATEURS ; LECTURE SEULE, n'agit
         jamais sur le poste (« freeze » ne fait que copier la capture dans un fichier). Fichiers lus hors de la boucle."""
@@ -957,6 +972,10 @@ class ControlSession:
                 data = {"started": tracer.freeze("manual")}
             elif action == "files":
                 data = {"files": await asyncio.to_thread(tracer.files)}
+            elif action in ("diag_start", "diag_stop"):     # mode diagnostic, couche B (lot T4)
+                data = await self._cattrace_diag(cmd.id, action, args)
+                if data is None:
+                    return
             elif action == "panel":                           # façade reconstituée (lot T3)
                 if args["name"] is None:
                     data = {"panel": tracer.panel_view()}

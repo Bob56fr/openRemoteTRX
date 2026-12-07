@@ -863,3 +863,45 @@ def test_stop_on_a_pc_without_an_installed_station_says_so_without_a_trace(tmp_p
     assert "rien à arrêter" in capsys.readouterr().out
     assert sup_main.main(["--config", str(missing)]) == 2
     assert "Configuration absente" in capsys.readouterr().err
+
+
+# --------------------------------------------------------------------------- mode diagnostic du traceur CAT (lot T4)
+
+def test_diagnostic_mode_restarts_rigctld_only_in_confirmed_reception(tmp_path):
+    from trxstation.cattrace import diag
+    w = W(tmp_path)
+    state = w.cfg.supervisor.state_dir
+    w.run(2)
+    assert w.calls == []                                   # aucune demande : rien
+    w.gateway_transmitting()
+    req = diag.request(state, 5, "PC", now=w.wall)
+    w.run(5)
+    assert w.calls == []                                   # émission en cours : rigctld n'est pas relancé
+    w.gw_state, w.gw_owner, w.gw_clients = "RX", None, []
+    w.rig = RigProbe(True, False, FREQ)
+    w.tick()
+    assert w.calls == ["restart_rigctld"]
+    diag.mark_applied(state, req, 1234)                    # rigctld relancé en mode diagnostic
+    w.run(60)
+    assert w.calls == ["restart_rigctld"] and w.alerts == []
+    w.wall = req["until"] + 1                              # échéance : retour automatique au mode normal
+    w.tick()
+    assert w.calls == ["restart_rigctld", "restart_rigctld"]
+    diag.mark_applied(state, None, 1235)
+    w.run(60)
+    assert w.calls.count("restart_rigctld") == 2
+
+
+def test_diagnostic_mode_gives_up_after_two_tries_and_never_with_an_unknown_ptt(tmp_path):
+    from trxstation.cattrace import diag
+    w = W(tmp_path)
+    w.rig = RigProbe(True, None, FREQ)                     # PTT illisible : prudence, rien
+    diag.request(w.cfg.supervisor.state_dir, 30, now=w.wall)
+    w.run(5)
+    assert w.calls == []
+    w.rig = RigProbe(True, False, FREQ)
+    w.run(200)                                             # rigctld lancé à part (rien n'applique la demande)
+    assert w.calls == ["restart_rigctld", "restart_rigctld"]
+    diag.request(w.cfg.supervisor.state_dir, 30, now=w.wall)   # nouvelle demande : nouvelle cible, nouveaux essais
+    w.run(1)
+    assert w.calls.count("restart_rigctld") == 3

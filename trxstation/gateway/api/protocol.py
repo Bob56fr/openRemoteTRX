@@ -162,8 +162,8 @@ MAX_MONITORING_ARGS_BYTES = 1500
 JOURNAL_ACTIONS = ("info", "list", "get", "save", "validate", "delete", "restore", "mark", "history", "note", "settings",
                    "export", "suggest", "lookup")
 MAX_JOURNAL_ARGS_BYTES = 8000         # un QSO complet avec ses notes (2 000 caractères au plus chacune)
-CATTRACE_ACTIONS = ("info", "view", "freeze", "files", "file", "panel")
-CATTRACE_SHOW = ("all", "anomalies", "errors", "ptt", "main", "sub")
+CATTRACE_ACTIONS = ("info", "view", "freeze", "files", "file", "panel", "diag_start", "diag_stop")
+CATTRACE_SHOW = ("all", "anomalies", "errors", "ptt", "main", "sub", "layer_a", "layer_b")
 CATTRACE_MAX_LIMIT = 200              # échanges par réponse « view » (message du canal de données raisonnable)
 # Diffusion en direct : état, lancement, arrêt, identifiants des auditeurs (choisis, générés, montrés sur demande).
 DIFFUSION_ACTIONS = ("status", "start", "stop", "listener", "reveal")
@@ -231,6 +231,10 @@ def _cattrace_args(action: str, args: object) -> dict:
         if name is not None and (not isinstance(name, str) or len(name) > 64):
             raise ProtocolError("invalid_params", "args.name : 64 caractères au plus")
         return {"name": name, "upto": integer("upto", 0, 2**53, 0) if "upto" in args else None}
+    if action == "diag_start":               # mode diagnostic, couche B (lot T4) : durée bornée
+        if set(args) - {"minutes"}:
+            raise ProtocolError("invalid_params", "args : minutes")
+        return {"minutes": integer("minutes", 1, 30, 5)}
     if args:
         raise ProtocolError("invalid_params", "args : aucun argument pour cette action")
     return {}

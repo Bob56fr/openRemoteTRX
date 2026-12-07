@@ -76,3 +76,8 @@
    „nie gesehen“ gestrichelt, ◆ = am Gerät geändert, Spalten MAIN / GEMEINSAM / SUB bei zwei Empfängern);
    „Abtrennen (anderer Bildschirm)“ öffnet sie in einem anderen Fenster (Pop-ups erlauben); in einer
    festgehaltenen Aufzeichnung zeigt ein Zeitregler sie zu jedem Zeitpunkt. Ein Klick zeigt Details, nie eine Aktion.
+   **„Schicht B (Bytes, Diagnosemodus)“**: Wählen Sie eine Dauer (1 bis 30 Min.) und dann „Starten“, um auch die
+   zwischen rigctld und dem Funkgerät ausgetauschten Bytes entschlüsselt zu sehen (Ansicht „Schicht B“); ≈ = ohne
+   Abfrage des Geräts beantwortet, ⇄ = Hamlib hat für den Befehl den VFO gewechselt. Der Supervisor startet
+   rigctld dafür neu (Unterbrechung von 2 bis 3 s, nur auf Empfang) und setzt es nach Ablauf oder mit „Beenden“
+   zurück; gemessene Zeiten sind dann etwas länger. Hamlib 5 ist nötig (sonst meldet es die Seite).

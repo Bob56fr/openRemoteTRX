@@ -10,9 +10,9 @@
   const I18N = root.TrxI18n || (typeof require === "function" ? require("./i18n.js") : null);
   const PANEL = root.TrxCattracePanel || (typeof require === "function" ? require("./cattrace-panel.js") : null);
 
-  const SHOWS = ["all", "anomalies", "errors", "ptt", "main", "sub"];
+  const SHOWS = ["all", "anomalies", "errors", "ptt", "main", "sub", "layer_a", "layer_b"];
   const STATES = ["ok", "slow", "error", "refused", "anomaly", "unknown"];
-  const ORIGINS = ["relecture", "ptt", "commande"];
+  const ORIGINS = ["relecture", "ptt", "commande", "hamlib"];
   const CODES = ["rprt", "timeout", "link", "protocol", "slow", "freq_jump", "ptt_mismatch", "reply_mismatch",
                  "unknown_cmd", "freq_change", "ptt_change", "command"];
   const RX = { main: "MAIN", sub: "SUB", both: "MAIN+SUB", common: "—", "?": "?" };   // i18n-ok (noms des récepteurs)
@@ -21,6 +21,7 @@
   const POLL_MS = 1000;
   const FILE_PAGES = 20;           // trace figée : 20 pages de 400 lignes au plus
   const PANEL_EVERY = 2;           // façade en direct relue toutes les 2 lectures (2 s)
+  const DIAG_MINUTES = [1, 5, 10, 30];   // mode diagnostic (couche B, lot T4) : durées proposées
 
   // ------------------------------------------------------------------ calculs purs
 
@@ -29,22 +30,27 @@
     if (show === "errors") return e.state === "error" || e.state === "slow";
     if (show === "ptt") return e.name === "get_ptt" || e.name === "set_ptt" || e.origin === "ptt";
     if (show === "main" || show === "sub") return e.rx === show;
+    if (show === "layer_a") return (e.layer || "A") === "A";
+    if (show === "layer_b") return e.layer === "B";
     return true;
   }
+
+  /* Clé de regroupement : la commande (couche A) ; la fonction et la trame envoyée (couche B), comme la station. */
+  function groupKey(e) { return e.layer === "B" ? "B " + e.name + " " + e.cmd : e.cmd; }   // i18n-ok
 
   /* Lectures inchangées regroupées sur la première (`repeat`, `last_t`), comme la station (tracer.view). */
   function collapse(entries) {
     const out = [];
     const last = new Map();
     for (const e of entries) {
-      if (e.state === "ok" && !e.changed && last.has(e.cmd)) {
-        const kept = out[last.get(e.cmd)];
+      if (e.state === "ok" && !e.changed && last.has(groupKey(e))) {
+        const kept = out[last.get(groupKey(e))];
         kept.repeat = (kept.repeat || 1) + 1;
         kept.last_t = e.t;
         continue;
       }
       out.push(Object.assign({}, e));
-      last.set(e.cmd, out.length - 1);
+      last.set(groupKey(e), out.length - 1);
     }
     return out;
   }
@@ -67,6 +73,13 @@
   /* Réponse utile en une ligne : valeurs, sans l'écho de la commande ni « RPRT 0 ». */
   function replySummary(e) {
     if (e.error) return anomalyText(e.error);
+    if (e.layer === "B") {                      // couche B : trames reçues du poste (sans l'écho du bus CI-V)
+      const got = (e.frames || []).filter((f) => f.dir === "rx" && !f.echo);
+      const text = got.map((f) => (f.dec || []).map((d) => d.value || d.params || d.name || "").join(" ") || f.hex).join(" · ");   // i18n-ok
+      const parts = [e.cache ? I18N.t("cattrace.b_cache") : text];
+      if (typeof e.rprt === "number" && e.rprt !== 0) parts.push("RPRT " + e.rprt);   // i18n-ok
+      return parts.filter(Boolean).join(" · ");   // i18n-ok
+    }
     const lines = (e.reply || []).filter((l) => l && !/^RPRT /.test(l) && !/^[a-z]+_[a-z_]+:/.test(l));   // écho : « get_freq: », « send_cmd: FT; »
     const text = lines.map((l) => (l.indexOf(": ") > 0 ? l.slice(l.indexOf(": ") + 2) : l)).join(" · ");
     if (typeof e.rprt === "number" && e.rprt !== 0) return (text ? text + " · " : "") + "RPRT " + e.rprt;   // i18n-ok
@@ -101,6 +114,10 @@
     const cmdRows = [[L("command"), e.cmd, ""], [L("function"), (e.name || "") + (e.op ? " (" + e.op + ")" : ""), ""],
                      [L("role"), e.role || "", ""], [L("receiver"), rxText(e.rx), e.rx === "?" ? "warn" : ""]];
     if (e.arg && !e.cat) cmdRows.push([L("arg"), e.arg, ""]);
+    if (e.a_seq) cmdRows.push([L("a_seq"), "n° " + e.a_seq, ""]);   // i18n-ok
+    if (e.b_seq && e.b_seq.length) cmdRows.push([L("b_seq"), e.b_seq.map((n) => "n° " + n).join(", "), ""]);   // i18n-ok
+    if (e.cache) cmdRows.push([L("cache"), I18N.t("cattrace.cache_note"), "warn"]);
+    if (e.swap) cmdRows.push([L("swap"), I18N.t("cattrace.swap_note"), "warn"]);
     if (e.vfo) cmdRows.push([L("vfo"), e.vfo, ""]);
     groups.push({ title: L("command_title"), rows: cmdRows });
     const replyRows = (e.reply || []).map((l) => ["", l, /^RPRT -/.test(l) ? "bad" : ""]);
@@ -116,6 +133,22 @@
                                  f.known === false ? "unknown" : ""];
       groups.push({ title: L("cat_title"), rows: (e.cat.frames || []).map((f) => frame(f, "→"))   // i18n-ok (flèches)
                                                   .concat((e.cat.reply || []).map((f) => frame(f, "←"))) });   // i18n-ok
+    }
+    if (e.layer === "B") {                      // octets échangés avec le poste, trame par trame
+      const rows = [];
+      for (const f of e.frames || []) {
+        const offset = typeof f.ms === "number" && f.ms < 10 ? f.ms.toFixed(1) + " ms" : msText(f.ms);   // i18n-ok (unité)
+        const arrow = (f.dir === "tx" ? "→ " : "← ") + "+" + offset;   // i18n-ok (flèches)
+        rows.push([arrow, f.hex.toUpperCase() + (f.echo ? " · " + I18N.t("cattrace.b_echo") : ""), ""]);   // i18n-ok
+        if (f.echo) continue;
+        for (const d of f.dec || []) {
+          rows.push(["", [d.code || [d.cmd, d.sub].filter(Boolean).join(" "), d.name, d.role, rxText(d.rx), d.value || d.params || d.data]   // i18n-ok
+            .filter((x) => x && x !== "—").join(" · ") + (d.vfo_switch ? " ⇄" : ""), d.known === false ? "unknown" : ""]);   // i18n-ok
+        }
+      }
+      if (e.truncated) rows.push(["", I18N.t("cattrace.b_truncated"), "warn"]);
+      if (!rows.length) rows.push(["", I18N.t("cattrace.b_none"), e.cache ? "warn" : ""]);
+      groups.push({ title: L("bytes_title"), rows: rows });
     }
     const codes = (e.anomalies || []).concat(e.events || []);
     if (codes.length) groups.push({ title: L("anomalies_title"), rows: codes.map((c) => ["", anomalyText(c), (e.anomalies || []).includes(c) ? "bad" : ""]) });
@@ -135,6 +168,15 @@
   }
 
   function toJsonl(entries) { return entries.map((e) => JSON.stringify(e)).join("\n") + "\n"; }
+
+  /* État du mode diagnostic affiché : off, waiting (demandé, rigctld pas encore relancé), active, no_bytes (relancé,
+     mais ce Hamlib n'écrit pas les octets), ending (fin demandée ou échue, rigctld encore en diagnostic). */
+  function diagState(d) {
+    if (!d) return "off";
+    if (d.requested && d.active) return d.no_bytes ? "no_bytes" : "active";
+    if (d.requested) return "waiting";
+    return d.applied ? "ending" : "off";
+  }
 
   function summaryText(s) {
     if (!s) return "";
@@ -173,8 +215,9 @@
 
     function row(e) {
       const b = el("button", "ct-row ct-" + (e.state || "ok") + (selected && selected.seq === e.seq ? " sel" : ""));   // i18n-ok (classes CSS)
+      const mark = (e.swap ? "⇄ " : "") + (e.cache ? "≈ " : "");   // i18n-ok (symboles)
       const cells = [String(e.seq), timeText(e.t), e.layer || "A", rxText(e.rx), originText(e.origin), e.cmd,
-                     (e.role || "") + (e.repeat ? " ×" + e.repeat : ""), replySummary(e), msText(e.ms), stateText(e.state)];   // i18n-ok
+                     mark + (e.role || "") + (e.repeat ? " ×" + e.repeat : ""), replySummary(e), msText(e.ms), stateText(e.state)];   // i18n-ok
       cells.forEach((c, i) => b.appendChild(el("span", "ct-c" + i, c)));
       b.addEventListener("click", () => { selected = e; renderList(); renderDetail(); });
       return b;
@@ -212,6 +255,33 @@
         for (const [k, v, cls] of g.rows) { dl.appendChild(el("dt", "", k)); dl.appendChild(el("dd", cls ? "ct-" + cls : "", v)); }
         box.appendChild(dl);
       }
+    }
+
+    // ---------------------------------------------------------------- mode diagnostic (couche B, lot T4)
+
+    function renderDiag() {
+      const d = summary && summary.diag;
+      const box = $("ct-diag");
+      box.hidden = !d;
+      if (!d) return;
+      const state = diagState(d);
+      $("ct-diag-state").textContent = I18N.t("cattrace.diag_" + state, { until: timeText(d.until).slice(0, 8), n: d.frames || 0 });
+      $("ct-diag-state").className = "note" + (state === "no_bytes" ? " ct-warn" : "");   // i18n-ok (classes CSS)
+      $("ct-diag-start").hidden = d.requested;
+      $("ct-diag-min").hidden = d.requested;
+      $("ct-diag-stop").hidden = !d.requested;
+    }
+
+    async function diagStart() {
+      const minutes = Number($("ct-diag-min").value) || 5;
+      if (!root.confirm(I18N.t("cattrace.diag_confirm", { n: minutes }))) return;
+      const res = await client.cattrace("diag_start", { minutes: minutes }).catch(() => null);
+      client.ui.log(I18N.t(res && res.ok ? "cattrace.diag_asked" : "cattrace.diag_failed"), res && res.ok ? "" : "warn");
+    }
+
+    async function diagStop() {
+      const res = await client.cattrace("diag_stop").catch(() => null);
+      client.ui.log(I18N.t(res && res.ok ? "cattrace.diag_stopping" : "cattrace.diag_failed"), res && res.ok ? "" : "warn");
     }
 
     // ---------------------------------------------------------------- façade
@@ -294,7 +364,7 @@
           if (res.data.summary && lastSeq > res.data.summary.seq) { list = []; lastSeq = 0; }   // passerelle redémarrée
           const m = merge(list, res.data.entries, lastSeq);
           list = m.list; lastSeq = m.lastSeq; missed += m.missed; summary = res.data.summary || summary;
-          renderList();
+          renderList(); renderDiag();
         }
       } catch (err) { /* connexion perdue : la prochaine lecture réessaie */ } finally { busy = false; }
     }
@@ -354,9 +424,18 @@
       model = { panel: null, mode: "live", sel: model.sel };
       $("sec-cattrace").hidden = !offered();
       if (!offered()) { if (channel) channel.postMessage({ type: "close" }); win = null; return; }   // i18n-ok
-      renderViews(); renderList(); renderDetail(); renderFacade();
+      renderViews(); renderList(); renderDetail(); renderFacade(); renderDiag();
     }
 
+    const minutes = $("ct-diag-min");
+    for (const m of DIAG_MINUTES) {
+      const o = el("option", "", I18N.t("cattrace.diag_minutes", { n: m }));
+      o.value = String(m);
+      if (m === 5) o.selected = true;
+      minutes.appendChild(o);
+    }
+    $("ct-diag-start").addEventListener("click", diagStart);
+    $("ct-diag-stop").addEventListener("click", diagStop);
     $("ct-collapse").addEventListener("change", renderList);
     $("ct-pause").addEventListener("click", () => { paused = !paused; renderList(); });
     $("ct-live").addEventListener("click", handlers.live);
@@ -382,8 +461,8 @@
     return { update(kind) { if (kind === "reset") reset(); }, stop() { clearInterval(timer); } };
   }
 
-  const api = { SHOWS, STATES, CODES, MAX_LOCAL, shown, collapse, view, merge, replySummary, rxText, timeText, stateText,
-                originText, anomalyText, msText, detail, parseTrace, toJsonl, summaryText, mount };
+  const api = { SHOWS, STATES, CODES, ORIGINS, MAX_LOCAL, shown, collapse, view, merge, replySummary, rxText, timeText,
+                stateText, originText, anomalyText, msText, detail, parseTrace, toJsonl, summaryText, diagState, mount };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.TrxCattrace = api;
 })(typeof window !== "undefined" ? window : globalThis);

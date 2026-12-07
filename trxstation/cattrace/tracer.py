@@ -22,7 +22,8 @@ from collections.abc import Callable, Iterable, Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .decode import LANGS, decode_cat_ascii, decode_civ, decode_command, first_number, reply_values, vfo_receiver
+from .decode import (LANGS, decode_cat_ascii, decode_civ, decode_command, decode_hex, first_number, reply_values,
+                     vfo_receiver)
 from .panel import Panel, entry_key, from_trace
 
 log = logging.getLogger(__name__)
@@ -39,6 +40,11 @@ PTT_CHECK_S = 2.0           # PTT relu dans ce délai après un « T x » accept
 VFO_FRESH_S = 10.0          # VFO actif lu il y a moins de 10 s : sert à attribuer une commande sans VFO
 MAX_REPLY_LINES, MAX_REPLY_CHARS = 8, 200
 NOT_SUPPORTED = (-4, -11)   # « non implémenté », « fonction indisponible » : refus normal, pas une anomalie
+MATCH_MARGIN_S = 0.25       # couche B : marge autour d'un échange de la couche A pour l'y rattacher
+MATCH_DEPTH = 400           # couche B : échanges de la couche A examinés (les plus récents)
+MAX_B_LINKS = 8             # couche B : blocs rattachés à un même échange de la couche A (numéros gardés)
+# Fonctions qui CHOISISSENT le VFO à la demande du client : leur 07 xx / VS n'est pas un basculement de Hamlib (⇄)
+VFO_FUNCS = frozenset({"set_vfo", "vfo_op", "set_split_vfo"})
 # Déclencheurs par défaut ([cattrace] triggers) ; `command` (début de commande) et les codes ORT s'y ajoutent.
 TRIGGERS = frozenset({"rprt", "timeout", "link", "freq_jump", "ptt_mismatch", "reply_mismatch", "safety_cut"})
 # Coupures ORDINAIRES (ORT-5031) : relâchement par l'opérateur, STOP, CW, mesure de TOS, arrêt, essais ; toute autre
@@ -115,6 +121,8 @@ class CatTracer:
         self.internal_errors = 0
         self.frozen: list[Path] = []
         self.writer: Callable[[Path, list[str]], None] = _write_lines
+        self.layer_b = None                              # lecteur du journal de rigctld (layerb.py, mode diagnostic)
+        self.b_entries = 0                               # entrées de la couche B reçues depuis le démarrage
 
     # ------------------------------------------------------------------ capture
 
@@ -194,6 +202,113 @@ class CatTracer:
                        if c in self.triggers or c == "command"), None)
         if reason:
             self._start_freeze(reason, entry["seq"])
+
+    # ------------------------------------------------------------------ couche B (journal de rigctld, lot T4)
+
+    def record_blocks(self, blocks: Iterable[dict]) -> None:
+        """Blocs lus dans le journal de rigctld en mode diagnostic (hamlog.HamlogParser). Ne lève jamais."""
+        for block in blocks:
+            try:
+                self._record_b(block)
+            except Exception:
+                self.internal_errors += 1
+
+    def _record_b(self, block: dict) -> None:
+        now, wall = self.clock(), self.wall()
+        t0, t1, func = float(block["t"]), float(block.get("end") or block["t"]), block.get("func")
+        self._seq += 1
+        frames: list[dict] = []
+        protocol, swap, unknown, refused, last_tx = "", False, False, False, None
+        for raw in block.get("frames", []):
+            proto, dec = decode_hex(raw["hex"])
+            if proto != "bytes" and not protocol:
+                protocol = proto
+            item: dict = {"dir": raw["dir"], "ms": round(max(0.0, raw["t"] - t0) * 1000, 1), "hex": raw["hex"],
+                          "dec": [{k: v for k, v in f.items() if k not in LANGS} for f in dec]}
+            if raw["dir"] == "rx" and raw["hex"] == last_tx:
+                item["echo"] = True                       # écho du bus CI-V : la trame envoyée, relue
+            elif raw["dir"] == "tx":
+                last_tx = raw["hex"]
+                swap = swap or any(f.get("vfo_switch") for f in dec)
+            if not item.get("echo"):
+                unknown = unknown or any(not f["known"] for f in dec)
+                refused = refused or (raw["dir"] == "rx" and any(f["name"] in ("NG", "?") for f in dec))
+            frames.append(item)
+        sent = [f for f in frames if f["dir"] == "tx"]
+        swap = swap and func not in VFO_FUNCS
+        # Réponse donnée par rigctld SANS interroger le poste (cache de Hamlib, valeur gardée) : ≈
+        cache = bool(func and func.startswith("get_") and not sent and block.get("rprt") == 0)
+        entry: dict = {
+            "seq": self._seq, "t": round(t0, 3), "mono": now - max(0.0, wall - t0), "ms": round((t1 - t0) * 1000, 1),
+            "layer": "B", "origin": "hamlib" if block.get("source") == "hamlib" else "commande",
+            "cmd": _b_summary(sent[0] if sent else None), "name": func or "hamlib",
+            "op": "read" if (func or "").startswith("get_") else "write" if (func or "").startswith("set_") else "?",
+            "state": "ok", "anomalies": [], "reply": [], "frames": frames, "protocol": protocol or "bytes",
+        }
+        if block.get("rprt") is not None:
+            entry["rprt"] = block["rprt"]
+        if block.get("truncated"):
+            entry["truncated"] = True
+        if cache:
+            entry["cache"] = True
+        if swap:
+            entry["swap"] = True
+        if unknown:
+            entry["state"] = "unknown"
+            entry["anomalies"].append("unknown_cmd")
+        if refused and entry["state"] == "ok":
+            entry["state"] = "refused"
+        parent = self._match_a(func, t0, t1) if func else None
+        if parent is not None:
+            entry["a_seq"] = parent["seq"]
+            entry["origin"], entry["rx"] = parent["origin"], parent.get("rx", "?")
+            if parent.get("key"):
+                entry["key"] = parent["key"]
+            links = parent.setdefault("b_seq", [])
+            if len(links) < MAX_B_LINKS:
+                links.append(entry["seq"])
+            parent["cache"], parent["swap"] = cache, swap
+            try:
+                self.panel.mark(parent)
+            except Exception:
+                self.internal_errors += 1
+        else:
+            entry["rx"] = self._b_receiver(frames)
+        signature = tuple(f["hex"] for f in frames if f["dir"] == "rx" and not f.get("echo"))
+        entry["changed"] = self._last_reply.get("B " + entry["cmd"]) != signature
+        self._last_reply["B " + entry["cmd"]] = signature
+        self._entries.append(entry)
+        self.b_entries += 1
+        if self._pending is not None and now >= self._pending["until"]:
+            self._finish()
+
+    def _match_a(self, func: str, t0: float, t1: float) -> dict | None:
+        """Échange de la couche A dont la fenêtre [envoi, RPRT] contient le bloc, même fonction, pas encore rattaché ;
+        plusieurs possibles (lectures rapprochées) : celui dont l'envoi est le plus proche du début du bloc."""
+        best, gap = None, math.inf
+        for i, entry in enumerate(reversed(self._entries)):
+            if i >= MATCH_DEPTH:
+                break
+            if entry.get("layer") != "A" or entry["name"] != func or entry.get("b_seq"):
+                continue
+            start = entry["t"] - entry["ms"] / 1000
+            if start - MATCH_MARGIN_S <= t0 and t1 <= entry["t"] + MATCH_MARGIN_S and abs(t0 - start) <= gap:
+                best, gap = entry, abs(t0 - start)
+        return best
+
+    def _b_receiver(self, frames: list[dict]) -> str:
+        """Récepteur d'un bloc sans échange de la couche A (Hamlib lui-même) : d'après la trame envoyée."""
+        for frame in frames:
+            if frame["dir"] != "tx":
+                continue
+            for dec in frame["dec"]:
+                rx = dec.get("rx", "?")
+                if rx in ("selected", "unselected", "both"):
+                    rx = "?"
+                if self.receivers == 1:
+                    return "common" if rx == "common" else "main"
+                return rx
+        return "?"
 
     def _feed_panels(self, entry: dict, now: float) -> None:
         try:
@@ -304,8 +419,9 @@ class CatTracer:
         for entry in list(self._entries):
             if entry["seq"] <= since or not _shown(entry, show):
                 continue
-            if collapse and entry["state"] == "ok" and not entry["changed"] and entry["cmd"] in last_index:
-                kept = out[last_index[entry["cmd"]]]
+            ck = entry["cmd"] if entry.get("layer", "A") == "A" else f"B {entry['name']} {entry['cmd']}"
+            if collapse and entry["state"] == "ok" and not entry["changed"] and ck in last_index:
+                kept = out[last_index[ck]]
                 kept["repeat"] = kept.get("repeat", 1) + 1
                 kept["last_t"] = entry["t"]
                 continue
@@ -313,7 +429,7 @@ class CatTracer:
             if lang is not None:
                 item = _localized(item, lang)
             out.append(item)
-            last_index[entry["cmd"]] = len(out) - 1
+            last_index[ck] = len(out) - 1
         return out[-limit:]
 
     def summary(self) -> dict:
@@ -326,7 +442,9 @@ class CatTracer:
                 "errors": sum(1 for e in entries if e["state"] == "error"),
                 "pending": self._pending is not None, "internal_errors": self.internal_errors,
                 "receivers": self.receivers, "triggers": sorted(self.triggers), "commands": list(self.commands),
-                "ort_codes": sorted(self.ort_codes), "pre_s": self.pre_s, "post_s": self.post_s}
+                "ort_codes": sorted(self.ort_codes), "pre_s": self.pre_s, "post_s": self.post_s,
+                "layer_b": self.b_entries,
+                "diag": self.layer_b.status() if self.layer_b is not None else None}
 
     def panel_view(self) -> dict:
         """Façade reconstituée en direct (lot T3)."""
@@ -475,6 +593,16 @@ def _write_lines(path: Path, lines: list[str]) -> None:
 def _localized(item: dict, lang: str) -> dict:
     """Rôle de la commande et des trames CAT dans la langue du client (`role`), sans les autres langues."""
     lang = lang if lang in LANGS else "en"
+    if item.get("layer") == "B":                         # couche B : rôles relus dans les tables, d'après les octets
+        frames = []
+        for frame in item.get("frames", []):
+            _proto, dec = decode_hex(frame["hex"])
+            frames.append({**frame, "dec": [{**{k: v for k, v in f.items() if k not in LANGS},
+                                             "role": f.get(lang) or f.get("en") or ""} for f in dec]})
+        item["frames"] = frames
+        first = next((f for f in frames if f["dir"] == "tx" and f["dec"]), None)
+        item["role"] = first["dec"][0]["role"] if first else ""
+        return item
     dec = decode_command(item["cmd"])
     item["role"] = dec.get(lang) or dec.get("en") or ""
     cat = item.get("cat")
@@ -486,7 +614,21 @@ def _localized(item: dict, lang: str) -> dict:
     return item
 
 
+def _b_summary(frame: dict | None) -> str:
+    """Texte court d'une trame envoyée : « FA; » (CAT ASCII) ou « FE FE 94 E0 03 FD » (CI-V) ; « — » sans trame."""
+    if frame is None:
+        return "—"
+    proto, _dec = decode_hex(frame["hex"])
+    if proto == "yaesu_newcat":
+        return bytes(int(h, 16) for h in frame["hex"].split()).decode("ascii")[:MAX_REPLY_CHARS]
+    return frame["hex"].upper()[:MAX_REPLY_CHARS]
+
+
 def _shown(entry: dict, show: str) -> bool:
+    if show == "layer_a":
+        return entry.get("layer", "A") == "A"
+    if show == "layer_b":
+        return entry.get("layer") == "B"
     if show == "anomalies":
         return entry["state"] != "ok" or entry["changed"]
     if show == "errors":

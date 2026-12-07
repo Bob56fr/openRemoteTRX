@@ -72,3 +72,8 @@
    valor, «nunca visto» en discontinuo, ◆ = cambiado en el equipo, columnas MAIN / COMÚN / SUB con dos
    receptores); «Separar (otra pantalla)» lo abre en otra ventana (permitir ventanas emergentes); en una traza
    congelada, un cursor de tiempo lo muestra en cada instante. Pulsar un botón muestra su detalle, nunca una acción.
+   **«Capa B (bytes, modo de diagnóstico)»**: elegir una duración (1 a 30 min) y luego «Iniciar» muestra también
+   los bytes que rigctld intercambia con el equipo, descodificados (vista «Capa B»); ≈ = respuesta sin consultar
+   el equipo, ⇄ = Hamlib cambió de VFO para la orden. El supervisor reinicia rigctld para ello (corte de 2 a 3 s,
+   solo con el equipo en recepción) y lo devuelve al modo normal al terminar o con «Detener»; las duraciones
+   medidas son entonces algo más largas. Hace falta Hamlib 5 (si no, la página lo indica).

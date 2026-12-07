@@ -1,38 +1,124 @@
-# Commandes CI-V (Icom) les plus courantes, pour nommer une commande brute « W » (docs/trace-cat-cahier-des-charges.md).
-# Clé = octets de commande en hexadécimal (« 14 0A » : commande 14, sous-commande 0A). Le décodeur cherche d'abord
-# commande + sous-commande, puis la commande seule. rx : common, ou select = le premier octet de données dit le
-# récepteur (00 = sélectionné, 01 = l'autre : commandes 25 et 26 des postes à deux récepteurs).
-# Lot T1 : liste courte ; décodeur complet au lot T4.
-format = 1
+# Commandes CI-V (Icom) pour nommer une trame : commande brute « W » (couche A) et octets du journal de rigctld
+# (couche B, lot T4) ; docs/trace-cat-cahier-des-charges.md. Relevé des notices CI-V des IC-7300 / IC-705 / IC-7610 /
+# IC-9700 (commandes communes à la famille). Clé = octets de commande en hexadécimal (« 14 0A » : commande 14,
+# sous-commande 0A). Le décodeur cherche d'abord commande + sous-commande, puis la commande seule.
+# rx : common, ou select = le premier octet de données dit le récepteur (00 = sélectionné, 01 = l'autre : 25 et 26).
+# value : façon de lire les données (après la sous-commande, et après l'octet de choix pour « select ») :
+#   freq (fréquence BCD, octet faible en premier), mode (mode puis filtre), level (0000 à 0255 en BCD), meter (idem),
+#   onoff (00 / 01), byte (un nombre), ptt (00 réception, 01 émission), vfo (choix de VFO : voir vfo_switch), offset
+#   (décalage RIT / ΔTX : 2 octets BCD puis le signe) ; absent = octets montrés tels quels.
+# vfo_switch = true : la trame CHANGE le VFO ou le récepteur actif (07 00 / 01 / D0 / D1 / B0) : un basculement fait
+#   par Hamlib au milieu d'une commande est marqué ⇄ (couche B).
+format = 2
 protocol = "icom_civ"
 
+[modes]
+"00" = "LSB"
+"01" = "USB"
+"02" = "AM"
+"03" = "CW"
+"04" = "RTTY"
+"05" = "FM"
+"06" = "WFM"
+"07" = "CW-R"
+"08" = "RTTY-R"
+"17" = "DV"
+"22" = "DD"
+
+[vfos]
+"00" = "VFO A"
+"01" = "VFO B"
+"A0" = "A = B"
+"B0" = "A ⇄ B"
+"D0" = "MAIN"
+"D1" = "SUB"
+"D2" = "?"
+
 [codes]
-"00" = { name = "TRANSFER FREQUENCY", rx = "common", fr = "Annonce de fréquence (non demandée)", en = "Frequency announcement", de = "Frequenzmeldung (unaufgefordert)", es = "Aviso de frecuencia (no solicitado)" }
-"01" = { name = "TRANSFER MODE", rx = "common", fr = "Annonce de mode (non demandée)", en = "Mode announcement", de = "Betriebsartmeldung (unaufgefordert)", es = "Aviso de modo (no solicitado)" }
-"03" = { name = "READ FREQUENCY", rx = "common", fr = "Lecture de la fréquence", en = "Read frequency", de = "Frequenz lesen", es = "Lectura de la frecuencia" }
-"04" = { name = "READ MODE", rx = "common", fr = "Lecture du mode", en = "Read mode", de = "Betriebsart lesen", es = "Lectura del modo" }
-"05" = { name = "SET FREQUENCY", rx = "common", fr = "Changement de fréquence", en = "Set frequency", de = "Frequenz setzen", es = "Cambio de frecuencia" }
-"06" = { name = "SET MODE", rx = "common", fr = "Changement de mode", en = "Set mode", de = "Betriebsart setzen", es = "Cambio de modo" }
-"07" = { name = "SELECT VFO", rx = "common", fr = "Choix du VFO (D0 MAIN, D1 SUB)", en = "Select VFO (D0 MAIN, D1 SUB)", de = "VFO-Wahl (D0 MAIN, D1 SUB)", es = "Selección del VFO (D0 MAIN, D1 SUB)" }
-"0F" = { name = "SPLIT / DUPLEX", rx = "common", fr = "Split / duplex", en = "Split / duplex", de = "Split / Duplex", es = "Split / dúplex" }
-"11" = { name = "ATTENUATOR", rx = "common", fr = "Atténuateur", en = "Attenuator", de = "Abschwächer", es = "Atenuador" }
-"14" = { name = "LEVEL", rx = "common", fr = "Niveau", en = "Level", de = "Pegel", es = "Nivel" }
-"14 01" = { name = "AF LEVEL", rx = "common", fr = "Volume AF", en = "AF level", de = "NF-Lautstärke", es = "Volumen de audio" }
-"14 02" = { name = "RF LEVEL", rx = "common", fr = "Gain HF", en = "RF level", de = "HF-Verstärkung", es = "Ganancia de RF" }
-"14 03" = { name = "SQL LEVEL", rx = "common", fr = "Squelch", en = "Squelch level", de = "Squelch", es = "Silenciador" }
-"14 0A" = { name = "RF POWER", rx = "common", fr = "Puissance d'émission", en = "RF power", de = "Sendeleistung", es = "Potencia de emisión" }
-"15" = { name = "METER", rx = "common", fr = "Mesure", en = "Meter", de = "Messwert", es = "Medida" }
-"15 02" = { name = "S METER", rx = "common", fr = "S-mètre", en = "S-meter", de = "S-Meter", es = "S-metro" }
-"16" = { name = "FUNCTION", rx = "common", fr = "Fonction", en = "Function", de = "Funktion", es = "Función" }
-"16 02" = { name = "PREAMP", rx = "common", fr = "Préamplificateur", en = "Preamplifier", de = "Vorverstärker", es = "Preamplificador" }
-"16 22" = { name = "NB", rx = "common", fr = "Noise blanker", en = "Noise blanker", de = "Störaustaster", es = "Supresor de ruido" }
-"16 40" = { name = "NR", rx = "common", fr = "Réduction de bruit", en = "Noise reduction", de = "Rauschminderung", es = "Reducción de ruido" }
+"00" = { name = "TRANSFER FREQUENCY", rx = "common", value = "freq", fr = "Annonce de fréquence (non demandée)", en = "Frequency announcement", de = "Frequenzmeldung (unaufgefordert)", es = "Aviso de frecuencia (no solicitado)" }
+"01" = { name = "TRANSFER MODE", rx = "common", value = "mode", fr = "Annonce de mode (non demandée)", en = "Mode announcement", de = "Betriebsartmeldung (unaufgefordert)", es = "Aviso de modo (no solicitado)" }
+"02" = { name = "READ BAND EDGE", rx = "common", fr = "Lecture des limites de bande", en = "Read band edges", de = "Bandgrenzen lesen", es = "Lectura de los límites de banda" }
+"03" = { name = "READ FREQUENCY", rx = "common", value = "freq", fr = "Lecture de la fréquence", en = "Read frequency", de = "Frequenz lesen", es = "Lectura de la frecuencia" }
+"04" = { name = "READ MODE", rx = "common", value = "mode", fr = "Lecture du mode", en = "Read mode", de = "Betriebsart lesen", es = "Lectura del modo" }
+"05" = { name = "SET FREQUENCY", rx = "common", value = "freq", fr = "Changement de fréquence", en = "Set frequency", de = "Frequenz setzen", es = "Cambio de frecuencia" }
+"06" = { name = "SET MODE", rx = "common", value = "mode", fr = "Changement de mode", en = "Set mode", de = "Betriebsart setzen", es = "Cambio de modo" }
+"07" = { name = "SELECT VFO", rx = "common", value = "vfo", vfo_switch = true, fr = "Choix du VFO (00 A, 01 B, D0 MAIN, D1 SUB)", en = "Select VFO (00 A, 01 B, D0 MAIN, D1 SUB)", de = "VFO-Wahl (00 A, 01 B, D0 MAIN, D1 SUB)", es = "Selección del VFO (00 A, 01 B, D0 MAIN, D1 SUB)" }
+"08" = { name = "SELECT MEMORY", rx = "common", fr = "Mode mémoire / choix d'une mémoire", en = "Memory mode / select memory", de = "Speicherbetrieb / Speicherwahl", es = "Modo memoria / elección de memoria" }
+"09" = { name = "MEMORY WRITE", rx = "common", fr = "Écriture d'une mémoire", en = "Memory write", de = "Speicher schreiben", es = "Escritura de una memoria" }
+"0A" = { name = "MEMORY TO VFO", rx = "common", fr = "Mémoire vers VFO", en = "Memory to VFO", de = "Speicher in VFO", es = "Memoria a VFO" }
+"0B" = { name = "MEMORY CLEAR", rx = "common", fr = "Effacement d'une mémoire", en = "Memory clear", de = "Speicher löschen", es = "Borrado de una memoria" }
+"0E" = { name = "SCAN", rx = "common", fr = "Balayage", en = "Scan", de = "Suchlauf", es = "Exploración" }
+"0F" = { name = "SPLIT / DUPLEX", rx = "common", value = "byte", fr = "Split / duplex", en = "Split / duplex", de = "Split / Duplex", es = "Split / dúplex" }
+"10" = { name = "TUNING STEP", rx = "common", value = "byte", fr = "Pas d'accord", en = "Tuning step", de = "Abstimmschritt", es = "Paso de sintonía" }
+"11" = { name = "ATTENUATOR", rx = "common", value = "byte", fr = "Atténuateur", en = "Attenuator", de = "Abschwächer", es = "Atenuador" }
+"12" = { name = "ANTENNA", rx = "common", value = "byte", fr = "Antenne", en = "Antenna", de = "Antenne", es = "Antena" }
+"13" = { name = "SPEECH", rx = "common", fr = "Annonce vocale", en = "Speech", de = "Sprachansage", es = "Anuncio de voz" }
+"14" = { name = "LEVEL", rx = "common", value = "level", fr = "Niveau", en = "Level", de = "Pegel", es = "Nivel" }
+"14 01" = { name = "AF LEVEL", rx = "common", value = "level", fr = "Volume AF", en = "AF level", de = "NF-Lautstärke", es = "Volumen de audio" }
+"14 02" = { name = "RF LEVEL", rx = "common", value = "level", fr = "Gain HF", en = "RF level", de = "HF-Verstärkung", es = "Ganancia de RF" }
+"14 03" = { name = "SQL LEVEL", rx = "common", value = "level", fr = "Squelch", en = "Squelch level", de = "Squelch", es = "Silenciador" }
+"14 06" = { name = "NR LEVEL", rx = "common", value = "level", fr = "Niveau de la réduction de bruit", en = "NR level", de = "Pegel der Rauschminderung", es = "Nivel de la reducción de ruido" }
+"14 07" = { name = "TWIN PBT INSIDE", rx = "common", value = "level", fr = "PBT intérieur", en = "Twin PBT inside", de = "PBT innen", es = "PBT interior" }
+"14 08" = { name = "TWIN PBT OUTSIDE", rx = "common", value = "level", fr = "PBT extérieur", en = "Twin PBT outside", de = "PBT außen", es = "PBT exterior" }
+"14 09" = { name = "CW PITCH", rx = "common", value = "level", fr = "Tonalité CW", en = "CW pitch", de = "CW-Tonhöhe", es = "Tono de CW" }
+"14 0A" = { name = "RF POWER", rx = "common", value = "level", fr = "Puissance d'émission", en = "RF power", de = "Sendeleistung", es = "Potencia de emisión" }
+"14 0B" = { name = "MIC GAIN", rx = "common", value = "level", fr = "Gain du micro", en = "Mic gain", de = "Mikrofonverstärkung", es = "Ganancia del micrófono" }
+"14 0C" = { name = "KEY SPEED", rx = "common", value = "level", fr = "Vitesse du manipulateur", en = "Key speed", de = "Tastgeschwindigkeit", es = "Velocidad del manipulador" }
+"14 0D" = { name = "NOTCH POSITION", rx = "common", value = "level", fr = "Position du notch", en = "Notch position", de = "Notch-Position", es = "Posición del notch" }
+"14 0E" = { name = "COMP LEVEL", rx = "common", value = "level", fr = "Niveau du compresseur", en = "Compressor level", de = "Kompressorpegel", es = "Nivel del compresor" }
+"14 0F" = { name = "BREAK-IN DELAY", rx = "common", value = "level", fr = "Délai du break-in", en = "Break-in delay", de = "Break-in-Verzögerung", es = "Retardo del break-in" }
+"14 12" = { name = "NB LEVEL", rx = "common", value = "level", fr = "Niveau du noise blanker", en = "NB level", de = "Pegel des Störaustasters", es = "Nivel del supresor de ruido" }
+"14 15" = { name = "MONITOR GAIN", rx = "common", value = "level", fr = "Volume du moniteur", en = "Monitor gain", de = "Monitorlautstärke", es = "Volumen del monitor" }
+"14 16" = { name = "VOX GAIN", rx = "common", value = "level", fr = "Gain du VOX", en = "VOX gain", de = "VOX-Verstärkung", es = "Ganancia del VOX" }
+"14 17" = { name = "ANTI-VOX GAIN", rx = "common", value = "level", fr = "Anti-VOX", en = "Anti-VOX gain", de = "Anti-VOX", es = "Anti-VOX" }
+"15" = { name = "METER", rx = "common", value = "meter", fr = "Mesure", en = "Meter", de = "Messwert", es = "Medida" }
+"15 01" = { name = "SQUELCH STATUS", rx = "common", value = "onoff", fr = "Squelch ouvert", en = "Squelch status", de = "Squelch offen", es = "Silenciador abierto" }
+"15 02" = { name = "S METER", rx = "common", value = "meter", fr = "S-mètre", en = "S-meter", de = "S-Meter", es = "S-metro" }
+"15 05" = { name = "VARIOUS SQUELCH", rx = "common", value = "onoff", fr = "Squelch (tonalité, S-mètre)", en = "Various squelch status", de = "Squelch (Ton, S-Meter)", es = "Silenciador (tono, S-metro)" }
+"15 11" = { name = "PO METER", rx = "common", value = "meter", fr = "Puissance émise mesurée", en = "Po meter", de = "Ausgangsleistung gemessen", es = "Potencia emitida medida" }
+"15 12" = { name = "SWR METER", rx = "common", value = "meter", fr = "TOS mesuré", en = "SWR meter", de = "SWR gemessen", es = "ROE medida" }
+"15 13" = { name = "ALC METER", rx = "common", value = "meter", fr = "ALC", en = "ALC meter", de = "ALC", es = "ALC" }
+"15 14" = { name = "COMP METER", rx = "common", value = "meter", fr = "Compression mesurée", en = "COMP meter", de = "Kompression gemessen", es = "Compresión medida" }
+"15 15" = { name = "VD METER", rx = "common", value = "meter", fr = "Tension d'alimentation", en = "Vd meter", de = "Versorgungsspannung", es = "Tensión de alimentación" }
+"15 16" = { name = "ID METER", rx = "common", value = "meter", fr = "Courant de l'étage final", en = "Id meter", de = "Strom der Endstufe", es = "Corriente de la etapa final" }
+"16" = { name = "FUNCTION", rx = "common", value = "byte", fr = "Fonction", en = "Function", de = "Funktion", es = "Función" }
+"16 02" = { name = "PREAMP", rx = "common", value = "byte", fr = "Préamplificateur (0, 1, 2)", en = "Preamplifier (0, 1, 2)", de = "Vorverstärker (0, 1, 2)", es = "Preamplificador (0, 1, 2)" }
+"16 12" = { name = "AGC", rx = "common", value = "byte", fr = "AGC (1 rapide, 2 moyen, 3 lent)", en = "AGC (1 fast, 2 mid, 3 slow)", de = "AGC (1 schnell, 2 mittel, 3 langsam)", es = "AGC (1 rápido, 2 medio, 3 lento)" }
+"16 22" = { name = "NB", rx = "common", value = "onoff", fr = "Noise blanker", en = "Noise blanker", de = "Störaustaster", es = "Supresor de ruido" }
+"16 40" = { name = "NR", rx = "common", value = "onoff", fr = "Réduction de bruit", en = "Noise reduction", de = "Rauschminderung", es = "Reducción de ruido" }
+"16 41" = { name = "AUTO NOTCH", rx = "common", value = "onoff", fr = "Notch automatique", en = "Auto notch", de = "Automatisches Notch", es = "Notch automático" }
+"16 42" = { name = "REPEATER TONE", rx = "common", value = "onoff", fr = "Tonalité de relais", en = "Repeater tone", de = "Relaisubton", es = "Tono de repetidor" }
+"16 43" = { name = "TONE SQUELCH", rx = "common", value = "onoff", fr = "Squelch à tonalité", en = "Tone squelch", de = "Tonsquelch", es = "Silenciador por tono" }
+"16 44" = { name = "SPEECH COMPRESSOR", rx = "common", value = "onoff", fr = "Compresseur", en = "Speech compressor", de = "Sprachkompressor", es = "Compresor" }
+"16 45" = { name = "MONITOR", rx = "common", value = "onoff", fr = "Moniteur", en = "Monitor", de = "Monitor", es = "Monitor" }
+"16 46" = { name = "VOX", rx = "common", value = "onoff", fr = "VOX", en = "VOX", de = "VOX", es = "VOX" }
+"16 47" = { name = "BREAK-IN", rx = "common", value = "byte", fr = "Break-in (0, 1 semi, 2 total)", en = "Break-in (0, 1 semi, 2 full)", de = "Break-in (0, 1 halb, 2 voll)", es = "Break-in (0, 1 semi, 2 total)" }
+"16 48" = { name = "MANUAL NOTCH", rx = "common", value = "onoff", fr = "Notch manuel", en = "Manual notch", de = "Manuelles Notch", es = "Notch manual" }
+"16 4F" = { name = "TWIN PEAK FILTER", rx = "common", value = "onoff", fr = "Filtre twin peak", en = "Twin peak filter", de = "Twin-Peak-Filter", es = "Filtro twin peak" }
+"16 50" = { name = "DIAL LOCK", rx = "common", value = "onoff", fr = "Verrouillage de la molette", en = "Dial lock", de = "Abstimmknopf gesperrt", es = "Bloqueo del dial" }
+"17" = { name = "SEND CW MESSAGE", rx = "common", fr = "Envoi d'un message CW", en = "Send CW message", de = "CW-Text senden", es = "Envío de un mensaje CW" }
+"18 00" = { name = "POWER OFF", rx = "common", fr = "Extinction du poste", en = "Power off", de = "Gerät ausschalten", es = "Apagado del equipo" }
+"18 01" = { name = "POWER ON", rx = "common", fr = "Allumage du poste", en = "Power on", de = "Gerät einschalten", es = "Encendido del equipo" }
 "19 00" = { name = "READ TRANSCEIVER ID", rx = "common", fr = "Lecture de l'adresse du poste", en = "Read transceiver ID", de = "Adresse des Geräts lesen", es = "Lectura de la dirección del equipo" }
+"1A 00" = { name = "MEMORY CONTENTS", rx = "common", fr = "Contenu d'une mémoire", en = "Memory contents", de = "Speicherinhalt", es = "Contenido de una memoria" }
+"1A 01" = { name = "BAND STACKING REGISTER", rx = "common", fr = "Registre de bande", en = "Band stacking register", de = "Bandstapelregister", es = "Registro de banda" }
+"1A 02" = { name = "MEMORY KEYER", rx = "common", fr = "Mémoires du manipulateur", en = "Memory keyer", de = "Speicher-Keyer", es = "Memorias del manipulador" }
+"1A 03" = { name = "IF FILTER WIDTH", rx = "common", value = "byte", fr = "Largeur du filtre FI", en = "IF filter width", de = "ZF-Filterbreite", es = "Anchura del filtro de FI" }
+"1A 04" = { name = "AGC TIME CONSTANT", rx = "common", value = "byte", fr = "Constante de temps de l'AGC", en = "AGC time constant", de = "AGC-Zeitkonstante", es = "Constante de tiempo del AGC" }
 "1A 05" = { name = "MENU SETTING", rx = "common", fr = "Réglage de menu", en = "Menu setting", de = "Menüeinstellung", es = "Ajuste de menú" }
-"1C 00" = { name = "TX / RX", rx = "common", fr = "Émission / réception", en = "TX / RX", de = "Senden / Empfang", es = "Emisión / recepción" }
-"1C 01" = { name = "ANTENNA TUNER", rx = "common", fr = "Coupleur d'antenne", en = "Antenna tuner", de = "Antennenkoppler", es = "Acoplador de antena" }
-"25" = { name = "SELECTED / UNSELECTED VFO FREQUENCY", rx = "select", fr = "Fréquence d'un récepteur", en = "Receiver frequency", de = "Frequenz eines Empfängers", es = "Frecuencia de un receptor" }
-"26" = { name = "SELECTED / UNSELECTED VFO MODE", rx = "select", fr = "Mode d'un récepteur", en = "Receiver mode", de = "Betriebsart eines Empfängers", es = "Modo de un receptor" }
+"1A 06" = { name = "DATA MODE", rx = "common", fr = "Mode données (DATA)", en = "Data mode", de = "Datenbetrieb (DATA)", es = "Modo de datos (DATA)" }
+"1B 00" = { name = "REPEATER TONE FREQUENCY", rx = "common", fr = "Fréquence de la tonalité de relais", en = "Repeater tone frequency", de = "Frequenz des Relaisubtons", es = "Frecuencia del tono de repetidor" }
+"1B 01" = { name = "TSQL TONE FREQUENCY", rx = "common", fr = "Fréquence du squelch à tonalité", en = "TSQL tone frequency", de = "Frequenz des Tonsquelchs", es = "Frecuencia del silenciador por tono" }
+"1C 00" = { name = "TX / RX", rx = "common", value = "ptt", fr = "Émission / réception", en = "TX / RX", de = "Senden / Empfang", es = "Emisión / recepción" }
+"1C 01" = { name = "ANTENNA TUNER", rx = "common", value = "byte", fr = "Coupleur d'antenne (0, 1, 2 accord)", en = "Antenna tuner (0, 1, 2 tune)", de = "Antennenkoppler (0, 1, 2 abstimmen)", es = "Acoplador de antena (0, 1, 2 sintonía)" }
+"1C 03" = { name = "TX FREQUENCY MONITOR", rx = "common", value = "onoff", fr = "Écoute de la fréquence d'émission", en = "TX frequency monitor", de = "Sendefrequenz abhören", es = "Escucha de la frecuencia de emisión" }
+"1E" = { name = "TX BAND EDGE", rx = "common", fr = "Limites d'émission", en = "TX band edges", de = "Sendebandgrenzen", es = "Límites de emisión" }
+"21 00" = { name = "RIT FREQUENCY", rx = "common", value = "offset", fr = "Décalage RIT / ΔTX", en = "RIT / ΔTX offset", de = "RIT- / ΔTX-Ablage", es = "Desplazamiento RIT / ΔTX" }
+"21 01" = { name = "RIT", rx = "common", value = "onoff", fr = "RIT", en = "RIT", de = "RIT", es = "RIT" }
+"21 02" = { name = "ΔTX", rx = "common", value = "onoff", fr = "ΔTX (XIT)", en = "ΔTX (XIT)", de = "ΔTX (XIT)", es = "ΔTX (XIT)" }
+"25" = { name = "SELECTED / UNSELECTED VFO FREQUENCY", rx = "select", value = "freq", fr = "Fréquence d'un récepteur", en = "Receiver frequency", de = "Frequenz eines Empfängers", es = "Frecuencia de un receptor" }
+"26" = { name = "SELECTED / UNSELECTED VFO MODE", rx = "select", value = "mode", fr = "Mode d'un récepteur", en = "Receiver mode", de = "Betriebsart eines Empfängers", es = "Modo de un receptor" }
 "27" = { name = "SCOPE", rx = "common", fr = "Spectre", en = "Scope", de = "Spektrum", es = "Espectro" }
+"28" = { name = "TX VOICE MEMORY", rx = "common", fr = "Mémoire vocale d'émission", en = "TX voice memory", de = "Sprachspeicher (Senden)", es = "Memoria de voz de emisión" }
 "FB" = { name = "OK", rx = "common", fr = "Accepté par le poste", en = "OK", de = "Vom Gerät angenommen", es = "Aceptado por el equipo" }
 "FA" = { name = "NG", rx = "common", fr = "Refusé par le poste", en = "NG", de = "Vom Gerät abgelehnt", es = "Rechazado por el equipo" }

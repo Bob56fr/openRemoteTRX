@@ -79,6 +79,48 @@ test("chaque état, origine et code a son texte", () => {
   for (const s of ct.STATES) assert.ok(FR["cattrace.state_" + s], s);
   for (const c of ct.CODES) assert.ok(FR["cattrace.anom_" + c], c);
   for (const s of ct.SHOWS) assert.ok(FR["cattrace.view_" + s], s);
+  for (const o of ct.ORIGINS) assert.ok(FR["cattrace.origin_" + o], o);
+  for (const s of ["off", "waiting", "active", "no_bytes", "ending"]) assert.ok(FR["cattrace.diag_" + s], s);
+});
+
+/* Couche B (lot T4) : bloc du journal de rigctld, trames décodées par la station. */
+const B = (seq, extra) => Object.assign({ seq, t: 1765000000 + seq, ms: 0.4, layer: "B", origin: "relecture",
+  cmd: "FE FE 88 E0 07 00 FD", name: "get_level", op: "read", rx: "main", state: "ok", anomalies: [], changed: true,
+  reply: [], a_seq: 4, swap: true, frames: [
+    { dir: "tx", ms: 0, hex: "fe fe 88 e0 07 00 fd", dec: [{ cmd: "07", name: "SELECT VFO", value: "VFO A", vfo_switch: true, known: true, role: "Choix du VFO", rx: "common" }] },
+    { dir: "rx", ms: 0.1, hex: "fe fe 88 e0 07 00 fd", echo: true, dec: [] },
+    { dir: "rx", ms: 0.2, hex: "fe fe e0 88 fb fd", dec: [{ cmd: "FB", name: "OK", known: true, role: "Accepté", rx: "common" }] },
+    { dir: "tx", ms: 0.3, hex: "fe fe 88 e0 15 02 fd", dec: [{ cmd: "15", sub: "02", name: "S METER", known: true, role: "S-mètre", rx: "common" }] },
+    { dir: "rx", ms: 0.4, hex: "fe fe e0 88 15 02 01 20 fd", dec: [{ cmd: "15", sub: "02", name: "S METER", value: "120", known: true, role: "S-mètre", rx: "common" }] },
+  ] }, extra || {});
+
+test("couche B : vues, regroupement par fonction, réponse et octets", () => {
+  const list = [E(1, "f"), B(2), B(3, { changed: false }), B(4, { name: "get_freq", changed: false })];
+  assert.deepEqual(ct.view(list, "layer_b", false).map((e) => e.seq), [2, 3, 4]);
+  assert.deepEqual(ct.view(list, "layer_a", false).map((e) => e.seq), [1]);
+  assert.deepEqual(ct.view(list, "all", true).map((e) => e.seq), [1, 2, 4]);      // même fonction et même trame : regroupés
+  assert.equal(ct.replySummary(B(5)), "OK · 120");                                 // sans l'écho du bus CI-V
+  assert.equal(ct.replySummary(B(6, { frames: [], cache: true, swap: false })), FR["cattrace.b_cache"]);
+  assert.equal(ct.replySummary(B(9, { frames: [], rprt: -11 })), "RPRT -11");
+  const groups = ct.detail(B(7));
+  const bytes = groups.find((g) => g.title === FR["cattrace.d_bytes_title"]);
+  assert.ok(bytes.rows[0][0].startsWith("→") && bytes.rows[0][1] === "FE FE 88 E0 07 00 FD");
+  assert.ok(bytes.rows[1][1].includes("VFO A") && bytes.rows[1][1].endsWith("⇄"));
+  assert.ok(bytes.rows[2][1].includes(FR["cattrace.b_echo"]));
+  const cmd = groups.find((g) => g.title === FR["cattrace.d_command_title"]);
+  assert.ok(cmd.rows.some(([k, v]) => k === FR["cattrace.d_a_seq"] && v === "n° 4"));
+  assert.ok(cmd.rows.some(([k, v, c]) => k === FR["cattrace.d_swap"] && c === "warn"));
+  const none = ct.detail(B(8, { frames: [], cache: true })).find((g) => g.title === FR["cattrace.d_bytes_title"]);
+  assert.equal(none.rows[0][1], FR["cattrace.b_none"]);
+});
+
+test("état du mode diagnostic", () => {
+  assert.equal(ct.diagState(null), "off");
+  assert.equal(ct.diagState({ requested: false, applied: false }), "off");
+  assert.equal(ct.diagState({ requested: true, active: false }), "waiting");
+  assert.equal(ct.diagState({ requested: true, active: true }), "active");
+  assert.equal(ct.diagState({ requested: true, active: true, no_bytes: true }), "no_bytes");
+  assert.equal(ct.diagState({ requested: false, applied: true }), "ending");
 });
 
 (async () => {

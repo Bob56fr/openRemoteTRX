@@ -107,7 +107,8 @@ def _cat_receiver(kind: str, params: str) -> str:
 
 
 def decode_cat_ascii(text: str) -> list[dict]:
-    """Trames CAT ASCII (Yaesu récents) d'un texte « FT; » ou « FA014250000;BY10; » -> [{code, params, name, rx, known, fr, en}]."""
+    """Trames CAT ASCII (Yaesu récents) d'un texte « FT; » ou « FA014250000;BY10; » -> [{code, params, name, rx, known, fr, en}].
+    `vfo_switch` : la trame change le récepteur actif (« VS1; », table : vfo_switch = true, avec un paramètre)."""
     codes = table("yaesu_newcat")["codes"]
     frames = []
     for match in _CAT_FRAME.finditer(text or ""):
@@ -116,6 +117,8 @@ def decode_cat_ascii(text: str) -> list[dict]:
         frame = {"code": code, "params": params, "known": spec is not None, "name": code, "rx": "?"}
         if spec is not None:
             frame.update(name=spec["name"], rx=_cat_receiver(spec["rx"], params), **{lang: spec[lang] for lang in LANGS})
+            if spec.get("vfo_switch") and params:
+                frame["vfo_switch"] = True
         frames.append(frame)
     if text and text.strip() == "?;":
         frames.append({"code": "?", "params": "", "known": True, "name": "?", "rx": "common",
@@ -126,7 +129,42 @@ def decode_cat_ascii(text: str) -> list[dict]:
 
 def decode_civ(text: str) -> list[dict]:
     """Trames CI-V d'un texte « \\0xFE\\0xFE\\0x94\\0xE0\\0x03\\0xFD » -> [{to, frm, cmd, data, name, rx, known, fr, en}]."""
-    data = [int(h, 16) for h in _HEX.findall(text or "")]
+    return decode_civ_bytes([int(h, 16) for h in _HEX.findall(text or "")])
+
+
+def _bcd(byte: int) -> int:
+    return (byte >> 4) * 10 + (byte & 0x0F)
+
+
+def civ_value(kind: str, data: list[int]) -> str | None:
+    """Valeur lisible des données d'une trame CI-V (`value` de la table) ; None si la forme ne correspond pas."""
+    if not data:
+        return None
+    if kind == "freq" and len(data) >= 4 and all((b >> 4) < 10 and (b & 0x0F) < 10 for b in data[:6]):
+        hz = sum(_bcd(b) * 100 ** i for i, b in enumerate(data[:6]))
+        return f"{hz} Hz"
+    if kind == "mode":
+        name = table("icom_civ")["modes"].get(f"{data[0]:02X}", f"{data[0]:02X}")
+        return name + (f" FIL{data[1]}" if len(data) > 1 and 1 <= data[1] <= 3 else "")
+    if kind in ("level", "meter") and len(data) == 2:
+        return str(_bcd(data[0]) * 100 + _bcd(data[1]))
+    if kind == "onoff" and len(data) == 1:
+        return {0: "OFF", 1: "ON"}.get(data[0], str(data[0]))
+    if kind == "ptt" and len(data) == 1:
+        return {0: "RX", 1: "TX"}.get(data[0], str(data[0]))
+    if kind == "byte" and len(data) == 1:
+        return str(_bcd(data[0]))
+    if kind == "vfo" and len(data) == 1:
+        return table("icom_civ")["vfos"].get(f"{data[0]:02X}", f"{data[0]:02X}")
+    if kind == "offset" and len(data) == 3:
+        hz = _bcd(data[0]) + _bcd(data[1]) * 100
+        return f"{'-' if data[2] else '+'}{hz} Hz"
+    return None
+
+
+def decode_civ_bytes(data: list[int]) -> list[dict]:
+    """Trames CI-V d'une suite d'octets -> [{to, frm, cmd, sub, data, name, rx, known, value?, vfo_switch?, fr, en}].
+    `value` : données lues d'après la table (fréquence, mode, niveau…), absente sans données ou de forme inattendue."""
     codes = table("icom_civ")["codes"]
     frames = []
     i = 0
@@ -153,8 +191,32 @@ def decode_civ(text: str) -> list[dict]:
                  "known": spec is not None, "name": f"{cmd:02X}", "rx": "?"}
         if spec is not None:
             rx = spec["rx"]
+            payload = rest[used:]
             if rx == "select":
                 rx = {0: "selected", 1: "unselected"}.get(rest[0] if rest else -1, "?")
+                payload = rest[1:]
             frame.update(name=spec["name"], rx=rx, **{lang: spec[lang] for lang in LANGS})
+            value = civ_value(spec.get("value", ""), payload)
+            if value is not None:
+                frame["value"] = value
+            # Changement de VFO ou de récepteur (07 00 / 01 / B0 / D0 / D1), pas une simple lecture (07 D2)
+            if spec.get("vfo_switch") and payload and payload[0] in (0x00, 0x01, 0xB0, 0xD0, 0xD1):
+                frame["vfo_switch"] = True
         frames.append(frame)
     return frames
+
+
+def decode_hex(hex_text: str) -> tuple[str, list[dict]]:
+    """Octets lus dans le journal de rigctld (« fe fe 94 e0 03 fd » ou « 46 41 3b ») -> (protocole, trames) :
+    « icom_civ » (commence par FE FE), « yaesu_newcat » (texte « XX…; »), sinon « bytes » sans trame."""
+    try:
+        data = [int(h, 16) for h in hex_text.split()]
+    except ValueError:
+        return "bytes", []
+    if len(data) >= 2 and data[0] == 0xFE and data[1] == 0xFE:
+        return "icom_civ", decode_civ_bytes(data)
+    if data and all(0x20 <= b < 0x7F for b in data):
+        text = bytes(data).decode("ascii")
+        if text.endswith(";"):
+            return "yaesu_newcat", decode_cat_ascii(text)
+    return "bytes", []
