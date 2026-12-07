@@ -135,6 +135,12 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 return "diffusion" if isinstance(status, dict) and status.get("active") else ""
             if power.available and cfg.power.idle_off:
                 tasks.append(asyncio.create_task(power.run_idle(stop, lambda: len(manager.peers), diffusing)))
+        if manager is not None and cfg.sqlvox.bench:          # banc du SQLvox (lot SV1) : réception seule
+            from ..sqlvox.bench import BenchStore, RxRing
+            ring = RxRing(transmitting=lambda: ctrl.snapshot().state != "RX")
+            pipeline.hub.taps.append(ring.feed)
+            manager.sqlvox_bench = BenchStore(Path(cfg.supervisor.state_dir) / "sqlvox-banc", ring,
+                                              max_clips=cfg.sqlvox.bench_max)
         if manager is not None and cfg.safety.rig_tot_warn:
             from ..rigsettings.tot import RigTotStore
             manager.rig_tot = RigTotStore(Path(cfg.supervisor.state_dir) / "rig_tot.json")   # TOT du poste (lecture)

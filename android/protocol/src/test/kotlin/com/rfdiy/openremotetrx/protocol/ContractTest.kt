@@ -260,6 +260,7 @@ class ContractTest {
             "cw_disarm" -> Command.CwDisarm
             "wol_wake" -> Command.WolWake(e["mac"]!!.jsonPrimitive.content)
             "wol_probe" -> Command.WolProbe
+            "sqlvox_sample" -> Command.SqlvoxSample(e["label"]!!.jsonPrimitive.content)
             "host_shutdown" -> Command.HostShutdown
             "rig_settings_apply" -> Command.RigSettingsApply(e["ids"]!!.jsonArray.map { it.jsonPrimitive.content })
             "scan_start" -> Command.ScanStart(e["source"]!!.jsonPrimitive.content,

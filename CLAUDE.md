@@ -93,7 +93,7 @@ openRemoteTRX/
 
 La passerelle est le composant critique : validée seule avant tout Kotlin. Outils de test : `tools/fake_client.py` (joue le smartphone via aiortc), `tools/audio_loopback.py` (latence aller-retour), tests pytest des scénarios de panne, test du superviseur (`kill -STOP` de la passerelle pendant un TX). Le protocole (messages CAT/PTT, descripteur de capacités, format du bus d'état) est figé et documenté côté Pi avant l'étape Android.
 
-## État actuel (station 0.367.0, application 0.115.0, Autotest 0.11.0, étape 496)
+## État actuel (station 0.368.0, application 0.116.0, Autotest 0.11.0, étape 497)
 
 Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-detaille.md` ; historique de toutes les étapes : `docs/historique.md`. Les LIRE avant de toucher à un sujet. Ici, la carte.
 
@@ -119,7 +119,7 @@ Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (d
 - TRACEUR CAT (« traceur Hamlib ») : cahier `docs/trace-cat-cahier-des-charges.md` (maquette validée) ; T1 à T4 faits (étapes 492-495 : capture, traces figées, rubrique de la page pour les administrateurs, façade reconstituée validée, couche B en mode diagnostic relancé par le superviseur) ; SUIVANT essai réel de la couche B ; T5 sur demande.
 - BLOCS WORDPRESS : retirer tout « & » des scripts des six autres blocs `docs/wordpress/*-iframe.html`, test pour tous, puis recoller (utilisateur).
 - DÉPANNEUR INTERACTIF : `docs/depanneur-cahier-des-charges.md` ; D1 et lien de la console faits ; SUIVANT bloc WordPress à coller, D2 (EN / DE / ES), D3, D4.
-- SCAN DE FRÉQUENCES : `docs/scan-cahier-des-charges.md` ; SC0 à SC3l, zones, stations entendues, sauts, modèles faits ; SUIVANT SC2 (squelch vocal, servira aussi au « SQLvox » hors scan, § 26), puis SC5 (page), SC6.
+- SCAN DE FRÉQUENCES : `docs/scan-cahier-des-charges.md` ; SC0 à SC3l, zones, stations entendues, sauts, modèles faits ; SC2 = SQLvox (§ 26) : SV1 fait (étape 497, banc « Voix » / « Pas voix ») ; SUIVANT extraits à enregistrer (utilisateur), SV2 (banc, charge), SV3 ; puis SC5 (page), SC6.
 - RÉGLAGES DU POSTE POUR LE DISTANT : `docs/bascule-distant-cahier-des-charges.md` ; lots 1 à 6 faits, IC-7300MK2 qualifié ; SUIVANT essais réels de la bascule, puis FTDX10 (`ascii_ex` en écriture) et les autres Icom ; source du spectre à rendre indépendante du second port (Yaesu).
 - MONITORING, AIDANT DE PLUSIEURS STATIONS : lot 1 fait ; SUIVANT lot 2 (tableau des stations suivies).
 - MANIPULATION CW : adoptée ; restent essai en 4G, tablette, guide.

@@ -205,6 +205,7 @@ class PeerManager:
         self.host_shutdown = None               # HostShutdown (gateway/host_shutdown.py, étape 429) : arrêt du PC, administrateurs
         self.rig_settings = None                # RigSettingsManager (gateway/rig_settings.py) : réglages de menu du poste, opérateurs
         self.scan = None                        # ScanRunner (trxstation/scan/runner.py) : scan de fréquences, état vu par tous
+        self.sqlvox_bench = None                # BenchStore (sqlvox/bench.py, étape 497) : banc du SQLvox, opérateurs
         self.wol = None                         # WolList (gateway/wol_list.py, étape 428) : équipements à réveiller, opérateurs
         self.peers: dict[str, _Peer] = {}
         self._tasks: set[asyncio.Task] = set()
@@ -279,6 +280,7 @@ class PeerManager:
                 session.rig_tot = self.rig_tot
                 session.rig_settings = self.rig_settings
                 session.wol = self.wol
+                session.sqlvox_bench = self.sqlvox_bench
                 session.host_shutdown = self.host_shutdown
             session.scan = self.scan               # commandes : opérateurs (liste blanche) ; état : tous
             peer.session = session

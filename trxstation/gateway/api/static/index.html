@@ -179,6 +179,12 @@
       <label id="blk-sql" class="sql listener-off">SQL <input id="squelch" type="range" min="0" max="100" step="1" value="0" disabled><span id="squelch-text">—</span></label>
       <label id="blk-clar" class="sql listener-off" hidden title="Décalage du clarifieur (ΔTX / XIT : décale l'ÉMISSION ; RIT : la réception) ; refusé pendant l'émission" data-t-title="index.blk_clar_title"><span id="clar-name">ΔTX</span> <input id="clar" type="range" min="-9999" max="9999" step="10" value="0"><span id="clar-text">0 Hz</span></label>
     </div>
+    <!-- Banc du SQLvox (lot SV1, étape 497) : opérateurs, seulement si la station l'offre (hello.features « sqlvox_bench ») -->
+    <div id="sqlvox-bench" class="sqlvox-bench" hidden title="Banc du SQLvox : à l&#x27;écoute, touche « Voix » si tu viens d&#x27;entendre une voix, « Pas voix » pour un bruit, une porteuse, du numérique ou du QRM. La station garde les 10 dernières secondes reçues pour régler le détecteur de voix." data-t-title="sqlvox.bench_help">
+      <span class="dim" data-t="sqlvox.bench">Banc SQLvox</span>
+      <button id="sqlvox-voice" class="chip" data-t="sqlvox.voice">Voix</button>
+      <button id="sqlvox-other" class="chip" data-t="sqlvox.other">Pas voix</button>
+    </div>
 
     <div class="statusline"><span id="ptt-state" class="ptt-state rx" data-t="texts.ptt_rx">RÉCEPTION</span><span id="tot" class="note"></span></div>
     <div id="local-banner" class="alert warn localbar" hidden>

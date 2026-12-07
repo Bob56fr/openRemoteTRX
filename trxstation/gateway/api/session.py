@@ -42,6 +42,7 @@ from .protocol import BASE_FEATURES, MAX_MESSAGE_BYTES, PROTOCOL_VERSION, Comman
 from ...errors.emit import emit_event
 
 log = logging.getLogger(__name__)
+SQLVOX_SAMPLE_GAP_S = 2.0                # banc du SQLvox : un extrait toutes les 2 s au plus par client
 
 
 # Commandes qui ne disent pas qu'un opérateur est actif (présence de groupe) : battement, état, consultations.
@@ -169,6 +170,9 @@ class ControlSession:
         self.rig_settings = None
         # Liste Wake-on-LAN (gateway/wol_list.py, étape 428) : posée par webrtc pour un OPÉRATEUR ; None sinon
         self.wol = None
+        # Banc du SQLvox (sqlvox/bench.py, lot SV1, étape 497) : posé par webrtc pour un OPÉRATEUR si [sqlvox] bench
+        self.sqlvox_bench = None
+        self._sqlvox_last = -1e9                 # dernier extrait demandé (horloge monotone) : un seul par SQLVOX_SAMPLE_GAP_S
         # Arrêt du PC de la station (gateway/host_shutdown.py, étape 429) : posé par webrtc pour un OPÉRATEUR ; seuls
         # les administrateurs s'en servent (hello.features « host_shutdown »)
         self.host_shutdown = None
@@ -438,6 +442,7 @@ class ControlSession:
                    "power": self.power is not None and not self.listener and self.power.available,
                    "cw": self.cw is not None and self.cw.enabled,
                    "wol": self.wol is not None and not self.listener,
+                   "sqlvox_bench": self.sqlvox_bench is not None and not self.listener,
                    "rig_settings": self.rig_settings is not None and not self.listener,
                    "scan": self.scan is not None and not self.listener,
                    "scan_spectrum": (self.scan is not None and not self.listener
@@ -521,6 +526,32 @@ class ControlSession:
         else:
             emit_event(codes.ORT_4019, logger=log, compte=self.client_id, action=f"réveil Wake-on-LAN de « {done[0]} »")
             self._result(cmd.id, True, name=done[0], sent=done[1])
+
+    async def _sqlvox_sample(self, cmd: Command) -> None:
+        """Banc du SQLvox (lot SV1, étape 497) : garde les 10 dernières secondes reçues avec l'étiquette de l'opérateur.
+        Réception seule ; refusé pendant une émission (l'anneau est de toute façon vidé dès qu'on émet)."""
+        from ...sqlvox.bench import BenchRefused, rig_meta
+        if self.sqlvox_bench is None or self.listener:
+            self._result(cmd.id, False, reason="sqlvox_bench_off")
+            return
+        if self.ctrl.snapshot().state != "RX":
+            self._result(cmd.id, False, reason="sqlvox_bench_tx")
+            return
+        now = time.monotonic()
+        if now - self._sqlvox_last < SQLVOX_SAMPLE_GAP_S:   # double appui : un seul extrait
+            self._result(cmd.id, False, reason="sqlvox_bench_busy")
+            return
+        self._sqlvox_last = now
+        meta = rig_meta(self.link.state, __version__)
+        try:
+            clip = await asyncio.to_thread(self.sqlvox_bench.save, cmd.params["label"], meta)
+        except BenchRefused as exc:
+            self._result(cmd.id, False, reason=exc.reason)
+        except OSError:
+            self._result(cmd.id, False, reason="sqlvox_bench_storage")
+        else:
+            self._result(cmd.id, True, name=clip.name, seconds=clip.seconds, count=clip.count,
+                         max=self.sqlvox_bench.max_clips)
 
     async def _power_command(self, cmd: Command) -> None:
         """Allumage / extinction du poste (OPÉRATEURS : la liste blanche des visiteurs ne les contient pas)."""
@@ -1323,6 +1354,8 @@ class ControlSession:
                     result = await self.rig_settings.apply(cmd.params["ids"], self.client_id)   # Refused : refus habituel
                     emit_event(codes.ORT_4019, logger=log, compte=self.client_id, action="réglages du poste pour le distant")
                     self._result(cmd.id, True, **result)
+            elif cmd.name == "sqlvox_sample":            # opérateur seulement (liste blanche) ; réception seule
+                await self._sqlvox_sample(cmd)
             elif cmd.name == "wol_probe":
                 if self.wol is None or self.listener:
                     self._result(cmd.id, False, reason="wol_unavailable")

@@ -142,6 +142,13 @@ ou = "Menü 8.1."
 relu = "redemarrage"
 depuis = "0.364.0"
 
+[sections.sqlvox]
+titre = "SQLvox, Sprach-Squelch [sqlvox]"
+intro = "<p>SQLvox wird den Ton bei einer MENSCHLICHEN STIMME öffnen statt nach der Signalstärke. Vor der Einstellung braucht es eine Sammlung echter Aufnahmen: Mit <code>bench = true</code> sehen Operatoren unter dem Squelch zwei Schaltflächen „Stimme“ und „Keine Stimme“; ein Druck behält die letzten 10 empfangenen (bereits gehörten) Sekunden mit Frequenz, Betriebsart und S-Meter im Statusordner (Unterordner <code>sqlvox-banc</code>). Nie während einer Sendung; nichts verlässt die Station. Nur Empfang: Das Funkgerät wird nicht berührt.</p>"
+ou = "Menü 8.1."
+relu = "redemarrage"
+depuis = "0.368.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console im Netzwerk [remote_console]"
 intro = "<p>Die openRemoteTRX Console im Browser, von jedem PC, Tablet oder Telefon im lokalen Netzwerk oder im VPN, ohne SSH: <code>https://&lt;station&gt;:8444/</code>. Man meldet sich mit einem <strong>als Administrator markierten Operatorkonto</strong> an (<code>admin = true</code> in <code>[[clients]]</code>); die Sitzung wird nach 30 Minuten ohne Aktion geschlossen. Die Konsole läuft unter einem gewöhnlichen Linux-Konto, niemals root: Das sudo-Passwort wird weiterhin im Terminal abgefragt, einmal pro Sitzung. Niemals aus dem Internet erreichbar (öffentliche Adressen werden abgelehnt).</p>"
@@ -989,6 +996,20 @@ role = "Fehlercodes der Station, die beim Auftreten eine Aufzeichnung festhalten
 niveau = "expert"
 bornes = "Höchstens 10, in der Form ORT-1234."
 depuis = "0.364.0"
+
+# ---------------------------------------------------------------- sqlvox
+
+[reglages."sqlvox.bench"]
+role = "true: Schaltflächen „Stimme“ / „Keine Stimme“ bei den Operatoren (Seite und App), Ausschnitte auf der Station gespeichert. false: nichts."
+niveau = "expert"
+securite = "Nur Empfang: Nichts wird gesendet oder am Funkgerät geändert; der Ringpuffer des Empfangstons wird während einer Sendung geleert."
+depuis = "0.368.0"
+
+[reglages."sqlvox.bench_max"]
+role = "Höchstzahl gespeicherter Ausschnitte (je etwa 1 MB); darüber hinaus wird ein Druck abgelehnt (nichts wird selbsttätig gelöscht)."
+niveau = "expert"
+bornes = "10 bis 2 000."
+depuis = "0.368.0"
 
 # ---------------------------------------------------------------- diffusion
 

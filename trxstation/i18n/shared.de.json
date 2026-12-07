@@ -918,5 +918,10 @@
   "journal.lookup_keyfile": "Datei der Verzeichniskonten abgelehnt (Menü 5.7 der Konsole).",
   "journal.lookup_auth": "{source}: Zugangsdaten abgelehnt (Menü 5.7 der Konsole).",
   "journal.lookup_network": "{source} derzeit nicht erreichbar.",
-  "journal.lookup_format": "{source}: unlesbare Antwort."
+  "journal.lookup_format": "{source}: unlesbare Antwort.",
+  "sqlvox.bench": "SQLvox-Sammlung",
+  "sqlvox.bench_help": "SQLvox-Sammlung: Tippen Sie beim Zuhören auf „Stimme“, wenn Sie gerade eine Stimme gehört haben, auf „Keine Stimme“ bei Rauschen, Träger, Digitalbetrieb oder QRM. Die Station behält die letzten 10 empfangenen Sekunden, um den Stimmerkenner einzustellen.",
+  "sqlvox.kept": "Ausschnitt „{label}“ gespeichert ({count} / {max}).",
+  "sqlvox.other": "Keine Stimme",
+  "sqlvox.voice": "Stimme"
 }

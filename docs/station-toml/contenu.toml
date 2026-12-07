@@ -142,6 +142,13 @@ ou = "Menu 8.1."
 relu = "redemarrage"
 depuis = "0.364.0"
 
+[sections.sqlvox]
+titre = "SQLvox, squelch vocal [sqlvox]"
+intro = "<p>Le SQLvox ouvrira le son sur une VOIX HUMAINE plutôt que sur la force du signal. Avant de le régler, il faut un banc d'enregistrements réels : avec <code>bench = true</code>, les opérateurs voient sous le squelch deux boutons « Voix » et « Pas voix » ; un appui garde les 10 dernières secondes reçues (déjà entendues), avec la fréquence, le mode et le S-mètre, dans le dossier d'état (sous-dossier <code>sqlvox-banc</code>). Jamais pendant une émission ; rien n'est envoyé hors de la station. Réception seule : le poste n'est pas touché.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.368.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console sur le réseau [remote_console]"
 intro = "<p>openRemoteTRX Console dans le navigateur, depuis n'importe quel PC, tablette ou téléphone du réseau local ou du VPN, sans SSH : <code>https://&lt;station&gt;:8444/</code>. On s'y connecte avec un compte <strong>opérateur marqué administrateur</strong> (<code>admin = true</code> dans <code>[[clients]]</code>) ; la session se ferme après 30 minutes sans action. La console tourne sous un compte Linux ordinaire, jamais root : le mot de passe sudo reste demandé dans le terminal, une fois par session. Jamais joignable depuis Internet (adresses publiques refusées).</p>"
@@ -989,6 +996,20 @@ role = "Codes d'erreur de la station qui figent une trace quand ils sont émis (
 niveau = "expert"
 bornes = "10 au plus, de la forme ORT-1234."
 depuis = "0.364.0"
+
+# ---------------------------------------------------------------- sqlvox
+
+[reglages."sqlvox.bench"]
+role = "true : boutons « Voix » / « Pas voix » chez les opérateurs (page et application), extraits gardés sur la station. false : rien."
+niveau = "expert"
+securite = "Réception seule : rien n'est émis ni changé sur le poste ; l'anneau du son reçu est vidé pendant une émission."
+depuis = "0.368.0"
+
+[reglages."sqlvox.bench_max"]
+role = "Nombre d'extraits gardés au plus (environ 1 Mo chacun) ; au-delà, un appui est refusé (rien n'est effacé d'office)."
+niveau = "expert"
+bornes = "10 à 2 000."
+depuis = "0.368.0"
 
 # ---------------------------------------------------------------- diffusion
 

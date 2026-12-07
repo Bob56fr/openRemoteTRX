@@ -314,6 +314,12 @@ sealed class Command(val name: String) {
     /** État de chaque équipement de la liste Wake-on-LAN, sondé par la station (étape 429) : réponse `states`. */
     data object WolProbe : Command("wol_probe")
 
+    /** Banc du SQLvox (lot SV1, étape 497, fonction « sqlvox_bench ») : `label` = voice ou other ; la station garde les
+     *  10 dernières secondes REÇUES. Opérateurs seulement ; réception seule. Réponse : name, seconds, count, max. */
+    data class SqlvoxSample(val label: String) : Command("sqlvox_sample") {
+        override fun JsonObjectBuilder.params() { put("label", label) }
+    }
+
     /** Arrêt du PC de la station (étape 429, ADMINISTRATEURS) : toujours confirmé par l'opérateur. */
     data object HostShutdown : Command("host_shutdown") {
         override fun JsonObjectBuilder.params() { put("confirm", true) }
@@ -390,7 +396,7 @@ sealed class Command(val name: String) {
             "breizh_set", "breizh_reactivate", "breizh_log",
             "net_ping", "net_pong", "net_report", "net_backlog", "net_stats", "net_clear", "net_thresholds", "net_vpn_ignore",
             "net_export", "friends", "freedv_set", "sdr", "monitoring", "diffusion", "power_on", "power_off",
-            "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown", "rig_settings_apply",
+            "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "sqlvox_sample", "host_shutdown", "rig_settings_apply",
             "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
             "scan_template_save", "scan_template_delete", "journal", "cattrace",
         )

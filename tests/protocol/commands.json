@@ -176,6 +176,7 @@
     "scan_return": {"valid": [{"cmd": "scan_return", "id": 194}], "invalid": [{"message": {"cmd": "scan_return", "hz": 1}, "code": "invalid_params"}]},
     "wol_wake": {"valid": [{"cmd": "wol_wake", "id": 170, "mac": "AA:BB:CC:DD:EE:01"}, {"cmd": "wol_wake", "mac": "aa-bb-cc-dd-ee-02"}], "invalid": [{"message": {"cmd": "wol_wake"}, "code": "invalid_params"}, {"message": {"cmd": "wol_wake", "mac": "FF:FF:FF:FF:FF:FF"}, "code": "invalid_params"}, {"message": {"cmd": "wol_wake", "mac": "AA:BB:CC:DD:EE:01", "ip": "192.168.1.10"}, "code": "invalid_params"}]},
     "wol_probe": {"valid": [{"cmd": "wol_probe", "id": 171}], "invalid": []},
+    "sqlvox_sample": {"valid": [{"cmd": "sqlvox_sample", "id": 173, "label": "voice"}, {"cmd": "sqlvox_sample", "label": "other"}], "invalid": [{"message": {"cmd": "sqlvox_sample"}, "code": "invalid_params"}, {"message": {"cmd": "sqlvox_sample", "label": "music"}, "code": "invalid_params"}, {"message": {"cmd": "sqlvox_sample", "label": "voice", "seconds": 30}, "code": "invalid_params"}]},
     "host_shutdown": {"valid": [{"cmd": "host_shutdown", "id": 172, "confirm": true}], "invalid": [{"message": {"cmd": "host_shutdown"}, "code": "invalid_params"}, {"message": {"cmd": "host_shutdown", "confirm": true, "force": true}, "code": "invalid_params"}]}
   },
   "rejected": [

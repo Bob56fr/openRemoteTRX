@@ -102,6 +102,9 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             # envoyée (hello.wol, wol_devices) ; paquet magique envoyé par la station ; n'agit jamais sur le poste
             "wol_wake",
             "wol_probe",                     # état de chaque équipement de la liste (on / off / unknown), sans paramètre
+            # banc du SQLvox (lot SV1, étape 497 ; docs/scan-cahier-des-charges.md § 26) : OPÉRATEURS ; label = voice ou
+            # other ; garde les 10 dernières secondes REÇUES sur la station ; réception seule, refusé pendant l'émission
+            "sqlvox_sample",
             # arrêt du PC de la station (étape 429) : ADMINISTRATEURS ; confirm = true exigé ; refusé pendant toute
             # émission, TRX allumé sans extinction à distance, station en Wi-Fi ou sans Wake-on-LAN armé
             "host_shutdown",
@@ -615,6 +618,10 @@ def parse_command(raw: str | bytes) -> Command:
     elif name in ("scan_stop", "scan_skip", "scan_return"):
         if set(data) - {"cmd", "id"}:
             raise ProtocolError("invalid_params", f"{name} ne prend aucun paramètre")
+    elif name == "sqlvox_sample":
+        if set(data) - {"cmd", "id", "label"} or data.get("label") not in ("voice", "other"):
+            raise ProtocolError("invalid_params", "label : voice ou other")
+        params["label"] = data["label"]
     elif name == "wol_wake":
         mac = parse_wol_mac(data.get("mac"))
         if mac is None or set(data) - {"cmd", "id", "mac"}:

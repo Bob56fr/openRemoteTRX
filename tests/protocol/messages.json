@@ -163,6 +163,8 @@
   "wol_devices": {"type": "wol_devices", "devices": [{"name": "minix", "mac": "AA:BB:CC:DD:EE:01", "ip": "192.168.1.19", "station": true, "ping": true, "wifi": false, "wol_armed": false},
                                                      {"name": "NAS", "mac": "AA:BB:CC:DD:EE:03", "ip": "", "station": false, "ping": null}]},
   "wol_wake_result": {"type": "result", "id": 170, "ok": true, "name": "tour-radio", "sent": 2},
+  "sqlvox_sample_result": {"type": "result", "id": 173, "ok": true, "name": "20261207-201502-123-voice", "seconds": 10.0, "count": 12, "max": 200},
+  "sqlvox_sample_refused": {"type": "result", "id": 173, "ok": false, "reason": "sqlvox_bench_short"},
   "wol_probe_result": {"type": "result", "id": 171, "ok": true, "states": {"AA:BB:CC:DD:EE:01": "on", "AA:BB:CC:DD:EE:02": "unknown", "AA:BB:CC:DD:EE:03": "off"}},
   "host_shutdown_result": {"type": "result", "id": 172, "ok": true, "rig": "switched_off"},
   "host_shutdown_refused": {"type": "result", "id": 172, "ok": false, "reason": "host_wol_unarmed", "ort": "ORT-8035", "detail": "Wake-on-LAN non armé sur la carte réseau de la station : elle ne pourrait pas être rallumée."}

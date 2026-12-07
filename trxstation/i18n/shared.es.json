@@ -918,5 +918,10 @@
   "journal.lookup_keyfile": "Archivo de cuentas de directorio rechazado (menú 5.7 de la consola).",
   "journal.lookup_auth": "{source}: credenciales rechazadas (menú 5.7 de la consola).",
   "journal.lookup_network": "{source} inaccesible por ahora.",
-  "journal.lookup_format": "{source}: respuesta ilegible."
+  "journal.lookup_format": "{source}: respuesta ilegible.",
+  "sqlvox.bench": "Banco SQLvox",
+  "sqlvox.bench_help": "Banco del SQLvox: mientras escuchas, toca «Voz» si acabas de oír una voz, «No es voz» para ruido, una portadora, digital o QRM. La estación guarda los últimos 10 segundos recibidos para ajustar el detector de voz.",
+  "sqlvox.kept": "Fragmento «{label}» guardado ({count} / {max}).",
+  "sqlvox.other": "No es voz",
+  "sqlvox.voice": "Voz"
 }

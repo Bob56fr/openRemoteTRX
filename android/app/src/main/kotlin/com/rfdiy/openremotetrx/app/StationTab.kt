@@ -230,6 +230,20 @@ internal fun RigScope.StationDisplay() {
                                 modifier = Modifier.width(56.dp), textAlign = TextAlign.End)
                         }
                     }
+                    // Banc du SQLvox (lot SV1, étape 497) : opérateurs, si la station l'offre ; jamais pendant une émission
+                    if (rig.sqlvoxBench) {
+                        val benchOff = ptt?.transmitting == true
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(Tr.t("sqlvox.bench"), style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), modifier = Modifier.weight(1f))
+                            OutlinedButton(onClick = { RigHub.sqlvoxSample("voice") }, enabled = !benchOff) { Text(Tr.t("sqlvox.voice")) }
+                            OutlinedButton(onClick = { RigHub.sqlvoxSample("other") }, enabled = !benchOff) { Text(Tr.t("sqlvox.other")) }
+                        }
+                        if (rig.sqlvoxNotice.isNotEmpty()) {
+                            Text(rig.sqlvoxNotice, style = MaterialTheme.typography.labelSmall,
+                                color = if (rig.sqlvoxNoticeBad) WARN else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                        }
+                    }
                     // Clarifieur : ΔTX (XIT) ou RIT en service => curseur du décalage (commun aux deux sur l'IC-7300), pas de 10 Hz
                     val clar = when {
                         radio?.functions?.get("XIT") == true -> "XIT"

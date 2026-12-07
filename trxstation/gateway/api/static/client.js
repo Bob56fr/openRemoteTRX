@@ -2499,6 +2499,22 @@
       return this.send("swr_last");
     }
 
+    // ---- banc du SQLvox (lot SV1, étape 497) : la station garde les 10 dernières secondes REÇUES ; réception seule
+
+    sqlvoxBenchOffered() {
+      return !!(this.connected && this.hello && Array.isArray(this.hello.features) && this.hello.features.includes("sqlvox_bench"));
+    }
+
+    async sqlvoxSample(label) {
+      if (!this.sqlvoxBenchOffered() || (label !== "voice" && label !== "other")) return null;
+      const res = await this.send("sqlvox_sample", { label: label });
+      if (res.ok) {
+        this.ui.log(I18N.t("sqlvox.kept", { label: I18N.t(label === "voice" ? "sqlvox.voice" : "sqlvox.other"),
+                                           count: res.count, max: res.max }), "");
+      } else this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      return res;
+    }
+
     // ---- sonde de qualité réseau (fonction « netprobe ») : mesure et affiche, n'agit jamais sur l'émission
 
     _netStart(hello) {

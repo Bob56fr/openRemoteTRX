@@ -918,5 +918,10 @@
   "journal.lookup_keyfile": "Fichier des comptes d'annuaire refusé (menu 5.7 de la console).",
   "journal.lookup_auth": "{source} : identifiants refusés (menu 5.7 de la console).",
   "journal.lookup_network": "{source} injoignable pour l'instant.",
-  "journal.lookup_format": "{source} : réponse illisible."
+  "journal.lookup_format": "{source} : réponse illisible.",
+  "sqlvox.bench": "Banc SQLvox",
+  "sqlvox.bench_help": "Banc du SQLvox : à l'écoute, touche « Voix » si tu viens d'entendre une voix, « Pas voix » pour un bruit, une porteuse, du numérique ou du QRM. La station garde les 10 dernières secondes reçues pour régler le détecteur de voix.",
+  "sqlvox.kept": "Extrait « {label} » gardé ({count} / {max}).",
+  "sqlvox.other": "Pas voix",
+  "sqlvox.voice": "Voix"
 }

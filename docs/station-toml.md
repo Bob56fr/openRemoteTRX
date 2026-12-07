@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.367.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.368.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -303,6 +303,17 @@ Se modifie : Menu 8.1. (au redémarrage).
 | `triggers` | expert | `["rprt", "timeout", "link", "freq_jump", "ptt_mismatch", "reply_mismatch", "safety_cut"]` | Événements qui figent une trace : `rprt` (ordre refusé), `timeout` (poste muet), `link` (rigctld perdu), `protocol` (réponse illisible), `slow`, `freq_jump` (fréquence ×10ⁿ sans commande), `freq_change` (fréquence changée sur le poste), `ptt_mismatch` (PTT relu différent de l'ordre), `ptt_change` (tout changement d'état du PTT), `reply_mismatch` (réponse CAT à une autre question), `unknown_cmd`, `safety_cut` (coupure de sécurité : TOT, battements perdus…). Valeurs : Liste sans doublon parmi : rprt, timeout, link, protocol, slow, freq_jump, freq_change, ptt_mismatch, ptt_change, reply_mismatch, unknown_cmd, safety_cut. (depuis 0.364.0) |
 | `commands` | expert | `[]` | Commandes rigctld surveillées : un échange qui commence par l'un de ces textes fige une trace (ex. `"L RFPOWER"`, `"w FT;"`). Valeurs : 10 au plus, 32 caractères chacun (lettres, chiffres, espaces, « ; », « . », « - »). (depuis 0.364.0) |
 | `ort_codes` | expert | `[]` | Codes d'erreur de la station qui figent une trace quand ils sont émis (ex. `"ORT-2005"`, liaison rigctld perdue). Valeurs : 10 au plus, de la forme ORT-1234. (depuis 0.364.0) |
+
+## SQLvox, squelch vocal [sqlvox]
+
+Le SQLvox ouvrira le son sur une VOIX HUMAINE plutôt que sur la force du signal. Avant de le régler, il faut un banc d'enregistrements réels : avec `bench = true`, les opérateurs voient sous le squelch deux boutons « Voix » et « Pas voix » ; un appui garde les 10 dernières secondes reçues (déjà entendues), avec la fréquence, le mode et le S-mètre, dans le dossier d'état (sous-dossier `sqlvox-banc`). Jamais pendant une émission ; rien n'est envoyé hors de la station. Réception seule : le poste n'est pas touché.
+
+Se modifie : Menu 8.1. (au redémarrage).
+
+| Clé | Niveau | Par défaut | À quoi il sert |
+|---|---|---|---|
+| `bench` | expert | `false` | true : boutons « Voix » / « Pas voix » chez les opérateurs (page et application), extraits gardés sur la station. false : rien. **Sécurité** : Réception seule : rien n'est émis ni changé sur le poste ; l'anneau du son reçu est vidé pendant une émission. (depuis 0.368.0) |
+| `bench_max` | expert | `200` | Nombre d'extraits gardés au plus (environ 1 Mo chacun) ; au-delà, un appui est refusé (rien n'est effacé d'office). Valeurs : 10 à 2 000. (depuis 0.368.0) |
 
 ## openRemoteTRX Console sur le réseau [remote_console]
 

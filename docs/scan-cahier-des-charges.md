@@ -447,3 +447,11 @@ tout ») :
 4. Le squelch du poste n'est pas touché ; s'il est fermé, rien n'arrive au détecteur : l'afficher clairement.
 5. Seuils réglés sur le banc d'enregistrements réels (§ 7.2) AVANT de livrer ; même détecteur pour le scan et Android
    Auto (livraison 3).
+
+Lots (étape 497) :
+
+| Lot | Contenu |
+|---|---|
+| SV1 | FAIT (étape 497, station 0.368.0, application 0.116.0) : banc étiqueté par l'opérateur. `[sqlvox] bench = true` : boutons « Voix » / « Pas voix » sous le squelch (opérateurs) ; un appui garde les 10 dernières secondes REÇUES (WAV 48 kHz + JSON) dans `state_dir/sqlvox-banc/` ; anneau vidé pendant l'émission ; protocole § 28 |
+| SV2 | Banc : Silero VAD, WebRTC VAD et méthode maison (enveloppe, rythme syllabique 3 à 8 Hz) sur les extraits, sur la tour radio ; taux de voix manquées et de fausses ouvertures ; charge sur minix-bzh (et un Pi 4) ; choix du détecteur |
+| SV3 | Détecteur en processus enfant (lancé quand un client choisit SQLvox), porte par client avec retard de 0,3 s et maintien, appui sur « SQL » = « SQLvox », curseur = sensibilité ; page puis application ; même détecteur pour le scan (SC2) et Android Auto |

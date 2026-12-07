@@ -918,5 +918,10 @@
   "journal.lookup_keyfile": "Directory account file refused (console menu 5.7).",
   "journal.lookup_auth": "{source}: credentials refused (console menu 5.7).",
   "journal.lookup_network": "{source} unreachable for now.",
-  "journal.lookup_format": "{source}: unreadable answer."
+  "journal.lookup_format": "{source}: unreadable answer.",
+  "sqlvox.bench": "SQLvox bench",
+  "sqlvox.bench_help": "SQLvox bench: while listening, tap “Voice” if you just heard a voice, “Not voice” for noise, a carrier, digital or QRM. The station keeps the last 10 seconds received to tune the voice detector.",
+  "sqlvox.kept": "Clip “{label}” kept ({count} / {max}).",
+  "sqlvox.other": "Not voice",
+  "sqlvox.voice": "Voice"
 }

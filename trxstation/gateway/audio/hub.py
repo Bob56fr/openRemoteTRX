@@ -36,6 +36,9 @@ class RxHub:
         # filtrage SELCALL sur elle) ; hors service ou en erreur, le son du poste suit le chemin habituel.
         self.freedv = None
         self._freedv_failed = False
+        # Copies du son du poste (après gain et limiteur, AVANT FreeDV et SELCALL) : anneau du banc SQLvox (étape 497).
+        # Une copie ne modifie jamais le son ; une erreur la retire sans jamais arrêter la réception.
+        self.taps: list = []
 
     @property
     def subscribers(self) -> int:
@@ -59,6 +62,12 @@ class RxHub:
             pcm = apply_gain(pcm, self.gain_db)
             self.meter.update(pcm)
         self.frames += 1
+        for tap in tuple(self.taps):
+            try:
+                tap(pcm)
+            except Exception:
+                self.taps.remove(tap)
+                emit_event(codes.ORT_3007, logger=log, trace=True, erreur="copie du son reçu retirée (banc SQLvox)")
         freedv = self.freedv
         if freedv is not None and freedv.on:
             try:

@@ -282,6 +282,15 @@ class Cattrace:
 
 
 @dataclass
+class Sqlvox:
+    """SQLvox, squelch vocal (docs/scan-cahier-des-charges.md § 26). Lot SV1 : banc d'extraits étiquetés par les
+    opérateurs (« Voix » / « Pas voix » : les 10 dernières secondes reçues, gardées dans state_dir/sqlvox-banc/).
+    Réception seule : rien ne touche au poste ni à l'émission."""
+    bench: bool = False               # true : boutons « Voix » / « Pas voix » chez les opérateurs, extraits gardés
+    bench_max: int = 200              # extraits gardés au plus (10 à 2 000 ; ~1 Mo chacun) ; refus au-delà
+
+
+@dataclass
 class Diffusion:
     """Diffusion en direct du TRX vers des internautes (docs/diffusion-cahier-des-charges.md, docs/protocole-diffusion.md) :
     module « diffusion », sans AUCUN droit sur le poste. Aucun serveur imposé (rien par défaut). Secrets (mot de passe
@@ -694,6 +703,7 @@ class Config:
     diffusion: Diffusion = field(default_factory=Diffusion)
     journal: Journal = field(default_factory=Journal)
     cattrace: Cattrace = field(default_factory=Cattrace)
+    sqlvox: Sqlvox = field(default_factory=Sqlvox)
     remote_console: RemoteConsole = field(default_factory=RemoteConsole)
     dashboard: Dashboard = field(default_factory=Dashboard)
     squelch_cal: SquelchCal = field(default_factory=SquelchCal)
@@ -764,6 +774,7 @@ def validate(cfg: Config) -> list[str]:
     p += _diffusion_problems(cfg.diffusion, cfg.modules, cfg.sdr)
     p += _journal_problems(cfg.journal, cfg.modules)
     p += _cattrace_problems(cfg.cattrace)
+    p += _sqlvox_problems(cfg.sqlvox)
     p += _remote_console_problems(cfg)
     p += _dashboard_problems(cfg)
     p += _squelch_cal_problems(cfg)
@@ -1167,6 +1178,15 @@ def _sdr_problems(sd: Sdr, modules: Modules) -> list[str]:
     return p
 
 
+def _sqlvox_problems(sv: Sqlvox) -> list[str]:
+    p = []
+    if not isinstance(sv.bench, bool):
+        p.append(_t("bool", where="[sqlvox]", name="bench"))
+    if isinstance(sv.bench_max, bool) or not isinstance(sv.bench_max, int) or not 10 <= sv.bench_max <= 2_000:
+        p.append(_t("out_of_range", where="[sqlvox]", name="bench_max"))
+    return p
+
+
 def _cattrace_problems(ct: Cattrace) -> list[str]:
     p = []
     if not isinstance(ct.enabled, bool):
@@ -1446,7 +1466,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
     problems: list[str] = []
     top_known = {"schema_version", "config_revision", "rig", "audio", "tools", "network",
                  "safety", "supervisor", "modules", "update", "spectrum", "cluster", "selcall", "access", "swr", "cw", "power", "breizh",
-                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
+                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "sqlvox", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
                  "clients"}
     for key in sorted(set(d) - top_known):
         problems.append(_t("unknown_root_key", key=key))
@@ -1476,6 +1496,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
             diffusion=_build(Diffusion, d.get("diffusion", {}), "diffusion", problems),
             journal=_build(Journal, d.get("journal", {}), "journal", problems),
             cattrace=_build(Cattrace, d.get("cattrace", {}), "cattrace", problems),
+            sqlvox=_build(Sqlvox, d.get("sqlvox", {}), "sqlvox", problems),
             remote_console=_build(RemoteConsole, _remote_console_compat(d), "remote_console", problems),
             dashboard=_build(Dashboard, d.get("dashboard", {}), "dashboard", problems),
             squelch_cal=_build(SquelchCal, d.get("squelch_cal", {}), "squelch_cal", problems),

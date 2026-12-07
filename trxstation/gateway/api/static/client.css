@@ -112,6 +112,8 @@ button:disabled { opacity: .4; }
 .sql.sql-open input[type=range] { accent-color: var(--succes); }   /* curseur vert aussi (étape 496) */
 .sql.sql-est { color: color-mix(in srgb, var(--succes) 55%, var(--texte-secondaire)); }   /* ouverture ESTIMÉE (poste sans état du squelch) */
 .sql.sql-est input[type=range] { accent-color: color-mix(in srgb, var(--succes) 55%, var(--texte-secondaire)); }
+.sqlvox-bench { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; font-size: .8rem; }   /* banc du SQLvox (étape 497) */
+.sqlvox-bench[hidden] { display: none; }
 .sql input[type=range] { flex: 1; max-width: 11rem; } #squelch-text { min-width: 3rem; text-align: right; color: var(--texte-secondaire); font-weight: 400; }
 .statusline { display: flex; align-items: center; gap: .6rem; justify-content: space-between; }
 .ptt-state { padding: .1rem .6rem; border-radius: .3rem; font-weight: 700; font-size: .78rem; letter-spacing: .05em; }

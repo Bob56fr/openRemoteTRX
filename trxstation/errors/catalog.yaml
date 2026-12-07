@@ -13037,6 +13037,61 @@ ORT-6573:
     preconisation: Vuelve a abrir la ventana de despertar (la lista se envía de nuevo en cada cambio); comprueba la red
       de la estación y la lista del menú 8.6.
 
+ORT-6574:
+  gravite: info
+  titre: Extrait du banc SQLvox refusé
+  message: 'Extrait du banc SQLvox refusé : {detail}.'
+  causes:
+  - Banc hors service sur cette station ([sqlvox] bench = false)
+  - Émission en cours, ou moins de 3 secondes reçues depuis la dernière émission
+  - Deux appuis à moins de 2 secondes d'écart
+  - Banc plein ([sqlvox] bench_max), disque presque plein ou erreur d'écriture
+  preconisation: Attendre quelques secondes de réception et réessayer ; pour un banc plein, copier puis vider le dossier
+    sqlvox-banc du dossier d'état, ou monter [sqlvox] bench_max (menu 8.1).
+  action_auto: refus
+  codes_machine:
+  - sqlvox_bench_off
+  - sqlvox_bench_tx
+  - sqlvox_bench_busy
+  - sqlvox_bench_short
+  - sqlvox_bench_full
+  - sqlvox_bench_disk
+  - sqlvox_bench_storage
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6574/
+  depuis_version: 0.368.0
+  en:
+    titre: SQLvox bench clip refused
+    message: 'SQLvox bench clip refused: {detail}.'
+    causes:
+    - Bench disabled on this station ([sqlvox] bench = false)
+    - Transmission in progress, or less than 3 seconds received since the last transmission
+    - Two presses less than 2 seconds apart
+    - Bench full ([sqlvox] bench_max), disk almost full or write error
+    preconisation: Wait a few seconds of reception and try again; for a full bench, copy then empty the sqlvox-banc
+      folder of the state folder, or raise [sqlvox] bench_max (menu 8.1).
+  de:
+    titre: Ausschnitt der SQLvox-Sammlung abgelehnt
+    message: 'Ausschnitt der SQLvox-Sammlung abgelehnt: {detail}.'
+    causes:
+    - Sammlung auf dieser Station abgeschaltet ([sqlvox] bench = false)
+    - Sendung läuft, oder weniger als 3 Sekunden Empfang seit der letzten Sendung
+    - Zwei Drücke im Abstand von weniger als 2 Sekunden
+    - Sammlung voll ([sqlvox] bench_max), Festplatte fast voll oder Schreibfehler
+    preconisation: Warten Sie einige Sekunden Empfang ab und versuchen Sie es erneut; bei voller Sammlung kopieren und
+      leeren Sie den Ordner sqlvox-banc im Statusordner, oder erhöhen Sie [sqlvox] bench_max (Menü 8.1).
+  es:
+    titre: Fragmento del banco SQLvox rechazado
+    message: 'Fragmento del banco SQLvox rechazado: {detail}.'
+    causes:
+    - Banco desactivado en esta estación ([sqlvox] bench = false)
+    - Emisión en curso, o menos de 3 segundos recibidos desde la última emisión
+    - Dos pulsaciones con menos de 2 segundos de diferencia
+    - Banco lleno ([sqlvox] bench_max), disco casi lleno o error de escritura
+    preconisation: Espera unos segundos de recepción y vuelve a intentarlo; con el banco lleno, copia y vacía la carpeta
+      sqlvox-banc de la carpeta de estado, o sube [sqlvox] bench_max (menú 8.1).
+
 ORT-6801:
   gravite: info
   titre: 'Essai SELCALL : RIT refusé ou illisible'

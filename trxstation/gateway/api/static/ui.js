@@ -2167,6 +2167,8 @@
         feedPeak("swr", v.swr ? v.swr.fraction : 0); feedPeak("alc", v.alc ? v.alc.fraction : 0);
         const squelch = $("squelch");
         squelch.disabled = !v.connected || v.squelch === null;
+        $("sqlvox-bench").hidden = !client.sqlvoxBenchOffered();                     // banc du SQLvox : opérateurs, si offert
+        $("sqlvox-voice").disabled = $("sqlvox-other").disabled = transmitting;      // jamais pendant une émission
         // Squelch ouvert (le son passe) : mot SQL et curseur en vert (étape 496). Lu sur le poste quand sa fiche le permet ;
         // sinon ESTIMÉ comme l'application (réglé à 0, ou S-mètre au-dessus du repère) et montré en vert plus pâle.
         const sqlEstimated = v.squelchOpen === null && v.squelch !== null && (v.squelchMark === null || v.sFraction >= v.squelchMark);
@@ -5185,6 +5187,9 @@
       window.clearTimeout(squelchTimer);
       squelchTimer = window.setTimeout(() => client.setSquelch(percent / 100).catch(fail), 150);   // une commande à la fin du geste, pas une par pixel
     });
+
+    $("sqlvox-voice").addEventListener("click", () => client.sqlvoxSample("voice").catch(fail));   // banc du SQLvox
+    $("sqlvox-other").addEventListener("click", () => client.sqlvoxSample("other").catch(fail));
 
     $("mem-add-current").addEventListener("click", () => openForm(null));
     $("mem-cancel").addEventListener("click", closeForm);

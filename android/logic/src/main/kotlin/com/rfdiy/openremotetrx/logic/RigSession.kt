@@ -103,6 +103,10 @@ data class RigState(
     val hostShutdownOffered: Boolean = false,
     val hostShutdownNotice: String = "",
     val hostShutdownBad: Boolean = false,
+    /** Banc du SQLvox (lot SV1, étape 497) : boutons « Voix » / « Pas voix » offerts à CE compte, dernier résultat. */
+    val sqlvoxBench: Boolean = false,
+    val sqlvoxNotice: String = "",
+    val sqlvoxNoticeBad: Boolean = false,
     /** Breizh Audio Box (state.breizh) : null = station sans Breizh, ou visiteur. */
     val breizh: BreizhView? = null,
     /** Journal de la liaison avec Breizh (relu à la connexion, complété par breizh_event), le plus ancien en tête. */
@@ -318,6 +322,9 @@ class RigSession(
     private var hostShutdownOffered = false
     private var hostShutdownNotice = ""
     private var hostShutdownBad = false
+    private var sqlvoxBench = false
+    private var sqlvoxNotice = ""
+    private var sqlvoxNoticeBad = false
     private var monitoringData: JsonObject? = null
     private var monitoringCode: String? = null
     private var monitoringJoined: JsonObject? = null
@@ -576,6 +583,8 @@ class RigSession(
         wolNotice = ""; wolNoticeBad = false; wolStates = null
         hostShutdownOffered = protocolOk && !msg.listener && msg.offers("host_shutdown")      // i18n-ok
         hostShutdownNotice = ""; hostShutdownBad = false
+        sqlvoxBench = protocolOk && !msg.listener && msg.offers("sqlvox_bench")      // i18n-ok
+        sqlvoxNotice = ""; sqlvoxNoticeBad = false
         cw.offered(protocolOk && !msg.listener && msg.offers("cw"))     // i18n-ok
         if (!protocolOk) {
             log(Tr.t("rigsession.protocol_mismatch", "station" to msg.protocol, "app" to Protocol.VERSION), LogLevel.BAD)
@@ -680,6 +689,18 @@ class RigSession(
         }
         if (entry.cmd == "wol_probe") {
             if (msg.ok) wolStates = (msg.raw["states"] as? JsonObject)?.mapValues { (it.value as? JsonPrimitive)?.contentOrNull.orEmpty() }
+            publish(now)
+            return
+        }
+        if (entry.cmd == "sqlvox_sample") {
+            sqlvoxNoticeBad = !msg.ok
+            sqlvoxNotice = if (msg.ok) {
+                val label = Tr.t(if (entry.tag == "voice") "sqlvox.voice" else "sqlvox.other")     // i18n-ok
+                Tr.t("sqlvox.kept", "label" to label,
+                    "count" to ((msg.raw["count"] as? JsonPrimitive)?.contentOrNull ?: "?"),
+                    "max" to ((msg.raw["max"] as? JsonPrimitive)?.contentOrNull ?: "?"))
+            } else refusalOf(msg)
+            log(sqlvoxNotice, if (msg.ok) LogLevel.INFO else LogLevel.WARN)
             publish(now)
             return
         }
@@ -1837,6 +1858,14 @@ class RigSession(
         send(now, Command.WolProbe)
     }
 
+    /** Banc du SQLvox (lot SV1) : la station garde les 10 dernières secondes REÇUES ; résultat dans `sqlvoxNotice`. */
+    fun sqlvoxSample(now: Long, label: String) {
+        if (!connected || listener || !sqlvoxBench || label !in setOf("voice", "other")) return     // i18n-ok
+        sqlvoxNotice = ""; sqlvoxNoticeBad = false
+        send(now, Command.SqlvoxSample(label), label)
+        publish(now)
+    }
+
     /** Arrêt du PC de la station (administrateurs) : la station vérifie tout ; résultat dans `hostShutdownNotice`. */
     fun hostShutdown(now: Long) {
         if (!connected || listener || !hostShutdownOffered) return
@@ -2017,6 +2046,7 @@ class RigSession(
         powerRun = null; powerOffNotice = ""; powerOffered = false
         wolDevices = null; wolNotice = ""; wolNoticeBad = false; wolStates = null
         hostShutdownOffered = false; hostShutdownNotice = ""; hostShutdownBad = false
+        sqlvoxBench = false; sqlvoxNotice = ""; sqlvoxNoticeBad = false
         cw.forget(""); cw.offered(false)
         powerOnConnect = false                                    // une reconnexion automatique n'allume jamais le poste
         protocolOk = true
@@ -2067,6 +2097,7 @@ class RigSession(
             wol = if (listener) null else wolDevices, wolNotice = wolNotice, wolNoticeBad = wolNoticeBad,
             wolStates = wolStates, hostShutdownOffered = hostShutdownOffered && !listener,
             hostShutdownNotice = hostShutdownNotice, hostShutdownBad = hostShutdownBad,
+            sqlvoxBench = sqlvoxBench && !listener, sqlvoxNotice = sqlvoxNotice, sqlvoxNoticeBad = sqlvoxNoticeBad,
             breizh = if (listener) null else Breizhs.view(state?.breizh),
             breizhEvents = if (listener) emptyList() else breizhEvents,
             net = NetUi.view(state?.net),

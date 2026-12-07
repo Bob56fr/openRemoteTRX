@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-07"
+version = "0.368.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SQLvox, première étape : avec [sqlvox] bench = true, boutons « Voix » / « Pas voix » sous le squelch (page et application, opérateurs) ; un appui garde sur la station les 10 dernières secondes reçues, pour régler le futur squelch vocal. Réception seule."
+en = "SQLvox, first step: with [sqlvox] bench = true, “Voice” / “Not voice” buttons under the squelch (page and app, operators); a press keeps the last 10 seconds received on the station, to tune the upcoming voice squelch. Receive only."
+de = "SQLvox, erster Schritt: Mit [sqlvox] bench = true Schaltflächen „Stimme“ / „Keine Stimme“ unter dem Squelch (Seite und App, Operatoren); ein Druck behält die letzten 10 empfangenen Sekunden auf der Station, um den künftigen Sprach-Squelch einzustellen. Nur Empfang."
+es = "SQLvox, primer paso: con [sqlvox] bench = true, botones «Voz» / «No es voz» bajo el squelch (página y aplicación, operadores); una pulsación guarda en la estación los últimos 10 segundos recibidos, para ajustar el futuro squelch por voz. Solo recepción."
+
+[[change]]
+date = "2026-12-07"
 version = "0.367.0"
 type = "nouveaute"
 postes = ["*"]

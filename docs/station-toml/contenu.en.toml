@@ -142,6 +142,13 @@ ou = "Menu 8.1."
 relu = "redemarrage"
 depuis = "0.364.0"
 
+[sections.sqlvox]
+titre = "SQLvox, voice squelch [sqlvox]"
+intro = "<p>SQLvox will open the audio on a HUMAN VOICE rather than on signal strength. Before tuning it, a bench of real recordings is needed: with <code>bench = true</code>, operators see two buttons “Voice” and “Not voice” under the squelch; a press keeps the last 10 seconds received (already heard), with frequency, mode and S-meter, in the state folder (sub-folder <code>sqlvox-banc</code>). Never during a transmission; nothing is sent outside the station. Receive only: the radio is not touched.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.368.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console on the network [remote_console]"
 intro = "<p>openRemoteTRX Console in the browser, from any PC, tablet or phone on the local network or the VPN, without SSH: <code>https://&lt;station&gt;:8444/</code>. You log in with an <strong>operator account marked as administrator</strong> (<code>admin = true</code> in <code>[[clients]]</code>); the session closes after 30 minutes without activity. The console runs under an ordinary Linux account, never root: the sudo password is still asked in the terminal, once per session. Never reachable from the Internet (public addresses refused).</p>"
@@ -989,6 +996,20 @@ role = "Station error codes that freeze a trace when they are raised (e.g. <code
 niveau = "expert"
 bornes = "At most 10, in the form ORT-1234."
 depuis = "0.364.0"
+
+# ---------------------------------------------------------------- sqlvox
+
+[reglages."sqlvox.bench"]
+role = "true: “Voice” / “Not voice” buttons for operators (page and app), clips kept on the station. false: nothing."
+niveau = "expert"
+securite = "Receive only: nothing is transmitted or changed on the radio; the received-audio ring is emptied during a transmission."
+depuis = "0.368.0"
+
+[reglages."sqlvox.bench_max"]
+role = "Maximum number of clips kept (about 1 MB each); beyond that a press is refused (nothing is deleted automatically)."
+niveau = "expert"
+bornes = "10 to 2,000."
+depuis = "0.368.0"
 
 # ---------------------------------------------------------------- diffusion
 

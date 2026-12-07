@@ -142,6 +142,13 @@ ou = "Menú 8.1."
 relu = "redemarrage"
 depuis = "0.364.0"
 
+[sections.sqlvox]
+titre = "SQLvox, squelch por voz [sqlvox]"
+intro = "<p>El SQLvox abrirá el audio con una VOZ HUMANA en lugar de con la fuerza de la señal. Antes de ajustarlo hace falta un banco de grabaciones reales: con <code>bench = true</code>, los operadores ven bajo el squelch dos botones «Voz» y «No es voz»; una pulsación guarda los últimos 10 segundos recibidos (ya escuchados), con frecuencia, modo y S-metro, en la carpeta de estado (subcarpeta <code>sqlvox-banc</code>). Nunca durante una emisión; nada sale de la estación. Solo recepción: el equipo no se toca.</p>"
+ou = "Menú 8.1."
+relu = "redemarrage"
+depuis = "0.368.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console en la red [remote_console]"
 intro = "<p>openRemoteTRX Console en el navegador, desde cualquier PC, tableta o teléfono de la red local o del VPN, sin SSH: <code>https://&lt;station&gt;:8444/</code>. Se entra con una cuenta de <strong>operador marcada como administrador</strong> (<code>admin = true</code> en <code>[[clients]]</code>); la sesión se cierra tras 30 minutos sin actividad. La consola funciona con una cuenta Linux normal, nunca root: la contraseña de sudo se sigue pidiendo en el terminal, una vez por sesión. Nunca accesible desde Internet (direcciones públicas rechazadas).</p>"
@@ -989,6 +996,20 @@ role = "Códigos de error de la estación que congelan una traza cuando se emite
 niveau = "expert"
 bornes = "10 como máximo, con la forma ORT-1234."
 depuis = "0.364.0"
+
+# ---------------------------------------------------------------- sqlvox
+
+[reglages."sqlvox.bench"]
+role = "true: botones «Voz» / «No es voz» para los operadores (página y aplicación), fragmentos guardados en la estación. false: nada."
+niveau = "expert"
+securite = "Solo recepción: no se emite ni se cambia nada en el equipo; el anillo del audio recibido se vacía durante una emisión."
+depuis = "0.368.0"
+
+[reglages."sqlvox.bench_max"]
+role = "Número máximo de fragmentos guardados (alrededor de 1 MB cada uno); por encima, se rechaza la pulsación (nada se borra automáticamente)."
+niveau = "expert"
+bornes = "10 a 2000."
+depuis = "0.368.0"
 
 # ---------------------------------------------------------------- diffusion
 

@@ -222,6 +222,9 @@ object RigHub {
     fun wolWake(mac: String) { service?.onRig { session, now -> session.wolWake(now, mac) } }
     fun wolProbe() { service?.onRig { session, now -> session.wolProbe(now) } }
 
+    /** Banc du SQLvox (lot SV1, étape 497) : label voice ou other ; résultat dans RigState.sqlvoxNotice. */
+    fun sqlvoxSample(label: String) { service?.onRig { session, now -> session.sqlvoxSample(now, label) } }
+
     /** Arrêt du PC de la station (administrateurs, étape 429) : résultat dans RigState.hostShutdownNotice. */
     fun hostShutdown() { service?.onRig { session, now -> session.hostShutdown(now) } }
     fun clearHostShutdownNotice() { service?.onRig { session, now -> session.clearHostShutdownNotice(now) } }

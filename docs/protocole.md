@@ -116,6 +116,7 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 | `freedv_set` | `on` (booléen) | OPÉRATEUR (station 0.122.0+, fonction `freedv`, § 17) : mode FreeDV de la station en RÉCEPTION (voix décodée vers tous les clients, visiteurs compris) ; n'agit JAMAIS sur le poste ; refusé pendant toute émission (`freedv_tx`) ; réponse `freedv` (état comme `state.freedv`) ; refus : `freedv_unavailable`, `freedv_tx`, `freedv_missing` (décodeur introuvable), `freedv_storage_error` |
 | `power_on` | `how` facultatif : `connect` (allumage à la connexion, défaut des clients) ou `button` | OPÉRATEUR (station 0.222.0+, fonction `power`, § 21) : allume le poste après vérification des ports série ; étapes envoyées par des messages `power_progress` ; réponse `result` (`on` ou `already_on`), `seconds`, `rig`, `power` ; refus : `reason`, `ort`, `step`, `detail` (§ 21) ; n'émet jamais |
 | `power_off` | `confirm` = `true` (exigé) | OPÉRATEUR (fonction `power`, § 21) : éteint le poste, refusé pendant toute émission et quand le poste est utilisé sur place ; réponse `power` |
+| `sqlvox_sample` | `label` = `voice` ou `other` | OPÉRATEUR (station 0.368.0+, fonction `sqlvox_bench`, § 28) : la station garde les 10 dernières secondes REÇUES avec cette étiquette ; réponse `name`, `seconds`, `count`, `max` ; refus `sqlvox_bench_off`, `sqlvox_bench_tx` (émission en cours), `sqlvox_bench_busy` (2 s entre deux), `sqlvox_bench_short` (moins de 3 s reçues), `sqlvox_bench_full`, `sqlvox_bench_disk`, `sqlvox_bench_storage` ; réception seule |
 | `wol_probe` | aucun | OPÉRATEUR (station 0.319.0+, fonction `wol`, § 23) : la station sonde chaque équipement de la liste (ping, sinon connexion TCP) ; réponse `states` = {MAC: `on` / `off` / `unknown`}, la station toujours `on`, résultat gardé 3 s ; n'agit jamais sur le poste |
 | `host_shutdown` | `confirm` = `true` (exigé) | ADMINISTRATEUR (station 0.319.0+, fonction `host_shutdown`, § 23) : arrêt du PC de la station ; refus `host_not_admin`, `host_wol_unknown` / `host_wol_wifi` / `host_wol_unarmed` (la station ne pourrait pas être rallumée), `tx_active`, `host_rig_on` (TRX allumé sans extinction à distance), refus de `power_off`, `host_request_failed` (ORT-8035) ; réponse `rig` = `off`, `absent` ou `switched_off` (éteint d'abord par la station) ; puis `bye host_poweroff` à tous les terminaux et alerte ORT-8034 ; ne fait que couper |
 | `rig_settings_apply` | `ids` : 1 à 16 identifiants reçus dans `rig_settings` (aucune valeur) | OPÉRATEUR (station 0.328.0+, fonction `rig_settings`, § 24) : la station règle ces réglages de menu du poste pour le distant (valeur de la fiche du poste), puis les remet comme avant à la fin ; réponse `switched`, `failed` (identifiants) ; refus `rig_settings_unavailable`, `rig_settings_never` (station réglée sur « jamais »), `rig_settings_nothing` (aucun réglage modifiable par la station), `rig_settings_file`, `tx_active`, `rig_off`, `cat_error` ; jamais pendant une émission |
@@ -728,3 +729,14 @@ Cahier : `docs/trace-cat-cahier-des-charges.md`. Annoncé aux seuls opérateurs 
 - Refus : `cattrace_unavailable` (pas administrateur, ou traceur coupé, ou mode diagnostic indisponible),
   `cattrace_file` (nom refusé, trace absente),
   `cattrace_error`.
+
+## 28. Banc du SQLvox (station 0.368.0+, fonction `sqlvox_bench`)
+
+Lot SV1 du SQLvox ([`docs/scan-cahier-des-charges.md`](scan-cahier-des-charges.md) § 26). Annoncée dans
+`hello.features` (`sqlvox_bench`) seulement pour un OPÉRATEUR, quand `[sqlvox] bench = true`. Le client montre deux
+boutons « Voix » / « Pas voix » sous le squelch ; chacun envoie `sqlvox_sample` (`label` = `voice` ou `other`). La
+station écrit les 10 dernières secondes du son REÇU (après gain et limiteur, avant FreeDV et SELCALL), en WAV mono
+48 kHz 16 bits, avec un JSON (étiquette, heure UTC, fréquence, mode, largeur, S-mètre, squelch, `dcd`, CAG, version),
+dans `state_dir/sqlvox-banc/`. L'anneau du son reçu est vidé pendant une émission : un extrait ne contient jamais de
+son émis. Rien n'est effacé d'office : au-delà de `[sqlvox] bench_max`, refus `sqlvox_bench_full`. Réception seule :
+aucune commande vers le poste.
