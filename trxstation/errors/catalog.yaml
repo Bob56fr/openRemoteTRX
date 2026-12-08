@@ -2216,6 +2216,49 @@ ORT-2025:
     preconisation: 'Nada que hacer: la estación deja de pedir este valor a este equipo. Informa a Hamlib si la función existe
       en el equipo (docs/hamlib-rapports.md).'
 
+ORT-2026:
+  gravite: info
+  titre: 'Lecture du poste momentanément impossible : reprise plus tard'
+  message: 'Lecture de {nom} ({genre}) mise en pause {delai_s} s : {detail}. La dernière valeur reste affichée.'
+  causes:
+  - 'Poste occupé (menu ouvert, changement de bande, coupleur) : il répond « ?; » et Hamlib réessaie (Yaesu FTDX10)'
+  - 'Liaison CAT lente ou chargée'
+  preconisation: 'Rien à faire : la lecture reprend seule (pause doublée à chaque fois, 15 min au plus ; aussitôt après un
+    réglage accepté par le poste ou quand il est rallumé). Si elle revient souvent, monter le débit CAT du poste et de
+    station.toml.'
+  action_auto: lecture_en_pause
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2026/
+  depuis_version: 0.370.0
+  en:
+    titre: 'Rig reading temporarily impossible: resumed later'
+    message: 'Reading of {nom} ({genre}) paused for {delai_s} s: {detail}. The last value stays on screen.'
+    causes:
+    - 'Rig busy (menu open, band change, tuner): it answers « ?; » and Hamlib retries (Yaesu FTDX10)'
+    - 'Slow or busy CAT link'
+    preconisation: 'Nothing to do: reading resumes by itself (pause doubled each time, 15 min at most; at once after a
+      setting accepted by the rig or when it is switched back on). If it happens often, raise the CAT speed of the rig
+      and of station.toml.'
+  de:
+    titre: 'Abfrage des Transceivers vorübergehend unmöglich: später wieder aufgenommen'
+    message: 'Abfrage von {nom} ({genre}) für {delai_s} s pausiert: {detail}. Der letzte Wert bleibt angezeigt.'
+    causes:
+    - 'Transceiver beschäftigt (Menü offen, Bandwechsel, Tuner): er antwortet „?;“ und Hamlib wiederholt (Yaesu FTDX10)'
+    - Langsame oder ausgelastete CAT-Verbindung
+    preconisation: 'Nichts zu tun: Die Abfrage wird von selbst wieder aufgenommen (Pause jedes Mal verdoppelt, höchstens
+      15 min; sofort nach einer vom Transceiver angenommenen Einstellung oder wenn er wieder eingeschaltet wird). Wenn es
+      oft vorkommt, erhöhen Sie die CAT-Geschwindigkeit am Transceiver und in station.toml.'
+  es:
+    titre: 'Lectura del equipo imposible por el momento: se reanuda más tarde'
+    message: 'Lectura de {nom} ({genre}) en pausa {delai_s} s: {detail}. El último valor sigue en pantalla.'
+    causes:
+    - 'Equipo ocupado (menú abierto, cambio de banda, acoplador): responde «?;» y Hamlib reintenta (Yaesu FTDX10)'
+    - Enlace CAT lento o cargado
+    preconisation: 'Nada que hacer: la lectura se reanuda sola (pausa duplicada cada vez, 15 min como máximo; enseguida
+      tras un ajuste aceptado por el equipo o cuando se vuelve a encender). Si ocurre a menudo, sube la velocidad CAT del
+      equipo y de station.toml.'
+
 ORT-2104:
   gravite: erreur
   titre: Délai de réponse CAT dépassé

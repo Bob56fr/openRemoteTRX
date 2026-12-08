@@ -38,6 +38,12 @@ OFF_POLL_S = 5.0            # poste éteint : seule l'alimentation (get_powersta
 LINK_STABLE_S = 30.0        # liaison tenue ce délai : la panne suivante est une NOUVELLE panne (journal)
 LOST_REMIND_S = 600.0       # même panne : ORT-2005 rappelé au plus toutes les 10 min (étape 304 : 620 lignes en 1 h 30)
 POWER_SETTLE_S = 15.0       # poste qui vient de s'allumer : aucune lecture facultative abandonnée pendant ce délai
+# Étape 498 (FTDX10 : touches SQL puis NR disparues) : une lecture déjà réussie n'est JAMAIS abandonnée ; un refus, une
+# lenteur ou un délai dépassé la met en PAUSE (15 s, puis 30, 60… jusqu'à 15 min), valeur affichée gardée. Le poste
+# occupé (menu, changement de bande, coupleur) répond « ?; » et Hamlib réessaie : ce n'est pas une fonction absente.
+PAUSE_FIRST_S = 15.0
+PAUSE_MAX_S = 900.0
+NEVER_READ_STRIKES = 2      # lecture jamais réussie : abandonnée au 2e incident (lent, délai, 5 refus passagers)
 
 
 @dataclass
@@ -94,6 +100,10 @@ class CatLink:
         # Hamlib (étape 402 : Yaesu FTDX10 / FTDX101, « BY; », Hamlib n'a pas get_dcd pour ces postes)
         self.dcd_raw: tuple[str, str, str] | None = None
         self._failures: dict[str, int] = {}
+        self._read_ok: set[str] = set()                 # lectures facultatives réussies au moins une fois (jamais abandonnées)
+        self._strikes: dict[str, int] = {}              # incidents d'une lecture jamais réussie
+        self._paused_until: dict[str, float] = {}       # lecture en pause jusqu'à (horloge monotone)
+        self._pauses: dict[str, int] = {}               # pauses de suite (durée doublée à chaque fois)
         self._extra_index = self._tx_index = 0
         self.ptt_cache_ok: bool | None = None           # cache du PTT de rigctld coupé ? (voir _disable_cache)
         self._cache_warned = False
@@ -120,6 +130,9 @@ class CatLink:
         """Poste qui démarre : ses refus des premières secondes ne disent rien de ce qu'il sait faire."""
         self._settle_until = time.monotonic() + seconds
         self._failures.clear()
+        self._paused_until.clear()                      # poste rallumé : toutes les lectures en pause reprennent
+        self._pauses.clear()
+        self._strikes.clear()
 
     def mark_power(self, on: bool) -> None:
         """État d'alimentation constaté par PowerControl (après un ordre relu) : la boucle suit tout de suite."""
@@ -413,8 +426,12 @@ class CatLink:
     # ------------------------------------------------------------------ lectures facultatives (une seule par cycle : le bus CAT est lent)
 
     def _supported(self, kind: str, name: str) -> bool:
-        if f"{kind}:{name}" in self._disabled:             # NR et NB existent en fonction ET en niveau : clés distinctes
+        key = f"{kind}:{name}"
+        if key in self._disabled:                          # NR et NB existent en fonction ET en niveau : clés distinctes
             return False
+        if key in self._paused_until:
+            if time.monotonic() < self._paused_until[key] or self._state.ptt:
+                return False                               # en pause ; jamais de nouvel essai pendant une émission
         caps = self.capabilities
         if kind == "o":                                    # décalage : seulement si le poste a la fonction RIT / XIT
             return caps is None or not caps.complete or not caps.functions or name in caps.functions
@@ -440,10 +457,11 @@ class CatLink:
             self._failures[key] = self._failures.get(key, 0) + 1
             slow = time.monotonic() - started > SLOW_REFUSAL_S     # refus après des essais répétés de Hamlib : bloque le bus
             if exc.code in PERMANENT_ERRORS or slow or self._failures[key] >= MAX_TRANSIENT_FAILURES:
-                self._disable(kind, name, f"RPRT {exc.code}" + (f" après {time.monotonic() - started:.1f} s" if slow else ""))
+                self._set_back(kind, name, f"RPRT {exc.code}" + (f" après {time.monotonic() - started:.1f} s" if slow else ""),
+                               definitive=exc.code in PERMANENT_ERRORS and not slow)
             return
         except CatProtocolError as exc:
-            self._disable(kind, name, str(exc))
+            self._set_back(kind, name, str(exc), definitive=True)
             return
         except CatConnectionError as exc:
             if time.monotonic() < self._settle_until:
@@ -451,13 +469,42 @@ class CatLink:
             # Lecture FACULTATIVE trop lente (Yaesu FTDX10 + Hamlib 4.7.2 : « u COMP » = « PR; » refusé par « ?; »,
             # réessayé par Hamlib, 2,5 s) : abandonnée pour ce poste, sinon la liaison tomberait à chaque tour et le
             # PTT deviendrait illisible. La connexion est quand même refaite (flux désynchronisé après un délai).
-            self._disable(kind, name, f"pas de réponse dans le délai ({exc})")
+            self._set_back(kind, name, f"pas de réponse dans le délai ({exc})", definitive=False)
             raise
-        self._failures[f"{kind}:{name}"] = 0
+        key = f"{kind}:{name}"
+        self._failures[key] = 0
+        self._read_ok.add(key)
+        self._strikes.pop(key, None)
+        if self._paused_until.pop(key, None) is not None:
+            self._pauses.pop(key, None)
+            log.info("lecture de %s reprise", name)
         bucket = {"f": "functions", "l": "levels", "o": "offsets"}[kind]
         merged = dict(getattr(self._state, bucket))
         merged[name] = value if kind in ("f", "o") else round(float(value), 3)
         self._update(**{bucket: merged})
+
+    def _set_back(self, kind: str, name: str, why: str, *, definitive: bool) -> None:
+        """Lecture facultative ratée. Jamais réussie : abandonnée (refus définitif, ou 2e incident). Déjà réussie : le
+        poste sait faire, il était occupé : pause de plus en plus longue, valeur affichée gardée (la touche reste)."""
+        key = f"{kind}:{name}"
+        self._failures[key] = 0
+        if key not in self._read_ok:
+            self._strikes[key] = self._strikes.get(key, 0) + 1
+            if definitive or self._strikes[key] >= NEVER_READ_STRIKES:
+                self._paused_until.pop(key, None)
+                self._disable(kind, name, why)
+                return
+        count = self._pauses[key] = self._pauses.get(key, 0) + 1
+        delay = min(PAUSE_FIRST_S * 2 ** (count - 1), PAUSE_MAX_S)
+        self._paused_until[key] = time.monotonic() + delay
+        what = {"f": "fonction", "l": "niveau", "o": "décalage"}.get(kind, kind)
+        emit_event(codes.ORT_2026, logger=log, nom=name, genre=what, detail=why, delai_s=round(delay))
+
+    def _resume(self, kind: str, name: str) -> None:
+        """Écriture acceptée par le poste : une lecture en pause reprend au tour suivant."""
+        key = f"{kind}:{name}"
+        if key in self._paused_until:
+            self._paused_until[key] = 0.0
 
     def _disable(self, kind: str, name: str, why: str) -> None:
         key = f"{kind}:{name}"
@@ -507,6 +554,7 @@ class CatLink:
         self._check_known("f", name)
         self._stamp("f:" + name)
         await self.client.set_func(name, on)
+        self._resume("f", name)
         self._update(functions={**self._state.functions, name: bool(on)})
 
     async def set_power_exact(self, value: float) -> None:
@@ -539,6 +587,7 @@ class CatLink:
             raise ValueError(f"{name} : {value!r} hors de la plage du poste ({declared[0]:g} à {declared[1]:g})")
         self._stamp("l:" + name)
         await self.client.set_level(name, value)
+        self._resume("l", name)
         decimal = name in ("SQL", "RFPOWER", "NR", "NB")
         self._update(levels={**self._state.levels, name: round(float(value), 3) if decimal else int(value)})
 
@@ -553,6 +602,7 @@ class CatLink:
             raise ValueError(f"{which} : {hz} Hz hors de la plage du poste (±{limit} Hz)")
         self._stamp("o:" + which)
         await self.client.set_offset(which, hz)
+        self._resume("o", which)
         self._update(offsets={**self._state.offsets, which: hz})
 
     async def set_squelch(self, value: float) -> None:

@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-08",
+   "version": "0.370.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Les touches du poste (NR, NB, SQL, ATT…) ne disparaissent plus quand le poste est occupé un instant (menu, changement de bande, coupleur ; vu sur le FTDX10) : la lecture est mise en pause puis reprend seule, la touche reste affichée.",
+   "en": "Rig keys (NR, NB, SQL, ATT…) no longer vanish when the rig is busy for a moment (menu, band change, tuner; seen on the FTDX10): reading is paused then resumes by itself, the key stays on screen.",
+   "de": "Die Tasten des Transceivers (NR, NB, SQL, ATT…) verschwinden nicht mehr, wenn er kurz beschäftigt ist (Menü, Bandwechsel, Tuner; beim FTDX10 gesehen): Die Abfrage pausiert und läuft dann von selbst weiter, die Taste bleibt sichtbar.",
+   "es": "Las teclas del equipo (NR, NB, SQL, ATT…) ya no desaparecen cuando el equipo está ocupado un momento (menú, cambio de banda, acoplador; visto en el FTDX10): la lectura se pone en pausa y se reanuda sola, la tecla sigue en pantalla."
+  },
+  {
+   "date": "2026-12-08",
    "version": "0.369.0",
    "type": "correctif",
    "postes": [

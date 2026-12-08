@@ -728,3 +728,98 @@ def test_a_lost_link_is_reported_once_then_reminded_every_ten_minutes(monkeypatc
     clock[0] += 3600.0                                    # liaison revenue une heure, puis nouvelle panne
     cat._report_lost("liaison rigctld perdue : TimeoutError()", connected_at)
     assert len(said) == 10 and "essais" not in said[-1]
+
+
+# --------------------------------------------------------------------------- étape 499 : lecture en pause, jamais abandonnée
+
+def _refuse_nr(fake, code=-11):
+    """« u NR » refusé tant que `box["on"]` (poste occupé : Yaesu FTDX10 répond « ?; », Hamlib rend un refus)."""
+    box = {"on": False}
+    original = fake._reply
+    fake._reply = lambda line: f"RPRT {code}\n" if box["on"] and line.startswith("+u NR") else original(line)
+    return box
+
+
+def test_a_reading_that_worked_is_paused_not_dropped_and_its_key_stays_on_screen(monkeypatch):
+    """FTDX10 (2026-12-08) : touches SQL puis NR disparues jusqu'au redémarrage après UN refus du poste occupé."""
+    from trxstation.gateway.cat import link as link_mod
+    monkeypatch.setattr(link_mod, "PAUSE_FIRST_S", 0.5)
+
+    async def scenario(fake):
+        box = _refuse_nr(fake)
+        link = make_link(fake)
+        task = asyncio.create_task(link.run())
+        await until(lambda: "NR" in link.state.functions)
+        before = fake.count_command("u NR")
+        box["on"] = True                                                  # refus « définitif » d'un poste occupé
+        await until(lambda: fake.count_command("u NR") > before)
+        refused = fake.count_command("u NR")
+        await asyncio.sleep(0.25)
+        assert fake.count_command("u NR") == refused                     # en pause : plus redemandé
+        assert "NR" in link.state.functions and link.state.connected     # touche gardée, dernière valeur
+        box["on"] = False
+        await until(lambda: fake.count_command("u NR") > refused, 3)     # reprise après la pause
+        await until(lambda: "f:NR" not in link._paused_until)
+        assert "f:NR" not in link._disabled
+        link.stop()
+        await asyncio.wait_for(task, 3)
+    run(scenario)
+
+
+def test_pause_doubles_and_is_capped(monkeypatch):
+    from trxstation.gateway.cat import link as link_mod
+    link = CatLink("127.0.0.1", 1)
+    link._read_ok.add("f:NR")
+    delays = []
+    for _ in range(12):
+        t0 = __import__("time").monotonic()
+        link._set_back("f", "NR", "essai", definitive=True)
+        delays.append(round(link._paused_until["f:NR"] - t0))
+    assert delays[:4] == [15, 30, 60, 120] and max(delays) == link_mod.PAUSE_MAX_S == 900
+    assert "f:NR" not in link._disabled
+
+
+def test_a_reading_that_never_worked_is_still_dropped():
+    """Fonction absente (refus définitif) : une seule tentative, comme avant ; lent ou délai : abandon au 2e incident."""
+    link = CatLink("127.0.0.1", 1)
+    link._set_back("f", "AIP", "RPRT -11", definitive=True)
+    assert "f:AIP" in link._disabled
+    link._set_back("f", "COMP", "lent", definitive=False)
+    assert "f:COMP" not in link._disabled and "f:COMP" in link._paused_until
+    link._set_back("f", "COMP", "lent", definitive=False)
+    assert "f:COMP" in link._disabled and "f:COMP" not in link._paused_until
+
+
+def test_paused_reading_resumes_at_once_after_an_accepted_write_and_at_power_on(monkeypatch):
+    from trxstation.gateway.cat import link as link_mod
+    monkeypatch.setattr(link_mod, "PAUSE_FIRST_S", 60.0)
+
+    async def scenario(fake):
+        box = _refuse_nr(fake)
+        link = make_link(fake)
+        task = asyncio.create_task(link.run())
+        await until(lambda: "NR" in link.state.functions)
+        box["on"] = True
+        await until(lambda: "f:NR" in link._paused_until)
+        box["on"] = False
+        await link.set_function("NR", True)                              # écriture acceptée : le poste répond
+        await until(lambda: "f:NR" not in link._paused_until)            # relu aussitôt, pause finie
+        box["on"] = True
+        await until(lambda: "f:NR" in link._paused_until)
+        link.settle()                                                    # poste rallumé : toutes les pauses tombent
+        assert link._paused_until == {} and link._pauses == {}
+        link.stop()
+        await asyncio.wait_for(task, 3)
+    run(scenario)
+
+
+def test_paused_reading_is_never_retried_during_transmission():
+    """Un nouvel essai peut durer 2,5 s (Hamlib réessaie) : jamais pendant une émission, le PTT doit rester lisible."""
+    link = CatLink("127.0.0.1", 1)
+    link._read_ok.add("f:NR")
+    link._set_back("f", "NR", "occupé", definitive=True)
+    link._paused_until["f:NR"] = 0.0                                     # pause finie
+    link._update(ptt=True)
+    assert not link._supported("f", "NR")
+    link._update(ptt=False)
+    assert link._supported("f", "NR")
