@@ -145,7 +145,7 @@ Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (d
 - ANDROID AUTO : livraisons 1 et 2 faites ; livraison 3 = squelch vocal (F2) + effets sur la voix émise.
 - BREIZH AUDIO BOX, SPATIALISATION ST, REDIFFUSION, MESURE DE TOS, SELCALL, SCRAMBLER, VISITEURS : faits ; essais réels.
 - COMMANDES DANS LE PATH : toute nouvelle commande dans `COMMANDS` d'install.sh et `$Commands` d'installer.ps1 (= `[project.scripts]` moins trx-gateway, trx-rigctld, trx-supervisor).
-- MISES À JOUR ET RELEASES : dernière release publiée v0.354.0 (« Latest », 2026-12-02) ; procédure, clé de signature (phrase secrète, signature par l'utilisateur seul), Release créée par l'utilisateur : `docs/en-attente.md` § « Mises à jour ».
+- MISES À JOUR ET RELEASES : dernière release publiée v0.370.0 (« Latest », 2026-12-08) ; procédure, clé de signature (phrase secrète, signature par l'utilisateur seul), Release créée par l'utilisateur : `docs/en-attente.md` § « Mises à jour ».
 - DIVERS : température du poste (capteur externe), collecte Azure, signalement des problèmes (étape 2), rapport Hamlib à envoyer, VFO actif de l'IC-7300MK2, NB largeur / profondeur, commande vocale « QSY », version tablette : `docs/en-attente.md`.
 
 ## Pièges et leçons (à relire avant de coder)
