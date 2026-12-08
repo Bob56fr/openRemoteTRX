@@ -123,6 +123,20 @@ test("état du mode diagnostic", () => {
   assert.equal(ct.diagState({ requested: false, applied: true }), "ending");
 });
 
+test("compteurs cliquables et relance prévue (étape 498)", () => {
+  assert.equal(ct.countsLink(null), null);
+  assert.equal(ct.countsLink({ anomalies: 0, errors: 0 }), null);
+  assert.deepEqual(ct.countsLink({ anomalies: 2, errors: 2 }), { text: "2 anomalies · 2 erreurs", show: "errors" });
+  assert.equal(ct.countsLink({ anomalies: 3, errors: 0 }).show, "anomalies");
+  assert.ok(!ct.summaryText({ entries: 5, capacity: 9, rate: 1, anomalies: 2, errors: 2 }).includes("erreurs"));
+  const planned = E(9, "l STRENGTH", { state: "planned", error: "link", rprt: undefined, events: ["diag_restart"] });
+  assert.equal(ct.stateText("planned"), "Relance prévue");
+  const rows = ct.detail(planned).flatMap((g) => g.rows);
+  assert.ok(rows.some((r) => r[1] === FR["cattrace.anom_link"] && r[2] === ""));       // pas en rouge
+  assert.ok(rows.some((r) => r[1] === FR["cattrace.anom_diag_restart"]));
+  assert.deepEqual(ct.view([planned], "errors", false), []);
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of tests) {

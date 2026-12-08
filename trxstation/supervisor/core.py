@@ -443,6 +443,7 @@ class Supervisor:
         self._diag_last = now
         log.info("traceur CAT : rigctld relancé %s (demande d'un administrateur, poste en réception)",
                  "en mode normal" if target == "normal" else "en mode diagnostic")
+        diag.mark_restarting(self.sup.state_dir, target, now=self.wall())   # perte de liaison attendue (étape 498)
         self._act(report, "restart_rigctld", self.actions.restart_rigctld)
 
     def _escalate(self, now: float, problems: list[Problem], report: StepReport) -> None:

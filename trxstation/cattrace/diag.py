@@ -35,6 +35,8 @@ SUBDIR = "cattrace"
 REQUEST = "diag-request.json"
 APPLIED = "diag-applied.json"
 LOGFILE = "rigctld-b.log"
+RESTART = "diag-restart.json"       # relance en cours voulue par le mode diagnostic (écrit par le superviseur)
+PLANNED_WINDOW_S = 30.0             # pertes de liaison couvertes après cette relance (rigctld relancé en 2 à 3 s)
 ARGS = ("-vvvvv", "-Z")             # journal le plus bavard, horodaté (octets échangés : Hamlib 5, vérifié)
 MIN_MINUTES, MAX_MINUTES, DEFAULT_MINUTES = 1, 30, 5
 MAX_LOG_BYTES = 20 * 1024 * 1024    # rigctld-b.log ; au-delà : renommé en .1 (un seul ancien gardé)
@@ -121,6 +123,21 @@ def needs_restart(state_dir: str | Path, now: float | None = None) -> tuple[bool
     if req is None:
         return cur["active"], target
     return not (cur["active"] and cur["id"] == req["id"]), target
+
+
+def mark_restarting(state_dir: str | Path, target: str, *, now: float | None = None) -> None:
+    """Écrit par le superviseur JUSTE AVANT de relancer rigctld pour le mode diagnostic (étape 498) : la passerelle
+    reconnaît la perte de liaison qui suit comme une « relance prévue » (ni erreur, ni trace figée)."""
+    now = time.time() if now is None else now
+    with contextlib.suppress(OSError):
+        _write_json(folder(state_dir) / RESTART, {"at": round(now, 3), "target": str(target)[:16]})
+
+
+def planned_restart(state_dir: str | Path, t: float) -> bool:
+    """Vrai si une relance de rigctld voulue par le mode diagnostic explique une perte de liaison à l'heure `t`."""
+    data = _read_json(folder(state_dir) / RESTART)
+    at = data.get("at") if data else None
+    return isinstance(at, (int, float)) and at - 1.0 <= t <= at + PLANNED_WINDOW_S
 
 
 def command_for(command: list[str], req: dict | None) -> list[str]:

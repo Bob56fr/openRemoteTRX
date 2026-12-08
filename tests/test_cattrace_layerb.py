@@ -208,6 +208,40 @@ def test_layer_b_never_raises_and_counts_internal_errors():
     assert tr.internal_errors == 1 and tr.entries()[-1]["layer"] == "B"
 
 
+def test_link_lost_while_the_supervisor_restarts_rigctld_for_diagnostic_mode_is_planned(tmp_path):
+    """Étape 498 : la perte de liaison qui suit une relance voulue par le mode diagnostic n'est ni une erreur ni une
+    anomalie et ne fige pas de trace ; sans marqueur (ou hors de la fenêtre), elle reste une erreur."""
+    wall = [5000.0]
+    tr = CatTracer(receivers=1, wall=lambda: wall[0])
+    LayerBReader(tmp_path, tr)
+    tr.record("l STRENGTH", tr.clock(), ["get_level: STRENGTH"], None, "link")
+    assert tr.entries()[-1]["state"] == "error" and tr.summary()["errors"] == 1
+    diag.mark_restarting(tmp_path, "abcd1234", now=5010.0)       # le superviseur relance rigctld
+    wall[0] = 5011.5
+    tr.record("l STRENGTH", tr.clock(), ["get_level: STRENGTH"], None, "link")
+    tr.record("f", tr.clock(), [], None, "timeout")
+    planned = tr.entries()[-2:]
+    assert [e["state"] for e in planned] == ["planned", "planned"]
+    assert all(e["anomalies"] == [] and e["events"] == ["diag_restart"] for e in planned)
+    s = tr.summary()
+    assert s["errors"] == 1 and s["anomalies"] == 1                # seule la vraie erreur compte
+    assert [e["seq"] for e in tr.view(show="errors", collapse=False)] == [tr.entries()[0]["seq"]]
+    wall[0] = 5010.0 + diag.PLANNED_WINDOW_S + 1                   # hors de la fenêtre : vraie erreur
+    tr.record("l STRENGTH", tr.clock(), ["get_level: STRENGTH"], None, "link")
+    assert tr.entries()[-1]["state"] == "error"
+    tr.record("l AF", tr.clock(), ["get_level: AF", "0.5", "RPRT -9"], -9, None)   # pas une perte de liaison
+    assert tr.entries()[-1]["state"] == "error"
+
+
+def test_planned_restart_marker_and_unreadable_file(tmp_path):
+    assert diag.planned_restart(tmp_path, 100.0) is False
+    diag.mark_restarting(tmp_path, "normal", now=100.0)
+    assert diag.planned_restart(tmp_path, 99.5) and diag.planned_restart(tmp_path, 125.0)
+    assert not diag.planned_restart(tmp_path, 98.0) and not diag.planned_restart(tmp_path, 131.0)
+    (diag.folder(tmp_path) / diag.RESTART).write_text("{abîmé", encoding="utf-8")
+    assert diag.planned_restart(tmp_path, 100.0) is False
+
+
 # ------------------------------------------------------------------ demande du mode diagnostic
 
 def test_request_expiry_cancel_and_what_rigctld_applies(tmp_path):

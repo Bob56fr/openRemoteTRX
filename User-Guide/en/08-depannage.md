@@ -63,7 +63,8 @@
 6. **See what the station tells the radio** (CAT tracer, web page, **administrator** accounts only, `[cattrace]`
    setting, on by default): “CAT tracer” section. Each exchange with the radio (through rigctld) appears with the
    name and role of the command, the reply, the time taken, the receiver (MAIN or SUB) and its state; the
-   “Anomalies and changes” and “Errors and slow replies” views keep the essentials, and unchanged reads are grouped.
+   “Anomalies and changes” and “Errors and slow replies” views keep the essentials, over the station's whole memory, and
+   unchanged reads are grouped; clicking “… anomalies · … errors” opens those exchanges.
    The tracer only reads: it never sends anything to the radio. On an error (command refused, silent radio,
    inconsistent frequency, safety cut), the station **freezes a trace** (30 s before, 10 s after): it appears in
    “Frozen traces” (open, download) and the troubleshooting report (point 1) attaches the 5 most recent ones.
@@ -75,5 +76,6 @@
    **“Layer B (bytes, diagnostic mode)”**: pick a duration (1 to 30 min) then “Start” to also see the bytes rigctld
    exchanges with the radio, decoded (“Layer B” view); ≈ = answered without asking the radio, ⇄ = Hamlib switched
    VFO for the command. The supervisor restarts rigctld for this (2 to 3 s break, only while the radio is
-   receiving) and puts it back to normal when the time is up or on “Stop”; measured durations are then slightly
+   receiving) and puts it back to normal when the time is up or on “Stop” (this break shows
+   as “Planned restart”, in grey: it is not an error); measured durations are then slightly
    longer. Hamlib 5 is needed (otherwise the page says so).

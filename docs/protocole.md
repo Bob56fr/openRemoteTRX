@@ -726,6 +726,10 @@ Cahier : `docs/trace-cat-cahier-des-charges.md`. Annoncé aux seuls opérateurs 
   le poste), `swap` (⇄ : Hamlib a changé de VFO ou de récepteur au milieu de la commande), `truncated`. L'échange de
   la couche A rattaché reçoit `b_seq`, `cache`, `swap` ; une commande de la façade, `cache`, `cache_t`, `swap`,
   `swap_t`.
+  RELANCE PRÉVUE (station 0.369.0+, étape 498) : une perte de liaison (`error` link ou timeout) dans les 30 s qui
+  suivent une relance de rigctld voulue par le mode diagnostic (marqueur `diag-restart.json` écrit par le superviseur
+  juste avant) prend `state` « planned » et l'événement `diag_restart` : ni anomalie, ni erreur dans `summary`, aucune
+  trace figée. La page demande chaque vue (`show`) à la station, sur toute sa mémoire, et non plus sur sa propre copie.
 - Refus : `cattrace_unavailable` (pas administrateur, ou traceur coupé, ou mode diagnostic indisponible),
   `cattrace_file` (nom refusé, trace absente),
   `cattrace_error`.

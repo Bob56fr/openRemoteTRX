@@ -10,6 +10,16 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-12-08"
+version = "0.369.0"
+type = "correctif"
+postes = ["*"]
+fr = "Traceur CAT : les vues (erreurs, PTT, couche B…) portent sur toute la mémoire de la station, plus seulement sur ce que la page a reçu ; un clic sur « anomalies · erreurs » ouvre ces échanges. La coupure due au mode diagnostic s'affiche « Relance prévue », sans erreur ni trace figée."
+en = "CAT tracer: views (errors, PTT, layer B…) now cover the station's whole memory, not just what the page received; clicking “anomalies · errors” opens those exchanges. The break caused by diagnostic mode shows as “Planned restart”, with no error and no frozen trace."
+de = "CAT-Tracer: Die Ansichten (Fehler, PTT, Schicht B…) umfassen den ganzen Speicher der Station, nicht nur das von der Seite Empfangene; Klick auf „Auffälligkeiten · Fehler“ öffnet diese Abfragen. Die Pause des Diagnosemodus erscheint als „Geplanter Neustart“, ohne Fehler."
+es = "Trazador CAT: las vistas (errores, PTT, capa B…) abarcan toda la memoria de la estación, no solo lo que recibió la página; un clic en «anomalías · errores» abre esos intercambios. El corte debido al modo de diagnóstico aparece como «Reinicio previsto», sin error ni traza congelada."
+
+[[change]]
 date = "2026-12-07"
 version = "0.368.0"
 type = "nouveaute"

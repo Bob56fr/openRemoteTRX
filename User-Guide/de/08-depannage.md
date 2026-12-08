@@ -67,8 +67,9 @@
 6. **Sehen, was die Station dem Funkgerät sagt** (CAT-Aufzeichnung, Webseite, nur **Administrator**konten,
    Einstellung `[cattrace]`, standardmäßig eingeschaltet): Rubrik „CAT-Aufzeichnung“. Jede Abfrage an das Funkgerät
    (über rigctld) erscheint dort mit Name und Bedeutung des Befehls, Antwort, Dauer, Empfänger (MAIN oder SUB) und
-   Zustand; die Ansichten „Auffälligkeiten und Änderungen“ und „Fehler und langsame Antworten“ zeigen das Wesentliche,
-   unveränderte Abfragen werden zusammengefasst. Die Aufzeichnung liest nur: Sie sendet nie etwas an das Funkgerät.
+   Zustand; die Ansichten „Auffälligkeiten und Änderungen“ und „Fehler und langsame Antworten“ zeigen das Wesentliche
+   aus dem ganzen Speicher der Station, unveränderte Abfragen werden zusammengefasst; ein Klick auf
+   „… Auffälligkeiten · … Fehler“ öffnet diese Abfragen. Die Aufzeichnung liest nur: Sie sendet nie etwas an das Funkgerät.
    Bei einem Fehler (Befehl abgelehnt, Gerät stumm, unstimmige Frequenz, Sicherheitsabschaltung) **hält die Station
    eine Aufzeichnung fest** (30 s davor, 10 s danach): Sie erscheint unter „Festgehaltene Aufzeichnungen“ (öffnen,
    herunterladen), und der Fehlerbericht (Punkt 1) fügt die 5 neuesten bei. „Jetzt festhalten“ hält auf Wunsch eine fest.
@@ -80,4 +81,4 @@
    zwischen rigctld und dem Funkgerät ausgetauschten Bytes entschlüsselt zu sehen (Ansicht „Schicht B“); ≈ = ohne
    Abfrage des Geräts beantwortet, ⇄ = Hamlib hat für den Befehl den VFO gewechselt. Der Supervisor startet
    rigctld dafür neu (Unterbrechung von 2 bis 3 s, nur auf Empfang) und setzt es nach Ablauf oder mit „Beenden“
-   zurück; gemessene Zeiten sind dann etwas länger. Hamlib 5 ist nötig (sonst meldet es die Seite).
+   zurück (diese Unterbrechung erscheint grau als „Geplanter Neustart“: Sie ist kein Fehler); gemessene Zeiten sind dann etwas länger. Hamlib 5 ist nötig (sonst meldet es die Seite).

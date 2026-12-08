@@ -2,8 +2,9 @@
 // Copyright (C) 2026 RF-DIY.COM
 /* Traceur CAT dans la page (lot T2 ; cahier docs/trace-cat-cahier-des-charges.md, protocole docs/protocole.md § 27) :
    ADMINISTRATEURS seulement, LECTURE SEULE (rien n'est jamais envoyé au poste). La station capture ; la page relit la
-   capture une fois par seconde (200 échanges au plus par lecture), la filtre et regroupe les lectures inchangées
-   elle-même. Calculs purs testés sous Node (tests/js/cattrace_test.js) ; mount() construit l'affichage. */
+   capture une fois par seconde (200 échanges au plus par lecture) ; la vue choisie (erreurs, PTT, couche B…) est
+   filtrée PAR LA STATION sur toute sa mémoire (étape 498 : la copie de la page ne garde que 2 000 échanges), la page
+   regroupe les lectures inchangées elle-même. Calculs purs testés sous Node (tests/js/cattrace_test.js) ; mount() construit l'affichage. */
 (function (root) {
   "use strict";   // i18n-ok
 
@@ -11,10 +12,10 @@
   const PANEL = root.TrxCattracePanel || (typeof require === "function" ? require("./cattrace-panel.js") : null);
 
   const SHOWS = ["all", "anomalies", "errors", "ptt", "main", "sub", "layer_a", "layer_b"];
-  const STATES = ["ok", "slow", "error", "refused", "anomaly", "unknown"];
+  const STATES = ["ok", "slow", "error", "refused", "anomaly", "unknown", "planned"];   // planned : relance prévue (étape 498)
   const ORIGINS = ["relecture", "ptt", "commande", "hamlib"];
   const CODES = ["rprt", "timeout", "link", "protocol", "slow", "freq_jump", "ptt_mismatch", "reply_mismatch",
-                 "unknown_cmd", "freq_change", "ptt_change", "command"];
+                 "unknown_cmd", "freq_change", "ptt_change", "command", "diag_restart"];
   const RX = { main: "MAIN", sub: "SUB", both: "MAIN+SUB", common: "—", "?": "?" };   // i18n-ok (noms des récepteurs)
   const MAX_LOCAL = 2000;          // échanges gardés par la page (les plus anciens tombent)
   const PAGE = 200;                // échanges demandés par lecture (limite de la station)
@@ -121,7 +122,7 @@
     if (e.vfo) cmdRows.push([L("vfo"), e.vfo, ""]);
     groups.push({ title: L("command_title"), rows: cmdRows });
     const replyRows = (e.reply || []).map((l) => ["", l, /^RPRT -/.test(l) ? "bad" : ""]);
-    if (e.error) replyRows.push([L("error"), anomalyText(e.error), "bad"]);
+    if (e.error) replyRows.push([L("error"), anomalyText(e.error), e.state === "planned" ? "" : "bad"]);
     if (typeof e.rprt === "number") replyRows.push([L("rprt"), String(e.rprt), e.rprt < 0 ? "bad" : ""]);
     if (e.expected !== undefined) replyRows.push([L("expected"), String(e.expected), "warn"]);
     if (e.repeat) replyRows.push([L("repeat"), I18N.t("cattrace.repeat", { n: e.repeat }), ""]);
@@ -180,8 +181,14 @@
 
   function summaryText(s) {
     if (!s) return "";
-    return I18N.t("cattrace.summary", { entries: s.entries, capacity: s.capacity, rate: s.rate, anomalies: s.anomalies,
-                                         errors: s.errors });
+    return I18N.t("cattrace.summary", { entries: s.entries, capacity: s.capacity, rate: s.rate });
+  }
+
+  /* Compteurs cliquables (étape 498) : texte, et vue ouverte par le clic (erreurs d'abord) ; null sans rien à montrer. */
+  function countsLink(s) {
+    if (!s || !(s.anomalies || s.errors)) return null;
+    return { text: I18N.t("cattrace.counts", { anomalies: s.anomalies || 0, errors: s.errors || 0 }),
+             show: s.errors ? "errors" : "anomalies" };
   }
 
   // ------------------------------------------------------------------ affichage
@@ -208,7 +215,7 @@
       for (const s of SHOWS) {
         const b = el("button", "chip" + (s === show ? " on" : ""), I18N.t("cattrace.view_" + s));
         b.setAttribute("aria-pressed", s === show ? "true" : "false");
-        b.addEventListener("click", () => { show = s; renderViews(); renderList(); });
+        b.addEventListener("click", () => setShow(s));
         box.appendChild(b);
       }
     }
@@ -237,6 +244,9 @@
       $("ct-status").textContent = frozen
         ? I18N.t("cattrace.frozen_open", { name: frozen.name, n: frozen.entries.length })
         : summaryText(summary) + (missed ? " · " + I18N.t("cattrace.missed", { n: missed }) : "");
+      const counts = frozen ? null : countsLink(summary);
+      $("ct-counts").hidden = !counts;
+      $("ct-counts").textContent = counts ? counts.text : "";
       $("ct-badge").textContent = summary && summary.anomalies ? "⚠ " + summary.anomalies : "";   // i18n-ok
       $("ct-live").hidden = !frozen;
       $("ct-filter").hidden = !filterKey;
@@ -353,17 +363,29 @@
       renderFacade(); pollPanel(true);
     }
 
-    async function poll() {
-      if (win && win.closed) { win = null; renderFacade(); }
-      if (++ticks % PANEL_EVERY === 0) pollPanel(false);
-      if (busy || paused || frozen || !offered() || !$("sec-cattrace").open) return;
+    /* Vue choisie : la page repart de zéro et demande à la STATION les échanges de cette vue (toute sa mémoire). */
+    function setShow(s) {
+      show = s; list = []; lastSeq = 0; missed = 0; selected = null;
+      renderViews(); renderList(); renderDetail();
+      poll(true);
+    }
+
+    async function poll(force) {
+      if (force !== true) {
+        if (win && win.closed) { win = null; renderFacade(); }
+        if (++ticks % PANEL_EVERY === 0) pollPanel(false);
+      }
+      if (busy || (paused && force !== true) || frozen || !offered() || !$("sec-cattrace").open) return;
       busy = true;
+      const asked = show;
       try {
-        const res = await client.cattrace("view", { show: "all", collapse: false, limit: PAGE, since: lastSeq });
+        const res = await client.cattrace("view", { show: asked, collapse: false, limit: PAGE, since: lastSeq });
+        if (asked !== show) return;                // vue changée pendant la lecture : réponse ignorée
         if (res && res.ok && res.data) {
           if (res.data.summary && lastSeq > res.data.summary.seq) { list = []; lastSeq = 0; }   // passerelle redémarrée
           const m = merge(list, res.data.entries, lastSeq);
-          list = m.list; lastSeq = m.lastSeq; missed += m.missed; summary = res.data.summary || summary;
+          if (asked === "all") missed += m.missed;   // vue filtrée : les numéros sautés sont normaux
+          list = m.list; lastSeq = m.lastSeq; summary = res.data.summary || summary;
           renderList(); renderDiag();
         }
       } catch (err) { /* connexion perdue : la prochaine lecture réessaie */ } finally { busy = false; }
@@ -440,6 +462,7 @@
     $("ct-pause").addEventListener("click", () => { paused = !paused; renderList(); });
     $("ct-live").addEventListener("click", handlers.live);
     $("ct-filter").addEventListener("click", () => { filterKey = null; filterLabel = ""; renderList(); });
+    $("ct-counts").addEventListener("click", () => { const c = countsLink(summary); if (c) setShow(c.show); });
     $("ct-facade-toggle").addEventListener("click", () => {
       if (win) { dock(); facadeOn = false; renderFacade(); return; }
       facadeOn = !facadeOn;
@@ -462,7 +485,7 @@
   }
 
   const api = { SHOWS, STATES, CODES, ORIGINS, MAX_LOCAL, shown, collapse, view, merge, replySummary, rxText, timeText,
-                stateText, originText, anomalyText, msText, detail, parseTrace, toJsonl, summaryText, diagState, mount };
+                stateText, originText, anomalyText, msText, detail, parseTrace, toJsonl, summaryText, countsLink, diagState, mount };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.TrxCattrace = api;
 })(typeof window !== "undefined" ? window : globalThis);

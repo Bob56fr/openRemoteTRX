@@ -879,8 +879,10 @@ def test_diagnostic_mode_restarts_rigctld_only_in_confirmed_reception(tmp_path):
     assert w.calls == []                                   # émission en cours : rigctld n'est pas relancé
     w.gw_state, w.gw_owner, w.gw_clients = "RX", None, []
     w.rig = RigProbe(True, False, FREQ)
+    assert not diag.planned_restart(state, w.wall)
     w.tick()
     assert w.calls == ["restart_rigctld"]
+    assert diag.planned_restart(state, w.wall + 2)         # marqueur écrit avant la relance (étape 498)
     diag.mark_applied(state, req, 1234)                    # rigctld relancé en mode diagnostic
     w.run(60)
     assert w.calls == ["restart_rigctld"] and w.alerts == []

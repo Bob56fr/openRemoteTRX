@@ -77,6 +77,14 @@ class LayerBReader:
         self._refresh_status()
         return done
 
+    def planned_restart(self, t: float) -> bool:
+        """Perte de liaison à l'heure `t` due à une relance de rigctld voulue par le mode diagnostic (étape 498) ?
+        Petit fichier lu seulement sur une perte de liaison (rare)."""
+        try:
+            return diag.planned_restart(self.state_dir, t)
+        except Exception:                                        # noqa: BLE001 - dans le doute : une vraie erreur
+            return False
+
     def _refresh_status(self) -> None:
         now = self.clock()
         req = diag.current_request(self.state_dir)

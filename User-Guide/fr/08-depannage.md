@@ -63,8 +63,8 @@
 6. **Voir ce que la station dit au poste** (traceur CAT, page web, comptes **administrateurs** seulement, réglage
    `[cattrace]`, en service par défaut) : rubrique « Traceur CAT ». Chaque échange avec le poste (par rigctld) y
    paraît avec le nom et le rôle de la commande, la réponse, la durée, le récepteur (MAIN ou SUB) et son état ; les
-   vues « Anomalies et changements » et « Erreurs et lenteurs » trient l'essentiel, et les lectures inchangées sont
-   regroupées. Le traceur ne fait que lire : il n'envoie jamais rien au poste. Sur une erreur (ordre refusé, poste
+   vues « Anomalies et changements » et « Erreurs et lenteurs » trient l'essentiel, sur toute la mémoire de la station, et les lectures
+   inchangées sont regroupées ; un clic sur « … anomalies · … erreurs » ouvre ces échanges. Le traceur ne fait que lire : il n'envoie jamais rien au poste. Sur une erreur (ordre refusé, poste
    muet, fréquence incohérente, coupure de sécurité), la station **fige une trace** (30 s avant, 10 s après) : elle
    apparaît dans « Traces figées » (ouvrir, télécharger) et le rapport de dépannage (point 1) joint les 5 plus récentes.
    « Figer maintenant » en fige une à la demande.
@@ -75,5 +75,6 @@
    **« Couche B (octets, mode diagnostic) »** : choisir une durée (1 à 30 min) puis « Démarrer » montre aussi les
    octets que rigctld échange avec le poste, décodés (vue « Couche B ») ; ≈ = réponse donnée sans interroger le
    poste, ⇄ = Hamlib a changé de VFO pour la commande. Le superviseur relance rigctld pour cela (coupure de 2 à
-   3 s, seulement quand le poste est en réception) puis le remet en mode normal à l'échéance ou sur « Arrêter » ;
+   3 s, seulement quand le poste est en réception) puis le remet en mode normal à l'échéance ou sur « Arrêter » (cette coupure
+   s'affiche « Relance prévue », en gris : ce n'est pas une erreur) ;
    les durées mesurées sont alors un peu plus longues. Il faut Hamlib 5 (sinon la page le signale).

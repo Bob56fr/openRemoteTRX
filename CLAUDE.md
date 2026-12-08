@@ -93,7 +93,7 @@ openRemoteTRX/
 
 La passerelle est le composant critique : validée seule avant tout Kotlin. Outils de test : `tools/fake_client.py` (joue le smartphone via aiortc), `tools/audio_loopback.py` (latence aller-retour), tests pytest des scénarios de panne, test du superviseur (`kill -STOP` de la passerelle pendant un TX). Le protocole (messages CAT/PTT, descripteur de capacités, format du bus d'état) est figé et documenté côté Pi avant l'étape Android.
 
-## État actuel (station 0.368.0, application 0.116.0, Autotest 0.11.0, étape 497)
+## État actuel (station 0.369.0, application 0.116.0, Autotest 0.11.0, étape 498)
 
 Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-detaille.md` ; historique de toutes les étapes : `docs/historique.md`. Les LIRE avant de toucher à un sujet. Ici, la carte.
 
@@ -116,7 +116,7 @@ Liste complète, étape par étape (la plus récente en tête) : `docs/essais-a-
 Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (décisions, lots faits, liens) est dans `docs/en-attente.md` et dans le cahier de chaque sujet ; une étape y met à jour le détail et ne change ici que la ligne de son sujet.
 
 - JOURNAL DE TRAFIC (LOG QSO) : cahier `docs/journal-trafic-cahier-des-charges.md` v2 (décisions § 17), contrat `docs/protocole-journal.md` ; J0 à J6 faits (étapes 480, 482-485, 488-491 : module « journal », onglet « Log », grand clavier, annuaires HamQTH / QRZ.com, menus 5.5 et 5.7 (indicatif, journal CB, destinations Log4OM / Wavelog / Cloudlog), page web) ; QSO TEST reçu dans Log4OM ; SUIVANT vrai QSO et PC éteint, puis J7.
-- TRACEUR CAT (« traceur Hamlib ») : cahier `docs/trace-cat-cahier-des-charges.md` (maquette validée) ; T1 à T4 faits (étapes 492-495 : capture, traces figées, rubrique de la page pour les administrateurs, façade reconstituée validée, couche B en mode diagnostic relancé par le superviseur) ; SUIVANT essai réel de la couche B ; T5 sur demande.
+- TRACEUR CAT (« traceur Hamlib ») : cahier `docs/trace-cat-cahier-des-charges.md` (maquette validée) ; T1 à T4 faits (étapes 492-495 : capture, traces figées, rubrique de la page pour les administrateurs, façade reconstituée validée, couche B en mode diagnostic relancé par le superviseur, validée sur minix-bzh) ; étape 498 : vues sur toute la mémoire, « Relance prévue » ; SUIVANT essai de la 498, Windows ; T5 sur demande.
 - BLOCS WORDPRESS : retirer tout « & » des scripts des six autres blocs `docs/wordpress/*-iframe.html`, test pour tous, puis recoller (utilisateur).
 - DÉPANNEUR INTERACTIF : `docs/depanneur-cahier-des-charges.md` ; D1 et lien de la console faits ; SUIVANT bloc WordPress à coller, D2 (EN / DE / ES), D3, D4.
 - SCAN DE FRÉQUENCES : `docs/scan-cahier-des-charges.md` ; SC0 à SC3l, zones, stations entendues, sauts, modèles faits ; SC2 = SQLvox (§ 26) : SV1 fait (étape 497, banc « Voix » / « Pas voix ») ; SUIVANT extraits à enregistrer (utilisateur), SV2 (banc, charge), SV3 ; puis SC5 (page), SC6.

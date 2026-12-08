@@ -63,8 +63,8 @@
 6. **Ver lo que la estación dice al equipo** (trazador CAT, página web, solo cuentas de **administrador**, ajuste
    `[cattrace]`, activo por defecto): sección «Trazador CAT». Cada intercambio con el equipo (a través de rigctld)
    aparece con el nombre y la función de la orden, la respuesta, la duración, el receptor (MAIN o SUB) y su estado;
-   las vistas «Anomalías y cambios» y «Errores y lentitud» muestran lo esencial, y las lecturas sin cambios se
-   agrupan. El trazador solo lee: nunca envía nada al equipo. Ante un error (orden rechazada, equipo mudo, frecuencia
+   las vistas «Anomalías y cambios» y «Errores y lentitud» muestran lo esencial, en toda la memoria de la estación, y las
+   lecturas sin cambios se agrupan; un clic en «… anomalías · … errores» abre esos intercambios. El trazador solo lee: nunca envía nada al equipo. Ante un error (orden rechazada, equipo mudo, frecuencia
    incoherente, corte de seguridad), la estación **congela una traza** (30 s antes, 10 s después): aparece en «Trazas
    congeladas» (abrir, descargar) y el informe de diagnóstico (punto 1) adjunta las 5 más recientes. «Congelar ahora»
    congela una a petición.
@@ -75,5 +75,6 @@
    **«Capa B (bytes, modo de diagnóstico)»**: elegir una duración (1 a 30 min) y luego «Iniciar» muestra también
    los bytes que rigctld intercambia con el equipo, descodificados (vista «Capa B»); ≈ = respuesta sin consultar
    el equipo, ⇄ = Hamlib cambió de VFO para la orden. El supervisor reinicia rigctld para ello (corte de 2 a 3 s,
-   solo con el equipo en recepción) y lo devuelve al modo normal al terminar o con «Detener»; las duraciones
+   solo con el equipo en recepción) y lo devuelve al modo normal al terminar o con «Detener» (ese corte aparece en
+   gris como «Reinicio previsto»: no es un error); las duraciones
    medidas son entonces algo más largas. Hace falta Hamlib 5 (si no, la página lo indica).

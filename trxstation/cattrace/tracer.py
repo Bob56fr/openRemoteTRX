@@ -46,6 +46,9 @@ MAX_B_LINKS = 8             # couche B : blocs rattachés à un même échange d
 # Fonctions qui CHOISISSENT le VFO à la demande du client : leur 07 xx / VS n'est pas un basculement de Hamlib (⇄)
 VFO_FUNCS = frozenset({"set_vfo", "vfo_op", "set_split_vfo"})
 # Déclencheurs par défaut ([cattrace] triggers) ; `command` (début de commande) et les codes ORT s'y ajoutent.
+# Pertes de liaison qu'une relance de rigctld voulue par le mode diagnostic explique : état « planned », ni erreur ni
+# anomalie, aucune trace figée (étape 498).
+PLANNED_ERRORS = frozenset({"link", "timeout"})
 TRIGGERS = frozenset({"rprt", "timeout", "link", "freq_jump", "ptt_mismatch", "reply_mismatch", "safety_cut"})
 # Coupures ORDINAIRES (ORT-5031) : relâchement par l'opérateur, STOP, CW, mesure de TOS, arrêt, essais ; toute autre
 # coupure est une coupure de SÉCURITÉ (TOT, battements perdus, fréquence changée, poste qui ne passe pas en émission…).
@@ -173,7 +176,10 @@ class CatTracer:
         if not dec["known"] or any(not f["known"] for f in entry.get("cat", {}).get("frames", [])):
             entry["state"] = "unknown"
             entry["anomalies"].append("unknown_cmd")
-        if error:
+        if error in PLANNED_ERRORS and self.layer_b is not None and self.layer_b.planned_restart(entry["t"]):
+            entry["state"] = "planned"                   # relance de rigctld voulue par le mode diagnostic (étape 498)
+            entry.setdefault("events", []).append("diag_restart")
+        elif error:
             self._flag(entry, error, state="error")
         elif rprt is not None and rprt < 0:
             if rprt in NOT_SUPPORTED:

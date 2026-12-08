@@ -585,6 +585,8 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 .ct-row.ct-anomaly { background: var(--securite-fond); } .ct-row.ct-anomaly .ct-c9, .ct-row.ct-slow .ct-c9 { color: var(--alerte); }
 .ct-row.ct-unknown .ct-c9 { color: var(--sdr-teinte); } .ct-row.ct-refused .ct-c9 { color: var(--texte-secondaire); }
 .ct-row.ct-ok .ct-c9 { color: var(--succes); }
+.ct-row.ct-planned .ct-c9 { color: var(--texte-secondaire); }
+.ct-counts { background: none; border: 0; padding: 0; font: inherit; color: var(--alerte); text-decoration: underline; cursor: pointer; }
 .ct-row.sel { background: var(--selection-fond); color: var(--selection-texte); box-shadow: inset 3px 0 0 var(--accent); }   /* après les états : toujours visible */
 .ct-detail { margin-top: .5rem; padding: .5rem .75rem; border: 1px solid var(--ligne); border-radius: .4rem; background: var(--fond-panneau); }
 .ct-detail h4 { margin: .4rem 0 .2rem; font-size: .85rem; }
