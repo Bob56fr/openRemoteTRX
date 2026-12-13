@@ -1,6 +1,6 @@
 # Statistiques d'usage des stations : cahier des charges
 
-Version 1.1 (étape 505, 2026-12-13). Aucun code. Demande et décisions de l'utilisateur du 2026-12-13.
+Version 1.2 (étape 505, 2026-12-13). Aucun code. Demande et décisions de l'utilisateur du 2026-12-13.
 Maquette de la page publique : https://claude.ai/artifact/9tgTcAWNS7YJdZPzKDBpYu (privée, § 7.5).
 
 ## 1. But
@@ -18,7 +18,8 @@ logiciel. Ils ne servent jamais à autoriser, refuser ou commander quoi que ce s
 3. **Transparence** : chaque trame envoyée est écrite **avec son contenu** dans le journal de la station.
 4. **Contenu** : GUID de la station, code pays, modèle de TRX et son numéro Hamlib, temps passé en émission depuis
    l'installation (compteur à créer), et le SYSTÈME de la station : Windows, Linux ou Raspberry Pi (ajouté le même
-   jour).
+   jour). Ajouts du même jour : la VERSION du paquet d'installation de la station, et le temps d'émission
+   DÉTAILLÉ PAR TYPE DE CLIENT (application Android, Android Auto, page web) avec le temps total (§ 8).
 5. **Rythme** : à l'allumage ou une fois par jour à une heure tirée au hasard (forme précise au § 5).
 6. **Pays calculé deux fois, sans l'indicatif** :
    - la **station** demande son pays à un service internet de géolocalisation ;
@@ -57,8 +58,14 @@ JSON, 1 Ko au plus :
   "geo_service": "cloudflare",
   "rig_hamlib": 3094,
   "rig_name": "Icom IC-7300MK2",
-  "tx_s_total": 123456,
-  "tx_s_local": 4567,
+  "tx_s": {
+    "total": 123456,
+    "android": 70210,
+    "android_auto": 9800,
+    "web": 38879,
+    "local": 4567,
+    "autre": 0
+  },
   "version": "0.371.0",
   "os": "linux"
 }
@@ -69,12 +76,15 @@ JSON, 1 Ko au plus :
 - `pays_station` : code ISO 3166-1 alpha-2, ou `"??"` si la station n'a pas pu le connaître (§ 6.1).
 - `rig_name` : le nom du modèle selon Hamlib (`rigctl -l`), jamais le numéro de série. `rig_hamlib` = 0 si aucun
   poste n'est configuré.
-- `tx_s_total`, `tx_s_local` : secondes d'émission depuis l'installation (§ 8). Les heures sont calculées à
+- `tx_s` : secondes d'émission depuis l'installation, par type de client, et `total` = somme des autres champs
+  (§ 8). Les heures sont calculées à
   l'affichage.
 - `os` : DÉCIDÉ (utilisateur, 2026-12-13) : `windows`, `linux` (PC sous Debian, Ubuntu et dérivées) ou `raspberry`
   (Raspberry Pi reconnu par la station elle-même, d'après `/proc/device-tree/model`) ; toute autre valeur est
   refusée par le VPS.
-- `version` : proposée en plus de la demande, utile pour savoir quelles versions tournent encore. Question Q3.
+- `version` : DÉCIDÉE (utilisateur, 2026-12-13) : version du paquet d'installation de la station (celle de
+  `pyproject.toml`, la même que la Release : `0.371.0`) ; forme `X.Y.Z` vérifiée par le VPS. Une version d'essai
+  (`X.Y.Z.devN+…`) est envoyée telle quelle et comptée à part.
 - Jamais : indicatif, nom, adresse IP, nom de machine, adresse MAC, fréquences, journal de trafic.
 
 ## 5. Rythme d'envoi
@@ -121,7 +131,8 @@ JSON, 1 Ko au plus :
 SQLite (comme le relais) :
 
 - `stations` : `station_id`, `premiere_vue`, `derniere_vue`, `pays_station`, `pays_vps`, `geo_accord`, `rig_hamlib`,
-  `rig_name`, `tx_s_total`, `tx_s_local`, `version`, `os` (dernière trame seulement).
+  `rig_name`, `tx_s_total`, `tx_s_android`, `tx_s_android_auto`, `tx_s_web`, `tx_s_local`, `tx_s_autre`,
+  `version`, `os` (dernière trame seulement).
 - `jours` : une ligne par station et par jour vu (pour les « actives sur 30 jours »).
 - Conservation : une station muette depuis **365 jours** est effacée (même durée que l'application d'administration).
 - Effacement sur demande : par le GUID, que l'opérateur lit dans TRX Console (§ 9).
@@ -161,9 +172,23 @@ stations s'affiche « 1–2 ». Fond de carte au lot ST3 : Natural Earth 1:110m 
 
 - Fichier `tx-counter.json` dans le dossier d'état de la station (`[supervisor] state_dir`), créé à l'installation à
   zéro, jamais remis à zéro par une mise à jour.
-- Tenu par la **passerelle**, qui connaît l'état TX CONFIRMÉ : chaque seconde d'émission confirmée est comptée,
-  qu'elle vienne d'un client (`tx_s_total`) ou du micro du poste (émission locale vue par la passerelle, comptée
-  aussi dans `tx_s_local`). Question Q6.
+- Tenu par la **passerelle**, qui connaît l'état TX CONFIRMÉ : chaque seconde d'émission confirmée est comptée dans
+  UNE case selon l'origine de la prise (décision de l'utilisateur, 2026-12-13) :
+  - `android` : application Android sur l'écran du téléphone ou de la tablette (mode conduite, manipulation CW et
+    openRemoteTRX Lite compris) ;
+  - `android_auto` : prise venue d'Android Auto (bouton PTT de l'écran de la voiture, commande vocale, touches du
+    volant reçues par la MediaSession pendant qu'Android Auto est branché) ;
+  - `web` : page web de la station ;
+  - `local` : micro du poste (émission locale vue par la passerelle). Question Q6 ;
+  - `autre` : client qui ne dit pas d'où il vient (ancienne application, outil) ;
+  - `total` : somme des cases, calculée à l'envoi (jamais tenue à part, donc toujours cohérente).
+- **Ce qu'il faut ajouter au protocole** : aujourd'hui la station ne sait PAS distinguer Android Auto de
+  l'application, qui partagent la même connexion (`RigService`), et le champ `agent` de `POST /offer` est un texte
+  libre. Il faut un champ facultatif `origin` (`app` | `auto` | `web`) sur chaque commande qui prend l'émission
+  (`toggle`, `cw_arm`, `selcall_send`) ; absent = `autre`. Il ne sert qu'au compteur, JAMAIS à autoriser ou refuser
+  une émission (un client peut mentir). Une reprise de la variante V2 de la CW garde l'origine de l'armement.
+  Protocole (`docs/protocole.md`, exemples `tests/protocol/`, `Command` et `NAMES` d'`android/protocol`) au lot
+  ST1 ; l'application et la page l'envoient au même lot.
 - Écrit de façon atomique toutes les 60 s pendant une émission et au retour en réception : un plantage perd au plus
   une minute.
 - Le compteur **lit seulement** l'état : il ne touche ni au PTT, ni à la porte audio, ni au superviseur.
@@ -202,7 +227,8 @@ stations s'affiche « 1–2 ». Fond de carte au lot ST3 : Natural Earth 1:110m 
 
 - **ST0** (dépôt privé `openRemoteTRX-vps`) : route de réception, base db-ip, SQLite, Caddy sans journal d'accès,
   purge à 365 jours, essais (trame valide, refus, limite, IP absente de tous les journaux).
-- **ST1** (station) : compteur `tx-counter.json` dans la passerelle, tests de panne (plantage pendant une émission,
+- **ST1** (station, application, page) : champ `origin` des commandes d'émission, compteur `tx-counter.json` par type
+  de client dans la passerelle, tests de panne (plantage pendant une émission,
   fichier abîmé = recompté à partir de zéro sans bloquer la passerelle), affichage dans la console.
 - **ST2** (station) : `trx-stats`, géolocalisation, timer / tâche planifiée, codes ORT, journal, menu de la console,
   `[stats]`, avertissement d'installation et de mise à jour, guide, notices.
@@ -212,6 +238,5 @@ stations s'affiche « 1–2 ». Fond de carte au lot ST3 : Natural Earth 1:110m 
 
 - **Q1** : garder un moyen de s'opposer (réglage expert `[stats] enabled = true` par défaut) ? Recommandé (§ 3).
 - **Q2** : HTTPS POST plutôt qu'UDP ? Recommandé (§ 3).
-- **Q3** : ajouter `version` à la trame ? (`os` décidé.)
 - **Q4** : en cas d'échec de la comparaison, quel pays compter : celui de la station (proposé) ou celui du VPS ?
-- **Q6** : compter aussi les émissions faites au micro du poste (champ `tx_s_local` séparé, proposé) ?
+- **Q6** : compter aussi les émissions faites au micro du poste (case `local`, proposé) ?
