@@ -28,14 +28,20 @@ def in_use(sessions: Iterable) -> bool:
 
 class SdrUse:
     def __init__(self, sessions: Callable[[], Iterable], call: Callable[[dict], object],
-                 clock: Callable[[], float] = time.monotonic) -> None:
+                 clock: Callable[[], float] = time.monotonic, held: Callable[[], bool] | None = None) -> None:
         self.sessions, self.call, self.clock = sessions, call, clock
+        self.held = held                       # () -> bool : SDR pris par une diffusion (lot AN1) = utilisé
         self.used: bool | None = None          # inconnu au départ : le premier passage le dit toujours
         self._said_at = -1e9
 
     def tick(self) -> bool:
         """Un passage : vrai si « use » a été envoyé."""
         used = in_use(list(self.sessions()))
+        if not used and self.held is not None:
+            try:
+                used = bool(self.held())
+            except Exception:
+                pass
         now = self.clock()
         if used == self.used and not (used and now - self._said_at >= REPEAT_S):
             return False

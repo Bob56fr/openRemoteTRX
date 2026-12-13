@@ -10517,6 +10517,9 @@ ORT-6109:
   - Secrets de la diffusion absents ou illisibles (diffusion_no_secrets)
   - Avertissement de responsabilité pas encore confirmé (diffusion_confirm_required)
   - Réglage refusé, ex. durée hors de 1 à 24 h ou mot de passe trop court (diffusion_malformed)
+  - Diffusion depuis le SDR alors que le SDR est utilisé par un autre opérateur (diffusion_sdr_busy) ou que la station
+    n'a pas de SDR (diffusion_sdr_absent) ; fréquence du poste encore inconnue (diffusion_sdr_no_freq)
+  - 'SDR réservé à une diffusion avec analyse du signal : autre usage refusé (sdr_busy)'
   preconisation: Lire le motif affiché ; arrêter la diffusion en cours, régler la fonction (menu 8.1) ou corriger la
     demande.
   action_auto: aucune
@@ -10529,6 +10532,10 @@ ORT-6109:
   - diffusion_confirm_required
   - diffusion_malformed
   - diffusion_unknown_action
+  - diffusion_sdr_busy
+  - diffusion_sdr_absent
+  - diffusion_sdr_no_freq
+  - sdr_busy
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6109/
   depuis_version: 0.189.0
   en:
@@ -10540,6 +10547,9 @@ ORT-6109:
     - Broadcast secrets missing or unreadable (diffusion_no_secrets)
     - Responsibility warning not yet confirmed (diffusion_confirm_required)
     - Setting refused, e.g. duration outside 1 to 24 h or password too short (diffusion_malformed)
+    - Broadcast from the SDR while another operator uses the SDR (diffusion_sdr_busy) or the station has no SDR
+      (diffusion_sdr_absent); rig frequency not known yet (diffusion_sdr_no_freq)
+    - 'SDR reserved for a broadcast with signal analysis: other use refused (sdr_busy)'
     preconisation: Read the reason shown; stop the running broadcast, set up the feature (menu 8.1) or fix the
       request.
   de:
@@ -10551,6 +10561,9 @@ ORT-6109:
     - Geheimnisse der Übertragung fehlen oder unlesbar (diffusion_no_secrets)
     - Verantwortungshinweis noch nicht bestätigt (diffusion_confirm_required)
     - Einstellung abgelehnt, z. B. Dauer außerhalb von 1 bis 24 h oder Passwort zu kurz (diffusion_malformed)
+    - Übertragung vom SDR, während ein anderer Operator den SDR nutzt (diffusion_sdr_busy) oder die Station keinen SDR
+      hat (diffusion_sdr_absent); Frequenz des Funkgeräts noch unbekannt (diffusion_sdr_no_freq)
+    - 'SDR für eine Übertragung mit Signalanalyse reserviert: andere Nutzung abgelehnt (sdr_busy)'
     preconisation: Lesen Sie den angezeigten Grund; beenden Sie die laufende Übertragung, richten Sie die Funktion ein (Menü
       8.1) oder korrigieren Sie die Anfrage.
   es:
@@ -10562,6 +10575,9 @@ ORT-6109:
     - Secretos de la difusión ausentes o ilegibles (diffusion_no_secrets)
     - Aviso de responsabilidad aún no confirmado (diffusion_confirm_required)
     - Ajuste rechazado, p. ej. duración fuera de 1 a 24 h o contraseña demasiado corta (diffusion_malformed)
+    - Difusión desde el SDR mientras otro operador usa el SDR (diffusion_sdr_busy) o la estación no tiene SDR
+      (diffusion_sdr_absent); frecuencia del equipo aún desconocida (diffusion_sdr_no_freq)
+    - 'SDR reservado a una difusión con análisis de señal: otro uso rechazado (sdr_busy)'
     preconisation: Lee el motivo mostrado; detén la difusión en curso, configura la función (menú 8.1) o corrige la petición.
 
 ORT-6110:

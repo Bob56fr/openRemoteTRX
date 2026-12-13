@@ -79,6 +79,7 @@ class SdrAudio:
         self.clock = clock
         self.subscribers: set[Subscriber] = set()
         self.listeners = 0
+        self.extra: set[str] = set()              # autres consommateurs du son (diffusion depuis le SDR, lot AN1)
         self.blocked = False                      # station chargée (sdr_load.py, niveau >= 1) : son du SDR coupé
         self.packets = self.refused = 0
         self.last_packet = -1e9
@@ -121,8 +122,15 @@ class SdrAudio:
 
     @property
     def active(self) -> bool:
-        """Le module doit démoduler : au moins un opérateur écoute et la station n'a pas coupé le son du SDR."""
-        return self.listeners > 0 and not self.blocked
+        """Le module doit démoduler : au moins un opérateur (ou la diffusion) écoute et la station n'a pas coupé le son."""
+        return (self.listeners > 0 or bool(self.extra)) and not self.blocked
+
+    def set_extra(self, name: str, on: bool) -> None:
+        """Un consommateur qui n'est pas un client (diffusion depuis le SDR) prend ou rend le son du SDR."""
+        was = self.active
+        (self.extra.add if on else self.extra.discard)(name)
+        if was != self.active:
+            self._ask(self.active)
 
     def set_listeners(self, count: int) -> None:
         """Nombre d'opérateurs qui écoutent : le module ne démodule que s'il y en a."""

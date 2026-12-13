@@ -10,6 +10,10 @@
   émission (client, micro du poste, SELCALL, TOS). Décidé ICI, sur l'état du PTT de la passerelle.
 - Rien n'est envoyé hors diffusion : la passerelle demande l'état du module toutes les 2 s.
 - Station surchargée (même garde que les visiteurs) : la passerelle arrête la diffusion (cause « overload »).
+- SOURCE « sdr » (diffusion avec analyse du signal, lot AN1) : le son démodulé du SDR remplace celui du poste (même
+  cadence de 20 ms) ; coupé pendant toute émission comme pour les opérateurs (sdr_audio.py) ; aucun silence hors bandes
+  (décision de l'utilisateur du 2026-12-13 : l'opérateur est responsable) ; fréquence et mode du SDR dans les infos.
+  À la fin de la diffusion, quelle qu'en soit la cause, `on_end` rend la prise du SDR (sdr_owner.py).
 Le module ne peut rien demander d'autre : il n'a aucun droit sur le poste.
 """
 from __future__ import annotations
@@ -46,7 +50,8 @@ class DiffusionOut:
     def __init__(self, port: int, token: bytes, hub, tap, transmitting: Callable[[], bool],
                  call: Callable[[dict], Awaitable], overloaded: Callable[[], bool] = lambda: False,
                  muted: Callable[[], bool] | None = None, alert: Callable[..., None] | None = None,
-                 info: Callable[[float], dict] | None = None) -> None:
+                 info: Callable[[float], dict] | None = None, sdr_audio=None,
+                 sdr_info: Callable[[], dict | None] | None = None, on_end: Callable[[], None] | None = None) -> None:
         self.port, self.token, self.hub, self.tap = port, token, hub, tap
         self.transmitting = transmitting          # () -> bool : émission en cours (n'importe laquelle)
         self.call = call                          # (data) -> coroutine : commande vers le module
@@ -54,6 +59,10 @@ class DiffusionOut:
         self.muted = muted                        # () -> bool : réception hors bandes (et non permise) : silence
         self.alert = alert                        # Notifier.alert : ntfy au début et à la fin d'une diffusion (§ 8)
         self.info = info                          # (niveau du son reçu en dBFS) -> infos du poste (diffusion/rigview)
+        self.sdr_audio = sdr_audio                # SdrAudio : son du SDR (source « sdr »), ou None sans module SDR
+        self.sdr_info = sdr_info                  # () -> {"f": Hz, "m": mode} du SDR écouté, ou None
+        self.on_end = on_end                      # () -> None : aucune diffusion en cours (prise du SDR rendue)
+        self.source = "trx"
         self.rms_db = -120.0
         self.voice = False
         self.packets = 0
@@ -70,6 +79,9 @@ class DiffusionOut:
         self.status = status if isinstance(status, dict) else None
         active = isinstance(status, dict) and status.get("active") is True
         self._announce(before, self.status)
+        if isinstance(status, dict) and not active and self.on_end is not None:
+            self._end()                            # pas de diffusion : prise du SDR rendue (l'arbitre garde un délai de
+                                                   # grâce pour une prise en cours de lancement) ; module muet : rien
         if active and self.overloaded():
             try:
                 await self.call({"action": "stop", "args": {"cause": "overload"}})
@@ -78,9 +90,16 @@ class DiffusionOut:
             active = False
         self.voice = active and status.get("voice") is True
         if active and self._feed is None:
+            self.source = "sdr" if status.get("source") == "sdr" else "trx"
             self._feed = asyncio.ensure_future(self._feed_loop())
         elif not active and self._feed is not None:
             await self.close_feed()
+
+    def _end(self) -> None:
+        try:
+            self.on_end()
+        except Exception:                          # rendre la prise ne doit jamais gêner la diffusion suivante
+            log.info("fin de diffusion : prise du SDR non rendue")
 
     def _announce(self, before: dict | None, now: dict | None) -> None:
         """Alerte ntfy quand une diffusion commence ou s'arrête (vu d'un tour à l'autre ; module muet = rien)."""
@@ -110,7 +129,7 @@ class DiffusionOut:
         keys = ("enabled", "active", "accepted", "outside_bands", "codec", "problem", "last_stop", "listen_page",
                 "access", "voice",
                 "phase", "listeners", "operator", "remaining_s", "stream_url", "listener_user", "meta_choice",
-                "silence")
+                "silence", "source")
         return {k: s.get(k) for k in keys if k in s}
 
     async def close_feed(self) -> None:
@@ -122,7 +141,10 @@ class DiffusionOut:
             except (asyncio.CancelledError, Exception):
                 pass
 
-    def frame(self, mix: ListenerMix, rx: bytes) -> bytes:
+    def frame(self, mix: ListenerMix, rx: bytes, sdr_sub=None) -> bytes:
+        if sdr_sub is not None:                    # source « sdr » : le son du poste ne sert qu'à la cadence
+            mix.next(rx)
+            return self.sdr_audio.next_block(sdr_sub, True)
         out = mix.next(rx)
         if not self.voice and (mix.transmitting or self.transmitting()):
             return au.SILENCE
@@ -134,10 +156,14 @@ class DiffusionOut:
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.setblocking(False)
         seq = 0
+        sdr_sub = None
+        if self.source == "sdr" and self.sdr_audio is not None:
+            sdr_sub = self.sdr_audio.subscribe()
+            self.sdr_audio.set_extra("diffusion", True)
         try:
             while True:
                 rx = await queue.get()
-                pcm = self.frame(mix, rx)
+                pcm = self.frame(mix, rx, sdr_sub)
                 try:
                     sock.sendto(au.pack(self.token, seq, pcm), ("127.0.0.1", self.port))
                     self.packets += 1
@@ -151,6 +177,9 @@ class DiffusionOut:
             self.hub.unsubscribe(queue)
             mix.close()
             sock.close()
+            if sdr_sub is not None:
+                self.sdr_audio.unsubscribe(sdr_sub)
+                self.sdr_audio.set_extra("diffusion", False)
 
     def _level(self, rx: bytes) -> None:
         """Niveau du son REÇU du poste (avant silence hors bandes), lissé sur ~200 ms : état indicatif du squelch."""
@@ -168,7 +197,10 @@ class DiffusionOut:
 
     def _send_info(self, sock: socket.socket) -> None:
         try:
-            sock.sendto(au.pack_info(self.token, self.info(self.rms_db)), ("127.0.0.1", self.port))
+            data = self.info(self.rms_db)
+            if self.source == "sdr" and self.sdr_info is not None:
+                data = {**data, **(self.sdr_info() or {})}     # fréquence et mode du SDR écouté
+            sock.sendto(au.pack_info(self.token, data), ("127.0.0.1", self.port))
         except Exception:                            # des infos ne doivent JAMAIS gêner le son
             pass
 

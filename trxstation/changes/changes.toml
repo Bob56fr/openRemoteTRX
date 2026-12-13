@@ -10,6 +10,16 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-12-13"
+version = "0.371.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Diffusion depuis le SDR (partie station) : une diffusion en direct peut prendre le son du SDR au lieu du TRX (SDR qui suit le TRX ou réglé librement) ; la station sait qui utilise le SDR et le réserve à la diffusion. Boutons de la page et de l'application à venir."
+en = "Broadcast from the SDR (station side): a live broadcast can take the SDR sound instead of the transceiver (SDR following the rig or tuned freely); the station knows who uses the SDR and reserves it for the broadcast. Page and app buttons to come."
+de = "Übertragung vom SDR (Stationsteil): Eine Live-Übertragung kann den Ton des SDR statt des Transceivers nehmen (folgt dem Transceiver oder frei eingestellt); die Station weiß, wer den SDR nutzt, und reserviert ihn. Schaltflächen in Seite und App folgen."
+es = "Difusión desde el SDR (parte de la estación): una difusión en directo puede tomar el sonido del SDR en lugar del transceptor (sigue al equipo o ajuste libre); la estación sabe quién usa el SDR y lo reserva para la difusión. Botones de página y app más adelante."
+
+[[change]]
 date = "2026-12-08"
 version = "0.370.0"
 type = "correctif"

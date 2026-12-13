@@ -198,6 +198,7 @@ class PeerManager:
         self.cattrace = None                    # CatTracer (traceur CAT, lecture seule) : servi aux administrateurs
         self.diffusion_status = None            # () -> état résumé de la diffusion (state.diffusion), ou None
         self.sdr_audio = None                   # SdrAudio : son du module SDR (seconde piste des opérateurs), ou None
+        self.sdr_arbiter = None                 # SdrArbiter : qui utilise le SDR, prise d'une diffusion (lot AN1)
         self.on_sdr_view = None                 # (session, ouverte) -> None : état du SDR rejoué (ModuleBridge.on_sdr_view)
         self.on_operator_activity = None        # () -> None : ModuleBridge.operator_activity
         self.power = None                       # PowerControl (gateway/power.py) : allumage / extinction, opérateurs seulement
@@ -267,6 +268,7 @@ class PeerManager:
             if role != LISTENER:                        # présence de groupe : jamais pour un visiteur
                 session.friends_call = self.friends_call
                 session.sdr_call = self.sdr_call
+                session.sdr_arbiter = self.sdr_arbiter
                 session.monitoring_call = self.monitoring_call
                 session.diffusion_call = self.diffusion_call
                 session.journal_call = self.journal_call

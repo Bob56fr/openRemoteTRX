@@ -127,6 +127,7 @@ class DiffusionService:
         if s is not None:
             out.update({k: s[k] for k in ("access", "voice", "started", "ends", "phase", "listeners", "operator",
                                           "meta_choice")})
+            out["source"] = s.get("source", "trx")                # « sdr » : diffusion avec analyse du signal (AN1)
             out["silence"] = s.get("silence")                   # raison d'un silence voulu, dite aux auditeurs
             out["remaining_s"] = None if s["ends"] is None else max(0, int(s["ends"] - self.clock()))
             out["stream_url"] = p.stream_url(self.df.server, self.df.station, s["access"])
@@ -169,8 +170,13 @@ class DiffusionService:
             if isinstance(st.get("ptt"), bool):
                 await self.on_event("ptt", {"active": st["ptt"]})
 
+    def _sdr_source(self) -> bool:
+        return self._session is not None and self._session.get("source") == "sdr"
+
     async def on_event(self, name: str, data: dict) -> None:
         if name == "freq_mode" and isinstance(data, dict):
+            if self._sdr_source():
+                return                                     # source SDR : fréquence et mode du SDR (on_info)
             freq = data.get("freq")
             if isinstance(freq, int) and not isinstance(freq, bool) and freq > 0:
                 from ..cluster.bandplan import band_of         # table simple des bandes (aucun accès au poste)
@@ -188,6 +194,17 @@ class DiffusionService:
         from .rigview import s_text
         now = time.monotonic() if now is None else now
         self._rig_off = info.get("off") is True            # poste éteint (allumage à distance) : raison du silence
+        if self._sdr_source():                             # source SDR : fréquence et mode du SDR écouté (AN1)
+            self._rig_off = False
+            f, m = info.get("f"), info.get("m")
+            if isinstance(f, int) and not isinstance(f, bool) and 0 < f < 2_000_000_000:
+                from ..cluster.bandplan import band_of
+                if f != self.values.get("frequence_hz"):
+                    self.values["frequence_hz"], self.values["bande"] = f, band_of(f / 1000)
+                    self._meta_dirty = True
+            if isinstance(m, str) and 0 < len(m) <= 12 and m != self.values.get("mode"):
+                self.values["mode"] = m
+                self._meta_dirty = True
         w = info.get("w")
         self.values["filtre"] = w if isinstance(w, str) and 0 < len(w) <= 8 else None
         v = info.get("v")
@@ -221,6 +238,8 @@ class DiffusionService:
         if self.values.get("tx") and not s.get("voice"):
             return "emission"
         freq = self.values.get("frequence_hz")
+        if s.get("source") == "sdr":
+            return None                                  # source SDR : aucun silence hors bandes (décision du 2026-12-13)
         if not self.df.outside_bands and isinstance(freq, int) and not self.cfg.tx_allowed(freq):
             return "hors_bandes"
         return None
@@ -310,12 +329,15 @@ class DiffusionService:
         access = args.get("access", p.DEFAULT_ACCESS)
         hours = args.get("hours", p.DEFAULT_HOURS)
         voice = args.get("voice", False)
+        source = args.get("source", "trx")
         choice = args.get("meta", list(p.DEFAULT_META_CHOICE))
         try:
             p.check_access(access)
             p.check_hours(hours)
             if not isinstance(voice, bool):
                 raise p.DiffusionRefused("voice : true ou false")
+            if source not in ("trx", "sdr"):
+                raise p.DiffusionRefused("source : trx ou sdr")
             if not isinstance(choice, list) or any(c not in p.CHOICE_FIELDS for c in choice):
                 raise p.DiffusionRefused("meta : liste de champs permis")
             fixed = p.check_meta({k: args.get(k) for k in ("pseudo", "indicatif", "message")})
@@ -330,7 +352,8 @@ class DiffusionService:
         operator = str(args.get("operator") or "opérateur")[:32]
         self.values.update(fixed)
         self.last_start = {"at": int(now), "operator": operator}
-        self._session = {"access": access, "voice": voice, "started": int(now),
+        self._session = {"access": access, "voice": voice if source == "trx" else False, "source": source,
+                         "started": int(now),
                          "ends": None if hours is None else int(p.end_time(now, hours)),
                          "phase": "connexion", "listeners": None, "operator": operator, "meta_choice": choice,
                          "listener_user": secrets.listener_user, "secrets": secrets}

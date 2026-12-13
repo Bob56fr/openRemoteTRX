@@ -40,7 +40,7 @@ Référence pour tout client de la passerelle : la page web (`gateway/api/static
 - **Retrait ou changement de sens** : version + 1 ; la station accepte encore l'ancienne pendant au moins une version de l'application. Un client qui ne connaît pas la version annoncée le dit à l'utilisateur et reste en réception.
 - **`hello.features`** : liste des fonctions offertes par CETTE station. Un client montre une fonction parce qu'elle y figure, jamais d'après un numéro de version.
   - toujours : `ptt`, `frequency`, `mode`, `squelch`, `functions`, `levels`, `local_release`, `i18n` (station 0.236.0+ : textes dans la langue annoncée par `/offer` `lang`, § 2) ;
-  - selon la station : `memories`, `layouts`, `spectrum` (second port CI-V actif), `beeps`, `bug_report`, `selcall` (`[selcall] enabled`, depuis 0.61.0), `selcall_send` (appel manuel et trame de fin, depuis 0.63.0 ; un client n'offre « Envoyer SELCALL » que si la station l'annonce), `selcall_calibrate` (niveau de la trame et réglage automatique, depuis 0.64.0), `presence` (rôles, pseudos et `state.presence`, depuis 0.71.0 : § 13), `host` (santé de la machine `state.host` et synthèse `host_info`, depuis 0.83.0 ; jamais annoncé à un visiteur), `voice_profiles` (profils d'égaliseur de l'opérateur rangés sur la station, depuis 0.86.0 ; jamais annoncé à un visiteur), `swr` (mesure de TOS, depuis 0.90.0, `[swr] enabled` ; jamais annoncé à un visiteur), `replay` (rediffusion d'un enregistrement, depuis 0.91.0 : `hello.replay`), `breizh` (Breizh Audio Box dans la chaîne d'émission, depuis 0.100.0, `[breizh] enabled` ; jamais annoncé à un visiteur : § 14), `sdr` (waterfall du module SDR, depuis 0.140.0, `[sdr] enabled` et module « sdr » ; jamais annoncé à un visiteur : § 18), `sdr_audio` (son du SDR sur une seconde piste, depuis 0.142.0 : seulement si l'offre du client prévoit une seconde réception audio ; § 18), `remote_console` (lien vers openRemoteTRX Console sur le réseau, depuis 0.178.0, `[remote_console] enabled`, opérateurs marqués `admin` seulement : `hello.remote_console`), `diffusion` (diffusion en direct vers un serveur Icecast, depuis 0.189.0, `[diffusion] enabled` et module « diffusion » ; jamais annoncé à un visiteur : § 20).
+  - selon la station : `memories`, `layouts`, `spectrum` (second port CI-V actif), `beeps`, `bug_report`, `selcall` (`[selcall] enabled`, depuis 0.61.0), `selcall_send` (appel manuel et trame de fin, depuis 0.63.0 ; un client n'offre « Envoyer SELCALL » que si la station l'annonce), `selcall_calibrate` (niveau de la trame et réglage automatique, depuis 0.64.0), `presence` (rôles, pseudos et `state.presence`, depuis 0.71.0 : § 13), `host` (santé de la machine `state.host` et synthèse `host_info`, depuis 0.83.0 ; jamais annoncé à un visiteur), `voice_profiles` (profils d'égaliseur de l'opérateur rangés sur la station, depuis 0.86.0 ; jamais annoncé à un visiteur), `swr` (mesure de TOS, depuis 0.90.0, `[swr] enabled` ; jamais annoncé à un visiteur), `replay` (rediffusion d'un enregistrement, depuis 0.91.0 : `hello.replay`), `breizh` (Breizh Audio Box dans la chaîne d'émission, depuis 0.100.0, `[breizh] enabled` ; jamais annoncé à un visiteur : § 14), `sdr` (waterfall du module SDR, depuis 0.140.0, `[sdr] enabled` et module « sdr » ; jamais annoncé à un visiteur : § 18), `sdr_audio` (son du SDR sur une seconde piste, depuis 0.142.0 : seulement si l'offre du client prévoit une seconde réception audio ; § 18), `remote_console` (lien vers openRemoteTRX Console sur le réseau, depuis 0.178.0, `[remote_console] enabled`, opérateurs marqués `admin` seulement : `hello.remote_console`), `diffusion` (diffusion en direct vers un serveur Icecast, depuis 0.189.0, `[diffusion] enabled` et module « diffusion » ; jamais annoncé à un visiteur : § 20), `diffusion_sdr` (diffusion depuis le SDR et arbitre du SDR, depuis 0.371.0, modules « diffusion » et « sdr » ; § 20.1).
 - `hello.version` : version du logiciel de la station (affichage seulement).
 
 ## 5. Émission : états, battements, coupures
@@ -471,6 +471,30 @@ diffusion, y compris celle d'un autre.
   lancement, arrêt, adresse de la page des auditeurs, identifiant et mot de passe des auditeurs (sur demande, en
   générer un).
 - **Application** : à venir (lot D4 ; le contrat Android connaît déjà la commande).
+
+### 20.1 Diffusion depuis le SDR (station 0.371.0+, fonction `diffusion_sdr`, lot AN1)
+
+Cahier : [`docs/analyseur-signal-cahier-des-charges.md`](analyseur-signal-cahier-des-charges.md) (§ 6, § 7). Annoncée
+seulement pour un OPÉRATEUR, quand les modules « diffusion » et « sdr » sont en service.
+
+- `start` reçoit en plus `source` (`trx` par défaut | `sdr`) et, pour `sdr`, `sdr` : `{"follow": true}` (défaut :
+  le SDR écoute la fréquence et le mode du poste, LUS par la passerelle, son centre décalé de 25 kHz) ou des réglages
+  libres du SDR (mêmes champs que la commande `sdr` `set`, § 18 : `dfreq_hz`, `center_hz`, `mode`, `dbw`, `ant`, `lna`,
+  `gr`, `agc`… vérifiés par le module ; jamais les deux).
+- **Arbitre** : la passerelle sait qui utilise le SDR (rubrique affichée, écoute, prise d'une diffusion). Le lancement
+  exige un SDR LIBRE (aucun AUTRE opérateur ne l'utilise) ; la diffusion le prend en EXCLUSIVITÉ jusqu'à sa fin,
+  quelle qu'en soit la cause (prise rendue au plus 12 s après, en mémoire seulement). Pendant la prise, toute commande
+  `sdr` d'un autre client est refusée (`sdr_busy`, avec `who` et `what`), sauf `state` et `watch` / `listen` à
+  `false` ; le propriétaire garde sa rubrique et ne règle le SDR lui-même qu'en réception libre.
+- Son : le son démodulé du SDR remplace celui du poste ; COUPÉ pendant toute émission de la station (comme pour les
+  opérateurs, § 18) ; AUCUN silence hors bandes (l'opérateur est responsable) ; `voice` ignoré ; métadonnées
+  `frequence_hz`, `mode`, `bande` = celles du SDR écouté.
+- Refus en plus : `diffusion_sdr_busy` (avec `who`, `what` : `listen`, `view`, `diffusion`), `diffusion_sdr_absent`,
+  `diffusion_sdr_no_freq` (fréquence du poste inconnue), `sdr_invalid` (réglage libre refusé par le module),
+  `diffusion_malformed` (`sdr` mal formé).
+- `state.diffusion` : `source` (`trx` | `sdr`, pendant une diffusion) et `sdr_use` {free, owner {who, purpose, since,
+  follow} | null, users [{who, what}]} (exemple `state_diffusion_sdr` de `tests/protocol/messages.json`).
+- Page et application : lot AN1b.
 
 ## 21. Allumage et extinction du poste (station 0.222.0+, fonction `power`)
 

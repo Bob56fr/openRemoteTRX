@@ -156,6 +156,7 @@ class ControlSession:
         # Module SDR : commande relayée au module « sdr » (ModuleBridge.call) et rejeu de son état à l'ouverture de la
         # rubrique (ModuleBridge.on_sdr_view) ; posés par gateway/main, None sans le module. Jamais pour un visiteur.
         self.sdr_call: Callable[[dict], Awaitable] | None = None
+        self.sdr_arbiter = None                  # SdrArbiter (gateway/sdr_owner.py) : prise exclusive du SDR (lot AN1)
         self.on_sdr_view: Callable[["ControlSession", bool], None] | None = None
         self.sdr_view = False                    # rubrique SDR affichée chez ce client : lignes de waterfall envoyées
         self.sdr_listen = False                  # écoute du SDR (seconde piste audio) demandée par ce client
@@ -439,6 +440,8 @@ class ControlSession:
                    "freedv": self.freedv is not None,
                    "sdr": self.sdr_call is not None and not self.listener,
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
+                   "diffusion_sdr": (self.diffusion_call is not None and self.sdr_call is not None
+                                     and self.sdr_arbiter is not None and not self.listener),
                    "power": self.power is not None and not self.listener and self.power.available,
                    "cw": self.cw is not None and self.cw.enabled,
                    "wol": self.wol is not None and not self.listener,
@@ -1056,7 +1059,8 @@ class ControlSession:
                 who = self.access.pseudo(self.client_id) or self.client_id
             except Exception:
                 who = self.client_id
-        allowed = {"start": ("access", "hours", "voice", "meta", "pseudo", "indicatif", "message", "confirm"),
+        allowed = {"start": ("access", "hours", "voice", "meta", "pseudo", "indicatif", "message", "confirm",
+                             "source"),
                    "listener": ("user", "password", "generate")}.get(action, ())
         out = {k: args[k] for k in allowed if k in args}
         if action in ("start", "stop"):
@@ -1070,18 +1074,64 @@ class ControlSession:
             self._result(cmd.id, False, reason="diffusion_unavailable", detail="diffusion non disponible")
             return
         action = cmd.params["action"]
+        args = cmd.params["args"]
+        took = False
+        if action == "start" and args.get("source", "trx") == "sdr":
+            refused = await self._take_sdr_for_diffusion(args)
+            if refused is not None:
+                self._result(cmd.id, False, **refused)
+                return
+            took = True
         try:
-            data = await self.diffusion_call({"action": action, "args": self._diffusion_args(action, cmd.params["args"]),
+            data = await self.diffusion_call({"action": action, "args": self._diffusion_args(action, args),
                                               "client": self.client_id})
         except CommandRefused as exc:
+            if took:
+                self.sdr_arbiter.release("lancement refusé")
             reason = exc.code if exc.code in ("module_absent", "timeout", "forbidden") else f"diffusion_{exc.code}"
             self._result(cmd.id, False, reason=reason, detail=str(exc))
             return
         except Exception:
+            if took:
+                self.sdr_arbiter.release("lancement en erreur")
             emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"commande diffusion de {self.client_id}")
             self._result(cmd.id, False, reason="diffusion_error")
             return
         self._result(cmd.id, True, action=action, data=data)
+
+    async def _take_sdr_for_diffusion(self, args: dict) -> dict | None:
+        """Diffusion depuis le SDR (lot AN1) : prise EXCLUSIVE du SDR, puis réglage (« suivre le TRX » ou réglages
+        libres, vérifiés par le module SDR). None si c'est fait, sinon les champs du refus. Le SDR ne touche jamais au
+        poste : la fréquence du TRX est lue dans l'état de la passerelle."""
+        from ..sdr_owner import SdrBusy, follow_settings
+        if self.sdr_call is None or self.sdr_arbiter is None:
+            return {"reason": "diffusion_sdr_absent", "detail": "pas de SDR sur cette station (module « sdr »)"}
+        sdr = args.get("sdr", {"follow": True})
+        if not isinstance(sdr, dict) or not isinstance(sdr.get("follow", True), bool):
+            return {"reason": "diffusion_malformed", "detail": "sdr : {follow: true} ou des réglages du SDR"}
+        settings = {k: v for k, v in sdr.items() if k != "follow"}
+        follow = sdr.get("follow", not settings)   # des réglages sans « follow » : réception libre
+        if follow and settings:
+            return {"reason": "diffusion_malformed", "detail": "sdr : « follow » ou des réglages, pas les deux"}
+        if follow:
+            st = getattr(self.link, "state", None)
+            freq, mode = getattr(st, "frequency_hz", None), getattr(st, "mode", None)
+            if not isinstance(freq, int) or isinstance(freq, bool) or freq <= 0:
+                return {"reason": "diffusion_sdr_no_freq", "detail": "fréquence du poste encore inconnue"}
+            settings = follow_settings(freq, mode)
+        try:
+            self.sdr_arbiter.take(self.client_id, follow=follow)
+        except SdrBusy as exc:
+            return {"reason": "diffusion_sdr_busy", "detail": str(exc), "who": exc.who, "what": exc.what}
+        if settings:
+            try:
+                await self.sdr_call({"action": "set", "args": settings, "client": self.client_id})
+            except Exception as exc:               # réglage refusé par le module (hors limites) ou module absent
+                self.sdr_arbiter.release("réglage refusé")
+                code = getattr(exc, "code", "")
+                return {"reason": "sdr_invalid" if code == "sdr_invalid" else "diffusion_sdr_absent",
+                        "detail": str(exc)[:200]}
+        return None
 
     async def _sdr(self, cmd: Command) -> None:
         """Module SDR : « watch » est traité ici (envoi des lignes à CE client) ; le reste est relayé au module, qui
@@ -1090,6 +1140,17 @@ class ControlSession:
             self._result(cmd.id, False, reason="sdr_unavailable", detail="SDR non disponible")
             return
         action, args = cmd.params["action"], cmd.params["args"]
+        if self.sdr_arbiter is not None and action != "state":
+            # SDR pris par une diffusion (lot AN1) : aucun autre usage ; le propriétaire garde sa rubrique, et ne règle
+            # le SDR lui-même qu'en réception « libre » (en « suivre le TRX », c'est la passerelle qui le règle)
+            owner = self.sdr_arbiter.owner
+            blocked = self.sdr_arbiter.blocks(self.client_id) and (args.get("on") is not False)
+            if not blocked and owner is not None and action == "set" and owner.get("follow"):
+                blocked = True
+            if blocked:
+                self._result(cmd.id, False, reason="sdr_busy", who=owner["who"], what=owner["purpose"],
+                             detail=f"SDR utilisé par {owner['who']} : {owner['purpose']}")
+                return
         if action == "listen":                   # écoute du SDR : seconde piste de CETTE connexion (passerelle)
             if not self.sdr_audio_offered:
                 self._result(cmd.id, False, reason="sdr_audio_unavailable",

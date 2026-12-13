@@ -203,9 +203,15 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 manager.on_sdr_view = bridge.on_sdr_view
                 manager.sdr_audio = await _start_sdr_audio(cfg, manager, ctrl, bridge, stop, tasks)
                 tasks += _start_sdr_governor(cfg, manager.sdr_audio, pipeline, bridge, stop)
-                from . import sdr_use                   # veille du SDR quand personne ne l'utilise (étape 379)
+                from . import sdr_owner, sdr_use         # veille du SDR quand personne ne l'utilise (étape 379)
+                # arbitre du SDR (lot AN1) : qui l'utilise, prise exclusive d'une diffusion, suivi du TRX (lu)
+                manager.sdr_arbiter = sdr_owner.SdrArbiter(bridge.clients, _pseudo_of(access))
                 tasks.append(asyncio.create_task(sdr_use.run(
-                    sdr_use.SdrUse(bridge.clients, lambda data: bridge.call("sdr", data)), stop)))
+                    sdr_use.SdrUse(bridge.clients, lambda data: bridge.call("sdr", data),
+                                   held=lambda: manager.sdr_arbiter.held), stop)))
+                follower = sdr_owner.Follower(manager.sdr_arbiter, lambda: _trx_freq_mode(link),
+                                              lambda data: bridge.call("sdr", data))
+                tasks.append(asyncio.create_task(sdr_owner.run_follow(follower, stop)))
             lag = LagMeter()                           # retard de la boucle : premier signe d'une station qui souffre
             a = cfg.access
             access.guard = OverloadGuard(system_sampler(lag), Limits(a.overload_temp_c, a.overload_cpu_pct,
@@ -376,6 +382,21 @@ def _start_sdr_governor(cfg, audio, pipeline, bridge, stop) -> list:
     return [asyncio.create_task(governor.run(stop)), asyncio.create_task(lag.run(stop))]
 
 
+def _pseudo_of(access):
+    """client_id -> pseudo affichable (accès), pour dire qui utilise le SDR."""
+    def pseudo(client_id: str) -> str:
+        try:
+            return access.pseudo(client_id) or client_id
+        except Exception:
+            return client_id
+    return pseudo
+
+
+def _trx_freq_mode(link) -> tuple:
+    st = getattr(link, "state", None)
+    return getattr(st, "frequency_hz", None), getattr(st, "mode", None)
+
+
 def _start_diffusion_out(cfg, ctrl, pipeline, bridge, access, stop, manager=None, link=None):
     """Son du TRX vers le module « diffusion » (même son que les visiteurs ; hors bandes : silence sauf
     [diffusion] outside_bands) ; voix émise seulement si l'opérateur l'a demandé ; arrêt si la station est surchargée."""
@@ -405,12 +426,52 @@ def _start_diffusion_out(cfg, ctrl, pipeline, bridge, access, stop, manager=None
         caps = getattr(link, "capabilities", None)
         return snapshot(getattr(link, "state", None), getattr(caps, "preamps", ()) or (), rms_db)
 
+    arbiter = getattr(manager, "sdr_arbiter", None)
+    sdr_state = {"f": None, "m": None}             # dernier réglage du SDR connu (état publié par le module)
+
+    def sdr_info() -> dict:                        # fréquence et mode du SDR écouté (source « sdr », lot AN1)
+        out_ = {}
+        if isinstance(sdr_state["f"], int):
+            out_["f"] = sdr_state["f"]
+        if isinstance(sdr_state["m"], str):
+            out_["m"] = sdr_state["m"]
+        return out_
+
+    def on_end() -> None:                          # plus de diffusion : prise du SDR rendue (après le délai de grâce)
+        if arbiter is not None:
+            arbiter.release_if_idle()
+
     out = DiffusionOut(cfg.diffusion.audio_port, audio_token(module_secret(key, "diffusion")), pipeline.hub,
                        pipeline.tx_tap, transmitting, lambda data: bridge.call("diffusion", data), overloaded, muted,
-                       alert=getattr(manager, "alert", None), info=info)
+                       alert=getattr(manager, "alert", None), info=info, sdr_audio=getattr(manager, "sdr_audio", None),
+                       sdr_info=sdr_info, on_end=on_end)
     if manager is not None:                        # commande des opérateurs et état publié (lot D2)
         manager.diffusion_call = lambda data: bridge.call("diffusion", data)
-        manager.diffusion_status = out.summary
+
+        def status() -> dict | None:
+            s = out.summary()
+            if s is not None and arbiter is not None:
+                s["sdr_use"] = arbiter.snapshot()  # qui utilise le SDR (lot AN1)
+            return s
+        manager.diffusion_status = status
+
+    async def track_sdr() -> None:                 # réglage du SDR pour les métadonnées (fréquence, mode écoutés)
+        while not stop.is_set():
+            if arbiter is not None and arbiter.held:
+                try:
+                    st = await bridge.call("sdr", {"action": "state"})
+                    s = st if isinstance(st, dict) else {}
+                    f = s.get("dfreq")                # fréquence écoutée (sdr/service.py snapshot)
+                    sdr_state["f"] = f if isinstance(f, int) and not isinstance(f, bool) else None
+                    sdr_state["m"] = s.get("mode") if isinstance(s.get("mode"), str) else None
+                except Exception:
+                    pass
+            try:
+                await asyncio.wait_for(stop.wait(), 2.0)
+            except asyncio.TimeoutError:
+                pass
+    if arbiter is not None:
+        asyncio.ensure_future(track_sdr())
     return asyncio.create_task(out.run(stop))
 
 

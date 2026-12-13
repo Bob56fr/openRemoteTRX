@@ -141,6 +141,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "sdr_audio",                 # son du SDR sur une seconde piste (0.142.0+, offre à deux réceptions audio)
                      "monitoring",                # monitoring inter-stations dans la page (0.164.0+, module monlink)
                      "diffusion",                 # diffusion en direct vers un serveur Icecast (0.189.0+, module diffusion)
+                     "diffusion_sdr",             # diffusion depuis le SDR, arbitre du SDR (0.371.0+, modules diffusion et sdr)
                      "remote_console",            # lien vers openRemoteTRX Console sur le réseau (0.178.0+, opérateurs admin)
                      "cw",                        # manipulation CW, mode A (étape 413, [cw] enabled)
                      "host_shutdown",             # arrêt du PC de la station depuis l'application (0.319.0+, administrateurs)
