@@ -93,7 +93,7 @@ openRemoteTRX/
 
 La passerelle est le composant critique : validée seule avant tout Kotlin. Outils de test : `tools/fake_client.py` (joue le smartphone via aiortc), `tools/audio_loopback.py` (latence aller-retour), tests pytest des scénarios de panne, test du superviseur (`kill -STOP` de la passerelle pendant un TX). Le protocole (messages CAT/PTT, descripteur de capacités, format du bus d'état) est figé et documenté côté Pi avant l'étape Android.
 
-## État actuel (station 0.370.0, application 0.116.0, Autotest 0.11.0, étape 503)
+## État actuel (station 0.370.0, application 0.116.0, Autotest 0.11.0, étape 504)
 
 Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-detaille.md` ; historique de toutes les étapes : `docs/historique.md`. Les LIRE avant de toucher à un sujet. Ici, la carte.
 
@@ -129,7 +129,7 @@ Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (d
 - MIGRATION DU RELAIS VERS LE VPS : V1 à V4 faits ; SUIVANT V5 (retrait du relais du WordPress), surveillance extérieure du VPS ; application d'administration après.
 - MICROSOFT STORE : `docs/store-microsoft-cahier-des-charges.md` ; S1a et S2 faits ; SUIVANT essai local du paquet, S4 (fiche, soumission privée).
 - TOT DU POSTE SUR OFF : TP0 à TP3 faits ; SUIVANT TP4 (essai de la valise), TP0 du FTDX10.
-- DIFFUSION AVEC ANALYSE DU SIGNAL (« SpectrumAnalyser ») : cahier `docs/analyseur-signal-cahier-des-charges.md` v2.2 (étapes 500-503 : décisions § 2, exclusivité du SDR, export `.orxa`, gabarits RF et audio, maquettes) ; SUIVANT AN0 (essai hors dépôt sur minix-bzh), AN1.
+- DIFFUSION AVEC ANALYSE DU SIGNAL (« SpectrumAnalyser ») : cahier `docs/analyseur-signal-cahier-des-charges.md` v2.2 (étapes 500-503 : décisions § 2, exclusivité du SDR, export `.orxa`, gabarits RF et audio, maquettes) ; AN0 fait (étape 504, cahier § 21) ; SUIVANT AN1 (arbitre du SDR, diffusion depuis le SDR).
 - DIFFUSION EN DIRECT : D1 à D5 faits ; restent lien et QR code, « Dernières diffusions », indicateurs.
 - PRÉQUALIFICATION (AUTOTEST) : PQ1, PQ2 en partie, PQ5 partie 1 faits ; SUIVANT mode B sur l'IC-7300MK2, PQ5 partie 2, FTDX10 réel.
 - ALLUMAGE / EXTINCTION DU POSTE : P1 à P4 faits ; restent essais réels et P0 sur l'IC-7300MK2.

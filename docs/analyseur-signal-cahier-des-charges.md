@@ -4,6 +4,7 @@
 - v2 : 2026-12-13 (étape 501), réponses de l'utilisateur aux questions 1 à 3 du § 20 : nom affiché retenu, EXCLUSIVITÉ
   du SDR par un arbitre qui sait qui l'utilise (§ 6), sauvegarde avec durée et export / rechargement des captures
   (§ 13.5).
+- Essai AN0 FAIT sur minix-bzh le 2026-12-13 (étape 504) : résultats et conséquences au § 21.
 - v2.2 : 2026-12-13 (étape 503), demande de l'utilisateur sur les maquettes : analyse spectrale AUDIO obligatoire en
   sous-mode Y et comparaison aux gabarits de référence (IARU et autres), RF ET audio (§ 10.4, § 13.3) ; maquettes
   sur claude.ai (privées).
@@ -434,3 +435,53 @@ Chapitre du guide de l'opérateur : montages préconisés (décision 3), ce que 
 7. TRANCHÉE par le § 13.5 : la dernière capture et les captures sauvegardées sont listées sur la page.
 
 Aucune question ouverte : le lot AN0 peut commencer.
+
+## 21. Résultats de l'essai AN0 (minix-bzh, 2026-12-13, étape 504)
+
+Matériel : RSP2pro 170502E910 (API SDRplay 3.15), entrée A sur l'antenne par le port de dérivation de l'IC-7300MK2,
+entrée B OUVERTE (pas encore de charge de 50 Ω) ; i3-N300. Outils hors dépôt dans `~/sdr-an0/` de minix-bzh :
+`an0_rsp` (C, lié à l'API : ouvre UN numéro de série, IQ int16 dans un fichier, scénario daté de bascules d'entrée /
+réduction de gain / état du LNA, journal JSON des commandes, gains appliqués, surcharges et trous avec l'indice
+d'échantillon), `an0_analyse.py`, `an0_tx.py`, `an0_fen.py`, `an0_ligne.py`, `an0_raie.py`, `an0_charge.py`
+(numpy du venv de la station). Décimation 32 dans l'API : 62 500 éch/s complexes, ±31 kHz.
+
+| Mesure | Résultat |
+| --- | --- |
+| Délai commande → effet, entrée A ↔ B (24 bascules) | 18 à 60 ms (médian ≈ 40 ms) ; changement net, en moins de 10 ms |
+| Délai commande → effet, réduction de gain (16) | 16 à 61 ms (médian 39 ms) |
+| Délai commande → effet, état du LNA (12) | 20 à 61 ms (médian 40 ms) |
+| Saturation | signal « overload detected » de l'API en quelques ms, « corrected » au retour ; coïncide avec la crête ADC à 0 dBFS |
+| Émission 5 W FM sur charge fictive, entrée A, LNA 8 / gR 59 (gain minimal) | porteuse −42,8 dBFS, crête −42 dBFS, AUCUNE saturation |
+| Même émission, entrée A, LNA 4 / gR 40 ou LNA 2 / gR 30 | ADC saturé (0 dBFS), surcharge signalée en continu |
+| Même émission, entrée B (ouverte), LNA 4 / gR 40 | porteuse −34,4 dBFS, sans écrêtage ; LNA 2 / gR 30 : −15,3 dBFS (+19 dB, linéaire) |
+| Isolement A → B | ≈ 50 dB (A extrapolé par les écarts de gain ; mesure directe au même gain : ≥ 46 dB, limitée par le bruit) |
+| Écart A → B en réception (émetteur AM, 7,415 MHz) | 32 à 38 dB (entrée B ouverte) |
+| Charge, sous-mode X (spectre, crête, gabarit, enveloppe, démodulation, spectre audio, blocs de 250 ms) | ≈ 1 % d'un cœur |
+| Charge, sous-mode Y (capture de 60 s : spectrogramme, pyramide, démodulation, spectre audio, intercorrélation) | ≈ 1,1 s |
+
+Conséquences :
+
+- **Temporisations** : 61 ms au plus entre la commande et l'effet, changement franc. Garde proposée après la DERNIÈRE
+  commande de la séquence : **150 ms** (marge × 2), à laquelle s'ajoute le retard de publication de l'état PTT par
+  la passerelle (à mesurer au lot AN5). Les délais restent mesurés par l'étalonnage de chaque station (§ 17).
+- **Montage de minix-bzh** : la bascule d'entrée n'est PAS indispensable : sur l'entrée A, le gain minimal (LNA 8,
+  gR 59) reçoit l'émission de 5 W à −43 dBFS sans saturation (≈ −30 dBFS attendus à 100 W, à vérifier). Le
+  plancher par case de FFT (4096 points, 15 Hz) est alors ≈ 70 dB sous la porteuse : assez pour les gabarits.
+  L'étalonnage CHOISIT donc, pour chaque montage, le cran de gain qui place la porteuse entre −30 et −15 dBFS à la
+  puissance de l'opérateur, avec ou sans bascule d'entrée.
+- **Pendant la garde**, le SDR reçoit l'émission avec le réglage de réception : ADC saturé (sans dommage à 5 W sur ce
+  montage). Confirme le § 4 : le gain règle la mesure, la protection reste matérielle.
+- **Saturation** : le signal de l'API suffit au contrôle de validité (§ 11) ; la crête du convertisseur le confirme.
+- **Composante continue** : une porteuse tombée AU CENTRE du SDR (essai à −15 Hz du centre) est déformée par la
+  correction de continue du RSP. « Suivre le TRX » DÉCALE toujours le SDR (porteuse à ±10 kHz du centre au moins).
+- **Calcul** : numpy suffit largement (aucun passage en C) ; `sdr-analyse` en Python comme prévu au § 5.
+- **Débit non entier par milliseconde** (62,5 échantillons) : tout découpage en tranches de temps utilise des bornes
+  ARRONDIES sur le temps (jamais une taille de bloc tronquée : 0,8 % de dérive, un réglage entier de décalage au bout
+  de 100 s, erreur faite puis corrigée pendant l'essai).
+- **Conflit avec AIS RSSI** : le 10/12 à 08:49, le service `ais-rssi` a redémarré et pris le 170502E910 (celui
+  d'openRemoteTRX), gardé jusqu'au 13/12 ; il prend le premier SDRplay LIBRE à son démarrage, et le module SDR
+  n'ouvre le sien qu'à la demande : personne ne l'a vu pendant trois jours. À corriger côté AIS RSSI (numéro
+  170502EC10 fixé) ; côté station, l'ARBITRE (§ 6) vérifie aussi, à intervalle régulier, que le SDR de la station
+  reste joignable et alerte (code ORT, ntfy) s'il est pris par un autre programme.
+- **À refaire** : isolement avec la charge de 50 Ω sur l'entrée B ; émission à 100 W ; écart de fréquence du SDR
+  (porteuse vue à −15 Hz : fréquence exacte affichée par le poste à confirmer, puis ppm).
