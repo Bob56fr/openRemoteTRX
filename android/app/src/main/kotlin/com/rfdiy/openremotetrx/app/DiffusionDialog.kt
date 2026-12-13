@@ -71,6 +71,11 @@ fun DiffusionDialog(d: DiffusionState, onDismiss: () -> Unit) {
     var pseudo by rememberSaveable { mutableStateOf("") }
     var indicatif by rememberSaveable { mutableStateOf("") }
     var message by rememberSaveable { mutableStateOf("") }
+    var source by rememberSaveable { mutableStateOf("trx") }        // diffusion depuis le SDR (lot AN1b)
+    var follow by rememberSaveable { mutableStateOf(true) }
+    var sdrKHz by rememberSaveable { mutableStateOf("") }
+    var sdrMode by rememberSaveable { mutableStateOf("USB") }
+    var modeMenu by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var askStop by remember { mutableStateOf(false) }
     var askNew by remember { mutableStateOf(false) }
@@ -89,6 +94,8 @@ fun DiffusionDialog(d: DiffusionState, onDismiss: () -> Unit) {
                      fontWeight = FontWeight.Bold)
                 if (d.notice.isNotEmpty()) Text(d.notice, color = if (d.noticeBad) Page.TX else Page.SUCCES,
                                                 style = MaterialTheme.typography.bodySmall)
+                val sdrUse = if (d.sdrOffered) Diffusions.sdrUse(st) else ""
+                if (sdrUse.isNotEmpty()) Text(sdrUse, color = Page.TEXTE_2, style = MaterialTheme.typography.bodySmall)
                 val canStart = st != null && st.enabled && st.problem.isNullOrEmpty() && !st.active
                 if (canStart) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -108,10 +115,43 @@ fun DiffusionDialog(d: DiffusionState, onDismiss: () -> Unit) {
                             }
                         }
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        AppSwitch(checked = voice, onCheckedChange = { voice = it })
-                        Spacer(Modifier.width(8.dp))
-                        Text(Tr.t("diffusiondialog.voice"))
+                    if (d.sdrOffered) {
+                        Text(Tr.t("diffusiondialog.source"), style = MaterialTheme.typography.titleSmall)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(source == "trx", onClick = { source = "trx" }); Text(Tr.t("diffusiondialog.source_trx"))
+                            Spacer(Modifier.width(12.dp))
+                            RadioButton(source == "sdr", onClick = { source = "sdr" }); Text(Tr.t("diffusiondialog.source_sdr"))
+                        }
+                        if (source == "sdr") {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(follow, onClick = { follow = true }); Text(Tr.t("diffusiondialog.sdr_follow"))
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(!follow, onClick = { follow = false }); Text(Tr.t("diffusiondialog.sdr_free"))
+                            }
+                            if (!follow) {
+                                OutlinedTextField(sdrKHz, { sdrKHz = it.take(12) }, label = { Text(Tr.t("diffusiondialog.sdr_freq")) },
+                                                  singleLine = true, modifier = Modifier.fillMaxWidth())
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(Tr.t("diffusiondialog.sdr_mode"))
+                                    Spacer(Modifier.width(8.dp))
+                                    Box {
+                                        OutlinedButton(onClick = { modeMenu = true }) { Text(sdrMode) }
+                                        DropdownMenu(expanded = modeMenu, onDismissRequest = { modeMenu = false }) {
+                                            for (m in Diffusions.SDR_MODES) DropdownMenuItem(text = { Text(m) },
+                                                                                            onClick = { sdrMode = m; modeMenu = false })
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (!(d.sdrOffered && source == "sdr")) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            AppSwitch(checked = voice, onCheckedChange = { voice = it })
+                            Spacer(Modifier.width(8.dp))
+                            Text(Tr.t("diffusiondialog.voice"))
+                        }
                     }
                     Text(Tr.t("diffusiondialog.meta_title"), style = MaterialTheme.typography.titleSmall)
                     FlowRow {
@@ -131,7 +171,9 @@ fun DiffusionDialog(d: DiffusionState, onDismiss: () -> Unit) {
                     if (error.isNotEmpty()) Text(error, color = Page.TX, style = MaterialTheme.typography.bodySmall)
                     Button(onClick = {
                         val form = Diffusions.Form(public, hours, voice, Diffusions.META.map { it.first }.filter { it in meta },
-                                                   pseudo, indicatif, message)
+                                                   pseudo, indicatif, message,
+                                                   source = if (d.sdrOffered) source else "trx", follow = follow,
+                                                   sdrKHz = sdrKHz, sdrMode = sdrMode)
                         error = Diffusions.formError(form).orEmpty()
                         if (error.isEmpty()) RigHub.diffusionStart(form)
                     }) { Text(Tr.t("diffusiondialog.start")) }

@@ -353,7 +353,27 @@ data class DiffusionStatus(
     @SerialName("listener_user") val listenerUser: String? = null,
     @SerialName("meta_choice") val metaChoice: List<String> = emptyList(),
     val silence: String? = null,
+    /** « trx » ou « sdr » (diffusion depuis le SDR, station 0.371.0+, docs/protocole.md § 20.1) ; null avant. */
+    val source: String? = null,
+    /** Qui utilise le SDR de la station (arbitre, lot AN1) ; null sans SDR. */
+    @SerialName("sdr_use") val sdrUse: SdrUseInfo? = null,
 )
+
+/** state.diffusion.sdr_use : SDR libre, pris par une diffusion (owner) ou utilisé par des opérateurs (users). */
+@Serializable
+data class SdrUseInfo(
+    val free: Boolean = true,
+    val owner: SdrOwnerInfo? = null,
+    val users: List<SdrUserInfo> = emptyList(),
+)
+
+@Serializable
+data class SdrOwnerInfo(val who: String? = null, val purpose: String? = null, val since: Long? = null,
+                        val follow: Boolean = false)
+
+/** `what` : « listen » (écoute), « view » (rubrique SDR), « diffusion ». */
+@Serializable
+data class SdrUserInfo(val who: String? = null, val what: String? = null)
 
 /** FreeDV : indicatif décodé (le plus récent en tête de `calls`). */
 @Serializable

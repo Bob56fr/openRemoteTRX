@@ -494,7 +494,7 @@ seulement pour un OPÉRATEUR, quand les modules « diffusion » et « sdr » son
   `diffusion_malformed` (`sdr` mal formé).
 - `state.diffusion` : `source` (`trx` | `sdr`, pendant une diffusion) et `sdr_use` {free, owner {who, purpose, since,
   follow} | null, users [{who, what}]} (exemple `state_diffusion_sdr` de `tests/protocol/messages.json`).
-- Page et application : lot AN1b.
+- Page (0.372.0) et application (0.117.0), lot AN1b : choix « Source » (TRX ou SDR de la station), « Suivre le TRX » ou « Réglage libre » (fréquence en kHz, mode), ligne « qui utilise le SDR » (`sdrUse`), refus suivi de « (utilisé par …) » ; sans `diffusion_sdr`, rien ne change.
 
 ## 21. Allumage et extinction du poste (station 0.222.0+, fonction `power`)
 

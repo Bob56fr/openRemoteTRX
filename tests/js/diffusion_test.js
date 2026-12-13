@@ -74,6 +74,27 @@ test("raison du silence des auditeurs (étape 247)", () => {
   assert.match(dfx.status({ ...d, silence: "emission" }), /voix non diffusée/);
 });
 
+test("diffusion depuis le SDR (lot AN1b) : suivre le TRX, réglage libre, qui utilise le SDR", () => {
+  const follow = dfx.startArgs({ source: "sdr" }).args;
+  assert.equal(follow.source, "sdr");
+  assert.deepEqual(follow.sdr, { follow: true });
+  assert.equal("voice" in follow, false);                          // la voix ne vaut que pour la source TRX
+  const free = dfx.startArgs({ source: "sdr", follow: false, sdrKHz: "7074,5", sdrMode: "LSB" }).args;
+  assert.deepEqual(free.sdr, { follow: false, dfreq_hz: 7074500, center_hz: 7074500 + dfx.FOLLOW_OFFSET_HZ, mode: "LSB" });
+  assert.equal(dfx.startArgs({ source: "sdr", follow: false, sdrKHz: "x" }).error, "Fréquence du SDR : de 1 à 2 000 000 kHz.");
+  assert.equal(dfx.startArgs({ source: "sdr", follow: false, sdrKHz: "3000000" }).error, "Fréquence du SDR : de 1 à 2 000 000 kHz.");
+  assert.equal(dfx.startArgs({ source: "sdr", follow: false, sdrKHz: "145500", sdrMode: "WFM" }).args.sdr.mode, "USB");
+  assert.equal(dfx.startArgs({ source: "trx" }).args.source, undefined);
+  const d = MESSAGES.state_diffusion_sdr.diffusion;
+  assert.equal(dfx.sdrUse(d), "SDR pris par BOB pour la diffusion (suit le TRX).");
+  assert.match(dfx.status(d), /source : SDR/);
+  assert.doesNotMatch(dfx.status(d), /hors des bandes/);
+  assert.equal(dfx.sdrUse({ sdr_use: { free: false, owner: null, users: [{ who: "ANNE", what: "listen" }, { who: "BOB", what: "view" }] } }),
+               "SDR utilisé par : ANNE (écoute), BOB (rubrique SDR). Il doit être libre pour diffuser depuis le SDR.");
+  assert.equal(dfx.sdrUse({ sdr_use: { free: true, owner: null, users: [] } }), "SDR libre.");
+  assert.equal(dfx.sdrUse({}), "");
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try { fn(); console.log("ok   " + name); } catch (e) { failed++; console.log("ÉCHEC " + name + "\n" + e.stack); }

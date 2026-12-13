@@ -5,7 +5,7 @@
   du SDR par un arbitre qui sait qui l'utilise (§ 6), sauvegarde avec durée et export / rechargement des captures
   (§ 13.5).
 - Lot AN1 découpé en AN1a (station : arbitre du SDR, diffusion depuis le SDR, commandes, protocole) FAIT à l'étape
-  506 (station 0.371.0, `gateway/sdr_owner.py`, `docs/protocole.md` § 20.1) et AN1b (page et application) à faire.
+  506 (station 0.371.0, `gateway/sdr_owner.py`, `docs/protocole.md` § 20.1) et AN1b (page et application) FAIT à l'étape 507 (station 0.372.0, application 0.117.0).
   Reste de l'arbitre : vérifier à intervalle régulier que le SDR n'est pas pris par un autre programme (§ 21).
 - Essai AN0 FAIT sur minix-bzh le 2026-12-13 (étape 504) : résultats et conséquences au § 21.
 - v2.2 : 2026-12-13 (étape 503), demande de l'utilisateur sur les maquettes : analyse spectrale AUDIO obligatoire en

@@ -1585,6 +1585,7 @@
         this._monitoringStart(msg);
         this.diffusionOffered = !!(Array.isArray(msg.features) && msg.features.includes("diffusion")
                                    && msg.role !== "listener");
+        this.diffusionSdrOffered = this.diffusionOffered && msg.features.includes("diffusion_sdr");   // lot AN1b
         this.powerOffered = !!(Array.isArray(msg.features) && msg.features.includes("power") && msg.role !== "listener");
         this.rigSettingsOffered = !!(Array.isArray(msg.features) && msg.features.includes("rig_settings") && msg.role !== "listener");
         this.rigSettings = null;
@@ -2005,6 +2006,7 @@
         breizh: this.isListener() ? null : breizhView(this.state && this.state.breizh),
         // diffusion en direct : opérateurs seulement (state.diffusion absent pour un visiteur ou sans le module)
         diffusion: this.isListener() || !this.diffusionOffered ? null : (this.state && this.state.diffusion) || null,
+        diffusionSdr: !this.isListener() && !!this.diffusionSdrOffered,   // diffusion depuis le SDR offerte (0.371.0+)
         rigPower: powerBannerView(rig, this.hello && this.hello.features, this.hello && this.hello.role,
                                   !!(this.powerRun && this.powerRun.status === "running")),   // bandeau « POSTE ÉTEINT »
         powerOffered: !!this.powerOffered,

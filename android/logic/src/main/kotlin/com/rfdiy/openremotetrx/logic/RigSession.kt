@@ -303,6 +303,7 @@ class RigSession(
     private var friendsAskedAt = Long.MIN_VALUE / 2
     private var monitoringOffered = false               // la station a annoncé « monitoring » (opérateur)
     private var diffusionOffered = false                // la station a annoncé « diffusion » (opérateur)
+    private var diffusionSdrOffered = false             // … et « diffusion_sdr » (diffusion depuis le SDR, lot AN1b)
     private val journal = JournalClient()               // journal de trafic (fonction « journal », opérateurs)
     private var diffusionNotice = ""
     private var diffusionNoticeBad = false
@@ -565,6 +566,7 @@ class RigSession(
         if (monitoringOffered) monitoringAsk(now)
         // Diffusion en direct : état dans chaque state ; rien de gardé d'une connexion à l'autre (mot de passe compris)
         diffusionOffered = protocolOk && !msg.listener && msg.offers("diffusion")
+        diffusionSdrOffered = diffusionOffered && msg.offers("diffusion_sdr")
         diffusionNotice = ""; diffusionNoticeBad = false; diffusionUser = null; diffusionPassword = null
         diffusionStartArgs = null; diffusionConfirm = false
         // Journal de trafic : tenu par la station, relu à chaque connexion (opérateurs seulement)
@@ -1670,7 +1672,9 @@ class RigSession(
                 return
             }
             diffusionStartArgs = null
-            diffusionNotice = refusalOf(msg); diffusionNoticeBad = true
+            val who = (msg.raw["who"] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
+            diffusionNotice = refusalOf(msg) + (if (who.isNotEmpty()) Tr.t("diffusion.sdr_by", "who" to who) else "")
+            diffusionNoticeBad = true
             log(Tr.t("rigsession.diffusion_refused", "detail" to diffusionNotice), LogLevel.WARN)
             return
         }
@@ -2106,7 +2110,8 @@ class RigSession(
                                                                              monitoringEvents, monitoringNotice) else null,
             diffusion = if (diffusionOffered && !listener) DiffusionState(state?.diffusion, diffusionNotice, diffusionNoticeBad,
                                                                           diffusionUser ?: state?.diffusion?.listenerUser,
-                                                                          diffusionPassword, diffusionConfirm) else null,
+                                                                          diffusionPassword, diffusionConfirm,
+                                                                          diffusionSdrOffered) else null,
             journal = if (listener) null else journal.view(),
             friends = if (friendsOffered && !listener) FriendsState(friendsData, friendsAt, friendsBackPoint != null,
                                                                     friendsStats, friendsInvite, friendsNotice) else null,

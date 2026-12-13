@@ -39,6 +39,27 @@
   function silences() { return table(SILENCE_KEYS, "diffusion.silence_"); }
   function access(a) { return I18N.t(a === "public" ? "diffusion.access_public" : "diffusion.access_private"); }
 
+  // Diffusion depuis le SDR (station 0.371.0+, fonction « diffusion_sdr », docs/protocole.md § 20.1, lot AN1b)
+  const SDR_MODES = ["USB", "LSB", "AM", "NFM", "CW"];
+  const FOLLOW_OFFSET_HZ = 25000;          // centre du SDR décalé de la fréquence écoutée (essai AN0, comme la station)
+  const SDR_WHAT = ["listen", "view", "diffusion"];
+
+  /* Qui utilise le SDR (state.diffusion.sdr_use) ; "" quand la station ne le dit pas. */
+  function sdrUse(d) {
+    const u = d && d.sdr_use;
+    if (!u || typeof u !== "object") return "";
+    const what = (w) => (SDR_WHAT.includes(w) ? I18N.t("diffusion.sdr_what_" + w) : String(w || ""));
+    if (u.owner && typeof u.owner === "object") {
+      return I18N.t("diffusion.sdr_owner", { who: String(u.owner.who || "?"),
+        how: I18N.t(u.owner.follow ? "diffusion.sdr_how_follow" : "diffusion.sdr_how_free") });
+    }
+    const users = Array.isArray(u.users) ? u.users : [];
+    if (users.length) {
+      return I18N.t("diffusion.sdr_users", { list: users.map((x) => String(x.who || "?") + " (" + what(x.what) + ")").join(", ") });
+    }
+    return I18N.t("diffusion.sdr_free_now");
+  }
+
   /* Indicateur de l'en-tête : toujours visible pendant une diffusion (cahier § 8). null hors diffusion. */
   function indicator(d) {
     if (!d || d.active !== true) return null;
@@ -71,8 +92,9 @@
       return I18N.t("diffusion.status_active", {
         who: d.operator ? I18N.t("diffusion.status_by", { operator: d.operator }) : "",
         access: access(d.access), phase: phases()[d.phase] || d.phase, remaining: remaining(d.remaining_s),
-        voice: I18N.t(d.voice ? "diffusion.status_voice_on" : "diffusion.status_voice_off"),
-        bands: I18N.t(d.outside_bands ? "diffusion.status_bands_on" : "diffusion.status_bands_off"),
+        voice: d.source === "sdr" ? I18N.t("diffusion.status_source_sdr")
+          : I18N.t(d.voice ? "diffusion.status_voice_on" : "diffusion.status_voice_off"),
+        bands: d.source === "sdr" ? "" : I18N.t(d.outside_bands ? "diffusion.status_bands_on" : "diffusion.status_bands_off"),
         silence: silence ? I18N.t("diffusion.status_silence", { silence: silence }) : "",
       });
     }
@@ -88,6 +110,19 @@
     if (hours !== null && !(Number.isInteger(hours) && hours >= 1 && hours <= 24)) return { error: I18N.t("diffusion.form_hours") };
     const meta = (Array.isArray(f.meta) ? f.meta : DEFAULT_META).filter((k) => META_KEYS.includes(k));
     const args = { access: access, hours: hours, voice: f.voice === true, meta: meta };
+    if (f.source === "sdr") {               // source SDR : voix sans objet ; SDR qui suit le TRX ou réglé librement
+      delete args.voice;
+      args.source = "sdr";
+      if (f.follow === false) {
+        const khz = Number(typeof f.sdrKHz === "string" ? f.sdrKHz.trim().replace(",", ".") : f.sdrKHz);
+        if (!Number.isFinite(khz) || khz < 1 || khz > 2000000) return { error: I18N.t("diffusion.form_sdr_freq") };
+        const hz = Math.round(khz * 1000);
+        args.sdr = { follow: false, dfreq_hz: hz, center_hz: hz + FOLLOW_OFFSET_HZ,
+                     mode: SDR_MODES.includes(f.sdrMode) ? f.sdrMode : "USB" };
+      } else {
+        args.sdr = { follow: true };
+      }
+    }
     for (const k of Object.keys(LIMITS)) {
       const v = typeof f[k] === "string" ? f[k].trim() : "";
       const label = I18N.t("diffusion.meta_" + k);
@@ -103,6 +138,6 @@
 
   const api = { get WARNING() { return warning(); }, HOURS, DEFAULT_HOURS, get META() { return meta(); }, DEFAULT_META,
                 LIMITS, get STOPS() { return stops(); }, get PHASES() { return phases(); }, remaining, hoursLabel,
-                indicator, status, startArgs, passwordOk };
+                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxDiffusion = api; }
 })(typeof window !== "undefined" ? window : globalThis);

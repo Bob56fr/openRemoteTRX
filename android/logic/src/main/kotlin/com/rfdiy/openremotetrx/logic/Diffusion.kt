@@ -48,6 +48,28 @@ object Diffusions {
 
     fun hoursLabel(h: Int?): String = if (h == null) Tr.t("diffusion.hours_no_limit") else "$h h"
 
+    // Diffusion depuis le SDR (station 0.371.0+, fonction « diffusion_sdr », lot AN1b ; comme diffusion.js)
+    val SDR_MODES: List<String> = listOf("USB", "LSB", "AM", "NFM", "CW")
+    const val FOLLOW_OFFSET_HZ = 25000
+    private val SDR_WHAT = listOf("listen", "view", "diffusion")
+
+    /** Qui utilise le SDR (state.diffusion.sdr_use) ; "" quand la station ne le dit pas. */
+    fun sdrUse(d: DiffusionStatus?): String {
+        val u = d?.sdrUse ?: return ""
+        val owner = u.owner
+        if (owner != null) {
+            return Tr.t("diffusion.sdr_owner", "who" to (owner.who ?: "?"),
+                        "how" to Tr.t(if (owner.follow) "diffusion.sdr_how_follow" else "diffusion.sdr_how_free"))
+        }
+        if (u.users.isNotEmpty()) {
+            val list = u.users.joinToString(", ") { x ->
+                (x.who ?: "?") + " (" + (if (x.what in SDR_WHAT) Tr.t("diffusion.sdr_what_${x.what}") else x.what.orEmpty()) + ")"
+            }
+            return Tr.t("diffusion.sdr_users", "list" to list)
+        }
+        return Tr.t("diffusion.sdr_free_now")
+    }
+
     /** Indicateur toujours visible pendant une diffusion (cahier § 8) ; `live` = en direct (sinon connexion ou reprise). */
     data class Indicator(val text: String, val live: Boolean, val title: String)
 
@@ -85,8 +107,10 @@ object Diffusions {
                 "access" to access(d.access),
                 "phase" to (PHASES[d.phase] ?: d.phase.orEmpty()),
                 "remaining" to remaining(d.remainingS),
-                "voice" to Tr.t(if (d.voice) "diffusion.status_voice_on" else "diffusion.status_voice_off"),
-                "bands" to Tr.t(if (d.outsideBands) "diffusion.status_bands_on" else "diffusion.status_bands_off"),
+                "voice" to (if (d.source == "sdr") Tr.t("diffusion.status_source_sdr")
+                            else Tr.t(if (d.voice) "diffusion.status_voice_on" else "diffusion.status_voice_off")),
+                "bands" to (if (d.source == "sdr") ""
+                            else Tr.t(if (d.outsideBands) "diffusion.status_bands_on" else "diffusion.status_bands_off")),
                 "silence" to (if (silence != null) Tr.t("diffusion.status_silence", "silence" to silence) else ""))
         }
         val last = d.lastStop?.cause?.let { STOPS[it] }?.let { Tr.t("diffusion.status_last", "stop" to it) }.orEmpty()
@@ -102,6 +126,12 @@ object Diffusions {
         val pseudo: String = "",
         val indicatif: String = "",
         val message: String = "",
+        /** « trx » ou « sdr » (seulement si la station offre « diffusion_sdr »). */
+        val source: String = "trx",
+        /** Source SDR : suivre le TRX (vrai) ou réglage libre (fréquence en kHz, mode du SDR). */
+        val follow: Boolean = true,
+        val sdrKHz: String = "",
+        val sdrMode: String = "USB",
     )
 
     /** Contrôle du formulaire avant envoi (la station vérifie de nouveau tout) : (arguments, null) ou (null, erreur). */
@@ -114,6 +144,23 @@ object Diffusions {
             "voice" to JsonPrimitive(f.voice),
             "meta" to JsonArray(f.meta.filter { it in keys }.map { JsonPrimitive(it) }),
         )
+        if (f.source == "sdr") {                 // voix sans objet ; SDR qui suit le TRX ou réglé librement
+            args.remove("voice")
+            args["source"] = JsonPrimitive("sdr")
+            if (!f.follow) {
+                val khz = f.sdrKHz.trim().replace(',', '.').toDoubleOrNull()
+                if (khz == null || !khz.isFinite() || khz < 1 || khz > 2_000_000) return null to Tr.t("diffusion.form_sdr_freq")
+                val hz = Math.round(khz * 1000)
+                args["sdr"] = JsonObject(linkedMapOf(
+                    "follow" to JsonPrimitive(false),
+                    "dfreq_hz" to JsonPrimitive(hz),
+                    "center_hz" to JsonPrimitive(hz + FOLLOW_OFFSET_HZ),
+                    "mode" to JsonPrimitive(if (f.sdrMode in SDR_MODES) f.sdrMode else "USB"),
+                ))
+            } else {
+                args["sdr"] = JsonObject(mapOf("follow" to JsonPrimitive(true)))
+            }
+        }
         for ((k, limit) in LIMITS) {
             val v = when (k) { "pseudo" -> f.pseudo; "indicatif" -> f.indicatif; else -> f.message }.trim()
             val label = Tr.t("diffusion.meta_$k")
@@ -142,4 +189,6 @@ data class DiffusionState(
     val user: String? = null,
     val password: String? = null,
     val confirm: Boolean = false,
+    /** La station offre la diffusion depuis le SDR (« diffusion_sdr », 0.371.0+). */
+    val sdrOffered: Boolean = false,
 )

@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-13",
+   "version": "0.372.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Diffusion en direct depuis le SDR : choix « Source » dans la page et l'application (TRX ou SDR de la station, SDR qui suit le TRX ou réglage libre) ; la rubrique dit qui utilise le SDR. Le son du SDR est coupé pendant vos émissions.",
+   "en": "Live broadcast from the SDR: “Source” choice in the page and the app (transceiver or station SDR, SDR following the transceiver or free tuning); the section says who uses the SDR. The SDR audio is cut during your transmissions.",
+   "de": "Live-Übertragung vom SDR: Wahl „Quelle“ in Seite und App (Transceiver oder SDR der Station, SDR folgt dem Transceiver oder freie Einstellung); der Bereich zeigt, wer den SDR verwendet. Der SDR-Ton ist während Ihrer Sendungen stumm.",
+   "es": "Difusión en directo desde el SDR: opción «Fuente» en la página y la aplicación (transceptor o SDR de la estación, SDR que sigue al transceptor o ajuste libre); la sección dice quién usa el SDR. El sonido del SDR se corta durante tus emisiones."
+  },
+  {
+   "date": "2026-12-13",
    "version": "0.371.0",
    "type": "nouveaute",
    "postes": [

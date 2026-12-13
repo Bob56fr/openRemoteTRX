@@ -4,6 +4,9 @@ package com.rfdiy.openremotetrx.logic
 
 import com.rfdiy.openremotetrx.protocol.DiffusionStatus
 import com.rfdiy.openremotetrx.protocol.DiffusionStop
+import com.rfdiy.openremotetrx.protocol.SdrOwnerInfo
+import com.rfdiy.openremotetrx.protocol.SdrUseInfo
+import com.rfdiy.openremotetrx.protocol.SdrUserInfo
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
@@ -78,6 +81,51 @@ class DiffusionTest {
         assertTrue(Diffusions.startArgs(Diffusions.Form(message = "a\u0007b")).second!!.contains("invalide"))
         assertEquals("BOB", (Diffusions.startArgs(Diffusions.Form(pseudo = " BOB ")).first!!["pseudo"] as JsonPrimitive).content)
         assertTrue(Diffusions.passwordOk("Abcd23456789")); assertFalse(Diffusions.passwordOk("court"))
+    }
+
+    @Test
+    fun `diffusion depuis le SDR - memes cas que la page`() {
+        val follow = Diffusions.startArgs(Diffusions.Form(source = "sdr")).first!!
+        assertEquals("sdr", (follow["source"] as JsonPrimitive).content)
+        assertEquals("""{"follow":true}""", follow["sdr"].toString())
+        assertNull(follow["voice"])
+        val free = Diffusions.startArgs(Diffusions.Form(source = "sdr", follow = false, sdrKHz = "7074,5", sdrMode = "LSB")).first!!
+        assertEquals("""{"follow":false,"dfreq_hz":7074500,"center_hz":${7074500 + Diffusions.FOLLOW_OFFSET_HZ},"mode":"LSB"}""",
+                     free["sdr"].toString())
+        assertEquals("Fréquence du SDR : de 1 à 2 000 000 kHz.",
+                     Diffusions.startArgs(Diffusions.Form(source = "sdr", follow = false, sdrKHz = "x")).second)
+        assertEquals("Fréquence du SDR : de 1 à 2 000 000 kHz.",
+                     Diffusions.startArgs(Diffusions.Form(source = "sdr", follow = false, sdrKHz = "3000000")).second)
+        assertNull(Diffusions.startArgs(Diffusions.Form()).first!!["source"])
+        val owner = DiffusionStatus(enabled = true, active = true, source = "sdr",
+                                    sdrUse = SdrUseInfo(false, SdrOwnerInfo("BOB", "diffusion", 1L, true)))
+        assertEquals("SDR pris par BOB pour la diffusion (suit le TRX).", Diffusions.sdrUse(owner))
+        assertTrue(Diffusions.status(owner).contains("source : SDR"))
+        assertFalse(Diffusions.status(owner).contains("hors des bandes"))
+        val users = DiffusionStatus(sdrUse = SdrUseInfo(false, null, listOf(SdrUserInfo("ANNE", "listen"), SdrUserInfo("BOB", "view"))))
+        assertEquals("SDR utilisé par : ANNE (écoute), BOB (rubrique SDR). Il doit être libre pour diffuser depuis le SDR.",
+                     Diffusions.sdrUse(users))
+        assertEquals("SDR libre.", Diffusions.sdrUse(DiffusionStatus(sdrUse = SdrUseInfo())))
+        assertEquals("", Diffusions.sdrUse(DiffusionStatus()))
+        val js = Regex("""const SDR_MODES = \[(.*?)\];""").find(page)!!.groupValues[1]
+        assertEquals(Regex(""""(\w+)"""").findAll(js).map { it.groupValues[1] }.toList(), Diffusions.SDR_MODES)
+        assertTrue(page.contains("FOLLOW_OFFSET_HZ = ${Diffusions.FOLLOW_OFFSET_HZ};"))
+    }
+
+    @Test
+    fun `session - diffusion depuis le SDR offerte, refus avec qui utilise le SDR`() {
+        val (s, link) = session("\"ptt\",\"diffusion\",\"diffusion_sdr\"")
+        s.onMessage(1, """{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true},"diffusion":{"enabled":true,"active":false,"sdr_use":{"free":false,"owner":null,"users":[{"who":"ANNE","what":"listen"}]}}}""")
+        val d = s.snapshot.diffusion!!
+        assertTrue(d.sdrOffered)
+        assertEquals("ANNE", d.status!!.sdrUse!!.users[0].who)
+        s.diffusionStart(2, Diffusions.Form(source = "sdr"))
+        assertTrue(link.last().contains("\"source\":\"sdr\""))
+        s.onMessage(3, """{"type":"result","id":${link.idOfLast()},"ok":false,"reason":"diffusion_sdr_busy","who":"ANNE","what":"listen","ort":"ORT-6109"}""")
+        assertTrue(s.snapshot.diffusion!!.notice.contains("(utilisé par ANNE)"))
+        val (plain, _) = session("\"ptt\",\"diffusion\"")
+        plain.onMessage(1, """{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true},"diffusion":{"enabled":true}}""")
+        assertFalse(plain.snapshot.diffusion!!.sdrOffered)
     }
 
     private fun session(features: String, role: String = "operator"): Pair<RigSession, DifLink> {

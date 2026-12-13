@@ -55,7 +55,9 @@
     "Locator (AA00aa)",
     "QSL via (bureau, direct, LoTW, eQSL, manager)",
     "≈ Cache",
-    "{n} min"
+    "{n} min",
+    "Source",
+    "TRX"
   ],
   "de": [
     "Antenne",
@@ -92,7 +94,8 @@
     "QSL",
     "QTH",
     "Locator (AA00aa)",
-    "≈ Cache"
+    "≈ Cache",
+    "TRX"
   ],
   "es": [
     " · FI auto",
@@ -142,6 +145,8 @@
     "{km} km · azimut {az}°",
     "QSL",
     "QTH",
-    "{n} min"
+    "{n} min",
+    "TRX",
+    "SDR libre."
   ]
 }

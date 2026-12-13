@@ -4473,6 +4473,14 @@
         if (h === dfx.DEFAULT_HOURS) o.selected = true;
         sel.appendChild(o);
       }
+      const modes = $("dif-sdr-mode");
+      modes.replaceChildren();
+      for (const m of dfx.SDR_MODES) {
+        const o = document.createElement("option");
+        o.value = m;
+        o.textContent = m;
+        modes.appendChild(o);
+      }
       const box = $("dif-meta");
       box.replaceChildren(el("span", "note", I18N.t("ui.dif_meta_title")));
       difMetaBoxes.length = 0;
@@ -4489,8 +4497,22 @@
       }
     }
 
+    let difSdrOffered = false;
+
+    function difSdrToggle() {
+      /* Source SDR (lot AN1b) : réglage du SDR visible, voix sans objet ; réglage libre : fréquence et mode. */
+      const sdr = difSdrOffered && $("dif-src-sdr").checked;
+      $("dif-source-row").hidden = !difSdrOffered;
+      $("dif-sdr-row").hidden = !sdr;
+      $("dif-voice-label").hidden = sdr;
+      const free = sdr && $("dif-sdr-free").checked;
+      $("dif-sdr-khz").disabled = !free;
+      $("dif-sdr-mode").disabled = !free;
+    }
+
     function difRender(v) {
       const d = dfx && v && v.connected ? v.diffusion : null;
+      difSdrOffered = !!(v && v.diffusionSdr);
       $("sec-diffusion").hidden = !d;
       const ind = d ? dfx.indicator(d) : null;
       $("dif-ind").hidden = !ind;
@@ -4501,6 +4523,10 @@
       }
       if (!d) return;
       if (!difFormReady) difBuildForm();
+      difSdrToggle();
+      const use = difSdrOffered ? dfx.sdrUse(d) : "";
+      $("dif-sdr-use").hidden = !use;
+      $("dif-sdr-use").textContent = use;
       $("dif-status").textContent = dfx.status(d);
       $("dif-badge").textContent = d.active ? I18N.t("ui.dif_live") : "";
       $("dif-form").hidden = !!d.active || d.enabled === false || !!d.problem;
@@ -4512,14 +4538,18 @@
 
     function difReport(res, okText) {
       if (res && res.ok) { if (okText) ui.log(okText, ""); return true; }
-      ui.log(I18N.t("rigsession.diffusion_refused", { detail: web.reasonText(res && res.reason, res && res.detail, res && res.ort) }), "warn");
+      let detail = web.reasonText(res && res.reason, res && res.detail, res && res.ort);
+      if (res && typeof res.who === "string" && res.who) detail += I18N.t("diffusion.sdr_by", { who: res.who });
+      ui.log(I18N.t("rigsession.diffusion_refused", { detail: detail }), "warn");
       return false;
     }
 
     async function difStart() {
       const form = { access: $("dif-public").checked ? "public" : "prive", hours: $("dif-hours").value,
                      voice: $("dif-voice").checked, meta: difMetaBoxes.filter((b) => b.checked).map((b) => b.value),
-                     pseudo: $("dif-pseudo").value, indicatif: $("dif-indicatif").value, message: $("dif-message").value };
+                     pseudo: $("dif-pseudo").value, indicatif: $("dif-indicatif").value, message: $("dif-message").value,
+                     source: difSdrOffered && $("dif-src-sdr").checked ? "sdr" : "trx",
+                     follow: !$("dif-sdr-free").checked, sdrKHz: $("dif-sdr-khz").value, sdrMode: $("dif-sdr-mode").value };
       const r = dfx.startArgs(form);
       if (r.error) { ui.log(I18N.t("rigsession.diffusion_refused", { detail: r.error }), "warn"); return; }
       let res = await client.diffusion("start", r.args);
@@ -4539,6 +4569,7 @@
     if (dfx) {
       $("dif-ind").addEventListener("click", () => { $("sec-diffusion").open = true; $("sec-diffusion").scrollIntoView({ block: "start" }); });
       $("dif-start").addEventListener("click", () => { difStart().catch(fail); });
+      for (const id of ["dif-src-trx", "dif-src-sdr", "dif-sdr-follow", "dif-sdr-free"]) $(id).addEventListener("change", difSdrToggle);
       $("dif-stop").addEventListener("click", () => {
         if (!window.confirm(I18N.t("diffusiondialog.stop_question"))) return;
         client.diffusion("stop").then((res) => difReport(res, I18N.t("rigsession.diffusion_stopped"))).catch(fail);
