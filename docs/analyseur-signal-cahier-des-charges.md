@@ -4,6 +4,9 @@
 - v2 : 2026-12-13 (étape 501), réponses de l'utilisateur aux questions 1 à 3 du § 20 : nom affiché retenu, EXCLUSIVITÉ
   du SDR par un arbitre qui sait qui l'utilise (§ 6), sauvegarde avec durée et export / rechargement des captures
   (§ 13.5).
+- v2.2 : 2026-12-13 (étape 503), demande de l'utilisateur sur les maquettes : analyse spectrale AUDIO obligatoire en
+  sous-mode Y et comparaison aux gabarits de référence (IARU et autres), RF ET audio (§ 10.4, § 13.3) ; maquettes
+  sur claude.ai (privées).
 - v2.1 : 2026-12-13 (étape 502), réponses aux questions 4 à 7 du § 20 : adresse `/analyse/<station>`, Pi en
   mémoire seulement, gabarits IARU / ITU-R SM.1541, pas de lien pour les visiteurs. TOUTES les questions sont tranchées.
 - Nom de code : **SpectrumAnalyser**. Texte montré (décidé le 2026-12-13) : FR « Diffusion avec analyse du signal » ;
@@ -218,7 +221,7 @@ canal + deux canaux adjacents de chaque côté en BLU), IQ ≈ 48 kHz complexe ;
 | **Transfert XY** | A seulement | oui (réduit) | oui | trapèze / nuage enveloppe RF en fonction de l'enveloppe de la référence : linéarité, compression, écrêtage, ALC |
 | **Gabarit et splatter** | A, B | oui | oui | puissance dans les canaux adjacents (ACPR, dBc), largeur occupée à 99 %, dépassements du gabarit choisi, horodatés |
 | **Indicateurs de modulation** | A, B | oui | oui | facteur de crête, rapport PEP / moyenne, taux de compression estimé, porteuse résiduelle, bande latérale opposée (BLU), profondeur de modulation (AM), excursion (FM), dérive de fréquence |
-| **Spectre audio de la voix** | A, B | oui | oui | spectre du son démodulé (et de la référence en A, superposé) ; coupures basse et haute, largeur audio, pré-accentuation |
+| **Spectre audio de la voix** | A, B | oui | oui (OBLIGATOIRE, capture entière ET passage A–B) | spectre du son démodulé (et de la référence en A, superposé) ; coupures basse et haute, largeur audio, pré-accentuation ; comparaison au gabarit AUDIO choisi (§ 10.4), zones hors gabarit surlignées |
 | **Anomalies de la chaîne audio** | A, B | partiel | oui | ronflette 50 / 100 Hz et harmoniques, composante continue, écrêtage audio, sur-compression (pompage), bruit de fond entre les mots, larsen ou retour HF, hachage (porte de bruit, VOX), distorsion harmonique ; en A, comparaison référence / démodulé : ce qui est ajouté par la chaîne d'émission |
 
 ### 10.3 Essai deux tons (mode A, facultatif)
@@ -234,6 +237,22 @@ Gabarits configurables (relatifs à la PEP, en dBc en fonction de l'écart en kH
 (fournis par défaut [D 2026-12-13] : IARU et ITU-R SM.1541 pour la BLU, l'AM et la FM ; sources exactes citées dans
 chaque fichier) ; l'opérateur en choisit un. La page dit « dans le gabarit
 choisi » ou « hors gabarit », JAMAIS « conforme à la réglementation ».
+
+[D 2026-12-13, étape 503] **Comparaison aux gabarits de référence**, RF ET audio :
+
+- **Gabarits RF** (spectre de la crête maintenue, dBc / kHz) : IARU (plan de bandes de la Région 1, BLU 2,7 kHz), UIT-R
+  SM.1541 (domaine hors bande), et un gabarit **personnalisé** de l'opérateur (fichier de la station) ; d'autres
+  s'ajoutent comme fichiers de données.
+- **Gabarits audio** (spectre de la voix démodulée, dB / Hz) : bande audio BLU de référence (300 à 2 700 Hz par
+  défaut, d'après la largeur de 2,7 kHz du plan IARU), AM et FM ; mêmes règles (données, sources citées, personnalisé
+  possible).
+- En sous-mode Y, sur la capture entière OU sur le passage A–B choisi : un gabarit affiché sur le graphique, et un
+  TABLEAU qui compare le signal à TOUS les gabarits disponibles à la fois (marge minimale en dB, plages de dépassement,
+  « dans le gabarit » / « hors gabarit »).
+- Sous le plancher de mesure (étalonnage, § 17) ou du bruit (mode B), la comparaison n'est pas faite : « non
+  mesurable ».
+- Les valeurs exactes de chaque gabarit sont relevées dans les textes de référence au lot AN3, avec la source dans
+  chaque fichier ; aucune valeur inventée.
 
 ## 11. Contrôle de validité : aberrations
 
@@ -289,6 +308,8 @@ son continue).
   (pyramide min / max de l'enveloppe, tuiles de spectrogramme), puis, au zoom fin, recalcul local depuis l'IQ.
 - **Marqueurs** posés par l'auditeur, **écoute en boucle** entre deux marqueurs, lecture à partir d'un point, lecture
   ralentie.
+- **Analyse spectrale audio** de la capture entière ou du passage A–B, avec gabarit audio, et **comparaison aux
+  gabarits de référence** RF et audio (§ 10.4), recalculées quand on change de passage.
 - **Forme des signaux de distorsion** : enveloppe et forme d'onde au zoom fin, XY du passage choisi (A), spectre du
   passage, différence référence / démodulé (A).
 - Clic sur un événement = saut et zoom sur le passage.
