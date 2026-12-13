@@ -1,0 +1,375 @@
+# Diffusion avec analyse du signal (« SpectrumAnalyser ») : cahier des charges (v1)
+
+- v1 : 2026-12-13 (étape 500), demande et décisions de l'utilisateur du même jour, après deux tours d'avis. Aucun code.
+- Nom de code : **SpectrumAnalyser**. Texte montré proposé : FR « Diffusion avec analyse du signal », EN « Live signal
+  analysis », DE « Signalanalyse mit Live-Übertragung », ES « Difusión con análisis de señal » (à confirmer).
+  Identifiant technique proposé : `analyse` (commandes `analyse_*`, `[analyse]`, `hello.features`).
+
+## 1. Objet
+
+Un NOUVEAU mode de diffusion en direct, À CÔTÉ de la diffusion actuelle (`docs/diffusion-cahier-des-charges.md`), qu'il
+ne remplace pas :
+
+- la source de réception est le **SDR** de la station, pas le TRX ;
+- le PC de la station **démodule** le signal pour la diffusion (même chaîne Icecast / VPS que la diffusion actuelle) ET
+  fait **plusieurs analyses du signal HF** pour détecter les défauts de modulation (surmodulation, splatter…) ;
+- les auditeurs, et l'opérateur lui-même, voient le résultat sur une **page dédiée**, construite pour cette fonction,
+  qui joue le son démodulé ET affiche les analyses ; elle se partage comme la diffusion (privée avec mot de passe, ou
+  publique).
+
+Deux modes d'analyse, **choisis par l'opérateur, jamais les deux à la fois** :
+
+| Mode | Ce qui est analysé | Usage |
+| --- | --- | --- |
+| **A « Mon émission »** | l'émission du TRX de la station, captée par le SDR | régler son micro, sa compression, son ALC ; vérifier qu'on ne déborde pas |
+| **B « Station reçue »** | le signal d'une autre station reçu par le SDR | rendre compte à un correspondant de la qualité de sa modulation |
+
+Deux sous-modes de traitement, au choix de l'opérateur :
+
+| Sous-mode | Principe |
+| --- | --- |
+| **X « Au fil de l'eau »** | analyse pseudo-directe, à la cadence que permet le processeur ; limites affichées |
+| **Y « Capture »** | enregistrement de 60 s au plus, puis traitement complet (barre de progression), puis navigation : réécoute, zoom, marqueurs, boucle |
+
+## 2. Décisions de l'utilisateur (2026-12-13)
+
+1. **Modes A et B tous les deux**, l'opérateur choisit l'un OU l'autre. Les limites de chaque mode sont affichées ; une
+   mesure est marquée ou interrompue dès qu'une aberration est détectée dans le signal reçu par le SDR (§ 11).
+2. **Exception assumée** : ce mode diffuse le son du SDR (contraire au § 1.4 de la diffusion) et, en mode A, l'émission
+   de l'opérateur (contraire au § 1.2) et une analyse PENDANT l'émission (contraire aux § 13.1 / 13.3 du cahier du SDR,
+   qui coupent le SDR pendant toute émission). Ces règles restent vraies pour la diffusion actuelle et pour l'écoute
+   du SDR ; elles ne sont levées QUE dans ce mode (§ 3).
+3. **Protection de l'entrée du SDR : responsabilité de l'opérateur** (déjà le principe du cahier du SDR, § 1). Montages
+   préconisés :
+   - SDR à DEUX entrées (SDRplay RSP2pro, Antenna A / Antenna B) : réception sur A ; **charge 50 Ω sur B** ; pendant
+     l'émission, bascule sur B : l'isolement entre les entrées (plus de 40 dB relevés par l'utilisateur) atténue
+     l'émission de la station ; en plus, changement du gain RF pendant l'émission ;
+   - réception par la **dérivation d'antenne de réception** du poste (fonctionne aujourd'hui avec les 100 W de
+     l'IC-7300) ;
+   - SDR à UNE entrée : **coupleur RF** (prélèvement) d'atténuation connue.
+   Un **étalonnage** est fait à l'installation du SDR sur la station, pour chaque montage (§ 17).
+4. **Temporisations TX / RX plutôt que protection logicielle** : le début de l'analyse est DÉCALÉ après la bascule
+   d'antenne, puis une PAUSE laisse la chaîne de réception appliquer le changement de gain ; même chose au retour en
+   réception. L'opérateur sait qu'il doit patienter à chaque passage TX / RX. Les délais sont mesurés par l'étalonnage
+   (§ 8.2, § 17).
+5. **Rien n'est bloqué** : ni l'usage du mode, ni les fréquences choisies. L'opérateur est responsable de ce qu'il
+   diffuse (même esprit que la diffusion, § 1.1 et § 12.1 de son cahier). Avertissement à confirmer au premier
+   lancement, journalisé.
+6. **Accès** : comme la diffusion actuelle, **privé** (identifiant + mot de passe) ou **public** (sans mot de passe).
+7. **Lancement** depuis l'**application Android** et la **page web** de la station, seulement s'il n'y a pas déjà une
+   diffusion en cours et si le SDR est libre (§ 6).
+8. **Affichage** : PAS dans la page de pilotage ni dans l'application ; une **page dédiée**, construite pour cette
+   fonction, partageable (§ 14).
+9. **Sous-modes X et Y** (§ 12, § 13) ; en Y, 60 s au plus, traitement « puissant » avec barre de progression, puis
+   réécoute, zoom à plusieurs niveaux, marqueurs, écoute en boucle, forme des signaux de distorsion.
+10. **Où se font les calculs** : les calculs lourds sur le **PC de la station** ; l'affichage, le zoom, les marqueurs
+    et la réécoute dans le **navigateur de l'auditeur**. Aucun calculateur déporté.
+
+## 3. Révisions des autres cahiers (à reporter dans chacun au lot concerné)
+
+| Cahier | Règle actuelle | Dans ce mode seulement |
+| --- | --- | --- |
+| Diffusion § 1.4 | source = son du TRX seulement | source = son démodulé du SDR |
+| Diffusion § 1.2 | voix émise diffusée seulement sur option, désactivée par défaut | en mode A, l'émission captée par le SDR EST le sujet : elle est diffusée et analysée ; l'avertissement du premier lancement le dit |
+| Diffusion § 12.1 | `outside_bands` : silence hors des bandes autorisées si non coché | ne s'applique pas (décision 5) |
+| SDR § 1 | jamais d'IQ brut vers les clients | en Y, un IQ ÉTROIT et DÉCIMÉ (≈ 48 kHz) de la capture part vers le VPS pour la navigation (§ 13.4) ; jamais l'IQ large bande |
+| SDR § 13.1 / 13.3 | son du SDR coupé pendant toute émission | en mode A : analyse ET diffusion pendant l'émission, après les temporisations (§ 8.2) ; en mode B : la règle reste (une émission de la station pendant une analyse B est une transition, § 11) |
+
+Inchangé : le principe « le traitement lourd reste sur la station » (SDR § 1) ; le module SDR n'écrit jamais au poste
+(SDR § 2.2) ; la diffusion n'a aucun droit sur le poste (diffusion § 3).
+
+## 4. Sécurité (bloquant)
+
+- **Ce mode n'émet jamais.** En mode A, il OBSERVE une émission faite par le chemin normal (toggle, CW, SELCALL,
+  émission locale). Aucune commande d'analyse ne prend le PTT, ne l'allonge ni ne le relance.
+- **La passerelle ne retarde jamais « T 1 » ni « T 0 » pour le SDR** : la séquence de bascule (§ 8.2) est déclenchée
+  par l'état PTT PUBLIÉ par la passerelle (bus d'état), le module réagit de son côté. Une panne, un gel ou une lenteur
+  du module SDR ou de l'analyse n'a aucun effet sur l'émission, le TOT, les battements ni les coupures.
+- Le module SDR n'écrit jamais au poste ; « suivre le TRX » LIT fréquence et mode sur le bus d'état publié par la
+  passerelle, jamais par une seconde connexion à rigctld.
+- La protection matérielle de l'entrée est celle de l'opérateur (décision 3). La documentation dit franchement ce que
+  la station NE garantit PAS : une émission locale n'est connue qu'après coup ; pendant les premières centaines de
+  millisecondes, l'entrée du SDR reçoit l'émission avec le réglage de réception. Le changement de gain règle la PLAGE
+  DE MESURE, il ne protège pas.
+- L'étalonnage (§ 17) a besoin d'émissions : elles sont faites PAR L'OPÉRATEUR, par une prise d'émission normale
+  (mêmes refus, battements, TOT), sur charge fictive, à la puissance qu'il choisit ; l'assistant mesure et guide, il
+  ne déclenche rien.
+- Lancement et réglages : **opérateurs** seulement (jamais les visiteurs : commandes hors de leur liste blanche), page
+  et application sur téléphone / tablette ; pas Android Auto ni le mode conduite.
+- La page dédiée (VPS) n'a **aucun canal de retour** vers la station : on n'y commande rien (même règle que la
+  diffusion, § 3 de son cahier). Tout ce que renvoie le VPS est une donnée non fiable.
+
+## 5. Architecture
+
+```
+SDR ──USB── sdr-core (C, liquid-dsp) ── IQ décimé ──┬── démodulation ── PCM 48 kHz ── module « diffusion » ── Icecast (VPS)
+                                                    │
+                                                    └── sdr-analyse (processus, priorité basse) ── résultats ── module « diffusion »
+                                                                                                                 └── flux de données (VPS)
+passerelle ── état PTT, fréquence / mode (bus d'état) ──► module « sdr »            page dédiée (VPS) ◄── son + données
+passerelle ── voix du micro du client (mode A, référence) ──► sdr-analyse
+```
+
+- **Module `sdr`** (existant) : acquisition, réglages du SDR, démodulation (`sdr-core` en C, § 16.1 du cahier du SDR).
+- **`sdr-analyse`** : NOUVEAU processus enfant du module `sdr`, Python + numpy (déjà dépendance de la station), priorité
+  la plus basse ; reçoit un IQ déjà décimé par `sdr-core` autour du signal (§ 10.1), jamais l'IQ large bande. Un
+  passage en C ne se fera que si les mesures du lot AN0 l'exigent.
+- **Module `diffusion`** (existant) : gagne une SOURCE « SDR » pour le son, et un **flux de données** vers le VPS (§ 15).
+  Une seule diffusion à la fois (montage Icecast unique : « Mountpoint in use » de toute façon).
+- **VPS** (dépôt privé `openRemoteTRX-vps`) : page dédiée et réception du flux de données ; le contrat est PUBLIC, dans
+  ce dépôt (`docs/protocole-diffusion.md`, § 15), pour qu'un autre utilisateur monte son propre serveur.
+
+## 6. Prise du SDR et conditions de lancement
+
+- **Arbitre du SDR** (nouveau, dans le module `sdr`) : une PRISE EXCLUSIVE avec un propriétaire et un motif
+  (`analyse`, plus tard `scan`, `sqlvox`…). Lancement refusé avec sa cause si le SDR est pris, absent, mis hors
+  service, suspendu par la passerelle (charge), ou si une diffusion est déjà en cours.
+- Pendant la prise, les clients qui écoutent le SDR SUIVENT les réglages de l'analyse (waterfall et son du SDR en
+  lecture seule) ; leurs commandes de réglage du SDR sont refusées (`sdr_busy`, 4 langues). Proposition, à valider.
+- Refus proposés (4 langues, `refus.<code>`) : `analyse_off` (fonction hors service), `analyse_diffusion` (diffusion
+  déjà en cours), `analyse_sdr_busy`, `analyse_sdr_absent`, `analyse_overload`, `analyse_not_calibrated` (mode A sans
+  étalonnage du montage choisi), `analyse_visitor`.
+- Fonction **hors service par défaut** (interrupteur de la console, comme la diffusion) ; elle exige les modules `sdr`
+  et `diffusion` en service et un serveur de diffusion réglé.
+
+## 7. Réglages de réception
+
+Deux façons, au choix de l'opérateur au lancement :
+
+- **Suivre le TRX** : fréquence et mode du poste lus sur le bus d'état ; le SDR suit chaque changement (avec la
+  correction de fréquence de l'étalonnage, § 17).
+- **Libre** : fréquence, mode de démodulation (USB, LSB, AM, FM, CW…), entrée d'antenne, atténuation / état du LNA,
+  filtres de bande ou de rejet disponibles (RSP2pro : réjection AM / FM, Hi-Z), largeur d'analyse.
+
+Les réglages proposés viennent de la **fiche du SDR** (cahier du SDR § 3), jamais d'un `if modèle` : un SDR sans
+deuxième entrée n'affiche pas la bascule, un SDR sans filtre n'affiche pas de filtre. CAG du SDR **coupée** pendant
+une analyse (une CAG fausse l'enveloppe) : gain fixe, choisi par l'opérateur ou par l'étalonnage.
+
+## 8. Mode A « Mon émission »
+
+### 8.1 Réception
+
+Montage déclaré au lancement parmi ceux étalonnés (§ 17) : « bascule sur l'entrée B chargée », « dérivation de
+réception du poste », « coupleur ». Le niveau de l'émission captée est rapporté à la crête (dBc) : aucune mesure
+absolue de puissance n'est nécessaire.
+
+### 8.2 Séquence TX / RX (décision 4)
+
+| Événement (état PTT publié) | Action du module | Analyse |
+| --- | --- | --- |
+| Passage en émission | bascule d'entrée (si montage « bascule ») puis gain d'émission | SUSPENDUE pendant `délai_bascule + délai_gain` (étalonnage) |
+| Délais écoulés, saturation absente | — | analyse et diffusion de l'émission |
+| Retour en réception | gain de réception puis entrée A | SUSPENDUE pendant les délais de retour |
+| Délais écoulés | — | analyse en attente de la prochaine émission ; le son de réception reprend |
+
+- Émission locale (micro du poste) : même séquence, depuis le moment où la passerelle la PUBLIE (retard de relevé
+  compris) ; l'opérateur le sait.
+- La zone de transition est marquée dans les résultats (grisée) et n'entre dans aucune mesure.
+- Une émission plus courte que les délais n'est pas analysée (« trop courte », affiché).
+
+### 8.3 Référence : la voix envoyée au poste
+
+- La passerelle fournit à `sdr-analyse` le son RÉELLEMENT envoyé au poste (après la porte audio et les traitements de
+  la station), par une liaison locale authentifiée comme celle du son du SDR. Seulement en mode A, seulement pendant
+  l'analyse.
+- Alignement référence / RF démodulée par **corrélation croisée** (retard de la chaîne mesuré, typiquement quelques
+  dizaines de ms ; recherche bornée, confiance affichée).
+- Émission au micro du poste, CW, ou SELCALL : pas de référence ; le transfert XY et la comparaison des spectres audio
+  sont « indisponibles », le reste est fait.
+
+## 9. Mode B « Station reçue »
+
+Limites affichées en permanence sur la page :
+
+- **Pas de transfert XY** (le son d'origine n'existe pas à la station) ; la comparaison audio se limite au son démodulé.
+- **QSB, bruit, QRM** faussent gabarit et enveloppe : rapport signal / bruit mesuré, sous un seuil la mesure est
+  « non significative » ; le gabarit est donné au-dessus du bruit seulement (plancher affiché).
+- Ce qui est mesuré est le signal **à la réception**, propagation comprise : la page le dit (« mesure à la réception,
+  pas à l'antenne de la station émettrice »).
+- Si la station émet pendant une analyse B : transition (§ 11), analyse suspendue, règle habituelle du SDR (son coupé).
+
+## 10. Analyses
+
+### 10.1 Chaîne commune
+
+`sdr-core` décime autour du signal : **largeur d'analyse** par défaut ±12 kHz autour de la fréquence porteuse (le
+canal + deux canaux adjacents de chaque côté en BLU), IQ ≈ 48 kHz complexe ; plus large si l'opérateur le demande
+(le coût suit). Correction de fréquence de l'étalonnage. Le son diffusé est démodulé du MÊME flux.
+
+### 10.2 Liste
+
+| Analyse | Mode | X | Y | Ce qui est montré |
+| --- | --- | --- | --- | --- |
+| **Spectre RF** | A, B | oui | oui | spectre instantané, moyen et crête maintenue, en dBc, gabarit superposé |
+| **Waterfall** | A, B | oui | oui | waterfall de la largeur d'analyse ; en Y, sur toute la capture, axe de temps commun |
+| **Enveloppe RF** | A, B | oui (réduite) | oui | amplitude de l'enveloppe dans le temps, PEP, moyenne, écrêtage (plateaux), surmodulation AM (passage à zéro) |
+| **Transfert XY** | A seulement | oui (réduit) | oui | trapèze / nuage enveloppe RF en fonction de l'enveloppe de la référence : linéarité, compression, écrêtage, ALC |
+| **Gabarit et splatter** | A, B | oui | oui | puissance dans les canaux adjacents (ACPR, dBc), largeur occupée à 99 %, dépassements du gabarit choisi, horodatés |
+| **Indicateurs de modulation** | A, B | oui | oui | facteur de crête, rapport PEP / moyenne, taux de compression estimé, porteuse résiduelle, bande latérale opposée (BLU), profondeur de modulation (AM), excursion (FM), dérive de fréquence |
+| **Spectre audio de la voix** | A, B | oui | oui | spectre du son démodulé (et de la référence en A, superposé) ; coupures basse et haute, largeur audio, pré-accentuation |
+| **Anomalies de la chaîne audio** | A, B | partiel | oui | ronflette 50 / 100 Hz et harmoniques, composante continue, écrêtage audio, sur-compression (pompage), bruit de fond entre les mots, larsen ou retour HF, hachage (porte de bruit, VOX), distorsion harmonique ; en A, comparaison référence / démodulé : ce qui est ajouté par la chaîne d'émission |
+
+### 10.3 Essai deux tons (mode A, facultatif)
+
+La voix ne donne qu'une mesure STATISTIQUE du splatter. Pour une mesure propre de l'intermodulation (IMD3, IMD5),
+l'opérateur peut émettre deux tons (son généré par le CLIENT et envoyé par le chemin normal du micro, prise
+d'émission normale, sur charge fictive) ; l'analyse reconnaît les deux tons et donne IMD3 / IMD5 en dBc. Lot à part
+(AN5).
+
+### 10.4 Gabarits
+
+Gabarits configurables (relatifs à la PEP, en dBc en fonction de l'écart en kHz), fichiers de DONNÉES dans le dépôt
+(par exemple IARU, ITU-R SM.1541 pour la BLU, AM, FM) ; l'opérateur en choisit un. La page dit « dans le gabarit
+choisi » ou « hors gabarit », JAMAIS « conforme à la réglementation ».
+
+## 11. Contrôle de validité : aberrations
+
+Chaque cas donne un code ORT (catalogue, 4 langues) et un état visible sur la page. « Marqué » = la mesure continue,
+la période est signalée et exclue des chiffres ; « interrompu » = l'analyse s'arrête avec sa cause (la diffusion du
+son continue).
+
+| Cas | Détection | Effet |
+| --- | --- | --- |
+| Saturation de l'entrée du SDR | signal de saturation de l'API du fabricant (SDRplay : changement d'état « overload ») ; échantillons au plafond du convertisseur | marqué ; interrompu si elle dure plus de N s (proposé 3 s) : « réduire le gain ou revoir le montage » |
+| Produits créés par le SDR lui-même | contrôle par cran d'atténuation : au début de chaque capture Y, et toutes les N s en X, +6 dB d'atténuation pendant un court instant ; si les produits hors bande baissent de plus que l'atténuation ajoutée, ils viennent du SDR | mesures de splatter marquées « non fiables » |
+| Signal trop faible | rapport signal / bruit sous le seuil | « non significatif » |
+| Pas de signal | rien au-dessus du bruit dans le canal | attente, rien n'est calculé |
+| Transition TX / RX | état PTT publié, délais de l'étalonnage | période grisée |
+| Échantillons perdus | compteur de trous de `sdr-core` | période marquée ; interrompu si répété |
+| Référence absente ou désalignée (A) | corrélation croisée sous un seuil de confiance | XY et comparaison audio « indisponibles » |
+| Fréquence changée pendant une capture | état du TRX (suivre) ou réglage (libre) | capture Y coupée à cet instant |
+| Charge trop forte | consignes de la passerelle (§ 16) | X ralenti puis analyse suspendue ; le son passe d'abord |
+| Montage non étalonné / étalonnage périmé (SDR changé) | numéro de série et montage | mode A refusé |
+
+## 12. Sous-mode X « Au fil de l'eau »
+
+- Calcul en continu sur des blocs courts ; envoi au VPS à cadence réduite (proposé : spectre et indicateurs 4 fois par
+  seconde, une ligne de waterfall 8 fois par seconde, enveloppe et XY en aperçu une fois par seconde).
+- Les cadences baissent seules quand la station se bride (§ 16) ; la page affiche « analyse ralentie » ou « analyse
+  suspendue », avec la cause.
+- Les événements détectés (dépassement de gabarit, écrêtage, saturation…) s'affichent dans un fil horodaté.
+
+## 13. Sous-mode Y « Capture »
+
+### 13.1 Déclenchement
+
+- Bouton « Capturer » (page / application de la station) ; en mode A, option « au début de la prochaine émission »
+  (déclenchée par l'état PTT publié, après les délais) ; fin à 60 s, au bouton « Arrêter », ou en mode A au retour en
+  réception (option).
+- 60 s au PLUS (décision 9) ; l'IQ décimé est gardé en mémoire (≈ 11,5 Mo pour 60 s à 48 kHz en entiers 16 bits) et
+  sur disque dans `state_dir` (pas de carte SD sur un Pi : en mémoire seulement, à décider au lot AN4).
+
+### 13.2 Traitement
+
+- Tous les calculs du § 10.2 sur la capture entière, à pleine résolution, en plusieurs passes ; contrôle de validité
+  (§ 11) ; liste d'événements horodatés avec gravité.
+- **Barre de progression** (pourcentage, étape en cours) sur la page de la station ET la page dédiée.
+- Un seul traitement à la fois ; une nouvelle capture attend la fin du traitement (ou l'annule, sur demande).
+
+### 13.3 Navigation (dans le navigateur)
+
+- **Vue d'ensemble** de la capture : enveloppe, waterfall, bande des événements (couleur par gravité) sur un axe de
+  temps commun.
+- **Zoom à plusieurs niveaux** (de la capture entière à quelques millisecondes) : aperçus pré-calculés par la station
+  (pyramide min / max de l'enveloppe, tuiles de spectrogramme), puis, au zoom fin, recalcul local depuis l'IQ.
+- **Marqueurs** posés par l'auditeur, **écoute en boucle** entre deux marqueurs, lecture à partir d'un point, lecture
+  ralentie.
+- **Forme des signaux de distorsion** : enveloppe et forme d'onde au zoom fin, XY du passage choisi (A), spectre du
+  passage, différence référence / démodulé (A).
+- Clic sur un événement = saut et zoom sur le passage.
+- Marqueurs et zooms sont LOCAUX à chaque auditeur (aucun retour vers la station ni le VPS) ; « copier un lien vers ce
+  passage » (position dans l'adresse) proposé.
+
+### 13.4 Données envoyées au VPS
+
+Le paquet d'une capture : IQ décimé (int16), son de référence (mode A), aperçus (pyramide, tuiles), résultats et
+événements (JSON), paramètres (fréquence, mode, montage, étalonnage, version). Taille visée : 15 à 25 Mo pour 60 s.
+Envoyé par morceaux avec progression ; la page propose la capture dès qu'elle est complète.
+Conservation : à trancher (§ 20).
+
+## 14. Page dédiée
+
+- Sur le VPS, à côté de la page des auditeurs de la diffusion (`/ecoute/<station>`) : adresse proposée
+  `/analyse/<station>` ; même accès que la diffusion (privé / public, décision 6), même identifiant d'auditeur.
+- Contenu : lecteur du son démodulé, en-tête (mode A / B, sous-mode X / Y, fréquence, mode, état « réception » /
+  « émission » / « transition », limites du mode), panneaux d'analyse (§ 10.2) repliables, fil d'événements, en Y la
+  navigation (§ 13.3) et la liste des captures disponibles.
+- Bureau ET téléphone (panneaux empilés) ; thème clair et sombre ; 4 langues (comme la page des auditeurs).
+- L'opérateur ouvre la même page (lien depuis la page de la station et l'application) ; les COMMANDES (lancer,
+  arrêter, capturer, mode, réglages) restent dans la page et l'application de la station.
+- Rendu par canvas / WebGL ; démodulation locale de l'IQ pour la réécoute en Y (Web Audio). Aucune bibliothèque
+  externe chargée depuis un autre site.
+
+## 15. Protocole station → VPS
+
+- Extension de `docs/protocole-diffusion.md` : connexion SORTANTE seulement, corps signés HMAC-SHA256 par la clé de la
+  station (comme les métadonnées), anti-rejeu par `ts_ms` croissant.
+- Proposé : `POST /analyse/<montage>/live` (trames X, JSON + binaire compact, cadence du § 12) ; `PUT
+  /analyse/<montage>/capture/<id>/<morceau>` puis `POST …/capture/<id>/fin` (paquet Y, § 13.4) ; tailles plafonnées
+  par le serveur ; vecteurs de test `tests/protocol/` comme pour la diffusion.
+- Un serveur Icecast seul suffit pour le son ; le service d'analyse (réception, stockage court, page) est à écrire
+  par celui qui monte son propre VPS : le contrat doit suffire.
+
+## 16. Charge
+
+- Tout le calcul lourd est sur le PC de la station (décision 10). Ordre de grandeur sur minix-bzh (i3-N300, mesures du
+  cahier du SDR § 16) : acquisition à 2 MHz + un canal ≈ 0,3 cœur ; l'analyse porte sur ≈ 48 kHz, donc légère en X ;
+  le traitement Y de 60 s est un travail de quelques secondes à quelques dizaines de secondes (à mesurer au lot AN0).
+- La passerelle juge comme d'habitude (`gateway/api/overload.py`, consignes `brider` / `suspendre` au module) ; ORDRE
+  proposé : cadences X, puis traitement Y mis en pause, puis analyse suspendue, puis (dernier) son de la diffusion.
+  Le TRX, son audio et le PTT ne sont jamais dégradés.
+- Cadence d'acquisition réduite pendant ce mode (la largeur d'analyse suffit ; waterfall large inutile) : décimation
+  dans le RSP quand c'est possible (cahier du SDR § 16.1, « fréquence unique »).
+
+## 17. Étalonnage du SDR (à l'installation, par montage)
+
+Assistant guidé (TRX Console, 4 langues ; nouveau menu dans le thème du SDR), opérateur devant son poste, charge
+fictive, émissions faites PAR L'OPÉRATEUR (§ 4). Pour chaque montage déclaré :
+
+1. **Correction de fréquence** du SDR (ppm) : porteuse du TRX ou station de référence connue.
+2. **Isolement / atténuation** : bascule A → B (montage à deux entrées) ou atténuation du coupleur, mesurée sur une
+   porteuse de puissance connue.
+3. **Délais** : temps de bascule d'entrée et temps de stabilisation après un changement de gain, mesurés par le SDR
+   lui-même (temps jusqu'à un niveau stable et sans saturation) ; une marge est ajoutée.
+4. **Linéarité par cran de gain** : à quel niveau d'entrée le SDR sort de sa zone linéaire ; choix du gain
+   d'émission conseillé.
+5. **Plancher de mesure** : dynamique réellement disponible (le splatter ne se mesure pas sous ce plancher ; la page
+   l'affiche).
+
+Résultats gardés par **numéro de série du SDR** et par montage (fichier dans `state_dir`, lisible par le rapport de
+dépannage) ; un changement de SDR ou de montage les rend périmés (mode A refusé tant qu'ils ne sont pas refaits).
+Chapitre du guide de l'opérateur : montages préconisés (décision 3), ce que la station ne garantit pas (§ 4).
+
+## 18. Commandes et réglages (proposition)
+
+- Commandes client (opérateurs) : `analyse_start` {mode A / B, sous-mode X / Y, source suivre / libre, réglages,
+  montage, accès privé / public, durée}, `analyse_stop`, `analyse_capture` {start / stop / cancel}, `analyse_set`
+  (réglages en cours) ; état `state.analyse` ; `hello.features` « analyse » ; protocole client et
+  `docs/parite-web-android.md`.
+- `[analyse]` de station.toml : `enabled` (false), cadences X, durée de capture maximale (60 s), largeur d'analyse,
+  seuils de validité, gabarit par défaut. Notice de station.toml en 4 langues.
+- Durée de la diffusion : comme la diffusion actuelle (1 h par défaut).
+- Indicateur toujours visible pendant le mode (voyant de la diffusion, avec la mention « analyse »).
+
+## 19. Lots
+
+| Lot | Contenu | Validation |
+| --- | --- | --- |
+| **AN0** | Essai HORS DÉPÔT sur minix-bzh : isolement A / B du RSP2pro avec 50 Ω sur B (IC-7300 sur charge fictive, puissance réduite), délais réels de bascule et de gain par l'API, signal de saturation, charge de l'analyse X et du traitement Y en numpy | chiffres relevés ; décision numpy / C ; AIS RSSI intact |
+| **AN1** | Arbitre du SDR ; diffusion depuis le SDR (suivre le TRX / libre), sans analyse ; commandes, page de la station, application (lancement) ; refus | son du SDR sur la page des auditeurs ; refus si diffusion en cours ou SDR pris |
+| **AN2** | Étalonnage (assistant, fichiers, guide) | valeurs stables d'un essai à l'autre sur minix-bzh |
+| **AN3** | `sdr-analyse` en X (§ 10.2 sauf XY), contrôle de validité, flux de données, page dédiée (VPS) | page dédiée en mode B sur un vrai QSO, aberrations provoquées (gain trop fort) détectées |
+| **AN4** | Sous-mode Y : capture, traitement, progression, paquet, navigation (zoom, marqueurs, boucle) | capture de 60 s naviguée sur PC et téléphone |
+| **AN5** | Mode A : séquence TX / RX, référence micro, XY, comparaison audio ; essai deux tons | émission sur charge fictive analysée ; surmodulation volontaire détectée |
+| **AN6** | TRX Console (interrupteur, réglages), guide, notice, essais Windows | — |
+
+## 20. Questions ouvertes
+
+1. Nom affiché (en-tête) et adresse de la page dédiée.
+2. Clients qui écoutent le SDR pendant la prise : suivre en lecture seule (proposé) ou être coupés ?
+3. Conservation des captures Y : sur la station (dernière seulement ? N dernières ?) et sur le VPS (effacées à la fin
+   de la diffusion ? après 24 h ?) ; « garder » une capture pour un ticket ou un correspondant ?
+4. Pi : capture en mémoire seulement ? mode X seul ?
+5. Gabarits fournis par défaut (liste et sources exactes).
+6. Visiteurs de la station : voient-ils le lien de la page dédiée quand l'accès est public ?
+7. Plusieurs captures Y dans une même diffusion : liste sur la page (proposé) ou seulement la dernière ?
