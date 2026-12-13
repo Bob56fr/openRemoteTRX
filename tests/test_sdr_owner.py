@@ -298,3 +298,64 @@ async def _module_sdr_source(tmp_path) -> None:
     finally:
         await svc.stop("station_stop")
         await fake.stop()
+
+
+# ------------------------------------------------------------------ SDR pris par un autre programme (ORT-6009)
+
+
+def test_idle_probe_sees_the_station_sdr_taken_absent_or_free(tmp_path) -> None:
+    from trxstation import config as cfgmod
+    from trxstation.errors import codes
+    from trxstation.sdr.service import SdrService
+    emitted = []
+    sd = cfgmod.Sdr(enabled=True, serial="170502E910")
+    svc = SdrService(sd, tmp_path, None, core_prefix=["fake"], emit=lambda code, **kw: emitted.append((code, kw)))
+    listing = {"found": [], "warnings": []}
+
+    def scan(core, configured):
+        assert configured == ""                                     # jamais « station » : on veut l'état réel
+        return listing["found"], listing["warnings"]
+
+    def probe():
+        return asyncio.run(svc.check_device(scan))["state"]
+
+    listing["found"] = [{"serial": "170502E910", "state": "libre", "holder": ""},
+                        {"serial": "170502EC10", "state": "pris", "holder": ""}]
+    assert probe() == "ok" and emitted == []
+    listing["found"] = [{"serial": "170502E910", "state": "pris", "holder": "AIS-catcher"}]
+    assert probe() == "taken"
+    assert emitted == [(codes.ORT_6009, {"logger": emitted[0][1]["logger"], "serial": "170502E910", "holder": "AIS-catcher"})]
+    assert probe() == "taken" and len(emitted) == 1                  # une seule fois par épisode
+    listing["found"] = []
+    assert probe() == "absent" and len(emitted) == 2
+    listing["warnings"] = ["SDRplay : service du fabricant arrêté (état des RSP inconnu)"]
+    assert probe() == "unknown" and len(emitted) == 2                # rien d'affirmé
+    listing["found"], listing["warnings"] = [{"serial": "170502E910", "state": "libre"}], []
+    assert probe() == "ok"
+    assert svc.snapshot()["probe"]["state"] == "ok"
+
+
+def test_gateway_alerts_once_when_the_sdr_is_taken() -> None:
+    from trxstation.errors import codes
+    from trxstation.gateway.sdr_owner import ProbeWatch
+    st = {"serial": "170502E910", "probe": {"state": "ok", "holder": ""}}
+    alerts = []
+
+    async def call(data):
+        assert data == {"action": "state"}
+        return st
+
+    w = ProbeWatch(call, lambda code, **kw: alerts.append((code, kw)))
+    assert asyncio.run(w.tick()) is False
+    st["probe"] = {"state": "taken", "holder": "AIS-catcher"}
+    assert asyncio.run(w.tick()) is True
+    assert alerts == [(codes.ORT_6009, {"key": "sdr_probe", "serial": "170502E910", "holder": "AIS-catcher"})]
+    assert asyncio.run(w.tick()) is False                             # même épisode : pas de seconde alerte
+    st["probe"] = {"state": "unknown"}
+    assert asyncio.run(w.tick()) is False and w.last == "taken"
+    st["probe"] = {"state": "absent"}
+    assert asyncio.run(w.tick()) is False                             # toujours le même épisode (pas libre entre-temps)
+    st["probe"] = {"state": "ok"}
+    asyncio.run(w.tick())
+    st["probe"] = {"state": "absent", "holder": ""}
+    assert asyncio.run(w.tick()) is True and alerts[-1][1]["holder"] == "?"

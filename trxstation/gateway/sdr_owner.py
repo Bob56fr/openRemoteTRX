@@ -165,3 +165,54 @@ async def run_follow(follower: Follower, stop: asyncio.Event) -> None:
             await asyncio.wait_for(stop.wait(), FOLLOW_TICK_S)
         except asyncio.TimeoutError:
             pass
+
+
+PROBE_WATCH_S = 60.0
+BAD_PROBES = ("taken", "absent")
+
+
+class ProbeWatch:
+    """Alerte sur le téléphone quand le module SDR voit, en veille, son SDR pris par un autre programme ou débranché
+    (état « probe » du module, sdr/service.py check_device ; ORT-6009). Une alerte par épisode ; rien d'autre."""
+
+    def __init__(self, call: Callable[[dict], Awaitable], alert: Callable[..., object] | None) -> None:
+        self.call, self.alert = call, alert
+        self.last: str | None = None
+
+    async def tick(self) -> bool:
+        """Un passage : vrai si une alerte est partie."""
+        try:
+            st = await self.call({"action": "state"})
+        except Exception:                          # module absent ou relancé : rien d'affirmé
+            return False
+        probe = (st or {}).get("probe") if isinstance(st, dict) else None
+        state = probe.get("state") if isinstance(probe, dict) else None
+        if state not in ("ok", "taken", "absent"):
+            return False                           # inconnu : on garde le dernier état connu
+        before, self.last = self.last, state
+        if state in BAD_PROBES and before not in BAD_PROBES and self.alert is not None:
+            try:
+                self.alert(_ORT_6009(), key="sdr_probe", serial=str(st.get("serial") or "?"),
+                           holder=str(probe.get("holder") or "?"))
+            except Exception as exc:               # une alerte ratée ne gêne rien
+                log.info("alerte SDR pris non envoyée : %s", exc)
+                return False
+            return True
+        return False
+
+
+def _ORT_6009() -> str:
+    from ..errors import codes
+    return codes.ORT_6009
+
+
+async def run_probe_watch(watch: ProbeWatch, stop: asyncio.Event) -> None:
+    while not stop.is_set():
+        try:
+            await watch.tick()
+        except Exception as exc:
+            log.info("surveillance du SDR : %s", exc)
+        try:
+            await asyncio.wait_for(stop.wait(), PROBE_WATCH_S)
+        except asyncio.TimeoutError:
+            pass

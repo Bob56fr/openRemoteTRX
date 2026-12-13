@@ -212,6 +212,9 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 follower = sdr_owner.Follower(manager.sdr_arbiter, lambda: _trx_freq_mode(link),
                                               lambda data: bridge.call("sdr", data))
                 tasks.append(asyncio.create_task(sdr_owner.run_follow(follower, stop)))
+                # SDR pris par un autre programme ou débranché (vu en veille par le module) : alerte téléphone ORT-6009
+                tasks.append(asyncio.create_task(sdr_owner.run_probe_watch(
+                    sdr_owner.ProbeWatch(lambda data: bridge.call("sdr", data), getattr(manager, "alert", None)), stop)))
             lag = LagMeter()                           # retard de la boucle : premier signe d'une station qui souffre
             a = cfg.access
             access.guard = OverloadGuard(system_sampler(lag), Limits(a.overload_temp_c, a.overload_cpu_pct,

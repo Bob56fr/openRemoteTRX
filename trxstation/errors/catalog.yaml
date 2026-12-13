@@ -10207,6 +10207,50 @@ ORT-6008:
     preconisation: Reduce [sdr] sample_rate_hz (se aconsejan 2 MHz) o lines_per_s, o sube max_cpu_pct si el equipo tiene margen
       (se devuelve un escalón tras 5 minutos por debajo del tope).
 
+ORT-6009:
+  gravite: erreur
+  titre: SDR de la station pris par un autre programme
+  message: 'Le SDR {serial} de la station est pris par un autre programme ou débranché (programme : {holder}).'
+  causes:
+  - Un autre projet de la machine a ouvert le SDR de la station (ex. un récepteur AIS qui prend le premier SDR libre à
+    son démarrage)
+  - SDR débranché, ou hub USB sans alimentation suffisante
+  preconisation: Arrêter le programme qui tient le SDR et lui donner SON numéro de série dans sa configuration, ou
+    rebrancher le SDR ; « trx-sdr --list » montre les SDR libres. La station n'ouvre jamais un autre SDR à la place.
+  action_auto: aucune
+  ntfy_defaut: true
+  priorite_ntfy: 4
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6009/
+  depuis_version: 0.373.0
+  en:
+    titre: Station SDR taken by another program
+    message: 'The station SDR {serial} is taken by another program or unplugged (program: {holder}).'
+    causes:
+    - Another project on the machine opened the station SDR (e.g. an AIS receiver that takes the first free SDR when it
+      starts)
+    - SDR unplugged, or USB hub without enough power
+    preconisation: Stop the program holding the SDR and give it ITS serial number in its configuration, or plug the SDR
+      back in; "trx-sdr --list" shows the free SDRs. The station never opens another SDR instead.
+  de:
+    titre: SDR der Station von einem anderen Programm belegt
+    message: 'Der SDR {serial} der Station ist von einem anderen Programm belegt oder abgesteckt (Programm: {holder}).'
+    causes:
+    - Ein anderes Projekt auf dem Rechner hat den SDR der Station geöffnet (z. B. ein AIS-Empfänger, der beim Start den
+      ersten freien SDR nimmt)
+    - SDR abgesteckt oder USB-Hub ohne ausreichende Stromversorgung
+    preconisation: Beenden Sie das Programm, das den SDR belegt, und geben Sie ihm SEINE Seriennummer in seiner
+      Konfiguration, oder stecken Sie den SDR wieder an; „trx-sdr --list“ zeigt die freien SDR. Die Station öffnet nie
+      einen anderen SDR an seiner Stelle.
+  es:
+    titre: SDR de la estación ocupado por otro programa
+    message: 'El SDR {serial} de la estación está ocupado por otro programa o desconectado (programa: {holder}).'
+    causes:
+    - Otro proyecto de la máquina abrió el SDR de la estación (p. ej. un receptor AIS que toma el primer SDR libre al
+      arrancar)
+    - SDR desconectado, o hub USB sin alimentación suficiente
+    preconisation: Detén el programa que ocupa el SDR y dale SU número de serie en su configuración, o vuelve a conectar
+      el SDR; «trx-sdr --list» muestra los SDR libres. La estación nunca abre otro SDR en su lugar.
+
 ORT-6101:
   gravite: info
   titre: Diffusion en direct lancée

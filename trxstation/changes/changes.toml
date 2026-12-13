@@ -10,6 +10,16 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-12-14"
+version = "0.373.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SDR de la station : quand personne ne l'utilise, la station vérifie toutes les 5 minutes qu'un autre programme ne l'a pas pris (ou qu'il n'est pas débranché), sans l'ouvrir ; sinon, alerte sur le téléphone (ORT-6009) une fois par épisode."
+en = "Station SDR: while nobody uses it, the station checks every 5 minutes, without opening it, that no other program has taken it (or that it is not unplugged); otherwise, an alert on the phone (ORT-6009), once per episode."
+de = "SDR der Station: Solange niemand ihn nutzt, prüft die Station alle 5 Minuten, ohne ihn zu öffnen, dass kein anderes Programm ihn belegt hat (oder er nicht abgesteckt ist); sonst Alarm auf dem Telefon (ORT-6009), einmal pro Ereignis."
+es = "SDR de la estación: mientras nadie lo usa, la estación comprueba cada 5 minutos, sin abrirlo, que ningún otro programa lo ha tomado (o que no está desconectado); si no, alerta en el teléfono (ORT-6009), una vez por episodio."
+
+[[change]]
 date = "2026-12-13"
 version = "0.372.0"
 type = "nouveaute"

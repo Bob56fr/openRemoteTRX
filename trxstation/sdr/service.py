@@ -62,6 +62,7 @@ STOP_GRACE_S = 3.0
 IDLE_S = 60.0                  # personne ne regarde ni n'écoute le SDR depuis ce délai : veille, sdr-core arrêté (étape 380)
 USE_LEASE_S = 30.0             # « use » de la passerelle valable ce délai (redit toutes les 10 s pendant l'usage)
 IDLE_REPUBLISH_S = 5.0         # en veille : état republié (tableau de bord : jamais « module muet »)
+PROBE_S = 300.0                # en veille : le SDR de la station est-il toujours là et LIBRE ? (essai AN0, AIS RSSI)
 MAX_RATE = 15                  # le bus limite un module à 20 messages par seconde
 SET_LIMITS = {"center_hz": (1_000, 2_000_000_000), "lna": (0, 8), "gr": (20, 59), "rate": (1, MAX_RATE)}
 SET_BOOLS = ("agc",)           # AGC matériel de la FI
@@ -266,6 +267,9 @@ class SdrService:
         self._last_use = clock()
         self._use_until = 0.0                  # « use » on reçu de la passerelle : valable jusqu'à
         self._waking = False                   # relance après une veille (état « starting » avec waking)
+        # veille : vérification que le SDR n'est pas pris par un autre programme (lot AN1, cahier § 21), sans l'ouvrir
+        self.probe: dict = {"state": "unknown", "holder": "", "t": 0}
+        self._last_probe = -1e9
 
     # ------------------------------------------------------------- réglages gardés
     def _load_settings(self) -> Settings:
@@ -301,7 +305,7 @@ class SdrService:
                 "waking": self._waking and self.state.get("state") == "starting",
                 "rate_eff": waterfall_rate(s.rate, self._applied), "load": self._applied,
                 "load_gw": self.gw_level, "load_self": self.ladder.level, "load_reason": self.load_reason(),
-                "max_cpu_pct": self.sd.max_cpu_pct, "max_mem_mb": self.sd.max_mem_mb}
+                "max_cpu_pct": self.sd.max_cpu_pct, "max_mem_mb": self.sd.max_mem_mb, "probe": dict(self.probe)}
 
     async def publish_state(self) -> None:
         snap = self.snapshot()
@@ -712,6 +716,8 @@ class SdrService:
                     self._set_state("idle")
                     self._wake.clear()
                     while self.idle_due() and not self._stopping and self.level < TOP:
+                        if self.clock() - self._last_probe >= PROBE_S:
+                            await self.check_device()     # SDR pris par un autre programme ? (sans l'ouvrir)
                         await self.publish_state()        # republié : tableau de bord à jour
                         try:
                             await asyncio.wait_for(self._wake.wait(), IDLE_REPUBLISH_S)
@@ -738,6 +744,44 @@ class SdrService:
             self.write_status({**self.snapshot(), "state": "stopped"})   # tableau de bord : « arrêté », pas « muet »
             for t in tasks:
                 t.cancel()
+
+    async def check_device(self, scan=None) -> dict:
+        """EN VEILLE seulement (sdr-core arrêté) : le SDR de la station est-il toujours libre ? Liste de l'API du
+        fabricant et appareils USB, SANS ouvrir le SDR. État : « ok » (libre), « taken » (vu sur l'USB mais pris par un
+        autre programme : `holder` si connu), « absent » (ni l'API ni l'USB ne le voient ; sous Windows, pris ou
+        débranché), « unknown » (API muette). Un passage à « taken » ou « absent » est journalisé (ORT-6009) ; la
+        passerelle en fait une alerte sur le téléphone. Jamais d'autre SDR ouvert à la place."""
+        from . import devices
+        self._last_probe = self.clock()
+        if not self.sd.serial or (scan is None and not self.core):
+            return self.probe                          # rien pour lister (sdr-core absent) : rien d'affirmé
+
+        def real_scan(core: str, configured: str) -> tuple[list[dict], list[str]]:
+            _api, error = devices.api_devices(core)
+            if error:                                  # API muette : on ne sait pas, on n'affirme rien
+                return [], ["SDRplay : " + error]
+            return devices.scan(core, configured)
+        try:
+            found, warnings = await asyncio.get_running_loop().run_in_executor(
+                None, scan or real_scan, self.core, "")
+        except Exception as exc:                       # liste impossible : rien d'affirmé
+            found, warnings = [], [str(exc)]
+        mine = [d for d in found if d.get("serial") == self.sd.serial]
+        if mine:
+            d = mine[0]
+            state = "ok" if d.get("state") == "libre" else ("unknown" if d.get("state") == "?" else "taken")
+            holder = d.get("holder") or ("pilote TV du noyau" if d.get("state") == "noyau" else "")
+        elif any("SDRplay :" in w for w in warnings) or not found and warnings:
+            state, holder = "unknown", ""
+        else:
+            state, holder = "absent", ""
+        before = self.probe.get("state")
+        self.probe = {"state": state, "holder": holder, "t": int(self.clock())}
+        if state in ("taken", "absent") and before != state:
+            self.emit(codes.ORT_6009, logger=log, serial=self.sd.serial, holder=holder or "?")
+        elif state == "ok" and before in ("taken", "absent"):
+            log.info("SDR %s de nouveau libre pour la station", self.sd.serial)
+        return self.probe
 
     def stop(self) -> None:
         self._stopping = True
