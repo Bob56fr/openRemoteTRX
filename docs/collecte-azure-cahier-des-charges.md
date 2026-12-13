@@ -35,6 +35,9 @@ analyse automatique des journaux.
 
 - **Rien ne part sans action de l'utilisateur.** La station n'envoie jamais rien d'elle-même : ni au démarrage, ni en
   tâche de fond, ni « télémétrie ». Chaque envoi est montré puis confirmé.
+  EXCEPTION (décision de l'utilisateur du 2026-12-13, étape 505) : la trame quotidienne de statistiques d'usage
+  (GUID, pays, poste, temps d'émission), toujours active, annoncée à l'installation et écrite dans le journal :
+  `docs/statistiques-cahier-des-charges.md`. Tout le reste suit la règle ci-dessus.
 - **Aucun secret dans les rapports.** La station retire déjà mots de passe, empreintes, clés et jetons ntfy ; le
   service vérifie quand même et refuse un rapport qui en contient visiblement (motifs `password_hash`, `scrypt$`,
   `BEGIN PRIVATE KEY`...).
