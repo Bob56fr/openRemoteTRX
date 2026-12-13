@@ -483,5 +483,7 @@ Conséquences :
   n'ouvre le sien qu'à la demande : personne ne l'a vu pendant trois jours. À corriger côté AIS RSSI (numéro
   170502EC10 fixé) ; côté station, l'ARBITRE (§ 6) vérifie aussi, à intervalle régulier, que le SDR de la station
   reste joignable et alerte (code ORT, ntfy) s'il est pris par un autre programme.
-- **À refaire** : isolement avec la charge de 50 Ω sur l'entrée B ; émission à 100 W ; écart de fréquence du SDR
-  (porteuse vue à −15 Hz : fréquence exacte affichée par le poste à confirmer, puis ppm).
+- **Écart de fréquence** : poste sur 29,540 000 MHz (affichage confirmé par l'utilisateur), porteuse vue à −15 Hz
+  du centre du SDR réglé sur la même fréquence : écart cumulé SDR + poste ≈ −0,5 ppm (dans la tolérance des deux
+  oscillateurs ; à répartir par l'étape « correction de fréquence » de l'étalonnage, § 17, sur une référence connue).
+- **À refaire** : isolement avec la charge de 50 Ω sur l'entrée B ; émission à 100 W.
