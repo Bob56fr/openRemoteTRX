@@ -1,6 +1,7 @@
 # Statistiques d'usage des stations : cahier des charges
 
-Version 1 (étape 505, 2026-12-13). Aucun code. Demande et décisions de l'utilisateur du 2026-12-13.
+Version 1.1 (étape 505, 2026-12-13). Aucun code. Demande et décisions de l'utilisateur du 2026-12-13.
+Maquette de la page publique : https://claude.ai/artifact/9tgTcAWNS7YJdZPzKDBpYu (privée, § 7.5).
 
 ## 1. But
 
@@ -16,7 +17,8 @@ logiciel. Ils ne servent jamais à autoriser, refuser ou commander quoi que ce s
 2. **Toujours actif**, comme les cookies obligatoires d'un site : l'opérateur est **prévenu à l'installation**.
 3. **Transparence** : chaque trame envoyée est écrite **avec son contenu** dans le journal de la station.
 4. **Contenu** : GUID de la station, code pays, modèle de TRX et son numéro Hamlib, temps passé en émission depuis
-   l'installation (compteur à créer).
+   l'installation (compteur à créer), et le SYSTÈME de la station : Windows, Linux ou Raspberry Pi (ajouté le même
+   jour).
 5. **Rythme** : à l'allumage ou une fois par jour à une heure tirée au hasard (forme précise au § 5).
 6. **Pays calculé deux fois, sans l'indicatif** :
    - la **station** demande son pays à un service internet de géolocalisation ;
@@ -58,7 +60,7 @@ JSON, 1 Ko au plus :
   "tx_s_total": 123456,
   "tx_s_local": 4567,
   "version": "0.371.0",
-  "os": "debian"
+  "os": "linux"
 }
 ```
 
@@ -69,7 +71,10 @@ JSON, 1 Ko au plus :
   poste n'est configuré.
 - `tx_s_total`, `tx_s_local` : secondes d'émission depuis l'installation (§ 8). Les heures sont calculées à
   l'affichage.
-- `version`, `os` : proposés en plus de la demande. Utiles pour savoir quelles versions tournent encore. Question Q3.
+- `os` : DÉCIDÉ (utilisateur, 2026-12-13) : `windows`, `linux` (PC sous Debian, Ubuntu et dérivées) ou `raspberry`
+  (Raspberry Pi reconnu par la station elle-même, d'après `/proc/device-tree/model`) ; toute autre valeur est
+  refusée par le VPS.
+- `version` : proposée en plus de la demande, utile pour savoir quelles versions tournent encore. Question Q3.
 - Jamais : indicatif, nom, adresse IP, nom de machine, adresse MAC, fréquences, journal de trafic.
 
 ## 5. Rythme d'envoi
@@ -130,7 +135,27 @@ SQLite (comme le relais) :
 
 - Sur la **page d'état privée** du VPS (`orx-etat`) : stations actives sur 1, 30 et 365 jours, par pays, par poste,
   par version ; heures d'émission cumulées ; taux de succès / échec du double calcul du pays.
-- Page publique des totaux par pays (carte ou tableau) : utile pour la confiance. Question Q5.
+- Page publique : DÉCIDÉE (demande de l'utilisateur du 2026-12-13), § 7.5.
+
+### 7.5 Page publique (maquette)
+
+Servie par le VPS, intégrée à rf-diy.com par un bloc WordPress iframe comme les autres pages publiques, 4 langues,
+thème sombre des pages du projet. Maquette : https://claude.ai/artifact/9tgTcAWNS7YJdZPzKDBpYu. Quatre vues par
+onglets, période au choix (24 h, 30 jours, 365 jours, depuis le début) :
+
+- **Carte** : monde centré sur la longitude du visiteur, déduite du FUSEAU HORAIRE du navigateur (aucune demande de
+  localisation, rien n'est envoyé) ; boutons pour recentrer (Europe – Afrique, Amériques, Asie – Pacifique) ; un
+  cercle par pays, taille selon le nombre de stations, détail au survol.
+- **Liste** : tableau trié au clic (pays, continent, stations et part, nouvelles, heures d'émission, poste le plus
+  courant), par pays ou par continent, filtre par continent, recherche.
+- **Postes et systèmes** : stations par marque (clic = filtre), par modèle (numéro Hamlib, stations, heures, nombre
+  de pays, état de la fiche publique du poste : ★ GO / qualifié / préparé / pas encore évalué), et par système
+  (Windows, Linux, Raspberry Pi).
+- **Progression** : courbes sur 12 mois par continent ou pour les 6 premiers pays, stations actives ou heures
+  d'émission, valeurs au survol, même chiffres en tableau.
+
+Vie privée : totaux par pays seulement, jamais un point par station ni un GUID ; un pays (ou un modèle) de 1 ou 2
+stations s'affiche « 1–2 ». Fond de carte au lot ST3 : Natural Earth 1:110m (domaine public).
 
 ## 8. Compteur du temps d'émission
 
@@ -181,13 +206,12 @@ SQLite (comme le relais) :
   fichier abîmé = recompté à partir de zéro sans bloquer la passerelle), affichage dans la console.
 - **ST2** (station) : `trx-stats`, géolocalisation, timer / tâche planifiée, codes ORT, journal, menu de la console,
   `[stats]`, avertissement d'installation et de mise à jour, guide, notices.
-- **ST3** : chiffres sur la page d'état du VPS ; page publique si Q5.
+- **ST3** : chiffres sur la page d'état du VPS ; page publique (§ 7.5) et son bloc WordPress.
 
 ## 13. Questions ouvertes
 
 - **Q1** : garder un moyen de s'opposer (réglage expert `[stats] enabled = true` par défaut) ? Recommandé (§ 3).
 - **Q2** : HTTPS POST plutôt qu'UDP ? Recommandé (§ 3).
-- **Q3** : ajouter `version` et `os` à la trame ?
+- **Q3** : ajouter `version` à la trame ? (`os` décidé.)
 - **Q4** : en cas d'échec de la comparaison, quel pays compter : celui de la station (proposé) ou celui du VPS ?
-- **Q5** : une page publique des totaux par pays ?
 - **Q6** : compter aussi les émissions faites au micro du poste (champ `tx_s_local` séparé, proposé) ?
