@@ -1,8 +1,12 @@
 # Diffusion avec analyse du signal (« SpectrumAnalyser ») : cahier des charges (v1)
 
 - v1 : 2026-12-13 (étape 500), demande et décisions de l'utilisateur du même jour, après deux tours d'avis. Aucun code.
-- Nom de code : **SpectrumAnalyser**. Texte montré proposé : FR « Diffusion avec analyse du signal », EN « Live signal
-  analysis », DE « Signalanalyse mit Live-Übertragung », ES « Difusión con análisis de señal » (à confirmer).
+- v2 : 2026-12-13 (étape 501), réponses de l'utilisateur aux questions 1 à 3 du § 20 : nom affiché retenu, EXCLUSIVITÉ
+  du SDR par un arbitre qui sait qui l'utilise (§ 6), sauvegarde avec durée et export / rechargement des captures
+  (§ 13.5).
+- Nom de code : **SpectrumAnalyser**. Texte montré (décidé le 2026-12-13) : FR « Diffusion avec analyse du signal » ;
+  proposés : EN « Live signal analysis », DE « Signalanalyse mit Live-Übertragung », ES « Difusión con análisis de
+  señal ».
   Identifiant technique proposé : `analyse` (commandes `analyse_*`, `[analyse]`, `hello.features`).
 
 ## 1. Objet
@@ -121,11 +125,17 @@ passerelle ── voix du micro du client (mode A, référence) ──► sdr-an
 
 ## 6. Prise du SDR et conditions de lancement
 
-- **Arbitre du SDR** (nouveau, dans le module `sdr`) : une PRISE EXCLUSIVE avec un propriétaire et un motif
-  (`analyse`, plus tard `scan`, `sqlvox`…). Lancement refusé avec sa cause si le SDR est pris, absent, mis hors
-  service, suspendu par la passerelle (charge), ou si une diffusion est déjà en cours.
-- Pendant la prise, les clients qui écoutent le SDR SUIVENT les réglages de l'analyse (waterfall et son du SDR en
-  lecture seule) ; leurs commandes de réglage du SDR sont refusées (`sdr_busy`, 4 langues). Proposition, à valider.
+- **Arbitre du SDR** (nouveau, dans le module `sdr`) [D 2026-12-13] : il SAIT À TOUT INSTANT QUI UTILISE LE SDR et
+  pourquoi : clients qui l'écoutent ou le règlent (pseudo, page ou application), scan, plus tard SQLvox, et l'analyse.
+  L'état (libre / utilisé, par qui, pour quoi, depuis quand) est publié aux opérateurs (page, application,
+  trx-monitor, TRX Console).
+- **Le SDR est libre** quand personne ne l'utilise. Le lancement est refusé sinon, avec QUI l'utilise
+  (`analyse_sdr_busy`, « SDR utilisé par <pseudo> : écoute »), ou s'il est absent, mis hors service, suspendu par la
+  passerelle (charge), ou si une diffusion est déjà en cours.
+- **L'analyse prend l'EXCLUSIVITÉ du SDR** [D 2026-12-13] : pendant toute sa durée, aucun autre usage n'est accepté
+  (écoute, waterfall, réglage, scan), refus `sdr_busy` avec la cause « SDR utilisé par l'analyse du signal (<pseudo>) »
+  (4 langues). La prise est rendue à l'arrêt de l'analyse, quelle qu'en soit la cause (arrêt, fin de durée, panne,
+  surcharge, redémarrage) ; un module relancé repart SANS prise (rien ne reprend seul).
 - Refus proposés (4 langues, `refus.<code>`) : `analyse_off` (fonction hors service), `analyse_diffusion` (diffusion
   déjà en cours), `analyse_sdr_busy`, `analyse_sdr_absent`, `analyse_overload`, `analyse_not_calibrated` (mode A sans
   étalonnage du montage choisi), `analyse_visitor`.
@@ -285,7 +295,30 @@ son continue).
 Le paquet d'une capture : IQ décimé (int16), son de référence (mode A), aperçus (pyramide, tuiles), résultats et
 événements (JSON), paramètres (fréquence, mode, montage, étalonnage, version). Taille visée : 15 à 25 Mo pour 60 s.
 Envoyé par morceaux avec progression ; la page propose la capture dès qu'elle est complète.
-Conservation : à trancher (§ 20).
+
+### 13.5 Sauvegarde, export et rechargement [D 2026-12-13]
+
+- **Sans sauvegarde**, seule la DERNIÈRE capture est gardée (sur la station et sur le VPS) ; la suivante la remplace.
+- **Bouton « Sauvegarder »** (page et application de la station) après une capture, avec une **durée** au choix :
+  1 jour, 7 jours, 30 jours ou « sans limite ». Liste des captures sauvegardées (date, fréquence, mode A / B, durée,
+  taille, échéance) : rouvrir, changer la durée, effacer. Plafond d'espace disque réglable (`[analyse]`) : au-delà, la
+  sauvegarde est refusée avec la cause, rien n'est effacé d'office.
+- **Sur le VPS** : les captures partagées sont effacées à la fin de la diffusion, SAUF les captures sauvegardées, qui
+  y restent jusqu'à leur échéance (proposées sur la page dédiée tant qu'elles existent).
+- **Export « tout en un »** : un fichier unique (zip, extension proposée `.orxa`) avec IQ décimé, référence micro
+  (mode A), aperçus, résultats, événements, réglages, étalonnage utilisé, version de la station et un manifeste
+  (format FIGÉ et documenté, versionné : un ajout s'y écrit, rien ne se renomme). Téléchargé depuis la page de la
+  station ET la page dédiée.
+- **Rechargement** :
+  - dans la **page dédiée**, par glisser-déposer ou « Ouvrir un fichier » : tout se rejoue DANS LE NAVIGATEUR, sans
+    station, sans VPS, sans connexion (navigation complète du § 13.3) ; on peut l'envoyer à un correspondant ou le
+    joindre à un ticket ;
+  - dans la **station**, pour REFAIRE le traitement (nouvelle version des analyses, autre gabarit) : le résultat est
+    une nouvelle capture, l'original n'est pas modifié.
+- Contenu : ni adresse IP, ni nom de machine, ni numéro de série (même masquage que le rapport de dépannage) ; le
+  pseudo et l'indicatif seulement si l'opérateur les diffuse (métadonnées de la diffusion).
+- Un fichier rechargé est une DONNÉE NON FIABLE : manifeste et tailles vérifiés, refus clair si le format est inconnu
+  ou trop récent.
 
 ## 14. Page dédiée
 
@@ -359,16 +392,15 @@ Chapitre du guide de l'opérateur : montages préconisés (décision 3), ce que 
 | **AN1** | Arbitre du SDR ; diffusion depuis le SDR (suivre le TRX / libre), sans analyse ; commandes, page de la station, application (lancement) ; refus | son du SDR sur la page des auditeurs ; refus si diffusion en cours ou SDR pris |
 | **AN2** | Étalonnage (assistant, fichiers, guide) | valeurs stables d'un essai à l'autre sur minix-bzh |
 | **AN3** | `sdr-analyse` en X (§ 10.2 sauf XY), contrôle de validité, flux de données, page dédiée (VPS) | page dédiée en mode B sur un vrai QSO, aberrations provoquées (gain trop fort) détectées |
-| **AN4** | Sous-mode Y : capture, traitement, progression, paquet, navigation (zoom, marqueurs, boucle) | capture de 60 s naviguée sur PC et téléphone |
+| **AN4** | Sous-mode Y : capture, traitement, progression, paquet, navigation (zoom, marqueurs, boucle) ; sauvegarde avec durée, export `.orxa`, rechargement dans la page et dans la station (§ 13.5) | capture de 60 s naviguée sur PC et téléphone ; fichier exporté rouvert hors ligne |
 | **AN5** | Mode A : séquence TX / RX, référence micro, XY, comparaison audio ; essai deux tons | émission sur charge fictive analysée ; surmodulation volontaire détectée |
 | **AN6** | TRX Console (interrupteur, réglages), guide, notice, essais Windows | — |
 
 ## 20. Questions ouvertes
 
-1. Nom affiché (en-tête) et adresse de la page dédiée.
-2. Clients qui écoutent le SDR pendant la prise : suivre en lecture seule (proposé) ou être coupés ?
-3. Conservation des captures Y : sur la station (dernière seulement ? N dernières ?) et sur le VPS (effacées à la fin
-   de la diffusion ? après 24 h ?) ; « garder » une capture pour un ticket ou un correspondant ?
+1. TRANCHÉE (2026-12-13) : nom affiché « Diffusion avec analyse du signal » ; reste l'adresse de la page dédiée.
+2. TRANCHÉE (2026-12-13) : l'analyse prend l'exclusivité du SDR, arbitre qui sait qui l'utilise (§ 6).
+3. TRANCHÉE (2026-12-13) : sauvegarde avec durée, export et rechargement (§ 13.5).
 4. Pi : capture en mémoire seulement ? mode X seul ?
 5. Gabarits fournis par défaut (liste et sources exactes).
 6. Visiteurs de la station : voient-ils le lien de la page dédiée quand l'accès est public ?
