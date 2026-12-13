@@ -1,6 +1,6 @@
 # Statistiques d'usage des stations : cahier des charges
 
-Version 1.2 (étape 505, 2026-12-13). Aucun code. Demande et décisions de l'utilisateur du 2026-12-13.
+Version 1.3 (étape 505, 2026-12-13). Aucun code. Demande et décisions de l'utilisateur du 2026-12-13.
 Maquette de la page publique : https://claude.ai/artifact/9tgTcAWNS7YJdZPzKDBpYu (privée, § 7.5).
 
 ## 1. But
@@ -26,6 +26,12 @@ logiciel. Ils ne servent jamais à autoriser, refuser ou commander quoi que ce s
    - le **VPS** refait le calcul avec l'adresse IP d'où vient la trame ;
    - le VPS journalise le résultat de la comparaison : **succès** (même pays) ou **échec** (pays différents) ;
    - l'adresse IP reçue n'est **jamais** gardée dans les journaux du VPS.
+7. **Client source et navigateur** : chaque seconde d'émission est rangée selon le client qui a pris l'émission ;
+   pour la page web, aussi selon le NAVIGATEUR (un opérateur qui utilise plusieurs navigateurs a un temps par
+   navigateur) (§ 8).
+8. **Affichage sur le site WordPress** : toutes les X heures, le VPS transmet les chiffres au WordPress de
+   rf-diy.com, qui les range dans sa propre base et les affiche par un PLUGIN à écrire ; aucun doublon, ni dans la
+   base du VPS, ni dans celle du WordPress (§ 7.2, § 7.6).
 
 ## 3. Points à signaler (avis de Claude)
 
@@ -48,7 +54,7 @@ logiciel. Ils ne servent jamais à autoriser, refuser ou commander quoi que ce s
 
 ## 4. Contenu de la trame
 
-JSON, 1 Ko au plus :
+JSON, 2 Ko au plus :
 
 ```json
 {
@@ -62,12 +68,21 @@ JSON, 1 Ko au plus :
     "total": 123456,
     "android": 70210,
     "android_auto": 9800,
-    "web": 38879,
+    "web": {
+      "chrome": 30120,
+      "firefox": 6559,
+      "edge": 2200,
+      "safari": 0,
+      "samsung": 0,
+      "opera": 0,
+      "autre": 0
+    },
     "local": 4567,
     "autre": 0
   },
   "version": "0.371.0",
-  "os": "linux"
+  "os": "linux",
+  "n": 412
 }
 ```
 
@@ -76,9 +91,11 @@ JSON, 1 Ko au plus :
 - `pays_station` : code ISO 3166-1 alpha-2, ou `"??"` si la station n'a pas pu le connaître (§ 6.1).
 - `rig_name` : le nom du modèle selon Hamlib (`rigctl -l`), jamais le numéro de série. `rig_hamlib` = 0 si aucun
   poste n'est configuré.
-- `tx_s` : secondes d'émission depuis l'installation, par type de client, et `total` = somme des autres champs
-  (§ 8). Les heures sont calculées à
+- `tx_s` : secondes d'émission depuis l'installation, par client source ; `web` détaillé par navigateur (liste
+  fermée, § 8) ; `total` = somme de toutes les cases, navigateurs compris (§ 8). Les heures sont calculées à
   l'affichage.
+- `n` : numéro de la trame, augmenté de 1 à chaque envoi réussi (gardé dans `stats-state.json`) : le VPS ignore une
+  trame dont le numéro n'est pas plus grand que le dernier reçu pour ce GUID (§ 7.2).
 - `os` : DÉCIDÉ (utilisateur, 2026-12-13) : `windows`, `linux` (PC sous Debian, Ubuntu et dérivées) ou `raspberry`
   (Raspberry Pi reconnu par la station elle-même, d'après `/proc/device-tree/model`) ; toute autre valeur est
   refusée par le VPS.
@@ -122,7 +139,7 @@ JSON, 1 Ko au plus :
 ### 7.1 Réception
 
 - `POST https://relay.rf-diy.com/stats/v1` (ou un sous-domaine `stats.`, à choisir au lot ST0), `Content-Type:
-  application/json`, 1 Ko au plus, schéma strict (champ inconnu ou mauvais type = refus 400).
+  application/json`, 2 Ko au plus, schéma strict (champ inconnu ou mauvais type = refus 400).
 - Réponse `204` sans corps. **Aucune réponse du VPS ne déclenche d'action sur la station.**
 - Limite : 10 trames par heure et par IP, compteur gardé en mémoire seulement.
 
@@ -130,10 +147,23 @@ JSON, 1 Ko au plus :
 
 SQLite (comme le relais) :
 
-- `stations` : `station_id`, `premiere_vue`, `derniere_vue`, `pays_station`, `pays_vps`, `geo_accord`, `rig_hamlib`,
-  `rig_name`, `tx_s_total`, `tx_s_android`, `tx_s_android_auto`, `tx_s_web`, `tx_s_local`, `tx_s_autre`,
-  `version`, `os` (dernière trame seulement).
-- `jours` : une ligne par station et par jour vu (pour les « actives sur 30 jours »).
+- `stations` (clé `station_id`) : `premiere_vue`, `derniere_vue`, `dernier_n`, `pays_station`, `pays_vps`,
+  `geo_accord`, `rig_hamlib`, `rig_name`, `version`, `os` (dernière trame seulement).
+- `compteurs` (clé `station_id` + `client` + `navigateur`, `navigateur` = `-` hors page web) : `secondes`, valeur
+  CUMULÉE de la dernière trame.
+- `jours` (clé `station_id` + `jour`) : une ligne par station et par jour vu, avec la copie des compteurs cumulés ce
+  jour-là (pour les « actives sur 30 jours » et les heures d'émission par mois : différence entre deux jours).
+- **Aucun doublon** (décision 8) :
+  - chaque table a sa clé primaire ; toute écriture est un `INSERT … ON CONFLICT DO UPDATE` (upsert), jamais un
+    ajout aveugle ; tout le traitement d'une trame se fait dans UNE transaction ;
+  - les compteurs sont CUMULÉS (secondes depuis l'installation), jamais des « secondes depuis la dernière trame » :
+    une trame reçue deux fois ou renvoyée après un échec donne exactement le même état ;
+  - une trame plus ancienne que la dernière reçue (`n` plus petit ou égal) est ignorée (réponse `204` quand même) ;
+  - un compteur qui DIMINUE (fichier `tx-counter.json` perdu puis recréé) est pris comme une remise à zéro : le
+    calcul par mois repart de la nouvelle valeur, jamais une durée négative ;
+  - limite connue : une station réinstallée qui a perdu son `station-id` reçoit un nouveau GUID et compte comme une
+    nouvelle station ; l'ancien GUID s'efface au bout de 365 jours. Impossible à éviter sans donnée qui
+    identifie la machine, ce que la trame refuse.
 - Conservation : une station muette depuis **365 jours** est effacée (même durée que l'application d'administration).
 - Effacement sur demande : par le GUID, que l'opérateur lit dans TRX Console (§ 9).
 
@@ -150,8 +180,8 @@ SQLite (comme le relais) :
 
 ### 7.5 Page publique (maquette)
 
-Servie par le VPS, intégrée à rf-diy.com par un bloc WordPress iframe comme les autres pages publiques, 4 langues,
-thème sombre des pages du projet. Maquette : https://claude.ai/artifact/9tgTcAWNS7YJdZPzKDBpYu. Quatre vues par
+Affichée par le PLUGIN WordPress de rf-diy.com (§ 7.6) à partir de sa propre base, 4 langues, thème sombre des
+pages du projet ; le visiteur du site n'interroge jamais le VPS. Maquette : https://claude.ai/artifact/9tgTcAWNS7YJdZPzKDBpYu. Quatre vues par
 onglets, période au choix (24 h, 30 jours, 365 jours, depuis le début) :
 
 - **Carte** : monde centré sur la longitude du visiteur, déduite du FUSEAU HORAIRE du navigateur (aucune demande de
@@ -161,12 +191,54 @@ onglets, période au choix (24 h, 30 jours, 365 jours, depuis le début) :
   courant), par pays ou par continent, filtre par continent, recherche.
 - **Postes et systèmes** : stations par marque (clic = filtre), par modèle (numéro Hamlib, stations, heures, nombre
   de pays, état de la fiche publique du poste : ★ GO / qualifié / préparé / pas encore évalué), et par système
-  (Windows, Linux, Raspberry Pi).
+  (Windows, Linux, Raspberry Pi). À ajouter : temps d'émission par client source et par navigateur.
 - **Progression** : courbes sur 12 mois par continent ou pour les 6 premiers pays, stations actives ou heures
   d'émission, valeurs au survol, même chiffres en tableau.
 
 Vie privée : totaux par pays seulement, jamais un point par station ni un GUID ; un pays (ou un modèle) de 1 ou 2
-stations s'affiche « 1–2 ». Fond de carte au lot ST3 : Natural Earth 1:110m (domaine public).
+stations s'affiche « 1–2 ». Fond de carte au lot ST4 : Natural Earth 1:110m (domaine public).
+
+### 7.6 Transmission du VPS vers le WordPress (décision 8)
+
+**Ce qui part : des TOTAUX, jamais une station.** Le VPS calcule les chiffres de la page (par pays, continent,
+marque, modèle, système, version, client source, navigateur ; pour 24 h, 30 jours, 365 jours, depuis le début ;
+séries par mois) et n'envoie que ces totaux. Aucun GUID, aucune ligne par station n'arrive sur le WordPress : une
+fuite du WordPress (mutualisé, plus exposé) ne livre rien de personnel. Les cases de 1 ou 2 stations partent
+marquées « 1–2 », sans leur valeur exacte ; les totaux généraux sont calculés par le VPS.
+
+**Comment** : le VPS POUSSE un INSTANTANÉ complet toutes les X heures (Q7 : 6 h proposées, réglable sur le VPS) :
+
+- `POST https://rf-diy.com/wp-json/orx-stats/v1/snapshot` (API REST du plugin), JSON de 200 Ko au plus ;
+- en-têtes `X-Orx-Seq` (numéro d'instantané, toujours croissant), `X-Orx-Time` et `X-Orx-Signature` : signature
+  Ed25519 du corps par le VPS ; le plugin ne garde que la CLÉ PUBLIQUE (sodium, présent sur le PHP 8.2 d'OVH) et
+  refuse une signature fausse ou une heure à plus de 15 min de la sienne ; aucun secret sur le WordPress ;
+- l'instantané est COMPLET (pas une différence) : un envoi perdu ne crée ni trou ni doublon, le suivant remet tout
+  d'aplomb ; échec = nouvel essai au cycle suivant, alerte ntfy du VPS après 3 échecs de suite ;
+- le WordPress n'a besoin d'aucune tâche planifiée (pas de CRON sur le mutualisé) : il reçoit, c'est tout.
+
+**Aucun doublon dans la base du WordPress** :
+
+- `{prefix}orx_stats_instantanes` (clé `seq`) : `recu_le`, `genere_le`, `sha256` du corps ;
+- `{prefix}orx_stats_valeurs` (clé `periode` + `dimension` + `cle`) : `valeur`, `petit` (case « 1–2 »), `seq` ;
+- `{prefix}orx_stats_mois` (clé `mois` + `dimension` + `cle`) : `valeur`, `seq` ;
+- import dans UNE transaction : upsert de chaque ligne (`INSERT … ON DUPLICATE KEY UPDATE`), puis effacement des
+  lignes de `orx_stats_valeurs` dont le `seq` est plus ancien (cases disparues, ex. un pays sans station) ; les
+  mois passés sont réécrits à l'identique ;
+- même `seq` reçu deux fois (même `sha256`) = rien à faire, réponse `200` ; `seq` plus ancien que le dernier =
+  refus `409` ; même `seq` avec un autre contenu = refus `409` et alerte.
+
+**Plugin `orx-stats`** (PHP 8.2, AGPL-3.0-or-later) :
+
+- point d'entrée REST ci-dessus, trois tables créées à l'activation, effacées à la désinstallation ;
+- affichage par un code court `[orx_stats]` (et un bloc Gutenberg) : les quatre vues de la maquette, chiffres
+  lus dans la base du WordPress, mis en cache jusqu'à l'instantané suivant ; 4 langues (langue du site ou
+  `?lang=`) ; « Données du <date> » toujours affiché, en orange si plus vieux que 2 × X heures ;
+- page d'administration : dernier instantané (date, `seq`, empreinte), clé publique du VPS, état des refus ;
+- aucune requête vers le VPS pendant l'affichage d'une page (le visiteur du site n'est jamais vu par le VPS).
+
+Autre forme possible, signalée seulement : le plugin pourrait TIRER les chiffres du VPS quand sa copie a plus de
+X heures (pas de point d'entrée à ouvrir sur le WordPress). La poussée demandée est gardée ; elle a l'avantage
+de ne dépendre d'aucune visite du site.
 
 ## 8. Compteur du temps d'émission
 
@@ -178,10 +250,19 @@ stations s'affiche « 1–2 ». Fond de carte au lot ST3 : Natural Earth 1:110m 
     openRemoteTRX Lite compris) ;
   - `android_auto` : prise venue d'Android Auto (bouton PTT de l'écran de la voiture, commande vocale, touches du
     volant reçues par la MediaSession pendant qu'Android Auto est branché) ;
-  - `web` : page web de la station ;
+  - `web` : page web de la station, rangée par NAVIGATEUR (décision 7) dans une liste fermée : `chrome`, `edge`,
+    `firefox`, `safari`, `samsung` (Samsung Internet), `opera`, `autre`. La station reconnaît la famille du
+    navigateur d'après l'en-tête `User-Agent` de la requête qui ouvre la session (`POST /offer`) : `Edg/` = edge,
+    `OPR/` = opera, `SamsungBrowser/` = samsung, `Firefox/` ou `FxiOS/` = firefox, `Chrome/` ou `CriOS/` = chrome,
+    `Safari/` seul = safari, sinon autre. Seule la FAMILLE est gardée, jamais la version ni l'en-tête entier
+    (minimisation ; une chaîne complète sert à reconnaître un appareil). Aucun changement de la page n'est
+    nécessaire pour cette partie ;
   - `local` : micro du poste (émission locale vue par la passerelle). Question Q6 ;
   - `autre` : client qui ne dit pas d'où il vient (ancienne application, outil) ;
-  - `total` : somme des cases, calculée à l'envoi (jamais tenue à part, donc toujours cohérente).
+  - `total` : somme des cases (navigateurs compris), calculée à l'envoi (jamais tenue à part, donc toujours
+    cohérente).
+- Une émission est comptée dans la case du client qui l'a PRISE, jusqu'au retour en réception, quel que soit le
+  client qui la coupe (STOP d'un autre appareil, TOT, superviseur).
 - **Ce qu'il faut ajouter au protocole** : aujourd'hui la station ne sait PAS distinguer Android Auto de
   l'application, qui partagent la même connexion (`RigService`), et le champ `agent` de `POST /offer` est un texte
   libre. Il faut un champ facultatif `origin` (`app` | `auto` | `web`) sur chaque commande qui prend l'émission
@@ -232,7 +313,11 @@ stations s'affiche « 1–2 ». Fond de carte au lot ST3 : Natural Earth 1:110m 
   fichier abîmé = recompté à partir de zéro sans bloquer la passerelle), affichage dans la console.
 - **ST2** (station) : `trx-stats`, géolocalisation, timer / tâche planifiée, codes ORT, journal, menu de la console,
   `[stats]`, avertissement d'installation et de mise à jour, guide, notices.
-- **ST3** : chiffres sur la page d'état du VPS ; page publique (§ 7.5) et son bloc WordPress.
+- **ST3** (dépôt privé `openRemoteTRX-vps`) : chiffres sur la page d'état du VPS, calcul des totaux, instantané
+  signé et poussé toutes les X heures, alerte après 3 échecs.
+- **ST4** (plugin WordPress `orx-stats`) : point d'entrée REST, tables sans doublon, import en transaction, page
+  publique (§ 7.5) en code court et bloc, 4 langues, administration ; essais (instantané rejoué, plus ancien,
+  modifié, signature fausse, heure décalée).
 
 ## 13. Questions ouvertes
 
@@ -240,3 +325,6 @@ stations s'affiche « 1–2 ». Fond de carte au lot ST3 : Natural Earth 1:110m 
 - **Q2** : HTTPS POST plutôt qu'UDP ? Recommandé (§ 3).
 - **Q4** : en cas d'échec de la comparaison, quel pays compter : celui de la station (proposé) ou celui du VPS ?
 - **Q6** : compter aussi les émissions faites au micro du poste (case `local`, proposé) ?
+- **Q7** : valeur de X (proposé : 6 h) ?
+- **Q8** : où ranger le plugin : un dépôt privé à part `openRemoteTRX-wp-stats` (proposé, comme le plugin de
+  l'analyseur) ou un dossier du dépôt `openRemoteTRX-vps` ?
