@@ -4,6 +4,8 @@
 - v2 : 2026-12-13 (étape 501), réponses de l'utilisateur aux questions 1 à 3 du § 20 : nom affiché retenu, EXCLUSIVITÉ
   du SDR par un arbitre qui sait qui l'utilise (§ 6), sauvegarde avec durée et export / rechargement des captures
   (§ 13.5).
+- v2.1 : 2026-12-13 (étape 502), réponses aux questions 4 à 7 du § 20 : adresse `/analyse/<station>`, Pi en
+  mémoire seulement, gabarits IARU / ITU-R SM.1541, pas de lien pour les visiteurs. TOUTES les questions sont tranchées.
 - Nom de code : **SpectrumAnalyser**. Texte montré (décidé le 2026-12-13) : FR « Diffusion avec analyse du signal » ;
   proposés : EN « Live signal analysis », DE « Signalanalyse mit Live-Übertragung », ES « Difusión con análisis de
   señal ».
@@ -229,7 +231,8 @@ d'émission normale, sur charge fictive) ; l'analyse reconnaît les deux tons et
 ### 10.4 Gabarits
 
 Gabarits configurables (relatifs à la PEP, en dBc en fonction de l'écart en kHz), fichiers de DONNÉES dans le dépôt
-(par exemple IARU, ITU-R SM.1541 pour la BLU, AM, FM) ; l'opérateur en choisit un. La page dit « dans le gabarit
+(fournis par défaut [D 2026-12-13] : IARU et ITU-R SM.1541 pour la BLU, l'AM et la FM ; sources exactes citées dans
+chaque fichier) ; l'opérateur en choisit un. La page dit « dans le gabarit
 choisi » ou « hors gabarit », JAMAIS « conforme à la réglementation ».
 
 ## 11. Contrôle de validité : aberrations
@@ -267,7 +270,9 @@ son continue).
   (déclenchée par l'état PTT publié, après les délais) ; fin à 60 s, au bouton « Arrêter », ou en mode A au retour en
   réception (option).
 - 60 s au PLUS (décision 9) ; l'IQ décimé est gardé en mémoire (≈ 11,5 Mo pour 60 s à 48 kHz en entiers 16 bits) et
-  sur disque dans `state_dir` (pas de carte SD sur un Pi : en mémoire seulement, à décider au lot AN4).
+  sur disque dans `state_dir`. **Raspberry Pi** [D 2026-12-13] : capture en MÉMOIRE SEULEMENT, jamais écrite sur la
+  carte SD ; les sous-modes X et Y restent permis (la passerelle bride selon la charge) ; « Sauvegarder » garde la
+  capture en mémoire jusqu'au redémarrage du Pi (dit à l'opérateur), l'export `.orxa` est le moyen de la conserver.
 
 ### 13.2 Traitement
 
@@ -322,13 +327,14 @@ Envoyé par morceaux avec progression ; la page propose la capture dès qu'elle 
 
 ## 14. Page dédiée
 
-- Sur le VPS, à côté de la page des auditeurs de la diffusion (`/ecoute/<station>`) : adresse proposée
-  `/analyse/<station>` ; même accès que la diffusion (privé / public, décision 6), même identifiant d'auditeur.
+- Sur le VPS, à côté de la page des auditeurs de la diffusion (`/ecoute/<station>`) : adresse `/analyse/<station>`
+  [D 2026-12-13] ; même accès que la diffusion (privé / public, décision 6), même identifiant d'auditeur.
 - Contenu : lecteur du son démodulé, en-tête (mode A / B, sous-mode X / Y, fréquence, mode, état « réception » /
   « émission » / « transition », limites du mode), panneaux d'analyse (§ 10.2) repliables, fil d'événements, en Y la
   navigation (§ 13.3) et la liste des captures disponibles.
 - Bureau ET téléphone (panneaux empilés) ; thème clair et sombre ; 4 langues (comme la page des auditeurs).
-- L'opérateur ouvre la même page (lien depuis la page de la station et l'application) ; les COMMANDES (lancer,
+- L'opérateur ouvre la même page (lien depuis la page de la station et l'application) ; les VISITEURS de la station
+  ne voient PAS ce lien, même quand l'accès est public [D 2026-12-13] ; les COMMANDES (lancer,
   arrêter, capturer, mode, réglages) restent dans la page et l'application de la station.
 - Rendu par canvas / WebGL ; démodulation locale de l'IQ pour la réécoute en Y (Web Audio). Aucune bibliothèque
   externe chargée depuis un autre site.
@@ -398,10 +404,12 @@ Chapitre du guide de l'opérateur : montages préconisés (décision 3), ce que 
 
 ## 20. Questions ouvertes
 
-1. TRANCHÉE (2026-12-13) : nom affiché « Diffusion avec analyse du signal » ; reste l'adresse de la page dédiée.
+1. TRANCHÉE (2026-12-13) : nom affiché « Diffusion avec analyse du signal » ; adresse `/analyse/<station>` (§ 14).
 2. TRANCHÉE (2026-12-13) : l'analyse prend l'exclusivité du SDR, arbitre qui sait qui l'utilise (§ 6).
 3. TRANCHÉE (2026-12-13) : sauvegarde avec durée, export et rechargement (§ 13.5).
-4. Pi : capture en mémoire seulement ? mode X seul ?
-5. Gabarits fournis par défaut (liste et sources exactes).
-6. Visiteurs de la station : voient-ils le lien de la page dédiée quand l'accès est public ?
-7. Plusieurs captures Y dans une même diffusion : liste sur la page (proposé) ou seulement la dernière ?
+4. TRANCHÉE (2026-12-13) : Pi en mémoire seulement, X et Y permis (§ 13.1).
+5. TRANCHÉE (2026-12-13) : IARU et ITU-R SM.1541 pour BLU, AM, FM (§ 10.4).
+6. TRANCHÉE (2026-12-13) : pas de lien pour les visiteurs (§ 14).
+7. TRANCHÉE par le § 13.5 : la dernière capture et les captures sauvegardées sont listées sur la page.
+
+Aucune question ouverte : le lot AN0 peut commencer.
