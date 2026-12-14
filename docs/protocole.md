@@ -395,7 +395,13 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   `service`, `init`, `removed`, `file`), `stopped` ; type 3 (0.142.0+) : son démodulé, 960 int16 à 48 kHz, seulement
   après `audio 1`. Option `--driver sdrplay|rtlsdr` (0.149.0+) ; `--list` rend `{"devices": [{"serial", "hw",
   "driver", "product"?}], "api", "error"?}` (SDRplay LIBRES et clés RTL-SDR). Commandes sur son entrée : `freq HZ`, `gain LNA GR`, `rate N`, `agc 0|1`, `demod HZ MODE LARGEUR`,
-  `sql DB`, `audio 0|1`, `quit`. Son du module vers la passerelle : UDP vers 127.0.0.1:`[sdr] audio_port`, paquets
+  `sql DB`, `audio 0|1`, `quit` ; sdr-core 1.1 (0.374.0+, étalonnage, lot AN2) : `ant A|B` (entrée du RSP2 à la volée ;
+  événement `ant`, ou `refused` sur un autre SDR), `meas MS` (10 à 10 000 ms : trames JSON `meas` {at = index du premier
+  échantillon, blk = échantillons par bloc, fs, db / ndb / pk = porteuse sur la fréquence écoutée, bruit 5 kHz au-dessus,
+  crête, en dBFS} par 20 blocs, puis `meas_end` {foff_hz = écart de fréquence de la porteuse, blocks, overload}),
+  et pour chaque `gain` ou `ant` un événement `mark` {what, at = index du dernier échantillon reçu}. Action `calibrate`
+  du module (PASSERELLE seulement : `levels`, `delays`, `frequency`, `save`, `get` ; `trxstation/sdr/calib.py`).
+  Son du module vers la passerelle : UDP vers 127.0.0.1:`[sdr] audio_port`, paquets
   `ORSA` + jeton (16 octets, HMAC-SHA256 du secret du module sur « sdr-audio ») + numéro (uint32) + 960 int16. Codes de sortie : 2 réglage refusé, 3 SDR absent ou pris, 4 service du fabricant injoignable, 5 init.
 - **Page web** (`sdr.js`, rubrique « SDR ») : waterfall, échelle, réglages (centre, cadence ; curseur « Gain RF » =
   8 - `lna` ; « FI auto » = `agc`, sinon curseur « Gain FI » = 59 - `gr` ; appliqués pendant qu'on fait glisser, un

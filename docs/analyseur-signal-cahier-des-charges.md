@@ -8,6 +8,9 @@
   506 (station 0.371.0, `gateway/sdr_owner.py`, `docs/protocole.md` § 20.1) et AN1b (page et application) FAIT à l'étape 507 (station 0.372.0, application 0.117.0).
   Vérification que le SDR n'est pas pris par un autre programme : FAITE à l'étape 508 (station 0.373.0 : en veille,
   toutes les 5 min, sans ouvrir le SDR ; alerte téléphone ORT-6009 par la passerelle, une par épisode).
+- Lot AN2 découpé en AN2a (sdr-core 1.1 : `ant`, `meas`, repères ; moteur `trxstation/sdr/calib.py` et action
+  `calibrate` du module) FAIT à l'étape 509 (station 0.374.0, essayé sur le vrai RSP2pro de minix-bzh) et AN2b
+  (assistant, prise « étalonnage » de l'arbitre, guide, essai avec émission) à faire.
 - Essai AN0 FAIT sur minix-bzh le 2026-12-13 (étape 504) : résultats et conséquences au § 21.
 - v2.2 : 2026-12-13 (étape 503), demande de l'utilisateur sur les maquettes : analyse spectrale AUDIO obligatoire en
   sous-mode Y et comparaison aux gabarits de référence (IARU et autres), RF ET audio (§ 10.4, § 13.3) ; maquettes

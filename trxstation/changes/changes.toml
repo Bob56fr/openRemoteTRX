@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-14"
+version = "0.374.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Préparation de l'étalonnage du SDR : le SDR change d'entrée A / B sans redémarrer et mesure finement une porteuse (niveau, bruit, saturation, délais des changements, écart de fréquence). L'assistant d'étalonnage de TRX Console viendra ensuite."
+en = "Groundwork for SDR calibration: the SDR switches input A / B without restarting and measures a carrier finely (level, noise, overload, change delays, frequency offset). The calibration wizard in TRX Console comes next."
+de = "Vorbereitung der SDR-Kalibrierung: Der SDR wechselt den Eingang A / B ohne Neustart und misst einen Träger genau (Pegel, Rauschen, Übersteuerung, Verzögerungen, Frequenzabweichung). Der Kalibrierassistent in TRX Console folgt."
+es = "Preparación de la calibración del SDR: el SDR cambia de entrada A / B sin reiniciarse y mide finamente una portadora (nivel, ruido, saturación, retardos, desviación de frecuencia). El asistente de calibración de TRX Console vendrá después."
+
+[[change]]
+date = "2026-12-14"
 version = "0.373.0"
 type = "nouveaute"
 postes = ["*"]

@@ -5,6 +5,8 @@
     python -m trxstation.devtools.fake_sdr_core --serial TEST --fs 2000000 --freq 7100000 --rate 8
 Lignes : bruit à -95 dBFS et une porteuse à +100 kHz du centre. Pannes simulées par --fail :
 absent (code 3), service (code 4), crash (sortie 1 après --crash-after secondes).
+Étalonnage (sdr-core 1.1, lot AN2) : « ant A|B », « meas MS » et repères « mark » ; porteuse de référence simulée
+(CAL_* ci-dessous) dont le niveau suit le gain et l'entrée, effet de chaque commande 30 ms après elle.
 """
 from __future__ import annotations
 
@@ -15,6 +17,15 @@ import threading
 import time
 
 from ..sdr.frames import DB_MIN, DB_STEP, TYPE_AUDIO, encode_frame, encode_json, encode_line
+
+# porteuse de référence de l'étalonnage : niveau = CAL_BASE - réduction du LNA - (gR - 40), entrée B : - CAL_ISOL
+CAL_BASE, CAL_ISOL, CAL_DELAY_S, CAL_FOFF = -20.0, 45.0, 0.030, 7.5
+LNA_RED = (0, 6, 12, 18, 24, 30, 36, 42, 64, 70)
+BLK = 4096
+
+
+def cal_level(lna: int, gr: int, ant: str) -> float:
+    return CAL_BASE - LNA_RED[max(0, min(9, lna))] - (gr - 40) - (CAL_ISOL if ant == "B" else 0.0)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -48,7 +59,47 @@ def main(argv: list[str] | None = None) -> int:
         out.write(encode_json({"t": "error", "code": "service", "detail": "service SDRplay injoignable"})); out.flush()
         return 4
     state = {"freq": a.freq, "lna": a.lna, "gr": a.gr, "rate": a.rate, "agc": a.agc, "stop": False, "audio": 0,
-             "demod": None, "zoom": a.zoom, "zoom_off": a.zoom_off}
+             "demod": None, "zoom": a.zoom, "zoom_off": a.zoom_off, "ant": a.ant}
+    t_start = time.monotonic()
+    history = [(0.0, a.lna, a.gr, a.ant)]            # (instant d'effet, lna, gr, entrée)
+    lock = threading.Lock()
+
+    def sample_now() -> int:
+        return int((time.monotonic() - t_start) * a.fs)
+
+    def setting_at(ts: float) -> tuple[int, int, str]:
+        cur = history[0][1:]
+        for h in history:
+            if h[0] <= ts:
+                cur = h[1:]
+        return cur
+
+    def change(lna: int, gr: int, ant: str, what: str) -> None:
+        with lock:
+            out.write(encode_json({"t": "event", "name": "mark", "what": what, "at": sample_now()}))
+            out.flush()
+        history.append((time.monotonic() - t_start + CAL_DELAY_S, lna, gr, ant))
+
+    def measure(ms: int) -> None:
+        start = sample_now()
+        time.sleep(ms / 1000.0)
+        n = int(ms / 1000.0 * a.fs / BLK)
+        rows = []
+        overload = 0
+        for i in range(n):
+            at = start + i * BLK
+            lna, gr, ant = setting_at(at / a.fs)
+            car = cal_level(lna, gr, ant)
+            peak = min(0.0, car + 3.0)
+            overload |= int(car > -1.0)
+            rows.append((at, round(car, 1), round(car - 60.0 - (10.0 if ant == "B" else 0.0), 1), round(peak, 1)))
+        with lock:
+            for k in range(0, len(rows), 20):
+                part = rows[k:k + 20]
+                out.write(encode_json({"t": "meas", "at": part[0][0], "blk": BLK, "fs": a.fs, "db": [r[1] for r in part],
+                                       "ndb": [r[2] for r in part], "pk": [r[3] for r in part]}))
+            out.write(encode_json({"t": "meas_end", "foff_hz": CAL_FOFF, "blocks": n, "overload": overload}))
+            out.flush()
 
     def commands() -> None:
         for line in sys.stdin:
@@ -57,6 +108,14 @@ def main(argv: list[str] | None = None) -> int:
                 state["freq"] = float(parts[1])
             elif parts[:1] == ["gain"] and len(parts) == 3:
                 state["lna"], state["gr"] = int(parts[1]), int(parts[2])
+                change(state["lna"], state["gr"], state["ant"], "gain")
+            elif parts[:1] == ["ant"] and len(parts) == 2 and parts[1] in ("A", "B"):
+                state["ant"] = parts[1]
+                change(state["lna"], state["gr"], state["ant"], "ant")
+                with lock:
+                    out.write(encode_json({"t": "event", "name": "ant", "ant": parts[1]})); out.flush()
+            elif parts[:1] == ["meas"] and len(parts) == 2:
+                threading.Thread(target=measure, args=(int(parts[1]),), daemon=True).start()
             elif parts[:1] == ["audio"] and len(parts) == 2:
                 state["audio"] = int(parts[1])
             elif parts[:1] == ["demod"] and len(parts) == 4:
@@ -107,7 +166,8 @@ def main(argv: list[str] | None = None) -> int:
                                        "gain_db": 61.5,
                                        "overload": 0, "samples": 0, "drops": 0, "gaps": 0,
                                        "zoom": state["zoom"]}))
-            out.flush()
+            with lock:
+                out.flush()
             time.sleep(1.0 / max(1.0, state["rate"]))
         out.write(encode_json({"t": "stopped"})); out.flush()
     except (BrokenPipeError, OSError):

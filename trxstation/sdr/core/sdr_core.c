@@ -12,7 +12,10 @@
 // - ouvre UN SDR désigné par son NUMÉRO DE SÉRIE (jamais « le premier trouvé », jamais un autre appareil) ;
 // - calcule le waterfall (FFT liquid-dsp, moyenne, max par groupe de cases) et l'écrit sur la sortie standard
 //   en trames binaires (format : docs/protocole.md § 18 et trxstation/sdr/frames.py) ;
-// - lit des commandes texte sur l'entrée standard : « freq HZ », « gain LNA GR », « rate N », « quit ».
+// - lit des commandes texte sur l'entrée standard : « freq HZ », « gain LNA GR », « rate N », « quit » ;
+//   étalonnage (lot AN2, docs/analyseur-signal-cahier-des-charges.md § 17) : « ant A|B » (entrée du RSP2 à la volée),
+//   « meas MS » (relevé par bloc de FFT : porteuse sur la fréquence écoutée, bruit 5 kHz à côté, crête du convertisseur,
+//   puis écart de fréquence de la porteuse) ; chaque changement de gain ou d'entrée est repéré à l'échantillon près.
 // Mode d'essai sans matériel : --iq-file FICHIER (IQ int16 entrelacés, rejoué en boucle au rythme réel).
 // Compilation sans l'API SDRplay (essais) : -DSDR_NO_SDRPLAY.
 // Clés RTL-SDR (étape 197) : -DSDR_RTLSDR -lrtlsdr (librtlsdr d'osmocom, GPL-2.0+ : compatible AGPL, sans exception
@@ -37,7 +40,7 @@
 #include <rtl-sdr.h>
 #endif
 
-#define CORE_VERSION "1.0"
+#define CORE_VERSION "1.1"
 #define FRAME_MAGIC "ORS1"
 #define FRAME_LINE 1
 #define FRAME_JSON 2
@@ -73,6 +76,19 @@ static int16_t *g_ring;                 // I,Q entrelacés
 static uint64_t g_head = 0, g_tail = 0; // écrit / lu (en échantillons complexes)
 static uint64_t g_samples = 0, g_drops = 0, g_gaps = 0;
 static int g_overload = 0;
+
+// étalonnage (lot AN2) : demande de relevé (fil des commandes) et relevé en cours (fil principal)
+#define MEAS_NOISE_OFF 5000.0           // bruit mesuré 5 kHz au-dessus de la porteuse
+#define MEAS_BATCH 20                   // blocs par trame « meas »
+static volatile int g_meas_req_ms = 0;
+static struct {
+    int left;                            // blocs restants
+    double ph, phn;                      // phase courante des deux oscillateurs (continue d'un bloc à l'autre)
+    double pr, pi_;                      // bin de la porteuse du bloc précédent (écart de fréquence)
+    double dphi; long ndphi;
+    int n; uint64_t at;                  // valeurs en attente, premier échantillon du lot
+    float db[MEAS_BATCH], ndb[MEAS_BATCH], pk[MEAS_BATCH];
+} M;
 
 static void on_signal(int s) { (void)s; g_stop = 1; }   // rien d'autre ici : seul g_stop est sûr dans un signal
 
@@ -372,6 +388,13 @@ static void api_set_gain(int lna, int gr) {
     sdrplay_api_Update(g_dev->dev, sdrplay_api_Tuner_A, sdrplay_api_Update_Tuner_Gr, sdrplay_api_Update_Ext1_None);
 }
 
+static int api_set_ant(char ant) {
+    if (!g_dev || g_dev->hwVer != SDRPLAY_RSP2_ID) return 0;
+    g_params->rxChannelA->rsp2TunerParams.antennaSel = ant == 'B' ? sdrplay_api_Rsp2_ANTENNA_B : sdrplay_api_Rsp2_ANTENNA_A;
+    return sdrplay_api_Update(g_dev->dev, sdrplay_api_Tuner_A, sdrplay_api_Update_Rsp2_AntennaControl,
+                              sdrplay_api_Update_Ext1_None) == sdrplay_api_Success;
+}
+
 static void api_set_agc(int on) {
     if (!g_dev) return;
     g_params->rxChannelA->ctrlParams.agc.enable = on ? sdrplay_api_AGC_50HZ : sdrplay_api_AGC_DISABLE;
@@ -500,6 +523,22 @@ static void drv_set_gain(int lna, int gr) {
     (void)lna; (void)gr;
 }
 
+static int drv_set_ant(char ant) {
+#ifndef SDR_NO_SDRPLAY
+    if (g_driver == 0) return api_set_ant(ant);
+#endif
+    (void)ant;
+    return 0;                                    // RTL-SDR, fichier : une seule entrée
+}
+
+static void mark(const char *what) {
+    /* Repère d'un changement : index du dernier échantillon reçu (délai mesuré à partir de là). */
+    pthread_mutex_lock(&g_lock);
+    uint64_t at = g_head;
+    pthread_mutex_unlock(&g_lock);
+    json_frame("{\"t\":\"event\",\"name\":\"mark\",\"what\":\"%s\",\"at\":%llu}", what, (unsigned long long)at);
+}
+
 static void drv_set_agc(int on) {
 #ifndef SDR_NO_SDRPLAY
     if (g_driver == 0) api_set_agc(on);
@@ -537,7 +576,7 @@ static void *command_thread(void *arg) {
     char line[256];
     while (!g_stop && fgets(line, sizeof line, stdin)) {
         double hz; int lna, gr; double rate;
-        char mode[8]; int bw, on; double sql;
+        char mode[8], ant; int bw, on, ms; double sql;
         if (sscanf(line, "freq %lf", &hz) == 1 && hz >= 1e3 && hz <= 2e9) {
             pthread_mutex_lock(&g_dlock);
             g_freq = hz; g_dirty = 1;                 // le canal écouté est repéré par rapport au centre
@@ -554,7 +593,18 @@ static void *command_thread(void *arg) {
             g_audio = on;
         } else if (sscanf(line, "gain %d %d", &lna, &gr) == 2 && lna >= 0 && lna <= 9 && gr >= 20 && gr <= 59) {
             g_lna = lna; g_gr = gr;
+            mark("gain");
             drv_set_gain(lna, gr);
+        } else if (sscanf(line, "ant %c", &ant) == 1 && (ant == 'A' || ant == 'B')) {
+            mark("ant");
+            if (drv_set_ant(ant)) {
+                g_ant = ant;
+                json_frame("{\"t\":\"event\",\"name\":\"ant\",\"ant\":\"%c\"}", ant);
+            } else {
+                json_frame("{\"t\":\"event\",\"name\":\"refused\",\"detail\":\"entrée d'antenne non réglable sur ce SDR\"}");
+            }
+        } else if (sscanf(line, "meas %d", &ms) == 1 && ms >= 10 && ms <= 10000) {
+            g_meas_req_ms = ms;
         } else if (sscanf(line, "agc %d", &lna) == 1 && (lna == 0 || lna == 1)) {
             g_agc = lna;
             drv_set_agc(lna);
@@ -572,6 +622,70 @@ static void *command_thread(void *arg) {
     g_stop = 1;                                  // entrée fermée (module parti) ou « quit » : arrêt propre
     pthread_cond_broadcast(&g_cond);
     return NULL;
+}
+
+// ---------------------------------------------------------------- relevés de l'étalonnage (fil principal)
+static void meas_flush(int n_block) {
+    if (M.n == 0) return;
+    char buf[1000];
+    int k = snprintf(buf, sizeof buf, "{\"t\":\"meas\",\"at\":%llu,\"blk\":%d,\"fs\":%.0f,\"db\":[",
+                     (unsigned long long)M.at, n_block, g_fs);
+    for (int i = 0; i < M.n && k < 900; i++) k += snprintf(buf + k, sizeof buf - k, "%s%.1f", i ? "," : "", M.db[i]);
+    k += snprintf(buf + k, sizeof buf - k, "],\"ndb\":[");
+    for (int i = 0; i < M.n && k < 940; i++) k += snprintf(buf + k, sizeof buf - k, "%s%.1f", i ? "," : "", M.ndb[i]);
+    k += snprintf(buf + k, sizeof buf - k, "],\"pk\":[");
+    for (int i = 0; i < M.n && k < 980; i++) k += snprintf(buf + k, sizeof buf - k, "%s%.1f", i ? "," : "", M.pk[i]);
+    if (k < (int)sizeof buf - 3) { buf[k++] = ']'; buf[k++] = '}'; write_frame(FRAME_JSON, buf, (uint32_t)k, NULL, 0); }
+    M.n = 0;
+}
+
+static void meas_begin(int n_block) {
+    int ms = g_meas_req_ms;
+    g_meas_req_ms = 0;
+    memset(&M, 0, sizeof M);
+    M.left = (int)ceil(ms / 1000.0 * g_fs / n_block);
+    M.at = g_tail;
+}
+
+static void meas_block(int n_block) {
+    /* Un bloc de n_block échantillons (ceux que la FFT vient de prendre, à partir de g_tail) : DFT d'UNE case sur la
+       fréquence écoutée (porteuse) et 5 kHz au-dessus (bruit), par rotation d'un oscillateur (pas de sin / cos par
+       échantillon), crête des voies I et Q. Niveaux en dBFS (porteuse pleine échelle = 0). */
+    double off = (g_dfreq >= 0 ? g_dfreq : g_freq) - g_freq;
+    double w = -2.0 * M_PI * off / g_fs, wn = -2.0 * M_PI * (off + MEAS_NOISE_OFF) / g_fs;
+    double cr = cos(M.ph), ci = sin(M.ph), sr = cos(w), si = sin(w);
+    double nr_ = cos(M.phn), ni_ = sin(M.phn), tr = cos(wn), ti = sin(wn);
+    double zr = 0, zi = 0, yr = 0, yi = 0; int pk = 0;
+    if (M.n == 0) M.at = g_tail;
+    for (int i = 0; i < n_block; i++) {
+        uint64_t k = (g_tail + i) & (RING_SIZE - 1);
+        double a = g_ring[2 * k], b = g_ring[2 * k + 1];
+        zr += a * cr - b * ci; zi += a * ci + b * cr;
+        yr += a * nr_ - b * ni_; yi += a * ni_ + b * nr_;
+        double t1 = cr * sr - ci * si; ci = cr * si + ci * sr; cr = t1;
+        double t2 = nr_ * tr - ni_ * ti; ni_ = nr_ * ti + ni_ * tr; nr_ = t2;
+        int m = abs((int)a) > abs((int)b) ? abs((int)a) : abs((int)b);
+        if (m > pk) pk = m;
+    }
+    M.ph = fmod(M.ph + w * n_block, 2.0 * M_PI);
+    M.phn = fmod(M.phn + wn * n_block, 2.0 * M_PI);
+    double scale = 1.0 / ((double)n_block * 32768.0);
+    double amp = sqrt(zr * zr + zi * zi) * scale, namp = sqrt(yr * yr + yi * yi) * scale;
+    if (M.pr != 0 || M.pi_ != 0) {                       // phase entre deux blocs : écart de fréquence de la porteuse
+        double dr = zr * M.pr + zi * M.pi_, di = zi * M.pr - zr * M.pi_;
+        M.dphi += atan2(di, dr); M.ndphi++;
+    }
+    M.pr = zr; M.pi_ = zi;
+    M.db[M.n] = (float)(20.0 * log10(amp + 1e-12));
+    M.ndb[M.n] = (float)(20.0 * log10(namp + 1e-12));
+    M.pk[M.n] = (float)(20.0 * log10(pk / 32768.0 + 1e-9));
+    M.n++;
+    if (M.n == MEAS_BATCH) meas_flush(n_block);
+    if (--M.left == 0) {
+        meas_flush(n_block);
+        double foff = M.ndphi ? M.dphi / M.ndphi / (2.0 * M_PI * n_block / g_fs) : 0.0;
+        json_frame("{\"t\":\"meas_end\",\"foff_hz\":%.2f,\"blocks\":%ld,\"overload\":%d}", foff, M.ndphi + 1, g_overload);
+    }
 }
 
 // ---------------------------------------------------------------- arguments
@@ -706,6 +820,8 @@ int main(int argc, char **argv) {
                 for (int i = 0; i < N; i++) acc[i] += crealf(out[i]) * crealf(out[i]) + cimagf(out[i]) * cimagf(out[i]);
                 nacc++;
             }
+            if (g_meas_req_ms > 0) meas_begin(N);
+            if (M.left > 0) meas_block(N);
             if (g_audio) {                                    // son démodulé : TOUS les échantillons, pas une FFT sur n
                 for (int i = 0; i < N; i++) {
                     uint64_t k = (g_tail + i) & (RING_SIZE - 1);

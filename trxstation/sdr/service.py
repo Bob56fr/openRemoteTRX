@@ -270,6 +270,9 @@ class SdrService:
         # veille : vérification que le SDR n'est pas pris par un autre programme (lot AN1, cahier § 21), sans l'ouvrir
         self.probe: dict = {"state": "unknown", "holder": "", "t": 0}
         self._last_probe = -1e9
+        # étalonnage (lot AN2) : relevé « meas » en cours (trames recueillies, fin attendue)
+        self._meas: dict | None = None
+        self.calibrating = False
 
     # ------------------------------------------------------------- réglages gardés
     def _load_settings(self) -> Settings:
@@ -393,7 +396,146 @@ class SdrService:
             self._save_settings()
             await self.publish_state()
             return self.snapshot()
+        if action == "calibrate":              # de la PASSERELLE seulement (prise « étalonnage » de l'arbitre)
+            from . import calib
+            try:
+                return await self.calibrate(data.get("args") or {})
+            except calib.CalibError as exc:
+                raise CallRefused("sdr_calib", str(exc)) from None
         raise CallRefused("sdr_invalid", "action inconnue (state, set)")
+
+    # ------------------------------------------------------------- étalonnage (lot AN2)
+    async def measure(self, ms: int, schedule: list[tuple[int, str]] | None = None):
+        """Relevé « meas » de sdr-core pendant ms millisecondes ; `schedule` : commandes envoyées à t ms du début
+        (changements de gain ou d'entrée, repérés par sdr-core à l'échantillon près). Retourne une calib.Capture."""
+        from . import calib
+        if self.proc is None or self.state.get("state") != "running":
+            raise calib.CalibError("SDR arrêté : sdr-core ne tourne pas")
+        if self._meas is not None:
+            raise calib.CalibError("un relevé est déjà en cours")
+        self._meas = {"frames": [], "done": asyncio.get_running_loop().create_future()}
+        try:
+            await self._write_core([f"meas {int(ms)}"])
+            t0 = time.monotonic()
+            for at_ms, cmd in sorted(schedule or []):
+                wait = at_ms / 1000.0 - (time.monotonic() - t0)
+                if wait > 0:
+                    await asyncio.sleep(wait)
+                await self._write_core([cmd])
+            try:
+                await asyncio.wait_for(asyncio.shield(self._meas["done"]), ms / 1000.0 + 4.0)
+            except asyncio.TimeoutError:
+                raise calib.CalibError("relevé sans fin : sdr-core trop ancien (1.1 exigé) ou arrêté") from None
+            return calib.collect(self._meas["frames"])
+        finally:
+            self._meas = None
+
+    async def _wait_running(self, timeout: float = 15.0) -> None:
+        from . import calib
+        self.note_use(True)
+        end = time.monotonic() + timeout
+        while self.state.get("state") != "running" or self.proc is None:
+            if time.monotonic() > end:
+                raise calib.CalibError(f"SDR pas prêt ({self.state.get('state')}) : {self.state.get('detail') or ''}")
+            self.note_use(True)
+            await asyncio.sleep(0.2)
+
+    def _steps(self, raw) -> list[tuple[str, int, int]]:
+        from . import calib
+        if not isinstance(raw, list) or not 1 <= len(raw) <= 24:
+            raise calib.CalibError("steps : 1 à 24 crans [entrée, LNA, gR]")
+        out = []
+        for s in raw:
+            if not (isinstance(s, list) and len(s) == 3 and s[0] in ANTENNAS and all(
+                    isinstance(v, int) and not isinstance(v, bool) for v in s[1:])
+                    and 0 <= s[1] <= 9 and 20 <= s[2] <= 59):
+                raise calib.CalibError("cran : [\"A\" ou \"B\", LNA 0 à 9, gR 20 à 59]")
+            if s[0] == "B" and self.sd.driver != "sdrplay":
+                raise calib.CalibError("ce SDR n'a pas d'entrée B")
+            out.append((s[0], s[1], s[2]))
+        return out
+
+    async def calibrate(self, args: dict) -> dict:
+        """Étalonnage, une épreuve à la fois (la passerelle tient la prise « étalonnage » du SDR ; l'émission de
+        référence est faite PAR L'OPÉRATEUR) :
+        - « levels » {carrier_hz, steps} : niveau de la porteuse, bruit, crête et saturation pour chaque cran ;
+        - « delays » {carrier_hz, steps: [cran de départ, autre cran]} : délais gain et entrée à l'échantillon près ;
+        - « frequency » {carrier_hz} : écart de la porteuse et ppm ;
+        - « save » {montage, carrier_hz, power_w, levels, delays, foff_hz} : fiche gardée (calib.save) ;
+        - « get » {montage} : fiche gardée pour CE SDR, ou null.
+        Le SDR repasse ensuite à ses réglages (AGC, centre, écoute, gain, entrée), même en cas d'erreur."""
+        from . import calib
+        test = args.get("test")
+        folder = self.folder
+        if test == "get":
+            return {"sheet": calib.load(folder, self.sd.serial, str(args.get("montage") or ""))}
+        if test == "save":
+            levels, delay_rows = args.get("levels"), args.get("delays")
+            if not isinstance(levels, list) or not isinstance(delay_rows, list):
+                raise calib.CalibError("save : levels et delays (résultats des épreuves)")
+            power = args.get("power_w")
+            sheet = calib.summarize(self.sd.serial, str(args.get("montage") or ""), self._carrier(args),
+                                    float(power) if isinstance(power, (int, float)) and not isinstance(power, bool) else None,
+                                    [r for r in levels if isinstance(r, dict)][:48],
+                                    [r for r in delay_rows if isinstance(r, dict)][:24],
+                                    args.get("foff_hz") if isinstance(args.get("foff_hz"), (int, float)) else None,
+                                    now=self.clock())
+            path = calib.save(folder, sheet)
+            log.info("étalonnage du SDR %s (%s) gardé dans %s", self.sd.serial, sheet["montage"], path)
+            return {"sheet": sheet}
+        if test not in ("levels", "delays", "frequency"):
+            raise calib.CalibError("test : levels, delays, frequency, save ou get")
+        if self.calibrating:
+            raise calib.CalibError("un étalonnage est déjà en cours")
+        carrier = self._carrier(args)
+        steps = self._steps(args.get("steps")) if test != "frequency" else []
+        if test == "delays" and len(steps) != 2:
+            raise calib.CalibError("delays : deux crans (départ, autre)")
+        self.calibrating = True
+        try:
+            await self._wait_running()
+            await self._write_core(["agc 0", f"freq {carrier + 25_000}", f"demod {carrier} AM 6000"])
+            await asyncio.sleep(0.3)
+            if test == "frequency":
+                cap = await self.measure(3000)
+                w = calib.whole(cap)
+                return {"test": test, "foff_hz": cap.foff_hz, "ppm": calib.ppm(cap.foff_hz, carrier),
+                        "carrier_dbfs": w["carrier_dbfs"], "noise_dbfs": w["noise_dbfs"], "overload": cap.overload}
+            if test == "levels":
+                rows, ant = [], None
+                for a, lna, gr in steps:
+                    cmds = ([f"ant {a}"] if a != ant else []) + [f"gain {lna} {gr}"]
+                    ant = a
+                    await self._write_core(cmds)
+                    await asyncio.sleep(0.25)           # AN0 : 61 ms au plus ; marge large
+                    cap = await self.measure(300)
+                    rows.append({"ant": a, "lna": lna, "gr": gr, **{k: v for k, v in calib.whole(cap).items()
+                                                                    if k != "blocks"},
+                                 "overload": cap.overload, "refused": cap.refused[:2]})
+                return {"test": test, "levels": rows}
+            (a0, l0, g0), (a1, l1, g1) = steps
+            await self._write_core([f"ant {a0}", f"gain {l0} {g0}"])
+            await asyncio.sleep(0.3)
+            other_ant = "B" if a0 == "A" else "A"
+            schedule = [(500, f"gain {l1} {g1}"), (1100, f"gain {l0} {g0}")]
+            if self.sd.driver == "sdrplay":
+                schedule += [(1700, f"ant {other_ant}"), (2300, f"ant {a0}")]
+            cap = await self.measure(2900, schedule)
+            return {"test": test, "delays": calib.delays(cap), "refused": cap.refused[:2]}
+        finally:
+            self.calibrating = False
+            s = self.settings
+            fs = applied_fs(self.sd, s, self._applied)
+            await self._write_core([f"agc {int(s.agc)}", f"freq {s.center_hz}",
+                                    f"demod {listened(self.sd, s, fs)} {s.mode} {s.dbw}", f"gain {s.lna} {s.gr}"]
+                                   + ([f"ant {antenna(self.sd, s)}"] if self.sd.driver == "sdrplay" else []))
+
+    def _carrier(self, args: dict) -> int:
+        from . import calib
+        v = args.get("carrier_hz")
+        if isinstance(v, bool) or not isinstance(v, int) or not 100_000 <= v <= 1_999_000_000:
+            raise calib.CalibError("carrier_hz : fréquence de la porteuse de référence en Hz")
+        return v
 
     # ------------------------------------------------------------- veille
     def note_use(self, on: bool) -> None:
@@ -547,6 +689,11 @@ class SdrService:
                         self._send_audio(frame.pcm)
                         continue
                     kind = frame.get("t")
+                    if self._meas is not None and (kind in ("meas", "meas_end") or (
+                            kind == "event" and frame.get("name") in ("mark", "refused", "ant", "overload"))):
+                        self._meas["frames"].append(frame)
+                        if kind == "meas_end" and not self._meas["done"].done():
+                            self._meas["done"].set_result(True)
                     if kind == "started":
                         self._set_state("running")
                         self._waking = False
