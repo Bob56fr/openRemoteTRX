@@ -31,6 +31,7 @@ TEXT_PAIRS = (("texte", "fond"), ("texte", "fond-panneau"), ("texte", "fond-cham
               ("texte-secondaire", "fond-panneau"), ("bouton-texte", "bouton-fond"), ("texte-sur-accent", "accent"),
               ("texte", "commande-fond"), ("texte-sur-primaire", "accent"), ("texte-sur-erreur", "erreur"),
               ("texte-sur-danger", "danger-fond"), ("texte-sur-tx", "tx"), ("tx-texte", "tx-fond"), ("stop-texte", "stop-fond"),
+              ("stop-voile-texte", "stop-voile"),
               ("succes", "succes-fond"), ("succes-sur", "succes"), ("alerte", "alerte-sombre"), ("alerte-sur", "alerte"),
               ("alerte-texte", "alerte-fond"), ("selection-texte", "selection-fond"), ("texte", "memoire-active"),
               ("alerte", "securite-fond"), ("sdr-teinte", "fond"), ("sdr-teinte", "fond-entete"),
@@ -73,6 +74,17 @@ def sdr_tint(c: dict[str, str]) -> str:
     return c["texte"]
 
 
+def stop_alarm(tx: str) -> str:
+    """Fond de la fenêtre du STOP maintenu : la couleur d'émission, assombrie juste assez pour un texte blanc lisible
+    (rouge vif, décision de l'utilisateur du 2026-12-15 ; avant : voile sombre « tx-voile »)."""
+    vivid = mix(tx, "#ff0000", .5)         # à moitié rouge pur : jamais saumon ni rose, même quand « tx » l'est un peu
+    for weight in (1, .95, .90, .85, .80, .75, .70, .60, .50):
+        tint = mix(vivid, BLACK, weight)
+        if contrast(WHITE, tint) >= MIN_TEXT_CONTRAST:
+            return tint
+    return mix(tx, BLACK, .40)
+
+
 def derive(c: dict[str, str]) -> dict[str, str]:
     """Teintes dérivées d'un thème (mêmes noms que le thème d'usine)."""
     tx, fond, alerte = c["tx"], c["fond"], c["alerte"]
@@ -82,7 +94,8 @@ def derive(c: dict[str, str]) -> dict[str, str]:
         "selection-fond": mix(c["accent"], fond, .30), "selection-texte": c["frequence"], "memoire-active": mix(c["accent"], fond, .18),
         "etoile": c["texte-secondaire"], "texte-sur-tx": readable_on(tx), "ptt-texte": WHITE if contrast(WHITE, tx) >= MIN_GRAPHIC_CONTRAST else readable_on(tx), "tx-fond": mix(tx, fond, .14),
         "tx-bord": mix(tx, fond, .75), "tx-texte": mix(tx, WHITE, .25), "tx-actif-bord": mix(tx, WHITE, .55),
-        "stop-fond": mix(tx, fond, .20), "stop-bord": mix(tx, fond, .32), "stop-texte": WHITE, "txflag-fond": mix(tx, fond, .12),
+        "stop-fond": mix(tx, fond, .20), "stop-bord": mix(tx, fond, .32), "stop-texte": WHITE,
+        "stop-voile": stop_alarm(tx), "stop-voile-texte": WHITE, "txflag-fond": mix(tx, fond, .12),
         "tx-voile": rgba(mix(tx, BLACK, .5), .85), "danger-fond": mix(c["erreur"], fond, .40),
         "alerte-fond": mix(alerte, fond, .35), "alerte-texte": mix(alerte, WHITE, .55), "alerte-sombre": mix(alerte, fond, .22),
         "alerte-sur": mix(alerte, BLACK, .15), "alerte-vive": alerte, "alerte-halo": rgba(alerte, .55),
