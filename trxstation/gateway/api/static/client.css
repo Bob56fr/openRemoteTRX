@@ -760,6 +760,20 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 #app[data-model="b"] #bottom > details[data-mb-tab="off"] { display: none; }
 #app[data-model="b"] #bottom > details[data-mb-tab="on"] > summary { display: none; }
 #app[data-model="b"] #bottom > details[data-mb-tab="on"] { border: 0; margin: 0; }
+/* Lot F5 : hauteurs souples ; l'onglet affiché occupe toute la zone (une colonne, deux au-delà de 2200 px, modelb.js
+   WIDE_WIDTH) et défile seul ; le waterfall du SDR prend la hauteur restante (plus de lignes, ui.js sdrResize) */
+#app[data-model="b"] #bottom { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 0 1rem; padding-bottom: .5rem; overflow: hidden; }
+#app[data-model="b"][data-mb-tabs="2"] #bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#app[data-model="b"][data-mb-tabs="2"] #bottom > details[data-mb-tab="on"] + details[data-mb-tab="on"],
+#app[data-model="b"][data-mb-tabs="2"] #bottom > details[data-mb-tab="on"] ~ details[data-mb-tab="on"] { border-left: 2px solid var(--ligne); padding-left: 1rem; }
+#app[data-model="b"] #bottom > details[data-mb-tab="on"] { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+#app[data-model="b"] #bottom > details[data-mb-tab="on"]::details-content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#app[data-model="b"] #sec-sdr[data-mb-tab="on"] > .body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#app[data-model="b"] #sec-sdr[data-mb-tab="on"] .sdr-plot { flex: 1 1 auto; height: auto; min-height: 12rem; }
+/* très grand écran : fréquence plus grande, colonnes plus larges (cahier § 10) */
+@media (min-width: 2200px) {
+  #app[data-model="b"] .freq { font-size: 5.4rem; }
+}
 /* réglages du SDR dans la colonne de droite ; fonctions masquées par l'opérateur (modèles A et B) */
 .mb-right-sdr { margin-top: .6rem; }
 .mb-right-sdr[hidden] { display: none; }

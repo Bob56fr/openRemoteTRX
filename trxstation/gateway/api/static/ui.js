@@ -211,6 +211,7 @@
       $("app").className = chooseLayout(store.get("trx.layout", "auto"), landscape, window.innerWidth);
       renderLayout(false);
       applyModel();                                                                  // modèle B : après le designer, qui l'emporte
+      if (model === "b") renderTabs();                                               // lot F5 : un ou deux onglets selon la largeur
       syncDock();                                                                    // paysage étroit ou portrait : le spectre intégré se retire
     }
 
@@ -286,7 +287,7 @@
     }
     // ---- modèle B, lot F3 : écran multifonction à onglets (centre bas) ; fonctions masquées (modèles A et B)
     let masked = mbx ? mbx.cleanMasked(store.get("trx.masked", "[]")) : [];
-    let tabKey = store.get("trx.mbtab", "sdr"), tabCurrent = null, tabsShown = "", savedOpen = null;
+    let tabKey = store.get("trx.mbtab", "sdr"), tabKey2 = store.get("trx.mbtab2", ""), tabCurrent = null, tabsShown = "", savedOpen = null;
     function sectionOffered(id) {             // offerte par la station, permise au rôle, non masquée par l'opérateur
       const sec = $(id);
       if (!sec || sec.hidden || masked.includes(id)) return false;
@@ -327,27 +328,35 @@
     function renderTabs() {
       if (!mbx || model !== "b") return;
       const available = mbx.TABS.filter((t) => sectionOffered(t.section)).map((t) => t.key);
-      const current = mbx.pickTab(tabKey, available);
-      const shown = available.join(",") + "|" + current;
+      const count = mbx.tabCount(window.innerWidth);              // lot F5 : deux côte à côte sur un très grand écran
+      const current = mbx.pickTabs(tabKey, tabKey2, available, count);
+      const shown = available.join(",") + "|" + current.join(",");
       if (shown === tabsShown) return;
       tabsShown = shown; tabCurrent = current;
+      $("app").setAttribute("data-mb-tabs", String(current.length || 1));
       const bar = $("mb-tabs");
       bar.textContent = "";
       for (const t of mbx.TABS) {
         if (!available.includes(t.key)) continue;
-        const button = el("button", "mb-tab" + (t.key === current ? " on" : "") + (t.emits ? " emits" : ""), I18N.t(t.label));
+        const on = current.includes(t.key);
+        const button = el("button", "mb-tab" + (on ? " on" : "") + (t.emits ? " emits" : ""), I18N.t(t.label));
         button.type = "button"; button.setAttribute("role", "tab"); button.setAttribute("data-tab", t.key);
-        button.setAttribute("aria-selected", t.key === current ? "true" : "false");
-        button.addEventListener("click", () => { tabKey = t.key; store.set("trx.mbtab", t.key); tabsShown = ""; renderTabs(); });
+        button.setAttribute("aria-selected", on ? "true" : "false");
+        button.addEventListener("click", () => chooseTab(t.key));
         bar.appendChild(button);
       }
       for (const t of mbx.TABS) {             // la rubrique de l'onglet ouverte (ses flux suivent), les autres fermées
         const sec = $(t.section);
         if (!sec) continue;
-        const on = t.key === current;
+        const on = current.includes(t.key);
         sec.setAttribute("data-mb-tab", on ? "on" : "off");
         if (sec.open !== on) sec.open = on;
       }
+    }
+    function chooseTab(key) {
+      [tabKey, tabKey2] = mbx.chooseTab(key, tabCurrent || []);
+      store.set("trx.mbtab", tabKey); store.set("trx.mbtab2", tabKey2 || "");
+      tabsShown = ""; renderTabs();
     }
     function enterTabs() {                    // modèle B : on retient quelles rubriques étaient ouvertes en modèle A
       savedOpen = mbx.TABS.map((t) => [t.section, !!($(t.section) && $(t.section).open)]);
@@ -362,8 +371,8 @@
       for (const t of mbx.TABS) {            // rubrique ouverte ailleurs (indicateur SEL, FDV, DIFFUSION…) : son onglet
         if (!$(t.section)) continue;
         $(t.section).addEventListener("toggle", () => {
-          if (model !== "b" || !$(t.section).open || tabCurrent === t.key || !sectionOffered(t.section)) return;
-          tabKey = t.key; store.set("trx.mbtab", t.key); tabsShown = ""; renderTabs();
+          if (model !== "b" || !$(t.section).open || (tabCurrent || []).includes(t.key) || !sectionOffered(t.section)) return;
+          chooseTab(t.key);
         });
       }
     }
@@ -3663,7 +3672,8 @@
       if (!cv.getContext) return;
       const g = cv.getContext("2d");
       if (!g) return;
-      if (cv.width !== n || cv.height !== 200) { cv.width = n; cv.height = 200; }
+      const rows = mbx ? mbx.sdrRows(cv.clientHeight) : 200;        // lot F5 : hauteur souple (plus d'historique)
+      if (cv.width !== n || Math.abs(cv.height - rows) > rows * 0.1) sdrResize(cv, n, rows);
       const floor = sdrx.floorDb(values);
       sdrView.floor = sdrView.floor === null ? floor : sdrView.floor * 0.9 + floor * 0.1;     // plancher lissé
       g.drawImage(cv, 0, 0, n, cv.height - 1, 0, 1, n, cv.height - 1);                       // la plus récente en haut
@@ -3677,6 +3687,15 @@
       sdrLast = { c: data.c, s: data.s };
       // étiquettes refaites quand la fenêtre change, et toutes les 10 s (les spots pâlissent avec l'âge)
       if (sdrSpotsDrawn.c !== data.c || sdrSpotsDrawn.s !== data.s || Date.now() - sdrSpotsDrawn.at > 10000) sdrDrawSpots();
+    }
+    function sdrResize(cv, n, rows) {          // nouvelle taille : l'historique déjà dessiné est gardé (même largeur)
+      let keep = null;
+      if (cv.width === n && cv.height > 0 && typeof document.createElement === "function") {
+        keep = document.createElement("canvas");
+        if (keep && keep.getContext) { keep.width = n; keep.height = cv.height; keep.getContext("2d").drawImage(cv, 0, 0); } else keep = null;
+      }
+      cv.width = n; cv.height = rows;
+      if (keep) cv.getContext("2d").drawImage(keep, 0, 0);
     }
     function sdrDrawSpots() {
       const layer = $("sdr-spot-layer");

@@ -12,6 +12,7 @@
   "use strict";   // i18n-ok
 
   const MIN_WIDTH = 1400, MIN_HEIGHT = 860;            // fenêtre (px CSS) à partir de laquelle « automatique » choisit B
+  const WIDE_WIDTH = 2200;                             // lot F5 : au-delà, deux onglets côte à côte (cahier § 10)
   const PREFS = ["auto", "a", "b"];
 
   function cleanPref(value) { return PREFS.includes(value) ? value : "auto"; }
@@ -109,13 +110,43 @@
     return available.length ? available[0] : null;
   }
 
+  function tabCount(width) {
+    // nombre d'onglets affichés côte à côte : deux sur un très grand écran, un sinon
+    return Number.isFinite(width) && width >= WIDE_WIDTH ? 2 : 1;
+  }
+
+  function pickTabs(wanted, previous, available, count) {
+    // onglets affichés : celui demandé (pickTab), puis, s'il y a la place, le précédent choisi, sinon le suivant
+    // disponible dans l'ordre ; jamais deux fois le même
+    const first = pickTab(wanted, available);
+    if (first === null) return [];
+    if (count < 2) return [first];
+    const others = available.filter((k) => k !== first);
+    if (!others.length) return [first];
+    return [first, others.includes(previous) ? previous : others[0]];
+  }
+
+  function chooseTab(key, shown) {
+    // clic sur un onglet : déjà affiché = rien ne bouge ; sinon il remplace le plus ancien des deux
+    // retour : [demandé, précédent] à mémoriser
+    if (shown.includes(key)) return [shown[0], shown[1] || null];
+    return [key, shown.length ? shown[0] : null];
+  }
+
+  function sdrRows(cssHeight) {
+    // lignes du waterfall du SDR : une par pixel CSS affiché, entre 200 (hauteur historique, modèle A) et 800 ;
+    // un grand écran montre ainsi plus d'historique au lieu d'étirer les mêmes lignes
+    if (!Number.isFinite(cssHeight) || cssHeight <= 0) return 200;
+    return Math.max(200, Math.min(800, Math.round(cssHeight)));
+  }
+
   function utcClock(date) {
     const d = date instanceof Date ? date : new Date();
     const two = (n) => String(n).padStart(2, "0");
     return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " UTC";            // i18n-ok (heure, unité)
   }
 
-  const api = { MIN_WIDTH, MIN_HEIGHT, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
+  const api = { MIN_WIDTH, MIN_HEIGHT, WIDE_WIDTH, tabCount, pickTabs, chooseTab, sdrRows, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
                 Placement, utcClock };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxModelB = api; }
 })(typeof window !== "undefined" ? window : globalThis);

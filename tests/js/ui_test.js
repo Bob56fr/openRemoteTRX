@@ -1777,6 +1777,16 @@ step("modèle B (lot F2) : choix mémorisé, grand écran d'ordinateur, Réglage
   assert.deepEqual(JSON.parse(storage.get("trx.masked")), [secOf(second)]); assert.equal($(secOf(second)).getAttribute("data-masked"), "1");
   assert.ok(!tabs().includes(second)); assert.equal($(secOf(first)).open, true);      // onglet suivant affiché
   await $("mask-all").click(); assert.equal($(secOf(second)).getAttribute("data-masked"), null); assert.deepEqual(tabs(), offered);
+  // lot F5 : très grand écran, deux onglets côte à côte (le choisi et le précédent) ; retour à un seul en réduisant
+  const shown = () => $("mb-tabs").children.filter((b) => b.className.includes(" on")).map((b) => b.getAttribute("data-tab"));
+  await resize(2560, 1600);
+  assert.equal($("app").getAttribute("data-mb-tabs"), "2"); assert.deepEqual(shown().sort(), [first, second].sort());
+  assert.equal($(secOf(first)).open, true); assert.equal($(secOf(second)).open, true);
+  await $("mb-tabs").children[0].click();                                            // déjà affiché : rien ne bouge
+  assert.deepEqual(shown().sort(), [first, second].sort());
+  await resize(1920, 1080);
+  assert.equal($("app").getAttribute("data-mb-tabs"), "1"); assert.equal(shown().length, 1);
+  assert.equal($(secOf(shown()[0])).open, true);
   $("sec-display").open = false;
   $("model-select-display").value = "a"; await $("model-select-display").dispatch("change", { target: $("model-select-display") });
   assert.equal(storage.get("trx.model"), "a"); assert.equal($("model-select").value, "a");

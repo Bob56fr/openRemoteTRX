@@ -110,6 +110,32 @@ test("fonctions masquables : jamais l'émission, les alertes ni les réglages ; 
   assert.deepEqual(mb.cleanMasked(null), []);
 });
 
+test("très grand écran : deux onglets côte à côte au-delà de 2200 px, jamais deux fois le même", () => {
+  assert.equal(mb.tabCount(1920), 1);
+  assert.equal(mb.tabCount(mb.WIDE_WIDTH), 2);
+  assert.equal(mb.tabCount(undefined), 1);
+  const all = ["sdr", "swr", "journal"];
+  assert.deepEqual(mb.pickTabs("journal", "sdr", all, 1), ["journal"]);
+  assert.deepEqual(mb.pickTabs("journal", "sdr", all, 2), ["journal", "sdr"]);
+  assert.deepEqual(mb.pickTabs("journal", "journal", all, 2), ["journal", "sdr"]);      // précédent = le même : le suivant
+  assert.deepEqual(mb.pickTabs("journal", "ft8", all, 2), ["journal", "sdr"]);          // précédent absent
+  assert.deepEqual(mb.pickTabs("sdr", "", ["sdr"], 2), ["sdr"]);                        // un seul disponible
+  assert.deepEqual(mb.pickTabs("sdr", "", [], 2), []);
+  // clic : déjà affiché = rien ne bouge ; sinon il remplace le plus ancien
+  assert.deepEqual(mb.chooseTab("swr", ["journal", "sdr"]), ["swr", "journal"]);
+  assert.deepEqual(mb.chooseTab("sdr", ["journal", "sdr"]), ["journal", "sdr"]);
+  assert.deepEqual(mb.chooseTab("swr", ["sdr"]), ["swr", "sdr"]);
+  assert.deepEqual(mb.chooseTab("swr", []), ["swr", null]);
+});
+
+test("waterfall du SDR : une ligne par pixel affiché, entre 200 (modèle A) et 800", () => {
+  assert.equal(mb.sdrRows(192), 200);
+  assert.equal(mb.sdrRows(488.4), 488);
+  assert.equal(mb.sdrRows(3000), 800);
+  assert.equal(mb.sdrRows(0), 200);
+  assert.equal(mb.sdrRows(NaN), 200);
+});
+
 test("heure UTC de la barre du haut", () => {
   assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
 });

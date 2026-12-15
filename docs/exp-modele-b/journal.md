@@ -115,3 +115,20 @@ celui de `main`.
     rouge de l'émission ; le contrôle des thèmes ne l'interdit que pour les thèmes de marque.
   - Tests : i18n_test.js (variante : clés identiques dans les 4 langues, chaque variante remplace une vraie clé,
     retour aux libellés habituels), pages ; rendu vérifié dans Chromium.
+
+## 2026-12-15 (F5)
+
+- **Lot F5 fait** (grands écrans, modèle B seulement) :
+  - Deux onglets côte à côte au-delà de 2200 px CSS (`modelb.WIDE_WIDTH`, `tabCount`, `pickTabs`, `chooseTab`) :
+    l'onglet choisi et le précédent (mémorisé par appareil, `trx.mbtab2`) ; cliquer un onglet déjà affiché ne
+    change rien, un autre remplace le plus ancien des deux ; jamais deux fois le même ; en réduisant la fenêtre,
+    retour à un seul (le dernier choisi). Recalculé au redimensionnement.
+  - Hauteurs souples : l'onglet affiché occupe toute la zone du centre bas et défile seul ; le waterfall du SDR prend
+    la hauteur restante et dessine une ligne par pixel affiché (`sdrRows`, entre 200 = hauteur du modèle A et 800 ;
+    l'historique est gardé au redimensionnement) au lieu d'étirer 200 lignes.
+  - Fréquence plus grande au-delà de 2200 px (5,4 rem au lieu de 4,2).
+  - Mesures dans Chromium (déconnecté, spectre simulé) : 1440 × 900, 1707 × 1067 (2560 × 1600 à 150 %),
+    1920 × 1080, 2560 × 1600 : jamais de défilement de la page ; colonnes 389 / 302, 461 / 358, 510 / 403, 510 / 405
+    px ; spectre 421 → 795 px de haut et waterfall du SDR 184 → 488 px entre 1440 et 2560 (≈ 2 fois, cahier § 10).
+    À 1440 × 900, avec le spectre, l'onglet SDR défile (waterfall à sa hauteur mini 12 rem).
+  - Tests : modelb_test.js (onglets côte à côte, lignes du SDR), ui_test.js (2560 → deux onglets, 1920 → un).
