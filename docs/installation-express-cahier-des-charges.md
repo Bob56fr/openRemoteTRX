@@ -1,6 +1,7 @@
 # Installation express : cahier des charges
 
-Version 1 (étape 512, 2026-12-15). Aucun code. Demande et décisions de l'utilisateur du 2026-12-15.
+Version 1.1 (étape 512, 2026-12-15). Aucun code. Demande et décisions de l'utilisateur du 2026-12-15.
+v1.1 : liste des postes qualifiés publiée à part, signée par l'utilisateur (décisions 8 et 9, § 4.1).
 
 ## 1. But
 
@@ -31,6 +32,9 @@ première émission, sans ligne de commande.
    volontairement par son propriétaire, qui sait ce qu'il fait ; le verrou du poste reste la vraie barrière.
 6. **45 m et 85 m** : PAS dans la liste par défaut ; ajout manuel par l'opérateur, menu 3.2.
 7. **Pas de certificat de signature de code** pour Windows (particulier : certificats EV réservés aux entreprises).
+8. **Liste des postes qualifiés dans un fichier du dépôt**, publié à part : un nouveau poste qualifié ne demande PAS
+   de refabriquer les paquets d'installation, ni surtout l'image du Raspberry Pi (§ 4.1).
+9. **L'utilisateur signe lui-même** chaque nouvelle liste, comme une release.
 
 ## 3. Points à signaler (avis de Claude)
 
@@ -52,10 +56,9 @@ première émission, sans ligne de commande.
 
 ## 4. Qui a droit à l'express
 
-- **Poste** : poste qualifié = fiche publique `docs/postes/donnees/<poste>.toml` au verdict ★ GO ou GO avec réserve,
-  et fiche technique `trxstation/rigspec/models/<numéro Hamlib>.toml` avec la nouvelle section `[express]` (§ 5.1)
-  marquée `verified = true`. Aujourd'hui : **IC-7300MK2** ; **IC-705** et **FTDX10** dès que leur section
-  `[express]` est relevée sur le vrai poste.
+- **Poste** : poste présent dans la **liste des postes qualifiés** (§ 4.1), et seulement elle : le module
+  d'installation ne lit ni la page publique ni le verdict calculé. Aujourd'hui : **IC-7300MK2** ; **IC-705** et
+  **FTDX10** dès que leurs données express sont relevées sur le vrai poste.
 - **Système** : Windows 10 / 11 64 bits (paquet du Microsoft Store), Raspberry Pi 4 ou 5 (image prête), Debian 12
   ou 13 (paquet actuel, express en dernier, § 7.3).
 - **Liaison** : un seul câble USB (CAT et son intégrés au poste). Interfaces externes (Digirig, SignaLink) : hors
@@ -64,11 +67,46 @@ première émission, sans ligne de commande.
   pourquoi (« Ton poste n'est pas encore dans la liste des postes qualifiés : configuration guidée »). Rien n'est
   perdu : ce qui a été détecté est proposé par défaut.
 
+### 4.1 Liste des postes qualifiés (décisions 8 et 9)
+
+- **Source unique dans le dépôt** : la section `[express]` des fiches techniques
+  `trxstation/rigspec/models/<numéro Hamlib>.toml` (§ 5.1), avec `qualified = true`.
+- **Fichier fabriqué, jamais écrit à la main** : `python scripts/build_express_list.py` produit
+  `docs/site/express/postes.json` (GitHub Pages) à partir de ces sections. Le script refuse `qualified = true` si la
+  fiche publique du même poste (`docs/postes/donnees/`) n'a pas le verdict ★ GO ou GO avec réserve, ou si un champ
+  `[express]` n'est pas relevé sur le vrai poste. Un test refuse un fichier publié périmé ou incohérent ; une fiche
+  publique retombée en NO-GO fait échouer le test tant que le poste reste dans la liste.
+- **Format** : JSON (lu par la bibliothèque standard). Champs de tête : `type = "openremotetrx-express-rigs"` (la
+  signature ne vaut que pour ce type de fichier, jamais pour un paquet), `seq` (numéro croissant), `date`, `rigs`.
+  Par poste : numéro Hamlib, nom, données `[express]`, **`station_min`** (version de station qui sait le faire
+  marcher).
+- **Signé par l'utilisateur** (décision 9) : signature Ed25519 `postes.json.sig`, avec la clé et la phrase secrète
+  des mises à jour (`trxstation/update/`, clés publiques de `pubkey.py`), au moment de la publication, comme une
+  release. Pas de clé dédiée.
+- **Contenu limité par un schéma strict**, pour qu'un mauvais fichier ne puisse rien faire de dangereux : PTT
+  `cat` seulement ; port choisi parmi ceux que la station a détectés, jamais un chemin imposé ; commande
+  d'identification en lecture seule, dans une liste fermée par marque ; réglages du poste à LIRE seulement (une
+  écriture passe toujours par `rigsettings` et un clic de l'opérateur) ; **aucune bande** (les bandes par défaut
+  sont dans le code de la station, § 5.4). Fichier hors schéma = refusé en entier.
+- **Lecture par la station** : au premier démarrage, elle télécharge `postes.json` et sa signature (HTTPS), vérifie
+  la signature, le type et le schéma, et garde la plus récente des listes valides (`seq` le plus grand ; une liste
+  de `seq` inférieur à celle déjà gardée est refusée : pas de rejeu d'une ancienne liste).
+- **Copie de secours dans le paquet** : chaque paquet et chaque image livrent la liste signée du moment ; sans
+  Internet (box pas réglée, réseau filtré), la station s'en sert.
+- **`station_min`** : poste dans la liste mais station installée trop ancienne = message « Mets d'abord la station à
+  jour » (avec le chemin de mise à jour du système), jamais une configuration tentée. Cas courant : une
+  qualification qui a demandé une correction de code (FTDX10 et `ascii_ex`).
+- Ce qui ne change pas : les fiches techniques du paquet restent celles que la station utilise en service ; la liste
+  publiée ne sert QU'À l'installation express.
+
 ## 5. Détection et configuration automatiques
 
 ### 5.1 Données par poste (fiche technique, section `[express]`)
 
-DONNÉES seulement, comme le reste de `rigspec` (aucun `if model ==`). Champs proposés :
+DONNÉES seulement, comme le reste de `rigspec` (aucun `if model ==`). Source de la liste publiée (§ 4.1). Champs
+proposés :
+
+- `qualified` (vrai seulement si les conditions du § 4.1 sont remplies) et `station_min`.
 
 - `usb_match` : motifs du nom USB du port de commande (ex. produit « IC-7300MK2 » dans `/dev/serial/by-id`, nom du
   port COM sous Windows), et quel port prendre quand le poste en présente deux (FTDX10 : port « Enhanced »).
@@ -84,7 +122,7 @@ Champ ajouté à `rigspec` = mise à jour de `RigSpec` / `check`, `generic.toml`
 
 ### 5.2 Ordre de détection
 
-1. Ports USB présents, comparés aux `usb_match` de toutes les fiches qualifiées.
+1. Ports USB présents, comparés aux `usb_match` des postes de la liste qualifiée retenue (§ 4.1).
 2. Pour le candidat : rigctld temporaire sur 127.0.0.1 (comme l'assistant actuel), lecture de la fréquence, du mode
    et de l'identification. Lecture seule, aucune émission.
 3. Carte son : celle qui partage la branche USB du port de commande ; contrôle de la réception (niveau de bruit non
@@ -220,7 +258,10 @@ Liste à cocher, gardée par la station et montrée à chaque connexion tant qu'
   par `requirements.lock`, services systemd, Avahi.
 - Écrite avec **Raspberry Pi Imager** (dépôt personnalisé qui liste l'image) : Wi-Fi, compte et SSH réglés dans
   Imager, rien d'autre. [À vérifier : personnalisation d'Imager sur une image dérivée (pi-gen).]
-- Premier démarrage : la station attend le poste, la page d'installation est à `openremotetrx.local` (§ 6.2).
+- Premier démarrage : la station cherche d'abord une mise à jour signée d'elle-même et l'installe (poste pas encore
+  configuré, donc aucune émission possible), puis lit la liste des postes qualifiés (§ 4.1). Une image ancienne
+  reste ainsi utilisable longtemps sans être refabriquée. Ensuite, la station attend le poste, la page
+  d'installation est à `openremotetrx.local` (§ 6.2).
 - Mises à jour : le système de mise à jour signé actuel (`update/`).
 - Fabrication par `pi-gen` à chaque release (Q6 : quelle machine), hébergement dans la Release GitHub (2 Gio au plus
   par fichier, image compressée).
@@ -313,6 +354,8 @@ serait un service nouveau sur le VPS.
 - Toutes les règles de sécurité d'émission restent actives dès la première émission (§ 3).
 - Page d'installation : réseau local, 30 min, preuve de présence par le poste, disparue après la création du compte.
 - Aucune écriture dans le poste sans un clic de l'opérateur ; détection en lecture seule.
+- Liste des postes qualifiés : signée par l'utilisateur, type vérifié, schéma strict, rejeu refusé, copie de
+  secours (§ 4.1).
 - Bandes : liste par défaut décidée par l'utilisateur, jamais vide en express ; `enforce_bands` inchangé.
 - Accès distant fermé tant que les conditions du § 9.1 ne sont pas remplies.
 - Tests de panne à écrire pour tout ce qui touche à l'émission : première émission (bascule, TOT, onglet fermé),
@@ -321,7 +364,9 @@ serait un service nouveau sur le VPS.
 ## 12. Lots
 
 - **E0** : données. Section `[express]` des fiches (IC-7300MK2 d'abord, relevée sur le vrai poste), table des bandes
-  (§ 5.4), mises à jour de `rigspec` et du protocole.
+  (§ 5.4), mises à jour de `rigspec` et du protocole ; `scripts/build_express_list.py`, schéma, test de cohérence
+  avec les fiches publiques, publication et signature de `postes.json` (§ 4.1), procédure de signature dans
+  `docs/en-attente.md` § « Mises à jour ».
 - **E1** : moteur de détection et d'écriture de `station.toml` (§ 5), avec repli vers l'assistant ; tests avec le
   modèle factice et de faux ports.
 - **E2** : page d'installation du premier démarrage (§ 6.2, 6.3), preuve de présence, mot de passe, mDNS.
