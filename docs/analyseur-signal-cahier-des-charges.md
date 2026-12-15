@@ -741,3 +741,18 @@ modifié.
   pendant une diffusion avec analyse, la nouvelle capture part au serveur comme une capture neuve.
 - Page : ligne « Refaire l'analyse » (source, gabarits, Refaire) sous les captures sauvegardées.
 - Reste : lien vers la page d'analyse dans l'application, puis AN5 (mode A, émission).
+
+## 33. Application Android : analyse du signal et lien vers la page d'analyse (étape 526, application 0.118.0)
+
+Demande de l'utilisateur (2026-12-16) : « passe au lot suivant ». Fenêtre « Diffusion en direct » de l'application,
+comme la rubrique de la page :
+- case « Analyse du signal reçu (mode B) » sous la source SDR, si la station annonce `analysis` (et `diffusion_sdr`) ;
+- ligne d'état complétée comme la page : état du moteur, gabarits dépassés ou voisins, refus du serveur, envoi de la
+  capture, captures gardées (`state.diffusion.analysis`) ;
+- « Page de l'analyse du signal » pendant la diffusion : Ouvrir (navigateur du téléphone), Copier ; jamais pour un
+  visiteur (l'état de la diffusion n'est envoyé qu'aux opérateurs) ; adresse https ou http seulement.
+- Textes communs : clés `diffusion.analysis_*`, `diffusion.capture_send*`, `diffusion.kept_*`,
+  `diffusiondialog.analysis` déplacées du catalogue de la page vers le catalogue commun (`shared.*.json`), test qui
+  compare avec `diffusion.js`.
+- Non repris dans l'application (restent sur la page de la station) : Capturer, téléchargement, captures
+  sauvegardées, analyse refaite. Reste : AN5 (mode A, émission).

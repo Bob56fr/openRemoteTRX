@@ -2,6 +2,7 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.logic
 
+import com.rfdiy.openremotetrx.protocol.DiffusionAnalysis
 import com.rfdiy.openremotetrx.protocol.DiffusionStatus
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -111,11 +112,46 @@ object Diffusions {
                             else Tr.t(if (d.voice) "diffusion.status_voice_on" else "diffusion.status_voice_off")),
                 "bands" to (if (d.source == "sdr") ""
                             else Tr.t(if (d.outsideBands) "diffusion.status_bands_on" else "diffusion.status_bands_off")),
-                "silence" to (if (silence != null) Tr.t("diffusion.status_silence", "silence" to silence) else ""))
+                "silence" to (if (silence != null) Tr.t("diffusion.status_silence", "silence" to silence) else "")) +
+                analysisText(d.analysis)
         }
         val last = d.lastStop?.cause?.let { STOPS[it] }?.let { Tr.t("diffusion.status_last", "stop" to it) }.orEmpty()
         return Tr.t("diffusion.status_idle", "last" to last)
     }
+
+    // Analyse du signal (lot AN3b, mode B ; comme analysisText de diffusion.js)
+    private val ANALYSIS_STATES = listOf("ok", "pas_de_signal", "non_significatif", "interrompu", "transition")
+
+    /** Suite de la ligne d'état pendant une diffusion avec analyse : état, gabarits dépassés, capture, captures gardées. */
+    fun analysisText(a: DiffusionAnalysis?): String {
+        if (a == null) return ""
+        val st = if (a.state in ANALYSIS_STATES) Tr.t("diffusion.analysis_state_${a.state}")
+                 else Tr.t("diffusion.analysis_state_wait")
+        val out = a.verdicts.values.count { it == "hors" }
+        val near = a.verdicts.values.count { it == "voisin" }
+        val txt = StringBuilder(" " + Tr.t("diffusion.analysis_status", "state" to st))
+        if (out > 0) txt.append(" " + Tr.t("diffusion.analysis_out", "n" to out))
+        if (near > 0) txt.append(" " + Tr.t("diffusion.analysis_neighbour", "n" to near))
+        if (a.refused) txt.append(" " + Tr.t("diffusion.analysis_refused"))
+        val c = a.capture
+        when (c?.state) {
+            "envoi" -> txt.append(" " + Tr.t("diffusion.capture_sending", "pct" to (c.pct ?: 0).coerceIn(0, 100)))
+            "envoyee" -> txt.append(" " + Tr.t("diffusion.capture_sent"))
+            "refusee" -> txt.append(" " + Tr.t("diffusion.capture_send_refused"))
+        }
+        val k = a.kept
+        when {
+            k?.state == "envoi" -> txt.append(" " + Tr.t("diffusion.kept_sending", "pct" to (k.pct ?: 0).coerceIn(0, 100)))
+            k?.state == "ok" && (k.total ?: 0) > 0 -> txt.append(" " + Tr.t("diffusion.kept_ok", "n" to (k.n ?: 0), "total" to (k.total ?: 0)))
+            k?.state == "refusee" -> txt.append(" " + Tr.t("diffusion.kept_refused", "n" to (k.n ?: 0), "total" to (k.total ?: 0)))
+            k?.state == "indisponible" -> txt.append(" " + Tr.t("diffusion.kept_unavailable"))
+        }
+        return txt.toString()
+    }
+
+    /** Adresse de la page d'analyse du serveur pendant une diffusion avec analyse ; null sinon (jamais un visiteur). */
+    fun analysisPage(d: DiffusionStatus?): String? =
+        d?.takeIf { it.active }?.analysis?.page?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
 
     /** Formulaire de lancement. */
     data class Form(
@@ -132,6 +168,8 @@ object Diffusions {
         val follow: Boolean = true,
         val sdrKHz: String = "",
         val sdrMode: String = "USB",
+        /** Analyse du signal reçu (mode B), seulement depuis le SDR et si la station l'annonce (« analysis »). */
+        val analysis: Boolean = false,
     )
 
     /** Contrôle du formulaire avant envoi (la station vérifie de nouveau tout) : (arguments, null) ou (null, erreur). */
@@ -160,6 +198,7 @@ object Diffusions {
             } else {
                 args["sdr"] = JsonObject(mapOf("follow" to JsonPrimitive(true)))
             }
+            if (f.analysis) args["analysis"] = JsonPrimitive(true)   // analyse du signal, mode B (lot AN3b)
         }
         for ((k, limit) in LIMITS) {
             val v = when (k) { "pseudo" -> f.pseudo; "indicatif" -> f.indicatif; else -> f.message }.trim()
@@ -191,4 +230,6 @@ data class DiffusionState(
     val confirm: Boolean = false,
     /** La station offre la diffusion depuis le SDR (« diffusion_sdr », 0.371.0+). */
     val sdrOffered: Boolean = false,
+    /** La station offre l'analyse du signal pendant une diffusion depuis le SDR (« analysis », 0.378.0+). */
+    val analysisOffered: Boolean = false,
 )

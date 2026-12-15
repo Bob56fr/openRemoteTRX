@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.389.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Application Android 0.118.0 : diffusion avec analyse du signal depuis le SDR, état de l'analyse et lien vers la page d'analyse dans « Diffusion en direct »."
+en = "Android app 0.118.0: broadcast with signal analysis from the SDR, analysis status and link to the analysis page in \"Live broadcast\"."
+de = "Android-App 0.118.0: Übertragung mit Signalanalyse vom SDR, Zustand der Analyse und Link zur Analyseseite in „Live-Übertragung“."
+es = "Aplicación Android 0.118.0: difusión con análisis de la señal desde el SDR, estado del análisis y enlace a la página de análisis en «Difusión en directo»."
+
+[[change]]
+date = "2026-12-16"
 version = "0.388.0"
 type = "nouveaute"
 postes = ["*"]

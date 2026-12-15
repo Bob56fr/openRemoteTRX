@@ -650,5 +650,6 @@
   "journal.kbd_cluster": "Cluster: {call} auf {mhz}",
   "journal.kbd_setting": "Große Tastatur für Rufzeichen und Locator",
   "journal.kbd_layout": "Tastaturbelegung",
-  "journal.kbd_left": "Tastatur für Linkshänder (Übernehmen und Löschen links)"
+  "journal.kbd_left": "Tastatur für Linkshänder (Übernehmen und Löschen links)",
+  "diffusiondialog.analysis_page": "Seite der Signalanalyse"
 }

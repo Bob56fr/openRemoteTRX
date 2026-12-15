@@ -650,5 +650,6 @@
   "journal.kbd_cluster": "Cluster: {call} on {mhz}",
   "journal.kbd_setting": "Large keyboard for the callsign and the locator",
   "journal.kbd_layout": "Layout",
-  "journal.kbd_left": "Left-handed keyboard (Done and delete on the left)"
+  "journal.kbd_left": "Left-handed keyboard (Done and delete on the left)",
+  "diffusiondialog.analysis_page": "Signal analysis page"
 }

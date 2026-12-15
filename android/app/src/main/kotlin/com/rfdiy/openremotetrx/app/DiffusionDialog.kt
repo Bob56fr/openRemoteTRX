@@ -73,6 +73,7 @@ fun DiffusionDialog(d: DiffusionState, onDismiss: () -> Unit) {
     var message by rememberSaveable { mutableStateOf("") }
     var source by rememberSaveable { mutableStateOf("trx") }        // diffusion depuis le SDR (lot AN1b)
     var follow by rememberSaveable { mutableStateOf(true) }
+    var analysis by rememberSaveable { mutableStateOf(false) }      // analyse du signal reçu (lot AN3b)
     var sdrKHz by rememberSaveable { mutableStateOf("") }
     var sdrMode by rememberSaveable { mutableStateOf("USB") }
     var modeMenu by remember { mutableStateOf(false) }
@@ -129,6 +130,12 @@ fun DiffusionDialog(d: DiffusionState, onDismiss: () -> Unit) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(!follow, onClick = { follow = false }); Text(Tr.t("diffusiondialog.sdr_free"))
                             }
+                            if (d.analysisOffered) {         // analyse du signal reçu (mode B, lot AN3b)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(analysis, { analysis = it })
+                                    Text(Tr.t("diffusiondialog.analysis"), style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
                             if (!follow) {
                                 OutlinedTextField(sdrKHz, { sdrKHz = it.take(12) }, label = { Text(Tr.t("diffusiondialog.sdr_freq")) },
                                                   singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -173,7 +180,8 @@ fun DiffusionDialog(d: DiffusionState, onDismiss: () -> Unit) {
                         val form = Diffusions.Form(public, hours, voice, Diffusions.META.map { it.first }.filter { it in meta },
                                                    pseudo, indicatif, message,
                                                    source = if (d.sdrOffered) source else "trx", follow = follow,
-                                                   sdrKHz = sdrKHz, sdrMode = sdrMode)
+                                                   sdrKHz = sdrKHz, sdrMode = sdrMode,
+                                                   analysis = d.sdrOffered && d.analysisOffered && source == "sdr" && analysis)
                         error = Diffusions.formError(form).orEmpty()
                         if (error.isEmpty()) RigHub.diffusionStart(form)
                     }) { Text(Tr.t("diffusiondialog.start")) }
@@ -200,6 +208,20 @@ fun DiffusionDialog(d: DiffusionState, onDismiss: () -> Unit) {
                         OutlinedButton(onClick = {
                             (context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)
                                 ?.setPrimaryClip(ClipData.newPlainText(Tr.t("diffusiondialog.listen_page"), page))
+                        }) { Text(Tr.t("common.copy")) }
+                    }
+                }
+                val analysisPage = Diffusions.analysisPage(st)  // page d'analyse du serveur (lot AN3d)
+                if (analysisPage != null) {
+                    Text(Tr.t("diffusiondialog.analysis_page"), style = MaterialTheme.typography.titleSmall)
+                    Text(analysisPage, color = Page.MESURE, style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(analysisPage))) }
+                        }) { Text(Tr.t("diffusiondialog.open")) }
+                        OutlinedButton(onClick = {
+                            (context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)
+                                ?.setPrimaryClip(ClipData.newPlainText(Tr.t("diffusiondialog.analysis_page"), analysisPage))
                         }) { Text(Tr.t("common.copy")) }
                     }
                 }
