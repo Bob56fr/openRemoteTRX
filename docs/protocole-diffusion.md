@@ -173,3 +173,24 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
   accès date de moins de 5 s), `mode`, `seq` (numéro du dernier résultat), `r` (résultats de numéro > N, 12 au plus,
   chacun avec son `seq`), `gabarits`, `audio_f_hz`, `age_ms`. Le serveur garde les 40 derniers résultats en mémoire
   seulement ; il refuse (400) un envoi trop imbriqué, trop grand, ou avec une clé qui n'est pas `[a-z][a-z0-9_]*`.
+
+## 5. Fichier de capture `.orxa` (station 0.383.0+, lot AN4a)
+
+Format FIGÉ et versionné (cahier de l'analyse du signal § 13.5) : un ajout s'y écrit, rien ne se renomme ni ne
+change de sens. Fabriqué par `trxstation/sdr/capture.py`, téléchargé depuis la page de la station (commande `sdr`,
+action `capture`, `docs/protocole.md` § 18) ; relu par `capture.read_orxa` (et plus tard par la page d'analyse, AN4b).
+Un fichier relu est une DONNÉE NON FIABLE : manifeste, format et tailles vérifiés, refus clair sinon.
+
+Zip contenant, dans cet ordre :
+
+| Fichier | Contenu |
+| --- | --- |
+| `manifest.json` | `format` (1), `kind` = `openremotetrx-analysis-capture`, `station_version`, `analysis_mode` (`B`), `started` (UTC ISO), `freq_hz` (fréquence écoutée), `mode`, `fs` (48 000), `samples` (échantillons complexes), `duration_s`, `iq` {file `iq.bin`, type `int16le`, layout `IQ`, block (960), scales `scales.bin`, scale_type `float32le`, blocks}, `end` (cause de fin), `masks` (gabarits), `snr_min_db`, `narrow` (fenêtre resserrée du SDR), `engine` {nfft, period_s}, `files` |
+| `iq.bin` | IQ du canal (48 kHz, centré comme pour l'analyse au fil de l'eau : BLU porteuse supprimée, CW fréquence écoutée moins 700 Hz), I et Q entrelacés en entiers 16 bits petit-boutiens, NON compressé ; `samples` × 4 octets |
+| `scales.bin` | un facteur float32 petit-boutien par bloc de `block` échantillons : valeur = entier × facteur (pleine échelle du SDR = 1,0) ; `blocks` × 4 octets |
+| `status.json` | changements d'état du SDR pendant la capture : `[[échantillon, saturation 0/1, trous cumulés], …]` |
+| `results.json` | résultats du moteur rejoué sur l'IQ ENREGISTRÉ (un toutes les 0,25 s, mêmes clés que l'analyse au fil de l'eau : `docs/analyseur-signal-cahier-des-charges.md` § 22) |
+| `events.json` | événements de ces résultats, à plat (`t` en s depuis le début de la capture) |
+| `summary.json` | `duration_s`, `periods`, `states` {état : nombre de périodes}, `masks` {id : {verdict (`hors` > `dans` > `voisin` > `non_mesurable`), verdicts {verdict : nombre}, worst_margin_db, worst_margin_hz}}, `pep_max_dbfs`, `end` |
+
+Contenu : ni adresse IP, ni nom de machine, ni numéro de série. Taille : environ 11,5 Mo pour 60 s (l'IQ domine).

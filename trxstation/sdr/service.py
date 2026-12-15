@@ -76,6 +76,7 @@ CHOICE_KEYS = ("mode", "zoom", "zoom_off", "fs", "ant")
 DEFAULT_DBW = {"AM": 8000, "NFM": 12500, "USB": 2700, "LSB": 2700, "CW": 500}
 AUDIO_MAGIC = b"ORSA"          # paquet de son vers la passerelle : magie, jeton (16), numéro (uint32), 960 int16
 AUDIO_TOKEN_BYTES = 16
+CAPTURE_PART = 30 * 1024             # octets bruts par morceau du fichier .orxa (base64 : 40 ko, sous 64 ko)
 ANALYSIS_MAGIC = b"ORSX"         # résultat de l'analyse du signal vers la passerelle : magie, jeton (16), JSON (lot AN3b)
 ANALYSIS_MAX_BYTES = 60000       # un résultat plus gros est abandonné (jamais un datagramme coupé)
 
@@ -294,6 +295,16 @@ class SdrService:
         self._meas: dict | None = None
         self.calibrating = False
         self._calib_last: dict = {}            # derniers résultats des épreuves (pour « save » sans les renvoyer)
+        # capture de l'analyse (sous-mode Y, lot AN4a) : enregistrement, traitement, dernier fichier .orxa
+        from . import capture as capmod
+        self._rec: capmod.Recorder | None = None
+        self._cap_task: asyncio.Task | None = None
+        self._cap: dict = {"state": "idle"}
+        self._cap_progress = 0
+        self._orxa: tuple[str, bytes] | None = None    # (nom, contenu) du dernier fichier
+        self._cap_mem_only = capmod.is_raspberry_pi()   # Raspberry Pi : jamais écrit sur la carte SD
+        self._cap_dir = self.folder / "captures"
+        self._load_last_capture()
 
     # ------------------------------------------------------------- réglages gardés
     def _load_settings(self) -> Settings:
@@ -331,7 +342,8 @@ class SdrService:
                 "load_gw": self.gw_level, "load_self": self.ladder.level, "load_reason": self.load_reason(),
                 "max_cpu_pct": self.sd.max_cpu_pct, "max_mem_mb": self.sd.max_mem_mb, "probe": dict(self.probe),
                 "analysis": None if self.analysis is None else {"paused": self._analysis_paused,
-                                                                "state": self._analysis_state}}
+                                                                "state": self._analysis_state},
+                "capture": self.capture_view()}
 
     async def publish_state(self) -> None:
         snap = self.snapshot()
@@ -394,6 +406,8 @@ class SdrService:
             return {"audio": self.audio_on}
         if action == "analyse":                # de la PASSERELLE seulement (absent des actions des clients)
             return await self._analysis_action(data.get("args") or {})
+        if action == "capture":                # capture de l'analyse (lot AN4a), relayée par la passerelle
+            return await self._capture_action(data.get("args") or {})
         if action == "set":
             try:
                 new = clean_settings(data.get("args") or {}, self.settings)
@@ -416,6 +430,9 @@ class SdrService:
             old, self.settings = self.settings, new
             if self.analysis is not None:
                 self._new_analyser()                   # fréquence ou mode changés : mesures repartent de zéro
+                if (listened(self.sd, old, applied_fs(self.sd, old, self._applied, self._narrow)), old.mode) \
+                        != (listened(self.sd, new, fs), new.mode):
+                    self._capture_end("reglage")       # capture coupée à cet instant (cahier § 11)
             if (base_fs(self.sd, old), antenna(self.sd, old)) != (base_fs(self.sd, new), antenna(self.sd, new)):
                 await self._restart_core()             # largeur ou antenne : seulement au lancement de sdr-core
             else:
@@ -743,6 +760,7 @@ class SdrService:
                         if self.demodulating:
                             await self._write_core(["audio 1"])     # cœur relancé pendant une écoute
                         if self.analysis is not None:
+                            self._capture_end("sdr")               # trou dans l'IQ : capture finie à cet instant
                             self._new_analyser()
                             await self._write_core(["iq 1"])        # cœur relancé pendant une analyse
                         log.info("SDR %s ouvert (API %s)", frame.get("serial"), frame.get("api"))
@@ -759,6 +777,8 @@ class SdrService:
                         self.state["overload"] = on
                         if self._analyser is not None:
                             self._analyser.feed_status(overload=bool(on))
+                        if self._rec is not None:
+                            self._rec.note_status(bool(on), int(self.state.get("gaps") or 0))
                     elif kind == "event" and frame.get("name") == "squelch":
                         self.state["sql_open"] = int(bool(frame.get("open")))
                         dirty = True
@@ -771,7 +791,8 @@ class SdrService:
                     break
                 # une surcharge du CAN peut basculer des dizaines de fois par seconde : état publié au plus 1 fois/s
                 now = self.clock()
-                if now - last_state >= STATE_EVERY_S or (dirty and now - last_state >= STATE_MIN_GAP_S):
+                every = STATE_MIN_GAP_S if self._cap.get("state") in ("recording", "processing") else STATE_EVERY_S
+                if now - last_state >= every or (dirty and now - last_state >= STATE_MIN_GAP_S):
                     last_state, dirty = now, False
                     await self.publish_state()
         finally:
@@ -801,6 +822,8 @@ class SdrService:
         self._last_loss = loss
         if self._analyser is not None:
             self._analyser.feed_status(overload=bool(self.state["overload"]), gaps=int(self.state["gaps"]))
+        if self._rec is not None:
+            self._rec.note_status(bool(self.state["overload"]), int(self.state["gaps"]))
 
     # ------------------------------------------------------------- analyse du signal (lot AN3b)
     async def _analysis_action(self, args: dict) -> dict:
@@ -814,6 +837,7 @@ class SdrService:
                 self._analysis_paused = pause
                 if self.analysis is not None:
                     if pause:
+                        self._capture_end("emission")          # mode B : l'émission de la station n'est pas le sujet
                         self._send_analysis({"t": None, "state": "transition", "marks": [], "events": []})
                     else:
                         self._new_analyser()           # retour en réception : crête et états repartent de zéro
@@ -843,6 +867,7 @@ class SdrService:
                     self._new_analyser()
                     await self._write_core(["iq 1"])
             elif self.analysis is not None:
+                self._capture_end("analyse")
                 self.analysis, self._analyser, self._analysis_paused = None, None, False
                 self._analysis_state = None
                 if self._narrow:                       # fin de l'analyse : retour à la pleine largeur
@@ -851,6 +876,147 @@ class SdrService:
                 else:
                     await self._write_core(["iq 0"])
         return {"analysis": self.analysis is not None, "paused": self._analysis_paused, "state": self._analysis_state}
+
+    # ------------------------------------------------------------- capture de l'analyse (sous-mode Y, lot AN4a)
+    def capture_view(self) -> dict:
+        """État publié de la capture : idle, recording (secondes), processing (pourcentage), ready ou error ; et le
+        dernier fichier prêt (nom, taille, durée, fréquence, mode, fin), gardé jusqu'à la capture suivante."""
+        from . import capture as capmod
+        out = dict(self._cap)
+        if self._rec is not None and out.get("state") == "recording":
+            out["elapsed_s"] = round(self._rec.seconds, 1)
+        if out.get("state") == "processing":
+            out["progress"] = self._cap_progress
+        out["max_s"] = capmod.MAX_S
+        out["memory_only"] = self._cap_mem_only
+        return out
+
+    def _load_last_capture(self) -> None:
+        """Dernier fichier d'une session précédente (hors Raspberry Pi) : proposé au téléchargement."""
+        if self._cap_mem_only:
+            return
+        try:
+            info = json.loads((self._cap_dir / "last.json").read_text(encoding="utf-8"))
+            size = (self._cap_dir / "last.orxa").stat().st_size
+        except (OSError, ValueError):
+            return
+        if isinstance(info, dict) and info.get("size") == size:
+            self._cap = {"state": "idle", "last": info}
+
+    def _last_orxa(self) -> tuple[str, bytes] | None:
+        if self._orxa is None and not self._cap_mem_only and isinstance(self._cap.get("last"), dict):
+            try:
+                self._orxa = (str(self._cap["last"]["name"]), (self._cap_dir / "last.orxa").read_bytes())
+            except (OSError, KeyError):
+                return None
+        return self._orxa
+
+    async def _capture_action(self, args: dict) -> dict:
+        from ..modules.client import CallRefused
+        from . import capture as capmod, masks as masksmod
+        op = args.get("op")
+        if op == "status":
+            return self.capture_view()
+        if op == "start":
+            if self.analysis is None or self._analysis_paused:
+                raise CallRefused("sdr_capture_off", "capture : seulement pendant une analyse du signal, en réception")
+            if self._cap_task is not None and not self._cap_task.done():
+                raise CallRefused("sdr_capture_busy", "capture : traitement de la précédente en cours")
+            if self._rec is None or self._rec.end is not None:
+                s = self.settings
+                fs = applied_fs(self.sd, s, self._applied, self._narrow)
+                self._rec = capmod.Recorder(freq_hz=listened(self.sd, s, fs),
+                                            mode=s.mode if s.mode in masksmod.MODES else "USB",
+                                            masks=list(self.analysis["masks"]),
+                                            snr_min_db=int(self.analysis["snr_min_db"]), narrow=self._narrow,
+                                            clock=self.clock)
+                self._rec.note_status(bool(self.state.get("overload")), int(self.state.get("gaps") or 0))
+                self._cap = {**{k: v for k, v in self._cap.items() if k == "last"}, "state": "recording"}
+                log.info("capture de l'analyse lancée (%d Hz, %s)", self._rec.freq_hz, self._rec.mode)
+                await self.publish_state()
+            return self.capture_view()
+        if op == "stop":
+            self._capture_end("arret")
+            await self.publish_state()
+            return self.capture_view()
+        if op == "part":
+            part = args.get("part")
+            if isinstance(part, bool) or not isinstance(part, int) or part < 0:
+                raise CallRefused("sdr_invalid", "capture : part = entier positif")
+            last = self._last_orxa()
+            if last is None:
+                raise CallRefused("sdr_capture_none", "capture : aucun fichier prêt")
+            name, blob = last
+            parts = max(1, -(-len(blob) // CAPTURE_PART))
+            if part >= parts:
+                raise CallRefused("sdr_invalid", f"capture : part de 0 à {parts - 1}")
+            chunk = blob[part * CAPTURE_PART:(part + 1) * CAPTURE_PART]
+            return {"name": name, "size": len(blob), "parts": parts, "part": part,
+                    "data": base64.b64encode(chunk).decode("ascii")}
+        raise CallRefused("sdr_invalid", "capture : op = start, stop, status ou part")
+
+    def _capture_end(self, cause: str) -> None:
+        """Fin de l'enregistrement (durée, arrêt, émission, réglage, fin de l'analyse, SDR relancé) : traitement
+        lancé en tâche de fond ; une capture trop courte est abandonnée (dit dans l'état)."""
+        from . import capture as capmod
+        rec = self._rec
+        if rec is None or rec.end is not None:
+            return
+        rec.finish(cause)
+        last = {k: v for k, v in self._cap.items() if k == "last"}
+        if rec.n < capmod.MIN_S * capmod.FS:
+            self._rec = None
+            self._cap = {**last, "state": "idle", "end": cause, "short": True}
+            return
+        self._cap = {**last, "state": "processing", "end": cause, "stage": "analyse"}
+        self._cap_progress = 0
+        try:
+            self._cap_task = asyncio.get_running_loop().create_task(self._process_capture(rec))
+        except RuntimeError:                   # pas de boucle (essais synchrones) : traitement non lancé
+            self._cap = {**last, "state": "error", "end": cause}
+
+    async def _process_capture(self, rec) -> None:
+        from . import capture as capmod, masks as masksmod
+        from .. import __version__
+
+        def progress(stage: str, pct: int) -> None:
+            self._cap_progress = pct
+            self._cap["stage"] = stage
+
+        last = {k: v for k, v in self._cap.items() if k == "last"}
+        try:
+            known = masksmod.load_all()
+            done = await asyncio.to_thread(capmod.process, rec, known, progress)
+            progress("fichier", 99)
+            blob = await asyncio.to_thread(capmod.build_orxa, rec, done, __version__)
+            name = capmod.file_name(rec)
+            info = {"name": name, "size": len(blob), "duration_s": round(rec.n / capmod.FS, 1),
+                    "freq_hz": rec.freq_hz, "mode": rec.mode, "end": rec.end, "t": int(rec.started),
+                    "summary": {k: done["summary"][k] for k in ("states", "pep_max_dbfs")},
+                    "masks": {m: v["verdict"] for m, v in done["summary"]["masks"].items()}}
+            self._orxa = (name, blob)
+            if not self._cap_mem_only:
+                await asyncio.to_thread(self._write_capture, blob, info)
+            self._cap = {"state": "ready", "end": rec.end, "last": info}
+            log.info("capture de l'analyse prête : %s (%d octets)", name, len(blob))
+        except Exception as exc:               # une erreur de calcul ne doit jamais arrêter le SDR ni la diffusion
+            self.emit(codes.ORT_6011, logger=log, trace=True, detail=type(exc).__name__)
+            self._cap = {**last, "state": "error", "end": rec.end}
+        finally:
+            self._rec = None
+            await self.publish_state()
+
+    def _write_capture(self, blob: bytes, info: dict) -> None:
+        try:
+            self._cap_dir.mkdir(parents=True, exist_ok=True)
+            for name, data in (("last.orxa", blob), ("last.json", json.dumps(info, ensure_ascii=False).encode())):
+                tmp = self._cap_dir / (name + ".tmp")
+                fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o640)
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(data)
+                replace_atomic(tmp, self._cap_dir / name)
+        except OSError as exc:                 # disque plein ou dossier en lecture seule : gardé en mémoire
+            log.info("capture non écrite sur le disque : %s", exc)
 
     def _new_analyser(self) -> None:
         from . import analyse, masks as masksmod
@@ -865,6 +1031,9 @@ class SdrService:
             snr_min_db=float(self.analysis["snr_min_db"])))
 
     def _on_iq(self, data: bytes) -> None:
+        if self._rec is not None and self._rec.end is None and not self._analysis_paused and self.analysis is not None:
+            if self._rec.feed(data):
+                self._capture_end("duree")
         a = self._analyser
         if a is None or self._analysis_paused:
             return

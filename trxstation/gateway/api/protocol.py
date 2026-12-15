@@ -158,7 +158,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
                    "join", "leave", "delete", "exclude", "role", "share", "rename", "qsy_mark", "qsy_back")
 MAX_FRIENDS_ARGS_BYTES = 1500
-SDR_ACTIONS = ("watch", "listen", "state", "set", "calibrate")
+SDR_ACTIONS = ("watch", "listen", "state", "set", "calibrate", "capture")   # capture : lot AN4a (0.383.0+)
 # Mêmes actions que le menu 6.5 d'openRemoteTRX Console (monlink/service.py ACTIONS), plus le rapport reçu par morceaux.
 MONITORING_ACTIONS = ("view", "pseudo", "invite", "join", "confirm", "profile", "pause", "end", "request_assist",
                       "request_report", "answer", "received", "send_report", "report_part")

@@ -358,6 +358,15 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
     (crans sans porteuse, ignorés) ; la fiche (format 2) donne `floor_db` (porteuse - bruit sans émission), `tx_noise_dbc`
     (bruit de l'émetteur 5 kHz à côté), `missing`, `quiet` ; isolement extrapolé par `gain_db` quand une entrée sature
     (code ORT-6010 pour ces refus).
+  - `capture` (station 0.383.0+, OPÉRATEURS, capture de l'analyse du signal, sous-mode Y, lot AN4a ; cahier § 13,
+    § 27) : `args.op` = `start` (enregistre l'IQ du canal, 60 s au plus ; seulement pendant une diffusion avec analyse,
+    en réception : sinon `sdr_capture_off` ; traitement de la précédente en cours : `sdr_capture_busy`), `stop`,
+    `status` (`data` = l'objet `capture` ci-dessous) ou `part` {part : entier ≥ 0} (`data` = {name, size, parts,
+    part, data : 30 ko au plus du fichier `.orxa`, en base64} ; aucun fichier : `sdr_capture_none`). Traitée par le
+    MODULE pour tout opérateur, que le SDR soit pris ou non (l'arbitre ne s'applique pas). La capture s'arrête seule à
+    60 s, à toute émission de la station, à un changement de fréquence ou de mode du SDR, à la fin de l'analyse ou à
+    une relance de sdr-core ; elle est alors traitée par un moteur neuf, puis le fichier `.orxa`
+    (`docs/protocole-diffusion.md` § 6) remplace le précédent. Moins de 1 s : abandonnée.
   - `set` (`center_hz` 1 000 à 2 000 000 000, `lna` 0 à 8 (0 = gain maximal), `gr` 20 à 59 dB, `rate` 1 à 15
     lignes/s, `agc` booléen (AGC matériel de la FI, station 0.141.0+ : le SDR règle lui-même la réduction de gain) ;
     station 0.142.0+ : `dfreq_hz` (fréquence écoutée, dans la largeur du SDR, sinon `sdr_invalid`), `mode` (`AM`,
@@ -394,6 +403,12 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   `load_reason` (cause, texte), `rate_eff` (cadence réellement appliquée) ; `fs` est la largeur APPLIQUÉE et
   `audio` vaut faux dès le niveau 1. Station 0.382.0+ : `narrow` (vrai pendant une analyse du signal en fenêtre
   resserrée, `[diffusion] analysis_narrow` : `fs` = 250 000) et `decim` (décimation du RSP annoncée par sdr-core 1.4).
+  Station 0.383.0+ : `capture` {state : `idle` | `recording` | `processing` | `ready` | `error`, `elapsed_s`
+  (enregistrement), `progress` (traitement, 0 à 100), `stage`, `end` (cause de fin : `duree`, `arret`, `emission`,
+  `reglage`, `analyse`, `sdr`), `short` (capture abandonnée, moins de 1 s), `max_s` (60), `memory_only` (Raspberry Pi :
+  jamais écrite sur la carte SD, perdue au redémarrage), `last` {name, size, duration_s, freq_hz, mode, end, t,
+  summary {states, pep_max_dbfs}, masks {id : verdict}} (dernier fichier prêt)}. Publié chaque seconde pendant
+  l'enregistrement et le traitement.
 - **Bridage** (0.144.0+, `trxstation/sdr/load.py`, `gateway/sdr_load.py`, docs/sdr-cahier-des-charges.md § 2.3) :
   la passerelle mesure chaque seconde sa propre santé (température, charge des cœurs, retard de sa boucle, mémoire
   libre, décrochages de la carte son du poste) avec des seuils un cran SOUS ceux de la protection des visiteurs

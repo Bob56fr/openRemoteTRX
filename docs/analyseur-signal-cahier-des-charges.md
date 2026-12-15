@@ -636,3 +636,27 @@ un waterfall de rubrique plus fin. Décision : « oui, lance ce lot ».
 - Spectre fin à pleine résolution : 11,7 Hz (`FINE_POOL = 1`), waterfall fin à 23,4 Hz.
 - Page de la station : en grand écran paysage, la rubrique « Accord » disparaît (la saisie se fait en touchant la
   fréquence ; bandes, modes et accord fin sont déjà à gauche).
+
+## 27. Lot AN4a : capture et fichier .orxa (étape 520, station 0.383.0)
+
+Décision de l'utilisateur (2026-12-15) : grouper le lot AN suivant ; découpage annoncé : AN4a (capture sur la
+station, traitement, export `.orxa` téléchargé depuis la page de la station), AN4b (envoi au VPS, navigation et
+rechargement dans la page d'analyse).
+
+- Enregistrement (`sdr/capture.py`) : IQ du canal (48 kHz, celui du moteur X), 60 s au plus, en entiers 16 bits avec
+  un facteur d'échelle float32 par bloc de 20 ms (dynamique d'un bloc faible gardée) ; environ 11,5 Mo pour 60 s.
+- Fin : 60 s, « Arrêter la capture », toute émission de la station (pause de l'analyse, mode B), fréquence ou mode du
+  SDR changés (§ 11), fin de l'analyse, relance de sdr-core (trou dans l'IQ). Moins de 1 s : abandonnée, dit à
+  l'opérateur. Un seul traitement à la fois (nouvelle capture refusée pendant le traitement : `sdr_capture_busy`).
+- Traitement : moteur NEUF rejoué sur l'IQ ENREGISTRÉ (ce que contient le fichier est exactement ce qui a été
+  calculé), états du SDR (saturation, trous) rejoués aux mêmes échantillons ; progression publiée chaque seconde.
+  Pas encore de calcul « à pleine résolution en plusieurs passes » ni d'aperçus pré-calculés (pyramide, tuiles) :
+  avec AN4b, quand la page d'analyse saura naviguer.
+- Fichier `.orxa` : format figé `docs/protocole-diffusion.md` § 5 ; ni IP, ni nom de machine, ni numéro de série.
+  Seule la DERNIÈRE capture est gardée (§ 13.5) : `state_dir/sdr/captures/last.orxa`, relue au démarrage du module ;
+  Raspberry Pi : mémoire seulement (perdue au redémarrage, la page le dit). « Sauvegarder » avec durée : plus tard.
+- Page de la station : rubrique « Diffusion en direct », boutons Capturer / Arrêter / Télécharger, état ; le dernier
+  fichier reste téléchargeable après la diffusion. Tout opérateur (pas les visiteurs) ; l'arbitre du SDR ne
+  s'applique pas (la capture ne change aucun réglage).
+- Application : à venir (avec le lien vers la page d'analyse).
+

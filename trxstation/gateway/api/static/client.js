@@ -2711,6 +2711,39 @@
       return this.send("sdr", { action: "calibrate", args: args || {} }, 40000);
     }
 
+    async sdrCapture(op) {
+      /* Capture de l'analyse du signal (lot AN4a) : op = start, stop ou status ; l'état suit dans sdr_state.capture. */
+      if (!this.connected) return { ok: false, reason: "sdr_unavailable" };
+      return this.sdr("capture", { op: op });
+    }
+
+    async sdrCaptureDownload(onProgress) {
+      /* Dernier fichier .orxa, par morceaux de 30 ko (un message du canal de données ne dépasse pas 64 ko), quatre
+         demandes à la fois : { ok, name, bytes } ou le refus. */
+      const first = await this.sdr("capture", { op: "part", part: 0 });
+      if (!first || !first.ok || !first.data) return first;
+      const total = first.data.parts, parts = new Array(total);
+      parts[0] = decodeBase64(first.data.data);
+      let next = 1, done = 1, failed = null;
+      const worker = async () => {
+        while (next < total && !failed) {
+          const i = next++;
+          const res = await this.sdr("capture", { op: "part", part: i });
+          if (!res || !res.ok || !res.data || res.data.size !== first.data.size) { failed = res || { ok: false }; return; }
+          parts[i] = decodeBase64(res.data.data);
+          done++;
+          if (onProgress) onProgress(Math.round(100 * done / total));
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      if (failed) return failed.ok === false && failed.reason ? failed : { ok: false, reason: "sdr_error" };
+      const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+      let at = 0;
+      for (const p of parts) { bytes.set(p, at); at += p.length; }
+      if (bytes.length !== first.data.size) return { ok: false, reason: "sdr_error" };
+      return { ok: true, name: String(first.data.name || "capture.orxa").replace(/[^\w.-]/g, "_"), bytes: bytes };
+    }
+
     async sdrSet(args) {
       /* Réglages du SDR, vérifiés ici avec les mêmes limites que la station (sdr.js) avant l'envoi. */
       const sx = typeof root !== "undefined" && root.TrxSdr ? root.TrxSdr : null;

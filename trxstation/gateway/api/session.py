@@ -1147,7 +1147,8 @@ class ControlSession:
             self._result(cmd.id, False, reason="sdr_unavailable", detail="SDR non disponible")
             return
         action, args = cmd.params["action"], cmd.params["args"]
-        if self.sdr_arbiter is not None and action != "state":
+        # capture de l'analyse (lot AN4a) : tout opérateur, SDR pris ou non (le module la refuse hors analyse)
+        if self.sdr_arbiter is not None and action not in ("state", "capture"):
             # SDR pris par une diffusion (lot AN1) : aucun autre usage ; le propriétaire garde sa rubrique, et ne règle
             # le SDR lui-même qu'en réception « libre » (en « suivre le TRX », c'est la passerelle qui le règle)
             owner = self.sdr_arbiter.owner

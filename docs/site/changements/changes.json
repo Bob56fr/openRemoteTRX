@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-15",
+   "version": "0.383.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Diffusion avec analyse du signal : bouton « Capturer » (60 s au plus), traitement par la station puis fichier .orxa à télécharger depuis la rubrique « Diffusion en direct » (IQ, résultats, résumé des gabarits).",
+   "en": "Broadcast with signal analysis: \"Capture\" button (60 s max), processed by the station, then a .orxa file to download from the \"Live broadcast\" section (IQ, results, mask summary).",
+   "de": "Übertragung mit Signalanalyse: Schaltfläche „Aufnehmen“ (höchstens 60 s), Verarbeitung durch die Station, dann eine .orxa-Datei zum Herunterladen im Bereich „Live-Übertragung“ (IQ, Ergebnisse, Maskenübersicht).",
+   "es": "Difusión con análisis de la señal: botón «Capturar» (60 s como máximo), procesado por la estación y luego un archivo .orxa para descargar desde la sección «Difusión en directo» (IQ, resultados, resumen de las máscaras)."
+  },
+  {
+   "date": "2026-12-15",
    "version": "0.382.0",
    "type": "nouveaute",
    "postes": [

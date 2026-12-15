@@ -118,6 +118,39 @@
     return txt;
   }
 
+  const CAPTURE_ENDS = ["emission", "reglage", "analyse", "sdr"];
+
+  /* Capture de l'analyse (lot AN4a, sdr_state.capture) : {text, recording, processing, ready} ; text "" sans rien. */
+  function captureView(c) {
+    const out = { text: "", recording: false, processing: false, ready: false };
+    if (!c || typeof c !== "object") return out;
+    const cut = CAPTURE_ENDS.includes(c.end) ? " " + I18N.t("diffusion.capture_cut_" + c.end) : "";
+    const last = c.last && typeof c.last === "object" ? c.last : null;
+    if (c.state === "recording") {
+      out.recording = true;
+      out.text = I18N.t("diffusion.capture_recording", { s: Math.floor(Number(c.elapsed_s) || 0), max: c.max_s || 60 });
+      return out;
+    }
+    if (c.state === "processing") {
+      out.processing = true;
+      out.text = I18N.t("diffusion.capture_processing", { pct: Math.max(0, Math.min(100, Number(c.progress) || 0)) }) + cut;
+      return out;
+    }
+    if (c.state === "error") out.text = I18N.t("diffusion.capture_error") + " ";
+    else if (c.short) out.text = I18N.t("diffusion.capture_short") + " ";
+    if (last && typeof last.name === "string") {
+      out.ready = true;
+      const mb = (Number(last.size) || 0) / 1048576;
+      out.text += I18N.t("diffusion.capture_last", { s: Math.round(Number(last.duration_s) || 0),
+                                                    khz: ((Number(last.freq_hz) || 0) / 1000).toFixed((Number(last.freq_hz) || 0) % 1000 ? 1 : 0),
+                                                    mode: String(last.mode || ""), mb: mb.toFixed(1) });
+      if (c.state === "ready") out.text += cut;
+      if (c.memory_only) out.text += " " + I18N.t("diffusion.capture_memory");
+    }
+    out.text = out.text.trim();
+    return out;
+  }
+
   /* Contrôle du formulaire avant envoi (la station vérifie de nouveau tout). */
   function startArgs(form) {
     const f = form || {};
@@ -155,6 +188,6 @@
 
   const api = { get WARNING() { return warning(); }, HOURS, DEFAULT_HOURS, get META() { return meta(); }, DEFAULT_META,
                 LIMITS, get STOPS() { return stops(); }, get PHASES() { return phases(); }, remaining, hoursLabel,
-                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse, analysisText };
+                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse, analysisText, captureView };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxDiffusion = api; }
 })(typeof window !== "undefined" ? window : globalThis);

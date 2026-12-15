@@ -95,6 +95,26 @@ test("diffusion depuis le SDR (lot AN1b) : suivre le TRX, réglage libre, qui ut
   assert.equal(dfx.sdrUse({}), "");
 });
 
+test("capture de l'analyse (AN4a) : enregistrement, traitement, fichier prêt, coupure, mémoire seule", () => {
+  assert.deepEqual(dfx.captureView(null), { text: "", recording: false, processing: false, ready: false });
+  const rec = dfx.captureView({ state: "recording", elapsed_s: 12.7, max_s: 60 });
+  assert.equal(rec.recording, true);
+  assert.equal(rec.text, "Capture en cours : 12 s sur 60 s.");
+  const pro = dfx.captureView({ state: "processing", progress: 140, end: "emission" });
+  assert.equal(pro.processing, true);
+  assert.equal(pro.text, "Traitement de la capture : 100 %. (arrêtée par une émission de la station)");
+  const last = { name: "capture.orxa", size: 12 * 1048576, duration_s: 60, freq_hz: 7095000, mode: "LSB" };
+  const ok = dfx.captureView({ state: "ready", end: "duree", last: last });
+  assert.equal(ok.ready, true);
+  assert.equal(ok.text, "Dernière capture : 60 s sur 7095 kHz LSB, 12.0 Mo.");
+  assert.match(dfx.captureView({ state: "ready", last: Object.assign({}, last, { freq_hz: 7095500 }) }).text, /7095\.5 kHz/);
+  const pi = dfx.captureView({ state: "idle", short: true, end: "emission", memory_only: true, last: last });
+  assert.match(pi.text, /^Capture trop courte/);
+  assert.match(pi.text, /redémarrage de la station/);
+  assert.doesNotMatch(pi.text, /arrêtée/);                     // la coupure concerne la capture abandonnée, pas le fichier
+  assert.equal(dfx.captureView({ state: "error" }).text, "Le traitement de la capture a échoué.");
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try { fn(); console.log("ok   " + name); } catch (e) { failed++; console.log("ÉCHEC " + name + "\n" + e.stack); }

@@ -2083,7 +2083,7 @@
       journal(event, data) { jrEvent(event, data); },                         // journal de trafic : info, brouillons, annuaire
       cattrace(kind) { if (ctx) ctx.update(kind); },                           // traceur CAT (cattrace.js) : administrateurs
       monitoring(view) { moRender(view); },                                    // monitoring inter-stations : vue relue
-      sdrState(st) { sdrRender(st); },                                         // module SDR : état (opérateurs)
+      sdrState(st) { sdrRender(st); if (dfx) difCaptureRender(null); },          // module SDR : état (opérateurs) ; capture
       sdrLine(data) { sdrDraw(data); },
       sdrSpots(data) { sdrOnSpots(data); },                                    // module Cluster : spots de la fenêtre du SDR                                        // module SDR : ligne de waterfall
       sdrStream(stream, track) { sdrAttach(stream, track); },                  // module SDR : son (seconde piste)
@@ -4656,7 +4656,7 @@
         $("dif-ind").className = "chip dif-ind listener-hide " + ind.level;  // i18n-ok (classes CSS)
         $("dif-ind").title = ind.title;
       }
-      if (!d) return;
+      if (!d) { difLast = null; return; }
       if (!difFormReady) difBuildForm();
       difSdrToggle();
       const use = difSdrOffered ? dfx.sdrUse(d) : "";
@@ -4672,7 +4672,45 @@
       $("dif-analysis-page-row").hidden = !apage;
       $("dif-analysis-page").textContent = apage;
       if (apage) $("dif-analysis-page").href = apage;
+      difCaptureRender(d);
       if (d.listener_user) $("dif-user").textContent = d.listener_user;
+    }
+
+    let difCaptureGetting = false;
+    let difLast = null;                    // dernière diffusion affichée (rendu de la capture sur l'état du SDR)
+
+    function difCaptureRender(d) {
+      /* Capture de l'analyse (lot AN4a) : boutons pendant une diffusion avec analyse ; le dernier fichier reste
+         téléchargeable après la diffusion (état du module SDR). */
+      if (d !== null) difLast = d;
+      const d2 = difLast;
+      const c = (client.sdrState || {}).capture;
+      const v = dfx.captureView(c);
+      const analysing = !!(d2 && d2.active && d2.analysis);
+      $("dif-capture-row").hidden = !(analysing || v.ready);
+      $("dif-capture").hidden = !analysing || v.recording;
+      $("dif-capture").disabled = v.processing;
+      $("dif-capture-stop").hidden = !v.recording;
+      $("dif-capture-get").hidden = !v.ready || v.recording || v.processing;
+      $("dif-capture-get").disabled = difCaptureGetting;
+      if (!difCaptureGetting) $("dif-capture-status").textContent = v.text;
+    }
+
+    async function difCaptureGet() {
+      difCaptureGetting = true;
+      $("dif-capture-get").disabled = true;
+      try {
+        const res = await client.sdrCaptureDownload((pct) => { $("dif-capture-status").textContent = I18N.t("ui.dif_capture_getting", { pct: pct }); });
+        if (!res || !res.ok) { difReport(res, ""); return; }
+        const link = el("a", "");
+        link.href = URL.createObjectURL(new Blob([res.bytes], { type: "application/zip" }));   // i18n-ok
+        link.download = res.name;
+        link.click();
+        ui.log(I18N.t("ui.dif_capture_saved", { name: res.name }), "");
+      } finally {
+        difCaptureGetting = false;
+        difCaptureRender(null);
+      }
     }
 
     function difReport(res, okText) {
@@ -4714,6 +4752,9 @@
         if (!window.confirm(I18N.t("diffusiondialog.stop_question"))) return;
         client.diffusion("stop").then((res) => difReport(res, I18N.t("rigsession.diffusion_stopped"))).catch(fail);
       });
+      $("dif-capture").addEventListener("click", () => { client.sdrCapture("start").then((res) => difReport(res, "")).catch(fail); });
+      $("dif-capture-stop").addEventListener("click", () => { client.sdrCapture("stop").then((res) => difReport(res, "")).catch(fail); });
+      $("dif-capture-get").addEventListener("click", () => { difCaptureGet().catch(fail); });
       $("dif-reveal").addEventListener("click", () => {
         client.diffusion("reveal").then((res) => { if (difReport(res, "")) difShowPassword(res.data); }).catch(fail);
       });
