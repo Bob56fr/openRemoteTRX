@@ -29,7 +29,7 @@ PERIOD_S = 0.25                # un résultat 4 fois par seconde (§ 12)
 SPAN_HZ = 21600.0              # ±21,6 kHz exploités (bord du rééchantillonneur de sdr-core écarté)
 ENBW = 1.5                     # largeur équivalente de bruit de la fenêtre de Hann, en cases
 SPEC_POINTS = 512              # points du spectre envoyé (max par groupe)
-WF_POINTS = 256                # cases d'une ligne de waterfall
+WF_POINTS = 512                # cases d'une ligne de waterfall (84 Hz ; 256 avant l'étape 522)
 ENV_POINTS = 25                # enveloppe : un point par 10 ms
 CW_TONE_HZ = 700.0
 # validité (§ 11) : seuils « station »
@@ -58,6 +58,7 @@ HOLD_PERIODS = 40              # crête maintenue : 10 s glissantes (un craqueme
 FINE_HALF_HZ = 5000.0          # spectre fin : centre de l'émission ± 5 kHz (zoom de la page)
 FINE_POOL = 1                  # … à pleine résolution (11,7 Hz, étape 519)
 FINE_WF_POOL = 2               # waterfall fin : cases de 2 (23,4 Hz)
+FINE_WF_HALF_HZ = 10000.0      # … sur le centre de l'émission ± 10 kHz (± 5 kHz avant l'étape 522)
 
 STATES = ("ok", "pas_de_signal", "non_significatif", "interrompu")
 
@@ -151,6 +152,8 @@ class LiveAnalyser:
         self.out: list[dict] = []
         self.hist: deque[tuple[float, np.ndarray]] = deque(maxlen=FOLLOW_PERIODS)   # (canal en dB, spectre)
         self.fine_idx: np.ndarray | None = None
+        self.fine_wf_idx: np.ndarray | None = None
+        self.fine_wf_fc: float | None = None
         self.above = np.zeros(NFFT, dtype=bool)          # cases au-dessus du bruit (dernière recherche de zone)
         self.fine_fc: float | None = None
 
@@ -327,9 +330,17 @@ class LiveAnalyser:
         return {"f0_hz": _r(float(f[0]), 0.1), "f1_hz": _r(float(f[-1]), 0.1), "avg_dbc": pool(p_avg),
                 "peak_dbc": pool(p_peak)}
 
+    def _fine_wf_bins(self, fc: float) -> np.ndarray:
+        """Cases du waterfall fin (centre de l'émission ± 10 kHz, dans la bande exploitée), en multiple de FINE_WF_POOL."""
+        if self.fine_wf_idx is None or self.fine_wf_fc != fc:
+            self.fine_wf_fc = fc
+            idx = np.where(self.used & (np.abs(self.freqs - fc) <= FINE_WF_HALF_HZ))[0]
+            self.fine_wf_idx = idx[:len(idx) - len(idx) % FINE_WF_POOL]
+        return self.fine_wf_idx
+
     def _wf_fine(self, rows: np.ndarray, fc: float) -> dict:
-        """Waterfall fin (centre ± 5 kHz, cases de 23,4 Hz), deux lignes par période comme `wf`."""
-        idx = self._fine_bins(fc)
+        """Waterfall fin (centre ± 10 kHz, cases de 23,4 Hz), deux lignes par période comme `wf`."""
+        idx = self._fine_wf_bins(fc)
         f = self.freqs[idx].reshape(-1, FINE_WF_POOL).mean(axis=1)
         lines = []
         for half in np.array_split(rows, 2):

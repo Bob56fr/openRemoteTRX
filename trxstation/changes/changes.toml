@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-15"
+version = "0.385.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Diffusion avec analyse du signal : waterfall deux fois plus fin, détail à 23 Hz jusqu'à ±10 kHz sur la page d'analyse, qui propose trois palettes et un lissage."
+en = "Broadcast with signal analysis: waterfall twice as fine, 23 Hz detail up to ±10 kHz on the analysis page, which offers three palettes and smoothing."
+de = "Übertragung mit Signalanalyse: doppelt so feiner Wasserfall, 23-Hz-Details bis ±10 kHz auf der Analyseseite, die drei Farbskalen und eine Glättung bietet."
+es = "Difusión con análisis de la señal: cascada el doble de fina, detalle de 23 Hz hasta ±10 kHz en la página de análisis, que ofrece tres paletas y suavizado."
+
+[[change]]
+date = "2026-12-15"
 version = "0.384.0"
 type = "nouveaute"
 postes = ["*"]

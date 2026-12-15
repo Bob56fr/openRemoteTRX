@@ -481,10 +481,14 @@ class DiffusionService:
                 masks = p.mask_descriptions(s["analysis"]["masks"])
                 audio_f = next((r["audio"]["f_hz"] for r in batch
                                 if isinstance(r.get("audio"), dict) and "f_hz" in r["audio"]), None)
-            try:
-                status = await meta.send_analysis(s["access"], s["analysis"]["mode"], results, masks, audio_f)
-            except p.DiffusionRefused as exc:          # trop gros : on n'envoie que le dernier, sans waterfall
-                log.debug("analyse : %s", exc)
+            status = None
+            for k in range(len(results)):              # trop gros : les plus anciens restent d'abord en route
+                try:
+                    status = await meta.send_analysis(s["access"], s["analysis"]["mode"], results[k:], masks, audio_f)
+                    break
+                except p.DiffusionRefused as exc:
+                    log.debug("analyse : %s", exc)
+            else:                                      # même seul trop gros : le dernier, sans waterfall
                 last = dict(results[-1])
                 last.pop("wf", None)
                 last.pop("wf_fin", None)

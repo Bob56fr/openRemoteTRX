@@ -255,6 +255,20 @@ async def _module(tmp_path) -> None:
         assert first["mode"] == "B" and first["gabarits"] and first["r"][0]["state"] == "ok"
         assert svc.status()["analysis"]["state"] == "ok"
         assert svc.status()["analysis"]["page"] == f"https://{svc.df.server}/analyse/{svc.df.station}"   # 0.379.0
+        # serveur lent : quatre résultats d'un coup (trop gros ensemble) ; les plus anciens restent en route, le
+        # waterfall part avec les autres (étape 522)
+        big = dict(result, wf=[[100] * 512] * 2,
+                   wf_fine={"f0_hz": -8500.0, "f1_hz": 11500.0, "lines": [[100] * 854] * 2},
+                   spectrum={**result["spectrum"], "avg_dbc": [-50.0] * 512, "peak_dbc": [-40.0] * 512,
+                             "hold_dbc": [-40.0] * 512,
+                             "fine": {"f0_hz": 0.0, "f1_hz": 10000.0, "avg_dbc": [-50.0] * 854,
+                                      "peak_dbc": [-40.0] * 854}})
+        n0 = len(fake.analyses)
+        for _ in range(4):
+            svc.on_packet(au.pack_analysis(svc.token, json.dumps(big).encode()))
+        await until(lambda: len(fake.analyses) > n0, timeout=5)
+        r = fake.analyses[n0]["analyse"]["r"]
+        assert 1 < len(r) < 4 and all("wf" in x and "wf_fin" in x for x in r)
         fake.refuse_analysis = 404
         for _ in range(4):
             svc.on_packet(au.pack_analysis(svc.token, json.dumps(result).encode()))

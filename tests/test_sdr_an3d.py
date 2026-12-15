@@ -70,12 +70,17 @@ def test_fine_spectrum_and_waterfall_around_the_channel() -> None:
     k = int(round((1100 - fine["f0_hz"]) / step))
     assert max(fine["peak_dbc"][k - 1:k + 2]) > -10                                            # le ton à 1100 Hz
     wff = r["wf_fine"]
-    assert len(wff["lines"]) == 2 and len(wff["lines"][0]) * analyse.FINE_WF_POOL == len(fine["peak_dbc"]) * analyse.FINE_POOL
+    assert len(wff["lines"]) == 2                                                               # ± 10 kHz (étape 522)
+    assert wff["f0_hz"] == pytest.approx(fc - analyse.FINE_WF_HALF_HZ, abs=30)
+    assert wff["f1_hz"] == pytest.approx(fc + analyse.FINE_WF_HALF_HZ, abs=30)
+    wstep = (wff["f1_hz"] - wff["f0_hz"]) / (len(wff["lines"][0]) - 1)
+    assert wstep == pytest.approx(analyse.FS / analyse.NFFT * analyse.FINE_WF_POOL, rel=0.01)  # 23,4 Hz
 
 
-def test_compacted_fine_data_and_four_results_fit_the_body() -> None:
+def test_compacted_fine_data_and_three_results_fit_the_body() -> None:
+    # la station en envoie deux (une demi-seconde) ; serveur lent : au plus quatre gardés, les plus anciens retirés d'abord
     res = run(two_tone(2 * FS), mode="USB", freq_hz=7.1e6, masks=list(ALL.values()))
-    compact = [p.compact_result(r, with_hold=(i == 0)) for i, r in enumerate(res[-4:])]
+    compact = [p.compact_result(r, with_hold=(i == 0)) for i, r in enumerate(res[-3:])]
     c = compact[-1]
     assert len(base64.b64decode(c["spec"]["fin"]["peak"])) == len(res[-1]["spectrum"]["fine"]["peak_dbc"])
     assert len(c["wf_fin"]["l"]) == 2 and c["zone_hz"] == res[-1]["zone_hz"]

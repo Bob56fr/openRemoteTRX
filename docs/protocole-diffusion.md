@@ -140,11 +140,11 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
   `floor_dbfs_hz`, `snr_db`, `pep_dbfs`, `mean_dbfs`, `ind`, `occupied_hz`, `acpr`, `masks` (verdicts par gabarit),
   `f` (Hz écoutés), `m` (mode du SDR). Compactés : `spec` = {`f0_hz`, `f1_hz`, `avg`, `peak`, `hold`} (`hold`, crête
   maintenue, une fois par seconde), `env` = {`max`, `flat_top_pct`}, `audio` = {`spec`, `hum`, `masks`, `low_hz`,
-  `high_hz`}, `wf` = lignes de waterfall en base64 (octet = (dBFS + 150) / 0,5, comme les trames du SDR).
+  `high_hz`}, `wf` = lignes de waterfall en base64 (256 cases, 512 depuis 0.385.0) (octet = (dBFS + 150) / 0,5, comme les trames du SDR).
 - Station 0.379.0+ (lot AN3d, champs AJOUTÉS, un lecteur plus ancien les ignore) : `zone_hz` = [bas, haut] de la zone
   de l'émission (énergie continue autour du canal, arrêtée au premier creux de bruit de 300 Hz) ; `spec.fin` =
   {`f0_hz`, `f1_hz`, `avg`, `peak`} : spectre fin, centre de l'émission ± 5 kHz, cases de 23,4 Hz (11,7 Hz depuis 0.382.0) ; `wf_fin` = {`f0_hz`,
-  `f1_hz`, `l`} : waterfall fin (cases de 46,9 Hz, 23,4 Hz depuis 0.382.0) ; `hold` = crête des 10 dernières secondes rapportée à la plus forte
+  `f1_hz`, `l`} : waterfall fin (cases de 46,9 Hz, 23,4 Hz depuis 0.382.0 ; centre ± 10 kHz depuis 0.385.0) ; `hold` = crête des 10 dernières secondes rapportée à la plus forte
   PEP de ces 10 s (avant : depuis le début, rapportée à la PEP de la période). Verdict de gabarit RF `voisin` (en plus
   de `dans`, `hors`, `non_mesurable`) : la limite n'est dépassée que par une énergie SÉPARÉE de l'émission qui ne suit
   pas son niveau (corrélation sur 5 s) ; `voisin` = {`excess_db`, `at_hz`} dans le gabarit, et dans chaque palier

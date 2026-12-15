@@ -680,3 +680,14 @@ rechargement dans la page d'analyse).
   l'ordinateur n'est envoyé nulle part.
 - Pas fait (plus tard, si l'usage le demande) : calcul à pleine résolution en plusieurs passes, aperçus pré-calculés,
   plusieurs captures gardées, lien dans l'application.
+
+## 29. Waterfall plus fin, palettes et lissage (étape 522, station 0.385.0, page du VPS)
+
+Demande de l'utilisateur (2026-12-15) : waterfall « grossier » et palette « pauvre » (essai réel sur 40 m, vue ±10 kHz).
+- Station : ligne de waterfall en 512 cases (84 Hz, 256 avant) ; waterfall fin (23,4 Hz) sur le centre de
+  l'émission ± 10 kHz (± 5 kHz avant ; le spectre fin reste à ± 5 kHz). Deux résultats compactés : environ 19 Ko
+  (plafond 32 Ko) ; serveur lent : les plus anciens résultats restent en route avant de renoncer au waterfall.
+- Page : waterfall dessiné aux pixels de l'écran, fin dès qu'il couvre la vue ; palettes « Feu » (noir → jaune,
+  défaut), « Classique » (bleu → rouge), « Gris » ; case « Lissage » (niveaux interpolés entre deux cases voisines,
+  aucun détail ajouté), choix gardés dans le navigateur ; échelle automatique : bruit de fond vers 12 % de la palette
+  (sombre mais visible), plus forts points en haut, 20 à 70 dB, lissée dans le temps.
