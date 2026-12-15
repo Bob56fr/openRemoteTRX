@@ -24,6 +24,7 @@ test("arguments des épreuves, vérifiés avant l'envoi", () => {
   assert.deepEqual(sc.args("frequency", f).args, { test: "frequency", carrier_hz: 29540000 });
   assert.equal(sc.args("levels", f).args.steps.length, sc.steps(["A", "B"]).length);
   assert.deepEqual(sc.args("delays", f).args.steps, sc.delaySteps());
+  assert.deepEqual(sc.args("noise", f).args, { test: "noise", carrier_hz: 29540000, steps: sc.steps(["A", "B"]) });
   assert.deepEqual(sc.args("save", f).args, { test: "save", montage: "bascule_b", carrier_hz: 29540000, power_w: 5 });
   assert.deepEqual(sc.args("end", {}).args, { test: "end" });
   assert.deepEqual(sc.args("get", f).args, { test: "get", montage: "bascule_b" });
@@ -39,6 +40,13 @@ test("résultats et fiche lisibles", () => {
                              { ant: "A", lna: 0, gr: 20, carrier_dbfs: -1, noise_dbfs: -60, peak_dbfs: 0, overload: true }]);
   assert.deepEqual(rows[0], ["A · LNA 4 · gR 40", "-22,4 dBFS", "-90,0 dBFS", "-19,1 dBFS", "correct"]);
   assert.equal(rows[1][4], "SATURATION");
+  assert.equal(sc.levelRows([{ ant: "A", lna: 8, gr: 59, carrier_dbfs: -106, noise_dbfs: -106, peak_dbfs: -53, overload: false,
+                               carrier_ok: false }])[0][4], "porteuse absente");
+  assert.deepEqual(sc.noiseRows([{ ant: "B", lna: 4, gr: 40, noise_dbfs: -112.3 }])[0], ["B · LNA 4 · gR 40", "-112,3 dBFS"]);
+  assert.deepEqual(sc.warnings({ tx_dropped: true, missing: 3 }),
+                   ["ATTENTION : l'émission s'est arrêtée pendant la mesure ; recommencez en gardant la porteuse jusqu'à la fin.",
+                    "Porteuse absente ou trop faible sur 3 cran(s) : ils sont ignorés."]);
+  assert.deepEqual(sc.warnings({ missing: 0 }), []);
   assert.equal(sc.delayText([{ what: "gain", delay_ms: 24.1 }, { what: "ant", delay_ms: null }]),
                "gain : 24,1 ms · entrée : pas de saut mesurable (porteuse absente ?)");
   assert.equal(sc.frequencyText({ foff_hz: -15, ppm: -0.508 }),
@@ -46,9 +54,12 @@ test("résultats et fiche lisibles", () => {
   assert.equal(sc.frequencyText({}), "Écart de fréquence non mesuré.");
   const lines = sc.sheetLines({ date: 1797000000, ppm: -0.508, delays_ms: { gain: 24.1, ant: 16.9 }, guard_ms: 100,
                                 tx_gain: { ant: "A", lna: 4, gr: 40, carrier_dbfs: -22.4 }, isolation_db: 45, floor_db: 68 });
-  assert.equal(lines.length, 7);
+  assert.equal(lines.length, 8);
   assert.equal(lines[4][1], "A · LNA 4 · gR 40 (-22,4 dBFS)");
   assert.equal(lines[5][1], "45,0 dB");
+  assert.equal(lines[6][1], "68,0 dB");
+  assert.equal(sc.sheetLines({ floor_db: null, tx_noise_dbc: -33.5 })[6][1], "— (faire « 0. Bruit » sans émission)");
+  assert.equal(sc.sheetLines({ tx_noise_dbc: -33.5 })[7][1], "-33,5 dBc");
   assert.equal(sc.sheetLines({ tx_gain: null })[4][1], "aucun (saturation partout : revoir le montage)");
   assert.deepEqual(sc.sheetLines(null), []);
 });

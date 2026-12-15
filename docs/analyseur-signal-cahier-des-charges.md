@@ -12,7 +12,12 @@
   `calibrate` du module) FAIT à l'étape 509 (station 0.374.0, essayé sur le vrai RSP2pro de minix-bzh) et AN2b
   (assistant, prise « étalonnage » de l'arbitre, guide, essai avec émission) FAIT à l'étape 510 (station 0.375.0) :
   l'assistant est dans la PAGE (rubrique SDR), pas dans TRX Console (décision de l'utilisateur du 2026-12-14 : la
-  console n'a aucun lien avec la passerelle ; la page est là où l'opérateur émet) ; reste l'essai avec émission.
+  console n'a aucun lien avec la passerelle ; la page est là où l'opérateur émet). Premier essai du 2026-12-15 (27,430 MHz,
+  25 W) : ppm -0,168, délais 5,9 / 56,1 ms, mais porteuse lancée APRÈS le début de l'épreuve « niveaux » (3 crans sans
+  elle) et « plancher » faux (bruit de l'émetteur à 5 kHz, pas la limite du SDR). Corrigé au lot AN2c (étape 511,
+  0.376.0) : épreuve « noise » sans émission (plancher), épreuves refusées sans émission (`sdr_calib_no_tx`, lu sur le
+  PTT), `carrier_ok` par cran, `tx_dropped`, isolement extrapolé par le gain réel (sdr-core 1.2), bruit de l'émetteur
+  donné à part ; reste un essai propre.
 - Essai AN0 FAIT sur minix-bzh le 2026-12-13 (étape 504) : résultats et conséquences au § 21.
 - v2.2 : 2026-12-13 (étape 503), demande de l'utilisateur sur les maquettes : analyse spectrale AUDIO obligatoire en
   sous-mode Y et comparaison aux gabarits de référence (IARU et autres), RF ET audio (§ 10.4, § 13.3) ; maquettes

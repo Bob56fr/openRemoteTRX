@@ -8,7 +8,7 @@
   const I18N = root.TrxI18n || (typeof require === "function" ? require("./i18n.js") : null);
 
   const MONTAGES = ["bascule_b", "derivation", "coupleur"];
-  const TESTS = ["frequency", "levels", "delays"];
+  const TESTS = ["noise", "frequency", "levels", "delays"];
   // crans [entrée, LNA, gR] du moins sensible au plus sensible ; l'entrée B seulement si le SDR l'a
   const STEPS_A = [["A", 8, 59], ["A", 6, 50], ["A", 4, 40], ["A", 2, 30]];
   const STEPS_B = [["B", 8, 59], ["B", 4, 40], ["B", 2, 30]];
@@ -54,7 +54,7 @@
     const c = carrierHz(f.carrierKHz);
     if (c === null) return { error: I18N.t("sdrcalib.err_freq") };
     const out = { test: test, carrier_hz: c };
-    if (test === "levels") out.steps = steps(f.antChoices);
+    if (test === "levels" || test === "noise") out.steps = steps(f.antChoices);
     if (test === "delays") out.steps = delaySteps();
     return { args: out };
   }
@@ -69,8 +69,21 @@
     return (Array.isArray(levels) ? levels : []).map((r) => [
       r.ant + " · LNA " + r.lna + " · gR " + r.gr,
       num(r.carrier_dbfs) + " dBFS", num(r.noise_dbfs) + " dBFS", num(r.peak_dbfs) + " dBFS",
-      r.overload ? I18N.t("sdrcalib.overload") : I18N.t("sdrcalib.ok"),
+      r.carrier_ok === false ? I18N.t("sdrcalib.absent") : r.overload ? I18N.t("sdrcalib.overload") : I18N.t("sdrcalib.ok"),
     ]);
+  }
+
+  function noiseRows(levels) {
+    /* Épreuve « bruit » (sans émission) : [cran, bruit]. */
+    return (Array.isArray(levels) ? levels : []).map((r) => [r.ant + " · LNA " + r.lna + " · gR " + r.gr, num(r.noise_dbfs) + " dBFS"]);
+  }
+
+  function warnings(res) {
+    /* Avertissements d'un résultat : émission finie pendant la mesure, crans sans porteuse. */
+    const out = [];
+    if (res && res.tx_dropped) out.push(I18N.t("sdrcalib.warn_tx_dropped"));
+    if (res && typeof res.missing === "number" && res.missing > 0) out.push(I18N.t("sdrcalib.warn_missing", { n: res.missing }));
+    return out;
   }
 
   function delayText(rows) {
@@ -96,11 +109,12 @@
       [I18N.t("sdrcalib.sheet_guard"), num(sheet.guard_ms, 0) + " ms"],
       [I18N.t("sdrcalib.sheet_tx_gain"), tx ? tx.ant + " · LNA " + tx.lna + " · gR " + tx.gr + " (" + num(tx.carrier_dbfs) + " dBFS)" : I18N.t("sdrcalib.sheet_no_gain")],
       [I18N.t("sdrcalib.sheet_isolation"), typeof sheet.isolation_db === "number" ? num(sheet.isolation_db) + " dB" : "—"],
-      [I18N.t("sdrcalib.sheet_floor"), typeof sheet.floor_db === "number" ? num(sheet.floor_db) + " dB" : "—"],
+      [I18N.t("sdrcalib.sheet_floor"), typeof sheet.floor_db === "number" ? num(sheet.floor_db) + " dB" : I18N.t("sdrcalib.sheet_floor_none")],
+      [I18N.t("sdrcalib.sheet_tx_noise"), typeof sheet.tx_noise_dbc === "number" ? num(sheet.tx_noise_dbc) + " dBc" : "—"],
     ];
   }
 
   const api = { get MONTAGES() { return montages(); }, TESTS, steps, delaySteps, carrierHz, powerW, args, levelRows,
-                delayText, frequencyText, sheetLines };
+                delayText, frequencyText, sheetLines, noiseRows, warnings };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxSdrCalib = api; }
 })(typeof window !== "undefined" ? window : globalThis);

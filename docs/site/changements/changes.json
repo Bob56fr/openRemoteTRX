@@ -2,6 +2,18 @@
  "schema": 1,
  "change": [
   {
+   "date": "2026-12-15",
+   "version": "0.376.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Étalonnage du SDR plus sûr : mesure « 0. Bruit » sans émission (vrai plancher du SDR), mesures refusées si la station n'émet pas, crans sans porteuse signalés et ignorés, alerte si l'émission s'arrête pendant la mesure, isolement A / B calculé même quand une entrée sature.",
+   "en": "Safer SDR calibration: \"0. Noise\" measurement without transmitting (true SDR floor), measurements refused when the station is not transmitting, steps without a carrier flagged and ignored, warning if the transmission stops during a measurement, A / B isolation computed even when an input overloads.",
+   "de": "Sicherere SDR-Kalibrierung: Messung „0. Rauschen“ ohne Sendung (echte SDR-Untergrenze), Messungen abgelehnt, wenn die Station nicht sendet, Stufen ohne Träger markiert und ignoriert, Warnung bei Sendeende während der Messung, Isolation A / B auch bei Übersteuerung.",
+   "es": "Calibración del SDR más segura: medida «0. Ruido» sin emitir (suelo real del SDR), medidas rechazadas si la estación no emite, pasos sin portadora señalados e ignorados, aviso si la emisión se detiene durante la medida, aislamiento A / B calculado aunque una entrada sature."
+  },
+  {
    "date": "2026-12-14",
    "version": "0.375.0",
    "type": "nouveaute",

@@ -40,7 +40,7 @@
 #include <rtl-sdr.h>
 #endif
 
-#define CORE_VERSION "1.1"
+#define CORE_VERSION "1.2"
 #define FRAME_MAGIC "ORS1"
 #define FRAME_LINE 1
 #define FRAME_JSON 2
@@ -684,7 +684,8 @@ static void meas_block(int n_block) {
     if (--M.left == 0) {
         meas_flush(n_block);
         double foff = M.ndphi ? M.dphi / M.ndphi / (2.0 * M_PI * n_block / g_fs) : 0.0;
-        json_frame("{\"t\":\"meas_end\",\"foff_hz\":%.2f,\"blocks\":%ld,\"overload\":%d}", foff, M.ndphi + 1, g_overload);
+        json_frame("{\"t\":\"meas_end\",\"foff_hz\":%.2f,\"blocks\":%ld,\"overload\":%d,\"gain_db\":%.2f,\"gr_now\":%d}",
+                   foff, M.ndphi + 1, g_overload, g_gain_db, g_gr_now);
     }
 }
 

@@ -415,13 +415,14 @@
         </div>
         <details id="sdr-calib" class="sdr-group">
           <summary class="sdr-group-title" data-t="sdrcalib.title">Étalonnage du SDR</summary>
-          <p class="note" data-t="sdrcalib.intro">Pour la diffusion avec analyse du signal. Poste sur CHARGE FICTIVE ; avant chaque mesure, émettez vous-même une porteuse (FM ou AM sans modulation) par une prise normale, puis relâchez. Pendant l'étalonnage, le SDR est réservé à cette page.</p>
+          <p class="note" data-t="sdrcalib.intro">Pour la diffusion avec analyse du signal. Poste sur CHARGE FICTIVE. « 0. Bruit » se fait SANS émission ; pour 1, 2 et 3, lancez d'abord vous-même une porteuse (FM ou AM sans modulation) par une prise normale, PUIS cliquez, gardez-la jusqu'à la fin de la mesure et relâchez. Pendant l'étalonnage, le SDR est réservé à cette page.</p>
           <div class="sdr-line">
             <label><span data-t="sdrcalib.montage">Montage</span> <select id="sdrc-montage"></select></label>
             <label><span data-t="sdrcalib.carrier">Porteuse (kHz)</span> <input id="sdrc-khz" inputmode="decimal" size="10" autocomplete="off" spellcheck="false"></label>
             <label><span data-t="sdrcalib.power">Puissance (W)</span> <input id="sdrc-power" inputmode="decimal" size="5" autocomplete="off"></label>
           </div>
           <div class="sdr-line">
+            <button id="sdrc-noise" class="chip" data-t="sdrcalib.btn_noise">0. Bruit (sans émission)</button>
             <button id="sdrc-frequency" class="chip" data-t="sdrcalib.btn_frequency">1. Fréquence</button>
             <button id="sdrc-levels" class="chip" data-t="sdrcalib.btn_levels">2. Niveaux</button>
             <button id="sdrc-delays" class="chip" data-t="sdrcalib.btn_delays">3. Délais</button>

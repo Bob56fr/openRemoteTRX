@@ -24,6 +24,14 @@ LNA_RED = (0, 6, 12, 18, 24, 30, 36, 42, 64, 70)
 BLK = 4096
 
 
+def tx_on() -> bool:
+    """Essais : la porteuse de référence n'existe que si le fichier témoin FAKE_SDR_TX (variable d'environnement) existe
+    ou si la variable n'est pas donnée (porteuse permanente)."""
+    import os
+    flag = os.environ.get("FAKE_SDR_TX")
+    return flag is None or os.path.exists(flag)
+
+
 def cal_level(lna: int, gr: int, ant: str) -> float:
     return CAL_BASE - LNA_RED[max(0, min(9, lna))] - (gr - 40) - (CAL_ISOL if ant == "B" else 0.0)
 
@@ -89,16 +97,20 @@ def main(argv: list[str] | None = None) -> int:
         for i in range(n):
             at = start + i * BLK
             lna, gr, ant = setting_at(at / a.fs)
-            car = cal_level(lna, gr, ant)
+            car = cal_level(lna, gr, ant) if tx_on() else cal_level(lna, gr, ant) - 200.0
             peak = min(0.0, car + 3.0)
             overload |= int(car > -1.0)
-            rows.append((at, round(car, 1), round(car - 60.0 - (10.0 if ant == "B" else 0.0), 1), round(peak, 1)))
+            noise = cal_level(lna, gr, ant) - 90.0                 # bruit du SDR (sans émission)
+            ndb = max(noise, car - 60.0 - (10.0 if ant == "B" else 0.0))   # bruit de l'émetteur 5 kHz à côté
+            rows.append((at, round(max(car, noise), 1), round(ndb, 1), round(max(peak, noise + 3), 1)))
         with lock:
             for k in range(0, len(rows), 20):
                 part = rows[k:k + 20]
                 out.write(encode_json({"t": "meas", "at": part[0][0], "blk": BLK, "fs": a.fs, "db": [r[1] for r in part],
                                        "ndb": [r[2] for r in part], "pk": [r[3] for r in part]}))
-            out.write(encode_json({"t": "meas_end", "foff_hz": CAL_FOFF, "blocks": n, "overload": overload}))
+            lna, gr, ant = setting_at(start / a.fs + ms / 1000.0)
+            out.write(encode_json({"t": "meas_end", "foff_hz": CAL_FOFF, "blocks": n, "overload": overload,
+                                   "gain_db": round(cal_level(lna, gr, "A") - CAL_BASE + 60.0, 2), "gr_now": gr}))
             out.flush()
 
     def commands() -> None:

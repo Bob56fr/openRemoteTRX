@@ -64,7 +64,33 @@ def test_level_correction_frequency_and_choice() -> None:
     assert calib.choose_tx_gain(levels[:1]) is None                   # que de la saturation : aucun cran conseillé
     assert calib.choose_tx_gain([levels[2]])["gr"] == 59              # trop faible partout : le plus fort quand même
     assert calib.isolation(levels) == 45.0
-    assert calib.floor_db(levels, calib.choose_tx_gain(levels)) == 68.0
+    choice = calib.choose_tx_gain(levels)
+    assert calib.floor_db(None, choice) is None                         # sans « bruit » sans émission : pas de plancher
+    quiet = [{"ant": "A", "lna": 4, "gr": 40, "noise_dbfs": -118.0}]
+    assert calib.floor_db(quiet, choice) == 96.0
+    assert calib.tx_noise_dbc(levels, choice) == -68.0                  # bruit de l'émetteur 5 kHz à côté
+
+
+def test_missing_carrier_is_flagged_and_ignored() -> None:
+    # essai du 2026-12-15 : porteuse lancée après le début de l'épreuve, trois crans mesurés sans elle
+    levels = [{"ant": "A", "lna": 8, "gr": 59, "carrier_dbfs": -106.2, "noise_dbfs": -106.3, "peak_dbfs": -53.8, "overload": False},
+              {"ant": "A", "lna": 4, "gr": 40, "carrier_dbfs": -91.6, "noise_dbfs": -92.4, "peak_dbfs": -37.2, "overload": False},
+              {"ant": "B", "lna": 8, "gr": 59, "carrier_dbfs": -84.9, "noise_dbfs": -105.4, "peak_dbfs": -53.0, "overload": False},
+              {"ant": "B", "lna": 4, "gr": 40, "carrier_dbfs": -26.6, "noise_dbfs": -59.2, "peak_dbfs": -25.2, "overload": False}]
+    assert [calib.carrier_ok(r) for r in levels] == [False, False, True, True]
+    assert calib.choose_tx_gain(levels)["ant"] == "B"
+    assert calib.isolation(levels) is None                              # rien de valable sur l'entrée A
+    sheet = calib.summarize("S", "bascule_b", 27_430_000, 25.0, levels, [], -4.6, now=0)
+    assert sheet["missing"] == 2 and sheet["floor_db"] is None
+
+
+def test_isolation_extrapolated_with_the_real_gain() -> None:
+    # entrée A au gain minimal, entrée B au gain moyen (A saturerait au même cran) : écart ramené au gain réel
+    levels = [{"ant": "A", "lna": 8, "gr": 59, "carrier_dbfs": -42.8, "noise_dbfs": -110.0, "peak_dbfs": -40.0,
+               "overload": False, "gain_db": -4.95},
+              {"ant": "B", "lna": 4, "gr": 40, "carrier_dbfs": -34.4, "noise_dbfs": -95.0, "peak_dbfs": -33.0,
+               "overload": False, "gain_db": 54.71}]
+    assert calib.isolation(levels) == pytest.approx((-42.8 + 4.95) - (-34.4 - 54.71), abs=0.1)   # ≈ 51 dB (AN0 : ≈ 50)
 
 
 def test_sheet_is_kept_per_serial_and_montage(tmp_path: Path) -> None:
@@ -74,7 +100,8 @@ def test_sheet_is_kept_per_serial_and_montage(tmp_path: Path) -> None:
                             [{"what": "gain", "delay_ms": 24.1}, {"what": "ant", "delay_ms": 16.9},
                              {"what": "gain", "delay_ms": None}], -15.0, now=1_797_000_000)
     assert sheet["ppm"] == pytest.approx(-0.508, abs=0.001) and sheet["delays_ms"] == {"gain": 24.1, "ant": 16.9}
-    assert sheet["guard_ms"] == 100 and sheet["tx_gain"]["lna"] == 4 and sheet["floor_db"] == 68.0
+    assert sheet["guard_ms"] == 100 and sheet["tx_gain"]["lna"] == 4 and sheet["floor_db"] is None
+    assert sheet["tx_noise_dbc"] == -68.0 and sheet["missing"] == 0 and sheet["format"] == 2
     path = calib.save(tmp_path, sheet)
     assert path.name == "170502E910-bascule_b.json"
     assert calib.load(tmp_path, "170502E910", "bascule_b") == sheet
@@ -101,7 +128,10 @@ class _Bus:
         pass
 
 
-def test_module_calibration_against_the_fake_core(tmp_path: Path) -> None:
+def test_module_calibration_against_the_fake_core(tmp_path: Path, monkeypatch) -> None:
+    tx = tmp_path / "tx"                                               # fichier témoin : la porteuse existe s'il est là
+    monkeypatch.setenv("FAKE_SDR_TX", str(tx))
+
     async def scenario():
         sd = cfgmod.Sdr(enabled=True, serial="TEST1234", lines_per_s=10, driver="sdrplay")
         svc = SdrService(sd, tmp_path, None, core_prefix=FAKE, emit=lambda code, **kw: None)
@@ -109,6 +139,10 @@ def test_module_calibration_against_the_fake_core(tmp_path: Path) -> None:
         task = asyncio.ensure_future(svc.run())
         try:
             carrier = 29_540_000
+            steps = [["A", 4, 40], ["A", 8, 59], ["B", 4, 40], ["A", 0, 20]]
+            quiet = await svc.calibrate({"test": "noise", "carrier_hz": carrier, "steps": steps})   # sans émission
+            assert all(r["carrier_ok"] is False for r in quiet["levels"])
+            tx.write_text("1")
             lv = await svc.calibrate({"test": "levels", "carrier_hz": carrier,
                                       "steps": [["A", 4, 40], ["A", 8, 59], ["B", 4, 40], ["A", 0, 20]]})
             got = {(r["ant"], r["lna"], r["gr"]): r for r in lv["levels"]}
@@ -116,6 +150,7 @@ def test_module_calibration_against_the_fake_core(tmp_path: Path) -> None:
                 expected = fake.cal_level(key[1], key[2], key[0])
                 assert got[key]["carrier_dbfs"] == pytest.approx(expected + calib.scallop_db(7.5, 4096, 2e6), abs=0.2)
             assert got[("A", 0, 20)]["overload"] is True and got[("A", 4, 40)]["overload"] is False
+            assert lv["missing"] == 0 and all(isinstance(r["gain_db"], float) for r in lv["levels"])
             dl = await svc.calibrate({"test": "delays", "carrier_hz": carrier, "steps": [["A", 4, 40], ["A", 8, 59]]})
             measured = {r["what"]: r["delay_ms"] for r in dl["delays"] if r["delay_ms"] is not None}
             assert set(measured) == {"gain", "ant"}
@@ -126,6 +161,8 @@ def test_module_calibration_against_the_fake_core(tmp_path: Path) -> None:
                                          "levels": lv["levels"], "delays": dl["delays"], "foff_hz": fr["foff_hz"]})
             sheet = saved["sheet"]
             assert sheet["isolation_db"] == pytest.approx(fake.CAL_ISOL, abs=0.1)
+            assert sheet["floor_db"] == pytest.approx(90.0, abs=0.5)        # porteuse - bruit du SDR sans émission
+            assert sheet["tx_noise_dbc"] == pytest.approx(-60.0, abs=0.5)
             assert sheet["tx_gain"]["ant"] == "A" and sheet["serial"] == "TEST1234"
             assert (await svc.calibrate({"test": "get", "montage": "bascule_b"}))["sheet"] == sheet
             with pytest.raises(calib.CalibError):
@@ -167,7 +204,8 @@ def _gw_session(sent, arbiter, calls, cid="phone", role="operator"):
     from trxstation.gateway.api.session import ControlSession
     async def disconnect_client(client_id):
         return None
-    ctrl = SimpleNamespace(snapshot=lambda: SimpleNamespace(state="RX"), heartbeat=lambda c: None,
+    ptt = {"state": "TX"}
+    ctrl = SimpleNamespace(snapshot=lambda: SimpleNamespace(state=ptt["state"]), heartbeat=lambda c: None,
                            disconnect_client=disconnect_client,
                            config=SimpleNamespace(rig=SimpleNamespace(), safety=SimpleNamespace(allow_replay=False)))
     s = ControlSession(cid, ctrl, SimpleNamespace(state=SimpleNamespace(frequency_hz=29_540_000, mode="FM")), None,
@@ -178,6 +216,7 @@ def _gw_session(sent, arbiter, calls, cid="phone", role="operator"):
         return {"test": data["args"].get("test")}
     s.sdr_call, s.sdr_arbiter, s.on_sdr_view = sdr_call, arbiter, (lambda sess, on: None)
     s.cmd = lambda **m: asyncio.run(s.on_message(json.dumps(m)))
+    s.ptt = ptt
     return s
 
 
@@ -233,3 +272,29 @@ def test_calibration_refused_to_visitors_and_during_own_broadcast() -> None:
     arb.take("phone")                                                  # sa propre diffusion depuis le SDR
     s.cmd(cmd="sdr", id=2, action="calibrate", args={"test": "frequency", "carrier_hz": 29_540_000})
     assert sent[-1]["reason"] == "sdr_busy" and arb.owner["purpose"] == "diffusion" and calls == []
+
+
+def test_gateway_requires_the_carrier_and_flags_a_transmission_that_stops() -> None:
+    from trxstation.gateway.sdr_owner import SdrArbiter
+    sessions = []
+    arb = SdrArbiter(lambda: sessions)
+    sent, calls = [], []
+    s = _gw_session(sent, arb, calls)
+    sessions.append(s)
+    s.ptt["state"] = "RX"
+    s.cmd(cmd="sdr", id=1, action="calibrate", args={"test": "levels", "carrier_hz": 29_540_000, "steps": [["A", 4, 40]]})
+    assert sent[-1]["reason"] == "sdr_calib_no_tx" and not arb.held and calls == []   # rien pris, rien mesuré
+    s.cmd(cmd="sdr", id=2, action="calibrate", args={"test": "noise", "carrier_hz": 29_540_000, "steps": [["A", 4, 40]]})
+    assert sent[-1]["ok"] is True and arb.held
+    s.ptt["state"] = "TX"
+    s.cmd(cmd="sdr", id=3, action="calibrate", args={"test": "noise", "carrier_hz": 29_540_000, "steps": [["A", 4, 40]]})
+    assert sent[-1]["reason"] == "sdr_calib_tx"
+
+    async def stops_during(data):                                      # l'émission s'arrête pendant la mesure
+        calls.append(data)
+        s.ptt["state"] = "RX"
+        return {"test": data["args"]["test"]}
+    s.sdr_call = stops_during
+    s.cmd(cmd="sdr", id=4, action="calibrate", args={"test": "frequency", "carrier_hz": 29_540_000})
+    assert sent[-1]["ok"] is True and sent[-1]["data"]["tx_dropped"] is True
+

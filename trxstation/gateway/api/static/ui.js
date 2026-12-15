@@ -3128,7 +3128,7 @@
       }
     }
     function sdrcBusy(on) {
-      for (const id of ["sdrc-frequency", "sdrc-levels", "sdrc-delays", "sdrc-save", "sdrc-end"]) $(id).disabled = on;
+      for (const id of ["sdrc-noise", "sdrc-frequency", "sdrc-levels", "sdrc-delays", "sdrc-save", "sdrc-end"]) $(id).disabled = on;
     }
     function sdrcShowSheet(sheet) {
       const dl = $("sdrc-sheet");
@@ -3138,14 +3138,16 @@
         dl.appendChild(el("dd", "", value));
       }
     }
-    function sdrcShowLevels(levels) {
+    function sdrcShowLevels(levels, quiet) {
       const table = $("sdrc-levels-table");
       table.replaceChildren();
-      const rows = sdrc.levelRows(levels);
+      const rows = quiet ? sdrc.noiseRows(levels) : sdrc.levelRows(levels);
       table.hidden = !rows.length;
       if (!rows.length) return;
       const head = document.createElement("tr");
-      for (const k of ["sdrcalib.col_step", "sdrcalib.col_carrier", "sdrcalib.col_noise", "sdrcalib.col_peak", "sdrcalib.col_state"]) {
+      const cols = quiet ? ["sdrcalib.col_step", "sdrcalib.col_quiet"]
+        : ["sdrcalib.col_step", "sdrcalib.col_carrier", "sdrcalib.col_noise", "sdrcalib.col_peak", "sdrcalib.col_state"];
+      for (const k of cols) {
         head.appendChild(el("th", "", I18N.t(k)));
       }
       table.appendChild(head);
@@ -3170,9 +3172,11 @@
           return;
         }
         const d = res.data || {};
-        $("sdrc-status").textContent = I18N.t("sdrcalib.done");
+        const warn = sdrc.warnings(d);
+        $("sdrc-status").textContent = warn.length ? warn.join(" ") : I18N.t("sdrcalib.done");
         if (test === "frequency") $("sdrc-result").textContent = sdrc.frequencyText(d);
-        if (test === "levels") sdrcShowLevels(d.levels);
+        if (test === "levels") sdrcShowLevels(d.levels, false);
+        if (test === "noise") sdrcShowLevels(d.levels, true);
         if (test === "delays") $("sdrc-result").textContent = sdrc.delayText(d.delays);
         if (test === "save" || test === "get") sdrcShowSheet(d.sheet);
         if (test === "end") $("sdrc-status").textContent = I18N.t("sdrcalib.ended");
@@ -3191,7 +3195,7 @@
         sdrcRun("get").catch(fail);
       });
       $("sdrc-montage").addEventListener("change", () => { sdrcRun("get").catch(fail); });
-      for (const test of ["frequency", "levels", "delays", "save", "end"]) {
+      for (const test of ["noise", "frequency", "levels", "delays", "save", "end"]) {
         $("sdrc-" + test).addEventListener("click", () => { sdrcRun(test).catch(fail); });
       }
     }

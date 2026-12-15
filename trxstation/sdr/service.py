@@ -462,6 +462,7 @@ class SdrService:
         - « levels » {carrier_hz, steps} : niveau de la porteuse, bruit, crête et saturation pour chaque cran ;
         - « delays » {carrier_hz, steps: [cran de départ, autre cran]} : délais gain et entrée à l'échantillon près ;
         - « frequency » {carrier_hz} : écart de la porteuse et ppm ;
+        - « noise » {carrier_hz, steps} : bruit du SDR SANS émission pour chaque cran (plancher de mesure, lot AN2c) ;
         - « save » {montage, carrier_hz, power_w, levels, delays, foff_hz} : fiche gardée (calib.save) ;
         - « get » {montage} : fiche gardée pour CE SDR, ou null.
         Le SDR repasse ensuite à ses réglages (AGC, centre, écoute, gain, entrée), même en cas d'erreur."""
@@ -483,12 +484,12 @@ class SdrService:
                                     args.get("foff_hz", self._calib_last.get("foff_hz"))
                                     if isinstance(args.get("foff_hz", self._calib_last.get("foff_hz")), (int, float))
                                     else None,
-                                    now=self.clock())
+                                    now=self.clock(), quiet=self._calib_last.get("quiet"))
             path = calib.save(folder, sheet)
             log.info("étalonnage du SDR %s (%s) gardé dans %s", self.sd.serial, sheet["montage"], path)
             return {"sheet": sheet}
-        if test not in ("levels", "delays", "frequency"):
-            raise calib.CalibError("test : levels, delays, frequency, save ou get")
+        if test not in ("levels", "delays", "frequency", "noise"):
+            raise calib.CalibError("test : levels, noise, delays, frequency, save ou get")
         if self.calibrating:
             raise calib.CalibError("un étalonnage est déjà en cours")
         carrier = self._carrier(args)
@@ -506,7 +507,7 @@ class SdrService:
                 self._calib_last["foff_hz"] = cap.foff_hz
                 return {"test": test, "foff_hz": cap.foff_hz, "ppm": calib.ppm(cap.foff_hz, carrier),
                         "carrier_dbfs": w["carrier_dbfs"], "noise_dbfs": w["noise_dbfs"], "overload": cap.overload}
-            if test == "levels":
+            if test in ("levels", "noise"):
                 rows, ant = [], None
                 for a, lna, gr in steps:
                     cmds = ([f"ant {a}"] if a != ant else []) + [f"gain {lna} {gr}"]
@@ -514,11 +515,13 @@ class SdrService:
                     await self._write_core(cmds)
                     await asyncio.sleep(0.25)           # AN0 : 61 ms au plus ; marge large
                     cap = await self.measure(300)
-                    rows.append({"ant": a, "lna": lna, "gr": gr, **{k: v for k, v in calib.whole(cap).items()
-                                                                    if k != "blocks"},
-                                 "overload": cap.overload, "refused": cap.refused[:2]})
-                self._calib_last["levels"] = rows
-                return {"test": test, "levels": rows}
+                    row = {"ant": a, "lna": lna, "gr": gr, **{k: v for k, v in calib.whole(cap).items() if k != "blocks"},
+                           "overload": cap.overload, "gain_db": cap.gain_db, "refused": cap.refused[:2]}
+                    row["carrier_ok"] = calib.carrier_ok(row)
+                    rows.append(row)
+                self._calib_last["levels" if test == "levels" else "quiet"] = rows
+                return {"test": test, "levels": rows,
+                        "missing": sum(1 for r in rows if not r["carrier_ok"]) if test == "levels" else 0}
             (a0, l0, g0), (a1, l1, g1) = steps
             await self._write_core([f"ant {a0}", f"gain {l0} {g0}"])
             await asyncio.sleep(0.3)

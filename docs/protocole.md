@@ -350,7 +350,14 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
     sur `end`, à la fermeture de la connexion ou au bail échu) ; SDR utilisé par un autre ou par sa propre diffusion :
     `sdr_busy` (`who`, `what`). Une épreuve dure jusqu'à 25 s (le client attend plus que d'habitude). L'émission de
     référence est faite PAR L'OPÉRATEUR (prise normale, charge fictive) : rien n'agit sur le poste. Refus du module :
-    `sdr_calib` (épreuve ou réglage invalide, SDR pas prêt).
+    `sdr_calib` (épreuve ou réglage invalide, SDR pas prêt). Station 0.376.0+ (lot AN2c) : `noise` {carrier_hz, steps}
+    (bruit du SDR SANS émission, pour le plancher) ; `levels`, `delays`, `frequency` exigent que la station ÉMETTE
+    (lu sur l'état du PTT, jamais commandé : refus `sdr_calib_no_tx`), `noise` qu'elle n'émette pas (`sdr_calib_tx`) ;
+    `tx_dropped: true` dans `data` si l'émission s'est arrêtée pendant la mesure ; chaque cran porte `carrier_ok`
+    (porteuse à 10 dB au moins au-dessus du bruit) et `gain_db` (gain réel du récepteur) ; `levels` donne `missing`
+    (crans sans porteuse, ignorés) ; la fiche (format 2) donne `floor_db` (porteuse - bruit sans émission), `tx_noise_dbc`
+    (bruit de l'émetteur 5 kHz à côté), `missing`, `quiet` ; isolement extrapolé par `gain_db` quand une entrée sature
+    (code ORT-6010 pour ces refus).
   - `set` (`center_hz` 1 000 à 2 000 000 000, `lna` 0 à 8 (0 = gain maximal), `gr` 20 à 59 dB, `rate` 1 à 15
     lignes/s, `agc` booléen (AGC matériel de la FI, station 0.141.0+ : le SDR règle lui-même la réduction de gain) ;
     station 0.142.0+ : `dfreq_hz` (fréquence écoutée, dans la largeur du SDR, sinon `sdr_invalid`), `mode` (`AM`,
@@ -409,7 +416,7 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   `sql DB`, `audio 0|1`, `quit` ; sdr-core 1.1 (0.374.0+, étalonnage, lot AN2) : `ant A|B` (entrée du RSP2 à la volée ;
   événement `ant`, ou `refused` sur un autre SDR), `meas MS` (10 à 10 000 ms : trames JSON `meas` {at = index du premier
   échantillon, blk = échantillons par bloc, fs, db / ndb / pk = porteuse sur la fréquence écoutée, bruit 5 kHz au-dessus,
-  crête, en dBFS} par 20 blocs, puis `meas_end` {foff_hz = écart de fréquence de la porteuse, blocks, overload}),
+  crête, en dBFS} par 20 blocs, puis `meas_end` {foff_hz = écart de fréquence de la porteuse, blocks, overload ; sdr-core 1.2 : gain_db, gr_now}),
   et pour chaque `gain` ou `ant` un événement `mark` {what, at = index du dernier échantillon reçu}. Action `calibrate`
   du module (PASSERELLE seulement : `levels`, `delays`, `frequency`, `save`, `get` ; `trxstation/sdr/calib.py`).
   Son du module vers la passerelle : UDP vers 127.0.0.1:`[sdr] audio_port`, paquets

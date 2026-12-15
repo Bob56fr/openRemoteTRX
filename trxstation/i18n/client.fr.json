@@ -1,4 +1,6 @@
 {
+  "refus.sdr_calib_tx": "Relâchez l'émission : cette mesure se fait sans porteuse.",
+  "refus.sdr_calib_no_tx": "Émettez d'abord la porteuse (prise normale, charge fictive), puis lancez la mesure.",
   "refus.sdr_calib": "Étalonnage du SDR refusé (réglage ou épreuve invalide, ou SDR pas prêt).",
   "refus.spectrum_unavailable": "Spectre HF indisponible pour le moment.",
   "refus.spectrum_busy": "Réglage du spectre déjà en cours : réessaie.",

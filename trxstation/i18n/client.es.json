@@ -1,4 +1,6 @@
 {
+  "refus.sdr_calib_tx": "Suelta la emisión: esta medida se hace sin portadora.",
+  "refus.sdr_calib_no_tx": "Emite primero la portadora (PTT normal, carga ficticia) y luego lanza la medida.",
   "refus.sdr_calib": "Calibración del SDR rechazada (ajuste o prueba no válidos, o SDR no listo).",
   "refus.spectrum_unavailable": "Espectro HF no disponible por el momento.",
   "refus.spectrum_busy": "Ya hay un ajuste del espectro en curso: vuelve a intentarlo.",

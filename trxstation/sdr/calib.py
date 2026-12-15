@@ -25,13 +25,14 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-FORMAT = 1
+FORMAT = 2                            # 2 (lot AN2c) : porteuse vérifiée, plancher sans émission, isolement extrapolé
 MONTAGES = ("bascule_b", "derivation", "coupleur")
 TARGET_DBFS = (-30.0, -15.0)          # porteuse d'émission visée : marge sous la saturation, loin du plancher
 JUMP_DB = 6.0                         # un changement compte s'il déplace le niveau d'au moins 6 dB
 GUARD_MARGIN = 2.0                    # garde = 2 x le plus long délai mesuré
 GUARD_MIN_MS = 100
 CHANGE_KINDS = ("gain", "ant")
+CARRIER_MIN_DB = 10.0                 # porteuse « présente » si elle dépasse le bruit d'au moins 10 dB
 
 
 class CalibError(ValueError):
@@ -47,6 +48,7 @@ class Capture:
     marks: list[tuple[str, int]] = field(default_factory=list)
     foff_hz: float | None = None
     overload: bool = False
+    gain_db: float | None = None          # gain réel du récepteur à la fin du relevé (sdr-core 1.2+)
     refused: list[str] = field(default_factory=list)
 
     @property
@@ -78,6 +80,8 @@ def collect(frames: list[dict]) -> Capture:
             v = f.get("foff_hz")
             cap.foff_hz = float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
             cap.overload = cap.overload or bool(f.get("overload"))
+            g = f.get("gain_db")
+            cap.gain_db = float(g) if isinstance(g, (int, float)) and not isinstance(g, bool) and g else None
         elif t == "event" and f.get("name") == "mark" and f.get("what") in CHANGE_KINDS and isinstance(f.get("at"), int):
             cap.marks.append((f["what"], f["at"]))
         elif t == "event" and f.get("name") == "overload" and f.get("on"):
@@ -167,10 +171,16 @@ def gain_step(lna: int, gr: int) -> str:
     return f"LNA {lna} / gR {gr}"
 
 
+def carrier_ok(row: dict) -> bool:
+    """La porteuse était-elle là pendant la mesure de ce cran (au moins CARRIER_MIN_DB au-dessus du bruit) ?"""
+    c, n = row.get("carrier_dbfs"), row.get("noise_dbfs")
+    return isinstance(c, (int, float)) and isinstance(n, (int, float)) and c - n >= CARRIER_MIN_DB
+
+
 def choose_tx_gain(levels: list[dict]) -> dict | None:
     """Cran conseillé pendant l'émission : sans saturation, porteuse dans TARGET_DBFS (la plus forte), sinon la plus
     forte sous -15 dBFS, sinon None. `levels` : [{ant, lna, gr, carrier_dbfs, peak_dbfs, overload}]."""
-    ok = [r for r in levels if not r.get("overload") and isinstance(r.get("carrier_dbfs"), (int, float))
+    ok = [r for r in levels if not r.get("overload") and carrier_ok(r) and isinstance(r.get("carrier_dbfs"), (int, float))
           and isinstance(r.get("peak_dbfs"), (int, float)) and r["peak_dbfs"] < -1.0]
     inside = [r for r in ok if TARGET_DBFS[0] <= r["carrier_dbfs"] <= TARGET_DBFS[1]]
     pick = inside or [r for r in ok if r["carrier_dbfs"] <= TARGET_DBFS[1]]
@@ -181,34 +191,52 @@ def choose_tx_gain(levels: list[dict]) -> dict | None:
 
 
 def isolation(levels: list[dict]) -> float | None:
-    """Isolement A -> B (dB) au même cran de gain, sur la porteuse, quand les deux entrées la voient au-dessus du bruit
-    (6 dB) sans saturation ; la plus petite valeur trouvée (prudence)."""
-    by = {(r.get("ant"), r.get("lna"), r.get("gr")): r for r in levels}
+    """Isolement A -> B (dB) sur la porteuse, entre deux crans sans saturation où elle est présente : au même cran
+    (écart direct), sinon ramené au gain réel du récepteur de chaque cran (`gain_db`, sdr-core 1.2 ; comme à l'essai AN0
+    quand une entrée sature). La plus petite valeur trouvée (prudence)."""
+    good = [r for r in levels if not r.get("overload") and carrier_ok(r)]
     found = []
-    for (ant, lna, gr), a in by.items():
-        b = by.get(("B", lna, gr))
-        if ant != "A" or b is None:
-            continue
-        ok = all(isinstance(x.get("carrier_dbfs"), (int, float)) and isinstance(x.get("noise_dbfs"), (int, float))
-                 and not x.get("overload") and x["carrier_dbfs"] - x["noise_dbfs"] >= 6 for x in (a, b))
-        if ok:
-            found.append(a["carrier_dbfs"] - b["carrier_dbfs"])
+    for a in (r for r in good if r.get("ant") == "A"):
+        for b in (r for r in good if r.get("ant") == "B"):
+            if (a.get("lna"), a.get("gr")) == (b.get("lna"), b.get("gr")):
+                found.append(a["carrier_dbfs"] - b["carrier_dbfs"])
+            elif isinstance(a.get("gain_db"), (int, float)) and isinstance(b.get("gain_db"), (int, float)):
+                found.append((a["carrier_dbfs"] - a["gain_db"]) - (b["carrier_dbfs"] - b["gain_db"]))
     return round(min(found), 1) if found else None
 
 
-def floor_db(levels: list[dict], choice: dict | None) -> float | None:
-    """Plancher de mesure au cran conseillé : porteuse - bruit (dB, case de la DFT)."""
-    if not choice:
-        return None
-    for r in levels:
-        if (r.get("ant"), r.get("lna"), r.get("gr")) == (choice["ant"], choice["lna"], choice["gr"]):
-            if isinstance(r.get("noise_dbfs"), (int, float)):
-                return round(r["carrier_dbfs"] - r["noise_dbfs"], 1)
+def _row(rows: list[dict] | None, step: dict) -> dict | None:
+    for r in rows or []:
+        if (r.get("ant"), r.get("lna"), r.get("gr")) == (step["ant"], step["lna"], step["gr"]):
+            return r
     return None
 
 
+def floor_db(quiet: list[dict] | None, choice: dict | None) -> float | None:
+    """Plancher de mesure du SDR au cran conseillé : porteuse (pendant l'émission) - bruit du SDR SANS émission (épreuve
+    « noise »), en dB dans une case de la DFT. None sans l'épreuve « noise » (pendant l'émission, la case voisine voit le
+    bruit de l'émetteur, pas la limite du SDR : lot AN2c)."""
+    if not choice:
+        return None
+    q = _row(quiet, choice)
+    if q is None or not isinstance(q.get("noise_dbfs"), (int, float)):
+        return None
+    return round(choice["carrier_dbfs"] - q["noise_dbfs"], 1)
+
+
+def tx_noise_dbc(levels: list[dict], choice: dict | None) -> float | None:
+    """Bruit de l'émetteur 5 kHz à côté de la porteuse (dBc), au cran conseillé, mesuré pendant l'émission."""
+    if not choice:
+        return None
+    r = _row(levels, choice)
+    if r is None or not isinstance(r.get("noise_dbfs"), (int, float)):
+        return None
+    return round(r["noise_dbfs"] - r["carrier_dbfs"], 1)
+
+
 def summarize(serial: str, montage: str, carrier_hz: int, power_w: float | None, levels: list[dict],
-              delay_rows: list[dict], foff_hz: float | None, now: float | None = None) -> dict:
+              delay_rows: list[dict], foff_hz: float | None, now: float | None = None,
+              quiet: list[dict] | None = None) -> dict:
     """Fiche d'étalonnage d'un montage (gardée par numéro de série et montage)."""
     if montage not in MONTAGES:
         raise CalibError(f"montage : un de {', '.join(MONTAGES)}")
@@ -221,7 +249,9 @@ def summarize(serial: str, montage: str, carrier_hz: int, power_w: float | None,
             "carrier_hz": int(carrier_hz), "power_w": power_w, "ppm": ppm(foff_hz, carrier_hz),
             "delays_ms": {k: max(v) for k, v in by_kind.items()},
             "guard_ms": guard_ms([d for v in by_kind.values() for d in v]),
-            "levels": levels, "tx_gain": choice, "isolation_db": isolation(levels), "floor_db": floor_db(levels, choice)}
+            "levels": levels, "quiet": quiet or [], "tx_gain": choice, "isolation_db": isolation(levels),
+            "floor_db": floor_db(quiet, choice), "tx_noise_dbc": tx_noise_dbc(levels, choice),
+            "missing": sum(1 for r in levels if not carrier_ok(r))}
 
 
 _SAFE = re.compile(r"[^A-Za-z0-9_-]")

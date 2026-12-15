@@ -10251,6 +10251,53 @@ ORT-6009:
     preconisation: Detén el programa que ocupa el SDR y dale SU número de serie en su configuración, o vuelve a conectar
       el SDR; «trx-sdr --list» muestra los SDR libres. La estación nunca abre otro SDR en su lugar.
 
+ORT-6010:
+  gravite: avertissement
+  titre: Étalonnage du SDR refusé
+  message: 'Étalonnage du SDR : demande refusée ({detail}).'
+  causes:
+  - 'Mesure lancée sans émission de la porteuse de référence (sdr_calib_no_tx)'
+  - 'Mesure du bruit lancée pendant une émission (sdr_calib_tx)'
+  - 'Épreuve ou réglage invalide, ou SDR pas prêt (sdr_calib)'
+  preconisation: Lancer d'abord la porteuse par une prise normale (charge fictive) puis la mesure ; la mesure « Bruit » se
+    fait sans émission. Voir la rubrique « Étalonnage du SDR » de la page.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  codes_machine:
+  - sdr_calib
+  - sdr_calib_no_tx
+  - sdr_calib_tx
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6010/
+  depuis_version: 0.376.0
+  en:
+    titre: SDR calibration refused
+    message: 'SDR calibration: request refused ({detail}).'
+    causes:
+    - 'Measurement started without transmitting the reference carrier (sdr_calib_no_tx)'
+    - 'Noise measurement started during a transmission (sdr_calib_tx)'
+    - 'Invalid test or setting, or SDR not ready (sdr_calib)'
+    preconisation: Start the carrier first with a normal PTT (dummy load), then the measurement; the "Noise" measurement
+      is done without transmitting. See the "SDR calibration" section of the page.
+  de:
+    titre: SDR-Kalibrierung abgelehnt
+    message: 'SDR-Kalibrierung: Anfrage abgelehnt ({detail}).'
+    causes:
+    - 'Messung ohne Senden des Referenzträgers gestartet (sdr_calib_no_tx)'
+    - 'Rauschmessung während einer Sendung gestartet (sdr_calib_tx)'
+    - 'Ungültige Messung oder Einstellung, oder SDR nicht bereit (sdr_calib)'
+    preconisation: Starten Sie zuerst den Träger mit normaler PTT (Dummy-Last), dann die Messung; die Messung „Rauschen“
+      erfolgt ohne Sendung. Siehe den Bereich „SDR-Kalibrierung“ der Seite.
+  es:
+    titre: Calibración del SDR rechazada
+    message: 'Calibración del SDR: petición rechazada ({detail}).'
+    causes:
+    - 'Medida lanzada sin emitir la portadora de referencia (sdr_calib_no_tx)'
+    - 'Medida de ruido lanzada durante una emisión (sdr_calib_tx)'
+    - 'Prueba o ajuste no válido, o SDR no listo (sdr_calib)'
+    preconisation: Lanza primero la portadora con un PTT normal (carga ficticia) y luego la medida; la medida «Ruido» se
+      hace sin emitir. Ver la sección «Calibración del SDR» de la página.
+
 ORT-6101:
   gravite: info
   titre: Diffusion en direct lancée

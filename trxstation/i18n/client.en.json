@@ -1,4 +1,6 @@
 {
+  "refus.sdr_calib_tx": "Release the transmission: this measurement is done without a carrier.",
+  "refus.sdr_calib_no_tx": "Start the carrier first (normal PTT, dummy load), then run the measurement.",
   "refus.sdr_calib": "SDR calibration refused (invalid setting or test, or SDR not ready).",
   "refus.spectrum_unavailable": "HF spectrum unavailable for now.",
   "refus.spectrum_busy": "A spectrum setting is already in progress: try again.",

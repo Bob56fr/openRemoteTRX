@@ -1207,6 +1207,16 @@ class ControlSession:
             self._result(cmd.id, False, reason="sdr_busy", who=arb.owner["who"], what=arb.owner["purpose"],
                          detail="SDR pris par votre diffusion : l'arrêter d'abord")
             return
+        # l'épreuve suppose la porteuse de l'opérateur (ou son absence) : lue sur l'état du PTT, jamais commandée ici
+        needs_tx = test in ("levels", "delays", "frequency")
+        tx_before = self._station_transmitting()
+        if needs_tx and not tx_before:
+            self._result(cmd.id, False, reason="sdr_calib_no_tx",
+                         detail="émettez d'abord la porteuse (prise normale, charge fictive), puis lancez la mesure")
+            return
+        if test == "noise" and tx_before:
+            self._result(cmd.id, False, reason="sdr_calib_tx", detail="relâchez l'émission : cette mesure se fait sans porteuse")
+            return
         if test not in ("get", "save") and not arb.owned_by(self.client_id):
             try:
                 arb.take(self.client_id, PURPOSE_CALIB, follow=False, lease_s=600.0)
@@ -1225,7 +1235,13 @@ class ControlSession:
             emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"étalonnage du SDR de {self.client_id}")
             self._result(cmd.id, False, reason="sdr_error")
             return
+        if needs_tx and isinstance(data, dict) and not self._station_transmitting():
+            data = {**data, "tx_dropped": True}     # émission finie pendant la mesure : résultats douteux
         self._result(cmd.id, True, action="calibrate", data=data)
+
+    def _station_transmitting(self) -> bool:
+        snap = self.ctrl.snapshot()
+        return getattr(snap, "state", "RX") != "RX" or bool(getattr(snap, "local_tx", False))
 
     def _friends_bands(self, view) -> None:
         """Vue des amis : `tx_ok` sur chaque fréquence partagée, d'après les [[bands]] de CETTE station (le module ne
