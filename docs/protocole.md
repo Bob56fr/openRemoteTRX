@@ -373,6 +373,16 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
     captures : `sdr_capture_space`, rien n'est effacé), `keep` {id, keep} change la durée, `forget` {id} l'efface,
     `part` {part, id} télécharge une capture sauvegardée (id inconnu : `sdr_capture_unknown`) ; `id` = nom du fichier
     sans `.orxa`. `data` de save / keep / forget = l'objet `capture`. Échéances vérifiées toutes les heures.
+    Station 0.388.0+ (lot AN4e, analyse REFAITE) : `upload` {part, parts, size, data : 30 Kio au plus en base64}
+    envoie un fichier `.orxa` de l'appareil (16 Mio au plus ; `part` 0 recommence ; un envoi par client, oublié après
+    10 min ; `data` = {part, parts, received}) ; c'est le SEUL message `sdr` qui peut dépasser 2 Ko (45 000 octets au
+    plus, arguments de 44 000) ; envoyer les morceaux UN à la fois. `reprocess` {source : `last` | `saved` (avec `id`)
+    | `upload` (avec `name`), masks : `file` (défaut) | `station` (`[diffusion] analysis_masks`)} refait l'analyse
+    par le moteur de cette version : le résultat devient la DERNIÈRE capture (l'original n'est pas modifié), `last`
+    porte `redo_from` (nom relu) et `made_t` ; l'état `processing` porte `redo: true`. Refus : fichier illisible ou
+    format inconnu `sdr_capture_bad`, capture en cours ou en traitement `sdr_capture_busy`, rien à relire ou envoi
+    incomplet `sdr_capture_none`. Une analyse refaite pendant une diffusion avec analyse est envoyée au serveur comme
+    une capture neuve (`made_t`).
   - `set` (`center_hz` 1 000 à 2 000 000 000, `lna` 0 à 8 (0 = gain maximal), `gr` 20 à 59 dB, `rate` 1 à 15
     lignes/s, `agc` booléen (AGC matériel de la FI, station 0.141.0+ : le SDR règle lui-même la réduction de gain) ;
     station 0.142.0+ : `dfreq_hz` (fréquence écoutée, dans la largeur du SDR, sinon `sdr_invalid`), `mode` (`AM`,

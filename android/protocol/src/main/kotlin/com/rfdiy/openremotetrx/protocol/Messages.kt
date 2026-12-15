@@ -357,7 +357,38 @@ data class DiffusionStatus(
     val source: String? = null,
     /** Qui utilise le SDR de la station (arbitre, lot AN1) ; null sans SDR. */
     @SerialName("sdr_use") val sdrUse: SdrUseInfo? = null,
+    /** Diffusion avec analyse du signal (station 0.378.0+, docs/protocole.md § 20.2) ; null sans analyse. */
+    val analysis: DiffusionAnalysis? = null,
 )
+
+/**
+ * state.diffusion.analysis : mode, gabarits, dernier état du moteur, verdicts par gabarit (`dans`, `hors`, `voisin`,
+ * `non_mesurable`), refus du serveur, adresse de la page d'analyse (0.379.0+), capture partagée (0.384.0+), captures
+ * gardées par le serveur (0.387.0+).
+ */
+@Serializable
+data class DiffusionAnalysis(
+    val mode: String? = null,
+    val masks: List<String> = emptyList(),
+    val state: String? = null,
+    val cause: String? = null,
+    val verdicts: Map<String, String?> = emptyMap(),
+    val sent: Int = 0,
+    val refused: Boolean = false,
+    val page: String? = null,
+    val capture: DiffusionCaptureSend? = null,
+    val kept: DiffusionKept? = null,
+)
+
+/** Envoi de la dernière capture au serveur : `state` = envoi, envoyee ou refusee ; `pct` pendant l'envoi. */
+@Serializable
+data class DiffusionCaptureSend(val name: String? = null, val state: String? = null, val pct: Int? = null,
+                                val status: Int? = null)
+
+/** Captures sauvegardées gardées par le serveur : `state` = envoi, ok, refusee ou indisponible ; `n` sur `total`. */
+@Serializable
+data class DiffusionKept(val state: String? = null, val n: Int? = null, val total: Int? = null, val name: String? = null,
+                         val pct: Int? = null, val status: Int? = null)
 
 /** state.diffusion.sdr_use : SDR libre, pris par une diffusion (owner) ou utilisé par des opérateurs (users). */
 @Serializable

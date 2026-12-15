@@ -650,5 +650,6 @@
   "journal.kbd_cluster": "Cluster : {call} sur {mhz}",
   "journal.kbd_setting": "Grand clavier pour l'indicatif et le locator",
   "journal.kbd_layout": "Disposition",
-  "journal.kbd_left": "Clavier pour gaucher (Valider et effacer à gauche)"
+  "journal.kbd_left": "Clavier pour gaucher (Valider et effacer à gauche)",
+  "diffusiondialog.analysis_page": "Page de l'analyse du signal"
 }

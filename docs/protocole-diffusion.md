@@ -238,6 +238,11 @@ action `capture`, `docs/protocole.md` § 18) ; relu par `capture.read_orxa` et p
 Station 0.384.0+ : le manifeste porte AUSSI `masks_info` = [{`id`, `type`, `source`, `nom` (par langue)}] (comme
 `gabarits` du § 3.3), pour qu'un lecteur nomme les gabarits sans les connaître ; un lecteur plus ancien l'ignore.
 Un fichier relu est une DONNÉE NON FIABLE : manifeste, format et tailles vérifiés, refus clair sinon.
+Station 0.388.0+ (lot AN4e) : une analyse REFAITE dans la station sur un fichier relu porte AUSSI `reprocessed` =
+{`from` (nom du fichier relu), `station_version` (version qui l'avait fabriqué), `at` (UTC ISO du nouveau traitement),
+`masks` (`file` : gabarits du fichier ; `station` : gabarits réglés sur la station)} ; IQ, facteurs et `status.json`
+sont ceux du fichier relu, `results.json`, `events.json` et `summary.json` ceux du moteur de la station qui refait
+l'analyse ; nom du fichier : celui de la capture (date du signal) suivi de `-r<HHMMSS>` (heure UTC du traitement).
 
 Zip contenant, dans cet ordre :
 

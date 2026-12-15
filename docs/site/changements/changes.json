@@ -2,6 +2,30 @@
  "schema": 1,
  "change": [
   {
+   "date": "2026-12-16",
+   "version": "0.389.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Application Android 0.118.0 : diffusion avec analyse du signal depuis le SDR, état de l'analyse et lien vers la page d'analyse dans « Diffusion en direct ».",
+   "en": "Android app 0.118.0: broadcast with signal analysis from the SDR, analysis status and link to the analysis page in \"Live broadcast\".",
+   "de": "Android-App 0.118.0: Übertragung mit Signalanalyse vom SDR, Zustand der Analyse und Link zur Analyseseite in „Live-Übertragung“.",
+   "es": "Aplicación Android 0.118.0: difusión con análisis de la señal desde el SDR, estado del análisis y enlace a la página de análisis en «Difusión en directo»."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.388.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Diffusion avec analyse du signal : « Refaire l'analyse » d'une capture (dernière, sauvegardée ou fichier .orxa de votre appareil) avec le moteur actuel et les gabarits du fichier ou de la station ; l'original reste intact.",
+   "en": "Broadcast with signal analysis: \"Redo the analysis\" of a capture (last, saved or a .orxa file from your device) with the current engine and the masks of the file or of the station; the original stays intact.",
+   "de": "Übertragung mit Signalanalyse: „Analyse wiederholen“ für eine Aufnahme (letzte, gespeicherte oder .orxa-Datei Ihres Geräts) mit der aktuellen Analyse und den Masken der Datei oder der Station; das Original bleibt unverändert.",
+   "es": "Difusión con análisis de la señal: «Rehacer el análisis» de una captura (última, guardada o archivo .orxa de su dispositivo) con el motor actual y las máscaras del archivo o de la estación; el original queda intacto."
+  },
+  {
    "date": "2026-12-15",
    "version": "0.387.0",
    "type": "nouveaute",

@@ -121,6 +121,16 @@ test("capture de l'analyse (AN4a) : enregistrement, traitement, fichier prêt, c
   assert.match(dfx.analysisText({ state: "ok", kept: { state: "refusee", n: 1, total: 2 } }), /place pleine/);
   assert.match(dfx.analysisText({ state: "ok", kept: { state: "indisponible" } }), /ne garde pas encore/);
   assert.doesNotMatch(dfx.analysisText({ state: "ok", kept: { state: "ok", n: 0, total: 0 } }), /sauvegardées/);
+  // analyse refaite (lot AN4e)
+  const cr = { state: "idle", last: { name: "a.orxa", size: 1048576, duration_s: 12, freq_hz: 7100000, mode: "USB" },
+               saved: [{ id: "capture-20261215-190801-7185kHz-LSB", t: 1797966481, freq_hz: 7185000, mode: "LSB", duration_s: 12, size: 1 }] };
+  assert.deepStrictEqual(dfx.redoChoices(cr).map((x) => x[0]), ["last", "saved:capture-20261215-190801-7185kHz-LSB", "file"]);
+  assert.deepStrictEqual(dfx.redoChoices({ state: "idle" }).map((x) => x[0]), ["file"]);
+  assert.deepStrictEqual(dfx.redoArgs("saved:capture-x", "station"), { source: "saved", id: "capture-x", masks: "station" });
+  assert.deepStrictEqual(dfx.redoArgs("last", "file"), { source: "last", masks: "file" });
+  assert.strictEqual(dfx.redoArgs("file", "file"), null);
+  assert.match(dfx.captureView({ state: "processing", progress: 40, redo: true }).text, /Analyse refaite en cours : 40 %/);
+  assert.match(dfx.captureView({ state: "ready", last: Object.assign({ redo_from: "x.orxa" }, cr.last) }).text, /Analyse refaite à partir de x\.orxa/);
 });
 
 test("captures sauvegardées (AN4c) : durées proposées, lignes de la liste, plafond, mémoire seule", () => {

@@ -2,6 +2,9 @@
 // Copyright (C) 2026 RF-DIY.COM
 package com.rfdiy.openremotetrx.logic
 
+import com.rfdiy.openremotetrx.protocol.DiffusionAnalysis
+import com.rfdiy.openremotetrx.protocol.DiffusionCaptureSend
+import com.rfdiy.openremotetrx.protocol.DiffusionKept
 import com.rfdiy.openremotetrx.protocol.DiffusionStatus
 import com.rfdiy.openremotetrx.protocol.DiffusionStop
 import com.rfdiy.openremotetrx.protocol.SdrOwnerInfo
@@ -126,6 +129,48 @@ class DiffusionTest {
         val (plain, _) = session("\"ptt\",\"diffusion\"")
         plain.onMessage(1, """{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true},"diffusion":{"enabled":true}}""")
         assertFalse(plain.snapshot.diffusion!!.sdrOffered)
+    }
+
+    @Test
+    fun `analyse du signal - memes textes et memes cas que la page`() {
+        PageI18n.assertSameTexts("diffusion.js", "Diffusion.kt", "diffusion.analysis_", "diffusion.capture_send",
+            "diffusion.capture_sent", "diffusion.kept_")
+        val js = Regex("""const ANALYSIS_STATES = \[(.*?)\];""").find(page)!!.groupValues[1]
+        for (st in Regex(""""(\w+)"""").findAll(js).map { it.groupValues[1] }) {
+            assertTrue("diffusion.analysis_state_$st" in PageI18n.shared, st)
+        }
+        assertEquals("", Diffusions.analysisText(null))
+        val a = DiffusionAnalysis(state = "ok", verdicts = mapOf("uit" to "hors", "iaru" to "voisin", "audio" to "dans"),
+                                  page = "https://serveur.example/analyse/essai",
+                                  capture = DiffusionCaptureSend(state = "envoi", pct = 40),
+                                  kept = DiffusionKept(state = "ok", n = 2, total = 3))
+        val txt = Diffusions.analysisText(a)
+        assertTrue(txt.startsWith(" Analyse du signal : "), txt)
+        assertTrue(txt.contains("envoi à la page d'analyse : 40 %"), txt)
+        assertTrue(txt.contains("Captures sauvegardées sur la page d'analyse : 2 / 3"), txt)
+        assertTrue(Diffusions.analysisText(a.copy(state = null)).contains("en attente des premières mesures"))
+        assertTrue(Diffusions.analysisText(a.copy(kept = DiffusionKept(state = "indisponible"))).contains("ne garde pas encore"))
+        val live = DiffusionStatus(enabled = true, active = true, source = "sdr", analysis = a)
+        assertTrue(Diffusions.status(live).endsWith(txt))
+        assertEquals("https://serveur.example/analyse/essai", Diffusions.analysisPage(live))
+        assertNull(Diffusions.analysisPage(live.copy(active = false)))
+        assertNull(Diffusions.analysisPage(live.copy(analysis = a.copy(page = "javascript:alert(1)"))))
+        val args = Diffusions.startArgs(Diffusions.Form(source = "sdr", analysis = true)).first!!
+        assertEquals(JsonPrimitive(true), args["analysis"])
+        assertNull(Diffusions.startArgs(Diffusions.Form(analysis = true)).first!!["analysis"])   // pas depuis le TRX
+    }
+
+    @Test
+    fun `session - analyse offerte seulement avec la diffusion depuis le SDR`() {
+        val (s, _) = session("\"ptt\",\"diffusion\",\"diffusion_sdr\",\"analysis\"")
+        s.onMessage(1, """{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true},"diffusion":{"enabled":true,"active":true,"source":"sdr","analysis":{"mode":"B","masks":["uit"],"state":"ok","cause":null,"verdicts":{"uit":"hors"},"sent":4,"refused":false,"page":"https://serveur.example/analyse/essai","kept":{"state":"ok","n":1,"total":1}}}}""")
+        val d = s.snapshot.diffusion!!
+        assertTrue(d.analysisOffered)
+        assertEquals("https://serveur.example/analyse/essai", Diffusions.analysisPage(d.status))
+        assertEquals(1, d.status!!.analysis!!.kept!!.n)
+        val (plain, _) = session("\"ptt\",\"diffusion\",\"analysis\"")
+        plain.onMessage(1, """{"type":"state","ptt":{"state":"RX"},"rig":{"connected":true},"diffusion":{"enabled":true}}""")
+        assertFalse(plain.snapshot.diffusion!!.analysisOffered)
     }
 
     private fun session(features: String, role: String = "operator"): Pair<RigSession, DifLink> {

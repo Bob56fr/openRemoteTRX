@@ -304,6 +304,7 @@ class RigSession(
     private var monitoringOffered = false               // la station a annoncé « monitoring » (opérateur)
     private var diffusionOffered = false                // la station a annoncé « diffusion » (opérateur)
     private var diffusionSdrOffered = false             // … et « diffusion_sdr » (diffusion depuis le SDR, lot AN1b)
+    private var diffusionAnalysisOffered = false        // … et « analysis » (analyse du signal, lot AN3b)
     private val journal = JournalClient()               // journal de trafic (fonction « journal », opérateurs)
     private var diffusionNotice = ""
     private var diffusionNoticeBad = false
@@ -567,6 +568,7 @@ class RigSession(
         // Diffusion en direct : état dans chaque state ; rien de gardé d'une connexion à l'autre (mot de passe compris)
         diffusionOffered = protocolOk && !msg.listener && msg.offers("diffusion")
         diffusionSdrOffered = diffusionOffered && msg.offers("diffusion_sdr")
+        diffusionAnalysisOffered = diffusionSdrOffered && msg.offers("analysis")
         diffusionNotice = ""; diffusionNoticeBad = false; diffusionUser = null; diffusionPassword = null
         diffusionStartArgs = null; diffusionConfirm = false
         // Journal de trafic : tenu par la station, relu à chaque connexion (opérateurs seulement)
@@ -2111,7 +2113,7 @@ class RigSession(
             diffusion = if (diffusionOffered && !listener) DiffusionState(state?.diffusion, diffusionNotice, diffusionNoticeBad,
                                                                           diffusionUser ?: state?.diffusion?.listenerUser,
                                                                           diffusionPassword, diffusionConfirm,
-                                                                          diffusionSdrOffered) else null,
+                                                                          diffusionSdrOffered, diffusionAnalysisOffered) else null,
             journal = if (listener) null else journal.view(),
             friends = if (friendsOffered && !listener) FriendsState(friendsData, friendsAt, friendsBackPoint != null,
                                                                     friendsStats, friendsInvite, friendsNotice) else null,

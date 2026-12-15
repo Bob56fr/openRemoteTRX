@@ -4732,6 +4732,8 @@
     let difLast = null;                    // dernière diffusion affichée (rendu de la capture sur l'état du SDR)
     let difFileUrl = "";                   // fichier rapatrié (lien « Enregistrer … » cliqué par l'opérateur)
     let difSavedKey = "";                  // liste des captures sauvegardées affichée (redessinée si elle change)
+    let difRedoKey = "";                   // choix de l'analyse refaite affichés (lot AN4e)
+    let difRedoSending = false;
 
     function difCaptureRender(d) {
       /* Capture de l'analyse (lots AN4a, AN4c) : boutons pendant une diffusion avec analyse ; le dernier fichier reste
@@ -4741,7 +4743,7 @@
       const c = (client.sdrState || {}).capture;
       const v = dfx.captureView(c);
       const analysing = !!(d2 && d2.active && d2.analysis);
-      $("dif-capture-row").hidden = !(analysing || v.ready);
+      $("dif-capture-row").hidden = !(analysing || v.ready || v.processing);
       $("dif-capture").hidden = !analysing || v.recording;
       $("dif-capture").disabled = v.processing;
       $("dif-capture-stop").hidden = !v.recording;
@@ -4788,6 +4790,36 @@
           row.append(get, " ", keep, " ", del);
           list.append(row);
         }
+      }
+      // analyse refaite (lot AN4e) : dernière capture, une sauvegardée ou un fichier de cet appareil
+      $("dif-redo-row").hidden = !c || v.recording || v.processing;
+      const rkey = JSON.stringify(dfx.redoChoices(c)) + I18N.lang;
+      if (c && rkey !== difRedoKey) {
+        difRedoKey = rkey;
+        for (const [id, choices] of [["dif-redo-src", dfx.redoChoices(c)], ["dif-redo-masks", dfx.redoMasks()]]) {
+          const sel = $(id), was = sel.value;
+          sel.textContent = "";
+          for (const [k, label] of choices) { const o = el("option", "", label); o.value = k; sel.append(o); }
+          if (choices.some(([k]) => k === was)) sel.value = was;
+        }
+      }
+      $("dif-redo-go").disabled = difRedoSending;
+    }
+
+    async function difRedoFile(file) {
+      /* Fichier .orxa de cet appareil : lu ici, envoyé à la station par morceaux, puis analyse refaite. */
+      if (!file) return;
+      difRedoSending = true;
+      $("dif-redo-go").disabled = true;
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const res = await client.sdrCaptureUpload(bytes, file.name, $("dif-redo-masks").value,
+          (pct) => { $("dif-redo-status").textContent = I18N.t("diffusion.redo_sending", { pct: pct }); });
+        $("dif-redo-status").textContent = "";
+        difReport(res, I18N.t("diffusion.redo_started"));
+      } finally {
+        difRedoSending = false;
+        difCaptureRender(null);
       }
     }
 
@@ -4862,6 +4894,16 @@
         setTimeout(() => { $("dif-capture-file").hidden = true; difCaptureRender(null); }, 1500);   // lien gardé 1 min
         const url = difFileUrl;
         setTimeout(() => { if (difFileUrl === url) { URL.revokeObjectURL(url); difFileUrl = ""; } }, 60000);
+      });
+      $("dif-redo-go").addEventListener("click", () => {
+        const args = dfx.redoArgs($("dif-redo-src").value, $("dif-redo-masks").value);
+        if (!args) { $("dif-redo-file").click(); return; }      // fichier choisi par l operateur
+        client.sdrCapture("reprocess", args).then((res) => difReport(res, I18N.t("diffusion.redo_started"))).catch(fail);
+      });
+      $("dif-redo-file").addEventListener("change", () => {
+        const f = $("dif-redo-file").files[0];
+        $("dif-redo-file").value = "";
+        difRedoFile(f).catch(fail);
       });
       $("dif-keep-go").addEventListener("click", () => {
         client.sdrCapture("save", { keep: $("dif-keep").value })

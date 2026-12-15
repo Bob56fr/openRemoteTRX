@@ -39,8 +39,13 @@ MAX_BUG_MESSAGE_BYTES = 60_000                               # sous la taille ma
 # Et pour les 10 dernières minutes de mesures réseau remises par un client après une coupure (sonde réseau).
 NET_BACKLOG_PREFIX = '{"cmd":"net_backlog"'
 MAX_NET_BACKLOG_BYTES = 60_000
+# Et pour un morceau d'un fichier .orxa envoyé pour une analyse refaite (lot AN4e) : seule l'action « capture »,
+# op « upload », a droit à des arguments plus longs (vérifié après l'analyse JSON).
+SDR_PREFIX = '{"cmd":"sdr"'
+MAX_SDR_UPLOAD_ARGS_BYTES = 44_000                           # 30 Kio en base64 (40 960) et les champs
+MAX_SDR_MESSAGE_BYTES = 45_000
 LARGE_MESSAGES = {LAYOUT_SAVE_PREFIX: MAX_LAYOUT_MESSAGE_BYTES, BUG_REPORT_PREFIX: MAX_BUG_MESSAGE_BYTES,
-                  NET_BACKLOG_PREFIX: MAX_NET_BACKLOG_BYTES}
+                  NET_BACKLOG_PREFIX: MAX_NET_BACKLOG_BYTES, SDR_PREFIX: MAX_SDR_MESSAGE_BYTES}
 MODE_RE = re.compile(r"^[A-Za-z0-9\-]{1,16}$")
 RIG_SETTING_ID_RE = re.compile(r"[a-z][a-z0-9_]{0,31}")   # même forme que trxstation/rigsettings.ID_RE
 COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_state",
@@ -496,8 +501,10 @@ def parse_command(raw: str | bytes) -> Command:
         if unknown or data.get("action") not in SDR_ACTIONS:
             raise ProtocolError("invalid_params", f"action : une de {', '.join(SDR_ACTIONS)}")
         args = data.get("args", {})
-        if not isinstance(args, dict) or len(json.dumps(args, ensure_ascii=False)) > MAX_SDR_ARGS_BYTES:
-            raise ProtocolError("invalid_params", f"args : objet JSON de {MAX_SDR_ARGS_BYTES} octets au plus")
+        upload = data["action"] == "capture" and isinstance(args, dict) and args.get("op") == "upload"
+        limit = MAX_SDR_UPLOAD_ARGS_BYTES if upload else MAX_SDR_ARGS_BYTES
+        if not isinstance(args, dict) or len(json.dumps(args, ensure_ascii=False)) > limit:
+            raise ProtocolError("invalid_params", f"args : objet JSON de {limit} octets au plus")
         if data["action"] in ("watch", "listen") and not isinstance(args.get("on"), bool):
             raise ProtocolError("invalid_params", f"{data['action']} : args.on vaut true ou false")
         params["action"], params["args"] = data["action"], args

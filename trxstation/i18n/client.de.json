@@ -100,6 +100,7 @@
   "refus.sdr_capture_none": "Keine Aufnahme zum Herunterladen bereit.",
   "refus.sdr_capture_space": "Kein Platz, um diese Aufnahme zu speichern: Löschen Sie eine gespeicherte Aufnahme oder fordern Sie eine höhere Grenze an ([sdr] capture_keep_mb).",
   "refus.sdr_capture_unknown": "Diese gespeicherte Aufnahme existiert nicht mehr.",
+  "refus.sdr_capture_bad": "Aufnahmedatei abgelehnt: keine openRemoteTRX-Aufnahme, die diese Version der Station lesen kann.",
   "refus.voice_profiles_storage_error": "Equalizer-Profil nicht auf der Station gespeichert (Festplatte?).",
   "refus.voice_profile_refused": "Equalizer-Profil von der Station abgelehnt.",
   "refus.swr_busy": "SWR-Messung läuft: STOP zum Beenden.",

@@ -650,5 +650,6 @@
   "journal.kbd_cluster": "Cluster: {call} en {mhz}",
   "journal.kbd_setting": "Teclado grande para el indicativo y el locator",
   "journal.kbd_layout": "Disposición",
-  "journal.kbd_left": "Teclado para zurdos (Validar y borrar a la izquierda)"
+  "journal.kbd_left": "Teclado para zurdos (Validar y borrar a la izquierda)",
+  "diffusiondialog.analysis_page": "Página del análisis de la señal"
 }
