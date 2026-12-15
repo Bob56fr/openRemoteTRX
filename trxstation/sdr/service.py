@@ -171,9 +171,14 @@ def antenna(sd: cfgmod.Sdr, s: Settings) -> str:
     return s.ant if s.ant in ANTENNAS and sd.driver == "sdrplay" else sd.antenna
 
 
-def applied_fs(sd: cfgmod.Sdr, s: Settings, level: int) -> int:
-    """Largeur réellement appliquée au niveau de bridage donné."""
-    return sample_rate(base_fs(sd, s), level, low_rate(sd))
+NARROW_FS = 250_000            # fenêtre resserrée pendant l'analyse (SDRplay) : flux à 250 kHz…
+NARROW_DECIM = 8               # … décimé par le RSP depuis 2 MHz…
+NARROW_BW_KHZ = 300            # … derrière le filtre FI de 300 kHz (fortes stations coupées avant le convertisseur)
+
+
+def applied_fs(sd: cfgmod.Sdr, s: Settings, level: int, narrow: bool = False) -> int:
+    """Largeur réellement appliquée au niveau de bridage donné ; `narrow` : fenêtre resserrée de l'analyse."""
+    return NARROW_FS if narrow else sample_rate(base_fs(sd, s), level, low_rate(sd))
 
 
 def listened(sd: cfgmod.Sdr, s: Settings, fs: int | None = None) -> int:
@@ -194,13 +199,17 @@ def low_rate(sd: cfgmod.Sdr) -> int:
     return min(cfgmod.sdr_rates(sd.driver))
 
 
-def core_args(sd: cfgmod.Sdr, s: Settings, level: int = 0) -> list[str]:
-    """Arguments de sdr-core ; level = niveau de bridage appliqué (cadence du waterfall, échantillonnage)."""
-    fs = applied_fs(sd, s, level)
+def core_args(sd: cfgmod.Sdr, s: Settings, level: int = 0, narrow: bool = False) -> list[str]:
+    """Arguments de sdr-core ; level = niveau de bridage appliqué (cadence du waterfall, échantillonnage) ; narrow =
+    fenêtre resserrée de l'analyse (sdr-core 1.4, SDRplay seulement : filtre FI de 300 kHz, décimation par 8)."""
+    narrow = narrow and sd.driver == "sdrplay"
+    fs = applied_fs(sd, s, level, narrow)
+    bw = NARROW_BW_KHZ if narrow else cfgmod.SDR_RATES.get(fs, 0)
+    decim = ["--decim", str(NARROW_DECIM)] if narrow else []     # passé seulement s'il sert (sdr-core 1.3 le refuse)
     # zoom passé seulement s'il sert : un sdr-core plus ancien refuserait l'argument (réglage refusé, code 2)
     zoom = ["--zoom", str(s.zoom), "--zoom-off", str(zoom_window(fs, s.zoom, s.zoom_off))] if s.zoom > 1 else []
     return [*zoom, "--driver", sd.driver, "--dfreq", str(listened(sd, s, fs)), "--mode", s.mode, "--dbw", str(s.dbw),
-            "--sql", str(s.sql), "--serial", sd.serial, "--fs", str(fs), "--bw", str(cfgmod.SDR_RATES.get(fs, 0)),
+            "--sql", str(s.sql), "--serial", sd.serial, "--fs", str(fs), "--bw", str(bw), *decim,
             "--freq", str(s.center_hz), "--lna", str(s.lna), "--gr", str(s.gr), "--ant", antenna(sd, s),
             "--fft", str(sd.fft_size), "--bins", str(sd.bins), "--rate", str(waterfall_rate(s.rate, level)),
             "--agc", str(int(s.agc))]
@@ -261,6 +270,8 @@ class SdrService:
         self.gw_level, self.gw_reason = 0, ""
         self.ladder = Ladder(top=TOP - 1, clock=self.clock)       # le module ne se suspend jamais lui-même
         self._applied = 0                      # niveau dont sdr-core a été lancé ou réglé
+        self._narrow = False                   # fenêtre resserrée de l'analyse en service (sdr-core relancé)
+        self._narrow_refused = False           # sdr-core trop ancien (refuse --decim) : plus redemandé
         self._reload = False                   # sdr-core arrêté exprès (échantillonnage changé) : pas une panne
         self._wake = asyncio.Event()
         self._last_loss = (0, 0)
@@ -308,13 +319,13 @@ class SdrService:
     # ------------------------------------------------------------- état publié
     def snapshot(self) -> dict:
         s = self.settings
-        fs = applied_fs(self.sd, s, self._applied)
+        fs = applied_fs(self.sd, s, self._applied, self._narrow)
         return {**self.state, "ant": antenna(self.sd, s), "fs_max": self.sd.sample_rate_hz,
                 "fs_choices": fs_choices(self.sd), "fs_set": base_fs(self.sd, s),
                 "ant_choices": list(ANTENNAS) if self.sd.driver == "sdrplay" else [], "center": s.center_hz, "lna": s.lna, "gr": s.gr, "rate": s.rate, "agc": s.agc,
                 "zoom": s.zoom, "zoom_off": zoom_window(fs, s.zoom, s.zoom_off),
                 "dfreq": listened(self.sd, s, fs), "mode": s.mode, "dbw": s.dbw, "sql": s.sql, "audio": self.demodulating,
-                "restarts": self.restarts, "t": int(self.clock()), "fs": fs,
+                "restarts": self.restarts, "t": int(self.clock()), "fs": fs, "narrow": self._narrow,
                 "waking": self._waking and self.state.get("state") == "starting",
                 "rate_eff": waterfall_rate(s.rate, self._applied), "load": self._applied,
                 "load_gw": self.gw_level, "load_self": self.ladder.level, "load_reason": self.load_reason(),
@@ -394,7 +405,7 @@ class SdrService:
                                   + " (la plus grande se règle sur la station, menu 2.4)")
             if args.get("ant") and self.sd.driver != "sdrplay":
                 raise CallRefused("sdr_invalid", "ce SDR n'a pas de choix d'antenne")
-            fs = applied_fs(self.sd, new, self._applied)
+            fs = applied_fs(self.sd, new, self._applied, self._narrow)
             if "dfreq_hz" in args and listened(self.sd, new, fs) != new.dfreq_hz:
                 raise CallRefused("sdr_invalid", "fréquence écoutée hors de la largeur du SDR : déplacer le centre")
             # fenêtre zoomée : recentrée sur l'écoute si le zoom change (sans décalage demandé) ou si l'écoute en sort
@@ -551,7 +562,7 @@ class SdrService:
         finally:
             self.calibrating = False
             s = self.settings
-            fs = applied_fs(self.sd, s, self._applied)
+            fs = applied_fs(self.sd, s, self._applied, self._narrow)
             await self._write_core([f"agc {int(s.agc)}", f"freq {s.center_hz}",
                                     f"demod {listened(self.sd, s, fs)} {s.mode} {s.dbw}", f"gain {s.lna} {s.gr}"]
                                    + ([f"ant {antenna(self.sd, s)}"] if self.sd.driver == "sdrplay" else []))
@@ -605,7 +616,8 @@ class SdrService:
         self._applied = new
         log.info("bridage du module : niveau %d (%s)%s", new, LEVEL_TEXT[new],
                  f", {self.load_reason()}" if new else "")
-        fs_changed = applied_fs(self.sd, self.settings, old) != applied_fs(self.sd, self.settings, new)
+        fs_changed = (applied_fs(self.sd, self.settings, old, self._narrow)
+                      != applied_fs(self.sd, self.settings, new, self._narrow))
         if new >= TOP or old >= TOP or fs_changed:
             await self._restart_core()
         else:
@@ -665,7 +677,7 @@ class SdrService:
             lines.append(f"rate {waterfall_rate(new.rate, self._applied)}")
         if new.agc != old.agc:
             lines.append(f"agc {int(new.agc)}")
-        fs = applied_fs(self.sd, new, self._applied)
+        fs = applied_fs(self.sd, new, self._applied, self._narrow)
         if (listened(self.sd, new, fs), new.mode, new.dbw) != (listened(self.sd, old, fs), old.mode, old.dbw):
             lines.append(f"demod {listened(self.sd, new, fs)} {new.mode} {new.dbw}")
         if new.sql != old.sql:
@@ -691,7 +703,7 @@ class SdrService:
         await self.publish_state()
         self._applied = self.level
         self.proc = await asyncio.create_subprocess_exec(
-            *(self.core_prefix or [self.core]), *core_args(self.sd, self.settings, self._applied), stdin=asyncio.subprocess.PIPE,
+            *(self.core_prefix or [self.core]), *core_args(self.sd, self.settings, self._applied, self._narrow), stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         err_task = asyncio.ensure_future(self._drain_stderr(self.proc))     # un tube jamais lu bloque l'enfant
         reader, error = FrameReader(), None
@@ -726,6 +738,7 @@ class SdrService:
                             self._meas["done"].set_result(True)
                     if kind == "started":
                         self._set_state("running")
+                        self.state["decim"] = frame.get("decim", 1)     # sdr-core 1.4 : décimation du RSP en service
                         self._waking = False
                         if self.demodulating:
                             await self._write_core(["audio 1"])     # cœur relancé pendant une écoute
@@ -815,16 +828,28 @@ class SdrService:
                 if (not isinstance(ids, list) or len(ids) > 20 or any(not isinstance(m, str) or m not in known for m in ids)
                         or isinstance(snr, bool) or not isinstance(snr, int) or not 10 <= snr <= 40):
                     raise CallRefused("sdr_invalid", "analyse : gabarits connus et seuil de 10 à 40 dB")
+                narrow = args.get("narrow", False)
+                if not isinstance(narrow, bool):
+                    raise CallRefused("sdr_invalid", "analyse : narrow = true ou false")
+                narrow = narrow and self.sd.driver == "sdrplay" and not self._narrow_refused
                 fresh = self.analysis != {"masks": ids, "snr_min_db": snr}
                 self.analysis = {"masks": ids, "snr_min_db": snr}
                 self.note_use(True)
-                if fresh or self._analyser is None:
+                if narrow != self._narrow:             # fenêtre resserrée : sdr-core relancé ; « iq 1 » au redémarrage
+                    self._narrow = narrow
+                    self._analyser = None
+                    await self._restart_core()
+                elif fresh or self._analyser is None:
                     self._new_analyser()
                     await self._write_core(["iq 1"])
             elif self.analysis is not None:
                 self.analysis, self._analyser, self._analysis_paused = None, None, False
                 self._analysis_state = None
-                await self._write_core(["iq 0"])
+                if self._narrow:                       # fin de l'analyse : retour à la pleine largeur
+                    self._narrow = False
+                    await self._restart_core()
+                else:
+                    await self._write_core(["iq 0"])
         return {"analysis": self.analysis is not None, "paused": self._analysis_paused, "state": self._analysis_state}
 
     def _new_analyser(self) -> None:
@@ -834,7 +859,7 @@ class SdrService:
         s = self.settings
         mode = s.mode if s.mode in masksmod.MODES else "USB"
         known = masksmod.load_all()
-        fs = applied_fs(self.sd, s, self._applied)
+        fs = applied_fs(self.sd, s, self._applied, self._narrow)
         self._analyser = analyse.LiveAnalyser(analyse.Settings(
             mode=mode, freq_hz=float(listened(self.sd, s, fs)), masks=[known[m] for m in self.analysis["masks"]],
             snr_min_db=float(self.analysis["snr_min_db"])))
@@ -860,7 +885,7 @@ class SdrService:
         if not self._audio_token:
             return
         s = self.settings
-        result = {**result, "f": listened(self.sd, s, applied_fs(self.sd, s, self._applied)), "m": s.mode}
+        result = {**result, "f": listened(self.sd, s, applied_fs(self.sd, s, self._applied, self._narrow)), "m": s.mode}
         data = json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         if len(data) > ANALYSIS_MAX_BYTES:
             log.debug("résultat d'analyse trop gros (%d octets) : abandonné", len(data))
@@ -1009,6 +1034,10 @@ class SdrService:
                     break
                 if self._reload:                          # arrêt voulu (bridage) : relance immédiate, pas une panne
                     self._reload = False
+                    continue
+                if rc == 2 and self._narrow:              # sdr-core 1.3 ou plus ancien : --decim refusé
+                    log.info("sdr-core refuse la fenêtre resserrée (version antérieure à 1.4) : pleine largeur")
+                    self._narrow, self._narrow_refused = False, True
                     continue
                 await asyncio.sleep(await self._after_exit(rc, error, time.monotonic() - started))
         finally:

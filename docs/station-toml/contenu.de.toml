@@ -1090,6 +1090,12 @@ niveau = "expert"
 bornes = "Ein unbekannter Name wird beim Laden der Konfiguration abgelehnt."
 depuis = "0.378.0"
 
+[reglages."diffusion.analysis_narrow"]
+role = "Verengtes SDR-Fenster während der Signalanalyse (nur SDRplay): ZF-Filter 300 kHz und Dezimierung um 8 (Fenster von 250 kHz um die gehörte Frequenz). Starke Stationen außerhalb des Fensters werden vor dem Wandler abgeschnitten: weniger Übersteuerungen, niedrigerer Rauschboden. Während der Analyse zeigt das Wasserfalldiagramm des SDR-Bereichs nur dieses Fenster. Keine Wirkung bei einem RTL-SDR-Stick."
+niveau = "expert"
+bornes = "true oder false; erfordert sdr-core 1.4 (ein älteres sdr-core lehnt es ab: die Analyse läuft in voller Breite weiter)."
+depuis = "0.382.0"
+
 [reglages."remote_console.enabled"]
 role = "true: Die Station stellt die openRemoteTRX Console per HTTPS im Netzwerk bereit (Dienst <code>trx-console-web@compte</code> unter Debian, Prozess des Supervisors unter Windows)."
 niveau = "courant"

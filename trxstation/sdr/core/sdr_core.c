@@ -17,6 +17,8 @@
 //   « meas MS » (relevé par bloc de FFT : porteuse sur la fréquence écoutée, bruit 5 kHz à côté, crête du convertisseur,
 //   puis écart de fréquence de la porteuse) ; chaque changement de gain ou d'entrée est repéré à l'échantillon près.
 //   Analyse du signal (lot AN3, § 10.1) : « iq 1 » envoie l'IQ décimé à 48 kHz autour de la fréquence écoutée
+//   Fenêtre resserrée (1.4) : --decim D (2 à 32, SDRplay) = flux à --fs, convertisseur à fs × D ; avec --bw 300,
+//   les stations hors de la fenêtre sont coupées avant le convertisseur (diffusion avec analyse du signal).
 //   (trames de type 4, AVANT le filtre de canal : ±24 kHz), jamais l'IQ large bande.
 // Mode d'essai sans matériel : --iq-file FICHIER (IQ int16 entrelacés, rejoué en boucle au rythme réel).
 // Compilation sans l'API SDRplay (essais) : -DSDR_NO_SDRPLAY.
@@ -42,7 +44,7 @@
 #include <rtl-sdr.h>
 #endif
 
-#define CORE_VERSION "1.3"
+#define CORE_VERSION "1.4"
 #define FRAME_MAGIC "ORS1"
 #define FRAME_LINE 1
 #define FRAME_JSON 2
@@ -58,6 +60,9 @@
 
 // ---------------------------------------------------------------- réglages
 static double g_fs = 2e6, g_freq = 7.1e6;
+// décimation du RSP (1.4) : le flux reçu est à g_fs, le convertisseur tourne à g_fs × g_decim ; avec un filtre FI
+// étroit (--bw 300), les fortes stations hors de la fenêtre sont coupées AVANT le convertisseur (analyse du signal)
+static int g_decim = 1;
 static int g_bw = 1536, g_lna = 2, g_gr = 50, g_fft = 4096, g_bins = 1024;
 static double g_rate = 8.0;
 static int g_zoom = 1;                  // zoom du waterfall : 1, 2, 4, 8 ou 16 (étape 200)
@@ -363,8 +368,13 @@ static void api_start(void) {
     }
     sdrplay_api_UnlockDeviceApi();
     sdrplay_api_GetDeviceParams(g_dev->dev, &g_params);
-    g_params->devParams->fsFreq.fsHz = g_fs;
+    g_params->devParams->fsFreq.fsHz = g_fs * g_decim;
     sdrplay_api_RxChannelParamsT *ch = g_params->rxChannelA;
+    if (g_decim > 1) {                                  // décimation matérielle : flux à g_fs
+        ch->ctrlParams.decimation.enable = 1;
+        ch->ctrlParams.decimation.decimationFactor = (unsigned char)g_decim;
+        ch->ctrlParams.decimation.wideBandSignal = 0;
+    }
     ch->tunerParams.rfFreq.rfHz = g_freq;
     ch->tunerParams.bwType = (sdrplay_api_Bw_MHzT)g_bw;
     ch->tunerParams.ifType = sdrplay_api_IF_Zero;
@@ -380,7 +390,8 @@ static void api_start(void) {
         sdrplay_api_ReleaseDevice(g_dev); sdrplay_api_Close();
         fatal(5, "init", sdrplay_api_GetErrorString(e));
     }
-    json_frame("{\"t\":\"started\",\"serial\":\"%s\",\"hw\":%u,\"api\":%.2f,\"core\":\"%s\"}", g_serial, g_dev->hwVer, ver, CORE_VERSION);
+    json_frame("{\"t\":\"started\",\"serial\":\"%s\",\"hw\":%u,\"api\":%.2f,\"core\":\"%s\",\"decim\":%d,\"bw\":%d}",
+               g_serial, g_dev->hwVer, ver, CORE_VERSION, g_decim, g_bw);
 }
 
 static void api_stop(void) {
@@ -722,6 +733,7 @@ static int parse_args(int argc, char **argv, int *list) {
         else if (!strcmp(a, "--fs")) g_fs = atof(v);
         else if (!strcmp(a, "--freq")) g_freq = atof(v);
         else if (!strcmp(a, "--bw")) g_bw = atoi(v);
+        else if (!strcmp(a, "--decim")) g_decim = atoi(v);
         else if (!strcmp(a, "--lna")) g_lna = atoi(v);
         else if (!strcmp(a, "--gr")) g_gr = atoi(v);
         else if (!strcmp(a, "--ant")) g_ant = v[0];
@@ -749,7 +761,9 @@ static int parse_args(int argc, char **argv, int *list) {
         || !is_pow2(g_fft) || g_fft < 512 || g_fft > 16384 || !is_pow2(g_bins) || g_bins < 128 || g_bins > g_fft
         || g_rate < 1 || g_rate > 25 || (g_ant != 'A' && g_ant != 'B') || (g_agc != 0 && g_agc != 1)
         || g_mode < 0 || g_dbw < 100 || g_dbw > 15000 || g_sql < 0 || g_sql > 40 || fabs(g_dfreq - g_freq) > g_fs / 2
-        || (g_zoom != 1 && g_zoom != 2 && g_zoom != 4 && g_zoom != 8 && g_zoom != 16) || fabs(g_zoom_off) > g_fs / 2) {
+        || (g_zoom != 1 && g_zoom != 2 && g_zoom != 4 && g_zoom != 8 && g_zoom != 16) || fabs(g_zoom_off) > g_fs / 2
+        || (g_decim != 1 && g_decim != 2 && g_decim != 4 && g_decim != 8 && g_decim != 16 && g_decim != 32)
+        || (g_decim > 1 && (g_driver != 0 || g_fs * g_decim < 2e6 || g_fs * g_decim > 10e6))) {
         fprintf(stderr, "réglage hors limites\n");
         return 0;
     }

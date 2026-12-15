@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 519 (station 0.382.0) : après installation (sdr-core 1.4 recompilé par l'installation), diffusion SDR avec analyse sur 40 m le soir : rubrique SDR (ou `trx-monitor`) « narrow » vrai, largeur 250 kHz, waterfall de la rubrique réduit à la fenêtre ; analyse sans trou durable ; MESURE AVANT / APRÈS (`[diffusion] analysis_narrow = false` puis true, même fréquence, quelques minutes chacun) : plancher (`floor_dbfs_hz`), saturations (compteur `overloads`), paliers des gabarits « non mesurable » ou non ; fin de la diffusion : retour à 2 MHz. Page en grand écran : plus de rubrique « Accord ». Page d'analyse : zoom ±3 kHz plus fin (11,7 Hz).
+
 Étape 518 (station 0.381.0, page) : PC en paysage large : −, + et pas à droite de la fréquence (maintien = répétition, pas mémorisé), plus de ligne « Pas » dans « Accord » ; fenêtre rétrécie : tout revient dans « Accord » avec ◀ ▶ ; rubrique « Diffusion en direct » : lignes Accès / Source / SDR lisibles, radios à leur taille, sur PC et sur téléphone.
 
 Étape 517 (station 0.380.0, page) : PC en paysage large, connecté : bandes et modes sous « Waterfall HF permanent » / « Spectre audio permanent » dans la colonne de gauche, bouton « Ouvrir la console » (compte administrateur) qui ouvre la console ; rubrique « Accord » à droite avec le pas et la saisie de fréquence seulement ; fenêtre rétrécie (ou téléphone en portrait) : tout revient dans « Accord » et la rubrique de la console réapparaît ; en visiteur : bandes et modes grisés, pas de bouton de console.

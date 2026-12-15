@@ -1090,6 +1090,12 @@ niveau = "expert"
 bornes = "Un nombre desconocido se rechaza al cargar la configuración."
 depuis = "0.378.0"
 
+[reglages."diffusion.analysis_narrow"]
+role = "Ventana estrechada del SDR durante el análisis de la señal (solo SDRplay): filtro de FI de 300 kHz y diezmado por 8 (ventana de 250 kHz alrededor de la frecuencia escuchada). Las estaciones fuertes fuera de la ventana se cortan antes del convertidor: menos saturaciones, suelo más bajo. Durante el análisis, la cascada de la sección SDR solo muestra esta ventana. Sin efecto en una llave RTL-SDR."
+niveau = "expert"
+bornes = "true o false; necesita sdr-core 1.4 (un sdr-core más antiguo la rechaza: el análisis sigue con el ancho completo)."
+depuis = "0.382.0"
+
 [reglages."remote_console.enabled"]
 role = "true: la estación sirve openRemoteTRX Console en HTTPS en la red (servicio <code>trx-console-web@compte</code> en Debian, proceso del supervisor en Windows)."
 niveau = "courant"

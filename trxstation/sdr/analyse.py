@@ -56,8 +56,8 @@ FOLLOW_CORR = 0.8              # … corrélation des niveaux en dB d'au moins 0
 FOLLOW_STD_DB = 2.0            # … et niveau du canal qui varie (écart type ≥ 2 dB) : raie de l'émetteur, pas un voisin
 HOLD_PERIODS = 40              # crête maintenue : 10 s glissantes (un craquement ne reste pas affiché pour toujours)
 FINE_HALF_HZ = 5000.0          # spectre fin : centre de l'émission ± 5 kHz (zoom de la page)
-FINE_POOL = 2                  # … par cases de 2 (23,4 Hz)
-FINE_WF_POOL = 4               # waterfall fin : cases de 4 (46,9 Hz)
+FINE_POOL = 1                  # … à pleine résolution (11,7 Hz, étape 519)
+FINE_WF_POOL = 2               # waterfall fin : cases de 2 (23,4 Hz)
 
 STATES = ("ok", "pas_de_signal", "non_significatif", "interrompu")
 
@@ -317,7 +317,7 @@ class LiveAnalyser:
         return self.fine_idx
 
     def _fine(self, p_avg: np.ndarray, p_peak: np.ndarray, ref: float, fc: float) -> dict:
-        """Spectre fin pour le zoom de la page : cases de 23,4 Hz (maximum de FINE_POOL cases) autour du canal."""
+        """Spectre fin pour le zoom de la page : cases de 11,7 Hz (FINE_POOL cases regroupées) autour du canal."""
         idx = self._fine_bins(fc)
         f = self.freqs[idx].reshape(-1, FINE_POOL).mean(axis=1)
 
@@ -328,7 +328,7 @@ class LiveAnalyser:
                 "peak_dbc": pool(p_peak)}
 
     def _wf_fine(self, rows: np.ndarray, fc: float) -> dict:
-        """Waterfall fin (centre ± 5 kHz, cases de 46,9 Hz), deux lignes par période comme `wf`."""
+        """Waterfall fin (centre ± 5 kHz, cases de 23,4 Hz), deux lignes par période comme `wf`."""
         idx = self._fine_bins(fc)
         f = self.freqs[idx].reshape(-1, FINE_WF_POOL).mean(axis=1)
         lines = []

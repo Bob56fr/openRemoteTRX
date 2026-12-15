@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-15",
+   "version": "0.382.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Analyse du signal : SDRplay resserré à 250 kHz derrière un filtre FI de 300 kHz pendant l'analyse ([diffusion] analysis_narrow), moins de saturations ; spectre fin à 11,7 Hz. Page en grand écran : rubrique Accord retirée.",
+   "en": "Signal analysis: SDRplay narrowed to 250 kHz behind a 300 kHz IF filter during the analysis ([diffusion] analysis_narrow), fewer overloads; fine spectrum at 11.7 Hz. Page on a large screen: Tuning section removed.",
+   "de": "Signalanalyse: SDRplay während der Analyse auf 250 kHz hinter einem ZF-Filter von 300 kHz verengt ([diffusion] analysis_narrow), weniger Übersteuerungen; feines Spektrum mit 11,7 Hz. Seite auf großem Bildschirm: Bereich Abstimmung entfernt.",
+   "es": "Análisis de la señal: SDRplay estrechado a 250 kHz tras un filtro de FI de 300 kHz durante el análisis ([diffusion] analysis_narrow), menos saturaciones; espectro fino a 11,7 Hz. Página en pantalla grande: sección Sintonía retirada."
+  },
+  {
+   "date": "2026-12-15",
    "version": "0.381.0",
    "type": "nouveaute",
    "postes": [

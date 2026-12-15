@@ -885,6 +885,7 @@
       dock.hidden = !on;
       $("freq-steps").hidden = !on;
       $("blk-steps").hidden = on;
+      $("sec-tune").hidden = on;                      // grand écran : saisie par la fréquence elle-même (étape 519)
       rcRender();
     }
     function syncDock() {

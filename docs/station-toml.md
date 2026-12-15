@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.381.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.382.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -270,6 +270,7 @@ Se modifie : Menu 8.1, et ajouter « diffusion » à `[modules] run`. Protocole 
 | `analysis` | courant | `false` | true : la diffusion depuis le SDR peut être lancée avec l'analyse du signal reçu (mode B : spectre, enveloppe, largeur occupée, gabarits, envoyés au serveur de diffusion pour la page des auditeurs). Demande le module « sdr » dans `[modules] run`. Les calculs se font sur l'ordinateur de la station (environ 5 ms toutes les 250 ms). **Sécurité** : Lecture seule : l'analyse n'agit jamais sur le poste ni sur l'émission ; elle est mise en pause pendant toute émission. (depuis 0.378.0) |
 | `analysis_snr_min_db` | expert | `20` | Rapport signal sur bruit (dB) en dessous duquel l'analyse dit « signal trop faible pour juger » au lieu de donner des verdicts de gabarit. Valeurs : 10 à 40 dB. (depuis 0.378.0) |
 | `analysis_masks` | expert | `["uit_sm1541_amateur", "iaru_r1_largeur", "audio_blu_station"]` | Gabarits appliqués pendant l'analyse : noms des fichiers de `trxstation/sdr/gabarits` (sans .toml). Par défaut : `uit_sm1541_amateur` (UIT-R SM.1541, émissions hors bande), `iaru_r1_largeur` (largeur du plan de bandes IARU Région 1), `audio_blu_station` (bande audio BLU 300 à 2 700 Hz, convention de la station). Valeurs : Un nom inconnu est refusé au chargement de la configuration. (depuis 0.378.0) |
+| `analysis_narrow` | expert | `true` | Fenêtre resserrée du SDR pendant l'analyse du signal (SDRplay seulement) : filtre FI de 300 kHz et décimation par 8 (fenêtre de 250 kHz autour de la fréquence écoutée). Les fortes stations hors de la fenêtre sont coupées avant le convertisseur : moins de saturations, plancher plus bas. Pendant l'analyse, le waterfall de la rubrique SDR ne montre plus que cette fenêtre. Sans effet sur une clé RTL-SDR. Valeurs : true ou false ; sdr-core 1.4 nécessaire (un sdr-core plus ancien la refuse : l'analyse continue en pleine largeur). (depuis 0.382.0) |
 
 ## Journal de trafic [journal]
 

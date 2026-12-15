@@ -392,7 +392,8 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   la moitié de sa cadence, 3 waterfall à 1 ligne/s, 4 échantillonnage à 2 MHz, 5 module suspendu), `load_gw` (niveau
   décidé par la passerelle), `load_self` (niveau que le module s'impose au-delà de ses plafonds, 4 au plus),
   `load_reason` (cause, texte), `rate_eff` (cadence réellement appliquée) ; `fs` est la largeur APPLIQUÉE et
-  `audio` vaut faux dès le niveau 1.
+  `audio` vaut faux dès le niveau 1. Station 0.382.0+ : `narrow` (vrai pendant une analyse du signal en fenêtre
+  resserrée, `[diffusion] analysis_narrow` : `fs` = 250 000) et `decim` (décimation du RSP annoncée par sdr-core 1.4).
 - **Bridage** (0.144.0+, `trxstation/sdr/load.py`, `gateway/sdr_load.py`, docs/sdr-cahier-des-charges.md § 2.3) :
   la passerelle mesure chaque seconde sa propre santé (température, charge des cœurs, retard de sa boucle, mémoire
   libre, décrochages de la carte son du poste) avec des seuils un cran SOUS ceux de la protection des visiteurs

@@ -313,6 +313,7 @@ class Diffusion:
     analysis: bool = False
     analysis_snr_min_db: int = 20     # sous ce rapport signal / bruit, mesure « non significative » (10 à 40 dB)
     analysis_masks: list[str] = field(default_factory=lambda: ["uit_sm1541_amateur", "iaru_r1_largeur", "audio_blu_station"])
+    analysis_narrow: bool = True      # SDRplay : fenêtre resserrée pendant l'analyse (FI 300 kHz, 250 kHz) ; dynamique
 
 
 @dataclass
@@ -1256,7 +1257,7 @@ _SERVER_NAME_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
 def _diffusion_problems(df: Diffusion, modules: Modules, sdr: Sdr) -> list[str]:
     from .diffusion.protocol import CODECS, STATION_NAME   # calculs purs, sans dépendance
     p = []
-    for name in ("enabled", "tls", "outside_bands", "analysis"):
+    for name in ("enabled", "tls", "outside_bands", "analysis", "analysis_narrow"):
         if not isinstance(getattr(df, name), bool):
             p.append(_t("bool", where="[diffusion]", name=name))
     if not isinstance(df.server, str) or (df.server and not _SERVER_NAME_RE.fullmatch(df.server)):

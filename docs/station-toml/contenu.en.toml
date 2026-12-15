@@ -1090,6 +1090,12 @@ niveau = "expert"
 bornes = "An unknown name is refused when the configuration is loaded."
 depuis = "0.378.0"
 
+[reglages."diffusion.analysis_narrow"]
+role = "Narrowed SDR window during the signal analysis (SDRplay only): 300 kHz IF filter and decimation by 8 (250 kHz window around the listened frequency). Strong stations outside the window are cut before the converter: fewer overloads, lower floor. During the analysis, the waterfall of the SDR section only shows this window. No effect on an RTL-SDR dongle."
+niveau = "expert"
+bornes = "true or false; needs sdr-core 1.4 (an older sdr-core refuses it: the analysis goes on at full width)."
+depuis = "0.382.0"
+
 [reglages."remote_console.enabled"]
 role = "true: the station serves openRemoteTRX Console over HTTPS on the network (service <code>trx-console-web@compte</code> under Debian, supervisor process under Windows)."
 niveau = "courant"

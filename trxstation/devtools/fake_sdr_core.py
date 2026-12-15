@@ -63,6 +63,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gr", type=int, default=50)
     ap.add_argument("--ant", default="A")
     ap.add_argument("--bw", type=int, default=1536)
+    ap.add_argument("--decim", type=int, default=1, help="décimation du RSP (sdr-core 1.4)")
+    ap.add_argument("--refuse-decim", action="store_true", help="joue un sdr-core 1.3 : --decim refusé (code 2)")
     ap.add_argument("--fft", type=int, default=4096)
     ap.add_argument("--agc", type=int, default=1)
     ap.add_argument("--zoom", type=int, default=1)
@@ -76,6 +78,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.list:
         print('{"api":3.15,"devices":[{"serial":"%s","hw":2}]}' % a.serial)
         return 0
+    if a.refuse_decim and a.decim != 1:
+        sys.stderr.write("argument inconnu : --decim\n")
+        return 2
     if a.fail == "absent":
         out.write(encode_json({"t": "error", "code": "absent", "detail": a.serial})); out.flush()
         return 3
@@ -161,7 +166,8 @@ def main(argv: list[str] | None = None) -> int:
         state["stop"] = True
 
     threading.Thread(target=commands, daemon=True).start()
-    out.write(encode_json({"t": "started", "serial": a.serial, "hw": 2, "api": 3.15, "core": "fake"})); out.flush()
+    out.write(encode_json({"t": "started", "serial": a.serial, "hw": 2, "api": 3.15, "core": "fake", "decim": a.decim,
+                           "bw": a.bw})); out.flush()
     for i in range(2 * a.overloads):                       # surcharge qui bascule en rafale (vu sur le vrai RSP)
         out.write(encode_json({"t": "event", "name": "overload", "on": int(i % 2 == 0)}))
     out.flush()

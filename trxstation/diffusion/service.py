@@ -396,7 +396,8 @@ class DiffusionService:
             raise ActionRefused("analysis_mode", "mode A (mon émission) : pas encore disponible (lot AN5)")
         if source != "sdr":
             raise ActionRefused("analysis_source", "l'analyse du signal demande la diffusion depuis le SDR")
-        return {"mode": mode, "masks": list(self.df.analysis_masks), "snr_min_db": int(self.df.analysis_snr_min_db)}
+        return {"mode": mode, "masks": list(self.df.analysis_masks), "snr_min_db": int(self.df.analysis_snr_min_db),
+                "narrow": bool(self.df.analysis_narrow)}
 
     async def stop(self, cause: str, by: str = "") -> None:
         s, self._session = self._session, None

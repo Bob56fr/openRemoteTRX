@@ -615,3 +615,24 @@ de 5 à 10 kHz »). Décision de l'utilisateur : corrections jointes à ce lot.
   limites corrigé (4 langues).
 - Essais : `tests/test_sdr_an3d.py` (voisin fixe, voisin avec son propre fading, raie qui suit la voix, débordement
   continu, spectre fin, taille du corps avec 4 résultats, crête maintenue) ; page dans Chromium (4 langues, zoom).
+
+## 26. Fenêtre resserrée du SDR et spectre fin (étape 519, station 0.382.0)
+
+Question de l'utilisateur (2026-12-15) : réduire les 2 MHz du SDR pendant l'analyse. Réponse donnée : la finesse du
+spectre d'analyse ne dépend pas de cette largeur (canal de 48 kHz, FFT de 4096 points, 11,7 Hz) ; l'intérêt est la
+DYNAMIQUE (filtre FI avant le convertisseur), la charge (USB 2 partagé avec le poste et le SDR de l'AIS, processeur) et
+un waterfall de rubrique plus fin. Décision : « oui, lance ce lot ».
+
+- sdr-core 1.4 : `--decim D` (2 à 32, SDRplay seulement) ; flux à `--fs`, convertisseur à `fs × D`, décimation du RSP
+  (`ctrlParams.decimation`) ; trame `started` avec `decim` et `bw`. Compilé et contrôlé sur minix-bzh (refus de
+  `--decim` avec une clé RTL-SDR ou une valeur hors liste) ; pas encore lancé sur le vrai RSP2pro.
+- Pendant une analyse, si `[diffusion] analysis_narrow = true` (par défaut) : filtre FI de 300 kHz, décimation par 8,
+  flux de 250 kHz (`NARROW_*` de `sdr/service.py`) ; sdr-core relancé à l'entrée et à la sortie de l'analyse (trou
+  court, marqué par l'analyse) ; la fréquence écoutée reste à 25 kHz du centre (« suivre » et « réglage libre »), donc
+  dans la fenêtre et loin de la raie du continu. Un sdr-core plus ancien refuse `--decim` (code 2) : repli en pleine
+  largeur, plus redemandé jusqu'au redémarrage du module.
+- À MESURER (essai réel) : plancher, saturations (`overloads`), paliers des gabarits mesurables, avec et sans la
+  fenêtre, sur 40 m le soir. Le bénéfice reste une hypothèse tant que cette mesure n'est pas faite.
+- Spectre fin à pleine résolution : 11,7 Hz (`FINE_POOL = 1`), waterfall fin à 23,4 Hz.
+- Page de la station : en grand écran paysage, la rubrique « Accord » disparaît (la saisie se fait en touchant la
+  fréquence ; bandes, modes et accord fin sont déjà à gauche).
