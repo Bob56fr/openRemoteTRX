@@ -303,8 +303,8 @@ de ne dépendre d'aucune visite du site.
 - AVIS DE CLAUDE (gardé) : 45 m et 85 m ne sont pas des bandes radioamateur ; ce qui n'est pas affiché est quand même
   envoyé par la station et gardé sur le VPS (365 jours) et sur le WordPress. L'écran d'information de l'opérateur
   (§ 10) doit dire que la bande est envoyée, sans faire de différence.
-- À CONFIRMER par l'utilisateur : limites de 85 m (3,400-3,499 MHz), 45 m (6,500-6,999 MHz) et 11 m
-  (26,965-27,405 MHz) dans le contrat § 1.3.
+- 11 m (CB) : 26,000 à 27,999 MHz (décision de l'utilisateur, 2026-12-15). À CONFIRMER par l'utilisateur : limites de
+  85 m (3,400-3,499 MHz) et 45 m (6,500-6,999 MHz) dans le contrat § 1.3.
 
 ## 9. Station
 
