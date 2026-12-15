@@ -660,3 +660,23 @@ rechargement dans la page d'analyse).
   s'applique pas (la capture ne change aucun réglage).
 - Application : à venir (avec le lien vers la page d'analyse).
 
+
+## 28. Lot AN4b : capture partagée et page d'analyse (étape 521, station 0.384.0, page du VPS)
+
+- Station : le module SDR écrit TOUJOURS le dernier fichier (`last.orxa`, `last.json`) dans son dossier des captures
+  (`sdr/capstore.py` ; Raspberry Pi : `/dev/shm`, mémoire, jamais la carte SD) ; le module « diffusion » le relit
+  toutes les 2 s pendant une diffusion avec l'analyse et l'envoie UNE fois au serveur, en morceaux signés
+  (`docs/protocole-diffusion.md` § 3.4) ; un fichier d'avant la diffusion n'est jamais envoyé. État montré dans
+  « Diffusion en direct » : « Capture en cours d'envoi à la page d'analyse : n % », « Capture disponible sur la page d'analyse », « Capture refusée par le serveur de diffusion »
+  (ORT-6111). Manifeste : `masks_info` ajouté (noms des gabarits par langue).
+- Serveur : assemble et vérifie (SHA-256, manifeste, tailles), garde la DERNIÈRE capture de la station en mémoire,
+  effacée à la fin de la diffusion ou si l'accès change ; même accès que l'écoute (`GET …/capture`).
+- Page d'analyse : rubrique « Capture » (« Ouvrir la capture », « Télécharger (.orxa) », « Ouvrir un fichier .orxa »,
+  glisser-déposer, « Retour au direct ») ; tout est relu dans le navigateur, fichier vérifié comme une donnée non
+  fiable. Vue d'ensemble : bande d'état, événements, crête (dBFS) et waterfall dans le temps ; un PASSAGE choisi en
+  glissant (ou en cliquant un événement) recalcule les panneaux existants (spectre, gabarits, indicateurs, audio) sur
+  ce passage ; « Tout montrer », « Zoomer sur le passage » ; écoute du passage dans le navigateur (canal filtré,
+  boucle, vitesse 1 / 0,5 / 0,25) ; lien `#t=début-fin` qui ouvre la capture sur ce passage. Un fichier ouvert depuis
+  l'ordinateur n'est envoyé nulle part.
+- Pas fait (plus tard, si l'usage le demande) : calcul à pleine résolution en plusieurs passes, aperçus pré-calculés,
+  plusieurs captures gardées, lien dans l'application.

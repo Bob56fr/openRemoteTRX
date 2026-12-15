@@ -156,6 +156,25 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
 - Réponse : `{"ok":true}`. Tout autre statut : la station le signale une fois par diffusion (ORT-6111) et continue ;
   le son des auditeurs n'est jamais touché. Un serveur sans page d'analyse répond 404.
 
+### 3.4 `capture` : fichier de capture partagé (station 0.384.0+, lot AN4b)
+
+Pendant une diffusion avec l'analyse, quand une capture (§ 5) est prête, la station l'envoie UNE fois, en morceaux,
+par `POST /api/v1/<station>/capture`, signé comme § 3 (même file que les autres envois, `ts_ms` croissant) :
+
+```json
+{"v":1,"station":"bob56fr","ts_ms":…,"acces":"public","capture":{"id":"<SHA-256 du fichier, hexadécimal>","taille":T,"morceau":k,"morceaux":n,"donnees":"<base64>"}}
+```
+
+- Morceaux de 196 608 octets (192 Kio) bruts, le dernier plus court ; `morceaux` = taille / 192 Kio arrondi au-dessus ;
+  corps de 300 Kio au plus ; fichier de 16 Mio au plus. Délai d'attente de 30 s par morceau, 3 essais par morceau.
+- Seul le dernier fichier de la station compte (`last.orxa`, dossier des captures du module SDR ; sur un Raspberry Pi,
+  en mémoire) ; un fichier fini plus de 5 s avant le début de la diffusion n'est pas envoyé.
+- Serveur : assemble les morceaux (un envoi resté incomplet 10 min est abandonné), vérifie le SHA-256 puis le fichier
+  (zip, manifeste `format` 1, tailles de `iq.bin` et `scales.bin`, fréquence, mode, début) ; il garde la DERNIÈRE capture
+  de la station, en mémoire seulement, effacée à la fin de la diffusion ou si l'accès change. Réponse
+  `{"ok":true,"complet":false|true}` ; tout autre statut : la station l'affiche (« Capture refusée par le serveur de diffusion ») et le signale
+  (ORT-6111), la diffusion continue.
+
 ## 4. Côté auditeurs (rien à faire pour la station)
 
 - Page : `https://<serveur>/ecoute/<station>` (lecteur, métadonnées, connexion pour le montage privé). C'est
@@ -173,12 +192,19 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
   accès date de moins de 5 s), `mode`, `seq` (numéro du dernier résultat), `r` (résultats de numéro > N, 12 au plus,
   chacun avec son `seq`), `gabarits`, `audio_f_hz`, `age_ms`. Le serveur garde les 40 derniers résultats en mémoire
   seulement ; il refuse (400) un envoi trop imbriqué, trop grand, ou avec une clé qui n'est pas `[a-z][a-z0-9_]*`.
+- Capture partagée (§ 3.4, serveur de référence, lot AN4b) : `analyse` porte aussi `capture` =
+  {`id`, `taille`, `debut`, `duree_s`, `freq_hz`, `mode`, `fin`} quand la diffusion en cours en a envoyé une ;
+  `GET /api/v1/<station>/capture` → le fichier `.orxa` (`capture-<station>-<date>.orxa`), même accès, 404 sinon. La
+  page la relit dans le navigateur (vue d'ensemble, passage choisi, écoute, lien `#t=début-fin`) ; elle ouvre aussi
+  un `.orxa` choisi sur l'ordinateur, sans rien envoyer.
 
 ## 5. Fichier de capture `.orxa` (station 0.383.0+, lot AN4a)
 
 Format FIGÉ et versionné (cahier de l'analyse du signal § 13.5) : un ajout s'y écrit, rien ne se renomme ni ne
 change de sens. Fabriqué par `trxstation/sdr/capture.py`, téléchargé depuis la page de la station (commande `sdr`,
-action `capture`, `docs/protocole.md` § 18) ; relu par `capture.read_orxa` (et plus tard par la page d'analyse, AN4b).
+action `capture`, `docs/protocole.md` § 18) ; relu par `capture.read_orxa` et par la page d'analyse du serveur (AN4b).
+Station 0.384.0+ : le manifeste porte AUSSI `masks_info` = [{`id`, `type`, `source`, `nom` (par langue)}] (comme
+`gabarits` du § 3.3), pour qu'un lecteur nomme les gabarits sans les connaître ; un lecteur plus ancien l'ignore.
 Un fichier relu est une DONNÉE NON FIABLE : manifeste, format et tailles vérifiés, refus clair sinon.
 
 Zip contenant, dans cet ordre :

@@ -113,6 +113,9 @@ test("capture de l'analyse (AN4a) : enregistrement, traitement, fichier prêt, c
   assert.match(pi.text, /redémarrage de la station/);
   assert.doesNotMatch(pi.text, /arrêtée/);                     // la coupure concerne la capture abandonnée, pas le fichier
   assert.equal(dfx.captureView({ state: "error" }).text, "Le traitement de la capture a échoué.");
+  assert.match(dfx.analysisText({ state: "ok", capture: { state: "envoi", pct: 40 } }), /envoi à la page d'analyse : 40 %/);
+  assert.match(dfx.analysisText({ state: "ok", capture: { state: "envoyee", pct: 100 } }), /Capture disponible sur la page d'analyse/);
+  assert.match(dfx.analysisText({ state: "ok", capture: { state: "refusee" } }), /refusée par le serveur/);
 });
 
 let failed = 0;

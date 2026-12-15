@@ -564,7 +564,9 @@ défaut). Cahier : [`docs/analyseur-signal-cahier-des-charges.md`](analyseur-sig
 - `state.diffusion.analysis` (pendant une diffusion avec analyse) : `{mode, masks, snr_min_db, state, cause,
   verdicts {id: dans | hors | voisin | non_mesurable}, sent, refused, page}` (`state` = dernier état du moteur, `null`
   avant la première mesure ; `refused` = le serveur refuse les données, ORT-6111 ; `voisin` et `page`, adresse de la
-  page d'analyse du serveur, depuis 0.379.0).
+  page d'analyse du serveur, depuis 0.379.0). Depuis 0.384.0 (lot AN4b), `capture` quand une capture de la diffusion
+  part au serveur (`docs/protocole-diffusion.md` § 3.4) : `{name, state: envoi | envoyee | refusee, pct, status}`
+  (`status` = statut HTTP du refus) ; absent sinon.
 - Page (0.378.0) : case « Analyse du signal reçu (mode B) » sous la source SDR, état et gabarits dépassés dans la
   ligne d'état de la rubrique ; 0.379.0 : lien « Page de l'analyse du signal » pendant la diffusion, gabarits dépassés
   par un voisin probable comptés à part. Application : à venir.

@@ -104,8 +104,8 @@ def stream_url(server: str, station: str, access: str) -> str:
 
 
 def api_path(station: str, action: str) -> str:
-    if action not in ("meta", "auditeur", "analyse"):
-        raise DiffusionRefused("action : meta, auditeur ou analyse")
+    if action not in ("meta", "auditeur", "analyse", "capture"):
+        raise DiffusionRefused("action : meta, auditeur, analyse ou capture")
     return f"/api/v1/{check_station(station)}/{action}"
 
 
@@ -354,6 +354,35 @@ def analyse_body(station: str, ts_ms: int, access: str, mode: str, results: list
     if len(data) > MAX_ANALYSIS_BODY:
         raise DiffusionRefused("corps d'analyse trop grand")
     return data
+
+
+# ------------------------------------------------------------------ capture de l'analyse (lot AN4b, § 3.4 du protocole)
+CAPTURE_CHUNK = 192 * 1024               # octets bruts par envoi (base64 : 256 ko, corps sous 300 ko)
+MAX_CAPTURE_BODY = 300 * 1024
+MAX_CAPTURE_BYTES = 16 * 1024 * 1024     # fichier .orxa entier
+CAPTURE_ID = re.compile(r"^[0-9a-f]{64}$")
+
+
+def capture_parts(size: int) -> int:
+    return max(1, -(-int(size) // CAPTURE_CHUNK))
+
+
+def capture_body(station: str, ts_ms: int, access: str, cid: str, size: int, part: int, data: bytes) -> bytes:
+    """Un morceau du fichier .orxa : `id` = SHA-256 du fichier entier (le serveur le vérifie une fois tout reçu)."""
+    if not isinstance(cid, str) or not CAPTURE_ID.match(cid):
+        raise DiffusionRefused("capture : id = SHA-256 en hexadécimal")
+    if not 0 < size <= MAX_CAPTURE_BYTES:
+        raise DiffusionRefused("capture : fichier vide ou trop grand")
+    parts = capture_parts(size)
+    if not 0 <= part < parts or len(data) != min(CAPTURE_CHUNK, size - part * CAPTURE_CHUNK):
+        raise DiffusionRefused("capture : morceau incohérent")
+    obj = {"v": VERSION, "station": check_station(station), "ts_ms": int(ts_ms), "acces": check_access(access),
+           "capture": {"id": cid, "taille": int(size), "morceau": part, "morceaux": parts,
+                       "donnees": base64.b64encode(data).decode("ascii")}}
+    out = json.dumps(obj, separators=(",", ":")).encode("utf-8")
+    if len(out) > MAX_CAPTURE_BODY:
+        raise DiffusionRefused("capture : corps trop grand")
+    return out
 
 
 def mask_descriptions(ids: list[str]) -> list[dict[str, Any]]:

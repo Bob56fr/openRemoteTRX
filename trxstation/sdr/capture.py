@@ -21,12 +21,12 @@ import io
 import json
 import time
 import zipfile
-from pathlib import Path
 from typing import Any, Callable
 
 import numpy as np
 
 from . import analyse
+from .capstore import is_raspberry_pi  # noqa: F401  (Raspberry Pi : capture en mémoire seulement)
 
 FORMAT = 1                      # format du fichier .orxa (un ajout s'y écrit, rien ne se renomme)
 FS = analyse.FS
@@ -36,14 +36,6 @@ BLOCK = 960                     # échantillons complexes par facteur d'échelle
 FULL = 32767.0
 ENDS = ("duree", "arret", "emission", "reglage", "analyse", "sdr")   # causes de fin d'une capture
 STAGES = ("analyse", "fichier")
-
-
-def is_raspberry_pi(model_file: Path = Path("/proc/device-tree/model")) -> bool:
-    """Raspberry Pi : capture en MÉMOIRE seulement, jamais écrite sur la carte SD (cahier § 13.1)."""
-    try:
-        return "raspberry pi" in model_file.read_bytes().decode("utf-8", "replace").lower()
-    except OSError:
-        return False
 
 
 class Recorder:
@@ -172,6 +164,14 @@ def file_name(rec: Recorder) -> str:
     return f"capture-{stamp}-{rec.freq_hz // 1000}kHz-{rec.mode}.orxa"
 
 
+def masks_info(ids: list[str]) -> list[dict[str, Any]]:
+    """Description des gabarits (type, source citée, noms en 4 langues), pour relire le fichier sans la station."""
+    from . import masks as masksmod
+    known = masksmod.load_all()
+    return [{"id": m.id, "type": m.type, "source": m.source, "nom": dict(m.names)}
+            for m in (known.get(i) for i in ids) if m is not None]
+
+
 def build_orxa(rec: Recorder, processed: dict[str, Any], station_version: str) -> bytes:
     """Fichier .orxa (zip) : IQ et facteurs stockés tels quels, JSON compressés."""
     blocks = (rec.n + BLOCK - 1) // BLOCK
@@ -182,6 +182,7 @@ def build_orxa(rec: Recorder, processed: dict[str, Any], station_version: str) -
                        "scale_type": "float32le", "blocks": blocks},
                 "end": rec.end, "masks": rec.masks, "snr_min_db": rec.snr_min_db, "narrow": rec.narrow,
                 "engine": {"nfft": analyse.NFFT, "period_s": analyse.PERIOD_S},
+                "masks_info": masks_info(rec.masks),
                 "files": ["manifest.json", "iq.bin", "scales.bin", "status.json", "results.json", "events.json",
                           "summary.json"]}
     buf = io.BytesIO()

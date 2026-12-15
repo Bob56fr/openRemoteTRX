@@ -40,6 +40,9 @@ class FakeIcecast:
     analyses: list[dict] = field(default_factory=list)        # envois d'analyse du signal (lot AN3b)
     refuse_analysis: int | None = None                         # forcer une erreur HTTP des envois d'analyse
     refuse_meta: int | None = None                             # forcer une erreur HTTP des métadonnées
+    capture_parts: dict[int, bytes] = field(default_factory=dict)   # morceaux de la capture reçus (lot AN4b)
+    capture_heads: list[dict] = field(default_factory=list)    # en-têtes des envois de capture (sans les données)
+    refuse_capture: int | None = None
     _writers: dict[str, asyncio.StreamWriter] = field(default_factory=dict)
     _last_ts: int = 0
 
@@ -118,7 +121,17 @@ class FakeIcecast:
                 return web.json_response({"erreur": "refus d'essai"}, status=self.refuse_analysis)
             self.analyses.append(d)
             return web.json_response({"ok": True})
+        if action == "capture":
+            if self.refuse_capture:
+                return web.json_response({"erreur": "refus d'essai"}, status=self.refuse_capture)
+            c = dict(d["capture"])
+            self.capture_parts[c["morceau"]] = base64.b64decode(c.pop("donnees"))
+            self.capture_heads.append({**c, "acces": d.get("acces"), "corps": len(body)})
+            return web.json_response({"ok": True, "complet": len(self.capture_parts) == c["morceaux"]})
         return web.json_response({"erreur": "introuvable"}, status=404)
+
+    def capture_bytes(self) -> bytes:
+        return b"".join(self.capture_parts[k] for k in sorted(self.capture_parts))
 
     # ---------------------------------------------------------------- démarrage
     async def start(self, host: str = "127.0.0.1") -> tuple[int, int]:

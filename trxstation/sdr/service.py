@@ -302,8 +302,9 @@ class SdrService:
         self._cap: dict = {"state": "idle"}
         self._cap_progress = 0
         self._orxa: tuple[str, bytes] | None = None    # (nom, contenu) du dernier fichier
-        self._cap_mem_only = capmod.is_raspberry_pi()   # Raspberry Pi : jamais écrit sur la carte SD
-        self._cap_dir = self.folder / "captures"
+        from .capstore import capture_dir, is_raspberry_pi
+        self._cap_mem_only = is_raspberry_pi()          # Raspberry Pi : /dev/shm, jamais sur la carte SD
+        self._cap_dir = capture_dir(state_dir, self._cap_mem_only)
         self._load_last_capture()
 
     # ------------------------------------------------------------- réglages gardés
@@ -892,19 +893,14 @@ class SdrService:
         return out
 
     def _load_last_capture(self) -> None:
-        """Dernier fichier d'une session précédente (hors Raspberry Pi) : proposé au téléchargement."""
-        if self._cap_mem_only:
-            return
-        try:
-            info = json.loads((self._cap_dir / "last.json").read_text(encoding="utf-8"))
-            size = (self._cap_dir / "last.orxa").stat().st_size
-        except (OSError, ValueError):
-            return
-        if isinstance(info, dict) and info.get("size") == size:
+        """Dernier fichier d'un lancement précédent du module : proposé au téléchargement."""
+        from .capstore import read_last_info
+        info = read_last_info(self._cap_dir)
+        if info is not None:
             self._cap = {"state": "idle", "last": info}
 
     def _last_orxa(self) -> tuple[str, bytes] | None:
-        if self._orxa is None and not self._cap_mem_only and isinstance(self._cap.get("last"), dict):
+        if self._orxa is None and isinstance(self._cap.get("last"), dict):
             try:
                 self._orxa = (str(self._cap["last"]["name"]), (self._cap_dir / "last.orxa").read_bytes())
             except (OSError, KeyError):
@@ -995,8 +991,7 @@ class SdrService:
                     "summary": {k: done["summary"][k] for k in ("states", "pep_max_dbfs")},
                     "masks": {m: v["verdict"] for m, v in done["summary"]["masks"].items()}}
             self._orxa = (name, blob)
-            if not self._cap_mem_only:
-                await asyncio.to_thread(self._write_capture, blob, info)
+            await asyncio.to_thread(self._write_capture, blob, info)    # lu aussi par le module « diffusion » (AN4b)
             self._cap = {"state": "ready", "end": rec.end, "last": info}
             log.info("capture de l'analyse prête : %s (%d octets)", name, len(blob))
         except Exception as exc:               # une erreur de calcul ne doit jamais arrêter le SDR ni la diffusion

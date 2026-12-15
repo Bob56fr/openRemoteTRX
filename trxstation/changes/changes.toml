@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-15"
+version = "0.384.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Diffusion avec analyse du signal : la capture est envoyée à la page d'analyse ; on y choisit un passage, on l'écoute et on partage son lien ; la page ouvre aussi un fichier .orxa."
+en = "Broadcast with signal analysis: the capture is sent to the analysis page; there you select a passage, listen to it and share its link; the page also opens a .orxa file."
+de = "Übertragung mit Signalanalyse: Die Aufnahme wird an die Analyseseite gesendet; dort wählen Sie einen Abschnitt, hören ihn an und teilen seinen Link; die Seite öffnet auch eine .orxa-Datei."
+es = "Difusión con análisis de la señal: la captura se envía a la página de análisis; allí eliges un pasaje, lo escuchas y compartes su enlace; la página también abre un archivo .orxa."
+
+[[change]]
+date = "2026-12-15"
 version = "0.383.0"
 type = "nouveaute"
 postes = ["*"]

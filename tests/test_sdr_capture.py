@@ -198,6 +198,7 @@ def test_memory_only_on_a_raspberry_pi(tmp_path: Path) -> None:
     async def scenario():
         svc = _service(tmp_path)
         svc._cap_mem_only = True
+        svc._cap_dir = tmp_path / "shm"                          # /dev/shm de l'essai
         await svc.on_call({"action": "analyse", "args": {"on": True, "masks": MASKS, "snr_min_db": 20}})
         await svc.on_call({"action": "capture", "args": {"op": "start"}})
         svc._on_iq(_bytes(_iq(int(1.1 * cap.FS))))
@@ -206,3 +207,6 @@ def test_memory_only_on_a_raspberry_pi(tmp_path: Path) -> None:
     view = asyncio.run(scenario())
     assert view["state"] == "ready" and view["memory_only"] is True
     assert not (tmp_path / "sdr" / "captures").exists()          # jamais écrit sur la carte SD
+    assert (tmp_path / "shm" / "last.orxa").is_file()
+    from trxstation.sdr.capstore import SHM_DIR, capture_dir
+    assert capture_dir(tmp_path, True) == SHM_DIR and capture_dir(tmp_path, False) == tmp_path / "sdr" / "captures"

@@ -38,6 +38,7 @@ from .meta import MetaClient
 from .source import SourceRefused, client_ssl_context, open_source
 
 log = logging.getLogger("trx.diffusion")
+CAPTURE_POLL_S = 2.0          # le module SDR range le dernier fichier de capture : regardé toutes les 2 s (AN4b)
 
 FRAME_S = au.BLOCK / 48000            # 20 ms
 AUDIO_QUEUE = 50                      # 1 s au plus en attente
@@ -137,6 +138,8 @@ class DiffusionService:
                                    "verdicts": {m.get("id"): m.get("verdict") for m in last.get("masks") or []
                                                 if isinstance(m, dict)},
                                    "sent": s.get("analysis_sent", 0), "refused": s.get("analysis_refused", False)}
+                if s.get("capture"):                              # capture envoyée au serveur (lot AN4b)
+                    out["analysis"]["capture"] = dict(s["capture"])
                 if self.df.server and self.df.station:
                     out["analysis"]["page"] = p.analysis_page(self.df.server, self.df.station)
             out["silence"] = s.get("silence")                   # raison d'un silence voulu, dite aux auditeurs
@@ -501,6 +504,61 @@ class DiffusionService:
                 self.write_status()
                 emit_event(codes.ORT_6111, logger=log, serveur=self.df.server, statut=status or "sans réponse")
 
+    async def _capture_loop(self, s: dict, meta: MetaClient) -> None:
+        """Capture de l'analyse (lot AN4b) : le dernier fichier .orxa fabriqué par le module SDR PENDANT cette
+        diffusion est envoyé au serveur par morceaux signés (§ 3.4 du protocole) ; un seul envoi par fichier, suivi
+        dans l'état (`analysis.capture`). Un refus n'arrête ni le son ni l'analyse."""
+        from ..sdr import capstore
+        folder = capstore.capture_dir(self.cfg.supervisor.state_dir)
+        done: str | None = None
+        while self._session is s:
+            await asyncio.sleep(CAPTURE_POLL_S)
+            info = capstore.read_last_info(folder)
+            if info is None or info["name"] == done or info["t"] < s["started"] - 5 or s.get("phase") != "en_direct":
+                continue
+            done = info["name"]
+            try:
+                blob = await asyncio.to_thread((folder / capstore.LAST_FILE).read_bytes)
+            except OSError:
+                continue
+            if len(blob) != info["size"]:              # remplacé pendant la lecture : repris au tour suivant
+                done = None
+                continue
+            await self._send_capture(s, meta, info, blob)
+
+    async def _send_capture(self, s: dict, meta: MetaClient, info: dict, blob: bytes) -> None:
+        import hashlib
+        cid = hashlib.sha256(blob).hexdigest()
+        parts = p.capture_parts(len(blob))
+        s["capture"] = {"name": info["name"], "state": "envoi", "pct": 0}
+        self.write_status()
+        for k in range(parts):
+            if self._session is not s:
+                return
+            chunk = blob[k * p.CAPTURE_CHUNK:(k + 1) * p.CAPTURE_CHUNK]
+            status = None
+            for _ in range(3):                         # liaison qui hoquette : le même morceau, trois fois au plus
+                try:
+                    status, _ = await meta.send_capture_part(s["access"], cid, len(blob), k, chunk)
+                except p.DiffusionRefused as exc:
+                    log.info("capture : %s", exc)
+                    status = None
+                    break
+                if status == 200:
+                    break
+                await asyncio.sleep(2.0)
+            if status != 200:
+                s["capture"] = {"name": info["name"], "state": "refusee", "status": status}
+                self.write_status()
+                emit_event(codes.ORT_6111, logger=log, serveur=self.df.server, statut=status or "sans réponse")
+                return
+            s["capture"]["pct"] = int(100 * (k + 1) / parts)
+            if k % 8 == 7:
+                self.write_status()
+        s["capture"] = {"name": info["name"], "state": "envoyee", "pct": 100}
+        self.write_status()
+        log.info("capture envoyée au serveur de diffusion : %s (%d octets)", info["name"], len(blob))
+
     async def open_audio(self) -> bool:
         from ..modules.keys import key_path, load_or_create_key, module_secret
         try:
@@ -522,6 +580,7 @@ class DiffusionService:
                           health=self.server_health)
         meta_task = asyncio.ensure_future(self._meta_loop(s, meta))
         analysis_task = asyncio.ensure_future(self._analysis_loop(s, meta)) if s.get("analysis") else None
+        capture_task = asyncio.ensure_future(self._capture_loop(s, meta)) if s.get("analysis") else None
         attempt = 0
         try:
             while self._session is s:
@@ -560,6 +619,8 @@ class DiffusionService:
             meta_task.cancel()
             if analysis_task is not None:
                 analysis_task.cancel()
+            if capture_task is not None:
+                capture_task.cancel()
             await meta.close()
 
     async def _retry(self, s: dict, detail: str, attempt: int) -> None:

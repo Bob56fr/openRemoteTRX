@@ -115,6 +115,10 @@
     if (out) txt += " " + I18N.t("diffusion.analysis_out", { n: out });
     if (near) txt += " " + I18N.t("diffusion.analysis_neighbour", { n: near });
     if (a.refused) txt += " " + I18N.t("diffusion.analysis_refused");
+    const c = a.capture && typeof a.capture === "object" ? a.capture : null;   // capture envoyée au serveur (AN4b)
+    if (c && c.state === "envoi") txt += " " + I18N.t("diffusion.capture_sending", { pct: Math.max(0, Math.min(100, Number(c.pct) || 0)) });
+    else if (c && c.state === "envoyee") txt += " " + I18N.t("diffusion.capture_sent");
+    else if (c && c.state === "refusee") txt += " " + I18N.t("diffusion.capture_send_refused");
     return txt;
   }
 

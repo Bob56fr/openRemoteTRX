@@ -18,6 +18,7 @@ from ..online import LinkHealth
 from . import protocol as p
 
 TIMEOUT_S = 10.0
+CAPTURE_TIMEOUT_S = 30.0      # morceau de 192 ko de la capture : liaison montante lente (4G)
 
 
 class MetaClient:
@@ -37,14 +38,15 @@ class MetaClient:
         self._last_ts = p.next_ts_ms(int(self.clock() * 1000), self._last_ts)
         return self._last_ts
 
-    async def _post(self, action: str, body: bytes) -> tuple[int | None, Any]:
+    async def _post(self, action: str, body: bytes, timeout: float | None = None) -> tuple[int | None, Any]:
         if self._session is None:
             self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=TIMEOUT_S))
         path = p.api_path(self.station, action)
         start = time.monotonic()
+        extra = {} if timeout is None else {"timeout": aiohttp.ClientTimeout(total=timeout)}
         try:
             async with self._session.post(self.base_url + path, data=body,
-                                          headers=p.signed_headers(self.key, path, body)) as rep:
+                                          headers=p.signed_headers(self.key, path, body), **extra) as rep:
                 raw = await read_capped(rep.content, p.MAX_BODY)
                 try:
                     obj = json.loads(raw) if raw else None
@@ -76,6 +78,12 @@ class MetaClient:
             status, _ = await self._post("analyse", p.analyse_body(self.station, self._ts(), access, mode, results,
                                                                    masks, audio_f_hz))
         return status
+
+    async def send_capture_part(self, access: str, cid: str, size: int, part: int, data: bytes) -> tuple[int | None, Any]:
+        """Un morceau du fichier de capture (lot AN4b) ; renvoie (statut HTTP ou None, réponse)."""
+        async with self._lock:
+            return await self._post("capture", p.capture_body(self.station, self._ts(), access, cid, size, part, data),
+                                    timeout=CAPTURE_TIMEOUT_S)
 
     async def close(self) -> None:
         if self._session is not None:
