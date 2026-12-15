@@ -554,3 +554,5 @@ Conséquences :
 - Délai de gain de l'étalonnage : crans choisis par la page d'après les derniers niveaux (même entrée, porteuse
   présente, sans saturation, écart d'au moins 10 dB, de préférence avec le même cran propre sur l'autre entrée) ; avec
   les niveaux du 2026-12-15 : B LNA 8 / gR 59 puis B LNA 4 / gR 40 (60 dB), bascule d'entrée depuis A LNA 8.
+  Essai réel (0.377.0, même jour) : délai de gain 64,3 ms, d'entrée 54,8 ms, garde 130 ms ; ppm -0,436, isolement
+  50,2 dB, plancher 68,8 dB, stables par rapport à l'essai précédent (-0,415, 48,9, 69,1) : lot AN2 VALIDÉ.
