@@ -316,8 +316,11 @@ les conversations qui travaillent dans openRemoteTRX et openRemoteTRX-vps) : con
 (`docs/contrat.md`, qui fait foi, et `docs/vectors.json`), service du VPS, plugin WordPress. Le déploiement sur le
 VPS (Caddy, compte, minuteries) ira dans `openRemoteTRX-vps` ; la partie station dans ce dépôt-ci.
 
-- **ST0** (`openRemoteTRX-stats/serveur/orx_stats.py`, ÉCRIT le 2026-12-15 avec ST3, 30 tests ; reste le
-  déploiement dans `openRemoteTRX-vps`) : route de réception, base db-ip, SQLite, Caddy sans journal d'accès,
+- **ST0** (`openRemoteTRX-stats/serveur/orx_stats.py`, ÉCRIT le 2026-12-15 avec ST3, 32 tests ; DÉPLOYÉ le
+  2026-12-15 par `openRemoteTRX-vps` (`bash deployer.sh --stats`) : service `orx-stats` 127.0.0.1:8110, route Caddy
+  `https://server-23.rf-diy.com/stats/v1` sans journal d'accès, base db-ip chargée (le 3 de chaque mois), purge chaque
+  jour ; essai de bout en bout fait (trame rangée, pays FR / FR = succès, rejeu ignoré, aucune IP dans les journaux,
+  essai effacé) ; instantané toutes les 6 h dès que `STATS_WP_URL` est réglé) : route de réception, base db-ip, SQLite, Caddy sans journal d'accès,
   purge à 365 jours, essais (trame valide, refus, limite, IP absente de tous les journaux).
 - **ST1** (station, application, page) : champ `origin` des commandes d'émission, compteur `tx-counter.json` par type
   de client dans la passerelle, tests de panne (plantage pendant une émission,
