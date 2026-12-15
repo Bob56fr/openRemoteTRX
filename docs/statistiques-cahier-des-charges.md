@@ -331,9 +331,9 @@ VPS (Caddy, compte, minuteries) ira dans `openRemoteTRX-vps` ; la partie station
   anciens gardés, chaque numéro importé une fois), import en transaction sous verrou, page publique (§ 7.5) par le code
   court `[orx_stats]` (iframe isolée, 4 langues, 4 vues dont temps d'émission par client et par navigateur),
   administration (état, retard, conflits, clé) ; essais faits (instantané rejoué, plus ancien, modifié, signature
-  fausse, heure décalée, panne au milieu de l'import) sur un faux WordPress et dans Chromium. Restent : bloc Gutenberg
-  (le code court suffit pour commencer), fond de carte Natural Earth (contours simplifiés de la maquette pour l'instant),
-  installation sur le site avec la clé dans `wp-config.php`.
+  fausse, heure décalée, panne au milieu de l'import) sur un faux WordPress et dans Chromium. Fond de carte : Natural Earth
+  1:110m (domaine public), simplifié. Restent : bloc Gutenberg
+  (le code court suffit pour commencer), installation sur le site avec la clé dans `wp-config.php`.
 
 ## 13. Questions ouvertes
 
