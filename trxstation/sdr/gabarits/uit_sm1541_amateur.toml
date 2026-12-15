@@ -1,0 +1,39 @@
+# Gabarit RF : limites du domaine hors bande pour les services d'amateur.
+# Source : Recommandation UIT-R SM.1541-7 (09/2024), annexe 9 « OoB domain emission limits for the amateur services »,
+# figures 41 (stations sous 30 MHz, cas normal ou bande étroite de la Recommandation UIT-R SM.1539) et 43 (stations
+# au-dessus de 30 MHz, même cas). Valeurs relevées sur les figures le 2026-12-15 (étape 513), sans interpolation.
+# - Abscisse : écart depuis le CENTRE de l'émission, en % de la largeur nécessaire B_N ; « where B_N < 4 kHz, the
+#   value of B_L from Recommendation ITU-R SM.1539 is to be used instead of B_N » (figure 41) ; UIT-R SM.1539-2
+#   (09/2024), tableau 2 : B_L = 4 kHz de 150 kHz à 30 MHz, 25 kHz de 30 MHz à 1 GHz.
+# - Figure 41 : le palier de 10 dB porte l'étiquette « 120% B_N » mais le trait vertical est dessiné vers 111 % ; la
+#   valeur ÉCRITE (120 %) est retenue, comme pour « 225% B_N » où trait et étiquette coïncident.
+# - Note 1 de l'annexe : essai BLU par deux tons de 1 100 et 1 700 Hz ; 1 kHz pour une émission avec porteuse.
+# - Au-delà de 250 % : domaine des rayonnements non essentiels (UIT-R SM.329), hors de ce gabarit.
+# La page dit « dans le gabarit choisi » ou « hors gabarit », jamais « conforme à la réglementation ».
+id = "uit_sm1541_amateur"
+type = "rf"
+source = "UIT-R SM.1541-7 (09/2024), annexe 9, figures 41 et 43 ; UIT-R SM.1539-2 (09/2024), tableau 2"
+nom = { fr = "UIT-R SM.1541 (amateur)", en = "ITU-R SM.1541 (amateur)", de = "ITU-R SM.1541 (Amateurfunk)", es = "UIT-R SM.1541 (aficionados)" }
+
+[[bandes]]                       # figure 41 : sous 30 MHz, référence = puissance en crête (PEP)
+f_max_hz = 30000000
+b_l_hz = 4000
+reference = "pep"
+paliers = [
+  # [début en % de B, fin en % de B, atténuation en dB, largeur de résolution en Hz]
+  [50.0, 120.0, 10.0, 100],
+  [120.0, 225.0, 31.0, 100],
+  [225.0, 250.0, 38.0, 1000],
+]
+
+[[bandes]]                       # figure 43 : au-dessus de 30 MHz, référence = puissance moyenne
+f_max_hz = 1000000000
+b_l_hz = 25000
+reference = "moyenne"
+paliers = [
+  [50.0, 120.0, 10.0, 1000],
+  [120.0, 225.0, 31.0, 1000],    # 31 + 10 log P dB (P en W), 58 dB au plus (P >= 500 W)
+  [225.0, 250.0, 38.0, 10000],   # 38 + 10 log P dB, 65 dB au plus
+]
+plus_10logp = [false, true, true]
+plafond_db = [10.0, 58.0, 65.0]

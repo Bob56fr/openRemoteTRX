@@ -46,7 +46,7 @@ from ..errors.emit import emit_event
 from ..paths import default_config_path
 from ..status import replace_atomic
 from .devices import core_path
-from .frames import Audio, FrameError, FrameReader, Line
+from .frames import Audio, FrameError, FrameReader, Iq, Line
 from .load import LEVEL_TEXT, TOP, Ladder, sample_rate, waterfall_rate
 
 log = logging.getLogger("trx.sdr")
@@ -237,6 +237,7 @@ class SdrService:
                  core_prefix: list[str] | None = None, clock=time.time, emit=emit_event,
                  audio_secret: str = "", audio_sink=None) -> None:
         self.sd, self.bus, self.clock, self.emit = sd, bus, clock, emit
+        self.on_iq = None                              # IQ du canal (bytes) -> analyse du signal (lot AN3b)
         self.core = core if core is not None else core_path(sd.core_path)
         self.core_prefix = list(core_prefix or [])     # essais : [python, -m, trxstation.devtools.fake_sdr_core]
         self.folder = Path(state_dir) / "sdr"
@@ -698,6 +699,10 @@ class SdrService:
                         continue
                     if isinstance(frame, Audio):
                         self._send_audio(frame.pcm)
+                        continue
+                    if isinstance(frame, Iq):                # IQ du canal (analyse du signal, lot AN3) : à l'analyse seulement
+                        if self.on_iq is not None:
+                            self.on_iq(frame.data)
                         continue
                     kind = frame.get("t")
                     if self._meas is not None and (kind in ("meas", "meas_end") or (

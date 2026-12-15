@@ -19,6 +19,25 @@ test("montages et crans : l'entrée B seulement si le SDR l'a", () => {
   assert.equal(sc.delaySteps().length, 2);
 });
 
+test("crans du délai choisis d'après les niveaux (essai réel du 2026-12-15, 25 W)", () => {
+  const L = (ant, lna, gr, c, ov, ok) => ({ ant, lna, gr, carrier_dbfs: c, overload: ov, carrier_ok: ok });
+  const real = [L("A", 8, 59, -36.4, false, true), L("A", 6, 50, -1.8, true, true), L("A", 4, 40, -5.3, true, true),
+                L("A", 2, 30, -5.3, true, true), L("B", 8, 59, -87.2, false, true), L("B", 4, 40, -26.7, false, true),
+                L("B", 2, 30, -7.0, true, true)];
+  // les anciens crans fixes (A 4/40 -> A 6/50) saturaient tous les deux : délai de gain jamais mesuré
+  assert.deepEqual(sc.delaySteps(real), [["B", 8, 59], ["B", 4, 40]]);
+  const f = { montage: "bascule_b", carrierKHz: "27430", antChoices: ["A", "B"], levels: real };
+  assert.deepEqual(sc.args("delays", f).args.steps, [["B", 8, 59], ["B", 4, 40]]);
+  // porteuse absente ou saturation : cran écarté ; rien d'utile : crans par défaut
+  assert.deepEqual(sc.delaySteps([L("A", 8, 59, -40, false, true), L("A", 4, 40, -10, false, false)]), [["A", 4, 40], ["A", 6, 50]]);
+  assert.deepEqual(sc.delaySteps(null), [["A", 4, 40], ["A", 6, 50]]);
+  // une seule entrée propre : pas besoin du jumeau
+  assert.deepEqual(sc.delaySteps([L("A", 8, 59, -60, false, true), L("A", 6, 50, -45, false, true), L("A", 4, 40, -25, false, true)]),
+                   [["A", 8, 59], ["A", 4, 40]]);
+  // écart trop petit (moins de 10 dB) : refusé
+  assert.deepEqual(sc.delaySteps([L("A", 8, 59, -30, false, true), L("A", 6, 50, -24, false, true)]), [["A", 4, 40], ["A", 6, 50]]);
+});
+
 test("arguments des épreuves, vérifiés avant l'envoi", () => {
   const f = { montage: "bascule_b", carrierKHz: "29540", powerW: "5", antChoices: ["A", "B"] };
   assert.deepEqual(sc.args("frequency", f).args, { test: "frequency", carrier_hz: 29540000 });

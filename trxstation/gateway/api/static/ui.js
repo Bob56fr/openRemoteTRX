@@ -3111,10 +3111,11 @@
     // est faite par l'opérateur lui-même (prise normale, charge fictive) : cette rubrique ne touche jamais au poste.
     const sdrc = root.TrxSdrCalib || null;
     let sdrcReady = false;
+    let sdrcLevels = null;              // derniers niveaux (épreuve ou fiche) : crans de l'épreuve « délais »
     function sdrcForm() {
       const st = client.sdrState || {};
       return { montage: $("sdrc-montage").value, carrierKHz: $("sdrc-khz").value, powerW: $("sdrc-power").value,
-               antChoices: st.ant_choices || [] };
+               antChoices: st.ant_choices || [], levels: sdrcLevels };
     }
     function sdrcBuild() {
       sdrcReady = true;
@@ -3175,10 +3176,13 @@
         const warn = sdrc.warnings(d);
         $("sdrc-status").textContent = warn.length ? warn.join(" ") : I18N.t("sdrcalib.done");
         if (test === "frequency") $("sdrc-result").textContent = sdrc.frequencyText(d);
-        if (test === "levels") sdrcShowLevels(d.levels, false);
+        if (test === "levels") { sdrcShowLevels(d.levels, false); sdrcLevels = d.levels; }
         if (test === "noise") sdrcShowLevels(d.levels, true);
         if (test === "delays") $("sdrc-result").textContent = sdrc.delayText(d.delays);
-        if (test === "save" || test === "get") sdrcShowSheet(d.sheet);
+        if (test === "save" || test === "get") {
+          sdrcShowSheet(d.sheet);
+          if (test === "get") sdrcLevels = d.sheet && Array.isArray(d.sheet.levels) ? d.sheet.levels : null;
+        }
         if (test === "end") $("sdrc-status").textContent = I18N.t("sdrcalib.ended");
       } catch (e) {
         $("sdrc-status").textContent = I18N.t("sdrcalib.refused", { detail: String(e && e.message ? e.message : e) });

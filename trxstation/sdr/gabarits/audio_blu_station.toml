@@ -1,0 +1,13 @@
+# Gabarit AUDIO : bande de la voix en BLU.
+# CONVENTION DE LA STATION, pas un texte de référence : 300 à 2 700 Hz (haut de bande d'après la largeur de 2 700 Hz du
+# plan de bandes HF de l'IARU Région 1, 16/10/2020 ; bas de bande = passe-bande BLU de la station, sdr-core) ;
+# coupures relevées à -20 dB sous le maximum du spectre lissé (choix de la station). Un opérateur peut en écrire un
+# autre (gabarit personnalisé, cahier § 10.4).
+id = "audio_blu_station"
+type = "audio"
+source = "convention de la station : 300-2700 Hz, haut de bande d'après la largeur de 2 700 Hz du plan HF IARU Région 1 (16/10/2020)"
+nom = { fr = "BLU 300-2700 Hz (station)", en = "SSB 300-2700 Hz (station)", de = "SSB 300-2700 Hz (Station)", es = "BLU 300-2700 Hz (estación)" }
+modes = ["USB", "LSB"]
+bas_hz = 300
+haut_hz = 2700
+seuil_db = 20.0

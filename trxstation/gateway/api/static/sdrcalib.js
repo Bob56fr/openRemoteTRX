@@ -21,7 +21,31 @@
     return withB ? STEPS_A.concat(STEPS_B) : STEPS_A.slice();
   }
 
-  function delaySteps() { return [["A", 4, 40], ["A", 6, 50]]; }
+  const DELAY_DEFAULT = [["A", 4, 40], ["A", 6, 50]];
+  const DELAY_JUMP_DB = 10;           // écart voulu entre les deux crans (la station en exige 6)
+
+  function delaySteps(levels) {
+    /* Crans de la mesure « délais », choisis selon les niveaux déjà mesurés (étape 513) : départ et second cran sur la
+       MÊME entrée, porteuse présente, sans saturation, au moins 10 dB de différence (la plus grande) ; de préférence un
+       départ dont le même cran sur la seconde entrée est propre lui aussi (délai de bascule des entrées). Sans niveaux
+       utiles : crans par défaut. Essai réel du 2026-12-15 à 25 W : les crans par défaut saturaient tous les deux. */
+    const good = (Array.isArray(levels) ? levels : []).filter((r) => r && r.carrier_ok !== false && !r.overload
+      && typeof r.carrier_dbfs === "number" && (r.ant === "A" || r.ant === "B"));
+    let best = null, bestScore = 0;
+    for (const r0 of good) {
+      let r1 = null;
+      for (const r of good) {
+        const jump = Math.abs(r.carrier_dbfs - r0.carrier_dbfs);
+        if (r.ant !== r0.ant || r === r0 || jump < DELAY_JUMP_DB) continue;
+        if (!r1 || jump > Math.abs(r1.carrier_dbfs - r0.carrier_dbfs)) r1 = r;
+      }
+      if (!r1) continue;
+      const twin = good.some((r) => r.ant !== r0.ant && r.lna === r0.lna && r.gr === r0.gr);
+      const score = 2 + (twin ? 1 : 0);
+      if (score > bestScore) { best = [[r0.ant, r0.lna, r0.gr], [r1.ant, r1.lna, r1.gr]]; bestScore = score; }
+    }
+    return best || DELAY_DEFAULT.map((x) => x.slice());
+  }
 
   function carrierHz(text) {
     /* Fréquence de la porteuse de référence saisie en kHz (virgule acceptée) ; null si hors de 100 kHz à 1,999 GHz. */
@@ -55,7 +79,7 @@
     if (c === null) return { error: I18N.t("sdrcalib.err_freq") };
     const out = { test: test, carrier_hz: c };
     if (test === "levels" || test === "noise") out.steps = steps(f.antChoices);
-    if (test === "delays") out.steps = delaySteps();
+    if (test === "delays") out.steps = delaySteps(f.levels);
     return { args: out };
   }
 

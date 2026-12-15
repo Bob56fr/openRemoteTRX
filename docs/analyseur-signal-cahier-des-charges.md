@@ -17,7 +17,12 @@
   elle) et « plancher » faux (bruit de l'émetteur à 5 kHz, pas la limite du SDR). Corrigé au lot AN2c (étape 511,
   0.376.0) : épreuve « noise » sans émission (plancher), épreuves refusées sans émission (`sdr_calib_no_tx`, lu sur le
   PTT), `carrier_ok` par cran, `tx_dropped`, isolement extrapolé par le gain réel (sdr-core 1.2), bruit de l'émetteur
-  donné à part ; reste un essai propre.
+  donné à part ; reste un essai propre. Second essai réel (2026-12-15, 0.376.0) VALIDÉ sauf le délai de gain (crans fixes
+  saturés tous les deux à 25 W) : crans choisis d'après les niveaux mesurés à l'étape 513.
+- Lot AN3 découpé en AN3a (étape 513, station 0.377.0 : sdr-core 1.3 avec l'IQ du canal, moteur d'analyse X
+  `trxstation/sdr/analyse.py`, gabarits relevés dans les textes `trxstation/sdr/gabarits/`, contrôle de validité ;
+  essayé sur le vrai RSP2pro, § 22), AN3b (commandes `analyse_*`, `[analyse]`, processus d'analyse branché au module,
+  flux de données vers le VPS, § 15) et AN3c (page dédiée `/analyse/<station>`, dépôt du VPS).
 - Essai AN0 FAIT sur minix-bzh le 2026-12-13 (étape 504) : résultats et conséquences au § 21.
 - v2.2 : 2026-12-13 (étape 503), demande de l'utilisateur sur les maquettes : analyse spectrale AUDIO obligatoire en
   sous-mode Y et comparaison aux gabarits de référence (IARU et autres), RF ET audio (§ 10.4, § 13.3) ; maquettes
@@ -267,7 +272,7 @@ choisi » ou « hors gabarit », JAMAIS « conforme à la réglementation ».
 - Sous le plancher de mesure (étalonnage, § 17) ou du bruit (mode B), la comparaison n'est pas faite : « non
   mesurable ».
 - Les valeurs exactes de chaque gabarit sont relevées dans les textes de référence au lot AN3, avec la source dans
-  chaque fichier ; aucune valeur inventée.
+  chaque fichier ; aucune valeur inventée. FAIT à l'étape 513 : § 22.
 
 ## 11. Contrôle de validité : aberrations
 
@@ -501,3 +506,51 @@ Conséquences :
   du centre du SDR réglé sur la même fréquence : écart cumulé SDR + poste ≈ −0,5 ppm (dans la tolérance des deux
   oscillateurs ; à répartir par l'étape « correction de fréquence » de l'étalonnage, § 17, sur une référence connue).
 - **À refaire** : isolement avec la charge de 50 Ω sur l'entrée B ; émission à 100 W.
+
+## 22. Lot AN3a (étape 513, station 0.377.0)
+
+### 22.1 Gabarits relevés (`trxstation/sdr/gabarits/`, sources dans chaque fichier)
+
+| Gabarit | Source | Contenu |
+| --- | --- | --- |
+| `uit_sm1541_amateur` | UIT-R SM.1541-7 (09/2024), annexe 9, figures 41 et 43 ; UIT-R SM.1539-2, tableau 2 | sous 30 MHz, rapporté à la PEP, écart au CENTRE de l'émission en % de B = max(B_N, B_L), B_L = 4 kHz : 50-120 % : 10 dB (RBW 100 Hz) ; 120-225 % : 31 dB (100 Hz) ; 225-250 % : 38 dB (1 kHz) ; au-dessus de 30 MHz, rapporté à la puissance moyenne, B_L = 25 kHz : 10 dB (1 kHz), 31 + 10 log P dB au plus 58 (1 kHz), 38 + 10 log P dB au plus 65 (10 kHz) ; au-delà de 250 % : domaine des rayonnements non essentiels, hors gabarit |
+| `iaru_r1_largeur` | IARU Region 1 HF Band Plan (16/10/2020), colonne « MAX. BANDWIDTH » | largeur occupée à 99 % au plus : BLU 2 700 Hz, FM 6 000 Hz (29,52-29,70 MHz) ; rien pour l'AM (admise sans largeur propre) |
+| `audio_blu_station` | CONVENTION DE LA STATION (dite sur la page) | voix BLU 300-2 700 Hz, coupures à -20 dB du maximum lissé |
+
+- Figure 41 : le palier de 10 dB porte l'étiquette « 120% B_N » mais le trait est dessiné vers 111 % ; la valeur écrite
+  est retenue (comme pour 225 %, où trait et étiquette coïncident).
+- B_N par mode (Règlement des radiocommunications, appendice 1) : J3E = M, A3E = 2M, F3E = 2M + 2D, avec M = 3 000 Hz,
+  D = 2 500 Hz ; CW 100 Hz. En BLU et en CW, B_N < 4 kHz : B = B_L = 4 kHz (note de la figure 41).
+- Note 1 de l'annexe 9 : essai BLU par deux tons de 1 100 et 1 700 Hz (repris par le faux sdr-core des essais).
+
+### 22.2 Moteur (sous-mode X, `trxstation/sdr/analyse.py`)
+
+- Entrée : IQ du canal à 48 kHz (sdr-core 1.3, `iq 1`, trames de type 4, avant le filtre de canal : ±21,6 kHz
+  exploités). FFT de 4 096 points (11,7 Hz), fenêtre de Hann, un résultat toutes les 250 ms : spectre moyen, crête de
+  la période et crête maintenue en dBc (512 points), deux lignes de waterfall (256 cases), enveloppe (25 points), PEP,
+  puissance moyenne, facteur de crête, écrêtage (part du temps à plus de 98 % du maximum), porteuse résiduelle et bande
+  opposée (BLU), profondeur et passage à zéro (AM), excursion (FM), fréquence et dérive de la porteuse (AM, FM, CW),
+  largeur occupée à 99 % (dans ±250 % de B), canaux adjacents, gabarits RF (RBW du palier, « non mesurable » à moins de
+  3 dB du bruit ou hors de la largeur d'analyse), spectre audio du son démodulé DEPUIS L'IQ (0 à 5 kHz, sans le
+  passe-bande de l'écoute), coupures, ronflette 50 / 100 / 150 Hz, gabarit audio, événements horodatés (un par passage
+  hors gabarit, changements d'état).
+- Validité (§ 11) : « pas de signal » sous 6 dB de rapport signal / bruit (rien n'est calculé), « non significatif »
+  sous 20 dB (gabarits « non mesurables »), hystérésis de 3 dB ; saturation marquée, analyse interrompue après 3 s
+  continues ; trous marqués, interrompue à 5 périodes avec trous en 10 s. Seuils « station », pas des textes.
+- Charge mesurée sur minix-bzh (i3-N300) : environ 5 ms par période de 250 ms (2 % d'un cœur) après vectorisation (la
+  première version, avec un regroupement case par case en Python, prenait 44 ms).
+
+### 22.3 Essai sur le vrai RSP2pro (minix-bzh, 2026-12-15, réception seule)
+
+- sdr-core 1.3 compilé sans avertissement (`-Wall`), 377 trames IQ sur 400 attendues en 8 s (démarrage compris), aucun
+  trou.
+- 7,415 MHz AM : plus d'émetteur à cette heure, « pas de signal » (bon comportement).
+- 6,070 MHz AM (radiodiffusion) : rapport signal / bruit 24 à 29 dB, porteuse à +2,4 Hz, dérive -0,2 Hz, facteur de
+  crête 4,5 à 11 dB. Leçons : (1) la largeur occupée comptait les stations voisines (39 kHz) : limitée à ±250 % de B ;
+  (2) l'état battait toutes les secondes avec le fading : hystérésis ; (3) le gabarit UIT est « hors » à cause de la
+  station voisine à 15 kHz (DANS le domaine hors bande de l'AM, B = 6 kHz) : en mode B, un brouilleur ne se distingue
+  pas d'un splatter ; la page le dira avec les limites du mode B (§ 9), le mode A (sur charge fictive) n'a pas ce
+  défaut ; (4) profondeur AM > 100 % en fading sélectif : centiles 0,1 / 99,9 au lieu des extrêmes.
+- Délai de gain de l'étalonnage : crans choisis par la page d'après les derniers niveaux (même entrée, porteuse
+  présente, sans saturation, écart d'au moins 10 dB, de préférence avec le même cran propre sur l'autre entrée) ; avec
+  les niveaux du 2026-12-15 : B LNA 8 / gR 59 puis B LNA 4 / gR 40 (60 dB), bascule d'entrée depuis A LNA 8.

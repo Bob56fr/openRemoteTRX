@@ -1,0 +1,12 @@
+# Gabarit RF : largeur maximale du plan de bandes HF de l'IARU Région 1.
+# Source : IARU Region 1 HF Band Plan, en vigueur depuis le 16 octobre 2020 (colonne « MAX. BANDWIDTH (Hz) ») :
+# 2 700 Hz dans les segments téléphonie (BLU) de 1,8 à 29 MHz ; 6 000 Hz dans les segments FM de 29,520 à 29,700 MHz ;
+# 29,000 à 29,510 MHz « unrestricted ». L'AM est admise « consideration should then be given to adjacent channel
+# users » sans largeur propre : pas de valeur pour l'AM ici.
+# Le plan ne définit pas la méthode de mesure : la station compare la LARGEUR OCCUPÉE À 99 % (définition de l'UIT,
+# RR article 1.153) à la largeur maximale ; c'est un choix de la station, dit sur la page.
+id = "iaru_r1_largeur"
+type = "largeur"
+source = "IARU Region 1 HF Band Plan (16/10/2020), colonne MAX. BANDWIDTH"
+nom = { fr = "IARU Région 1 (largeur)", en = "IARU Region 1 (bandwidth)", de = "IARU Region 1 (Bandbreite)", es = "IARU Región 1 (ancho de banda)" }
+largeur_hz = { USB = 2700, LSB = 2700, NFM = 6000 }

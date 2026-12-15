@@ -16,6 +16,8 @@
 //   étalonnage (lot AN2, docs/analyseur-signal-cahier-des-charges.md § 17) : « ant A|B » (entrée du RSP2 à la volée),
 //   « meas MS » (relevé par bloc de FFT : porteuse sur la fréquence écoutée, bruit 5 kHz à côté, crête du convertisseur,
 //   puis écart de fréquence de la porteuse) ; chaque changement de gain ou d'entrée est repéré à l'échantillon près.
+//   Analyse du signal (lot AN3, § 10.1) : « iq 1 » envoie l'IQ décimé à 48 kHz autour de la fréquence écoutée
+//   (trames de type 4, AVANT le filtre de canal : ±24 kHz), jamais l'IQ large bande.
 // Mode d'essai sans matériel : --iq-file FICHIER (IQ int16 entrelacés, rejoué en boucle au rythme réel).
 // Compilation sans l'API SDRplay (essais) : -DSDR_NO_SDRPLAY.
 // Clés RTL-SDR (étape 197) : -DSDR_RTLSDR -lrtlsdr (librtlsdr d'osmocom, GPL-2.0+ : compatible AGPL, sans exception
@@ -40,11 +42,12 @@
 #include <rtl-sdr.h>
 #endif
 
-#define CORE_VERSION "1.2"
+#define CORE_VERSION "1.3"
 #define FRAME_MAGIC "ORS1"
 #define FRAME_LINE 1
 #define FRAME_JSON 2
 #define FRAME_AUDIO 3         // son démodulé : 960 échantillons int16 à 48 kHz (20 ms)
+#define FRAME_IQ 4            // IQ du canal (lot AN3) : 960 échantillons complexes float32 à 48 kHz (20 ms)
 #define AUDIO_RATE 48000
 #define AUDIO_BLOCK 960
 #define DB_MIN (-150.0f)      // dBFS de la valeur 0 d'une case
@@ -155,6 +158,7 @@ static const char *MODE_NAMES[] = { "AM", "NFM", "USB", "LSB", "CW" };
 #define CW_TONE_HZ 700.0
 static pthread_mutex_t g_dlock = PTHREAD_MUTEX_INITIALIZER;
 static int g_audio = 0;                  // démodulation demandée (quelqu'un écoute)
+static int g_iq = 0;                     // IQ du canal demandé (analyse du signal, lot AN3)
 static double g_dfreq = -1;              // fréquence écoutée (Hz) ; -1 = le centre
 static int g_mode = M_USB, g_dbw = 2700; // mode et largeur du filtre (Hz)
 static double g_sql = 0;                 // seuil du squelch en dB au-dessus du bruit ; 0 = toujours ouvert
@@ -174,6 +178,8 @@ static struct {
     unsigned int cap;
     int16_t out[AUDIO_BLOCK];
     unsigned int nout;
+    float iq[2 * AUDIO_BLOCK];           // IQ du canal en attente (I, Q entrelacés)
+    unsigned int niq;
     float dc;                            // AM : suppression de la composante continue
     float env;                           // AGC : enveloppe suivie (attaque rapide, retombée lente)
     double hang;                         // squelch : maintien après la fermeture
@@ -218,7 +224,7 @@ static void demod_build(void) {
     D.unshift = nco_crcf_create(LIQUID_NCO);
     nco_crcf_set_frequency(D.unshift, (float)(2.0 * M_PI * D.center_shift / AUDIO_RATE));
     D.fm = freqdem_create((float)(bw / 2.0 / AUDIO_RATE));
-    D.mode = mode; D.dc = 0; D.nout = 0; D.hang = 0; D.env = 0;
+    D.mode = mode; D.dc = 0; D.nout = 0; D.niq = 0; D.hang = 0; D.env = 0;
     D.ready = 1;
 }
 
@@ -235,6 +241,15 @@ static void demod_feed(const float complex *raw, unsigned int n) {
     unsigned int m = 0;
     msresamp_crcf_execute(D.rs, D.x, n, D.y, &m);
     if (!m) return;
+    if (g_iq) {                                                  // IQ à 48 kHz, avant le filtre de canal (§ 10.1)
+        for (unsigned int i = 0; i < m; i++) {
+            D.iq[2 * D.niq] = crealf(D.y[i]); D.iq[2 * D.niq + 1] = cimagf(D.y[i]);
+            if (++D.niq == AUDIO_BLOCK) {
+                write_frame(FRAME_IQ, D.iq, sizeof D.iq, NULL, 0);
+                D.niq = 0;
+            }
+        }
+    }
     // filtre de canal : décalage vers 0, passe-bas, décalage inverse
     nco_crcf_mix_block_down(D.shift, D.y, D.z, m);
     firfilt_crcf_execute_block(D.lpf, D.z, m, D.z);
@@ -276,6 +291,7 @@ static void demod_feed(const float complex *raw, unsigned int n) {
         }
         if (!open) s = 0;
         s = s > 1.0f ? 1.0f : s < -1.0f ? -1.0f : s;
+        if (!g_audio) continue;                  // IQ seul (analyse) : pas de son
         D.out[D.nout++] = (int16_t)(s * 32000.0f);
         if (D.nout == AUDIO_BLOCK) {
             write_frame(FRAME_AUDIO, D.out, sizeof D.out, NULL, 0);
@@ -591,6 +607,8 @@ static void *command_thread(void *arg) {
             g_sql = sql;
         } else if (sscanf(line, "audio %d", &on) == 1 && (on == 0 || on == 1)) {
             g_audio = on;
+        } else if (sscanf(line, "iq %d", &on) == 1 && (on == 0 || on == 1)) {
+            g_iq = on;
         } else if (sscanf(line, "gain %d %d", &lna, &gr) == 2 && lna >= 0 && lna <= 9 && gr >= 20 && gr <= 59) {
             g_lna = lna; g_gr = gr;
             mark("gain");
@@ -823,7 +841,7 @@ int main(int argc, char **argv) {
             }
             if (g_meas_req_ms > 0) meas_begin(N);
             if (M.left > 0) meas_block(N);
-            if (g_audio) {                                    // son démodulé : TOUS les échantillons, pas une FFT sur n
+            if (g_audio || g_iq) {                            // son démodulé / IQ du canal : TOUS les échantillons
                 for (int i = 0; i < N; i++) {
                     uint64_t k = (g_tail + i) & (RING_SIZE - 1);
                     raw[i] = (g_ring[2 * k] + I * g_ring[2 * k + 1]) * (1.0f / 32768.0f);   // pleine échelle = 1
@@ -870,11 +888,11 @@ int main(int argc, char **argv) {
             json_frame("{\"t\":\"status\",\"fs\":%.0f,\"freq\":%.0f,\"lna\":%d,\"gr\":%d,\"ant\":\"%c\",\"rate\":%.1f,"
                        "\"bins\":%d,\"agc\":%d,\"gr_now\":%d,\"gain_db\":%.1f,\"overload\":%d,\"samples\":%llu,"
                        "\"drops\":%llu,\"gaps\":%llu,\"audio\":%d,\"dfreq\":%.0f,\"mode\":\"%s\",\"dbw\":%d,"
-                       "\"sql\":%.1f,\"sql_open\":%d,\"chan_db\":%.1f,\"noise_db\":%.1f,\"zoom\":%d}",
+                       "\"sql\":%.1f,\"sql_open\":%d,\"chan_db\":%.1f,\"noise_db\":%.1f,\"zoom\":%d,\"iq\":%d}",
                        g_fs, g_freq, g_lna, g_gr, g_ant, g_rate, B, g_agc, g_gr_now, g_gain_db, g_overload,
                        (unsigned long long)g_samples, (unsigned long long)g_drops, (unsigned long long)g_gaps,
                        g_audio, g_dfreq, MODE_NAMES[g_mode], g_dbw, g_sql, g_sql_open,
-                       g_audio ? g_chan_db : -200.0, g_audio ? g_noise_db : -200.0, g_zoom);
+                       (g_audio || g_iq) ? g_chan_db : -200.0, (g_audio || g_iq) ? g_noise_db : -200.0, g_zoom, g_iq);
         }
     }
 #ifndef SDR_NO_SDRPLAY

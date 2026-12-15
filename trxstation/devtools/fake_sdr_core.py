@@ -7,6 +7,8 @@ Lignes : bruit à -95 dBFS et une porteuse à +100 kHz du centre. Pannes simulé
 absent (code 3), service (code 4), crash (sortie 1 après --crash-after secondes).
 Étalonnage (sdr-core 1.1, lot AN2) : « ant A|B », « meas MS » et repères « mark » ; porteuse de référence simulée
 (CAL_* ci-dessous) dont le niveau suit le gain et l'entrée, effet de chaque commande 30 ms après elle.
+IQ du canal (sdr-core 1.3, lot AN3) : « iq 1 » envoie un signal BLU à deux tons (1 100 et 1 700 Hz, essai de la
+note 1 de l'annexe 9 d'UIT-R SM.1541) avec un peu d'intermodulation et du bruit ; FAKE_SDR_IQ_DB règle son niveau.
 """
 from __future__ import annotations
 
@@ -16,7 +18,7 @@ import sys
 import threading
 import time
 
-from ..sdr.frames import DB_MIN, DB_STEP, TYPE_AUDIO, encode_frame, encode_json, encode_line
+from ..sdr.frames import AUDIO_BLOCK, DB_MIN, DB_STEP, IQ_RATE, TYPE_AUDIO, TYPE_IQ, encode_frame, encode_json, encode_line
 
 # porteuse de référence de l'étalonnage : niveau = CAL_BASE - réduction du LNA - (gR - 40), entrée B : - CAL_ISOL
 CAL_BASE, CAL_ISOL, CAL_DELAY_S, CAL_FOFF = -20.0, 45.0, 0.030, 7.5
@@ -30,6 +32,20 @@ def tx_on() -> bool:
     import os
     flag = os.environ.get("FAKE_SDR_TX")
     return flag is None or os.path.exists(flag)
+
+
+def iq_block(n0: int, level_db: float, rng: random.Random) -> bytes:
+    """20 ms d'IQ : deux tons BLU (USB) à 1 100 et 1 700 Hz, produits d'intermodulation d'ordre 3 à -35 dBc, bruit."""
+    import numpy as np
+    t = (n0 + np.arange(AUDIO_BLOCK)) / IQ_RATE
+    a = 10 ** (level_db / 20) / 2
+    x = a * (np.exp(2j * np.pi * 1100 * t) + np.exp(2j * np.pi * 1700 * t))
+    x += a * 10 ** (-35 / 20) * (np.exp(2j * np.pi * 500 * t) + np.exp(2j * np.pi * 2300 * t))
+    g = np.random.default_rng(rng.randrange(1 << 30))
+    x += 10 ** (-100 / 20) * (g.standard_normal(AUDIO_BLOCK) + 1j * g.standard_normal(AUDIO_BLOCK)) / np.sqrt(2)
+    out = np.empty(2 * AUDIO_BLOCK, dtype="<f4")
+    out[0::2], out[1::2] = x.real, x.imag
+    return out.tobytes()
 
 
 def cal_level(lna: int, gr: int, ant: str) -> float:
@@ -66,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.fail == "service":
         out.write(encode_json({"t": "error", "code": "service", "detail": "service SDRplay injoignable"})); out.flush()
         return 4
-    state = {"freq": a.freq, "lna": a.lna, "gr": a.gr, "rate": a.rate, "agc": a.agc, "stop": False, "audio": 0,
+    state = {"freq": a.freq, "lna": a.lna, "gr": a.gr, "rate": a.rate, "agc": a.agc, "stop": False, "audio": 0, "iq": 0,
              "demod": None, "zoom": a.zoom, "zoom_off": a.zoom_off, "ant": a.ant}
     t_start = time.monotonic()
     history = [(0.0, a.lna, a.gr, a.ant)]            # (instant d'effet, lna, gr, entrée)
@@ -128,6 +144,8 @@ def main(argv: list[str] | None = None) -> int:
                     out.write(encode_json({"t": "event", "name": "ant", "ant": parts[1]})); out.flush()
             elif parts[:1] == ["meas"] and len(parts) == 2:
                 threading.Thread(target=measure, args=(int(parts[1]),), daemon=True).start()
+            elif parts[:1] == ["iq"] and len(parts) == 2 and parts[1] in ("0", "1"):
+                state["iq"] = int(parts[1])
             elif parts[:1] == ["audio"] and len(parts) == 2:
                 state["audio"] = int(parts[1])
             elif parts[:1] == ["demod"] and len(parts) == 4:
@@ -151,6 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     noise = int((-95 - DB_MIN) / DB_STEP)
     carrier = a.bins // 2 + int(100e3 / a.fs * a.bins)
     t0 = last_status = time.monotonic()
+    n_iq = 0
     try:
         while not state["stop"]:
             now = time.monotonic()
@@ -168,6 +187,12 @@ def main(argv: list[str] | None = None) -> int:
                 for _ in range(max(1, int(round(50 / max(1.0, state["rate"]))))):
                     out.write(encode_frame(TYPE_AUDIO, struct.pack("<960h", *(int(3277 * math.sin(2 * math.pi * 1000 * i / 48000))
                                                                              for i in range(960)))))
+            if state["iq"]:                                 # IQ du canal : 50 trames de 20 ms par seconde
+                import os
+                level = float(os.environ.get("FAKE_SDR_IQ_DB", "-30"))
+                for _ in range(max(1, int(round(50 / max(1.0, state["rate"]))))):
+                    out.write(encode_frame(TYPE_IQ, iq_block(n_iq, level, rng)))
+                    n_iq += AUDIO_BLOCK
             if now - last_status >= 1.0:
                 last_status = now
                 out.write(encode_json({"t": "status", "fs": a.fs, "freq": state["freq"], "lna": state["lna"],
@@ -177,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
                                        "noise_db": -95.0 if state["audio"] else -200,
                                        "gain_db": 61.5,
                                        "overload": 0, "samples": 0, "drops": 0, "gaps": 0,
-                                       "zoom": state["zoom"]}))
+                                       "zoom": state["zoom"], "iq": state["iq"]}))
             with lock:
                 out.flush()
             time.sleep(1.0 / max(1.0, state["rate"]))

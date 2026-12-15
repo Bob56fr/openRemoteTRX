@@ -1,0 +1,459 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Analyse du signal au fil de l'eau (sous-mode X), moteur numpy (cahier de l'analyse du signal § 10, § 11, § 12 ;
+lot AN3a). Calculs purs : aucun accès au matériel ni au réseau, jamais d'écriture au poste.
+
+Entrée : l'IQ du canal décimé à 48 kHz par sdr-core 1.3 (trames de type 4, frames.Iq), centré sur la fréquence écoutée
+(BLU : porteuse supprimée ; CW : fréquence écoutée moins 700 Hz, la porteuse est à +700 Hz), et l'état du SDR
+(saturation, trous). Toutes les PERIOD_S secondes, un résultat (dict, JSON) : spectre RF moyen et crête maintenue en
+dBc, lignes de waterfall, enveloppe, indicateurs de modulation, largeur occupée, canaux adjacents, comparaison aux
+gabarits RF (masks.py), spectre audio du son démodulé ICI depuis l'IQ (non filtré par le passe-bande de l'écoute),
+gabarit audio, ronflette, contrôle de validité et événements.
+
+Seuils marqués « station » : choix de la station, pas des textes de référence (la page le dit).
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from . import masks as masksmod
+
+FS = 48000
+NFFT = 4096                    # 11,7 Hz par case
+HOP = NFFT // 2
+PERIOD_S = 0.25                # un résultat 4 fois par seconde (§ 12)
+SPAN_HZ = 21600.0              # ±21,6 kHz exploités (bord du rééchantillonneur de sdr-core écarté)
+ENBW = 1.5                     # largeur équivalente de bruit de la fenêtre de Hann, en cases
+SPEC_POINTS = 512              # points du spectre envoyé (max par groupe)
+WF_POINTS = 256                # cases d'une ligne de waterfall
+ENV_POINTS = 25                # enveloppe : un point par 10 ms
+CW_TONE_HZ = 700.0
+# validité (§ 11) : seuils « station »
+SNR_MIN_DB = 20.0              # sous ce rapport signal / bruit : « non significatif »
+SIGNAL_MIN_DB = 6.0            # canal à moins de 6 dB au-dessus du bruit : « pas de signal », rien n'est calculé
+HYST_DB = 3.0                  # hystérésis des deux seuils (le fading ne fait pas battre l'état)
+OCCUPIED_PCT = 250.0           # largeur occupée cherchée dans ±250 % de B autour du centre (domaine hors bande)
+OVERLOAD_STOP_S = 3.0          # saturation continue plus longue : analyse interrompue
+GAPS_STOP = 5                  # périodes avec trous en 10 s : analyse interrompue
+GAPS_WINDOW_S = 10.0
+MEASURABLE_DB = 3.0            # limite de gabarit à moins de 3 dB du bruit : « non mesurable »
+AM_ZERO = 0.05                 # AM : enveloppe sous 5 % de la porteuse = passage à zéro (« station »)
+FLAT_TOP = 0.98                # écrêtage : part du temps où l'enveloppe est à plus de 98 % de son maximum
+AUDIO_MAX_HZ = 5000.0
+HUM_HZ = (50.0, 100.0, 150.0)
+HUM_EMERGE_DB = 10.0           # ronflette : raie qui dépasse ses voisines de 10 dB…
+HUM_WITHIN_DB = 40.0           # … et à moins de 40 dB du maximum de la voix
+
+STATES = ("ok", "pas_de_signal", "non_significatif", "interrompu")
+
+
+def channel(mode: str) -> tuple[float, float]:
+    """Canal occupé par l'émission, en Hz autour du 0 de l'IQ."""
+    bn = masksmod.necessary_bw(mode)
+    if mode == "USB":
+        return 0.0, bn
+    if mode == "LSB":
+        return -bn, 0.0
+    if mode == "CW":
+        return CW_TONE_HZ - 150.0, CW_TONE_HZ + 150.0
+    return -bn / 2, bn / 2
+
+
+def centre(mode: str) -> float:
+    lo, hi = channel(mode)
+    if mode in ("USB", "LSB"):
+        return (lo + hi) / 2
+    if mode == "CW":
+        return CW_TONE_HZ
+    return 0.0
+
+
+def db(p: float | np.ndarray) -> float | np.ndarray:
+    return 10.0 * np.log10(np.maximum(p, 1e-30))
+
+
+def _rl(v: np.ndarray, step: float) -> list[float]:
+    """Arrondi d'un tableau entier (vectorisé : jamais une boucle Python par case)."""
+    return np.round(np.round(np.asarray(v, dtype=np.float64) / step) * step, 2).tolist()
+
+
+def _edges(n: int, groups: int) -> np.ndarray:
+    return np.linspace(0, n, groups + 1).astype(int)[:-1]
+
+
+def _r(v: float | None, step: float = 0.1) -> float | None:
+    if v is None or not math.isfinite(v):
+        return None
+    return round(round(v / step) * step, 2)
+
+
+@dataclass
+class Settings:
+    mode: str = "USB"
+    freq_hz: float = 7.1e6                         # fréquence écoutée (gabarit au-dessus / au-dessous de 30 MHz)
+    power_w: float | None = None                   # puissance (gabarits au-dessus de 30 MHz : 10 log P)
+    masks: list = field(default_factory=list)      # gabarits choisis (masks.Mask)
+    snr_min_db: float = SNR_MIN_DB
+
+
+class LiveAnalyser:
+    """Sous-mode X. `feed_iq` (octets float32 ou tableau complexe) puis `poll()` : liste de résultats prêts."""
+
+    def __init__(self, settings: Settings) -> None:
+        if settings.mode not in masksmod.MODES:
+            raise ValueError(f"mode inconnu : {settings.mode}")
+        self.s = settings
+        self.win = np.hanning(NFFT).astype(np.float64)
+        self.wnorm = float(np.sum(self.win)) ** 2
+        self.freqs = np.fft.fftshift(np.fft.fftfreq(NFFT, 1.0 / FS))
+        self.used = np.abs(self.freqs) <= SPAN_HZ
+        self.used_idx = np.where(self.used)[0]
+        self.spec_edges = _edges(len(self.used_idx), SPEC_POINTS)
+        self.wf_edges = _edges(len(self.used_idx), WF_POINTS)
+        fa = np.fft.rfftfreq(NFFT, 1.0 / FS)
+        self.audio_keep = fa <= AUDIO_MAX_HZ
+        self.audio_f = fa[self.audio_keep]
+        bounds = np.unique(np.round(np.geomspace(50, AUDIO_MAX_HZ, 65)))
+        self.audio_bounds = bounds[:-1]
+        idx = np.searchsorted(self.audio_f, bounds)
+        self.audio_idx = np.minimum(idx[:-1], len(self.audio_f) - 1)
+        self.audio_empty = idx[1:] <= idx[:-1]
+        self.buf = np.zeros(0, dtype=np.complex128)
+        self.period = int(round(PERIOD_S * FS))
+        self.n_done = 0                            # échantillons traités (horloge de l'analyse)
+        self.avg: np.ndarray | None = None
+        self.audio_avg: np.ndarray | None = None
+        self.peak_hold: np.ndarray | None = None
+        self.pep_max = 0.0
+        self.overload = False
+        self.overload_since: float | None = None
+        self.gap_count = 0
+        self._gap_seen = 0
+        self.gap_periods: list[float] = []
+        self.state = "pas_de_signal"
+        self.cause: str | None = None
+        self.mask_state: dict[str, str] = {}
+        self.carrier0: float | None = None
+        self.out: list[dict] = []
+
+    # ------------------------------------------------------------ entrées
+    def feed_iq(self, data) -> None:
+        if self.state == "interrompu":
+            return
+        if isinstance(data, (bytes, bytearray, memoryview)):
+            raw = np.frombuffer(bytes(data), dtype="<f4")
+            x = raw[0::2].astype(np.float64) + 1j * raw[1::2].astype(np.float64)
+        else:
+            x = np.asarray(data, dtype=np.complex128)
+        self.buf = np.concatenate((self.buf, x))
+        while len(self.buf) >= self.period and self.state != "interrompu":
+            block, self.buf = self.buf[:self.period], self.buf[self.period:]
+            self.out.append(self._analyse(block))
+
+    def feed_status(self, *, overload: bool | None = None, gaps: int | None = None) -> None:
+        """État du SDR (trame « status » ou événement « overload » de sdr-core)."""
+        if overload is not None:
+            now = self.n_done / FS
+            if overload and not self.overload:
+                self.overload_since = now
+            self.overload = bool(overload)
+            if not overload:
+                self.overload_since = None
+        if gaps is not None and gaps >= 0:
+            self.gap_count = gaps
+
+    def reset_peak(self) -> None:
+        self.peak_hold, self.pep_max = None, 0.0
+
+    def poll(self) -> list[dict]:
+        out, self.out = self.out, []
+        return out
+
+    # ------------------------------------------------------------ calculs
+    def _spectra(self, x: np.ndarray) -> np.ndarray:
+        """Puissance par case (pleine échelle : un ton d'amplitude A donne A² sur sa case), une ligne par FFT."""
+        rows = []
+        for k in range(0, max(1, len(x) - NFFT + 1), HOP):
+            seg = x[k:k + NFFT]
+            if len(seg) < NFFT:
+                seg = np.pad(seg, (0, NFFT - len(seg)))
+            rows.append(np.abs(np.fft.fftshift(np.fft.fft(seg * self.win))) ** 2 / self.wnorm)
+        return np.array(rows)
+
+    def _band(self, x: np.ndarray, lo: float, hi: float) -> np.ndarray:
+        """Signal limité à [lo, hi] Hz (filtre par FFT sur la période)."""
+        f = np.fft.fftfreq(len(x), 1.0 / FS)
+        X = np.fft.fft(x)
+        X[(f < lo) | (f > hi)] = 0
+        return np.fft.ifft(X)
+
+    def _bandpower(self, p: np.ndarray, lo: float, hi: float) -> float:
+        sel = (self.freqs >= lo) & (self.freqs <= hi)
+        return float(np.sum(p[sel]) / ENBW)
+
+    def _analyse(self, x: np.ndarray) -> dict:
+        t = self.n_done / FS
+        self.n_done += len(x)
+        mode = self.s.mode
+        marks: list[str] = []
+        events: list[dict] = []
+        # validité : saturation, trous
+        if self.overload:
+            marks.append("saturation")
+            if self.overload_since is not None and t + PERIOD_S - self.overload_since > OVERLOAD_STOP_S:
+                return self._interrupt(t, "saturation", events)
+        if self.gap_count > self._gap_seen:
+            self._gap_seen = self.gap_count
+            marks.append("trous")
+            self.gap_periods = [g for g in self.gap_periods if t - g < GAPS_WINDOW_S] + [t]
+            if len(self.gap_periods) >= GAPS_STOP:
+                return self._interrupt(t, "trous", events)
+        rows = self._spectra(x)
+        p_avg = rows.mean(axis=0)
+        p_peak = rows.max(axis=0)
+        self.avg = p_avg if self.avg is None else 0.7 * self.avg + 0.3 * p_avg
+        lo, hi = channel(mode)
+        fc = centre(mode)
+        width = hi - lo
+        # bruit : 20e centile des cases hors du canal (résiste au splatter), par case
+        far = self.used & ((self.freqs < lo - width / 2) | (self.freqs > hi + width / 2))
+        floor_bin = float(np.percentile(p_avg[far], 20)) if np.any(far) else float(np.median(p_avg))
+        chan_p = self._bandpower(p_avg, lo, hi)
+        noise_chan = floor_bin * (width / (FS / NFFT)) / ENBW
+        snr = float(db(chan_p) - db(noise_chan))
+        xf = self._band(x, lo, hi)
+        env2 = np.abs(xf) ** 2
+        pep = float(env2.max())
+        mean = float(env2.mean())
+        res = {"t": _r(t, 0.001), "mode": mode, "marks": marks, "events": events,
+               "chan_dbfs": _r(float(db(chan_p))), "floor_dbfs_hz": _r(float(db(floor_bin * NFFT / FS / ENBW))),
+               "snr_db": _r(snr), "pep_dbfs": _r(float(db(pep))), "mean_dbfs": _r(float(db(mean))),
+               "wf": self._wf_lines(rows)}
+        if snr < SIGNAL_MIN_DB or (self.state == "pas_de_signal" and snr < SIGNAL_MIN_DB + HYST_DB):
+            self._set_state("pas_de_signal", None, t, events)
+            res["state"] = self.state
+            return res
+        low = snr < self.s.snr_min_db or (self.state != "ok" and snr < self.s.snr_min_db + HYST_DB)
+        self._set_state("non_significatif" if low else "ok", None, t, events)
+        res["state"] = self.state
+        self.peak_hold = p_peak if self.peak_hold is None else np.maximum(self.peak_hold, p_peak)
+        self.pep_max = max(self.pep_max, pep)
+        ref = db(pep)
+        res["spectrum"] = self._spectrum(p_avg, p_peak, ref)
+        res["envelope"] = self._envelope(env2, pep)
+        res["ind"] = self._indicators(x, xf, env2, p_avg, pep, mean)
+        res["occupied_hz"] = self._occupied(p_avg, floor_bin, fc, max(masksmod.necessary_bw(mode), 4000.0))
+        res["acpr"] = self._acpr(p_avg, lo, hi, chan_p)
+        if self.state == "ok":
+            res["masks"] = [self._mask(m, p_peak, pep, mean, floor_bin, res["occupied_hz"], t, events)
+                            for m in self.s.masks if m.type in ("rf", "largeur")]
+        else:
+            res["masks"] = [{"id": m.id, "verdict": "non_mesurable", "why": "snr"} for m in self.s.masks
+                            if m.type in ("rf", "largeur")]
+        res["audio"] = self._audio(x, t, events)
+        return res
+
+    def _interrupt(self, t: float, cause: str, events: list[dict]) -> dict:
+        self.state, self.cause = "interrompu", cause
+        events.append({"t": _r(t, 0.001), "what": "interrompu", "cause": cause, "level": "grave"})
+        return {"t": _r(t, 0.001), "mode": self.s.mode, "state": "interrompu", "cause": cause, "marks": [cause],
+                "events": events}
+
+    def _set_state(self, state: str, cause: str | None, t: float, events: list[dict]) -> None:
+        if state != self.state:
+            events.append({"t": _r(t, 0.001), "what": "etat", "state": state, "level": "info"})
+        self.state, self.cause = state, cause
+
+    def _wf_lines(self, rows: np.ndarray) -> list[list[int]]:
+        """Deux lignes de waterfall par période (8 par seconde, § 12), en valeurs de trame (0 = -150 dBFS, pas 0,5 dB)."""
+        out = []
+        for half in np.array_split(rows, 2):
+            if not len(half):
+                continue
+            v = db(np.maximum.reduceat(half.mean(axis=0)[self.used_idx], self.wf_edges))
+            out.append(np.clip(np.round((v + 150.0) / 0.5), 0, 255).astype(int).tolist())
+        return out
+
+    def _spectrum(self, p_avg: np.ndarray, p_peak: np.ndarray, ref: float) -> dict:
+        f = self.freqs[self.used_idx]
+
+        def pool(p: np.ndarray) -> list[float]:
+            return _rl(db(np.maximum.reduceat(p[self.used_idx], self.spec_edges)) - ref, 0.5)
+
+        return {"f0_hz": _r(float(f[0]), 0.1), "f1_hz": _r(float(f[-1]), 0.1), "avg_dbc": pool(p_avg),
+                "peak_dbc": pool(p_peak), "hold_dbc": pool(self.peak_hold) if self.peak_hold is not None else None}
+
+    def _envelope(self, env2: np.ndarray, pep: float) -> dict:
+        n = len(env2) // ENV_POINTS
+        pts = db(env2[:n * ENV_POINTS].reshape(ENV_POINTS, n).max(axis=1)) - db(pep)
+        amp = np.sqrt(env2)
+        loud = amp[amp > 0.3 * amp.max()]
+        flat = float(np.mean(loud >= FLAT_TOP * amp.max()) * 100) if len(loud) else 0.0
+        return {"max_dbc": _rl(pts, 0.5), "flat_top_pct": _r(flat)}
+
+    def _indicators(self, x, xf, env2, p_avg, pep, mean) -> dict:
+        mode = self.s.mode
+        ind: dict = {"crest_db": _r(float(db(pep) - db(mean))), "pep_mean_db": _r(float(db(pep) - db(mean)))}
+        if mode in ("USB", "LSB"):
+            ind["carrier_dbc"] = _r(float(db(self._bandpower(p_avg, -40, 40)) - db(pep)))
+            want = (300, 3000) if mode == "USB" else (-3000, -300)
+            other = (-3000, -300) if mode == "USB" else (300, 3000)
+            ind["opposite_db"] = _r(float(db(self._bandpower(p_avg, *other)) - db(self._bandpower(p_avg, *want))))
+        amp = np.sqrt(env2)
+        if mode == "AM":
+            c = float(amp.mean())
+            hi_a, lo_a = np.percentile(amp, (99.9, 0.1))                    # centiles : une pointe isolée ne compte pas
+            ind["am_depth_pct"] = _r(max(float(hi_a) - c, c - float(lo_a)) / c * 100 if c > 0 else None)
+            ind["am_zero"] = bool(c > 0 and float(lo_a) < AM_ZERO * c)            # surmodulation : passage à zéro
+        if mode == "NFM":
+            fi = np.angle(xf[1:] * np.conj(xf[:-1])) * FS / (2 * math.pi)
+            off = float(np.mean(fi))
+            ind["fm_dev_hz"] = _r(float(np.percentile(np.abs(fi - off), 99.9)), 1)
+            ind["carrier_hz"] = _r(off, 0.1)
+        if mode in ("AM", "CW"):
+            lo, hi = channel(mode)
+            sel = (self.freqs >= lo) & (self.freqs <= hi)
+            k = int(np.argmax(np.where(sel, p_avg, 0)))
+            if 0 < k < NFFT - 1:                                  # interpolation parabolique de la raie
+                a, b, c = db(p_avg[k - 1]), db(p_avg[k]), db(p_avg[k + 1])
+                d = 0.5 * (a - c) / (a - 2 * b + c) if (a - 2 * b + c) != 0 else 0.0
+                ind["carrier_hz"] = _r(float(self.freqs[k] + d * FS / NFFT), 0.1)
+        if "carrier_hz" in ind and ind["carrier_hz"] is not None:
+            if self.carrier0 is None:
+                self.carrier0 = ind["carrier_hz"]
+            ind["drift_hz"] = _r(ind["carrier_hz"] - self.carrier0, 0.1)
+        return ind
+
+    def _occupied(self, p_avg: np.ndarray, floor_bin: float, fc: float, b: float) -> float | None:
+        """Largeur occupée à 99 % (0,5 % de la puissance de chaque côté), bruit retiré, cherchée dans ±250 % de B
+        autour du centre de l'émission (une station voisine plus loin n'y entre pas)."""
+        near = self.used & (np.abs(self.freqs - fc) <= OCCUPIED_PCT / 100.0 * b)
+        p = np.where(near, np.maximum(p_avg - floor_bin, 0.0), 0.0)
+        tot = float(p.sum())
+        if tot <= 0:
+            return None
+        c = np.cumsum(p) / tot
+        f_lo = self.freqs[int(np.searchsorted(c, 0.005))]
+        f_hi = self.freqs[min(NFFT - 1, int(np.searchsorted(c, 0.995)))]
+        return _r(float(f_hi - f_lo), 1)
+
+    def _acpr(self, p_avg, lo, hi, chan_p) -> dict:
+        w = hi - lo
+        out = {}
+        for name, k in (("lower", -1), ("upper", 1), ("lower2", -2), ("upper2", 2)):
+            a, b = lo + k * w, hi + k * w
+            if max(abs(a), abs(b)) > SPAN_HZ:
+                out[name] = None
+                continue
+            out[name] = _r(float(db(self._bandpower(p_avg, a, b)) - db(chan_p)))
+        return out
+
+    def _mask(self, m, p_peak, pep, mean, floor_bin, occupied, t, events) -> dict:
+        if m.type == "largeur":
+            limit = m.widths.get(self.s.mode)
+            if limit is None or occupied is None:
+                return {"id": m.id, "verdict": "non_mesurable", "why": "mode"}
+            verdict = "dans" if occupied <= limit else "hors"
+            self._mask_event(m.id, verdict, t, events, {"occupied_hz": occupied, "limit_hz": limit})
+            return {"id": m.id, "verdict": verdict, "occupied_hz": occupied, "limit_hz": limit,
+                    "margin_hz": _r(limit - occupied, 1)}
+        band = m.band_for(self.s.freq_hz)
+        if band is None:
+            return {"id": m.id, "verdict": "non_mesurable", "why": "frequence"}
+        ref = db(pep) if band.reference == "pep" else db(mean)
+        b = max(masksmod.necessary_bw(self.s.mode), band.b_l_hz)
+        fc = centre(self.s.mode)
+        dist = np.abs(self.freqs - fc) / b * 100.0
+        cum = np.concatenate(([0.0], np.cumsum(p_peak)))
+        df = FS / NFFT
+        segs, worst, verdict, worst_f = [], None, "dans", None
+        for st in band.steps:
+            sel = np.where((dist >= st.start_pct) & (dist < st.end_pct))[0]
+            if not len(sel):
+                continue
+            off_max = st.end_pct / 100.0 * b + abs(fc)
+            if off_max > SPAN_HZ:
+                segs.append({"pct": [st.start_pct, st.end_pct], "verdict": "non_mesurable", "why": "largeur"})
+                continue
+            half = max(1, int(round(st.rbw_hz / df / 2)))
+            lo_i = np.clip(sel - half, 0, NFFT)
+            hi_i = np.clip(sel + half + 1, 0, NFFT)
+            rbw_p = (cum[hi_i] - cum[lo_i]) / ENBW
+            meas = db(rbw_p) - ref
+            limit = -st.attenuation(self.s.power_w)
+            floor_rel = float(db(floor_bin * (st.rbw_hz / df) / ENBW) - ref)
+            if limit < floor_rel + MEASURABLE_DB:
+                segs.append({"pct": [st.start_pct, st.end_pct], "limit_dbc": _r(limit), "verdict": "non_mesurable",
+                             "why": "plancher", "floor_dbc": _r(floor_rel)})
+                continue
+            k = int(np.argmax(meas))
+            margin = float(limit - meas[k])
+            sv = "dans" if margin >= 0 else "hors"
+            segs.append({"pct": [st.start_pct, st.end_pct], "limit_dbc": _r(limit), "max_dbc": _r(float(meas[k])),
+                         "margin_db": _r(margin), "at_hz": _r(float(self.freqs[sel[k]]), 1), "verdict": sv})
+            if worst is None or margin < worst:
+                worst, worst_f = margin, float(self.freqs[sel[k]])
+            if sv == "hors":
+                verdict = "hors"
+        if worst is None:
+            verdict = "non_mesurable"
+        self._mask_event(m.id, verdict, t, events, {"margin_db": _r(worst), "at_hz": _r(worst_f, 1)})
+        return {"id": m.id, "verdict": verdict, "margin_db": _r(worst), "at_hz": _r(worst_f, 1),
+                "reference": band.reference, "b_hz": b, "segments": segs}
+
+    def _mask_event(self, mid: str, verdict: str, t: float, events: list[dict], detail: dict) -> None:
+        if verdict == "hors" and self.mask_state.get(mid) != "hors":
+            events.append({"t": _r(t, 0.001), "what": "hors_gabarit", "mask": mid, "level": "alerte", **detail})
+        self.mask_state[mid] = verdict
+
+    def _audio(self, x: np.ndarray, t: float, events: list[dict]) -> dict:
+        """Son démodulé depuis l'IQ (sans le passe-bande de l'écoute), spectre 0 à 5 kHz, coupures, ronflette."""
+        mode = self.s.mode
+        if mode == "USB":
+            a = np.real(self._band(x, 0, AUDIO_MAX_HZ))
+        elif mode == "LSB":
+            a = np.real(self._band(x, -AUDIO_MAX_HZ, 0))
+        elif mode == "AM":
+            e = np.abs(self._band(x, -AUDIO_MAX_HZ, AUDIO_MAX_HZ))
+            a = e - e.mean()
+        elif mode == "NFM":
+            xf = self._band(x, -8000, 8000)
+            a = np.concatenate(([0.0], np.angle(xf[1:] * np.conj(xf[:-1]))))
+        else:
+            return {}
+        rows = []
+        for k in range(0, max(1, len(a) - NFFT + 1), HOP):
+            seg = a[k:k + NFFT]
+            if len(seg) < NFFT:
+                seg = np.pad(seg, (0, NFFT - len(seg)))
+            rows.append(np.abs(np.fft.rfft(seg * self.win)) ** 2 / self.wnorm)
+        p = np.mean(rows, axis=0)
+        self.audio_avg = p if self.audio_avg is None else 0.7 * self.audio_avg + 0.3 * p
+        fa, pa = self.audio_f, self.audio_avg[self.audio_keep]
+        smooth = np.convolve(pa, np.ones(9) / 9, mode="same")             # ≈ 100 Hz
+        top = float(db(smooth[fa >= 100].max()))
+        vals = _rl(db(np.maximum.reduceat(pa, self.audio_idx)) - top, 0.5)
+        spec = [None if e else v for v, e in zip(vals, self.audio_empty)]
+        out: dict = {"f_hz": self.audio_bounds.tolist(), "spectrum_db": spec}
+        hum = []
+        for h in HUM_HZ:
+            k = int(np.argmin(np.abs(fa - h)))
+            near = np.r_[pa[max(0, k - 4):max(0, k - 1)], pa[k + 2:k + 5]]
+            line = float(db(pa[max(0, k - 1):k + 2].max()))
+            if len(near) and line - float(db(np.median(near))) >= HUM_EMERGE_DB and line >= top - HUM_WITHIN_DB:
+                hum.append({"hz": h, "db": _r(line - top)})
+        out["hum"] = hum
+        for m in self.s.masks:
+            if m.type != "audio" or mode not in m.modes:
+                continue
+            above = fa[(db(smooth) >= top - m.threshold_db) & (fa >= 50)]
+            low, high = (float(above.min()), float(above.max())) if len(above) else (None, None)
+            verdict = "non_mesurable" if low is None else ("dans" if low >= m.low_hz and high <= m.high_hz else "hors")
+            out.setdefault("masks", []).append({"id": m.id, "verdict": verdict, "low_hz": _r(low, 1),
+                                                "high_hz": _r(high, 1), "band_hz": [m.low_hz, m.high_hz]})
+            self._mask_event(m.id, verdict, t, events, {"low_hz": _r(low, 1), "high_hz": _r(high, 1)})
+            out["low_hz"], out["high_hz"] = _r(low, 1), _r(high, 1)
+        return out

@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-15"
+version = "0.377.0"
+type = "correctif"
+postes = ["*"]
+fr = "Étalonnage du SDR : la mesure « Délais » choisit ses crans de gain d'après les niveaux mesurés (même entrée, sans saturation) ; le délai de changement de gain est de nouveau mesuré à forte puissance. Faites « Niveaux » avant « Délais »."
+en = "SDR calibration: the \"Delays\" measurement now picks its gain steps from the measured levels (same input, no overload); the gain change delay is measured again at high power. Run \"Levels\" before \"Delays\"."
+de = "SDR-Kalibrierung: Die Messung „Verzögerungen“ wählt ihre Verstärkungsstufen anhand der gemessenen Pegel (gleicher Eingang, ohne Übersteuerung); die Verzögerung der Verstärkungsänderung wird auch bei hoher Leistung gemessen. Messen Sie „Pegel“ vor „Verzögerungen“."
+es = "Calibración del SDR: la medida «Retardos» elige sus pasos de ganancia según los niveles medidos (misma entrada, sin saturación); el retardo del cambio de ganancia vuelve a medirse a alta potencia. Haz «Niveles» antes de «Retardos»."
+
+[[change]]
+date = "2026-12-15"
 version = "0.376.0"
 type = "correctif"
 postes = ["*"]

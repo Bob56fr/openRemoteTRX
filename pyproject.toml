@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trx-station"
-version = "0.376.0"
+version = "0.377.0"
 description = "Passerelle de pilotage à distance d'un TRX radioamateur (côté Raspberry Pi)"
 requires-python = ">=3.11"
 # Cœur en stdlib ; les modules de l'audio, du web et de l'interface sont dans les extras ci-dessous.
@@ -44,6 +44,7 @@ trx-sdr = "trxstation.sdr.devices:main"
 "trxstation.rigspec" = ["*.toml", "models/*.toml"]   # fiches techniques des postes (étape 393)
 "trxstation.changes" = ["changes.toml"]   # changements par poste, menu 7.4 (étape 407)
 "trxstation.cattrace" = ["tables/*.toml"]   # tables du traceur CAT : rigctld, Yaesu, CI-V (étape 492)
+"trxstation.sdr" = ["gabarits/*.toml"]   # gabarits de l'analyse du signal, sources citées (étape 513)
 "trxstation.errors" = ["*.yaml", "*.json"]   # catalogue d'erreurs et registre des préfixes (cahier du monitoring, § 7) ; catalog.json : scripts/build_errors.py
 "trxstation.qualif.page" = ["*.json", "static/*"]   # page de la valise de qualification (étape 280)
 

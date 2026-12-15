@@ -411,9 +411,12 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   (uint32 petit-boutiste : 1 ligne, 2 JSON), longueur ; ligne = centre et largeur (float64), cases (uint16), niveau
   du canal écouté (uint16 : (dBFS + 200) × 10, 0 = pas d'écoute ; « réservé » à 0 avant la station 0.250.0), valeurs ; JSON = `started`, `status`, `event` (`overload`, `refused`), `error` (`absent`, `busy`,
   `service`, `init`, `removed`, `file`), `stopped` ; type 3 (0.142.0+) : son démodulé, 960 int16 à 48 kHz, seulement
-  après `audio 1`. Option `--driver sdrplay|rtlsdr` (0.149.0+) ; `--list` rend `{"devices": [{"serial", "hw",
+  après `audio 1` ; type 4 (sdr-core 1.3, 0.377.0+, analyse du signal, lot AN3) : IQ du canal, 960 échantillons
+  complexes float32 (I, Q entrelacés, petit-boutistes, pleine échelle 1,0) à 48 kHz autour de la fréquence écoutée
+  (CW : fréquence écoutée moins 700 Hz), pris AVANT le filtre de canal (±24 kHz), seulement après `iq 1` (champ `iq`
+  de `status`) ; jamais l'IQ large bande. Option `--driver sdrplay|rtlsdr` (0.149.0+) ; `--list` rend `{"devices": [{"serial", "hw",
   "driver", "product"?}], "api", "error"?}` (SDRplay LIBRES et clés RTL-SDR). Commandes sur son entrée : `freq HZ`, `gain LNA GR`, `rate N`, `agc 0|1`, `demod HZ MODE LARGEUR`,
-  `sql DB`, `audio 0|1`, `quit` ; sdr-core 1.1 (0.374.0+, étalonnage, lot AN2) : `ant A|B` (entrée du RSP2 à la volée ;
+  `sql DB`, `audio 0|1`, `iq 0|1` (sdr-core 1.3), `quit` ; sdr-core 1.1 (0.374.0+, étalonnage, lot AN2) : `ant A|B` (entrée du RSP2 à la volée ;
   événement `ant`, ou `refused` sur un autre SDR), `meas MS` (10 à 10 000 ms : trames JSON `meas` {at = index du premier
   échantillon, blk = échantillons par bloc, fs, db / ndb / pk = porteuse sur la fréquence écoutée, bruit 5 kHz au-dessus,
   crête, en dBFS} par 20 blocs, puis `meas_end` {foff_hz = écart de fréquence de la porteuse, blocks, overload ; sdr-core 1.2 : gain_db, gr_now}),
