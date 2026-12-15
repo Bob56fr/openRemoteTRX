@@ -10298,6 +10298,81 @@ ORT-6010:
     preconisation: Lanza primero la portadora con un PTT normal (carga ficticia) y luego la medida; la medida «Ruido» se
       hace sin emitir. Ver la sección «Calibración del SDR» de la página.
 
+ORT-6011:
+  gravite: avertissement
+  titre: Analyse du signal arrêtée sur une erreur de calcul
+  message: 'Analyse du signal : erreur de calcul ({detail}) ; analyse arrêtée, le SDR et la diffusion continuent.'
+  causes:
+  - Défaut du programme (cas non prévu) dans le moteur d'analyse
+  preconisation: Arrêter puis relancer la diffusion avec analyse ; si cela revient, signaler le problème avec le journal
+    de la station (menu 6.3 d'openRemoteTRX Console).
+  action_auto: arreter_analyse
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6011/
+  depuis_version: 0.378.0
+  en:
+    titre: Signal analysis stopped on a computation error
+    message: 'Signal analysis: computation error ({detail}); analysis stopped, the SDR and the broadcast go on.'
+    causes:
+    - Program defect (unforeseen case) in the analysis engine
+    preconisation: Stop then restart the broadcast with analysis; if it happens again, report the problem with the
+      station log (menu 6.3 of openRemoteTRX Console).
+  de:
+    titre: Signalanalyse wegen eines Rechenfehlers beendet
+    message: 'Signalanalyse: Rechenfehler ({detail}); Analyse beendet, SDR und Übertragung laufen weiter.'
+    causes:
+    - Programmfehler (unvorhergesehener Fall) in der Analyse
+    preconisation: Beenden Sie die Übertragung mit Analyse und starten Sie sie neu; wenn es wieder auftritt, melden Sie
+      das Problem mit dem Protokoll der Station (Menü 6.3 von openRemoteTRX Console).
+  es:
+    titre: Análisis de señal detenido por un error de cálculo
+    message: 'Análisis de señal: error de cálculo ({detail}); análisis detenido, el SDR y la difusión continúan.'
+    causes:
+    - Defecto del programa (caso no previsto) en el motor de análisis
+    preconisation: Detén y vuelve a lanzar la difusión con análisis; si se repite, informa del problema con el registro
+      de la estación (menú 6.3 de openRemoteTRX Console).
+
+ORT-6012:
+  gravite: avertissement
+  titre: Analyse du signal interrompue
+  message: 'Analyse du signal interrompue ({cause}) ; la diffusion du son continue.'
+  causes:
+  - 'Entrée du SDR saturée plus de 3 secondes de suite (saturation) : gain trop fort ou signal trop puissant'
+  - 'Échantillons perdus de façon répétée (trous) : station trop chargée ou liaison USB du SDR'
+  preconisation: Saturation, réduire le gain du SDR (réglage libre) ou revoir le montage ; trous, alléger la station ou
+    changer le SDR de port USB ; puis relancer la diffusion avec analyse.
+  action_auto: arreter_analyse
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6012/
+  depuis_version: 0.378.0
+  en:
+    titre: Signal analysis interrupted
+    message: 'Signal analysis interrupted ({cause}); the audio broadcast goes on.'
+    causes:
+    - 'SDR input overloaded for more than 3 seconds in a row (saturation): gain too high or signal too strong'
+    - 'Samples lost repeatedly (trous): station too busy or SDR USB link'
+    preconisation: Overload, lower the SDR gain (free setting) or review the setup; lost samples, lighten the station or
+      move the SDR to another USB port; then restart the broadcast with analysis.
+  de:
+    titre: Signalanalyse unterbrochen
+    message: 'Signalanalyse unterbrochen ({cause}); die Tonübertragung läuft weiter.'
+    causes:
+    - 'SDR-Eingang länger als 3 Sekunden übersteuert (saturation): Verstärkung zu hoch oder Signal zu stark'
+    - 'Wiederholt verlorene Abtastwerte (trous): Station zu stark ausgelastet oder USB-Verbindung des SDR'
+    preconisation: Bei Übersteuerung verringern Sie die SDR-Verstärkung (freie Einstellung) oder prüfen den Aufbau; bei
+      Verlusten entlasten Sie die Station oder stecken den SDR an einen anderen USB-Anschluss; starten Sie dann die
+      Übertragung mit Analyse neu.
+  es:
+    titre: Análisis de señal interrumpido
+    message: 'Análisis de señal interrumpido ({cause}); la difusión del sonido continúa.'
+    causes:
+    - 'Entrada del SDR saturada más de 3 segundos seguidos (saturation): ganancia demasiado alta o señal demasiado fuerte'
+    - 'Muestras perdidas de forma repetida (trous): estación demasiado cargada o enlace USB del SDR'
+    preconisation: Saturación, baja la ganancia del SDR (ajuste libre) o revisa el montaje; pérdidas, aligera la estación
+      o cambia el SDR de puerto USB; después vuelve a lanzar la difusión con análisis.
+
 ORT-6101:
   gravite: info
   titre: Diffusion en direct lancée
@@ -10611,6 +10686,8 @@ ORT-6109:
   - Diffusion depuis le SDR alors que le SDR est utilisé par un autre opérateur (diffusion_sdr_busy) ou que la station
     n'a pas de SDR (diffusion_sdr_absent) ; fréquence du poste encore inconnue (diffusion_sdr_no_freq)
   - 'SDR réservé à une diffusion avec analyse du signal : autre usage refusé (sdr_busy)'
+  - 'Analyse du signal hors service (diffusion_analysis_off), mode non disponible (diffusion_analysis_mode) ou
+    demandée sans la source SDR (diffusion_analysis_source)'
   preconisation: Lire le motif affiché ; arrêter la diffusion en cours, régler la fonction (menu 8.1) ou corriger la
     demande.
   action_auto: aucune
@@ -10627,6 +10704,9 @@ ORT-6109:
   - diffusion_sdr_absent
   - diffusion_sdr_no_freq
   - sdr_busy
+  - diffusion_analysis_off
+  - diffusion_analysis_mode
+  - diffusion_analysis_source
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6109/
   depuis_version: 0.189.0
   en:
@@ -10641,6 +10721,8 @@ ORT-6109:
     - Broadcast from the SDR while another operator uses the SDR (diffusion_sdr_busy) or the station has no SDR
       (diffusion_sdr_absent); rig frequency not known yet (diffusion_sdr_no_freq)
     - 'SDR reserved for a broadcast with signal analysis: other use refused (sdr_busy)'
+    - 'Signal analysis switched off (diffusion_analysis_off), mode not available (diffusion_analysis_mode) or
+      requested without the SDR source (diffusion_analysis_source)'
     preconisation: Read the reason shown; stop the running broadcast, set up the feature (menu 8.1) or fix the
       request.
   de:
@@ -10655,6 +10737,8 @@ ORT-6109:
     - Übertragung vom SDR, während ein anderer Operator den SDR nutzt (diffusion_sdr_busy) oder die Station keinen SDR
       hat (diffusion_sdr_absent); Frequenz des Funkgeräts noch unbekannt (diffusion_sdr_no_freq)
     - 'SDR für eine Übertragung mit Signalanalyse reserviert: andere Nutzung abgelehnt (sdr_busy)'
+    - 'Signalanalyse außer Betrieb (diffusion_analysis_off), Modus nicht verfügbar (diffusion_analysis_mode) oder
+      ohne SDR-Quelle angefordert (diffusion_analysis_source)'
     preconisation: Lesen Sie den angezeigten Grund; beenden Sie die laufende Übertragung, richten Sie die Funktion ein (Menü
       8.1) oder korrigieren Sie die Anfrage.
   es:
@@ -10669,6 +10753,8 @@ ORT-6109:
     - Difusión desde el SDR mientras otro operador usa el SDR (diffusion_sdr_busy) o la estación no tiene SDR
       (diffusion_sdr_absent); frecuencia del equipo aún desconocida (diffusion_sdr_no_freq)
     - 'SDR reservado a una difusión con análisis de señal: otro uso rechazado (sdr_busy)'
+    - 'Análisis de señal fuera de servicio (diffusion_analysis_off), modo no disponible (diffusion_analysis_mode) o
+      pedido sin la fuente SDR (diffusion_analysis_source)'
     preconisation: Lee el motivo mostrado; detén la difusión en curso, configura la función (menú 8.1) o corrige la petición.
 
 ORT-6110:
@@ -10701,6 +10787,45 @@ ORT-6110:
     causes:
     - Defecto del programa (caso no previsto)
     preconisation: Informa del problema con el registro de la estación (menú 6.3 de openRemoteTRX Console).
+
+ORT-6111:
+  gravite: avertissement
+  titre: Données d'analyse refusées par le serveur de diffusion
+  message: 'Diffusion avec analyse : données d''analyse refusées par {serveur} ({statut}) ; le son continue.'
+  causes:
+  - Le serveur de diffusion n'a pas encore la page d'analyse (statut 404)
+  - Clé de la station refusée (statut 401) ou serveur injoignable
+  preconisation: Le son des auditeurs n'est pas touché ; demander à l'administrateur du serveur si la page d'analyse est
+    en place, ou vérifier la clé de la station (menu 5.6).
+  action_auto: nouvel_essai
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6111/
+  depuis_version: 0.378.0
+  en:
+    titre: Analysis data refused by the broadcast server
+    message: 'Broadcast with analysis: analysis data refused by {serveur} ({statut}); audio goes on.'
+    causes:
+    - The broadcast server does not have the analysis page yet (status 404)
+    - Station key refused (status 401) or server unreachable
+    preconisation: Listeners' audio is not affected; ask the server administrator whether the analysis page is in place,
+      or check the station key (menu 5.6).
+  de:
+    titre: Analysedaten vom Übertragungsserver abgelehnt
+    message: 'Übertragung mit Analyse: Analysedaten von {serveur} abgelehnt ({statut}); der Ton läuft weiter.'
+    causes:
+    - Der Übertragungsserver hat die Analyseseite noch nicht (Status 404)
+    - Schlüssel der Station abgelehnt (Status 401) oder Server nicht erreichbar
+    preconisation: Der Ton der Zuhörer ist nicht betroffen; fragen Sie den Administrator des Servers, ob die Analyseseite
+      eingerichtet ist, oder prüfen Sie den Schlüssel der Station (Menü 5.6).
+  es:
+    titre: Datos de análisis rechazados por el servidor de difusión
+    message: 'Difusión con análisis: datos de análisis rechazados por {serveur} ({statut}); el sonido continúa.'
+    causes:
+    - El servidor de difusión aún no tiene la página de análisis (estado 404)
+    - Clave de la estación rechazada (estado 401) o servidor inaccesible
+    preconisation: El sonido de los oyentes no se ve afectado; pregunta al administrador del servidor si la página de
+      análisis está en marcha, o comprueba la clave de la estación (menú 5.6).
 
 ORT-6201:
   gravite: erreur

@@ -30,6 +30,8 @@ class MetaClient:
         self._last_ts = 0
         self._session: aiohttp.ClientSession | None = None
         self.health = health or LinkHealth("ORT-6104")    # services en ligne (étape 351)
+        # un envoi à la fois (lot AN3b) : ts_ms doit ARRIVER croissant au serveur, métadonnées et analyse comprises
+        self._lock = asyncio.Lock()
 
     def _ts(self) -> int:
         self._last_ts = p.next_ts_ms(int(self.clock() * 1000), self._last_ts)
@@ -57,11 +59,22 @@ class MetaClient:
     async def send_meta(self, access: str, meta: dict[str, Any],
                         silence: str | None = None) -> tuple[int | None, dict[str, int] | None]:
         """Envoie les métadonnées ; renvoie (statut HTTP ou None, nombre d'auditeurs vérifié ou None)."""
-        status, obj = await self._post("meta", p.meta_body(self.station, self._ts(), access, meta, silence))
+        async with self._lock:
+            status, obj = await self._post("meta", p.meta_body(self.station, self._ts(), access, meta, silence))
         return status, (p.parse_meta_reply(obj) if status == 200 else None)
 
     async def send_listener(self, user: str, password: str) -> int | None:
-        status, _ = await self._post("auditeur", p.listener_body(self.station, self._ts(), user, password))
+        async with self._lock:
+            status, _ = await self._post("auditeur", p.listener_body(self.station, self._ts(), user, password))
+        return status
+
+    async def send_analysis(self, access: str, mode: str, results: list[dict[str, Any]],
+                            masks: list[dict[str, Any]] | None = None,
+                            audio_f_hz: list[float] | None = None) -> int | None:
+        """Résultats d'analyse compactés (lot AN3b, § 8 du protocole) ; renvoie le statut HTTP ou None."""
+        async with self._lock:
+            status, _ = await self._post("analyse", p.analyse_body(self.station, self._ts(), access, mode, results,
+                                                                   masks, audio_f_hz))
         return status
 
     async def close(self) -> None:

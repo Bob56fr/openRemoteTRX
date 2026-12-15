@@ -76,6 +76,8 @@ CHOICE_KEYS = ("mode", "zoom", "zoom_off", "fs", "ant")
 DEFAULT_DBW = {"AM": 8000, "NFM": 12500, "USB": 2700, "LSB": 2700, "CW": 500}
 AUDIO_MAGIC = b"ORSA"          # paquet de son vers la passerelle : magie, jeton (16), numéro (uint32), 960 int16
 AUDIO_TOKEN_BYTES = 16
+ANALYSIS_MAGIC = b"ORSX"         # résultat de l'analyse du signal vers la passerelle : magie, jeton (16), JSON (lot AN3b)
+ANALYSIS_MAX_BYTES = 60000       # un résultat plus gros est abandonné (jamais un datagramme coupé)
 
 
 class SetRefused(ValueError):
@@ -237,7 +239,13 @@ class SdrService:
                  core_prefix: list[str] | None = None, clock=time.time, emit=emit_event,
                  audio_secret: str = "", audio_sink=None) -> None:
         self.sd, self.bus, self.clock, self.emit = sd, bus, clock, emit
-        self.on_iq = None                              # IQ du canal (bytes) -> analyse du signal (lot AN3b)
+        self.on_iq = self._on_iq                       # IQ du canal (bytes) -> analyse du signal (lot AN3b)
+        # analyse du signal (lot AN3b) : demandée par la PASSERELLE pendant une diffusion avec analyse ; en pause
+        # pendant toute émission de la station (mode B : l'émission propre n'est pas le sujet)
+        self.analysis: dict | None = None
+        self._analyser = None
+        self._analysis_paused = False
+        self._analysis_state: str | None = None
         self.core = core if core is not None else core_path(sd.core_path)
         self.core_prefix = list(core_prefix or [])     # essais : [python, -m, trxstation.devtools.fake_sdr_core]
         self.folder = Path(state_dir) / "sdr"
@@ -310,7 +318,9 @@ class SdrService:
                 "waking": self._waking and self.state.get("state") == "starting",
                 "rate_eff": waterfall_rate(s.rate, self._applied), "load": self._applied,
                 "load_gw": self.gw_level, "load_self": self.ladder.level, "load_reason": self.load_reason(),
-                "max_cpu_pct": self.sd.max_cpu_pct, "max_mem_mb": self.sd.max_mem_mb, "probe": dict(self.probe)}
+                "max_cpu_pct": self.sd.max_cpu_pct, "max_mem_mb": self.sd.max_mem_mb, "probe": dict(self.probe),
+                "analysis": None if self.analysis is None else {"paused": self._analysis_paused,
+                                                                "state": self._analysis_state}}
 
     async def publish_state(self) -> None:
         snap = self.snapshot()
@@ -371,6 +381,8 @@ class SdrService:
                 await self._write_core([f"audio {int(self.demodulating)}"])
                 await self.publish_state()
             return {"audio": self.audio_on}
+        if action == "analyse":                # de la PASSERELLE seulement (absent des actions des clients)
+            return await self._analysis_action(data.get("args") or {})
         if action == "set":
             try:
                 new = clean_settings(data.get("args") or {}, self.settings)
@@ -391,6 +403,8 @@ class SdrService:
                 new.zoom_off = listen_off
             new.zoom_off = zoom_window(fs, new.zoom, new.zoom_off, None if "zoom_off" in args else listen_off)
             old, self.settings = self.settings, new
+            if self.analysis is not None:
+                self._new_analyser()                   # fréquence ou mode changés : mesures repartent de zéro
             if (base_fs(self.sd, old), antenna(self.sd, old)) != (base_fs(self.sd, new), antenna(self.sd, new)):
                 await self._restart_core()             # largeur ou antenne : seulement au lancement de sdr-core
             else:
@@ -715,6 +729,9 @@ class SdrService:
                         self._waking = False
                         if self.demodulating:
                             await self._write_core(["audio 1"])     # cœur relancé pendant une écoute
+                        if self.analysis is not None:
+                            self._new_analyser()
+                            await self._write_core(["iq 1"])        # cœur relancé pendant une analyse
                         log.info("SDR %s ouvert (API %s)", frame.get("serial"), frame.get("api"))
                         await self.publish_state()
                     elif kind == "status":
@@ -727,6 +744,8 @@ class SdrService:
                             self.state["overloads"] = self.state.get("overloads", 0) + 1
                         dirty = dirty or on != self.state["overload"]
                         self.state["overload"] = on
+                        if self._analyser is not None:
+                            self._analyser.feed_status(overload=bool(on))
                     elif kind == "event" and frame.get("name") == "squelch":
                         self.state["sql_open"] = int(bool(frame.get("open")))
                         dirty = True
@@ -767,6 +786,97 @@ class SdrService:
             self._loss_reported_at = now
             self.emit(codes.ORT_6005, logger=log, perdus=loss[0], trous=loss[1])
         self._last_loss = loss
+        if self._analyser is not None:
+            self._analyser.feed_status(overload=bool(self.state["overload"]), gaps=int(self.state["gaps"]))
+
+    # ------------------------------------------------------------- analyse du signal (lot AN3b)
+    async def _analysis_action(self, args: dict) -> dict:
+        from ..modules.client import CallRefused
+        from . import masks as masksmod
+        if "pause" in args:
+            pause = args["pause"]
+            if not isinstance(pause, bool):
+                raise CallRefused("sdr_invalid", "analyse : pause = true ou false")
+            if pause != self._analysis_paused:
+                self._analysis_paused = pause
+                if self.analysis is not None:
+                    if pause:
+                        self._send_analysis({"t": None, "state": "transition", "marks": [], "events": []})
+                    else:
+                        self._new_analyser()           # retour en réception : crête et états repartent de zéro
+        if "on" in args:
+            on = args["on"]
+            if not isinstance(on, bool):
+                raise CallRefused("sdr_invalid", "analyse : on = true ou false")
+            if on:
+                known = masksmod.load_all()
+                ids = args.get("masks", [])
+                snr = args.get("snr_min_db", 20)
+                if (not isinstance(ids, list) or len(ids) > 20 or any(not isinstance(m, str) or m not in known for m in ids)
+                        or isinstance(snr, bool) or not isinstance(snr, int) or not 10 <= snr <= 40):
+                    raise CallRefused("sdr_invalid", "analyse : gabarits connus et seuil de 10 à 40 dB")
+                fresh = self.analysis != {"masks": ids, "snr_min_db": snr}
+                self.analysis = {"masks": ids, "snr_min_db": snr}
+                self.note_use(True)
+                if fresh or self._analyser is None:
+                    self._new_analyser()
+                    await self._write_core(["iq 1"])
+            elif self.analysis is not None:
+                self.analysis, self._analyser, self._analysis_paused = None, None, False
+                self._analysis_state = None
+                await self._write_core(["iq 0"])
+        return {"analysis": self.analysis is not None, "paused": self._analysis_paused, "state": self._analysis_state}
+
+    def _new_analyser(self) -> None:
+        from . import analyse, masks as masksmod
+        if self.analysis is None:
+            return
+        s = self.settings
+        mode = s.mode if s.mode in masksmod.MODES else "USB"
+        known = masksmod.load_all()
+        fs = applied_fs(self.sd, s, self._applied)
+        self._analyser = analyse.LiveAnalyser(analyse.Settings(
+            mode=mode, freq_hz=float(listened(self.sd, s, fs)), masks=[known[m] for m in self.analysis["masks"]],
+            snr_min_db=float(self.analysis["snr_min_db"])))
+
+    def _on_iq(self, data: bytes) -> None:
+        a = self._analyser
+        if a is None or self._analysis_paused:
+            return
+        try:
+            a.feed_iq(data)
+            results = a.poll()
+        except Exception as exc:               # une erreur de calcul ne doit jamais arrêter le SDR ni la diffusion
+            self.emit(codes.ORT_6011, logger=log, trace=True, detail=type(exc).__name__)
+            self._analyser = None
+            return
+        for r in results:
+            if r.get("state") == "interrompu" and self._analysis_state != "interrompu":
+                self.emit(codes.ORT_6012, logger=log, cause=str(r.get("cause") or "?"))
+            self._analysis_state = r.get("state")
+            self._send_analysis(r)
+
+    def _send_analysis(self, result: dict) -> None:
+        if not self._audio_token:
+            return
+        s = self.settings
+        result = {**result, "f": listened(self.sd, s, applied_fs(self.sd, s, self._applied)), "m": s.mode}
+        data = json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        if len(data) > ANALYSIS_MAX_BYTES:
+            log.debug("résultat d'analyse trop gros (%d octets) : abandonné", len(data))
+            return
+        packet = ANALYSIS_MAGIC + self._audio_token + data
+        if self._audio_sink is not None:
+            self._audio_sink(packet)
+            return
+        try:
+            if self._udp is None:
+                import socket
+                self._udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                self._udp.setblocking(False)
+            self._udp.sendto(packet, ("127.0.0.1", self.sd.audio_port))
+        except OSError:
+            pass
 
     def _send_audio(self, pcm: bytes) -> None:
         """20 ms de son vers la passerelle (UDP local) ; perdu sans dommage si elle ne l'attend pas."""

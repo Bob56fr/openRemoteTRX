@@ -323,5 +323,8 @@
   "refus.scan_tuner": "Coupleur du poste pas remis en marche après le scan : remettez-le au poste avant d'émettre.",
   "refus.scan_stopped": "Scan arrêté : appuyez de nouveau pour émettre.",
   "refus.scan_no_home": "Aucune fréquence de départ à retrouver.",
-  "refus.scan_spectrum": "Spectre du poste indisponible pour guider le scan : lancez le scan avec un pas."
+  "refus.scan_spectrum": "Spectre du poste indisponible pour guider le scan : lancez le scan avec un pas.",
+  "refus.diffusion_analysis_off": "Analyse du signal hors service sur cette station ([diffusion] analysis = false).",
+  "refus.diffusion_analysis_mode": "Analyse de votre propre émission (mode A) : pas encore disponible.",
+  "refus.diffusion_analysis_source": "L'analyse du signal demande la diffusion depuis le SDR de la station."
 }

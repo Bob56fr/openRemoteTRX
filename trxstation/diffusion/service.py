@@ -42,6 +42,7 @@ log = logging.getLogger("trx.diffusion")
 FRAME_S = au.BLOCK / 48000            # 20 ms
 AUDIO_QUEUE = 50                      # 1 s au plus en attente
 NO_AUDIO_ALERT_S = 5.0                # plus de son de la passerelle : alerte (silence envoyé)
+ANALYSIS_KEEP = 4                     # résultats d'analyse gardés entre deux envois (1 s au plus)
 NO_AUDIO_SILENCE_S = 2.0              # plus de son de la passerelle : raison « pas_de_son » dite aux auditeurs
 S_KEEP_S = 6.0                        # S-mètre gardé (couvre des envois perdus) ; envoyé : S_SEND_S dernières secondes
 S_SEND_S = 4.0
@@ -109,6 +110,8 @@ class DiffusionService:
         self._meta_dirty = False
         self._last_audio = 0.0
         self._s_hist: list[tuple[float, float, bool | None]] = []   # (instant monotone, dB / S9, squelch)
+        self._analysis_in: list[dict[str, Any]] = []   # résultats d'analyse reçus (ORDX), pas encore envoyés
+        self.analysis_last: dict[str, Any] | None = None   # dernier résultat (état, verdicts) pour les opérateurs
 
     # ------------------------------------------------------------- état
     @property
@@ -128,6 +131,12 @@ class DiffusionService:
             out.update({k: s[k] for k in ("access", "voice", "started", "ends", "phase", "listeners", "operator",
                                           "meta_choice")})
             out["source"] = s.get("source", "trx")                # « sdr » : diffusion avec analyse du signal (AN1)
+            if s.get("analysis"):                                 # analyse du signal (AN3b) : réglages et dernier état
+                last = self.analysis_last or {}
+                out["analysis"] = {**s["analysis"], "state": last.get("state"), "cause": last.get("cause"),
+                                   "verdicts": {m.get("id"): m.get("verdict") for m in last.get("masks") or []
+                                                if isinstance(m, dict)},
+                                   "sent": s.get("analysis_sent", 0), "refused": s.get("analysis_refused", False)}
             out["silence"] = s.get("silence")                   # raison d'un silence voulu, dite aux auditeurs
             out["remaining_s"] = None if s["ends"] is None else max(0, int(s["ends"] - self.clock()))
             out["stream_url"] = p.stream_url(self.df.server, self.df.station, s["access"])
@@ -331,6 +340,7 @@ class DiffusionService:
         voice = args.get("voice", False)
         source = args.get("source", "trx")
         choice = args.get("meta", list(p.DEFAULT_META_CHOICE))
+        analysis = self._check_analysis(args.get("analysis", False), source)
         try:
             p.check_access(access)
             p.check_hours(hours)
@@ -357,6 +367,9 @@ class DiffusionService:
                          "ends": None if hours is None else int(p.end_time(now, hours)),
                          "phase": "connexion", "listeners": None, "operator": operator, "meta_choice": choice,
                          "listener_user": secrets.listener_user, "secrets": secrets}
+        if analysis is not None:
+            self._session["analysis"] = analysis
+        self._analysis_in, self.analysis_last = [], None
         self._drain_audio()
         self._meta_dirty = True
         emit_event(codes.ORT_6101, logger=log, operateur=operator, acces=access,
@@ -364,6 +377,24 @@ class DiffusionService:
         self._task = asyncio.ensure_future(self._run_session(self._session))
         self.write_status()
         return self.status()
+
+    def _check_analysis(self, value: Any, source: str) -> dict[str, Any] | None:
+        """Option `analysis` du lancement (lot AN3b) : False, True (mode B) ou {"mode": "A" | "B"}."""
+        if value is False or value is None:
+            return None
+        if value is True:
+            mode = "B"
+        elif isinstance(value, dict) and value.get("mode") in ("A", "B") and set(value) <= {"mode"}:
+            mode = value["mode"]
+        else:
+            raise ActionRefused("malformed", "analysis : true, false ou {mode: A ou B}")
+        if not self.df.analysis:
+            raise ActionRefused("analysis_off", "analyse du signal hors service ([diffusion] analysis = false)")
+        if mode not in p.ANALYSIS_MODES:
+            raise ActionRefused("analysis_mode", "mode A (mon émission) : pas encore disponible (lot AN5)")
+        if source != "sdr":
+            raise ActionRefused("analysis_source", "l'analyse du signal demande la diffusion depuis le SDR")
+        return {"mode": mode, "masks": list(self.df.analysis_masks), "snr_min_db": int(self.df.analysis_snr_min_db)}
 
     async def stop(self, cause: str, by: str = "") -> None:
         s, self._session = self._session, None
@@ -392,6 +423,11 @@ class DiffusionService:
     def on_packet(self, data: bytes) -> None:
         if not self.active or not self.token:
             return
+        if data[:4] == au.ANALYSIS_MAGIC:
+            result = au.unpack_analysis(self.token, data)
+            if result is not None:
+                self.on_analysis(result)
+            return
         if data[:4] == au.INFO_MAGIC:
             info = au.unpack_info(self.token, data)
             if info is not None:
@@ -403,6 +439,63 @@ class DiffusionService:
         if self.audio.full():
             self.audio.get_nowait()                    # retard borné : la plus ancienne trame part
         self.audio.put_nowait(got[1])
+
+    def on_analysis(self, result: dict[str, Any]) -> None:
+        """Résultat du moteur d'analyse (relayé par la passerelle) : gardé pour le prochain envoi (0,5 s)."""
+        s = self._session
+        if s is None or not s.get("analysis"):
+            return
+        self._analysis_in.append(result)
+        del self._analysis_in[:-ANALYSIS_KEEP]       # serveur lent : seuls les plus récents partent
+        state = result.get("state")
+        if state != (self.analysis_last or {}).get("state"):
+            self.analysis_last = result
+            self.write_status()                       # état changé : les opérateurs le voient au prochain tour
+        else:
+            self.analysis_last = result
+
+    async def _analysis_loop(self, s: dict, meta: MetaClient) -> None:
+        """Envoi des résultats d'analyse au serveur toutes les 0,5 s (§ 8 du protocole) ; ORT-6111 une fois au refus."""
+        last_masks = -1e9
+        last_hold = -1e9
+        while self._session is s:
+            await asyncio.sleep(p.ANALYSIS_SEND_S)
+            batch, self._analysis_in = self._analysis_in, []
+            if not batch or s.get("phase") != "en_direct":
+                continue
+            now = time.monotonic()
+            hold = now - last_hold >= 1.0
+            results = []
+            for i, r in enumerate(batch):
+                results.append(p.compact_result(r, with_hold=hold and i == len(batch) - 1))
+            if hold:
+                last_hold = now
+            masks = audio_f = None
+            if now - last_masks >= p.ANALYSIS_MASKS_EVERY_S:
+                masks = p.mask_descriptions(s["analysis"]["masks"])
+                audio_f = next((r["audio"]["f_hz"] for r in batch
+                                if isinstance(r.get("audio"), dict) and "f_hz" in r["audio"]), None)
+            try:
+                status = await meta.send_analysis(s["access"], s["analysis"]["mode"], results, masks, audio_f)
+            except p.DiffusionRefused as exc:          # trop gros : on n'envoie que le dernier, sans waterfall
+                log.debug("analyse : %s", exc)
+                last = dict(results[-1])
+                last.pop("wf", None)
+                try:
+                    status = await meta.send_analysis(s["access"], s["analysis"]["mode"], [last], masks, audio_f)
+                except p.DiffusionRefused:
+                    continue
+            if status == 200:
+                s["analysis_sent"] = s.get("analysis_sent", 0) + 1
+                if masks is not None:
+                    last_masks = now
+                if s.get("analysis_refused"):
+                    s["analysis_refused"] = False
+                    self.write_status()
+            elif not s.get("analysis_refused"):
+                s["analysis_refused"] = True
+                self.write_status()
+                emit_event(codes.ORT_6111, logger=log, serveur=self.df.server, statut=status or "sans réponse")
 
     async def open_audio(self) -> bool:
         from ..modules.keys import key_path, load_or_create_key, module_secret
@@ -424,6 +517,7 @@ class DiffusionService:
         meta = MetaClient(self.api_base, self.df.station, secrets.meta_key_bytes, clock=self.clock,
                           health=self.server_health)
         meta_task = asyncio.ensure_future(self._meta_loop(s, meta))
+        analysis_task = asyncio.ensure_future(self._analysis_loop(s, meta)) if s.get("analysis") else None
         attempt = 0
         try:
             while self._session is s:
@@ -460,6 +554,8 @@ class DiffusionService:
                     await self._retry(s, reason, attempt)
         finally:
             meta_task.cancel()
+            if analysis_task is not None:
+                analysis_task.cancel()
             await meta.close()
 
     async def _retry(self, s: dict, detail: str, attempt: int) -> None:

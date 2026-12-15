@@ -147,6 +147,7 @@
   "diffusion.codec": "[diffusion] codec: opus or mp3",
   "diffusion.audio_port_clash": "[diffusion] audio_port: must differ from [modules] bus_port and [sdr] audio_port",
   "diffusion.tls_local": "[diffusion] tls = false only towards 127.0.0.1 (test server): on the Internet the source password would travel in clear text",
+  "diffusion.analysis_masks": "[diffusion] analysis_masks: list of known masks ({known})",
   "diffusion.incomplete": "[diffusion] enabled without server or station: nothing could be broadcast",
   "rig.tuner": "[rig] tuner must be true or false (rig antenna tuner in use)",
   "rig.port_usb": "[rig] {name}: unreadable USB identity ({value}); expected « 10C4:EA70 SN=… IF=00 », or empty. Set up remote power again (openRemoteTRX Console, menu 2.8)",

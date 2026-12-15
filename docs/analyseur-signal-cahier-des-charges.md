@@ -556,3 +556,20 @@ Conséquences :
   les niveaux du 2026-12-15 : B LNA 8 / gR 59 puis B LNA 4 / gR 40 (60 dB), bascule d'entrée depuis A LNA 8.
   Essai réel (0.377.0, même jour) : délai de gain 64,3 ms, d'entrée 54,8 ms, garde 130 ms ; ppm -0,436, isolement
   50,2 dB, plancher 68,8 dB, stables par rapport à l'essai précédent (-0,415, 48,9, 69,1) : lot AN2 VALIDÉ.
+
+## 23. Lot AN3b (étape 514, station 0.378.0)
+
+- Réglages : `[diffusion] analysis` (false par défaut), `analysis_snr_min_db` (20 dB, 10 à 40), `analysis_masks`
+  (les trois gabarits du § 22.1). Rangés dans `[diffusion]` plutôt qu'une section `[analyse]` (§ 18, proposition) :
+  l'analyse n'existe que pendant une diffusion, et le mode A (AN5) gardera la même section.
+- Chaîne (mode B, sous-mode X) : passerelle → module SDR, action `analyse` (passerelle seulement) ; sdr-core `iq 1` ;
+  moteur du § 22.2 dans le module SDR ; résultats en UDP local « ORSX » vers la passerelle, relayés tels quels au module
+  « diffusion » (« ORDX ») ; envoi au VPS toutes les 0,5 s (`docs/protocole-diffusion.md` § 3.3, corps de 32 Ko au
+  plus, vérifié par un test sur un résultat du moteur). La passerelle décide seule de la PAUSE pendant toute
+  émission (reprise 0,5 s après le retour en réception) : jamais d'attente d'un module pour « T 1 » ni « T 0 ».
+- Lancement : option `analysis: true` de `start`, seulement depuis le SDR ; refus `diffusion_analysis_off`,
+  `diffusion_analysis_mode` (mode A : AN5), `diffusion_analysis_source`.
+- Le serveur n'a pas encore la page ni la route `/analyse` (AN3c) : jusque-là il répond 404, la station le signale une
+  fois par diffusion (ORT-6111) et le son des auditeurs continue.
+- Reste : AN3c (route et page `/analyse/<station>` du VPS, dépôt privé), essai réel de bout en bout, application.
+

@@ -4606,6 +4606,9 @@
       const free = sdr && $("dif-sdr-free").checked;
       $("dif-sdr-khz").disabled = !free;
       $("dif-sdr-mode").disabled = !free;
+      // analyse du signal (lot AN3b, mode B) : seulement depuis le SDR et si la station l'annonce
+      const feats = (client.hello && client.hello.features) || [];
+      $("dif-analysis-row").hidden = !(sdr && feats.includes("analysis"));
     }
 
     function difRender(v) {
@@ -4647,7 +4650,8 @@
                      voice: $("dif-voice").checked, meta: difMetaBoxes.filter((b) => b.checked).map((b) => b.value),
                      pseudo: $("dif-pseudo").value, indicatif: $("dif-indicatif").value, message: $("dif-message").value,
                      source: difSdrOffered && $("dif-src-sdr").checked ? "sdr" : "trx",
-                     follow: !$("dif-sdr-free").checked, sdrKHz: $("dif-sdr-khz").value, sdrMode: $("dif-sdr-mode").value };
+                     follow: !$("dif-sdr-free").checked, sdrKHz: $("dif-sdr-khz").value, sdrMode: $("dif-sdr-mode").value,
+                     analysis: !$("dif-analysis-row").hidden && $("dif-analysis").checked };
       const r = dfx.startArgs(form);
       if (r.error) { ui.log(I18N.t("rigsession.diffusion_refused", { detail: r.error }), "warn"); return; }
       let res = await client.diffusion("start", r.args);

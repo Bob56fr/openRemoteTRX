@@ -969,5 +969,15 @@
   "cattrace.refused_note": "The radio (or Hamlib) does not support this read.",
   "cattrace.filter_capture": "Filter the capture on this item",
   "cattrace.filter_on": "Filter: {label} ✕",
-  "cattrace.popup_blocked": "Window blocked by the browser: allow pop-ups for this page."
+  "cattrace.popup_blocked": "Window blocked by the browser: allow pop-ups for this page.",
+  "diffusiondialog.analysis": "Analysis of the received signal (mode B): spectrum and masks on the listeners' page",
+  "diffusion.analysis_status": "Signal analysis: {state}.",
+  "diffusion.analysis_out": "{n} mask(s) exceeded.",
+  "diffusion.analysis_refused": "Analysis data refused by the server.",
+  "diffusion.analysis_state_ok": "measuring",
+  "diffusion.analysis_state_pas_de_signal": "no signal",
+  "diffusion.analysis_state_non_significatif": "signal too weak to judge",
+  "diffusion.analysis_state_interrompu": "interrupted (SDR overloaded or data lost)",
+  "diffusion.analysis_state_transition": "paused while transmitting",
+  "diffusion.analysis_state_wait": "waiting for the first measurements"
 }

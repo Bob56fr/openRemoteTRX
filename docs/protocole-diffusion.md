@@ -122,6 +122,32 @@ non fiable (affichée, jamais exécutée).
 - La station renvoie ses identifiants à chaque lancement d'une diffusion privée : un serveur refait n'a rien à
   sauvegarder.
 
+### 3.3 `analyse` : analyse du signal (station 0.378.0+, lot AN3b)
+
+Seulement pendant une diffusion lancée avec l'analyse (`[diffusion] analysis = true`, source SDR, mode B « station
+reçue » ; le mode A viendra au lot AN5). Toutes les 0,5 s, en `POST /api/v1/<station>/analyse`, signé comme § 3 ; les
+envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive donc toujours croissant. Corps de
+32 768 octets au plus (au-delà, la station renvoie le dernier résultat seul, sans waterfall). Exemple signé : vecteur
+« analyse du signal, mode B, un résultat et les gabarits » de `tests/protocol/diffusion_vectors.json`.
+
+```json
+{"v":1,"station":"bob56fr","ts_ms":…,"acces":"public","analyse":{"mode":"B","sous_mode":"X","r":[…],"gabarits":[…],"audio_f_hz":[…]}}
+```
+
+- `r` : un ou deux résultats (un toutes les 250 ms), du plus ancien au plus récent. Champs repris tels quels du moteur
+  (`trxstation/sdr/analyse.py`) : `t` (s), `mode`, `state` (`ok`, `pas_de_signal`, `non_significatif`, `interrompu`,
+  `transition` = pause pendant une émission de la station), `cause`, `marks`, `events`, `chan_dbfs`,
+  `floor_dbfs_hz`, `snr_db`, `pep_dbfs`, `mean_dbfs`, `ind`, `occupied_hz`, `acpr`, `masks` (verdicts par gabarit),
+  `f` (Hz écoutés), `m` (mode du SDR). Compactés : `spec` = {`f0_hz`, `f1_hz`, `avg`, `peak`, `hold`} (`hold`, crête
+  maintenue, une fois par seconde), `env` = {`max`, `flat_top_pct`}, `audio` = {`spec`, `hum`, `masks`, `low_hz`,
+  `high_hz`}, `wf` = lignes de waterfall en base64 (octet = (dBFS + 150) / 0,5, comme les trames du SDR).
+- Spectres (`avg`, `peak`, `hold`, `max`, `audio.spec`) : octet = −dBc × 2 (0 = 0 dBc, pas de 0,5 dB), borné à 0..255,
+  valeur absente = 255, puis base64 ; points également répartis de `f0_hz` à `f1_hz` (exemple `analyse_octets`).
+- `gabarits` : au premier envoi puis toutes les 10 s : {`id`, `type` (`rf`, `largeur`, `audio`), `source` (texte de
+  référence cité), `nom` (par langue)} ; `audio_f_hz` : bornes des points du spectre audio, envoyées avec eux.
+- Réponse : `{"ok":true}`. Tout autre statut : la station le signale une fois par diffusion (ORT-6111) et continue ;
+  le son des auditeurs n'est jamais touché. Un serveur sans page d'analyse répond 404.
+
 ## 4. Côté auditeurs (rien à faire pour la station)
 
 - Page : `https://<serveur>/ecoute/<station>` (lecteur, métadonnées, connexion pour le montage privé). C'est

@@ -447,7 +447,8 @@ def _start_diffusion_out(cfg, ctrl, pipeline, bridge, access, stop, manager=None
     out = DiffusionOut(cfg.diffusion.audio_port, audio_token(module_secret(key, "diffusion")), pipeline.hub,
                        pipeline.tx_tap, transmitting, lambda data: bridge.call("diffusion", data), overloaded, muted,
                        alert=getattr(manager, "alert", None), info=info, sdr_audio=getattr(manager, "sdr_audio", None),
-                       sdr_info=sdr_info, on_end=on_end)
+                       sdr_info=sdr_info, on_end=on_end,
+                       sdr_call=(lambda data: bridge.call("sdr", data)) if cfg.diffusion.analysis else None)
     if manager is not None:                        # commande des opérateurs et état publié (lot D2)
         manager.diffusion_call = lambda data: bridge.call("diffusion", data)
 

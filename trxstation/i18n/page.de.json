@@ -969,5 +969,15 @@
   "cattrace.refused_note": "Das Gerät (oder Hamlib) unterstützt dieses Lesen nicht.",
   "cattrace.filter_capture": "Aufzeichnung auf dieses Element filtern",
   "cattrace.filter_on": "Filter: {label} ✕",
-  "cattrace.popup_blocked": "Fenster vom Browser blockiert: erlauben Sie Pop-ups für diese Seite."
+  "cattrace.popup_blocked": "Fenster vom Browser blockiert: erlauben Sie Pop-ups für diese Seite.",
+  "diffusiondialog.analysis": "Analyse des empfangenen Signals (Modus B): Spektrum und Masken auf der Seite der Zuhörer",
+  "diffusion.analysis_status": "Signalanalyse: {state}.",
+  "diffusion.analysis_out": "{n} Maske(n) überschritten.",
+  "diffusion.analysis_refused": "Analysedaten vom Server abgelehnt.",
+  "diffusion.analysis_state_ok": "Messung läuft",
+  "diffusion.analysis_state_pas_de_signal": "kein Signal",
+  "diffusion.analysis_state_non_significatif": "Signal zu schwach für eine Bewertung",
+  "diffusion.analysis_state_interrompu": "unterbrochen (SDR übersteuert oder Daten verloren)",
+  "diffusion.analysis_state_transition": "während des Sendens angehalten",
+  "diffusion.analysis_state_wait": "warte auf die ersten Messungen"
 }

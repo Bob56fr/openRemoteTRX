@@ -1072,6 +1072,24 @@ niveau = "expert"
 securite = "Refusé vers tout autre serveur : le mot de passe source passerait en clair."
 depuis = "0.188.0"
 
+[reglages."diffusion.analysis"]
+role = "true : la diffusion depuis le SDR peut être lancée avec l'analyse du signal reçu (mode B : spectre, enveloppe, largeur occupée, gabarits, envoyés au serveur de diffusion pour la page des auditeurs). Demande le module « sdr » dans <code>[modules] run</code>. Les calculs se font sur l'ordinateur de la station (environ 5 ms toutes les 250 ms)."
+niveau = "courant"
+securite = "Lecture seule : l'analyse n'agit jamais sur le poste ni sur l'émission ; elle est mise en pause pendant toute émission."
+depuis = "0.378.0"
+
+[reglages."diffusion.analysis_snr_min_db"]
+role = "Rapport signal sur bruit (dB) en dessous duquel l'analyse dit « signal trop faible pour juger » au lieu de donner des verdicts de gabarit."
+niveau = "expert"
+bornes = "10 à 40 dB."
+depuis = "0.378.0"
+
+[reglages."diffusion.analysis_masks"]
+role = "Gabarits appliqués pendant l'analyse : noms des fichiers de <code>trxstation/sdr/gabarits</code> (sans .toml). Par défaut : <code>uit_sm1541_amateur</code> (UIT-R SM.1541, émissions hors bande), <code>iaru_r1_largeur</code> (largeur du plan de bandes IARU Région 1), <code>audio_blu_station</code> (bande audio BLU 300 à 2 700 Hz, convention de la station)."
+niveau = "expert"
+bornes = "Un nom inconnu est refusé au chargement de la configuration."
+depuis = "0.378.0"
+
 [reglages."remote_console.enabled"]
 role = "true : la station sert openRemoteTRX Console en HTTPS sur le réseau (service <code>trx-console-web@compte</code> sous Debian, processus du superviseur sous Windows)."
 niveau = "courant"

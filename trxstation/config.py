@@ -308,6 +308,11 @@ class Diffusion:
     # quand la réception sort des [[bands]] (ou fréquence inconnue), sans arrêter la diffusion ; true : tout est diffusé.
     # Même principe que [access] listeners_outside_bands des visiteurs, réglages indépendants.
     outside_bands: bool = False
+    # Diffusion avec analyse du signal (docs/analyseur-signal-cahier-des-charges.md, lot AN3b) : seulement depuis le SDR
+    # (module « sdr »), opérateurs ; false = refusée. Seuil « non significatif » et gabarits proposés (trxstation/sdr/gabarits).
+    analysis: bool = False
+    analysis_snr_min_db: int = 20     # sous ce rapport signal / bruit, mesure « non significative » (10 à 40 dB)
+    analysis_masks: list[str] = field(default_factory=lambda: ["uit_sm1541_amateur", "iaru_r1_largeur", "audio_blu_station"])
 
 
 @dataclass
@@ -1251,7 +1256,7 @@ _SERVER_NAME_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
 def _diffusion_problems(df: Diffusion, modules: Modules, sdr: Sdr) -> list[str]:
     from .diffusion.protocol import CODECS, STATION_NAME   # calculs purs, sans dépendance
     p = []
-    for name in ("enabled", "tls", "outside_bands"):
+    for name in ("enabled", "tls", "outside_bands", "analysis"):
         if not isinstance(getattr(df, name), bool):
             p.append(_t("bool", where="[diffusion]", name=name))
     if not isinstance(df.server, str) or (df.server and not _SERVER_NAME_RE.fullmatch(df.server)):
@@ -1271,6 +1276,16 @@ def _diffusion_problems(df: Diffusion, modules: Modules, sdr: Sdr) -> list[str]:
         p.append(_t("path", where="[diffusion]", name="key_file"))
     if df.tls is False and df.server not in ("127.0.0.1", "localhost"):
         p.append(_t("diffusion.tls_local"))
+    v = df.analysis_snr_min_db
+    if isinstance(v, bool) or not isinstance(v, int) or not 10 <= v <= 40:
+        p.append(_t("int_range", where="[diffusion]", name="analysis_snr_min_db", low=10, high=40))
+    from .sdr.masks import load_all as _masks
+    known = set(_masks())
+    if (not isinstance(df.analysis_masks, list) or len(df.analysis_masks) > 20
+            or any(not isinstance(m, str) or m not in known for m in df.analysis_masks)):
+        p.append(_t("diffusion.analysis_masks", known=", ".join(sorted(known))))
+    if df.analysis is True and "sdr" not in modules.run:
+        p.append(_t("module_not_run", where="[diffusion] analysis", module="sdr"))
     if df.enabled is True:
         if "diffusion" not in modules.run:
             p.append(_t("module_not_run", where="[diffusion]", module="diffusion"))

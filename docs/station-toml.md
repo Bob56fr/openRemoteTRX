@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.377.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.378.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -267,6 +267,9 @@ Se modifie : Menu 8.1, et ajouter « diffusion » à `[modules] run`. Protocole 
 | `key_file` | expert | `""` | Fichier des secrets de la diffusion (mot de passe source, clé des métadonnées, identifiant et mot de passe des auditeurs). Vide : `diffusion.key` dans le dossier d'état (sous-dossier `diffusion`). Relatif : à côté de station.toml. **Sécurité** : Droits 0600 exigés sous Linux : un fichier lisible par d'autres comptes est refusé. Ne jamais le joindre à un message. (depuis 0.188.0) |
 | `tls` | expert | `true` | true : connexions chiffrées et certificat du serveur vérifié. false seulement vers 127.0.0.1 (faux serveur d'essai, `python -m trxstation.devtools.fake_icecast`). **Sécurité** : Refusé vers tout autre serveur : le mot de passe source passerait en clair. (depuis 0.188.0) |
 | `outside_bands` | courant | `false` | false (défaut) : silence pour les auditeurs quand la réception sort des bandes autorisées (`[[bands]]`) ou que la fréquence est inconnue, sans arrêter la diffusion : le son revient dès que le poste rentre dans une bande. true : tout est diffusé, quelle que soit la fréquence. Indépendant de `[access] listeners_outside_bands` (visiteurs). **Sécurité** : Ce qui est diffusé est de la responsabilité de l'opérateur (décision de l'utilisateur du 2026-11-17). (depuis 0.189.0) |
+| `analysis` | courant | `false` | true : la diffusion depuis le SDR peut être lancée avec l'analyse du signal reçu (mode B : spectre, enveloppe, largeur occupée, gabarits, envoyés au serveur de diffusion pour la page des auditeurs). Demande le module « sdr » dans `[modules] run`. Les calculs se font sur l'ordinateur de la station (environ 5 ms toutes les 250 ms). **Sécurité** : Lecture seule : l'analyse n'agit jamais sur le poste ni sur l'émission ; elle est mise en pause pendant toute émission. (depuis 0.378.0) |
+| `analysis_snr_min_db` | expert | `20` | Rapport signal sur bruit (dB) en dessous duquel l'analyse dit « signal trop faible pour juger » au lieu de donner des verdicts de gabarit. Valeurs : 10 à 40 dB. (depuis 0.378.0) |
+| `analysis_masks` | expert | `["uit_sm1541_amateur", "iaru_r1_largeur", "audio_blu_station"]` | Gabarits appliqués pendant l'analyse : noms des fichiers de `trxstation/sdr/gabarits` (sans .toml). Par défaut : `uit_sm1541_amateur` (UIT-R SM.1541, émissions hors bande), `iaru_r1_largeur` (largeur du plan de bandes IARU Région 1), `audio_blu_station` (bande audio BLU 300 à 2 700 Hz, convention de la station). Valeurs : Un nom inconnu est refusé au chargement de la configuration. (depuis 0.378.0) |
 
 ## Journal de trafic [journal]
 

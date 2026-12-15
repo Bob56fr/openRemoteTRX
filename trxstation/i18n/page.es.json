@@ -969,5 +969,15 @@
   "cattrace.refused_note": "El equipo (o Hamlib) no admite esta lectura.",
   "cattrace.filter_capture": "Filtrar la captura por este elemento",
   "cattrace.filter_on": "Filtro: {label} ✕",
-  "cattrace.popup_blocked": "Ventana bloqueada por el navegador: permita las ventanas emergentes para esta página."
+  "cattrace.popup_blocked": "Ventana bloqueada por el navegador: permita las ventanas emergentes para esta página.",
+  "diffusiondialog.analysis": "Análisis de la señal recibida (modo B): espectro y máscaras en la página de los oyentes",
+  "diffusion.analysis_status": "Análisis de la señal: {state}.",
+  "diffusion.analysis_out": "{n} máscara(s) superada(s).",
+  "diffusion.analysis_refused": "Datos de análisis rechazados por el servidor.",
+  "diffusion.analysis_state_ok": "midiendo",
+  "diffusion.analysis_state_pas_de_signal": "sin señal",
+  "diffusion.analysis_state_non_significatif": "señal demasiado débil para juzgar",
+  "diffusion.analysis_state_interrompu": "interrumpido (SDR saturado o datos perdidos)",
+  "diffusion.analysis_state_transition": "en pausa durante la emisión",
+  "diffusion.analysis_state_wait": "esperando las primeras medidas"
 }

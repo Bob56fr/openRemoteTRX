@@ -969,5 +969,15 @@
   "cattrace.refused_note": "Le poste (ou Hamlib) ne gère pas cette lecture.",
   "cattrace.filter_capture": "Filtrer la capture sur cet élément",
   "cattrace.filter_on": "Filtre : {label} ✕",
-  "cattrace.popup_blocked": "Fenêtre bloquée par le navigateur : autorisez les fenêtres surgissantes pour cette page."
+  "cattrace.popup_blocked": "Fenêtre bloquée par le navigateur : autorisez les fenêtres surgissantes pour cette page.",
+  "diffusiondialog.analysis": "Analyse du signal reçu (mode B) : spectre et gabarits sur la page des auditeurs",
+  "diffusion.analysis_status": "Analyse du signal : {state}.",
+  "diffusion.analysis_out": "{n} gabarit(s) dépassé(s).",
+  "diffusion.analysis_refused": "Données d'analyse refusées par le serveur.",
+  "diffusion.analysis_state_ok": "mesure en cours",
+  "diffusion.analysis_state_pas_de_signal": "pas de signal",
+  "diffusion.analysis_state_non_significatif": "signal trop faible pour juger",
+  "diffusion.analysis_state_interrompu": "interrompue (SDR saturé ou données perdues)",
+  "diffusion.analysis_state_transition": "en pause pendant l'émission",
+  "diffusion.analysis_state_wait": "en attente des premières mesures"
 }

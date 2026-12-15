@@ -34,6 +34,14 @@
    "signature": "b9a4de7cc92cab0bb10ade3c54d16496d7edd965e9bcc966eea4f3a3f9737e01"
   },
   {
+   "nom": "analyse du signal, mode B, un résultat et les gabarits",
+   "cle": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
+   "methode": "POST",
+   "chemin": "/api/v1/bob56fr/analyse",
+   "corps": "{\"v\":1,\"station\":\"bob56fr\",\"ts_ms\":1800000005000,\"acces\":\"public\",\"analyse\":{\"mode\":\"B\",\"sous_mode\":\"X\",\"r\":[{\"t\":12.25,\"mode\":\"USB\",\"state\":\"ok\",\"marks\":[],\"events\":[],\"chan_dbfs\":-32.5,\"floor_dbfs_hz\":-140.0,\"snr_db\":61.0,\"pep_dbfs\":-30.0,\"mean_dbfs\":-33.0,\"ind\":{\"carrier_dbc\":-55.0},\"occupied_hz\":2450.0,\"acpr\":{\"lower_dbc\":-48.5},\"masks\":[{\"id\":\"iaru_r1_largeur\",\"verdict\":\"dans\",\"occupied_hz\":2450.0,\"limit_hz\":2700}],\"f\":7100000,\"m\":\"USB\",\"spec\":{\"f0_hz\":-12000.0,\"f1_hz\":12000.0,\"avg\":\"tAcAeA==\",\"peak\":\"oAIAZQ==\",\"hold\":\"jAAAWg==\"},\"wf\":[\"FMjSKA==\",\"FcfTKQ==\"],\"env\":{\"max\":\"AAEM\",\"flat_top_pct\":0.0},\"audio\":{\"hum\":[],\"low_hz\":310.0,\"high_hz\":2650.0,\"spec\":\"UAb/\"}}],\"gabarits\":[{\"id\":\"iaru_r1_largeur\",\"type\":\"largeur\",\"source\":\"IARU Région 1, plan de bandes HF\",\"nom\":{\"fr\":\"Largeur IARU\",\"en\":\"IARU bandwidth\"}}],\"audio_f_hz\":[100.0,200.0,300.0]}}",
+   "signature": "a80e9cdd7aabde53818830b8c8c30c49a44323b198cfa921cbc81b4b28df386d"
+  },
+  {
    "nom": "nouveau mot de passe des auditeurs",
    "cle": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
    "methode": "POST",
@@ -147,6 +155,17 @@
    }
   }
  ],
+ "analyse_octets": {
+  "_note": "spectres de l'analyse : octet = -dBc × 2, borné à 0..255, absent = 255, puis base64 (protocole-diffusion.md § 3.3)",
+  "dbc": [
+   0.0,
+   -3.5,
+   -127.5,
+   -200.0,
+   null
+  ],
+  "base64": "AAf///8="
+ },
  "silences": [
   "hors_bandes",
   "emission",

@@ -96,10 +96,24 @@
           : I18N.t(d.voice ? "diffusion.status_voice_on" : "diffusion.status_voice_off"),
         bands: d.source === "sdr" ? "" : I18N.t(d.outside_bands ? "diffusion.status_bands_on" : "diffusion.status_bands_off"),
         silence: silence ? I18N.t("diffusion.status_silence", { silence: silence }) : "",
-      });
+      }) + analysisText(d.analysis);
     }
     const stop = d.last_stop && stops()[d.last_stop.cause];
     return I18N.t("diffusion.status_idle", { last: stop ? I18N.t("diffusion.status_last", { stop: stop }) : "" });
+  }
+
+  const ANALYSIS_STATES = ["ok", "pas_de_signal", "non_significatif", "interrompu", "transition"];
+
+  /* Analyse du signal en cours (lot AN3b) : état et verdicts des gabarits ; "" sans analyse. */
+  function analysisText(a) {
+    if (!a || typeof a !== "object") return "";
+    const st = ANALYSIS_STATES.includes(a.state) ? I18N.t("diffusion.analysis_state_" + a.state) : I18N.t("diffusion.analysis_state_wait");
+    const v = a.verdicts && typeof a.verdicts === "object" ? a.verdicts : {};
+    const out = Object.keys(v).filter((k) => v[k] === "hors").length;
+    let txt = " " + I18N.t("diffusion.analysis_status", { state: st });
+    if (out) txt += " " + I18N.t("diffusion.analysis_out", { n: out });
+    if (a.refused) txt += " " + I18N.t("diffusion.analysis_refused");
+    return txt;
   }
 
   /* Contrôle du formulaire avant envoi (la station vérifie de nouveau tout). */
@@ -122,6 +136,7 @@
       } else {
         args.sdr = { follow: true };
       }
+      if (f.analysis === true) args.analysis = true;   // analyse du signal, mode B (lot AN3b)
     }
     for (const k of Object.keys(LIMITS)) {
       const v = typeof f[k] === "string" ? f[k].trim() : "";
@@ -138,6 +153,6 @@
 
   const api = { get WARNING() { return warning(); }, HOURS, DEFAULT_HOURS, get META() { return meta(); }, DEFAULT_META,
                 LIMITS, get STOPS() { return stops(); }, get PHASES() { return phases(); }, remaining, hoursLabel,
-                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse };
+                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse, analysisText };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxDiffusion = api; }
 })(typeof window !== "undefined" ? window : globalThis);

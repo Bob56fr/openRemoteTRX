@@ -1072,6 +1072,24 @@ niveau = "expert"
 securite = "Zu jedem anderen Server abgelehnt: Das Quell-Passwort würde unverschlüsselt übertragen."
 depuis = "0.188.0"
 
+[reglages."diffusion.analysis"]
+role = "true: Die Übertragung vom SDR kann mit Analyse des empfangenen Signals gestartet werden (Modus B: Spektrum, Hüllkurve, belegte Bandbreite, Masken, an den Übertragungsserver für die Seite der Zuhörer gesendet). Erfordert das Modul „sdr“ in <code>[modules] run</code>. Die Berechnungen laufen auf dem Computer der Station (etwa 5 ms alle 250 ms)."
+niveau = "courant"
+securite = "Nur lesend: Die Analyse wirkt nie auf das Funkgerät oder die Aussendung; sie wird während jeder Aussendung angehalten."
+depuis = "0.378.0"
+
+[reglages."diffusion.analysis_snr_min_db"]
+role = "Signal-Rausch-Abstand (dB), unterhalb dessen die Analyse „Signal zu schwach für eine Bewertung“ meldet statt Maskenurteile zu geben."
+niveau = "expert"
+bornes = "10 bis 40 dB."
+depuis = "0.378.0"
+
+[reglages."diffusion.analysis_masks"]
+role = "Bei der Analyse angewandte Masken: Namen der Dateien in <code>trxstation/sdr/gabarits</code> (ohne .toml). Standard: <code>uit_sm1541_amateur</code> (ITU-R SM.1541, Außerbandaussendungen), <code>iaru_r1_largeur</code> (Bandbreite laut IARU-Region-1-Bandplan), <code>audio_blu_station</code> (SSB-Audioband 300 bis 2 700 Hz, Konvention der Station)."
+niveau = "expert"
+bornes = "Ein unbekannter Name wird beim Laden der Konfiguration abgelehnt."
+depuis = "0.378.0"
+
 [reglages."remote_console.enabled"]
 role = "true: Die Station stellt die openRemoteTRX Console per HTTPS im Netzwerk bereit (Dienst <code>trx-console-web@compte</code> unter Debian, Prozess des Supervisors unter Windows)."
 niveau = "courant"

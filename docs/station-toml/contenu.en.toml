@@ -1072,6 +1072,24 @@ niveau = "expert"
 securite = "Refused towards any other server: the source password would travel unencrypted."
 depuis = "0.188.0"
 
+[reglages."diffusion.analysis"]
+role = "true: broadcasting from the SDR can be started with analysis of the received signal (mode B: spectrum, envelope, occupied bandwidth, masks, sent to the broadcast server for the listeners' page). Requires the \"sdr\" module in <code>[modules] run</code>. Computing is done on the station computer (about 5 ms every 250 ms)."
+niveau = "courant"
+securite = "Read only: the analysis never acts on the rig or on transmission; it is paused during any transmission."
+depuis = "0.378.0"
+
+[reglages."diffusion.analysis_snr_min_db"]
+role = "Signal-to-noise ratio (dB) below which the analysis says \"signal too weak to judge\" instead of giving mask verdicts."
+niveau = "expert"
+bornes = "10 to 40 dB."
+depuis = "0.378.0"
+
+[reglages."diffusion.analysis_masks"]
+role = "Masks applied during the analysis: names of the files in <code>trxstation/sdr/gabarits</code> (without .toml). Default: <code>uit_sm1541_amateur</code> (ITU-R SM.1541, out-of-band emissions), <code>iaru_r1_largeur</code> (IARU Region 1 band plan bandwidth), <code>audio_blu_station</code> (SSB audio band 300 to 2,700 Hz, station convention)."
+niveau = "expert"
+bornes = "An unknown name is refused when the configuration is loaded."
+depuis = "0.378.0"
+
 [reglages."remote_console.enabled"]
 role = "true: the station serves openRemoteTRX Console over HTTPS on the network (service <code>trx-console-web@compte</code> under Debian, supervisor process under Windows)."
 niveau = "courant"

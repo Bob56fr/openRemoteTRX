@@ -37,6 +37,8 @@ class FakeIcecast:
     statuses: list[int] = field(default_factory=list)
     metas: list[dict] = field(default_factory=list)
     listener_updates: list[dict] = field(default_factory=list)
+    analyses: list[dict] = field(default_factory=list)        # envois d'analyse du signal (lot AN3b)
+    refuse_analysis: int | None = None                         # forcer une erreur HTTP des envois d'analyse
     refuse_meta: int | None = None                             # forcer une erreur HTTP des métadonnées
     _writers: dict[str, asyncio.StreamWriter] = field(default_factory=dict)
     _last_ts: int = 0
@@ -110,6 +112,11 @@ class FakeIcecast:
             return web.json_response({"ok": True, "auditeurs": dict(self.listeners)})
         if action == "auditeur":
             self.listener_updates.append(d)
+            return web.json_response({"ok": True})
+        if action == "analyse":
+            if self.refuse_analysis:
+                return web.json_response({"erreur": "refus d'essai"}, status=self.refuse_analysis)
+            self.analyses.append(d)
             return web.json_response({"ok": True})
         return web.json_response({"erreur": "introuvable"}, status=404)
 

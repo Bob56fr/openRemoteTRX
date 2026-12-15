@@ -10,6 +10,8 @@
   du module.
 - Le module ne démodule que si quelqu'un écoute : la passerelle lui dit « audio » on / off (et le redit toutes les
   5 s tant qu'on écoute sans recevoir de son : module relancé entre-temps).
+- Analyse du signal (lot AN3b) : « ORSX », même jeton, puis un résultat JSON du moteur d'analyse ; remis tel quel
+  à `on_analysis` (relais vers le module « diffusion » : gateway/audio/diffusion_out.py).
 Calculs purs ici (aucun accès à aiortc) : la piste WebRTC est dans gateway/api/webrtc.py (SdrTrack).
 """
 from __future__ import annotations
@@ -28,6 +30,8 @@ MAGIC = b"ORSA"
 TOKEN_BYTES = 16
 BLOCK = 960
 PACKET_BYTES = 4 + TOKEN_BYTES + 4 + 2 * BLOCK
+ANALYSIS_MAGIC = b"ORSX"
+ANALYSIS_MAX_BYTES = 60000
 QUEUE_MAX = 8              # 160 ms au plus en attente par écoutant
 PREBUFFER = 2              # 40 ms d'avance après un manque
 FADE_S = 0.05
@@ -86,6 +90,8 @@ class SdrAudio:
         self._muted_until = -1e9                  # fin du maintien du silence après une émission
         self._transport = None
         self._last_assert = -1e9
+        self.on_analysis: Callable[[bytes], None] | None = None   # résultat d'analyse (JSON encodé) : relais
+        self.analysis_packets = 0
 
     # ------------------------------------------------------------- réception
     async def start(self) -> None:
@@ -100,6 +106,8 @@ class SdrAudio:
             self._transport = None
 
     def on_packet(self, data: bytes) -> bool:
+        if data[:4] == ANALYSIS_MAGIC:
+            return self._on_analysis_packet(data)
         if (len(data) != PACKET_BYTES or data[:4] != MAGIC
                 or not hmac.compare_digest(data[4:4 + TOKEN_BYTES], self.token)):
             self.refused += 1
@@ -109,6 +117,19 @@ class SdrAudio:
         pcm = data[4 + TOKEN_BYTES + 4:]
         for sub in list(self.subscribers):
             sub.queue.append(pcm)                   # file pleine : le plus ancien part (retard borné)
+        return True
+
+    def _on_analysis_packet(self, data: bytes) -> bool:
+        if (len(data) > 4 + TOKEN_BYTES + ANALYSIS_MAX_BYTES
+                or not hmac.compare_digest(data[4:4 + TOKEN_BYTES], self.token)):
+            self.refused += 1
+            return False
+        self.analysis_packets += 1
+        if self.on_analysis is not None:
+            try:
+                self.on_analysis(data[4 + TOKEN_BYTES:])
+            except Exception as exc:                  # le relais ne doit jamais casser la réception du son
+                log.debug("relais de l'analyse : %s", exc)
         return True
 
     # ------------------------------------------------------------- écoutants

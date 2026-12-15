@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-15",
+   "version": "0.378.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Diffusion depuis le SDR avec analyse du signal reçu (mode B, [diffusion] analysis = true) : spectre, largeur occupée et gabarits UIT / IARU calculés sur la station et envoyés au serveur ; pause pendant vos émissions. Page d'analyse des auditeurs au prochain lot.",
+   "en": "Broadcasting from the SDR with analysis of the received signal (mode B, [diffusion] analysis = true): spectrum, occupied bandwidth and ITU / IARU masks computed on the station and sent to the server; paused while you transmit. Listeners' analysis page in the next batch.",
+   "de": "Übertragung vom SDR mit Analyse des empfangenen Signals (Modus B, [diffusion] analysis = true): Spektrum, belegte Bandbreite und ITU-/IARU-Masken auf der Station berechnet und an den Server gesendet; Pause während Ihrer Aussendungen. Analyseseite für Zuhörer im nächsten Paket.",
+   "es": "Difusión desde el SDR con análisis de la señal recibida (modo B, [diffusion] analysis = true): espectro, ancho ocupado y máscaras UIT / IARU calculados en la estación y enviados al servidor; pausa mientras emites. Página de análisis para oyentes en el próximo lote."
+  },
+  {
+   "date": "2026-12-15",
    "version": "0.377.0",
    "type": "correctif",
    "postes": [

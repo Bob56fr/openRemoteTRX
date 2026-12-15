@@ -14,6 +14,10 @@
   cadence de 20 ms) ; coupé pendant toute émission comme pour les opérateurs (sdr_audio.py) ; aucun silence hors bandes
   (décision de l'utilisateur du 2026-12-13 : l'opérateur est responsable) ; fréquence et mode du SDR dans les infos.
   À la fin de la diffusion, quelle qu'en soit la cause, `on_end` rend la prise du SDR (sdr_owner.py).
+- ANALYSE DU SIGNAL (lot AN3b, mode B) : diffusion depuis le SDR lancée avec `analysis` -> la passerelle demande au
+  module SDR l'action « analyse » (redite toutes les 5 s : module relancé), relaie chaque résultat (ORSX reçu par
+  sdr_audio.py) au module « diffusion » en « ORDX », met l'analyse en PAUSE pendant toute émission (reprise 0,5 s après
+  le retour en réception, comme le son) et l'arrête à la fin de la diffusion. Décidé ICI : jamais d'attente du module.
 Le module ne peut rien demander d'autre : il n'a aucun droit sur le poste.
 """
 from __future__ import annotations
@@ -35,6 +39,8 @@ log = logging.getLogger("trx.diffusion.out")
 
 POLL_S = 2.0
 INFO_EVERY = 10                                    # infos du poste (S-mètre, voyants) : toutes les 10 trames = 200 ms
+ANALYSIS_REASSERT = 250                            # analyse redemandée au module SDR toutes les 250 trames = 5 s
+ANALYSIS_RELEASE_S = 0.5                           # reprise de l'analyse après le retour en réception
 # Alerte de fin (ntfy) : cause d'arrêt en clair (mêmes causes que le module, docs/protocole.md § 20)
 STOP_TEXTS = {"operator": "arrêt par un opérateur", "duration": "fin de la durée", "overload": "station surchargée",
               "gateway_restart": "passerelle relancée", "auth": "source refusée", "disabled": "fonction mise hors service",
@@ -51,7 +57,8 @@ class DiffusionOut:
                  call: Callable[[dict], Awaitable], overloaded: Callable[[], bool] = lambda: False,
                  muted: Callable[[], bool] | None = None, alert: Callable[..., None] | None = None,
                  info: Callable[[float], dict] | None = None, sdr_audio=None,
-                 sdr_info: Callable[[], dict | None] | None = None, on_end: Callable[[], None] | None = None) -> None:
+                 sdr_info: Callable[[], dict | None] | None = None, on_end: Callable[[], None] | None = None,
+                 sdr_call: Callable[[dict], Awaitable] | None = None, clock=time.monotonic) -> None:
         self.port, self.token, self.hub, self.tap = port, token, hub, tap
         self.transmitting = transmitting          # () -> bool : émission en cours (n'importe laquelle)
         self.call = call                          # (data) -> coroutine : commande vers le module
@@ -62,6 +69,13 @@ class DiffusionOut:
         self.sdr_audio = sdr_audio                # SdrAudio : son du SDR (source « sdr »), ou None sans module SDR
         self.sdr_info = sdr_info                  # () -> {"f": Hz, "m": mode} du SDR écouté, ou None
         self.on_end = on_end                      # () -> None : aucune diffusion en cours (prise du SDR rendue)
+        self.sdr_call = sdr_call                  # (data) -> coroutine : commande vers le module SDR (analyse, AN3b)
+        self.clock = clock
+        self.analysis: dict | None = None         # {"masks", "snr_min_db"} de la diffusion en cours, ou None
+        self.analysis_paused = False
+        self.analysis_relayed = 0
+        self._rx_since = -1e9                     # retour en réception (reprise de l'analyse 0,5 s après)
+        self._sock: socket.socket | None = None
         self.source = "trx"
         self.rms_db = -120.0
         self.voice = False
@@ -91,6 +105,9 @@ class DiffusionOut:
         self.voice = active and status.get("voice") is True
         if active and self._feed is None:
             self.source = "sdr" if status.get("source") == "sdr" else "trx"
+            a = status.get("analysis")
+            self.analysis = ({"masks": list(a.get("masks") or []), "snr_min_db": a.get("snr_min_db")}
+                             if self.source == "sdr" and isinstance(a, dict) and self.sdr_call is not None else None)
             self._feed = asyncio.ensure_future(self._feed_loop())
         elif not active and self._feed is not None:
             await self.close_feed()
@@ -129,7 +146,7 @@ class DiffusionOut:
         keys = ("enabled", "active", "accepted", "outside_bands", "codec", "problem", "last_stop", "listen_page",
                 "access", "voice",
                 "phase", "listeners", "operator", "remaining_s", "stream_url", "listener_user", "meta_choice",
-                "silence", "source")
+                "silence", "source", "analysis")
         return {k: s.get(k) for k in keys if k in s}
 
     async def close_feed(self) -> None:
@@ -157,12 +174,20 @@ class DiffusionOut:
         sock.setblocking(False)
         seq = 0
         sdr_sub = None
+        self._sock = sock
         if self.source == "sdr" and self.sdr_audio is not None:
             sdr_sub = self.sdr_audio.subscribe()
             self.sdr_audio.set_extra("diffusion", True)
+        analysing = self.analysis is not None and self.sdr_audio is not None
+        if analysing:
+            self.analysis_paused = False
+            self.sdr_audio.on_analysis = self._relay_analysis
+            self._sdr_analyse({"on": True, **self.analysis})
         try:
             while True:
                 rx = await queue.get()
+                if analysing:
+                    self._analysis_tick(seq)
                 pcm = self.frame(mix, rx, sdr_sub)
                 try:
                     sock.sendto(au.pack(self.token, seq, pcm), ("127.0.0.1", self.port))
@@ -174,12 +199,55 @@ class DiffusionOut:
                 if self.info is not None and seq % INFO_EVERY == 0:
                     self._send_info(sock)
         finally:
+            if analysing:
+                self.sdr_audio.on_analysis = None
+                self._sdr_analyse({"on": False})
+                self.analysis_paused = False
+            self._sock = None
             self.hub.unsubscribe(queue)
             mix.close()
             sock.close()
             if sdr_sub is not None:
                 self.sdr_audio.unsubscribe(sdr_sub)
                 self.sdr_audio.set_extra("diffusion", False)
+
+    # ------------------------------------------------------------- analyse du signal (AN3b)
+    def _analysis_tick(self, seq: int) -> None:
+        """À chaque trame de 20 ms : pause pendant toute émission, reprise 0,5 s après, rappel toutes les 5 s."""
+        now = self.clock()
+        if self.transmitting():
+            self._rx_since = None
+            if not self.analysis_paused:
+                self.analysis_paused = True
+                self._sdr_analyse({"pause": True})
+        elif self.analysis_paused:
+            if self._rx_since is None:
+                self._rx_since = now
+            if now - self._rx_since >= ANALYSIS_RELEASE_S:
+                self.analysis_paused = False
+                self._sdr_analyse({"pause": False})
+        if seq and seq % ANALYSIS_REASSERT == 0 and not self.analysis_paused:
+            self._sdr_analyse({"on": True, **(self.analysis or {})})      # module SDR relancé entre-temps
+
+    def _sdr_analyse(self, args: dict) -> None:
+        if self.sdr_call is None:
+            return
+        try:
+            result = self.sdr_call({"action": "analyse", "args": args})
+            if asyncio.iscoroutine(result):
+                asyncio.ensure_future(result).add_done_callback(_quiet)
+        except Exception as exc:                     # module SDR absent : la page le voit dans l'état du SDR
+            log.info("analyse demandée au module SDR impossible : %s", exc)
+
+    def _relay_analysis(self, payload: bytes) -> None:
+        """Résultat reçu du module SDR (JSON encodé) -> module « diffusion », tel quel (« ORDX »)."""
+        if self._sock is None or self.analysis is None:
+            return
+        try:
+            self._sock.sendto(au.pack_analysis(self.token, payload), ("127.0.0.1", self.port))
+            self.analysis_relayed += 1
+        except (OSError, ValueError):                # module absent ou résultat trop gros : perdu, rien d'autre
+            pass
 
     def _level(self, rx: bytes) -> None:
         """Niveau du son REÇU du poste (avant silence hors bandes), lissé sur ~200 ms : état indicatif du squelch."""
@@ -214,3 +282,8 @@ class DiffusionOut:
                     pass
         finally:
             await self.close_feed()
+
+
+def _quiet(task: asyncio.Future) -> None:
+    if not task.cancelled() and task.exception() is not None:
+        log.info("analyse demandée au module SDR : %s", task.exception())

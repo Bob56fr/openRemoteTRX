@@ -323,5 +323,8 @@
   "refus.scan_tuner": "Tuner des Transceivers nach dem Suchlauf nicht wieder eingeschaltet: schalten Sie ihn am Transceiver ein, bevor Sie senden.",
   "refus.scan_stopped": "Suchlauf beendet: drücken Sie erneut, um zu senden.",
   "refus.scan_no_home": "Keine Startfrequenz zum Zurückkehren.",
-  "refus.scan_spectrum": "Spektrum des Funkgeräts nicht verfügbar, um den Suchlauf zu führen: starten Sie den Suchlauf mit Schrittweite."
+  "refus.scan_spectrum": "Spektrum des Funkgeräts nicht verfügbar, um den Suchlauf zu führen: starten Sie den Suchlauf mit Schrittweite.",
+  "refus.diffusion_analysis_off": "Signalanalyse auf dieser Station ausgeschaltet ([diffusion] analysis = false).",
+  "refus.diffusion_analysis_mode": "Analyse Ihrer eigenen Aussendung (Modus A): noch nicht verfügbar.",
+  "refus.diffusion_analysis_source": "Die Signalanalyse erfordert die Übertragung vom SDR der Station."
 }

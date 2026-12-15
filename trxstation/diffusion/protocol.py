@@ -99,8 +99,8 @@ def stream_url(server: str, station: str, access: str) -> str:
 
 
 def api_path(station: str, action: str) -> str:
-    if action not in ("meta", "auditeur"):
-        raise DiffusionRefused("action : meta ou auditeur")
+    if action not in ("meta", "auditeur", "analyse"):
+        raise DiffusionRefused("action : meta, auditeur ou analyse")
     return f"/api/v1/{check_station(station)}/{action}"
 
 
@@ -276,3 +276,79 @@ def new_listener_password(rand: secrets.SystemRandom | None = None) -> str:
 def masked(secret: str) -> str:
     """Un secret n'est jamais affiché en entier (cahier § 3)."""
     return "…" if len(secret) < 8 else secret[:2] + "…" + secret[-2:]
+
+
+# ------------------------------------------------------------------ analyse du signal (lot AN3b, § 8 du protocole)
+ANALYSIS_MODES = ("B",)                  # mode A : lot AN5
+MAX_ANALYSIS_BODY = 32768                # corps d'un envoi d'analyse (deux résultats au plus, spectres en octets)
+ANALYSIS_SEND_S = 0.5                    # un envoi toutes les 0,5 s (deux résultats de 250 ms)
+ANALYSIS_MASKS_EVERY_S = 10.0            # description des gabarits : au premier envoi puis toutes les 10 s
+ANALYSIS_RESULT_KEYS = ("t", "mode", "state", "cause", "marks", "events", "chan_dbfs", "floor_dbfs_hz", "snr_db", "pep_dbfs",
+                        "mean_dbfs", "ind", "occupied_hz", "acpr", "masks", "f", "m")
+
+
+def dbc_bytes(values: list | None) -> str | None:
+    """Spectre en dBc -> base64 d'octets : octet = -dBc × 2 (0 = 0 dBc, 255 = -127,5 dBc ou moins, valeur absente = 255)."""
+
+    if values is None:
+        return None
+    out = bytearray()
+    for v in values:
+        out.append(255 if not isinstance(v, (int, float)) or isinstance(v, bool)
+                   else max(0, min(255, int(round(-float(v) * 2)))))
+    return base64.b64encode(bytes(out)).decode("ascii")
+
+
+def compact_result(r: dict[str, Any], with_hold: bool) -> dict[str, Any]:
+    """Résultat du moteur (trxstation/sdr/analyse.py) -> forme envoyée au serveur (spectres et waterfall en octets)."""
+
+    out = {k: r[k] for k in ANALYSIS_RESULT_KEYS if k in r}
+    spec = r.get("spectrum")
+    if isinstance(spec, dict):
+        out["spec"] = {"f0_hz": spec.get("f0_hz"), "f1_hz": spec.get("f1_hz"), "avg": dbc_bytes(spec.get("avg_dbc")),
+                       "peak": dbc_bytes(spec.get("peak_dbc"))}
+        if with_hold and spec.get("hold_dbc") is not None:
+            out["spec"]["hold"] = dbc_bytes(spec.get("hold_dbc"))
+    wf = r.get("wf")
+    if isinstance(wf, list):
+        out["wf"] = [base64.b64encode(bytes(max(0, min(255, int(v))) for v in line)).decode("ascii")
+                     for line in wf if isinstance(line, list)]
+    env = r.get("envelope")
+    if isinstance(env, dict):
+        out["env"] = {"max": dbc_bytes(env.get("max_dbc")), "flat_top_pct": env.get("flat_top_pct")}
+    audio = r.get("audio")
+    if isinstance(audio, dict) and audio:
+        out["audio"] = {k: audio[k] for k in ("hum", "masks", "low_hz", "high_hz") if k in audio}
+        if "spectrum_db" in audio:
+            out["audio"]["spec"] = dbc_bytes(audio["spectrum_db"])
+    return out
+
+
+def analyse_body(station: str, ts_ms: int, access: str, mode: str, results: list[dict[str, Any]],
+                 masks: list[dict[str, Any]] | None = None, audio_f_hz: list[float] | None = None) -> bytes:
+    """Corps d'un envoi d'analyse (§ 8 du protocole) ; `results` déjà compactés (compact_result)."""
+    if mode not in ANALYSIS_MODES:
+        raise DiffusionRefused("mode d'analyse : " + ", ".join(ANALYSIS_MODES))
+    a: dict[str, Any] = {"mode": mode, "sous_mode": "X", "r": results}
+    if masks is not None:
+        a["gabarits"] = masks
+    if audio_f_hz is not None:
+        a["audio_f_hz"] = audio_f_hz
+    obj = {"v": VERSION, "station": check_station(station), "ts_ms": int(ts_ms), "acces": check_access(access),
+           "analyse": a}
+    data = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if len(data) > MAX_ANALYSIS_BODY:
+        raise DiffusionRefused("corps d'analyse trop grand")
+    return data
+
+
+def mask_descriptions(ids: list[str]) -> list[dict[str, Any]]:
+    """Description des gabarits choisis (données du dépôt, sources citées) pour la page des auditeurs."""
+    from ..sdr.masks import load_all
+    known = load_all()
+    out = []
+    for i in ids:
+        m = known.get(i)
+        if m is not None:
+            out.append({"id": m.id, "type": m.type, "source": m.source, "nom": dict(m.names)})
+    return out

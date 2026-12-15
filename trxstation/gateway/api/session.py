@@ -442,6 +442,10 @@ class ControlSession:
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
                    "diffusion_sdr": (self.diffusion_call is not None and self.sdr_call is not None
                                      and self.sdr_arbiter is not None and not self.listener),
+                   # diffusion avec analyse du signal (lot AN3b, mode B) : depuis le SDR, si la station l'a permise
+                   "analysis": (self.diffusion_call is not None and self.sdr_call is not None
+                                and self.sdr_arbiter is not None and not self.listener
+                                and bool(getattr(getattr(self.ctrl.config, "diffusion", None), "analysis", False))),
                    "power": self.power is not None and not self.listener and self.power.available,
                    "cw": self.cw is not None and self.cw.enabled,
                    "wol": self.wol is not None and not self.listener,
@@ -1063,7 +1067,7 @@ class ControlSession:
             except Exception:
                 who = self.client_id
         allowed = {"start": ("access", "hours", "voice", "meta", "pseudo", "indicatif", "message", "confirm",
-                             "source"),
+                             "source", "analysis"),
                    "listener": ("user", "password", "generate")}.get(action, ())
         out = {k: args[k] for k in allowed if k in args}
         if action in ("start", "stop"):

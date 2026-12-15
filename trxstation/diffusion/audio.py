@@ -4,7 +4,9 @@
 
 Paquet : « ORDA », jeton (16 octets, dérivé du secret du module : un autre programme local ne peut rien injecter),
 numéro (uint32 little-endian), 960 échantillons int16 (20 ms, mono, 48 kHz). Infos du poste (étape 248) : « ORDI », même jeton,
-puis un objet JSON (S-mètre, squelch, filtre, voyants : diffusion/rigview.py), toutes les 200 ms pendant la diffusion. Calculs purs : la passerelle et le
+puis un objet JSON (S-mètre, squelch, filtre, voyants : diffusion/rigview.py), toutes les 200 ms pendant la diffusion.
+Analyse du signal (lot AN3b) : « ORDX », même jeton, puis le résultat JSON du moteur d'analyse (module SDR, relayé tel
+quel par la passerelle), 4 fois par seconde pendant une diffusion avec analyse. Calculs purs : la passerelle et le
 module importent ce fichier ; lui n'importe ni l'un ni l'autre.
 """
 from __future__ import annotations
@@ -57,6 +59,31 @@ def pack_info(token: bytes, info: dict) -> bytes:
 def unpack_info(token: bytes, packet: bytes) -> dict | None:
     """Objet d'un paquet d'infos valide ; None pour tout le reste (marque, jeton, JSON, taille)."""
     if packet[:4] != INFO_MAGIC or len(packet) > 4 + TOKEN_BYTES + MAX_INFO_BYTES:
+        return None
+    if not hmac.compare_digest(packet[4:4 + TOKEN_BYTES], token):
+        return None
+    try:
+        obj = json.loads(packet[4 + TOKEN_BYTES:].decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None
+    return obj if isinstance(obj, dict) else None
+
+
+# ------------------------------------------------------------------ analyse du signal (lot AN3b)
+ANALYSIS_MAGIC = b"ORDX"
+MAX_ANALYSIS_BYTES = 60000
+
+
+def pack_analysis(token: bytes, payload: bytes) -> bytes:
+    """Résultat d'analyse (JSON déjà encodé par le module SDR, relayé tel quel par la passerelle)."""
+    if len(token) != TOKEN_BYTES or len(payload) > MAX_ANALYSIS_BYTES:
+        raise ValueError("jeton ou résultat de mauvaise taille")
+    return ANALYSIS_MAGIC + token + payload
+
+
+def unpack_analysis(token: bytes, packet: bytes) -> dict | None:
+    """Objet d'un paquet d'analyse valide ; None pour tout le reste (marque, jeton, JSON, taille)."""
+    if packet[:4] != ANALYSIS_MAGIC or len(packet) > 4 + TOKEN_BYTES + MAX_ANALYSIS_BYTES:
         return None
     if not hmac.compare_digest(packet[4:4 + TOKEN_BYTES], token):
         return None
