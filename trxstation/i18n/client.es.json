@@ -331,6 +331,7 @@
   "refus.scan_no_home": "Ninguna frecuencia de partida a la que volver.",
   "refus.scan_spectrum": "Espectro del equipo no disponible para guiar la exploración: inicia la exploración con un paso.",
   "refus.diffusion_analysis_off": "Análisis de la señal desactivado en esta estación ([diffusion] analysis = false).",
-  "refus.diffusion_analysis_mode": "Análisis de su propia emisión (modo A): aún no disponible.",
+  "refus.diffusion_analysis_mode": "Modo de análisis desconocido.",
+  "refus.diffusion_analysis_not_calibrated": "Análisis de su emisión (modo A): este montaje no está calibrado para el SDR de la estación (calibración por hacer o rehacer en la estación).",
   "refus.diffusion_analysis_source": "El análisis de la señal requiere difundir desde el SDR de la estación."
 }

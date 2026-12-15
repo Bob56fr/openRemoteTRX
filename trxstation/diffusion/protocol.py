@@ -284,7 +284,7 @@ def masked(secret: str) -> str:
 
 
 # ------------------------------------------------------------------ analyse du signal (lot AN3b, § 8 du protocole)
-ANALYSIS_MODES = ("B",)                  # mode A : lot AN5
+ANALYSIS_MODES = ("A", "B")              # A : mon émission (lot AN5a) ; B : station reçue
 MAX_ANALYSIS_BODY = 32768                # corps d'un envoi d'analyse (deux résultats au plus, spectres en octets)
 ANALYSIS_SEND_S = 0.5                    # un envoi toutes les 0,5 s (deux résultats de 250 ms)
 ANALYSIS_MASKS_EVERY_S = 10.0            # description des gabarits : au premier envoi puis toutes les 10 s

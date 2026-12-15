@@ -121,6 +121,24 @@ test("capture de l'analyse (AN4a) : enregistrement, traitement, fichier prêt, c
   assert.match(dfx.analysisText({ state: "ok", kept: { state: "refusee", n: 1, total: 2 } }), /place pleine/);
   assert.match(dfx.analysisText({ state: "ok", kept: { state: "indisponible" } }), /ne garde pas encore/);
   assert.doesNotMatch(dfx.analysisText({ state: "ok", kept: { state: "ok", n: 0, total: 0 } }), /sauvegardées/);
+  // mode A « Mon émission » (lot AN5a) : choix par montage étalonné, arguments du lancement, états
+  assert.deepStrictEqual(dfx.analysisChoices({}).map((c) => c.value), ["B"]);
+  const ch = dfx.analysisChoices({ calibrated: ["bascule_b", "inconnu", "coupleur"] });
+  assert.deepStrictEqual(ch.map((c) => c.value), ["B", "A:bascule_b", "A:coupleur"]);
+  assert.match(ch[1].label, /^Mon émission \(mode A\) : Bascule sur l'entrée B/);
+  assert.deepStrictEqual(dfx.analysisArg("A:coupleur"), { mode: "A", montage: "coupleur" });
+  assert.equal(dfx.analysisArg("A:../x"), null);
+  assert.equal(dfx.analysisArg(true), true);
+  const sa = dfx.startArgs({ source: "sdr", voice: true, analysis: "A:bascule_b" }).args;
+  assert.deepStrictEqual([sa.analysis, sa.voice], [{ mode: "A", montage: "bascule_b" }, true]);   // voix : mode A
+  const sb = dfx.startArgs({ source: "sdr", voice: true, analysis: "B" }).args;
+  assert.deepStrictEqual([sb.analysis, "voice" in sb], [true, false]);
+  assert.equal("analysis" in dfx.startArgs({ source: "sdr", analysis: false }).args, false);
+  assert.match(dfx.analysisText({ mode: "A", state: "transition" }), /réglage du SDR pour l'émission/);
+  assert.match(dfx.analysisText({ mode: "B", state: "transition" }), /en pause pendant l'émission/);
+  assert.match(dfx.analysisText({ mode: "A", state: "trop_courte" }), /trop courte/);
+  assert.match(dfx.analysisText({ mode: "A", state: "attente_tx" }), /prochaine émission/);
+  assert.match(dfx.captureView({ state: "ready", end: "fin_emission", last: last }).text, /\(fin de l'émission\)$/);
   // analyse refaite (lot AN4e)
   const cr = { state: "idle", last: { name: "a.orxa", size: 1048576, duration_s: 12, freq_hz: 7100000, mode: "USB" },
                saved: [{ id: "capture-20261215-190801-7185kHz-LSB", t: 1797966481, freq_hz: 7185000, mode: "LSB", duration_s: 12, size: 1 }] };

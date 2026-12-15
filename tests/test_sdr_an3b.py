@@ -74,9 +74,9 @@ def test_a_real_result_fits_the_body_ceiling_and_keeps_its_verdicts() -> None:
     assert all(m["source"] for m in obj["analyse"]["gabarits"])                    # source citée, jamais inventée
 
 
-def test_mode_a_and_oversized_bodies_are_refused() -> None:
+def test_unknown_modes_and_oversized_bodies_are_refused() -> None:
     with pytest.raises(p.DiffusionRefused):
-        p.analyse_body("bob56fr", 1, "public", "A", [])
+        p.analyse_body("bob56fr", 1, "public", "C", [])
     with pytest.raises(p.DiffusionRefused):
         p.analyse_body("bob56fr", 1, "public", "B", [{"marks": ["x" * 40000]}])
 
@@ -140,9 +140,9 @@ def test_gateway_drives_the_analysis_pauses_it_during_transmission_and_relays_re
             def close(self): pass
         monkeypatch.setattr(do.socket, "socket", Sock)
         await out.poll()
-        assert out.analysis == {"masks": MASKS, "snr_min_db": 20}
+        assert out.analysis == {"masks": MASKS, "snr_min_db": 20, "narrow": False}
         await asyncio.sleep(0.01)
-        assert sdr_calls[0] == {"on": True, "masks": MASKS, "snr_min_db": 20}
+        assert sdr_calls[0] == {"on": True, "masks": MASKS, "snr_min_db": 20, "narrow": False}
         audio.on_packet(b"ORSX" + TOKEN + b'{"state":"ok"}')
         assert [d for d in sent if d[:4] == b"ORDX"] == [b"ORDX" + TOKEN + b'{"state":"ok"}']
         tx[0] = True                                             # émission : pause tout de suite
@@ -237,7 +237,9 @@ async def _module(tmp_path) -> None:
         assert e.value.reason == "analysis_off"
         svc.df.analysis = True
         for args, reason in (({"source": "trx", "analysis": True}, "analysis_source"),
-                             ({"source": "sdr", "analysis": {"mode": "A"}}, "analysis_mode"),
+                             ({"source": "sdr", "analysis": {"mode": "A", "montage": "coupleur"}}, "analysis_not_calibrated"),
+                             ({"source": "sdr", "analysis": {"mode": "A"}}, "malformed"),
+                             ({"source": "sdr", "analysis": {"mode": "C"}}, "malformed"),
                              ({"source": "sdr", "analysis": "oui"}, "malformed")):
             with pytest.raises(ActionRefused) as e:
                 await svc.act("start", {"confirm": True, **args})

@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.390.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Diffusion avec analyse du signal, mode A « Mon émission » : la station analyse vos propres émissions (faites normalement, charge fictive conseillée) sur un montage étalonné du SDR. L'analyse n'émet jamais et ne retarde rien."
+en = "Broadcast with signal analysis, mode A \"My transmission\": the station analyses your own transmissions (made the normal way, dummy load advised) on a calibrated SDR setup. The analysis never transmits and never delays anything."
+de = "Übertragung mit Signalanalyse, Modus A „Meine Aussendung“: Die Station analysiert Ihre eigenen, normal ausgelösten Aussendungen (Kunstantenne empfohlen) an einem kalibrierten SDR-Aufbau. Die Analyse sendet nie und verzögert nichts."
+es = "Difusión con análisis de la señal, modo A «Mi emisión»: la estación analiza sus propias emisiones (hechas de la forma normal, carga ficticia aconsejada) con un montaje calibrado del SDR. El análisis nunca emite ni retrasa nada."
+
+[[change]]
+date = "2026-12-16"
 version = "0.389.0"
 type = "nouveaute"
 postes = ["*"]

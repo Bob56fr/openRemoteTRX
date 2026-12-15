@@ -959,5 +959,8 @@
   "diffusion.analysis_state_interrompu": "interrompue (SDR saturé ou données perdues)",
   "diffusion.analysis_state_transition": "en pause pendant l'émission",
   "diffusion.analysis_state_wait": "en attente des premières mesures",
+  "diffusion.analysis_state_attente_tx": "en attente de votre prochaine émission",
+  "diffusion.analysis_state_trop_courte": "émission trop courte pour être mesurée",
+  "diffusion.analysis_state_tx_guard": "réglage du SDR pour l'émission",
   "diffusiondialog.analysis": "Analyse du signal reçu (mode B) : spectre et gabarits sur la page des auditeurs"
 }

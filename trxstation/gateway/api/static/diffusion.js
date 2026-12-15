@@ -102,12 +102,15 @@
     return I18N.t("diffusion.status_idle", { last: stop ? I18N.t("diffusion.status_last", { stop: stop }) : "" });
   }
 
-  const ANALYSIS_STATES = ["ok", "pas_de_signal", "non_significatif", "interrompu", "transition"];
+  const ANALYSIS_STATES = ["ok", "pas_de_signal", "non_significatif", "interrompu", "transition", "attente_tx", "trop_courte"];
+  // montages étalonnés (sdr/calib.py), mode A (lot AN5a)
+  const MONTAGES = ["bascule_b", "derivation", "coupleur"];
 
   /* Analyse du signal en cours (lot AN3b) : état et verdicts des gabarits ; "" sans analyse. */
   function analysisText(a) {
     if (!a || typeof a !== "object") return "";
-    const st = ANALYSIS_STATES.includes(a.state) ? I18N.t("diffusion.analysis_state_" + a.state) : I18N.t("diffusion.analysis_state_wait");
+    const st = a.mode === "A" && a.state === "transition" ? I18N.t("diffusion.analysis_state_tx_guard")   // mode A : garde
+      : ANALYSIS_STATES.includes(a.state) ? I18N.t("diffusion.analysis_state_" + a.state) : I18N.t("diffusion.analysis_state_wait");
     const v = a.verdicts && typeof a.verdicts === "object" ? a.verdicts : {};
     const out = Object.keys(v).filter((k) => v[k] === "hors").length;
     const near = Object.keys(v).filter((k) => v[k] === "voisin").length;
@@ -127,7 +130,22 @@
     return txt;
   }
 
-  const CAPTURE_ENDS = ["emission", "reglage", "analyse", "sdr"];
+  const CAPTURE_ENDS = ["emission", "reglage", "analyse", "sdr", "fin_emission"];
+
+  /* Choix de l'analyse au lancement (lot AN5a) : mode B, puis mode A pour chaque montage étalonné du SDR de la station
+     (sdr_state.calibrated) ; valeurs "B" ou "A:<montage>". */
+  function analysisChoices(sdrState) {
+    const cal = sdrState && Array.isArray(sdrState.calibrated) ? sdrState.calibrated.filter((m) => MONTAGES.includes(m)) : [];
+    return [{ value: "B", label: I18N.t("diffusion.analysis_mode_b") }].concat(cal.map((m) => ({
+      value: "A:" + m, label: I18N.t("diffusion.analysis_mode_a", { montage: I18N.t("sdrcalib.montage_" + m) }) })));
+  }
+
+  /* Valeur du choix -> option `analysis` du lancement ; null si rien de valable. */
+  function analysisArg(v) {
+    if (v === true || v === "B") return true;
+    if (typeof v === "string" && v.startsWith("A:") && MONTAGES.includes(v.slice(2))) return { mode: "A", montage: v.slice(2) };
+    return null;
+  }
 
   /* Capture de l'analyse (lot AN4a, sdr_state.capture) : {text, recording, processing, ready} ; text "" sans rien. */
   function captureView(c) {
@@ -214,8 +232,9 @@
     if (hours !== null && !(Number.isInteger(hours) && hours >= 1 && hours <= 24)) return { error: I18N.t("diffusion.form_hours") };
     const meta = (Array.isArray(f.meta) ? f.meta : DEFAULT_META).filter((k) => META_KEYS.includes(k));
     const args = { access: access, hours: hours, voice: f.voice === true, meta: meta };
-    if (f.source === "sdr") {               // source SDR : voix sans objet ; SDR qui suit le TRX ou réglé librement
-      delete args.voice;
+    if (f.source === "sdr") {               // source SDR : voix sans objet (sauf mode A) ; SDR qui suit le TRX ou libre
+      const an = f.analysis === false || f.analysis === undefined ? null : analysisArg(f.analysis);
+      if (!(an && an.mode === "A")) delete args.voice;
       args.source = "sdr";
       if (f.follow === false) {
         const khz = Number(typeof f.sdrKHz === "string" ? f.sdrKHz.trim().replace(",", ".") : f.sdrKHz);
@@ -226,7 +245,7 @@
       } else {
         args.sdr = { follow: true };
       }
-      if (f.analysis === true) args.analysis = true;   // analyse du signal, mode B (lot AN3b)
+      if (an) args.analysis = an;            // analyse du signal : mode B (lot AN3b) ou A avec montage (lot AN5a)
     }
     for (const k of Object.keys(LIMITS)) {
       const v = typeof f[k] === "string" ? f[k].trim() : "";
@@ -243,7 +262,7 @@
 
   const api = { get WARNING() { return warning(); }, HOURS, DEFAULT_HOURS, get META() { return meta(); }, DEFAULT_META,
                 LIMITS, get STOPS() { return stops(); }, get PHASES() { return phases(); }, remaining, hoursLabel,
-                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse, analysisText, captureView, keepChoices, savedView, KEEPS,
+                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse, analysisText, analysisChoices, analysisArg, MONTAGES, captureView, keepChoices, savedView, KEEPS,
                 redoChoices, redoMasks, redoArgs };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxDiffusion = api; }
 })(typeof window !== "undefined" ? window : globalThis);
