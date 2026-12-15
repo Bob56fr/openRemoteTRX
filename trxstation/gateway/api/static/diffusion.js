@@ -155,6 +155,32 @@
     return out;
   }
 
+  /* Captures sauvegardées (lot AN4c, cahier § 13.5) : durées proposées et lignes de la liste, depuis
+     sdr_state.capture.saved ; `now` en secondes (horloge de l'appareil, échéances approximatives). */
+  const KEEPS = ["1d", "7d", "30d", "always"];
+  function keepChoices() { return KEEPS.map((k) => [k, I18N.t("diffusion.keep_" + k)]); }
+  function savedView(c) {
+    const out = { items: [], title: "", memory: false };
+    const list = c && Array.isArray(c.saved) ? c.saved : [];
+    for (const x of list) {
+      if (!x || typeof x.id !== "string") continue;
+      const hz = Number(x.freq_hz) || 0;
+      const text = I18N.t("diffusion.saved_item", {
+        date: Number.isFinite(x.t) ? I18N.dateTime(x.t * 1000) : "?",
+        khz: I18N.decimal(hz / 1000, hz % 1000 ? 1 : 0), mode: String(x.mode || ""),
+        s: Math.round(Number(x.duration_s) || 0), mb: I18N.decimal((Number(x.size) || 0) / 1048576, 1) });
+      const until = Number.isFinite(x.until) ? I18N.t("diffusion.saved_until", { date: I18N.dateTime(x.until * 1000) })
+        : I18N.t("diffusion.saved_forever");
+      out.items.push({ id: x.id, text: text, until: until });
+    }
+    if (out.items.length) {
+      out.title = I18N.t("diffusion.saved_title", { n: out.items.length, mb: I18N.decimal(Number(c.saved_mb) || 0, 1),
+                                                    max: Number(c.saved_max_mb) || 0 });
+      out.memory = !!c.memory_only;
+    }
+    return out;
+  }
+
   /* Contrôle du formulaire avant envoi (la station vérifie de nouveau tout). */
   function startArgs(form) {
     const f = form || {};
@@ -192,6 +218,6 @@
 
   const api = { get WARNING() { return warning(); }, HOURS, DEFAULT_HOURS, get META() { return meta(); }, DEFAULT_META,
                 LIMITS, get STOPS() { return stops(); }, get PHASES() { return phases(); }, remaining, hoursLabel,
-                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse, analysisText, captureView };
+                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse, analysisText, captureView, keepChoices, savedView, KEEPS };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxDiffusion = api; }
 })(typeof window !== "undefined" ? window : globalThis);

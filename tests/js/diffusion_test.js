@@ -118,6 +118,26 @@ test("capture de l'analyse (AN4a) : enregistrement, traitement, fichier prêt, c
   assert.match(dfx.analysisText({ state: "ok", capture: { state: "refusee" } }), /refusée par le serveur/);
 });
 
+test("captures sauvegardées (AN4c) : durées proposées, lignes de la liste, plafond, mémoire seule", () => {
+  assert.deepEqual(dfx.keepChoices().map((x) => x[0]), ["1d", "7d", "30d", "always"]);
+  assert.equal(dfx.keepChoices()[3][1], "sans limite");
+  assert.deepEqual(dfx.savedView(null), { items: [], title: "", memory: false });
+  const c = { memory_only: true, saved_mb: 13.4, saved_max_mb: 100, saved: [
+    { id: "capture-20261215-190801-7185kHz-LSB", size: 2673378, duration_s: 12.4, freq_hz: 7185000, mode: "LSB",
+      t: 1797966481, until: null },
+    { id: "capture-20261215-191500-7074kHz-USB", size: 11534336, duration_s: 60, freq_hz: 7074500, mode: "USB",
+      t: 1797966900, until: 1798571700 },
+    { nope: true }] };
+  const v = dfx.savedView(c);
+  assert.equal(v.items.length, 2);
+  assert.match(v.items[0].text, /7185 kHz LSB · 12 s · 2,5 Mo$/);
+  assert.equal(v.items[0].until, "gardée sans limite");
+  assert.match(v.items[1].text, /7074,5 kHz USB · 60 s · 11,0 Mo/);
+  assert.match(v.items[1].until, /^gardée jusqu'au /);
+  assert.equal(v.title, "Captures sauvegardées : 2 (13,4 Mo sur 100 Mo permis).");
+  assert.equal(v.memory, true);
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try { fn(); console.log("ok   " + name); } catch (e) { failed++; console.log("ÉCHEC " + name + "\n" + e.stack); }

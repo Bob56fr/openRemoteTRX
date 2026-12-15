@@ -98,6 +98,8 @@
   "refus.sdr_capture_off": "Capture is only possible during a broadcast with signal analysis, while receiving.",
   "refus.sdr_capture_busy": "The previous capture is still being processed: wait until it is ready.",
   "refus.sdr_capture_none": "No capture ready to download.",
+  "refus.sdr_capture_space": "No room to save this capture: delete a saved capture or ask for a higher ceiling ([sdr] capture_keep_mb).",
+  "refus.sdr_capture_unknown": "This saved capture no longer exists.",
   "refus.voice_profiles_storage_error": "Equalizer profile not saved on the station (disk?).",
   "refus.voice_profile_refused": "Equalizer profile refused by the station.",
   "refus.swr_busy": "SWR measurement in progress: STOP to end it.",

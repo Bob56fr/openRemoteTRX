@@ -98,6 +98,8 @@
   "refus.sdr_capture_off": "La captura solo es posible durante una difusión con análisis de la señal, en recepción.",
   "refus.sdr_capture_busy": "La captura anterior todavía se está procesando: espere a que esté lista.",
   "refus.sdr_capture_none": "Ninguna captura lista para descargar.",
+  "refus.sdr_capture_space": "No queda espacio para guardar esta captura: borre una captura guardada o pida un límite mayor ([sdr] capture_keep_mb).",
+  "refus.sdr_capture_unknown": "Esta captura guardada ya no existe.",
   "refus.voice_profiles_storage_error": "Perfil de ecualizador no guardado en la estación (¿disco?).",
   "refus.voice_profile_refused": "Perfil de ecualizador rechazado por la estación.",
   "refus.swr_busy": "Medida de ROE en curso: STOP para detenerla.",

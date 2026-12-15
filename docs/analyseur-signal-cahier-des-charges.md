@@ -691,3 +691,17 @@ Demande de l'utilisateur (2026-12-15) : waterfall « grossier » et palette « p
   défaut), « Classique » (bleu → rouge), « Gris » ; case « Lissage » (niveaux interpolés entre deux cases voisines,
   aucun détail ajouté), choix gardés dans le navigateur ; échelle automatique : bruit de fond vers 12 % de la palette
   (sombre mais visible), plus forts points en haut, 20 à 70 dB, lissée dans le temps.
+
+## 30. Lot AN4c : captures sauvegardées sur la station (étape 523, station 0.386.0)
+
+Demande de l'utilisateur (2026-12-15) : « continuer à avancer dans les lots », avec le correctif du téléchargement.
+- Sauvegarde (§ 13.5) : « Sauvegarder la dernière capture » avec une durée (1 jour, 7 jours par défaut, 30 jours,
+  sans limite) ; liste des captures sauvegardées (date, fréquence, mode, durée, taille, échéance) avec Télécharger,
+  Changer la durée, Effacer ; plafond `[sdr] capture_keep_mb` (500 Mo ; Raspberry Pi : 100 Mo au plus, en mémoire)
+  et 100 captures au plus : au-delà, refus `sdr_capture_space` avec la cause, rien n'est effacé d'office ; échéances
+  vérifiées toutes les heures (`state_dir/sdr/captures/saved/`, fiche JSON à côté de chaque fichier).
+- Téléchargement (essai réel du 2026-12-15 : rien enregistré par Chrome alors que le pourcentage avançait) : le
+  fichier rapatrié est proposé par un lien « Enregistrer <nom> » que l'opérateur clique lui-même ; un téléchargement
+  lancé par le script plusieurs secondes après le clic peut être bloqué sans un mot par le navigateur.
+- Reste AN4d : captures sauvegardées gardées sur le VPS jusqu'à leur échéance et proposées sur la page d'analyse,
+  rechargement d'un `.orxa` dans la station (nouveau traitement), lien dans l'application.

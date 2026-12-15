@@ -843,6 +843,13 @@ bornes = "50 à 4000."
 exemple = "<code>400</code>"
 depuis = "0.144.0"
 
+[reglages."sdr.capture_keep_mb"]
+role = "Espace au plus des captures de l'analyse du signal SAUVEGARDÉES (bouton « Sauvegarder » de la rubrique « Diffusion en direct », 1 jour, 7 jours, 30 jours ou sans limite), en Mo. Au-delà, une nouvelle sauvegarde est refusée avec la cause ; rien n'est effacé d'office. Sur un Raspberry Pi, les captures restent en mémoire (jamais sur la carte SD) et ce plafond est ramené à 100 Mo."
+niveau = "expert"
+bornes = "20 à 20000 (une capture de 60 s fait environ 11,5 Mo)."
+exemple = "<code>500</code>"
+depuis = "0.386.0"
+
 # ---------------------------------------------------------------- presence
 
 [reglages."presence.enabled"]

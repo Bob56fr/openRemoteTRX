@@ -98,6 +98,8 @@
   "refus.sdr_capture_off": "Capture possible seulement pendant une diffusion avec analyse du signal, en réception.",
   "refus.sdr_capture_busy": "La capture précédente est encore en traitement : attendez qu'elle soit prête.",
   "refus.sdr_capture_none": "Aucune capture prête à télécharger.",
+  "refus.sdr_capture_space": "Plus de place pour sauvegarder cette capture : effacez une capture sauvegardée ou demandez un plafond plus grand ([sdr] capture_keep_mb).",
+  "refus.sdr_capture_unknown": "Cette capture sauvegardée n'existe plus.",
   "refus.voice_profiles_storage_error": "Profil d'égaliseur non enregistré sur la station (disque ?).",
   "refus.voice_profile_refused": "Profil d'égaliseur refusé par la station.",
   "refus.swr_busy": "Mesure de TOS en cours : STOP pour l'arrêter.",

@@ -843,6 +843,13 @@ bornes = "50 to 4000."
 exemple = "<code>400</code>"
 depuis = "0.144.0"
 
+[reglages."sdr.capture_keep_mb"]
+role = "Maximum space for SAVED signal analysis captures (\"Save\" button of the \"Live broadcast\" section, 1 day, 7 days, 30 days or no limit), in MB. Beyond it, a new save is refused with the reason; nothing is deleted automatically. On a Raspberry Pi, captures stay in memory (never on the SD card) and this ceiling is reduced to 100 MB."
+niveau = "expert"
+bornes = "20 to 20000 (a 60 s capture is about 11.5 MB)."
+exemple = "<code>500</code>"
+depuis = "0.386.0"
+
 # ---------------------------------------------------------------- presence
 
 [reglages."presence.enabled"]

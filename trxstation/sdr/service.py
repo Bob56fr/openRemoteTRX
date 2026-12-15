@@ -305,6 +305,10 @@ class SdrService:
         from .capstore import capture_dir, is_raspberry_pi
         self._cap_mem_only = is_raspberry_pi()          # Raspberry Pi : /dev/shm, jamais sur la carte SD
         self._cap_dir = capture_dir(state_dir, self._cap_mem_only)
+        self.wall = time.time                           # heure murale (échéances des captures sauvegardées)
+        self._saved: list[dict] = []                    # captures sauvegardées (lot AN4c), relues à chaque changement
+        self._saved_cache: tuple[str, bytes] | None = None   # dernière capture sauvegardée lue (téléchargement)
+        self._last_purge = -1e18
         self._load_last_capture()
 
     # ------------------------------------------------------------- réglages gardés
@@ -890,7 +894,82 @@ class SdrService:
             out["progress"] = self._cap_progress
         out["max_s"] = capmod.MAX_S
         out["memory_only"] = self._cap_mem_only
+        if self.wall() - self._last_purge >= 3600:     # échéances : vérifiées toutes les heures
+            self._purge_saved()
+        out["saved"] = [dict(x) for x in self._saved]
+        out["saved_mb"] = round(sum(int(x.get("size") or 0) for x in self._saved) / 1048576, 1)
+        out["saved_max_mb"] = self._saved_limit() // 1048576
         return out
+
+    # ------------------------------------------------------------- captures sauvegardées (lot AN4c, cahier § 13.5)
+    def _saved_limit(self) -> int:
+        from .capstore import PI_MAX_MB
+        mb = int(getattr(self.sd, "capture_keep_mb", 500))
+        return (min(mb, PI_MAX_MB) if self._cap_mem_only else mb) * 1048576
+
+    def _purge_saved(self) -> None:
+        from .capstore import list_saved, purge_expired
+        self._last_purge = self.wall()
+        for cid in purge_expired(self._cap_dir, self._last_purge):
+            log.info("capture sauvegardée arrivée à échéance, effacée : %s", cid)
+        self._saved = list_saved(self._cap_dir)
+
+    def _write_file(self, folder: Path, name: str, data: bytes) -> None:
+        folder.mkdir(parents=True, exist_ok=True)
+        tmp = folder / (name + ".tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o640)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        replace_atomic(tmp, folder / name)
+
+    def _saved_action(self, op: str, args: dict) -> dict:
+        """save (la dernière capture, avec une durée), keep (changer la durée), forget (effacer)."""
+        from ..modules.client import CallRefused
+        from .capstore import KEEP_S, MAX_SAVED, forget, saved_dir, saved_id
+        now = self.wall()
+        keep = args.get("keep")
+        if op in ("save", "keep") and keep not in KEEP_S:
+            raise CallRefused("sdr_invalid", "capture : keep = " + ", ".join(KEEP_S))
+        until = None if op == "forget" or KEEP_S.get(keep) is None else int(now + KEEP_S[keep])
+        known = {x["id"]: x for x in self._saved}
+        if op == "save":
+            last = self._last_orxa()
+            info = self._cap.get("last") if isinstance(self._cap.get("last"), dict) else None
+            cid = saved_id(last[0]) if last else None
+            if last is None or info is None or cid is None:
+                raise CallRefused("sdr_capture_none", "capture : aucune capture à sauvegarder")
+        else:
+            cid = args.get("id")
+            if not isinstance(cid, str) or cid not in known:
+                raise CallRefused("sdr_capture_unknown", "capture : capture sauvegardée inconnue")
+        folder = saved_dir(self._cap_dir)
+        try:
+            if op == "forget":
+                forget(self._cap_dir, cid)
+                if self._saved_cache is not None and self._saved_cache[0] == cid:
+                    self._saved_cache = None
+                log.info("capture sauvegardée effacée : %s", cid)
+            elif op == "keep" or cid in known:
+                fiche = {**{k: v for k, v in known[cid].items() if k != "id"}, "until": until}
+                self._write_file(folder, cid + ".json", json.dumps(fiche, ensure_ascii=False).encode())
+            else:
+                blob = last[1]
+                used = sum(int(x.get("size") or 0) for x in self._saved)
+                limit = self._saved_limit()
+                if len(self._saved) >= MAX_SAVED or used + len(blob) > limit:
+                    raise CallRefused("sdr_capture_space",
+                                      f"capture : {used / 1048576:.0f} Mo déjà sauvegardés sur {limit // 1048576} Mo "
+                                      f"permis ({len(self._saved)} captures)")
+                fiche = {k: info[k] for k in ("name", "size", "duration_s", "freq_hz", "mode", "t", "end") if k in info}
+                fiche.update({"size": len(blob), "saved_t": int(now), "until": until})
+                self._write_file(folder, cid + ".orxa", blob)
+                self._write_file(folder, cid + ".json", json.dumps(fiche, ensure_ascii=False).encode())
+                log.info("capture sauvegardée : %s (%s)", cid, keep)
+        except OSError as exc:
+            raise CallRefused("sdr_capture_space", f"capture : écriture impossible ({exc.strerror or exc})") from None
+        finally:
+            self._purge_saved()
+        return self.capture_view()
 
     def _load_last_capture(self) -> None:
         """Dernier fichier d'un lancement précédent du module : proposé au téléchargement."""
@@ -898,6 +977,20 @@ class SdrService:
         info = read_last_info(self._cap_dir)
         if info is not None:
             self._cap = {"state": "idle", "last": info}
+        self._purge_saved()
+
+    def _saved_orxa(self, cid: object) -> tuple[str, bytes] | None:
+        from ..modules.client import CallRefused
+        from .capstore import saved_dir
+        x = next((x for x in self._saved if x["id"] == cid), None)
+        if x is None:
+            raise CallRefused("sdr_capture_unknown", "capture : capture sauvegardée inconnue")
+        if self._saved_cache is None or self._saved_cache[0] != x["id"]:
+            try:
+                self._saved_cache = (x["id"], (saved_dir(self._cap_dir) / (x["id"] + ".orxa")).read_bytes())
+            except OSError:
+                return None
+        return (str(x.get("name") or x["id"] + ".orxa"), self._saved_cache[1])
 
     def _last_orxa(self) -> tuple[str, bytes] | None:
         if self._orxa is None and isinstance(self._cap.get("last"), dict):
@@ -935,11 +1028,18 @@ class SdrService:
             self._capture_end("arret")
             await self.publish_state()
             return self.capture_view()
+        if op in ("save", "keep", "forget"):
+            result = self._saved_action(op, args)
+            await self.publish_state()
+            return result
         if op == "part":
             part = args.get("part")
             if isinstance(part, bool) or not isinstance(part, int) or part < 0:
                 raise CallRefused("sdr_invalid", "capture : part = entier positif")
-            last = self._last_orxa()
+            if args.get("id") is not None:                 # une capture sauvegardée (lot AN4c)
+                last = self._saved_orxa(args.get("id"))
+            else:
+                last = self._last_orxa()
             if last is None:
                 raise CallRefused("sdr_capture_none", "capture : aucun fichier prêt")
             name, blob = last
@@ -949,7 +1049,7 @@ class SdrService:
             chunk = blob[part * CAPTURE_PART:(part + 1) * CAPTURE_PART]
             return {"name": name, "size": len(blob), "parts": parts, "part": part,
                     "data": base64.b64encode(chunk).decode("ascii")}
-        raise CallRefused("sdr_invalid", "capture : op = start, stop, status ou part")
+        raise CallRefused("sdr_invalid", "capture : op = start, stop, status, part, save, keep ou forget")
 
     def _capture_end(self, cause: str) -> None:
         """Fin de l'enregistrement (durée, arrêt, émission, réglage, fin de l'analyse, SDR relancé) : traitement

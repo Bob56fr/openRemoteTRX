@@ -411,6 +411,7 @@ class Sdr:
     lines_per_s: int = 8              # lignes de waterfall par seconde (1 à 15)
     max_cpu_pct: int = 150            # plafond du module (sdr-core + module), % d'UN cœur : au-delà, il se bride
     max_mem_mb: int = 400             # plafond de mémoire du module (sdr-core + module), Mo
+    capture_keep_mb: int = 500        # captures de l'analyse SAUVEGARDÉES : espace au plus, Mo (Raspberry Pi : 100 au plus)
 
 
 @dataclass
@@ -1160,7 +1161,8 @@ def _sdr_problems(sd: Sdr, modules: Modules) -> list[str]:
         p.append(_t("sdr.sample_rate", driver=sd.driver, rates=", ".join(str(r) for r in sdr_rates(sd.driver))))
     for name, lo, hi in (("center_hz", 1_000, 2_000_000_000), ("lna_state", 0, 8), ("gain_reduction_db", 20, 59),
                          ("lines_per_s", 1, 15),      # le bus limite un module à 20 messages par seconde
-                         ("max_cpu_pct", 20, 800), ("max_mem_mb", 50, 4000)):
+                         ("max_cpu_pct", 20, 800), ("max_mem_mb", 50, 4000),
+                         ("capture_keep_mb", 20, 20000)):
         v = getattr(sd, name)
         if isinstance(v, bool) or not isinstance(v, int) or not lo <= v <= hi:
             p.append(_t("int_range", where="[sdr]", name=name, low=lo, high=hi))
@@ -1857,6 +1859,7 @@ def render_toml(cfg: Config) -> str:
         f"lines_per_s = {cfg.sdr.lines_per_s}",
         f"max_cpu_pct = {cfg.sdr.max_cpu_pct}   # plafond du module, % d'un cœur : au-delà il se bride lui-même",
         f"max_mem_mb = {cfg.sdr.max_mem_mb}   # plafond de mémoire du module (Mo)",
+        f"capture_keep_mb = {cfg.sdr.capture_keep_mb}   # captures de l'analyse sauvegardées : espace au plus (Mo)",
         "",
     ]
     for client in cfg.clients:

@@ -843,6 +843,13 @@ bornes = "50 bis 4000."
 exemple = "<code>400</code>"
 depuis = "0.144.0"
 
+[reglages."sdr.capture_keep_mb"]
+role = "Höchstens belegter Platz für GESPEICHERTE Aufnahmen der Signalanalyse (Schaltfläche „Speichern“ im Bereich „Live-Übertragung“, 1 Tag, 7 Tage, 30 Tage oder unbegrenzt), in MB. Darüber hinaus wird eine neue Speicherung mit Angabe des Grundes abgelehnt; nichts wird automatisch gelöscht. Auf einem Raspberry Pi bleiben die Aufnahmen im Arbeitsspeicher (nie auf der SD-Karte) und diese Grenze wird auf 100 MB gesenkt."
+niveau = "expert"
+bornes = "20 bis 20000 (eine Aufnahme von 60 s belegt etwa 11,5 MB)."
+exemple = "<code>500</code>"
+depuis = "0.386.0"
+
 # ---------------------------------------------------------------- presence
 
 [reglages."presence.enabled"]

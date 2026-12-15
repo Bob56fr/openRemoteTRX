@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-15"
+version = "0.386.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Diffusion avec analyse du signal : captures sauvegardées sur la station (1, 7, 30 jours ou sans limite), liste pour les télécharger ou les effacer ; le fichier téléchargé s'enregistre par un lien « Enregistrer »."
+en = "Broadcast with signal analysis: captures saved on the station (1, 7, 30 days or no limit), list to download or delete them; the downloaded file is saved through a \"Save\" link."
+de = "Übertragung mit Signalanalyse: Aufnahmen auf der Station gespeichert (1, 7, 30 Tage oder unbegrenzt), Liste zum Herunterladen oder Löschen; die heruntergeladene Datei wird über einen Link „speichern“ gesichert."
+es = "Difusión con análisis de la señal: capturas guardadas en la estación (1, 7, 30 días o sin límite), lista para descargarlas o borrarlas; el archivo descargado se guarda con un enlace «Guardar»."
+
+[[change]]
+date = "2026-12-15"
 version = "0.385.0"
 type = "nouveaute"
 postes = ["*"]

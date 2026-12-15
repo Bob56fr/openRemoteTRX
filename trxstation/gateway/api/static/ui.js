@@ -4678,10 +4678,12 @@
 
     let difCaptureGetting = false;
     let difLast = null;                    // dernière diffusion affichée (rendu de la capture sur l'état du SDR)
+    let difFileUrl = "";                   // fichier rapatrié (lien « Enregistrer … » cliqué par l'opérateur)
+    let difSavedKey = "";                  // liste des captures sauvegardées affichée (redessinée si elle change)
 
     function difCaptureRender(d) {
-      /* Capture de l'analyse (lot AN4a) : boutons pendant une diffusion avec analyse ; le dernier fichier reste
-         téléchargeable après la diffusion (état du module SDR). */
+      /* Capture de l'analyse (lots AN4a, AN4c) : boutons pendant une diffusion avec analyse ; le dernier fichier reste
+         téléchargeable et sauvegardable après la diffusion ; captures sauvegardées listées (état du module SDR). */
       if (d !== null) difLast = d;
       const d2 = difLast;
       const c = (client.sdrState || {}).capture;
@@ -4693,20 +4695,68 @@
       $("dif-capture-stop").hidden = !v.recording;
       $("dif-capture-get").hidden = !v.ready || v.recording || v.processing;
       $("dif-capture-get").disabled = difCaptureGetting;
-      if (!difCaptureGetting) $("dif-capture-status").textContent = v.text;
+      if (!difCaptureGetting && $("dif-capture-file").hidden) $("dif-capture-status").textContent = v.text;
+      $("dif-keep-row").hidden = !v.ready || v.recording || v.processing;
+      const keepSel = $("dif-keep");
+      if (keepSel.dataset.lang !== I18N.lang) {       // durées écrites au dessin, dans la langue en cours
+        const was = keepSel.value || "7d";
+        keepSel.textContent = "";
+        for (const [k, label] of dfx.keepChoices()) { const o = el("option", "", label); o.value = k; keepSel.append(o); }
+        keepSel.value = was;
+        keepSel.dataset.lang = I18N.lang;
+      }
+      const sv = dfx.savedView(c);
+      $("dif-saved").hidden = !sv.items.length;
+      $("dif-saved-title").textContent = sv.title;
+      $("dif-saved-memory").hidden = !sv.memory;
+      const key = JSON.stringify(sv.items) + I18N.lang;
+      if (key !== difSavedKey) {
+        difSavedKey = key;
+        const list = $("dif-saved-list");
+        list.textContent = "";
+        for (const it of sv.items) {
+          const row = el("div", "row");
+          row.append(el("span", "", it.text + " · " + it.until), " ");
+          const get = el("button", "chip", I18N.t("diffusion.saved_get"));
+          get.addEventListener("click", () => { difCaptureGet(it.id).catch(fail); });
+          const keep = el("select", "");
+          keep.append(el("option", "", I18N.t("diffusion.saved_change")));
+          keep.firstChild.value = "";
+          for (const [k, label] of dfx.keepChoices()) { const o = el("option", "", label); o.value = k; keep.append(o); }
+          keep.addEventListener("change", () => {
+            if (!keep.value) return;
+            client.sdrCapture("keep", { id: it.id, keep: keep.value })
+              .then((res) => difReport(res, I18N.t("diffusion.saved_changed"))).catch(fail);
+          });
+          const del = el("button", "chip", I18N.t("diffusion.saved_forget"));
+          del.addEventListener("click", () => {
+            if (!window.confirm(I18N.t("diffusion.saved_forget_question", { item: it.text }))) return;
+            client.sdrCapture("forget", { id: it.id }).then((res) => difReport(res, I18N.t("diffusion.saved_forgotten"))).catch(fail);
+          });
+          row.append(get, " ", keep, " ", del);
+          list.append(row);
+        }
+      }
     }
 
-    async function difCaptureGet() {
+    async function difCaptureGet(id) {
+      /* Le fichier est rapatrié par morceaux, puis proposé par un LIEN que l'opérateur clique lui-même : un
+         téléchargement lancé par le script longtemps après le clic peut être bloqué sans un mot par le navigateur
+         (essai réel du 2026-12-15). */
       difCaptureGetting = true;
       $("dif-capture-get").disabled = true;
+      $("dif-capture-row").hidden = false;
       try {
-        const res = await client.sdrCaptureDownload((pct) => { $("dif-capture-status").textContent = I18N.t("ui.dif_capture_getting", { pct: pct }); });
+        const res = await client.sdrCaptureDownload((pct) => { $("dif-capture-status").textContent = I18N.t("ui.dif_capture_getting", { pct: pct }); }, id);
         if (!res || !res.ok) { difReport(res, ""); return; }
-        const link = el("a", "");
-        link.href = URL.createObjectURL(new Blob([res.bytes], { type: "application/zip" }));   // i18n-ok
+        if (difFileUrl) URL.revokeObjectURL(difFileUrl);
+        difFileUrl = URL.createObjectURL(new Blob([res.bytes], { type: "application/zip" }));   // i18n-ok
+        const link = $("dif-capture-file");
+        link.href = difFileUrl;
         link.download = res.name;
-        link.click();
-        ui.log(I18N.t("ui.dif_capture_saved", { name: res.name }), "");
+        link.textContent = I18N.t("diffusion.capture_save_file", { name: res.name });
+        link.hidden = false;
+        $("dif-capture-status").textContent = I18N.t("diffusion.capture_file_ready", { mb: (res.bytes.length / 1048576).toFixed(1) });
       } finally {
         difCaptureGetting = false;
         difCaptureRender(null);
@@ -4755,6 +4805,16 @@
       $("dif-capture").addEventListener("click", () => { client.sdrCapture("start").then((res) => difReport(res, "")).catch(fail); });
       $("dif-capture-stop").addEventListener("click", () => { client.sdrCapture("stop").then((res) => difReport(res, "")).catch(fail); });
       $("dif-capture-get").addEventListener("click", () => { difCaptureGet().catch(fail); });
+      $("dif-capture-file").addEventListener("click", () => {
+        ui.log(I18N.t("ui.dif_capture_saved", { name: $("dif-capture-file").download }), "");
+        setTimeout(() => { $("dif-capture-file").hidden = true; difCaptureRender(null); }, 1500);   // lien gardé 1 min
+        const url = difFileUrl;
+        setTimeout(() => { if (difFileUrl === url) { URL.revokeObjectURL(url); difFileUrl = ""; } }, 60000);
+      });
+      $("dif-keep-go").addEventListener("click", () => {
+        client.sdrCapture("save", { keep: $("dif-keep").value })
+          .then((res) => difReport(res, I18N.t("diffusion.saved_done"))).catch(fail);
+      });
       $("dif-reveal").addEventListener("click", () => {
         client.diffusion("reveal").then((res) => { if (difReport(res, "")) difShowPassword(res.data); }).catch(fail);
       });

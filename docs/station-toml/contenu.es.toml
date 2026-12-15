@@ -843,6 +843,13 @@ bornes = "50 a 4000."
 exemple = "<code>400</code>"
 depuis = "0.144.0"
 
+[reglages."sdr.capture_keep_mb"]
+role = "Espacio máximo de las capturas del análisis de la señal GUARDADAS (botón «Guardar» de la sección «Difusión en directo», 1 día, 7 días, 30 días o sin límite), en MB. Por encima, un nuevo guardado se rechaza indicando la causa; nada se borra automáticamente. En una Raspberry Pi, las capturas se quedan en memoria (nunca en la tarjeta SD) y este límite se reduce a 100 MB."
+niveau = "expert"
+bornes = "20 a 20000 (una captura de 60 s ocupa unos 11,5 MB)."
+exemple = "<code>500</code>"
+depuis = "0.386.0"
+
 # ---------------------------------------------------------------- presence
 
 [reglages."presence.enabled"]

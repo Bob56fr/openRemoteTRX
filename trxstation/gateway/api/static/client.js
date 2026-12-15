@@ -2711,16 +2711,18 @@
       return this.send("sdr", { action: "calibrate", args: args || {} }, 40000);
     }
 
-    async sdrCapture(op) {
-      /* Capture de l'analyse du signal (lot AN4a) : op = start, stop ou status ; l'état suit dans sdr_state.capture. */
+    async sdrCapture(op, extra) {
+      /* Capture de l'analyse du signal (lots AN4a, AN4c) : op = start, stop, status, save {keep}, keep {id, keep} ou
+         forget {id} ; l'état suit dans sdr_state.capture. */
       if (!this.connected) return { ok: false, reason: "sdr_unavailable" };
-      return this.sdr("capture", { op: op });
+      return this.sdr("capture", Object.assign({}, extra || {}, { op: op }));
     }
 
-    async sdrCaptureDownload(onProgress) {
+    async sdrCaptureDownload(onProgress, id) {
       /* Dernier fichier .orxa, par morceaux de 30 ko (un message du canal de données ne dépasse pas 64 ko), quatre
          demandes à la fois : { ok, name, bytes } ou le refus. */
-      const first = await this.sdr("capture", { op: "part", part: 0 });
+      const which = typeof id === "string" && id ? { id: id } : {};     // capture sauvegardée (lot AN4c) ou la dernière
+      const first = await this.sdr("capture", Object.assign({ op: "part", part: 0 }, which));
       if (!first || !first.ok || !first.data) return first;
       const total = first.data.parts, parts = new Array(total);
       parts[0] = decodeBase64(first.data.data);
@@ -2728,7 +2730,7 @@
       const worker = async () => {
         while (next < total && !failed) {
           const i = next++;
-          const res = await this.sdr("capture", { op: "part", part: i });
+          const res = await this.sdr("capture", Object.assign({ op: "part", part: i }, which));
           if (!res || !res.ok || !res.data || res.data.size !== first.data.size) { failed = res || { ok: false }; return; }
           parts[i] = decodeBase64(res.data.data);
           done++;

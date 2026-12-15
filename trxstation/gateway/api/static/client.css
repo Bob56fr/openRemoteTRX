@@ -668,3 +668,7 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 .ct-dstate { font-size: .8rem; margin-bottom: .4rem; }
 .ct-txt-on { color: var(--succes); } .ct-txt-val { color: var(--mesure); } .ct-txt-uncertain { color: var(--alerte); }
 .ct-txt-unknown { color: var(--sdr-teinte); } .ct-txt-never, .ct-txt-off, .ct-txt-refused { color: var(--texte-secondaire); }
+/* Captures sauvegardées de l'analyse (lot AN4c) : menus de durée à leur taille */
+#dif-keep-row select, #dif-saved-list select { width: auto; min-width: 8rem; }
+#dif-saved-list .row { align-items: center; flex-wrap: wrap; gap: .3rem; margin-bottom: .6rem; }
+#dif-saved-list .row > span { flex: 1 1 100%; }

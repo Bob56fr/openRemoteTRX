@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.385.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.386.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -405,6 +405,7 @@ Se modifie : Menu 8.1 ; le centre, le gain et la cadence se règlent ensuite dep
 | `lines_per_s` | expert | `8` | Lignes de waterfall par seconde au premier démarrage ; se règle ensuite depuis la page. Valeurs : 1 à 15. (depuis 0.140.0) |
 | `max_cpu_pct` | expert | `150` | Plafond de processeur du module SDR (sdr-core et module ensemble), en pourcentage d'UN cœur. Au-delà pendant 10 s, le module se bride lui-même par crans (waterfall ralenti, puis à 1 ligne/s, puis échantillonnage à 2 MHz) ; un cran est rendu après 5 minutes nettement sous le plafond. La passerelle bride aussi le module quand ELLE souffre, indépendamment de ce réglage. Valeurs : 20 à 800 (150 = un cœur et demi). Exemple : `150` (depuis 0.144.0) |
 | `max_mem_mb` | expert | `400` | Plafond de mémoire du module SDR (sdr-core et module ensemble), en Mo. Au-delà pendant 10 s, le module se bride lui-même comme pour `max_cpu_pct`. Valeurs : 50 à 4000. Exemple : `400` (depuis 0.144.0) |
+| `capture_keep_mb` | expert | `500` | Espace au plus des captures de l'analyse du signal SAUVEGARDÉES (bouton « Sauvegarder » de la rubrique « Diffusion en direct », 1 jour, 7 jours, 30 jours ou sans limite), en Mo. Au-delà, une nouvelle sauvegarde est refusée avec la cause ; rien n'est effacé d'office. Sur un Raspberry Pi, les captures restent en mémoire (jamais sur la carte SD) et ce plafond est ramené à 100 Mo. Valeurs : 20 à 20000 (une capture de 60 s fait environ 11,5 Mo). Exemple : `500` (depuis 0.386.0) |
 
 ## Spectre HF du poste [spectrum]
 
