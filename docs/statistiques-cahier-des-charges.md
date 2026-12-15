@@ -1,6 +1,6 @@
 # Statistiques d'usage des stations : cahier des charges
 
-Version 1.3 (étape 505, 2026-12-13). Aucun code. Demande et décisions de l'utilisateur du 2026-12-13.
+Version 1.4 (étape 505, 2026-12-13 ; décisions et début du travail le 2026-12-15). Aucun code. Demande et décisions de l'utilisateur du 2026-12-13.
 Maquette de la page publique : https://claude.ai/artifact/9tgTcAWNS7YJdZPzKDBpYu (privée, § 7.5).
 
 ## 1. But
@@ -41,7 +41,8 @@ logiciel. Ils ne servent jamais à autoriser, refuser ou commander quoi que ce s
   **droit d'opposition**. La CNIL exempte de consentement la mesure d'audience à ces conditions, droit d'opposition
   compris. Le GUID est une donnée **pseudonyme**, donc personnelle : il faut pouvoir effacer une station sur demande.
   **Recommandation** : garder un moyen de s'opposer, même discret (réglage expert `[stats] enabled`, documenté dans la
-  notice de station.toml et dans l'avertissement d'installation). Question Q1.
+  notice de station.toml et dans l'avertissement d'installation). DÉCISION DE L'UTILISATEUR (2026-12-15, Q1) :
+  AUCUN moyen de s'opposer, envoi toujours actif ; la réserve ci-dessus reste écrite.
 - **Service de géolocalisation tiers.** En le contactant, la station lui montre son adresse IP. Il faut le dire dans
   l'avertissement d'installation et choisir un service sans compte ni clé (§ 6.1).
 - **Journaux du VPS.** Caddy écrit l'IP de chaque requête dans ses journaux d'accès. La route des statistiques doit
@@ -50,7 +51,7 @@ logiciel. Ils ne servent jamais à autoriser, refuser ou commander quoi que ce s
   donne le pays de son VPN (aux deux calculs). Les chiffres sont des ordres de grandeur, jamais des preuves.
 - **Transport.** La première idée était une trame UDP. Recommandation : une requête **HTTPS POST**. UDP n'a ni
   chiffrement ni accusé de réception, et il est bloqué par certains réseaux. HTTPS coûte autant et réutilise Caddy
-  sur le VPS. Question Q2.
+  sur le VPS. DÉCIDÉ (utilisateur, 2026-12-15, Q2) : HTTPS POST.
 
 ## 4. Contenu de la trame
 
@@ -63,7 +64,8 @@ JSON, 2 Ko au plus :
   "pays_station": "FR",
   "geo_service": "cloudflare",
   "rig_hamlib": 3094,
-  "rig_name": "Icom IC-7300MK2",
+  "rig_mfg": "Icom",
+  "rig_model": "IC-7300MK2",
   "tx_s": {
     "total": 123456,
     "android": 70210,
@@ -89,8 +91,9 @@ JSON, 2 Ko au plus :
 - `station_id` : le GUID existant (`station-id`, UUID v4, `trxstation/station_id.py`, étape 41), le même que pour la
   collecte des rapports.
 - `pays_station` : code ISO 3166-1 alpha-2, ou `"??"` si la station n'a pas pu le connaître (§ 6.1).
-- `rig_name` : le nom du modèle selon Hamlib (`rigctl -l`), jamais le numéro de série. `rig_hamlib` = 0 si aucun
-  poste n'est configuré.
+- `rig_mfg`, `rig_model` : marque et modèle selon Hamlib (`rigctl -l`), deux champs pour l'écran « par marque »
+  (2026-12-15, remplace `rig_name`), jamais le numéro de série ; vides et `rig_hamlib` = 0 si aucun poste n'est
+  configuré.
 - `tx_s` : secondes d'émission depuis l'installation, par client source ; `web` détaillé par navigateur (liste
   fermée, § 8) ; `total` = somme de toutes les cases, navigateurs compris (§ 8). Les heures sont calculées à
   l'affichage.
@@ -148,7 +151,7 @@ JSON, 2 Ko au plus :
 SQLite (comme le relais) :
 
 - `stations` (clé `station_id`) : `premiere_vue`, `derniere_vue`, `dernier_n`, `pays_station`, `pays_vps`,
-  `geo_accord`, `rig_hamlib`, `rig_name`, `version`, `os` (dernière trame seulement).
+  `geo_accord`, `rig_hamlib`, `rig_mfg`, `rig_model`, `version`, `os` (dernière trame seulement).
 - `compteurs` (clé `station_id` + `client` + `navigateur`, `navigateur` = `-` hors page web) : `secondes`, valeur
   CUMULÉE de la dernière trame.
 - `jours` (clé `station_id` + `jour`) : une ligne par station et par jour vu, avec la copie des compteurs cumulés ce
@@ -209,9 +212,11 @@ marquées « 1–2 », sans leur valeur exacte ; les totaux généraux sont calc
 **Comment** : le VPS POUSSE un INSTANTANÉ complet toutes les X heures (Q7 : 6 h proposées, réglable sur le VPS) :
 
 - `POST https://rf-diy.com/wp-json/orx-stats/v1/snapshot` (API REST du plugin), JSON de 200 Ko au plus ;
-- en-têtes `X-Orx-Seq` (numéro d'instantané, toujours croissant), `X-Orx-Time` et `X-Orx-Signature` : signature
-  Ed25519 du corps par le VPS ; le plugin ne garde que la CLÉ PUBLIQUE (sodium, présent sur le PHP 8.2 d'OVH) et
-  refuse une signature fausse ou une heure à plus de 15 min de la sienne ; aucun secret sur le WordPress ;
+- en-têtes `X-Orx-Seq` (numéro d'instantané, toujours croissant), `X-Orx-Time` et `X-Orx-Signature` : HMAC-SHA256
+  du numéro, de l'heure et du corps, clé partagée entre le VPS et le plugin ; le plugin refuse une signature fausse
+  ou une heure à plus de 15 min de la sienne. (Changé le 2026-12-15 : Ed25519 était prévu, mais la bibliothèque
+  standard de Python ne le fait pas et le VPS n'installe que des paquets Debian ; même sécurité en pratique, la clé
+  gardée par le WordPress ne permet de fabriquer de faux chiffres que pour lui-même.)
 - l'instantané est COMPLET (pas une différence) : un envoi perdu ne crée ni trou ni doublon, le suivant remet tout
   d'aplomb ; échec = nouvel essai au cycle suivant, alerte ntfy du VPS après 3 échecs de suite ;
 - le WordPress n'a besoin d'aucune tâche planifiée (pas de CRON sur le mutualisé) : il reçoit, c'est tout.
@@ -286,14 +291,14 @@ de ne dépendre d'aucune visite du site.
   ntfy pour ça).
 - TRX Console : un menu « Statistiques envoyées » (thème à choisir) : ce qui est envoyé et pourquoi, dernière trame,
   date du prochain envoi, GUID (pour une demande d'effacement), total des heures d'émission, et le réglage
-  d'opposition si Q1 le garde.
-- `station.toml` : section `[stats]` (`url`, et `enabled` si Q1) dans la notice des 4 langues.
+  (aucun réglage d'opposition : Q1).
+- `station.toml` : section `[stats]` (`url` seulement, Q1) dans la notice des 4 langues.
 
 ## 10. Information de l'opérateur
 
 - **À l'installation** (install.sh, installer.ps1, trx-setup) : un écran court dans les 4 langues : ce qui est
   envoyé, à qui (VPS du projet ; service de géolocalisation qui voit l'IP), quand, combien de temps c'est gardé,
-  comment lire les trames (journal, menu), comment demander l'effacement (et s'opposer, si Q1).
+  comment lire les trames (journal, menu), comment demander l'effacement.
 - Guide de l'opérateur (4 langues), README, page publique « Données envoyées par la station ».
 - Changements par poste : entrée « * » dans `changes.toml` (les stations existantes reçoivent la fonction par une
   mise à jour : l'information doit aussi passer à la mise à jour, pas seulement à l'installation neuve).
@@ -306,25 +311,29 @@ de ne dépendre d'aucune visite du site.
 
 ## 12. Lots
 
-- **ST0** (dépôt privé `openRemoteTRX-vps`) : route de réception, base db-ip, SQLite, Caddy sans journal d'accès,
+Dépôt PRIVÉ `Bob56fr/openRemoteTRX-stats` (`C:\dev\openRemoteTRX-stats`, créé le 2026-12-15 pour ne pas gêner
+les conversations qui travaillent dans openRemoteTRX et openRemoteTRX-vps) : contrat des échanges
+(`docs/contrat.md`, qui fait foi, et `docs/vectors.json`), service du VPS, plugin WordPress. Le déploiement sur le
+VPS (Caddy, compte, minuteries) ira dans `openRemoteTRX-vps` ; la partie station dans ce dépôt-ci.
+
+- **ST0** (`openRemoteTRX-stats/serveur/orx_stats.py`, ÉCRIT le 2026-12-15 avec ST3, 30 tests ; reste le
+  déploiement dans `openRemoteTRX-vps`) : route de réception, base db-ip, SQLite, Caddy sans journal d'accès,
   purge à 365 jours, essais (trame valide, refus, limite, IP absente de tous les journaux).
 - **ST1** (station, application, page) : champ `origin` des commandes d'émission, compteur `tx-counter.json` par type
   de client dans la passerelle, tests de panne (plantage pendant une émission,
   fichier abîmé = recompté à partir de zéro sans bloquer la passerelle), affichage dans la console.
 - **ST2** (station) : `trx-stats`, géolocalisation, timer / tâche planifiée, codes ORT, journal, menu de la console,
   `[stats]`, avertissement d'installation et de mise à jour, guide, notices.
-- **ST3** (dépôt privé `openRemoteTRX-vps`) : chiffres sur la page d'état du VPS, calcul des totaux, instantané
-  signé et poussé toutes les X heures, alerte après 3 échecs.
-- **ST4** (plugin WordPress `orx-stats`) : point d'entrée REST, tables sans doublon, import en transaction, page
+- **ST3** (même fichier, ÉCRIT : calcul des totaux, règle « 1–2 », séries par mois, instantané signé et poussé ;
+  restent les chiffres sur la page d'état du VPS, la minuterie et l'alerte après 3 échecs).
+- **ST4** (plugin WordPress `orx-stats`, `openRemoteTRX-stats/wp-plugin/`) : point d'entrée REST, tables sans doublon, import en transaction, page
   publique (§ 7.5) en code court et bloc, 4 langues, administration ; essais (instantané rejoué, plus ancien,
   modifié, signature fausse, heure décalée).
 
 ## 13. Questions ouvertes
 
-- **Q1** : garder un moyen de s'opposer (réglage expert `[stats] enabled = true` par défaut) ? Recommandé (§ 3).
-- **Q2** : HTTPS POST plutôt qu'UDP ? Recommandé (§ 3).
 - **Q4** : en cas d'échec de la comparaison, quel pays compter : celui de la station (proposé) ou celui du VPS ?
 - **Q6** : compter aussi les émissions faites au micro du poste (case `local`, proposé) ?
 - **Q7** : valeur de X (proposé : 6 h) ?
-- **Q8** : où ranger le plugin : un dépôt privé à part `openRemoteTRX-wp-stats` (proposé, comme le plugin de
-  l'analyseur) ou un dossier du dépôt `openRemoteTRX-vps` ?
+- Réglées le 2026-12-15 : Q1 (aucune opposition), Q2 (HTTPS POST), Q8 (dépôt privé `openRemoteTRX-stats`).
+  En attendant Q4, Q6 et Q7, le service applique les propositions : pays de la station, case `local` comptée, 6 h.
