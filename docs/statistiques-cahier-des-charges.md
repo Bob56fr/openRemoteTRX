@@ -67,7 +67,7 @@ JSON, 2 Ko au plus :
   "rig_mfg": "Icom",
   "rig_model": "IC-7300MK2",
   "tx_s": {
-    "total": 123456,
+    "total": 118889,
     "android": 70210,
     "android_auto": 9800,
     "web": {
@@ -79,9 +79,8 @@ JSON, 2 Ko au plus :
       "opera": 0,
       "autre": 0
     },
-    "local": 4567,
     "autre": 0,
-    "bandes": { "80m": 15000, "40m": 60000, "20m": 40000, "2m": 8456 }
+    "bandes": { "80m": 15000, "40m": 60000, "20m": 40000, "2m": 3889 }
   },
   "version": "0.371.0",
   "os": "linux",
@@ -136,7 +135,8 @@ JSON, 2 Ko au plus :
 - Comparaison : `succes` (mêmes pays), `echec` (pays différents), `inconnu` (l'un des deux vaut `"??"`). Le résultat
   est rangé avec la trame et compté dans le journal du VPS (sans IP).
 - Pays retenu pour les comptes : `pays_station` quand il est connu, sinon `pays_vps`. Les deux restent gardés.
-  Question Q4.
+  DÉCIDÉ (Q4, utilisateur, 2026-12-15) ; chaque désaccord écrit une ligne « pays différents … » dans le journal du
+  VPS (sans IP) et `orx_stats.py pays` en fait le bilan, pour étudier le phénomène s'il devient fréquent.
 
 ## 7. Côté VPS
 
@@ -210,7 +210,7 @@ séries par mois) et n'envoie que ces totaux. Aucun GUID, aucune ligne par stati
 fuite du WordPress (mutualisé, plus exposé) ne livre rien de personnel. Les cases de 1 ou 2 stations partent
 marquées « 1–2 », sans leur valeur exacte ; les totaux généraux sont calculés par le VPS.
 
-**Comment** : le VPS POUSSE un INSTANTANÉ complet toutes les X heures (Q7 : 6 h proposées, réglable sur le VPS) :
+**Comment** : le VPS POUSSE un INSTANTANÉ complet toutes les X heures (Q7 : 6 h, décidé le 2026-12-15, réglable sur le VPS) :
 
 - `POST https://rf-diy.com/wp-json/orx-stats/v1/snapshot` (API REST du plugin), JSON de 200 Ko au plus ;
 - en-têtes `X-Orx-Seq` (numéro d'instantané, toujours croissant), `X-Orx-Time` et `X-Orx-Signature` : HMAC-SHA256
@@ -263,7 +263,8 @@ de ne dépendre d'aucune visite du site.
     `Safari/` seul = safari, sinon autre. Seule la FAMILLE est gardée, jamais la version ni l'en-tête entier
     (minimisation ; une chaîne complète sert à reconnaître un appareil). Aucun changement de la page n'est
     nécessaire pour cette partie ;
-  - `local` : micro du poste (émission locale vue par la passerelle). Question Q6 ;
+  - micro du poste (émission locale) : NON compté (Q6, décision de l'utilisateur du 2026-12-15), ni dans `total`
+    ni dans les bandes ;
   - `autre` : client qui ne dit pas d'où il vient (ancienne application, outil) ;
   - `total` : somme des cases (navigateurs compris), calculée à l'envoi (jamais tenue à part, donc toujours
     cohérente).
@@ -367,8 +368,8 @@ VPS (Caddy, compte, minuteries) ira dans `openRemoteTRX-vps` ; la partie station
 
 ## 13. Questions ouvertes
 
-- **Q4** : en cas d'échec de la comparaison, quel pays compter : celui de la station (proposé) ou celui du VPS ?
-- **Q6** : compter aussi les émissions faites au micro du poste (case `local`, proposé) ?
-- **Q7** : valeur de X (proposé : 6 h) ?
-- Réglées le 2026-12-15 : Q1 (aucune opposition), Q2 (HTTPS POST), Q8 (dépôt privé `openRemoteTRX-stats`).
-  En attendant Q4, Q6 et Q7, le service applique les propositions : pays de la station, case `local` comptée, 6 h.
+Aucune. Réglées le 2026-12-15 : Q1 (aucune opposition), Q2 (HTTPS POST), Q8 (dépôt privé `openRemoteTRX-stats`),
+Q4 (pays de la station, désaccords journalisés), Q6 (micro du poste NON compté), Q7 (instantané toutes les 6 h).
+Service redéployé et plugin 0.1.3 (libellé « Au micro du poste » retiré) le 2026-12-15.
+
+Page publique : https://rf-diy.com/statistics-openremotetrx/ (code court `[orx_stats]`).
