@@ -185,12 +185,15 @@ class SdrAudio:
             log.info("demande de son au module impossible : %s", exc)
 
     # ------------------------------------------------------------- un bloc de 20 ms pour un écoutant
-    def next_block(self, sub: Subscriber, listening: bool) -> bytes:
-        """Bloc suivant pour CE client : son du SDR, ou silence (pas d'écoute, manque, émission en cours)."""
+    def next_block(self, sub: Subscriber, listening: bool, through_tx: bool = False) -> bytes:
+        """Bloc suivant pour CE client : son du SDR, ou silence (pas d'écoute, manque, émission en cours).
+        `through_tx` (diffusion en mode A, voix demandée, lot AN5a) : l'émission démodulée passe pour CE consommateur ;
+        jamais pour les opérateurs (larsen)."""
         now = self.clock()
         if self.transmitting():
             self._muted_until = now + RELEASE_S
-        target = 0.0 if now < self._muted_until or not listening or self.blocked else 1.0
+        muted = now < self._muted_until and not through_tx
+        target = 0.0 if muted or not listening or self.blocked else 1.0
         step = 0.02 / FADE_S
         start = sub.gain
         end = min(target, start + step) if target > start else max(target, start - step)

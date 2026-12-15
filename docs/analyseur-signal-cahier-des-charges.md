@@ -756,3 +756,45 @@ comme la rubrique de la page :
   compare avec `diffusion.js`.
 - Non repris dans l'application (restent sur la page de la station) : Capturer, téléchargement, captures
   sauvegardées, analyse refaite. Reste : AN5 (mode A, émission).
+
+## 34. Lot AN5a : mode A « Mon émission », séquence d'émission (étape 527, station 0.390.0, page du VPS)
+
+Demande de l'utilisateur (2026-12-16) : « passe au lot suivant ». AN5 est découpé en trois lots (un lot à la fois) :
+**AN5a** séquence TX / RX du mode A et analyse de l'émission sans référence ; **AN5b** référence du son envoyé au
+poste (§ 8.3), transfert XY et comparaison audio ; **AN5c** essai deux tons (§ 10.3).
+
+- **Sécurité (§ 4)** : rien n'émet pour l'analyse. La passerelle (`gateway/audio/diffusion_out.py`) lit SON état PTT
+  à chaque trame de 20 ms et dit au module SDR chaque front (`{tx: true|false}`, action `analyse`), sans attendre de
+  réponse (tâche détachée, erreur ignorée) ; « T 1 » et « T 0 » ne dépendent de rien ici. Tests de panne : module gelé
+  (ne répond jamais), en erreur, ou qui lève tout de suite : le son de la diffusion part à chaque trame, l'état PTT
+  reste celui de la passerelle (`tests/test_sdr_an5a.py`).
+- **Module SDR** (`sdr/service.py`) : `{on, …, mode: "A", montage}` refusé sans fiche d'étalonnage de CE SDR donnant
+  un cran d'émission utilisable (`calib.tx_sheet` : entrée, LNA 0 à 8, gR 20 à 59, entrée B seulement si le SDR en a
+  une) : `analyse_not_calibrated`. Front d'émission : `agc 0`, entrée et gain du cran d'émission, garde = `guard_ms`
+  de la fiche (bornée 50 à 2 000 ms) : rien n'est mesuré, état `transition` (« réglage du SDR pour l'émission ») ;
+  garde passée : nouvel analyseur, mesure. Front de réception : gain, entrée et AGC de réception rendus, état
+  `attente_tx`, ou `trop_courte` si l'émission a fini pendant la garde ; rien n'est mesuré en réception. sdr-core
+  relancé pendant une émission : cran d'émission réécrit et garde recommencée. Fin de l'analyse ou changement de
+  mode pendant une émission : réglages de réception rendus. Le module n'écrit qu'à SON récepteur.
+- **Capture (sous-mode Y)** en mode A : permise en réception (elle attend l'émission), ne reçoit que l'IQ mesuré
+  (garde exclue), finit avec l'émission (`end` = `fin_emission`) ; une émission trop courte ne la finit pas.
+  Manifeste : `analysis_mode` `A` et `montage`.
+- **Module « diffusion »** : `analysis` = `{mode: "A", montage}` vérifié sur la fiche (`state_dir/sdr/etalonnage`,
+  même règle que le module SDR) : refus `diffusion_analysis_not_calibrated` (ORT-6109, 4 langues) ; `montage` et
+  `guard_ms` dans `state.diffusion.analysis` ; `voice` permis en mode A : l'émission démodulée par le SDR part dans
+  la diffusion seulement si l'opérateur l'a demandé, garde passée (`SdrAudio.next_block(…, through_tx)`), jamais vers
+  les opérateurs (larsen).
+- **Défaut corrigé** : la passerelle ne relayait pas `narrow` (étape 519) : la fenêtre resserrée ne s'appliquait pas
+  pendant une vraie diffusion. Relayée désormais (`analysis_args`). Les mesures « avant / après » de l'étape 519 sont
+  donc à faire avec la 0.390.0.
+- **Page de la station** : à côté de la case de l'analyse, choix « Station reçue (mode B) » ou « Mon émission (mode
+  A) : <montage> » (un par montage de `sdr_state.calibrated`), note s'il n'y a aucun montage étalonné ; case de la
+  voix en mode A (« Diffuser aussi mon émission telle que le SDR la reçoit ») ; états `attente_tx`, `trop_courte`,
+  garde. Application : mode B seulement (mode A à venir, `docs/parite-web-android.md`).
+- **Page d'analyse (VPS)** : mode A accepté (`MODES_ANALYSE`), texte des limites du mode A (« mesure par le SDR de la
+  station, sur le montage étalonné ; premiers instants de chaque émission non mesurés »), états `attente_tx`,
+  `trop_courte`, `transition` en mode A, fin de capture `fin_emission`.
+- **Reste à mesurer (essai réel)** : retard entre « T 1 » et la publication de l'état PTT par la passerelle (§ 21) ;
+  l'émission locale (micro du poste) n'est vue qu'à sa publication : ses premières centaines de millisecondes passent
+  au gain de réception (la page le dit : premiers instants non mesurés) ; niveau du son de l'émission démodulée dans
+  la diffusion.

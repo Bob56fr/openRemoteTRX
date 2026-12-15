@@ -426,6 +426,10 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   summary {states, pep_max_dbfs}, masks {id : verdict}} (dernier fichier prêt)}. Publié chaque seconde pendant
   l'enregistrement et le traitement. Station 0.386.0+ : `saved` [{id, name, size, duration_s, freq_hz, mode, t,
   saved_t, until (s, null = sans limite)}] (les plus récentes d'abord), `saved_mb`, `saved_max_mb`.
+  Station 0.390.0+ (lot AN5a) : `calibrated` [montage…] (montages étalonnés pour CE SDR qui permettent le mode A :
+  `bascule_b`, `derivation`, `coupleur`) ; `analysis` gagne `mode` (`A` | `B`), `montage` (mode A) et `tx` (mode A :
+  `garde` | `mesure` pendant une émission, `null` en réception) ; `capture.end` peut valoir `fin_emission` (mode A :
+  la capture finit avec l'émission).
 - **Bridage** (0.144.0+, `trxstation/sdr/load.py`, `gateway/sdr_load.py`, docs/sdr-cahier-des-charges.md § 2.3) :
   la passerelle mesure chaque seconde sa propre santé (température, charge des cœurs, retard de sa boucle, mémoire
   libre, décrochages de la carte son du poste) avec des seuils un cran SOUS ceux de la protection des visiteurs
@@ -442,7 +446,16 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   à la passerelle en UDP sur `[sdr] audio_port` : « ORSX », jeton du son (16 octets), JSON du résultat avec `f` (Hz
   écoutés) et `m` (mode) ; 60 000 octets au plus. La passerelle le relaie tel quel au module « diffusion » (« ORDX »,
   jeton de la diffusion). `snapshot.analysis` : réglages en cours ou `null`. ORT-6011 (erreur de calcul : analyse
-  arrêtée), ORT-6012 (analyse interrompue : saturation ou trous).
+  arrêtée), ORT-6012 (analyse interrompue : saturation ou trous). Station 0.390.0+ : `narrow` (fenêtre resserrée)
+  enfin relayé par la passerelle (oublié à l'étape 519 : la fenêtre ne s'appliquait pas pendant une vraie diffusion).
+  MODE A « Mon émission » (station 0.390.0+, lot AN5a ; cahier § 8.2, § 34) : `{on: true, …, mode: "A", montage}`
+  (fiche d'étalonnage de CE SDR avec un cran d'émission utilisable, sinon `analyse_not_calibrated`) ; puis
+  `{tx: true|false}` à chaque passage en émission ou en réception publié par la passerelle (aussitôt, sans attente de
+  réponse ; redit toutes les 5 s avec `on`). En émission : `agc 0`, entrée et gain du cran d'émission, GARDE de la
+  fiche (`guard_ms`, 50 à 2 000 ms) pendant laquelle rien n'est mesuré (résultat d'état `transition`) ; puis mesure
+  (crête et états repartent de zéro). En réception : gain, entrée et AGC de réception rendus, résultat d'état
+  `attente_tx`, ou `trop_courte` si l'émission a fini pendant la garde ; rien n'est mesuré en réception. Le module
+  n'écrit qu'à SON récepteur, jamais au poste ; `pause` reste celle du mode B.
 - **Ligne** `{"type": "module", "module": "sdr", "data": {"kind": "sdr_line", "scope": "sdr_view", "c": centre Hz,
   "s": largeur Hz, "d": "<base64>", "t": ms, "l": dBFS}}` : `d` = une valeur par case (uint8), de la fréquence la plus basse à la
   plus haute ; niveau en dBFS = -150 + 0,5 × valeur (0 = -150 dBFS, 255 = -22,5 dBFS). Fréquence d'une case
@@ -572,13 +585,20 @@ défaut). Cahier : [`docs/analyseur-signal-cahier-des-charges.md`](analyseur-sig
 
 - `start` reçoit en plus `analysis` : `true` (= mode B, « station reçue ») ou `{"mode": "B"}` ; seulement avec
   `source: "sdr"`. Gabarits et seuil viennent de la station (`[diffusion] analysis_masks`, `analysis_snr_min_db`).
-- Refus en plus : `diffusion_analysis_off` (`[diffusion] analysis = false`), `diffusion_analysis_mode` (mode A : lot
-  AN5), `diffusion_analysis_source` (source autre que le SDR), `diffusion_malformed` (`analysis` mal formé).
+  Station 0.390.0+ (lot AN5a) : `{"mode": "A", "montage": "bascule_b" | "derivation" | "coupleur"}` = « Mon
+  émission » : la station OBSERVE ses propres émissions faites par le chemin normal (rien n'émet pour l'analyse) ;
+  `voice: true` y est permis (l'émission telle que le SDR la reçoit part dans la diffusion, garde passée).
+- Refus en plus : `diffusion_analysis_off` (`[diffusion] analysis = false`), `diffusion_analysis_mode` (mode
+  inconnu), `diffusion_analysis_source` (source autre que le SDR), `diffusion_analysis_not_calibrated` (0.390.0+ :
+  mode A sans fiche d'étalonnage du montage pour le SDR de la station, ou sans cran d'émission utilisable),
+  `diffusion_malformed` (`analysis` mal formé, montage absent ou inconnu en mode A, montage donné en mode B).
 - Lecture seule : la passerelle demande au module SDR l'action `analyse` (passerelle seulement, § 18), la met en PAUSE
   pendant toute émission de la station (reprise 0,5 s après le retour en réception) et l'arrête avec la diffusion ;
   jamais d'attente du module pour « T 1 » ni « T 0 ». Résultats envoyés au serveur de diffusion
   (`docs/protocole-diffusion.md` § 3.3) pour la page des auditeurs ; rien n'est envoyé aux clients.
-- `state.diffusion.analysis` (pendant une diffusion avec analyse) : `{mode, masks, snr_min_db, state, cause,
+- `state.diffusion.analysis` (pendant une diffusion avec analyse ; 0.390.0+ : `montage` et `guard_ms` en mode A ; `state`
+  peut valoir `attente_tx` ou `trop_courte` en mode A, `transition` y signifie « réglage du SDR pour l'émission ») :
+  `{mode, masks, snr_min_db, state, cause,
   verdicts {id: dans | hors | voisin | non_mesurable}, sent, refused, page}` (`state` = dernier état du moteur, `null`
   avant la première mesure ; `refused` = le serveur refuse les données, ORT-6111 ; `voisin` et `page`, adresse de la
   page d'analyse du serveur, depuis 0.379.0). Depuis 0.384.0 (lot AN4b), `capture` quand une capture de la diffusion
@@ -589,7 +609,9 @@ défaut). Cahier : [`docs/analyseur-signal-cahier-des-charges.md`](analyseur-sig
   statut HTTP du refus) ; absent avant le premier tour.
 - Page (0.378.0) : case « Analyse du signal reçu (mode B) » sous la source SDR, état et gabarits dépassés dans la
   ligne d'état de la rubrique ; 0.379.0 : lien « Page de l'analyse du signal » pendant la diffusion, gabarits dépassés
-  par un voisin probable comptés à part. Application : à venir.
+  par un voisin probable comptés à part. 0.390.0 (lot AN5a) : choix « Station reçue (mode B) » ou « Mon émission
+  (mode A) : <montage> » (un par montage de `sdr_state.calibrated`), case de la voix en mode A. Application (0.118.0) :
+  case du mode B ; mode A à venir.
 
 ## 21. Allumage et extinction du poste (station 0.222.0+, fonction `power`)
 

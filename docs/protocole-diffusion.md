@@ -125,7 +125,7 @@ non fiable (affichée, jamais exécutée).
 ### 3.3 `analyse` : analyse du signal (station 0.378.0+, lot AN3b)
 
 Seulement pendant une diffusion lancée avec l'analyse (`[diffusion] analysis = true`, source SDR, mode B « station
-reçue » ; le mode A viendra au lot AN5). Toutes les 0,5 s, en `POST /api/v1/<station>/analyse`, signé comme § 3 ; les
+reçue » ; mode A « mon émission » depuis la station 0.390.0, lot AN5a : `"mode":"A"`). Toutes les 0,5 s, en `POST /api/v1/<station>/analyse`, signé comme § 3 ; les
 envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive donc toujours croissant. Corps de
 32 768 octets au plus (au-delà, la station renvoie le dernier résultat seul, sans waterfall). Exemple signé : vecteur
 « analyse du signal, mode B, un résultat et les gabarits » de `tests/protocol/diffusion_vectors.json`.
@@ -136,7 +136,9 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
 
 - `r` : un ou deux résultats (un toutes les 250 ms), du plus ancien au plus récent. Champs repris tels quels du moteur
   (`trxstation/sdr/analyse.py`) : `t` (s), `mode`, `state` (`ok`, `pas_de_signal`, `non_significatif`, `interrompu`,
-  `transition` = pause pendant une émission de la station), `cause`, `marks`, `events`, `chan_dbfs`,
+  `transition` = pause pendant une émission de la station ; en mode A, réglage du SDR pour l'émission (garde) ;
+  0.390.0+, mode A : `attente_tx` = en réception, en attente de la prochaine émission, `trop_courte` = émission finie
+  pendant la garde), `cause`, `marks`, `events`, `chan_dbfs`,
   `floor_dbfs_hz`, `snr_db`, `pep_dbfs`, `mean_dbfs`, `ind`, `occupied_hz`, `acpr`, `masks` (verdicts par gabarit),
   `f` (Hz écoutés), `m` (mode du SDR). Compactés : `spec` = {`f0_hz`, `f1_hz`, `avg`, `peak`, `hold`} (`hold`, crête
   maintenue, une fois par seconde), `env` = {`max`, `flat_top_pct`}, `audio` = {`spec`, `hum`, `masks`, `low_hz`,
@@ -243,6 +245,9 @@ Station 0.388.0+ (lot AN4e) : une analyse REFAITE dans la station sur un fichier
 `masks` (`file` : gabarits du fichier ; `station` : gabarits réglés sur la station)} ; IQ, facteurs et `status.json`
 sont ceux du fichier relu, `results.json`, `events.json` et `summary.json` ceux du moteur de la station qui refait
 l'analyse ; nom du fichier : celui de la capture (date du signal) suivi de `-r<HHMMSS>` (heure UTC du traitement).
+Station 0.390.0+ (lot AN5a) : `analysis_mode` vaut `A` pour une capture de l'émission de la station (elle commence
+à la fin de la garde et finit avec l'émission, `end` = `fin_emission`), et le manifeste porte AUSSI `montage`
+(`bascule_b`, `derivation` ou `coupleur`) ; un lecteur plus ancien les ignore.
 
 Zip contenant, dans cet ordre :
 

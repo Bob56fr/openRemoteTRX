@@ -10687,7 +10687,8 @@ ORT-6109:
     n'a pas de SDR (diffusion_sdr_absent) ; fréquence du poste encore inconnue (diffusion_sdr_no_freq)
   - 'SDR réservé à une diffusion avec analyse du signal : autre usage refusé (sdr_busy)'
   - 'Analyse du signal hors service (diffusion_analysis_off), mode non disponible (diffusion_analysis_mode) ou
-    demandée sans la source SDR (diffusion_analysis_source)'
+    demandée sans la source SDR (diffusion_analysis_source) ; mode A (mon émission) sans étalonnage du montage choisi
+    pour le SDR de la station (diffusion_analysis_not_calibrated)'
   preconisation: Lire le motif affiché ; arrêter la diffusion en cours, régler la fonction (menu 8.1) ou corriger la
     demande.
   action_auto: aucune
@@ -10707,6 +10708,7 @@ ORT-6109:
   - diffusion_analysis_off
   - diffusion_analysis_mode
   - diffusion_analysis_source
+  - diffusion_analysis_not_calibrated
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6109/
   depuis_version: 0.189.0
   en:
@@ -10722,7 +10724,8 @@ ORT-6109:
       (diffusion_sdr_absent); rig frequency not known yet (diffusion_sdr_no_freq)
     - 'SDR reserved for a broadcast with signal analysis: other use refused (sdr_busy)'
     - 'Signal analysis switched off (diffusion_analysis_off), mode not available (diffusion_analysis_mode) or
-      requested without the SDR source (diffusion_analysis_source)'
+      requested without the SDR source (diffusion_analysis_source); mode A (my transmission) without a calibration
+      of the chosen setup for the SDR of the station (diffusion_analysis_not_calibrated)'
     preconisation: Read the reason shown; stop the running broadcast, set up the feature (menu 8.1) or fix the
       request.
   de:
@@ -10738,7 +10741,8 @@ ORT-6109:
       hat (diffusion_sdr_absent); Frequenz des Funkgeräts noch unbekannt (diffusion_sdr_no_freq)
     - 'SDR für eine Übertragung mit Signalanalyse reserviert: andere Nutzung abgelehnt (sdr_busy)'
     - 'Signalanalyse außer Betrieb (diffusion_analysis_off), Modus nicht verfügbar (diffusion_analysis_mode) oder
-      ohne SDR-Quelle angefordert (diffusion_analysis_source)'
+      ohne SDR-Quelle angefordert (diffusion_analysis_source); Modus A (meine Aussendung) ohne Kalibrierung des
+      gewählten Aufbaus für den SDR der Station (diffusion_analysis_not_calibrated)'
     preconisation: Lesen Sie den angezeigten Grund; beenden Sie die laufende Übertragung, richten Sie die Funktion ein (Menü
       8.1) oder korrigieren Sie die Anfrage.
   es:
@@ -10754,7 +10758,8 @@ ORT-6109:
       (diffusion_sdr_absent); frecuencia del equipo aún desconocida (diffusion_sdr_no_freq)
     - 'SDR reservado a una difusión con análisis de señal: otro uso rechazado (sdr_busy)'
     - 'Análisis de señal fuera de servicio (diffusion_analysis_off), modo no disponible (diffusion_analysis_mode) o
-      pedido sin la fuente SDR (diffusion_analysis_source)'
+      pedido sin la fuente SDR (diffusion_analysis_source); modo A (mi emisión) sin calibración del montaje elegido
+      para el SDR de la estación (diffusion_analysis_not_calibrated)'
     preconisation: Lee el motivo mostrado; detén la difusión en curso, configura la función (menú 8.1) o corrige la petición.
 
 ORT-6110:

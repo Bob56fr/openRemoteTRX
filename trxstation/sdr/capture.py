@@ -36,7 +36,7 @@ MAX_S = 60                      # 60 s au PLUS (décision 9 du cahier)
 MIN_S = 1.0                     # plus courte : rien n'est traité (« trop courte »)
 BLOCK = 960                     # échantillons complexes par facteur d'échelle (20 ms, une trame IQ de sdr-core)
 FULL = 32767.0
-ENDS = ("duree", "arret", "emission", "reglage", "analyse", "sdr")   # causes de fin d'une capture
+ENDS = ("duree", "arret", "emission", "reglage", "analyse", "sdr", "fin_emission")   # causes de fin ; fin_emission : mode A (AN5a)
 STAGES = ("analyse", "fichier")
 
 
@@ -44,7 +44,8 @@ class Recorder:
     """IQ du canal en cours d'enregistrement. `feed` reçoit les octets float32 (I, Q) de sdr-core."""
 
     def __init__(self, *, freq_hz: int, mode: str, masks: list[str], snr_min_db: int, narrow: bool,
-                 clock: Callable[[], float] = time.time, max_s: int = MAX_S) -> None:
+                 clock: Callable[[], float] = time.time, max_s: int = MAX_S, analysis_mode: str = "B",
+                 montage: str | None = None) -> None:
         self.max_n = int(max_s * FS)
         self.iq = np.zeros(2 * self.max_n, dtype="<i2")
         self.scales = np.zeros((self.max_n + BLOCK - 1) // BLOCK, dtype="<f4")
@@ -53,6 +54,9 @@ class Recorder:
         self.status: list[list[int]] = []          # [échantillon, saturation 0/1, trous cumulés]
         self.freq_hz, self.mode, self.masks = int(freq_hz), str(mode), list(masks)
         self.snr_min_db, self.narrow = int(snr_min_db), bool(narrow)
+        # mode A (lot AN5a) : émission de la station, montage d'étalonnage ; écrits dans le manifeste
+        self.analysis_mode = analysis_mode if analysis_mode in ("A", "B") else "B"
+        self.montage = montage if self.analysis_mode == "A" else None
         self.started = clock()
         self.end: str | None = None
 
@@ -183,7 +187,7 @@ def build_orxa(rec: Recorder, processed: dict[str, Any], station_version: str,
     sur un fichier relu, `{from, station_version, at, masks}` écrit dans le manifeste (`reprocessed`)."""
     blocks = (rec.n + BLOCK - 1) // BLOCK
     manifest = {"format": FORMAT, "kind": "openremotetrx-analysis-capture", "station_version": station_version,
-                "analysis_mode": "B", "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(rec.started)),
+                "analysis_mode": rec.analysis_mode, "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(rec.started)),
                 "freq_hz": rec.freq_hz, "mode": rec.mode, "fs": FS, "samples": rec.n, "duration_s": round(rec.n / FS, 3),
                 "iq": {"file": "iq.bin", "type": "int16le", "layout": "IQ", "block": BLOCK, "scales": "scales.bin",
                        "scale_type": "float32le", "blocks": blocks},
@@ -192,6 +196,8 @@ def build_orxa(rec: Recorder, processed: dict[str, Any], station_version: str,
                 "masks_info": masks_info(rec.masks),
                 "files": ["manifest.json", "iq.bin", "scales.bin", "status.json", "results.json", "events.json",
                           "summary.json"]}
+    if rec.montage:
+        manifest["montage"] = rec.montage
     if redo is not None:
         manifest["reprocessed"] = dict(redo)
     buf = io.BytesIO()
@@ -272,8 +278,9 @@ def recorder_from_orxa(data: bytes) -> tuple[Recorder, dict[str, Any]]:
                 or not prev <= row[0] <= n or row[1] not in (0, 1) or row[2] < 0):
             raise ValueError("état du SDR")
         prev = row[0]
+    montage = man.get("montage") if isinstance(man.get("montage"), str) and MASK_ID.match(man["montage"]) else None
     rec = Recorder(freq_hz=f, mode=mode, masks=ids, snr_min_db=snr, narrow=man.get("narrow") is True,
-                   clock=lambda: started, max_s=0)
+                   clock=lambda: started, max_s=0, analysis_mode=man.get("analysis_mode", "B"), montage=montage)
     rec.max_n, rec.n = n, n
     rec.iq = np.frombuffer(z.read("iq.bin"), dtype="<i2").copy()
     rec.scales = np.frombuffer(z.read("scales.bin"), dtype="<f4")[:blocks].copy()

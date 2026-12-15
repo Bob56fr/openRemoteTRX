@@ -331,6 +331,7 @@
   "refus.scan_no_home": "Keine Startfrequenz zum Zurückkehren.",
   "refus.scan_spectrum": "Spektrum des Funkgeräts nicht verfügbar, um den Suchlauf zu führen: starten Sie den Suchlauf mit Schrittweite.",
   "refus.diffusion_analysis_off": "Signalanalyse auf dieser Station ausgeschaltet ([diffusion] analysis = false).",
-  "refus.diffusion_analysis_mode": "Analyse Ihrer eigenen Aussendung (Modus A): noch nicht verfügbar.",
+  "refus.diffusion_analysis_mode": "Unbekannter Analysemodus.",
+  "refus.diffusion_analysis_not_calibrated": "Analyse Ihrer Aussendung (Modus A): Dieser Aufbau ist für den SDR der Station nicht kalibriert (Kalibrierung auf der Station durchführen oder wiederholen).",
   "refus.diffusion_analysis_source": "Die Signalanalyse erfordert die Übertragung vom SDR der Station."
 }

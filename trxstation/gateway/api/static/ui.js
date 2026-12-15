@@ -4814,13 +4814,29 @@
       const sdr = difSdrOffered && $("dif-src-sdr").checked;
       $("dif-source-row").hidden = !difSdrOffered;
       $("dif-sdr-row").hidden = !sdr;
-      $("dif-voice-label").hidden = sdr;
       const free = sdr && $("dif-sdr-free").checked;
       $("dif-sdr-khz").disabled = !free;
       $("dif-sdr-mode").disabled = !free;
-      // analyse du signal (lot AN3b, mode B) : seulement depuis le SDR et si la station l'annonce
+      // analyse du signal : seulement depuis le SDR et si la station l'annonce ; mode B (lot AN3b) ou mode A avec un
+      // montage etalonne du SDR de la station (lot AN5a)
       const feats = (client.hello && client.hello.features) || [];
-      $("dif-analysis-row").hidden = !(sdr && feats.includes("analysis"));
+      const offerAn = sdr && feats.includes("analysis");
+      $("dif-analysis-row").hidden = !offerAn;
+      if (offerAn) {
+        const sel = $("dif-analysis-mode"), choices = dfx.analysisChoices(client.sdrState);
+        const want = choices.map((c) => c.value + "=" + c.label).join("|");
+        if (sel.dataset.choices !== want) {
+          const keep = sel.value;
+          sel.replaceChildren(...choices.map((c) => Object.assign(el("option", "", c.label), { value: c.value })));
+          sel.dataset.choices = want;
+          if (choices.some((c) => c.value === keep)) sel.value = keep;
+        }
+        $("dif-analysis-nocal").hidden = choices.length > 1;
+      }
+      const modeA = offerAn && $("dif-analysis").checked && $("dif-analysis-mode").value.startsWith("A:");
+      $("dif-voice-label").hidden = sdr && !modeA;      // mode A : emission recue par le SDR, diffusee sur demande
+      $("dif-voice-text").hidden = modeA;
+      $("dif-voice-a").hidden = !modeA;
     }
 
     function difRender(v) {
@@ -4987,7 +5003,8 @@
                      pseudo: $("dif-pseudo").value, indicatif: $("dif-indicatif").value, message: $("dif-message").value,
                      source: difSdrOffered && $("dif-src-sdr").checked ? "sdr" : "trx",
                      follow: !$("dif-sdr-free").checked, sdrKHz: $("dif-sdr-khz").value, sdrMode: $("dif-sdr-mode").value,
-                     analysis: !$("dif-analysis-row").hidden && $("dif-analysis").checked };
+                     analysis: !$("dif-analysis-row").hidden && $("dif-analysis").checked
+                       ? ($("dif-analysis-mode").value || "B") : false };
       const r = dfx.startArgs(form);
       if (r.error) { ui.log(I18N.t("rigsession.diffusion_refused", { detail: r.error }), "warn"); return; }
       let res = await client.diffusion("start", r.args);
@@ -5007,7 +5024,7 @@
     if (dfx) {
       $("dif-ind").addEventListener("click", () => { $("sec-diffusion").open = true; $("sec-diffusion").scrollIntoView({ block: "start" }); });
       $("dif-start").addEventListener("click", () => { difStart().catch(fail); });
-      for (const id of ["dif-src-trx", "dif-src-sdr", "dif-sdr-follow", "dif-sdr-free"]) $(id).addEventListener("change", difSdrToggle);
+      for (const id of ["dif-src-trx", "dif-src-sdr", "dif-sdr-follow", "dif-sdr-free", "dif-analysis", "dif-analysis-mode"]) $(id).addEventListener("change", difSdrToggle);
       $("dif-stop").addEventListener("click", () => {
         if (!window.confirm(I18N.t("diffusiondialog.stop_question"))) return;
         client.diffusion("stop").then((res) => difReport(res, I18N.t("rigsession.diffusion_stopped"))).catch(fail);

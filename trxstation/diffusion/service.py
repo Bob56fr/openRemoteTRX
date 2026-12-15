@@ -371,7 +371,7 @@ class DiffusionService:
         operator = str(args.get("operator") or "opérateur")[:32]
         self.values.update(fixed)
         self.last_start = {"at": int(now), "operator": operator}
-        self._session = {"access": access, "voice": voice if source == "trx" else False, "source": source,
+        self._session = {"access": access, "voice": voice if source == "trx" or (analysis or {}).get("mode") == "A" else False, "source": source,
                          "started": int(now),
                          "ends": None if hours is None else int(p.end_time(now, hours)),
                          "phase": "connexion", "listeners": None, "operator": operator, "meta_choice": choice,
@@ -388,23 +388,36 @@ class DiffusionService:
         return self.status()
 
     def _check_analysis(self, value: Any, source: str) -> dict[str, Any] | None:
-        """Option `analysis` du lancement (lot AN3b) : False, True (mode B) ou {"mode": "A" | "B"}."""
+        """Option `analysis` du lancement (lot AN3b) : False, True (mode B) ou {"mode": "B"} ou
+        {"mode": "A", "montage": …} (lot AN5a : émission de la station, montage étalonné pour le SDR de la station)."""
         if value is False or value is None:
             return None
         if value is True:
-            mode = "B"
-        elif isinstance(value, dict) and value.get("mode") in ("A", "B") and set(value) <= {"mode"}:
-            mode = value["mode"]
-        else:
-            raise ActionRefused("malformed", "analysis : true, false ou {mode: A ou B}")
+            value = {"mode": "B"}
+        if (not isinstance(value, dict) or value.get("mode") not in ("A", "B") or not set(value) <= {"mode", "montage"}
+                or (value["mode"] == "B" and "montage" in value)):
+            raise ActionRefused("malformed", "analysis : true, false, {mode: B} ou {mode: A, montage}")
+        mode = value["mode"]
         if not self.df.analysis:
             raise ActionRefused("analysis_off", "analyse du signal hors service ([diffusion] analysis = false)")
         if mode not in p.ANALYSIS_MODES:
-            raise ActionRefused("analysis_mode", "mode A (mon émission) : pas encore disponible (lot AN5)")
+            raise ActionRefused("analysis_mode", "mode d'analyse inconnu")
         if source != "sdr":
             raise ActionRefused("analysis_source", "l'analyse du signal demande la diffusion depuis le SDR")
-        return {"mode": mode, "masks": list(self.df.analysis_masks), "snr_min_db": int(self.df.analysis_snr_min_db),
-                "narrow": bool(self.df.analysis_narrow)}
+        out = {"mode": mode, "masks": list(self.df.analysis_masks), "snr_min_db": int(self.df.analysis_snr_min_db),
+               "narrow": bool(self.df.analysis_narrow)}
+        if mode == "A":
+            from ..sdr import calib                       # fichier seul (stdlib) : la fiche gardée par le module SDR
+            montage = value.get("montage")
+            if montage not in calib.MONTAGES:
+                raise ActionRefused("malformed", "analysis : montage = " + ", ".join(calib.MONTAGES))
+            sheet = calib.tx_sheet(Path(self.cfg.supervisor.state_dir) / "sdr", self.cfg.sdr.serial, montage,
+                                   has_b=self.cfg.sdr.driver == "sdrplay")
+            if sheet is None:
+                raise ActionRefused("analysis_not_calibrated",
+                                    f"mode A : montage « {montage} » non étalonné pour le SDR de la station")
+            out.update(montage=montage, guard_ms=sheet.get("guard_ms"))
+        return out
 
     async def stop(self, cause: str, by: str = "") -> None:
         s, self._session = self._session, None

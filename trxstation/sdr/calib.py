@@ -282,3 +282,24 @@ def load(folder: Path, serial: str, montage: str) -> dict | None:
             or sheet.get("montage") != montage:
         return None
     return sheet
+
+
+TX_LNA = (0, 8)                       # bornes d'un cran d'émission lu dans une fiche (mêmes que les réglages du SDR)
+TX_GR = (20, 59)
+
+
+def tx_sheet(folder: Path, serial: str, montage, has_b: bool = True) -> dict | None:
+    """Mode A (lot AN5a) : fiche du montage pour CE SDR si elle donne un cran d'émission utilisable (entrée, LNA, gR
+    dans leurs bornes ; entrée B seulement si le SDR en a une) ; None sinon (mode A refusé : « non étalonné »)."""
+    if montage not in MONTAGES:
+        return None
+    sheet = load(folder, serial, montage)
+    g = sheet.get("tx_gain") if isinstance(sheet, dict) else None
+    if not isinstance(g, dict):
+        return None
+    lna, gr, ant = g.get("lna"), g.get("gr"), g.get("ant")
+    if (isinstance(lna, bool) or not isinstance(lna, int) or not TX_LNA[0] <= lna <= TX_LNA[1]
+            or isinstance(gr, bool) or not isinstance(gr, int) or not TX_GR[0] <= gr <= TX_GR[1]
+            or ant not in ("A", "B") or (ant == "B" and not has_b)):
+        return None
+    return sheet

@@ -959,5 +959,8 @@
   "diffusion.analysis_state_interrompu": "unterbrochen (SDR übersteuert oder Daten verloren)",
   "diffusion.analysis_state_transition": "während des Sendens angehalten",
   "diffusion.analysis_state_wait": "warte auf die ersten Messungen",
+  "diffusion.analysis_state_attente_tx": "wartet auf Ihre nächste Aussendung",
+  "diffusion.analysis_state_trop_courte": "Aussendung zu kurz für eine Messung",
+  "diffusion.analysis_state_tx_guard": "SDR wird für die Aussendung eingestellt",
   "diffusiondialog.analysis": "Analyse des empfangenen Signals (Modus B): Spektrum und Masken auf der Seite der Zuhörer"
 }

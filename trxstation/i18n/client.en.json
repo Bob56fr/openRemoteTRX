@@ -331,6 +331,7 @@
   "refus.scan_no_home": "No starting frequency to go back to.",
   "refus.scan_spectrum": "Rig spectrum not available to guide the scan: start the scan with a step.",
   "refus.diffusion_analysis_off": "Signal analysis is disabled on this station ([diffusion] analysis = false).",
-  "refus.diffusion_analysis_mode": "Analysis of your own transmission (mode A): not available yet.",
+  "refus.diffusion_analysis_mode": "Unknown analysis mode.",
+  "refus.diffusion_analysis_not_calibrated": "Analysis of your transmission (mode A): this setup is not calibrated for the station's SDR (calibration to do or redo on the station).",
   "refus.diffusion_analysis_source": "Signal analysis requires broadcasting from the station's SDR."
 }

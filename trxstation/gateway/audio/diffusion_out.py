@@ -18,6 +18,11 @@
   module SDR l'action « analyse » (redite toutes les 5 s : module relancé), relaie chaque résultat (ORSX reçu par
   sdr_audio.py) au module « diffusion » en « ORDX », met l'analyse en PAUSE pendant toute émission (reprise 0,5 s après
   le retour en réception, comme le son) et l'arrête à la fin de la diffusion. Décidé ICI : jamais d'attente du module.
+- MODE A « Mon émission » (lot AN5a) : au lieu de la pause, la passerelle dit au module SDR chaque passage en émission
+  et en réception (« tx », sur SON état PTT, aussitôt, sans attendre de réponse ; redit toutes les 5 s) ; le module
+  règle SON récepteur (gain d'émission de l'étalonnage) et mesure après la garde. Rien ici ne retarde ni ne touche
+  « T 1 » / « T 0 » : un module gelé, lent ou absent ne change rien à l'émission. Le son du SDR pendant l'émission
+  (l'émission démodulée) part dans la diffusion seulement si l'opérateur a demandé sa voix (`voice`), garde passée.
 Le module ne peut rien demander d'autre : il n'a aucun droit sur le poste.
 """
 from __future__ import annotations
@@ -71,7 +76,10 @@ class DiffusionOut:
         self.on_end = on_end                      # () -> None : aucune diffusion en cours (prise du SDR rendue)
         self.sdr_call = sdr_call                  # (data) -> coroutine : commande vers le module SDR (analyse, AN3b)
         self.clock = clock
-        self.analysis: dict | None = None         # {"masks", "snr_min_db"} de la diffusion en cours, ou None
+        self.analysis: dict | None = None         # {"masks", "snr_min_db", "narrow", "mode", "montage"} ou None
+        self.analysis_tx: bool | None = None      # mode A : dernier état « tx » dit au module SDR
+        self._tx_since: float | None = None       # mode A : début de l'émission en cours (son de l'émission démodulée)
+        self.tx_guard_s = 0.15                    # mode A : garde de l'étalonnage (son de l'émission après elle)
         self.analysis_paused = False
         self.analysis_relayed = 0
         self._rx_since = -1e9                     # retour en réception (reprise de l'analyse 0,5 s après)
@@ -105,9 +113,11 @@ class DiffusionOut:
         self.voice = active and status.get("voice") is True
         if active and self._feed is None:
             self.source = "sdr" if status.get("source") == "sdr" else "trx"
+            self.analysis = analysis_args(status.get("analysis")) \
+                if self.source == "sdr" and self.sdr_call is not None else None
             a = status.get("analysis")
-            self.analysis = ({"masks": list(a.get("masks") or []), "snr_min_db": a.get("snr_min_db")}
-                             if self.source == "sdr" and isinstance(a, dict) and self.sdr_call is not None else None)
+            g = a.get("guard_ms") if isinstance(a, dict) else None
+            self.tx_guard_s = min(max(float(g), 50.0), 2000.0) / 1000 if isinstance(g, (int, float)) and not isinstance(g, bool) else 0.15
             self._feed = asyncio.ensure_future(self._feed_loop())
         elif not active and self._feed is not None:
             await self.close_feed()
@@ -161,7 +171,7 @@ class DiffusionOut:
     def frame(self, mix: ListenerMix, rx: bytes, sdr_sub=None) -> bytes:
         if sdr_sub is not None:                    # source « sdr » : le son du poste ne sert qu'à la cadence
             mix.next(rx)
-            return self.sdr_audio.next_block(sdr_sub, True)
+            return self.sdr_audio.next_block(sdr_sub, True, through_tx=self._tx_audio())
         out = mix.next(rx)
         if not self.voice and (mix.transmitting or self.transmitting()):
             return au.SILENCE
@@ -181,6 +191,7 @@ class DiffusionOut:
         analysing = self.analysis is not None and self.sdr_audio is not None
         if analysing:
             self.analysis_paused = False
+            self.analysis_tx, self._tx_since = None, None
             self.sdr_audio.on_analysis = self._relay_analysis
             self._sdr_analyse({"on": True, **self.analysis})
         try:
@@ -203,6 +214,7 @@ class DiffusionOut:
                 self.sdr_audio.on_analysis = None
                 self._sdr_analyse({"on": False})
                 self.analysis_paused = False
+                self.analysis_tx, self._tx_since = None, None
             self._sock = None
             self.hub.unsubscribe(queue)
             mix.close()
@@ -213,8 +225,21 @@ class DiffusionOut:
 
     # ------------------------------------------------------------- analyse du signal (AN3b)
     def _analysis_tick(self, seq: int) -> None:
-        """À chaque trame de 20 ms : pause pendant toute émission, reprise 0,5 s après, rappel toutes les 5 s."""
+        """À chaque trame de 20 ms : pause pendant toute émission, reprise 0,5 s après, rappel toutes les 5 s.
+        Mode A : chaque passage en émission ou en réception est dit au module (« tx »), aussitôt."""
         now = self.clock()
+        if (self.analysis or {}).get("mode") == "A":
+            tx = bool(self.transmitting())
+            if tx and self._tx_since is None:
+                self._tx_since = now
+            elif not tx:
+                self._tx_since = None
+            if tx != self.analysis_tx:
+                self.analysis_tx = tx
+                self._sdr_analyse({"tx": tx})
+            if seq and seq % ANALYSIS_REASSERT == 0:
+                self._sdr_analyse({"on": True, **(self.analysis or {}), "tx": tx})   # module SDR relancé entre-temps
+            return
         if self.transmitting():
             self._rx_since = None
             if not self.analysis_paused:
@@ -228,6 +253,11 @@ class DiffusionOut:
                 self._sdr_analyse({"pause": False})
         if seq and seq % ANALYSIS_REASSERT == 0 and not self.analysis_paused:
             self._sdr_analyse({"on": True, **(self.analysis or {})})      # module SDR relancé entre-temps
+
+    def _tx_audio(self) -> bool:
+        """Mode A, voix demandée : l'émission démodulée par le SDR part dans la diffusion, garde de l'étalonnage passée."""
+        return (self.voice and self._tx_since is not None and (self.analysis or {}).get("mode") == "A"
+                and self.clock() - self._tx_since >= self.tx_guard_s)
 
     def _sdr_analyse(self, args: dict) -> None:
         if self.sdr_call is None:
@@ -282,6 +312,16 @@ class DiffusionOut:
                     pass
         finally:
             await self.close_feed()
+
+
+def analysis_args(a) -> dict | None:
+    """Réglages de l'analyse (état du module « diffusion ») -> arguments de l'action « analyse » du module SDR."""
+    if not isinstance(a, dict):
+        return None
+    out = {"masks": list(a.get("masks") or []), "snr_min_db": a.get("snr_min_db"), "narrow": a.get("narrow") is True}
+    if a.get("mode") == "A":
+        out.update(mode="A", montage=a.get("montage"))
+    return out
 
 
 def _quiet(task: asyncio.Future) -> None:

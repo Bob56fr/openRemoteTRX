@@ -1,6 +1,6 @@
 # Statistiques d'usage des stations : cahier des charges
 
-Version 1.4 (étape 505, 2026-12-13 ; décisions et début du travail le 2026-12-15). Aucun code. Demande et décisions de l'utilisateur du 2026-12-13.
+Version 1.5 (étape 505, 2026-12-13 ; décisions et début du travail le 2026-12-15 ; v1.5 du 2026-12-15 : temps d'émission par bande, § 8.1). Aucun code. Demande et décisions de l'utilisateur du 2026-12-13.
 Maquette de la page publique : https://claude.ai/artifact/9tgTcAWNS7YJdZPzKDBpYu (privée, § 7.5).
 
 ## 1. But
@@ -80,7 +80,8 @@ JSON, 2 Ko au plus :
       "autre": 0
     },
     "local": 4567,
-    "autre": 0
+    "autre": 0,
+    "bandes": { "80m": 15000, "40m": 60000, "20m": 40000, "2m": 8456 }
   },
   "version": "0.371.0",
   "os": "linux",
@@ -280,6 +281,31 @@ de ne dépendre d'aucune visite du site.
 - Le compteur **lit seulement** l'état : il ne touche ni au PTT, ni à la porte audio, ni au superviseur.
 - Affiché aussi dans TRX Console (§ 9) : l'opérateur y trouve son propre total d'heures d'émission.
 
+### 8.1 Temps d'émission par bande (v1.5, décisions de l'utilisateur du 2026-12-15)
+
+- Demande : temps d'émission total ET par bande, avec la progression mensuelle par bande sur la page publique.
+- `tx_s.bandes` : secondes d'émission par bande, en plus des cases par client (même seconde comptée une fois dans sa
+  case client et une fois dans sa bande ; la somme des bandes = `total`, vérifiée par le VPS). Liste FERMÉE (contrat
+  `openRemoteTRX-stats/docs/contrat.md` § 1.3, qui fait foi pour les limites) : `160m` `80m` `60m` `40m` `30m` `20m`
+  `17m` `15m` `12m` `10m` `6m` `4m` `2m` `70cm` `23cm` (ajoutée par l'utilisateur), `11m`, `45m`, `85m`,
+  `autre_ham` (« autre bande amateur », ajoutée par l'utilisateur au cas où) et `autre` (toute autre fréquence).
+- La station range chaque seconde d'après la fréquence PORTEUSE au moment de l'émission (la même que celle des bandes
+  autorisées), au lot ST1.
+- **Bandes privées** (décision de l'utilisateur) : 45 m et 85 m ne sont JAMAIS montrées au public ; seul un
+  administrateur du WordPress les voit, sur la même page. On les garde nommées pour démarrer ; plus tard, peut-être
+  fusionnées dans une catégorie « autres » qui ne les nomme pas. CHOIX DE CLAUDE (à confirmer ou annuler) : `autre`
+  (hors de toute bande listée) est privée elle aussi, pour la même raison.
+- Mise en œuvre (faite le 2026-12-15, service et plugin 0.1.2) : le VPS marque ces lignes `prive` ; la route
+  publique et son cache ne les servent jamais ; une route `/prive` réservée aux administrateurs (`manage_options`,
+  cookie + nonce) les donne à la page, par la page parente, seulement quand un administrateur la regarde ; la page
+  retire d'elle-même toute ligne privée des données publiques. Elles portent la mention « visible par les
+  administrateurs seulement ».
+- AVIS DE CLAUDE (gardé) : 45 m et 85 m ne sont pas des bandes radioamateur ; ce qui n'est pas affiché est quand même
+  envoyé par la station et gardé sur le VPS (365 jours) et sur le WordPress. L'écran d'information de l'opérateur
+  (§ 10) doit dire que la bande est envoyée, sans faire de différence.
+- À CONFIRMER par l'utilisateur : limites de 85 m (3,400-3,499 MHz), 45 m (6,500-6,999 MHz) et 11 m
+  (26,965-27,405 MHz) dans le contrat § 1.3.
+
 ## 9. Station
 
 - Envoi par un outil à part, `trx-stats`, sur le modèle de `trx-update-check` : timer systemd sous Debian / Pi
@@ -323,7 +349,7 @@ VPS (Caddy, compte, minuteries) ira dans `openRemoteTRX-vps` ; la partie station
   essai effacé) ; instantané toutes les 6 h dès que `STATS_WP_URL` est réglé) : route de réception, base db-ip, SQLite, Caddy sans journal d'accès,
   purge à 365 jours, essais (trame valide, refus, limite, IP absente de tous les journaux).
 - **ST1** (station, application, page) : champ `origin` des commandes d'émission, compteur `tx-counter.json` par type
-  de client dans la passerelle, tests de panne (plantage pendant une émission,
+  de client et par bande (§ 8.1) dans la passerelle, tests de panne (plantage pendant une émission,
   fichier abîmé = recompté à partir de zéro sans bloquer la passerelle), affichage dans la console.
 - **ST2** (station) : `trx-stats`, géolocalisation, timer / tâche planifiée, codes ORT, journal, menu de la console,
   `[stats]`, avertissement d'installation et de mise à jour, guide, notices.
@@ -335,7 +361,8 @@ VPS (Caddy, compte, minuteries) ira dans `openRemoteTRX-vps` ; la partie station
   court `[orx_stats]` (iframe isolée, 4 langues, 4 vues dont temps d'émission par client et par navigateur),
   administration (état, retard, conflits, clé) ; essais faits (instantané rejoué, plus ancien, modifié, signature
   fausse, heure décalée, panne au milieu de l'import) sur un faux WordPress et dans Chromium. Fond de carte : Natural Earth
-  1:110m (domaine public), simplifié. Restent : bloc Gutenberg
+  1:110m (domaine public), simplifié. Installé sur rf-diy.com (0.1.1). 0.1.2 (2026-12-15) : temps d'émission par
+  bande, bandes privées réservées aux administrateurs, progression par bande (§ 8.1). Restent : bloc Gutenberg
   (le code court suffit pour commencer), installation sur le site avec la clé dans `wp-config.php`.
 
 ## 13. Questions ouvertes

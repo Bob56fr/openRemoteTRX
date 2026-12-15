@@ -73,6 +73,8 @@ MODES = ("AM", "NFM", "USB", "LSB", "CW")
 ZOOMS = (1, 2, 4, 8, 16)       # zoom du waterfall (sdr-core 0.152.0+ : « zoom Z DÉCALAGE ») ; décalage en Hz signé
 ZOOM_OFF_MAX = 5_000_000       # |zoom_off| au plus (la moitié de 10 MHz) ; borné ensuite à la largeur réelle
 ANTENNAS = ("A", "B")          # entrées du RSP2 (une clé RTL-SDR n'en a pas de choix)
+# mode A « Mon émission » (lot AN5a, cahier § 8.2) : garde après le passage au gain d'émission, d'après l'étalonnage
+TX_GUARD_MS = (50, 2000)       # bornes de la garde lue dans la fiche d'étalonnage (ms)
 CHOICE_KEYS = ("mode", "zoom", "zoom_off", "fs", "ant")
 DEFAULT_DBW = {"AM": 8000, "NFM": 12500, "USB": 2700, "LSB": 2700, "CW": 500}
 AUDIO_MAGIC = b"ORSA"          # paquet de son vers la passerelle : magie, jeton (16), numéro (uint32), 960 int16
@@ -262,6 +264,11 @@ class SdrService:
         self._analyser = None
         self._analysis_paused = False
         self._analysis_state: str | None = None
+        # mode A (lot AN5a) : émission de la station observée, d'après l'état PTT PUBLIÉ par la passerelle (« tx ») ;
+        # le module ne fait que régler SON récepteur (gain et entrée d'émission de l'étalonnage), jamais le poste
+        self._tx: dict | None = None           # {"phase": "garde" | "mesure", "since", "ready_at"} pendant une émission
+        self._tx_sheet: dict | None = None     # fiche d'étalonnage du montage choisi
+        self._calibrated: list[str] | None = None   # montages étalonnés pour CE SDR (relu après un « save »)
         self.core = core if core is not None else core_path(sd.core_path)
         self.core_prefix = list(core_prefix or [])     # essais : [python, -m, trxstation.devtools.fake_sdr_core]
         self.folder = Path(state_dir) / "sdr"
@@ -354,7 +361,11 @@ class SdrService:
                 "load_gw": self.gw_level, "load_self": self.ladder.level, "load_reason": self.load_reason(),
                 "max_cpu_pct": self.sd.max_cpu_pct, "max_mem_mb": self.sd.max_mem_mb, "probe": dict(self.probe),
                 "analysis": None if self.analysis is None else {"paused": self._analysis_paused,
-                                                                "state": self._analysis_state},
+                                                                "state": self._analysis_state,
+                                                                "mode": self.analysis.get("mode", "B"),
+                                                                "montage": self.analysis.get("montage"),
+                                                                "tx": None if self._tx is None else self._tx["phase"]},
+                "calibrated": self.calibrated_montages(),
                 "capture": self.capture_view()}
 
     async def publish_state(self) -> None:
@@ -541,6 +552,7 @@ class SdrService:
                                     else None,
                                     now=self.clock(), quiet=self._calib_last.get("quiet"))
             path = calib.save(folder, sheet)
+            self._calibrated = None
             log.info("étalonnage du SDR %s (%s) gardé dans %s", self.sd.serial, sheet["montage"], path)
             return {"sheet": sheet}
         if test not in ("levels", "delays", "frequency", "noise"):
@@ -775,6 +787,8 @@ class SdrService:
                             self._capture_end("sdr")               # trou dans l'IQ : capture finie à cet instant
                             self._new_analyser()
                             await self._write_core(["iq 1"])        # cœur relancé pendant une analyse
+                            if self._tx is not None:               # mode A, pendant une émission : gain d'émission
+                                await self._tx_apply()
                         log.info("SDR %s ouvert (API %s)", frame.get("serial"), frame.get("api"))
                         await self.publish_state()
                     elif kind == "status":
@@ -868,8 +882,20 @@ class SdrService:
                 if not isinstance(narrow, bool):
                     raise CallRefused("sdr_invalid", "analyse : narrow = true ou false")
                 narrow = narrow and self.sd.driver == "sdrplay" and not self._narrow_refused
-                fresh = self.analysis != {"masks": ids, "snr_min_db": snr}
-                self.analysis = {"masks": ids, "snr_min_db": snr}
+                mode, montage = args.get("mode", "B"), args.get("montage")
+                if mode not in ("A", "B"):
+                    raise CallRefused("sdr_invalid", "analyse : mode A ou B")
+                sheet = None
+                if mode == "A":
+                    sheet = self.tx_sheet(montage)
+                    if sheet is None:
+                        raise CallRefused("analyse_not_calibrated",
+                                          "mode A : montage non étalonné pour ce SDR (étalonnage à faire ou périmé)")
+                wanted = {"masks": ids, "snr_min_db": snr, "mode": mode, "montage": montage if mode == "A" else None}
+                fresh = self.analysis != wanted
+                if fresh and self._tx is not None:     # mode ou montage changés pendant une émission : réception
+                    await self._tx_end(quiet=True)
+                self.analysis, self._tx_sheet = wanted, sheet
                 self.note_use(True)
                 if narrow != self._narrow:             # fenêtre resserrée : sdr-core relancé ; « iq 1 » au redémarrage
                     self._narrow = narrow
@@ -880,14 +906,94 @@ class SdrService:
                     await self._write_core(["iq 1"])
             elif self.analysis is not None:
                 self._capture_end("analyse")
+                if self._tx is not None:               # fin de l'analyse pendant une émission : réglages de réception
+                    await self._tx_end(quiet=True)
                 self.analysis, self._analyser, self._analysis_paused = None, None, False
+                self._tx_sheet = None
                 self._analysis_state = None
                 if self._narrow:                       # fin de l'analyse : retour à la pleine largeur
                     self._narrow = False
                     await self._restart_core()
                 else:
                     await self._write_core(["iq 0"])
-        return {"analysis": self.analysis is not None, "paused": self._analysis_paused, "state": self._analysis_state}
+        if "tx" in args:
+            tx = args["tx"]
+            if not isinstance(tx, bool):
+                raise CallRefused("sdr_invalid", "analyse : tx = true ou false")
+            if self.analysis is not None and self.analysis.get("mode") == "A":
+                if tx and self._tx is None:
+                    await self._tx_begin()
+                elif not tx and self._tx is not None:
+                    await self._tx_end()
+        return {"analysis": self.analysis is not None, "paused": self._analysis_paused, "state": self._analysis_state,
+                "tx": None if self._tx is None else self._tx["phase"]}
+
+    # ------------------------------------------------------------- mode A « Mon émission » (lot AN5a)
+    def calibrated_montages(self) -> list[str]:
+        """Montages dont la fiche d'étalonnage de CE SDR permet le mode A (gain d'émission choisi)."""
+        if self._calibrated is None:
+            from . import calib
+            self._calibrated = [m for m in calib.MONTAGES if self.tx_sheet(m) is not None]
+        return list(self._calibrated)
+
+    def tx_sheet(self, montage) -> dict | None:
+        """Fiche d'étalonnage du montage pour CE SDR, si elle donne un gain d'émission utilisable ; sinon None."""
+        from . import calib
+        return calib.tx_sheet(self.folder, self.sd.serial, montage, has_b=self.sd.driver == "sdrplay")
+
+    def _tx_guard_s(self) -> float:
+        g = (self._tx_sheet or {}).get("guard_ms")
+        if isinstance(g, bool) or not isinstance(g, (int, float)):
+            g = 150
+        return min(max(float(g), TX_GUARD_MS[0]), TX_GUARD_MS[1]) / 1000.0
+
+    async def _tx_apply(self) -> None:
+        """Gain et entrée d'émission de l'étalonnage, AGC coupée ; garde (re)commencée : rien n'est mesuré avant."""
+        g = (self._tx_sheet or {}).get("tx_gain") or {}
+        now = self.clock()
+        self._tx = {"phase": "garde", "since": (self._tx or {}).get("since", now), "ready_at": now + self._tx_guard_s()}
+        self._analyser = None
+        cmds = ["agc 0"]
+        if self.sd.driver == "sdrplay" and g.get("ant") in ANTENNAS:
+            cmds.append(f"ant {g['ant']}")
+        cmds.append(f"gain {int(g.get('lna', self.settings.lna))} {int(g.get('gr', self.settings.gr))}")
+        await self._write_core(cmds)
+
+    async def _tx_begin(self) -> None:
+        """La passerelle publie une émission : récepteur réglé pour elle, analyse en transition pendant la garde."""
+        self._tx = None
+        await self._tx_apply()
+        self._send_analysis({"t": None, "state": "transition", "marks": [], "events": []})
+        await self.publish_state()
+
+    async def _tx_end(self, quiet: bool = False) -> None:
+        """Retour en réception publié : réglages de réception rendus ; l'analyse attend la prochaine émission.
+        Une émission finie pendant la garde n'a rien mesuré : « trop courte »."""
+        t, self._tx = self._tx, None
+        too_short = t is not None and t["phase"] == "garde"
+        if self._rec is not None and self._rec.seconds > 0:   # capture armée en réception et rien reçu : elle attend encore
+            self._capture_end("fin_emission")
+        self._analyser = None
+        s = self.settings
+        await self._write_core([f"gain {s.lna} {s.gr}"]
+                               + ([f"ant {antenna(self.sd, s)}"] if self.sd.driver == "sdrplay" else [])
+                               + [f"agc {int(s.agc)}"])
+        if not quiet:
+            self._analysis_state = "trop_courte" if too_short else "attente_tx"
+            self._send_analysis({"t": None, "state": self._analysis_state, "marks": [], "events": []})
+            await self.publish_state()
+
+    def _tx_measuring(self) -> bool:
+        """Mode A : l'IQ reçu est-il celui de l'émission, garde passée ? (fin de garde : mesures repartent de zéro)"""
+        t = self._tx
+        if t is None:
+            return False
+        if t["phase"] == "garde":
+            if self.clock() < t["ready_at"]:
+                return False
+            t["phase"] = "mesure"
+            self._new_analyser()
+        return True
 
     # ------------------------------------------------------------- capture de l'analyse (sous-mode Y, lot AN4a)
     def capture_view(self) -> dict:
@@ -1015,7 +1121,8 @@ class SdrService:
             return self.capture_view()
         if op == "start":
             if self.analysis is None or self._analysis_paused:
-                raise CallRefused("sdr_capture_off", "capture : seulement pendant une analyse du signal, en réception")
+                raise CallRefused("sdr_capture_off", "capture : seulement pendant une analyse du signal, en réception "
+                                  "(mode B) ou pendant l'analyse de l'émission (mode A)")
             if self._cap_task is not None and not self._cap_task.done():
                 raise CallRefused("sdr_capture_busy", "capture : traitement de la précédente en cours")
             if self._rec is None or self._rec.end is not None:
@@ -1025,7 +1132,8 @@ class SdrService:
                                             mode=s.mode if s.mode in masksmod.MODES else "USB",
                                             masks=list(self.analysis["masks"]),
                                             snr_min_db=int(self.analysis["snr_min_db"]), narrow=self._narrow,
-                                            clock=self.clock)
+                                            clock=self.clock, analysis_mode=self.analysis.get("mode", "B"),
+                                            montage=self.analysis.get("montage"))
                 self._rec.note_status(bool(self.state.get("overload")), int(self.state.get("gaps") or 0))
                 self._cap = {**{k: v for k, v in self._cap.items() if k == "last"}, "state": "recording"}
                 log.info("capture de l'analyse lancée (%d Hz, %s)", self._rec.freq_hz, self._rec.mode)
@@ -1210,6 +1318,8 @@ class SdrService:
             snr_min_db=float(self.analysis["snr_min_db"])))
 
     def _on_iq(self, data: bytes) -> None:
+        if self.analysis is not None and self.analysis.get("mode") == "A" and not self._tx_measuring():
+            return                             # mode A : réception, ou garde de l'émission : rien n'est mesuré
         if self._rec is not None and self._rec.end is None and not self._analysis_paused and self.analysis is not None:
             if self._rec.feed(data):
                 self._capture_end("duree")
