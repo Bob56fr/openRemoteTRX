@@ -69,6 +69,27 @@ test("dates : locale de la langue choisie, jamais celle du navigateur", () => {
   assert.match(inLang("fr", () => I18N.dateTime(at)), /\d+\/\d+\/2026/);
 });
 
+test("variante du modèle B : libellés en clair quand le catalogue les a, sinon les habituels ; sans variante, rien ne change", () => {
+  global.I18N = I18N;                                     // hfscope.js lit I18N comme dans la page
+  try {
+    assert.equal(I18N.t("hfscope.speed_fast"), "VIT RAP"); assert.equal(hfscope.modeSettingLabel("center"), "CENT");
+    I18N.setVariant("modelb.alt.");
+    assert.equal(I18N.t("hfscope.speed_fast"), "Vitesse rapide"); assert.equal(I18N.t("audiowaterfall.width", { khz: 5 }), "Largeur 5 kHz");
+    assert.equal(hfscope.modeSettingLabel("center"), "Centré"); assert.equal(hfscope.modeSettingLabel("bizarre"), "MODE ?");
+    assert.equal(I18N.t("index.connect"), "Se connecter");                                  // sans variante : texte habituel
+    assert.equal(inLang("de", () => I18N.t("hfscope.speed_slow")), "Langsam");
+    for (const lang of ["en", "de", "es"]) {                                                   // mêmes clés dans chaque langue
+      const alt = (l) => Object.keys(CATALOGS[l]).filter((k) => k.startsWith("modelb.alt.")).sort();
+      assert.deepEqual(alt(lang), alt("fr"), lang);
+    }
+    for (const key of Object.keys(CATALOGS.fr).filter((k) => k.startsWith("modelb.alt."))) {   // une variante remplace une VRAIE clé
+      const base = key.slice("modelb.alt.".length);
+      assert.ok(base in CATALOGS.fr || base.startsWith("hfscope.mode_"), base);
+    }
+  } finally { I18N.setVariant(""); delete global.I18N; }
+  assert.equal(I18N.t("hfscope.speed_fast"), "VIT RAP");
+});
+
 for (const [name, fn] of tests) {
   try { fn(); passed += 1; } catch (e) { console.error("ÉCHEC : " + name + "\n" + (e && e.stack)); process.exitCode = 1; }
 }

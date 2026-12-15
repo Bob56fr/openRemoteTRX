@@ -259,7 +259,15 @@
       if (next === "b") $("app").setAttribute("data-model", "b"); else $("app").removeAttribute("data-model");
       if (next !== "b") $("mb-settings").hidden = true;
       if (mbx) { if (next === "b") enterTabs(); else leaveTabs(); }
+      relabel(next === "b");
       modelTick();
+    }
+    function relabel(clear) {                 // libellés en clair du modèle B (lot F4) : variante « modelb.alt. » d'i18n.js
+      if (!I18N || !I18N.setVariant) return;
+      I18N.setVariant(clear ? "modelb.alt." : "");
+      I18N.apply(document);
+      wfTexts(); hfTexts();
+      if (lastView && clientReady) hfState(lastView, lastView.pttState !== "RX");
     }
     function modelTick() {                                     // barre du haut et bandeau d'état : LECTURE seule de la page
       if (model !== "b") return;

@@ -92,3 +92,26 @@ celui de `main`.
     mémorisé, case décochée = rubrique masquée et onglet retiré, Tout afficher), suite complète. Rendu vérifié dans
     Chromium (déconnecté, rubriques offertes simulées).
 - RESTE : F4 (habillage), F5 (grands écrans, deux onglets côte à côte), F7, puis fusion.
+
+## 2026-12-15 (F4)
+
+- `git merge main` avant F4.
+- **Lot F4 fait** (habillage, modèle B seulement : tout est sous `data-model="b"`, le modèle A et l'application ne
+  changent pas) :
+  - Code couleur : « en service » = teinte `--favori` du thème (ambre pour défaut / Icom / Yaesu, jaune pâle pour
+    Kenwood) avec un voyant allumé, au lieu du bouton plein cyan ; arrêt = voyant gris ; voyants sur les boutons
+    de la colonne de gauche (NR, NB, P.AMP…, EQ, ST…) ; onglet choisi souligné en ambre ; rouge toujours réservé
+    à l'émission et au STOP ; état jamais par la couleur seule (voyant + texte).
+  - Libellés en clair : variante d'i18n.js (`I18N.setVariant("modelb.alt.")`) : une clé `modelb.alt.<clé>`
+    remplace la clé d'origine quand elle existe (« VIT RAP » → « Vitesse rapide », « LARG 5k » → « Largeur 5 kHz »,
+    « PIC » → « Crête », « PLAGE » → « Plage », « COUL. S » → « Couleurs S », « CENT » → « Centré »…), 4 langues ;
+    textes de la page réappliqués et libellés calculés redessinés au changement de modèle ; `hfscope.modeSettingLabel`
+    passe par le catalogue quand il a `hfscope.mode_<m>` (variante seulement : en modèle A, CENT / FIX restent).
+  - Chiffres à chasse fixe (`tabular-nums`) dans la colonne de gauche, la barre du haut, le bandeau, la barre du
+    spectre.
+  - Pas fait : groupes titrés « Réception » / « Émission » dans la colonne de gauche (il faudrait des éléments
+    nouveaux dans #top, que la décision 2 garde tel quel) ; à proposer à l'utilisateur.
+  - À signaler (antérieur) : dans le thème par défaut, `--erreur` = `--tx` (#e5484d) : une erreur s'affiche dans le
+    rouge de l'émission ; le contrôle des thèmes ne l'interdit que pour les thèmes de marque.
+  - Tests : i18n_test.js (variante : clés identiques dans les 4 langues, chaque variante remplace une vraie clé,
+    retour aux libellés habituels), pages ; rendu vérifié dans Chromium.

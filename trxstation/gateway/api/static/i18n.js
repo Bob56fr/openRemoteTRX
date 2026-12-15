@@ -65,7 +65,19 @@
     return "[" + body + "·".repeat(Math.ceil(text.length * 0.4)) + "]";
   }
 
+  // Variante de libellés (modèle B de la page, lot F4) : avec un préfixe, « préfixe + clé » remplace la clé quand le
+  // catalogue l'a (libellés en clair : « VIT RAP » -> « Vitesse rapide ») ; sans elle, le texte habituel. Les libellés
+  // du modèle A et de l'application ne changent pas.
+  let variant = "";
+  function setVariant(prefix) { variant = typeof prefix === "string" ? prefix : ""; }
   function lookup(key) {
+    if (variant) {
+      const alt = lookupBase(variant + key);
+      if (alt !== null) return alt;
+    }
+    return lookupBase(key);
+  }
+  function lookupBase(key) {
     if (current === PSEUDO) {
       const fr = catalogs.fr && catalogs.fr[key];
       return typeof fr === "string" ? pseudo(fr) : null;
@@ -162,7 +174,7 @@
       : Promise.resolve().then(() => { loaded = true; });
   }
 
-  const api = { LANGS, OFFERED, PSEUDO, LOCALES, chooseLang, t, has, plural, pseudo, use, apply, choose, stored, ready,
+  const api = { LANGS, OFFERED, PSEUDO, LOCALES, chooseLang, t, has, plural, pseudo, use, apply, choose, stored, ready, setVariant,
                 decimal, dateTime, time,
                 get lang() { return current; }, get locale() { return locale(); }, get loaded() { return loaded; } };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxI18n = api; }

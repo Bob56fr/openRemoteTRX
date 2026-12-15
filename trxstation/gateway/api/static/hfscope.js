@@ -200,7 +200,9 @@
   const SPEED_ORDER = ["fast", "mid", "slow"];
   const REF_MIN = -20, REF_MAX = 20, REF_UI_STEP = 1;
 
-  const modeSettingLabel = (m) => MODE_LABELS[m] || "MODE ?";
+  // libellés du poste (CENT, FIX…) ; en clair dans le modèle B de la page quand le catalogue a « hfscope.mode_<m> »
+  const modeSettingLabel = (m) => (MODE_LABELS[m] && typeof I18N !== "undefined" && I18N.has && I18N.has("hfscope.mode_" + m)
+    ? I18N.t("hfscope.mode_" + m) : MODE_LABELS[m] || "MODE ?");
   const nextMode = (m) => (m === "center" ? "fixed" : "center");          // défilement (lu seulement) -> centré
   function spanSettingLabel(hz) {
     if (!Number.isFinite(hz)) return "SPAN ?";
