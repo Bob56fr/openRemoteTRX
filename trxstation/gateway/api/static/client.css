@@ -189,6 +189,9 @@ code { background: var(--fond-champ); padding: .05rem .3rem; border-radius: .25r
 .audiodock { margin-top: .3rem; }
 #blk-hfdock[hidden] + .audiodock { margin-top: .45rem; padding-top: .45rem; border-top: 1px solid var(--ligne); }   /* trait sous RÉCEPTION */
 .audio-dock { margin-top: .4rem; }
+.tune-dock { margin-top: .45rem; padding-top: .45rem; border-top: 1px solid var(--ligne); }   /* bandes et modes (paysage large) */
+.tune-dock #blk-modeset { margin-top: .35rem; }
+.rc-dock { margin-top: .45rem; }
 .hf-dock { position: sticky; top: -.5rem; z-index: 5; margin: -.5rem -.6rem .5rem; padding: .5rem .6rem .3rem; background: var(--fond); border-bottom: 2px solid var(--ligne); }
 .hf.docked { position: relative; inset: auto; z-index: auto; height: min(26rem, 55vh); padding: 0 1.3rem; }   /* marge : graduations des bords lisibles */
 .hf-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }

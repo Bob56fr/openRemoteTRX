@@ -188,6 +188,8 @@
     let audioDocked = false;                                                           // spectre audio permanent (paysage large)
     let audioDockWanted = store.get("trx.audiodock", "1") !== "0";                     // allumé par défaut, mémorisé par appareil
     const wfHome = $("waterfall").parentNode || null, wfNext = $("waterfall").nextSibling || null;
+    let tuneDocked = false;                                                            // bandes et modes dans la colonne de gauche
+    const tuneHome = $("blk-steps").parentNode || null;
     let hfSettings = hfx ? hfx.normalizeSettings(safeJson(store.get("trx.hf", "null"))) : { gain: 0, range: 40 };
     const hfSpec = $("hf-spec"), hfFall = $("hf-fall"), hfGrid = $("hf-grid");
     const spotBook = sp ? new sp.SpotBook() : null;
@@ -857,12 +859,24 @@
       wfVisible = on;
       if (on) { drawGrid(); resetFall(); wfTexts(); startWf(); } else stopWf();
     }
+    function setTuneDock(on) {
+      /* Paysage large : bandes et modes passent dans la colonne de gauche, sous les spectres permanents, et le lien
+         vers openRemoteTRX Console y devient un simple bouton (étape 517). Pas et saisie de fréquence : rubrique Accord. */
+      if (on === tuneDocked) return;
+      tuneDocked = on;
+      const dock = $("tune-dock");
+      if (on) { dock.appendChild($("bands")); dock.appendChild($("blk-modeset")); }
+      else if (tuneHome) { tuneHome.insertBefore($("bands"), $("blk-steps")); tuneHome.appendChild($("blk-modeset")); }
+      dock.hidden = !on;
+      rcRender();
+    }
     function syncDock() {
       /* Spectre HF intégré : interrupteur allumé, paysage assez large, page d'usine, liaison établie et spectre disponible.
          Sinon la vue intégrée se referme (et l'interrupteur disparaît s'il ne peut pas servir). */  // i18n-ok
       if (!hfx) return;
       const allowed = hfx.canDock($("app").className, window.innerWidth, !!(layout && layout.active));
       const audioUsable = allowed && connectedFlag;                                   // spectre audio : pas besoin du spectre HF
+      setTuneDock(audioUsable);
       $("blk-audiodock").hidden = !audioUsable;
       $("audio-dock-on").checked = audioDockWanted;
       setAudioDock(audioUsable && audioDockWanted);
@@ -4391,9 +4405,11 @@
       const rc = client.connected && !client.isListener() && client.hello ? client.hello.remote_console : null;
       const port = rc && Number.isInteger(rc.port) && rc.port >= 1024 && rc.port <= 65535 ? rc.port : null;
       const host = String(window.location.hostname || "");
-      $("sec-console").hidden = !port || !host;
       // toujours en HTTPS (même certificat), sur l'adresse par laquelle cet appareil joint déjà la station
-      if (port && host) $("rc-open").href = "https:" + "//" + (host.includes(":") ? "[" + host + "]" : host) + ":" + port + "/";
+      const url = port && host ? "https:" + "//" + (host.includes(":") ? "[" + host + "]" : host) + ":" + port + "/" : "";
+      $("sec-console").hidden = !url || tuneDocked;                                   // paysage large : bouton à gauche
+      $("rc-dock").hidden = !url || !tuneDocked;
+      if (url) { $("rc-open").href = url; $("rc-open-dock").href = url; }
     }
 
     const mx = root.TrxMonitoring || null;

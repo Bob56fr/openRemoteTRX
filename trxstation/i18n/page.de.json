@@ -134,6 +134,7 @@
   "index.console_section": "openRemoteTRX Console (Verwaltung)",
   "index.console_intro": "Die Station aus diesem Browser einstellen und Fehler beheben: dieselben Menüs wie openRemoteTRX Console. Anmeldung mit Ihrem Benutzernamen und Passwort; das sudo-Passwort der Station wird einmal abgefragt, beim ersten Verwaltungsmenü.",
   "index.rc_open": "openRemoteTRX Console öffnen",
+  "index.rc_open_short": "Konsole öffnen",
   "index.tune_section": "Abstimmung",
   "index.blk_miniwf_title": "Kleiner HF-Wasserfall des Transceivers: tippen für seine Einstellungen",
   "index.step_down_title": "Einen Schritt tiefer (halten zum Wiederholen)",

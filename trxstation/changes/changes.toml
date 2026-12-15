@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-15"
+version = "0.380.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page, grand écran en paysage : bandes, modes et bouton « Ouvrir la console » dans la colonne de gauche, sous les spectres permanents."
+en = "Page, large landscape screen: bands, modes and an \"Open the console\" button in the left column, below the permanent spectra."
+de = "Seite, großer Bildschirm im Querformat: Bänder, Betriebsarten und Schaltfläche „Konsole öffnen“ in der linken Spalte, unter den dauerhaften Spektren."
+es = "Página, pantalla grande en horizontal: bandas, modos y botón «Abrir la consola» en la columna izquierda, bajo los espectros permanentes."
+
+[[change]]
+date = "2026-12-15"
 version = "0.379.0"
 type = "nouveaute"
 postes = ["*"]

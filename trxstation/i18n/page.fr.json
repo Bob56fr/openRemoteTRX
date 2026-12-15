@@ -134,6 +134,7 @@
   "index.console_section": "openRemoteTRX Console (administration)",
   "index.console_intro": "Régler et dépanner la station depuis ce navigateur : mêmes menus qu'openRemoteTRX Console. Connexion avec ton identifiant et ton mot de passe ; le mot de passe sudo de la station est demandé une fois, au premier menu d'administration.",
   "index.rc_open": "Ouvrir openRemoteTRX Console",
+  "index.rc_open_short": "Ouvrir la console",
   "index.tune_section": "Accord",
   "index.blk_miniwf_title": "Petit waterfall HF du poste : touche pour ses réglages",
   "index.step_down_title": "Plus bas d'un pas (maintenir pour répéter)",

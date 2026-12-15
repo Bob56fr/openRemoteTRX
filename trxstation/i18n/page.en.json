@@ -134,6 +134,7 @@
   "index.console_section": "openRemoteTRX Console (administration)",
   "index.console_intro": "Set up and troubleshoot the station from this browser: same menus as openRemoteTRX Console. Log in with your username and password; the station's sudo password is asked once, at the first administration menu.",
   "index.rc_open": "Open openRemoteTRX Console",
+  "index.rc_open_short": "Open the console",
   "index.tune_section": "Tuning",
   "index.blk_miniwf_title": "Small HF waterfall of the rig: tap for its settings",
   "index.step_down_title": "One step down (hold to repeat)",
