@@ -119,6 +119,11 @@
     if (c && c.state === "envoi") txt += " " + I18N.t("diffusion.capture_sending", { pct: Math.max(0, Math.min(100, Number(c.pct) || 0)) });
     else if (c && c.state === "envoyee") txt += " " + I18N.t("diffusion.capture_sent");
     else if (c && c.state === "refusee") txt += " " + I18N.t("diffusion.capture_send_refused");
+    const k = a.kept && typeof a.kept === "object" ? a.kept : null;   // captures sauvegardées gardées par le serveur (AN4d)
+    if (k && k.state === "envoi") txt += " " + I18N.t("diffusion.kept_sending", { pct: Math.max(0, Math.min(100, Number(k.pct) || 0)) });
+    else if (k && k.state === "ok" && Number(k.total) > 0) txt += " " + I18N.t("diffusion.kept_ok", { n: Number(k.n) || 0, total: Number(k.total) || 0 });
+    else if (k && k.state === "refusee") txt += " " + I18N.t("diffusion.kept_refused", { n: Number(k.n) || 0, total: Number(k.total) || 0 });
+    else if (k && k.state === "indisponible") txt += " " + I18N.t("diffusion.kept_unavailable");
     return txt;
   }
 

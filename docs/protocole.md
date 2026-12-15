@@ -572,7 +572,10 @@ défaut). Cahier : [`docs/analyseur-signal-cahier-des-charges.md`](analyseur-sig
   avant la première mesure ; `refused` = le serveur refuse les données, ORT-6111 ; `voisin` et `page`, adresse de la
   page d'analyse du serveur, depuis 0.379.0). Depuis 0.384.0 (lot AN4b), `capture` quand une capture de la diffusion
   part au serveur (`docs/protocole-diffusion.md` § 3.4) : `{name, state: envoi | envoyee | refusee, pct, status}`
-  (`status` = statut HTTP du refus) ; absent sinon.
+  (`status` = statut HTTP du refus) ; absent sinon. Depuis 0.387.0 (lot AN4d), `kept` : captures sauvegardées
+  gardées par le serveur (`docs/protocole-diffusion.md` § 3.5) : `{state: envoi | ok | refusee | indisponible, n,
+  total, name, pct, status}` (`n` gardées sur `total` sauvegardées ; `name` et `pct` pendant un envoi ; `status` =
+  statut HTTP du refus) ; absent avant le premier tour.
 - Page (0.378.0) : case « Analyse du signal reçu (mode B) » sous la source SDR, état et gabarits dépassés dans la
   ligne d'état de la rubrique ; 0.379.0 : lien « Page de l'analyse du signal » pendant la diffusion, gabarits dépassés
   par un voisin probable comptés à part. Application : à venir.

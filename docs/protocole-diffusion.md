@@ -175,6 +175,33 @@ par `POST /api/v1/<station>/capture`, signé comme § 3 (même file que les autr
   `{"ok":true,"complet":false|true}` ; tout autre statut : la station l'affiche (« Capture refusée par le serveur de diffusion ») et le signale
   (ORT-6111), la diffusion continue.
 
+### 3.5 `garde` : captures sauvegardées gardées par le serveur (station 0.387.0+, lot AN4d)
+
+Les captures SAUVEGARDÉES par l'opérateur sur la station (lot AN4c, 1, 7, 30 jours ou sans limite) sont gardées par le
+serveur jusqu'à la même échéance et proposées sur la page d'analyse, même hors antenne. Pendant une diffusion avec
+l'analyse, la station compare toutes les 10 s ses captures sauvegardées à celles que le serveur garde, par
+`POST /api/v1/<station>/garde`, signé comme § 3 (corps de 4 Kio au plus) :
+
+```json
+{"v":1,"station":"bob56fr","ts_ms":…,"acces":"public","garde":{"op":"liste"}}
+{"v":1,"station":"bob56fr","ts_ms":…,"acces":"public","garde":{"op":"garder","id":"<SHA-256>","jusqu":1767225600}}
+{"v":1,"station":"bob56fr","ts_ms":…,"acces":"public","garde":{"op":"oublier","id":"<SHA-256>"}}
+```
+
+- `liste` → `{"ok":true,"gardees":[{"id","jusqu","acces"}…]}` (réponse de 16 Kio au plus).
+- `garder` : `jusqu` = échéance en secondes depuis 1970 (UTC), ou `null` = sans limite ; refusée au-delà de 400 jours.
+  Capture déjà gardée : échéance et accès mis à jour. Capture inconnue du serveur : 404 ; la station envoie alors le
+  fichier par `capture` (§ 3.4) avec `"garde":{"jusqu":…}` dans l'objet `capture` : le serveur le range sur son disque
+  sans toucher la capture partagée de la diffusion, réponse `{"ok":true,"complet":true,"gardee":true}` au dernier
+  morceau.
+- `oublier` : capture effacée sur la station (ou échéance passée) : effacée du serveur.
+- La capture gardée prend l'accès de la diffusion qui l'a envoyée (`prive` : montrée seulement aux auditeurs
+  connectés). Serveur de référence : 30 captures et 300 Mio au plus par station, sinon 507 ; échéances vérifiées
+  toutes les 10 min. Un refus (507, serveur d'avant 0.387.0 qui répond 404 à `liste`) est montré dans la rubrique
+  (« place pleine sur le serveur », « ne garde pas encore ») et n'est pas réessayé pendant la diffusion ; ni le son
+  ni l'analyse ne s'arrêtent. Hors diffusion, rien n'est envoyé : une capture effacée sur la station reste sur le
+  serveur jusqu'à la diffusion avec analyse suivante ou jusqu'à son échéance.
+
 ## 4. Côté auditeurs (rien à faire pour la station)
 
 - Page : `https://<serveur>/ecoute/<station>` (lecteur, métadonnées, connexion pour le montage privé). C'est
@@ -197,6 +224,11 @@ par `POST /api/v1/<station>/capture`, signé comme § 3 (même file que les autr
   `GET /api/v1/<station>/capture` → le fichier `.orxa` (`capture-<station>-<date>.orxa`), même accès, 404 sinon. La
   page la relit dans le navigateur (vue d'ensemble, passage choisi, écoute, lien `#t=début-fin`) ; elle ouvre aussi
   un `.orxa` choisi sur l'ordinateur, sans rien envoyer.
+- Captures gardées (§ 3.5, lot AN4d) : `analyse` porte toujours, même hors antenne et en réponse 401, `gardees` =
+  [{`id`, `taille`, `debut`, `duree_s`, `freq_hz`, `mode`, `fin`, `jusqu`, `acces`}…] (publiques ; privées aussi pour
+  un auditeur connecté), les plus récentes d'abord, et `gardees_cachees` (nombre de privées non montrées : la page
+  propose la connexion). `GET /api/v1/<station>/capture?id=<SHA-256>` → ce fichier (401 s'il est privé et
+  l'auditeur pas connecté, 404 inconnu). Lien vers un passage : `#g=<SHA-256>&t=début-fin`.
 
 ## 5. Fichier de capture `.orxa` (station 0.383.0+, lot AN4a)
 

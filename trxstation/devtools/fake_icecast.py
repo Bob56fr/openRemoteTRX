@@ -43,6 +43,11 @@ class FakeIcecast:
     capture_parts: dict[int, bytes] = field(default_factory=dict)   # morceaux de la capture reçus (lot AN4b)
     capture_heads: list[dict] = field(default_factory=list)    # en-têtes des envois de capture (sans les données)
     refuse_capture: int | None = None
+    kept: dict[str, dict] = field(default_factory=dict)        # captures gardées (lot AN4d) : sha -> {jusqu, acces}
+    kept_parts: dict[str, dict[int, bytes]] = field(default_factory=dict)
+    keep_ops: list[dict] = field(default_factory=list)
+    refuse_keep: int | None = None                             # forcer une erreur HTTP de /garde
+    refuse_keep_upload: int | None = None                      # forcer une erreur HTTP de l'envoi d'une capture gardée
     _writers: dict[str, asyncio.StreamWriter] = field(default_factory=dict)
     _last_ts: int = 0
 
@@ -125,9 +130,34 @@ class FakeIcecast:
             if self.refuse_capture:
                 return web.json_response({"erreur": "refus d'essai"}, status=self.refuse_capture)
             c = dict(d["capture"])
+            if "garde" in c:                                   # capture sauvegardée : rangée à part (AN4d)
+                if self.refuse_keep_upload:
+                    return web.json_response({"erreur": "refus d'essai"}, status=self.refuse_keep_upload)
+                parts = self.kept_parts.setdefault(c["id"], {})
+                parts[c["morceau"]] = base64.b64decode(c.pop("donnees"))
+                self.capture_heads.append({**c, "acces": d.get("acces"), "corps": len(body)})
+                if len(parts) == c["morceaux"]:
+                    self.kept[c["id"]] = {"jusqu": c["garde"]["jusqu"], "acces": d.get("acces"),
+                                          "octets": b"".join(parts[k] for k in sorted(parts))}
+                return web.json_response({"ok": True, "complet": len(parts) == c["morceaux"]})
             self.capture_parts[c["morceau"]] = base64.b64decode(c.pop("donnees"))
             self.capture_heads.append({**c, "acces": d.get("acces"), "corps": len(body)})
             return web.json_response({"ok": True, "complet": len(self.capture_parts) == c["morceaux"]})
+        if action == "garde":
+            g = d["garde"]
+            self.keep_ops.append(dict(g))
+            if self.refuse_keep:
+                return web.json_response({"erreur": "refus d'essai"}, status=self.refuse_keep)
+            if g["op"] == "liste":
+                return web.json_response({"ok": True, "gardees": [{"id": k, "jusqu": v["jusqu"], "acces": v["acces"]}
+                                                                  for k, v in self.kept.items()]})
+            if g["op"] == "oublier":
+                self.kept.pop(g["id"], None)
+                return web.json_response({"ok": True})
+            if g["id"] not in self.kept:
+                return web.json_response({"erreur": "capture inconnue"}, status=404)
+            self.kept[g["id"]].update({"jusqu": g["jusqu"], "acces": d.get("acces")})
+            return web.json_response({"ok": True})
         return web.json_response({"erreur": "introuvable"}, status=404)
 
     def capture_bytes(self) -> bytes:

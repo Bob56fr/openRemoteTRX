@@ -116,6 +116,11 @@ test("capture de l'analyse (AN4a) : enregistrement, traitement, fichier prêt, c
   assert.match(dfx.analysisText({ state: "ok", capture: { state: "envoi", pct: 40 } }), /envoi à la page d'analyse : 40 %/);
   assert.match(dfx.analysisText({ state: "ok", capture: { state: "envoyee", pct: 100 } }), /Capture disponible sur la page d'analyse/);
   assert.match(dfx.analysisText({ state: "ok", capture: { state: "refusee" } }), /refusée par le serveur/);
+  assert.match(dfx.analysisText({ state: "ok", kept: { state: "ok", n: 2, total: 3 } }), /Captures sauvegardées sur la page d'analyse : 2 \/ 3/);
+  assert.match(dfx.analysisText({ state: "ok", kept: { state: "envoi", pct: 55 } }), /envoi au serveur, 55 %/);
+  assert.match(dfx.analysisText({ state: "ok", kept: { state: "refusee", n: 1, total: 2 } }), /place pleine/);
+  assert.match(dfx.analysisText({ state: "ok", kept: { state: "indisponible" } }), /ne garde pas encore/);
+  assert.doesNotMatch(dfx.analysisText({ state: "ok", kept: { state: "ok", n: 0, total: 0 } }), /sauvegardées/);
 });
 
 test("captures sauvegardées (AN4c) : durées proposées, lignes de la liste, plafond, mémoire seule", () => {

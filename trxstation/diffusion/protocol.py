@@ -104,8 +104,8 @@ def stream_url(server: str, station: str, access: str) -> str:
 
 
 def api_path(station: str, action: str) -> str:
-    if action not in ("meta", "auditeur", "analyse", "capture"):
-        raise DiffusionRefused("action : meta, auditeur, analyse ou capture")
+    if action not in ("meta", "auditeur", "analyse", "capture", "garde"):
+        raise DiffusionRefused("action : meta, auditeur, analyse, capture ou garde")
     return f"/api/v1/{check_station(station)}/{action}"
 
 
@@ -367,8 +367,11 @@ def capture_parts(size: int) -> int:
     return max(1, -(-int(size) // CAPTURE_CHUNK))
 
 
-def capture_body(station: str, ts_ms: int, access: str, cid: str, size: int, part: int, data: bytes) -> bytes:
-    """Un morceau du fichier .orxa : `id` = SHA-256 du fichier entier (le serveur le vérifie une fois tout reçu)."""
+def capture_body(station: str, ts_ms: int, access: str, cid: str, size: int, part: int, data: bytes,
+                 keep: bool = False, keep_until: int | None = None) -> bytes:
+    """Un morceau du fichier .orxa : `id` = SHA-256 du fichier entier (le serveur le vérifie une fois tout reçu).
+    `keep` (lot AN4d) : capture sauvegardée, rangée par le serveur jusqu'à `keep_until` (s, None = sans limite)
+    sans toucher la capture partagée."""
     if not isinstance(cid, str) or not CAPTURE_ID.match(cid):
         raise DiffusionRefused("capture : id = SHA-256 en hexadécimal")
     if not 0 < size <= MAX_CAPTURE_BYTES:
@@ -379,9 +382,60 @@ def capture_body(station: str, ts_ms: int, access: str, cid: str, size: int, par
     obj = {"v": VERSION, "station": check_station(station), "ts_ms": int(ts_ms), "acces": check_access(access),
            "capture": {"id": cid, "taille": int(size), "morceau": part, "morceaux": parts,
                        "donnees": base64.b64encode(data).decode("ascii")}}
+    if keep:
+        obj["capture"]["garde"] = {"jusqu": check_keep_until(keep_until)}
     out = json.dumps(obj, separators=(",", ":")).encode("utf-8")
     if len(out) > MAX_CAPTURE_BODY:
         raise DiffusionRefused("capture : corps trop grand")
+    return out
+
+
+# ------------------------------------------------------------------ captures gardées (lot AN4d, § 3.5 du protocole)
+KEEP_MAX_DAYS = 400                      # échéance refusée par le serveur au-delà
+KEEP_REPLY_MAX = 16 * 1024               # réponse à « liste » : 30 captures au plus
+
+
+def check_keep_until(until: Any) -> int | None:
+    if until is None:
+        return None
+    if isinstance(until, bool) or not isinstance(until, int) or until <= 0:
+        raise DiffusionRefused("garde : jusqu = null ou entier (s)")
+    return until
+
+
+def keep_body(station: str, ts_ms: int, access: str, op: str, cid: str | None = None,
+              until: int | None = None) -> bytes:
+    """liste {} ; garder {id, jusqu} ; oublier {id}."""
+    if op == "liste":
+        g: dict[str, Any] = {"op": op}
+    elif op in ("garder", "oublier"):
+        if not isinstance(cid, str) or not CAPTURE_ID.match(cid):
+            raise DiffusionRefused("garde : id = SHA-256 en hexadécimal")
+        g = {"op": op, "id": cid}
+        if op == "garder":
+            g["jusqu"] = check_keep_until(until)
+    else:
+        raise DiffusionRefused("garde : op = liste, garder ou oublier")
+    obj = {"v": VERSION, "station": check_station(station), "ts_ms": int(ts_ms), "acces": check_access(access),
+           "garde": g}
+    out = json.dumps(obj, separators=(",", ":")).encode("utf-8")
+    if len(out) > MAX_BODY:
+        raise DiffusionRefused("garde : corps trop grand")
+    return out
+
+
+def parse_keep_list(obj: Any) -> dict[str, int | None] | None:
+    """Réponse à « liste » : {sha256: jusqu} ; réponse incohérente = None."""
+    if not isinstance(obj, dict) or not isinstance(obj.get("gardees"), list):
+        return None
+    out: dict[str, int | None] = {}
+    for x in obj["gardees"]:
+        if not isinstance(x, dict) or not isinstance(x.get("id"), str) or not CAPTURE_ID.match(x["id"]):
+            return None
+        j = x.get("jusqu")
+        if j is not None and (isinstance(j, bool) or not isinstance(j, int)):
+            return None
+        out[x["id"]] = j
     return out
 
 

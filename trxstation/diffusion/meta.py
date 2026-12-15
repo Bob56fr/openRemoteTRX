@@ -38,7 +38,8 @@ class MetaClient:
         self._last_ts = p.next_ts_ms(int(self.clock() * 1000), self._last_ts)
         return self._last_ts
 
-    async def _post(self, action: str, body: bytes, timeout: float | None = None) -> tuple[int | None, Any]:
+    async def _post(self, action: str, body: bytes, timeout: float | None = None,
+                    reply_max: int = p.MAX_BODY) -> tuple[int | None, Any]:
         if self._session is None:
             self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=TIMEOUT_S))
         path = p.api_path(self.station, action)
@@ -47,7 +48,7 @@ class MetaClient:
         try:
             async with self._session.post(self.base_url + path, data=body,
                                           headers=p.signed_headers(self.key, path, body), **extra) as rep:
-                raw = await read_capped(rep.content, p.MAX_BODY)
+                raw = await read_capped(rep.content, reply_max)
                 try:
                     obj = json.loads(raw) if raw else None
                 except ValueError:
@@ -79,11 +80,21 @@ class MetaClient:
                                                                    masks, audio_f_hz))
         return status
 
-    async def send_capture_part(self, access: str, cid: str, size: int, part: int, data: bytes) -> tuple[int | None, Any]:
-        """Un morceau du fichier de capture (lot AN4b) ; renvoie (statut HTTP ou None, réponse)."""
+    async def send_capture_part(self, access: str, cid: str, size: int, part: int, data: bytes,
+                                keep: bool = False, keep_until: int | None = None) -> tuple[int | None, Any]:
+        """Un morceau du fichier de capture (lot AN4b ; `keep` : capture sauvegardée, lot AN4d) ;
+        renvoie (statut HTTP ou None, réponse)."""
         async with self._lock:
-            return await self._post("capture", p.capture_body(self.station, self._ts(), access, cid, size, part, data),
+            return await self._post("capture", p.capture_body(self.station, self._ts(), access, cid, size, part, data,
+                                                              keep, keep_until),
                                     timeout=CAPTURE_TIMEOUT_S)
+
+    async def send_keep(self, access: str, op: str, cid: str | None = None,
+                        until: int | None = None) -> tuple[int | None, Any]:
+        """Captures gardées sur le serveur (lot AN4d, § 3.5) : liste, garder, oublier."""
+        async with self._lock:
+            return await self._post("garde", p.keep_body(self.station, self._ts(), access, op, cid, until),
+                                    reply_max=p.KEEP_REPLY_MAX)
 
     async def close(self) -> None:
         if self._session is not None:

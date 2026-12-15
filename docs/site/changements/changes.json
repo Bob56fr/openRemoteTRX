@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-15",
+   "version": "0.387.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Diffusion avec analyse du signal : les captures sauvegardées sont gardées par le serveur de diffusion jusqu'à leur échéance et proposées sur la page d'analyse, même hors antenne.",
+   "en": "Broadcast with signal analysis: saved captures are kept by the broadcast server until they expire and offered on the analysis page, even off air.",
+   "de": "Übertragung mit Signalanalyse: Gespeicherte Aufnahmen werden vom Übertragungsserver bis zu ihrem Ablauf aufbewahrt und auf der Analyseseite angeboten, auch ohne Sendung.",
+   "es": "Difusión con análisis de la señal: el servidor de difusión conserva las capturas guardadas hasta su vencimiento y las ofrece en la página de análisis, incluso fuera de antena."
+  },
+  {
+   "date": "2026-12-15",
    "version": "0.386.0",
    "type": "nouveaute",
    "postes": [

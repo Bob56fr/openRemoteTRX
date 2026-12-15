@@ -38,6 +38,7 @@ from .meta import MetaClient
 from .source import SourceRefused, client_ssl_context, open_source
 
 log = logging.getLogger("trx.diffusion")
+KEEP_POLL_S = 10.0            # captures sauvegardées comparées à celles gardées par le serveur (AN4d)
 CAPTURE_POLL_S = 2.0          # le module SDR range le dernier fichier de capture : regardé toutes les 2 s (AN4b)
 
 FRAME_S = au.BLOCK / 48000            # 20 ms
@@ -86,6 +87,7 @@ class DiffusionService:
     def __init__(self, cfg: cfgmod.Config, config_path: Path, bus_client=None, *,
                  clock: Callable[[], float] = time.time, ssl_context=None, api_base: str | None = None) -> None:
         self.cfg, self.config_path, self.bus, self.clock = cfg, Path(config_path), bus_client, clock
+        self._sha_cache: dict[tuple[str, Any], str] = {}     # SHA-256 des captures sauvegardées (lot AN4d)
         self.df = cfg.diffusion
         self.folder = Path(cfg.supervisor.state_dir) / "diffusion"
         self.key_path = cfgmod.diffusion_key_path(cfg, config_path)
@@ -140,6 +142,8 @@ class DiffusionService:
                                    "sent": s.get("analysis_sent", 0), "refused": s.get("analysis_refused", False)}
                 if s.get("capture"):                              # capture envoyée au serveur (lot AN4b)
                     out["analysis"]["capture"] = dict(s["capture"])
+                if s.get("kept"):                                 # captures gardées par le serveur (lot AN4d)
+                    out["analysis"]["kept"] = dict(s["kept"])
                 if self.df.server and self.df.station:
                     out["analysis"]["page"] = p.analysis_page(self.df.server, self.df.station)
             out["silence"] = s.get("silence")                   # raison d'un silence voulu, dite aux auditeurs
@@ -530,20 +534,19 @@ class DiffusionService:
                 continue
             await self._send_capture(s, meta, info, blob)
 
-    async def _send_capture(self, s: dict, meta: MetaClient, info: dict, blob: bytes) -> None:
-        import hashlib
-        cid = hashlib.sha256(blob).hexdigest()
+    async def _upload(self, s: dict, meta: MetaClient, blob: bytes, cid: str, progress: Callable[[int], None],
+                      keep: bool = False, keep_until: int | None = None) -> int | None:
+        """Envoie un fichier .orxa par morceaux signés ; rend 200, le statut du refus, ou None (pas de réponse,
+        diffusion arrêtée)."""
         parts = p.capture_parts(len(blob))
-        s["capture"] = {"name": info["name"], "state": "envoi", "pct": 0}
-        self.write_status()
         for k in range(parts):
             if self._session is not s:
-                return
+                return None
             chunk = blob[k * p.CAPTURE_CHUNK:(k + 1) * p.CAPTURE_CHUNK]
             status = None
             for _ in range(3):                         # liaison qui hoquette : le même morceau, trois fois au plus
                 try:
-                    status, _ = await meta.send_capture_part(s["access"], cid, len(blob), k, chunk)
+                    status, _ = await meta.send_capture_part(s["access"], cid, len(blob), k, chunk, keep, keep_until)
                 except p.DiffusionRefused as exc:
                     log.info("capture : %s", exc)
                     status = None
@@ -552,16 +555,111 @@ class DiffusionService:
                     break
                 await asyncio.sleep(2.0)
             if status != 200:
-                s["capture"] = {"name": info["name"], "state": "refusee", "status": status}
-                self.write_status()
-                emit_event(codes.ORT_6111, logger=log, serveur=self.df.server, statut=status or "sans réponse")
-                return
-            s["capture"]["pct"] = int(100 * (k + 1) / parts)
+                return status
+            progress(int(100 * (k + 1) / parts))
             if k % 8 == 7:
                 self.write_status()
+        return 200
+
+    async def _send_capture(self, s: dict, meta: MetaClient, info: dict, blob: bytes) -> None:
+        import hashlib
+        cid = hashlib.sha256(blob).hexdigest()
+        s["capture"] = {"name": info["name"], "state": "envoi", "pct": 0}
+        self.write_status()
+        status = await self._upload(s, meta, blob, cid, lambda pct: s["capture"].update(pct=pct))
+        if self._session is not s:
+            return
+        if status != 200:
+            s["capture"] = {"name": info["name"], "state": "refusee", "status": status}
+            self.write_status()
+            emit_event(codes.ORT_6111, logger=log, serveur=self.df.server, statut=status or "sans réponse")
+            return
         s["capture"] = {"name": info["name"], "state": "envoyee", "pct": 100}
         self.write_status()
         log.info("capture envoyée au serveur de diffusion : %s (%d octets)", info["name"], len(blob))
+
+    # ------------------------------------------------------------- captures gardées sur le serveur (lot AN4d)
+    def _saved_sha(self, folder: Path, x: dict) -> str | None:
+        """SHA-256 d'une capture sauvegardée, gardé en mémoire par (id, taille)."""
+        import hashlib
+        from ..sdr import capstore
+        key = (x["id"], x.get("size"))
+        sha = self._sha_cache.get(key)
+        if sha is None:
+            try:
+                sha = hashlib.sha256((capstore.saved_dir(folder) / (x["id"] + ".orxa")).read_bytes()).hexdigest()
+            except OSError:
+                return None
+            self._sha_cache[key] = sha
+        return sha
+
+    async def _keep_loop(self, s: dict, meta: MetaClient) -> None:
+        """Les captures SAUVEGARDÉES par l'opérateur (AN4c) sont gardées par le serveur de diffusion jusqu'à leur
+        échéance (§ 3.5 du protocole) : comparées toutes les 10 s pendant une diffusion avec analyse ; manquante ou
+        échéance changée = « garder » (404 : envoyée par /capture avec `garde`) ; en trop sur le serveur = « oublier ».
+        Un refus (place pleine, serveur ancien) n'est pas réessayé pendant la diffusion ; ni le son ni l'analyse ne
+        s'arrêtent."""
+        from ..sdr import capstore
+        folder = capstore.capture_dir(self.cfg.supervisor.state_dir)
+        server: dict[str, int | None] | None = None
+        refused: set[str] = set()
+        refused_status: int | None = None
+        while self._session is s:
+            await asyncio.sleep(KEEP_POLL_S)
+            if s.get("phase") != "en_direct" or (s.get("capture") or {}).get("state") == "envoi":
+                continue
+            if server is None:
+                status, obj = await meta.send_keep(s["access"], "liste")
+                server = p.parse_keep_list(obj) if status == 200 else None
+                if server is None:
+                    s["kept"] = {"state": "indisponible", "status": status}
+                    self.write_status()
+                    if status is not None:             # serveur ancien ou refus : rien d'autre pendant la diffusion
+                        log.info("captures gardées : le serveur répond %s", status)
+                        return
+                    continue                           # pas de réponse : nouvel essai au tour suivant
+            now = int(self.clock())
+            wanted: dict[str, tuple[dict, int | None]] = {}
+            for x in await asyncio.to_thread(capstore.list_saved, folder):
+                until = x.get("until")
+                if until is not None and until <= now + 60:
+                    continue                           # échéance atteinte : effacée par le module SDR
+                sha = await asyncio.to_thread(self._saved_sha, folder, x)
+                if sha is not None:
+                    wanted[sha] = (x, until)
+            for sha in [k for k in server if k not in wanted]:
+                status, _ = await meta.send_keep(s["access"], "oublier", sha)
+                if status == 200:
+                    server.pop(sha, None)
+            for sha, (x, until) in wanted.items():
+                if self._session is not s:
+                    return
+                if sha in refused or (sha in server and server[sha] == until):
+                    continue
+                s["kept"] = {**(s.get("kept") or {}), "state": "envoi", "name": x.get("name"), "pct": 0}
+                self.write_status()
+                status, _ = await meta.send_keep(s["access"], "garder", sha, until)
+                if status == 404:                      # inconnue du serveur : le fichier part par /capture
+                    try:
+                        blob = await asyncio.to_thread(
+                            (capstore.saved_dir(folder) / (x["id"] + ".orxa")).read_bytes)
+                    except OSError:
+                        continue
+                    status = await self._upload(s, meta, blob, sha, lambda pct: s["kept"].update(pct=pct),
+                                                keep=True, keep_until=until)
+                if status == 200:
+                    server[sha] = until
+                elif status is not None:
+                    refused.add(sha)
+                    refused_status = status
+                    emit_event(codes.ORT_6111, logger=log, serveur=self.df.server, statut=status)
+            if self._session is not s:
+                return
+            n = sum(1 for k in wanted if k in server and k not in refused)
+            s["kept"] = {"state": "refusee" if refused else "ok", "n": n, "total": len(wanted)}
+            if refused:
+                s["kept"]["status"] = refused_status
+            self.write_status()
 
     async def open_audio(self) -> bool:
         from ..modules.keys import key_path, load_or_create_key, module_secret
@@ -585,6 +683,7 @@ class DiffusionService:
         meta_task = asyncio.ensure_future(self._meta_loop(s, meta))
         analysis_task = asyncio.ensure_future(self._analysis_loop(s, meta)) if s.get("analysis") else None
         capture_task = asyncio.ensure_future(self._capture_loop(s, meta)) if s.get("analysis") else None
+        keep_task = asyncio.ensure_future(self._keep_loop(s, meta)) if s.get("analysis") else None
         attempt = 0
         try:
             while self._session is s:
@@ -625,6 +724,8 @@ class DiffusionService:
                 analysis_task.cancel()
             if capture_task is not None:
                 capture_task.cancel()
+            if keep_task is not None:
+                keep_task.cancel()
             await meta.close()
 
     async def _retry(self, s: dict, detail: str, attempt: int) -> None:

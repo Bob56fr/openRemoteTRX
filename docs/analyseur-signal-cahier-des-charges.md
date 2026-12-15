@@ -705,3 +705,22 @@ Demande de l'utilisateur (2026-12-15) : « continuer à avancer dans les lots »
   lancé par le script plusieurs secondes après le clic peut être bloqué sans un mot par le navigateur.
 - Reste AN4d : captures sauvegardées gardées sur le VPS jusqu'à leur échéance et proposées sur la page d'analyse,
   rechargement d'un `.orxa` dans la station (nouveau traitement), lien dans l'application.
+
+## 31. Lot AN4d : captures sauvegardées gardées par le serveur de diffusion (étape 524, station 0.387.0)
+
+Demande de l'utilisateur (2026-12-15) : « Passe au lot suivant, on ne peut pas faire deux lots à la fois » : AN4d
+SEUL ; le rechargement d'un `.orxa` dans la station devient un lot à part (AN4e).
+- Station (module « diffusion ») : pendant une diffusion avec analyse, toutes les 10 s, les captures sauvegardées
+  (§ 30) sont comparées à celles que garde le serveur (`POST …/garde`, protocole § 3.5) : manquante ou échéance changée
+  = « garder » (inconnue : fichier envoyé par `/capture` avec `garde`, par morceaux de 192 Kio) ; en trop sur le
+  serveur = « oublier ». Même accès que la diffusion. SHA-256 de chaque fichier gardé en mémoire. État dans la
+  rubrique : « Captures sauvegardées sur la page d'analyse : n / total », envoi n %, place pleine, serveur ancien.
+- Serveur de référence : fichiers sur le disque (`etat/captures/<station>/`), 30 captures et 300 Mio par station,
+  échéance de 400 jours au plus, purge toutes les 10 min ; `analyse` porte `gardees` et `gardees_cachees` même hors
+  antenne ; `GET …/capture?id=`.
+- Page d'analyse : liste « Captures gardées » (fréquence, mode, date, durée, échéance, « privée ») avec Ouvrir et
+  Télécharger, visible hors antenne ; privées comptées avec le formulaire de connexion ; lien de passage
+  `#g=<id>&t=…` qui rouvre la capture.
+- Limite voulue : rien n'est envoyé hors diffusion (la station n'a pas d'autre lien signé avec le serveur) ; une
+  capture effacée sur la station disparaît du serveur à la diffusion avec analyse suivante, ou à son échéance.
+- Reste : AN4e (rechargement d'un `.orxa` dans la station), lien dans l'application.
