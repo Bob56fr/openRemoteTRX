@@ -49,7 +49,7 @@ def read_last_info(folder: Path) -> dict | None:
 # ------------------------------------------------------------------ captures sauvegardées (lot AN4c, cahier § 13.5)
 SAVED_DIR = "saved"
 KEEP_S = {"1d": 86400, "7d": 7 * 86400, "30d": 30 * 86400, "always": None}   # durées proposées à l'opérateur
-SAVED_ID = re.compile(r"^capture-[0-9]{8}-[0-9]{6}-[0-9]{1,7}kHz-[A-Z]{2,4}$")
+SAVED_ID = re.compile(r"^capture-[0-9]{8}-[0-9]{6}-[0-9]{1,7}kHz-[A-Z]{2,4}(?:-r[0-9]{6})?$")   # -rHHMMSS : refaite (AN4e)
 MAX_SAVED = 100                            # captures sauvegardées au plus (en plus du plafond d'espace)
 PI_MAX_MB = 100                            # Raspberry Pi : en mémoire, plafond d'espace borné à 100 Mo
 

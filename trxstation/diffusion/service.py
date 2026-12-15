@@ -522,7 +522,9 @@ class DiffusionService:
         while self._session is s:
             await asyncio.sleep(CAPTURE_POLL_S)
             info = capstore.read_last_info(folder)
-            if info is None or info["name"] == done or info["t"] < s["started"] - 5 or s.get("phase") != "en_direct":
+            made = info.get("made_t") if isinstance(info, dict) and isinstance(info.get("made_t"), int) else None
+            if (info is None or info["name"] == done or (made if made is not None else info["t"]) < s["started"] - 5
+                    or s.get("phase") != "en_direct"):           # analyse refaite (AN4e) : date de fabrication
                 continue
             done = info["name"]
             try:

@@ -724,3 +724,20 @@ SEUL ; le rechargement d'un `.orxa` dans la station devient un lot à part (AN4e
 - Limite voulue : rien n'est envoyé hors diffusion (la station n'a pas d'autre lien signé avec le serveur) ; une
   capture effacée sur la station disparaît du serveur à la diffusion avec analyse suivante, ou à son échéance.
 - Reste : AN4e (rechargement d'un `.orxa` dans la station), lien dans l'application.
+
+## 32. Lot AN4e : analyse refaite dans la station (étape 525, station 0.388.0)
+
+Demande de l'utilisateur (2026-12-16) : « passe au lot suivant ». Rechargement dans la station du § 13.5 : REFAIRE le
+traitement (nouvelle version des analyses, autre gabarit) ; le résultat est une nouvelle capture, l'original n'est pas
+modifié.
+- Sources : la dernière capture, une capture sauvegardée, ou un fichier `.orxa` de l'appareil de l'opérateur (envoyé
+  par morceaux de 30 Kio, un à la fois, 16 Mo au plus ; seul message de la page qui dépasse 2 Ko).
+- Gabarits : ceux du fichier (défaut) ou ceux réglés sur la station (`[diffusion] analysis_masks` et
+  `analysis_snr_min_db`) ; le moteur est toujours celui de la version installée.
+- Fichier relu vérifié (manifeste, tailles, fréquence, mode, début, gabarits, `status.json` en ordre) : refus
+  `sdr_capture_bad` sinon. IQ, facteurs et états du SDR repris tels quels ; manifeste `reprocessed` ; nom suivi de
+  `-rHHMMSS` (la capture sauvegardée d'origine n'est jamais remplacée).
+- Pas besoin d'une diffusion ni du SDR libre (calcul seul) ; un traitement à la fois (`sdr_capture_busy`). Faite
+  pendant une diffusion avec analyse, la nouvelle capture part au serveur comme une capture neuve.
+- Page : ligne « Refaire l'analyse » (source, gabarits, Refaire) sous les captures sauvegardées.
+- Reste : lien vers la page d'analyse dans l'application, puis AN5 (mode A, émission).

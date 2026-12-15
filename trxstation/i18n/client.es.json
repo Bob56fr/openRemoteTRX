@@ -100,6 +100,7 @@
   "refus.sdr_capture_none": "Ninguna captura lista para descargar.",
   "refus.sdr_capture_space": "No queda espacio para guardar esta captura: borre una captura guardada o pida un límite mayor ([sdr] capture_keep_mb).",
   "refus.sdr_capture_unknown": "Esta captura guardada ya no existe.",
+  "refus.sdr_capture_bad": "Archivo de captura rechazado: no es una captura openRemoteTRX legible por esta versión de la estación.",
   "refus.voice_profiles_storage_error": "Perfil de ecualizador no guardado en la estación (¿disco?).",
   "refus.voice_profile_refused": "Perfil de ecualizador rechazado por la estación.",
   "refus.swr_busy": "Medida de ROE en curso: STOP para detenerla.",

@@ -142,7 +142,9 @@
     }
     if (c.state === "processing") {
       out.processing = true;
-      out.text = I18N.t("diffusion.capture_processing", { pct: Math.max(0, Math.min(100, Number(c.progress) || 0)) }) + cut;
+      const pct = Math.max(0, Math.min(100, Number(c.progress) || 0));
+      out.text = c.redo ? I18N.t("diffusion.capture_redoing", { pct: pct })        // analyse refaite (lot AN4e)
+        : I18N.t("diffusion.capture_processing", { pct: pct }) + cut;
       return out;
     }
     if (c.state === "error") out.text = I18N.t("diffusion.capture_error") + " ";
@@ -154,6 +156,7 @@
                                                     khz: ((Number(last.freq_hz) || 0) / 1000).toFixed((Number(last.freq_hz) || 0) % 1000 ? 1 : 0),
                                                     mode: String(last.mode || ""), mb: mb.toFixed(1) });
       if (c.state === "ready") out.text += cut;
+      if (typeof last.redo_from === "string" && last.redo_from) out.text += " " + I18N.t("diffusion.capture_redone", { from: last.redo_from });
       if (c.memory_only) out.text += " " + I18N.t("diffusion.capture_memory");
     }
     out.text = out.text.trim();
@@ -163,6 +166,23 @@
   /* Captures sauvegardées (lot AN4c, cahier § 13.5) : durées proposées et lignes de la liste, depuis
      sdr_state.capture.saved ; `now` en secondes (horloge de l'appareil, échéances approximatives). */
   const KEEPS = ["1d", "7d", "30d", "always"];
+  /* Analyse refaite (lot AN4e) : sources proposées (dernière capture, captures sauvegardées, fichier de l'appareil) et
+     gabarits ; valeur d'une source = "last", "saved:<id>" ou "file". */
+  function redoChoices(c) {
+    const out = [];
+    const v = captureView(c);
+    if (v.ready) out.push(["last", I18N.t("diffusion.redo_last")]);
+    for (const it of savedView(c).items) out.push(["saved:" + it.id, I18N.t("diffusion.redo_saved", { item: it.text })]);
+    out.push(["file", I18N.t("diffusion.redo_file")]);
+    return out;
+  }
+  function redoMasks() { return [["file", I18N.t("diffusion.redo_masks_file")], ["station", I18N.t("diffusion.redo_masks_station")]]; }
+  function redoArgs(src, masks) {
+    if (src === "last") return { source: "last", masks: masks };
+    if (typeof src === "string" && src.startsWith("saved:")) return { source: "saved", id: src.slice(6), masks: masks };
+    return null;                                           // fichier : envoyé d'abord par morceaux
+  }
+
   function keepChoices() { return KEEPS.map((k) => [k, I18N.t("diffusion.keep_" + k)]); }
   function savedView(c) {
     const out = { items: [], title: "", memory: false };
@@ -223,6 +243,7 @@
 
   const api = { get WARNING() { return warning(); }, HOURS, DEFAULT_HOURS, get META() { return meta(); }, DEFAULT_META,
                 LIMITS, get STOPS() { return stops(); }, get PHASES() { return phases(); }, remaining, hoursLabel,
-                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse, analysisText, captureView, keepChoices, savedView, KEEPS };
+                indicator, status, startArgs, passwordOk, SDR_MODES, FOLLOW_OFFSET_HZ, sdrUse, analysisText, captureView, keepChoices, savedView, KEEPS,
+                redoChoices, redoMasks, redoArgs };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxDiffusion = api; }
 })(typeof window !== "undefined" ? window : globalThis);

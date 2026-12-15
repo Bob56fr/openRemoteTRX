@@ -37,6 +37,7 @@ import logging.handlers
 import os
 import sys
 import time
+import zipfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -77,6 +78,8 @@ DEFAULT_DBW = {"AM": 8000, "NFM": 12500, "USB": 2700, "LSB": 2700, "CW": 500}
 AUDIO_MAGIC = b"ORSA"          # paquet de son vers la passerelle : magie, jeton (16), numéro (uint32), 960 int16
 AUDIO_TOKEN_BYTES = 16
 CAPTURE_PART = 30 * 1024             # octets bruts par morceau du fichier .orxa (base64 : 40 ko, sous 64 ko)
+UPLOAD_TTL_S = 600                   # fichier envoyé par morceaux pour une analyse refaite (AN4e) : oublié après 10 min
+REDO_MASKS = ("file", "station")     # analyse refaite : gabarits du fichier ou réglés sur la station ([diffusion])
 ANALYSIS_MAGIC = b"ORSX"         # résultat de l'analyse du signal vers la passerelle : magie, jeton (16), JSON (lot AN3b)
 ANALYSIS_MAX_BYTES = 60000       # un résultat plus gros est abandonné (jamais un datagramme coupé)
 
@@ -247,8 +250,11 @@ def proc_cpu_seconds(pid: int) -> float | None:
 class SdrService:
     def __init__(self, sd: cfgmod.Sdr, state_dir: Path, bus=None, *, core: str | None = None,
                  core_prefix: list[str] | None = None, clock=time.time, emit=emit_event,
-                 audio_secret: str = "", audio_sink=None) -> None:
+                 audio_secret: str = "", audio_sink=None, station_masks: list[str] | None = None,
+                 station_snr_min_db: int = 20) -> None:
         self.sd, self.bus, self.clock, self.emit = sd, bus, clock, emit
+        # gabarits réglés sur la station ([diffusion] analysis_masks) : analyse refaite avec eux (lot AN4e)
+        self.station_masks, self.station_snr_min_db = list(station_masks or []), int(station_snr_min_db)
         self.on_iq = self._on_iq                       # IQ du canal (bytes) -> analyse du signal (lot AN3b)
         # analyse du signal (lot AN3b) : demandée par la PASSERELLE pendant une diffusion avec analyse ; en pause
         # pendant toute émission de la station (mode B : l'émission propre n'est pas le sujet)
@@ -309,6 +315,7 @@ class SdrService:
         self._saved: list[dict] = []                    # captures sauvegardées (lot AN4c), relues à chaque changement
         self._saved_cache: tuple[str, bytes] | None = None   # dernière capture sauvegardée lue (téléchargement)
         self._last_purge = -1e18
+        self._upload: dict | None = None                # fichier .orxa reçu par morceaux d'un client (lot AN4e)
         self._load_last_capture()
 
     # ------------------------------------------------------------- réglages gardés
@@ -412,7 +419,7 @@ class SdrService:
         if action == "analyse":                # de la PASSERELLE seulement (absent des actions des clients)
             return await self._analysis_action(data.get("args") or {})
         if action == "capture":                # capture de l'analyse (lot AN4a), relayée par la passerelle
-            return await self._capture_action(data.get("args") or {})
+            return await self._capture_action(data.get("args") or {}, str(data.get("client") or ""))
         if action == "set":
             try:
                 new = clean_settings(data.get("args") or {}, self.settings)
@@ -1000,7 +1007,7 @@ class SdrService:
                 return None
         return self._orxa
 
-    async def _capture_action(self, args: dict) -> dict:
+    async def _capture_action(self, args: dict, client: str = "") -> dict:
         from ..modules.client import CallRefused
         from . import capture as capmod, masks as masksmod
         op = args.get("op")
@@ -1032,6 +1039,10 @@ class SdrService:
             result = self._saved_action(op, args)
             await self.publish_state()
             return result
+        if op == "upload":                             # fichier de l'appareil de l'opérateur, par morceaux (AN4e)
+            return self._upload_part(args, client)
+        if op == "reprocess":                          # analyse refaite sur une capture relue (lot AN4e)
+            return await self._reprocess(args, client)
         if op == "part":
             part = args.get("part")
             if isinstance(part, bool) or not isinstance(part, int) or part < 0:
@@ -1049,7 +1060,8 @@ class SdrService:
             chunk = blob[part * CAPTURE_PART:(part + 1) * CAPTURE_PART]
             return {"name": name, "size": len(blob), "parts": parts, "part": part,
                     "data": base64.b64encode(chunk).decode("ascii")}
-        raise CallRefused("sdr_invalid", "capture : op = start, stop, status, part, save, keep ou forget")
+        raise CallRefused("sdr_invalid", "capture : op = start, stop, status, part, save, keep, forget, upload ou "
+                                         "reprocess")
 
     def _capture_end(self, cause: str) -> None:
         """Fin de l'enregistrement (durée, arrêt, émission, réglage, fin de l'analyse, SDR relancé) : traitement
@@ -1071,7 +1083,7 @@ class SdrService:
         except RuntimeError:                   # pas de boucle (essais synchrones) : traitement non lancé
             self._cap = {**last, "state": "error", "end": cause}
 
-    async def _process_capture(self, rec) -> None:
+    async def _process_capture(self, rec, redo: dict | None = None) -> None:
         from . import capture as capmod, masks as masksmod
         from .. import __version__
 
@@ -1084,15 +1096,17 @@ class SdrService:
             known = masksmod.load_all()
             done = await asyncio.to_thread(capmod.process, rec, known, progress)
             progress("fichier", 99)
-            blob = await asyncio.to_thread(capmod.build_orxa, rec, done, __version__)
-            name = capmod.file_name(rec)
+            blob = await asyncio.to_thread(capmod.build_orxa, rec, done, __version__, redo)
+            name = capmod.file_name(rec, None if redo is None else self.wall())
             info = {"name": name, "size": len(blob), "duration_s": round(rec.n / capmod.FS, 1),
                     "freq_hz": rec.freq_hz, "mode": rec.mode, "end": rec.end, "t": int(rec.started),
                     "summary": {k: done["summary"][k] for k in ("states", "pep_max_dbfs")},
                     "masks": {m: v["verdict"] for m, v in done["summary"]["masks"].items()}}
+            if redo is not None:                       # analyse refaite : fabriquée maintenant (envoi au serveur, AN4b)
+                info.update({"redo_from": redo["from"], "made_t": int(self.wall())})
             self._orxa = (name, blob)
             await asyncio.to_thread(self._write_capture, blob, info)    # lu aussi par le module « diffusion » (AN4b)
-            self._cap = {"state": "ready", "end": rec.end, "last": info}
+            self._cap = {"state": "ready", "end": None if redo is not None else rec.end, "last": info}
             log.info("capture de l'analyse prête : %s (%d octets)", name, len(blob))
         except Exception as exc:               # une erreur de calcul ne doit jamais arrêter le SDR ni la diffusion
             self.emit(codes.ORT_6011, logger=log, trace=True, detail=type(exc).__name__)
@@ -1100,6 +1114,76 @@ class SdrService:
         finally:
             self._rec = None
             await self.publish_state()
+
+    # ------------------------------------------------------------- analyse refaite (lot AN4e, cahier § 13.5)
+    def _upload_part(self, args: dict, client: str) -> dict:
+        """Un morceau d'un fichier .orxa de l'appareil de l'opérateur ; `part` 0 recommence. Un envoi à la fois, oublié
+        après 10 min ; le fichier n'est relu qu'au « reprocess »."""
+        from ..modules.client import CallRefused
+        from .capstore import MAX_FILE_BYTES
+        part, parts, size = args.get("part"), args.get("parts"), args.get("size")
+        if (any(isinstance(v, bool) or not isinstance(v, int) for v in (part, parts, size))
+                or not 0 < size <= MAX_FILE_BYTES or parts != -(-size // CAPTURE_PART) or not 0 <= part < parts):
+            raise CallRefused("sdr_invalid", f"capture : upload {{part, parts, size}} (fichier de "
+                                             f"{MAX_FILE_BYTES // 1048576} Mo au plus, morceaux de {CAPTURE_PART} octets)")
+        try:
+            chunk = base64.b64decode(str(args.get("data") or ""), validate=True)
+        except ValueError:
+            chunk = b""
+        if len(chunk) != min(CAPTURE_PART, size - part * CAPTURE_PART):
+            raise CallRefused("sdr_invalid", "capture : morceau de taille incohérente")
+        up = self._upload
+        if part == 0 or up is None or up["client"] != client or up["size"] != size or self.wall() - up["t"] > UPLOAD_TTL_S:
+            if part != 0:
+                raise CallRefused("sdr_capture_none", "capture : envoi à recommencer (morceau 0 attendu)")
+            up = self._upload = {"client": client, "size": size, "parts": parts, "got": {}, "t": self.wall()}
+        up["got"][part] = chunk
+        up["t"] = self.wall()
+        return {"part": part, "parts": parts, "received": len(up["got"])}
+
+    async def _reprocess(self, args: dict, client: str) -> dict:
+        """Analyse REFAITE par le moteur de cette version sur une capture relue (la dernière, une sauvegardée ou un
+        fichier envoyé) : le résultat devient la dernière capture, l'original n'est pas modifié."""
+        from ..modules.client import CallRefused
+        from . import capture as capmod, masks as masksmod
+        if (self._cap_task is not None and not self._cap_task.done()) or (self._rec is not None and self._rec.end is None):
+            raise CallRefused("sdr_capture_busy", "capture : une capture est en cours ou en traitement")
+        source, which = args.get("source", "last"), args.get("masks", "file")
+        if source not in ("last", "saved", "upload") or which not in REDO_MASKS:
+            raise CallRefused("sdr_invalid", "capture : reprocess {source : last, saved ou upload ; masks : file ou "
+                                             "station}")
+        if source == "saved":
+            got = self._saved_orxa(args.get("id"))
+        elif source == "last":
+            got = self._last_orxa()
+        else:
+            up = self._upload
+            if (up is None or up["client"] != client or len(up["got"]) != up["parts"]
+                    or self.wall() - up["t"] > UPLOAD_TTL_S):
+                raise CallRefused("sdr_capture_none", "capture : fichier pas entièrement reçu")
+            got = (str(args.get("name") or "fichier.orxa")[:80],
+                   b"".join(up["got"][k] for k in range(up["parts"])))
+            self._upload = None
+        if got is None:
+            raise CallRefused("sdr_capture_none", "capture : aucun fichier à relire")
+        name, blob = got
+        try:
+            rec, man = await asyncio.to_thread(capmod.recorder_from_orxa, blob)
+        except (ValueError, KeyError, zipfile.BadZipFile) as exc:
+            raise CallRefused("sdr_capture_bad", f"capture : fichier refusé ({exc})") from None
+        if which == "station":
+            known = masksmod.load_all()
+            rec.masks = [m for m in self.station_masks if m in known]
+            rec.snr_min_db = self.station_snr_min_db
+        redo = {"from": name, "station_version": str(man.get("station_version") or "")[:40],
+                "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.wall())), "masks": which}
+        last = {k: v for k, v in self._cap.items() if k == "last"}
+        self._cap = {**last, "state": "processing", "stage": "analyse", "redo": True}
+        self._cap_progress = 0
+        self._cap_task = asyncio.get_running_loop().create_task(self._process_capture(rec, redo))
+        log.info("analyse refaite lancée : %s (gabarits %s)", name, which)
+        await self.publish_state()
+        return self.capture_view()
 
     def _write_capture(self, blob: bytes, info: dict) -> None:
         try:
@@ -1411,7 +1495,9 @@ def main(argv: list[str] | None = None) -> int:
         bus = ModuleClient.from_env()
     log.info("démarrage : SDR %s, %d Hz", cfg.sdr.serial, cfg.sdr.sample_rate_hz)
     try:
-        asyncio.run(SdrService(cfg.sdr, state_dir, bus, audio_secret=os.environ.get("TRX_MODULE_SECRET", "")).run())
+        asyncio.run(SdrService(cfg.sdr, state_dir, bus, audio_secret=os.environ.get("TRX_MODULE_SECRET", ""),
+                               station_masks=cfg.diffusion.analysis_masks,
+                               station_snr_min_db=cfg.diffusion.analysis_snr_min_db).run())
     except KeyboardInterrupt:
         pass
     return 0

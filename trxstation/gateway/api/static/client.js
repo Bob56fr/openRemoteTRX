@@ -563,6 +563,16 @@
     return new Uint8Array(Buffer.from(text, "base64"));                // Node (tests)
   }
 
+  function encodeBase64(bytes) {
+    if (typeof btoa !== "function") return Buffer.from(bytes).toString("base64");   // Node (tests)
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    return btoa(bin);
+  }
+
+  const CAPTURE_PART = 30 * 1024;      // octets bruts par morceau d'un fichier .orxa (comme la station)
+  const CAPTURE_MAX_BYTES = 16 * 1024 * 1024;
+
   function netNumber(v, unit) { return Number.isFinite(v) ? I18N.decimal(v) + " " + unit : "—"; }
 
   function vpnText(w) {
@@ -2744,6 +2754,21 @@
       for (const p of parts) { bytes.set(p, at); at += p.length; }
       if (bytes.length !== first.data.size) return { ok: false, reason: "sdr_error" };
       return { ok: true, name: String(first.data.name || "capture.orxa").replace(/[^\w.-]/g, "_"), bytes: bytes };
+    }
+
+    async sdrCaptureUpload(bytes, name, masks, onProgress) {
+      /* Analyse refaite sur un fichier .orxa de cet appareil (lot AN4e) : envoyé par morceaux de 30 ko, UN à la fois
+         (limite de messages par seconde de la station), puis « reprocess ». { ok, … } ou le refus. */
+      if (!this.connected) return { ok: false, reason: "sdr_unavailable" };
+      if (!(bytes instanceof Uint8Array) || !bytes.length || bytes.length > CAPTURE_MAX_BYTES) return { ok: false, reason: "sdr_capture_bad" };
+      const parts = Math.ceil(bytes.length / CAPTURE_PART);
+      for (let k = 0; k < parts; k++) {
+        const chunk = bytes.subarray(k * CAPTURE_PART, (k + 1) * CAPTURE_PART);
+        const res = await this.sdr("capture", { op: "upload", part: k, parts: parts, size: bytes.length, data: encodeBase64(chunk) });
+        if (!res || !res.ok) return res || { ok: false, reason: "sdr_error" };
+        if (onProgress) onProgress(Math.round(100 * (k + 1) / parts));
+      }
+      return this.sdr("capture", { op: "reprocess", source: "upload", masks: masks, name: String(name || "").slice(0, 80) });
     }
 
     async sdrSet(args) {

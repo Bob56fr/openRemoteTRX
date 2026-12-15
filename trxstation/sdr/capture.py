@@ -17,8 +17,10 @@ Ni adresse IP, ni nom de machine, ni numéro de série. Calculs purs : aucun acc
 """
 from __future__ import annotations
 
+import calendar
 import io
 import json
+import re
 import time
 import zipfile
 from typing import Any, Callable
@@ -159,9 +161,12 @@ def summarize(results: list[dict], rec: Recorder) -> dict[str, Any]:
             "pep_max_dbfs": pep, "end": rec.end}
 
 
-def file_name(rec: Recorder) -> str:
+def file_name(rec: Recorder, redo_t: float | None = None) -> str:
+    """Nom du fichier ; une analyse REFAITE (lot AN4e) garde la date du signal et ajoute `-r` + l'heure UTC du
+    nouveau traitement : l'original n'est jamais remplacé."""
     stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime(rec.started))
-    return f"capture-{stamp}-{rec.freq_hz // 1000}kHz-{rec.mode}.orxa"
+    redo = "" if redo_t is None else "-r" + time.strftime("%H%M%S", time.gmtime(redo_t))
+    return f"capture-{stamp}-{rec.freq_hz // 1000}kHz-{rec.mode}{redo}.orxa"
 
 
 def masks_info(ids: list[str]) -> list[dict[str, Any]]:
@@ -172,8 +177,10 @@ def masks_info(ids: list[str]) -> list[dict[str, Any]]:
             for m in (known.get(i) for i in ids) if m is not None]
 
 
-def build_orxa(rec: Recorder, processed: dict[str, Any], station_version: str) -> bytes:
-    """Fichier .orxa (zip) : IQ et facteurs stockés tels quels, JSON compressés."""
+def build_orxa(rec: Recorder, processed: dict[str, Any], station_version: str,
+               redo: dict[str, Any] | None = None) -> bytes:
+    """Fichier .orxa (zip) : IQ et facteurs stockés tels quels, JSON compressés. `redo` (lot AN4e) : analyse refaite
+    sur un fichier relu, `{from, station_version, at, masks}` écrit dans le manifeste (`reprocessed`)."""
     blocks = (rec.n + BLOCK - 1) // BLOCK
     manifest = {"format": FORMAT, "kind": "openremotetrx-analysis-capture", "station_version": station_version,
                 "analysis_mode": "B", "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(rec.started)),
@@ -185,6 +192,8 @@ def build_orxa(rec: Recorder, processed: dict[str, Any], station_version: str) -
                 "masks_info": masks_info(rec.masks),
                 "files": ["manifest.json", "iq.bin", "scales.bin", "status.json", "results.json", "events.json",
                           "summary.json"]}
+    if redo is not None:
+        manifest["reprocessed"] = dict(redo)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         def put(name: str, obj: Any) -> None:
@@ -224,3 +233,50 @@ def read_orxa(data: bytes, max_bytes: int = 64 * 1024 * 1024) -> dict[str, Any]:
     if not np.all(np.isfinite(scales)):
         raise ValueError("facteurs d'échelle invalides")
     return {"manifest": man, "iq": decode_iq(iq, scales, n), "summary": json.loads(z.read("summary.json"))}
+
+
+# ------------------------------------------------------------------ analyse refaite sur un fichier relu (lot AN4e)
+MASK_ID = re.compile(r"^[a-z0-9_]{1,40}$")
+MAX_STATUS = 100_000
+
+
+def recorder_from_orxa(data: bytes) -> tuple[Recorder, dict[str, Any]]:
+    """Capture relue d'un fichier .orxa (DONNÉE NON FIABLE) pour un NOUVEAU traitement : IQ et facteurs repris tels
+    quels, réglages du manifeste vérifiés ; rend (capture, manifeste). ValueError si quelque chose ne va pas."""
+    from . import masks as masksmod
+    man = read_orxa(data)["manifest"]
+    z = zipfile.ZipFile(io.BytesIO(data))
+    n = int(man["samples"])
+    blocks = (n + BLOCK - 1) // BLOCK
+    f, mode = man.get("freq_hz"), man.get("mode")
+    if isinstance(f, bool) or not isinstance(f, int) or not 0 < f < 10 ** 10 or mode not in masksmod.MODES:
+        raise ValueError("fréquence ou mode")
+    try:
+        started = float(calendar.timegm(time.strptime(str(man.get("started")), "%Y-%m-%dT%H:%M:%SZ")))
+    except ValueError as exc:
+        raise ValueError("début") from exc
+    ids = man.get("masks")
+    if not isinstance(ids, list) or len(ids) > 20 or any(not isinstance(m, str) or not MASK_ID.match(m) for m in ids):
+        raise ValueError("gabarits")
+    snr = man.get("snr_min_db")
+    snr = snr if isinstance(snr, int) and not isinstance(snr, bool) and 10 <= snr <= 40 else 20
+    try:
+        status = json.loads(z.read("status.json"))
+    except (KeyError, ValueError) as exc:
+        raise ValueError("état du SDR") from exc
+    if not isinstance(status, list) or len(status) > MAX_STATUS:
+        raise ValueError("état du SDR")
+    prev = -1
+    for row in status:
+        if (not isinstance(row, list) or len(row) != 3 or any(isinstance(v, bool) or not isinstance(v, int) for v in row)
+                or not prev <= row[0] <= n or row[1] not in (0, 1) or row[2] < 0):
+            raise ValueError("état du SDR")
+        prev = row[0]
+    rec = Recorder(freq_hz=f, mode=mode, masks=ids, snr_min_db=snr, narrow=man.get("narrow") is True,
+                   clock=lambda: started, max_s=0)
+    rec.max_n, rec.n = n, n
+    rec.iq = np.frombuffer(z.read("iq.bin"), dtype="<i2").copy()
+    rec.scales = np.frombuffer(z.read("scales.bin"), dtype="<f4")[:blocks].copy()
+    rec.status = [list(r) for r in status]
+    rec.end = man.get("end") if man.get("end") in ENDS else "arret"
+    return rec, man
