@@ -326,9 +326,14 @@ VPS (Caddy, compte, minuteries) ira dans `openRemoteTRX-vps` ; la partie station
   `[stats]`, avertissement d'installation et de mise à jour, guide, notices.
 - **ST3** (même fichier, ÉCRIT : calcul des totaux, règle « 1–2 », séries par mois, instantané signé et poussé ;
   restent les chiffres sur la page d'état du VPS, la minuterie et l'alerte après 3 échecs).
-- **ST4** (plugin WordPress `orx-stats`, `openRemoteTRX-stats/wp-plugin/`) : point d'entrée REST, tables sans doublon, import en transaction, page
-  publique (§ 7.5) en code court et bloc, 4 langues, administration ; essais (instantané rejoué, plus ancien,
-  modifié, signature fausse, heure décalée).
+- **ST4** (plugin WordPress `orx-stats`, `openRemoteTRX-stats/wp-plugin/`, ÉCRIT le 2026-12-15, version 0.1.0, non
+  installé) : point d'entrée REST signé, tables sans doublon (lignes remplacées, mois réécrits mois par mois et les plus
+  anciens gardés, chaque numéro importé une fois), import en transaction sous verrou, page publique (§ 7.5) par le code
+  court `[orx_stats]` (iframe isolée, 4 langues, 4 vues dont temps d'émission par client et par navigateur),
+  administration (état, retard, conflits, clé) ; essais faits (instantané rejoué, plus ancien, modifié, signature
+  fausse, heure décalée, panne au milieu de l'import) sur un faux WordPress et dans Chromium. Restent : bloc Gutenberg
+  (le code court suffit pour commencer), fond de carte Natural Earth (contours simplifiés de la maquette pour l'instant),
+  installation sur le site avec la clé dans `wp-config.php`.
 
 ## 13. Questions ouvertes
 
