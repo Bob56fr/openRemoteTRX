@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-15"
+version = "0.379.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Analyse du signal : une station voisine séparée par du bruit n'est plus comptée « hors gabarit » (marquée « voisin probable ») ; crête maintenue sur 10 s ; spectre fin pour le zoom ; lien vers la page d'analyse dans la rubrique Diffusion."
+en = "Signal analysis: a neighbouring station separated by noise no longer counts as \"outside the mask\" (marked \"probable neighbour\"); 10 s peak hold; fine spectrum for zooming; link to the analysis page in the Broadcast section."
+de = "Signalanalyse: Eine durch Rauschen getrennte Nachbarstation zählt nicht mehr als „außerhalb der Maske“ (als „wahrscheinlich Nachbarsignal“ markiert); Spitzenwerthaltung über 10 s; feines Spektrum für den Zoom; Link zur Analyseseite im Bereich Übertragung."
+es = "Análisis de la señal: una estación vecina separada por ruido ya no cuenta como «fuera de la máscara» (marcada «vecina probable»); pico mantenido 10 s; espectro fino para el zoom; enlace a la página de análisis en la sección Difusión."
+
+[[change]]
+date = "2026-12-15"
 version = "0.378.0"
 type = "nouveaute"
 postes = ["*"]

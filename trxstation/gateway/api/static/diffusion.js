@@ -110,8 +110,10 @@
     const st = ANALYSIS_STATES.includes(a.state) ? I18N.t("diffusion.analysis_state_" + a.state) : I18N.t("diffusion.analysis_state_wait");
     const v = a.verdicts && typeof a.verdicts === "object" ? a.verdicts : {};
     const out = Object.keys(v).filter((k) => v[k] === "hors").length;
+    const near = Object.keys(v).filter((k) => v[k] === "voisin").length;
     let txt = " " + I18N.t("diffusion.analysis_status", { state: st });
     if (out) txt += " " + I18N.t("diffusion.analysis_out", { n: out });
+    if (near) txt += " " + I18N.t("diffusion.analysis_neighbour", { n: near });
     if (a.refused) txt += " " + I18N.t("diffusion.analysis_refused");
     return txt;
   }

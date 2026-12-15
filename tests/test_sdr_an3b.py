@@ -254,6 +254,7 @@ async def _module(tmp_path) -> None:
         first = fake.analyses[0]["analyse"]
         assert first["mode"] == "B" and first["gabarits"] and first["r"][0]["state"] == "ok"
         assert svc.status()["analysis"]["state"] == "ok"
+        assert svc.status()["analysis"]["page"] == f"https://{svc.df.server}/analyse/{svc.df.station}"   # 0.379.0
         fake.refuse_analysis = 404
         for _ in range(4):
             svc.on_packet(au.pack_analysis(svc.token, json.dumps(result).encode()))

@@ -141,6 +141,14 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
   `f` (Hz écoutés), `m` (mode du SDR). Compactés : `spec` = {`f0_hz`, `f1_hz`, `avg`, `peak`, `hold`} (`hold`, crête
   maintenue, une fois par seconde), `env` = {`max`, `flat_top_pct`}, `audio` = {`spec`, `hum`, `masks`, `low_hz`,
   `high_hz`}, `wf` = lignes de waterfall en base64 (octet = (dBFS + 150) / 0,5, comme les trames du SDR).
+- Station 0.379.0+ (lot AN3d, champs AJOUTÉS, un lecteur plus ancien les ignore) : `zone_hz` = [bas, haut] de la zone
+  de l'émission (énergie continue autour du canal, arrêtée au premier creux de bruit de 300 Hz) ; `spec.fin` =
+  {`f0_hz`, `f1_hz`, `avg`, `peak`} : spectre fin, centre de l'émission ± 5 kHz, cases de 23,4 Hz ; `wf_fin` = {`f0_hz`,
+  `f1_hz`, `l`} : waterfall fin (cases de 46,9 Hz) ; `hold` = crête des 10 dernières secondes rapportée à la plus forte
+  PEP de ces 10 s (avant : depuis le début, rapportée à la PEP de la période). Verdict de gabarit RF `voisin` (en plus
+  de `dans`, `hors`, `non_mesurable`) : la limite n'est dépassée que par une énergie SÉPARÉE de l'émission qui ne suit
+  pas son niveau (corrélation sur 5 s) ; `voisin` = {`excess_db`, `at_hz`} dans le gabarit, et dans chaque palier
+  concerné {`max_dbc`, `at_hz`}. Une énergie séparée qui suit le niveau de l'émission (raie de l'émetteur) reste `hors`.
 - Spectres (`avg`, `peak`, `hold`, `max`, `audio.spec`) : octet = −dBc × 2 (0 = 0 dBc, pas de 0,5 dB), borné à 0..255,
   valeur absente = 255, puis base64 ; points également répartis de `f0_hz` à `f1_hz` (exemple `analyse_octets`).
 - `gabarits` : au premier envoi puis toutes les 10 s : {`id`, `type` (`rf`, `largeur`, `audio`), `source` (texte de

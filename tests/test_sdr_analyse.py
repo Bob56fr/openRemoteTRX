@@ -31,14 +31,15 @@ def run(x: np.ndarray, **kw) -> list[dict]:
     return a.poll()
 
 
-def two_tone(n: int, level_db: float = -30.0, imd_dbc: float | None = None, splatter: float | None = None) -> np.ndarray:
+def two_tone(n: int, level_db: float = -30.0, imd_dbc: float | None = None, splatter: float | None = None,
+             floor: bool = True) -> np.ndarray:
     a = 10 ** (level_db / 20) / 2
     x = tone(1100, a, n) + tone(1700, a, n)
     if imd_dbc is not None:
         x += tone(500, a * 10 ** (imd_dbc / 20), n) + tone(2300, a * 10 ** (imd_dbc / 20), n)
     if splatter is not None:                       # raie à 4 kHz du centre de l'émission (palier de 31 dB)
         x += tone(1500 + 6000, 2 * a * 10 ** (splatter / 20), n)
-    return x + noise(n, -110)
+    return x + noise(n, -110) if floor else x
 
 
 ALL = masks.load_all()
@@ -97,8 +98,19 @@ def test_clean_two_tone_inside_every_mask():
     assert len(r["spectrum"]["peak_dbc"]) == analyse.SPEC_POINTS and len(r["envelope"]["max_dbc"]) == analyse.ENV_POINTS
 
 
+def voice_levels(x: np.ndarray, seed: int = 3) -> np.ndarray:
+    """Niveau qui change toutes les 250 ms (de 0 à -12 dB), comme une voix : une raie produite par l'émetteur le suit."""
+    g = np.random.default_rng(seed)
+    per = analyse.FS // 4
+    steps = 10 ** (-g.uniform(0, 12, len(x) // per + 1) / 20)
+    return x * np.repeat(steps, per)[:len(x)]
+
+
 def test_splatter_detected_with_margin_and_event():
-    res = run(two_tone(FS, splatter=-25.0), mode="USB", freq_hz=7.1e6, masks=[ALL["uit_sm1541_amateur"]])
+    # raie parasite séparée du canal par du bruit : elle suit le niveau de l'émission, donc « hors » (pas un voisin)
+    n = 4 * FS
+    x = voice_levels(two_tone(n, splatter=-25.0, floor=False)) + noise(n, -110)
+    res = run(x, mode="USB", freq_hz=7.1e6, masks=[ALL["uit_sm1541_amateur"]])
     r = res[-1]
     sm = r["masks"][0]
     assert sm["verdict"] == "hors" and sm["margin_db"] == pytest.approx(-6, abs=1.0)

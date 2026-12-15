@@ -137,6 +137,8 @@ class DiffusionService:
                                    "verdicts": {m.get("id"): m.get("verdict") for m in last.get("masks") or []
                                                 if isinstance(m, dict)},
                                    "sent": s.get("analysis_sent", 0), "refused": s.get("analysis_refused", False)}
+                if self.df.server and self.df.station:
+                    out["analysis"]["page"] = p.analysis_page(self.df.server, self.df.station)
             out["silence"] = s.get("silence")                   # raison d'un silence voulu, dite aux auditeurs
             out["remaining_s"] = None if s["ends"] is None else max(0, int(s["ends"] - self.clock()))
             out["stream_url"] = p.stream_url(self.df.server, self.df.station, s["access"])
@@ -481,6 +483,7 @@ class DiffusionService:
                 log.debug("analyse : %s", exc)
                 last = dict(results[-1])
                 last.pop("wf", None)
+                last.pop("wf_fin", None)
                 try:
                     status = await meta.send_analysis(s["access"], s["analysis"]["mode"], [last], masks, audio_f)
                 except p.DiffusionRefused:

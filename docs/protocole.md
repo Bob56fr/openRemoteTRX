@@ -546,10 +546,12 @@ défaut). Cahier : [`docs/analyseur-signal-cahier-des-charges.md`](analyseur-sig
   jamais d'attente du module pour « T 1 » ni « T 0 ». Résultats envoyés au serveur de diffusion
   (`docs/protocole-diffusion.md` § 3.3) pour la page des auditeurs ; rien n'est envoyé aux clients.
 - `state.diffusion.analysis` (pendant une diffusion avec analyse) : `{mode, masks, snr_min_db, state, cause,
-  verdicts {id: dans | hors | non_mesurable}, sent, refused}` (`state` = dernier état du moteur, `null` avant la
-  première mesure ; `refused` = le serveur refuse les données, ORT-6111).
+  verdicts {id: dans | hors | voisin | non_mesurable}, sent, refused, page}` (`state` = dernier état du moteur, `null`
+  avant la première mesure ; `refused` = le serveur refuse les données, ORT-6111 ; `voisin` et `page`, adresse de la
+  page d'analyse du serveur, depuis 0.379.0).
 - Page (0.378.0) : case « Analyse du signal reçu (mode B) » sous la source SDR, état et gabarits dépassés dans la
-  ligne d'état de la rubrique. Application : à venir.
+  ligne d'état de la rubrique ; 0.379.0 : lien « Page de l'analyse du signal » pendant la diffusion, gabarits dépassés
+  par un voisin probable comptés à part. Application : à venir.
 
 ## 21. Allumage et extinction du poste (station 0.222.0+, fonction `power`)
 

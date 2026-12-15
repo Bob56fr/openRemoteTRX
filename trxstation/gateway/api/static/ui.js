@@ -4634,6 +4634,10 @@
       $("dif-stop").hidden = !d.active;
       $("dif-page").textContent = d.listen_page || "—";
       if (d.listen_page) $("dif-page").href = d.listen_page;
+      const apage = d.active && d.analysis && typeof d.analysis.page === "string" ? d.analysis.page : "";
+      $("dif-analysis-page-row").hidden = !apage;
+      $("dif-analysis-page").textContent = apage;
+      if (apage) $("dif-analysis-page").href = apage;
       if (d.listener_user) $("dif-user").textContent = d.listener_user;
     }
 

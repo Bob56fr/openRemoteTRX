@@ -15,6 +15,7 @@ Seuils marqués « station » : choix de la station, pas des textes de référen
 from __future__ import annotations
 
 import math
+from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -46,6 +47,17 @@ AUDIO_MAX_HZ = 5000.0
 HUM_HZ = (50.0, 100.0, 150.0)
 HUM_EMERGE_DB = 10.0           # ronflette : raie qui dépasse ses voisines de 10 dB…
 HUM_WITHIN_DB = 40.0           # … et à moins de 40 dB du maximum de la voix
+ZONE_ABOVE_DB = 6.0            # zone de l'émission : énergie moyenne (lissée) à plus de 6 dB au-dessus du bruit…
+ZONE_GAP_HZ = 300.0            # … jusqu'au premier creux de bruit de 300 Hz : au-delà, énergie séparée = voisin probable
+ZONE_SMOOTH_BINS = 9           # lissage en fréquence de la recherche de zone (~105 Hz)
+FOLLOW_PERIODS = 20            # énergie séparée : corrélée au niveau du canal sur 5 s (20 périodes)…
+FOLLOW_MIN = 8                 # … dès 8 périodes d'historique…
+FOLLOW_CORR = 0.8              # … corrélation des niveaux en dB d'au moins 0,8…
+FOLLOW_STD_DB = 2.0            # … et niveau du canal qui varie (écart type ≥ 2 dB) : raie de l'émetteur, pas un voisin
+HOLD_PERIODS = 40              # crête maintenue : 10 s glissantes (un craquement ne reste pas affiché pour toujours)
+FINE_HALF_HZ = 5000.0          # spectre fin : centre de l'émission ± 5 kHz (zoom de la page)
+FINE_POOL = 2                  # … par cases de 2 (23,4 Hz)
+FINE_WF_POOL = 4               # waterfall fin : cases de 4 (46,9 Hz)
 
 STATES = ("ok", "pas_de_signal", "non_significatif", "interrompu")
 
@@ -126,8 +138,7 @@ class LiveAnalyser:
         self.n_done = 0                            # échantillons traités (horloge de l'analyse)
         self.avg: np.ndarray | None = None
         self.audio_avg: np.ndarray | None = None
-        self.peak_hold: np.ndarray | None = None
-        self.pep_max = 0.0
+        self.holds: deque[tuple[np.ndarray, float]] = deque(maxlen=HOLD_PERIODS)   # (crête par case, PEP) par période
         self.overload = False
         self.overload_since: float | None = None
         self.gap_count = 0
@@ -138,6 +149,10 @@ class LiveAnalyser:
         self.mask_state: dict[str, str] = {}
         self.carrier0: float | None = None
         self.out: list[dict] = []
+        self.hist: deque[tuple[float, np.ndarray]] = deque(maxlen=FOLLOW_PERIODS)   # (canal en dB, spectre)
+        self.fine_idx: np.ndarray | None = None
+        self.above = np.zeros(NFFT, dtype=bool)          # cases au-dessus du bruit (dernière recherche de zone)
+        self.fine_fc: float | None = None
 
     # ------------------------------------------------------------ entrées
     def feed_iq(self, data) -> None:
@@ -166,7 +181,7 @@ class LiveAnalyser:
             self.gap_count = gaps
 
     def reset_peak(self) -> None:
-        self.peak_hold, self.pep_max = None, 0.0
+        self.holds.clear()
 
     def poll(self) -> list[dict]:
         out, self.out = self.out, []
@@ -231,7 +246,7 @@ class LiveAnalyser:
         res = {"t": _r(t, 0.001), "mode": mode, "marks": marks, "events": events,
                "chan_dbfs": _r(float(db(chan_p))), "floor_dbfs_hz": _r(float(db(floor_bin * NFFT / FS / ENBW))),
                "snr_db": _r(snr), "pep_dbfs": _r(float(db(pep))), "mean_dbfs": _r(float(db(mean))),
-               "wf": self._wf_lines(rows)}
+               "wf": self._wf_lines(rows), "wf_fine": self._wf_fine(rows, fc)}
         if snr < SIGNAL_MIN_DB or (self.state == "pas_de_signal" and snr < SIGNAL_MIN_DB + HYST_DB):
             self._set_state("pas_de_signal", None, t, events)
             res["state"] = self.state
@@ -239,16 +254,20 @@ class LiveAnalyser:
         low = snr < self.s.snr_min_db or (self.state != "ok" and snr < self.s.snr_min_db + HYST_DB)
         self._set_state("non_significatif" if low else "ok", None, t, events)
         res["state"] = self.state
-        self.peak_hold = p_peak if self.peak_hold is None else np.maximum(self.peak_hold, p_peak)
-        self.pep_max = max(self.pep_max, pep)
+        self.hist.append((float(db(chan_p)), p_avg))
+        self.holds.append((p_peak, pep))
         ref = db(pep)
         res["spectrum"] = self._spectrum(p_avg, p_peak, ref)
+        res["spectrum"]["fine"] = self._fine(p_avg, p_peak, ref, fc)
+        z_lo, z_hi = self._zone(self.avg, floor_bin, lo, hi)
+        res["zone_hz"] = [_r(z_lo, 1), _r(z_hi, 1)]
         res["envelope"] = self._envelope(env2, pep)
         res["ind"] = self._indicators(x, xf, env2, p_avg, pep, mean)
-        res["occupied_hz"] = self._occupied(p_avg, floor_bin, fc, max(masksmod.necessary_bw(mode), 4000.0))
+        res["occupied_hz"] = self._occupied(p_avg, floor_bin, fc, max(masksmod.necessary_bw(mode), 4000.0),
+                                            (z_lo, z_hi))
         res["acpr"] = self._acpr(p_avg, lo, hi, chan_p)
         if self.state == "ok":
-            res["masks"] = [self._mask(m, p_peak, pep, mean, floor_bin, res["occupied_hz"], t, events)
+            res["masks"] = [self._mask(m, p_peak, pep, mean, floor_bin, res["occupied_hz"], t, events, (z_lo, z_hi))
                             for m in self.s.masks if m.type in ("rf", "largeur")]
         else:
             res["masks"] = [{"id": m.id, "verdict": "non_mesurable", "why": "snr"} for m in self.s.masks
@@ -280,11 +299,85 @@ class LiveAnalyser:
     def _spectrum(self, p_avg: np.ndarray, p_peak: np.ndarray, ref: float) -> dict:
         f = self.freqs[self.used_idx]
 
+        def pool(p: np.ndarray, r: float) -> list[float]:
+            return _rl(db(np.maximum.reduceat(p[self.used_idx], self.spec_edges)) - r, 0.5)
+
+        hold = None
+        if self.holds:                            # crête des 10 dernières s, rapportée à la PEP la plus forte de ces 10 s
+            hold = pool(np.max(np.array([h for h, _ in self.holds]), axis=0), db(max(e for _, e in self.holds)))
+        return {"f0_hz": _r(float(f[0]), 0.1), "f1_hz": _r(float(f[-1]), 0.1), "avg_dbc": pool(p_avg, ref),
+                "peak_dbc": pool(p_peak, ref), "hold_dbc": hold}
+
+    def _fine_bins(self, fc: float) -> np.ndarray:
+        """Cases du spectre fin (centre de l'émission ± 5 kHz, dans la bande exploitée), en multiple de FINE_WF_POOL."""
+        if self.fine_idx is None or self.fine_fc != fc:
+            idx = np.where(self.used & (np.abs(self.freqs - fc) <= FINE_HALF_HZ))[0]
+            self.fine_idx = idx[:len(idx) - len(idx) % FINE_WF_POOL]
+            self.fine_fc = fc
+        return self.fine_idx
+
+    def _fine(self, p_avg: np.ndarray, p_peak: np.ndarray, ref: float, fc: float) -> dict:
+        """Spectre fin pour le zoom de la page : cases de 23,4 Hz (maximum de FINE_POOL cases) autour du canal."""
+        idx = self._fine_bins(fc)
+        f = self.freqs[idx].reshape(-1, FINE_POOL).mean(axis=1)
+
         def pool(p: np.ndarray) -> list[float]:
-            return _rl(db(np.maximum.reduceat(p[self.used_idx], self.spec_edges)) - ref, 0.5)
+            return _rl(db(p[idx].reshape(-1, FINE_POOL).max(axis=1)) - ref, 0.5)
 
         return {"f0_hz": _r(float(f[0]), 0.1), "f1_hz": _r(float(f[-1]), 0.1), "avg_dbc": pool(p_avg),
-                "peak_dbc": pool(p_peak), "hold_dbc": pool(self.peak_hold) if self.peak_hold is not None else None}
+                "peak_dbc": pool(p_peak)}
+
+    def _wf_fine(self, rows: np.ndarray, fc: float) -> dict:
+        """Waterfall fin (centre ± 5 kHz, cases de 46,9 Hz), deux lignes par période comme `wf`."""
+        idx = self._fine_bins(fc)
+        f = self.freqs[idx].reshape(-1, FINE_WF_POOL).mean(axis=1)
+        lines = []
+        for half in np.array_split(rows, 2):
+            if not len(half):
+                continue
+            v = db(half.mean(axis=0)[idx].reshape(-1, FINE_WF_POOL).max(axis=1))
+            lines.append(np.clip(np.round((v + 150.0) / 0.5), 0, 255).astype(int).tolist())
+        return {"f0_hz": _r(float(f[0]), 0.1), "f1_hz": _r(float(f[-1]), 0.1), "lines": lines}
+
+    def _zone(self, p: np.ndarray, floor_bin: float, lo: float, hi: float) -> tuple[float, float]:
+        """Zone de l'émission : bande d'énergie continue autour du canal (moyenne lissée à plus de ZONE_ABOVE_DB
+        au-dessus du bruit), arrêtée de chaque côté au premier creux de bruit d'au moins ZONE_GAP_HZ. Une énergie
+        séparée du canal par un tel creux (station voisine, en général) n'entre ni dans la largeur occupée ni dans le
+        verdict « hors » des gabarits : elle est signalée à part (« voisin »). Le canal lui-même est toujours dedans."""
+        k = ZONE_SMOOTH_BINS
+        ps = np.convolve(p, np.ones(k) / k, mode="same")
+        above = (ps > floor_bin * 10 ** (ZONE_ABOVE_DB / 10)) & self.used
+        self.above = above
+        gap = max(1, int(round(ZONE_GAP_HZ / (FS / NFFT))))
+        i_lo = int(np.searchsorted(self.freqs, lo))
+        i_hi = int(np.searchsorted(self.freqs, hi, side="right")) - 1
+        edges = []
+        for start, step in ((i_lo, -1), (i_hi, 1)):
+            last, run, j = start, 0, start
+            while 0 <= j + step < NFFT and self.used[j + step]:
+                j += step
+                if above[j]:
+                    last, run = j, 0
+                else:
+                    run += 1
+                    if run >= gap:
+                        break
+            edges.append(last)
+        return float(self.freqs[edges[0]]), float(self.freqs[edges[1]])
+
+    def _follows(self, j: int, half: int) -> bool:
+        """Vrai si la puissance autour de la case j suit le niveau du canal sur l'historique (raie produite par
+        l'émetteur lui-même : produits d'intermodulation, parasites) ; une station voisine ne le suit pas."""
+        if len(self.hist) < FOLLOW_MIN:
+            return False
+        chan = np.array([c for c, _ in self.hist])
+        if float(np.std(chan)) < FOLLOW_STD_DB:
+            return False
+        a, b = max(0, j - half), min(NFFT, j + half + 1)
+        other = np.array([float(db(float(np.sum(p[a:b])) + 1e-30)) for _, p in self.hist])
+        if float(np.std(other)) < 1e-6:
+            return False
+        return float(np.corrcoef(chan, other)[0, 1]) >= FOLLOW_CORR
 
     def _envelope(self, env2: np.ndarray, pep: float) -> dict:
         n = len(env2) // ENV_POINTS
@@ -327,10 +420,12 @@ class LiveAnalyser:
             ind["drift_hz"] = _r(ind["carrier_hz"] - self.carrier0, 0.1)
         return ind
 
-    def _occupied(self, p_avg: np.ndarray, floor_bin: float, fc: float, b: float) -> float | None:
-        """Largeur occupée à 99 % (0,5 % de la puissance de chaque côté), bruit retiré, cherchée dans ±250 % de B
-        autour du centre de l'émission (une station voisine plus loin n'y entre pas)."""
-        near = self.used & (np.abs(self.freqs - fc) <= OCCUPIED_PCT / 100.0 * b)
+    def _occupied(self, p_avg: np.ndarray, floor_bin: float, fc: float, b: float,
+                  zone: tuple[float, float]) -> float | None:
+        """Largeur occupée à 99 % (0,5 % de la puissance de chaque côté), bruit retiré, cherchée dans la zone de
+        l'émission (`_zone`) et dans ±250 % de B autour de son centre : une station voisine n'y entre pas."""
+        near = (self.used & (np.abs(self.freqs - fc) <= OCCUPIED_PCT / 100.0 * b)
+                & (self.freqs >= zone[0]) & (self.freqs <= zone[1]))
         p = np.where(near, np.maximum(p_avg - floor_bin, 0.0), 0.0)
         tot = float(p.sum())
         if tot <= 0:
@@ -351,7 +446,7 @@ class LiveAnalyser:
             out[name] = _r(float(db(self._bandpower(p_avg, a, b)) - db(chan_p)))
         return out
 
-    def _mask(self, m, p_peak, pep, mean, floor_bin, occupied, t, events) -> dict:
+    def _mask(self, m, p_peak, pep, mean, floor_bin, occupied, t, events, zone) -> dict:
         if m.type == "largeur":
             limit = m.widths.get(self.s.mode)
             if limit is None or occupied is None:
@@ -369,7 +464,8 @@ class LiveAnalyser:
         dist = np.abs(self.freqs - fc) / b * 100.0
         cum = np.concatenate(([0.0], np.cumsum(p_peak)))
         df = FS / NFFT
-        segs, worst, verdict, worst_f = [], None, "dans", None
+        segs, worst, verdict, worst_f, neighbour = [], None, "dans", None, None
+        inside = (self.freqs >= zone[0]) & (self.freqs <= zone[1])
         for st in band.steps:
             sel = np.where((dist >= st.start_pct) & (dist < st.end_pct))[0]
             if not len(sel):
@@ -389,20 +485,44 @@ class LiveAnalyser:
                 segs.append({"pct": [st.start_pct, st.end_pct], "limit_dbc": _r(limit), "verdict": "non_mesurable",
                              "why": "plancher", "floor_dbc": _r(floor_rel)})
                 continue
-            k = int(np.argmax(meas))
-            margin = float(limit - meas[k])
-            sv = "dans" if margin >= 0 else "hors"
-            segs.append({"pct": [st.start_pct, st.end_pct], "limit_dbc": _r(limit), "max_dbc": _r(float(meas[k])),
-                         "margin_db": _r(margin), "at_hz": _r(float(self.freqs[sel[k]]), 1), "verdict": sv})
-            if worst is None or margin < worst:
-                worst, worst_f = margin, float(self.freqs[sel[k]])
-            if sv == "hors":
-                verdict = "hors"
-        if worst is None:
+            # écartées : seulement les cases hors zone dont la largeur de résolution touche une énergie séparée ;
+            # le bruit hors zone reste mesuré comme l'émission (marge calculée)
+            near_sep = np.convolve((self.above & ~inside).astype(float), np.ones(2 * half + 1), mode="same") > 0
+            own = ~(near_sep[sel] & ~inside[sel])
+            seg = {"pct": [st.start_pct, st.end_pct], "limit_dbc": _r(limit)}
+            if np.any(~own):                         # énergie séparée du canal : raie de l'émetteur ou voisin ?
+                kn = int(np.argmax(np.where(own, -np.inf, meas)))
+                if meas[kn] > limit and self._follows(int(sel[kn]), half):
+                    own = np.ones_like(own)            # suit le niveau de l'émission : comptée comme elle
+                elif meas[kn] > limit:
+                    seg["voisin"] = {"max_dbc": _r(float(meas[kn])), "at_hz": _r(float(self.freqs[sel[kn]]), 1)}
+                    if neighbour is None or meas[kn] - limit > neighbour[0]:
+                        neighbour = (float(meas[kn] - limit), float(self.freqs[sel[kn]]))
+            if np.any(own):
+                k = int(np.argmax(np.where(own, meas, -np.inf)))
+                margin = float(limit - meas[k])
+                sv = "dans" if margin >= 0 else "hors"
+                seg.update({"max_dbc": _r(float(meas[k])), "margin_db": _r(margin),
+                            "at_hz": _r(float(self.freqs[sel[k]]), 1), "verdict": sv})
+                if worst is None or margin < worst:
+                    worst, worst_f = margin, float(self.freqs[sel[k]])
+                if sv == "hors":
+                    verdict = "hors"
+            else:                                    # palier tout entier hors de la zone de l'émission
+                seg["verdict"] = "voisin" if "voisin" in seg else "dans"
+                seg["why"] = "hors_zone"
+            segs.append(seg)
+        measured = any(sg.get("verdict") in ("dans", "hors", "voisin") for sg in segs)
+        if not measured:
             verdict = "non_mesurable"
+        elif verdict != "hors" and neighbour is not None:
+            verdict = "voisin"
         self._mask_event(m.id, verdict, t, events, {"margin_db": _r(worst), "at_hz": _r(worst_f, 1)})
-        return {"id": m.id, "verdict": verdict, "margin_db": _r(worst), "at_hz": _r(worst_f, 1),
-                "reference": band.reference, "b_hz": b, "segments": segs}
+        out = {"id": m.id, "verdict": verdict, "margin_db": _r(worst), "at_hz": _r(worst_f, 1),
+               "reference": band.reference, "b_hz": b, "segments": segs}
+        if neighbour is not None:
+            out["voisin"] = {"excess_db": _r(neighbour[0]), "at_hz": _r(neighbour[1], 1)}
+        return out
 
     def _mask_event(self, mid: str, verdict: str, t: float, events: list[dict], detail: dict) -> None:
         if verdict == "hors" and self.mask_state.get(mid) != "hors":

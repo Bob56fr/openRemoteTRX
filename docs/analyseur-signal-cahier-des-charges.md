@@ -589,3 +589,29 @@ Conséquences :
 - Reste : lien vers la page depuis la page de la station (opérateurs seulement, § 14) et l'application ; essai de
   bout en bout sur minix-bzh.
 
+## 25. Lot AN3d (étape 516, station 0.379.0, page du VPS)
+
+Retours de l'utilisateur sur l'essai réel du 2026-12-15 (7 095 kHz LSB, 40 m) : gabarit UIT « hors » et largeur
+occupée de 12 à 19 kHz à cause des STATIONS VOISINES (+7,5, +12,9, −11,5, −20 kHz) ; crête maintenue collée en haut du
+spectre ; zoom demandé (« ±20 kHz est intéressant pour de gros splatters, trop large pour l'étude fine d'un signal BLU
+de 5 à 10 kHz »). Décision de l'utilisateur : corrections jointes à ce lot.
+
+- Zone de l'émission (`analyse._zone`) : moyenne lissée (~105 Hz) à plus de 6 dB au-dessus du bruit, de part et
+  d'autre du canal, jusqu'au premier creux de bruit de 300 Hz. La largeur occupée ne compte que cette zone.
+- Gabarits RF : une case hors zone dont la largeur de résolution touche une énergie séparée n'entre plus dans le
+  verdict « hors » ; si elle dépasse la limite, verdict `voisin` (« voisin probable », orange). Le bruit hors zone reste
+  mesuré (marge calculée). Exception : une énergie séparée dont la puissance SUIT le niveau du canal (corrélation ≥ 0,8
+  sur 20 périodes, canal variant d'au moins 2 dB) est une raie de l'émetteur : comptée comme l'émission, donc « hors ».
+  Limite connue : un voisin collé au signal (sans creux de bruit) reste compté comme un débordement ; un signal
+  constant (porteuse, essai deux tons) ne permet pas la corrélation : une raie séparée y est dite `voisin`.
+- Crête maintenue : 10 s glissantes, rapportée à la plus forte PEP de ces 10 s (défaut corrigé : rapportée à la PEP de
+  la période, elle montait vers 0 dBc à chaque baisse de la voix ; jamais oubliée, un craquement restait affiché).
+- Spectre fin (centre ± 5 kHz, 23,4 Hz) et waterfall fin (46,9 Hz) envoyés en plus (environ 1,7 Ko par résultat) ;
+  la page s'en sert pour un zoom de ±5 kHz ou moins (choix ±20 / ±10 / ±5 / ±3 kHz centré sur le canal, gardé dans
+  le navigateur ; à ±10 kHz, spectre de 84 Hz agrandi).
+- Page de la station : lien « Page de l'analyse du signal » (`state.diffusion.analysis.page`) pendant la diffusion ;
+  gabarits « voisin » comptés à part dans la ligne d'état. Application : à venir.
+- Page du VPS : zone de l'émission grisée, verdict et cercle orange du voisin (du seul côté où il est), bandeau des
+  limites corrigé (4 langues).
+- Essais : `tests/test_sdr_an3d.py` (voisin fixe, voisin avec son propre fading, raie qui suit la voix, débordement
+  continu, spectre fin, taille du corps avec 4 résultats, crête maintenue) ; page dans Chromium (4 langues, zoom).

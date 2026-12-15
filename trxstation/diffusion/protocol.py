@@ -93,6 +93,11 @@ def listen_page(server: str, station: str) -> str:
     return f"https://{server}/ecoute/{check_station(station)}"
 
 
+def analysis_page(server: str, station: str) -> str:
+    """Page de l'analyse du signal sur le serveur (même accès que la page d'écoute ; lot AN3c)."""
+    return f"https://{server}/analyse/{check_station(station)}"
+
+
 def stream_url(server: str, station: str, access: str) -> str:
     """Adresse directe du flux (VLC, applications de radio)."""
     return f"https://{server}{mount(station, access)}"
@@ -284,7 +289,7 @@ MAX_ANALYSIS_BODY = 32768                # corps d'un envoi d'analyse (deux rés
 ANALYSIS_SEND_S = 0.5                    # un envoi toutes les 0,5 s (deux résultats de 250 ms)
 ANALYSIS_MASKS_EVERY_S = 10.0            # description des gabarits : au premier envoi puis toutes les 10 s
 ANALYSIS_RESULT_KEYS = ("t", "mode", "state", "cause", "marks", "events", "chan_dbfs", "floor_dbfs_hz", "snr_db", "pep_dbfs",
-                        "mean_dbfs", "ind", "occupied_hz", "acpr", "masks", "f", "m")
+                        "mean_dbfs", "ind", "occupied_hz", "zone_hz", "acpr", "masks", "f", "m")
 
 
 def dbc_bytes(values: list | None) -> str | None:
@@ -309,10 +314,19 @@ def compact_result(r: dict[str, Any], with_hold: bool) -> dict[str, Any]:
                        "peak": dbc_bytes(spec.get("peak_dbc"))}
         if with_hold and spec.get("hold_dbc") is not None:
             out["spec"]["hold"] = dbc_bytes(spec.get("hold_dbc"))
+        fine = spec.get("fine")
+        if isinstance(fine, dict):                 # spectre fin, centre ± 5 kHz (zoom de la page, station 0.379.0)
+            out["spec"]["fin"] = {"f0_hz": fine.get("f0_hz"), "f1_hz": fine.get("f1_hz"),
+                                  "avg": dbc_bytes(fine.get("avg_dbc")), "peak": dbc_bytes(fine.get("peak_dbc"))}
     wf = r.get("wf")
     if isinstance(wf, list):
         out["wf"] = [base64.b64encode(bytes(max(0, min(255, int(v))) for v in line)).decode("ascii")
                      for line in wf if isinstance(line, list)]
+    wff = r.get("wf_fine")
+    if isinstance(wff, dict) and isinstance(wff.get("lines"), list):
+        out["wf_fin"] = {"f0_hz": wff.get("f0_hz"), "f1_hz": wff.get("f1_hz"),
+                         "l": [base64.b64encode(bytes(max(0, min(255, int(v))) for v in line)).decode("ascii")
+                               for line in wff["lines"] if isinstance(line, list)]}
     env = r.get("envelope")
     if isinstance(env, dict):
         out["env"] = {"max": dbc_bytes(env.get("max_dbc")), "flat_top_pct": env.get("flat_top_pct")}
