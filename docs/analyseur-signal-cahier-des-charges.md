@@ -573,3 +573,19 @@ Conséquences :
   fois par diffusion (ORT-6111) et le son des auditeurs continue.
 - Reste : AN3c (route et page `/analyse/<station>` du VPS, dépôt privé), essai réel de bout en bout, application.
 
+## 24. Lot AN3c (étape 515, VPS)
+
+- Serveur (dépôt privé du VPS) : `POST /api/v1/<station>/analyse` signé (§ 3.3 du protocole), `GET …/analyse?depuis=N`
+  pour la page (même accès que l'écoute), résultats en mémoire seulement (40, soit 10 s) ; aucune sauvegarde (le
+  sous-mode Y et l'export `.orxa` viendront avec AN4).
+- Page `/analyse/<station>` : en-tête (EN DIRECT, station, fréquence et mode, état de l'analyse, lien « Écouter le
+  son » vers `/ecoute/<station>` : le lecteur à faible latence n'est pas recopié), limites du mode B (§ 9) toujours
+  affichées, panneaux repliables : spectre RF (moyenne, crête de la période, crête maintenue, paliers des gabarits RF
+  de part et d'autre du centre de l'émission, pire mesure de chaque palier), waterfall, gabarits (verdict, marge ou
+  largeur, source citée), indicateurs, spectre audio (bande du gabarit audio), enveloppe, événements. 4 langues, clair
+  et sombre, téléphone. Lecture seule, aucune bibliothèque extérieure, CSP stricte.
+- Essai local dans Chromium avec des résultats réels du moteur (deux tons BLU du faux sdr-core) : 4 langues sans
+  erreur JavaScript.
+- Reste : lien vers la page depuis la page de la station (opérateurs seulement, § 14) et l'application ; essai de
+  bout en bout sur minix-bzh.
+

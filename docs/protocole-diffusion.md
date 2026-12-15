@@ -160,3 +160,8 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
   401 `{"en_direct":true,"acces":"prive","connexion":true}`. `POST /api/v1/<station>/connexion`
   `{"user","password"}` : cookie de 12 h (HttpOnly, Secure, SameSite=Strict) ; 5 échecs d'une même adresse en 10 min
   = 429.
+- Page d'analyse du signal (serveur de référence, 2026-12-15) : `https://<serveur>/analyse/<station>`, même accès que
+  l'écoute. `GET /api/v1/<station>/analyse?depuis=N` → comme `etat`, plus `analyse` (true si un envoi § 3.3 du même
+  accès date de moins de 5 s), `mode`, `seq` (numéro du dernier résultat), `r` (résultats de numéro > N, 12 au plus,
+  chacun avec son `seq`), `gabarits`, `audio_f_hz`, `age_ms`. Le serveur garde les 40 derniers résultats en mémoire
+  seulement ; il refuse (400) un envoi trop imbriqué, trop grand, ou avec une clé qui n'est pas `[a-z][a-z0-9_]*`.
