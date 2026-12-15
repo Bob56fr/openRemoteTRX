@@ -190,6 +190,7 @@
     const wfHome = $("waterfall").parentNode || null, wfNext = $("waterfall").nextSibling || null;
     let tuneDocked = false;                                                            // bandes et modes dans la colonne de gauche
     const tuneHome = $("blk-steps").parentNode || null;
+    const stepLabelHome = $("step-select").parentNode || null;                         // <label> « Pas » de la rubrique Accord
     let hfSettings = hfx ? hfx.normalizeSettings(safeJson(store.get("trx.hf", "null"))) : { gain: 0, range: 40 };
     const hfSpec = $("hf-spec"), hfFall = $("hf-fall"), hfGrid = $("hf-grid");
     const spotBook = sp ? new sp.SpotBook() : null;
@@ -865,9 +866,25 @@
       if (on === tuneDocked) return;
       tuneDocked = on;
       const dock = $("tune-dock");
-      if (on) { dock.appendChild($("bands")); dock.appendChild($("blk-modeset")); }
-      else if (tuneHome) { tuneHome.insertBefore($("bands"), $("blk-steps")); tuneHome.appendChild($("blk-modeset")); }
+      if (on) {
+        dock.appendChild($("bands")); dock.appendChild($("blk-modeset"));
+        // accord fin (− + et pas) à droite de la fréquence, filet fin (étape 518)
+        $("fs-row").appendChild($("step-down")); $("fs-row").appendChild($("step-up"));
+        $("freq-steps").appendChild($("step-select"));
+      } else {
+        if (tuneHome) { tuneHome.insertBefore($("bands"), $("blk-steps")); tuneHome.appendChild($("blk-modeset")); }
+        if (stepLabelHome) {
+          const blk = $("blk-steps");
+          stepLabelHome.appendChild($("step-select"));
+          blk.insertBefore($("step-down"), stepLabelHome);
+          blk.appendChild($("step-up"));
+        }
+      }
+      $("step-down").textContent = on ? "−" : "◀";                                     // i18n-ok (symboles)
+      $("step-up").textContent = on ? "+" : "▶";                                       // i18n-ok (symboles)
       dock.hidden = !on;
+      $("freq-steps").hidden = !on;
+      $("blk-steps").hidden = on;
       rcRender();
     }
     function syncDock() {

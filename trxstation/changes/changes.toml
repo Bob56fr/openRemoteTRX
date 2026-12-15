@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-15"
+version = "0.381.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page, grand écran en paysage : boutons −, + et pas d'accord à droite de la fréquence. Formulaire « Diffusion en direct » remis en lignes lisibles (accès, source, réglage du SDR)."
+en = "Page, large landscape screen: −, + and tuning step buttons to the right of the frequency. \"Live broadcast\" form laid out in readable rows (access, source, SDR setting)."
+de = "Seite, großer Bildschirm im Querformat: Schaltflächen −, + und Abstimmschritt rechts neben der Frequenz. Formular „Live-Übertragung“ in gut lesbaren Zeilen (Zugang, Quelle, SDR-Einstellung)."
+es = "Página, pantalla grande en horizontal: botones −, + y paso de sintonía a la derecha de la frecuencia. Formulario «Difusión en directo» en filas legibles (acceso, fuente, ajuste del SDR)."
+
+[[change]]
+date = "2026-12-15"
 version = "0.380.0"
 type = "nouveaute"
 postes = ["*"]

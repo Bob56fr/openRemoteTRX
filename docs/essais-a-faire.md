@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 518 (station 0.381.0, page) : PC en paysage large : −, + et pas à droite de la fréquence (maintien = répétition, pas mémorisé), plus de ligne « Pas » dans « Accord » ; fenêtre rétrécie : tout revient dans « Accord » avec ◀ ▶ ; rubrique « Diffusion en direct » : lignes Accès / Source / SDR lisibles, radios à leur taille, sur PC et sur téléphone.
+
 Étape 517 (station 0.380.0, page) : PC en paysage large, connecté : bandes et modes sous « Waterfall HF permanent » / « Spectre audio permanent » dans la colonne de gauche, bouton « Ouvrir la console » (compte administrateur) qui ouvre la console ; rubrique « Accord » à droite avec le pas et la saisie de fréquence seulement ; fenêtre rétrécie (ou téléphone en portrait) : tout revient dans « Accord » et la rubrique de la console réapparaît ; en visiteur : bandes et modes grisés, pas de bouton de console.
 
 Étape 516 (station 0.379.0 et page du VPS) : installer la 0.379.0 ; relancer une diffusion avec analyse sur 40 m le soir (stations voisines) : gabarit UIT « voisin probable » (orange) au lieu de « HORS » quand seul un voisin dépasse, largeur occupée proche de celle du signal (2 à 3 kHz en BLU), zone grisée autour du signal ; crête maintenue (pointillé) qui ne se colle plus en haut et redescend 10 s après un craquement ; zoom ±5 et ±3 kHz : spectre et waterfall fins ; lien « Page de l'analyse du signal » dans la rubrique « Diffusion en direct » de la page de la station.

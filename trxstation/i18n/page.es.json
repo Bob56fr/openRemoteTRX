@@ -135,6 +135,7 @@
   "index.console_intro": "Ajustar y diagnosticar la estación desde este navegador: los mismos menús que openRemoteTRX Console. Conexión con tu usuario y tu contraseña; la contraseña sudo de la estación se pide una vez, en el primer menú de administración.",
   "index.rc_open": "Abrir openRemoteTRX Console",
   "index.rc_open_short": "Abrir la consola",
+  "index.dif_access": "Acceso",
   "index.tune_section": "Sintonía",
   "index.blk_miniwf_title": "Pequeña cascada HF del equipo: toca para ver sus ajustes",
   "index.step_down_title": "Un paso más abajo (mantener para repetir)",

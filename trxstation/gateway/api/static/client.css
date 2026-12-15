@@ -129,8 +129,9 @@ summary::-webkit-details-marker { display: none; } summary::after { content: "�
 .body { padding: 0 .8rem .8rem; display: grid; gap: .5rem; grid-template-columns: minmax(0, 1fr); }   /* jamais plus large que l'écran */
 label { display: grid; gap: .2rem; color: var(--texte-secondaire); font-size: .85rem; }
 label.check { display: flex; gap: .5rem; align-items: center; color: var(--texte); }
-input:not([type=checkbox]):not([type=range]), select, textarea { width: 100%; padding: .5rem .6rem; border-radius: .4rem; border: 1px solid var(--champ-bord); background: var(--fond-champ); color: var(--texte); }
+input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { width: 100%; padding: .5rem .6rem; border-radius: .4rem; border: 1px solid var(--champ-bord); background: var(--fond-champ); color: var(--texte); }
 input[type=checkbox] { width: 1.2rem; height: 1.2rem; }
+input[type=radio] { width: 1.1rem; height: 1.1rem; margin: 0; flex: 0 0 auto; }   /* jamais la largeur d'un champ */
 button { padding: .55rem .9rem; border-radius: .5rem; border: 0; background: var(--commande-fond); color: var(--texte); }
 button.primary { background: var(--accent); color: var(--texte-sur-primaire); } button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); }
 .row { display: flex; gap: .5rem; align-items: end; } .row.between { justify-content: space-between; align-items: center; } .small { font-size: .8rem; color: var(--texte-secondaire); }
@@ -192,6 +193,21 @@ code { background: var(--fond-champ); padding: .05rem .3rem; border-radius: .25r
 .tune-dock { margin-top: .45rem; padding-top: .45rem; border-top: 1px solid var(--ligne); }   /* bandes et modes (paysage large) */
 .tune-dock #blk-modeset { margin-top: .35rem; }
 .rc-dock { margin-top: .45rem; }
+/* accord fin à droite de la fréquence (paysage large, étape 518) : − + sur une ligne, le pas dessous ; filet fin */
+.freq-steps { margin-left: auto; display: grid; gap: .35rem; flex: 0 0 auto; }
+.freq-steps .fs-row { display: flex; gap: .35rem; }
+.freq-steps button, .freq-steps select { background: transparent; border: 1px solid var(--texte-secondaire); border-radius: .2rem; color: var(--texte); }
+.freq-steps button { flex: 1; min-width: 2.8rem; min-height: 2.6rem; padding: .2rem .6rem; font-size: 1.2rem; }
+.freq-steps select { width: 100%; padding: .4rem .5rem; text-align: center; font-size: 1.05rem; }
+/* formulaire de la diffusion : lignes lisibles, champs à leur taille (étape 518) */
+#dif-form { display: grid; gap: .6rem; }
+#dif-form .row { flex-wrap: wrap; align-items: center; column-gap: 1.2rem; row-gap: .4rem; }
+#dif-form .row > .note:first-child { min-width: 4.5rem; font-size: .85rem; }
+#dif-form #dif-sdr-row { padding-left: 5.7rem; }
+#dif-form #dif-sdr-row label:not(.check), #dif-form .dif-inline { grid-auto-flow: column; align-items: center; gap: .4rem; }
+#dif-form #dif-sdr-khz { width: 8rem; } #dif-form #dif-sdr-mode, #dif-form #dif-hours { width: auto; min-width: 6rem; }
+#dif-form .dif-pseudo { flex: 0 1 22rem; } #dif-form .dif-call { flex: 0 1 10rem; } #dif-form .dif-message { flex: 0 1 46rem; }
+@media (max-width: 600px) { #dif-form #dif-sdr-row { padding-left: 1rem; } }
 .hf-dock { position: sticky; top: -.5rem; z-index: 5; margin: -.5rem -.6rem .5rem; padding: .5rem .6rem .3rem; background: var(--fond); border-bottom: 2px solid var(--ligne); }
 .hf.docked { position: relative; inset: auto; z-index: auto; height: min(26rem, 55vh); padding: 0 1.3rem; }   /* marge : graduations des bords lisibles */
 .hf-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
