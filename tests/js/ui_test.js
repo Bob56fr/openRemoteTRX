@@ -343,7 +343,10 @@ step("boutons de commande : un appui envoie la bonne commande, les cycles suiven
   pending = $("ctl-pwr").click(); await wait();                                                                 // 50 % -> 80 %
   assert.deepEqual([sent("set_level").at(-1).name, sent("set_level").at(-1).value], ["RFPOWER", 0.8]); answer(true); await pending;
   pending = $("ctl-nr").click(); await wait(320); answer(false, { reason: "tx_active" }); await pending; await wait();   // refus affiché en français
-  assert.match($("log").children[0].textContent, /pendant l'émission/);
+  // le refus est dans les dernières lignes : un « Retour en réception. » de l'émission de l'étape précédente (get_state
+  // de client.js, environ 1 s après) peut s'écrire juste après lui selon la charge de la machine
+  assert.ok($("log").children.slice(0, 3).some((li) => /pendant l'émission/.test(li.textContent)),
+            $("log").children.slice(0, 3).map((li) => li.textContent).join(" | "));
 });
 
 step("ATT, NOTCH et fenêtre de réglage (double clic ou appui long) de NR, NB et Notch", async () => {
@@ -1752,6 +1755,7 @@ step("Journal de trafic : rubrique, brouillon ouvert, historique, annuaire, repo
 
 step("modèle B (lot F2) : choix mémorisé, grand écran d'ordinateur, Réglages, retour au modèle A", async () => {
   coarseOverride = false;                                                           // souris : ordinateur
+  $("sec-swr").hidden = false;                                                      // la station offre aussi la mesure de TOS
   const resize = async (w, h) => { landscape = true; globalThis.innerWidth = w; globalThis.innerHeight = h; await Promise.all(windowHandlers.resize.map((fn) => fn())); };
   assert.deepEqual($("model-select").options.map((o) => o.value), ["auto", "a", "b"]);
   await resize(1920, 1080);                                                         // automatique : B sur un grand écran d'ordinateur
@@ -1759,6 +1763,21 @@ step("modèle B (lot F2) : choix mémorisé, grand écran d'ordinateur, Réglage
   assert.equal($("blk-hfdock").hidden, true);                                       // le spectre est toujours au centre haut
   await $("mb-settings-open").click(); assert.equal($("mb-settings").hidden, false);
   await $("mb-settings-close").click(); assert.equal($("mb-settings").hidden, true);
+  // lot F3 : onglets = rubriques offertes, une seule ouverte ; masquer une fonction retire son onglet, sans rien arrêter
+  const tabs = () => $("mb-tabs").children.map((b) => b.getAttribute("data-tab"));
+  const offered = tabs();
+  assert.ok(offered.length >= 2, offered.join(","));
+  const [first, second] = offered, secOf = (k) => TrxModelB.TABS.find((t) => t.key === k).section;
+  await $("mb-tabs").children[1].click();
+  assert.equal(storage.get("trx.mbtab"), second); assert.equal($(secOf(second)).open, true); assert.equal($(secOf(first)).open, false);
+  assert.equal($(secOf(second)).getAttribute("data-mb-tab"), "on");
+  $("sec-display").open = true; await $("sec-display").dispatch("toggle");
+  const box = $("mask-list").children.map((l) => l.children[0]).find((b) => b.getAttribute("data-section") === secOf(second));
+  box.checked = false; await box.dispatch("change");
+  assert.deepEqual(JSON.parse(storage.get("trx.masked")), [secOf(second)]); assert.equal($(secOf(second)).getAttribute("data-masked"), "1");
+  assert.ok(!tabs().includes(second)); assert.equal($(secOf(first)).open, true);      // onglet suivant affiché
+  await $("mask-all").click(); assert.equal($(secOf(second)).getAttribute("data-masked"), null); assert.deepEqual(tabs(), offered);
+  $("sec-display").open = false;
   $("model-select-display").value = "a"; await $("model-select-display").dispatch("change", { target: $("model-select-display") });
   assert.equal(storage.get("trx.model"), "a"); assert.equal($("model-select").value, "a");
   assert.equal($("app").getAttribute("data-model"), null);                          // choix de l'opérateur : A même en grand
@@ -1766,7 +1785,7 @@ step("modèle B (lot F2) : choix mémorisé, grand écran d'ordinateur, Réglage
   await $("mb-settings-open").click();
   await resize(1280, 800);                                                          // fenêtre réduite : retour au modèle A, Réglages fermés
   assert.equal($("app").getAttribute("data-model"), null); assert.equal($("mb-settings").hidden, true);
-  coarseOverride = null; globalThis.innerWidth = 412; globalThis.innerHeight = 860; landscape = false; await Promise.all(windowHandlers.resize.map((fn) => fn()));
+  $("sec-swr").hidden = true; coarseOverride = null; globalThis.innerWidth = 412; globalThis.innerHeight = 860; landscape = false; await Promise.all(windowHandlers.resize.map((fn) => fn()));
 });
 
 (async () => {

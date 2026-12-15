@@ -64,3 +64,31 @@ celui de `main`.
   - Instable connu (antérieur, vu dès F0) : ui_test.js « boutons de commande », « Retour en réception. » écrit par
     client.js quand un état arrive pendant l'étape ; non corrigé ici (client.js : autre conversation).
 - RESTE pour F3 : onglets de l'écran multifonction (centre bas), panneau SDR à droite, fonctions masquables.
+
+## 2026-12-15 (F3)
+
+- `git merge main` avant F3.
+- **Lot F3 fait** :
+  - Écran multifonction : barre d'onglets `#mb-tabs` (zone de grille « tabs » au-dessus des outils), `TABS` de
+    modelb.js dans l'ordre validé (SDR, TOS, Journal, Cluster, Audio TX, Enregistrements, Diffusion, FreeDV,
+    SELCALL ; FT8 quand il existera) ; un onglet = la rubrique EXISTANTE ouverte (`open`, ses flux suivent comme
+    avant), les autres fermées et cachées (`data-mb-tab`) ; titre de la rubrique caché ; pastille rouge sur les
+    outils qui peuvent émettre (TOS, Enregistrements, SELCALL) ; onglet mémorisé (`trx.mbtab`) ; une rubrique
+    ouverte ailleurs (indicateurs SEL, FDV, DIFFUSION) sélectionne son onglet (événement `toggle`) ; l'état
+    ouvert / fermé des rubriques du modèle A est retenu et rendu au retour.
+  - Panneau SDR à droite : les réglages réels de la rubrique SDR regroupés dans `#sdr-controls` (index.html),
+    déplacé dans `#mb-right-sdr`, affiché seulement quand la rubrique SDR est offerte ; le waterfall reste dans
+    l'onglet SDR.
+  - Fonctions masquables (modèles A et B) : `MASKABLE` (rubriques des onglets + Mémoires, Amis, Monitoring,
+    Breizh, Scrambler, Spatialisation, Console ; jamais l'émission, les alertes, les réglages, Signaler un
+    problème : test), liste de cases dans « Affichage » (libellé = titre de la rubrique, aucun texte nouveau par
+    fonction), `trx.masked` (JSON nettoyé), `data-masked` = display: none ; masquer n'arrête rien ; les
+    indicateurs de la ligne sous le PTT restent visibles (une fonction en marche reste signalée).
+  - Test instable corrigé : ui_test.js « boutons de commande » lisait la DERNIÈRE ligne du journal ; un « Retour en
+    réception. » (get_state de client.js ~1 s après l'émission de l'étape précédente) peut s'écrire après le refus
+    selon la charge ; sur cette branche (étapes plus longues) il échouait une fois sur deux, sur main 0 sur 3.
+    L'assertion cherche le refus dans les 3 dernières lignes. Diagnostic par instrumentation provisoire (retirée).
+  - Tests : modelb_test.js (onglets, onglet choisi, masquables), étape « modèle B » d'ui_test.js (onglets, onglet
+    mémorisé, case décochée = rubrique masquée et onglet retiré, Tout afficher), suite complète. Rendu vérifié dans
+    Chromium (déconnecté, rubriques offertes simulées).
+- RESTE : F4 (habillage), F5 (grands écrans, deux onglets côte à côte), F7, puis fusion.

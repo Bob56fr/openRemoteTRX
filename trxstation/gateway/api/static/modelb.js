@@ -37,7 +37,8 @@
   // entière, et les rubriques d'outils de la partie basse (#bottom, centre bas).
   const MOVES = [
     ["hf-dock", "mb-scope"],                                             // spectre et waterfall HF du poste, centre haut
-    ["sec-memories", "mb-right"], ["sec-friends", "mb-right"], ["sec-monitoring", "mb-right"],
+    ["sec-memories", "mb-right-lists"], ["sec-friends", "mb-right-lists"], ["sec-monitoring", "mb-right-lists"],
+    ["sdr-controls", "mb-right-sdr"],                                    // réglages du SDR à droite, son waterfall reste dans l'onglet
     ["disconnect", "mb-bar-actions"],                                    // « Déconnecter » dans la barre du haut
     ["sec-connect", "mb-set-audio"], ["sec-audio", "mb-set-audio"], ["sec-spatial", "mb-set-audio"],
     ["sec-breizh", "mb-set-functions"], ["sec-scrambler", "mb-set-functions"],
@@ -75,12 +76,46 @@
     }
   }
 
+  // Écran multifonction (centre bas, lot F3) : un onglet = une rubrique EXISTANTE de la partie basse, dans l'ordre
+  // validé par l'utilisateur (cahier § 7.4). `emits` : l'outil peut lancer une émission (pastille rouge) ; ce sera
+  // toujours une prise d'émission normale du client, l'onglet ne change aucune règle. FT8 : quand il existera.
+  const TABS = [
+    { key: "sdr", section: "sec-sdr", label: "modelb.tab_sdr" },
+    { key: "swr", section: "sec-swr", label: "modelb.tab_swr", emits: true },
+    { key: "journal", section: "sec-journal", label: "modelb.tab_journal" },
+    { key: "cluster", section: "sec-cluster", label: "modelb.tab_cluster" },
+    { key: "voice", section: "sec-voice", label: "modelb.tab_voice" },
+    { key: "replay", section: "sec-replay", label: "modelb.tab_replay", emits: true },
+    { key: "diffusion", section: "sec-diffusion", label: "modelb.tab_diffusion" },
+    { key: "freedv", section: "sec-freedv", label: "modelb.tab_freedv" },
+    { key: "selcall", section: "sec-selcall", label: "modelb.tab_selcall", emits: true },
+  ];
+  // Fonctions FACULTATIVES que l'opérateur peut masquer sur son appareil (cahier § 7.7), modèles A et B. Jamais
+  // l'émission, les alertes, l'écran de connexion, les réglages ni « Signaler un problème » (test).
+  const MASKABLE = TABS.map((t) => t.section).concat(["sec-memories", "sec-friends", "sec-monitoring", "sec-breizh",
+                                                      "sec-scrambler", "sec-spatial", "sec-console"]);
+
+  function cleanMasked(value) {
+    // liste mémorisée (JSON) -> identifiants connus seulement, sans doublon ; toute valeur abîmée = rien de masqué
+    let list = value;
+    if (typeof value === "string") { try { list = JSON.parse(value); } catch (e) { list = []; } }
+    if (!Array.isArray(list)) return [];
+    return MASKABLE.filter((id) => list.includes(id));
+  }
+
+  function pickTab(wanted, available) {
+    // onglet affiché : celui demandé s'il est disponible, sinon le premier disponible, sinon aucun
+    if (available.includes(wanted)) return wanted;
+    return available.length ? available[0] : null;
+  }
+
   function utcClock(date) {
     const d = date instanceof Date ? date : new Date();
     const two = (n) => String(n).padStart(2, "0");
     return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " UTC";            // i18n-ok (heure, unité)
   }
 
-  const api = { MIN_WIDTH, MIN_HEIGHT, PREFS, MOVES, LOCKED, cleanPref, chooseModel, Placement, utcClock };
+  const api = { MIN_WIDTH, MIN_HEIGHT, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
+                Placement, utcClock };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxModelB = api; }
 })(typeof window !== "undefined" ? window : globalThis);

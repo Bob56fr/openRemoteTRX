@@ -1045,5 +1045,18 @@
   "modelb.set_functions": "Fonctions",
   "modelb.set_display": "Affichage",
   "modelb.set_station": "Station",
-  "modelb.set_help": "Dépannage"
+  "modelb.set_help": "Dépannage",
+  "modelb.tabs_label": "Écran multifonction",
+  "modelb.tab_sdr": "SDR",
+  "modelb.tab_swr": "TOS",
+  "modelb.tab_journal": "Journal",
+  "modelb.tab_cluster": "Cluster",
+  "modelb.tab_voice": "Audio TX",
+  "modelb.tab_replay": "Enregistrements",
+  "modelb.tab_diffusion": "Diffusion",
+  "modelb.tab_freedv": "FreeDV",
+  "modelb.tab_selcall": "SELCALL",
+  "modelb.mask_title": "Fonctions affichées sur cet appareil",
+  "modelb.mask_all": "Tout afficher",
+  "modelb.mask_note": "Masquer une fonction ne l'arrête pas et ne change rien sur la station : une fonction en marche reste signalée par son indicateur. PTT, STOP et les alertes ne se masquent jamais."
 }

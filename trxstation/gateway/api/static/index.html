@@ -75,7 +75,8 @@
     <span id="mb-bar-actions" class="mb-bar-actions"></span>
   </div>
   <section id="mb-scope" class="mb mb-scope"></section>
-  <aside id="mb-right" class="mb mb-right"></aside>
+  <nav id="mb-tabs" class="mb mb-tabs" role="tablist" aria-label="Écran multifonction" data-t-aria-label="modelb.tabs_label"></nav>
+  <aside id="mb-right" class="mb mb-right"><div id="mb-right-lists"></div><div id="mb-right-sdr" class="mb-right-sdr" hidden></div></aside>
   <div id="mb-status" class="mb mb-status" role="status">
     <span data-t="modelb.st_link">Liaison</span> <b id="mb-st-link"></b>
     <span id="mb-st-net-box"><span data-t="modelb.st_net">Réseau</span> <b id="mb-st-net"></b></span>
@@ -411,6 +412,7 @@
             <button id="sdr-pan-up" class="chip" title="Fenêtre zoomée vers le haut (demi-largeur)" data-t-title="index.sdr_pan_up_title">►</button>
           </span>
         </div>
+        <div id="sdr-controls" class="sdr-controls">   <!-- réglages du SDR : colonne de droite en modèle B (lot F3) -->
         <div id="sdr-listen-box" class="sdr-group">
           <div class="sdr-group-title" data-t="index.sdr_grp_listen">Écoute</div>
           <div class="sdr-line">
@@ -489,6 +491,7 @@
           <p id="sdrc-result" class="note"></p>
           <dl id="sdrc-sheet" class="sdrc-sheet"></dl>
         </details>
+        </div>
         <p class="note" data-t="index.sdr_intro">Récepteur SDR en parallèle du TRX, en réception seule. Les curseurs s'appliquent pendant qu'on les
           fait glisser ; en cas de SURCHARGE, baisser le gain RF. Le SDR n'agit jamais sur le poste.</p>
       </div>
@@ -948,6 +951,12 @@
         </label>
         <p id="layout-info" class="note"></p>
         <button id="layout-factory" class="listener-hide" disabled data-t="index.layout_factory">Revenir à l'interface d'usine</button>
+        <div id="mask-box" class="mask-box">   <!-- fonctions affichées ou masquées (modèles A et B, lot F3) -->
+          <div data-t="modelb.mask_title">Fonctions affichées sur cet appareil</div>
+          <div id="mask-list" class="row mask-list"></div>
+          <button id="mask-all" class="chip" type="button" data-t="modelb.mask_all">Tout afficher</button>
+          <p class="note" data-t="modelb.mask_note">Masquer une fonction ne l'arrête pas et ne change rien sur la station : une fonction en marche reste signalée par son indicateur. PTT, STOP et les alertes ne se masquent jamais.</p>
+        </div>
       </div>
     </details>
 

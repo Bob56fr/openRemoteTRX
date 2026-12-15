@@ -714,9 +714,9 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 #app:not([data-model="b"]) > .mb { display: none; }
 #app[data-model="b"] { display: grid; max-width: none; height: 100%;
   grid-template-columns: clamp(24rem, 27vw, 34rem) minmax(0, 1fr) clamp(18rem, 21vw, 27rem);
-  grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr) auto;
-  grid-template-areas: "bar bar bar" "left scope right" "left tools right" "status status status"; }
-#app[data-model="b"][data-mb-scope="off"] { grid-template-rows: auto 0 minmax(0, 1fr) auto; }
+  grid-template-rows: auto minmax(0, 1.15fr) auto minmax(0, 1fr) auto;
+  grid-template-areas: "bar bar bar" "left scope right" "left tabs right" "left tools right" "status status status"; }
+#app[data-model="b"][data-mb-scope="off"] { grid-template-rows: auto 0 auto minmax(0, 1fr) auto; }
 #app[data-model="b"][data-mb-scope="off"] > #mb-scope { display: none; }
 #app[data-model="b"] #sec-tune { display: none; }        /* bandes, modes et pas : colonne de gauche ; fréquence : touche sur l'affichage */
 #app[data-model="b"] > #mb-bar { grid-area: bar; }
@@ -747,3 +747,22 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 .mb-settings[hidden] { display: none !important; }
 .mb-settings-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -.6rem; padding: .4rem 0; background: var(--fond-panneau); }
 .mb-settings h2 { margin: 0; font-size: 1.2rem; } .mb-settings h3 { margin: 1rem 0 .3rem; font-size: .95rem; color: var(--texte-secondaire); }
+
+/* Lot F3 : écran multifonction à onglets (centre bas) ; une rubrique d'onglet affichée à la fois, sans son titre */
+#app[data-model="b"] > #mb-tabs { grid-area: tabs; }
+.mb-tabs { display: flex; flex-wrap: wrap; gap: .25rem; padding: .3rem .6rem 0; border-bottom: 2px solid var(--ligne); background: var(--fond-entete); }
+.mb-tabs:empty { display: none; }
+.mb-tab { position: relative; padding: .35rem .8rem; border: 1px solid var(--ligne); border-bottom: 0; border-radius: .4rem .4rem 0 0;
+  background: var(--fond); color: var(--texte-secondaire); font-weight: 600; }
+.mb-tab.on { background: var(--fond-panneau); color: var(--texte); border-color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+.mb-tab.emits::after { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-left: .4rem; border-radius: 50%;
+  background: var(--tx); vertical-align: middle; }          /* pastille rouge : l'outil peut émettre (couleur réservée à l'émission) */
+#app[data-model="b"] #bottom > details[data-mb-tab="off"] { display: none; }
+#app[data-model="b"] #bottom > details[data-mb-tab="on"] > summary { display: none; }
+#app[data-model="b"] #bottom > details[data-mb-tab="on"] { border: 0; margin: 0; }
+/* réglages du SDR dans la colonne de droite ; fonctions masquées par l'opérateur (modèles A et B) */
+.mb-right-sdr { margin-top: .6rem; }
+.mb-right-sdr[hidden] { display: none; }
+[data-masked] { display: none !important; }
+.mask-box { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--ligne); }
+.mask-list { flex-wrap: wrap; gap: .2rem 1rem; margin: .4rem 0; }

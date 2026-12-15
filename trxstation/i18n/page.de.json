@@ -1045,5 +1045,18 @@
   "modelb.set_functions": "Funktionen",
   "modelb.set_display": "Anzeige",
   "modelb.set_station": "Station",
-  "modelb.set_help": "Fehlersuche"
+  "modelb.set_help": "Fehlersuche",
+  "modelb.tabs_label": "Multifunktionsanzeige",
+  "modelb.tab_sdr": "SDR",
+  "modelb.tab_swr": "SWR",
+  "modelb.tab_journal": "Logbuch",
+  "modelb.tab_cluster": "Cluster",
+  "modelb.tab_voice": "TX-Audio",
+  "modelb.tab_replay": "Aufnahmen",
+  "modelb.tab_diffusion": "Übertragung",
+  "modelb.tab_freedv": "FreeDV",
+  "modelb.tab_selcall": "SELCALL",
+  "modelb.mask_title": "Auf diesem Gerät angezeigte Funktionen",
+  "modelb.mask_all": "Alle anzeigen",
+  "modelb.mask_note": "Das Ausblenden einer Funktion hält sie nicht an und ändert nichts an der Station: Eine laufende Funktion bleibt durch ihre Anzeige sichtbar. PTT, STOP und Warnungen lassen sich nie ausblenden."
 }

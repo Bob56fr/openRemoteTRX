@@ -258,12 +258,15 @@
       if (!placement.apply(next === "b") && (next === "b") === ($("app").getAttribute("data-model") === "b")) return;
       if (next === "b") $("app").setAttribute("data-model", "b"); else $("app").removeAttribute("data-model");
       if (next !== "b") $("mb-settings").hidden = true;
+      if (mbx) { if (next === "b") enterTabs(); else leaveTabs(); }
       modelTick();
     }
     function modelTick() {                                     // barre du haut et bandeau d'état : LECTURE seule de la page
       if (model !== "b") return;
       // centre haut replié quand le spectre du poste n'est pas affiché (déconnecté, station sans spectre)
       $("app").setAttribute("data-mb-scope", $("hf-dock").hidden ? "off" : "on");
+      $("mb-right-sdr").hidden = !sectionOffered("sec-sdr");     // réglages du SDR : seulement quand la rubrique est offerte
+      renderTabs();
       const caps = connectedFlag && client.hello && client.hello.capabilities;
       $("mb-rig").textContent = caps ? [caps.manufacturer, caps.model_name].filter(Boolean).join(" ") : "";
       $("mb-clock").textContent = $("mb-st-clock").textContent = mbx.utcClock(new Date());
@@ -273,10 +276,94 @@
       mirror("mb-st-host-box", "mb-st-host", "host-bar");
       mirror("mb-st-version-box", "mb-st-version", "version");
     }
+    // ---- modèle B, lot F3 : écran multifonction à onglets (centre bas) ; fonctions masquées (modèles A et B)
+    let masked = mbx ? mbx.cleanMasked(store.get("trx.masked", "[]")) : [];
+    let tabKey = store.get("trx.mbtab", "sdr"), tabCurrent = null, tabsShown = "", savedOpen = null;
+    function sectionOffered(id) {             // offerte par la station, permise au rôle, non masquée par l'opérateur
+      const sec = $(id);
+      if (!sec || sec.hidden || masked.includes(id)) return false;
+      const listener = document.documentElement.getAttribute("data-role") === "listener";
+      return !(listener && (" " + (sec.className || "") + " ").includes(" listener-hide "));
+    }
+    function applyMasks() {                  // masquer n'arrête rien : seulement data-masked (client.css)
+      if (!mbx) return;
+      for (const id of mbx.MASKABLE) {
+        const sec = $(id);
+        if (!sec) continue;
+        if (masked.includes(id)) sec.setAttribute("data-masked", "1"); else sec.removeAttribute("data-masked");
+      }
+    }
+    function setMasked(list) {
+      masked = mbx.cleanMasked(list);
+      store.set("trx.masked", JSON.stringify(masked));
+      applyMasks(); tabsShown = ""; renderTabs(); renderMaskList();
+    }
+    function renderMaskList() {               // une case par fonction facultative offerte ; libellé = titre de sa rubrique
+      if (!mbx) return;
+      const list = $("mask-list");
+      list.textContent = "";
+      for (const id of mbx.MASKABLE) {
+        const sec = $(id);
+        if (!sec || sec.hidden) continue;
+        const summary = sec.querySelector ? sec.querySelector("summary") : null;
+        const first = summary ? summary.firstChild : null;
+        const name = (first && first.nodeType === 3 ? first.textContent : summary ? summary.textContent : id).trim();
+        const label = el("label", "check"), box = el("input", "");
+        box.type = "checkbox"; box.checked = !masked.includes(id); box.setAttribute("data-section", id);
+        box.addEventListener("change", () => setMasked(box.checked ? masked.filter((m) => m !== id) : masked.concat([id])));
+        label.appendChild(box); label.appendChild(el("span", "", " " + name));
+        list.appendChild(label);
+      }
+      $("mask-all").disabled = !masked.length;
+    }
+    function renderTabs() {
+      if (!mbx || model !== "b") return;
+      const available = mbx.TABS.filter((t) => sectionOffered(t.section)).map((t) => t.key);
+      const current = mbx.pickTab(tabKey, available);
+      const shown = available.join(",") + "|" + current;
+      if (shown === tabsShown) return;
+      tabsShown = shown; tabCurrent = current;
+      const bar = $("mb-tabs");
+      bar.textContent = "";
+      for (const t of mbx.TABS) {
+        if (!available.includes(t.key)) continue;
+        const button = el("button", "mb-tab" + (t.key === current ? " on" : "") + (t.emits ? " emits" : ""), I18N.t(t.label));
+        button.type = "button"; button.setAttribute("role", "tab"); button.setAttribute("data-tab", t.key);
+        button.setAttribute("aria-selected", t.key === current ? "true" : "false");
+        button.addEventListener("click", () => { tabKey = t.key; store.set("trx.mbtab", t.key); tabsShown = ""; renderTabs(); });
+        bar.appendChild(button);
+      }
+      for (const t of mbx.TABS) {             // la rubrique de l'onglet ouverte (ses flux suivent), les autres fermées
+        const sec = $(t.section);
+        if (!sec) continue;
+        const on = t.key === current;
+        sec.setAttribute("data-mb-tab", on ? "on" : "off");
+        if (sec.open !== on) sec.open = on;
+      }
+    }
+    function enterTabs() {                    // modèle B : on retient quelles rubriques étaient ouvertes en modèle A
+      savedOpen = mbx.TABS.map((t) => [t.section, !!($(t.section) && $(t.section).open)]);
+      tabsShown = ""; renderTabs();
+    }
+    function leaveTabs() {
+      for (const t of mbx.TABS) if ($(t.section)) $(t.section).removeAttribute("data-mb-tab");
+      if (savedOpen) for (const [id, open] of savedOpen) if ($(id)) $(id).open = open;
+      savedOpen = null; tabCurrent = null; tabsShown = "";
+    }
+    if (mbx) {
+      for (const t of mbx.TABS) {            // rubrique ouverte ailleurs (indicateur SEL, FDV, DIFFUSION…) : son onglet
+        if (!$(t.section)) continue;
+        $(t.section).addEventListener("toggle", () => {
+          if (model !== "b" || !$(t.section).open || tabCurrent === t.key || !sectionOffered(t.section)) return;
+          tabKey = t.key; store.set("trx.mbtab", t.key); tabsShown = ""; renderTabs();
+        });
+      }
+    }
     function renderLayout(force) {
       if (!layout) return;
       if (profile && profileSource === "user" && placement && placement.active) {   // le designer l'emporte : retour au modèle A
         placement.apply(false); model = "a"; $("app").removeAttribute("data-model"); $("mb-settings").hidden = true;
+        if (mbx) leaveTabs();
       }
       if (!profile || profileSource !== "user") {                                     // profil d'usine : la page telle qu'elle est écrite  // i18n-ok
         if (layout.active) layout.restore();
@@ -5664,6 +5751,9 @@
         applyDisplay();
       });
     }
+    applyMasks();
+    $("mask-all").addEventListener("click", () => setMasked([]));
+    $("sec-display").addEventListener("toggle", () => { if ($("sec-display").open) renderMaskList(); });
     $("mb-settings-open").addEventListener("click", () => { $("mb-settings").hidden = !$("mb-settings").hidden; });
     $("mb-settings-close").addEventListener("click", () => { $("mb-settings").hidden = true; });
     document.addEventListener("keydown", (ev) => { if (ev && ev.key === "Escape" && !$("mb-settings").hidden) $("mb-settings").hidden = true; });  // i18n-ok (touche)

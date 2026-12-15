@@ -1045,5 +1045,18 @@
   "modelb.set_functions": "Funciones",
   "modelb.set_display": "Pantalla",
   "modelb.set_station": "Estación",
-  "modelb.set_help": "Diagnóstico"
+  "modelb.set_help": "Diagnóstico",
+  "modelb.tabs_label": "Pantalla multifunción",
+  "modelb.tab_sdr": "SDR",
+  "modelb.tab_swr": "ROE",
+  "modelb.tab_journal": "Libro",
+  "modelb.tab_cluster": "Cluster",
+  "modelb.tab_voice": "Audio TX",
+  "modelb.tab_replay": "Grabaciones",
+  "modelb.tab_diffusion": "Difusión",
+  "modelb.tab_freedv": "FreeDV",
+  "modelb.tab_selcall": "SELCALL",
+  "modelb.mask_title": "Funciones mostradas en este aparato",
+  "modelb.mask_all": "Mostrar todo",
+  "modelb.mask_note": "Ocultar una función no la detiene ni cambia nada en la estación: una función en marcha sigue indicada por su indicador. PTT, STOP y las alertas nunca se ocultan."
 }

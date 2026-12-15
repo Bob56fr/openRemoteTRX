@@ -1045,5 +1045,18 @@
   "modelb.set_functions": "Functions",
   "modelb.set_display": "Display",
   "modelb.set_station": "Station",
-  "modelb.set_help": "Troubleshooting"
+  "modelb.set_help": "Troubleshooting",
+  "modelb.tabs_label": "Multifunction screen",
+  "modelb.tab_sdr": "SDR",
+  "modelb.tab_swr": "SWR",
+  "modelb.tab_journal": "Log",
+  "modelb.tab_cluster": "Cluster",
+  "modelb.tab_voice": "TX audio",
+  "modelb.tab_replay": "Recordings",
+  "modelb.tab_diffusion": "Broadcast",
+  "modelb.tab_freedv": "FreeDV",
+  "modelb.tab_selcall": "SELCALL",
+  "modelb.mask_title": "Functions shown on this device",
+  "modelb.mask_all": "Show all",
+  "modelb.mask_note": "Hiding a function does not stop it and changes nothing on the station: a running function is still shown by its indicator. PTT, STOP and alerts can never be hidden."
 }

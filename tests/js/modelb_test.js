@@ -69,7 +69,7 @@ test("placement : aller au modèle B puis revenir remet chaque élément exactem
   const placement = new mb.Placement(doc);
   assert.equal(placement.apply(true), true);
   assert.deepEqual(bottom.children.map((n) => n.id), ["sec-tune", "sec-swr"]);
-  assert.deepEqual(nodes.get("mb-right").children.map((n) => n.id), ["sec-memories", "sec-friends", "sec-monitoring"]);
+  assert.deepEqual(nodes.get("mb-right-lists").children.map((n) => n.id), ["sec-memories", "sec-friends", "sec-monitoring"]);
   assert.equal(nodes.get("hf-dock").parentNode.id, "mb-scope");
   assert.equal(placement.apply(true), false);                                      // déjà en place : rien ne bouge
   assert.equal(placement.apply(false), true);
@@ -78,11 +78,36 @@ test("placement : aller au modèle B puis revenir remet chaque élément exactem
 });
 
 test("placement : une fonction absente de la page n'empêche rien", () => {
-  const app = new Node_("app"), zone = new Node_("mb-right"); app.appendChild(zone);
+  const app = new Node_("app"), zone = new Node_("mb-right-lists"); app.appendChild(zone);
   const mem = new Node_("sec-memories"); app.appendChild(mem);
-  const placement = new mb.Placement({ getElementById: (id) => ({ "mb-right": zone, "sec-memories": mem })[id] || null });
+  const placement = new mb.Placement({ getElementById: (id) => ({ "mb-right-lists": zone, "sec-memories": mem })[id] || null });
   placement.apply(true); assert.equal(mem.parentNode, zone);
   placement.apply(false); assert.equal(mem.parentNode, app);
+});
+
+test("onglets : ordre validé, rubriques existantes, outils qui émettent marqués", () => {
+  assert.deepEqual(mb.TABS.map((t) => t.key), ["sdr", "swr", "journal", "cluster", "voice", "replay", "diffusion", "freedv", "selcall"]);
+  assert.deepEqual(mb.TABS.filter((t) => t.emits).map((t) => t.key), ["swr", "replay", "selcall"]);
+  for (const t of mb.TABS) assert.ok(html.includes(`<details id="${t.section}"`), t.section);
+  const moved = new Set(mb.MOVES.map(([id]) => id));
+  for (const t of mb.TABS) assert.ok(!moved.has(t.section), t.section + " reste au centre bas");
+});
+
+test("onglet affiché : demandé s'il existe, sinon le premier, sinon aucun", () => {
+  assert.equal(mb.pickTab("journal", ["sdr", "journal"]), "journal");
+  assert.equal(mb.pickTab("ft8", ["sdr", "journal"]), "sdr");
+  assert.equal(mb.pickTab("sdr", []), null);
+});
+
+test("fonctions masquables : jamais l'émission, les alertes ni les réglages ; liste mémorisée nettoyée", () => {
+  for (const id of ["sec-connect", "sec-display", "sec-bug", "sec-diag", "top", "ptt", "stop", "blk-armed", "sec-audio"]) {
+    assert.ok(!mb.MASKABLE.includes(id), id);
+  }
+  for (const id of mb.MASKABLE) assert.ok(html.includes(`<details id="${id}"`), id);
+  assert.deepEqual(mb.cleanMasked('["sec-swr","sec-connect","sec-swr","n importe quoi"]'), ["sec-swr"]);
+  assert.deepEqual(mb.cleanMasked("pas du json"), []);
+  assert.deepEqual(mb.cleanMasked('{"a":1}'), []);
+  assert.deepEqual(mb.cleanMasked(null), []);
 });
 
 test("heure UTC de la barre du haut", () => {
