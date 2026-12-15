@@ -824,3 +824,41 @@ lot oscilloscope d'abord » (avant AN5b).
   telle qu'elle sort de l'émetteur.
 - Essais : `tests/test_sdr_oscillo.py` ; page essayée dans Chromium (`tools/essai_page_analyse.py`,
   `tools/essai_capture_page.py` du dépôt du VPS).
+
+## 36. Limitation et saturation en BLU, échelle de l'oscilloscope, vue d'ensemble fine (étape 529, station 0.392.0)
+
+Essai réel de l'utilisateur (2026-12-16, capture LSB de 22 s, signal fort) : « Pas un seul instant de surmodulation.
+Statistiquement c'est surprenant. Est-ce que l'oscillo affiche bien les bonnes données ? » ; puis « oui, fais les trois
+corrections » et : « La vue du spectre n'est pas exploitable […] il ne faut pas confondre un OM qui module correctement
+avec un signal audio large (100-3500 Hz) et un ampli qui sature à cause d'un dépassement d'ALC ».
+
+- **Diagnostic (capture réelle)** : la trace était juste (enveloppe du canal filtré), mais rapportée à la crête de
+  CHAQUE période (toutes les traces touchent 100 %). Plus long plateau à 95 % : 0,7 ms en médiane, 1,7 ms au plus :
+  le seuil de 3 ms ne pouvait jamais se déclencher. En BLU, les filtres de l'émetteur et du récepteur arrondissent les
+  plateaux : ce n'est pas un détecteur. Les 10 plus hautes crêtes de chaque seconde étaient au même niveau à 0,15 à
+  0,5 dB près (limiteur qui travaille), facteur de crête 7,6 dB.
+- **Banc (voix simulée, à confirmer sur de vrais signaux)** : écart des 10 plus hautes crêtes : voix nette 0,85 dB,
+  ALC 0,24, processeur 0,22, audio large 0,81 ; remontée hors canal aux crêtes : voix nette −6,4 dB, audio large
+  −0,6, ALC −2,1, processeur −6,3, ampli saturé léger +18, fort +23 ; capture réelle 0,32 dB et −0,6 dB (−2,5 en
+  médiane dans le moteur, +1,0 au plus) : limitation, pas de saturation. Un limiteur TRÈS rapide (attaque 2 ms, 8 dB
+  de réduction) module lui-même le signal et crée une vraie remontée : signalée à juste titre.
+- **Moteur** (`sdr/analyse.py`) : `ind.peak_sd_db` (plafond des crêtes, dernière seconde) et événement `limitation`
+  (information, signal modulé seulement : facteur de crête ≥ 5 dB, car un ton, deux tons ou une porteuse ont un
+  plafond naturel) ; `ind.sat_excess_db` / `sat_measurable` (remontée hors canal des deux côtés, trames de 10 ms sur
+  3 s, comparée entre trames fortes et moyennes : un audio large, une fuite de porteuse ou de bande opposée restent
+  proportionnels, une station voisine n'est pas corrélée au niveau) et événement `saturation` (alerte, 6 dB, fin sous
+  3 dB) ; plus d'événement `ecretage`. Seuils « station », à régler sur l'essai réel de saturation volontaire.
+  Coût : 3 ms par période de 250 ms (capture réelle, tour radio).
+- **Page d'analyse (VPS)** : choix « Échelle » de l'oscilloscope (100 % = crête de la période, ou crête des 10
+  dernières secondes, en direct et sur une capture) ; indicateurs « Plafond des crêtes » (« limiteur actif » sous
+  0,5 dB) et « Saturation » (« saturation probable » à partir de 6 dB, « rien au-dessus du bruit » si non
+  mesurable) ; événements « Limitation » et « Saturation probable de l'amplificateur » ; légende réécrite (BLU : la
+  saturation se juge sur l'indicateur et les épaules des deux côtés du canal, pas sur la largeur). Vue d'ensemble d'une
+  capture : waterfall recalculé depuis l'IQ (une colonne par pixel, canal et une largeur de canal de chaque côté,
+  limites du canal en pointillés, repères en kHz) au lieu des lignes de la station (8 par seconde sur ±21,6 kHz,
+  illisibles sur un passage d'une seconde).
+- **Observation sur la capture réelle** : de l'énergie suit la voix du côté OPPOSÉ (au-dessus de la porteuse en LSB,
+  bande opposée −33 dB) ; proportionnelle au niveau, donc linéaire : réjection de bande opposée faible de l'émetteur
+  ou artefact de réception, pas une saturation. À vérifier en mode A (§ 34).
+- Essais : `tests/test_sdr_oscillo.py` (voix nette, processeur, audio large, ampli saturé, LSB) ; page dans Chromium
+  avec une voix saturée simulée et la capture réelle (`tools/essai_page_analyse.py`, `tools/essai_capture_page.py`).

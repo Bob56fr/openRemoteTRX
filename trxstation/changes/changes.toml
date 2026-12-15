@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.392.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Analyse du signal en BLU : « Plafond des crêtes » (limiteur qui travaille) et « Saturation » (ampli qui sature, à ne pas confondre avec un audio large) ; échelle de l'oscilloscope sur 10 s ; vue d'ensemble d'une capture beaucoup plus fine."
+en = "SSB signal analysis: \"Peak ceiling\" (limiter at work) and \"Saturation\" (amplifier saturating, not to be confused with wide audio); oscilloscope scale over 10 s; much finer overview of a capture."
+de = "SSB-Signalanalyse: „Spitzenobergrenze“ (arbeitender Begrenzer) und „Sättigung“ (sättigender Verstärker, nicht mit breitem Audio zu verwechseln); Oszilloskop-Skala über 10 s; viel feinere Übersicht einer Aufnahme."
+es = "Análisis de la señal en BLU: «Techo de los picos» (limitador trabajando) y «Saturación» (amplificador que satura, no confundir con un audio ancho); escala del osciloscopio en 10 s; vista general de una captura mucho más fina."
+
+[[change]]
+date = "2026-12-16"
 version = "0.391.0"
 type = "nouveaute"
 postes = ["*"]

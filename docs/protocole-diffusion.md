@@ -159,6 +159,16 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
   3 ms sur un signal modulé, facteur de crête ≥ 2 dB) et `surmodulation` {`level` = `alerte`} (AM : passage à zéro),
   au DÉBUT de chaque épisode seulement. Indications : en mode B, la chaîne de réception (AGC, filtres) peut créer ou
   masquer un plateau.
+- Station 0.392.0+ (étape 529) : l'événement `ecretage` n'est PLUS émis (les filtres arrondissent les plateaux en
+  BLU ; un lecteur le garde pour les anciennes captures). BLU, dans `ind` : `peak_sd_db` = écart-type (dB) des 10
+  plus hautes crêtes locales de la dernière seconde (plafond des crêtes ; petit = limiteur qui travaille) ;
+  `sat_excess_db` = remontée hors canal (côté opposé 300 à 2 300 Hz de la porteuse, au-delà du canal 800 à
+  2 300 Hz) des trames de 10 ms les plus fortes moins celle des trames 6 à 12 dB plus faibles, sur 3 s, bruit
+  retiré (0 ou moins : chaîne linéaire, audio large compris ; plusieurs dB : saturation de l'amplificateur), `null`
+  si non mesurable ; `sat_measurable` (booléen : la remontée des trames fortes sort du bruit). Événements
+  `limitation` {`sd_db`, `level` = `info`} (écart ≤ 0,5 dB sur un signal modulé, facteur de crête ≥ 5 dB ; fin
+  au-dessus de 0,8 dB) et `saturation` {`excess_db`, `level` = `alerte`} (≥ 6 dB ; fin sous 3 dB), au début de
+  chaque épisode.
 - Spectres (`avg`, `peak`, `hold`, `max`, `audio.spec`) : octet = −dBc × 2 (0 = 0 dBc, pas de 0,5 dB), borné à 0..255,
   valeur absente = 255, puis base64 ; points également répartis de `f0_hz` à `f1_hz` (exemple `analyse_octets`).
 - `gabarits` : au premier envoi puis toutes les 10 s : {`id`, `type` (`rf`, `largeur`, `audio`), `source` (texte de
