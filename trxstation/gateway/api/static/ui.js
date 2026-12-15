@@ -1982,9 +1982,57 @@
       }).catch(fail);
     });
 
+    /* -- Écran de connexion (modèle B de la page, lot F1 : docs/page-modele-b-cahier-des-charges.md § 6.1) ----------
+       Affiché après l'image d'accueil tant que la page n'est pas connectée ; caché pendant une reconnexion automatique
+       (la page reste visible avec son bandeau) et pendant « Micro et son » (réglages lus à la connexion). Aucune action
+       sur la station : il ne fait que LIRE GET /public-status (version, poste allumé), toutes les 10 s, onglet visible. */
+    let clientReady = false, loginPeek = false, loginPoll = null;
+    function loginShown() {
+      const reconnecting = clientReady && client.reconnecting;
+      return !connectedFlag && !reconnecting && !loginPeek;
+    }
+    function loginScreen() {
+      const shown = loginShown(), was = !$("login-screen").hidden;
+      $("login-screen").hidden = !shown;
+      $("login-back").hidden = connectedFlag || !loginPeek;
+      if (shown && !loginPoll) { loginStation(); loginPoll = window.setInterval(loginStation, 10000); }
+      if (!shown && loginPoll) { window.clearInterval(loginPoll); loginPoll = null; }
+      if (shown && !was) loginMessage("", "");          // message effacé seulement quand l'écran revient
+    }
+    function loginMessage(text, kind) {
+      const m = $("login-msg");
+      m.textContent = text || ""; m.hidden = !text; m.className = "login-msg" + (kind ? " " + kind : "");
+    }
+    function loginLine(id, state, value) {             // un voyant : état (ok / bad / off / wait) TOUJOURS doublé d'un texte
+      $(id).className = "ls " + state;
+      $(id + "-v").removeAttribute("data-t");
+      $(id + "-v").textContent = value;
+      $(id).hidden = false;
+    }
+    async function loginStation() {
+      if (document.hidden || typeof window.fetch !== "function") return;
+      let view = null, reached = false;
+      try {
+        const response = await window.fetch("public-status", { cache: "no-store" });
+        reached = true;                                  // réponse (même 404) : la station répond
+        if (response.ok) view = await response.json();
+      } catch (e) { reached = false; }
+      loginLine("ls-reach", reached ? "ok" : "bad", I18N.t(reached ? "login.reach_ok" : "login.reach_bad"));
+      const version = view && typeof view.version === "string" ? view.version : "";
+      $("ls-version").hidden = !version;
+      if (version) loginLine("ls-version", "ok", versionLabel(version));
+      const rig = view && ["on", "off", "unknown"].includes(view.rig) ? view.rig : "";
+      $("ls-rig").hidden = !rig;
+      if (rig) loginLine("ls-rig", { on: "ok", off: "off", unknown: "wait" }[rig], I18N.t("login.rig_" + rig));
+    }
+
     const ui = {
-      status(text, kind) { const b = $("status"); b.textContent = text; b.className = "badge" + (kind ? " " + kind : ""); },
+      status(text, kind) {
+        const b = $("status"); b.textContent = text; b.className = "badge" + (kind ? " " + kind : "");
+        if (!connectedFlag) loginMessage(kind === "busy" || kind === "bad" ? text : "", kind);   // écran de connexion (lot F1)
+      },
       log(text, level) {
+        if (!connectedFlag && (level === "warn" || level === "bad")) loginMessage(text, "bad");   // refus, mot de passe faux…
         const li = el("li", level || "", I18N.time(Date.now()) + "  " + text);
         logList.insertBefore(li, logList.firstChild);
         while (logList.children.length > 50) logList.removeChild(logList.lastChild);
@@ -2053,6 +2101,7 @@
           $("reconnect-text").textContent = I18N.t("ui.connection_lost");
           $("reconnect-sub").textContent = info.outcome === "auth" ? I18N.t("ui.credentials_refused") : I18N.t("rigsession.giveup_timeout", { seconds: info.seconds });
         }
+        loginScreen();                                      // reconnexion en cours : page ; abandonnée : écran de connexion
       },
       memories(list) { renderMemories(list); },
       losses(list) { renderLosses(list); },
@@ -2116,7 +2165,9 @@
                           "alert-test"]) $(id).disabled = !value;     // essai des sons : une fois connecté, quand la page sait quelle sortie est le poste
         $("connect").disabled = value;
         if (value) { $("reconnect").hidden = true; $("freq").hidden = false; }      // reconnecté : la fréquence reprend sa place
-        $("sec-connect").open = !value;                     // une fois connecté : la zone de connexion se replie
+        // écran de connexion (lot F1) : caché une fois connecté ; à la perte, décidé APRÈS que la reconnexion
+        // automatique a démarré ou non (la page reste visible pendant la reconnexion)
+        if (value) loginScreen(); else window.setTimeout(loginScreen, 0);
         if (value && lay && client.hello && client.hello.layouts) loadLayout();    // la station propose les mises en page personnalisées
         else if (value) { profile = null; renderLayout(true); }
         if (lay) layoutInfo(null);
@@ -2257,6 +2308,7 @@
     };
 
     const client = new TrxClient(browserEnv(), ui);
+    clientReady = true;
     const ctx = root.TrxCattrace ? root.TrxCattrace.mount(document, client) : null;   // traceur CAT (lot T2)
 
     // ---- SELCALL (selcall.js) : squelch numérique de la station ; panneau seulement si la station l'offre
@@ -4989,6 +5041,13 @@
     $("login-form").addEventListener("submit", (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); $("connect").click(); });
     $("password").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { if (ev.preventDefault) ev.preventDefault(); $("connect").click(); } });  // i18n-ok (touche)
     $("disconnect").addEventListener("click", () => client.disconnect());
+    $("login-settings").addEventListener("click", () => {      // « Micro et son » : réglages lus à la connexion
+      loginPeek = true; loginScreen();
+      $("sec-connect").open = true;
+      if ($("sec-connect").scrollIntoView) $("sec-connect").scrollIntoView();
+    });
+    $("login-back").addEventListener("click", () => { loginPeek = false; loginScreen(); });
+    loginScreen();
     $("reconnect-cancel").addEventListener("click", () => client.cancelReconnect());
     $("reconnect-select").value = ["0", "15", "30", "60"].includes(store.get("trx.reconnect", "15")) ? store.get("trx.reconnect", "15") : "15";
     $("reconnect-select").addEventListener("change", (ev) => store.set("trx.reconnect", ev.target.value));

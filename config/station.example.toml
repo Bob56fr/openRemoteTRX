@@ -29,6 +29,7 @@ rigctld_port = 4532
 gateway_bind = "127.0.0.1"   # 127.0.0.1 = machine seule ; hors machine : TLS requis (docs/acces-distant.md)
 gateway_port = 8443
 web_client = true   # page web de contrôle sur le même port
+public_status = true   # écran de connexion : version et poste allumé / éteint, sans mot de passe ; false = rien
 tls_cert = ""   # HTTPS natif (PEM) ; vide = pas de TLS (proxy HTTPS ou VPN devant)
 tls_key = ""
 allow_insecure_http = false   # true : écoute réseau sans TLS (VPN uniquement)

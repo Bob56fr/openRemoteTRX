@@ -587,7 +587,8 @@ async def _start_api(cfg: Config, ctrl, link, pipeline, capabilities, spectrum=N
     app = make_app(registry, manager, web_client=cfg.network.web_client,
                    trusted_proxies=cfg.network.trusted_proxies, ice_servers=cfg.network.ice_servers,
                    rig_audio=real_device_names(cfg.audio.capture_device, cfg.audio.playback_device),
-                   station_ca=_station_ca(cfg))
+                   station_ca=_station_ca(cfg),
+                   public_status=(lambda: {"version": __version__, "rig": link.state}) if cfg.network.public_status else None)
     try:
         runner = await start_server(app, cfg.network.gateway_bind, cfg.network.gateway_port, ssl_context)
     except OSError as exc:                         # on ne quitte pas : le superviseur relancerait la passerelle en boucle

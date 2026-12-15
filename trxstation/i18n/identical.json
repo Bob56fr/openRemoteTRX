@@ -58,7 +58,8 @@
     "{n} min",
     "Source",
     "TRX",
-    "gain"
+    "gain",
+    "Version"
   ],
   "de": [
     "Antenne",
@@ -96,7 +97,8 @@
     "QTH",
     "Locator (AA00aa)",
     "≈ Cache",
-    "TRX"
+    "TRX",
+    "Version"
   ],
   "es": [
     " · FI auto",

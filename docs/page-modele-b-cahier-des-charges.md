@@ -154,7 +154,14 @@ Android. Il reprend le contenu RÉEL de `sec-connect`, trié :
   toujours par le STOP maintenu. Après déconnexion, retour à l'écran de connexion.
 - La reconnexion automatique (`#reconnect`) ne repasse PAS par l'écran de connexion.
 - Visiteurs : même écran ; les modèles s'y appliquent avec les mêmes classes `listener-*`.
-- La rubrique « Connexion » (`sec-connect`) disparaît de la partie basse dans TOUS les modèles.
+- La rubrique « Connexion » (`sec-connect`) devient « Micro, son et liaison » (réglages restants, Se déconnecter)
+  dans le modèle A ; elle ira dans Réglages au modèle B.
+- Micro, sortie et profil du micro sont lus AU MOMENT de la connexion : un bouton « Micro et son… » de l'écran de
+  connexion l'écarte le temps de régler (rubrique ouverte), un bouton « Retour à la connexion » le rappelle.
+- Pendant une reconnexion automatique, l'écran reste caché (la page et son bandeau « RECONNEXION… » restent
+  visibles) ; reconnexion abandonnée ou annulée : l'écran revient, avec la dernière perte de liaison.
+- Erreurs de connexion (identifiants refusés, accès refusé…) : affichées sur l'écran (`#login-msg`), en plus du
+  journal.
 
 #### 6.1.1 État de la station avant l'authentification (décision 6)
 
@@ -163,15 +170,16 @@ Trois voyants, rafraîchis toutes les ~10 s tant que l'écran est affiché :
 | Voyant | Source | Valeurs |
 | --- | --- | --- |
 | Station joignable | la réponse elle-même (et sa durée) | joignable / injoignable |
-| Version | version de la station | `0.386.0`, et « mise à jour conseillée » si la page servie et la station diffèrent |
+| Version | version de la station | `v0.388.0` (la page est servie par la station : pas de comparaison) |
 | Poste | état d'alimentation connu de la passerelle (`gateway/power.py`) | allumé / éteint / inconnu |
 
-- Route nouvelle, en lecture seule, sans authentification (ex. `GET /api/etat-public`), réponse JSON minimale :
-  `{"version", "rig_power"}`. RIEN d'autre : ni indicatif, ni fréquence, ni mode, ni nom de la machine, ni
-  utilisateur connecté, ni « en émission ».
-- Réglage de la station (Pi uniquement) `[web] public_status = true` (défaut, décision de l'utilisateur) ; à
-  `false`, la route répond 404 et l'écran n'affiche que « joignable » d'après la page elle-même.
-- Mêmes protections que la page de connexion (limitation de débit) ; aucun journal ni alerte par appel.
+- Route nouvelle, en lecture seule, sans authentification : `GET /public-status`, réponse JSON minimale
+  `{"version", "rig"}` (`rig` = `on` / `off` / `unknown`). RIEN d'autre : ni indicatif, ni fréquence, ni mode, ni nom
+  de la machine, ni utilisateur connecté, ni « en émission ». Erreur interne = `{"version": "", "rig": "unknown"}`.
+- Réglage de la station (Pi uniquement) `[network] public_status = true` (défaut, décision de l'utilisateur) ; à
+  `false`, la route répond 404 et l'écran n'affiche que « joignable » (la station a répondu).
+- Réponse lue dans l'état déjà tenu par la passerelle (`CatLink.state`), sans commande au poste : aucun calcul, donc
+  pas de freinage propre (comme `/health` et `/config`) ; aucun journal ni alerte par appel.
 - À documenter dans `docs/acces-distant.md`, `docs/protocole.md` et la notice de `station.toml` (nouveau réglage).
 - Voyants affichés avec du texte (jamais la couleur seule).
 

@@ -83,7 +83,7 @@ class FakePC {
   async getStats() { return { forEach() {} }; }
   addEventListener() {} removeEventListener() {} close() { this.connectionState = "closed"; }
 }
-let offerStatus = 200;
+let offerStatus = 200, publicCalls = 0;
 const offers = [];
 const pcs = [], rafQueue = [], audioContexts = [], sources = [], analysers = [], clipboard = [], oscillators = [], vibrations = [];
 let rigAudioList = [];
@@ -119,6 +119,7 @@ Object.assign(globalThis, {
   localStorage: { getItem: (k) => (storage.has(k) ? storage.get(k) : null), setItem: (k, v) => storage.set(k, String(v)) },
   MediaStream: class { constructor(tracks) { this.tracks = tracks; } },
   fetch: async (url, options) => {
+    if (url === "public-status") { publicCalls += 1; return { ok: true, status: 200, json: async () => ({ version: "0.387.0", rig: "off" }) }; }
     if (url === "config") return { ok: true, status: 200, json: async () => ({ ice_servers: [], rig_audio: rigAudioList }) };
     offers.push(JSON.parse(options.body));
     return { ok: offerStatus === 200, status: offerStatus, json: async () => ({ sdp: "v=0", type: "answer" }) };
@@ -189,7 +190,14 @@ step("démarrage : tout est en place avant la connexion", async () => {
   assert.equal($("app").className, "portrait");                                   // portrait par défaut
   assert.equal($("ptt").disabled, true); assert.equal($("stop").disabled, true); assert.equal($("armed").disabled, true);
   assert.equal($("squelch").disabled, true); assert.equal($("mem-add-current").disabled, true);
-  assert.equal($("sec-connect").open, true); assert.equal($("mem-empty").hidden, false); assert.equal($("instruments-empty").hidden, false);
+  // écran de connexion (lot F1) : état de la station lu sans mot de passe, voyants doublés d'un texte, « Micro et son »
+  await wait();
+  assert.ok(publicCalls >= 1); assert.equal($("ls-reach-v").textContent, "joignable"); assert.equal($("ls-rig-v").textContent, "éteint");
+  assert.equal($("ls-rig").className, "ls off"); assert.equal($("ls-version").hidden, false);
+  $("login-settings").click(); assert.equal($("login-screen").hidden, true); assert.equal($("login-back").hidden, false);
+  assert.equal($("sec-connect").open, true);
+  $("login-back").click(); assert.equal($("login-screen").hidden, false); assert.equal($("login-back").hidden, true);
+  assert.equal($("login-screen").hidden, false); assert.equal($("mem-empty").hidden, false); assert.equal($("instruments-empty").hidden, false);
   assert.equal($("insecure").hidden, true); assert.equal($("origin").textContent, "https://station:8443");
   assert.equal($("mem-form").hidden, true);
 });
@@ -204,7 +212,7 @@ step("connexion : zone de connexion repliée, identifiant mémorisé, mot de pas
   assert.equal($("version").hidden, false); assert.equal($("version").textContent, "v0.37.0");   // à droite de « Connecté »
   assert.equal($("password").value, "");
   assert.equal(storage.get("trx.client_id"), "phone"); assert.ok(![...storage.values()].includes("mot de passe"));
-  assert.equal($("ptt").disabled, false); assert.equal($("sec-connect").open, false); assert.equal($("disconnect").disabled, false);
+  assert.equal($("ptt").disabled, false); assert.equal($("login-screen").hidden, true); assert.equal($("disconnect").disabled, false);
   assert.deepEqual($("mem-mode").options.map((o) => o.value), ["PKTUSB", "PKTLSB", "USB", "LSB"]);       // modes données d'abord
   assert.equal($("mem-mode").options[0].textContent, "USB-D (données)");
   assert.deepEqual($("mode-buttons").children.map((b) => b.textContent), ["USB-D", "LSB-D", "USB", "LSB"]);   // un bouton par mode, même ordre
@@ -982,7 +990,7 @@ step("bips de fin d'émission : réglage de la station depuis l'onglet Audio, é
 
 step("déconnexion : tout revient à l'état de départ", async () => {
   await $("disconnect").click(); await wait();
-  assert.equal($("sec-connect").open, true); assert.equal($("ptt").disabled, true); assert.equal($("armed").checked, false);
+  assert.equal($("login-screen").hidden, false); assert.equal($("ptt").disabled, true); assert.equal($("armed").checked, false);
   assert.ok(["nr", "nb", "preamp", "aip", "agc", "comp", "fil", "tuner"].every((k) => $("ctl-" + k).disabled === true));
   assert.equal($("mem-list").children.length, 0); assert.equal($("mem-form").hidden, true); assert.equal($("squelch").disabled, true);
 });
@@ -1003,7 +1011,7 @@ step("pertes de connexion : dernière raison, historique des 10 dernières, rapp
   pcs.at(-1).dc.onclose();                                                                                                // le canal se ferme tout seul
   assert.equal($("loss-last").hidden, false); assert.equal($("loss-open").hidden, false);
   assert.match($("loss-last").textContent, /^Dernière perte de connexion : Canal de contrôle fermé — /);
-  assert.equal($("sec-connect").open, true);                                                                              // la zone de connexion se rouvre, avec la raison
+  await wait(); assert.equal($("login-screen").hidden, false);                                                                              // la zone de connexion se rouvre, avec la raison
   assert.equal($("loss-select").options.length, 1); assert.match($("loss-select").options[0].textContent, /Canal de contrôle fermé/);
   assert.match($("loss-detail").textContent, /^Perte de connexion — /); assert.match($("loss-detail").textContent, /Raison : Canal de contrôle fermé/);
   assert.match($("loss-detail").textContent, /Détails : .*session \d+ s/); assert.match($("loss-detail").textContent, /Dernières lignes du journal :/);
@@ -1305,9 +1313,10 @@ step("reconnexion automatique : grand texte à la place de la fréquence, sans r
   assert.equal($("reconnect").hidden, true); assert.equal($("freq").hidden, false); assert.equal($("ptt").disabled, false);
   assert.equal($("armed").checked, false);                                                                                // jamais réarmé tout seul
   assert.ok($("log").children.some((li) => /Reconnecté après \d+ s/.test(li.textContent)));
-  assert.equal($("sec-connect").open, false);
+  assert.equal($("login-screen").hidden, true);
   // annulation par l'utilisateur
   pcs.at(-1).dc.onclose(); assert.equal($("reconnect").hidden, false);
+  assert.equal($("login-screen").hidden, true);                                                // reconnexion : la page reste visible
   await $("reconnect-cancel").click();
   assert.equal($("reconnect").hidden, true); assert.equal($("freq").hidden, false); assert.deepEqual([$("status").textContent, $("status").className], ["Déconnecté", "badge"]);
   const afterCancel = pcs.length; await wait(1100); assert.equal(pcs.length, afterCancel);                              // plus aucun essai
@@ -1317,7 +1326,7 @@ step("reconnexion automatique : grand texte à la place de la fréquence, sans r
   await wait(900);
   assert.equal($("reconnect").hidden, false); assert.equal($("reconnect").className, "reconnect lost"); assert.equal($("freq").hidden, true);
   assert.equal($("reconnect-text").textContent, "CONNEXION PERDUE"); assert.equal($("reconnect-sub").textContent, "identifiants refusés"); assert.equal($("reconnect-cancel").hidden, true);
-  assert.equal($("sec-connect").open, true); assert.match($("loss-detail").textContent, /reconnexion automatique abandonnée \(identifiants refusés\)/);
+  assert.equal($("login-screen").hidden, false); assert.match($("loss-detail").textContent, /reconnexion automatique abandonnée \(identifiants refusés\)/);
   const posts = offers.length; await wait(1100); assert.equal(offers.length, posts);                                       // on n'insiste pas
   offerStatus = 200;                                                                                                      // nouvelle connexion manuelle : le bandeau disparaît
   $("password").value = "mot de passe"; await $("connect").click(); await wait();

@@ -678,3 +678,33 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 #dif-keep-row select, #dif-saved-list select { width: auto; min-width: 8rem; }
 #dif-saved-list .row { align-items: center; flex-wrap: wrap; gap: .3rem; margin-bottom: .6rem; }
 #dif-saved-list .row > span { flex: 1 1 100%; }
+
+/* Écran de connexion (modèle B de la page, lot F1) : par-dessus la page tant qu'elle n'est pas connectée ; sous les
+   fenêtres (.keypad, z-index 50), le STOP maintenu et l'image d'accueil. Voyants : vert = sain, ambre = problème,
+   gris = éteint ou inconnu ; jamais de rouge (réservé à l'émission) ; toujours doublés d'un texte. */
+.login-screen { position: fixed; inset: 0; z-index: 40; overflow: auto; display: flex; align-items: flex-start; justify-content: center;
+  padding: max(1rem, 6vh) 1rem 2rem; background: var(--fond); }
+.login-screen[hidden] { display: none !important; }
+.login-card { width: min(100%, 30rem); display: flex; flex-direction: column; gap: .7rem; padding: 1.3rem 1.4rem;
+  border: 1px solid var(--ligne); border-radius: .9rem; background: var(--fond-panneau); }
+.login-card label { display: flex; flex-direction: column; gap: .25rem; }
+.login-card input, .login-card select { width: 100%; }
+.login-card .login-form { display: flex; flex-direction: column; gap: .7rem; }
+.login-head { display: flex; align-items: center; gap: .7rem; }
+.login-logo { width: 2.6rem; height: 2.6rem; border-radius: .5rem; }
+.login-head h1 { margin: 0; font-size: 1.25rem; color: var(--texte); }
+.login-station { list-style: none; margin: 0; padding: .55rem .7rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem;
+  border-radius: .5rem; background: var(--fond-champ); font-size: .9rem; color: var(--texte-secondaire); }
+.login-station .ls { display: flex; align-items: center; gap: .4rem; }
+.login-station .ls[hidden] { display: none; }
+.login-station .ls b { color: var(--texte); font-variant-numeric: tabular-nums; }
+.ls-dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--texte-secondaire); }
+.ls.ok .ls-dot { background: var(--succes); } .ls.bad .ls-dot { background: var(--alerte); }
+.ls.bad b { color: var(--alerte); } .ls.wait .ls-dot { opacity: .5; }
+.login-actions { gap: .6rem; } .login-actions .primary { flex: 1; font-size: 1.05rem; padding: .6rem; }
+.login-msg { margin: 0; padding: .5rem .7rem; border-radius: .5rem; background: var(--fond-champ); color: var(--texte); }
+.login-msg[hidden] { display: none; }
+.login-msg.bad { background: var(--alerte-fond); color: var(--alerte-texte); }
+.login-back { position: fixed; right: 1rem; bottom: 1rem; z-index: 45; padding: .6rem 1rem; font-weight: 700;
+  border-radius: .6rem; background: var(--accent); color: var(--texte-sur-accent); border: 0; }
+.login-back[hidden] { display: none !important; }

@@ -314,8 +314,8 @@ def test_connection_loss_history_lives_in_the_journal_and_the_last_reason_next_t
     diag = HTML[HTML.index('id="sec-diag"'):]
     for needed in ("loss-select", "loss-detail", "loss-copy", "loss-clear", 'id="log"'):
         assert needed in diag, needed
-    connect = HTML[HTML.index('id="sec-connect"'):HTML.index('id="sec-tune"')]
-    assert 'id="loss-last"' in connect and 'id="loss-open"' in connect
+    login = HTML[HTML.index('id="login-screen"'):HTML.index('<div id="app"')]     # écran de connexion (modèle B, lot F1)
+    assert 'id="loss-last"' in login and 'id="loss-open"' in login and 'id="connect"' in login
 
 
 def test_splash_image_is_small_served_and_fades_out_by_itself_after_two_seconds():

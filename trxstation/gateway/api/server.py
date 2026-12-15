@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import ssl
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from aiohttp import web
@@ -48,9 +48,23 @@ SECURITY_HEADERS = {
 }
 
 
+def public_rig(state) -> str:
+    """État du poste montré AVANT authentification : « on », « off » ou « unknown », rien de plus.
+
+    « off » lu par Hamlib peut vouloir dire « muet » (Yaesu) : c'est un affichage, jamais une preuve de réception.
+    Poste qui ne dit pas son alimentation : « on » seulement si rigctld répond et qu'une fréquence a été lue."""
+    power = getattr(state, "power", None)
+    if power in ("on", "off"):
+        return power
+    if getattr(state, "connected", False) and getattr(state, "frequency_hz", None) is not None:
+        return "on"
+    return "unknown"
+
+
 def make_app(registry: ClientRegistry, manager: PeerManager, *, web_client: bool = True,
              trusted_proxies: Iterable[str] = DEFAULT_PROXIES, ice_servers: Iterable[str] = (),
-             rig_audio: Iterable[str] = (), station_ca: bytes | None = None) -> web.Application:
+             rig_audio: Iterable[str] = (), station_ca: bytes | None = None,
+             public_status: Callable[[], dict] | None = None) -> web.Application:
     proxies, ice, rig = tuple(trusted_proxies), list(ice_servers), list(rig_audio)
     hashing = asyncio.Semaphore(2)          # au plus 2 vérifications de mot de passe (~100 ms de calcul) en parallèle
 
@@ -97,6 +111,18 @@ def make_app(registry: ClientRegistry, manager: PeerManager, *, web_client: bool
     async def health(_: web.Request) -> web.Response:
         return web.json_response({"ok": True})                                # n'expose aucun état
 
+    async def public(_: web.Request) -> web.Response:
+        """Écran de connexion (lot F1 du modèle B) : version et poste, SANS authentification ; rien d'autre (ni
+        indicatif, ni fréquence, ni client connecté, ni émission). [network] public_status = false : 404."""
+        if public_status is None:
+            return web.json_response({"error": "disabled"}, status=404, headers=SECURITY_HEADERS)
+        try:
+            view = public_status()
+            body = {"version": str(view.get("version", ""))[:32], "rig": public_rig(view.get("rig"))}
+        except Exception:                                   # jamais d'erreur 500 ni de détail sur cette route
+            body = {"version": "", "rig": "unknown"}
+        return web.json_response(body, headers=SECURITY_HEADERS)
+
     async def ca_certificate(_: web.Request) -> web.Response:
         """Certificat PUBLIC de l'autorité de la station (DER), à installer sur un appareil ; 404 sans autorité."""
         if not station_ca:
@@ -125,6 +151,7 @@ def make_app(registry: ClientRegistry, manager: PeerManager, *, web_client: bool
     app.router.add_get("/config", config)
     app.router.add_post("/offer", offer)
     app.router.add_get("/health", health)
+    app.router.add_get("/public-status", public)
     app.router.add_get("/station-ca.crt", ca_certificate)
     return app
 
