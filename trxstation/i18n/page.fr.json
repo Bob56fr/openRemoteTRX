@@ -1030,5 +1030,20 @@
   "diffusion.capture_redoing": "Analyse refaite en cours : {pct} %.",
   "diffusion.capture_redone": "Analyse refaite à partir de {from}.",
   "diffusion.capture_save_file": "Enregistrer {name}",
-  "diffusion.capture_file_ready": "Fichier prêt ({mb} Mo) : cliquez sur « Enregistrer » pour le garder sur cet appareil."
+  "diffusion.capture_file_ready": "Fichier prêt ({mb} Mo) : cliquez sur « Enregistrer » pour le garder sur cet appareil.",
+  "modelb.pref_label": "Modèle de page",
+  "modelb.pref_auto": "Automatique (B sur un grand écran d'ordinateur)",
+  "modelb.pref_a": "Modèle A (page classique)",
+  "modelb.pref_b": "Modèle B (grand écran en paysage)",
+  "modelb.settings": "Réglages",
+  "modelb.settings_close": "Fermer",
+  "modelb.st_link": "Liaison",
+  "modelb.st_net": "Réseau",
+  "modelb.st_host": "Station",
+  "modelb.st_version": "Version",
+  "modelb.set_audio": "Audio",
+  "modelb.set_functions": "Fonctions",
+  "modelb.set_display": "Affichage",
+  "modelb.set_station": "Station",
+  "modelb.set_help": "Dépannage"
 }

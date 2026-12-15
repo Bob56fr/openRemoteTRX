@@ -26,6 +26,13 @@
     <label><span data-t="stationscreen.user">Identifiant</span> <input id="client-id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label><span data-t="stationscreen.password">Mot de passe</span> <input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
     </form>
+    <label><span data-t="modelb.pref_label">Modèle de page</span>
+      <select id="model-select">
+        <option value="auto" data-t="modelb.pref_auto">Automatique (B sur un grand écran d'ordinateur)</option>
+        <option value="a" data-t="modelb.pref_a">Modèle A (page classique)</option>
+        <option value="b" data-t="modelb.pref_b">Modèle B (grand écran en paysage)</option>
+      </select>
+    </label>
     <label id="lang-label" hidden><span data-t="index.lang_label">Langue</span> <select id="lang-select"></select></label>
     <label><span data-t="stationscreen.reconnect_title">Reconnexion automatique après une coupure</span>
       <select id="reconnect-select">
@@ -58,6 +65,34 @@
 </div>
 <div id="app" class="portrait">
   <button id="login-back" class="login-back" type="button" hidden data-t="login.back">Retour à la connexion</button>
+  <!-- Modèle B (lot F2, modelb.js) : zones vides en modèle A ; les éléments y sont DÉPLACÉS, jamais copiés -->
+  <div id="mb-bar" class="mb mb-bar">
+    <img src="logo-96.png" alt="" class="mb-logo"><b class="mb-name">openRemoteTRX</b>
+    <span id="mb-rig" class="mb-rig"></span>
+    <span class="grow"></span>
+    <span id="mb-clock" class="mb-clock"></span>
+    <button id="mb-settings-open" type="button" data-t="modelb.settings">Réglages</button>
+    <span id="mb-bar-actions" class="mb-bar-actions"></span>
+  </div>
+  <section id="mb-scope" class="mb mb-scope"></section>
+  <aside id="mb-right" class="mb mb-right"></aside>
+  <div id="mb-status" class="mb mb-status" role="status">
+    <span data-t="modelb.st_link">Liaison</span> <b id="mb-st-link"></b>
+    <span id="mb-st-net-box"><span data-t="modelb.st_net">Réseau</span> <b id="mb-st-net"></b></span>
+    <span id="mb-st-host-box"><span data-t="modelb.st_host">Station</span> <b id="mb-st-host"></b></span>
+    <span id="mb-st-version-box"><span data-t="modelb.st_version">Version</span> <b id="mb-st-version"></b></span>
+    <span class="grow"></span>
+    <b id="mb-st-clock"></b>
+  </div>
+  <aside id="mb-settings" class="mb-settings" hidden aria-labelledby="mb-settings-title">
+    <div class="mb-settings-head"><h2 id="mb-settings-title" data-t="modelb.settings">Réglages</h2>
+      <button id="mb-settings-close" type="button" data-t="modelb.settings_close">Fermer</button></div>
+    <h3 data-t="modelb.set_audio">Audio</h3><div id="mb-set-audio"></div>
+    <h3 data-t="modelb.set_functions">Fonctions</h3><div id="mb-set-functions"></div>
+    <h3 data-t="modelb.set_display">Affichage</h3><div id="mb-set-display"></div>
+    <h3 data-t="modelb.set_station">Station</h3><div id="mb-set-station"></div>
+    <h3 data-t="modelb.set_help">Dépannage</h3><div id="mb-set-help"></div>
+  </aside>
 
   <!-- Écran de sécurité : le profil n'a pas d'interface pour cet appareil (voir layout.js) -->
   <section id="safe-screen" class="safe" hidden>
@@ -889,6 +924,13 @@
             <option value="l" data-t="index.text_size_l">Grand</option>
           </select>
         </label>
+        <label><span data-t="modelb.pref_label">Modèle de page</span>
+          <select id="model-select-display">
+            <option value="auto" data-t="modelb.pref_auto">Automatique (B sur un grand écran d'ordinateur)</option>
+            <option value="a" data-t="modelb.pref_a">Modèle A (page classique)</option>
+            <option value="b" data-t="modelb.pref_b">Modèle B (grand écran en paysage)</option>
+          </select>
+        </label>
         <label><span data-t="index.layout_select_label">Disposition</span>
           <select id="layout-select">
             <option value="auto" data-t="index.layout_select_auto">Automatique (paysage si l'écran est large)</option>
@@ -1181,6 +1223,7 @@
 <script src="diffusion.js"></script>
 <script src="sdr.js"></script>
 <script src="sdrcalib.js"></script>
+<script src="modelb.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

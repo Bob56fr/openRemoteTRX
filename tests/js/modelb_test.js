@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+// Tests du modèle B de la page (modelb.js, lot F2) : `node tests/js/modelb_test.js`
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const STATIC = path.join(__dirname, "../../trxstation/gateway/api/static");
+const mb = require(path.join(STATIC, "modelb.js"));
+const html = fs.readFileSync(path.join(STATIC, "index.html"), "utf-8");
+
+const tests = [];
+function test(name, fn) { tests.push([name, fn]); }
+
+test("choix : automatique = B sur un ordinateur d'au moins 1400 × 860, sinon A", () => {
+  const big = { width: 1920, height: 1080, coarse: false };
+  assert.equal(mb.chooseModel("auto", big), "b");
+  assert.equal(mb.chooseModel("auto", { width: 1440, height: 900 }), "b");
+  assert.equal(mb.chooseModel("auto", { width: 1399, height: 900 }), "a");
+  assert.equal(mb.chooseModel("auto", { width: 1920, height: 859 }), "a");
+  assert.equal(mb.chooseModel("auto", { width: 2560, height: 1600, coarse: true }), "a");          // tablette tactile : A
+  assert.equal(mb.chooseModel("n'importe quoi", big), "b");                                       // valeur inconnue = automatique
+});
+
+test("choix : celui de l'opérateur l'emporte, le designer l'emporte sur tout", () => {
+  assert.equal(mb.chooseModel("b", { width: 800, height: 600, coarse: true }), "b");
+  assert.equal(mb.chooseModel("a", { width: 2560, height: 1600 }), "a");
+  assert.equal(mb.chooseModel("b", { width: 2560, height: 1600, custom: true }), "a");
+  assert.equal(mb.chooseModel("auto", { width: 2560, height: 1600, custom: true }), "a");
+});
+
+test("choix : un changement automatique attend la fin de l'émission ; un choix de l'opérateur s'applique", () => {
+  assert.equal(mb.chooseModel("auto", { width: 1000, height: 700, current: "b", transmitting: true }), "b");
+  assert.equal(mb.chooseModel("auto", { width: 1000, height: 700, current: "b", transmitting: false }), "a");
+  assert.equal(mb.chooseModel("auto", { width: 1920, height: 1080, current: "a", transmitting: true }), "a");
+  assert.equal(mb.chooseModel("a", { width: 1920, height: 1080, current: "b", transmitting: true }), "a");
+});
+
+test("placement : jamais un élément de l'émission ; chaque élément et chaque zone existent dans la page", () => {
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const moved = mb.MOVES.map(([id]) => id);
+  assert.equal(new Set(moved).size, moved.length, "un élément déplacé deux fois");
+  for (const id of mb.LOCKED) assert.ok(!moved.includes(id), id + " ne doit jamais être déplacé");
+  for (const [id, zone] of mb.MOVES) { assert.ok(ids.has(id), id); assert.ok(ids.has(zone), zone); }
+  for (const id of moved) {                                                        // rien de la colonne de gauche
+    const at = html.indexOf(`id="${id}"`);
+    assert.ok(!(at > html.indexOf('<header id="top">') && at < html.indexOf("</header>")), id + " est dans #top");
+  }
+});
+
+// petit DOM : parentNode, nextSibling, appendChild, insertBefore (comme un navigateur)
+class Node_ {
+  constructor(id) { this.id = id; this.children = []; this.parentNode = null; }
+  get nextSibling() { const p = this.parentNode; if (!p) return null; const i = p.children.indexOf(this); return p.children[i + 1] || null; }
+  _detach() { if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1); this.parentNode = null; }
+  appendChild(n) { n._detach(); n.parentNode = this; this.children.push(n); return n; }
+  insertBefore(n, ref) { if (!ref) return this.appendChild(n); n._detach(); n.parentNode = this; this.children.splice(this.children.indexOf(ref), 0, n); return n; }
+}
+
+test("placement : aller au modèle B puis revenir remet chaque élément exactement à sa place", () => {
+  const nodes = new Map(), make = (id, parent) => { const n = new Node_(id); nodes.set(id, n); if (parent) parent.appendChild(n); return n; };
+  const app = make("app"), bottom = make("bottom", app), zones = make("zones", app);
+  for (const [, zone] of mb.MOVES) if (!nodes.has(zone)) make(zone, zones);
+  make("sec-tune", bottom);
+  for (const [id] of mb.MOVES) if (!nodes.has(id)) make(id, bottom);               // tous côte à côte : le cas difficile
+  make("sec-swr", bottom);
+  const before = bottom.children.map((n) => n.id);
+  const doc = { getElementById: (id) => nodes.get(id) || null };
+  const placement = new mb.Placement(doc);
+  assert.equal(placement.apply(true), true);
+  assert.deepEqual(bottom.children.map((n) => n.id), ["sec-tune", "sec-swr"]);
+  assert.deepEqual(nodes.get("mb-right").children.map((n) => n.id), ["sec-memories", "sec-friends", "sec-monitoring"]);
+  assert.equal(nodes.get("hf-dock").parentNode.id, "mb-scope");
+  assert.equal(placement.apply(true), false);                                      // déjà en place : rien ne bouge
+  assert.equal(placement.apply(false), true);
+  assert.deepEqual(bottom.children.map((n) => n.id), before);
+  assert.equal(placement.apply(false), false);
+});
+
+test("placement : une fonction absente de la page n'empêche rien", () => {
+  const app = new Node_("app"), zone = new Node_("mb-right"); app.appendChild(zone);
+  const mem = new Node_("sec-memories"); app.appendChild(mem);
+  const placement = new mb.Placement({ getElementById: (id) => ({ "mb-right": zone, "sec-memories": mem })[id] || null });
+  placement.apply(true); assert.equal(mem.parentNode, zone);
+  placement.apply(false); assert.equal(mem.parentNode, app);
+});
+
+test("heure UTC de la barre du haut", () => {
+  assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
+});
+
+(async () => {
+  let failed = 0;
+  for (const [name, fn] of tests) {
+    try { await fn(); console.log("OK    " + name); } catch (err) { failed++; console.log("ECHEC " + name + "\n      " + err.stack); }
+  }
+  console.log(`${tests.length - failed}/${tests.length} tests du modèle B réussis`);
+  process.exit(failed ? 1 : 0);
+})();

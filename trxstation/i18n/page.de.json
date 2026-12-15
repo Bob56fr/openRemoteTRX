@@ -1030,5 +1030,20 @@
   "diffusion.capture_redoing": "Analyse wird wiederholt: {pct} %.",
   "diffusion.capture_redone": "Analyse wiederholt aus {from}.",
   "diffusion.capture_save_file": "{name} speichern",
-  "diffusion.capture_file_ready": "Datei bereit ({mb} MB): Klicken Sie auf „speichern“, um sie auf diesem Gerät zu behalten."
+  "diffusion.capture_file_ready": "Datei bereit ({mb} MB): Klicken Sie auf „speichern“, um sie auf diesem Gerät zu behalten.",
+  "modelb.pref_label": "Seitenmodell",
+  "modelb.pref_auto": "Automatisch (B auf einem großen Computerbildschirm)",
+  "modelb.pref_a": "Modell A (klassische Seite)",
+  "modelb.pref_b": "Modell B (großer Bildschirm im Querformat)",
+  "modelb.settings": "Einstellungen",
+  "modelb.settings_close": "Schließen",
+  "modelb.st_link": "Verbindung",
+  "modelb.st_net": "Netzwerk",
+  "modelb.st_host": "Station",
+  "modelb.st_version": "Version",
+  "modelb.set_audio": "Audio",
+  "modelb.set_functions": "Funktionen",
+  "modelb.set_display": "Anzeige",
+  "modelb.set_station": "Station",
+  "modelb.set_help": "Fehlersuche"
 }

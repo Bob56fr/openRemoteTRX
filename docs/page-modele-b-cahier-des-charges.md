@@ -119,7 +119,7 @@ ui.js selon `hello.features` (une fonction absente de la station ne s'affiche ja
 
 ## 5. Principe technique
 
-1. `index.html` reste la seule page ; le modèle B = classe `#app.model-b` + grille CSS à zones nommées
+1. `index.html` reste la seule page ; le modèle B = attribut `data-model="b"` sur `#app` (fait au lot F2 : une classe aurait cassé les tests `className === "landscape"` de hfscope.js) + grille CSS à zones nommées
    (`top-bar`, `left`, `scope`, `tools`, `right`, `status-bar`) + déplacement des blocs au démarrage et au
    changement de modèle (fonction pure testée sous Node, comme `buildPlan` de layout.js).
 2. Un élément de commande n'existe qu'UNE fois : on le déplace, on ne le copie jamais (ui.js le met à jour par son
@@ -130,8 +130,8 @@ ui.js selon `hello.features` (une fonction absente de la station ne s'affiche ja
    connexion, sans toucher à l'émission.
 5. Les flux coûteux (spectre HF, waterfall du SDR) suivent la règle actuelle : ils ne sont demandés que lorsqu'ils
    sont affichés (onglet visible, case « permanent » cochée).
-6. Identifiants techniques : `a`, `b` (valeur mémorisée), `model-a` / `model-b` (classes), clés i18n
-   `display.model_a`, `display.model_b`. Jamais `facade` (pris par le traceur CAT).
+6. Identifiants techniques : `trx.model` = `auto` / `a` / `b` (localStorage), `data-model="b"`, zones `#mb-*`,
+   script `modelb.js`, clés i18n `modelb.*`. Jamais `facade` (pris par le traceur CAT).
 
 ## 6. Écran de connexion et choix du modèle
 

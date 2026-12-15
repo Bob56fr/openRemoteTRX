@@ -708,3 +708,42 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 .login-back { position: fixed; right: 1rem; bottom: 1rem; z-index: 45; padding: .6rem 1rem; font-weight: 700;
   border-radius: .6rem; background: var(--accent); color: var(--texte-sur-accent); border: 0; }
 .login-back[hidden] { display: none !important; }
+
+/* ===== Modèle B (lot F2, modelb.js) : grille à zones nommées, seulement quand #app porte data-model="b". Les éléments
+   déplacés gardent leurs règles ; la colonne de gauche (#top) est la page actuelle, entière. Habillage : lot F4. */
+#app:not([data-model="b"]) > .mb { display: none; }
+#app[data-model="b"] { display: grid; max-width: none; height: 100%;
+  grid-template-columns: clamp(24rem, 27vw, 34rem) minmax(0, 1fr) clamp(18rem, 21vw, 27rem);
+  grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr) auto;
+  grid-template-areas: "bar bar bar" "left scope right" "left tools right" "status status status"; }
+#app[data-model="b"][data-mb-scope="off"] { grid-template-rows: auto 0 minmax(0, 1fr) auto; }
+#app[data-model="b"][data-mb-scope="off"] > #mb-scope { display: none; }
+#app[data-model="b"] #sec-tune { display: none; }        /* bandes, modes et pas : colonne de gauche ; fréquence : touche sur l'affichage */
+#app[data-model="b"] > #mb-bar { grid-area: bar; }
+#app[data-model="b"] > #top { grid-area: left; overflow-y: auto; border-bottom: 0; border-right: 2px solid var(--ligne); }
+#app[data-model="b"] > #mb-scope { grid-area: scope; min-height: 0; display: flex; flex-direction: column; border-bottom: 2px solid var(--ligne); }
+#app[data-model="b"] > #bottom { grid-area: tools; min-height: 0; }
+#app[data-model="b"] > #mb-right { grid-area: right; min-height: 0; overflow-y: auto; padding: .5rem .6rem; border-left: 2px solid var(--ligne); }
+#app[data-model="b"] > #mb-status { grid-area: status; }
+#app[data-model="b"] > #safe-screen { grid-column: 1 / -1; }
+.mb-bar { display: flex; align-items: center; gap: .8rem; padding: .35rem .8rem; background: var(--fond-entete); border-bottom: 2px solid var(--ligne); }
+.mb-logo { width: 1.6rem; height: 1.6rem; border-radius: .3rem; }
+.mb-name { color: var(--texte); } .mb-rig { color: var(--texte-secondaire); }
+.mb-clock { color: var(--mesure); font-variant-numeric: tabular-nums; }
+.mb-bar-actions { display: flex; gap: .4rem; }
+.mb-status { display: flex; align-items: center; gap: 1.2rem; padding: .25rem .8rem; font-size: .8rem; color: var(--texte-secondaire);
+  background: var(--fond-entete); border-top: 2px solid var(--ligne); white-space: nowrap; overflow: hidden; }
+.mb-status b { color: var(--texte); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mb-status [hidden] { display: none; }
+/* spectre HF ancré au centre haut : toute la hauteur de la zone ; son STOP est masqué (le STOP de gauche reste visible,
+   décision de l'utilisateur du 2026-12-15) ; il revient en plein écran et dans le modèle A */
+#mb-scope .hf-dock { position: static; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: .4rem .6rem .3rem; border-bottom: 0; }
+#mb-scope .hf-dock[hidden] { display: none; }
+#mb-scope .hf.docked { flex: 1 1 auto; height: auto; min-height: 0; }
+#app[data-model="b"] .hf.docked #hf-stop { display: none; }
+/* panneau Réglages : par-dessus la page, sous l'écran de connexion et les fenêtres */
+.mb-settings { position: fixed; top: 0; right: 0; bottom: 0; z-index: 30; width: min(36rem, 92vw); overflow-y: auto; padding: .6rem .9rem 2rem;
+  background: var(--fond-panneau); border-left: 2px solid var(--ligne); box-shadow: -.5rem 0 2rem var(--voile); }
+.mb-settings[hidden] { display: none !important; }
+.mb-settings-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -.6rem; padding: .4rem 0; background: var(--fond-panneau); }
+.mb-settings h2 { margin: 0; font-size: 1.2rem; } .mb-settings h3 { margin: 1rem 0 .3rem; font-size: .95rem; color: var(--texte-secondaire); }

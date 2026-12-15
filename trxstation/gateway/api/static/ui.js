@@ -12,6 +12,7 @@
   if (!wf) return;
   const hfx = root.TrxHfScope || null;              // spectre HF du poste (hfscope.js) ; sans lui, la zone ne propose que puissance et audio
   const sp = root.TrxSpots || null;                 // spots du Cluster DX sur le spectre HF (spots.js) ; sans lui, pas de marqueurs
+  const mbx = root.TrxModelB || null;                // modèle B de la page (modelb.js, lot F2) ; sans lui, modèle A seul
   const lay = root.TrxLayout || null;                // mises en page personnalisées (layout.js) ; sans lui, la page reste celle d'usine
 
   const $ = (id) => document.getElementById(id);
@@ -209,6 +210,7 @@
       const landscape = window.matchMedia ? window.matchMedia("(orientation: landscape)").matches : window.innerWidth > window.innerHeight;  // i18n-ok
       $("app").className = chooseLayout(store.get("trx.layout", "auto"), landscape, window.innerWidth);
       renderLayout(false);
+      applyModel();                                                                  // modèle B : après le designer, qui l'emporte
       syncDock();                                                                    // paysage étroit ou portrait : le spectre intégré se retire
     }
 
@@ -237,8 +239,45 @@
       $("layout-info").textContent = text;
       $("layout-factory").disabled = !(connectedFlag && profile && profileSource === "user");
     }
+    // ---- modèle B (lot F2, docs/page-modele-b-cahier-des-charges.md) : mêmes éléments, déplacés dans d'autres zones
+    let model = "a";
+    const placement = mbx ? new mbx.Placement(document) : null;
+    function wantedModel() {
+      if (!mbx) return "a";
+      const coarse = window.matchMedia ? window.matchMedia("(pointer: coarse)").matches : false;  // i18n-ok
+      return mbx.chooseModel(store.get("trx.model", "auto"), {
+        width: window.innerWidth, height: window.innerHeight, coarse: coarse,
+        custom: !!(profile && profileSource === "user"), current: model,
+        transmitting: !!(lastView && lastView.pttState && lastView.pttState !== "RX") });
+    }
+    function applyModel() {
+      if (!placement) return;
+      const next = wantedModel();
+      if (next === "b") $("app").className = "landscape";                          // B = paysage large (spectre ancré, docks)
+      model = next;
+      if (!placement.apply(next === "b") && (next === "b") === ($("app").getAttribute("data-model") === "b")) return;
+      if (next === "b") $("app").setAttribute("data-model", "b"); else $("app").removeAttribute("data-model");
+      if (next !== "b") $("mb-settings").hidden = true;
+      modelTick();
+    }
+    function modelTick() {                                     // barre du haut et bandeau d'état : LECTURE seule de la page
+      if (model !== "b") return;
+      // centre haut replié quand le spectre du poste n'est pas affiché (déconnecté, station sans spectre)
+      $("app").setAttribute("data-mb-scope", $("hf-dock").hidden ? "off" : "on");
+      const caps = connectedFlag && client.hello && client.hello.capabilities;
+      $("mb-rig").textContent = caps ? [caps.manufacturer, caps.model_name].filter(Boolean).join(" ") : "";
+      $("mb-clock").textContent = $("mb-st-clock").textContent = mbx.utcClock(new Date());
+      $("mb-st-link").textContent = $("status").textContent;
+      const mirror = (box, target, source) => { const t = $(source) && !$(source).hidden ? $(source).textContent : ""; $(target).textContent = t; $(box).hidden = !t; };
+      mirror("mb-st-net-box", "mb-st-net", "net-bar");
+      mirror("mb-st-host-box", "mb-st-host", "host-bar");
+      mirror("mb-st-version-box", "mb-st-version", "version");
+    }
     function renderLayout(force) {
       if (!layout) return;
+      if (profile && profileSource === "user" && placement && placement.active) {   // le designer l'emporte : retour au modèle A
+        placement.apply(false); model = "a"; $("app").removeAttribute("data-model"); $("mb-settings").hidden = true;
+      }
       if (!profile || profileSource !== "user") {                                     // profil d'usine : la page telle qu'elle est écrite  // i18n-ok
         if (layout.active) layout.restore();
         planKey = ""; layoutInfo(null);
@@ -899,9 +938,9 @@
       $("audio-dock-on").checked = audioDockWanted;
       setAudioDock(audioUsable && audioDockWanted);
       const usable = allowed && connectedFlag && hfx.configured(client.hello);
-      $("blk-hfdock").hidden = !usable;
+      $("blk-hfdock").hidden = !usable || model === "b";                             // modèle B : spectre toujours au centre haut
       $("hf-dock-on").checked = hfDockWanted;
-      const want = usable && hfDockWanted;
+      const want = usable && (hfDockWanted || model === "b");
       if (want && !(hfVisible && hfDocked)) setHf(true, true);
       else if (!want && hfDocked) setHf(false);
     }
@@ -5085,6 +5124,7 @@
     $("disconnect").addEventListener("click", () => client.disconnect());
     $("login-settings").addEventListener("click", () => {      // « Micro et son » : réglages lus à la connexion
       loginPeek = true; loginScreen();
+      if (model === "b") $("mb-settings").hidden = false;       // modèle B : la rubrique est dans le panneau Réglages
       $("sec-connect").open = true;
       if ($("sec-connect").scrollIntoView) $("sec-connect").scrollIntoView();
     });
@@ -5615,6 +5655,22 @@
       } catch (err) { fail(err); }
     });
     window.addEventListener("resize", applyDisplay);
+    // modèle B : choix sur l'écran de connexion et dans « Affichage » (mémorisé par appareil), Réglages, horloge
+    for (const id of ["model-select", "model-select-display"]) {
+      $(id).value = mbx ? mbx.cleanPref(store.get("trx.model", "auto")) : "auto";
+      $(id).addEventListener("change", (ev) => {
+        store.set("trx.model", ev.target.value);
+        $("model-select").value = $("model-select-display").value = ev.target.value;
+        applyDisplay();
+      });
+    }
+    $("mb-settings-open").addEventListener("click", () => { $("mb-settings").hidden = !$("mb-settings").hidden; });
+    $("mb-settings-close").addEventListener("click", () => { $("mb-settings").hidden = true; });
+    document.addEventListener("keydown", (ev) => { if (ev && ev.key === "Escape" && !$("mb-settings").hidden) $("mb-settings").hidden = true; });  // i18n-ok (touche)
+    window.setInterval(() => {
+      if (wantedModel() !== model) applyDisplay();        // changement automatique retenu pendant une émission : appliqué au retour en réception
+      modelTick();
+    }, 1000);
     window.addEventListener("orientationchange", applyDisplay);
     document.addEventListener("visibilitychange", () => client.onVisibility(document.hidden));
     window.addEventListener("pagehide", () => { if (client._mineActive()) client.stop().catch(() => {}); });

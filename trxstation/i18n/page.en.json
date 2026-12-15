@@ -1030,5 +1030,20 @@
   "diffusion.capture_redoing": "Analysis being redone: {pct} %.",
   "diffusion.capture_redone": "Analysis redone from {from}.",
   "diffusion.capture_save_file": "Save {name}",
-  "diffusion.capture_file_ready": "File ready ({mb} MB): click \"Save\" to keep it on this device."
+  "diffusion.capture_file_ready": "File ready ({mb} MB): click \"Save\" to keep it on this device.",
+  "modelb.pref_label": "Page model",
+  "modelb.pref_auto": "Automatic (B on a large computer screen)",
+  "modelb.pref_a": "Model A (classic page)",
+  "modelb.pref_b": "Model B (large landscape screen)",
+  "modelb.settings": "Settings",
+  "modelb.settings_close": "Close",
+  "modelb.st_link": "Link",
+  "modelb.st_net": "Network",
+  "modelb.st_host": "Station",
+  "modelb.st_version": "Version",
+  "modelb.set_audio": "Audio",
+  "modelb.set_functions": "Functions",
+  "modelb.set_display": "Display",
+  "modelb.set_station": "Station",
+  "modelb.set_help": "Troubleshooting"
 }

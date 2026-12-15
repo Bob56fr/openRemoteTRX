@@ -83,7 +83,7 @@ class FakePC {
   async getStats() { return { forEach() {} }; }
   addEventListener() {} removeEventListener() {} close() { this.connectionState = "closed"; }
 }
-let offerStatus = 200, publicCalls = 0;
+let offerStatus = 200, publicCalls = 0, coarseOverride = null;   // null : pointeur « grossier » = paysage (comme avant)
 const offers = [];
 const pcs = [], rafQueue = [], audioContexts = [], sources = [], analysers = [], clipboard = [], oscillators = [], vibrations = [];
 let rigAudioList = [];
@@ -93,7 +93,7 @@ const windowHandlers = {};
 const mic = { enabled: true, label: "Microphone (Realtek)", stop() {} };
 Object.assign(globalThis, {
   window: globalThis, isSecureContext: true, RTCPeerConnection: FakePC, innerWidth: 412, innerHeight: 860,
-  matchMedia: () => ({ matches: landscape }),
+  matchMedia: (q) => ({ matches: /coarse/.test(q) && coarseOverride !== null ? coarseOverride : landscape }),
   requestAnimationFrame: (fn) => { rafQueue.push(fn); return rafQueue.length; },
   cancelAnimationFrame: () => { rafQueue.length = 0; },
   AudioContext: class {
@@ -141,6 +141,7 @@ process.on("unhandledRejection", (err) => { console.error("ERREUR non gérée :"
 global.TrxWeb = require(path.join(STATIC, "client.js"));
 global.TrxWaterfall = require(path.join(STATIC, "waterfall.js"));
 global.TrxLayout = require(path.join(STATIC, "layout.js"));
+global.TrxModelB = require(path.join(STATIC, "modelb.js"));
 global.TrxTheme = require(path.join(STATIC, "theme.js"));
 global.TrxHfScope = require(path.join(STATIC, "hfscope.js"));
 global.TrxSpots = require(path.join(STATIC, "spots.js"));
@@ -1747,6 +1748,25 @@ step("Journal de trafic : rubrique, brouillon ouvert, historique, annuaire, repo
   answerAll(); await wait();
   await $("disconnect").click(); await wait();
   assert.equal($("sec-journal").hidden, true);
+});
+
+step("modèle B (lot F2) : choix mémorisé, grand écran d'ordinateur, Réglages, retour au modèle A", async () => {
+  coarseOverride = false;                                                           // souris : ordinateur
+  const resize = async (w, h) => { landscape = true; globalThis.innerWidth = w; globalThis.innerHeight = h; await Promise.all(windowHandlers.resize.map((fn) => fn())); };
+  assert.deepEqual($("model-select").options.map((o) => o.value), ["auto", "a", "b"]);
+  await resize(1920, 1080);                                                         // automatique : B sur un grand écran d'ordinateur
+  assert.equal($("app").getAttribute("data-model"), "b"); assert.equal($("app").className, "landscape");
+  assert.equal($("blk-hfdock").hidden, true);                                       // le spectre est toujours au centre haut
+  await $("mb-settings-open").click(); assert.equal($("mb-settings").hidden, false);
+  await $("mb-settings-close").click(); assert.equal($("mb-settings").hidden, true);
+  $("model-select-display").value = "a"; await $("model-select-display").dispatch("change", { target: $("model-select-display") });
+  assert.equal(storage.get("trx.model"), "a"); assert.equal($("model-select").value, "a");
+  assert.equal($("app").getAttribute("data-model"), null);                          // choix de l'opérateur : A même en grand
+  $("model-select").value = "auto"; await $("model-select").dispatch("change", { target: $("model-select") });
+  await $("mb-settings-open").click();
+  await resize(1280, 800);                                                          // fenêtre réduite : retour au modèle A, Réglages fermés
+  assert.equal($("app").getAttribute("data-model"), null); assert.equal($("mb-settings").hidden, true);
+  coarseOverride = null; globalThis.innerWidth = 412; globalThis.innerHeight = 860; landscape = false; await Promise.all(windowHandlers.resize.map((fn) => fn()));
 });
 
 (async () => {

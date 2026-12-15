@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+// Modèle B de la page (grand écran en paysage) : docs/page-modele-b-cahier-des-charges.md, lot F2.
+//
+// Le modèle B N'EST PAS une seconde page : il DÉPLACE des éléments existants (mêmes identifiants, mêmes gestionnaires
+// de ui.js) dans des zones prévues par index.html (#mb-*), et les remet exactement à leur place pour revenir au
+// modèle A. PTT, STOP, état d'émission, liaison et « Émission autorisée » restent dans la colonne de gauche (#top),
+// jamais déplacés ni masqués. Aucune action sur la station.
+//
+// chooseModel() est une fonction pure (tests Node) ; Placement ne touche qu'au DOM.
+(function (root) {
+  "use strict";   // i18n-ok
+
+  const MIN_WIDTH = 1400, MIN_HEIGHT = 860;            // fenêtre (px CSS) à partir de laquelle « automatique » choisit B
+  const PREFS = ["auto", "a", "b"];
+
+  function cleanPref(value) { return PREFS.includes(value) ? value : "auto"; }
+
+  function chooseModel(pref, view) {
+    // view : { width, height, coarse (écran tactile), custom (mise en page du designer active), current ("a" / "b"),
+    // transmitting }. Renvoie "a" ou "b".
+    // - mise en page personnelle du designer : elle l'emporte (modèle A, qui l'affiche) ;
+    // - « a » / « b » choisis par l'opérateur : appliqués tels quels ;
+    // - « auto » : B sur un ordinateur (pointeur fin) dont la fenêtre fait au moins 1400 × 860, sinon A ; pendant une
+    // émission, un changement AUTOMATIQUE (fenêtre redimensionnée) attend le retour en réception.
+    const v = view || {};
+    if (v.custom) return "a";
+    const p = cleanPref(pref);
+    if (p !== "auto") return p;
+    const wanted = !v.coarse && v.width >= MIN_WIDTH && v.height >= MIN_HEIGHT ? "b" : "a";
+    if (v.transmitting && (v.current === "a" || v.current === "b") && wanted !== v.current) return v.current;
+    return wanted;
+  }
+
+  // Où va chaque élément en modèle B : [identifiant de l'élément, identifiant de la zone]. L'ordre compte : il est
+  // celui de l'affichage dans chaque zone. Ce qui n'est pas listé reste à sa place : la colonne de gauche (#top)
+  // entière, et les rubriques d'outils de la partie basse (#bottom, centre bas).
+  const MOVES = [
+    ["hf-dock", "mb-scope"],                                             // spectre et waterfall HF du poste, centre haut
+    ["sec-memories", "mb-right"], ["sec-friends", "mb-right"], ["sec-monitoring", "mb-right"],
+    ["disconnect", "mb-bar-actions"],                                    // « Déconnecter » dans la barre du haut
+    ["sec-connect", "mb-set-audio"], ["sec-audio", "mb-set-audio"], ["sec-spatial", "mb-set-audio"],
+    ["sec-breizh", "mb-set-functions"], ["sec-scrambler", "mb-set-functions"],
+    ["sec-display", "mb-set-display"], ["sec-instruments", "mb-set-display"],
+    ["sec-console", "mb-set-station"],
+    ["sec-net", "mb-set-help"], ["sec-diag", "mb-set-help"], ["sec-cattrace", "mb-set-help"], ["sec-bug", "mb-set-help"],
+  ];
+  // Jamais déplacés par le modèle B (un test le vérifie sur MOVES) : commandes et états de l'émission.
+  const LOCKED = ["ptt", "stop", "ptt-state", "tot", "status", "blk-armed", "top", "stop-countdown"];
+
+  class Placement {
+    constructor(doc) { this.doc = doc; this.homes = []; this.active = false; }
+
+    apply(on) {
+      // on vrai : déplace les éléments vers leurs zones ; faux : les remet à leur place (ordre inverse).
+      if (on === this.active) return false;
+      const doc = this.doc;
+      if (on) {
+        this.homes = [];
+        for (const [id, zoneId] of MOVES) {
+          const el = doc.getElementById(id), zone = doc.getElementById(zoneId);
+          if (!el || !zone || !el.parentNode) continue;               // fonction absente de cette page : rien à déplacer
+          this.homes.push({ el: el, parent: el.parentNode, next: el.nextSibling });
+          zone.appendChild(el);
+        }
+      } else {
+        for (let i = this.homes.length - 1; i >= 0; i -= 1) {
+          const home = this.homes[i];
+          home.parent.insertBefore(home.el, home.next && home.next.parentNode === home.parent ? home.next : null);
+        }
+        this.homes = [];
+      }
+      this.active = on;
+      return true;
+    }
+  }
+
+  function utcClock(date) {
+    const d = date instanceof Date ? date : new Date();
+    const two = (n) => String(n).padStart(2, "0");
+    return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " UTC";            // i18n-ok (heure, unité)
+  }
+
+  const api = { MIN_WIDTH, MIN_HEIGHT, PREFS, MOVES, LOCKED, cleanPref, chooseModel, Placement, utcClock };
+  if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxModelB = api; }
+})(typeof window !== "undefined" ? window : globalThis);

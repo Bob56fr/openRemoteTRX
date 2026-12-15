@@ -40,3 +40,27 @@ celui de `main`.
 - À LA FUSION : `depuis` de `network.public_status` dans la notice (version de l'étape), copies par version de
   station.toml regénérées (la copie 0.387.0 a été regénérée sur la branche : à refaire après le changement de
   version), entrée `changes.toml`, guide de l'opérateur (écran de connexion), suite complète.
+
+## 2026-12-15 (F2)
+
+- `git merge main` avant F2. ATTENTION : une fusion réécrit les fichiers reçus en CRLF (core.autocrlf=true du
+  poste) ; après chaque fusion, réextraire en LF (`git -c core.autocrlf=false -c core.eol=lf rm --cached -rq .`
+  puis `… reset --hard`, arbre propre), sinon les tests des pages générées échouent.
+- **Lot F2 fait** (modèle B lui-même, sans habillage ni onglets) :
+  - `modelb.js` (nouveau, `WEB_FILES`) : `chooseModel` pur (auto = B sur un ordinateur ≥ 1400 × 860 ; choix de
+    l'opérateur ; mise en page du designer = A ; changement automatique retenu pendant une émission), `MOVES`
+    (éléments déplacés et leur zone), `LOCKED` (PTT, STOP, état, TOT, liaison, « Émission autorisée », #top : jamais
+    déplacés, test), `Placement` (déplace, puis remet chaque élément exactement à sa place, ordre inverse).
+  - Page : `data-model="b"` sur `#app` + grille CSS (barre du haut, gauche = #top tel quel, centre haut = spectre HF
+    toujours ancré, centre bas = rubriques d'outils de #bottom, droite = Mémoires / Amis / Monitoring, bandeau
+    d'état) ; centre haut replié sans spectre (déconnecté, station sans spectre) ; Accord masqué ; STOP du spectre
+    masqué une fois ancré ; panneau Réglages (Audio, Fonctions, Affichage, Station, Dépannage) ; Déconnecter dans
+    la barre ; choix « Modèle de page » sur l'écran de connexion et dans « Affichage » (`trx.model`).
+  - Bandeau d'état : lecture seule de ce que la page affiche déjà (#status, #net-bar, #host-bar, #version, heure
+    UTC) ; superviseur, rigctld, CI-V NON montrés : la page ne les reçoit pas (rien d'inventé, cahier § 7.8).
+  - Tests : `tests/js/modelb_test.js` (+ test_webclient), étape « modèle B » d'ui_test.js (faux pointeur fin :
+    `coarseOverride`), suite complète. Rendu vérifié dans Chromium à 1440 / 1920 / 2560, DÉCONNECTÉ seulement :
+    rendu connecté (spectre au centre, rubriques à droite) à voir sur une vraie station.
+  - Instable connu (antérieur, vu dès F0) : ui_test.js « boutons de commande », « Retour en réception. » écrit par
+    client.js quand un état arrive pendant l'étape ; non corrigé ici (client.js : autre conversation).
+- RESTE pour F3 : onglets de l'écran multifonction (centre bas), panneau SDR à droite, fonctions masquables.

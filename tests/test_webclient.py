@@ -381,3 +381,16 @@ def test_swr_calculations_shared_with_the_station_and_the_app():
     assert '"/swr.js": ("swr.js", "text/javascript")' in server and '"/logo-96.png"' in server
     done = subprocess.run([node, str(ROOT / "tests" / "js" / "swr_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_model_b_placement_and_choice_with_node():
+    """Modèle B de la page (modelb.js, lot F2) : choix du modèle, éléments déplacés puis remis à leur place, jamais un
+    élément de l'émission ; grille CSS seulement quand #app porte data-model="b" ; STOP du spectre masqué seulement là."""
+    assert re.search(r'#app\[data-model="b"\]\s*\{[^}]*display:\s*grid', CSS)
+    assert re.search(r'#app\[data-model="b"\] \.hf\.docked #hf-stop\s*\{\s*display:\s*none', CSS)
+    assert HTML.index('src="modelb.js"') < HTML.index('src="ui.js"')
+    node = shutil.which("node")
+    if not node:
+        return
+    done = subprocess.run([node, str(ROOT / "tests" / "js" / "modelb_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
