@@ -798,3 +798,29 @@ poste (§ 8.3), transfert XY et comparaison audio ; **AN5c** essai deux tons (§
   l'émission locale (micro du poste) n'est vue qu'à sa publication : ses premières centaines de millisecondes passent
   au gain de réception (la page le dit : premiers instants non mesurés) ; niveau du son de l'émission démodulée dans
   la diffusion.
+
+## 35. Oscilloscope de l'enveloppe et détection de l'écrêtage (étape 528, station 0.391.0, page du VPS)
+
+Question de l'utilisateur (2026-12-16) : « en mode B je n'arrive pas à savoir comment détecter les moments de
+surmodulation, est-ce vraiment possible ? […] une représentation de type oscilloscope du signal FI » ; puis « fais le
+lot oscilloscope d'abord » (avant AN5b).
+
+- **Ce qui existait** : `am_zero` (AM, passage à zéro), `flat_top_pct`, facteur de crête, gabarits HORS ; le panneau
+  « Enveloppe » est en dB par tranches : il écrase les plateaux et ne montre pas un écrêtage.
+- **Moteur** (`sdr/analyse.py`) : à chaque période, trace `scope` de 50 ms (400 points, max et min par point)
+  d'enveloppe LINÉAIRE rapportée à la crête, centrée sur la crête de la période ; `envelope.plateau_ms` (enveloppe
+  lissée sur 1 ms, plus long passage au-dessus de 95 % du maximum) ; événements horodatés au début de chaque
+  épisode : `ecretage` (BLU, plateau ≥ 3 ms ET facteur de crête ≥ 2 dB : une porteuse ou un ton seul ne compte pas)
+  et `surmodulation` (AM, `am_zero`). Seuils « station » (`PLATEAU_*`) : choisis pour ne pas alarmer sur deux tons
+  lents ni sur la voix ; À RÉGLER sur l'essai réel de surmodulation volontaire (AN5a). Protocole :
+  `docs/protocole-diffusion.md` § 3.3.
+- **Page d'analyse (VPS)** : panneau « Oscilloscope (enveloppe RF) » : zone min–max, trait du maximum, plateaux de
+  3 ms et plus en rouge, graduations en ms ; en direct, la trace de la dernière période ; sur une capture, calculée
+  dans le navigateur depuis l'IQ (canal filtré comme l'écoute, continu gardé en AM / NFM) sur la période la plus forte
+  du passage choisi, durée 20, 50, 200 ms ou 1 s ; événements « Écrêtage probable (plateau de n ms) » et
+  « Surmodulation (enveloppe à zéro) » dans la liste.
+- **Limites** : en mode B (station reçue), l'AGC et les filtres du récepteur peuvent créer ou masquer un plateau :
+  indication seulement, jamais un verdict ; en mode A (montage étalonné, AGC coupé), l'oscilloscope voit l'émission
+  telle qu'elle sort de l'émetteur.
+- Essais : `tests/test_sdr_oscillo.py` ; page essayée dans Chromium (`tools/essai_page_analyse.py`,
+  `tools/essai_capture_page.py` du dépôt du VPS).

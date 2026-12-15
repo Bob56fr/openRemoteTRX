@@ -330,6 +330,14 @@ def compact_result(r: dict[str, Any], with_hold: bool) -> dict[str, Any]:
     env = r.get("envelope")
     if isinstance(env, dict):
         out["env"] = {"max": dbc_bytes(env.get("max_dbc")), "flat_top_pct": env.get("flat_top_pct")}
+        if env.get("plateau_ms") is not None:      # plus long plateau de l'enveloppe (station 0.391.0)
+            out["env"]["plateau_ms"] = env["plateau_ms"]
+    scope = r.get("scope")
+    if isinstance(scope, dict) and isinstance(scope.get("max"), list) and isinstance(scope.get("min"), list):
+        # oscilloscope de l'enveloppe (station 0.391.0) : max et min par point, octet = amplitude / crête × 255
+        out["scope"] = {"ms": scope.get("ms"), "t0": scope.get("t0"),
+                        "max": base64.b64encode(bytes(max(0, min(255, int(v))) for v in scope["max"])).decode("ascii"),
+                        "min": base64.b64encode(bytes(max(0, min(255, int(v))) for v in scope["min"])).decode("ascii")}
     audio = r.get("audio")
     if isinstance(audio, dict) and audio:
         out["audio"] = {k: audio[k] for k in ("hum", "masks", "low_hz", "high_hz") if k in audio}

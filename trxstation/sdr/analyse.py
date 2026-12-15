@@ -43,6 +43,16 @@ GAPS_WINDOW_S = 10.0
 MEASURABLE_DB = 3.0            # limite de gabarit à moins de 3 dB du bruit : « non mesurable »
 AM_ZERO = 0.05                 # AM : enveloppe sous 5 % de la porteuse = passage à zéro (« station »)
 FLAT_TOP = 0.98                # écrêtage : part du temps où l'enveloppe est à plus de 98 % de son maximum
+# oscilloscope de l'enveloppe (étape 528, cahier § 35) : trace linéaire autour de la crête de chaque période
+SCOPE_MS = 50.0                # durée de la trace
+SCOPE_POINTS = 400             # points (max et min de l'enveloppe par point : 0,125 ms à 48 kHz)
+# écrêtage probable (BLU) : enveloppe lissée (1 ms) qui reste à plus de 95 % de son maximum pendant au moins 3 ms d'un
+# seul tenant, sur un signal MODULÉ (facteur de crête d'au moins 2 dB : une porteuse ou un ton seul ne compte pas) ;
+# seuils « station », à régler sur l'essai réel de surmodulation volontaire
+PLATEAU_LEVEL = 0.95
+PLATEAU_SMOOTH_MS = 1.0
+PLATEAU_MS = 3.0
+PLATEAU_CREST_DB = 2.0
 AUDIO_MAX_HZ = 5000.0
 HUM_HZ = (50.0, 100.0, 150.0)
 HUM_EMERGE_DB = 10.0           # ronflette : raie qui dépasse ses voisines de 10 dB…
@@ -148,6 +158,8 @@ class LiveAnalyser:
         self.state = "pas_de_signal"
         self.cause: str | None = None
         self.mask_state: dict[str, str] = {}
+        self.clip_on = False                             # écrêtage probable en cours (événement au début seulement)
+        self.overmod_on = False                          # AM : passage à zéro en cours
         self.carrier0: float | None = None
         self.out: list[dict] = []
         self.hist: deque[tuple[float, np.ndarray]] = deque(maxlen=FOLLOW_PERIODS)   # (canal en dB, spectre)
@@ -266,6 +278,11 @@ class LiveAnalyser:
         res["zone_hz"] = [_r(z_lo, 1), _r(z_hi, 1)]
         res["envelope"] = self._envelope(env2, pep)
         res["ind"] = self._indicators(x, xf, env2, p_avg, pep, mean)
+        scope = self._scope(env2, pep)
+        if scope is not None:
+            res["scope"] = scope
+        if self.state == "ok":
+            self._clip_events(t, res, events)
         res["occupied_hz"] = self._occupied(p_avg, floor_bin, fc, max(masksmod.necessary_bw(mode), 4000.0),
                                             (z_lo, z_hi))
         res["acpr"] = self._acpr(p_avg, lo, hi, chan_p)
@@ -396,7 +413,54 @@ class LiveAnalyser:
         amp = np.sqrt(env2)
         loud = amp[amp > 0.3 * amp.max()]
         flat = float(np.mean(loud >= FLAT_TOP * amp.max()) * 100) if len(loud) else 0.0
-        return {"max_dbc": _rl(pts, 0.5), "flat_top_pct": _r(flat)}
+        return {"max_dbc": _rl(pts, 0.5), "flat_top_pct": _r(flat), "plateau_ms": _r(self._plateau_ms(amp), 0.1)}
+
+    @staticmethod
+    def _plateau_ms(amp: np.ndarray) -> float:
+        """Plus long passage d'un seul tenant où l'enveloppe LISSÉE reste à plus de PLATEAU_LEVEL de son maximum (ms)."""
+        k = max(1, int(round(PLATEAU_SMOOTH_MS / 1000 * FS)))
+        if len(amp) < k:
+            return 0.0
+        sm = np.convolve(amp, np.ones(k) / k, mode="valid")
+        top = float(sm.max())
+        if top <= 0:
+            return 0.0
+        above = np.concatenate(([0], (sm >= PLATEAU_LEVEL * top).astype(np.int8), [0]))
+        edges = np.flatnonzero(np.diff(above))
+        runs = edges[1::2] - edges[0::2]
+        return float(runs.max()) * 1000.0 / FS if len(runs) else 0.0
+
+    def _scope(self, env2: np.ndarray, pep: float) -> dict | None:
+        """Oscilloscope : SCOPE_MS d'enveloppe LINÉAIRE (amplitude / amplitude de crête) centrés sur la crête de la
+        période ; par point, max et min (0 à 255) : plateaux (écrêtage) et passages à zéro (AM) restent visibles."""
+        per = max(1, int(round(SCOPE_MS / 1000 * FS)) // SCOPE_POINTS)
+        n = per * SCOPE_POINTS
+        if len(env2) < n or pep <= 0:
+            return None
+        amp = np.sqrt(env2 / pep)
+        k = int(np.argmax(amp))
+        a = min(max(0, k - n // 2), len(amp) - n)
+        seg = amp[a:a + n].reshape(SCOPE_POINTS, per)
+        q = lambda v: np.clip(np.round(v * 255.0), 0, 255).astype(int).tolist()      # noqa: E731
+        return {"ms": _r(n * 1000.0 / FS, 0.1), "t0": round(a / FS, 4), "max": q(seg.max(axis=1)),
+                "min": q(seg.min(axis=1))}
+
+    def _clip_events(self, t: float, res: dict, events: list[dict]) -> None:
+        """Événements horodatés au DÉBUT d'un écrêtage probable (BLU) ou d'une surmodulation (AM : passage à zéro)."""
+        mode = self.s.mode
+        if mode in ("USB", "LSB"):
+            plateau = float(res["envelope"].get("plateau_ms") or 0.0)
+            crest = res["ind"].get("crest_db")
+            on = plateau >= PLATEAU_MS and isinstance(crest, (int, float)) and crest >= PLATEAU_CREST_DB
+            if on and not self.clip_on:
+                events.append({"t": _r(t, 0.001), "what": "ecretage", "plateau_ms": _r(plateau, 0.1),
+                               "level": "alerte"})
+            self.clip_on = on
+        elif mode == "AM":
+            on = res["ind"].get("am_zero") is True
+            if on and not self.overmod_on:
+                events.append({"t": _r(t, 0.001), "what": "surmodulation", "level": "alerte"})
+            self.overmod_on = on
 
     def _indicators(self, x, xf, env2, p_avg, pep, mean) -> dict:
         mode = self.s.mode

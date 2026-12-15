@@ -151,6 +151,14 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
   de `dans`, `hors`, `non_mesurable`) : la limite n'est dépassée que par une énergie SÉPARÉE de l'émission qui ne suit
   pas son niveau (corrélation sur 5 s) ; `voisin` = {`excess_db`, `at_hz`} dans le gabarit, et dans chaque palier
   concerné {`max_dbc`, `at_hz`}. Une énergie séparée qui suit le niveau de l'émission (raie de l'émetteur) reste `hors`.
+- Station 0.391.0+ (oscilloscope de l'enveloppe, étape 528, champs AJOUTÉS) : `env.plateau_ms` = plus long passage
+  d'un seul tenant où l'enveloppe lissée sur 1 ms reste à plus de 95 % de son maximum (ms) ; `scope` = {`ms` (durée
+  de la trace, 50 ms), `t0` (s, début de la trace dans la période), `max`, `min`} : 400 points centrés sur la crête
+  de la période, enveloppe LINÉAIRE (amplitude / amplitude de crête), par point le maximum et le minimum, octet =
+  valeur × 255, puis base64. Événements `ecretage` {`plateau_ms`, `level` = `alerte`} (BLU : plateau d'au moins
+  3 ms sur un signal modulé, facteur de crête ≥ 2 dB) et `surmodulation` {`level` = `alerte`} (AM : passage à zéro),
+  au DÉBUT de chaque épisode seulement. Indications : en mode B, la chaîne de réception (AGC, filtres) peut créer ou
+  masquer un plateau.
 - Spectres (`avg`, `peak`, `hold`, `max`, `audio.spec`) : octet = −dBc × 2 (0 = 0 dBc, pas de 0,5 dB), borné à 0..255,
   valeur absente = 255, puis base64 ; points également répartis de `f0_hz` à `f1_hz` (exemple `analyse_octets`).
 - `gabarits` : au premier envoi puis toutes les 10 s : {`id`, `type` (`rf`, `largeur`, `audio`), `source` (texte de
@@ -257,7 +265,7 @@ Zip contenant, dans cet ordre :
 | `iq.bin` | IQ du canal (48 kHz, centré comme pour l'analyse au fil de l'eau : BLU porteuse supprimée, CW fréquence écoutée moins 700 Hz), I et Q entrelacés en entiers 16 bits petit-boutiens, NON compressé ; `samples` × 4 octets |
 | `scales.bin` | un facteur float32 petit-boutien par bloc de `block` échantillons : valeur = entier × facteur (pleine échelle du SDR = 1,0) ; `blocks` × 4 octets |
 | `status.json` | changements d'état du SDR pendant la capture : `[[échantillon, saturation 0/1, trous cumulés], …]` |
-| `results.json` | résultats du moteur rejoué sur l'IQ ENREGISTRÉ (un toutes les 0,25 s, mêmes clés que l'analyse au fil de l'eau : `docs/analyseur-signal-cahier-des-charges.md` § 22) |
+| `results.json` | résultats du moteur rejoué sur l'IQ ENREGISTRÉ (un toutes les 0,25 s, mêmes clés que l'analyse au fil de l'eau : `docs/analyseur-signal-cahier-des-charges.md` § 22 ; 0.391.0+ : `scope` {`ms`, `t0`, `max`, `min`} en listes d'entiers 0 à 255 et `envelope.plateau_ms`) |
 | `events.json` | événements de ces résultats, à plat (`t` en s depuis le début de la capture) |
 | `summary.json` | `duration_s`, `periods`, `states` {état : nombre de périodes}, `masks` {id : {verdict (`hors` > `dans` > `voisin` > `non_mesurable`), verdicts {verdict : nombre}, worst_margin_db, worst_margin_hz}}, `pep_max_dbfs`, `end` |
 

@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.391.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page d'analyse du signal : oscilloscope de l'enveloppe (plateaux d'écrêtage en rouge) et événements « Écrêtage probable » (BLU) ou « Surmodulation » (AM). Sur une station reçue (mode B), simple indication.",
+   "en": "Signal analysis page: envelope oscilloscope (clipping flat tops in red) and \"Probable clipping\" (SSB) or \"Overmodulation\" (AM) events. On a received station (mode B), an indication only.",
+   "de": "Signalanalyseseite: Hüllkurven-Oszilloskop (Begrenzungsplateaus in Rot) und Ereignisse „Wahrscheinliche Begrenzung“ (SSB) oder „Übermodulation“ (AM). Bei einer empfangenen Station (Modus B) nur ein Hinweis.",
+   "es": "Página de análisis de la señal: osciloscopio de la envolvente (mesetas de recorte en rojo) y eventos «Recorte probable» (BLU) o «Sobremodulación» (AM). En una estación recibida (modo B), solo una indicación."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.390.0",
    "type": "nouveaute",
    "postes": [
