@@ -1,4 +1,5 @@
 {
+  "refus.sdr_calib": "Calibración del SDR rechazada (ajuste o prueba no válidos, o SDR no listo).",
   "refus.spectrum_unavailable": "Espectro HF no disponible por el momento.",
   "refus.spectrum_busy": "Ya hay un ajuste del espectro en curso: vuelve a intentarlo.",
   "refus.spectrum_timeout": "El equipo no ha confirmado el ajuste del espectro.",

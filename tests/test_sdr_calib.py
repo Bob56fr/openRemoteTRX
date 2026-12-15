@@ -144,3 +144,92 @@ def test_calibration_refuses_when_the_core_is_not_running(tmp_path: Path) -> Non
     svc = SdrService(sd, tmp_path, None, core_prefix=FAKE, emit=lambda code, **kw: None)
     with pytest.raises(calib.CalibError):
         asyncio.run(svc.measure(300))
+
+
+# ------------------------------------------------------------------ page et passerelle (lot AN2b)
+
+
+def test_page_calibration_code_runs_under_node() -> None:
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node absent")
+    root = Path(__file__).resolve().parents[1]
+    done = subprocess.run([node, str(root / "tests" / "js" / "sdrcalib_test.js")], capture_output=True, text=True,
+                          encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def _gw_session(sent, arbiter, calls, cid="phone", role="operator"):
+    import json
+    from types import SimpleNamespace
+    from trxstation.gateway.api.session import ControlSession
+    async def disconnect_client(client_id):
+        return None
+    ctrl = SimpleNamespace(snapshot=lambda: SimpleNamespace(state="RX"), heartbeat=lambda c: None,
+                           disconnect_client=disconnect_client,
+                           config=SimpleNamespace(rig=SimpleNamespace(), safety=SimpleNamespace(allow_replay=False)))
+    s = ControlSession(cid, ctrl, SimpleNamespace(state=SimpleNamespace(frequency_hz=29_540_000, mode="FM")), None,
+                       None, sent.append, role=role)
+
+    async def sdr_call(data):
+        calls.append(data)
+        return {"test": data["args"].get("test")}
+    s.sdr_call, s.sdr_arbiter, s.on_sdr_view = sdr_call, arbiter, (lambda sess, on: None)
+    s.cmd = lambda **m: asyncio.run(s.on_message(json.dumps(m)))
+    return s
+
+
+def test_gateway_takes_the_sdr_for_calibration_and_gives_it_back() -> None:
+    from trxstation.gateway.sdr_owner import PURPOSE_CALIB, SdrArbiter
+    now = [1000.0]
+    sessions = []
+    arb = SdrArbiter(lambda: sessions, clock=lambda: now[0])
+    sent, calls = [], []
+    s = _gw_session(sent, arb, calls)
+    sessions.append(s)
+    s.cmd(cmd="sdr", id=1, action="calibrate", args={"test": "get", "montage": "bascule_b"})
+    assert sent[-1]["ok"] is True and not arb.held                   # lire la fiche ne prend pas le SDR
+    s.cmd(cmd="sdr", id=2, action="calibrate", args={"test": "levels", "carrier_hz": 29_540_000,
+                                                     "steps": [["A", 4, 40]], "client": "pirate"})
+    assert sent[-1]["ok"] is True and arb.owned_by("phone") and arb.owner["purpose"] == PURPOSE_CALIB
+    assert calls[-1]["args"] == {"test": "levels", "carrier_hz": 29_540_000, "steps": [["A", 4, 40]]}
+    other_sent = []
+    other = _gw_session(other_sent, arb, calls, cid="tablet")
+    sessions.append(other)
+    other.cmd(cmd="sdr", id=3, action="calibrate", args={"test": "levels", "carrier_hz": 7_000_000, "steps": [["A", 4, 40]]})
+    assert other_sent[-1]["reason"] == "sdr_busy" and other_sent[-1]["what"] == PURPOSE_CALIB
+    other.cmd(cmd="sdr", id=4, action="watch", args={"on": True})
+    assert other_sent[-1]["reason"] == "sdr_busy"
+    assert arb.release_if_idle() is False and arb.held                 # la fin d'une diffusion ne la rend pas
+    s.cmd(cmd="sdr", id=5, action="calibrate", args={"test": "end"})
+    assert sent[-1]["data"] == {"released": True} and not arb.held
+    # bail : rendu de lui-même après 10 min sans épreuve, prolongé à chaque épreuve
+    s.cmd(cmd="sdr", id=6, action="calibrate", args={"test": "frequency", "carrier_hz": 29_540_000})
+    now[0] += 500
+    s.cmd(cmd="sdr", id=7, action="calibrate", args={"test": "frequency", "carrier_hz": 29_540_000})
+    now[0] += 500
+    assert arb.expire() is False and arb.held
+    now[0] += 200
+    assert arb.expire() is True and not arb.held
+    # connexion fermée pendant l'étalonnage : SDR rendu
+    s.cmd(cmd="sdr", id=8, action="calibrate", args={"test": "frequency", "carrier_hz": 29_540_000})
+    assert arb.held
+    asyncio.run(s.close())
+    assert not arb.held
+
+
+def test_calibration_refused_to_visitors_and_during_own_broadcast() -> None:
+    from trxstation.gateway.sdr_owner import SdrArbiter
+    sessions = []
+    arb = SdrArbiter(lambda: sessions)
+    sent, calls = [], []
+    v = _gw_session(sent, arb, calls, role="listener")
+    v.cmd(cmd="sdr", id=1, action="calibrate", args={"test": "frequency", "carrier_hz": 29_540_000})
+    assert sent[-1].get("ok") is not True and not arb.held and calls == []
+    s = _gw_session(sent, arb, calls)
+    sessions.append(s)
+    arb.take("phone")                                                  # sa propre diffusion depuis le SDR
+    s.cmd(cmd="sdr", id=2, action="calibrate", args={"test": "frequency", "carrier_hz": 29_540_000})
+    assert sent[-1]["reason"] == "sdr_busy" and arb.owner["purpose"] == "diffusion" and calls == []

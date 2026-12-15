@@ -413,6 +413,26 @@
           </div>
           <p id="sdr-gain" class="note"></p>
         </div>
+        <details id="sdr-calib" class="sdr-group">
+          <summary class="sdr-group-title" data-t="sdrcalib.title">Étalonnage du SDR</summary>
+          <p class="note" data-t="sdrcalib.intro">Pour la diffusion avec analyse du signal. Poste sur CHARGE FICTIVE ; avant chaque mesure, émettez vous-même une porteuse (FM ou AM sans modulation) par une prise normale, puis relâchez. Pendant l'étalonnage, le SDR est réservé à cette page.</p>
+          <div class="sdr-line">
+            <label><span data-t="sdrcalib.montage">Montage</span> <select id="sdrc-montage"></select></label>
+            <label><span data-t="sdrcalib.carrier">Porteuse (kHz)</span> <input id="sdrc-khz" inputmode="decimal" size="10" autocomplete="off" spellcheck="false"></label>
+            <label><span data-t="sdrcalib.power">Puissance (W)</span> <input id="sdrc-power" inputmode="decimal" size="5" autocomplete="off"></label>
+          </div>
+          <div class="sdr-line">
+            <button id="sdrc-frequency" class="chip" data-t="sdrcalib.btn_frequency">1. Fréquence</button>
+            <button id="sdrc-levels" class="chip" data-t="sdrcalib.btn_levels">2. Niveaux</button>
+            <button id="sdrc-delays" class="chip" data-t="sdrcalib.btn_delays">3. Délais</button>
+            <button id="sdrc-save" class="chip" data-t="sdrcalib.btn_save">Enregistrer la fiche</button>
+            <button id="sdrc-end" class="chip" data-t="sdrcalib.btn_end">Terminer (rendre le SDR)</button>
+          </div>
+          <p id="sdrc-status" class="note"></p>
+          <div class="table-wrap"><table id="sdrc-levels-table" class="sdrc-table" hidden></table></div>
+          <p id="sdrc-result" class="note"></p>
+          <dl id="sdrc-sheet" class="sdrc-sheet"></dl>
+        </details>
         <p class="note" data-t="index.sdr_intro">Récepteur SDR en parallèle du TRX, en réception seule. Les curseurs s'appliquent pendant qu'on les
           fait glisser ; en cas de SURCHARGE, baisser le gain RF. Le SDR n'agit jamais sur le poste.</p>
       </div>
@@ -1133,6 +1153,7 @@
 <script src="monitoring.js"></script>
 <script src="diffusion.js"></script>
 <script src="sdr.js"></script>
+<script src="sdrcalib.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

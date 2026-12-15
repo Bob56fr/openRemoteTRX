@@ -2704,6 +2704,13 @@
       return res;
     }
 
+    async sdrCalibrate(args) {
+      /* Étalonnage du SDR (lot AN2b) : une épreuve à la fois ; la station prend le SDR pour cette page (bail de
+         10 min) et le rend sur « end » ou à la déconnexion. Une épreuve peut durer jusqu'à 25 s. */
+      if (!this.sdrOffered || !this.connected) return { ok: false, reason: "sdr_unavailable" };
+      return this.send("sdr", { action: "calibrate", args: args || {} }, 40000);
+    }
+
     async sdrSet(args) {
       /* Réglages du SDR, vérifiés ici avec les mêmes limites que la station (sdr.js) avant l'envoi. */
       const sx = typeof root !== "undefined" && root.TrxSdr ? root.TrxSdr : null;

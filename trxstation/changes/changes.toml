@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-14"
+version = "0.375.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Étalonnage du SDR dans la page (rubrique SDR, opérateurs) : fréquence, niveaux par cran de gain, délais, puis fiche par montage (cran conseillé en émission, isolement A / B, plancher). Vous émettez vous-même une porteuse sur charge fictive ; le SDR est réservé pendant l'étalonnage."
+en = "SDR calibration in the page (SDR section, operators): frequency, levels per gain step, delays, then a sheet per setup (advised step while transmitting, A / B isolation, floor). You transmit a carrier yourself on a dummy load; the SDR is reserved during calibration."
+de = "SDR-Kalibrierung in der Seite (SDR-Bereich, Operatoren): Frequenz, Pegel je Verstärkungsstufe, Verzögerungen, dann ein Blatt je Aufbau (empfohlene Stufe beim Senden, Isolation A / B, Untergrenze). Sie senden selbst einen Träger an einer Dummy-Last; der SDR ist reserviert."
+es = "Calibración del SDR en la página (sección SDR, operadores): frecuencia, niveles por paso de ganancia, retardos y una ficha por montaje (paso aconsejado en emisión, aislamiento A / B, suelo). Emites tú una portadora sobre carga ficticia; el SDR queda reservado."
+
+[[change]]
+date = "2026-12-14"
 version = "0.374.0"
 type = "nouveaute"
 postes = ["*"]

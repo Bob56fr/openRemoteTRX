@@ -1,4 +1,5 @@
 {
+  "refus.sdr_calib": "Étalonnage du SDR refusé (réglage ou épreuve invalide, ou SDR pas prêt).",
   "refus.spectrum_unavailable": "Spectre HF indisponible pour le moment.",
   "refus.spectrum_busy": "Réglage du spectre déjà en cours : réessaie.",
   "refus.spectrum_timeout": "Le poste n'a pas confirmé le réglage du spectre.",

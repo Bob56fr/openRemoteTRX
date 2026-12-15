@@ -3106,6 +3106,96 @@
         dbw.dataset.mode = mode;
       }
     }
+    // ---- étalonnage du SDR (sdrcalib.js, lot AN2b, opérateurs) : une épreuve à la fois ; la station prend le SDR pour
+    // cette page et le rend sur « Terminer », à la déconnexion ou après 10 min sans épreuve. L'émission de référence
+    // est faite par l'opérateur lui-même (prise normale, charge fictive) : cette rubrique ne touche jamais au poste.
+    const sdrc = root.TrxSdrCalib || null;
+    let sdrcReady = false;
+    function sdrcForm() {
+      const st = client.sdrState || {};
+      return { montage: $("sdrc-montage").value, carrierKHz: $("sdrc-khz").value, powerW: $("sdrc-power").value,
+               antChoices: st.ant_choices || [] };
+    }
+    function sdrcBuild() {
+      sdrcReady = true;
+      const sel = $("sdrc-montage");
+      sel.replaceChildren();
+      for (const [key, label] of sdrc.MONTAGES) {
+        const o = document.createElement("option");
+        o.value = key;
+        o.textContent = label;
+        sel.appendChild(o);
+      }
+    }
+    function sdrcBusy(on) {
+      for (const id of ["sdrc-frequency", "sdrc-levels", "sdrc-delays", "sdrc-save", "sdrc-end"]) $(id).disabled = on;
+    }
+    function sdrcShowSheet(sheet) {
+      const dl = $("sdrc-sheet");
+      dl.replaceChildren();
+      for (const [label, value] of sdrc.sheetLines(sheet)) {
+        dl.appendChild(el("dt", "", label));
+        dl.appendChild(el("dd", "", value));
+      }
+    }
+    function sdrcShowLevels(levels) {
+      const table = $("sdrc-levels-table");
+      table.replaceChildren();
+      const rows = sdrc.levelRows(levels);
+      table.hidden = !rows.length;
+      if (!rows.length) return;
+      const head = document.createElement("tr");
+      for (const k of ["sdrcalib.col_step", "sdrcalib.col_carrier", "sdrcalib.col_noise", "sdrcalib.col_peak", "sdrcalib.col_state"]) {
+        head.appendChild(el("th", "", I18N.t(k)));
+      }
+      table.appendChild(head);
+      for (const r of rows) {
+        const tr = document.createElement("tr");
+        for (const c of r) tr.appendChild(el("td", "", c));
+        table.appendChild(tr);
+      }
+    }
+    async function sdrcRun(test) {
+      if (!sdrc) return;
+      const a = sdrc.args(test, sdrcForm());
+      if (a.error) { $("sdrc-status").textContent = a.error; return; }
+      sdrcBusy(true);
+      $("sdrc-status").textContent = I18N.t("sdrcalib.running");
+      try {
+        const res = await client.sdrCalibrate(a.args);
+        if (!res || !res.ok) {
+          let detail = web.reasonText(res && res.reason, res && res.detail, res && res.ort);
+          if (res && typeof res.who === "string" && res.who) detail += I18N.t("diffusion.sdr_by", { who: res.who });
+          $("sdrc-status").textContent = I18N.t("sdrcalib.refused", { detail: detail });
+          return;
+        }
+        const d = res.data || {};
+        $("sdrc-status").textContent = I18N.t("sdrcalib.done");
+        if (test === "frequency") $("sdrc-result").textContent = sdrc.frequencyText(d);
+        if (test === "levels") sdrcShowLevels(d.levels);
+        if (test === "delays") $("sdrc-result").textContent = sdrc.delayText(d.delays);
+        if (test === "save" || test === "get") sdrcShowSheet(d.sheet);
+        if (test === "end") $("sdrc-status").textContent = I18N.t("sdrcalib.ended");
+      } catch (e) {
+        $("sdrc-status").textContent = I18N.t("sdrcalib.refused", { detail: String(e && e.message ? e.message : e) });
+      } finally {
+        sdrcBusy(false);
+      }
+    }
+    if (sdrc) {
+      $("sdr-calib").addEventListener("toggle", () => {
+        if (!$("sdr-calib").open) return;
+        if (!sdrcReady) sdrcBuild();
+        const rig = client.state && client.state.rig;
+        if (!$("sdrc-khz").value && rig && rig.frequency_hz) $("sdrc-khz").value = String(rig.frequency_hz / 1000);
+        sdrcRun("get").catch(fail);
+      });
+      $("sdrc-montage").addEventListener("change", () => { sdrcRun("get").catch(fail); });
+      for (const test of ["frequency", "levels", "delays", "save", "end"]) {
+        $("sdrc-" + test).addEventListener("click", () => { sdrcRun(test).catch(fail); });
+      }
+    }
+
     // ---- afficheur avec un SDR en marche (étape 331) : ligne du SDR sous la fréquence du TRX, niveaux du mélange
     // ENTENDU (après volume, balance et muets), S-TRX / S-SDR. Mesures dans un contexte audio à part, jamais relié
     // à la sortie : le son part toujours par les éléments audio.

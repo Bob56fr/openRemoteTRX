@@ -605,6 +605,9 @@ class ControlSession:
                 await self.scan.stop("owner_left", by=self.client_id)   # connexion perdue : scan arrêté, poste remis
         if self.rig_settings is not None:
             self.rig_settings.remove_listener(self._rig_settings_listener)
+        arb = self.sdr_arbiter
+        if arb is not None and arb.owned_by(self.client_id) and arb.owner["purpose"] == "etalonnage":
+            arb.release("connexion fermée pendant l'étalonnage")     # jamais de SDR gardé par une page partie
         if self.probe is not None:
             try:
                 self.netprobe.close(self.probe)
@@ -1151,6 +1154,9 @@ class ControlSession:
                 self._result(cmd.id, False, reason="sdr_busy", who=owner["who"], what=owner["purpose"],
                              detail=f"SDR utilisé par {owner['who']} : {owner['purpose']}")
                 return
+        if action == "calibrate":
+            await self._sdr_calibrate(cmd, args)
+            return
         if action == "listen":                   # écoute du SDR : seconde piste de CETTE connexion (passerelle)
             if not self.sdr_audio_offered:
                 self._result(cmd.id, False, reason="sdr_audio_unavailable",
@@ -1181,6 +1187,45 @@ class ControlSession:
             self._result(cmd.id, False, reason="sdr_error")
             return
         self._result(cmd.id, True, action=action, data=data)
+
+    async def _sdr_calibrate(self, cmd: Command, args: dict) -> None:
+        """Étalonnage du SDR depuis la page (lot AN2b, opérateurs) : la passerelle PREND le SDR pour ce client (motif
+        « etalonnage », bail de 10 min prolongé à chaque épreuve), relaie l'épreuve au module, et le rend sur « end »,
+        à la fermeture de la connexion ou au bail échu. Le module n'agit jamais sur le poste ; l'émission de référence
+        est faite par l'opérateur, par une prise normale."""
+        from ..sdr_owner import PURPOSE_CALIB, SdrBusy
+        arb = self.sdr_arbiter
+        if arb is None:
+            self._result(cmd.id, False, reason="sdr_unavailable", detail="SDR non disponible")
+            return
+        test = args.get("test")
+        if test == "end":
+            done = arb.owned_by(self.client_id) and arb.owner["purpose"] == PURPOSE_CALIB and arb.release("fin de l'étalonnage")
+            self._result(cmd.id, True, action="calibrate", data={"released": bool(done)})
+            return
+        if arb.owned_by(self.client_id) and arb.owner["purpose"] != PURPOSE_CALIB:
+            self._result(cmd.id, False, reason="sdr_busy", who=arb.owner["who"], what=arb.owner["purpose"],
+                         detail="SDR pris par votre diffusion : l'arrêter d'abord")
+            return
+        if test not in ("get", "save") and not arb.owned_by(self.client_id):
+            try:
+                arb.take(self.client_id, PURPOSE_CALIB, follow=False, lease_s=600.0)
+            except SdrBusy as exc:
+                self._result(cmd.id, False, reason="sdr_busy", who=exc.who, what=exc.what, detail=str(exc))
+                return
+        arb.touch(self.client_id)
+        allowed = ("test", "carrier_hz", "steps", "montage", "power_w")
+        try:
+            data = await self.sdr_call({"action": "calibrate", "args": {k: args[k] for k in allowed if k in args},
+                                        "client": self.client_id})
+        except CommandRefused as exc:
+            self._result(cmd.id, False, reason=exc.code, detail=str(exc))
+            return
+        except Exception:
+            emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"étalonnage du SDR de {self.client_id}")
+            self._result(cmd.id, False, reason="sdr_error")
+            return
+        self._result(cmd.id, True, action="calibrate", data=data)
 
     def _friends_bands(self, view) -> None:
         """Vue des amis : `tx_ok` sur chaque fréquence partagée, d'après les [[bands]] de CETTE station (le module ne

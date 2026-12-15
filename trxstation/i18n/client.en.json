@@ -1,4 +1,5 @@
 {
+  "refus.sdr_calib": "SDR calibration refused (invalid setting or test, or SDR not ready).",
   "refus.spectrum_unavailable": "HF spectrum unavailable for now.",
   "refus.spectrum_busy": "A spectrum setting is already in progress: try again.",
   "refus.spectrum_timeout": "The radio did not confirm the spectrum setting.",

@@ -1,4 +1,5 @@
 {
+  "refus.sdr_calib": "SDR-Kalibrierung abgelehnt (ungültige Einstellung oder Messung, oder SDR nicht bereit).",
   "refus.spectrum_unavailable": "HF-Spektrum zurzeit nicht verfügbar.",
   "refus.spectrum_busy": "Eine Spektrumseinstellung läuft bereits: versuchen Sie es erneut.",
   "refus.spectrum_timeout": "Das Funkgerät hat die Spektrumseinstellung nicht bestätigt.",

@@ -340,6 +340,17 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
     COUPÉ par la passerelle pendant TOUTE émission (client, micro du poste, SELCALL, mesure de TOS) : fondu de 50 ms,
     reprise 0,5 s après le retour en réception ; silence aussi quand le squelch du SDR est fermé.
   - `state` : état du SDR (`data`, mêmes champs que `sdr_state` ci-dessous).
+  - `calibrate` (station 0.375.0+, OPÉRATEURS, étalonnage pour la diffusion avec analyse du signal, lot AN2 ;
+    cahier `docs/analyseur-signal-cahier-des-charges.md` § 17) : `args.test` = `frequency` {carrier_hz} (écart de
+    la porteuse et ppm), `levels` {carrier_hz, steps [[entrée, LNA, gR], …] : 1 à 24} (porteuse, bruit, crête en dBFS
+    et saturation par cran), `delays` {carrier_hz, steps : deux crans} (délais gain et entrée à l'échantillon près),
+    `save` {montage `bascule_b` | `derivation` | `coupleur`, carrier_hz, power_w?} (fiche gardée sur la station par
+    numéro de série et montage, d'après les dernières épreuves), `get` {montage} (fiche, ou `null`), `end` (SDR rendu).
+    La PASSERELLE prend le SDR pour ce client (motif `etalonnage`, bail de 10 min prolongé à chaque épreuve ; rendu
+    sur `end`, à la fermeture de la connexion ou au bail échu) ; SDR utilisé par un autre ou par sa propre diffusion :
+    `sdr_busy` (`who`, `what`). Une épreuve dure jusqu'à 25 s (le client attend plus que d'habitude). L'émission de
+    référence est faite PAR L'OPÉRATEUR (prise normale, charge fictive) : rien n'agit sur le poste. Refus du module :
+    `sdr_calib` (épreuve ou réglage invalide, SDR pas prêt).
   - `set` (`center_hz` 1 000 à 2 000 000 000, `lna` 0 à 8 (0 = gain maximal), `gr` 20 à 59 dB, `rate` 1 à 15
     lignes/s, `agc` booléen (AGC matériel de la FI, station 0.141.0+ : le SDR règle lui-même la réduction de gain) ;
     station 0.142.0+ : `dfreq_hz` (fréquence écoutée, dans la largeur du SDR, sinon `sdr_invalid`), `mode` (`AM`,

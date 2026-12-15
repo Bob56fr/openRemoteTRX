@@ -273,6 +273,7 @@ class SdrService:
         # étalonnage (lot AN2) : relevé « meas » en cours (trames recueillies, fin attendue)
         self._meas: dict | None = None
         self.calibrating = False
+        self._calib_last: dict = {}            # derniers résultats des épreuves (pour « save » sans les renvoyer)
 
     # ------------------------------------------------------------- réglages gardés
     def _load_settings(self) -> Settings:
@@ -470,15 +471,18 @@ class SdrService:
         if test == "get":
             return {"sheet": calib.load(folder, self.sd.serial, str(args.get("montage") or ""))}
         if test == "save":
-            levels, delay_rows = args.get("levels"), args.get("delays")
+            levels = args.get("levels", self._calib_last.get("levels"))
+            delay_rows = args.get("delays", self._calib_last.get("delays"))
             if not isinstance(levels, list) or not isinstance(delay_rows, list):
-                raise calib.CalibError("save : levels et delays (résultats des épreuves)")
+                raise calib.CalibError("save : faire d'abord les épreuves « niveaux » et « délais »")
             power = args.get("power_w")
             sheet = calib.summarize(self.sd.serial, str(args.get("montage") or ""), self._carrier(args),
                                     float(power) if isinstance(power, (int, float)) and not isinstance(power, bool) else None,
                                     [r for r in levels if isinstance(r, dict)][:48],
                                     [r for r in delay_rows if isinstance(r, dict)][:24],
-                                    args.get("foff_hz") if isinstance(args.get("foff_hz"), (int, float)) else None,
+                                    args.get("foff_hz", self._calib_last.get("foff_hz"))
+                                    if isinstance(args.get("foff_hz", self._calib_last.get("foff_hz")), (int, float))
+                                    else None,
                                     now=self.clock())
             path = calib.save(folder, sheet)
             log.info("étalonnage du SDR %s (%s) gardé dans %s", self.sd.serial, sheet["montage"], path)
@@ -499,6 +503,7 @@ class SdrService:
             if test == "frequency":
                 cap = await self.measure(3000)
                 w = calib.whole(cap)
+                self._calib_last["foff_hz"] = cap.foff_hz
                 return {"test": test, "foff_hz": cap.foff_hz, "ppm": calib.ppm(cap.foff_hz, carrier),
                         "carrier_dbfs": w["carrier_dbfs"], "noise_dbfs": w["noise_dbfs"], "overload": cap.overload}
             if test == "levels":
@@ -512,6 +517,7 @@ class SdrService:
                     rows.append({"ant": a, "lna": lna, "gr": gr, **{k: v for k, v in calib.whole(cap).items()
                                                                     if k != "blocks"},
                                  "overload": cap.overload, "refused": cap.refused[:2]})
+                self._calib_last["levels"] = rows
                 return {"test": test, "levels": rows}
             (a0, l0, g0), (a1, l1, g1) = steps
             await self._write_core([f"ant {a0}", f"gain {l0} {g0}"])
@@ -521,7 +527,9 @@ class SdrService:
             if self.sd.driver == "sdrplay":
                 schedule += [(1700, f"ant {other_ant}"), (2300, f"ant {a0}")]
             cap = await self.measure(2900, schedule)
-            return {"test": test, "delays": calib.delays(cap), "refused": cap.refused[:2]}
+            rows = calib.delays(cap)
+            self._calib_last["delays"] = rows
+            return {"test": test, "delays": rows, "refused": cap.refused[:2]}
         finally:
             self.calibrating = False
             s = self.settings

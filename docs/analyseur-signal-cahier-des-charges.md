@@ -10,7 +10,9 @@
   toutes les 5 min, sans ouvrir le SDR ; alerte téléphone ORT-6009 par la passerelle, une par épisode).
 - Lot AN2 découpé en AN2a (sdr-core 1.1 : `ant`, `meas`, repères ; moteur `trxstation/sdr/calib.py` et action
   `calibrate` du module) FAIT à l'étape 509 (station 0.374.0, essayé sur le vrai RSP2pro de minix-bzh) et AN2b
-  (assistant, prise « étalonnage » de l'arbitre, guide, essai avec émission) à faire.
+  (assistant, prise « étalonnage » de l'arbitre, guide, essai avec émission) FAIT à l'étape 510 (station 0.375.0) :
+  l'assistant est dans la PAGE (rubrique SDR), pas dans TRX Console (décision de l'utilisateur du 2026-12-14 : la
+  console n'a aucun lien avec la passerelle ; la page est là où l'opérateur émet) ; reste l'essai avec émission.
 - Essai AN0 FAIT sur minix-bzh le 2026-12-13 (étape 504) : résultats et conséquences au § 21.
 - v2.2 : 2026-12-13 (étape 503), demande de l'utilisateur sur les maquettes : analyse spectrale AUDIO obligatoire en
   sous-mode Y et comparaison aux gabarits de référence (IARU et autres), RF ET audio (§ 10.4, § 13.3) ; maquettes

@@ -34,6 +34,8 @@ SDR_MODE_OF = {"USB": "USB", "LSB": "LSB", "PKTUSB": "USB", "PKTLSB": "LSB", "RT
                "CW": "CW", "CWR": "CW", "AM": "AM", "SAM": "AM", "AMS": "AM", "PKTAM": "AM",
                "FM": "NFM", "FMN": "NFM", "PKTFM": "NFM", "WFM": "NFM"}
 PURPOSE_DIFFUSION = "diffusion"
+PURPOSE_CALIB = "etalonnage"     # étalonnage du SDR depuis la page (lot AN2b)
+CALIB_LEASE_S = 600.0            # prise « étalonnage » rendue d'elle-même après 10 min sans épreuve
 TAKE_GRACE_S = 10.0              # une prise de moins de 10 s n'est pas rendue faute de diffusion (lancement en cours)
 
 
@@ -94,7 +96,8 @@ class SdrArbiter:
         """Vrai si CE client ne peut pas utiliser le SDR (pris par un autre)."""
         return self.owner is not None and self.owner["client"] != client_id
 
-    def take(self, client_id: str, purpose: str = PURPOSE_DIFFUSION, follow: bool = True) -> None:
+    def take(self, client_id: str, purpose: str = PURPOSE_DIFFUSION, follow: bool = True,
+             lease_s: float | None = None) -> None:
         """Prise exclusive ; SdrBusy si le SDR est déjà pris ou utilisé par un AUTRE opérateur."""
         if self.owner is not None:
             raise SdrBusy(self.owner["who"], self.owner["purpose"])
@@ -102,15 +105,29 @@ class SdrArbiter:
             if u["client"] != client_id:
                 raise SdrBusy(u["who"], u["what"])
         self.owner = {"client": client_id, "who": self._who(client_id), "purpose": purpose,
-                      "since": int(self.clock()), "since_f": self.clock(), "follow": bool(follow)}
+                      "since": int(self.clock()), "since_f": self.clock(), "follow": bool(follow),
+                      "lease_until": None if lease_s is None else self.clock() + lease_s}
         log.info("SDR pris par %s (%s, %s)", self.owner["who"], purpose, "suit le TRX" if follow else "réglage libre")
 
     def release_if_idle(self, grace_s: float = TAKE_GRACE_S) -> bool:
         """Aucune diffusion en cours (vu par la passerelle) : prise rendue, sauf si elle date de moins de grace_s (la
         diffusion est en train de démarrer)."""
-        if self.owner is None or self.clock() - self.owner["since_f"] < grace_s:
-            return False
+        if self.owner is None or self.owner["purpose"] != PURPOSE_DIFFUSION \
+                or self.clock() - self.owner["since_f"] < grace_s:
+            return False                           # une prise d'étalonnage ne dépend pas de la diffusion
         return self.release("plus de diffusion")
+
+    def touch(self, client_id: str, lease_s: float = CALIB_LEASE_S) -> None:
+        """Bail de la prise prolongé (une épreuve d'étalonnage vient d'être demandée)."""
+        if self.owned_by(client_id) and self.owner.get("lease_until") is not None:
+            self.owner["lease_until"] = self.clock() + lease_s
+
+    def expire(self) -> bool:
+        """Prise à bail échue (page fermée sans « Terminer », oubli) : rendue."""
+        lease = self.owner.get("lease_until") if self.owner is not None else None
+        if lease is not None and self.clock() >= lease:
+            return self.release("bail échu")
+        return False
 
     def release(self, reason: str = "") -> bool:
         if self.owner is None:
@@ -136,6 +153,7 @@ class Follower:
 
     async def tick(self) -> bool:
         """Un passage : vrai si de nouveaux réglages ont été envoyés au module."""
+        self.arbiter.expire()                      # prise d'étalonnage oubliée : rendue après son bail
         owner = self.arbiter.owner
         if owner is None or not owner.get("follow"):
             self.applied = None
