@@ -65,6 +65,35 @@ HTTPS an, daher das Zertifikat.
 > schaltet den Transceiver nie ein. Die App tut dasselbe (ihr STOP schaltet schon beim Drücken ab); im Auto zeigt
 > Android Auto „FUNKGERÄT AUS“ oder „FUNKGERÄT STARTET…“ als Titel.
 
+### Der Anmeldebildschirm
+
+Nach dem Startbild zeigt die Seite den Bildschirm **„Mit der Station verbinden“**: Benutzername, Passwort,
+**Seitenmodell** und Sprache. Schon vor dem Passwort zeigen drei Anzeigen, ob die **Station** erreichbar ist, ihre
+**Version** und ob das **Funkgerät** ein, aus oder unbekannt ist (die Station kann dies verweigern: Einstellung
+`[network] public_status` in `station.toml`, standardmäßig aktiv; sie verrät sonst nichts). **„Mikrofon und Ton…“**
+öffnet die Einstellungen für Mikrofon, Ton und Verbindung; **„Zurück zur Anmeldung“** führt zurück.
+
+### Zwei Darstellungen: Modell A und Modell B
+
+- **Modell A**: die klassische Seite, für Telefon, Tablet und kleine Fenster.
+- **Modell B**: die Darstellung **großer Bildschirm im Querformat** eines Computers (mindestens 1400 × 860 Punkte).
+  Links die gewohnte Spalte, in zwei Gruppen mit Titel geordnet, **Empfang** und **Senden** (PTT, STOP und „Senden
+  erlaubt“ in der Gruppe Senden); in der Mitte oben das **Spektrum des Funkgeräts** und darunter ein **Bildschirm mit
+  Registerkarten** (SDR, SWR, Logbuch, Cluster, TX-Audio, Aufnahmen, Übertragung, FreeDV, SELCALL: nur die Funktionen,
+  die Ihre Station anbietet); rechts Speicher, Freunde und SDR-Einstellungen; oben **Einstellungen** und **Trennen**;
+  unten eine Statusleiste (Verbindung, Netz, Rechner, Version, UTC-Zeit). Ein roter Punkt auf einer Registerkarte
+  kennzeichnet ein Werkzeug, das senden kann. Ab 2200 Punkten Breite werden zwei Registerkarten nebeneinander gezeigt.
+
+Die Wahl erfolgt unter **Seitenmodell** (Anmeldebildschirm oder Einstellungen, Abschnitt Anzeige): **Automatisch**
+(B auf einem großen Computerbildschirm, sonst A), **Modell A** oder **Modell B**. Das Gerät merkt sie sich. Der
+Wechsel erfolgt nie während einer Sendung: er wartet auf die Rückkehr zum Empfang. Haben Sie mit dem Designer eine
+eigene Anordnung erstellt, hat diese Vorrang und die Seite bleibt in Modell A.
+
+**Auf diesem Gerät angezeigte Funktionen** (Einstellungen, Abschnitt Anzeige): Entfernen Sie den Haken bei einer
+optionalen Funktion, um sie auszublenden (ihre Registerkarte verschwindet); **„Alle anzeigen“** holt sie zurück.
+Ausblenden hält nichts an und ändert nichts an der Station: eine laufende Funktion bleibt durch ihre Anzeige
+erkennbar. PTT, STOP und Warnungen werden nie ausgeblendet.
+
 ## 4.3 Mehrere Geräte, mehrere Benutzer
 
 Einfache Regel: **ein Konto pro Gerät**, benannt nach dem Gerät (`PC`, `S25`, `tablet`…), auch wenn sie alle Ihnen

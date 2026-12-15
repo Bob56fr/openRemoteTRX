@@ -149,3 +149,30 @@ celui de `main`.
   - Visiteur (réception seule) : rangées gardées telles quelles (leur grisé `listener-off` tient à la rangée).
   - Test : modelb_test.js (ordre des groupes dans client.css, PTT / état dans le groupe Émission, titres jamais
     déplacés, masqués en A). Rendu vérifié dans Chromium (1440, 1920).
+
+## 2026-12-16 (F7)
+
+- **Lot F7 fait** pour ce qui ne dépend pas d'une version :
+  - Guide de l'opérateur (4 langues), § 4.2 « La page web » : sous-sections « L'écran de connexion » et « Deux
+    présentations : modèle A et modèle B » (choix du modèle, disposition du B, onglets, deux côte à côte, groupes
+    Réception / Émission, fonctions masquées, jamais de changement pendant une émission, designer = modèle A) ;
+    `build_user_guide.py` relancé. Libellés repris des catalogues de la page.
+  - `docs/parite-web-android.md` : trois lignes (modèle de page, disposition du B, fonctions masquées) ; Android
+    absent volontairement (décision du 2026-12-15).
+- **À LA FUSION** (la fusion prend un numéro d'étape et une version) : ajouter en tête de
+  `trxstation/changes/changes.toml` l'entrée ci-dessous (version et date de l'étape), puis `build_changes_doc.py` ;
+  `depuis` de `network.public_status` ; notice de station.toml, console, `build_changes_doc.py` après le changement
+  de version ; `docs/historique.md`, CLAUDE.md (État actuel, ligne « PAGE WEB MODÈLE B » dans En attente si
+  besoin) ; suite complète.
+
+```toml
+[[change]]
+date = "AAAA-MM-JJ"
+version = "X.Y.Z"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page web : écran de connexion qui montre l'état de la station avant le mot de passe, et nouveau modèle B pour les grands écrans d'ordinateur en paysage (spectre au centre, outils en onglets, groupes Réception / Émission, fonctions masquables). Choix Automatique / A / B dans « Modèle de page » ; le modèle A reste la page habituelle. Le compte à rebours du STOP maintenu passe en rouge vif."
+en = "Web page: login screen showing the station status before the password, and a new model B for large landscape computer screens (spectrum in the centre, tools in tabs, Receive / Transmit groups, functions that can be hidden). Choose Automatic / A / B in \"Page model\"; model A stays the usual page. The held-STOP countdown is now bright red."
+de = "Webseite: Anmeldebildschirm mit dem Zustand der Station vor dem Passwort und neues Modell B für große Computerbildschirme im Querformat (Spektrum in der Mitte, Werkzeuge in Registerkarten, Gruppen Empfang / Senden, ausblendbare Funktionen). Wahl Automatisch / A / B unter „Seitenmodell“; Modell A bleibt die gewohnte Seite. Der Countdown des gehaltenen STOP ist jetzt leuchtend rot."
+es = "Página web: pantalla de conexión que muestra el estado de la estación antes de la contraseña, y nuevo modelo B para pantallas grandes de ordenador en horizontal (espectro en el centro, herramientas en pestañas, grupos Recepción / Transmisión, funciones que se pueden ocultar). Elección Automático / A / B en «Modelo de página»; el modelo A sigue siendo la página habitual. La cuenta atrás del STOP mantenido pasa a rojo vivo."
+```

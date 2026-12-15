@@ -63,6 +63,34 @@ propose qu'en HTTPS, d'où le certificat.
 > du bandeau fait la même chose. Une reconnexion automatique ne rallume jamais le poste. L'application fait de même
 > (son STOP coupe dès l'appui) ; en voiture, Android Auto affiche « POSTE ÉTEINT » ou « ALLUMAGE DU POSTE… » en titre.
 
+### L'écran de connexion
+
+Après l'image d'accueil, la page affiche l'écran **« Connexion à la station »** : identifiant, mot de passe,
+**Modèle de page** et langue. Avant même le mot de passe, trois voyants disent si la **station** est joignable, sa
+**version** et si le **poste** est allumé, éteint ou inconnu (la station peut ne pas le dire : réglage
+`[network] public_status` de `station.toml`, en service par défaut ; il ne donne rien d'autre). **« Micro et
+son… »** ouvre les réglages du micro, du son et de la liaison ; **« Retour à la connexion »** y ramène.
+
+### Deux présentations : modèle A et modèle B
+
+- **Modèle A** : la page classique, pour le téléphone, la tablette et les petites fenêtres.
+- **Modèle B** : la présentation **grand écran en paysage** d'un ordinateur (au moins 1400 × 860 points). À gauche,
+  la colonne habituelle, rangée en deux groupes titrés **Réception** et **Émission** (PTT, STOP et « Émission
+  autorisée » dans le groupe Émission) ; au centre, le **spectre du poste** en haut et un **écran à onglets** en bas
+  (SDR, TOS, Journal, Cluster, Audio TX, Enregistrements, Diffusion, FreeDV, SELCALL : seulement les fonctions
+  offertes par ta station) ; à droite, mémoires, amis et réglages du SDR ; en haut, **Réglages** et
+  **Déconnecter** ; en bas, un bandeau d'état (liaison, réseau, machine, version, heure UTC). Une pastille rouge sur
+  un onglet signale un outil qui peut émettre. Au-delà de 2200 points de large, deux onglets s'affichent côte à côte.
+
+Le choix se fait dans **Modèle de page** (écran de connexion, ou Réglages, rubrique Affichage) : **Automatique**
+(B sur un grand écran d'ordinateur, A ailleurs), **Modèle A** ou **Modèle B**. Il est retenu par l'appareil. Le
+changement n'a jamais lieu pendant une émission : il attend le retour en réception. Si tu as créé ta propre
+disposition avec le designer, elle l'emporte et la page reste en modèle A.
+
+**Fonctions affichées sur cet appareil** (Réglages, rubrique Affichage) : décoche une fonction facultative pour la
+masquer (son onglet disparaît) ; **« Tout afficher »** les remet. Masquer n'arrête rien et ne change rien sur la
+station : une fonction en marche reste signalée par son indicateur. PTT, STOP et les alertes ne se masquent jamais.
+
 ## 4.3 Plusieurs appareils, plusieurs utilisateurs
 
 Règle simple : **un compte par appareil**, nommé d'après l'appareil (`PC`, `S25`, `tablette`…), même s'ils sont à
