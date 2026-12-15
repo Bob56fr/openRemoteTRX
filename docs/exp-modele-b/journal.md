@@ -132,3 +132,19 @@ celui de `main`.
     px ; spectre 421 → 795 px de haut et waterfall du SDR 184 → 488 px entre 1440 et 2560 (≈ 2 fois, cahier § 10).
     À 1440 × 900, avec le spectre, l'onglet SDR défile (waterfall à sa hauteur mini 12 rem).
   - Tests : modelb_test.js (onglets côte à côte, lignes du SDR), ui_test.js (2560 → deux onglets, 1920 → un).
+
+## 2026-12-16 (groupes titrés, complément de F4)
+
+- Demande de l'utilisateur : groupes titrés « Réception » / « Émission » dans la colonne de gauche (modèle B).
+- Fait sans déplacer aucun élément dans le document (PTT, STOP, autorisation, état restent où ils sont, LOCKED
+  inchangé) : deux titres `#mb-group-rx` / `#mb-group-tx` dans #top (masqués en modèle A, clés `modelb.group_rx` /
+  `group_tx`, 4 langues) ; en modèle B, #top devient une suite de lignes (flex qui passe à la ligne) et chaque élément
+  reçoit un ordre d'affichage ; les rangées de boutons s'ouvrent (`display: contents`) pour que chaque bouton rejoigne
+  son groupe.
+  - Réception : S-mètre, waterfall audio, NR, NB, P.AMP, ATT, IP+, NOTCH, AGC, FIL, WF, ST, FDV, BZH, diffusion,
+    SQL, clarifieur, banc SQLvox.
+  - Émission (repère rouge) : Po / SWR / ALC, COMP, TUNER, PWR, PTT et STOP, « Émission autorisée », EQ, SEL,
+    scrambler, état RX/TX et TOT ; alertes et bandeaux ensuite.
+  - Visiteur (réception seule) : rangées gardées telles quelles (leur grisé `listener-off` tient à la rangée).
+  - Test : modelb_test.js (ordre des groupes dans client.css, PTT / état dans le groupe Émission, titres jamais
+    déplacés, masqués en A). Rendu vérifié dans Chromium (1440, 1920).

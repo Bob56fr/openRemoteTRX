@@ -136,6 +136,22 @@ test("waterfall du SDR : une ligne par pixel affiché, entre 200 (modèle A) et 
   assert.equal(mb.sdrRows(NaN), 200);
 });
 
+test("groupes titrés de la colonne de gauche : Réception puis Émission, PTT et STOP dans le groupe Émission, rien déplacé", () => {
+  const css = fs.readFileSync(path.join(STATIC, "client.css"), "utf-8");
+  const top = html.slice(html.indexOf('<header id="top">'), html.indexOf("</header>"));
+  for (const id of ["mb-group-rx", "mb-group-tx"]) assert.ok(top.includes(`id="${id}"`), id);
+  assert.ok(/#app:not\(\[data-model="b"\]\) \.mb-group \{ display: none; \}/.test(css));   // modèle A inchangé
+  const order = (sel) => {
+    const m = css.match(new RegExp(sel.replace(/[.#*]/g, (c) => "\\" + c) + " \\{ order: (\\d+);"));
+    assert.ok(m, sel); return Number(m[1]);
+  };
+  const rx = order("#top > #mb-group-rx"), tx = order("#top > #mb-group-tx");
+  assert.ok(rx < order("#top > #blk-smeter") && order("#top > #blk-smeter") < tx);
+  for (const sel of ["#top > #txzone", "#top > .pttrow", "#top > .statusline"]) assert.ok(order(sel) > tx, sel);
+  assert.ok(order("#top > .statusline") < order("#top > *"));                       // le reste (alertes) après
+  for (const id of ["mb-group-rx", "mb-group-tx"]) assert.ok(!mb.MOVES.some(([el]) => el === id), id);
+});
+
 test("heure UTC de la barre du haut", () => {
   assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
 });

@@ -1053,6 +1053,8 @@
   "modelb.set_station": "Station",
   "modelb.set_help": "Dépannage",
   "modelb.tabs_label": "Écran multifonction",
+  "modelb.group_rx": "Réception",
+  "modelb.group_tx": "Émission",
   "modelb.tab_sdr": "SDR",
   "modelb.tab_swr": "TOS",
   "modelb.tab_journal": "Journal",

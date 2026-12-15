@@ -793,3 +793,39 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 #app[data-model="b"] .mb-tab.on { border-color: var(--favori); box-shadow: inset 0 2px 0 var(--favori); }
 /* chiffres à chasse fixe : fréquence, mesures, barre et bandeau */
 #app[data-model="b"] #top, #app[data-model="b"] .mb-status, #app[data-model="b"] .mb-bar, #app[data-model="b"] .hf-bar { font-variant-numeric: tabular-nums; }
+
+/* Groupes titrés « Réception » / « Émission » de la colonne de gauche (modèle B seulement). Rien n'est déplacé dans
+   le document : #top devient une suite de lignes (flex qui passe à la ligne) et chaque élément reçoit un ordre
+   d'affichage ; les rangées de boutons (.chips, .subrow) s'ouvrent (display: contents) pour que chaque bouton
+   rejoigne son groupe. Visiteur (réception seule) : disposition habituelle, rangées gardées (grisé de listener-off). */
+#app:not([data-model="b"]) .mb-group { display: none; }
+.mb-group { flex: 0 0 100%; margin: .55rem 0 .15rem; padding-top: .35rem; border-top: 1px solid var(--ligne);
+  font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-secondaire); }
+.mb-group-tx::before { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-right: .45rem; border-radius: 50%;
+  background: var(--tx); vertical-align: middle; }                   /* repère du groupe qui émet (rouge = émission) */
+#app[data-model="b"] > #top { display: flex; flex-flow: row wrap; align-content: flex-start; align-items: center; column-gap: .35rem; }
+#app[data-model="b"] > #top > * { order: 40; flex: 0 0 100%; min-width: 0; }
+#app[data-model="b"] > #top > .line1 { order: 1; } #app[data-model="b"] > #top > #net-detail { order: 2; }
+#app[data-model="b"] > #top > #blk-freq { order: 3; }
+#app[data-model="b"] > #top > #mb-group-rx { order: 10; }
+#app[data-model="b"] > #top > #blk-smeter { order: 11; } #app[data-model="b"] > #top > #waterfall { order: 12; }
+#app[data-model="b"] > #top > .chips, #app[data-model="b"] > #top > .subrow { order: 13; }
+#app[data-model="b"] > #top > #sqlvox-bench { order: 15; }
+#app[data-model="b"] > #top > #mb-group-tx { order: 20; }
+#app[data-model="b"] > #top > #txzone { order: 21; } #app[data-model="b"] > #top > .pttrow { order: 23; }
+#app[data-model="b"] > #top > .statusline { order: 25; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow { display: contents; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > *,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > * { order: 13; flex: 0 0 auto; margin: .2rem 0; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-sql { flex: 1 1 12rem; }
+/* boutons de l'émission : compresseur, tuner, puissance (sous Po / SWR / ALC) ; autorisation, égaliseur de voix,
+   SELCALL, scrambler (sous le PTT) */
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-comp,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-tuner,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-pwr { order: 22; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-armed,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #voice-direct,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #sel-ind,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #scr-ind { order: 24; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-armed { margin-right: .6rem; }

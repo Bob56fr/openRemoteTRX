@@ -1053,6 +1053,8 @@
   "modelb.set_station": "Station",
   "modelb.set_help": "Troubleshooting",
   "modelb.tabs_label": "Multifunction screen",
+  "modelb.group_rx": "Receive",
+  "modelb.group_tx": "Transmit",
   "modelb.tab_sdr": "SDR",
   "modelb.tab_swr": "SWR",
   "modelb.tab_journal": "Log",

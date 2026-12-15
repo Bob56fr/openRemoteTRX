@@ -1053,6 +1053,8 @@
   "modelb.set_station": "Estación",
   "modelb.set_help": "Diagnóstico",
   "modelb.tabs_label": "Pantalla multifunción",
+  "modelb.group_rx": "Recepción",
+  "modelb.group_tx": "Transmisión",
   "modelb.tab_sdr": "SDR",
   "modelb.tab_swr": "ROE",
   "modelb.tab_journal": "Libro",
