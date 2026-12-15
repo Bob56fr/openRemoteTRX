@@ -150,6 +150,9 @@ test("groupes titrés de la colonne de gauche : Réception puis Émission, PTT e
   for (const sel of ["#top > #txzone", "#top > .pttrow", "#top > .statusline"]) assert.ok(order(sel) > tx, sel);
   assert.ok(order("#top > .statusline") < order("#top > *"));                       // le reste (alertes) après
   for (const id of ["mb-group-rx", "mb-group-tx"]) assert.ok(!mb.MOVES.some(([el]) => el === id), id);
+  // clarifieur : XIT (ΔTX) dans le groupe Émission, RIT (sans repère tx) reste en Réception
+  assert.ok(/> #blk-clar\[data-clar="tx"\] \{ order: 24; \}/.test(css));
+  assert.ok(!/#blk-clar\[data-clar="rx"\]/.test(css));
 });
 
 test("heure UTC de la barre du haut", () => {

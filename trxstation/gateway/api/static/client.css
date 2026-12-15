@@ -827,5 +827,6 @@ html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-pwr
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-armed,
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #voice-direct,
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #sel-ind,
-html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #scr-ind { order: 24; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #scr-ind,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-clar[data-clar="tx"] { order: 24; }   /* XIT (ΔTX) : décale l'émission ; RIT reste en Réception */
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-armed { margin-right: .6rem; }

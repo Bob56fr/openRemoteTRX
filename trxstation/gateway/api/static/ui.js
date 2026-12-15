@@ -2410,6 +2410,7 @@
           $("clar").disabled = !v.connected || v.pttState !== "RX";
           $("clar").min = String(-clar.max); $("clar").max = String(clar.max);
           $("clar").dataset.name = clar.name; $("clar-name").textContent = clar.label;
+          $("blk-clar").setAttribute("data-clar", clar.name === "XIT" ? "tx" : "rx");   // modèle B : RIT en Réception, XIT en Émission
           if (performance.now() - clarTouched > 1500) {
             $("clar").value = String(clar.hz);
             $("clar-text").textContent = web.clarifierText(clar.hz);

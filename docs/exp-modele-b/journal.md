@@ -142,8 +142,9 @@ celui de `main`.
   reçoit un ordre d'affichage ; les rangées de boutons s'ouvrent (`display: contents`) pour que chaque bouton rejoigne
   son groupe.
   - Réception : S-mètre, waterfall audio, NR, NB, P.AMP, ATT, IP+, NOTCH, AGC, FIL, WF, ST, FDV, BZH, diffusion,
-    SQL, clarifieur, banc SQLvox.
+    SQL, clarifieur en RIT, banc SQLvox.
   - Émission (repère rouge) : Po / SWR / ALC, COMP, TUNER, PWR, PTT et STOP, « Émission autorisée », EQ, SEL,
+    clarifieur en XIT (ΔTX ; décision de l’utilisateur du 2026-12-16, repère `data-clar` posé par ui.js),
     scrambler, état RX/TX et TOT ; alertes et bandeaux ensuite.
   - Visiteur (réception seule) : rangées gardées telles quelles (leur grisé `listener-off` tient à la rangée).
   - Test : modelb_test.js (ordre des groupes dans client.css, PTT / état dans le groupe Émission, titres jamais
