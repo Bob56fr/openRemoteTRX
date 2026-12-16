@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.394.0"
+type = "correctif"
+postes = ["*"]
+fr = "Analyse « Mon émission » : la station ne se dit plus surchargée pendant l'émission (le calcul occupait tous les cœurs du processeur, le SDR était bridé et la diffusion s'arrêtait)."
+en = "\"My transmission\" analysis: the station no longer reports an overload while transmitting (the computation kept every processor core busy, the SDR was throttled and the broadcast stopped)."
+de = "Analyse „Meine Aussendung“: Die Station meldet beim Senden keine Überlastung mehr (die Berechnung belegte alle Prozessorkerne, der SDR wurde gedrosselt und die Übertragung brach ab)."
+es = "Análisis «Mi emisión»: la estación ya no se declara sobrecargada durante la emisión (el cálculo ocupaba todos los núcleos del procesador, el SDR se limitaba y la difusión se detenía)."
+
+[[change]]
+date = "2026-12-16"
 version = "0.393.0"
 type = "nouveaute"
 postes = ["*"]

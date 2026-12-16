@@ -892,3 +892,24 @@ chaîne d'émission AJOUTE (§ 8.3), là où le mode B ne peut que deviner.
   de la chaîne en pointillés sur le spectre audio ; 4 langues. Le serveur accepte des textes de 4 096 caractères.
 - **Pas encore** : la référence n'est pas enregistrée dans les captures `.orxa` (lot suivant), ni rejouée par l'analyse
   refaite dans la station ; seuils de lecture (SINAD, compression) à fixer sur l'essai réel.
+
+## 38. Charge du processeur en mode A (étape 531, station 0.394.0)
+
+Essai réel de l'utilisateur (2026-12-16, station 0.393.0, mode A) : « Test mode A, saturation CPU » ; la page dit
+« Station surchargée (processeur occupé à 95 %) » ; la passerelle a bridé le module SDR (ORT-6006, son du SDR coupé)
+et la diffusion s'est arrêtée (ORT-6102).
+
+- **Cause** (relevé sur minix-bzh, i3-N300, 8 cœurs) : dans le module SDR, le fil principal avait 6 s de processeur,
+  les 7 fils d'OpenBLAS (bibliothèque de calcul de numpy, un fil par cœur) 20 s CHACUN. L'alignement de la référence
+  (§ 37) faisait un produit matrice-vecteur (1 250 × 250) et des produits scalaires de 12 000 points à chaque période :
+  OpenBLAS les répartit sur tous les cœurs, et ses fils attendent en TOURNANT À VIDE entre deux calculs. La mesure de
+  la station porte sur tous les cœurs : 95 %.
+- **Correction** : `trxstation/__init__.py` fixe `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS`, `MKL_NUM_THREADS`,
+  `BLIS_NUM_THREADS` à 1 avant tout import de numpy, pour TOUS les programmes de la station (une valeur donnée par
+  l'environnement est gardée) ; l'alignement n'utilise plus de produit de matrices (`reference._ncc` : np.correlate et
+  sommes cumulées, même résultat).
+- **Mesure sur minix-bzh** (banc de `tests/test_sdr_an5b.py`, 6 s, programme lancé comme le module SDR) : avant,
+  300 ms de processeur par période de 250 ms (8 fils) ; après, 21 ms (1 fil), soit 8 % d'un cœur. Sur la tour radio,
+  la référence coûte 11 ms par période (21 avant).
+- Essais : `test_numeric_code_runs_on_one_thread_per_program` (programme neuf, environnement sans réglage),
+  `test_the_alignment_correlation_matches_the_direct_computation_without_matrix_products`.

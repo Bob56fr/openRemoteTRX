@@ -55,6 +55,20 @@ def _analytic(a: np.ndarray, n: int) -> np.ndarray:
     return spec
 
 
+def _ncc(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Corrélation normalisée de `b` avec chaque fenêtre de `a` de même longueur (décalages 0 à len(a) - len(b)).
+    np.correlate et sommes cumulées : aucun produit de matrices (OpenBLAS et ses fils, étape 531)."""
+    L = len(b)
+    b0 = b - b.mean()
+    num = np.correlate(a, b0, mode="valid")              # b0 de moyenne nulle : la moyenne de la fenêtre s'annule
+    c1 = np.concatenate(([0.0], np.cumsum(a)))
+    c2 = np.concatenate(([0.0], np.cumsum(a * a)))
+    s1, s2 = c1[L:] - c1[:-L], c2[L:] - c2[:-L]
+    var = np.maximum(s2 - s1 * s1 / L, 0.0)
+    den = np.sqrt(var) * float(np.sqrt(np.sum(b0 * b0)))
+    return np.where(den > 1e-12 * max(1.0, float(den.max(initial=0.0))), num / np.maximum(den, 1e-30), 0.0)
+
+
 def _db(v):
     return 10.0 * np.log10(np.maximum(v, 1e-30))
 
@@ -141,29 +155,19 @@ class Reference:
         # pas de 1 ms : enveloppes moyennées par milliseconde, corrélation normalisée sur tous les retards
         m = FS // 1000
         e_rf = env_rf[:n // m * m].reshape(-1, m).mean(axis=1)
-        e_rf = e_rf - e_rf.mean()
         e_ref = env_ref[:len(env_ref) // m * m].reshape(-1, m).mean(axis=1)
-        L = len(e_rf)
-        if np.std(e_rf) <= 0 or len(e_ref) < L + 1:
+        if np.std(e_rf) <= 0 or len(e_ref) < len(e_rf) + 1:
             return None, 0.0
-        win = np.lib.stride_tricks.sliding_window_view(e_ref, L)
-        wc = win - win.mean(axis=1, keepdims=True)
-        den = np.linalg.norm(wc, axis=1) * np.linalg.norm(e_rf)
-        ncc = np.where(den > 0, wc @ e_rf / np.maximum(den, 1e-30), 0.0)
+        ncc = _ncc(e_ref, e_rf)
         j = int(np.argmax(ncc))                  # j ms après le début de `ref` : retard = hi - j ms
         conf = float(ncc[j])
         # affinage à l'échantillon : ±2 ms autour
-        best, best_c = j * m, -2.0
-        rf0 = env_rf - env_rf.mean()
-        nrf = float(np.linalg.norm(rf0))
-        for s in range(max(0, j * m - 2 * m), min(len(env_ref) - n, j * m + 2 * m) + 1):
-            seg = env_ref[s:s + n]
-            seg = seg - seg.mean()
-            d = float(np.linalg.norm(seg)) * nrf
-            c = float(seg @ rf0) / d if d > 0 else 0.0
-            if c > best_c:
-                best, best_c = s, c
-        return hi - best / FS, max(conf, best_c)
+        s0, s1 = max(0, j * m - 2 * m), min(len(env_ref) - n, j * m + 2 * m)
+        if s1 < s0:
+            return hi - j * m / FS, conf
+        fine = _ncc(env_ref[s0:s1 + n], env_rf)
+        k = int(np.argmax(fine))
+        return hi - (s0 + k) / FS, max(conf, float(fine[k]))
 
     # ------------------------------------------------------------ mesures d'une période
     def measure(self, n0: int, xf: np.ndarray, bounds: np.ndarray) -> dict:

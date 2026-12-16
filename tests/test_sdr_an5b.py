@@ -292,3 +292,28 @@ def test_the_compact_result_carries_the_reference_and_xy_once_per_second() -> No
     body = p.analyse_body("bob56fr", 1, "public", "A", [c1, c0], p.mask_descriptions(["uit_sm1541_amateur"]),
                           r["audio"]["f_hz"])
     assert len(body) < p.MAX_ANALYSIS_BODY
+
+
+# ------------------------------------------------------------------ charge du processeur (étape 531)
+def test_numeric_code_runs_on_one_thread_per_program() -> None:
+    """OpenBLAS lançait un fil par cœur pour l'alignement : processeur plein sur minix-bzh (8 cœurs), SDR bridé."""
+    import os
+    import subprocess
+    env = {k: v for k, v in os.environ.items() if not k.endswith("_NUM_THREADS")}
+    out = subprocess.run([sys.executable, "-c", "import trxstation, os, numpy; print(os.environ['OPENBLAS_NUM_THREADS'],"
+                          " os.environ['OMP_NUM_THREADS'])"], env=env, capture_output=True, text=True,
+                         cwd=str(Path(__file__).parent.parent), check=True)
+    assert out.stdout.split() == ["1", "1"]
+
+
+def test_the_alignment_correlation_matches_the_direct_computation_without_matrix_products() -> None:
+    from trxstation.sdr import reference as rf
+    rng = np.random.default_rng(4)
+    a, b = rng.normal(size=300), rng.normal(size=50)
+    direct = []
+    for s in range(len(a) - len(b) + 1):
+        w = a[s:s + len(b)] - a[s:s + len(b)].mean()
+        direct.append(float(np.sum(w * (b - b.mean())) / np.sqrt(np.sum(w * w) * np.sum((b - b.mean()) ** 2))))
+    assert np.allclose(rf._ncc(a, b), direct, atol=1e-9)
+    src = Path(rf.__file__).read_text(encoding="utf-8")
+    assert " @ " not in src and "linalg" not in src
