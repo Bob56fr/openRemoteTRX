@@ -298,3 +298,23 @@ def test_visiteur_jamais_note():
     session, sent, noted = _session(role="listener")
     asyncio.run(session.on_message('{"cmd":"toggle","id":4,"origin":"web"}'))
     assert noted == []
+
+
+def test_start_api_never_shadows_its_parameters():
+    """Étape 552 : une fonction locale `tx_counter` de la sonde réseau écrasait le compteur passé à `_start_api` :
+    toutes les émissions comptées en « autre » (AttributeError rattrapée, ORT-1022). Aucun nom local ne reprend
+    celui d'un paramètre."""
+    import ast
+    from pathlib import Path
+    import trxstation.gateway.main as gw
+    tree = ast.parse(Path(gw.__file__).read_text(encoding="utf-8"))
+    fn = next(n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef) and n.name == "_start_api")
+    params = {a.arg for a in fn.args.args + fn.args.kwonlyargs}
+    local = set()
+    for node in ast.walk(fn):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node is not fn:
+            local.add(node.name)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            local.add(node.id)
+    assert "tx_counter" in params
+    assert not params & local, params & local

@@ -585,12 +585,12 @@ async def _start_api(cfg: Config, ctrl, link, pipeline, capabilities, spectrum=N
     if cfg.netprobe.enabled:                       # sonde de qualité réseau : mesure et affiche, n'agit jamais sur l'émission
         from ..netprobe.probe import NetProbeHub
 
-        def tx_counter():
-            stats = pipeline.stats()
+        def tx_glitches():                         # (propriétaire du PTT, trous de l'audio émis) ; nom distinct du
+            stats = pipeline.stats()               # compteur des statistiques (étape 552 : il l'écrasait)
             return ctrl.snapshot().owner, stats.get("tx_underruns", 0) + stats.get("tx_overruns", 0)
         from ..netprobe.station_probes import StationProbes
         probes = StationProbes(cfg.netprobe.lan_target, cfg.netprobe.internet_target)   # box et Internet (diagnostic)
-        netprobe = NetProbeHub(cfg.netprobe, cfg.supervisor.state_dir, alert=notifier.alert, tx_counter=tx_counter,
+        netprobe = NetProbeHub(cfg.netprobe, cfg.supervisor.state_dir, alert=notifier.alert, tx_counter=tx_glitches,
                                probes=probes)
     manager = PeerManager(ctrl, link, pipeline, capabilities, ice_servers=cfg.network.ice_servers, memories=memories,
                           layouts=layouts, spectrum=spectrum, reports=reports, access=access,

@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.415.0"
+type = "correctif"
+postes = ["*"]
+fr = "Statistiques : le temps d'émission était compté dans « autre » au lieu de l'application, d'Android Auto ou de la page (origine perdue depuis la 0.411.0, erreur ORT-1022 au journal à chaque prise). L'émission elle-même n'était pas gênée."
+en = "Statistics: transmit time was counted as \"other\" instead of the app, Android Auto or the web page (origin lost since 0.411.0, ORT-1022 in the log at each key-up). Transmission itself was not affected."
+de = "Statistik: Die Sendezeit wurde unter „andere“ statt unter App, Android Auto oder Webseite gezählt (Herkunft seit 0.411.0 verloren, ORT-1022 im Protokoll bei jedem Senden). Die Aussendung selbst war nicht beeinträchtigt."
+es = "Estadísticas: el tiempo de emisión se contaba como «otro» en lugar de la aplicación, Android Auto o la página (origen perdido desde la 0.411.0, ORT-1022 en el registro en cada emisión). La emisión en sí no se veía afectada."
+
+[[change]]
+date = "2026-12-16"
 version = "0.414.0"
 type = "correctif"
 postes = ["*"]

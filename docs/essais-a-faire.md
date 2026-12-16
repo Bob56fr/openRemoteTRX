@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 552 (station 0.415.0) : avec la sonde réseau en service, une émission depuis l'écran du S25 est comptée dans `android` (menu 1.7), une depuis la page dans `web` / navigateur ; plus aucun ORT-1022 dans le journal de la passerelle à la prise.
+
 Étape 551 (station 0.414.0) : `trx-stats --show` seul = aperçu (« ?? », message « Aperçu seulement ») ; `trx-stats --now` lancé par bob = refus avec la commande `sudo -u trx …` ; `sudo -u trx trx-stats --now --show` = trame envoyée avec le pays FR, puis visible par `orx_stats.py pays` sur le VPS ; menu 1.7 sans émission : nouvelle phrase.
 
 Étape 550 (station 0.413.0) : statistiques, premier envoi : après la mise à jour de minix-bzh, l'avis « NOUVEAU : statistiques d'usage » s'affiche UNE fois en tête de la console ; `systemctl list-timers trx-stats.timer` montre la minuterie ; `sudo -u trx trx-stats --now --show` envoie une trame (ORT-1023 dans le journal, trame complète) puis la station apparaît sur la page d'état du VPS et, après l'instantané suivant, sur https://rf-diy.com/statistics-openremotetrx/ ; menu 1.7 (heures par client et par bande, dernier et prochain envoi) ; pendant une émission sur CHARGE FICTIVE, `trx-stats --now` répond « emission » et n'envoie rien. Windows : tâche « TRX distant - statistiques » présente après installer.cmd.
