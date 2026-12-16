@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 553 (Autotest 0.12.0, station 0.416.0) : essai ciblé « comp » sur le FTDX10 (tour radio, station d'essai du FTDX10 ARRÊTÉE pendant l'essai, poste en USB, aucune émission). Mode A : `python autotest\serve.py`, page ouverte avec `?essai=comp`, Yaesu, FTDX10, port « Enhanced » ; répondre à chaque question d'après le poste (PROC) ; rapport téléchargé. Mode B : `python -m trxstation.autotest`, ajouter `&essai=comp` à l'adresse ouverte, modèle 1042, même port ; rapport téléchargé. Puis `python scripts/hamlib_issue.py A.json B.json -o ticket.md` : relire, publier chez Hamlib.
+
 Étape 552 (station 0.415.0) : VALIDÉ le 2026-12-16 sur minix-bzh (émission du S25 sur 27,455 MHz comptée dans `android`, plus d'ORT-1022 ; bandes 11 m et 45 m justes ; émission depuis la page comptée dans `web.chrome`, 12 s en 11 m). avec la sonde réseau en service, une émission depuis l'écran du S25 est comptée dans `android` (menu 1.7), une depuis la page dans `web` / navigateur ; plus aucun ORT-1022 dans le journal de la passerelle à la prise.
 
 Étape 551 (station 0.414.0) : envoi VALIDÉ le 2026-12-16 (trame n° 2 reçue par le VPS, pays FR / FR, cloudflare). `trx-stats --show` seul = aperçu (« ?? », message « Aperçu seulement ») ; `trx-stats --now` lancé par bob = refus avec la commande `sudo -u trx …` ; `sudo -u trx trx-stats --now --show` = trame envoyée avec le pays FR, puis visible par `orx_stats.py pays` sur le VPS ; menu 1.7 sans émission : nouvelle phrase.

@@ -384,6 +384,31 @@ TOUTES TRANCHÉES (v4).
   hormis R1 / R2) ; fonctions de R9 tirées des capacités déclarées ; rapport : `outil.mode` = B, bloc `poste.hamlib`
   (nom, version, statut du backend).
 
+### 12.2 Essai ciblé « comp » (étape 553, Autotest 0.12.0, demande de l'utilisateur du 2026-12-16)
+
+But : un rapport précis à un projet tiers (Hamlib) sur UNE fonction, ici le processeur de parole du FTDX10 (bouton
+COMP absent d'openRemoteTRX : « u COMP » de Hamlib 4.7.2 = « PR; » refusé par « ?; », réessayé 2,45 s, lecture
+abandonnée par la station, ORT-2025 ; dans `newcat.c` le FTDX10 manque aux listes qui reçoivent la forme « PR0… »).
+
+- Adresse de la page `?essai=comp` (liste fermée `PROBES` de `probe.js` et de `server.py`, gardée par la redirection du
+  jeton et par le choix de la langue) : à la place du test complet, `probe.js` (classe `Probe`, testée sous Node).
+- AUCUNE émission, aucune garde à armer : lectures, et écritures du seul processeur (réglage de réception) ; état de
+  départ remis (mode A : valeur lue au départ réécrite ; mode B : l'opérateur vérifie), même après STOP ou erreur.
+- Après chaque écriture, l'OPÉRATEUR dit ce que montre le poste (« En marche », « Arrêté », « Je ne vois pas ») : seule
+  preuve qu'une écriture a agi. Poste hors BLU : il est invité à passer en USB / LSB (la page ne change pas le mode).
+- Mode A (Yaesu) : `PR0;` (forme du manuel), `PR;` et `PR1;` (formes envoyées par Hamlib, des lectures), `PR02;`,
+  `PR01;`, `PR00;` (forme 0 / 1 supposée par Hamlib pour d'autres Yaesu) ; liste fermée de `yaesu.js` élargie à ces
+  seules lectures et à `PR0` 0 à 2. Chaque commande garde les octets qui la concernent (300 ms après la réponse).
+- Mode B : `u COMP`, `l COMP`, `U COMP 1` / `U COMP 0` (chacune relue) ; rigctld lancé en `-vvvvv -Z` SEULEMENT pour
+  l'essai ciblé (`journal_cat` de `/api/connect`, `RigSettings.hamlog`) ; sortie d'erreur lue en continu (un tuyau plein
+  bloquerait rigctld), décodée par `cattrace.hamlog` ; chaque réponse de `/api/cmd` porte `journal_cat` (trames de la
+  commande avec leur texte ASCII et lignes brutes utiles, 200 au plus).
+- Rapport : champ `essai_cible` (étapes, commandes, octets, réponses de l'opérateur, conclusion : `codage` en mode A =
+  `1_arret_2_marche`, `0_arret_1_marche` ou `indetermine` ; lecture et effet des écritures en mode B).
+- `python scripts/hamlib_issue.py A.json B.json -o ticket.md` : ticket en anglais (traces, conclusion, correctif de
+  `newcat.c` choisi d'après le codage observé ; aucun correctif sans observation concluante), relu puis publié par
+  l'utilisateur.
+
 ## 13. Limites assumées
 
 - Le mode A valide la documentation du constructeur, PAS Hamlib : il ne prévoit pas les défauts de Hamlib déjà

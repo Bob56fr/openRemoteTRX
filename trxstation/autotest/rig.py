@@ -14,12 +14,15 @@ est relancé et la commande fautive est retenue.
 from __future__ import annotations
 
 import asyncio
+import collections
 import re
 import socket
 import subprocess
+import threading
 import time
 from dataclasses import dataclass, field
 
+from ..cattrace import hamlog
 from ..config import NO_CACHE_CONF
 from ..hamlib import find_tool
 
@@ -36,6 +39,11 @@ FREQ_MIN, FREQ_MAX = 10_000, 3_000_000_000
 SPEEDS = (1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200)
 PORT_RE = re.compile(r"^(COM\d{1,3}|/dev/[A-Za-z0-9_./:+-]{1,200})$")
 DUMMY_MODEL = 1                    # poste factice de Hamlib : aucun port
+# Journal CAT de Hamlib (essai ciblé, étape 553) : lignes gardées par commande, temps laissé à rigctld pour écrire la
+# fin de la commande (« return#… RPRT ») après sa réponse au client.
+HAMLOG_MAX_LINES = 200
+HAMLOG_SETTLE_S = 0.5
+_HAMLOG_EXTRA = re.compile(r"newcat|retry|busy|question|\?;", re.IGNORECASE)
 
 
 def _number(text: str) -> float | None:
@@ -112,6 +120,7 @@ class RigSettings:
     model: int
     port: str = ""
     speed: int | None = None
+    hamlog: bool = False               # rigctld en « -vvvvv -Z » : octets échangés avec le poste (essai ciblé)
 
     def problems(self) -> list[str]:
         found = []
@@ -129,6 +138,8 @@ class RigSettings:
             command += ["-r", self.port]
         if self.speed:
             command += ["-s", str(self.speed)]
+        if self.hamlog:
+            command += ["-vvvvv", "-Z"]
         return command + ["-C", NO_CACHE_CONF]     # jamais une valeur du cache de rigctld (piège de l'étape 176)
 
 
@@ -154,6 +165,56 @@ class Rigctld:
     _reader: asyncio.StreamReader | None = None
     _writer: asyncio.StreamWriter | None = None
     _lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    # Sortie d'erreur de rigctld lue EN CONTINU (un tuyau plein bloquerait rigctld en « -vvvvv ») : fin gardée pour
+    # le message d'erreur ; en journal CAT, lignes utiles numérotées et trames décodées (cattrace.hamlog).
+    _tail: collections.deque = field(default_factory=lambda: collections.deque(maxlen=40))
+    _hl_lock: threading.Lock = field(default_factory=threading.Lock)
+    _hl_lines: list = field(default_factory=list)          # [(numéro, ligne)] gardées (filtre `hamlog.keep`)
+    _hl_frames: list = field(default_factory=list)         # [(numéro, bloc)] blocs terminés du journal
+    _hl_count: int = 0
+    _hl_parser: hamlog.HamlogParser | None = None
+
+    def feed_stderr(self, line: str) -> None:
+        """Une ligne de la sortie d'erreur de rigctld (fil de lecture, ou test)."""
+        line = line.rstrip("\r\n")
+        with self._hl_lock:
+            self._tail.append(line[-300:])
+            if not self.settings.hamlog:
+                return
+            self._hl_count += 1
+            if hamlog.keep(line) or _HAMLOG_EXTRA.search(line):
+                self._hl_lines.append((self._hl_count, line[-400:]))
+                del self._hl_lines[:-4000]
+            if self._hl_parser is None:
+                self._hl_parser = hamlog.HamlogParser()
+            for block in self._hl_parser.feed(line):
+                self._hl_frames.append((self._hl_count, block))
+            del self._hl_frames[:-1000]
+
+    def _pump(self, stream) -> None:
+        for raw in iter(stream.readline, b""):
+            self.feed_stderr(raw.decode(errors="replace"))
+
+    def hamlog_mark(self) -> int:
+        with self._hl_lock:
+            return self._hl_count
+
+    def hamlog_since(self, mark: int) -> dict:
+        """Journal CAT écrit depuis `mark` : {brut: [lignes], trames: [{dir, ms, hex, texte, source}]}."""
+        with self._hl_lock:
+            lines = [text for n, text in self._hl_lines if n > mark]
+            blocks = [b for n, b in self._hl_frames if n > mark]
+        frames, t0 = [], None
+        for block in blocks:
+            for f in block["frames"]:
+                t0 = f["t"] if t0 is None else t0
+                frames.append({"dir": f["dir"], "ms": round((f["t"] - t0) * 1000), "hex": f["hex"],
+                               "texte": ascii_of(f["hex"]), "source": block["source"]})
+        return {"brut": lines[:HAMLOG_MAX_LINES], "brut_coupe": len(lines) > HAMLOG_MAX_LINES, "trames": frames}
+
+    def _client_block_since(self, mark: int) -> bool:
+        with self._hl_lock:
+            return any(n > mark and b["source"] == "client" for n, b in self._hl_frames)
 
     async def start(self) -> None:
         exe = find_tool("rigctld", self.hamlib_dir)
@@ -163,10 +224,16 @@ class Rigctld:
         flags = subprocess.CREATE_NO_WINDOW if hasattr(subprocess, "CREATE_NO_WINDOW") else 0
         self.proc = subprocess.Popen(self.settings.args(exe, self.tcp_port), stdout=subprocess.DEVNULL,
                                      stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, creationflags=flags)
+        with self._hl_lock:
+            self._hl_parser = hamlog.HamlogParser()          # nouveau rigctld : nouveau journal
+        pump = threading.Thread(target=self._pump, args=(self.proc.stderr,), daemon=True, name="rigctld-stderr")
+        pump.start()
         deadline = time.monotonic() + 10.0
         while True:
             if self.proc.poll() is not None:
-                error = (self.proc.stderr.read() or b"").decode(errors="replace").strip() if self.proc.stderr else ""
+                await asyncio.to_thread(pump.join, 2.0)
+                with self._hl_lock:
+                    error = "\n".join(self._tail).strip()
                 raise RigError("rigctld_arrete", error[-300:])
             try:
                 self._reader, self._writer = await asyncio.open_connection("127.0.0.1", self.tcp_port)
@@ -205,29 +272,41 @@ class Rigctld:
     async def query(self, line: str) -> dict:
         """Une commande (DÉJÀ vérifiée par `check_command`) : {rprt, valeurs, ms} ou {erreur, ms}."""
         async with self._lock:
-            t0 = time.perf_counter()
-            ms = lambda: round((time.perf_counter() - t0) * 1000)       # noqa: E731
-            try:
-                if self._writer is None:
-                    await self._reconnect()
-                text = await asyncio.wait_for(self._exchange(line), self.timeout_s)
-            except asyncio.TimeoutError:
-                self._close_link()                       # réponse en retard : la liaison n'est plus en phase
-                return {"erreur": "delai", "ms": ms()}
-            except (ConnectionError, OSError):
-                self._close_link()
-                await asyncio.sleep(0.5)
-                if not self.alive():                     # cette commande a fait tomber rigctld : relancé, retenue
-                    self.crashes.append(line)
-                    self.restarts += 1
-                    try:
-                        await self.start()
-                    except RigError:
-                        return {"erreur": "rigctld_perdu", "ms": ms()}
-                    return {"erreur": "rigctld_tombe", "ms": ms()}
-                return {"erreur": "liaison", "ms": ms()}
-            code, values = parse_reply(text)
-            return {"rprt": code, "valeurs": values, "ms": ms()}
+            mark = self.hamlog_mark()
+            answer = await self._query(line)
+            if self.settings.hamlog:                    # octets échangés avec le poste pour CETTE commande
+                end = time.monotonic() + HAMLOG_SETTLE_S
+                while not self._client_block_since(mark) and time.monotonic() < end:
+                    await asyncio.sleep(0.05)
+                await asyncio.sleep(0.05)
+                answer["journal_cat"] = self.hamlog_since(mark)
+            return answer
+
+    async def _query(self, line: str) -> dict:
+        """Une commande, sans le journal CAT (appelée sous le verrou)."""
+        t0 = time.perf_counter()
+        ms = lambda: round((time.perf_counter() - t0) * 1000)       # noqa: E731
+        try:
+            if self._writer is None:
+                await self._reconnect()
+            text = await asyncio.wait_for(self._exchange(line), self.timeout_s)
+        except asyncio.TimeoutError:
+            self._close_link()                       # réponse en retard : la liaison n'est plus en phase
+            return {"erreur": "delai", "ms": ms()}
+        except (ConnectionError, OSError):
+            self._close_link()
+            await asyncio.sleep(0.5)
+            if not self.alive():                     # cette commande a fait tomber rigctld : relancé, retenue
+                self.crashes.append(line)
+                self.restarts += 1
+                try:
+                    await self.start()
+                except RigError:
+                    return {"erreur": "rigctld_perdu", "ms": ms()}
+                return {"erreur": "rigctld_tombe", "ms": ms()}
+            return {"erreur": "liaison", "ms": ms()}
+        code, values = parse_reply(text)
+        return {"rprt": code, "valeurs": values, "ms": ms()}
 
     async def ptt_off(self) -> bool:
         """« T 0 » par une connexion À PART (pas derrière une lecture en cours), puis PTT relu. Ne peut que couper."""
@@ -282,6 +361,18 @@ class Rigctld:
             except subprocess.TimeoutExpired:
                 self.proc.kill()
         self.proc = None
+
+
+def ascii_of(hex_text: str) -> str:
+    """« 50 52 3b » -> « PR; » (octet non imprimable : « . »), pour lire une trame CAT ASCII (Yaesu, Kenwood)."""
+    out = []
+    for h in hex_text.split():
+        try:
+            b = int(h, 16)
+        except ValueError:
+            continue
+        out.append(chr(b) if 0x20 <= b < 0x7F else ".")
+    return "".join(out)
 
 
 def rig_models(hamlib_dir: str = "") -> list[dict]:

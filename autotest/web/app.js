@@ -5,13 +5,19 @@
    Node) ; ici, les COUPURES D'URGENCE de la page : STOP, Échap, onglet caché, fermeture, erreur, port perdu. */
 (function () {
   "use strict";
-  const { AtI18n: I18N, AtCiv: civ, AtYaesu: yaesu, AtKenwood: kenwood, AtHamlib: hamlib, AtModels: models, AtRunner: R, AtReport: rep } = window;
+  const { AtI18n: I18N, AtCiv: civ, AtYaesu: yaesu, AtKenwood: kenwood, AtHamlib: hamlib, AtModels: models, AtRunner: R, AtReport: rep, AtProbe: probes } = window;
   const $ = id => document.getElementById(id);
   const show = id => { for (const s of ["s-home", "s-brand", "s-model", "s-port", "s-hamlib", "s-run", "s-report"]) $(s).hidden = s !== id; document.body.classList.toggle("compact", id !== "s-home"); window.scrollTo(0, 0); };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  const S = { brand: null, model: null, chosen: null, port: null, detected: null, runner: null, startedAt: null, audio: null, report: null };
+  const S = { brand: null, model: null, chosen: null, port: null, detected: null, runner: null, startedAt: null, audio: null, report: null, steps: R.STEPS };
   $("ver").textContent = "version " + rep.VERSION;
+  // Essai ciblé (étape 553, probe.js) : « ?essai=comp » dans l'adresse, liste fermée ; gardé par le choix de la langue.
+  const PROBE = (() => { try { const v = new URLSearchParams(location.search).get("essai"); return v && probes.PROBES[v] ? v : null; } catch (e) { return null; } })();
+  if (PROBE) {
+    $("probe-note").hidden = false;
+    for (const a of document.querySelectorAll('.lang a[href^="?lang="]')) a.href += "&essai=" + PROBE;
+  }
 
   // ---------- Accueil, marque, modèle ----------
   const T = I18N.T;
@@ -150,7 +156,7 @@
     if (!port && n !== 1) { status.textContent = T("Indiquez le port série du poste."); return; }
     $("b-hl").disabled = true; status.textContent = T("Lancement de Hamlib et lecture du poste…");
     let r;
-    try { r = await HL.connect(n, port, speed); } catch (e) { r = { ok: false, erreur: "programme" }; }
+    try { r = await HL.connect(n, port, speed, !!PROBE); } catch (e) { r = { ok: false, erreur: "programme" }; }
     $("b-hl").disabled = false;
     if (!r.ok) { status.textContent = hamlibError(r); return; }
     const p = r.profil || {};
@@ -255,19 +261,33 @@
     });
   }
 
+  /* Question à l'opérateur pendant l'essai ciblé (ce que montre le poste) : un bouton par réponse. */
+  function ask({ text, choices }) {
+    return new Promise(resolve => {
+      $("ask-t").textContent = text;
+      const box = $("ask-choices"); box.textContent = "";
+      choices.forEach(([key, label], i) => {
+        const b = el("button", i === 0 ? "btn primary" : "btn", label); b.type = "button";
+        b.onclick = () => { $("o-ask").hidden = true; resolve(key); };
+        box.appendChild(b);
+      });
+      $("o-ask").hidden = false;
+    });
+  }
+
   // ---------- Écran des essais ----------
   const SYM = { ok: "✓", avert: "!", echec: "✗", na: "–", saute: "–", cur: "●", todo: "○" };
   let stepIndex = 0;
   function buildSteps() {
     const ol = $("steps"); ol.textContent = "";
-    R.STEPS.forEach(([c, t]) => { const li = el("li", "todo"); li.id = "st-" + c; li.append(el("span", "s", SYM.todo), el("span", "c", c), el("span", null, T(t))); ol.appendChild(li); });
-    $("stept").textContent = R.STEPS.length;
+    S.steps.forEach(([c, t]) => { const li = el("li", "todo"); li.id = "st-" + c; li.append(el("span", "s", SYM.todo), el("span", "c", c), el("span", null, T(t))); ol.appendChild(li); });
+    $("stept").textContent = S.steps.length;
   }
   function setStep(code, state) {
     const li = $("st-" + code); if (!li) return;
     li.className = state; li.firstChild.textContent = SYM[state] || "○";
-    const i = R.STEPS.findIndex(s => s[0] === code);
-    if (state === "cur" && i >= 0) { stepIndex = i; $("stepn").textContent = i + 1; $("progbar").style.width = (i / R.STEPS.length * 100) + "%"; }
+    const i = S.steps.findIndex(s => s[0] === code);
+    if (state === "cur" && i >= 0) { stepIndex = i; $("stepn").textContent = i + 1; $("progbar").style.width = (i / S.steps.length * 100) + "%"; }
   }
   function poTicks(maxW) {
     const t = $("po-ticks"); t.textContent = "";
@@ -345,16 +365,16 @@
       else if (ev.type === "meters") onMeters(ev.sample, ev.maxW, ev.na);
       else if (ev.type === "error") { $("nowtxt").textContent = "Erreur de la page : " + ev.text + " (retour en réception)."; }
     },
-    chooseAudio, authorize, confirmManualPower,
+    chooseAudio, authorize, confirmManualPower, ask,
   };
 
   // ---------- Coupures d'urgence ----------
   const emergency = reason => { if (S.runner) S.runner.stop(reason); };
   $("b-stop").onclick = () => emergency("stop");
   document.addEventListener("keydown", e => { if (e.key === "Escape") emergency("stop"); });
-  document.addEventListener("visibilitychange", () => { if (document.hidden && S.runner && S.runner.guard.on) emergency("onglet_cache"); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && S.runner && S.runner.guard && S.runner.guard.on) emergency("onglet_cache"); });
   window.addEventListener("pagehide", () => { emergency(T("fermeture")); if (HL) HL.pttOff(true).catch(() => {}); });
-  window.addEventListener("beforeunload", e => { if (S.runner && S.runner.guard.on) { emergency(T("fermeture")); e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", e => { if (S.runner && S.runner.guard && S.runner.guard.on) { emergency(T("fermeture")); e.preventDefault(); e.returnValue = ""; } });
   window.addEventListener("error", () => emergency("erreur"));
   window.addEventListener("unhandledrejection", () => emergency("erreur"));
   if (hasSerial) navigator.serial.addEventListener("disconnect", e => {
@@ -363,12 +383,15 @@
 
   // ---------- Déroulé ----------
   async function startRun() {
+    const link = S.detected.link;
+    // Essai ciblé : ses propres étapes (aucune émission, pas de garde d'émission à armer) ; sinon le test complet.
+    S.steps = PROBE ? (probes.stepsFor(link.family) || [["C1", "Essai ciblé"]]) : R.STEPS;
     show("s-run"); buildSteps(); $("tx").hidden = true; $("lastres").hidden = true;
     $("prog-model").textContent = S.model ? S.model.name : T("modèle inconnu");
     if (S.model) poTicks(S.model.maxW);
     S.startedAt = new Date().toISOString();
-    S.runner = new R.Runner({ link: S.detected.link, model: S.model, audio, ui, detected: S.detected });
-    setStep("R1", "cur");
+    S.runner = PROBE ? new probes.Probe({ link, ui, name: PROBE }) : new R.Runner({ link, model: S.model, audio, ui, detected: S.detected });
+    setStep(S.steps[0][0], "cur");
     const out = await S.runner.run();
     $("progbar").style.width = "100%"; $("b-stop").hidden = true;
     S.report = await rep.build({ brand: S.brand, model: S.model, chosenModel: S.chosen, detected: S.detected, usb: S.port && S.port.getInfo ? S.port.getInfo() : null,
@@ -386,7 +409,7 @@
     $("verdict").className = "verdict " + s.verdict; $("verdict").textContent = VERDICT[s.verdict];
     const tb = $("restable"); tb.textContent = "";
     for (const l of s.lines) {
-      const name = T((R.STEPS.find(x => x[0] === l.code) || [, l.code])[1]);
+      const name = T((S.steps.find(x => x[0] === l.code) || [, l.code])[1]);
       const row = el("div", "resitem"), t = el("div", "t");
       t.append(el("b", null, name));
       // Ce qui ne va pas saute aux yeux : un résultat « à vérifier » en orange, un échec en rouge ; dans une ligne en
@@ -419,5 +442,5 @@
   $("share-close").onclick = () => { $("o-share").hidden = true; };
   $("share-mail").addEventListener("click", () => { setTimeout(() => { $("o-share").hidden = true; }, 300); });
   $("b-print").onclick = () => window.print();
-  $("b-again").onclick = () => { S.runner = null; S.detected = null; S.port = null; show("s-home"); };
+  $("b-again").onclick = () => { S.runner = null; S.detected = null; S.port = null; S.steps = R.STEPS; show("s-home"); };
 })();

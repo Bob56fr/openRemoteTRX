@@ -25,6 +25,12 @@
       <p data-t="home.intro">Cette page parle à votre poste par son câble USB, sans rien installer, et vous dit en quelques minutes s'il répond à
          la CAT, si sa carte son est trouvée et s'il sait émettre et revenir en réception sur ordre de l'ordinateur.</p>
     </div>
+    <div class="card" id="probe-note" hidden>
+      <h3 data-t="probe.h">Essai ciblé : processeur de parole (compresseur)</h3>
+      <p data-t="probe.p">Au lieu du test complet, la page essaie UNE fonction en détail, sans aucune émission : lectures et
+         écritures du processeur de parole, avec les octets échangés. Restez devant le poste : après chaque écriture, la page
+         vous demande ce qu'il affiche. Mode rapide (sans Hamlib) : Yaesu. Mode Hamlib : tout poste.</p>
+    </div>
     <div class="card" id="home-choice">
       <h3 data-t="home.choice.h">Deux façons de faire le test</h3>
       <div class="choice2">
@@ -39,7 +45,7 @@
           <p data-t="home.b.p">À lancer sur le PC relié au poste : il pilote le poste par Hamlib, donc <b>tous les postes
             connus de Hamlib</b> (plus de 300). Non signé : Windows demande « Informations complémentaires » puis
             « Exécuter quand même ».</p>
-          <div class="row"><a class="btn primary" id="b-get-exe" href="https://github.com/Bob56fr/openRemoteTRX/releases/download/autotest-v0.11.0/openRemoteTRX-Autotest-0.11.0.exe" data-t="home.b.dl">Télécharger l'utilitaire (Windows)</a></div>
+          <div class="row"><a class="btn primary" id="b-get-exe" href="https://github.com/Bob56fr/openRemoteTRX/releases/download/autotest-v0.12.0/openRemoteTRX-Autotest-0.12.0.exe" data-t="home.b.dl">Télécharger l'utilitaire (Windows)</a></div>
         </div>
         <div class="opt" id="home-hl" hidden>
           <h4 data-t="home.hl.h">b) Test par Hamlib (mode B)</h4>
@@ -327,6 +333,13 @@
     </div>
   </div>
 </div>
+<div class="overlay" id="o-ask" hidden>
+  <div class="card">
+    <h2 data-t="ask.t">Que montre le poste ?</h2>
+    <p id="ask-t"></p>
+    <div class="row" id="ask-choices"></div>
+  </div>
+</div>
 <div class="overlay" id="o-power" hidden>
   <div class="card">
     <h2 data-t="power.t">Puissance à régler à la main</h2>
@@ -346,6 +359,7 @@
 <script src="waterfall.js"></script>
 <script src="runner.js"></script>
 <script src="report.js"></script>
+<script src="probe.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

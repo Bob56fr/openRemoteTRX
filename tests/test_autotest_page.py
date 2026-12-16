@@ -135,10 +135,15 @@ def test_every_text_has_its_english_translation() -> None:
     en = json.loads(en_src[en_src.index("const EN = ") + 11:en_src.index(";\n  const EN_PAGE")])
     page = json.loads(en_src[en_src.index("const EN_PAGE = ") + 16:en_src.index(";\n  if (typeof module")])
     missing = []
-    for f in ("runner.js", "app.js"):
+    for f in ("runner.js", "app.js", "probe.js"):
         for key in re.findall(r'\bT\("([^"]*)"', (WEB / f).read_text(encoding="utf-8")):
             if key not in en:
                 missing.append((f, key))
+    probe = (WEB / "probe.js").read_text(encoding="utf-8")                    # étapes de l'essai ciblé (étape 553)
+    block = probe[probe.index("const STEPS = {"):probe.index("};", probe.index("const STEPS = {"))]
+    for key in re.findall(r'\["C\d", "([^"]+)"\]', block):
+        if key not in en:
+            missing.append(("probe.js", key))
     assert not missing, missing[:10]
     html = (WEB / "index.html").read_text(encoding="utf-8")
     keys = re.findall(r'data-t="([^"]+)"', html)
@@ -152,3 +157,13 @@ def test_no_duplicate_id_in_the_page() -> None:
     l'utilitaire portait l'identifiant du bouton « Télécharger le rapport »)."""
     ids = re.findall(r'\bid="([^"]+)"', (WEB / "index.html").read_text(encoding="utf-8"))
     assert len(ids) == len(set(ids)), sorted({i for i in ids if ids.count(i) > 1})
+
+
+def test_targeted_probe_never_transmits_and_writes_only_the_processor() -> None:
+    """Essai ciblé (probe.js, étape 553) : aucune émission (ni PTT, ni garde à armer), écritures seulement du
+    processeur de parole (« PR0 » en mode A, « U COMP » en mode B)."""
+    probe = (WEB / "probe.js").read_text(encoding="utf-8")
+    for bad in ("setPtt", "key(", "TX", "pttOff", "setFreq", "setMode", "setPower"):
+        assert bad not in probe, bad
+    assert re.findall(r'this\.yaesu\("write", "([A-Z0-9]+)"', probe) == ["PR0", "PR0"]
+    assert set(re.findall(r'this\.hamlib\("([A-Z]) ', probe)) == {"U"} and 'this.hamlib("U COMP " + v)' in probe

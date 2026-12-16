@@ -6,7 +6,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "0.11.0";
+  const VERSION = "0.12.0";
   const SCHEMA = "openremotetrx-autotest/1";
   const STATUS_TEXT = { ok: "réussi", avert: "à vérifier", echec: "échec", na: "non disponible", saute: "sauté" };
 
@@ -53,6 +53,9 @@
       coupleur: run && (run.tuner != null || run.tunerDeclared) ? { lu: run.tuner == null ? null : run.tuner, declare: run.tunerDeclared || null } : null,
       // Waterfall du poste vu pendant R10 (étape 398, Icom en mode A) : image PNG légendée, bornes, nombre de balayages
       waterfall: run && run.waterfall || null,
+      // Essai ciblé (étape 553, probe.js) : étapes, commandes avec leurs octets (mode A) ou le journal CAT de Hamlib
+      // (mode B), réponses de l'opérateur, conclusion. Absent du test complet.
+      essai_cible: run && run.probe || null,
       mesures_emission: (run && run.samples || []).map(s => Object.assign({ essai: s.label, po: s.raw.po, swr: s.raw.swr, alc: s.raw.alc },
                                                                            s.dbfs != null ? { niveau_dbfs: s.dbfs } : {})),
       trace: trace || [],

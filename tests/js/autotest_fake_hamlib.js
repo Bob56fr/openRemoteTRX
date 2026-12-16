@@ -61,6 +61,13 @@ class FakeHamlib {
     if (this.o.dropAfter && this.lastWrite === this.o.dropAfter.write && line === this.o.dropAfter.read && this.o.dropAfter.n > 0) { this.o.dropAfter.n--; return { erreur: "rigctld_tombe", ms: 2830 }; }
     if (/^[LUFMT] /.test(line)) this.lastWrite = line;
     if (this.o.drop && line === this.o.drop.read && this.o.drop.n > 0) { this.o.drop.n--; return { erreur: "rigctld_tombe", ms: 2764 }; }
+    // Processeur de parole du FTDX10 avec Hamlib 4.7.2 (essai ciblé « comp ») : lecture refusée après 2,45 s (« PR; » ->
+    // « ?; » réessayé), écriture acceptée sans effet ; journal CAT joint comme le fait le programme (rig.py).
+    if (this.o.compBroken && line === "u COMP")
+      return { rprt: -9, valeurs: [], ms: 2450, journal_cat: { brut: ["write_block(): TX 3 bytes"], brut_coupe: false,
+               trames: [{ dir: "tx", ms: 0, hex: "50 52 3b", texte: "PR;", source: "client" }, { dir: "rx", ms: 40, hex: "3f 3b", texte: "?;", source: "client" }] } };
+    if (this.o.compBroken && /^U COMP /.test(line))
+      return { rprt: 0, valeurs: [], ms: 45, journal_cat: { brut: [], brut_coupe: false, trames: [{ dir: "tx", ms: 0, hex: "50 52 31 3b", texte: "PR1;", source: "client" }] } };
     switch (k) {
       case "f": return this.ok([String(this.freq)]);
       case "F": this.freq = Number(a); return this.ok();

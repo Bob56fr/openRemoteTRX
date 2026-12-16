@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.416.0"
+type = "nouveaute"
+postes = ["yaesu"]
+fr = "Autotest : essai ciblé du processeur de parole (adresse « ?essai=comp ») pour documenter pourquoi le bouton COMP manque au FTDX10 : octets envoyés au poste avec et sans Hamlib, sans aucune émission ; le bouton reviendra quand Hamlib sera corrigé."
+en = "Autotest: targeted test of the speech processor (address \"?essai=comp\") to document why the COMP button is missing for the FTDX10: bytes sent to the radio with and without Hamlib, without any transmission; the button will come back once Hamlib is fixed."
+de = "Autotest: gezielter Test des Sprachprozessors (Adresse „?essai=comp“), um zu belegen, warum die Taste COMP beim FTDX10 fehlt: an das Gerät gesendete Bytes mit und ohne Hamlib, ohne jede Aussendung; die Taste kommt zurück, sobald Hamlib korrigiert ist."
+es = "Autotest: prueba específica del procesador de voz (dirección «?essai=comp») para documentar por qué falta el botón COMP en el FTDX10: bytes enviados al equipo con y sin Hamlib, sin ninguna emisión; el botón volverá cuando Hamlib esté corregido."
+
+[[change]]
+date = "2026-12-16"
 version = "0.415.0"
 type = "correctif"
 postes = ["*"]

@@ -41,6 +41,7 @@ EXPIRED_PAGE = ("<!doctype html><meta charset=utf-8><title>Autotest</title>"
                 "<p style='font-family:sans-serif;margin:2em'>Lien expiré ou déjà utilisé : relancez "
                 "openRemoteTRX-Autotest.<br>Link expired or already used: start openRemoteTRX-Autotest again.</p>")
 MODE_META = '<meta name="autotest-mode" content="hamlib">'
+PROBES = ("comp",)       # essais ciblés de la page (probe.js) : « ?essai=comp » = compresseur, journal CAT de Hamlib
 
 
 def default_web_dir() -> Path:
@@ -139,8 +140,10 @@ class AutotestServer:
                 return web.Response(status=403, content_type="text/html", text=EXPIRED_PAGE)
             self.token = None                                   # usage unique
             self.session = secrets.token_urlsafe(32)            # une seule session
-            keep = {k: v for k, v in request.query.items() if k == "lang" and v in ("fr", "en")}
-            response = web.HTTPFound("/" + (f"?lang={keep['lang']}" if keep else ""))
+            # Gardés : la langue et l'essai ciblé (liste fermée, étape 553) ; rien d'autre ne passe.
+            keep = {k: v for k, v in request.query.items()
+                    if (k == "lang" and v in ("fr", "en")) or (k == "essai" and v in PROBES)}
+            response = web.HTTPFound("/" + ("?" + "&".join(f"{k}={v}" for k, v in sorted(keep.items())) if keep else ""))
             response.set_cookie(COOKIE, self.session, httponly=True, samesite="Strict", path="/")
             raise response
         if not self.has_session(request):
@@ -187,7 +190,8 @@ class AutotestServer:
         speed = data.get("vitesse")
         settings = rg.RigSettings(model=data.get("modele") if isinstance(data.get("modele"), int) else 0,
                                   port=str(data.get("port") or "").strip(),
-                                  speed=speed if isinstance(speed, int) and speed else None)
+                                  speed=speed if isinstance(speed, int) and speed else None,
+                                  hamlog=data.get("journal_cat") is True)
         problems = settings.problems()
         if problems:
             return web.json_response({"ok": False, "erreur": "reglage", "detail": problems}, status=400)

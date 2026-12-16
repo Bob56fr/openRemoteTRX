@@ -58,10 +58,13 @@ class FakeYaesu {
     return cmd + String(v).padStart(3, "0") + (cmd.startsWith("RM") ? "000" : "");
   }
   handle(c) {
+    if (c === "PR1" && this.o.pr1 != null) { this.writes.push({ cmd: c, ptt: this.ptt }); return "PR1" + this.o.pr1; }   // égaliseur micro
     const pre = PREFIXES.find(p => c.startsWith(p));
     if (!pre) return "?";
     const param = c.slice(pre.length), isRead = param === "" && pre !== "SV";
     this.writes.push({ cmd: c, ptt: this.ptt });
+    // Processeur de parole (essai ciblé « comp ») : valeurs acceptées par « PR0x; » (FTDX10 : 1 = arrêt, 2 = marche).
+    if (pre === "PR0" && param !== "" && this.o.prValues && !this.o.prValues.includes(param)) return "?";
     if (this.o.silent.includes(pre)) return null;
     if (this.o.ng.includes(pre)) return "?";
     if (isRead) {

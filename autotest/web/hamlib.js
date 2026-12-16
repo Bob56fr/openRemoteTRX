@@ -61,7 +61,9 @@
     async q(line) {
       let r;
       try { r = await this.api.cmd(line); } catch (e) { r = { erreur: "page" }; }
-      this.trace.push({ t: this.clock() - this.t0, d: "tx", h: line, r: r && r.rprt, v: r && r.valeurs, ms: r && r.ms, e: r && r.erreur });
+      const item = { t: this.clock() - this.t0, d: "tx", h: line, r: r && r.rprt, v: r && r.valeurs, ms: r && r.ms, e: r && r.erreur };
+      if (r && r.journal_cat) item.cat = r.journal_cat;    // essai ciblé : octets échangés par Hamlib avec le poste
+      this.trace.push(item);
       this.lastErr = (r && r.erreur) || null;              // « rigctld_tombe » : défaut de Hamlib, pas une fonction absente
       return r || {};
     }
@@ -153,7 +155,7 @@
     return {
       async cmd(line) { const r = await post("api/cmd", { c: line }); return r.json(); },
       async pttOff(keepalive) { const r = await post("api/ptt_off", {}, keepalive); return r.json(); },
-      async connect(model, port, speed) { const r = await post("api/connect", { modele: model, port, vitesse: speed || null }); return r.json(); },
+      async connect(model, port, speed, journal) { const r = await post("api/connect", { modele: model, port, vitesse: speed || null, journal_cat: !!journal }); return r.json(); },
       async disconnect() { try { await post("api/disconnect", {}); } catch (e) { /* rien */ } },
       async info() { const r = await fetch((base || "") + "api/info", { credentials: "same-origin" }); return r.json(); },
       async models() { const r = await fetch((base || "") + "api/models", { credentials: "same-origin" }); return (await r.json()).postes || []; },

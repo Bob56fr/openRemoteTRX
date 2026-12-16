@@ -653,6 +653,86 @@ test("Hamlib : première lecture de l'ATT qui fait tomber rigctld = refaite ; de
   assert.ok(!two.rig.lines.some(l => /^L ATT/.test(l)), "ATT jamais écrit");
 });
 
+// ---------- Essai ciblé « comp » (étape 553, probe.js) ----------
+const { Probe, stepsFor } = require(path.join(W, "probe.js"));
+// Opérateur simulé : lit l'état du faux poste ; `on` dit quelle valeur de PR0 met le processeur en marche.
+function probeUi(rig, on, over) {
+  const asked = [];
+  return Object.assign({ asked, events: [], event(e) { this.events.push(e); },
+    async ask(q) { asked.push(q.text); if (/état de départ/.test(q.text)) return "oui"; if (/USB ou LSB/.test(q.text)) return "ok";
+                   return on.includes(rig.fn ? rig.fn.PR0 : String(rig.funcs.COMP)) ? "marche" : "arret"; } }, over || {});
+}
+async function probeY(rigOpts, on, over) {
+  const rig = new Y.FakeYaesu(Object.assign({ fn: { PR0: "1" } }, rigOpts));
+  const d = await Y.ya.detect({ openAt: async b => rig.transport(b), model: FTDX10, bauds: models.YAESU_BAUDS, byId: models.byIdent });
+  const u = probeUi(rig, on, over);
+  const p = new Probe({ link: d.link, ui: u, name: "comp" });
+  return { rig, d, u, p };
+}
+
+test("Essai ciblé comp, Yaesu (manuel 1 / 2) : formes de Hamlib refusées, codage trouvé, état remis, AUCUNE émission", async () => {
+  const { rig, p, u } = await probeY({ prValues: ["1", "2"], pr1: "0" }, ["2"]);
+  const out = await p.run();
+  const c = out.probe.conclusion;
+  assert.equal(c.codage, "1_arret_2_marche", JSON.stringify(c));
+  assert.equal(c.lectures["PR;"].statut, "refus"); assert.equal(c.lectures["PR1;"].valeur, "0"); assert.equal(c.lectures["PR0;"].valeur, "1");
+  assert.equal(c.ecritures["0"].statut, "refus");                        // « PR00; » : « ?; »
+  const c6 = out.probe.etapes.find(s => s.code === "C6");
+  assert.ok(c6.actions[0].trace.some(x => x.d === "rx" && x.h === "?;"), JSON.stringify(c6.actions[0].trace));
+  assert.equal(rig.fn.PR0, "1");                                         // état de départ remis
+  assert.ok(!rig.writes.some(w => /^(TX|MX|VX|EX|PS)/.test(w.cmd)), "jamais d'émission ni de menu");
+  assert.equal(u.asked.length, 5);                                       // départ, 3 écritures, fin
+  assert.deepEqual(out.results.map(r => r.code), ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]);
+  const rep = await report.build({ brand: { name: "Yaesu" }, model: FTDX10, detected: { baud: 38400, ident: "0761" }, run: out, trace: [] });
+  assert.equal(rep.essai_cible.nom, "comp"); assert.equal(rep.essai_cible.conclusion.codage, "1_arret_2_marche");
+});
+
+test("Essai ciblé comp, Yaesu (forme 0 / 1) : codage trouvé ; poste hors BLU = demande de passer en USB", async () => {
+  const { rig, p, u } = await probeY({ prValues: ["0", "1"] }, ["1"]);
+  rig.st.MD0 = "4";                                                      // FM
+  let asked = 0;
+  const ask0 = u.ask.bind(u);
+  u.ask = async q => { if (/USB ou LSB/.test(q.text)) { asked++; rig.st.MD0 = "2"; } return ask0(q); };
+  const out = await p.run();
+  assert.equal(asked, 1); assert.equal(out.results[0].status, "ok");
+  assert.equal(out.probe.conclusion.codage, "0_arret_1_marche", JSON.stringify(out.probe.conclusion));
+  assert.equal(rig.fn.PR0, "1");
+});
+
+test("Essai ciblé comp : STOP pendant une question = plus d'écriture, état de départ quand même remis et demandé", async () => {
+  const { rig, p, u } = await probeY({ prValues: ["1", "2"], fn: { PR0: "2" } }, ["2"]);
+  const ask0 = u.ask.bind(u);
+  u.ask = async q => { const a = await ask0(q); if (/PR02/.test(q.text)) p.stop("stop"); return a; };
+  const out = await p.run();
+  assert.equal(out.stop, "stop");
+  assert.ok(!rig.writes.some(w => w.cmd === "PR01" || w.cmd === "PR00"), JSON.stringify(rig.writes.map(w => w.cmd)));
+  assert.equal(rig.fn.PR0, "2");
+  assert.ok(/état de départ/.test(u.asked[u.asked.length - 1]));
+  assert.equal(out.results[out.results.length - 1].code, "C7");
+});
+
+test("Essai ciblé comp, Hamlib (FTDX10) : lecture refusée en 2,45 s, journal CAT gardé, écriture sans effet", async () => {
+  const rig = new FakeHamlib({ compBroken: true });
+  const link = new hamlib.HamlibLink(rig, PROFILE);
+  const u = probeUi(rig, ["1"]);
+  const out = await new Probe({ link, ui: u, name: "comp" }).run();
+  const c = out.probe.conclusion;
+  assert.equal(c.lecture.rprt, -9); assert.equal(c.lecture.ms, 2450); assert.equal(c.ecriture_agit, false);
+  const c2 = out.probe.etapes.find(s => s.code === "C2");
+  assert.equal(c2.actions[0].trace[0].cat.trames[1].texte, "?;");
+  assert.deepEqual(out.results.map(r => r.code), ["C1", "C2", "C3", "C4", "C5"]);
+  assert.ok(!rig.lines.some(l => /^T /.test(l)), "jamais d'émission");
+  assert.deepEqual(stepsFor("hamlib").map(s => s[0]), ["C1", "C2", "C3", "C4", "C5"]);
+});
+
+test("Essai ciblé : famille sans essai prévu (Icom en mode A) = rien d'écrit", async () => {
+  const { rig, d } = await setup({});
+  const before = rig.writes ? rig.writes.length : null;
+  const out = await new Probe({ link: d.link, ui: { event() {}, async ask() { return "?"; } } }).run();
+  assert.equal(out.results[0].status, "na"); assert.equal(out.probe.conclusion, null);
+  if (before != null) assert.equal(rig.writes.length, before);
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of tests) {

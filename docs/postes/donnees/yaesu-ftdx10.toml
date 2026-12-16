@@ -94,12 +94,12 @@ audio_tx = { etat = "valide", note = "Tonalité de -40 à -6 dBFS modulée (puis
 spectre_hf = { etat = "non_declare", cause = "poste", note = "Aucune donnée du scope par la CAT Yaesu (la commande SS ne règle que l'affichage) : spectre audio seulement.", note_en = "No scope data over Yaesu CAT (the SS command only sets the display): audio spectrum only." }
 
 [hamlib]
-constats = ["« u COMP » : 2,45 s puis refus (le poste répond « ?; », Hamlib réessaie comme si le poste était occupé ; signalé à Hamlib).",
+constats = ["« u COMP » : 2,45 s puis refus (le poste répond « ?; », Hamlib réessaie comme si le poste était occupé ; Hamlib n'envoie pas au FTDX10 la forme « PR0… » qu'il envoie au FT-710 et au FTDX101 ; à signaler à Hamlib après l'essai ciblé « comp » de l'Autotest).",
             "« u NR » et « u ANF » : plus de 2 s certaines fois ; juste après, « bus occupé » (RPRT -14) sur les écritures suivantes.",
             "« L COMP 0 » refusé alors que la plage déclarée est 0..1.",
             "PKTFMN déclaré mais refusé (RPRT -1) ; get Tuning Step déclaré mais refusé ; BAND_SELECT refusé ; BKINDL non relu.",
             "En split, la fréquence lue PENDANT l'émission est celle du VFO d'émission."]
-constats_en = ["« u COMP »: 2.45 s then refused (the rig answers « ?; », Hamlib retries as if the rig were busy; reported to Hamlib).",
+constats_en = ["« u COMP »: 2.45 s then refused (the rig answers « ?; », Hamlib retries as if the rig were busy; Hamlib does not send the FTDX10 the « PR0… » form it sends the FT-710 and FTDX101; to be reported to Hamlib after the Autotest targeted test « comp »).",
                "« u NR » and « u ANF »: over 2 s at times; right after, « bus busy » (RPRT -14) on the following writes.",
                "« L COMP 0 » refused although the declared range is 0..1.",
                "PKTFMN declared but refused (RPRT -1); get Tuning Step declared but refused; BAND_SELECT refused; BKINDL not read back.",

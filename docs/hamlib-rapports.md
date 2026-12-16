@@ -68,6 +68,10 @@ timeout setting for PTT)?
 
 ## 4. FTDX10 (model 1042, Hamlib 4.7.2, Windows): `COMP` function and level
 
+> NOT SENT YET (2026-12-16): no Hamlib issue mentions it, and master still leaves the FTDX10 out of the `PR0…` lists
+> of `newcat_set_func` / `newcat_get_func`. To be replaced by the ticket made by `scripts/hamlib_issue.py` from the
+> Autotest targeted test « comp » (step 553), which tells which values (0 / 1 or 1 / 2) the radio really uses.
+
 Measured on 2026-11-16 (USB, CP2105 Enhanced port, 38400 baud, rigctld with `-C cache_timeout=0`):
 
 - `u COMP` sends `PR;`; the radio answers `?;`, newcat treats it as "Rig busy" and retries 3 times: **2.45 s**, then

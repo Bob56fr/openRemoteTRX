@@ -8,15 +8,17 @@
 (function (root) {
   "use strict";
 
-  // Lectures permises (préfixe envoyé « XX; » ou « XX0; »).
+  // Lectures permises (préfixe envoyé « XX; » ou « XX0; »). « PR; » et « PR1; » : formes envoyées par Hamlib pour le
+  // processeur de parole, rejouées par l'essai ciblé « comp » (probe.js, étape 553) ; lectures, jamais une écriture.
   const READ = new Set(["ID", "FA", "FB", "VS", "MD0", "PC", "SM0", "RM4", "RM5", "RM6", "TX",
-                        "NB0", "NL0", "NR0", "RL0", "RA0", "PA0", "BC0", "PR0", "RT", "ST", "AC"]);
-  // Écritures permises et forme exacte du paramètre. JAMAIS : VX (VOX), EX (menus), PS (alimentation), MX (MOX),
+                        "NB0", "NL0", "NR0", "RL0", "RA0", "PA0", "BC0", "PR0", "PR", "PR1", "RT", "ST", "AC"]);
+  // Écritures permises et forme exacte du paramètre (PR0 : 0 essayé par l'essai ciblé « comp », forme supposée par
+  // Hamlib pour d'autres Yaesu ; le manuel du FTDX10 dit 1 = arrêt, 2 = marche). JAMAIS : VX (VOX), EX (menus), PS (alimentation), MX (MOX),
   // AC002 (lancer l'accord = émission), ST2 (split + 5 kHz).
   const WRITE = {
     FA: /^\d{9}$/, FB: /^\d{9}$/, MD0: /^[1-9A-F]$/, PC: /^\d{3}$/, TX: /^[01]$/,
     NB0: /^[01]$/, NL0: /^\d{3}$/, NR0: /^[01]$/, RL0: /^\d{2}$/, RA0: /^[0-3]$/, PA0: /^[0-2]$/, BC0: /^[01]$/,
-    PR0: /^[12]$/, RT: /^[01]$/, ST: /^[01]$/, AC00: /^[01]$/, SV: /^$/,
+    PR0: /^[0-2]$/, RT: /^[01]$/, ST: /^[01]$/, AC00: /^[01]$/, SV: /^$/,
   };
   function frame(cmd, param) {
     if (param == null) { if (!READ.has(cmd)) throw new Error("commande hors de la liste fermée : " + cmd); return cmd + ";"; }
