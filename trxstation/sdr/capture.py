@@ -272,6 +272,40 @@ def summarize(results: list[dict], rec: Recorder) -> dict[str, Any]:
             return None if not v else round(float(v[len(v) // 2]), 2)
         out["ref"] = {"periods_ok": len(refs), "delay_ms": med("delay_ms"), "sinad_db": med("sinad_db"),
                       "comp_db": med("comp_db"), "df_hz": med("df_hz")}
+    tones = tones_summary(results)
+    if tones is not None:
+        out["tones"] = tones
+    return out
+
+
+def tones_summary(results: list[dict]) -> dict[str, Any] | None:
+    """Essai deux tons ou porteuse pure (lot AN5c) : essai le plus fréquent, médianes de ses périodes."""
+    tl = [r["tones"] for r in results if isinstance(r.get("tones"), dict)]
+    if not tl:
+        return None
+    kind = max(("deux_tons", "porteuse"), key=lambda k: sum(1 for x in tl if x.get("kind") == k))
+    tl = [x for x in tl if x.get("kind") == kind]
+
+    def med(vals):
+        v = sorted(x for x in vals if isinstance(x, (int, float)) and not isinstance(x, bool))
+        return None if not v else round(float(v[len(v) // 2]), 1)
+    out: dict[str, Any] = {"kind": kind, "periods": len(tl),
+                           "f_hz": [med(x["f_hz"][i] for x in tl if len(x.get("f_hz") or []) > i)
+                                    for i in range(2 if kind == "deux_tons" else 1)]}
+    if kind == "deux_tons":
+        out["imd"] = []
+        for n in (3, 5, 7, 9):
+            rows = [i for x in tl for i in x.get("imd") or [] if isinstance(i, dict) and i.get("n") == n]
+            if rows:
+                out["imd"].append({"n": n, "dbc_pep": med(i.get("dbc_pep") for i in rows),
+                                   "below": sum(1 for i in rows if i.get("below")) * 2 > len(rows)})
+    else:
+        out["pn"] = []
+        for k, off in enumerate((1000.0, 2000.0, 5000.0, 10000.0, 20000.0)):
+            rows = [x["pn"][k] for x in tl if isinstance(x.get("pn"), list) and len(x["pn"]) > k]
+            worst = [max(v for v in row[1:3] if isinstance(v, (int, float))) for row in rows
+                     if any(isinstance(v, (int, float)) and not isinstance(v, bool) for v in row[1:3])]
+            out["pn"].append([off, med(worst), sum(1 for row in rows if row[3] is True) * 2 > len(rows)])
     return out
 
 

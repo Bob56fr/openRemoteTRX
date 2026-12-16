@@ -1719,6 +1719,45 @@
       try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { /* défilement indisponible */ }   // retour au poste
     });
 
+    // ---- signal d'essai (lot AN5c) : deux tons ou un ton à la place du micro, pendant l'émission CONFIRMÉE seulement ;
+    // ne prend JAMAIS l'émission (le PTT reste celui de l'opérateur) ; une émission au plus, arrêté net à la fin
+    let tsArmed = false, tsSending = false;
+    function testsigRender() {
+      const sec = $("sec-testsig");
+      sec.hidden = !vx || !!(lastView && lastView.listener);
+      if (sec.hidden) return;
+      const lv = $("testsig-level");
+      const levels = vx.TEST_LEVELS_DB;
+      if (lv.options.length !== levels.length) {
+        lv.textContent = "";
+        for (const db of levels) { const o = document.createElement("option"); o.value = String(db); lv.appendChild(o); }
+      }
+      for (const o of lv.options) o.textContent = I18N.t("ui.testsig_level_db", { db: o.value });
+      const tx = !!(lastView && lastView.pttState && lastView.pttState !== "RX");
+      $("testsig-arm").textContent = tsSending || tsArmed ? I18N.t("common.stop") : tx ? I18N.t("ui.testsig_send_now") : I18N.t("ui.testsig_arm");
+      $("testsig-arm").disabled = !voiceChain && !tsArmed;
+      $("testsig-kind").disabled = lv.disabled = tsSending;
+      $("testsig-status").textContent = !voiceChain ? I18N.t("ui.testsig_need_mic") : tsSending ? I18N.t("ui.testsig_sending")
+        : tsArmed ? I18N.t("ui.testsig_armed") : I18N.t("ui.testsig_idle");
+    }
+    function testsigStart() {
+      tsSending = !!voiceChain && voiceChain.startTestSignal($("testsig-kind").value, Number($("testsig-level").value));
+      if (tsSending) tsArmed = false;
+    }
+    function testsigOnTx(on) {
+      /* Émission confirmée de CETTE page : le signal demandé remplace le micro ; fin d'émission = arrêt (voice.js). */
+      if (on && tsArmed) testsigStart();
+      if (!on) { tsArmed = false; tsSending = false; }
+      testsigRender();
+    }
+    $("testsig-arm").addEventListener("click", () => {
+      if (tsSending) { if (voiceChain) voiceChain.stopTestSignal(); tsSending = false; }   // micro rendu, émission continue
+      else if (tsArmed) tsArmed = false;
+      else if (lastView && lastView.pttState && lastView.pttState !== "RX" && voiceChain && voiceChain.tx) testsigStart();
+      else tsArmed = !!voiceChain;
+      testsigRender();
+    });
+
     // ---- santé de la machine de la station (state.host) et synthèse du matériel (host_info), opérateurs seulement
     function paintHost(v) {
       const h = v.connected ? v.host : null;
@@ -2253,6 +2292,7 @@
         voiceProfilesSync();
         paintSwr(v);
         replayRender();
+        testsigRender();
       },
     };
 
@@ -2646,6 +2686,7 @@
             chain.setTx(on);
             if (on && recorder) recorder.stop();                       // toute prise d'émission arrête l'enregistrement  // i18n-ok
             replayOnTx(on);
+            testsigOnTx(on);
             voiceRender();
           },
           close() {
@@ -2653,7 +2694,8 @@
             chain.close();
             if (ctx.close) ctx.close().catch(() => {});
             if (voiceChain === chain) { voiceChain = null; voiceCtx = null; voiceRaw = null; scrTxNode = null; }
-            voiceRender(); scrRender();
+            tsArmed = false; tsSending = false;
+            voiceRender(); scrRender(); testsigRender();
           },
         };
       };

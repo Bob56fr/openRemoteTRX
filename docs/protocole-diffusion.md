@@ -179,6 +179,16 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
   `hold`) `xy` = {`bins` (40), `max` (1,25), `h`} : histogramme de |prédit|/crête (colonne ix) contre
   |reçu|/crête (ligne iy) sur [0, `max`], indice iy × `bins` + ix, densité logarithmique 0 à 255, base64}. Le
   serveur accepte des textes de 4 096 caractères au plus (2 000 avant).
+- Station 0.396.0+ (lot AN5c, champ AJOUTÉ, tous modes) : `tones` = essai deux tons ou porteuse pure reconnu dans
+  la période (absent sinon ; cahier § 40) : {`kind` (`deux_tons`, BLU seulement, ou `porteuse`), `f_hz` [une ou
+  deux fréquences, Hz, comme l'IQ], `dbfs` [niveau de chaque raie], `share_pct` (part de la puissance du canal),
+  `periods` (périodes moyennées)} ; deux tons : `diff_db`, `spacing_hz`, `floor_db_tone` (bruit dans la largeur
+  d'une raie, par rapport à un ton) et `imd` = liste de {`n` (3, 5, 7, 9), `lo`, `hi` (dB par rapport à un ton, de
+  chaque côté, null hors des ±21,6 kHz), `db_tone` (pire côté), `dbc_pep` (= `db_tone` − 6,02), `below` (à moins
+  de 3 dB du bruit)} ; porteuse : `floor_dbc_hz` et `pn` = liste de [écart Hz (1 000, 2 000, 5 000, 10 000,
+  20 000), dBc/Hz au-dessous, dBc/Hz au-dessus (null hors des ±21,6 kHz), à moins de 3 dB du plancher]. Tel quel
+  dans le résultat compact, une fois par seconde (avec `hold` ; taille du corps) ; dans une capture, `results.json` le porte et `summary.json` porte `tones` = {`kind`,
+  `periods`, `f_hz`, `imd` [{`n`, `dbc_pep`, `below`}] ou `pn` [[écart, pire dBc/Hz, au plancher]]} (médianes).
 - Spectres (`avg`, `peak`, `hold`, `max`, `audio.spec`) : octet = −dBc × 2 (0 = 0 dBc, pas de 0,5 dB), borné à 0..255,
   valeur absente = 255, puis base64 ; points également répartis de `f0_hz` à `f1_hz` (exemple `analyse_octets`).
 - `gabarits` : au premier envoi puis toutes les 10 s : {`id`, `type` (`rf`, `largeur`, `audio`), `source` (texte de

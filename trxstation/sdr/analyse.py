@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import masks as masksmod
+from .tones import ToneMeter
 
 log = logging.getLogger("trx.sdr.analyse")
 
@@ -181,6 +182,7 @@ class LiveAnalyser:
         self.sat_frames: deque[tuple[float, float]] = deque(maxlen=SAT_WINDOW_FRAMES)   # (canal, hors canal) par trame
         self.sat_win = np.hanning(SAT_FRAME)
         self.sat_f = np.fft.fftfreq(SAT_FRAME, 1.0 / FS)
+        self.tones = ToneMeter()                         # essai deux tons ou porteuse pure (AN5c)
         self.ref = None                                  # mode A : référence du son envoyé au poste (reference.py, AN5b)
         self.carrier0: float | None = None
         self.out: list[dict] = []
@@ -309,6 +311,16 @@ class LiveAnalyser:
             except Exception:                            # une erreur ici n'arrête jamais le reste de l'analyse
                 log.info("référence du mode A : mesure impossible", exc_info=True)
                 res["ref"] = {"state": "erreur"}
+        if self.state == "ok":                           # essai deux tons ou porteuse pure (AN5c, cahier § 40)
+            try:
+                tones = self.tones.measure(x, mode, lo, hi)
+            except Exception:                            # une erreur ici n'arrête jamais le reste de l'analyse
+                log.info("essai deux tons : mesure impossible", exc_info=True)
+                tones = None
+            if tones is not None:
+                res["tones"] = tones
+        else:
+            self.tones.last = None                       # essai interrompu : moyenne reprise à zéro
         scope = self._scope(env2, pep)
         if scope is not None:
             res["scope"] = scope

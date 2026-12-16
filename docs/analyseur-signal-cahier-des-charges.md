@@ -938,3 +938,40 @@ chiffres de la référence après coup, et pour qu'une analyse refaite (§ 32) l
 - Essais : `tests/test_sdr_an5b_capture.py` (rejeu, analyse refaite identique, ampli qui comprime, mode B, fichiers
   abîmés refusés, taille de 60 s, trames remises à la capture par le module SDR) ; page dans Chromium (capture du mode
   A simulée, capture réelle du mode B).
+
+## 40. Essai deux tons et porteuse pure (lot AN5c, étape 533, station 0.396.0, page du VPS)
+
+Mesure propre de l'intermodulation (§ 10.3), et réponse à la question laissée au § 39 : les jupes vues sur la voix
+viennent-elles de l'émetteur ou du SDR ?
+
+- **Signal d'essai** (page de la station, rubrique « Signal d'essai (deux tons, porteuse) », opérateurs seulement) :
+  deux tons de 1 100 et 1 700 Hz (UIT-R SM.1541, annexe 9, note 1), deux tons de 700 et 1 900 Hz (ARRL) ou un ton de
+  1 000 Hz (porteuse pure en BLU) ; niveau = crête du signal complet, −6, −10 ou −20 dBFS. Il ne prend JAMAIS
+  l'émission : l'opérateur passe en émission comme d'habitude (toggle, mêmes refus, battements, TOT) ; « Envoyer à la
+  prochaine émission » (ou « Envoyer maintenant » pendant une émission) ; pendant l'émission CONFIRMÉE, le signal
+  remplace le micro ; arrêt net à la fin de l'émission (STOP, TOT, coupure), une émission au plus ; « Arrêter » rend
+  le micro sans couper l'émission. Le signal passe APRÈS le limiteur et l'écrêtage doux de la chaîne de voix (la
+  tangente hyperbolique fabriquerait à elle seule une IMD3 vers −30 dB) et n'est pas joué sur l'appareil. Limite :
+  l'Opus de la liaison et le traitement du poste (compresseur, filtres) sont dans la mesure.
+- **Reconnaissance** (`trxstation/sdr/tones.py`, toutes les périodes à l'état « mesure en cours », tous les modes) :
+  fenêtre de Blackman-Harris à 4 termes sur la période entière (12 000 échantillons, 4 Hz par case, lobes secondaires
+  à −92 dB) ; deux tons (BLU seulement) = deux raies à moins de 3 dB l'une de l'autre, espacées de 100 à 3 000 Hz,
+  qui portent ensemble au moins 90 % de la puissance du canal ; porteuse = une raie à 95 % au moins, la suivante à
+  plus de 17 dB dessous (seuils « station »). La parole n'est jamais reconnue (essai : cinq raies, bruit coloré).
+  Spectre moyenné (poids 0,3 de la nouvelle période) tant que l'essai ne change pas (raies à moins de 20 Hz).
+- **Deux tons** : produits d'ordre 3, 5, 7 et 9 de part et d'autre (f1 − k·Δ, f2 + k·Δ), le pire côté, par rapport
+  à UN ton et en dBc PEP (un ton − 6,02 dB, comme l'ARRL) ; « sous le bruit » à moins de 3 dB du bruit dans la
+  largeur d'une raie. Banc : deux tons propres, produits sous −100 dB ; ampli de Rapp, IMD3 −29,5 dB par ton,
+  IMD5 −47 dB, IMD7 −61 dB ; produit connu injecté à −30 / −40 dB retrouvé à 0,3 dB près.
+- **Porteuse pure** : bruit de part et d'autre à 1, 2, 5, 10 et 20 kHz en dBc/Hz (moyenne de ±10 % de l'écart,
+  50 Hz au moins), plancher de la mesure `floor_dbc_hz` (20e centile du spectre lissé sur 256 Hz) ; une valeur à
+  moins de 3 dB du plancher est marquée « plancher » : limite du SDR, pas de l'émetteur. Banc : bruit blanc connu
+  retrouvé à 1 dB près ; bruit de phase en 1/f² qui baisse de 19 dB entre 1 et 10 kHz.
+- **Protocole** : champ `tones` (`docs/protocole-diffusion.md` § 3.3) ; résumé `summary.tones` des captures.
+- **Page d'analyse (VPS)** : panneau « Essai deux tons ou porteuse pure », visible seulement quand un essai est
+  reconnu, en direct comme sur le passage choisi d'une capture (médianes), 4 langues.
+- **Application Android** : pas de générateur dans ce lot (SUIVANT).
+- Essais : `tests/test_sdr_an5c.py`, `tests/js/voice_test.js` (signal d'essai : jamais hors émission, après le
+  limiteur, micro fermé, arrêt net à la fin de l'émission), page du VPS dans Chromium (direct et capture, 4 langues).
+- **À faire sur le vrai matériel** : deux tons à 80, 25 et 10 W sur charge fictive (IMD3 attendu vers −25 à −35 dBc
+  PEP sur un PA de 100 W) ; porteuse pure à 25 W pour dire d'où viennent les jupes de la voix (§ 39).

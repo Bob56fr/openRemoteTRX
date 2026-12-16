@@ -1024,5 +1024,19 @@
   "diffusion.capture_redoing": "Analysis being redone: {pct} %.",
   "diffusion.capture_redone": "Analysis redone from {from}.",
   "diffusion.capture_save_file": "Save {name}",
-  "diffusion.capture_file_ready": "File ready ({mb} MB): click \"Save\" to keep it on this device."
+  "diffusion.capture_file_ready": "File ready ({mb} MB): click \"Save\" to keep it on this device.",
+  "index.testsig_title": "Test signal (two-tone, carrier)",
+  "index.testsig_intro": "To measure the transmission into a dummy load with the signal analysis: during the transmission, the chosen signal replaces the microphone, without equaliser, effects or limiter. It never starts a transmission: transmit as usual. Stopped at the end of the transmission. Set the power on the radio; the ALC should barely move.",
+  "index.testsig_kind": "Signal type",
+  "index.testsig_two_tone": "Two tones 1100 + 1700 Hz (ITU)",
+  "index.testsig_two_tone_arrl": "Two tones 700 + 1900 Hz (ARRL)",
+  "index.testsig_one_tone": "One tone 1000 Hz (pure carrier)",
+  "index.testsig_level": "Level",
+  "ui.testsig_level_db": "Peak {db} dBFS",
+  "ui.testsig_arm": "Send at the next transmission",
+  "ui.testsig_send_now": "Send now",
+  "ui.testsig_idle": "Normal microphone.",
+  "ui.testsig_armed": "Ready: the signal will replace the microphone at the next transmission.",
+  "ui.testsig_sending": "Test signal on air, microphone off.",
+  "ui.testsig_need_mic": "Available once connected with the microphone."
 }

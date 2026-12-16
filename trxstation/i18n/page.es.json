@@ -1024,5 +1024,19 @@
   "diffusion.capture_redoing": "Rehaciendo el análisis: {pct} %.",
   "diffusion.capture_redone": "Análisis rehecho a partir de {from}.",
   "diffusion.capture_save_file": "Guardar {name}",
-  "diffusion.capture_file_ready": "Archivo listo ({mb} MB): haga clic en «Guardar» para conservarlo en este aparato."
+  "diffusion.capture_file_ready": "Archivo listo ({mb} MB): haga clic en «Guardar» para conservarlo en este aparato.",
+  "index.testsig_title": "Señal de prueba (dos tonos, portadora)",
+  "index.testsig_intro": "Para medir la emisión sobre carga ficticia con el análisis de la señal: durante la emisión, la señal elegida sustituye al micrófono, sin ecualizador, efectos ni limitador. Nunca inicia una emisión: emitir como de costumbre. Se detiene al final de la emisión. Ajustar la potencia en el equipo; el ALC apenas debe moverse.",
+  "index.testsig_kind": "Tipo de señal",
+  "index.testsig_two_tone": "Dos tonos 1100 + 1700 Hz (UIT)",
+  "index.testsig_two_tone_arrl": "Dos tonos 700 + 1900 Hz (ARRL)",
+  "index.testsig_one_tone": "Un tono 1000 Hz (portadora pura)",
+  "index.testsig_level": "Nivel",
+  "ui.testsig_level_db": "Pico {db} dBFS",
+  "ui.testsig_arm": "Enviar en la próxima emisión",
+  "ui.testsig_send_now": "Enviar ahora",
+  "ui.testsig_idle": "Micrófono normal.",
+  "ui.testsig_armed": "Listo: la señal sustituirá al micrófono en la próxima emisión.",
+  "ui.testsig_sending": "Señal de prueba en el aire, micrófono cortado.",
+  "ui.testsig_need_mic": "Disponible una vez conectado con el micrófono."
 }

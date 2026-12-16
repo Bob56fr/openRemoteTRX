@@ -349,6 +349,9 @@ def compact_result(r: dict[str, Any], with_hold: bool) -> dict[str, Any]:
         if with_hold and isinstance(xy, dict) and isinstance(xy.get("h"), list):     # XY : une fois par seconde
             out["ref"]["xy"] = {"bins": xy.get("bins"), "max": xy.get("max"),
                                 "h": base64.b64encode(bytes(max(0, min(255, int(v))) for v in xy["h"])).decode("ascii")}
+    tones = r.get("tones")
+    if with_hold and isinstance(tones, dict):      # essai deux tons ou porteuse (0.396.0, AN5c) : une fois par seconde
+        out["tones"] = tones
     audio = r.get("audio")
     if isinstance(audio, dict) and audio:
         out["audio"] = {k: audio[k] for k in ("hum", "masks", "low_hz", "high_hz") if k in audio}

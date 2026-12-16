@@ -221,6 +221,21 @@
     return curve;
   }
 
+  // ------------------------------------------------------------------ signal d’essai (lot AN5c)
+
+  /* Deux tons de l’UIT (Rec. SM.1541, annexe 9, note 1 : 1 100 et 1 700 Hz), deux tons de l’ARRL (700 et 1 900 Hz) ou
+     un ton de 1 000 Hz (porteuse pure en BLU). Niveau = CRÊTE du signal complet en dBFS, sous le plafond du limiteur :
+     le signal d’essai passe APRÈS le limiteur et l’écrêtage doux (qui fabriqueraient eux-mêmes de l’intermodulation). */
+  const TEST_SIGNALS = { two_tone: [1100, 1700], two_tone_arrl: [700, 1900], one_tone: [1000] };
+  const TEST_LEVELS_DB = [-6, -10, -20];
+
+  function testSignal(kind, levelDb) {
+    /* Fréquences et amplitude de chaque ton (tons égaux, crête totale = niveau), ou null si le choix est inconnu. */
+    const freqs = TEST_SIGNALS[kind];
+    if (!freqs || TEST_LEVELS_DB.indexOf(levelDb) < 0) return null;
+    return { freqs: freqs.slice(), amp: Math.pow(10, levelDb / 20) / freqs.length };
+  }
+
   // ------------------------------------------------------------------ chaîne WebAudio
 
   class VoiceChain {
@@ -232,7 +247,7 @@
       this.timers = timers || (typeof setInterval === "function"
         ? { setInterval: (f, ms) => setInterval(f, ms), clearInterval: (id) => clearInterval(id) } : null);
       this.settings = validate(settings);
-      this.tx = false; this.monitoring = false; this.playing = null;
+      this.tx = false; this.monitoring = false; this.playing = null; this.replaying = null; this.testSig = null;
       this.failed = false;
       this.external = false;                                // voix traitée par Breizh Audio Box : égaliseur et effets coupés
       // Micro : gain, mesure du niveau (jamais envoyée), porte de bruit réglable
@@ -414,7 +429,7 @@
       on = !!on;
       if (on === this.tx) return;
       this.tx = on;
-      if (on) { this.setMonitor(false); this.stopPlayback(); } else this.stopReplay();   // fin d'émission : rediffusion arrêtée net
+      if (on) { this.setMonitor(false); this.stopPlayback(); } else { this.stopReplay(); this.stopTestSignal(); }   // fin d'émission : rediffusion et signal d’essai arrêtés net
       this.input.gain.value = on || this.monitoring ? 1 : 0;
       this.toStation.gain.value = on ? 1 : 0;
       if (!on && !this.failed) { try { this._newConvolver(); } catch (e) { this._fail(e); } }
@@ -448,7 +463,7 @@
          seulement, l'enregistrement REMPLACE le micro (porte d'entrée fermée), sans égaliseur ni effets (directement au   // i18n-ok (commentaire)
          limiteur, toujours actif), et passe aussi sur la sortie de l'appareil pour que l'opérateur l'entende. */   // i18n-ok (commentaire)
       if (!this.tx || !buffer) return false;
-      this.stopReplay();
+      this.stopReplay(); this.stopTestSignal();
       const src = this.ctx.createBufferSource();
       src.buffer = buffer;
       this.input.gain.value = 0;                              // le micro n'est pas entendu
@@ -473,6 +488,36 @@
       this.input.gain.value = this.tx || this.monitoring ? 1 : 0;
     }
 
+    startTestSignal(kind, levelDb) {
+      /* Signal d’essai (lot AN5c) : pendant une émission CONFIRMÉE seulement (ne prend JAMAIS l’émission), il REMPLACE
+         le micro (porte d’entrée fermée) et va directement à la sortie vers la station, sans égaliseur, effets,
+         limiteur ni écrêtage ; arrêté net à la fin de l’émission (setTx(false)). Pas de sortie sur l’appareil. */
+      const sig = testSignal(kind, levelDb);
+      if (!this.tx || !sig) return false;
+      this.stopReplay(); this.stopTestSignal();
+      const g = this.ctx.createGain();
+      g.gain.value = sig.amp;
+      const oscs = sig.freqs.map((f) => {
+        const o = this.ctx.createOscillator();
+        o.type = "sine"; o.frequency.value = f;
+        o.connect(g); o.start();
+        return o;
+      });
+      this.input.gain.value = 0;                              // le micro n'est pas entendu
+      g.connect(this.toStation);
+      this.testSig = { kind, levelDb, oscs, gain: g };
+      return true;
+    }
+
+    stopTestSignal() {
+      if (!this.testSig) return;
+      const sig = this.testSig;
+      this.testSig = null;
+      for (const o of sig.oscs) { try { o.stop(); o.disconnect(); } catch (e) { /* déjà arrêté */ } }
+      try { sig.gain.disconnect(); } catch (e) { /* déjà débranché */ }
+      this.input.gain.value = this.tx || this.monitoring ? 1 : 0;
+    }
+
     stopPlayback() {
       if (!this.playing) return;
       const src = this.playing;
@@ -482,7 +527,7 @@
     }
 
     close() {
-      this.stopPlayback(); this.stopReplay();
+      this.stopPlayback(); this.stopReplay(); this.stopTestSignal();
       this.toStation.gain.value = 0; this.monitor.gain.value = 0; this.input.gain.value = 0;
       for (const v of this.voices || []) { try { v.lfo.stop(); } catch (e) { /* déjà arrêté */ } }
       if (this._gateTimer !== null && this.timers) { this.timers.clearInterval(this._gateTimer); this._gateTimer = null; }
@@ -491,7 +536,7 @@
   }
 
   const api = { GATE_FLOOR, BANDS_HZ, GAIN_MAX_DB, LIMIT_DBFS, CHORUS_TYPES, REVERB_TYPES, PRESETS, RECORD_MAX_S, defaults, validate, exportJson,
-                importJson, biquad, responseDb, bandType, impulse, limiterCurve, VoiceChain,
+                importJson, biquad, responseDb, bandType, impulse, limiterCurve, VoiceChain, TEST_SIGNALS, TEST_LEVELS_DB, testSignal,
                 CURVE_LOW_HZ, CURVE_HIGH_HZ, CURVE_MIN_DB, CURVE_MAX_DB, curve, curveX, hints, GRAPH, fillColor, bandColor };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxVoice = api; }
 })(typeof window !== "undefined" ? window : globalThis);

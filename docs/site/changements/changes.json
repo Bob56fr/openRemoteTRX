@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.396.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Analyse du signal : la page de la station propose un signal d'essai (deux tons ou un ton) qui remplace le micro pendant ton émission ; la page d'analyse reconnaît l'essai et donne l'intermodulation (IMD3 à IMD9) ou le bruit de part et d'autre de la porteuse. À faire sur charge fictive.",
+   "en": "Signal analysis: the station page offers a test signal (two tones or one tone) that replaces the microphone during your transmission; the analysis page recognises the test and gives the intermodulation (IMD3 to IMD9) or the noise on either side of the carrier. To be done into a dummy load.",
+   "de": "Signalanalyse: Die Stationsseite bietet ein Prüfsignal (zwei Töne oder ein Ton), das während Ihrer Sendung das Mikrofon ersetzt; die Analyseseite erkennt den Test und zeigt die Intermodulation (IMD3 bis IMD9) oder das Rauschen beiderseits des Trägers. An einer Kunstantenne durchzuführen.",
+   "es": "Análisis de la señal: la página de la estación ofrece una señal de prueba (dos tonos o un tono) que sustituye al micrófono durante su emisión; la página de análisis reconoce la prueba y da la intermodulación (IMD3 a IMD9) o el ruido a ambos lados de la portadora. A hacer sobre carga ficticia."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.395.0",
    "type": "nouveaute",
    "postes": [

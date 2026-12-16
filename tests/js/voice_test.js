@@ -257,6 +257,40 @@ test("rediffusion : seulement en émission confirmée, remplace le micro, sans �
   assert.equal(c.toStation.gain.value, 0); assert.equal(c.input.gain.value, 0);
 });
 
+test("signal d'essai (AN5c) : émission confirmée seulement, après le limiteur, remplace le micro, arrêté net en fin d'émission", () => {
+  assert.deepEqual(vx.testSignal("two_tone", -6).freqs, [1100, 1700]);            // UIT SM.1541, annexe 9
+  assert.ok(Math.abs(vx.testSignal("two_tone", -6).amp * 2 - Math.pow(10, -6 / 20)) < 1e-9);   // crête totale = niveau
+  assert.deepEqual(vx.testSignal("one_tone", -10).freqs, [1000]);
+  assert.equal(vx.testSignal("bruit", -6), null);
+  assert.equal(vx.testSignal("two_tone", 0), null);                               // niveau hors de la liste : refusé
+  const { ctx, chain: c } = chain(vx.defaults());
+  assert.equal(c.startTestSignal("two_tone", -6), false);                         // jamais hors émission
+  assert.equal(ctx.nodes.filter((n) => n.kind === "osc" && n.started && n.frequency.value === 1100).length, 0);
+  c.setTx(true);
+  assert.equal(c.startTestSignal("two_tone", -6), true);
+  const oscs = ctx.nodes.filter((n) => n.kind === "osc" && [1100, 1700].includes(n.frequency.value) && n.started);
+  assert.equal(oscs.length, 2);
+  const g = [...oscs[0].out][0];
+  assert.ok(g.out.has(c.toStation));                                             // directement vers la station…
+  assert.ok(!g.out.has(c.limiter) && !g.out.has(c.clip) && !g.out.has(ctx.destination));   // … sans limiteur, écrêtage ni haut-parleur
+  assert.equal(c.input.gain.value, 0);                                           // micro non entendu
+  const buf = ctx.createBuffer(1, 10, 48000);
+  assert.equal(c.replayBuffer(buf), true);                                       // la rediffusion le remplace
+  assert.ok(oscs.every((o) => o.stopped)); assert.equal(c.testSig, null);
+  assert.equal(c.startTestSignal("one_tone", -20), true);
+  const one = ctx.nodes.filter((n) => n.kind === "osc" && n.frequency.value === 1000).at(-1);
+  c.setTx(false);                                                                // STOP ou coupure : arrêt net
+  assert.ok(one.stopped); assert.equal(c.testSig, null);
+  assert.equal(c.toStation.gain.value, 0); assert.equal(c.input.gain.value, 0);
+  c.setTx(true);
+  assert.equal(c.testSig, null); assert.equal(c.input.gain.value, 1);           // émission suivante : le micro, pas le signal
+  assert.equal(c.startTestSignal("two_tone_arrl", -10), true);
+  c.stopTestSignal();
+  assert.equal(c.input.gain.value, 1);                                           // arrêt pendant l'émission : micro rendu
+  c.startTestSignal("two_tone", -10); c.close();
+  assert.equal(c.testSig, null);
+});
+
 let failed = 0;
 test("préréglages partagés avec l'application (tests/protocol/voice_presets.json) : identiques à ceux de la page", () => {
   const shared = JSON.parse(fs.readFileSync(path.join(__dirname, "../protocol/voice_presets.json"), "utf-8"));
