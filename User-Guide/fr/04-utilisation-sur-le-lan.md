@@ -92,10 +92,13 @@ Dans le modèle B :
 - le **cadenas** remplace la case « Émission autorisée » : fermé et rouge, la page n'émet pas ; ouvert et vert,
   l'émission est autorisée (même règle qu'avant) ;
 - **Roger bip** met en marche ou arrête le roger bip de la station (le même réglage que dans la rubrique des bips) ;
-- **⧉** à côté des onglets **SDR** et **Cluster** : le SDR (waterfall et réglages) ou le Cluster partent dans une **fenêtre à part** du
+- **⧉** à côté des onglets **SDR**, **Cluster** et **Journal** : le SDR (waterfall et réglages), le Cluster ou le Journal partent dans une **fenêtre à part** du
   navigateur (grand écran, deuxième écran) ; dans la page, l'onglet devient « SDR ⧉ » ou « Cluster ⧉ » (le toucher montre la fenêtre) et
   **↩** l'y remet ; fermer cette fenêtre, ou la page, le remet aussi. Taille et position retenues par l'appareil. Si
   rien ne s'ouvre, autorise les fenêtres surgissantes pour la page de la station. Rien de ce qui émet ne se détache ;
+- **Réglages** : les rubriques sont des onglets, rangés par groupe (Audio, Fonctions, Affichage, Station, Dépannage) ;
+  une seule rubrique s'affiche. **Qualité du réseau** et **Traceur CAT** ont un **⧉** qui les ouvre dans une grande
+  fenêtre à part (même fonctionnement que ci-dessus) ;
 - dans les réglages du **SDR**, la fréquence écoutée et le centre du waterfall s'affichent comme celle du poste :
   un **double clic** ouvre le pavé de saisie ; les modes sont des boutons, **FIL** passe au filtre suivant, et
   **Largeur**, **Antenne** et **lignes/s** passent à la valeur suivante à chaque appui ;

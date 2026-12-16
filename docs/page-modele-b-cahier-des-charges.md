@@ -440,3 +440,14 @@ Lots : D1 mécanisme + SDR, D2 Cluster. DÉCIDÉ par l'utilisateur le 2026-12-16
 
 Les champs d'origine du SDR restent la source des valeurs et la présentation du modèle A. Corrigé au passage (A et B) : la
 règle du bouton `#sdr-line` s'appliquait aussi aux lignes de réglages du SDR (`.sdr-line`).
+
+## 18. Réglages en onglets, Journal détachable, grandes fenêtres (étape 539, 2026-12-16 ; modèle B seulement)
+
+- Panneau Réglages : les rubriques deviennent des onglets, une rangée par groupe (titre du groupe à gauche), plusieurs
+  lignes si besoin ; une seule rubrique affichée, toute la hauteur du panneau pour elle.
+- Journal : se détache comme le SDR et le Cluster (⧉ de l'onglet).
+- Qualité du réseau et Traceur CAT : ⧉ dans le panneau, grande fenêtre à part (1500 × 950 et 1600 × 1000 par défaut,
+  taille et position retenues).
+- Barre d'adresse de la fenêtre détachée : Chrome ne permet pas de la cacher ; décision de l'utilisateur : elle montre
+  l'adresse de la station (`detache.html`) au lieu de « about:blank ». (Autre voie écartée : page installable comme
+  application.)

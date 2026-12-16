@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.402.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page web, modèle B : Réglages en onglets (une rubrique affichée) ; Journal détachable ; Qualité du réseau et Traceur CAT dans une grande fenêtre à part ; la fenêtre détachée montre l'adresse de la station au lieu de « about:blank ».",
+   "en": "Web page, model B: Settings as tabs (one section shown); the Log can be detached; Network quality and CAT tracer in a large separate window; the detached window shows the station's address instead of \"about:blank\".",
+   "de": "Webseite, Modell B: Einstellungen als Registerkarten (ein Abschnitt sichtbar); das Logbuch lässt sich lösen; Netzwerkqualität und CAT-Aufzeichnung in einem großen eigenen Fenster; das gelöste Fenster zeigt die Adresse der Station statt „about:blank“.",
+   "es": "Página web, modelo B: Ajustes en pestañas (una sección visible); el Libro se puede separar; Calidad de la red y Trazador CAT en una ventana grande aparte; la ventana separada muestra la dirección de la estación en lugar de «about:blank»."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.401.0",
    "type": "nouveaute",
    "postes": [

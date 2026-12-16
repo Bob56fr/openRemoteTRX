@@ -92,10 +92,13 @@ En el modelo B:
 - el **candado** sustituye a la casilla «Transmisión permitida»: cerrado y rojo, la página no transmite; abierto y
   verde, la transmisión está permitida (la misma regla que antes);
 - **Pitido roger** activa o desactiva el pitido roger de la estación (el mismo ajuste que en la sección de pitidos);
-- **⧉** junto a las pestañas **SDR** y **Cluster**: el SDR (waterfall y ajustes) o el Cluster pasan a una **ventana aparte** del navegador
+- **⧉** junto a las pestañas **SDR**, **Cluster** y **Libro**: el SDR (waterfall y ajustes), el Cluster o el Libro pasan a una **ventana aparte** del navegador
   (pantalla grande, segunda pantalla); en la página, la pestaña pasa a «SDR ⧉» o «Cluster ⧉» (tocarla muestra la ventana) y **↩** la
   devuelve; cerrar esa ventana, o la página, también la devuelve. El dispositivo recuerda tamaño y posición. Si no se
   abre nada, permita las ventanas emergentes para la página de la estación. Nada de lo que transmite se separa nunca;
+- **Ajustes**: las secciones son pestañas, ordenadas por grupo (Audio, Funciones, Pantalla, Estación, Diagnóstico);
+  solo se muestra una sección. **Calidad de la red** y **Trazador CAT** tienen un **⧉** que las abre en una ventana
+  grande aparte (funciona como arriba);
 - en los ajustes del **SDR**, la frecuencia escuchada y el centro del waterfall se muestran como la del equipo:
   un **doble clic** abre el teclado; los modos son botones, **FIL** pasa al filtro siguiente, y **Anchura**,
   **Antena** y **líneas/s** pasan al valor siguiente con cada pulsación;

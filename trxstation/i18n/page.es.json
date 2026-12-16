@@ -1125,5 +1125,6 @@
   "modelb.sdr_ant": "Antena {a}",
   "modelb.sdr_rate": "{n} líneas/s",
   "modelb.kp_sdr_freq": "Frecuencia que escucha el SDR",
-  "modelb.kp_sdr_center": "Centro de la cascada del SDR"
+  "modelb.kp_sdr_center": "Centro de la cascada del SDR",
+  "modelb.detach_big_title": "Abrir en una ventana grande aparte"
 }

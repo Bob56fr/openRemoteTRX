@@ -92,11 +92,9 @@
   <aside id="mb-settings" class="mb-settings" hidden aria-labelledby="mb-settings-title">
     <div class="mb-settings-head"><h2 id="mb-settings-title" data-t="modelb.settings">Réglages</h2>
       <button id="mb-settings-close" type="button" data-t="modelb.settings_close">Fermer</button></div>
-    <h3 data-t="modelb.set_audio">Audio</h3><div id="mb-set-audio"></div>
-    <h3 data-t="modelb.set_functions">Fonctions</h3><div id="mb-set-functions"></div>
-    <h3 data-t="modelb.set_display">Affichage</h3><div id="mb-set-display"></div>
-    <h3 data-t="modelb.set_station">Station</h3><div id="mb-set-station"></div>
-    <h3 data-t="modelb.set_help">Dépannage</h3><div id="mb-set-help"></div>
+    <!-- étape 539 : rubriques en onglets, une rangée par groupe (ui.js, renderSettingsTabs) ; une rubrique affichée -->
+    <nav id="mb-set-tabs" class="mb-set-tabs" role="tablist"></nav>
+    <div id="mb-set-audio"></div><div id="mb-set-functions"></div><div id="mb-set-display"></div><div id="mb-set-station"></div><div id="mb-set-help"></div>
   </aside>
 
   <!-- Écran de sécurité : le profil n'a pas d'interface pour cet appareil (voir layout.js) -->

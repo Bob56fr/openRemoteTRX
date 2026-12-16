@@ -90,10 +90,13 @@ In model B:
 - the **padlock** replaces the "Transmit allowed" box: closed and red, the page does not transmit; open and green,
   transmitting is allowed (same rule as before);
 - **Roger beep** turns the station's roger beep on or off (the same setting as in the beeps section);
-- **⧉** next to the **SDR** and **Cluster** tabs: the SDR (waterfall and settings) or the Cluster move into a **separate browser window**
+- **⧉** next to the **SDR**, **Cluster** and **Log** tabs: the SDR (waterfall and settings), the Cluster or the Log move into a **separate browser window**
   (large screen, second screen); in the page, the tab becomes "SDR ⧉" or "Cluster ⧉" (touch it to show the window) and **↩** puts it
   back; closing that window, or the page, also puts it back. Size and position are remembered by the device. If
   nothing opens, allow pop-ups for the station's page. Nothing that transmits is ever detached;
+- **Settings**: the sections are tabs, arranged by group (Audio, Functions, Display, Station, Troubleshooting); only
+  one section is shown. **Network quality** and **CAT tracer** have a **⧉** that opens them in a large separate
+  window (works as above);
 - in the **SDR** settings, the listening frequency and the waterfall centre look like the radio's frequency:
   a **double-click** opens the keypad; the modes are buttons, **FIL** steps to the next filter, and **Width**,
   **Antenna** and **lines/s** step to the next value at each press;

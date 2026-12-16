@@ -118,14 +118,19 @@
   const DETACHABLE = [
     { key: "sdr", tab: "sdr", items: ["sec-sdr", "sdr-controls"], title: "modelb.tab_sdr" },
     { key: "cluster", tab: "cluster", items: ["sec-cluster"], title: "modelb.tab_cluster" },   // étape 537 : spots, QSY seul
+    { key: "journal", tab: "journal", items: ["sec-journal"], title: "modelb.tab_journal" },   // étape 539 : journal de trafic
+    // étape 539 : rubriques du panneau Réglages, dans une grande fenêtre (lecture et mesures, rien n'agit sur le poste)
+    { key: "net", set: true, items: ["sec-net"], title: "netviews.network_quality", size: { w: 1500, h: 950 } },
+    { key: "cattrace", set: true, items: ["sec-cattrace"], title: "cattrace.title", size: { w: 1600, h: 1000 } },
   ];
   const GEOM_DEFAULT = { w: 1200, h: 800 };
 
-  function cleanGeom(value) {
-    // taille et position retenues (JSON) -> { w, h, x?, y? } raisonnables ; abîmé = taille par défaut
+  function cleanGeom(value, def) {
+    // taille et position retenues (JSON) -> { w, h, x?, y? } raisonnables ; abîmé = taille par défaut (def, ou 1200 × 800)
     let g = value;
     if (typeof value === "string") { try { g = JSON.parse(value); } catch (e) { g = null; } }
-    const out = { w: GEOM_DEFAULT.w, h: GEOM_DEFAULT.h };
+    const base = def && Number.isFinite(def.w) && Number.isFinite(def.h) ? def : GEOM_DEFAULT;
+    const out = { w: base.w, h: base.h };
     if (!g || typeof g !== "object") return out;
     const n = (v, lo, hi) => (Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null);
     const w = n(g.w, 480, 8000), h = n(g.h, 320, 5000), x = n(g.x, -8000, 16000), y = n(g.y, -8000, 16000);
@@ -135,12 +140,23 @@
     return out;
   }
 
-  function detachFeatures(saved) {
+  function detachFeatures(saved, def) {
     // paramètres de window.open : fenêtre séparée (popup), taille retenue, position si connue
-    const g = cleanGeom(saved);
+    const g = cleanGeom(saved, def);
     const parts = ["popup=yes", "width=" + g.w, "height=" + g.h];     // i18n-ok (paramètres du navigateur)
     if (g.x !== undefined) parts.push("left=" + g.x, "top=" + g.y);   // i18n-ok
     return parts.join(",");
+  }
+
+  // Panneau Réglages en onglets (étape 539) : un groupe par zone (son titre), une rangée de boutons par groupe ; une
+  // seule rubrique affichée. Les rubriques sont celles que MOVES range dans les zones mb-set-*.
+  const SETTINGS_GROUPS = [
+    { zone: "mb-set-audio", label: "modelb.set_audio" }, { zone: "mb-set-functions", label: "modelb.set_functions" },
+    { zone: "mb-set-display", label: "modelb.set_display" }, { zone: "mb-set-station", label: "modelb.set_station" },
+    { zone: "mb-set-help", label: "modelb.set_help" },
+  ];
+  function settingsSections(zone) {
+    return MOVES.filter(([, z]) => (zone ? z === zone : z.startsWith("mb-set-"))).map(([id]) => id);
   }
 
   // Boutons à appuis successifs du modèle B (étape 538 : FIL, largeur, antenne, lignes/s du SDR) : valeur suivante,
@@ -224,7 +240,7 @@
     return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " UTC";            // i18n-ok (heure, unité)
   }
 
-  const api = { cycleNext, DETACHABLE, cleanGeom, detachFeatures, RIGHT_TABS, pickRightTab, ZOOMS, cleanZoom, SPLIT_MIN, splitPx, MIN_WIDTH, MIN_HEIGHT, WIDE_WIDTH, tabCount, pickTabs, chooseTab, sdrRows, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
+  const api = { SETTINGS_GROUPS, settingsSections, cycleNext, DETACHABLE, cleanGeom, detachFeatures, RIGHT_TABS, pickRightTab, ZOOMS, cleanZoom, SPLIT_MIN, splitPx, MIN_WIDTH, MIN_HEIGHT, WIDE_WIDTH, tabCount, pickTabs, chooseTab, sdrRows, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
                 Placement, utcClock };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxModelB = api; }
 })(typeof window !== "undefined" ? window : globalThis);

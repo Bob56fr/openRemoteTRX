@@ -1125,5 +1125,6 @@
   "modelb.sdr_ant": "Antenna {a}",
   "modelb.sdr_rate": "{n} lines/s",
   "modelb.kp_sdr_freq": "Frequency the SDR listens to",
-  "modelb.kp_sdr_center": "Centre of the SDR waterfall"
+  "modelb.kp_sdr_center": "Centre of the SDR waterfall",
+  "modelb.detach_big_title": "Open in a large separate window"
 }

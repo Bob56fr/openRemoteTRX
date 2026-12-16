@@ -975,3 +975,14 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
 #app[data-model="b"] :is(.voice-fx-chorus, .voice-fx-reverb) > .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: .2rem 1rem; align-items: start; margin-top: .35rem; }
 #app[data-model="b"] .voice-fx > .note { margin: .4rem 0 0; }
+/* ===== Étape 539 : panneau Réglages en onglets (une rangée par groupe, une rubrique affichée) ===== */
+.mb-set-tabs { display: grid; gap: .35rem; margin: .2rem 0 .7rem; padding-bottom: .6rem; border-bottom: 1px solid var(--ligne); }
+.mb-set-tabs:empty { display: none; }
+.mb-set-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: start; gap: .3rem; }
+.mb-set-btns { display: flex; flex-wrap: wrap; gap: .3rem; }
+.mb-set-pair { display: inline-flex; gap: .2rem; }
+.mb-set-group { padding-top: .5rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texte-secondaire); }
+.mb-set-row .chip.detached { font-style: italic; }
+#mb-settings details[data-mb-tab="off"] { display: none; }
+#mb-settings details[data-mb-tab="on"] > summary { display: none; }
+#mb-settings details[data-mb-tab="on"] { margin: 0; border: 0; }

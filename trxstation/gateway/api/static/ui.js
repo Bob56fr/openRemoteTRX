@@ -220,7 +220,7 @@
       $("app").className = chooseLayout(store.get("trx.layout", "auto"), landscape, window.innerWidth);
       renderLayout(false);
       applyModel();                                                                  // modèle B : après le designer, qui l'emporte
-      if (model === "b") { renderTabs(); applySplit(); }                             // lot F5 : un ou deux onglets selon la largeur
+      if (model === "b") { renderTabs(); renderSettingsTabs(); applySplit(); }                             // lot F5 : un ou deux onglets selon la largeur
       syncDock();                                                                    // paysage étroit ou portrait : le spectre intégré se retire
     }
 
@@ -303,6 +303,7 @@
     }
     // ---- modèle B, lot F3 : écran multifonction à onglets (centre bas) ; fonctions masquées (modèles A et B)
     let masked = mbx ? mbx.cleanMasked(store.get("trx.masked", "[]")) : [];
+    let setKey = store.get("trx.mbset", ""), setShown = "";             // panneau Réglages en onglets (étape 539)
     let tabKey = store.get("trx.mbtab", "sdr"), tabKey2 = store.get("trx.mbtab2", ""), tabCurrent = null, tabsShown = "", savedOpen = null;
     function sectionOffered(id) {             // offerte par la station, permise au rôle, non masquée par l'opérateur
       const sec = $(id);
@@ -343,7 +344,7 @@
     }
     function renderTabs() {
       if (!mbx || model !== "b") return;
-      const away = Object.keys(detached);
+      const away = Object.keys(detached).filter((k) => !detachSpec(k).set);   // rubriques du panneau Réglages : à part
       const available = mbx.TABS.filter((t) => sectionOffered(t.section) && !away.includes(t.key)).map((t) => t.key);
       const count = mbx.tabCount(window.innerWidth / (zoomNow / 100));   // lot F5 : deux côte à côte (largeur après zoom)
       const current = mbx.pickTabs(tabKey, tabKey2, available, count);
@@ -430,13 +431,81 @@
     }
     function rightSections() { return mbx.RIGHT_TABS.filter((r) => r.section).map((r) => r.section); }
     function enterTabs() {                    // modèle B : on retient quelles rubriques étaient ouvertes en modèle A
-      savedOpen = mbx.TABS.map((t) => t.section).concat(rightSections()).map((id) => [id, !!($(id) && $(id).open)]);
-      tabsShown = ""; rtabShown = ""; rtabSdrWas = false; renderTabs(); renderRightTabs();
+      savedOpen = mbx.TABS.map((t) => t.section).concat(rightSections(), mbx.settingsSections()).map((id) => [id, !!($(id) && $(id).open)]);
+      tabsShown = ""; rtabShown = ""; setShown = ""; rtabSdrWas = false; renderTabs(); renderRightTabs(); renderSettingsTabs();
     }
     function leaveTabs() {
-      for (const id of mbx.TABS.map((t) => t.section).concat(rightSections())) if ($(id)) $(id).removeAttribute("data-mb-tab");
+      for (const id of mbx.TABS.map((t) => t.section).concat(rightSections(), mbx.settingsSections())) if ($(id)) $(id).removeAttribute("data-mb-tab");
       if (savedOpen) for (const [id, open] of savedOpen) if ($(id)) $(id).open = open;
-      savedOpen = null; tabCurrent = null; tabsShown = ""; rtabShown = "";
+      savedOpen = null; tabCurrent = null; tabsShown = ""; rtabShown = ""; setShown = "";
+    }
+    // ---- panneau Réglages en onglets (étape 539) : une rangée par groupe (son titre), une seule rubrique affichée ;
+    // Qualité du réseau et Traceur CAT peuvent partir dans une grande fenêtre à part (⧉)
+    function renderSettingsTabs() {
+      if (!mbx || model !== "b") return;
+      const away = Object.keys(detached);
+      const awayItems = away.map((k) => detachSpec(k).items[0]);
+      const available = mbx.settingsSections().filter((id) => sectionOffered(id) && !awayItems.includes(id));
+      const current = mbx.pickTab(setKey, available);
+      const shown = available.join(",") + "|" + current + "|" + away.join(",");
+      if (shown === setShown) return;
+      setShown = shown;
+      const bar = $("mb-set-tabs");
+      bar.textContent = "";
+      for (const g of mbx.SETTINGS_GROUPS) {
+        const ids = mbx.settingsSections(g.zone).filter((id) => available.includes(id) || awayItems.includes(id));
+        if (!ids.length) continue;
+        const row = el("div", "mb-set-row");
+        row.appendChild(el("span", "mb-set-group", I18N.t(g.label)));
+        const btns = el("span", "mb-set-btns");
+        row.appendChild(btns);
+        for (const id of ids) {
+          const pair = el("span", "mb-set-pair");                   // bouton et son ⧉ (ou ↩) jamais séparés
+          btns.appendChild(pair);
+          const spec = mbx.DETACHABLE.find((d) => d.set && d.items[0] === id) || null;
+          if (awayItems.includes(id)) {                 // partie dans sa fenêtre : la montrer, ou la rattacher
+            const there = el("button", "chip detached", sectionTitle($(id)) + " ⧉");   // i18n-ok (symbole)
+            there.type = "button"; there.title = I18N.t("modelb.detached_title");
+            there.addEventListener("click", () => { try { detached[spec.key].win.focus(); } catch (e) { /* fenêtre déjà fermée */ } });
+            const back = el("button", "mb-detach", "↩");                      // i18n-ok (symbole)
+            back.type = "button"; back.title = I18N.t("modelb.attach"); back.setAttribute("aria-label", I18N.t("modelb.attach"));
+            back.addEventListener("click", () => attach(spec.key));
+            pair.appendChild(there); pair.appendChild(back);
+            continue;
+          }
+          const on = id === current;
+          const button = el("button", on ? "chip on" : "chip", sectionTitle($(id)));   // i18n-ok (classes)
+          button.type = "button"; button.setAttribute("role", "tab"); button.setAttribute("aria-selected", on ? "true" : "false");
+          button.addEventListener("click", () => { setKey = id; store.set("trx.mbset", id); setShown = ""; renderSettingsTabs(); });
+          pair.appendChild(button);
+          if (spec && typeof window.open === "function") {
+            const out = el("button", "mb-detach", "⧉");                       // i18n-ok (symbole)
+            out.type = "button"; out.title = I18N.t("modelb.detach_big_title"); out.setAttribute("aria-label", I18N.t("modelb.detach_big_title"));
+            out.addEventListener("click", () => detach(spec.key));
+            pair.appendChild(out);
+          }
+        }
+        bar.appendChild(row);
+      }
+      for (const id of mbx.settingsSections()) {          // la rubrique choisie ouverte, les autres fermées
+        const sec = $(id);
+        if (!sec || awayItems.includes(id)) continue;
+        const on = id === current;
+        sec.setAttribute("data-mb-tab", on ? "on" : "off");
+        if (sec.open !== on) sec.open = on;
+      }
+    }
+    if (mbx) {
+      // une rubrique du panneau ouverte par un autre chemin (lien, bouton « Statistiques », écran de connexion) devient
+      // l'onglet affiché (elle est encore ouverte quand l'événement arrive : sinon, c'est le panneau qui l'a fermée)
+      for (const id of mbx.settingsSections()) {
+        const sec = $(id);
+        if (!sec) continue;
+        sec.addEventListener("toggle", () => {
+          if (model !== "b" || !sec.open || sec.getAttribute("data-mb-tab") === "on" || detachedDocs.has(sec.ownerDocument)) return;
+          setKey = id; setShown = ""; renderSettingsTabs();
+        });
+      }
     }
     // ---- zoom de la page (étape 535), modèle B seulement ; le modèle A reste à 100 %
     function fillZoom() {
@@ -471,19 +540,35 @@
         other.style.zoom = root.style.zoom || "";
       }
     }
+    // étape 539 : la fenêtre charge detache.html, page vide servie par la station : sa barre d'adresse montre l'adresse de
+    // la station (et non « about:blank ») ; on la remplit une fois chargée
+    const detachPending = {};
     function detach(key) {
       const spec = detachSpec(key);
-      if (!spec || detached[key] || model !== "b" || typeof window.open !== "function") return;
-      const win = window.open("", "orx-" + key, mbx.detachFeatures(store.get("trx.detach." + key, "")));
-      if (!win || !win.document) { ui.log(I18N.t("modelb.detach_blocked"), "warn"); return; }
+      if (!spec || detached[key] || detachPending[key] || model !== "b" || typeof window.open !== "function") return;
+      const url = new URL("detache.html", window.location.href).href;
+      const win = window.open(url, "orx-" + key + "-" + Date.now(), mbx.detachFeatures(store.get("trx.detach." + key, ""), spec.size));
+      if (!win) { ui.log(I18N.t("modelb.detach_blocked"), "warn"); return; }
+      detachPending[key] = true;
+      let tries = 0;
+      const wait = window.setInterval(() => {
+        tries += 1;
+        let ready = false;
+        try { ready = win.location.href === url && win.document.readyState === "complete" && !!win.document.body; } catch (e) { ready = false; }
+        if (!ready && !win.closed && tries < 200) return;                   // 10 s au plus
+        window.clearInterval(wait);
+        delete detachPending[key];
+        if (ready && !win.closed && model === "b") fillDetached(key, spec, win);
+        else { try { win.close(); } catch (e) { /* déjà fermée */ } if (!ready) ui.log(I18N.t("modelb.detach_blocked"), "warn"); }
+      }, 50);
+    }
+    function fillDetached(key, spec, win) {
       const d = win.document;
-      d.open(); d.write("<!doctype html><html><head><meta charset=\"utf-8\"></head><body></body></html>"); d.close();   // i18n-ok
       d.title = I18N.t("modelb.detach_window_title", { name: I18N.t(spec.title) });
       for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {     // i18n-ok (sélecteur)
         const copy = d.createElement("link"); copy.rel = "stylesheet"; copy.href = link.href; d.head.appendChild(copy);
       }
-      d.documentElement.setAttribute("data-orx-token", detachToken);
-      const guard = d.createElement("script"); guard.src = new URL("detach-guard.js", window.location.href).href; d.head.appendChild(guard);
+      d.documentElement.setAttribute("data-orx-token", detachToken);      // detach-guard.js (chargé par detache.html) le lit
       const app = d.createElement("div");
       app.id = "app"; app.className = "landscape"; app.setAttribute("data-model", "b"); app.setAttribute("data-detached", key);
       const bar = d.createElement("div"); bar.className = "mbd-bar";
@@ -512,7 +597,7 @@
       const timer = window.setInterval(() => { if (win.closed) attach(key); else { keep(); syncDetached(); } }, 1000);
       detached[key] = { win: win, doc: d, homes: homes, timer: timer };
       syncDetached();
-      tabsShown = ""; rtabShown = ""; renderTabs(); renderRightTabs();
+      tabsShown = ""; rtabShown = ""; setShown = ""; renderTabs(); renderRightTabs(); renderSettingsTabs();
       try { win.focus(); } catch (e) { /* le navigateur décide */ }
     }
     function attach(key) {
@@ -527,7 +612,7 @@
       }
       detachedDocs.delete(det.doc);
       try { if (!det.win.closed) det.win.close(); } catch (e) { /* déjà fermée */ }
-      tabsShown = ""; rtabShown = ""; renderTabs(); renderRightTabs();
+      tabsShown = ""; rtabShown = ""; setShown = ""; renderTabs(); renderRightTabs(); renderSettingsTabs();
     }
     function attachAll() { for (const key of Object.keys(detached)) attach(key); }
     if (typeof window.addEventListener === "function") window.addEventListener("pagehide", attachAll);   // page fermée : fenêtres fermées
@@ -2215,6 +2300,7 @@
     $("net-detail-close").addEventListener("click", () => setNetOpen(false));
     $("net-stats-open").addEventListener("click", () => {
       $("sec-net").open = true;
+      if (model === "b" && !detached.net) $("mb-settings").hidden = false;     // modèle B : rubrique du panneau Réglages
       $("sec-net").scrollIntoView({ block: "start" });
       loadNetStats();
     });
@@ -2718,7 +2804,7 @@
 
     const client = new TrxClient(browserEnv(), ui);
     clientReady = true;
-    const ctx = root.TrxCattrace ? root.TrxCattrace.mount(document, client) : null;   // traceur CAT (lot T2)
+    const ctx = root.TrxCattrace ? root.TrxCattrace.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // traceur CAT (lot T2)
 
     // ---- SELCALL (selcall.js) : squelch numérique de la station ; panneau seulement si la station l'offre
     const scx = root.TrxSelcall || null;
@@ -6124,7 +6210,7 @@
       fillZoom();
       $("mb-zoom").addEventListener("change", (ev) => { store.set("trx.zoom", String(mbx.cleanZoom(ev.target.value))); applyZoom(); applyDisplay(); });
     }
-    $("mb-settings-open").addEventListener("click", () => { $("mb-settings").hidden = !$("mb-settings").hidden; });
+    $("mb-settings-open").addEventListener("click", () => { $("mb-settings").hidden = !$("mb-settings").hidden; setShown = ""; renderSettingsTabs(); });
     $("mb-settings-close").addEventListener("click", () => { $("mb-settings").hidden = true; });
     document.addEventListener("keydown", (ev) => { if (ev && ev.key === "Escape" && !$("mb-settings").hidden) $("mb-settings").hidden = true; });  // i18n-ok (touche)
     window.setInterval(() => {

@@ -1125,5 +1125,6 @@
   "modelb.sdr_ant": "Antenne {a}",
   "modelb.sdr_rate": "{n} Zeilen/s",
   "modelb.kp_sdr_freq": "Vom SDR gehörte Frequenz",
-  "modelb.kp_sdr_center": "Mitte des SDR-Wasserfalls"
+  "modelb.kp_sdr_center": "Mitte des SDR-Wasserfalls",
+  "modelb.detach_big_title": "In einem großen eigenen Fenster öffnen"
 }

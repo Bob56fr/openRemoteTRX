@@ -95,11 +95,14 @@ In Modell B:
 - das **Vorhängeschloss** ersetzt das Kästchen „Senden erlaubt“: geschlossen und rot, die Seite sendet nicht;
   offen und grün, Senden ist erlaubt (dieselbe Regel wie bisher);
 - **Roger-Piep** schaltet den Roger-Piep der Station ein oder aus (dieselbe Einstellung wie im Abschnitt der Pieptöne);
-- **⧉** neben den Registerkarten **SDR** und **Cluster**: der SDR (Wasserfall und Einstellungen) oder der Cluster wandern in ein **eigenes
+- **⧉** neben den Registerkarten **SDR**, **Cluster** und **Logbuch**: der SDR (Wasserfall und Einstellungen), der Cluster oder das Logbuch wandern in ein **eigenes
   Browserfenster** (großer Bildschirm, zweiter Bildschirm); in der Seite wird die Registerkarte zu „SDR ⧉“ oder „Cluster ⧉“ (antippen
   zeigt das Fenster) und **↩** holt sie zurück; das Schließen dieses Fensters oder der Seite holt sie ebenfalls zurück.
   Größe und Position merkt sich das Gerät. Öffnet sich nichts, erlauben Sie Pop-ups für die Seite der Station. Nichts,
   was sendet, wird je gelöst;
+- **Einstellungen**: die Abschnitte sind Registerkarten, nach Gruppen geordnet (Audio, Funktionen, Anzeige, Station,
+  Fehlersuche); nur ein Abschnitt wird gezeigt. **Netzwerkqualität** und **CAT-Aufzeichnung** haben ein **⧉**, das sie in
+  einem großen eigenen Fenster öffnet (wie oben);
 - in den **SDR**-Einstellungen erscheinen die gehörte Frequenz und die Mitte des Wasserfalls wie die Frequenz
   des Funkgeräts: ein **Doppelklick** öffnet die Zifferntastatur; die Betriebsarten sind Tasten, **FIL** schaltet
   zum nächsten Filter, **Breite**, **Antenne** und **Zeilen/s** schalten bei jedem Druck zum nächsten Wert;

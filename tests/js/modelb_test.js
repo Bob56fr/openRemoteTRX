@@ -205,8 +205,8 @@ test("étape 536 : fenêtres détachées, rien de ce qui émet ne part dans une 
   const tabs = new Map(mb.TABS.map((t) => [t.key, t]));
   assert.ok(mb.DETACHABLE.length >= 1);
   for (const d of mb.DETACHABLE) {
-    assert.ok(tabs.has(d.tab), d.key);
-    assert.ok(!tabs.get(d.tab).emits, d.key + " : un outil qui émet ne se détache pas");
+    if (d.set) assert.ok(mb.settingsSections().includes(d.items[0]) && d.items.length === 1, d.key);   // étape 539 : panneau Réglages
+    else { assert.ok(tabs.has(d.tab), d.key); assert.ok(!tabs.get(d.tab).emits, d.key + " : un outil qui émet ne se détache pas"); }
     for (const id of d.items) {
       assert.ok(!mb.LOCKED.includes(id), id);
       assert.ok(new RegExp(`\\sid="${id}"`).test(html), id + " existe dans la page");
@@ -216,14 +216,14 @@ test("étape 536 : fenêtres détachées, rien de ce qui émet ne part dans une 
   }
   assert.deepEqual(mb.DETACHABLE.find((d) => d.key === "sdr").items, ["sec-sdr", "sdr-controls"]);
   assert.deepEqual(mb.DETACHABLE.find((d) => d.key === "cluster").items, ["sec-cluster"]);           // étape 537
-  assert.deepEqual(mb.DETACHABLE.map((d) => d.key), ["sdr", "cluster"]);
+  assert.deepEqual(mb.DETACHABLE.map((d) => d.key), ["sdr", "cluster", "journal", "net", "cattrace"]);   // étape 539
 });
 
 test("étape 537 : la fenêtre détachée se ferme d'elle-même quand la page s'en va (detach-guard.js, servi par la station)", () => {
   const guard = fs.readFileSync(path.join(STATIC, "detach-guard.js"), "utf-8");
   assert.ok(guard.includes("window.opener.__orxDetachToken === token") && guard.includes("window.close()"));
   const ui = fs.readFileSync(path.join(STATIC, "ui.js"), "utf-8");
-  assert.ok(ui.includes('"detach-guard.js"') && ui.includes("data-orx-token"));
+  assert.ok(ui.includes("data-orx-token") && fs.readFileSync(path.join(STATIC, "detache.html"), "utf-8").includes('src="detach-guard.js"'));   // étape 539 : chargé par detache.html
   const server = fs.readFileSync(path.join(STATIC, "..", "server.py"), "utf-8");
   assert.ok(server.includes('"/detach-guard.js": ("detach-guard.js", "text/javascript")'));
 });
@@ -265,6 +265,21 @@ test("étape 538 : SDR comme le TRX, Audio TX encadré, filets plus lumineux (mo
   assert.ok(!/^\.sdr-line \{ display: inline-flex/m.test(css), "la règle du bouton #sdr-line ne touche plus les lignes de réglages");
   const ui = fs.readFileSync(path.join(STATIC, "ui.js"), "utf-8");
   assert.ok(ui.includes('sdrbEntry("sdrb-freq"') && ui.includes('sdrbEntry("sdrb-center"'));
+});
+
+test("étape 539 : Réglages en onglets, grandes fenêtres, adresse de la station dans la fenêtre détachée", () => {
+  assert.deepEqual(mb.settingsSections("mb-set-help"), ["sec-net", "sec-diag", "sec-cattrace", "sec-bug"]);
+  for (const g of mb.SETTINGS_GROUPS) assert.ok(new RegExp(`\\sid="${g.zone}"`).test(html), g.zone);
+  assert.equal(mb.settingsSections().length, mb.SETTINGS_GROUPS.reduce((n, g) => n + mb.settingsSections(g.zone).length, 0));
+  assert.ok(html.includes('id="mb-set-tabs"'));
+  assert.deepEqual(mb.cleanGeom("", { w: 1500, h: 950 }), { w: 1500, h: 950 });
+  assert.equal(mb.detachFeatures("", mb.DETACHABLE.find((d) => d.key === "cattrace").size), "popup=yes,width=1600,height=1000");
+  const page = fs.readFileSync(path.join(STATIC, "detache.html"), "utf-8");
+  assert.ok(page.includes('<script src="detach-guard.js"></script>') && !/<script>/.test(page), "aucun script en ligne (CSP)");
+  const server = fs.readFileSync(path.join(STATIC, "..", "server.py"), "utf-8");
+  assert.ok(server.includes('"/detache.html": ("detache.html", "text/html")'));
+  const ui = fs.readFileSync(path.join(STATIC, "ui.js"), "utf-8");
+  assert.ok(ui.includes('new URL("detache.html", window.location.href)') && !ui.includes("d.open(); d.write"));
 });
 
 test("heure UTC de la barre du haut", () => {

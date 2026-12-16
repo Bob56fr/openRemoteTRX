@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 539 (station 0.402.0) : modèle B : Réglages en onglets (une rubrique à la fois ; « Statistiques » de la barre réseau ouvre l'onglet Qualité du réseau) ; ⧉ de Qualité du réseau et du Traceur CAT : grande fenêtre, barre d'adresse = adresse de la station ; onglet Journal ⧉ : saisir un QSO dans la fenêtre ; fermer la page ferme toutes les fenêtres.
+
 Étape 538 (station 0.401.0) : modèle B : réglages du SDR : fréquence écoutée en grand, double clic = pavé (saisir 7074) ; boutons de mode, FIL ; centre du waterfall par double clic ; Largeur, Antenne A/B, lignes/s à chaque appui ; même chose dans la fenêtre SDR détachée ; onglet Audio TX (curseurs côte à côte, cadres) ; − / pas / + ; barre du haut ; filets plus visibles dans les trois thèmes.
 
 Étape 537 (station 0.400.0) : onglet Cluster, bouton ⧉ : fenêtre à part avec les spots ; toucher un spot règle le poste ; SDR et Cluster détachés en même temps, chacun dans sa fenêtre ; fermer la page principale ferme les deux.
