@@ -14,6 +14,7 @@ Seuils marqués « station » : choix de la station, pas des textes de référen
 """
 from __future__ import annotations
 
+import logging
 import math
 from collections import deque
 from dataclasses import dataclass, field
@@ -21,6 +22,9 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import masks as masksmod
+from .tones import ToneMeter
+
+log = logging.getLogger("trx.sdr.analyse")
 
 FS = 48000
 NFFT = 4096                    # 11,7 Hz par case
@@ -43,6 +47,29 @@ GAPS_WINDOW_S = 10.0
 MEASURABLE_DB = 3.0            # limite de gabarit à moins de 3 dB du bruit : « non mesurable »
 AM_ZERO = 0.05                 # AM : enveloppe sous 5 % de la porteuse = passage à zéro (« station »)
 FLAT_TOP = 0.98                # écrêtage : part du temps où l'enveloppe est à plus de 98 % de son maximum
+# oscilloscope de l'enveloppe (étape 528, cahier § 35) : trace linéaire autour de la crête de chaque période
+SCOPE_MS = 50.0                # durée de la trace
+SCOPE_POINTS = 400             # points (max et min de l'enveloppe par point : 0,125 ms à 48 kHz)
+# plus long plateau de l'enveloppe : enveloppe lissée (1 ms) à plus de 95 % de son maximum ; montré seulement (en BLU,
+# les filtres de l'émetteur et du récepteur arrondissent les plateaux : ce n'est PAS un détecteur, étape 529)
+PLATEAU_LEVEL = 0.95
+PLATEAU_SMOOTH_MS = 1.0
+PLATEAU_MS = 3.0
+# BLU (étape 529, cahier § 36) : plafond des crêtes = écart-type (dB) des CEIL_TOP plus hautes crêtes locales de la
+# dernière seconde ; petit écart = crêtes toutes au même niveau = limiteur (ALC, processeur de parole) qui travaille
+CEIL_WINDOW_PERIODS = 4
+CEIL_TOP = 10
+CEIL_ON_DB = 0.5               # événement « limitation » (information) sous 0,5 dB…
+CEIL_OFF_DB = 0.8              # … fini au-dessus de 0,8 dB
+CEIL_CREST_DB = 5.0            # … sur un signal MODULÉ seulement (un ton, deux tons, une porteuse ont un plafond naturel)
+# BLU : saturation de l'amplificateur = remontée spectrale hors canal (des deux côtés) qui CROÎT plus vite que le
+# niveau ; trames de 10 ms sur 3 s : (hors canal − canal) des trames les plus fortes moins celui des trames moyennes ;
+# un audio large, une fuite de porteuse ou de bande opposée, une station voisine restent proportionnels ou non corrélés
+SAT_FRAME = 480
+SAT_WINDOW_FRAMES = 300
+SAT_MIN_FRAMES = 100
+SAT_ON_DB = 6.0                # événement « saturation » (alerte) à partir de 6 dB…
+SAT_OFF_DB = 3.0               # … fini sous 3 dB ; seuils « station », à régler sur l'essai réel
 AUDIO_MAX_HZ = 5000.0
 HUM_HZ = (50.0, 100.0, 150.0)
 HUM_EMERGE_DB = 10.0           # ronflette : raie qui dépasse ses voisines de 10 dB…
@@ -148,6 +175,15 @@ class LiveAnalyser:
         self.state = "pas_de_signal"
         self.cause: str | None = None
         self.mask_state: dict[str, str] = {}
+        self.limit_on = False                            # BLU : limitation en cours (événement au début seulement)
+        self.sat_on = False                              # BLU : saturation en cours
+        self.overmod_on = False                          # AM : passage à zéro en cours
+        self.peaks: deque[np.ndarray] = deque(maxlen=CEIL_WINDOW_PERIODS)    # crêtes locales des dernières périodes
+        self.sat_frames: deque[tuple[float, float]] = deque(maxlen=SAT_WINDOW_FRAMES)   # (canal, hors canal) par trame
+        self.sat_win = np.hanning(SAT_FRAME)
+        self.sat_f = np.fft.fftfreq(SAT_FRAME, 1.0 / FS)
+        self.tones = ToneMeter()                         # essai deux tons ou porteuse pure (AN5c)
+        self.ref = None                                  # mode A : référence du son envoyé au poste (reference.py, AN5b)
         self.carrier0: float | None = None
         self.out: list[dict] = []
         self.hist: deque[tuple[float, np.ndarray]] = deque(maxlen=FOLLOW_PERIODS)   # (canal en dB, spectre)
@@ -158,7 +194,8 @@ class LiveAnalyser:
         self.fine_fc: float | None = None
 
     # ------------------------------------------------------------ entrées
-    def feed_iq(self, data) -> None:
+    def feed_iq(self, data, at: float | None = None) -> None:
+        """IQ du canal ; `at` = instant d'arrivée (horloge monotone du système) pour aligner la référence (mode A)."""
         if self.state == "interrompu":
             return
         if isinstance(data, (bytes, bytearray, memoryview)):
@@ -167,6 +204,8 @@ class LiveAnalyser:
         else:
             x = np.asarray(data, dtype=np.complex128)
         self.buf = np.concatenate((self.buf, x))
+        if self.ref is not None and at is not None:
+            self.ref.note_iq(self.n_done + len(self.buf), at)
         while len(self.buf) >= self.period and self.state != "interrompu":
             block, self.buf = self.buf[:self.period], self.buf[self.period:]
             self.out.append(self._analyse(block))
@@ -266,6 +305,27 @@ class LiveAnalyser:
         res["zone_hz"] = [_r(z_lo, 1), _r(z_hi, 1)]
         res["envelope"] = self._envelope(env2, pep)
         res["ind"] = self._indicators(x, xf, env2, p_avg, pep, mean)
+        if self.ref is not None:                         # mode A : comparaison au son envoyé au poste (AN5b)
+            try:
+                res["ref"] = self.ref.measure(int(round(t * FS)), xf, self.audio_bounds)
+            except Exception:                            # une erreur ici n'arrête jamais le reste de l'analyse
+                log.info("référence du mode A : mesure impossible", exc_info=True)
+                res["ref"] = {"state": "erreur"}
+        if self.state == "ok":                           # essai deux tons ou porteuse pure (AN5c, cahier § 40)
+            try:
+                tones = self.tones.measure(x, mode, lo, hi)
+            except Exception:                            # une erreur ici n'arrête jamais le reste de l'analyse
+                log.info("essai deux tons : mesure impossible", exc_info=True)
+                tones = None
+            if tones is not None:
+                res["tones"] = tones
+        else:
+            self.tones.last = None                       # essai interrompu : moyenne reprise à zéro
+        scope = self._scope(env2, pep)
+        if scope is not None:
+            res["scope"] = scope
+        if self.state == "ok":
+            self._clip_events(t, res, events)
         res["occupied_hz"] = self._occupied(p_avg, floor_bin, fc, max(masksmod.necessary_bw(mode), 4000.0),
                                             (z_lo, z_hi))
         res["acpr"] = self._acpr(p_avg, lo, hi, chan_p)
@@ -396,7 +456,109 @@ class LiveAnalyser:
         amp = np.sqrt(env2)
         loud = amp[amp > 0.3 * amp.max()]
         flat = float(np.mean(loud >= FLAT_TOP * amp.max()) * 100) if len(loud) else 0.0
-        return {"max_dbc": _rl(pts, 0.5), "flat_top_pct": _r(flat)}
+        return {"max_dbc": _rl(pts, 0.5), "flat_top_pct": _r(flat), "plateau_ms": _r(self._plateau_ms(amp), 0.1)}
+
+    @staticmethod
+    def _plateau_ms(amp: np.ndarray) -> float:
+        """Plus long passage d'un seul tenant où l'enveloppe LISSÉE reste à plus de PLATEAU_LEVEL de son maximum (ms)."""
+        k = max(1, int(round(PLATEAU_SMOOTH_MS / 1000 * FS)))
+        if len(amp) < k:
+            return 0.0
+        sm = np.convolve(amp, np.ones(k) / k, mode="valid")
+        top = float(sm.max())
+        if top <= 0:
+            return 0.0
+        above = np.concatenate(([0], (sm >= PLATEAU_LEVEL * top).astype(np.int8), [0]))
+        edges = np.flatnonzero(np.diff(above))
+        runs = edges[1::2] - edges[0::2]
+        return float(runs.max()) * 1000.0 / FS if len(runs) else 0.0
+
+    def _scope(self, env2: np.ndarray, pep: float) -> dict | None:
+        """Oscilloscope : SCOPE_MS d'enveloppe LINÉAIRE (amplitude / amplitude de crête) centrés sur la crête de la
+        période ; par point, max et min (0 à 255) : plateaux (écrêtage) et passages à zéro (AM) restent visibles."""
+        per = max(1, int(round(SCOPE_MS / 1000 * FS)) // SCOPE_POINTS)
+        n = per * SCOPE_POINTS
+        if len(env2) < n or pep <= 0:
+            return None
+        amp = np.sqrt(env2 / pep)
+        k = int(np.argmax(amp))
+        a = min(max(0, k - n // 2), len(amp) - n)
+        seg = amp[a:a + n].reshape(SCOPE_POINTS, per)
+        q = lambda v: np.clip(np.round(v * 255.0), 0, 255).astype(int).tolist()      # noqa: E731
+        return {"ms": _r(n * 1000.0 / FS, 0.1), "t0": round(a / FS, 4), "max": q(seg.max(axis=1)),
+                "min": q(seg.min(axis=1))}
+
+    def _ceiling(self, amp: np.ndarray) -> float | None:
+        """Plafond des crêtes (BLU) : écart-type en dB des CEIL_TOP plus hautes crêtes locales (maximum sur ±1 ms,
+        au-dessus de 30 % du maximum) de la dernière seconde ; None s'il y en a moins de CEIL_TOP."""
+        w = int(FS / 1000)
+        if len(amp) > 2 * w + 1:
+            mx = np.lib.stride_tricks.sliding_window_view(amp, 2 * w + 1).max(axis=1)
+            c = amp[w:-w]
+            self.peaks.append(c[(c == mx) & (c > 0.3 * float(amp.max()))])
+        allp = np.concatenate(list(self.peaks)) if self.peaks else np.zeros(0)
+        allp = allp[allp > 0.3 * float(allp.max())] if len(allp) else allp
+        if len(allp) < CEIL_TOP:
+            return None
+        top = np.sort(allp)[-CEIL_TOP:]
+        return _r(float(np.std(20 * np.log10(top))), 0.01)
+
+    def _saturation(self, x: np.ndarray) -> tuple[float | None, bool]:
+        """Remontée hors canal (BLU) : (excès en dB, mesurable). Trames de 10 ms : P = canal, S = hors canal des deux
+        côtés (côté opposé 300 à 2 300 Hz de la porteuse, au-delà du canal 800 à 2 300 Hz), bruit de S retiré (10e
+        centile) ; excès = (S − P) des trames à 3 dB de la crête moins (S − P) des trames 6 à 12 dB dessous. Linéaire
+        (audio large, fuite, voisin) : 0 ou moins ; saturation (intermodulation) : plusieurs dB, croissant avec la
+        commande. Non mesurable si S des trames fortes ne sort pas du bruit."""
+        lo, hi = channel(self.s.mode)
+        f = self.sat_f
+        if self.s.mode == "USB":
+            out = ((f >= -2300) & (f <= -300)) | ((f >= hi + 800) & (f <= hi + 2300))
+        else:
+            out = ((f >= 300) & (f <= 2300)) | ((f >= lo - 2300) & (f <= lo - 800))
+        inn = (f >= lo) & (f <= hi)
+        n = len(x) // SAT_FRAME
+        if n:
+            F = np.abs(np.fft.fft(x[:n * SAT_FRAME].reshape(n, SAT_FRAME) * self.sat_win, axis=1)) ** 2
+            for pw, sw in zip(F[:, inn].sum(axis=1), F[:, out].sum(axis=1)):
+                self.sat_frames.append((float(pw), float(sw)))
+        if len(self.sat_frames) < SAT_MIN_FRAMES:
+            return None, False
+        arr = np.array(self.sat_frames)
+        pd = db(arr[:, 0] + 1e-30)
+        top = float(np.percentile(pd, 99))
+        strong, mid = pd >= top - 3, (pd >= top - 12) & (pd < top - 6)
+        if strong.sum() < 5 or mid.sum() < 5:
+            return None, False
+        sn = float(np.percentile(arr[:, 1], 10))
+        sc = np.maximum(arr[:, 1] - sn, 1e-30)
+        if not float(np.mean(sc[strong] > 3 * sn)) >= 0.5:
+            return None, False
+        r = db(sc) - pd
+        return _r(float(np.median(r[strong]) - np.median(r[mid])), 0.1), True
+
+    def _clip_events(self, t: float, res: dict, events: list[dict]) -> None:
+        """Événements horodatés au DÉBUT d'un épisode : limitation et saturation (BLU), surmodulation (AM : passage à
+        zéro). Plus d'« écrêtage » sur le plateau de l'enveloppe (étape 529 : les filtres arrondissent les plateaux)."""
+        mode = self.s.mode
+        if mode in ("USB", "LSB"):
+            ind = res["ind"]
+            sd = ind.get("peak_sd_db")
+            crest = ind.get("crest_db")
+            on = (isinstance(sd, (int, float)) and isinstance(crest, (int, float)) and crest >= CEIL_CREST_DB
+                  and (sd <= CEIL_ON_DB or (self.limit_on and sd <= CEIL_OFF_DB)))
+            if on and not self.limit_on:
+                events.append({"t": _r(t, 0.001), "what": "limitation", "sd_db": sd, "level": "info"})
+            self.limit_on = on
+            ex = ind.get("sat_excess_db")
+            on = isinstance(ex, (int, float)) and (ex >= SAT_ON_DB or (self.sat_on and ex >= SAT_OFF_DB))
+            if on and not self.sat_on:
+                events.append({"t": _r(t, 0.001), "what": "saturation", "excess_db": ex, "level": "alerte"})
+            self.sat_on = on
+        elif mode == "AM":
+            on = res["ind"].get("am_zero") is True
+            if on and not self.overmod_on:
+                events.append({"t": _r(t, 0.001), "what": "surmodulation", "level": "alerte"})
+            self.overmod_on = on
 
     def _indicators(self, x, xf, env2, p_avg, pep, mean) -> dict:
         mode = self.s.mode
@@ -406,6 +568,8 @@ class LiveAnalyser:
             want = (300, 3000) if mode == "USB" else (-3000, -300)
             other = (-3000, -300) if mode == "USB" else (300, 3000)
             ind["opposite_db"] = _r(float(db(self._bandpower(p_avg, *other)) - db(self._bandpower(p_avg, *want))))
+            ind["peak_sd_db"] = self._ceiling(np.sqrt(env2))
+            ind["sat_excess_db"], ind["sat_measurable"] = self._saturation(x)
         amp = np.sqrt(env2)
         if mode == "AM":
             c = float(amp.mean())

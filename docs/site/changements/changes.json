@@ -3,6 +3,78 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.396.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Analyse du signal : la page de la station propose un signal d'essai (deux tons ou un ton) qui remplace le micro pendant ton émission ; la page d'analyse reconnaît l'essai et donne l'intermodulation (IMD3 à IMD9) ou le bruit de part et d'autre de la porteuse. À faire sur charge fictive.",
+   "en": "Signal analysis: the station page offers a test signal (two tones or one tone) that replaces the microphone during your transmission; the analysis page recognises the test and gives the intermodulation (IMD3 to IMD9) or the noise on either side of the carrier. To be done into a dummy load.",
+   "de": "Signalanalyse: Die Stationsseite bietet ein Prüfsignal (zwei Töne oder ein Ton), das während Ihrer Sendung das Mikrofon ersetzt; die Analyseseite erkennt den Test und zeigt die Intermodulation (IMD3 bis IMD9) oder das Rauschen beiderseits des Trägers. An einer Kunstantenne durchzuführen.",
+   "es": "Análisis de la señal: la página de la estación ofrece una señal de prueba (dos tonos o un tono) que sustituye al micrófono durante su emisión; la página de análisis reconoce la prueba y da la intermodulación (IMD3 a IMD9) o el ruido a ambos lados de la portadora. A hacer sobre carga ficticia."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.395.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Analyse « Mon émission » : une capture garde le son envoyé au poste ; sur la page d'analyse, le transfert XY, le SINAD et la compression à la crête se revoient sur le passage choisi, et une analyse refaite les retrouve.",
+   "en": "\"My transmission\" analysis: a capture keeps the audio sent to the rig; on the analysis page, the XY transfer, SINAD and peak compression can be reviewed on the chosen passage, and a redone analysis finds them again.",
+   "de": "Analyse „Meine Aussendung“: Eine Aufnahme behält den an das Funkgerät gesendeten Ton; auf der Analyseseite lassen sich XY-Übertragung, SINAD und Kompression an der Spitze für den gewählten Abschnitt ansehen, und eine wiederholte Analyse findet sie wieder.",
+   "es": "Análisis «Mi emisión»: una captura guarda el audio enviado al equipo; en la página de análisis, la transferencia XY, el SINAD y la compresión en el pico se revisan en el pasaje elegido, y un análisis rehecho los vuelve a encontrar."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.394.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Analyse « Mon émission » : la station ne se dit plus surchargée pendant l'émission (le calcul occupait tous les cœurs du processeur, le SDR était bridé et la diffusion s'arrêtait).",
+   "en": "\"My transmission\" analysis: the station no longer reports an overload while transmitting (the computation kept every processor core busy, the SDR was throttled and the broadcast stopped).",
+   "de": "Analyse „Meine Aussendung“: Die Station meldet beim Senden keine Überlastung mehr (die Berechnung belegte alle Prozessorkerne, der SDR wurde gedrosselt und die Übertragung brach ab).",
+   "es": "Análisis «Mi emisión»: la estación ya no se declara sobrecargada durante la emisión (el cálculo ocupaba todos los núcleos del procesador, el SDR se limitaba y la difusión se detenía)."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.393.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Analyse « Mon émission » : le son envoyé au poste est comparé à l'émission reçue par le SDR : retard, réponse de la chaîne, SINAD, compression à la crête et courbe de transfert XY sur la page d'analyse.",
+   "en": "\"My transmission\" analysis: the audio sent to the rig is compared with the transmission received by the SDR: delay, chain response, SINAD, peak compression and XY transfer curve on the analysis page.",
+   "de": "Analyse „Meine Aussendung“: Der an das Funkgerät gesendete Ton wird mit der vom SDR empfangenen Aussendung verglichen: Verzögerung, Antwort der Kette, SINAD, Kompression an der Spitze und XY-Übertragungskurve auf der Analyseseite.",
+   "es": "Análisis «Mi emisión»: el audio enviado al equipo se compara con la emisión recibida por el SDR: retardo, respuesta de la cadena, SINAD, compresión en el pico y curva de transferencia XY en la página de análisis."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.392.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Analyse du signal en BLU : « Plafond des crêtes » (limiteur qui travaille) et « Saturation » (ampli qui sature, à ne pas confondre avec un audio large) ; échelle de l'oscilloscope sur 10 s ; vue d'ensemble d'une capture beaucoup plus fine.",
+   "en": "SSB signal analysis: \"Peak ceiling\" (limiter at work) and \"Saturation\" (amplifier saturating, not to be confused with wide audio); oscilloscope scale over 10 s; much finer overview of a capture.",
+   "de": "SSB-Signalanalyse: „Spitzenobergrenze“ (arbeitender Begrenzer) und „Sättigung“ (sättigender Verstärker, nicht mit breitem Audio zu verwechseln); Oszilloskop-Skala über 10 s; viel feinere Übersicht einer Aufnahme.",
+   "es": "Análisis de la señal en BLU: «Techo de los picos» (limitador trabajando) y «Saturación» (amplificador que satura, no confundir con un audio ancho); escala del osciloscopio en 10 s; vista general de una captura mucho más fina."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.391.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page d'analyse du signal : oscilloscope de l'enveloppe (plateaux d'écrêtage en rouge) et événements « Écrêtage probable » (BLU) ou « Surmodulation » (AM). Sur une station reçue (mode B), simple indication.",
+   "en": "Signal analysis page: envelope oscilloscope (clipping flat tops in red) and \"Probable clipping\" (SSB) or \"Overmodulation\" (AM) events. On a received station (mode B), an indication only.",
+   "de": "Signalanalyseseite: Hüllkurven-Oszilloskop (Begrenzungsplateaus in Rot) und Ereignisse „Wahrscheinliche Begrenzung“ (SSB) oder „Übermodulation“ (AM). Bei einer empfangenen Station (Modus B) nur ein Hinweis.",
+   "es": "Página de análisis de la señal: osciloscopio de la envolvente (mesetas de recorte en rojo) y eventos «Recorte probable» (BLU) o «Sobremodulación» (AM). En una estación recibida (modo B), solo una indicación."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.390.0",
    "type": "nouveaute",
    "postes": [

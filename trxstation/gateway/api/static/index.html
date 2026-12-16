@@ -737,6 +737,23 @@
       </div>
     </details>
 
+    <details id="sec-testsig" class="listener-hide" hidden>
+      <summary data-t="index.testsig_title">Signal d'essai (deux tons, porteuse)</summary>
+      <div class="body">
+        <p class="note" data-t="index.testsig_intro">Pour mesurer l'émission sur charge fictive avec l'analyse du signal : pendant l'émission, le signal choisi remplace le micro, sans égaliseur, effets ni limiteur. Il ne prend jamais l'émission : passer en émission comme d'habitude. Arrêté à la fin de l'émission. Régler la puissance au poste ; l'ALC doit à peine bouger.</p>
+        <div class="row">
+          <label><span data-t="index.testsig_kind">Type de signal</span> <select id="testsig-kind">
+            <option value="two_tone" data-t="index.testsig_two_tone">Deux tons 1 100 + 1 700 Hz (UIT)</option>
+            <option value="two_tone_arrl" data-t="index.testsig_two_tone_arrl">Deux tons 700 + 1 900 Hz (ARRL)</option>
+            <option value="one_tone" data-t="index.testsig_one_tone">Un ton 1 000 Hz (porteuse pure)</option>
+          </select></label>
+          <label><span data-t="index.testsig_level">Niveau</span> <select id="testsig-level"></select></label>
+        </div>
+        <div class="row"><button id="testsig-arm" class="primary" data-t="ui.testsig_arm">Envoyer à la prochaine émission</button></div>
+        <p id="testsig-status" class="note"></p>
+      </div>
+    </details>
+
     <details id="sec-selcall" class="listener-hide" hidden>
       <summary>SELCALL</summary>
       <div class="body">

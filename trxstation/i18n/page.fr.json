@@ -1088,5 +1088,19 @@
   "modelb.alt.index.hf_range": "Plage 40 dB",
   "modelb.alt.index.mini_hot": "Couleurs S",
   "modelb.alt.index.hf_hot": "Couleurs S",
-  "modelb.alt.index.hf_set_mode": "Centré"
+  "modelb.alt.index.hf_set_mode": "Centré",
+  "index.testsig_title": "Signal d'essai (deux tons, porteuse)",
+  "index.testsig_intro": "Pour mesurer l'émission sur charge fictive avec l'analyse du signal : pendant l'émission, le signal choisi remplace le micro, sans égaliseur, effets ni limiteur. Il ne prend jamais l'émission : passer en émission comme d'habitude. Arrêté à la fin de l'émission. Régler la puissance au poste ; l'ALC doit à peine bouger.",
+  "index.testsig_kind": "Type de signal",
+  "index.testsig_two_tone": "Deux tons 1 100 + 1 700 Hz (UIT)",
+  "index.testsig_two_tone_arrl": "Deux tons 700 + 1 900 Hz (ARRL)",
+  "index.testsig_one_tone": "Un ton 1 000 Hz (porteuse pure)",
+  "index.testsig_level": "Niveau",
+  "ui.testsig_level_db": "Crête {db} dBFS",
+  "ui.testsig_arm": "Envoyer à la prochaine émission",
+  "ui.testsig_send_now": "Envoyer maintenant",
+  "ui.testsig_idle": "Micro normal.",
+  "ui.testsig_armed": "Prêt : le signal remplacera le micro à la prochaine émission.",
+  "ui.testsig_sending": "Signal d'essai en émission, micro coupé.",
+  "ui.testsig_need_mic": "Disponible une fois connecté avec le micro."
 }

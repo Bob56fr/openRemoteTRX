@@ -798,3 +798,180 @@ poste (§ 8.3), transfert XY et comparaison audio ; **AN5c** essai deux tons (§
   l'émission locale (micro du poste) n'est vue qu'à sa publication : ses premières centaines de millisecondes passent
   au gain de réception (la page le dit : premiers instants non mesurés) ; niveau du son de l'émission démodulée dans
   la diffusion.
+
+## 35. Oscilloscope de l'enveloppe et détection de l'écrêtage (étape 528, station 0.391.0, page du VPS)
+
+Question de l'utilisateur (2026-12-16) : « en mode B je n'arrive pas à savoir comment détecter les moments de
+surmodulation, est-ce vraiment possible ? […] une représentation de type oscilloscope du signal FI » ; puis « fais le
+lot oscilloscope d'abord » (avant AN5b).
+
+- **Ce qui existait** : `am_zero` (AM, passage à zéro), `flat_top_pct`, facteur de crête, gabarits HORS ; le panneau
+  « Enveloppe » est en dB par tranches : il écrase les plateaux et ne montre pas un écrêtage.
+- **Moteur** (`sdr/analyse.py`) : à chaque période, trace `scope` de 50 ms (400 points, max et min par point)
+  d'enveloppe LINÉAIRE rapportée à la crête, centrée sur la crête de la période ; `envelope.plateau_ms` (enveloppe
+  lissée sur 1 ms, plus long passage au-dessus de 95 % du maximum) ; événements horodatés au début de chaque
+  épisode : `ecretage` (BLU, plateau ≥ 3 ms ET facteur de crête ≥ 2 dB : une porteuse ou un ton seul ne compte pas)
+  et `surmodulation` (AM, `am_zero`). Seuils « station » (`PLATEAU_*`) : choisis pour ne pas alarmer sur deux tons
+  lents ni sur la voix ; À RÉGLER sur l'essai réel de surmodulation volontaire (AN5a). Protocole :
+  `docs/protocole-diffusion.md` § 3.3.
+- **Page d'analyse (VPS)** : panneau « Oscilloscope (enveloppe RF) » : zone min–max, trait du maximum, plateaux de
+  3 ms et plus en rouge, graduations en ms ; en direct, la trace de la dernière période ; sur une capture, calculée
+  dans le navigateur depuis l'IQ (canal filtré comme l'écoute, continu gardé en AM / NFM) sur la période la plus forte
+  du passage choisi, durée 20, 50, 200 ms ou 1 s ; événements « Écrêtage probable (plateau de n ms) » et
+  « Surmodulation (enveloppe à zéro) » dans la liste.
+- **Limites** : en mode B (station reçue), l'AGC et les filtres du récepteur peuvent créer ou masquer un plateau :
+  indication seulement, jamais un verdict ; en mode A (montage étalonné, AGC coupé), l'oscilloscope voit l'émission
+  telle qu'elle sort de l'émetteur.
+- Essais : `tests/test_sdr_oscillo.py` ; page essayée dans Chromium (`tools/essai_page_analyse.py`,
+  `tools/essai_capture_page.py` du dépôt du VPS).
+
+## 36. Limitation et saturation en BLU, échelle de l'oscilloscope, vue d'ensemble fine (étape 529, station 0.392.0)
+
+Essai réel de l'utilisateur (2026-12-16, capture LSB de 22 s, signal fort) : « Pas un seul instant de surmodulation.
+Statistiquement c'est surprenant. Est-ce que l'oscillo affiche bien les bonnes données ? » ; puis « oui, fais les trois
+corrections » et : « La vue du spectre n'est pas exploitable […] il ne faut pas confondre un OM qui module correctement
+avec un signal audio large (100-3500 Hz) et un ampli qui sature à cause d'un dépassement d'ALC ».
+
+- **Diagnostic (capture réelle)** : la trace était juste (enveloppe du canal filtré), mais rapportée à la crête de
+  CHAQUE période (toutes les traces touchent 100 %). Plus long plateau à 95 % : 0,7 ms en médiane, 1,7 ms au plus :
+  le seuil de 3 ms ne pouvait jamais se déclencher. En BLU, les filtres de l'émetteur et du récepteur arrondissent les
+  plateaux : ce n'est pas un détecteur. Les 10 plus hautes crêtes de chaque seconde étaient au même niveau à 0,15 à
+  0,5 dB près (limiteur qui travaille), facteur de crête 7,6 dB.
+- **Banc (voix simulée, à confirmer sur de vrais signaux)** : écart des 10 plus hautes crêtes : voix nette 0,85 dB,
+  ALC 0,24, processeur 0,22, audio large 0,81 ; remontée hors canal aux crêtes : voix nette −6,4 dB, audio large
+  −0,6, ALC −2,1, processeur −6,3, ampli saturé léger +18, fort +23 ; capture réelle 0,32 dB et −0,6 dB (−2,5 en
+  médiane dans le moteur, +1,0 au plus) : limitation, pas de saturation. Un limiteur TRÈS rapide (attaque 2 ms, 8 dB
+  de réduction) module lui-même le signal et crée une vraie remontée : signalée à juste titre.
+- **Moteur** (`sdr/analyse.py`) : `ind.peak_sd_db` (plafond des crêtes, dernière seconde) et événement `limitation`
+  (information, signal modulé seulement : facteur de crête ≥ 5 dB, car un ton, deux tons ou une porteuse ont un
+  plafond naturel) ; `ind.sat_excess_db` / `sat_measurable` (remontée hors canal des deux côtés, trames de 10 ms sur
+  3 s, comparée entre trames fortes et moyennes : un audio large, une fuite de porteuse ou de bande opposée restent
+  proportionnels, une station voisine n'est pas corrélée au niveau) et événement `saturation` (alerte, 6 dB, fin sous
+  3 dB) ; plus d'événement `ecretage`. Seuils « station », à régler sur l'essai réel de saturation volontaire.
+  Coût : 3 ms par période de 250 ms (capture réelle, tour radio).
+- **Page d'analyse (VPS)** : choix « Échelle » de l'oscilloscope (100 % = crête de la période, ou crête des 10
+  dernières secondes, en direct et sur une capture) ; indicateurs « Plafond des crêtes » (« limiteur actif » sous
+  0,5 dB) et « Saturation » (« saturation probable » à partir de 6 dB, « rien au-dessus du bruit » si non
+  mesurable) ; événements « Limitation » et « Saturation probable de l'amplificateur » ; légende réécrite (BLU : la
+  saturation se juge sur l'indicateur et les épaules des deux côtés du canal, pas sur la largeur). Vue d'ensemble d'une
+  capture : waterfall recalculé depuis l'IQ (une colonne par pixel, canal et une largeur de canal de chaque côté,
+  limites du canal en pointillés, repères en kHz) au lieu des lignes de la station (8 par seconde sur ±21,6 kHz,
+  illisibles sur un passage d'une seconde).
+- **Observation sur la capture réelle** : de l'énergie suit la voix du côté OPPOSÉ (au-dessus de la porteuse en LSB,
+  bande opposée −33 dB) ; proportionnelle au niveau, donc linéaire : réjection de bande opposée faible de l'émetteur
+  ou artefact de réception, pas une saturation. À vérifier en mode A (§ 34).
+- Essais : `tests/test_sdr_oscillo.py` (voix nette, processeur, audio large, ampli saturé, LSB) ; page dans Chromium
+  avec une voix saturée simulée et la capture réelle (`tools/essai_page_analyse.py`, `tools/essai_capture_page.py`).
+
+## 37. Lot AN5b : référence du son envoyé au poste, transfert XY (étape 530, station 0.393.0, page du VPS)
+
+En mode A, la station connaît le son qu'ELLE envoie au poste : comparé à l'émission reçue par le SDR, il dit ce que la
+chaîne d'émission AJOUTE (§ 8.3), là où le mode B ne peut que deviner.
+
+- **Liaison** : la passerelle copie chaque trame de 20 ms écrite vers le poste (après la porte d'émission, `TxTap` :
+  le micro du client, une rediffusion, la Breizh Audio Box ; rien quand la porte est fermée) au module SDR, en UDP
+  local (« ORSR », jeton, numéro, instant d'écriture, 960 échantillons), seulement en mode A et pendant l'émission.
+  Envoi sans attente et sans effet sur l'émission (test de panne : une erreur d'envoi n'arrête pas la diffusion).
+  Le module horodate l'IQ avec la même horloge monotone.
+- **Alignement** : origine de chaque flux = plus petit (arrivée − rang / 48 000) ; corrélation normalisée des
+  enveloppes au pas de 1 ms sur 0 à 1 s, puis à l'échantillon près sur ±2 ms ; accroché à 0,7, suivi sur ±20 ms,
+  décroché après 4 périodes sous 0,5. Un numéro sauté ou un trou de plus de 0,3 s = nouvelle émission (nouveau
+  segment).
+- **Mesures par période** : écart de fréquence et phase retirés (ajustement pondéré de la phase de reçu × conj(réf)
+  par blocs de 10 ms) ; réponse de la chaîne H(f) = interspectre moyenné (α = 0,3, lissage ±8 cases, 16 384 points) ;
+  émission prédite = H appliquée au signal analytique du son envoyé ; résidu → SINAD ; transfert XY (40 × 40,
+  enveloppe prédite / reçue rapportées à la crête prédite, 0 à 125 %) ; compression à la crête = rapport médian
+  reçu / prédit entre niveaux moyens (30 à 60 %) et crêtes (85 à 100 %) ; réponse par bande du spectre audio (0 dB =
+  maximum de 300 à 2 700 Hz).
+- **Banc** (`tests/test_sdr_an5b.py`, chaîne simulée : carte son en avance de 100 ms, poste, SDR, gigue, écart de
+  6 Hz) : retard retrouvé à 1 ms près ; chaîne linéaire : SINAD 40 dB, compression 0, XY sur la diagonale ; ampli
+  qui comprime (Rapp p = 2, commande 3) : SINAD 18 dB, compression 1,1 dB ; commande 6 : SINAD 10 dB, compression
+  4 dB, le XY plie ; BLI ; sans référence : `absente` ; mode B : pas de port.
+- **Page d'analyse (VPS)** : panneau « Transfert XY » (densité, diagonale en pointillés ; en mode B ou sur une capture,
+  une phrase dit pourquoi il est vide), chiffres de la référence (retard, confiance, écart, SINAD, compression), réponse
+  de la chaîne en pointillés sur le spectre audio ; 4 langues. Le serveur accepte des textes de 4 096 caractères.
+- **Pas encore** : la référence n'est pas enregistrée dans les captures `.orxa` (lot suivant), ni rejouée par l'analyse
+  refaite dans la station ; seuils de lecture (SINAD, compression) à fixer sur l'essai réel.
+
+## 38. Charge du processeur en mode A (étape 531, station 0.394.0)
+
+Essai réel de l'utilisateur (2026-12-16, station 0.393.0, mode A) : « Test mode A, saturation CPU » ; la page dit
+« Station surchargée (processeur occupé à 95 %) » ; la passerelle a bridé le module SDR (ORT-6006, son du SDR coupé)
+et la diffusion s'est arrêtée (ORT-6102).
+
+- **Cause** (relevé sur minix-bzh, i3-N300, 8 cœurs) : dans le module SDR, le fil principal avait 6 s de processeur,
+  les 7 fils d'OpenBLAS (bibliothèque de calcul de numpy, un fil par cœur) 20 s CHACUN. L'alignement de la référence
+  (§ 37) faisait un produit matrice-vecteur (1 250 × 250) et des produits scalaires de 12 000 points à chaque période :
+  OpenBLAS les répartit sur tous les cœurs, et ses fils attendent en TOURNANT À VIDE entre deux calculs. La mesure de
+  la station porte sur tous les cœurs : 95 %.
+- **Correction** : `trxstation/__init__.py` fixe `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS`, `MKL_NUM_THREADS`,
+  `BLIS_NUM_THREADS` à 1 avant tout import de numpy, pour TOUS les programmes de la station (une valeur donnée par
+  l'environnement est gardée) ; l'alignement n'utilise plus de produit de matrices (`reference._ncc` : np.correlate et
+  sommes cumulées, même résultat).
+- **Mesure sur minix-bzh** (banc de `tests/test_sdr_an5b.py`, 6 s, programme lancé comme le module SDR) : avant,
+  300 ms de processeur par période de 250 ms (8 fils) ; après, 21 ms (1 fil), soit 8 % d'un cœur. Sur la tour radio,
+  la référence coûte 11 ms par période (21 avant).
+- Essais : `test_numeric_code_runs_on_one_thread_per_program` (programme neuf, environnement sans réglage),
+  `test_the_alignment_correlation_matches_the_direct_computation_without_matrix_products`.
+
+## 39. Référence du mode A dans les captures (étape 532, station 0.395.0, page du VPS)
+
+Suite du lot AN5b (§ 37) : une capture du mode A garde le son envoyé au poste, pour revoir le transfert XY et les
+chiffres de la référence après coup, et pour qu'une analyse refaite (§ 32) les retrouve.
+
+- **Enregistrement** (`sdr/capture.py`, `Recorder.note_ref`, `feed(…, at)`) : pendant la capture, chaque trame reçue
+  de la passerelle (numéro, instant) et l'instant d'arrivée de chaque bloc d'IQ (horloge monotone, en secondes depuis
+  le début de la capture). À la fin, le son est ramené à 16 kHz par FFT, chaque émission (numéros consécutifs) d'un
+  seul tenant, sans retard ajouté : la BLU ne passe rien au-delà de 3 kHz, et 60 s restent sous 16 Mo (mesuré :
+  14,8 Mo pour 58 s, dont 1,6 Mo de référence et 2,1 Mo de résultats ; 70 s de trames au plus).
+- **Rejeu** (`capture.process`) : le traitement donne au moteur l'IQ par les mêmes blocs qu'en direct, chacun avec son
+  instant, et les trames remontées à 48 kHz au rythme de leur arrivée : l'alignement se refait comme en direct. C'est
+  le son à 16 kHz du fichier qui sert, au traitement comme à une analyse refaite : mêmes résultats (test).
+- **Fichier** : `ref.bin`, `ref.json`, `manifest.ref`, `summary.ref` (`docs/protocole-diffusion.md` § 5) ; mode B,
+  émission au micro du poste ou ancienne capture : rien de tout cela, et le fichier reste lisible.
+- **Page d'analyse (VPS)** : sur une capture, le panneau « Transfert XY » montre le passage choisi (médianes du
+  retard, de la confiance, de l'écart, du SINAD et de la compression ; réponse moyenne de la chaîne en pointillés sur
+  le spectre audio ; XY = moyenne des périodes) ; sans référence dans le fichier, une phrase dit pourquoi.
+- **Page, corrections relevées par l'utilisateur (2026-12-16)** : une capture du mode A affichait le bandeau du mode B (celui de l'analyse en direct) : le bandeau suit désormais `analysis_mode` du fichier ; « Tout voir » ne remettait que la vue d'ensemble à toute la durée, sans moyen de remettre le passage à zéro : il choisit désormais AUSSI toute la capture.
+- **Lecture de la première capture réelle du mode A** (27 430 kHz USB-D, filtre de 3 kHz, station 0.394.0, sans référence) : pas de saturation (remontée hors canal −4,5 à +2,9 dB), SM.1541 respecté (marge 20 à 27 dB, 6 dB sur un passage), largeur occupée 2,7 à 2,8 kHz (limite IARU 2,7 kHz dépassée par moments : USB-D et son de 59 Hz à 3 kHz) ; son envoyé très chargé en graves (crête vers 300 Hz, ronflette 150 Hz signalée) ; bande opposée −30 à −35 dB et porteuse −42 dBc, collées à la porteuse ; jupes symétriques qui suivent le niveau (−51 dB à 3,2 kHz, −64 dB à 6 kHz, −68 dB à 10 kHz de la crête, fond à −73 dB) : bruit de phase ou bruit large de la chaîne (émetteur ou SDR), pas une saturation ; la porteuse pure (AN5c) dira lequel.
+- **Échelle fixe du waterfall en dBc** (demande de l'utilisateur, 2026-12-16, page du VPS seulement) : l'échelle automatique peignait en orange un silence (bruit de micro) faute de signal plus fort, et changeait de couleurs d'un instant à l'autre. Choix « Échelle » : 0 à −60, −80 (par défaut) ou −100 dBc, ou automatique (gardé dans le navigateur) ; niveau de chaque case rapporté à la crête (PEP) la plus forte des 20 dernières secondes (capture : de toute la capture), en direct, sur le passage et sur la vue d'ensemble d'une capture ; sans PEP connue, repli sur l'automatique.
+- Essais : `tests/test_sdr_an5b_capture.py` (rejeu, analyse refaite identique, ampli qui comprime, mode B, fichiers
+  abîmés refusés, taille de 60 s, trames remises à la capture par le module SDR) ; page dans Chromium (capture du mode
+  A simulée, capture réelle du mode B).
+
+## 40. Essai deux tons et porteuse pure (lot AN5c, étape 533, station 0.396.0, page du VPS)
+
+Mesure propre de l'intermodulation (§ 10.3), et réponse à la question laissée au § 39 : les jupes vues sur la voix
+viennent-elles de l'émetteur ou du SDR ?
+
+- **Signal d'essai** (page de la station, rubrique « Signal d'essai (deux tons, porteuse) », opérateurs seulement) :
+  deux tons de 1 100 et 1 700 Hz (UIT-R SM.1541, annexe 9, note 1), deux tons de 700 et 1 900 Hz (ARRL) ou un ton de
+  1 000 Hz (porteuse pure en BLU) ; niveau = crête du signal complet, −6, −10 ou −20 dBFS. Il ne prend JAMAIS
+  l'émission : l'opérateur passe en émission comme d'habitude (toggle, mêmes refus, battements, TOT) ; « Envoyer à la
+  prochaine émission » (ou « Envoyer maintenant » pendant une émission) ; pendant l'émission CONFIRMÉE, le signal
+  remplace le micro ; arrêt net à la fin de l'émission (STOP, TOT, coupure), une émission au plus ; « Arrêter » rend
+  le micro sans couper l'émission. Le signal passe APRÈS le limiteur et l'écrêtage doux de la chaîne de voix (la
+  tangente hyperbolique fabriquerait à elle seule une IMD3 vers −30 dB) et n'est pas joué sur l'appareil. Limite :
+  l'Opus de la liaison et le traitement du poste (compresseur, filtres) sont dans la mesure.
+- **Reconnaissance** (`trxstation/sdr/tones.py`, toutes les périodes à l'état « mesure en cours », tous les modes) :
+  fenêtre de Blackman-Harris à 4 termes sur la période entière (12 000 échantillons, 4 Hz par case, lobes secondaires
+  à −92 dB) ; deux tons (BLU seulement) = deux raies à moins de 3 dB l'une de l'autre, espacées de 100 à 3 000 Hz,
+  qui portent ensemble au moins 90 % de la puissance du canal ; porteuse = une raie à 95 % au moins, la suivante à
+  plus de 17 dB dessous (seuils « station »). La parole n'est jamais reconnue (essai : cinq raies, bruit coloré).
+  Spectre moyenné (poids 0,3 de la nouvelle période) tant que l'essai ne change pas (raies à moins de 20 Hz).
+- **Deux tons** : produits d'ordre 3, 5, 7 et 9 de part et d'autre (f1 − k·Δ, f2 + k·Δ), le pire côté, par rapport
+  à UN ton et en dBc PEP (un ton − 6,02 dB, comme l'ARRL) ; « sous le bruit » à moins de 3 dB du bruit dans la
+  largeur d'une raie. Banc : deux tons propres, produits sous −100 dB ; ampli de Rapp, IMD3 −29,5 dB par ton,
+  IMD5 −47 dB, IMD7 −61 dB ; produit connu injecté à −30 / −40 dB retrouvé à 0,3 dB près.
+- **Porteuse pure** : bruit de part et d'autre à 1, 2, 5, 10 et 20 kHz en dBc/Hz (moyenne de ±10 % de l'écart,
+  50 Hz au moins), plancher de la mesure `floor_dbc_hz` (20e centile du spectre lissé sur 256 Hz) ; une valeur à
+  moins de 3 dB du plancher est marquée « plancher » : limite du SDR, pas de l'émetteur. Banc : bruit blanc connu
+  retrouvé à 1 dB près ; bruit de phase en 1/f² qui baisse de 19 dB entre 1 et 10 kHz.
+- **Protocole** : champ `tones` (`docs/protocole-diffusion.md` § 3.3) ; résumé `summary.tones` des captures.
+- **Page d'analyse (VPS)** : panneau « Essai deux tons ou porteuse pure », visible seulement quand un essai est
+  reconnu, en direct comme sur le passage choisi d'une capture (médianes), 4 langues.
+- **Application Android** : pas de générateur dans ce lot (SUIVANT).
+- Essais : `tests/test_sdr_an5c.py`, `tests/js/voice_test.js` (signal d'essai : jamais hors émission, après le
+  limiteur, micro fermé, arrêt net à la fin de l'émission), page du VPS dans Chromium (direct et capture, 4 langues).
+- **À faire sur le vrai matériel** : deux tons à 80, 25 et 10 W sur charge fictive (IMD3 attendu vers −25 à −35 dBc
+  PEP sur un PA de 100 W) ; porteuse pure à 25 W pour dire d'où viennent les jupes de la voix (§ 39).

@@ -23,6 +23,9 @@
   règle SON récepteur (gain d'émission de l'étalonnage) et mesure après la garde. Rien ici ne retarde ni ne touche
   « T 1 » / « T 0 » : un module gelé, lent ou absent ne change rien à l'émission. Le son du SDR pendant l'émission
   (l'émission démodulée) part dans la diffusion seulement si l'opérateur a demandé sa voix (`voice`), garde passée.
+- RÉFÉRENCE DU MODE A (lot AN5b) : pendant l'émission, chaque trame ÉCRITE vers le poste (après la porte d'émission)
+  est copiée au module SDR avec son numéro et l'instant de l'écriture (`send_ref`, UDP local non bloquant, jeton du
+  module SDR) ; rien en réception, rien en mode B, rien hors analyse. Une erreur d'envoi est ignorée.
 Le module ne peut rien demander d'autre : il n'a aucun droit sur le poste.
 """
 from __future__ import annotations
@@ -63,7 +66,8 @@ class DiffusionOut:
                  muted: Callable[[], bool] | None = None, alert: Callable[..., None] | None = None,
                  info: Callable[[float], dict] | None = None, sdr_audio=None,
                  sdr_info: Callable[[], dict | None] | None = None, on_end: Callable[[], None] | None = None,
-                 sdr_call: Callable[[dict], Awaitable] | None = None, clock=time.monotonic) -> None:
+                 sdr_call: Callable[[dict], Awaitable] | None = None,
+                 send_ref: Callable[[int, float, bytes], None] | None = None, clock=time.monotonic) -> None:
         self.port, self.token, self.hub, self.tap = port, token, hub, tap
         self.transmitting = transmitting          # () -> bool : émission en cours (n'importe laquelle)
         self.call = call                          # (data) -> coroutine : commande vers le module
@@ -75,6 +79,9 @@ class DiffusionOut:
         self.sdr_info = sdr_info                  # () -> {"f": Hz, "m": mode} du SDR écouté, ou None
         self.on_end = on_end                      # () -> None : aucune diffusion en cours (prise du SDR rendue)
         self.sdr_call = sdr_call                  # (data) -> coroutine : commande vers le module SDR (analyse, AN3b)
+        self.send_ref = send_ref                  # (numéro, instant, trame) -> None : référence du mode A (AN5b)
+        self.ref_sent = 0
+        self._ref_seq = 0
         self.clock = clock
         self.analysis: dict | None = None         # {"masks", "snr_min_db", "narrow", "mode", "montage"} ou None
         self.analysis_tx: bool | None = None      # mode A : dernier état « tx » dit au module SDR
@@ -189,6 +196,9 @@ class DiffusionOut:
             sdr_sub = self.sdr_audio.subscribe()
             self.sdr_audio.set_extra("diffusion", True)
         analysing = self.analysis is not None and self.sdr_audio is not None
+        referencing = analysing and self.send_ref is not None and (self.analysis or {}).get("mode") == "A"
+        if referencing:
+            self.tap.add_direct(self._ref_frame)
         if analysing:
             self.analysis_paused = False
             self.analysis_tx, self._tx_since = None, None
@@ -210,6 +220,8 @@ class DiffusionOut:
                 if self.info is not None and seq % INFO_EVERY == 0:
                     self._send_info(sock)
         finally:
+            if referencing:
+                self.tap.remove_direct(self._ref_frame)
             if analysing:
                 self.sdr_audio.on_analysis = None
                 self._sdr_analyse({"on": False})
@@ -253,6 +265,17 @@ class DiffusionOut:
                 self._sdr_analyse({"pause": False})
         if seq and seq % ANALYSIS_REASSERT == 0 and not self.analysis_paused:
             self._sdr_analyse({"on": True, **(self.analysis or {})})      # module SDR relancé entre-temps
+
+    def _ref_frame(self, pcm: bytes, at: float) -> None:
+        """Trame écrite vers le poste (porte d'émission) : copiée au module SDR pendant l'émission seulement."""
+        if not self.analysis_tx:
+            return
+        self._ref_seq = (self._ref_seq + 1) % 2 ** 32
+        try:
+            self.send_ref(self._ref_seq, at, pcm)
+            self.ref_sent += 1
+        except Exception:                            # module absent ou port inconnu : rien d'autre
+            pass
 
     def _tx_audio(self) -> bool:
         """Mode A, voix demandée : l'émission démodulée par le SDR part dans la diffusion, garde de l'étalonnage passée."""

@@ -330,6 +330,28 @@ def compact_result(r: dict[str, Any], with_hold: bool) -> dict[str, Any]:
     env = r.get("envelope")
     if isinstance(env, dict):
         out["env"] = {"max": dbc_bytes(env.get("max_dbc")), "flat_top_pct": env.get("flat_top_pct")}
+        if env.get("plateau_ms") is not None:      # plus long plateau de l'enveloppe (station 0.391.0)
+            out["env"]["plateau_ms"] = env["plateau_ms"]
+    scope = r.get("scope")
+    if isinstance(scope, dict) and isinstance(scope.get("max"), list) and isinstance(scope.get("min"), list):
+        # oscilloscope de l'enveloppe (station 0.391.0) : max et min par point, octet = amplitude / crête × 255
+        out["scope"] = {"ms": scope.get("ms"), "t0": scope.get("t0"),
+                        "max": base64.b64encode(bytes(max(0, min(255, int(v))) for v in scope["max"])).decode("ascii"),
+                        "min": base64.b64encode(bytes(max(0, min(255, int(v))) for v in scope["min"])).decode("ascii")}
+    ref = r.get("ref")
+    if isinstance(ref, dict) and isinstance(ref.get("state"), str):
+        # mode A, référence du son envoyé au poste (station 0.393.0, lot AN5b) : chiffres tels quels, réponse de la
+        # chaîne en dBc (comme les spectres), transfert XY en octets (densité, échelle logarithmique 0 à 255)
+        out["ref"] = {k: ref[k] for k in ("state", "delay_ms", "conf", "df_hz", "sinad_db", "comp_db") if k in ref}
+        if isinstance(ref.get("resp_db"), list):
+            out["ref"]["resp"] = dbc_bytes(ref["resp_db"])
+        xy = ref.get("xy")
+        if with_hold and isinstance(xy, dict) and isinstance(xy.get("h"), list):     # XY : une fois par seconde
+            out["ref"]["xy"] = {"bins": xy.get("bins"), "max": xy.get("max"),
+                                "h": base64.b64encode(bytes(max(0, min(255, int(v))) for v in xy["h"])).decode("ascii")}
+    tones = r.get("tones")
+    if with_hold and isinstance(tones, dict):      # essai deux tons ou porteuse (0.396.0, AN5c) : une fois par seconde
+        out["tones"] = tones
     audio = r.get("audio")
     if isinstance(audio, dict) and audio:
         out["audio"] = {k: audio[k] for k in ("hum", "masks", "low_hz", "high_hz") if k in audio}

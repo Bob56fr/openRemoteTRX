@@ -1088,5 +1088,19 @@
   "modelb.alt.index.hf_range": "Bereich 40 dB",
   "modelb.alt.index.mini_hot": "S-Farben",
   "modelb.alt.index.hf_hot": "S-Farben",
-  "modelb.alt.index.hf_set_mode": "Zentriert"
+  "modelb.alt.index.hf_set_mode": "Zentriert",
+  "index.testsig_title": "Prüfsignal (Zweiton, Träger)",
+  "index.testsig_intro": "Zum Messen der Sendung an einer Kunstantenne mit der Signalanalyse: Während der Sendung ersetzt das gewählte Signal das Mikrofon, ohne Equalizer, Effekte oder Begrenzer. Es startet nie eine Sendung: Senden Sie wie gewohnt. Am Ende der Sendung beendet. Stellen Sie die Leistung am Funkgerät ein; die ALC sollte sich kaum bewegen.",
+  "index.testsig_kind": "Signalart",
+  "index.testsig_two_tone": "Zwei Töne 1100 + 1700 Hz (ITU)",
+  "index.testsig_two_tone_arrl": "Zwei Töne 700 + 1900 Hz (ARRL)",
+  "index.testsig_one_tone": "Ein Ton 1000 Hz (reiner Träger)",
+  "index.testsig_level": "Pegel",
+  "ui.testsig_level_db": "Spitze {db} dBFS",
+  "ui.testsig_arm": "Bei der nächsten Sendung senden",
+  "ui.testsig_send_now": "Jetzt senden",
+  "ui.testsig_idle": "Normales Mikrofon.",
+  "ui.testsig_armed": "Bereit: Das Signal ersetzt das Mikrofon bei der nächsten Sendung.",
+  "ui.testsig_sending": "Prüfsignal wird gesendet, Mikrofon aus.",
+  "ui.testsig_need_mic": "Verfügbar, sobald Sie mit dem Mikrofon verbunden sind."
 }

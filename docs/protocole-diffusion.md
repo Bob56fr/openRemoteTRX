@@ -151,6 +151,44 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
   de `dans`, `hors`, `non_mesurable`) : la limite n'est dépassée que par une énergie SÉPARÉE de l'émission qui ne suit
   pas son niveau (corrélation sur 5 s) ; `voisin` = {`excess_db`, `at_hz`} dans le gabarit, et dans chaque palier
   concerné {`max_dbc`, `at_hz`}. Une énergie séparée qui suit le niveau de l'émission (raie de l'émetteur) reste `hors`.
+- Station 0.391.0+ (oscilloscope de l'enveloppe, étape 528, champs AJOUTÉS) : `env.plateau_ms` = plus long passage
+  d'un seul tenant où l'enveloppe lissée sur 1 ms reste à plus de 95 % de son maximum (ms) ; `scope` = {`ms` (durée
+  de la trace, 50 ms), `t0` (s, début de la trace dans la période), `max`, `min`} : 400 points centrés sur la crête
+  de la période, enveloppe LINÉAIRE (amplitude / amplitude de crête), par point le maximum et le minimum, octet =
+  valeur × 255, puis base64. Événements `ecretage` {`plateau_ms`, `level` = `alerte`} (BLU : plateau d'au moins
+  3 ms sur un signal modulé, facteur de crête ≥ 2 dB) et `surmodulation` {`level` = `alerte`} (AM : passage à zéro),
+  au DÉBUT de chaque épisode seulement. Indications : en mode B, la chaîne de réception (AGC, filtres) peut créer ou
+  masquer un plateau.
+- Station 0.392.0+ (étape 529) : l'événement `ecretage` n'est PLUS émis (les filtres arrondissent les plateaux en
+  BLU ; un lecteur le garde pour les anciennes captures). BLU, dans `ind` : `peak_sd_db` = écart-type (dB) des 10
+  plus hautes crêtes locales de la dernière seconde (plafond des crêtes ; petit = limiteur qui travaille) ;
+  `sat_excess_db` = remontée hors canal (côté opposé 300 à 2 300 Hz de la porteuse, au-delà du canal 800 à
+  2 300 Hz) des trames de 10 ms les plus fortes moins celle des trames 6 à 12 dB plus faibles, sur 3 s, bruit
+  retiré (0 ou moins : chaîne linéaire, audio large compris ; plusieurs dB : saturation de l'amplificateur), `null`
+  si non mesurable ; `sat_measurable` (booléen : la remontée des trames fortes sort du bruit). Événements
+  `limitation` {`sd_db`, `level` = `info`} (écart ≤ 0,5 dB sur un signal modulé, facteur de crête ≥ 5 dB ; fin
+  au-dessus de 0,8 dB) et `saturation` {`excess_db`, `level` = `alerte`} (≥ 6 dB ; fin sous 3 dB), au début de
+  chaque épisode.
+- Station 0.393.0+ (lot AN5b, MODE A seulement, champ AJOUTÉ) : `ref` = référence du son envoyé au poste :
+  {`state` (`ok` | `absente` : aucun son envoyé par la station (micro du poste, CW, SELCALL) | `non_alignee` :
+  corrélation trop faible | `indisponible` : mode autre que BLU | `erreur`), et si `ok` : `delay_ms` (retard
+  écriture vers le poste → IQ reçu), `conf` (0 à 1, corrélation des enveloppes), `df_hz` (écart de fréquence),
+  `sinad_db` (émission prédite / ce que la chaîne ajoute), `comp_db` (perte de gain des crêtes par rapport aux
+  niveaux moyens), `resp` (réponse de la chaîne |H|² aux points du spectre audio, codée comme les spectres, 0 dB =
+  maximum de 300 à 2 700 Hz, absente = 255 là où le son envoyé est trop faible), et une fois par seconde (avec
+  `hold`) `xy` = {`bins` (40), `max` (1,25), `h`} : histogramme de |prédit|/crête (colonne ix) contre
+  |reçu|/crête (ligne iy) sur [0, `max`], indice iy × `bins` + ix, densité logarithmique 0 à 255, base64}. Le
+  serveur accepte des textes de 4 096 caractères au plus (2 000 avant).
+- Station 0.396.0+ (lot AN5c, champ AJOUTÉ, tous modes) : `tones` = essai deux tons ou porteuse pure reconnu dans
+  la période (absent sinon ; cahier § 40) : {`kind` (`deux_tons`, BLU seulement, ou `porteuse`), `f_hz` [une ou
+  deux fréquences, Hz, comme l'IQ], `dbfs` [niveau de chaque raie], `share_pct` (part de la puissance du canal),
+  `periods` (périodes moyennées)} ; deux tons : `diff_db`, `spacing_hz`, `floor_db_tone` (bruit dans la largeur
+  d'une raie, par rapport à un ton) et `imd` = liste de {`n` (3, 5, 7, 9), `lo`, `hi` (dB par rapport à un ton, de
+  chaque côté, null hors des ±21,6 kHz), `db_tone` (pire côté), `dbc_pep` (= `db_tone` − 6,02), `below` (à moins
+  de 3 dB du bruit)} ; porteuse : `floor_dbc_hz` et `pn` = liste de [écart Hz (1 000, 2 000, 5 000, 10 000,
+  20 000), dBc/Hz au-dessous, dBc/Hz au-dessus (null hors des ±21,6 kHz), à moins de 3 dB du plancher]. Tel quel
+  dans le résultat compact, une fois par seconde (avec `hold` ; taille du corps) ; dans une capture, `results.json` le porte et `summary.json` porte `tones` = {`kind`,
+  `periods`, `f_hz`, `imd` [{`n`, `dbc_pep`, `below`}] ou `pn` [[écart, pire dBc/Hz, au plancher]]} (médianes).
 - Spectres (`avg`, `peak`, `hold`, `max`, `audio.spec`) : octet = −dBc × 2 (0 = 0 dBc, pas de 0,5 dB), borné à 0..255,
   valeur absente = 255, puis base64 ; points également répartis de `f0_hz` à `f1_hz` (exemple `analyse_octets`).
 - `gabarits` : au premier envoi puis toutes les 10 s : {`id`, `type` (`rf`, `largeur`, `audio`), `source` (texte de
@@ -248,6 +286,16 @@ l'analyse ; nom du fichier : celui de la capture (date du signal) suivi de `-r<H
 Station 0.390.0+ (lot AN5a) : `analysis_mode` vaut `A` pour une capture de l'émission de la station (elle commence
 à la fin de la garde et finit avec l'émission, `end` = `fin_emission`), et le manifeste porte AUSSI `montage`
 (`bascule_b`, `derivation` ou `coupleur`) ; un lecteur plus ancien les ignore.
+Station 0.395.0+ (référence du mode A, cahier § 39) : une capture du mode A qui a reçu le son envoyé au poste porte
+AUSSI, APRÈS `summary.json`, `ref.bin` (ce son ramené à 16 kHz par FFT, chaque émission d'un seul tenant, int16
+petit-boutien, 320 échantillons par trame de 20 ms, trames dans l'ordre de `ref.json`) et `ref.json` = {`fs`
+(16 000), `frames` [[numéro de trame, instant]…], `iq` [[échantillons d'IQ reçus depuis le début, instant]…]},
+instants en secondes depuis le début de la capture (horloge monotone de la station) ; le manifeste porte `ref` =
+{`file`, `type` (`int16le`), `fs`, `frame` (320), `frames`, `times` (`ref.json`)} et les cite dans `files`. Le
+traitement (et une analyse refaite) rejoue l'alignement : trames remontées à 48 kHz et données au moteur au rythme
+de leur arrivée ; `results.json` porte alors `ref` (§ 3.3, avec `resp_db` en dB et `xy.h` en liste d'entiers) et
+`summary.json` porte `ref` = {`periods_ok`, `delay_ms`, `sinad_db`, `comp_db`, `df_hz`} (médianes). Taille : environ
+1,6 Mo de plus pour 60 s. Relecture : tailles, numéros et instants vérifiés, fichier refusé sinon.
 
 Zip contenant, dans cet ordre :
 
@@ -257,7 +305,7 @@ Zip contenant, dans cet ordre :
 | `iq.bin` | IQ du canal (48 kHz, centré comme pour l'analyse au fil de l'eau : BLU porteuse supprimée, CW fréquence écoutée moins 700 Hz), I et Q entrelacés en entiers 16 bits petit-boutiens, NON compressé ; `samples` × 4 octets |
 | `scales.bin` | un facteur float32 petit-boutien par bloc de `block` échantillons : valeur = entier × facteur (pleine échelle du SDR = 1,0) ; `blocks` × 4 octets |
 | `status.json` | changements d'état du SDR pendant la capture : `[[échantillon, saturation 0/1, trous cumulés], …]` |
-| `results.json` | résultats du moteur rejoué sur l'IQ ENREGISTRÉ (un toutes les 0,25 s, mêmes clés que l'analyse au fil de l'eau : `docs/analyseur-signal-cahier-des-charges.md` § 22) |
+| `results.json` | résultats du moteur rejoué sur l'IQ ENREGISTRÉ (un toutes les 0,25 s, mêmes clés que l'analyse au fil de l'eau : `docs/analyseur-signal-cahier-des-charges.md` § 22 ; 0.391.0+ : `scope` {`ms`, `t0`, `max`, `min`} en listes d'entiers 0 à 255 et `envelope.plateau_ms`) |
 | `events.json` | événements de ces résultats, à plat (`t` en s depuis le début de la capture) |
 | `summary.json` | `duration_s`, `periods`, `states` {état : nombre de périodes}, `masks` {id : {verdict (`hors` > `dans` > `voisin` > `non_mesurable`), verdicts {verdict : nombre}, worst_margin_db, worst_margin_hz}}, `pep_max_dbfs`, `end` |
 

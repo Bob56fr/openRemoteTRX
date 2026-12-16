@@ -4,7 +4,9 @@
 émission de la station, ce qui part vers le poste (voix du propriétaire après la porte, bips et trame SELCALL de fin).
 
   * TxTap : copie de chaque trame écrite vers le poste, distribuée aux visiteurs par des files bornées qui jettent la
-    plus ancienne (jamais d'attente : la porte d'émission n'est jamais ralentie par un visiteur) ;
+    plus ancienne (jamais d'attente : la porte d'émission n'est jamais ralentie par un visiteur) ; et, trame par
+    trame avec l'instant de l'écriture, aux « auditeurs directs » (référence du mode A de l'analyse du signal, lot
+    AN5b : envoi UDP non bloquant ; une erreur ou une lenteur n'atteint jamais l'écriture vers le poste) ;
   * TapSink : enveloppe le puits du poste (porte d'émission, bips) et alimente le TxTap ; tout le reste est délégué ;
   * ListenerMix : pour UN visiteur, à chaque trame reçue du poste (horloge : 20 ms), choisit la source ; à chaque
     bascule, fondu enchaîné sur une trame (20 ms) : pas de clic.
@@ -24,9 +26,18 @@ TAP_FRAMES = 10               # 200 ms au plus en attente par visiteur
 
 
 class TxTap:
-    def __init__(self):
+    def __init__(self, clock: Callable[[], float] = time.monotonic):
         self._subscribers: list[deque] = []           # une deque n'est pas hachable
+        self._direct: list[Callable[[bytes, float], None]] = []
+        self.clock = clock                        # horloge monotone du système (commune avec le module SDR)
         self.frames = 0
+
+    def add_direct(self, fn: Callable[[bytes, float], None]) -> None:
+        """fn(trame de 20 ms, instant de l'écriture) pour chaque trame écrite vers le poste."""
+        self._direct = [*self._direct, fn]
+
+    def remove_direct(self, fn: Callable[[bytes, float], None]) -> None:
+        self._direct = [f for f in self._direct if f != fn]      # « != » : une méthode liée est un objet neuf
 
     def subscribe(self, maxlen: int = TAP_FRAMES) -> deque:
         queue: deque = deque(maxlen=maxlen)       # pleine : la plus ancienne tombe d'elle-même
@@ -41,13 +52,19 @@ class TxTap:
         return len(self._subscribers)
 
     def publish(self, pcm: bytes) -> None:
-        if not self._subscribers:
+        if not self._subscribers and not self._direct:
             return
         self.frames += 1
+        now = self.clock() if self._direct else 0.0
         for start in range(0, len(pcm) - FRAME_BYTES + 1, FRAME_BYTES):   # trames de 20 ms (les bips en sont)
             chunk = pcm[start:start + FRAME_BYTES]
             for queue in self._subscribers:
                 queue.append(chunk)
+            for fn in self._direct:
+                try:
+                    fn(chunk, now)
+                except Exception:                  # noqa: BLE001 - jamais au détriment de l'émission
+                    pass
 
 
 class TapSink:
