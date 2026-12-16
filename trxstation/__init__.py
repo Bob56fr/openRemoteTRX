@@ -10,4 +10,4 @@ import os as _os
 for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_NUM_THREADS"):
     _os.environ.setdefault(_var, "1")
 del _var
-__version__ = "0.419.0"
+__version__ = "0.420.0"

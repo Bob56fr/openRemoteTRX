@@ -55,7 +55,7 @@ SYSTEM_FILES = {                                   # dossier systeme/ du zip <- 
 }
 EXCLUDED_PARTS = {"__pycache__", ".pytest_cache", "node_modules",
                   "marque", "play-store"}                          # images de présentation (site, Play Store) : inutiles sur une station
-EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".bak", ".wav", ".pem"}
+EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".bak", ".wav", ".pem", ".sig"}   # .sig : signature de la liste des postes (publiée, inutile dans le paquet)
 EXCLUDED_NAMES = {"station.toml", "secrets.toml", "cty.dat",      # configuration et secrets locaux, données téléchargées
                   "deploy_debian.ps1"}                              # script personnel de l'auteur (hors dépôt)
 

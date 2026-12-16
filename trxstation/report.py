@@ -13,7 +13,8 @@ version, heure UTC, fuseau), `noyau.txt` (messages du noyau, démarrages en cour
 Pi dans `materiel.txt`, numéros de série et adresses MAC masqués, journal relu par `sudo -n` si le compte n'a pas les
 droits (l'échec du premier essai reste écrit). Depuis 0.268.0 (étape 356) : `reseau.txt` (liaisons, Wi-Fi, signal, mise en
 veille du Wi-Fi ; MAC, SSID et adresses IP publiques masqués) et `reseau/donnees.json` (historique ANONYME de la sonde
-réseau, celui de l'export de netprobe).
+réseau, celui de l'export de netprobe). Depuis 0.420.0 (étape 557) : arborescence USB dans `materiel.txt` (`lsusb -t`,
+`/dev/serial/by-path/`, `/dev/snd/by-path/`).
 """
 from __future__ import annotations
 
@@ -34,7 +35,10 @@ INSTALL_LOG = Path("/var/log/trx-remote-install.log")
 COMMANDS = {
     "systeme.txt": [["uname", "-a"], ["cat", "/etc/os-release"], ["systemctl", "get-default"]],
     "materiel.txt": [["ls", "-l", "/dev/serial/by-id/"], ["lsusb"], ["arecord", "-l"], ["aplay", "-l"],
-                     ["cat", "/proc/device-tree/model"], ["vcgencmd", "get_throttled"]],      # modèle et sous-tension du Pi
+                     ["cat", "/proc/device-tree/model"], ["vcgencmd", "get_throttled"],       # modèle et sous-tension du Pi
+                     # Arborescence USB (étape 557, installation express) : quel port série et quelle carte son sont sur
+                     # le même concentrateur (interne au poste ou non) ; chemins USB seulement, aucun numéro de série
+                     ["lsusb", "-t"], ["ls", "-l", "/dev/serial/by-path/"], ["ls", "-l", "/dev/snd/by-path/"]],
     "hamlib.txt": [["rigctld", "--version"]],
     "python.txt": [["/opt/trx-remote/venv/bin/python", "-m", "pip", "freeze"]],
     "services.txt": [["systemctl", "status", "--no-pager", *UNITS]],

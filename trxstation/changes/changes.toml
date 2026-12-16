@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.420.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Rapport de dépannage (menu 6.3) : arborescence USB en plus (concentrateurs, chemin USB de chaque port série et de chaque carte son), pour reconnaître les postes à l'installation express ; aucun numéro de série."
+en = "Troubleshooting report (menu 6.3): USB tree added (hubs, USB path of each serial port and sound card), to recognise rigs for the express setup; no serial number."
+de = "Fehlerbericht (Menü 6.3): zusätzlich der USB-Baum (Hubs, USB-Pfad jedes seriellen Ports und jeder Soundkarte), um Geräte für die Schnellinstallation zu erkennen; keine Seriennummer."
+es = "Informe de diagnóstico (menú 6.3): se añade el árbol USB (concentradores, ruta USB de cada puerto serie y de cada tarjeta de sonido), para reconocer los equipos en la instalación exprés; sin número de serie."
+
+[[change]]
+date = "2026-12-16"
 version = "0.419.0"
 type = "securite"
 postes = ["3070"]

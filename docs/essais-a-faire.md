@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 557 (station 0.420.0) : sur minix-bzh, rapport du menu 6.3 : `materiel.txt` contient `lsusb -t`, `/dev/serial/by-path/` (port 00 et 02 de l'IC-7300MK2) et `/dev/snd/by-path/`, sans numéro de série. Puis demander un rapport à la station du FTDX10 une fois en 0.420.0.
+
 Étape 556 (station 0.419.0) : rien à essayer sur le poste ; la liste à signer est désormais la n° 2 (`python scripts/build_express_list.py --signer`).
 
 Étape 555 (station 0.418.0, installation express lot E0) : rien à essayer sur le poste (données seulement). À FAIRE par l'utilisateur : signer la liste des postes, `python scripts/build_express_list.py --signer` (phrase secrète des mises à jour), committer `docs/site/express/postes.json.sig`, puis vérifier après le push que https://bob56fr.github.io/openRemoteTRX/express/postes.json et son `.sig` sont publiés.

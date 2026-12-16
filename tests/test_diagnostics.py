@@ -326,6 +326,19 @@ def test_report_has_meta_kernel_and_pi_files_and_masks_serials(tmp_path):
     assert "IC-7300MK2_***-if00" in hardware and "throttled=0x50005" in hardware and "Raspberry Pi 4" in hardware
 
 
+def test_report_has_the_usb_tree(tmp_path):
+    sysm, path = healthy(tmp_path)
+    sysm.commands["lsusb -t"] = (0, "/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/1p, 480M\n"
+                                    "    |__ Port 001: Dev 003, If 0, Class=Hub, Driver=hub/4p, 480M")
+    sysm.commands["ls -l /dev/serial/by-path/"] = (0, "platform-xhci-usb-0:1.2:1.0-port0 -> ../../ttyUSB0")
+    sysm.commands["ls -l /dev/snd/by-path/"] = (0, "platform-xhci-usb-0:1.3:1.0 -> ../controlC3")
+    target = make_report(tmp_path, sysm=sysm, config_path=path)
+    with zipfile.ZipFile(target) as archive:
+        hardware = archive.read("materiel.txt").decode("utf-8")
+    assert "$ lsusb -t  (code 0)" in hardware and "Class=Hub" in hardware
+    assert "usb-0:1.2:1.0-port0 -> ../../ttyUSB0" in hardware and "usb-0:1.3:1.0 -> ../controlC3" in hardware
+
+
 def test_journal_refused_is_retried_by_sudo_and_both_attempts_stay_visible(tmp_path):
     sysm, path = healthy(tmp_path)
     sysm.commands[JOURNAL] = (1, DENIED)
