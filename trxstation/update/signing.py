@@ -154,3 +154,15 @@ def verify_file(path: str | Path, sig_text: str, *, expected_file: str, expected
     if actual != info.sha256:
         raise SignatureError("le paquet ne correspond pas à sa signature (fichier modifié ou incomplet)")
     return info
+
+
+def verify_bytes(data: bytes, sig_text: str, *, expected_file: str, expected_version: str,
+                 public_keys: tuple[str, ...] | None = None) -> SignedInfo:
+    """Comme verify_file, pour un contenu déjà en mémoire (liste des postes de l'installation express, étape 555)."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory(prefix="trx-sig-") as folder:
+        path = Path(folder) / "contenu"
+        path.write_bytes(data)
+        return verify_file(path, sig_text, expected_file=expected_file, expected_version=expected_version,
+                           public_keys=public_keys)

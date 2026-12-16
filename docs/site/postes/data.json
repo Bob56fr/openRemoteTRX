@@ -1092,43 +1092,50 @@
   ],
   "usb_integre": {
     "hamlib_version": "4.7.2",
+    "express_station_min": "0.418.0",
     "usb": [
       {
         "fabricant": "Icom",
         "modele": "IC-705",
         "hamlib_model": 3085,
         "hamlib_etat": "Stable",
+        "civ_address": 164,
         "fiche": "icom-ic705"
       },
       {
         "fabricant": "Icom",
         "modele": "IC-905",
         "hamlib_model": 3090,
-        "hamlib_etat": "Stable"
+        "hamlib_etat": "Stable",
+        "civ_address": 172
       },
       {
         "fabricant": "Icom",
         "modele": "IC-7100",
         "hamlib_model": 3070,
-        "hamlib_etat": "Stable"
+        "hamlib_etat": "Stable",
+        "civ_address": 136
       },
       {
         "fabricant": "Icom",
         "modele": "IC-7200",
         "hamlib_model": 3061,
-        "hamlib_etat": "Stable"
+        "hamlib_etat": "Stable",
+        "civ_address": 118
       },
       {
         "fabricant": "Icom",
         "modele": "IC-7300",
         "hamlib_model": 3073,
-        "hamlib_etat": "Stable"
+        "hamlib_etat": "Stable",
+        "civ_address": 148
       },
       {
         "fabricant": "Icom",
         "modele": "IC-7300MK2",
         "hamlib_model": 3094,
         "hamlib_etat": "Beta",
+        "civ_address": 182,
         "fiche": "icom-ic7300mk2",
         "remarque": "Hamlib 4.7 ou plus récent exigé.",
         "remarque_en": "Hamlib 4.7 or newer required."
@@ -1137,19 +1144,22 @@
         "fabricant": "Icom",
         "modele": "IC-7410",
         "hamlib_model": 3067,
-        "hamlib_etat": "Beta"
+        "hamlib_etat": "Beta",
+        "civ_address": 128
       },
       {
         "fabricant": "Icom",
         "modele": "IC-7600",
         "hamlib_model": 3063,
-        "hamlib_etat": "Stable"
+        "hamlib_etat": "Stable",
+        "civ_address": 122
       },
       {
         "fabricant": "Icom",
         "modele": "IC-7610",
         "hamlib_model": 3078,
         "hamlib_etat": "Stable",
+        "civ_address": 152,
         "remarque": "A aussi une prise réseau (Ethernet), non utilisée par openRemoteTRX.",
         "remarque_en": "Also has an Ethernet port, not used by openRemoteTRX."
       },
@@ -1165,7 +1175,8 @@
         "fabricant": "Icom",
         "modele": "IC-7850 / IC-7851",
         "hamlib_model": 3075,
-        "hamlib_etat": "Stable"
+        "hamlib_etat": "Stable",
+        "civ_address": 142
       },
       {
         "fabricant": "Icom",
@@ -1177,7 +1188,8 @@
         "fabricant": "Icom",
         "modele": "IC-9700",
         "hamlib_model": 3081,
-        "hamlib_etat": "Stable"
+        "hamlib_etat": "Stable",
+        "civ_address": 162
       },
       {
         "fabricant": "Icom",
@@ -1204,6 +1216,7 @@
         "modele": "FTDX10",
         "hamlib_model": 1042,
         "hamlib_etat": "Stable",
+        "cat_id": "ID0761;",
         "fiche": "yaesu-ftdx10"
       },
       {
@@ -1241,7 +1254,8 @@
         "fabricant": "Kenwood",
         "modele": "TS-890S",
         "hamlib_model": 2041,
-        "hamlib_etat": "Stable"
+        "hamlib_etat": "Stable",
+        "cat_id": "ID024;"
       },
       {
         "fabricant": "Kenwood",

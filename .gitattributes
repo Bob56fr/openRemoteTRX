@@ -15,3 +15,7 @@ requirements.lock text eol=lf
 gradlew text eol=lf
 *.bat text eol=crlf
 *.jar binary
+# Liste signée des postes de l'installation express (étape 555) : la signature porte sur les octets LF.
+docs/site/express/postes.json text eol=lf
+docs/site/express/postes.json.sig text eol=lf
+trxstation/express/postes.json text eol=lf

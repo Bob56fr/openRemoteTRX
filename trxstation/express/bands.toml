@@ -1,0 +1,112 @@
+# Bandes autorisées par défaut de l'installation express (docs/installation-express-cahier-des-charges.md § 5.4).
+# Décisions de l'utilisateur (2026-12-15 et 16) : bandes radioamateur de la Région 1 de l'IARU, chacune avec ses
+# limites LES PLUS LARGES qu'on trouve dans le monde (c'est le poste qui impose les limites, pas la station), plus la
+# CB de 26,000 à 27,999 MHz ; 45 m et 85 m jamais par défaut (ajout manuel, menu 3.2). L'opérateur reste responsable
+# de sa licence ; la station ramène la liste à ce que le poste couvre en émission.
+# Ordre croissant, sans recouvrement (trxstation/express.default_bands, tests/test_express.py).
+format = 1
+
+[[band]]
+name = "2200m"
+low_mhz = 0.1357
+high_mhz = 0.1378
+
+[[band]]
+name = "630m"
+low_mhz = 0.472
+high_mhz = 0.479
+
+[[band]]
+name = "160m"
+low_mhz = 1.800
+high_mhz = 2.000
+
+[[band]]
+name = "80m"
+low_mhz = 3.500
+high_mhz = 4.000
+
+[[band]]
+name = "60m"
+low_mhz = 5.250
+high_mhz = 5.450
+
+[[band]]
+name = "40m"
+low_mhz = 7.000
+high_mhz = 7.300
+
+[[band]]
+name = "30m"
+low_mhz = 10.100
+high_mhz = 10.150
+
+[[band]]
+name = "20m"
+low_mhz = 14.000
+high_mhz = 14.350
+
+[[band]]
+name = "17m"
+low_mhz = 18.068
+high_mhz = 18.168
+
+[[band]]
+name = "15m"
+low_mhz = 21.000
+high_mhz = 21.450
+
+[[band]]
+name = "12m"
+low_mhz = 24.890
+high_mhz = 24.990
+
+[[band]]
+name = "CB 11m"
+low_mhz = 26.000
+high_mhz = 27.999
+
+[[band]]
+name = "10m"
+low_mhz = 28.000
+high_mhz = 29.700
+
+[[band]]
+name = "6m"
+low_mhz = 50.000
+high_mhz = 54.000
+
+[[band]]
+name = "4m"
+low_mhz = 70.000
+high_mhz = 70.500
+
+[[band]]
+name = "2m"
+low_mhz = 144.000
+high_mhz = 148.000
+
+[[band]]
+name = "70cm"
+low_mhz = 420.000
+high_mhz = 450.000
+
+[[band]]
+name = "23cm"
+low_mhz = 1240.000
+high_mhz = 1300.000
+
+[[band]]
+name = "13cm"
+low_mhz = 2300.000
+high_mhz = 2450.000
+
+[[band]]
+name = "6cm"
+low_mhz = 5650.000
+high_mhz = 5925.000
+
+[[band]]
+name = "3cm"
+low_mhz = 10000.000
+high_mhz = 10500.000

@@ -165,6 +165,7 @@ def parse(text: str, where: str = "fiche") -> RigSpec:
     data.pop("remote_settings", None)   # réglages de menu : lus et validés par trxstation/rigsettings, hors de la fiche
     data.pop("firmware", None)          # parties du micrologiciel (qualification, trxstation/rigsettings.firmware)
     data.pop("scan", None)              # segments de relais du scan : lus et validés par trxstation/scan/plan.py
+    data.pop("express", None)           # installation express : lue et validée par trxstation/express (jamais envoyée)
     spec = _section(RigSpec, data, where)
     spec = RigSpec(model=spec.model, name=spec.name, receivers=spec.receivers, verified=spec.verified,
                    timing=timing, filters=filters, squelch=squelch, transmit=transmit, trace=trace)

@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.418.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Préparation de l'installation express : liste des postes reconnus (IC-7300MK2 qualifié, postes à USB intégré potentiellement compatibles) et bandes par défaut ; rien ne change encore dans votre station.",
+   "en": "Groundwork for the express setup: list of recognised rigs (IC-7300MK2 qualified, rigs with built-in USB potentially compatible) and default bands; nothing changes in your station yet.",
+   "de": "Vorbereitung der Schnellinstallation: Liste der erkannten Geräte (IC-7300MK2 qualifiziert, Geräte mit eingebautem USB möglicherweise kompatibel) und Standardbänder; an Ihrer Station ändert sich noch nichts.",
+   "es": "Preparación de la instalación exprés: lista de equipos reconocidos (IC-7300MK2 cualificado, equipos con USB integrado posiblemente compatibles) y bandas por defecto; nada cambia todavía en su estación."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.417.0",
    "type": "nouveaute",
    "postes": [

@@ -1,0 +1,242 @@
+{
+ "type": "openremotetrx-express-rigs",
+ "format": 1,
+ "seq": 1,
+ "date": "2026-12-16",
+ "rigs": [
+  {
+   "model": 3094,
+   "name": "Icom IC-7300MK2",
+   "category": "qualifie",
+   "station_min": "0.418.0",
+   "usb": [
+    {
+     "vid": "0C26",
+     "pid": "0052",
+     "interface": "00",
+     "product": "IC-7300MK2"
+    }
+   ],
+   "ident": "civ",
+   "civ_address": 182,
+   "speeds": [
+    115200
+   ],
+   "ptt": "cat",
+   "audio": "usb_sibling",
+   "tx_modes": [
+    "FM-D",
+    "PKTUSB",
+    "PKTLSB",
+    "PKTFM",
+    "PKTAM"
+   ],
+   "max_power_w": 100,
+   "checks": [
+    "data_mod",
+    "tot"
+   ]
+  },
+  {
+   "model": 1035,
+   "name": "Yaesu FT-991 / FT-991A",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 1040,
+   "name": "Yaesu FTDX101D",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 1042,
+   "name": "Yaesu FTDX10",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "ascii",
+   "cat_id": "ID0761;"
+  },
+  {
+   "model": 1044,
+   "name": "Yaesu FTDX101MP",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 1049,
+   "name": "Yaesu FT-710",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 1051,
+   "name": "Yaesu FTX-1",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "a_confirmer": true
+  },
+  {
+   "model": 2029,
+   "name": "Elecraft K3",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 2031,
+   "name": "Kenwood TS-590S",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 2037,
+   "name": "Kenwood TS-590SG",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 2039,
+   "name": "Kenwood TS-990S",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 2041,
+   "name": "Kenwood TS-890S",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "ascii",
+   "cat_id": "ID024;"
+  },
+  {
+   "model": 2043,
+   "name": "Elecraft K3S",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 2047,
+   "name": "Elecraft K4",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "a_confirmer": true
+  },
+  {
+   "model": 2057,
+   "name": "QRP Labs QMX",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 3061,
+   "name": "Icom IC-7200",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "civ",
+   "civ_address": 118
+  },
+  {
+   "model": 3063,
+   "name": "Icom IC-7600",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "civ",
+   "civ_address": 122
+  },
+  {
+   "model": 3067,
+   "name": "Icom IC-7410",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "civ",
+   "civ_address": 128
+  },
+  {
+   "model": 3068,
+   "name": "Icom IC-9100",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 3070,
+   "name": "Icom IC-7100",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "civ",
+   "civ_address": 136
+  },
+  {
+   "model": 3073,
+   "name": "Icom IC-7300",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "civ",
+   "civ_address": 148
+  },
+  {
+   "model": 3075,
+   "name": "Icom IC-7850 / IC-7851",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "civ",
+   "civ_address": 142
+  },
+  {
+   "model": 3078,
+   "name": "Icom IC-7610",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "civ",
+   "civ_address": 152
+  },
+  {
+   "model": 3079,
+   "name": "Icom IC-R8600",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 3081,
+   "name": "Icom IC-9700",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "civ",
+   "civ_address": 162
+  },
+  {
+   "model": 3085,
+   "name": "Icom IC-705",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "civ",
+   "civ_address": 164
+  },
+  {
+   "model": 3087,
+   "name": "Xiegu X6100",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  },
+  {
+   "model": 3090,
+   "name": "Icom IC-905",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "ident": "civ",
+   "civ_address": 172
+  },
+  {
+   "model": 3091,
+   "name": "Xiegu X6200",
+   "category": "compatible",
+   "station_min": "0.418.0",
+   "a_confirmer": true
+  },
+  {
+   "model": 3092,
+   "name": "Icom IC-7760",
+   "category": "compatible",
+   "station_min": "0.418.0"
+  }
+ ]
+}

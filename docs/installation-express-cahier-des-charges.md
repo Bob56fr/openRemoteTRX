@@ -180,8 +180,9 @@ proposés :
 - `checks` : réglages de menu du poste à LIRE et à signaler (IC-7300MK2 : DATA MOD = USB, débit CI-V, CI-V USB
   Echo Back, TOT du poste), par les clés existantes de `rigsettings`.
 
-Champ ajouté à `rigspec` = mise à jour de `RigSpec` / `check`, `generic.toml`, chaque fiche, l'exemple
-`hello.rig_spec`, `docs/protocole.md` et `RigSpecInfo` (convention du projet).
+Fait au lot E0 (étape 555) autrement que prévu : la section `[express]` est lue et validée par `trxstation/express`
+(comme `[remote_settings]` par `rigsettings`) et IGNORÉE par `rigspec.parse` : elle ne sert qu'à l'installation et
+n'est jamais envoyée aux clients, donc ni `RigSpec`, ni `hello.rig_spec`, ni `RigSpecInfo` ne changent.
 
 ### 5.2 Ordre de détection
 
@@ -473,7 +474,7 @@ serait un service nouveau sur le VPS.
 
 ## 12. Lots
 
-- **E0** : données. Réponses d'identification par marque dans `usb-integre.toml` (§ 5.2). Section `[express]` des fiches (IC-7300MK2 d'abord, relevée sur le vrai poste), table des bandes
+- **E0** (FAIT, étape 555, station 0.418.0 ; liste à signer par l'utilisateur) : données. Réponses d'identification par marque dans `usb-integre.toml` (§ 5.2). Section `[express]` des fiches (IC-7300MK2 d'abord, relevée sur le vrai poste), table des bandes
   (§ 5.4), mises à jour de `rigspec` et du protocole ; `scripts/build_express_list.py`, schéma, test de cohérence
   avec les fiches publiques, publication et signature de `postes.json` (§ 4.1), procédure de signature dans
   `docs/en-attente.md` § « Mises à jour ».

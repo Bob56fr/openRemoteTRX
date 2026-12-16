@@ -86,3 +86,23 @@ where = "MENU > SET > Others > Information > Version"
 [scan]
 segments_khz = [[30, 1599], [1600, 1999], [2000, 4999], [5000, 7299], [7300, 14349], [14350, 21449], [21450, 29999],
                 [50000, 54000], [70000, 70500]]
+
+# Installation express (docs/installation-express-cahier-des-charges.md § 5.1, lot E0, étape 555). RELEVÉ sur le vrai
+# poste de minix-bzh le 2026-12-16 (lecture de /sys et de station.toml, aucun port ouvert) : port de commande
+# 0C26:0052 « IC-7300MK2 » interface 00 (l'interface 02 est le second port CI-V du spectre), carte son « USB Audio
+# Device » 0D8C:0013 sur le MÊME concentrateur interne 0424:2422 du poste ; adresse CI-V d'usine 0xB6 et 115200 bauds
+# en service depuis la qualification ; DATA MOD et TOT lus et écrits le 2026-12-01 ([remote_settings]).
+[express]
+qualified = true
+station_min = "0.418.0"
+usb = [{ vid = "0C26", pid = "0052", interface = "00", product = "IC-7300MK2" }]
+ident = "civ"
+civ_address = 0xB6
+speeds = [115200]
+ptt = "cat"
+audio = "usb_sibling"
+tx_modes = ["FM-D", "PKTUSB", "PKTLSB", "PKTFM", "PKTAM"]
+max_power_w = 100
+checks = ["data_mod", "tot"]
+verified = true
+source = "minix-bzh, 2026-12-16 : /sys (USB), station.toml en service, qualification du 2026-11-19, menus du 2026-12-01"
