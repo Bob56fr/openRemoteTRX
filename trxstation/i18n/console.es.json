@@ -1193,7 +1193,7 @@
   "menu.stats_sent": "Estadísticas enviadas (lo que sale cada día, tiempo de emisión contado)",
   "stats.about": "\nEstadísticas de uso: una vez al día, la estación envía al servicio del proyecto openRemoteTRX su país, su equipo,\nsu versión, su sistema y su tiempo de emisión desde la instalación (por tipo de cliente y por banda).\nNunca un indicativo, una dirección, un nombre de máquina ni una frecuencia. Para conocer el país, la estación\nconsulta un servicio de geolocalización (Cloudflare, si no country.is), que ve su dirección IP. Cada trama se\nescribe completa en el registro de la estación (código ORT-1023).",
   "stats.station_id": "Número de la estación: {id} (dalo para pedir el borrado de sus estadísticas, página GitHub del proyecto).",
-  "stats.no_tx": "Tiempo de emisión contado: ninguno por ahora (las emisiones con el micrófono del equipo no se cuentan).",
+  "stats.no_tx": "Ninguna emisión a distancia contada desde la instalación (las emisiones con el micrófono del equipo nunca se cuentan).",
   "stats.tx_total": "Tiempo de emisión contado: {hours} h (aplicación {android} h, Android Auto {auto} h, página web {web} h, otro {other} h).",
   "stats.tx_bands": "Por banda: {bands}.",
   "stats.never_sent": "Ninguna trama enviada por ahora.",

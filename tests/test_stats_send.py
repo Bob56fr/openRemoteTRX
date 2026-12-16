@@ -263,3 +263,45 @@ def test_console_shows_the_statistics_notice_once(tmp_path):
     quiet = Console(tmp_path / "station.toml", ask=lambda _: "", say=lambda _: None, python="py")
     quiet.station_running = lambda: False
     assert "statistiques d'usage" not in quiet.header()
+
+
+# ------------------------------------------------------------------ commande trx-stats
+
+def _main_env(tmp_path, monkeypatch, sent):
+    from trxstation import logsetup
+    monkeypatch.setattr(logsetup, "setup_logging", lambda *a, **k: None)
+    cfg = _cfg(tmp_path)
+    path = tmp_path / "station.toml"
+    path.write_text(cfgmod.render_toml(cfg), encoding="utf-8")
+    real = st.run
+
+    def fake_run(c, **kw):
+        return real(c, fetch=_fetch, post=lambda u, b: sent.append(json.loads(b)) or 204,
+                    names=lambda m, d: ("Hamlib", "Dummy"), **kw)
+    monkeypatch.setattr(st, "run", fake_run)
+    return path
+
+
+def test_show_seul_est_un_apercu_sans_envoi(tmp_path, monkeypatch, capsys):
+    sent: list = []
+    path = _main_env(tmp_path, monkeypatch, sent)
+    assert st.main(["--config", str(path), "--show"]) == 0
+    out = capsys.readouterr()
+    assert sent == [] and '"pays_station": "??"' in out.out and "Aperçu seulement" in out.err
+
+
+def test_now_show_envoie_et_montre_la_trame_envoyee(tmp_path, monkeypatch, capsys, events):
+    sent: list = []
+    path = _main_env(tmp_path, monkeypatch, sent)
+    assert st.main(["--config", str(path), "--now", "--show"]) == 0
+    out = capsys.readouterr()
+    assert len(sent) == 1 and sent[0]["pays_station"] == "FR"
+    assert '"pays_station": "FR"' in out.out and "Trame envoyée" in out.err
+
+
+def test_now_refuse_sans_droit_d_ecriture_sur_l_etat(tmp_path, monkeypatch, capsys):
+    sent: list = []
+    path = _main_env(tmp_path, monkeypatch, sent)
+    monkeypatch.setattr(st, "writable", lambda p: False)
+    assert st.main(["--config", str(path), "--now"]) == 1
+    assert sent == [] and "sudo -u trx trx-stats --now --show" in capsys.readouterr().err

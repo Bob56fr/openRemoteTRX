@@ -1193,7 +1193,7 @@
   "menu.stats_sent": "Statistics sent (what is sent each day, transmit time counted)",
   "stats.about": "\nUsage statistics: once a day, the station sends the openRemoteTRX project's service its country, its radio,\nits version, its system and its transmit time since installation (by client type and by band).\nNever a callsign, an address, a machine name or a frequency. To know the country, the station asks\na geolocation service (Cloudflare, otherwise country.is), which sees its IP address. Each frame is written\nin full in the station's log (code ORT-1023).",
   "stats.station_id": "Station number: {id} (give it to ask for its statistics to be deleted, on the project's GitHub page).",
-  "stats.no_tx": "Transmit time counted: none yet (transmissions at the radio's microphone are not counted).",
+  "stats.no_tx": "No remote transmission counted since installation (transmissions at the radio's microphone are never counted).",
   "stats.tx_total": "Transmit time counted: {hours} h (app {android} h, Android Auto {auto} h, web page {web} h, other {other} h).",
   "stats.tx_bands": "By band: {bands}.",
   "stats.never_sent": "No frame sent yet.",

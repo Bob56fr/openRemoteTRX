@@ -297,16 +297,45 @@ def main(argv: list[str] | None = None) -> int:
     except cfgmod.ConfigError as exc:
         print("\n".join(exc.problems), file=sys.stderr)
         return 2
-    if args.show:
-        state = read_state(state_path(cfg.supervisor.state_dir)) or new_state()
+    state_dir = Path(cfg.supervisor.state_dir)
+    if args.show and not args.now:
+        # Aperçu : ni géolocalisation ni envoi (le pays n'est demandé qu'au moment d'envoyer).
+        state = read_state(state_path(state_dir)) or new_state()
         from ..station_id import read_station_id
-        frame = build_frame(station_id=read_station_id(cfg.supervisor.state_dir) or "?", n=state["n"] + 1,
+        frame = build_frame(station_id=read_station_id(state_dir) or "?", n=state["n"] + 1,
                             geo=("??", "aucun"), model=cfg.rig.model, names=rig_names(cfg.rig.model, cfg.tools.hamlib_dir),
-                            os_name=os_kind(), counter=txc.read(Path(cfg.supervisor.state_dir) / txc.FILE_NAME))
+                            os_name=os_kind(), counter=txc.read(state_dir / txc.FILE_NAME))
         print(json.dumps(frame, ensure_ascii=False, indent=1))
+        print("\nAperçu seulement : rien n'est envoyé, pays demandé seulement à l'envoi (« ?? » ici).\n"
+              "Pour envoyer tout de suite : trx-stats --now --show", file=sys.stderr)
         return 0
-    run(cfg, force=args.now)
+    if args.now and not writable(state_dir):
+        # Sans droit d'écriture, le numéro de la trame ne serait pas gardé : la minuterie renverrait le même (refus du VPS).
+        print(f"Le dossier d'état {state_dir} n'est pas modifiable par ce compte : rien n'est envoyé.\n"
+              "Sous Debian : sudo -u trx trx-stats --now --show", file=sys.stderr)
+        return 1
+    result = run(cfg, force=args.now)
+    if args.now:
+        state = read_state(state_path(state_dir)) or {}
+        if result == "envoyee":
+            if args.show:
+                print(json.dumps(state.get("last_frame"), ensure_ascii=False, indent=1))
+            print("Trame envoyée (ORT-1023 dans le journal).", file=sys.stderr)
+        elif result == "emission":
+            print("Émission en cours : rien n'est envoyé (nouvel essai au passage suivant de la minuterie).",
+                  file=sys.stderr)
+        else:
+            print(f"Échec de l'envoi : {state.get('last_error') or '?'} (ORT-1024).", file=sys.stderr)
     return 0                                           # un échec réseau n'est pas une panne du service
+
+
+def writable(path: Path) -> bool:
+    """Dossier d'état modifiable par ce compte (créé s'il manque) ?"""
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return False
+    return os.access(path, os.W_OK | os.X_OK)
 
 
 if __name__ == "__main__":

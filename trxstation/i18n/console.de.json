@@ -1193,7 +1193,7 @@
   "menu.stats_sent": "Gesendete Statistik (was täglich gesendet wird, gezählte Sendezeit)",
   "stats.about": "\nNutzungsstatistik: Einmal pro Tag sendet die Station an den Dienst des Projekts openRemoteTRX ihr Land, ihr Funkgerät,\nihre Version, ihr System und ihre Sendezeit seit der Installation (nach Art des Clients und nach Band).\nNie ein Rufzeichen, eine Adresse, ein Rechnername oder eine Frequenz. Für das Land fragt die Station einen\nGeolokalisierungsdienst (Cloudflare, sonst country.is), der ihre IP-Adresse sieht. Jeder Datensatz wird\nvollständig in das Protokoll der Station geschrieben (Code ORT-1023).",
   "stats.station_id": "Nummer der Station: {id} (geben Sie sie an, um die Löschung ihrer Statistik zu verlangen, GitHub-Seite des Projekts).",
-  "stats.no_tx": "Gezählte Sendezeit: noch keine (Aussendungen am Mikrofon des Funkgeräts werden nicht gezählt).",
+  "stats.no_tx": "Seit der Installation wurde keine Fernaussendung gezählt (Aussendungen am Mikrofon des Funkgeräts werden nie gezählt).",
   "stats.tx_total": "Gezählte Sendezeit: {hours} h (App {android} h, Android Auto {auto} h, Webseite {web} h, andere {other} h).",
   "stats.tx_bands": "Nach Band: {bands}.",
   "stats.never_sent": "Noch kein Datensatz gesendet.",

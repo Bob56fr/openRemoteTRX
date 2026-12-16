@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.414.0"
+type = "correctif"
+postes = ["*"]
+fr = "trx-stats : --now --show envoie la trame puis la montre (--show seul reste un aperçu, sans pays ni envoi) ; --now refuse de partir si le dossier d'état n'est pas modifiable (sous Debian : sudo -u trx trx-stats --now --show). Menu 1.7 : phrase plus claire quand aucune émission n'est comptée."
+en = "trx-stats: --now --show sends the frame then shows it (--show alone stays a preview, without country or sending); --now refuses to run if the state folder is not writable (on Debian: sudo -u trx trx-stats --now --show). Menu 1.7: clearer sentence when no transmission is counted."
+de = "trx-stats: --now --show sendet den Datensatz und zeigt ihn an (--show allein bleibt eine Vorschau, ohne Land und ohne Senden); --now verweigert, wenn der Statusordner nicht beschreibbar ist (Debian: sudo -u trx trx-stats --now --show). Menü 1.7: klarerer Satz ohne gezählte Aussendung."
+es = "trx-stats: --now --show envía la trama y la muestra (--show solo sigue siendo una vista previa, sin país ni envío); --now se niega si la carpeta de estado no se puede modificar (en Debian: sudo -u trx trx-stats --now --show). Menú 1.7: frase más clara sin emisiones contadas."
+
+[[change]]
+date = "2026-12-16"
 version = "0.413.0"
 type = "nouveaute"
 postes = ["*"]

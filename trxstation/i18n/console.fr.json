@@ -1193,7 +1193,7 @@
   "menu.stats_sent": "Statistiques envoyées (ce qui part chaque jour, temps d'émission compté)",
   "stats.about": "\nStatistiques d'usage : une fois par jour, la station envoie au service du projet openRemoteTRX son pays, son poste,\nsa version, son système et son temps d'émission depuis l'installation (par type de client et par bande).\nJamais d'indicatif, d'adresse, de nom de machine ni de fréquence. Pour connaître le pays, la station interroge\nun service de géolocalisation (Cloudflare, sinon country.is), qui voit son adresse IP. Chaque trame est écrite\nen entier dans le journal de la station (code ORT-1023).",
   "stats.station_id": "Numéro de la station : {id} (à donner pour demander l'effacement de ses statistiques, page GitHub du projet).",
-  "stats.no_tx": "Temps d'émission compté : aucun pour l'instant (les émissions au micro du poste ne sont pas comptées).",
+  "stats.no_tx": "Aucune émission à distance comptée depuis l'installation (les émissions au micro du poste ne sont jamais comptées).",
   "stats.tx_total": "Temps d'émission compté : {hours} h (application {android} h, Android Auto {auto} h, page web {web} h, autre {other} h).",
   "stats.tx_bands": "Par bande : {bands}.",
   "stats.never_sent": "Aucune trame envoyée pour l'instant.",
