@@ -1114,7 +1114,8 @@
         "modele": "IC-7100",
         "hamlib_model": 3070,
         "hamlib_etat": "Stable",
-        "civ_address": 136
+        "civ_address": 136,
+        "express": false
       },
       {
         "fabricant": "Icom",

@@ -1,7 +1,7 @@
 {
  "type": "openremotetrx-express-rigs",
  "format": 1,
- "seq": 1,
+ "seq": 2,
  "date": "2026-12-16",
  "rigs": [
   {
@@ -156,14 +156,6 @@
    "name": "Icom IC-9100",
    "category": "compatible",
    "station_min": "0.418.0"
-  },
-  {
-   "model": 3070,
-   "name": "Icom IC-7100",
-   "category": "compatible",
-   "station_min": "0.418.0",
-   "ident": "civ",
-   "civ_address": 136
   },
   {
    "model": 3073,

@@ -41,6 +41,10 @@ def test_shipped_list_reads_and_the_ic7300mk2_is_qualified():
     assert all(r.category == "compatible" for r in rig_list.rigs if r.model != 3094)
 
 
+def test_rigs_set_aside_by_the_user_are_not_listed():
+    assert express.shipped_list().find(3070) is None      # IC-7100 : accord du coupleur sans PTT (2026-12-16)
+
+
 def test_every_shipped_section_is_valid_and_its_checks_exist():
     sections = express.sections()
     assert 3094 in sections and sections[3094].qualified

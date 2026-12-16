@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.419.0",
+   "type": "securite",
+   "postes": [
+    "3070"
+   ],
+   "fr": "IC-7100 laissé hors de l'installation express : remettre son coupleur en service peut lancer un accord du poste ; installation guidée seulement.",
+   "en": "IC-7100 left out of the express setup: switching its tuner back on can start a tuning cycle on the rig; guided setup only.",
+   "de": "IC-7100 von der Schnellinstallation ausgenommen: das Wiedereinschalten seines Tuners kann einen Abstimmvorgang am Gerät auslösen; nur geführte Installation.",
+   "es": "IC-7100 fuera de la instalación exprés: volver a activar su acoplador puede iniciar una sintonía en el equipo; solo instalación guiada."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.418.0",
    "type": "nouveaute",
    "postes": [

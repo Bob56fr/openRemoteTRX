@@ -13,7 +13,7 @@
 # générique, en LECTURE seule : civ_address = adresse CI-V d'usine (réponse à « 19 00 »), cat_id = réponse à « ID; ».
 # Valeurs reprises des manuels des fabricants, comme la table de l'Autotest (autotest/web/models.js) : un modèle sans
 # valeur documentée n'en a pas (installation guidée). express_station_min = première version de la station qui lit
-# cette liste.
+# cette liste. express = false : poste laissé hors de l'installation express (installation guidée seulement).
 
 hamlib_version = "4.7.2"
 express_station_min = "0.418.0"
@@ -39,6 +39,9 @@ modele = "IC-7100"
 hamlib_model = 3070
 hamlib_etat = "Stable"
 civ_address = 0x88
+# Hors de l'installation express (décision de l'utilisateur du 2026-12-16) : à la préqualification de l'Autotest, remettre
+# le coupleur en service a lancé un ACCORD du poste (porteuse probable sans PTT de la station) ; question non tranchée.
+express = false
 
 [[usb]]
 fabricant = "Icom"

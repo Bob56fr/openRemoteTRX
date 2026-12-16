@@ -80,8 +80,8 @@ def collect(root: Path = ROOT) -> list[express.ListedRig]:
         problems.append("usb-integre.toml : express_station_min = version « X.Y.Z »")
     for entry in usb.get("usb", []):
         model = entry.get("hamlib_model")
-        if not isinstance(model, int) or model in qualified:
-            continue
+        if not isinstance(model, int) or model in qualified or entry.get("express", True) is False:
+            continue                                     # express = false : installation guidée seulement
         fiche = fiches.get(model)
         if fiche is not None and doc.verdict(fiche)["verdict"] == "no_go":
             continue                                     # essayé et refusé : installation guidée seulement

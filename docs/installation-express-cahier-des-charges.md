@@ -98,7 +98,9 @@ Réponses aux questions (2026-12-16) :
   - **qualifié** : données express relevées sur le vrai poste. Aujourd'hui **IC-7300MK2** ; **IC-705** et
     **FTDX10** dès que leurs données sont relevées ;
   - **potentiellement compatible** (décision 10) : poste de `docs/postes/usb-integre.toml` (USB intégré d'après la
-    documentation du fabricant, jamais essayé) ; détection générique (§ 5.2), note et rappel (§ 4.2).
+    documentation du fabricant, jamais essayé) ; détection générique (§ 5.2), note et rappel (§ 4.2). Un poste
+    marqué `express = false` dans `usb-integre.toml` reste hors de l'express (IC-7100, étape 556 : accord du coupleur
+    sans PTT vu par l'Autotest).
 - **Système** : Windows 10 / 11 64 bits (installateur EXE, § 7.1), Raspberry Pi 4 ou 5 (image prête), Debian 12
   ou 13 (paquet actuel, `.deb` en phase 2, § 7.3).
 - **Liaison** : un seul câble USB (CAT et son intégrés au poste). Interfaces externes (Digirig, SignaLink) : hors
