@@ -28,6 +28,8 @@ import androidx.core.app.ServiceCompat
 import com.rfdiy.openremotetrx.logic.Format
 import com.rfdiy.openremotetrx.logic.HeadsetMic
 import com.rfdiy.openremotetrx.logic.HeadsetMicStep
+import com.rfdiy.openremotetrx.logic.TX_ORIGIN_APP
+import com.rfdiy.openremotetrx.logic.TX_ORIGIN_AUTO
 import com.rfdiy.openremotetrx.logic.LinkAlert
 import com.rfdiy.openremotetrx.logic.LinkStatus
 import com.rfdiy.openremotetrx.logic.MediaAction
@@ -505,7 +507,8 @@ class RigService : Service() {
         if (!mine && (!snap.armed || request?.useMic != true || snap.ptt?.transmitting == true)) {
             sounds.refused()                                       // refus audible : l'écran n'est peut-être pas visible
         }
-        session.pressPtt(t)                                        // journal : motif du refus éventuel
+        // Touches reçues pendant qu'Android Auto est branché (volant, bouton Bluetooth) : comptées « Android Auto »
+        session.pressPtt(t, if (RigHub.ui.value.carConnected) TX_ORIGIN_AUTO else TX_ORIGIN_APP)   // journal : motif du refus éventuel
     }
 
     /**

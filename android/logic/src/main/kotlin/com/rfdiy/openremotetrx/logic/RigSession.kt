@@ -225,6 +225,10 @@ interface SessionLink {
     fun alert(kind: LinkAlert)
 }
 
+/** Origine d'une prise d'émission (`origin` de `toggle`, `cw_arm`, `selcall_send`) : statistiques d'usage seulement. */
+const val TX_ORIGIN_APP = "app"
+const val TX_ORIGIN_AUTO = "auto"
+
 /**
  * Session avec la station, reprise de la page (client.js, TrxClient) : messages, battements, micro, surveillance
  * de la liaison, reconnexion automatique, commandes en attente. Kotlin pur, piloté par des appels datés (`now` en
@@ -1035,8 +1039,8 @@ class RigSession(
         val s = cw.settings
         cw.requestArm()
         heartbeat.onToggleSent(now)
-        send(now, com.rfdiy.openremotetrx.protocol.Command.CwArm(
-            wpm = s.wpm, toneHz = s.toneHz, align = s.align, keyInterface = s.keyInterface.wire, net = net))
+        send(now, originCommand(com.rfdiy.openremotetrx.protocol.Command.CwArm(
+            wpm = s.wpm, toneHz = s.toneHz, align = s.align, keyInterface = s.keyInterface.wire, net = net), TX_ORIGIN_APP))
         publish(now)
     }
 
@@ -1213,8 +1217,23 @@ class RigSession(
         publish(now)
     }
 
-    /** Appui sur PTT (toggle) : prise d'émission si armé et libre, fin de SON émission sinon. */
-    fun pressPtt(now: Long) {
+    /**
+     * Origine déclarée de la prise d'émission (`origin`, station 0.412.0+ : mot `tx_origin` de `hello.features`) :
+     * statistiques d'usage SEULEMENT, jamais une autorisation ; rien n'est ajouté pour une station plus ancienne
+     * (elle refuserait un champ inconnu de `cw_arm`).
+     */
+    private fun originCommand(command: Command, origin: String): Command = when {
+        hello?.offers("tx_origin") != true -> command
+        command == Command.Toggle -> Command.ToggleFrom(origin)
+        command == Command.SelcallSend -> Command.SelcallSendFrom(origin)
+        command is Command.CwArm -> command.copy(origin = origin)
+        else -> command
+    }
+
+    /** Appui sur PTT (toggle) : prise d'émission si armé et libre, fin de SON émission sinon. [origin] : `app` (écran
+     *  du téléphone ou de la tablette) ou `auto` (Android Auto : écran de la voiture, touches reçues pendant qu'il est
+     *  branché), pour les statistiques. */
+    fun pressPtt(now: Long, origin: String = TX_ORIGIN_APP) {
         if (!connected) return
         if (listener) {                                          // visiteur : réception seule, aucune émission
             send(now, Command.Toggle)                            // refusé (et dit) avant de partir
@@ -1229,7 +1248,7 @@ class RigSession(
             !mine && ptt != null && ptt.state != "RX" -> log(Tr.t("rigsession.tx_busy", "owner" to (ptt.owner ?: "?")), LogLevel.WARN)
             else -> {
                 heartbeat.onToggleSent(now)                      // battements dès la demande, avant la confirmation
-                send(now, Command.Toggle)
+                send(now, originCommand(Command.Toggle, origin))
             }
         }
         publish(now)
@@ -1416,7 +1435,7 @@ class RigSession(
             command == Command.SelcallSend && selcall?.disabled != false -> log(Tr.t("rigsession.selcall_not_armed"), LogLevel.WARN)
             else -> {
                 heartbeat.onToggleSent(now)
-                send(now, command)
+                send(now, originCommand(command, TX_ORIGIN_APP))
             }
         }
         publish(now)

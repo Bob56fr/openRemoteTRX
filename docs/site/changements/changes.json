@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.412.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Application 0.119.0 : le temps d'émission compté par la station distingue l'application (écran du téléphone ou de la tablette) et Android Auto (écran de la voiture, touches reçues pendant qu'Android Auto est branché).",
+   "en": "App 0.119.0: the transmit time counted by the station tells the app (phone or tablet screen) from Android Auto (car screen, keys received while Android Auto is connected).",
+   "de": "App 0.119.0: Die von der Station gezählte Sendezeit unterscheidet die App (Bildschirm des Telefons oder Tablets) und Android Auto (Bildschirm des Autos, Tasten, die bei verbundenem Android Auto empfangen werden).",
+   "es": "Aplicación 0.119.0: el tiempo de emisión contado por la estación distingue la aplicación (pantalla del teléfono o la tableta) y Android Auto (pantalla del coche, teclas recibidas mientras Android Auto está conectado)."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.411.0",
    "type": "nouveaute",
    "postes": [

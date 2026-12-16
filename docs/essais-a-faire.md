@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 549 (station 0.412.0, application 0.119.0) : sur CHARGE FICTIVE, une émission depuis l'écran du S25 (case `android` de `tx-counter.json`), une depuis l'écran de la voiture ou le DHU (case `android_auto`), une par le bouton du casque Bluetooth sans Android Auto (`android`) ; la CW et le SELCALL de l'application comptent en `android`.
+
 Étape 548 (station 0.411.0) : statistiques, compteur du temps d'émission (rien n'est envoyé) : sur CHARGE FICTIVE, une émission de 30 s depuis la page (Chrome), une depuis le S25 (application, sans origine tant que l'application n'est pas mise à jour : case « autre »), puis lire `tx-counter.json` dans le dossier d'état (secondes par case et par bande, même total des deux côtés) ; une émission au micro du poste : rien ne change ; arrêt de la station pendant une émission : les secondes sont gardées.
 
 Étape 547 (station 0.410.0) : modèle B : icône ⛶ à droite du zoom : plein écran, sortie par l'icône et par Échap ; ouvrir la page en fenêtre d'application (Chrome « Créer un raccourci… / Ouvrir dans une fenêtre », Edge « Installer ce site en tant qu'application ») : plus de barre d'adresse ni de favoris.

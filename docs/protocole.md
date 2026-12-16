@@ -63,7 +63,7 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 
 | Commande | Paramètres | Effet, `result` en cas de succès |
 |---|---|---|
-| `toggle` | `origin` facultatif (`app`, `auto`, `web`, station 0.411.0+) | prise ou coupure (§ 5) ; `ptt` (instantané, § 9) ; `origin` dit d'où vient la prise (application, Android Auto, page web) pour les SEULES statistiques d'usage, jamais pour autoriser ou refuser ; absent = « autre » ; autre valeur : `invalid_params` |
+| `toggle` | `origin` facultatif (`app`, `auto`, `web`, station 0.411.0+ ; un client ne l'envoie que si `hello.features` contient `tx_origin`, 0.412.0+ : une station plus ancienne refuse un champ inconnu de `cw_arm`) | prise ou coupure (§ 5) ; `ptt` (instantané, § 9) ; `origin` dit d'où vient la prise (application, Android Auto, page web) pour les SEULES statistiques d'usage, jamais pour autoriser ou refuser ; absent = « autre » ; autre valeur : `invalid_params` |
 | `stop` | — | coupure ; `ptt` |
 | `heartbeat` | — | battement (aucune réponse) |
 | `get_state` | — | `state` (même contenu que le message `state`) |

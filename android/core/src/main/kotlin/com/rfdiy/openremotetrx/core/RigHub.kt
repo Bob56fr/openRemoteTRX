@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import com.rfdiy.openremotetrx.logic.RigState
+import com.rfdiy.openremotetrx.logic.TX_ORIGIN_APP
 import com.rfdiy.openremotetrx.logic.Tr
 import com.rfdiy.openremotetrx.protocol.SpectrumFrame
 import kotlinx.serialization.json.JsonPrimitive
@@ -159,7 +160,8 @@ object RigHub {
     /** « Je suis passager » : lève le mode conduite automatique pour cette connexion de la voiture. */
     fun setPassenger(on: Boolean) = publish { it.copy(passenger = on) }
 
-    fun toggle() { service?.onRig { session, now -> session.pressPtt(now) } }
+    /** PTT. [origin] : `app` (écran du téléphone) ou `auto` (Android Auto) : statistiques d'usage seulement. */
+    fun toggle(origin: String = TX_ORIGIN_APP) { service?.onRig { session, now -> session.pressPtt(now, origin) } }
 
     /** STOP : toujours transmis, armé ou non. */
     fun stop() { service?.onRig { session, now -> session.stop(now) } }

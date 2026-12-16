@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import com.rfdiy.openremotetrx.logic.Artwork
 import com.rfdiy.openremotetrx.logic.Car
 import com.rfdiy.openremotetrx.logic.CarAction
+import com.rfdiy.openremotetrx.logic.TX_ORIGIN_AUTO
 import com.rfdiy.openremotetrx.logic.CarIcon
 import com.rfdiy.openremotetrx.logic.CarScreen
 import com.rfdiy.openremotetrx.logic.FavoriteStepper
@@ -308,7 +309,7 @@ internal object RigMedia {
                 return
             }
             when (a) {
-                CarAction.PTT -> RigHub.toggle()
+                CarAction.PTT -> RigHub.toggle(TX_ORIGIN_AUTO)      // écran de la voiture : statistiques « Android Auto »
                 CarAction.STOP -> RigHub.stop()
                 CarAction.ARM -> RigHub.setArmed(true)
                 CarAction.DISARM -> RigHub.setArmed(false)

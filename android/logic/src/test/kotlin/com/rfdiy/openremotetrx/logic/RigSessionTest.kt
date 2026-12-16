@@ -53,6 +53,26 @@ private fun transmitting(): Pair<RigSession, FakeLink> {
 
 class RigSessionTest {
     @Test
+    fun `origine de la prise envoyee seulement si la station annonce tx_origin`() {
+        val (old, oldLink) = connected()                     // station sans tx_origin : commande inchangée
+        old.setArmed(0, true)
+        old.pressPtt(0, TX_ORIGIN_AUTO)
+        assertFalse(oldLink.sent.last().contains("origin"))
+        val link = FakeLink()
+        val s = RigSession(link) { 0L }
+        s.begin(0, 30)
+        s.answered(0)
+        s.onMessage(0, """{"type":"hello","protocol":1,"client_id":"$ME","version":"0.412.0","features":["ptt","tx_origin"]}""")
+        s.onMessage(0, state("RX"))
+        s.setArmed(0, true)
+        s.pressPtt(0, TX_ORIGIN_AUTO)
+        assertTrue(link.sent.last().contains("\"cmd\":\"toggle\"") && link.sent.last().contains("\"origin\":\"auto\""))
+        s.onMessage(100, state("TX", ME))
+        s.pressPtt(200)                                       // fin de SON émission : origine par défaut, sans effet
+        assertTrue(link.sent.last().contains("\"origin\":\"app\""))
+    }
+
+    @Test
     fun `SELCALL - etat du hello, appel recu = un bip, commandes envoyees seulement si la station l'offre`() {
         val link = FakeLink()
         val s = RigSession(link) { 0L }

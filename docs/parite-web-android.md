@@ -11,7 +11,7 @@ Une ligne par fonction visible. Toute livraison qui ajoute ou modifie une foncti
 | Écoute, volume, sourdine | fait | fait | fait (A1) | volume = touches « média » du téléphone |
 | Écoute écran éteint | fait | impossible (navigateur) | fait (A1), 30 min à confirmer sur le téléphone | raison d'être de l'application |
 | PTT toggle, STOP, battements, TOT | fait | fait | fait (A1) | « Émission autorisée » comme la case de la page |
-| Origine de la prise d'émission (`origin` de `toggle`, `cw_arm`, `selcall_send` : statistiques d'usage seulement) | fait (0.411.0, compteur `tx-counter.json`) | fait (`web`, 0.411.0) | à faire (`app` / `auto` ; `ToggleFrom`, `SelcallSendFrom`, `CwArm.origin` déjà dans `android/protocol`) | jamais une autorisation ; absent = « autre » |
+| Origine de la prise d'émission (`origin` de `toggle`, `cw_arm`, `selcall_send` : statistiques d'usage seulement) | fait (0.411.0, compteur `tx-counter.json`) | fait (`web`, 0.411.0) | fait (0.119.0 : `app` pour l'écran du téléphone ou de la tablette, la CW et le SELCALL ; `auto` pour l'écran de la voiture et les touches reçues pendant qu'Android Auto est branché ; envoyé seulement si `hello.features` contient `tx_origin`, station 0.412.0+) | jamais une autorisation ; absent = « autre » |
 | Sons de liaison (perdue, rétablie, abandon) | — | fait | fait (A1) | mêmes notes, vibrations ; réglage du volume : plus tard |
 | Notification permanente avec STOP | — | absent (navigateur) | fait (A1) | |
 | Appel entrant pendant l'émission => STOP | — | absent (navigateur) | fait (A1), à essayer sur le téléphone | perte du focus audio |
