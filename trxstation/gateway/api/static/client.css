@@ -770,10 +770,6 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 #app[data-model="b"] #bottom > details[data-mb-tab="on"]::details-content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 #app[data-model="b"] #sec-sdr[data-mb-tab="on"] > .body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 #app[data-model="b"] #sec-sdr[data-mb-tab="on"] .sdr-plot { flex: 1 1 auto; height: auto; min-height: 12rem; }
-/* très grand écran : fréquence plus grande, colonnes plus larges (cahier § 10) */
-@media (min-width: 2200px) {
-  #app[data-model="b"] .freq { font-size: 5.4rem; }
-}
 /* réglages du SDR dans la colonne de droite ; fonctions masquées par l'opérateur (modèles A et B) */
 .mb-right-sdr { margin-top: .6rem; }
 .mb-right-sdr[hidden] { display: none; }
@@ -811,6 +807,7 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 #app[data-model="b"] > #top > #blk-smeter { order: 11; } #app[data-model="b"] > #top > #waterfall { order: 12; }
 #app[data-model="b"] > #top > .chips, #app[data-model="b"] > #top > .subrow { order: 13; }
 #app[data-model="b"] > #top > #sqlvox-bench { order: 15; }
+#app[data-model="b"] > #top > #blk-audiodock, #app[data-model="b"] > #top > #audio-dock { order: 16; }   /* spectre de l'audio reçu : Réception */
 #app[data-model="b"] > #top > #mb-group-tx { order: 20; }
 #app[data-model="b"] > #top > #txzone { order: 21; } #app[data-model="b"] > #top > .pttrow { order: 23; }
 #app[data-model="b"] > #top > .statusline { order: 25; }

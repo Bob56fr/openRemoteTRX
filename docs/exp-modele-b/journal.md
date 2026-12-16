@@ -126,7 +126,8 @@ celui de `main`.
   - Hauteurs souples : l'onglet affiché occupe toute la zone du centre bas et défile seul ; le waterfall du SDR prend
     la hauteur restante et dessine une ligne par pixel affiché (`sdrRows`, entre 200 = hauteur du modèle A et 800 ;
     l'historique est gardé au redimensionnement) au lieu d'étirer 200 lignes.
-  - Fréquence plus grande au-delà de 2200 px (5,4 rem au lieu de 4,2).
+  - Fréquence plus grande au-delà de 2200 px : RETIRÉE le 2026-12-16 (coupée sur deux lignes dans la colonne de
+    510 px, vu sur la station de démonstration) ; elle garde la taille du modèle A.
   - Mesures dans Chromium (déconnecté, spectre simulé) : 1440 × 900, 1707 × 1067 (2560 × 1600 à 150 %),
     1920 × 1080, 2560 × 1600 : jamais de défilement de la page ; colonnes 389 / 302, 461 / 358, 510 / 403, 510 / 405
     px ; spectre 421 → 795 px de haut et waterfall du SDR 184 → 488 px entre 1440 et 2560 (≈ 2 fois, cahier § 10).
@@ -176,3 +177,14 @@ en = "Web page: login screen showing the station status before the password, and
 de = "Webseite: Anmeldebildschirm mit dem Zustand der Station vor dem Passwort und neues Modell B für große Computerbildschirme im Querformat (Spektrum in der Mitte, Werkzeuge in Registerkarten, Gruppen Empfang / Senden, ausblendbare Funktionen). Wahl Automatisch / A / B unter „Seitenmodell“; Modell A bleibt die gewohnte Seite. Der Countdown des gehaltenen STOP ist jetzt leuchtend rot."
 es = "Página web: pantalla de conexión que muestra el estado de la estación antes de la contraseña, y nuevo modelo B para pantallas grandes de ordenador en horizontal (espectro en el centro, herramientas en pestañas, grupos Recepción / Transmisión, funciones que se pueden ocultar). Elección Automático / A / B en «Modelo de página»; el modelo A sigue siendo la página habitual. La cuenta atrás del STOP mantenido pasa a rojo vivo."
 ```
+
+## 2026-12-16 (station de démonstration)
+
+- Démonstration avant la fusion : passerelle de la branche sur le faux rigctld (`trxstation.devtools.fake_rigctld`,
+  aucun poste réel), en 127.0.0.1:18443 (HTTP, `localhost` = contexte sûr), dossier à part (TRX_REMOTE_HOME), lancée
+  sur le PC de travail (le tunnel SSH vers la tour radio était coupé à chaque connexion de la page). Ni spectre HF ni
+  SDR (pas de source factice) : centre haut replié, pas d'onglet SDR.
+- Vu connecté : écran de connexion avec les voyants réels (station, version, poste allumé) ; groupes Réception /
+  Émission ; deux onglets côte à côte à 2560. Corrigé : fréquence coupée à 2560 (grossissement retiré), spectre de
+  l'audio reçu (`blk-audiodock`, `audio-dock`) rangé dans Réception.
+- Question ouverte : bandes et modes (`tune-dock`) restent après le groupe Émission.
