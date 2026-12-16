@@ -424,4 +424,4 @@ Demande : détacher le waterfall du SDR et ses réglages, et le Cluster, dans un
 remet à leur place ; fermer la page ferme la fenêtre ; rien de l'émission ne se détache. Points à surveiller : dessin
 ralenti quand la page principale est recouverte (dessiner au rythme de la fenêtre détachée), position sur le second écran
 (taille retenue ; placement exact = autorisation de Chrome, plus tard), bloqueur de fenêtres (clic obligatoire).
-Lots : D1 mécanisme + SDR, D2 Cluster. DÉCIDÉ par l'utilisateur le 2026-12-16 (« oui, fais D1 puis D2 ») ; D1 fait à l'étape 536 (`DETACHABLE`, `cleanGeom`, `detachFeatures` de modelb.js ; `detach` / `attach` d'ui.js).
+Lots : D1 mécanisme + SDR, D2 Cluster. DÉCIDÉ par l'utilisateur le 2026-12-16 (« oui, fais D1 puis D2 ») ; D1 fait à l'étape 536, D2 (Cluster) à l'étape 537 (`DETACHABLE`, `cleanGeom`, `detachFeatures` de modelb.js ; `detach` / `attach` d'ui.js).

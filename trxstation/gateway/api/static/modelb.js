@@ -117,6 +117,7 @@
   // leur place. Rien de ce qui émet ne se détache (test) : PTT, STOP, état et outils d'émission restent dans la page.
   const DETACHABLE = [
     { key: "sdr", tab: "sdr", items: ["sec-sdr", "sdr-controls"], title: "modelb.tab_sdr" },
+    { key: "cluster", tab: "cluster", items: ["sec-cluster"], title: "modelb.tab_cluster" },   // étape 537 : spots, QSY seul
   ];
   const GEOM_DEFAULT = { w: 1200, h: 800 };
 

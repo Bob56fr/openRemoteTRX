@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.400.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page web, modèle B : le Cluster se détache lui aussi dans une fenêtre à part (bouton ⧉ de l'onglet Cluster) ; un spot touché dans cette fenêtre règle le poste comme avant.",
+   "en": "Web page, model B: the Cluster can also be detached into a separate window (⧉ button on the Cluster tab); a spot touched in that window tunes the radio as before.",
+   "de": "Webseite, Modell B: Auch der Cluster lässt sich in ein eigenes Fenster lösen (Taste ⧉ der Registerkarte Cluster); ein dort angetippter Spot stellt das Funkgerät wie bisher ein.",
+   "es": "Página web, modelo B: el Cluster también se separa en una ventana aparte (botón ⧉ de la pestaña Cluster); un spot tocado en esa ventana sintoniza el equipo como antes."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.399.0",
    "type": "nouveaute",
    "postes": [

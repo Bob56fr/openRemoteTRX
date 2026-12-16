@@ -215,6 +215,17 @@ test("étape 536 : fenêtres détachées, rien de ce qui émet ne part dans une 
     }
   }
   assert.deepEqual(mb.DETACHABLE.find((d) => d.key === "sdr").items, ["sec-sdr", "sdr-controls"]);
+  assert.deepEqual(mb.DETACHABLE.find((d) => d.key === "cluster").items, ["sec-cluster"]);           // étape 537
+  assert.deepEqual(mb.DETACHABLE.map((d) => d.key), ["sdr", "cluster"]);
+});
+
+test("étape 537 : la fenêtre détachée se ferme d'elle-même quand la page s'en va (detach-guard.js, servi par la station)", () => {
+  const guard = fs.readFileSync(path.join(STATIC, "detach-guard.js"), "utf-8");
+  assert.ok(guard.includes("window.opener.__orxDetachToken === token") && guard.includes("window.close()"));
+  const ui = fs.readFileSync(path.join(STATIC, "ui.js"), "utf-8");
+  assert.ok(ui.includes('"detach-guard.js"') && ui.includes("data-orx-token"));
+  const server = fs.readFileSync(path.join(STATIC, "..", "server.py"), "utf-8");
+  assert.ok(server.includes('"/detach-guard.js": ("detach-guard.js", "text/javascript")'));
 });
 
 test("étape 536 : taille et position retenues de la fenêtre détachée", () => {

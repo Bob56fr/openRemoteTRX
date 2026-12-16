@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 537 (station 0.400.0) : onglet Cluster, bouton ⧉ : fenêtre à part avec les spots ; toucher un spot règle le poste ; SDR et Cluster détachés en même temps, chacun dans sa fenêtre ; fermer la page principale ferme les deux.
+
 Étape 536 (station 0.399.0) : sur un PC à deux écrans, onglet SDR, bouton ⧉ : fenêtre à part avec le waterfall qui défile et les réglages du SDR ; la glisser sur le second écran, régler l'écoute et la fenêtre du waterfall depuis elle ; taper une fréquence dans « Centre » sans qu'elle soit écrasée ; fermer la fenêtre : le SDR revient dans l'onglet ; rouvrir : même taille et même place ; page principale recouverte ou réduite : le waterfall continue ; PTT / STOP de la page toujours actifs pendant ce temps.
 
 Étape 535 (station 0.398.0) : modèle B sur la vraie station : fréquence sur une ligne (passer sur 2 m ou saisir 144.500.00 si le poste le permet, sinon 27.430.00) ; − / pas / + ; glisser la barre entre spectre et onglets, double clic ; onglet SDR du centre : l'onglet SDR de droite apparaît avec les réglages, disparaît sur un autre onglet ; Mémoires, Amis, Monitoring en onglets ; Diffusion sur deux colonnes avec le signal d'essai dessous ; égaliseur vertical ; zoom 80 / 130 % (clic sur le spectre et glisser des chiffres de la fréquence toujours justes) ; cadenas fermé puis ouvert, PTT refusé cadenas fermé ; Roger bip marche / arrêt puis émission courte sur charge fictive (bip entendu seulement en marche) ; STOP maintenu : fenêtre au centre ; Ouvrir la console dans la barre.

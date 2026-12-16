@@ -457,6 +457,9 @@
     // ---- fenêtres détachées (étape 536, cahier § 16.2) : la page ouvre une seconde fenêtre et y DÉPLACE des éléments
     // existants ; une seule connexion, mêmes gestionnaires ; fermer la fenêtre (ou la page) les remet à leur place.
     // Rien de ce qui émet ne se détache (DETACHABLE, test).
+    // jeton de cette page : la fenêtre détachée (detach-guard.js) se ferme d'elle-même s'il change ou disparaît
+    const detachToken = String(Date.now()) + String(Math.random()).slice(2, 10);
+    if (typeof window === "object") window.__orxDetachToken = detachToken;
     function detachSpec(key) { return mbx ? mbx.DETACHABLE.find((s) => s.key === key) || null : null; }
     function syncDetached() {                   // thème, taille du texte, rôle, langue et zoom recopiés dans les fenêtres
       for (const key of Object.keys(detached)) {
@@ -479,6 +482,8 @@
       for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {     // i18n-ok (sélecteur)
         const copy = d.createElement("link"); copy.rel = "stylesheet"; copy.href = link.href; d.head.appendChild(copy);
       }
+      d.documentElement.setAttribute("data-orx-token", detachToken);
+      const guard = d.createElement("script"); guard.src = new URL("detach-guard.js", window.location.href).href; d.head.appendChild(guard);
       const app = d.createElement("div");
       app.id = "app"; app.className = "landscape"; app.setAttribute("data-model", "b"); app.setAttribute("data-detached", key);
       const bar = d.createElement("div"); bar.className = "mbd-bar";
@@ -496,9 +501,9 @@
         homes.push({ el: node, parent: node.parentNode, next: node.nextSibling });
         zone.appendChild(node);
       }
-      const section = $(spec.items[0]);
-      if (section) { section.setAttribute("data-mb-tab", "on"); section.open = true; }
       detachedDocs.add(d);
+      const section = homes.length && homes[0].el.id === spec.items[0] ? homes[0].el : null;   // rubrique déplacée : ouverte
+      if (section) { section.setAttribute("data-mb-tab", "on"); section.open = true; }
       const keep = () => {                      // taille et position retenues par l'appareil
         try { store.set("trx.detach." + key, JSON.stringify({ w: win.outerWidth, h: win.outerHeight, x: win.screenX, y: win.screenY })); } catch (e) { /* fenêtre fermée */ }
       };
