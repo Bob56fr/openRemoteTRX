@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.408.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page web, modèle B : curseur Volume à gauche du SQL (volume général : TRX et SDR ensemble). SDR : une fréquence choisie sur le waterfall est calée au kHz le plus proche."
+en = "Web page, model B: Volume slider left of SQL (overall volume: TRX and SDR together). SDR: a frequency picked on the waterfall is rounded to the nearest kHz."
+de = "Webseite, Modell B: Regler Lautstärke links von SQL (Gesamtlautstärke: TRX und SDR zusammen). SDR: Eine im Wasserfall gewählte Frequenz wird auf das nächste kHz gerundet."
+es = "Página web, modelo B: control Volumen a la izquierda de SQL (volumen general: TRX y SDR juntos). SDR: una frecuencia elegida en la cascada se redondea al kHz más cercano."
+
+[[change]]
+date = "2026-12-16"
 version = "0.407.0"
 type = "nouveaute"
 postes = ["*"]

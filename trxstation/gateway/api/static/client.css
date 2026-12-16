@@ -817,6 +817,12 @@ html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow { display
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > *,
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > * { order: 13; flex: 0 0 auto; margin: .2rem 0; }
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-sql { flex: 1 1 12rem; }
+/* volume général (étape 545) : modèle B seulement, à gauche du SQL, même largeur */
+#app:not([data-model="b"]) #blk-mvol, #app:not([data-model="b"]) .mb-break { display: none; }
+#app[data-model="b"] .mb-break { flex: 0 0 100% !important; height: 0; margin: 0 !important; }
+#app[data-model="b"] #blk-mvol { justify-content: flex-start; color: var(--texte-secondaire); margin-right: .9rem !important; }
+#mvol-text { min-width: 3rem; text-align: right; color: var(--texte-secondaire); font-weight: 400; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-mvol { flex: 1 1 12rem; }
 /* boutons de l'émission : compresseur, tuner, puissance (sous Po / SWR / ALC) ; autorisation, égaliseur de voix,
    SELCALL, scrambler (sous le PTT) */
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-comp,

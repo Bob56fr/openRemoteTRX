@@ -276,6 +276,7 @@
       relabel(next === "b");
       applyZoom();
       modelTick();
+      try { masterApply(); } catch (e) { /* appelé avant la mise en place du son : appliqué ensuite */ }   // volume général : modèle B seulement
     }
     function relabel(clear) {                 // libellés en clair du modèle B (lot F4) : variante « modelb.alt. » d'i18n.js
       if (!I18N || !I18N.setVariant) return;
@@ -3626,8 +3627,19 @@
     function sdrBalance() { return sdrx ? sdrx.balanceGains(client.sdrListening ? $("sdr-bal").value : 0) : { trx: 1, sdr: 1 }; }
     function sdrSplitActive() { return !!(sdrx && sdrSplit && client.sdrListening && !stActive()); }
     let trxMuted = false;                                // muet du TRX par son bargraph : cette page seulement, jamais mémorisé
-    function trxLevel() { return trxMuted ? 0 : Math.max(0, Math.min(1, parseFloat($("volume").value) * sdrBalance().trx)); }
-    function sdrLevel() { return sdrx ? sdrx.volumeOf($("sdr-vol").value) * sdrBalance().sdr : 1; }
+    // Volume général du modèle B (étape 545, à gauche du SQL) : TRX et SDR ensemble, courbe au carré comme le SDR ;
+    // sans effet en modèle A (le curseur y est masqué) ; gardé dans le navigateur.
+    function masterLevel() {
+      if ($("app").getAttribute("data-model") !== "b") return 1;
+      const v = Math.min(100, Math.max(0, Number($("mvol").value) || 0)) / 100;
+      return v * v;
+    }
+    function trxLevel() { return trxMuted ? 0 : Math.max(0, Math.min(1, parseFloat($("volume").value) * sdrBalance().trx * masterLevel())); }
+    function sdrLevel() { return (sdrx ? sdrx.volumeOf($("sdr-vol").value) * sdrBalance().sdr : 1) * masterLevel(); }
+    function masterApply() {
+      $("mvol-text").textContent = Math.round(Number($("mvol").value) || 0) + " %";
+      trxVolume(); sdrVolume();
+    }
     function trxVolume() {
       if (rxGraph && rxGraph.trxGain) { rxGraph.trxGain.gain.value = trxLevel(); audio.volume = 1; }
       else audio.volume = trxLevel();
@@ -4236,7 +4248,7 @@
       $("sdr-wf").addEventListener("click", (ev) => {
         if (!sdrLast) return;
         const cv = $("sdr-wf"), width = cv.clientWidth || cv.width;
-        sdrPicked = sdrx.freqAt(ev.offsetX, width, sdrLast.c, sdrLast.s);
+        sdrPicked = sdrx.snapKHz(sdrx.freqAt(ev.offsetX, width, sdrLast.c, sdrLast.s));   // calée au kHz (étape 545)
         $("sdr-pick").textContent = sdrPicked ? I18N.t("ui.sdr_picked", { mhz: sdrx.formatMHz(sdrPicked, 4) }) : "";
         $("sdr-here").hidden = !sdrPicked || !client.sdrAudioOffered;
       });
@@ -4244,7 +4256,7 @@
       $("sdr-wf").addEventListener("dblclick", (ev) => {                 // double clic : le SDR écoute cette fréquence
         if (!sdrLast) return;
         const cv = $("sdr-wf"), width = cv.clientWidth || cv.width;
-        const hz = sdrx.freqAt(ev.offsetX, width, sdrLast.c, sdrLast.s);
+        const hz = sdrx.snapKHz(sdrx.freqAt(ev.offsetX, width, sdrLast.c, sdrLast.s));
         if (hz) sdrSend({ dfreq_hz: hz });
       });
       $("sdr-listen").addEventListener("click", () => {
@@ -6187,6 +6199,12 @@
     $("out-select").addEventListener("change", () => { store.set("trx.out", $("out-select").value); applyOutput(); });
     $("mic-select").addEventListener("change", () => { store.set("trx.mic", $("mic-select").value); ui.log(I18N.t("ui.mic_next_connection"), ""); });
     $("volume").addEventListener("input", () => trxVolume());                        // balance TRX / SDR comprise
+    try { const v = Number(store.get("trx.mvol", "100")); if (v >= 0 && v <= 100) $("mvol").value = String(v); } catch (e) { /* sans stockage */ }
+    $("mvol").addEventListener("input", () => {                                       // volume général du modèle B (étape 545)
+      masterApply();
+      try { store.set("trx.mvol", String($("mvol").value)); } catch (e) { /* sans stockage */ }
+    });
+    masterApply();
     $("text-size").addEventListener("change", (ev) => { store.set("trx.text", ev.target.value); applyDisplay(); });
     $("layout-select").addEventListener("change", (ev) => { store.set("trx.layout", ev.target.value); applyDisplay(); });
     const themes = root.TrxTheme || null;                                        // theme.js, chargé dans <head>

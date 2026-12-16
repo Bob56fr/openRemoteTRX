@@ -469,3 +469,6 @@ règle du bouton `#sdr-line` s'appliquait aussi aux lignes de réglages du SDR (
 
 - Étape 543 : contour jaune des boutons allumés et de l'onglet actif ramené à un filet de 1 px (sans ombre intérieure),
   comme « Émission autorisée ».
+
+- Étape 545 : curseur « Volume » à gauche du SQL (volume général de la page, TRX et SDR ensemble ; modèle B seulement) ;
+  fréquence choisie sur le waterfall du SDR calée au kHz le plus proche.

@@ -410,6 +410,8 @@
   "sdr.nb_2": "medium",
   "sdr.nb_3": "strong",
   "sdr.nb_held": "paused (analysis)",
+  "modelb.mvol": "Volume",
+  "modelb.mvol_title": "Overall page volume: TRX and SDR audio together",
   "sdr.check_choice": "{name}: {choices}",
   "sdr.check_fs": "fs: width in Hz",
   "sdr.check_ant": "ant: A or B",

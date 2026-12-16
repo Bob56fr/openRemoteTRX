@@ -410,6 +410,8 @@
   "sdr.nb_2": "medio",
   "sdr.nb_3": "fuerte",
   "sdr.nb_held": "en pausa (análisis)",
+  "modelb.mvol": "Volumen",
+  "modelb.mvol_title": "Volumen general de la página: audio del TRX y del SDR juntos",
   "sdr.check_choice": "{name}: {choices}",
   "sdr.check_fs": "fs: ancho en Hz",
   "sdr.check_ant": "ant: A o B",

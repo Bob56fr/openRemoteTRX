@@ -178,6 +178,9 @@ test("zoom du waterfall : échelle, déplacement, libellé, limites (étape 203)
   assert.equal(sdr.zoomLabel({ zoom: 16, fs: 2000000, res_hz: 30.5 }), "×16 · 125 kHz · 31 Hz");
   assert.equal(sdr.checkSettings({ zoom: 64 }), "");
   assert.notEqual(sdr.checkSettings({ zoom: 128 }), "");
+  // fréquence choisie sur le waterfall du SDR : calée au kHz (étape 545)
+  assert.equal(sdr.snapKHz(14205499), 14205000); assert.equal(sdr.snapKHz(14205500), 14206000);
+  assert.equal(sdr.snapKHz(null), null);
   // noise blanker du SDR (étape 544)
   assert.equal(sdr.checkSettings({ nb: 3 }), ""); assert.notEqual(sdr.checkSettings({ nb: 4 }), "");
   assert.equal(sdr.nbLabel({ nb: 0 }), "NB arrêt");

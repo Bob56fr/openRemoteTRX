@@ -301,6 +301,16 @@ test("étape 543 : filet jaune de 1 px (sans ombre intérieure) sur les boutons 
   assert.ok(!css.includes("inset 0 0 0 1px var(--favori)") && !css.includes("inset 0 2px 0 var(--favori)"));
 });
 
+test("étape 545 : volume général à gauche du SQL (modèle B seulement), fréquences du waterfall du SDR au kHz", () => {
+  const html = fs.readFileSync(path.join(STATIC, "index.html"), "utf-8");
+  const css = fs.readFileSync(path.join(STATIC, "client.css"), "utf-8");
+  const ui = fs.readFileSync(path.join(STATIC, "ui.js"), "utf-8");
+  assert.ok(html.indexOf('id="blk-mvol"') > 0 && html.indexOf('id="blk-mvol"') < html.indexOf('id="blk-sql"'));
+  assert.ok(css.includes('#app:not([data-model="b"]) #blk-mvol, #app:not([data-model="b"]) .mb-break { display: none; }'));
+  assert.ok(ui.includes("masterLevel()") && ui.includes('getAttribute("data-model") !== "b") return 1'));
+  assert.equal((ui.match(/sdrx\.snapKHz\(sdrx\.freqAt\(/g) || []).length, 2);
+});
+
 test("heure UTC de la barre du haut", () => {
   assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
 });

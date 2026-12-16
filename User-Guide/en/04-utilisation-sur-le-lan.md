@@ -94,6 +94,7 @@ In model B:
   (large screen, second screen); in the page, the tab becomes "SDR ⧉" or "Cluster ⧉" (touch it to show the window) and **↩** puts it
   back; closing that window, or the page, also puts it back. Size and position are remembered by the device. If
   nothing opens, allow pop-ups for the station's page. Nothing that transmits is ever detached;
+- **Volume** slider left of **SQL** (Reception group): overall page volume, TRX and SDR audio together, remembered by the device;
 - **Settings**: the sections are tabs, arranged by group (Audio, Functions, Display, Station, Troubleshooting); only
   one section is shown. **Network quality** and **CAT tracer** have a **⧉** that opens them in a large separate
   window (works as above);
