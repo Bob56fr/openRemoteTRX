@@ -370,6 +370,7 @@ niveau = "expert"
 [reglages."network.public_status"]
 role = "Muestra en la pantalla de conexión de la página, ANTES de la contraseña, la versión de la estación y si el equipo está encendido o apagado (ruta GET /public-status). Nada más: ni indicativo, ni frecuencia, ni cliente conectado, ni emisión. false: la pantalla solo muestra « estación accesible »."
 niveau = "expert"
+depuis = "0.397.0"
 securite = "Cualquiera que llegue a la página ve estos dos datos, también desde Internet si el puerto está expuesto: la versión indica qué fallos conocidos atacar. Ponga false si la estación está expuesta sin VPN."
 
 [reglages."network.tls_cert"]

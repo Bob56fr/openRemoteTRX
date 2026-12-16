@@ -370,6 +370,7 @@ niveau = "expert"
 [reglages."network.public_status"]
 role = "Affiche sur l'écran de connexion de la page, AVANT le mot de passe, la version de la station et si le poste est allumé ou éteint (route GET /public-status). Rien d'autre : ni indicatif, ni fréquence, ni client connecté, ni émission. false : l'écran n'affiche que « station joignable »."
 niveau = "expert"
+depuis = "0.397.0"
 securite = "Quiconque atteint la page voit ces deux informations, y compris depuis Internet si le port est exposé : la version indique quelles failles connues viser. Mettez false si la station est exposée sans VPN."
 
 [reglages."network.tls_cert"]

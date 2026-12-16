@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.397.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page web : écran de connexion qui montre l'état de la station avant le mot de passe ; nouveau modèle B pour grand écran en paysage (spectre au centre, outils en onglets, groupes Réception / Émission, fonctions masquables), choix dans « Modèle de page ». STOP maintenu en rouge vif."
+en = "Web page: login screen showing the station status before the password; new model B for large landscape screens (spectrum in the centre, tools in tabs, Receive / Transmit groups, functions that can be hidden), chosen in \"Page model\". Held-STOP countdown now bright red."
+de = "Webseite: Anmeldebildschirm mit dem Zustand der Station vor dem Passwort; neues Modell B für große Bildschirme im Querformat (Spektrum in der Mitte, Werkzeuge in Registerkarten, Gruppen Empfang / Senden, ausblendbare Funktionen), Wahl unter „Seitenmodell“. Gehaltenes STOP leuchtend rot."
+es = "Página web: pantalla de conexión con el estado de la estación antes de la contraseña; nuevo modelo B para pantallas grandes en horizontal (espectro en el centro, pestañas, grupos Recepción / Transmisión, funciones ocultables), elegido en «Modelo de página». STOP mantenido en rojo vivo."
+
+[[change]]
+date = "2026-12-16"
 version = "0.396.0"
 type = "nouveaute"
 postes = ["*"]
