@@ -12,6 +12,7 @@
   if (!wf) return;
   const hfx = root.TrxHfScope || null;              // spectre HF du poste (hfscope.js) ; sans lui, la zone ne propose que puissance et audio
   const sp = root.TrxSpots || null;                 // spots du Cluster DX sur le spectre HF (spots.js) ; sans lui, pas de marqueurs
+  const mbx = root.TrxModelB || null;                // modèle B de la page (modelb.js, lot F2) ; sans lui, modèle A seul
   const lay = root.TrxLayout || null;                // mises en page personnalisées (layout.js) ; sans lui, la page reste celle d'usine
 
   const $ = (id) => document.getElementById(id);
@@ -209,6 +210,8 @@
       const landscape = window.matchMedia ? window.matchMedia("(orientation: landscape)").matches : window.innerWidth > window.innerHeight;  // i18n-ok
       $("app").className = chooseLayout(store.get("trx.layout", "auto"), landscape, window.innerWidth);
       renderLayout(false);
+      applyModel();                                                                  // modèle B : après le designer, qui l'emporte
+      if (model === "b") renderTabs();                                               // lot F5 : un ou deux onglets selon la largeur
       syncDock();                                                                    // paysage étroit ou portrait : le spectre intégré se retire
     }
 
@@ -237,8 +240,148 @@
       $("layout-info").textContent = text;
       $("layout-factory").disabled = !(connectedFlag && profile && profileSource === "user");
     }
+    // ---- modèle B (lot F2, docs/page-modele-b-cahier-des-charges.md) : mêmes éléments, déplacés dans d'autres zones
+    let model = "a";
+    const placement = mbx ? new mbx.Placement(document) : null;
+    function wantedModel() {
+      if (!mbx) return "a";
+      const coarse = window.matchMedia ? window.matchMedia("(pointer: coarse)").matches : false;  // i18n-ok
+      return mbx.chooseModel(store.get("trx.model", "auto"), {
+        width: window.innerWidth, height: window.innerHeight, coarse: coarse,
+        custom: !!(profile && profileSource === "user"), current: model,
+        transmitting: !!(lastView && lastView.pttState && lastView.pttState !== "RX") });
+    }
+    function applyModel() {
+      if (!placement) return;
+      const next = wantedModel();
+      if (next === "b") $("app").className = "landscape";                          // B = paysage large (spectre ancré, docks)
+      model = next;
+      if (!placement.apply(next === "b") && (next === "b") === ($("app").getAttribute("data-model") === "b")) return;
+      if (next === "b") $("app").setAttribute("data-model", "b"); else $("app").removeAttribute("data-model");
+      if (next !== "b") $("mb-settings").hidden = true;
+      if (mbx) { if (next === "b") enterTabs(); else leaveTabs(); }
+      relabel(next === "b");
+      modelTick();
+    }
+    function relabel(clear) {                 // libellés en clair du modèle B (lot F4) : variante « modelb.alt. » d'i18n.js
+      if (!I18N || !I18N.setVariant) return;
+      I18N.setVariant(clear ? "modelb.alt." : "");
+      I18N.apply(document);
+      wfTexts(); hfTexts();
+      if (lastView && clientReady) hfState(lastView, lastView.pttState !== "RX");
+    }
+    function modelTick() {                                     // barre du haut et bandeau d'état : LECTURE seule de la page
+      if (model !== "b") return;
+      // centre haut replié quand le spectre du poste n'est pas affiché (déconnecté, station sans spectre)
+      $("app").setAttribute("data-mb-scope", $("hf-dock").hidden ? "off" : "on");
+      $("mb-right-sdr").hidden = !sectionOffered("sec-sdr");     // réglages du SDR : seulement quand la rubrique est offerte
+      renderTabs();
+      const caps = connectedFlag && client.hello && client.hello.capabilities;
+      $("mb-rig").textContent = caps ? [caps.manufacturer, caps.model_name].filter(Boolean).join(" ") : "";
+      $("mb-clock").textContent = $("mb-st-clock").textContent = mbx.utcClock(new Date());
+      $("mb-st-link").textContent = $("status").textContent;
+      const mirror = (box, target, source) => { const t = $(source) && !$(source).hidden ? $(source).textContent : ""; $(target).textContent = t; $(box).hidden = !t; };
+      mirror("mb-st-net-box", "mb-st-net", "net-bar");
+      mirror("mb-st-host-box", "mb-st-host", "host-bar");
+      mirror("mb-st-version-box", "mb-st-version", "version");
+    }
+    // ---- modèle B, lot F3 : écran multifonction à onglets (centre bas) ; fonctions masquées (modèles A et B)
+    let masked = mbx ? mbx.cleanMasked(store.get("trx.masked", "[]")) : [];
+    let tabKey = store.get("trx.mbtab", "sdr"), tabKey2 = store.get("trx.mbtab2", ""), tabCurrent = null, tabsShown = "", savedOpen = null;
+    function sectionOffered(id) {             // offerte par la station, permise au rôle, non masquée par l'opérateur
+      const sec = $(id);
+      if (!sec || sec.hidden || masked.includes(id)) return false;
+      const listener = document.documentElement.getAttribute("data-role") === "listener";
+      return !(listener && (" " + (sec.className || "") + " ").includes(" listener-hide "));
+    }
+    function applyMasks() {                  // masquer n'arrête rien : seulement data-masked (client.css)
+      if (!mbx) return;
+      for (const id of mbx.MASKABLE) {
+        const sec = $(id);
+        if (!sec) continue;
+        if (masked.includes(id)) sec.setAttribute("data-masked", "1"); else sec.removeAttribute("data-masked");
+      }
+    }
+    function setMasked(list) {
+      masked = mbx.cleanMasked(list);
+      store.set("trx.masked", JSON.stringify(masked));
+      applyMasks(); tabsShown = ""; renderTabs(); renderMaskList();
+    }
+    function renderMaskList() {               // une case par fonction facultative offerte ; libellé = titre de sa rubrique
+      if (!mbx) return;
+      const list = $("mask-list");
+      list.textContent = "";
+      for (const id of mbx.MASKABLE) {
+        const sec = $(id);
+        if (!sec || sec.hidden) continue;
+        const summary = sec.querySelector ? sec.querySelector("summary") : null;
+        const first = summary ? summary.firstChild : null;
+        const name = (first && first.nodeType === 3 ? first.textContent : summary ? summary.textContent : id).trim();
+        const label = el("label", "check"), box = el("input", "");
+        box.type = "checkbox"; box.checked = !masked.includes(id); box.setAttribute("data-section", id);
+        box.addEventListener("change", () => setMasked(box.checked ? masked.filter((m) => m !== id) : masked.concat([id])));
+        label.appendChild(box); label.appendChild(el("span", "", " " + name));
+        list.appendChild(label);
+      }
+      $("mask-all").disabled = !masked.length;
+    }
+    function renderTabs() {
+      if (!mbx || model !== "b") return;
+      const available = mbx.TABS.filter((t) => sectionOffered(t.section)).map((t) => t.key);
+      const count = mbx.tabCount(window.innerWidth);              // lot F5 : deux côte à côte sur un très grand écran
+      const current = mbx.pickTabs(tabKey, tabKey2, available, count);
+      const shown = available.join(",") + "|" + current.join(",");
+      if (shown === tabsShown) return;
+      tabsShown = shown; tabCurrent = current;
+      $("app").setAttribute("data-mb-tabs", String(current.length || 1));
+      const bar = $("mb-tabs");
+      bar.textContent = "";
+      for (const t of mbx.TABS) {
+        if (!available.includes(t.key)) continue;
+        const on = current.includes(t.key);
+        const button = el("button", "mb-tab" + (on ? " on" : "") + (t.emits ? " emits" : ""), I18N.t(t.label));
+        button.type = "button"; button.setAttribute("role", "tab"); button.setAttribute("data-tab", t.key);
+        button.setAttribute("aria-selected", on ? "true" : "false");
+        button.addEventListener("click", () => chooseTab(t.key));
+        bar.appendChild(button);
+      }
+      for (const t of mbx.TABS) {             // la rubrique de l'onglet ouverte (ses flux suivent), les autres fermées
+        const sec = $(t.section);
+        if (!sec) continue;
+        const on = current.includes(t.key);
+        sec.setAttribute("data-mb-tab", on ? "on" : "off");
+        if (sec.open !== on) sec.open = on;
+      }
+    }
+    function chooseTab(key) {
+      [tabKey, tabKey2] = mbx.chooseTab(key, tabCurrent || []);
+      store.set("trx.mbtab", tabKey); store.set("trx.mbtab2", tabKey2 || "");
+      tabsShown = ""; renderTabs();
+    }
+    function enterTabs() {                    // modèle B : on retient quelles rubriques étaient ouvertes en modèle A
+      savedOpen = mbx.TABS.map((t) => [t.section, !!($(t.section) && $(t.section).open)]);
+      tabsShown = ""; renderTabs();
+    }
+    function leaveTabs() {
+      for (const t of mbx.TABS) if ($(t.section)) $(t.section).removeAttribute("data-mb-tab");
+      if (savedOpen) for (const [id, open] of savedOpen) if ($(id)) $(id).open = open;
+      savedOpen = null; tabCurrent = null; tabsShown = "";
+    }
+    if (mbx) {
+      for (const t of mbx.TABS) {            // rubrique ouverte ailleurs (indicateur SEL, FDV, DIFFUSION…) : son onglet
+        if (!$(t.section)) continue;
+        $(t.section).addEventListener("toggle", () => {
+          if (model !== "b" || !$(t.section).open || (tabCurrent || []).includes(t.key) || !sectionOffered(t.section)) return;
+          chooseTab(t.key);
+        });
+      }
+    }
     function renderLayout(force) {
       if (!layout) return;
+      if (profile && profileSource === "user" && placement && placement.active) {   // le designer l'emporte : retour au modèle A
+        placement.apply(false); model = "a"; $("app").removeAttribute("data-model"); $("mb-settings").hidden = true;
+        if (mbx) leaveTabs();
+      }
       if (!profile || profileSource !== "user") {                                     // profil d'usine : la page telle qu'elle est écrite  // i18n-ok
         if (layout.active) layout.restore();
         planKey = ""; layoutInfo(null);
@@ -899,9 +1042,9 @@
       $("audio-dock-on").checked = audioDockWanted;
       setAudioDock(audioUsable && audioDockWanted);
       const usable = allowed && connectedFlag && hfx.configured(client.hello);
-      $("blk-hfdock").hidden = !usable;
+      $("blk-hfdock").hidden = !usable || model === "b";                             // modèle B : spectre toujours au centre haut
       $("hf-dock-on").checked = hfDockWanted;
-      const want = usable && hfDockWanted;
+      const want = usable && (hfDockWanted || model === "b");
       if (want && !(hfVisible && hfDocked)) setHf(true, true);
       else if (!want && hfDocked) setHf(false);
     }
@@ -2021,9 +2164,57 @@
       }).catch(fail);
     });
 
+    /* -- Écran de connexion (modèle B de la page, lot F1 : docs/page-modele-b-cahier-des-charges.md § 6.1) ----------
+       Affiché après l'image d'accueil tant que la page n'est pas connectée ; caché pendant une reconnexion automatique
+       (la page reste visible avec son bandeau) et pendant « Micro et son » (réglages lus à la connexion). Aucune action
+       sur la station : il ne fait que LIRE GET /public-status (version, poste allumé), toutes les 10 s, onglet visible. */
+    let clientReady = false, loginPeek = false, loginPoll = null;
+    function loginShown() {
+      const reconnecting = clientReady && client.reconnecting;
+      return !connectedFlag && !reconnecting && !loginPeek;
+    }
+    function loginScreen() {
+      const shown = loginShown(), was = !$("login-screen").hidden;
+      $("login-screen").hidden = !shown;
+      $("login-back").hidden = connectedFlag || !loginPeek;
+      if (shown && !loginPoll) { loginStation(); loginPoll = window.setInterval(loginStation, 10000); }
+      if (!shown && loginPoll) { window.clearInterval(loginPoll); loginPoll = null; }
+      if (shown && !was) loginMessage("", "");          // message effacé seulement quand l'écran revient
+    }
+    function loginMessage(text, kind) {
+      const m = $("login-msg");
+      m.textContent = text || ""; m.hidden = !text; m.className = "login-msg" + (kind ? " " + kind : "");
+    }
+    function loginLine(id, state, value) {             // un voyant : état (ok / bad / off / wait) TOUJOURS doublé d'un texte
+      $(id).className = "ls " + state;
+      $(id + "-v").removeAttribute("data-t");
+      $(id + "-v").textContent = value;
+      $(id).hidden = false;
+    }
+    async function loginStation() {
+      if (document.hidden || typeof window.fetch !== "function") return;
+      let view = null, reached = false;
+      try {
+        const response = await window.fetch("public-status", { cache: "no-store" });
+        reached = true;                                  // réponse (même 404) : la station répond
+        if (response.ok) view = await response.json();
+      } catch (e) { reached = false; }
+      loginLine("ls-reach", reached ? "ok" : "bad", I18N.t(reached ? "login.reach_ok" : "login.reach_bad"));
+      const version = view && typeof view.version === "string" ? view.version : "";
+      $("ls-version").hidden = !version;
+      if (version) loginLine("ls-version", "ok", versionLabel(version));
+      const rig = view && ["on", "off", "unknown"].includes(view.rig) ? view.rig : "";
+      $("ls-rig").hidden = !rig;
+      if (rig) loginLine("ls-rig", { on: "ok", off: "off", unknown: "wait" }[rig], I18N.t("login.rig_" + rig));
+    }
+
     const ui = {
-      status(text, kind) { const b = $("status"); b.textContent = text; b.className = "badge" + (kind ? " " + kind : ""); },
+      status(text, kind) {
+        const b = $("status"); b.textContent = text; b.className = "badge" + (kind ? " " + kind : "");
+        if (!connectedFlag) loginMessage(kind === "busy" || kind === "bad" ? text : "", kind);   // écran de connexion (lot F1)
+      },
       log(text, level) {
+        if (!connectedFlag && (level === "warn" || level === "bad")) loginMessage(text, "bad");   // refus, mot de passe faux…
         const li = el("li", level || "", I18N.time(Date.now()) + "  " + text);
         logList.insertBefore(li, logList.firstChild);
         while (logList.children.length > 50) logList.removeChild(logList.lastChild);
@@ -2092,6 +2283,7 @@
           $("reconnect-text").textContent = I18N.t("ui.connection_lost");
           $("reconnect-sub").textContent = info.outcome === "auth" ? I18N.t("ui.credentials_refused") : I18N.t("rigsession.giveup_timeout", { seconds: info.seconds });
         }
+        loginScreen();                                      // reconnexion en cours : page ; abandonnée : écran de connexion
       },
       memories(list) { renderMemories(list); },
       losses(list) { renderLosses(list); },
@@ -2155,7 +2347,9 @@
                           "alert-test"]) $(id).disabled = !value;     // essai des sons : une fois connecté, quand la page sait quelle sortie est le poste
         $("connect").disabled = value;
         if (value) { $("reconnect").hidden = true; $("freq").hidden = false; }      // reconnecté : la fréquence reprend sa place
-        $("sec-connect").open = !value;                     // une fois connecté : la zone de connexion se replie
+        // écran de connexion (lot F1) : caché une fois connecté ; à la perte, décidé APRÈS que la reconnexion
+        // automatique a démarré ou non (la page reste visible pendant la reconnexion)
+        if (value) loginScreen(); else window.setTimeout(loginScreen, 0);
         if (value && lay && client.hello && client.hello.layouts) loadLayout();    // la station propose les mises en page personnalisées
         else if (value) { profile = null; renderLayout(true); }
         if (lay) layoutInfo(null);
@@ -2255,6 +2449,7 @@
           $("clar").disabled = !v.connected || v.pttState !== "RX";
           $("clar").min = String(-clar.max); $("clar").max = String(clar.max);
           $("clar").dataset.name = clar.name; $("clar-name").textContent = clar.label;
+          $("blk-clar").setAttribute("data-clar", clar.name === "XIT" ? "tx" : "rx");   // modèle B : RIT en Réception, XIT en Émission
           if (performance.now() - clarTouched > 1500) {
             $("clar").value = String(clar.hz);
             $("clar-text").textContent = web.clarifierText(clar.hz);
@@ -2297,6 +2492,7 @@
     };
 
     const client = new TrxClient(browserEnv(), ui);
+    clientReady = true;
     const ctx = root.TrxCattrace ? root.TrxCattrace.mount(document, client) : null;   // traceur CAT (lot T2)
 
     // ---- SELCALL (selcall.js) : squelch numérique de la station ; panneau seulement si la station l'offre
@@ -3519,7 +3715,8 @@
       if (!cv.getContext) return;
       const g = cv.getContext("2d");
       if (!g) return;
-      if (cv.width !== n || cv.height !== 200) { cv.width = n; cv.height = 200; }
+      const rows = mbx ? mbx.sdrRows(cv.clientHeight) : 200;        // lot F5 : hauteur souple (plus d'historique)
+      if (cv.width !== n || Math.abs(cv.height - rows) > rows * 0.1) sdrResize(cv, n, rows);
       const floor = sdrx.floorDb(values);
       sdrView.floor = sdrView.floor === null ? floor : sdrView.floor * 0.9 + floor * 0.1;     // plancher lissé
       g.drawImage(cv, 0, 0, n, cv.height - 1, 0, 1, n, cv.height - 1);                       // la plus récente en haut
@@ -3533,6 +3730,15 @@
       sdrLast = { c: data.c, s: data.s };
       // étiquettes refaites quand la fenêtre change, et toutes les 10 s (les spots pâlissent avec l'âge)
       if (sdrSpotsDrawn.c !== data.c || sdrSpotsDrawn.s !== data.s || Date.now() - sdrSpotsDrawn.at > 10000) sdrDrawSpots();
+    }
+    function sdrResize(cv, n, rows) {          // nouvelle taille : l'historique déjà dessiné est gardé (même largeur)
+      let keep = null;
+      if (cv.width === n && cv.height > 0 && typeof document.createElement === "function") {
+        keep = document.createElement("canvas");
+        if (keep && keep.getContext) { keep.width = n; keep.height = cv.height; keep.getContext("2d").drawImage(cv, 0, 0); } else keep = null;
+      }
+      cv.width = n; cv.height = rows;
+      if (keep) cv.getContext("2d").drawImage(keep, 0, 0);
     }
     function sdrDrawSpots() {
       const layer = $("sdr-spot-layer");
@@ -5090,6 +5296,14 @@
     $("login-form").addEventListener("submit", (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); $("connect").click(); });
     $("password").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { if (ev.preventDefault) ev.preventDefault(); $("connect").click(); } });  // i18n-ok (touche)
     $("disconnect").addEventListener("click", () => client.disconnect());
+    $("login-settings").addEventListener("click", () => {      // « Micro et son » : réglages lus à la connexion
+      loginPeek = true; loginScreen();
+      if (model === "b") $("mb-settings").hidden = false;       // modèle B : la rubrique est dans le panneau Réglages
+      $("sec-connect").open = true;
+      if ($("sec-connect").scrollIntoView) $("sec-connect").scrollIntoView();
+    });
+    $("login-back").addEventListener("click", () => { loginPeek = false; loginScreen(); });
+    loginScreen();
     $("reconnect-cancel").addEventListener("click", () => client.cancelReconnect());
     $("reconnect-select").value = ["0", "15", "30", "60"].includes(store.get("trx.reconnect", "15")) ? store.get("trx.reconnect", "15") : "15";
     $("reconnect-select").addEventListener("change", (ev) => store.set("trx.reconnect", ev.target.value));
@@ -5615,6 +5829,25 @@
       } catch (err) { fail(err); }
     });
     window.addEventListener("resize", applyDisplay);
+    // modèle B : choix sur l'écran de connexion et dans « Affichage » (mémorisé par appareil), Réglages, horloge
+    for (const id of ["model-select", "model-select-display"]) {
+      $(id).value = mbx ? mbx.cleanPref(store.get("trx.model", "auto")) : "auto";
+      $(id).addEventListener("change", (ev) => {
+        store.set("trx.model", ev.target.value);
+        $("model-select").value = $("model-select-display").value = ev.target.value;
+        applyDisplay();
+      });
+    }
+    applyMasks();
+    $("mask-all").addEventListener("click", () => setMasked([]));
+    $("sec-display").addEventListener("toggle", () => { if ($("sec-display").open) renderMaskList(); });
+    $("mb-settings-open").addEventListener("click", () => { $("mb-settings").hidden = !$("mb-settings").hidden; });
+    $("mb-settings-close").addEventListener("click", () => { $("mb-settings").hidden = true; });
+    document.addEventListener("keydown", (ev) => { if (ev && ev.key === "Escape" && !$("mb-settings").hidden) $("mb-settings").hidden = true; });  // i18n-ok (touche)
+    window.setInterval(() => {
+      if (wantedModel() !== model) applyDisplay();        // changement automatique retenu pendant une émission : appliqué au retour en réception
+      modelTick();
+    }, 1000);
     window.addEventListener("orientationchange", applyDisplay);
     document.addEventListener("visibilitychange", () => client.onVisibility(document.hidden));
     window.addEventListener("pagehide", () => { if (client._mineActive()) client.stop().catch(() => {}); });

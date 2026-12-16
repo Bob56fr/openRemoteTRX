@@ -426,6 +426,9 @@ class Network:
     gateway_bind: str = "127.0.0.1"   # 127.0.0.1 = machine seule ; sinon IP du VPN ou 0.0.0.0 (voir docs/acces-distant.md)
     gateway_port: int = 8443
     web_client: bool = True           # sert la page web de contrôle sur le même port
+    # état de la station AVANT authentification (écran de connexion de la page, modèle B lot F1) : version et poste
+    # allumé / éteint, rien d'autre ; false = GET /public-status répond 404
+    public_status: bool = True
     tls_cert: str = ""                # certificat TLS (PEM) : HTTPS natif, sans proxy devant
     tls_key: str = ""                 # clé privée correspondante
     allow_insecure_http: bool = False  # écoute HORS boucle locale sans TLS : à n'accepter que dans un VPN
@@ -1635,6 +1638,7 @@ def render_toml(cfg: Config) -> str:
         f"gateway_bind = {_s(n.gateway_bind)}   # 127.0.0.1 = machine seule ; hors machine : TLS requis (docs/acces-distant.md)",
         f"gateway_port = {n.gateway_port}",
         f"web_client = {str(n.web_client).lower()}   # page web de contrôle sur le même port",
+        f"public_status = {str(n.public_status).lower()}   # écran de connexion : version et poste allumé, sans mot de passe",
         f"tls_cert = {_s(n.tls_cert)}   # HTTPS natif (PEM) ; vide = pas de TLS (proxy HTTPS ou VPN devant)",
         f"tls_key = {_s(n.tls_key)}",
         f"allow_insecure_http = {str(n.allow_insecure_http).lower()}   # true : écoute réseau sans TLS (VPN uniquement)",

@@ -63,6 +63,34 @@ propone en HTTPS, de ahí el certificado.
 > de la banda hace lo mismo. Una reconexión automática nunca vuelve a encender el transceptor. La aplicación hace lo mismo
 > (su STOP corta desde la pulsación); en el coche, Android Auto muestra «EQUIPO APAGADO» o «ENCENDIENDO EL EQUIPO…» como título.
 
+### La pantalla de conexión
+
+Tras la imagen de bienvenida, la página muestra la pantalla **«Conexión a la estación»**: usuario, contraseña,
+**Modelo de página** e idioma. Antes incluso de la contraseña, tres indicadores dicen si la **estación** es
+accesible, su **versión** y si el **equipo** está encendido, apagado o desconocido (la estación puede no decirlo:
+ajuste `[network] public_status` de `station.toml`, activo por defecto; no revela nada más). **«Micrófono y
+sonido…»** abre los ajustes de micrófono, sonido y enlace; **«Volver a la conexión»** vuelve a la pantalla.
+
+### Dos presentaciones: modelo A y modelo B
+
+- **Modelo A**: la página clásica, para teléfono, tableta y ventanas pequeñas.
+- **Modelo B**: la presentación **pantalla grande en horizontal** de un ordenador (al menos 1400 × 860 puntos). A la
+  izquierda, la columna habitual, ordenada en dos grupos con título, **Recepción** y **Transmisión** (PTT, STOP y
+  «Transmisión permitida» en el grupo Transmisión); en el centro, el **espectro del equipo** arriba y una **pantalla
+  con pestañas** debajo (SDR, ROE, Libro, Cluster, Audio TX, Grabaciones, Difusión, FreeDV, SELCALL: solo las
+  funciones que ofrece tu estación); a la derecha, memorias, amigos y ajustes del SDR; arriba, **Ajustes** y
+  **Desconectar**; abajo, una barra de estado (enlace, red, máquina, versión, hora UTC). Un punto rojo en una pestaña
+  señala una herramienta que puede transmitir. A partir de 2200 puntos de ancho, se muestran dos pestañas lado a lado.
+
+Se elige en **Modelo de página** (pantalla de conexión, o Ajustes, sección Pantalla): **Automático** (B en una
+pantalla grande de ordenador, A en otro caso), **Modelo A** o **Modelo B**. El aparato lo recuerda. El cambio nunca
+ocurre durante una transmisión: espera la vuelta a recepción. Si creaste tu propia disposición con el diseñador,
+esta tiene prioridad y la página se queda en modelo A.
+
+**Funciones mostradas en este aparato** (Ajustes, sección Pantalla): desmarca una función opcional para ocultarla
+(su pestaña desaparece); **«Mostrar todo»** las vuelve a mostrar. Ocultar no detiene nada ni cambia nada en la
+estación: una función en marcha sigue señalada por su indicador. PTT, STOP y las alertas nunca se ocultan.
+
 ## 4.3 Varios dispositivos, varios usuarios
 
 Regla sencilla: **una cuenta por dispositivo**, con el nombre del dispositivo (`PC`, `S25`, `tableta`…), aunque sean

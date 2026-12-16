@@ -58,7 +58,12 @@
     "{n} min",
     "Source",
     "TRX",
-    "gain"
+    "gain",
+    "Version",
+    "SDR",
+    "Cluster",
+    "FreeDV",
+    "SELCALL"
   ],
   "de": [
     "Antenne",
@@ -96,7 +101,12 @@
     "QTH",
     "Locator (AA00aa)",
     "≈ Cache",
-    "TRX"
+    "TRX",
+    "Version",
+    "SDR",
+    "Cluster",
+    "FreeDV",
+    "SELCALL"
   ],
   "es": [
     " · FI auto",
@@ -148,6 +158,11 @@
     "QTH",
     "{n} min",
     "TRX",
-    "SDR libre."
+    "SDR libre.",
+    "SDR",
+    "Cluster",
+    "FreeDV",
+    "SELCALL",
+    "Audio TX"
   ]
 }

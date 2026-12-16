@@ -367,6 +367,12 @@ niveau = "courant"
 role = "Liefert die Steuer-Webseite auf demselben Port wie die App aus. false: nur die App."
 niveau = "expert"
 
+[reglages."network.public_status"]
+role = "Zeigt auf dem Anmeldebildschirm der Seite, VOR dem Passwort, die Version der Station und ob das Funkgerät ein- oder ausgeschaltet ist (Route GET /public-status). Sonst nichts: kein Rufzeichen, keine Frequenz, kein verbundener Client, kein Senden. false: der Bildschirm zeigt nur « Station erreichbar »."
+niveau = "expert"
+depuis = "0.397.0"
+securite = "Jeder, der die Seite erreicht, sieht diese beiden Angaben, auch aus dem Internet, wenn der Port offen ist: Die Version verrät, welche bekannten Lücken anzugreifen sind. Setzen Sie false, wenn die Station ohne VPN erreichbar ist."
+
 [reglages."network.tls_cert"]
 role = "HTTPS-Zertifikat der Station (PEM-Datei). Der Assistent erzeugt eines; sein Fingerabdruck dient der Kopplung des Telefons (Menü 4.1)."
 niveau = "courant"

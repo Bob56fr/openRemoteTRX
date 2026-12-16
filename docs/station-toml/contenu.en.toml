@@ -367,6 +367,12 @@ niveau = "courant"
 role = "Serves the web control page on the same port as the app. false: app only."
 niveau = "expert"
 
+[reglages."network.public_status"]
+role = "Shows on the login screen of the page, BEFORE the password, the station version and whether the radio is on or off (route GET /public-status). Nothing else: no callsign, no frequency, no connected client, no transmission. false: the screen only shows « station reachable »."
+niveau = "expert"
+depuis = "0.397.0"
+securite = "Anyone who reaches the page sees these two items, including from the Internet if the port is exposed: the version tells which known flaws to aim at. Set false if the station is exposed without a VPN."
+
 [reglages."network.tls_cert"]
 role = "HTTPS certificate of the station (PEM file). The wizard generates one; its fingerprint is used to pair the phone (menu 4.1)."
 niveau = "courant"

@@ -36,6 +36,7 @@ maximale d'émission, coupure à la perte du client, superviseur.
 | `trusted_proxies` | adresses/réseaux dont l'en-tête `X-Forwarded-For` est cru (proxy HTTPS devant) | boucle locale |
 | `ice_servers` | serveurs STUN pour l'audio ; `[]` = réseau local ou VPN uniquement | STUN public de Google |
 | `web_client` | sert la page web de contrôle | `true` |
+| `public_status` | écran de connexion : version de la station et poste allumé / éteint, visibles AVANT le mot de passe (`GET /public-status`) ; `false` si le port est exposé sans VPN | `true` |
 
 **Garde-fou** : si `gateway_bind` n'est pas la boucle locale, sans TLS et sans `allow_insecure_http = true`, la passerelle **refuse de
 démarrer son API** (elle reste en réception seule) et l'écrit dans son journal : un mot de passe ne doit jamais circuler en clair.
@@ -122,6 +123,7 @@ Deux manières :
 - Toutes les protections d'émission restent actives (bandes, durée maximale, perte du client, superviseur).
 
 ### Ce que ces protections ne couvrent pas
+- Sans mot de passe, quiconque atteint la page voit la version de la station et si le poste est allumé (`public_status`, écran de connexion) : la version indique quelles failles connues viser. Sur un port exposé sans VPN, mets `public_status = false`.
 - Un **mot de passe volé ou faible** : la personne pourrait émettre dans les bandes autorisées, jusqu'à la durée maximale à chaque fois.
   C'est pourquoi le **TOT interne du poste** et une **charge/antenne conformes** restent indispensables.
 - Un attaquant réparti sur de nombreuses adresses peut verrouiller ton **compte** quelques minutes (le freinage par compte protège le

@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+// Tests du modèle B de la page (modelb.js, lot F2) : `node tests/js/modelb_test.js`
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const STATIC = path.join(__dirname, "../../trxstation/gateway/api/static");
+const mb = require(path.join(STATIC, "modelb.js"));
+const html = fs.readFileSync(path.join(STATIC, "index.html"), "utf-8");
+
+const tests = [];
+function test(name, fn) { tests.push([name, fn]); }
+
+test("choix : automatique = B sur un ordinateur d'au moins 1400 × 860, sinon A", () => {
+  const big = { width: 1920, height: 1080, coarse: false };
+  assert.equal(mb.chooseModel("auto", big), "b");
+  assert.equal(mb.chooseModel("auto", { width: 1440, height: 900 }), "b");
+  assert.equal(mb.chooseModel("auto", { width: 1399, height: 900 }), "a");
+  assert.equal(mb.chooseModel("auto", { width: 1920, height: 859 }), "a");
+  assert.equal(mb.chooseModel("auto", { width: 2560, height: 1600, coarse: true }), "a");          // tablette tactile : A
+  assert.equal(mb.chooseModel("n'importe quoi", big), "b");                                       // valeur inconnue = automatique
+});
+
+test("choix : celui de l'opérateur l'emporte, le designer l'emporte sur tout", () => {
+  assert.equal(mb.chooseModel("b", { width: 800, height: 600, coarse: true }), "b");
+  assert.equal(mb.chooseModel("a", { width: 2560, height: 1600 }), "a");
+  assert.equal(mb.chooseModel("b", { width: 2560, height: 1600, custom: true }), "a");
+  assert.equal(mb.chooseModel("auto", { width: 2560, height: 1600, custom: true }), "a");
+});
+
+test("choix : un changement automatique attend la fin de l'émission ; un choix de l'opérateur s'applique", () => {
+  assert.equal(mb.chooseModel("auto", { width: 1000, height: 700, current: "b", transmitting: true }), "b");
+  assert.equal(mb.chooseModel("auto", { width: 1000, height: 700, current: "b", transmitting: false }), "a");
+  assert.equal(mb.chooseModel("auto", { width: 1920, height: 1080, current: "a", transmitting: true }), "a");
+  assert.equal(mb.chooseModel("a", { width: 1920, height: 1080, current: "b", transmitting: true }), "a");
+});
+
+test("placement : jamais un élément de l'émission ; chaque élément et chaque zone existent dans la page", () => {
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const moved = mb.MOVES.map(([id]) => id);
+  assert.equal(new Set(moved).size, moved.length, "un élément déplacé deux fois");
+  for (const id of mb.LOCKED) assert.ok(!moved.includes(id), id + " ne doit jamais être déplacé");
+  for (const [id, zone] of mb.MOVES) { assert.ok(ids.has(id), id); assert.ok(ids.has(zone), zone); }
+  for (const id of moved) {                                                        // rien de la colonne de gauche
+    const at = html.indexOf(`id="${id}"`);
+    assert.ok(!(at > html.indexOf('<header id="top">') && at < html.indexOf("</header>")), id + " est dans #top");
+  }
+});
+
+// petit DOM : parentNode, nextSibling, appendChild, insertBefore (comme un navigateur)
+class Node_ {
+  constructor(id) { this.id = id; this.children = []; this.parentNode = null; }
+  get nextSibling() { const p = this.parentNode; if (!p) return null; const i = p.children.indexOf(this); return p.children[i + 1] || null; }
+  _detach() { if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1); this.parentNode = null; }
+  appendChild(n) { n._detach(); n.parentNode = this; this.children.push(n); return n; }
+  insertBefore(n, ref) { if (!ref) return this.appendChild(n); n._detach(); n.parentNode = this; this.children.splice(this.children.indexOf(ref), 0, n); return n; }
+}
+
+test("placement : aller au modèle B puis revenir remet chaque élément exactement à sa place", () => {
+  const nodes = new Map(), make = (id, parent) => { const n = new Node_(id); nodes.set(id, n); if (parent) parent.appendChild(n); return n; };
+  const app = make("app"), bottom = make("bottom", app), zones = make("zones", app);
+  for (const [, zone] of mb.MOVES) if (!nodes.has(zone)) make(zone, zones);
+  make("sec-tune", bottom);
+  for (const [id] of mb.MOVES) if (!nodes.has(id)) make(id, bottom);               // tous côte à côte : le cas difficile
+  make("sec-swr", bottom);
+  const before = bottom.children.map((n) => n.id);
+  const doc = { getElementById: (id) => nodes.get(id) || null };
+  const placement = new mb.Placement(doc);
+  assert.equal(placement.apply(true), true);
+  assert.deepEqual(bottom.children.map((n) => n.id), ["sec-tune", "sec-swr"]);
+  assert.deepEqual(nodes.get("mb-right-lists").children.map((n) => n.id), ["sec-memories", "sec-friends", "sec-monitoring"]);
+  assert.equal(nodes.get("hf-dock").parentNode.id, "mb-scope");
+  assert.equal(placement.apply(true), false);                                      // déjà en place : rien ne bouge
+  assert.equal(placement.apply(false), true);
+  assert.deepEqual(bottom.children.map((n) => n.id), before);
+  assert.equal(placement.apply(false), false);
+});
+
+test("placement : une fonction absente de la page n'empêche rien", () => {
+  const app = new Node_("app"), zone = new Node_("mb-right-lists"); app.appendChild(zone);
+  const mem = new Node_("sec-memories"); app.appendChild(mem);
+  const placement = new mb.Placement({ getElementById: (id) => ({ "mb-right-lists": zone, "sec-memories": mem })[id] || null });
+  placement.apply(true); assert.equal(mem.parentNode, zone);
+  placement.apply(false); assert.equal(mem.parentNode, app);
+});
+
+test("onglets : ordre validé, rubriques existantes, outils qui émettent marqués", () => {
+  assert.deepEqual(mb.TABS.map((t) => t.key), ["sdr", "swr", "journal", "cluster", "voice", "replay", "diffusion", "freedv", "selcall"]);
+  assert.deepEqual(mb.TABS.filter((t) => t.emits).map((t) => t.key), ["swr", "replay", "selcall"]);
+  for (const t of mb.TABS) assert.ok(html.includes(`<details id="${t.section}"`), t.section);
+  const moved = new Set(mb.MOVES.map(([id]) => id));
+  for (const t of mb.TABS) assert.ok(!moved.has(t.section), t.section + " reste au centre bas");
+});
+
+test("onglet affiché : demandé s'il existe, sinon le premier, sinon aucun", () => {
+  assert.equal(mb.pickTab("journal", ["sdr", "journal"]), "journal");
+  assert.equal(mb.pickTab("ft8", ["sdr", "journal"]), "sdr");
+  assert.equal(mb.pickTab("sdr", []), null);
+});
+
+test("fonctions masquables : jamais l'émission, les alertes ni les réglages ; liste mémorisée nettoyée", () => {
+  for (const id of ["sec-connect", "sec-display", "sec-bug", "sec-diag", "top", "ptt", "stop", "blk-armed", "sec-audio"]) {
+    assert.ok(!mb.MASKABLE.includes(id), id);
+  }
+  for (const id of mb.MASKABLE) assert.ok(html.includes(`<details id="${id}"`), id);
+  assert.deepEqual(mb.cleanMasked('["sec-swr","sec-connect","sec-swr","n importe quoi"]'), ["sec-swr"]);
+  assert.deepEqual(mb.cleanMasked("pas du json"), []);
+  assert.deepEqual(mb.cleanMasked('{"a":1}'), []);
+  assert.deepEqual(mb.cleanMasked(null), []);
+});
+
+test("très grand écran : deux onglets côte à côte au-delà de 2200 px, jamais deux fois le même", () => {
+  assert.equal(mb.tabCount(1920), 1);
+  assert.equal(mb.tabCount(mb.WIDE_WIDTH), 2);
+  assert.equal(mb.tabCount(undefined), 1);
+  const all = ["sdr", "swr", "journal"];
+  assert.deepEqual(mb.pickTabs("journal", "sdr", all, 1), ["journal"]);
+  assert.deepEqual(mb.pickTabs("journal", "sdr", all, 2), ["journal", "sdr"]);
+  assert.deepEqual(mb.pickTabs("journal", "journal", all, 2), ["journal", "sdr"]);      // précédent = le même : le suivant
+  assert.deepEqual(mb.pickTabs("journal", "ft8", all, 2), ["journal", "sdr"]);          // précédent absent
+  assert.deepEqual(mb.pickTabs("sdr", "", ["sdr"], 2), ["sdr"]);                        // un seul disponible
+  assert.deepEqual(mb.pickTabs("sdr", "", [], 2), []);
+  // clic : déjà affiché = rien ne bouge ; sinon il remplace le plus ancien
+  assert.deepEqual(mb.chooseTab("swr", ["journal", "sdr"]), ["swr", "journal"]);
+  assert.deepEqual(mb.chooseTab("sdr", ["journal", "sdr"]), ["journal", "sdr"]);
+  assert.deepEqual(mb.chooseTab("swr", ["sdr"]), ["swr", "sdr"]);
+  assert.deepEqual(mb.chooseTab("swr", []), ["swr", null]);
+});
+
+test("waterfall du SDR : une ligne par pixel affiché, entre 200 (modèle A) et 800", () => {
+  assert.equal(mb.sdrRows(192), 200);
+  assert.equal(mb.sdrRows(488.4), 488);
+  assert.equal(mb.sdrRows(3000), 800);
+  assert.equal(mb.sdrRows(0), 200);
+  assert.equal(mb.sdrRows(NaN), 200);
+});
+
+test("groupes titrés de la colonne de gauche : Réception puis Émission, PTT et STOP dans le groupe Émission, rien déplacé", () => {
+  const css = fs.readFileSync(path.join(STATIC, "client.css"), "utf-8");
+  const top = html.slice(html.indexOf('<header id="top">'), html.indexOf("</header>"));
+  for (const id of ["mb-group-rx", "mb-group-tx"]) assert.ok(top.includes(`id="${id}"`), id);
+  assert.ok(/#app:not\(\[data-model="b"\]\) \.mb-group \{ display: none; \}/.test(css));   // modèle A inchangé
+  const order = (sel) => {
+    const m = css.match(new RegExp(sel.replace(/[.#*]/g, (c) => "\\" + c) + " \\{ order: (\\d+);"));
+    assert.ok(m, sel); return Number(m[1]);
+  };
+  const rx = order("#top > #mb-group-rx"), tx = order("#top > #mb-group-tx");
+  assert.ok(rx < order("#top > #blk-smeter") && order("#top > #blk-smeter") < tx);
+  for (const sel of ["#top > #txzone", "#top > .pttrow", "#top > .statusline"]) assert.ok(order(sel) > tx, sel);
+  assert.ok(order("#top > .statusline") < order("#top > *"));                       // le reste (alertes) après
+  for (const id of ["mb-group-rx", "mb-group-tx"]) assert.ok(!mb.MOVES.some(([el]) => el === id), id);
+  // clarifieur : XIT (ΔTX) dans le groupe Émission, RIT (sans repère tx) reste en Réception
+  assert.ok(/> #blk-clar\[data-clar="tx"\] \{ order: 24; \}/.test(css));
+  assert.ok(!/#blk-clar\[data-clar="rx"\]/.test(css));
+});
+
+test("heure UTC de la barre du haut", () => {
+  assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
+});
+
+(async () => {
+  let failed = 0;
+  for (const [name, fn] of tests) {
+    try { await fn(); console.log("OK    " + name); } catch (err) { failed++; console.log("ECHEC " + name + "\n      " + err.stack); }
+  }
+  console.log(`${tests.length - failed}/${tests.length} tests du modèle B réussis`);
+  process.exit(failed ? 1 : 0);
+})();

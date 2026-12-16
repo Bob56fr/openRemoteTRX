@@ -83,7 +83,7 @@ class FakePC {
   async getStats() { return { forEach() {} }; }
   addEventListener() {} removeEventListener() {} close() { this.connectionState = "closed"; }
 }
-let offerStatus = 200;
+let offerStatus = 200, publicCalls = 0, coarseOverride = null;   // null : pointeur « grossier » = paysage (comme avant)
 const offers = [];
 const pcs = [], rafQueue = [], audioContexts = [], sources = [], analysers = [], clipboard = [], oscillators = [], vibrations = [];
 let rigAudioList = [];
@@ -93,7 +93,7 @@ const windowHandlers = {};
 const mic = { enabled: true, label: "Microphone (Realtek)", stop() {} };
 Object.assign(globalThis, {
   window: globalThis, isSecureContext: true, RTCPeerConnection: FakePC, innerWidth: 412, innerHeight: 860,
-  matchMedia: () => ({ matches: landscape }),
+  matchMedia: (q) => ({ matches: /coarse/.test(q) && coarseOverride !== null ? coarseOverride : landscape }),
   requestAnimationFrame: (fn) => { rafQueue.push(fn); return rafQueue.length; },
   cancelAnimationFrame: () => { rafQueue.length = 0; },
   AudioContext: class {
@@ -119,6 +119,7 @@ Object.assign(globalThis, {
   localStorage: { getItem: (k) => (storage.has(k) ? storage.get(k) : null), setItem: (k, v) => storage.set(k, String(v)) },
   MediaStream: class { constructor(tracks) { this.tracks = tracks; } },
   fetch: async (url, options) => {
+    if (url === "public-status") { publicCalls += 1; return { ok: true, status: 200, json: async () => ({ version: "0.387.0", rig: "off" }) }; }
     if (url === "config") return { ok: true, status: 200, json: async () => ({ ice_servers: [], rig_audio: rigAudioList }) };
     offers.push(JSON.parse(options.body));
     return { ok: offerStatus === 200, status: offerStatus, json: async () => ({ sdp: "v=0", type: "answer" }) };
@@ -140,6 +141,7 @@ process.on("unhandledRejection", (err) => { console.error("ERREUR non gérée :"
 global.TrxWeb = require(path.join(STATIC, "client.js"));
 global.TrxWaterfall = require(path.join(STATIC, "waterfall.js"));
 global.TrxLayout = require(path.join(STATIC, "layout.js"));
+global.TrxModelB = require(path.join(STATIC, "modelb.js"));
 global.TrxTheme = require(path.join(STATIC, "theme.js"));
 global.TrxHfScope = require(path.join(STATIC, "hfscope.js"));
 global.TrxSpots = require(path.join(STATIC, "spots.js"));
@@ -189,7 +191,14 @@ step("démarrage : tout est en place avant la connexion", async () => {
   assert.equal($("app").className, "portrait");                                   // portrait par défaut
   assert.equal($("ptt").disabled, true); assert.equal($("stop").disabled, true); assert.equal($("armed").disabled, true);
   assert.equal($("squelch").disabled, true); assert.equal($("mem-add-current").disabled, true);
-  assert.equal($("sec-connect").open, true); assert.equal($("mem-empty").hidden, false); assert.equal($("instruments-empty").hidden, false);
+  // écran de connexion (lot F1) : état de la station lu sans mot de passe, voyants doublés d'un texte, « Micro et son »
+  await wait();
+  assert.ok(publicCalls >= 1); assert.equal($("ls-reach-v").textContent, "joignable"); assert.equal($("ls-rig-v").textContent, "éteint");
+  assert.equal($("ls-rig").className, "ls off"); assert.equal($("ls-version").hidden, false);
+  $("login-settings").click(); assert.equal($("login-screen").hidden, true); assert.equal($("login-back").hidden, false);
+  assert.equal($("sec-connect").open, true);
+  $("login-back").click(); assert.equal($("login-screen").hidden, false); assert.equal($("login-back").hidden, true);
+  assert.equal($("login-screen").hidden, false); assert.equal($("mem-empty").hidden, false); assert.equal($("instruments-empty").hidden, false);
   assert.equal($("insecure").hidden, true); assert.equal($("origin").textContent, "https://station:8443");
   assert.equal($("mem-form").hidden, true);
 });
@@ -204,7 +213,7 @@ step("connexion : zone de connexion repliée, identifiant mémorisé, mot de pas
   assert.equal($("version").hidden, false); assert.equal($("version").textContent, "v0.37.0");   // à droite de « Connecté »
   assert.equal($("password").value, "");
   assert.equal(storage.get("trx.client_id"), "phone"); assert.ok(![...storage.values()].includes("mot de passe"));
-  assert.equal($("ptt").disabled, false); assert.equal($("sec-connect").open, false); assert.equal($("disconnect").disabled, false);
+  assert.equal($("ptt").disabled, false); assert.equal($("login-screen").hidden, true); assert.equal($("disconnect").disabled, false);
   assert.deepEqual($("mem-mode").options.map((o) => o.value), ["PKTUSB", "PKTLSB", "USB", "LSB"]);       // modes données d'abord
   assert.equal($("mem-mode").options[0].textContent, "USB-D (données)");
   assert.deepEqual($("mode-buttons").children.map((b) => b.textContent), ["USB-D", "LSB-D", "USB", "LSB"]);   // un bouton par mode, même ordre
@@ -334,7 +343,10 @@ step("boutons de commande : un appui envoie la bonne commande, les cycles suiven
   pending = $("ctl-pwr").click(); await wait();                                                                 // 50 % -> 80 %
   assert.deepEqual([sent("set_level").at(-1).name, sent("set_level").at(-1).value], ["RFPOWER", 0.8]); answer(true); await pending;
   pending = $("ctl-nr").click(); await wait(320); answer(false, { reason: "tx_active" }); await pending; await wait();   // refus affiché en français
-  assert.match($("log").children[0].textContent, /pendant l'émission/);
+  // le refus est dans les dernières lignes : un « Retour en réception. » de l'émission de l'étape précédente (get_state
+  // de client.js, environ 1 s après) peut s'écrire juste après lui selon la charge de la machine
+  assert.ok($("log").children.slice(0, 3).some((li) => /pendant l'émission/.test(li.textContent)),
+            $("log").children.slice(0, 3).map((li) => li.textContent).join(" | "));
 });
 
 step("ATT, NOTCH et fenêtre de réglage (double clic ou appui long) de NR, NB et Notch", async () => {
@@ -982,7 +994,7 @@ step("bips de fin d'émission : réglage de la station depuis l'onglet Audio, é
 
 step("déconnexion : tout revient à l'état de départ", async () => {
   await $("disconnect").click(); await wait();
-  assert.equal($("sec-connect").open, true); assert.equal($("ptt").disabled, true); assert.equal($("armed").checked, false);
+  assert.equal($("login-screen").hidden, false); assert.equal($("ptt").disabled, true); assert.equal($("armed").checked, false);
   assert.ok(["nr", "nb", "preamp", "aip", "agc", "comp", "fil", "tuner"].every((k) => $("ctl-" + k).disabled === true));
   assert.equal($("mem-list").children.length, 0); assert.equal($("mem-form").hidden, true); assert.equal($("squelch").disabled, true);
 });
@@ -1003,7 +1015,7 @@ step("pertes de connexion : dernière raison, historique des 10 dernières, rapp
   pcs.at(-1).dc.onclose();                                                                                                // le canal se ferme tout seul
   assert.equal($("loss-last").hidden, false); assert.equal($("loss-open").hidden, false);
   assert.match($("loss-last").textContent, /^Dernière perte de connexion : Canal de contrôle fermé — /);
-  assert.equal($("sec-connect").open, true);                                                                              // la zone de connexion se rouvre, avec la raison
+  await wait(); assert.equal($("login-screen").hidden, false);                                                                              // la zone de connexion se rouvre, avec la raison
   assert.equal($("loss-select").options.length, 1); assert.match($("loss-select").options[0].textContent, /Canal de contrôle fermé/);
   assert.match($("loss-detail").textContent, /^Perte de connexion — /); assert.match($("loss-detail").textContent, /Raison : Canal de contrôle fermé/);
   assert.match($("loss-detail").textContent, /Détails : .*session \d+ s/); assert.match($("loss-detail").textContent, /Dernières lignes du journal :/);
@@ -1305,9 +1317,10 @@ step("reconnexion automatique : grand texte à la place de la fréquence, sans r
   assert.equal($("reconnect").hidden, true); assert.equal($("freq").hidden, false); assert.equal($("ptt").disabled, false);
   assert.equal($("armed").checked, false);                                                                                // jamais réarmé tout seul
   assert.ok($("log").children.some((li) => /Reconnecté après \d+ s/.test(li.textContent)));
-  assert.equal($("sec-connect").open, false);
+  assert.equal($("login-screen").hidden, true);
   // annulation par l'utilisateur
   pcs.at(-1).dc.onclose(); assert.equal($("reconnect").hidden, false);
+  assert.equal($("login-screen").hidden, true);                                                // reconnexion : la page reste visible
   await $("reconnect-cancel").click();
   assert.equal($("reconnect").hidden, true); assert.equal($("freq").hidden, false); assert.deepEqual([$("status").textContent, $("status").className], ["Déconnecté", "badge"]);
   const afterCancel = pcs.length; await wait(1100); assert.equal(pcs.length, afterCancel);                              // plus aucun essai
@@ -1317,7 +1330,7 @@ step("reconnexion automatique : grand texte à la place de la fréquence, sans r
   await wait(900);
   assert.equal($("reconnect").hidden, false); assert.equal($("reconnect").className, "reconnect lost"); assert.equal($("freq").hidden, true);
   assert.equal($("reconnect-text").textContent, "CONNEXION PERDUE"); assert.equal($("reconnect-sub").textContent, "identifiants refusés"); assert.equal($("reconnect-cancel").hidden, true);
-  assert.equal($("sec-connect").open, true); assert.match($("loss-detail").textContent, /reconnexion automatique abandonnée \(identifiants refusés\)/);
+  assert.equal($("login-screen").hidden, false); assert.match($("loss-detail").textContent, /reconnexion automatique abandonnée \(identifiants refusés\)/);
   const posts = offers.length; await wait(1100); assert.equal(offers.length, posts);                                       // on n'insiste pas
   offerStatus = 200;                                                                                                      // nouvelle connexion manuelle : le bandeau disparaît
   $("password").value = "mot de passe"; await $("connect").click(); await wait();
@@ -1738,6 +1751,51 @@ step("Journal de trafic : rubrique, brouillon ouvert, historique, annuaire, repo
   answerAll(); await wait();
   await $("disconnect").click(); await wait();
   assert.equal($("sec-journal").hidden, true);
+});
+
+step("modèle B (lot F2) : choix mémorisé, grand écran d'ordinateur, Réglages, retour au modèle A", async () => {
+  coarseOverride = false;                                                           // souris : ordinateur
+  $("sec-swr").hidden = false;                                                      // la station offre aussi la mesure de TOS
+  const resize = async (w, h) => { landscape = true; globalThis.innerWidth = w; globalThis.innerHeight = h; await Promise.all(windowHandlers.resize.map((fn) => fn())); };
+  assert.deepEqual($("model-select").options.map((o) => o.value), ["auto", "a", "b"]);
+  await resize(1920, 1080);                                                         // automatique : B sur un grand écran d'ordinateur
+  assert.equal($("app").getAttribute("data-model"), "b"); assert.equal($("app").className, "landscape");
+  assert.equal($("blk-hfdock").hidden, true);                                       // le spectre est toujours au centre haut
+  await $("mb-settings-open").click(); assert.equal($("mb-settings").hidden, false);
+  await $("mb-settings-close").click(); assert.equal($("mb-settings").hidden, true);
+  // lot F3 : onglets = rubriques offertes, une seule ouverte ; masquer une fonction retire son onglet, sans rien arrêter
+  const tabs = () => $("mb-tabs").children.map((b) => b.getAttribute("data-tab"));
+  const offered = tabs();
+  assert.ok(offered.length >= 2, offered.join(","));
+  const [first, second] = offered, secOf = (k) => TrxModelB.TABS.find((t) => t.key === k).section;
+  await $("mb-tabs").children[1].click();
+  assert.equal(storage.get("trx.mbtab"), second); assert.equal($(secOf(second)).open, true); assert.equal($(secOf(first)).open, false);
+  assert.equal($(secOf(second)).getAttribute("data-mb-tab"), "on");
+  $("sec-display").open = true; await $("sec-display").dispatch("toggle");
+  const box = $("mask-list").children.map((l) => l.children[0]).find((b) => b.getAttribute("data-section") === secOf(second));
+  box.checked = false; await box.dispatch("change");
+  assert.deepEqual(JSON.parse(storage.get("trx.masked")), [secOf(second)]); assert.equal($(secOf(second)).getAttribute("data-masked"), "1");
+  assert.ok(!tabs().includes(second)); assert.equal($(secOf(first)).open, true);      // onglet suivant affiché
+  await $("mask-all").click(); assert.equal($(secOf(second)).getAttribute("data-masked"), null); assert.deepEqual(tabs(), offered);
+  // lot F5 : très grand écran, deux onglets côte à côte (le choisi et le précédent) ; retour à un seul en réduisant
+  const shown = () => $("mb-tabs").children.filter((b) => b.className.includes(" on")).map((b) => b.getAttribute("data-tab"));
+  await resize(2560, 1600);
+  assert.equal($("app").getAttribute("data-mb-tabs"), "2"); assert.deepEqual(shown().sort(), [first, second].sort());
+  assert.equal($(secOf(first)).open, true); assert.equal($(secOf(second)).open, true);
+  await $("mb-tabs").children[0].click();                                            // déjà affiché : rien ne bouge
+  assert.deepEqual(shown().sort(), [first, second].sort());
+  await resize(1920, 1080);
+  assert.equal($("app").getAttribute("data-mb-tabs"), "1"); assert.equal(shown().length, 1);
+  assert.equal($(secOf(shown()[0])).open, true);
+  $("sec-display").open = false;
+  $("model-select-display").value = "a"; await $("model-select-display").dispatch("change", { target: $("model-select-display") });
+  assert.equal(storage.get("trx.model"), "a"); assert.equal($("model-select").value, "a");
+  assert.equal($("app").getAttribute("data-model"), null);                          // choix de l'opérateur : A même en grand
+  $("model-select").value = "auto"; await $("model-select").dispatch("change", { target: $("model-select") });
+  await $("mb-settings-open").click();
+  await resize(1280, 800);                                                          // fenêtre réduite : retour au modèle A, Réglages fermés
+  assert.equal($("app").getAttribute("data-model"), null); assert.equal($("mb-settings").hidden, true);
+  $("sec-swr").hidden = true; coarseOverride = null; globalThis.innerWidth = 412; globalThis.innerHeight = 860; landscape = false; await Promise.all(windowHandlers.resize.map((fn) => fn()));
 });
 
 (async () => {

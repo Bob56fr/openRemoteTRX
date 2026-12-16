@@ -12,7 +12,88 @@
 </head>
 <body>
 <div id="splash" class="splash" title="Touche pour passer" data-t-title="index.splash_title"><img src="splash.webp" alt="openremotetrx"></div>
+<!-- Écran de connexion (modèle B de la page, lot F1 : docs/page-modele-b-cahier-des-charges.md § 6.1) : après l'image
+     d'accueil, tant que la page n'est pas connectée ; les éléments sont les VRAIS (mêmes identifiants qu'avant, déplacés) -->
+<div id="login-screen" class="login-screen" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="login-card">
+    <div class="login-head"><img src="logo-96.png" alt="" class="login-logo"><h1 id="login-title" data-t="login.title">Connexion à la station</h1></div>
+    <ul id="login-station" class="login-station" aria-live="polite">
+      <li id="ls-reach" class="ls wait"><i class="ls-dot"></i><span data-t="login.reach">Station</span> <b id="ls-reach-v" data-t="login.checking">vérification…</b></li>
+      <li id="ls-version" class="ls" hidden><i class="ls-dot"></i><span data-t="login.version">Version</span> <b id="ls-version-v"></b></li>
+      <li id="ls-rig" class="ls" hidden><i class="ls-dot"></i><span data-t="login.rig">Poste</span> <b id="ls-rig-v"></b></li>
+    </ul>
+    <form id="login-form" class="login-form" autocomplete="on">
+    <label><span data-t="stationscreen.user">Identifiant</span> <input id="client-id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label><span data-t="stationscreen.password">Mot de passe</span> <input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
+    </form>
+    <label><span data-t="modelb.pref_label">Modèle de page</span>
+      <select id="model-select">
+        <option value="auto" data-t="modelb.pref_auto">Automatique (B sur un grand écran d'ordinateur)</option>
+        <option value="a" data-t="modelb.pref_a">Modèle A (page classique)</option>
+        <option value="b" data-t="modelb.pref_b">Modèle B (grand écran en paysage)</option>
+      </select>
+    </label>
+    <label id="lang-label" hidden><span data-t="index.lang_label">Langue</span> <select id="lang-select"></select></label>
+    <label><span data-t="stationscreen.reconnect_title">Reconnexion automatique après une coupure</span>
+      <select id="reconnect-select">
+        <option value="0" data-t="index.reconnect_select_0">Désactivée</option>
+        <option value="15" data-t="index.reconnect_select_15">Essayer pendant 15 s</option>
+        <option value="30" data-t="index.reconnect_select_30">Essayer pendant 30 s</option>
+        <option value="60" data-t="index.reconnect_select_60">Essayer pendant 60 s</option>
+      </select>
+    </label>
+    <div class="row login-actions">
+      <button id="connect" class="primary" data-t="index.connect">Se connecter</button>
+      <button id="login-settings" type="button" data-t="login.settings">Micro et son…</button>
+    </div>
+    <p id="login-msg" class="login-msg" hidden role="status"></p>
+    <div id="loss-last" class="note loss" hidden></div>
+    <button id="loss-open" hidden data-t="index.loss_open">Détails de la dernière perte de connexion</button>
+    <p class="note" data-t="index.password_not_saved">Le mot de passe n'est jamais enregistré par cette page : utilise le gestionnaire de mots de passe de ton navigateur.</p>
+    <p class="note" data-t="index.password_session">Le mot de passe est gardé en mémoire de la page le temps de la session (jamais enregistré) : il n'est pas redemandé pendant la reconnexion, mais il l'est après un rechargement de la page.</p>
+    <p id="ca-hint" class="note" hidden><span data-t="index.ca_hint_part1">Avertissement du navigateur, mot de passe jamais retenu ?</span>
+      <a id="ca-link" href="station-ca.crt" download data-t="index.ca_link">Installer le certificat de la station</a> <span data-t="index.ca_hint_part2">(une fois par appareil, guide de l'opérateur partie 4).</span></p>
+    <div id="insecure" class="note" hidden>
+      <p data-t="index.insecure_intro">Page en HTTP : le navigateur bloque le micro (c'est une règle du navigateur, qu'aucune page ne peut contourner). La réception et les commandes fonctionnent. Pour émettre depuis ce navigateur :</p>
+      <ol>
+        <li><span data-t="index.insecure_https_part1">ouvre la station en HTTPS (certificat auto-signé :</span> <code data-t="index.insecure_https_code">trx-setup --self-signed &lt;adresse&gt;</code><span data-t="index.insecure_https_part2">), ou</span></li>
+        <li><span data-t="index.insecure_flags_part1">sur Chrome, ouvre</span> <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code><span data-t="index.insecure_flags_part2">, active le réglage, ajoute exactement</span> <code id="origin"></code><span data-t="index.insecure_flags_part3">, puis relance Chrome.</span></li>
+      </ol>
+      <p data-t="index.insecure_details">Détails : docs/acces-distant.md.</p>
+    </div>
+  </div>
+</div>
 <div id="app" class="portrait">
+  <button id="login-back" class="login-back" type="button" hidden data-t="login.back">Retour à la connexion</button>
+  <!-- Modèle B (lot F2, modelb.js) : zones vides en modèle A ; les éléments y sont DÉPLACÉS, jamais copiés -->
+  <div id="mb-bar" class="mb mb-bar">
+    <img src="logo-96.png" alt="" class="mb-logo"><b class="mb-name">openRemoteTRX</b>
+    <span id="mb-rig" class="mb-rig"></span>
+    <span class="grow"></span>
+    <span id="mb-clock" class="mb-clock"></span>
+    <button id="mb-settings-open" type="button" data-t="modelb.settings">Réglages</button>
+    <span id="mb-bar-actions" class="mb-bar-actions"></span>
+  </div>
+  <section id="mb-scope" class="mb mb-scope"></section>
+  <nav id="mb-tabs" class="mb mb-tabs" role="tablist" aria-label="Écran multifonction" data-t-aria-label="modelb.tabs_label"></nav>
+  <aside id="mb-right" class="mb mb-right"><div id="mb-right-lists"></div><div id="mb-right-sdr" class="mb-right-sdr" hidden></div></aside>
+  <div id="mb-status" class="mb mb-status" role="status">
+    <span data-t="modelb.st_link">Liaison</span> <b id="mb-st-link"></b>
+    <span id="mb-st-net-box"><span data-t="modelb.st_net">Réseau</span> <b id="mb-st-net"></b></span>
+    <span id="mb-st-host-box"><span data-t="modelb.st_host">Station</span> <b id="mb-st-host"></b></span>
+    <span id="mb-st-version-box"><span data-t="modelb.st_version">Version</span> <b id="mb-st-version"></b></span>
+    <span class="grow"></span>
+    <b id="mb-st-clock"></b>
+  </div>
+  <aside id="mb-settings" class="mb-settings" hidden aria-labelledby="mb-settings-title">
+    <div class="mb-settings-head"><h2 id="mb-settings-title" data-t="modelb.settings">Réglages</h2>
+      <button id="mb-settings-close" type="button" data-t="modelb.settings_close">Fermer</button></div>
+    <h3 data-t="modelb.set_audio">Audio</h3><div id="mb-set-audio"></div>
+    <h3 data-t="modelb.set_functions">Fonctions</h3><div id="mb-set-functions"></div>
+    <h3 data-t="modelb.set_display">Affichage</h3><div id="mb-set-display"></div>
+    <h3 data-t="modelb.set_station">Station</h3><div id="mb-set-station"></div>
+    <h3 data-t="modelb.set_help">Dépannage</h3><div id="mb-set-help"></div>
+  </aside>
 
   <!-- Écran de sécurité : le profil n'a pas d'interface pour cet appareil (voir layout.js) -->
   <section id="safe-screen" class="safe" hidden>
@@ -84,6 +165,10 @@
     </div>
     </div>
 
+    <!-- modèle B (habillage) : titres des groupes de la colonne de gauche ; masqués en modèle A ; l'ordre d'affichage
+         des groupes vient de client.css (aucun élément de l'émission n'est déplacé dans le document) -->
+    <div id="mb-group-rx" class="mb-group" data-t="modelb.group_rx">Réception</div>
+    <div id="mb-group-tx" class="mb-group mb-group-tx" data-t="modelb.group_tx">Émission</div>
     <div id="blk-smeter" class="meters">
       <div class="meter">
         <span id="smeter-label" class="mlabel">S</span>
@@ -164,7 +249,7 @@
       <button id="ptt" class="ptt" disabled>PTT</button>
       <button id="stop" class="stop" disabled title="Appui : retour en réception immédiat. Maintenu 3 s : se déconnecter ou arrêter le TRX à distance" data-t-title="index.stop_title">STOP<small id="stop-sub" class="stop-sub" data-t="powerviews.hold_disconnect">appui long : déconnecter</small></button>
       <!-- STOP maintenu : compte à rebours en grand au milieu de l'écran (sous le doigt, le texte du bouton ne se lit pas) -->
-      <div id="stop-countdown" class="stop-countdown" hidden aria-live="assertive"><b id="stop-count">3</b><span id="stop-count-sub" class="stop-count-sub"></span><span data-t="powerviews.hold_release">Relâchez pour annuler</span></div>
+      <div id="stop-countdown" class="stop-countdown" hidden aria-live="assertive"><b id="stop-count">3</b><span id="stop-count-sub" class="stop-count-sub"></span><span data-t="powerviews.hold_release">Relâchez pour annuler</span><i class="stop-count-bar" aria-hidden="true"></i></div>
     </div>
 
     <div class="subrow">
@@ -214,18 +299,10 @@
   <main id="bottom">
     <div id="hf-dock" class="hf-dock" hidden></div>
 
-    <details id="sec-connect" open>
-      <summary data-t="index.connect_section">Connexion</summary>
+    <details id="sec-connect">
+      <summary data-t="index.connect_settings_section">Micro, son et liaison</summary>
       <div class="body">
-        <form id="login-form" class="login-form" autocomplete="on">
-        <label><span data-t="stationscreen.user">Identifiant</span> <input id="client-id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-        <label><span data-t="stationscreen.password">Mot de passe</span> <input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
-        </form>
-        <label id="lang-label" hidden><span data-t="index.lang_label">Langue</span> <select id="lang-select"></select></label>
         <p id="lang-hint" class="note" hidden data-t="index.lang_connected">Langue : se déconnecter pour la changer.</p>
-        <p id="ca-hint" class="note" hidden><span data-t="index.ca_hint_part1">Avertissement du navigateur, mot de passe jamais retenu ?</span>
-          <a id="ca-link" href="station-ca.crt" download data-t="index.ca_link">Installer le certificat de la station</a> <span data-t="index.ca_hint_part2">(une fois par appareil, guide de l'opérateur partie 4).</span></p>
-        <p class="note" data-t="index.password_not_saved">Le mot de passe n'est jamais enregistré par cette page : utilise le gestionnaire de mots de passe de ton navigateur.</p>
         <label class="check"><input id="use-mic" type="checkbox" checked> <span data-t="index.use_mic_label">Utiliser le micro (HTTPS requis)</span></label>
         <label><span data-t="index.mic_select_label">Micro</span> <select id="mic-select"></select></label>
         <label id="out-label"><span data-t="index.out_label">Sortie audio (son reçu)</span> <select id="out-select"></select></label>
@@ -240,14 +317,6 @@
         <p class="note" data-t="index.mic_cuts_hint">Coupures de la voix en émission : essayez « pièce calme » ou un profil « micro-casque » (réduction de bruit du
           navigateur coupée). Gain du micro et porte de bruit réglable : rubrique « Égaliseur paramétrique ».</p>
         <label class="check"><input id="keep-awake" type="checkbox" checked> <span data-t="index.keep_awake_label">Garder l'écran allumé tant que je suis connecté (HTTPS requis)</span></label>
-        <label><span data-t="stationscreen.reconnect_title">Reconnexion automatique après une coupure</span>
-          <select id="reconnect-select">
-            <option value="0" data-t="index.reconnect_select_0">Désactivée</option>
-            <option value="15" data-t="index.reconnect_select_15">Essayer pendant 15 s</option>
-            <option value="30" data-t="index.reconnect_select_30">Essayer pendant 30 s</option>
-            <option value="60" data-t="index.reconnect_select_60">Essayer pendant 60 s</option>
-          </select>
-        </label>
         <label><span data-t="index.alert_select_label">Sons de la liaison (perdue, rétablie, reconnexion impossible)</span>
           <select id="alert-select">
             <option value="high" data-t="index.alert_select_high">Forts</option>
@@ -260,20 +329,8 @@
         <div data-t="index.fav_bands_title">Bandes affichées (aucune cochée = toutes)</div>
         <div id="fav-bands" class="row fav-bands"></div>
         <p class="note" data-t="index.link_sounds_help">Deux notes descendantes : liaison perdue (répété pendant la reconnexion). Deux notes montantes : liaison rétablie, la station est en réception. Trois notes graves : reconnexion impossible. Le téléphone vibre aussi.</p>
-        <p class="note" data-t="index.password_session">Le mot de passe est gardé en mémoire de la page le temps de la session (jamais enregistré) : il n'est pas redemandé pendant la reconnexion, mais il l'est après un rechargement de la page.</p>
         <div class="row">
-          <button id="connect" class="primary" data-t="index.connect">Se connecter</button>
           <button id="disconnect" disabled data-t="common.disconnect">Déconnecter</button>
-        </div>
-        <div id="loss-last" class="note loss" hidden></div>
-        <button id="loss-open" hidden data-t="index.loss_open">Détails de la dernière perte de connexion</button>
-        <div id="insecure" class="note" hidden>
-          <p data-t="index.insecure_intro">Page en HTTP : le navigateur bloque le micro (c'est une règle du navigateur, qu'aucune page ne peut contourner). La réception et les commandes fonctionnent. Pour émettre depuis ce navigateur :</p>
-          <ol>
-            <li><span data-t="index.insecure_https_part1">ouvre la station en HTTPS (certificat auto-signé :</span> <code data-t="index.insecure_https_code">trx-setup --self-signed &lt;adresse&gt;</code><span data-t="index.insecure_https_part2">), ou</span></li>
-            <li><span data-t="index.insecure_flags_part1">sur Chrome, ouvre</span> <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code><span data-t="index.insecure_flags_part2">, active le réglage, ajoute exactement</span> <code id="origin"></code><span data-t="index.insecure_flags_part3">, puis relance Chrome.</span></li>
-          </ol>
-          <p data-t="index.insecure_details">Détails : docs/acces-distant.md.</p>
         </div>
         <div id="blk-listeners" class="listeners-switch listener-hide" hidden>
           <label class="check"><input id="listeners-open" type="checkbox"> <span data-t="presenceviews.switch">Écoute des visiteurs (réception seule)</span></label>
@@ -359,6 +416,7 @@
             <button id="sdr-pan-up" class="chip" title="Fenêtre zoomée vers le haut (demi-largeur)" data-t-title="index.sdr_pan_up_title">►</button>
           </span>
         </div>
+        <div id="sdr-controls" class="sdr-controls">   <!-- réglages du SDR : colonne de droite en modèle B (lot F3) -->
         <div id="sdr-listen-box" class="sdr-group">
           <div class="sdr-group-title" data-t="index.sdr_grp_listen">Écoute</div>
           <div class="sdr-line">
@@ -437,6 +495,7 @@
           <p id="sdrc-result" class="note"></p>
           <dl id="sdrc-sheet" class="sdrc-sheet"></dl>
         </details>
+        </div>
         <p class="note" data-t="index.sdr_intro">Récepteur SDR en parallèle du TRX, en réception seule. Les curseurs s'appliquent pendant qu'on les
           fait glisser ; en cas de SURCHARGE, baisser le gain RF. Le SDR n'agit jamais sur le poste.</p>
       </div>
@@ -889,6 +948,13 @@
             <option value="l" data-t="index.text_size_l">Grand</option>
           </select>
         </label>
+        <label><span data-t="modelb.pref_label">Modèle de page</span>
+          <select id="model-select-display">
+            <option value="auto" data-t="modelb.pref_auto">Automatique (B sur un grand écran d'ordinateur)</option>
+            <option value="a" data-t="modelb.pref_a">Modèle A (page classique)</option>
+            <option value="b" data-t="modelb.pref_b">Modèle B (grand écran en paysage)</option>
+          </select>
+        </label>
         <label><span data-t="index.layout_select_label">Disposition</span>
           <select id="layout-select">
             <option value="auto" data-t="index.layout_select_auto">Automatique (paysage si l'écran est large)</option>
@@ -906,6 +972,12 @@
         </label>
         <p id="layout-info" class="note"></p>
         <button id="layout-factory" class="listener-hide" disabled data-t="index.layout_factory">Revenir à l'interface d'usine</button>
+        <div id="mask-box" class="mask-box">   <!-- fonctions affichées ou masquées (modèles A et B, lot F3) -->
+          <div data-t="modelb.mask_title">Fonctions affichées sur cet appareil</div>
+          <div id="mask-list" class="row mask-list"></div>
+          <button id="mask-all" class="chip" type="button" data-t="modelb.mask_all">Tout afficher</button>
+          <p class="note" data-t="modelb.mask_note">Masquer une fonction ne l'arrête pas et ne change rien sur la station : une fonction en marche reste signalée par son indicateur. PTT, STOP et les alertes ne se masquent jamais.</p>
+        </div>
       </div>
     </details>
 
@@ -1181,6 +1253,7 @@
 <script src="diffusion.js"></script>
 <script src="sdr.js"></script>
 <script src="sdrcalib.js"></script>
+<script src="modelb.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

@@ -314,8 +314,8 @@ def test_connection_loss_history_lives_in_the_journal_and_the_last_reason_next_t
     diag = HTML[HTML.index('id="sec-diag"'):]
     for needed in ("loss-select", "loss-detail", "loss-copy", "loss-clear", 'id="log"'):
         assert needed in diag, needed
-    connect = HTML[HTML.index('id="sec-connect"'):HTML.index('id="sec-tune"')]
-    assert 'id="loss-last"' in connect and 'id="loss-open"' in connect
+    login = HTML[HTML.index('id="login-screen"'):HTML.index('<div id="app"')]     # écran de connexion (modèle B, lot F1)
+    assert 'id="loss-last"' in login and 'id="loss-open"' in login and 'id="connect"' in login
 
 
 def test_splash_image_is_small_served_and_fades_out_by_itself_after_two_seconds():
@@ -380,4 +380,17 @@ def test_swr_calculations_shared_with_the_station_and_the_app():
     server = (ROOT / "trxstation" / "gateway" / "api" / "server.py").read_text(encoding="utf-8")
     assert '"/swr.js": ("swr.js", "text/javascript")' in server and '"/logo-96.png"' in server
     done = subprocess.run([node, str(ROOT / "tests" / "js" / "swr_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_model_b_placement_and_choice_with_node():
+    """Modèle B de la page (modelb.js, lot F2) : choix du modèle, éléments déplacés puis remis à leur place, jamais un
+    élément de l'émission ; grille CSS seulement quand #app porte data-model="b" ; STOP du spectre masqué seulement là."""
+    assert re.search(r'#app\[data-model="b"\]\s*\{[^}]*display:\s*grid', CSS)
+    assert re.search(r'#app\[data-model="b"\] \.hf\.docked #hf-stop\s*\{\s*display:\s*none', CSS)
+    assert HTML.index('src="modelb.js"') < HTML.index('src="ui.js"')
+    node = shutil.which("node")
+    if not node:
+        return
+    done = subprocess.run([node, str(ROOT / "tests" / "js" / "modelb_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert done.returncode == 0, done.stdout + done.stderr

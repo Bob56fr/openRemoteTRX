@@ -62,6 +62,34 @@ offers it over HTTPS, hence the certificate.
 > does the same. An automatic reconnection never powers the transceiver on. The app does the same (its STOP cuts as
 > soon as it is pressed); in the car, Android Auto shows “RIG OFF” or “POWERING ON THE RIG…” as the title.
 
+### The login screen
+
+After the splash image, the page shows the **"Connect to the station"** screen: user name, password, **Page model**
+and language. Even before the password, three lights tell whether the **station** is reachable, its **version**, and
+whether the **radio** is on, off or unknown (the station may decline to say: `[network] public_status` setting in
+`station.toml`, on by default; it gives nothing else away). **"Microphone and sound…"** opens the microphone, sound
+and link settings; **"Back to login"** returns to the screen.
+
+### Two layouts: model A and model B
+
+- **Model A**: the classic page, for phones, tablets and small windows.
+- **Model B**: the **large landscape screen** layout for a computer (at least 1400 × 860 points). On the left, the
+  usual column, arranged in two titled groups, **Receive** and **Transmit** (PTT, STOP and "Transmit allowed" in the
+  Transmit group); in the centre, the **radio's spectrum** at the top and a **tabbed screen** below (SDR, SWR, Log,
+  Cluster, TX audio, Recordings, Broadcast, FreeDV, SELCALL: only the functions your station offers); on the right,
+  memories, friends and SDR settings; at the top, **Settings** and **Disconnect**; at the bottom, a status bar (link,
+  network, host, version, UTC time). A red dot on a tab marks a tool that can transmit. Beyond 2200 points wide, two
+  tabs are shown side by side.
+
+Choose in **Page model** (login screen, or Settings, Display section): **Automatic** (B on a large computer screen,
+A elsewhere), **Model A** or **Model B**. The device remembers it. The change never happens during a transmission:
+it waits for the return to receive. If you created your own layout with the designer, it wins and the page stays in
+model A.
+
+**Functions shown on this device** (Settings, Display section): untick an optional function to hide it (its tab
+disappears); **"Show all"** brings them back. Hiding stops nothing and changes nothing on the station: a running
+function is still signalled by its indicator. PTT, STOP and alerts are never hidden.
+
 ## 4.3 Several devices, several users
 
 Simple rule: **one account per device**, named after the device (`PC`, `S25`, `tablet`…), even if they are all yours.

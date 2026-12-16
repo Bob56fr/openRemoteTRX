@@ -19,16 +19,16 @@
   --alerte-fond:#5a4208; --alerte-texte:#ffd88a; --alerte-sombre:#3a2a05; --alerte-sur:#2a1d02; --alerte-vive:#ffb000;
   --alerte-halo:rgba(255, 176, 0, .55); --erreur-halo:rgba(229, 72, 77, .55); --securite-fond:#1c1405;
   --succes-fond:#0f2a1b; --succes-sur:#05200f; --voile:rgba(0, 0, 0, .6); --contour:#000000;
-  --halo-accueil:rgba(47, 134, 224, .35); --texte-sur-erreur:#e9f1fb; --texte-sur-primaire:#e9f1fb; --texte-sur-danger:#e9f1fb; --stop-texte:#ffffff; --ptt-texte:#ffffff;
+  --halo-accueil:rgba(47, 134, 224, .35); --texte-sur-erreur:#e9f1fb; --texte-sur-primaire:#e9f1fb; --texte-sur-danger:#e9f1fb; --stop-texte:#ffffff; --stop-voile:#e62224; --stop-voile-texte:#ffffff; --ptt-texte:#ffffff;
   /* dessins du spectre audio (lus par ui.js) */
   --spectre-remplissage:rgba(98, 162, 236, .35); --spectre-grille:rgba(255, 255, 255, .11); --spectre-grille-forte:rgba(255, 255, 255, .24);
   --waterfall-degrade:#06080c #1e2432 #345698 #62a2ec #bee2ff #ffffff;
   --sdr-teinte:#b49ffa; --sdr-fond:#5c4c8a; --sdr-sur:#ffffff;
 }
 /* THÈMES : généré par scripts/build_themes.py depuis docs/themes.json, ne pas modifier à la main */
-:root[data-theme="icom"] { --fond:#05080f; --fond-entete:#0a1020; --fond-panneau:#101828; --fond-champ:#0b1220; --texte:#e6eef8; --texte-secondaire:#8a9bb5; --texte-sur-accent:#00131f; --frequence:#ffffff; --accent:#00b4ff; --mesure:#7fd4ff; --bouton-fond:#2a3448; --bouton-texte:#ffffff; --bouton-bord:#6a7a96; --smetre-bas:#ffffff; --smetre-haut:#00b4ff; --mesure-haut:#ffb000; --tx:#ff2a2a; --erreur:#ffb000; --alerte:#ffb000; --succes:#30d158; --favori:#ffd60a; --ligne:#222834; --fond-accueil:#0a1020; --fond-instrument:#0b1220; --commande-fond:#2e394b; --champ-bord:#313b4d; --selection-fond:#043c57; --selection-texte:#ffffff; --memoire-active:#04273a; --etoile:#8a9bb5; --texte-sur-tx:#000000; --ptt-texte:#ffffff; --tx-fond:#280d13; --tx-bord:#c02223; --tx-texte:#ffcaca; --tx-actif-bord:#ff8a8a; --stop-fond:#370f14; --stop-bord:#551318; --stop-texte:#ffffff; --txflag-fond:#230c12; --tx-voile:rgba(128, 21, 21, .85); --danger-fond:#694b09; --alerte-fond:#5c430a; --alerte-texte:#ffd473; --alerte-sombre:#3c2d0c; --alerte-sur:#261a00; --alerte-vive:#ffb000; --alerte-halo:rgba(255, 176, 0, .55); --erreur-halo:rgba(255, 176, 0, .55); --securite-fond:#1e190e; --succes-fond:#0d2c1c; --succes-sur:#06190b; --voile:rgba(0, 0, 0, .6); --contour:#000000; --halo-accueil:rgba(0, 180, 255, .35); --texte-sur-erreur:#000000; --texte-sur-primaire:#00131f; --texte-sur-danger:#ffffff; --spectre-remplissage:rgba(127, 212, 255, .35); --spectre-grille:rgba(230, 238, 248, .11); --spectre-grille-forte:rgba(230, 238, 248, .24); --sdr-teinte:#b49ffa; --sdr-fond:#5c4c8a; --sdr-sur:#ffffff; --waterfall-degrade:#0c0f17 #262d38 #026f9f #7fd4ff #cceeff #ffffff; }
-:root[data-theme="yaesu"] { --fond:#000000; --fond-entete:#0a0a0a; --fond-panneau:#151515; --fond-champ:#101010; --texte:#f0f0f0; --texte-secondaire:#a0a0a0; --texte-sur-accent:#000000; --frequence:#f0f0f0; --accent:#ff8a00; --mesure:#ffb35c; --bouton-fond:#2a2a2a; --bouton-texte:#f0f0f0; --bouton-bord:#6e6e6e; --smetre-bas:#ff8a00; --smetre-haut:#ffd000; --mesure-haut:#ffd000; --tx:#ff3030; --erreur:#ffd000; --alerte:#ffd000; --succes:#30d158; --favori:#ffd000; --ligne:#232323; --fond-accueil:#0a0a0a; --fond-instrument:#101010; --commande-fond:#383838; --champ-bord:#3b3b3b; --selection-fond:#4c2900; --selection-texte:#f0f0f0; --memoire-active:#2e1900; --etoile:#a0a0a0; --texte-sur-tx:#000000; --ptt-texte:#ffffff; --tx-fond:#240707; --tx-bord:#bf2424; --tx-texte:#ffcbcb; --tx-actif-bord:#ff8d8d; --stop-fond:#330a0a; --stop-bord:#520f0f; --stop-texte:#ffffff; --txflag-fond:#1f0606; --tx-voile:rgba(128, 24, 24, .85); --danger-fond:#665300; --alerte-fond:#594900; --alerte-texte:#ffe573; --alerte-sombre:#382e00; --alerte-sur:#261f00; --alerte-vive:#ffd000; --alerte-halo:rgba(255, 208, 0, .55); --erreur-halo:rgba(255, 208, 0, .55); --securite-fond:#1a1500; --succes-fond:#092610; --succes-sur:#06190b; --voile:rgba(0, 0, 0, .6); --contour:#000000; --halo-accueil:rgba(255, 138, 0, .35); --texte-sur-erreur:#000000; --texte-sur-primaire:#000000; --texte-sur-danger:#ffffff; --spectre-remplissage:rgba(255, 179, 92, .35); --spectre-grille:rgba(240, 240, 240, .11); --spectre-grille-forte:rgba(240, 240, 240, .24); --sdr-teinte:#b69ff8; --sdr-fond:#5c4c8a; --sdr-sur:#ffffff; --waterfall-degrade:#080808 #282828 #995300 #ffb35c #ffe1be #ffffff; }
-:root[data-theme="kenwood"] { --fond:#080600; --fond-entete:#110c00; --fond-panneau:#1a1300; --fond-champ:#140f00; --texte:#ffb627; --texte-secondaire:#c8901f; --texte-sur-accent:#1a1200; --frequence:#ffc44d; --accent:#ffa000; --mesure:#ffd27a; --bouton-fond:#2a1f06; --bouton-texte:#ffb627; --bouton-bord:#8a6210; --smetre-bas:#ffb627; --smetre-haut:#fff0b0; --mesure-haut:#fff0b0; --tx:#ff2d55; --erreur:#fff0b0; --alerte:#fff0b0; --succes:#a8e05f; --favori:#fff0b0; --ligne:#322407; --fond-accueil:#110c00; --fond-instrument:#140f00; --commande-fond:#463208; --champ-bord:#4a3609; --selection-fond:#523400; --selection-texte:#ffc44d; --memoire-active:#342200; --etoile:#c8901f; --texte-sur-tx:#000000; --ptt-texte:#ffffff; --tx-fond:#2b0b0c; --tx-bord:#c12340; --tx-texte:#ffcad4; --tx-actif-bord:#ff8ca2; --stop-fond:#390e11; --stop-bord:#57121b; --stop-texte:#ffffff; --txflag-fond:#260b0a; --tx-voile:rgba(128, 22, 42, .85); --danger-fond:#6b6446; --alerte-fond:#5e583e; --alerte-texte:#fff7d4; --alerte-sombre:#3e3927; --alerte-sur:#26241a; --alerte-vive:#fff0b0; --alerte-halo:rgba(255, 240, 176, .55); --erreur-halo:rgba(255, 240, 176, .55); --securite-fond:#211d12; --succes-fond:#252d11; --succes-sur:#141b0b; --voile:rgba(0, 0, 0, .6); --contour:#000000; --halo-accueil:rgba(255, 160, 0, .35); --texte-sur-erreur:#000000; --texte-sur-primaire:#1a1200; --texte-sur-danger:#ffffff; --spectre-remplissage:rgba(255, 210, 122, .35); --spectre-grille:rgba(255, 182, 39, .11); --spectre-grille-forte:rgba(255, 182, 39, .24); --sdr-teinte:#b994d0; --sdr-fond:#5c4c8a; --sdr-sur:#ffffff; --waterfall-degrade:#120d02 #382808 #9c6200 #ffd27a #ffedca #ffffff; }
+:root[data-theme="icom"] { --fond:#05080f; --fond-entete:#0a1020; --fond-panneau:#101828; --fond-champ:#0b1220; --texte:#e6eef8; --texte-secondaire:#8a9bb5; --texte-sur-accent:#00131f; --frequence:#ffffff; --accent:#00b4ff; --mesure:#7fd4ff; --bouton-fond:#2a3448; --bouton-texte:#ffffff; --bouton-bord:#6a7a96; --smetre-bas:#ffffff; --smetre-haut:#00b4ff; --mesure-haut:#ffb000; --tx:#ff2a2a; --erreur:#ffb000; --alerte:#ffb000; --succes:#30d158; --favori:#ffd60a; --ligne:#222834; --fond-accueil:#0a1020; --fond-instrument:#0b1220; --commande-fond:#2e394b; --champ-bord:#313b4d; --selection-fond:#043c57; --selection-texte:#ffffff; --memoire-active:#04273a; --etoile:#8a9bb5; --texte-sur-tx:#000000; --ptt-texte:#ffffff; --tx-fond:#280d13; --tx-bord:#c02223; --tx-texte:#ffcaca; --tx-actif-bord:#ff8a8a; --stop-fond:#370f14; --stop-bord:#551318; --stop-texte:#ffffff; --stop-voile:#e61313; --stop-voile-texte:#ffffff; --txflag-fond:#230c12; --tx-voile:rgba(128, 21, 21, .85); --danger-fond:#694b09; --alerte-fond:#5c430a; --alerte-texte:#ffd473; --alerte-sombre:#3c2d0c; --alerte-sur:#261a00; --alerte-vive:#ffb000; --alerte-halo:rgba(255, 176, 0, .55); --erreur-halo:rgba(255, 176, 0, .55); --securite-fond:#1e190e; --succes-fond:#0d2c1c; --succes-sur:#06190b; --voile:rgba(0, 0, 0, .6); --contour:#000000; --halo-accueil:rgba(0, 180, 255, .35); --texte-sur-erreur:#000000; --texte-sur-primaire:#00131f; --texte-sur-danger:#ffffff; --spectre-remplissage:rgba(127, 212, 255, .35); --spectre-grille:rgba(230, 238, 248, .11); --spectre-grille-forte:rgba(230, 238, 248, .24); --sdr-teinte:#b49ffa; --sdr-fond:#5c4c8a; --sdr-sur:#ffffff; --waterfall-degrade:#0c0f17 #262d38 #026f9f #7fd4ff #cceeff #ffffff; }
+:root[data-theme="yaesu"] { --fond:#000000; --fond-entete:#0a0a0a; --fond-panneau:#151515; --fond-champ:#101010; --texte:#f0f0f0; --texte-secondaire:#a0a0a0; --texte-sur-accent:#000000; --frequence:#f0f0f0; --accent:#ff8a00; --mesure:#ffb35c; --bouton-fond:#2a2a2a; --bouton-texte:#f0f0f0; --bouton-bord:#6e6e6e; --smetre-bas:#ff8a00; --smetre-haut:#ffd000; --mesure-haut:#ffd000; --tx:#ff3030; --erreur:#ffd000; --alerte:#ffd000; --succes:#30d158; --favori:#ffd000; --ligne:#232323; --fond-accueil:#0a0a0a; --fond-instrument:#101010; --commande-fond:#383838; --champ-bord:#3b3b3b; --selection-fond:#4c2900; --selection-texte:#f0f0f0; --memoire-active:#2e1900; --etoile:#a0a0a0; --texte-sur-tx:#000000; --ptt-texte:#ffffff; --tx-fond:#240707; --tx-bord:#bf2424; --tx-texte:#ffcbcb; --tx-actif-bord:#ff8d8d; --stop-fond:#330a0a; --stop-bord:#520f0f; --stop-texte:#ffffff; --stop-voile:#e61616; --stop-voile-texte:#ffffff; --txflag-fond:#1f0606; --tx-voile:rgba(128, 24, 24, .85); --danger-fond:#665300; --alerte-fond:#594900; --alerte-texte:#ffe573; --alerte-sombre:#382e00; --alerte-sur:#261f00; --alerte-vive:#ffd000; --alerte-halo:rgba(255, 208, 0, .55); --erreur-halo:rgba(255, 208, 0, .55); --securite-fond:#1a1500; --succes-fond:#092610; --succes-sur:#06190b; --voile:rgba(0, 0, 0, .6); --contour:#000000; --halo-accueil:rgba(255, 138, 0, .35); --texte-sur-erreur:#000000; --texte-sur-primaire:#000000; --texte-sur-danger:#ffffff; --spectre-remplissage:rgba(255, 179, 92, .35); --spectre-grille:rgba(240, 240, 240, .11); --spectre-grille-forte:rgba(240, 240, 240, .24); --sdr-teinte:#b69ff8; --sdr-fond:#5c4c8a; --sdr-sur:#ffffff; --waterfall-degrade:#080808 #282828 #995300 #ffb35c #ffe1be #ffffff; }
+:root[data-theme="kenwood"] { --fond:#080600; --fond-entete:#110c00; --fond-panneau:#1a1300; --fond-champ:#140f00; --texte:#ffb627; --texte-secondaire:#c8901f; --texte-sur-accent:#1a1200; --frequence:#ffc44d; --accent:#ffa000; --mesure:#ffd27a; --bouton-fond:#2a1f06; --bouton-texte:#ffb627; --bouton-bord:#8a6210; --smetre-bas:#ffb627; --smetre-haut:#fff0b0; --mesure-haut:#fff0b0; --tx:#ff2d55; --erreur:#fff0b0; --alerte:#fff0b0; --succes:#a8e05f; --favori:#fff0b0; --ligne:#322407; --fond-accueil:#110c00; --fond-instrument:#140f00; --commande-fond:#463208; --champ-bord:#4a3609; --selection-fond:#523400; --selection-texte:#ffc44d; --memoire-active:#342200; --etoile:#c8901f; --texte-sur-tx:#000000; --ptt-texte:#ffffff; --tx-fond:#2b0b0c; --tx-bord:#c12340; --tx-texte:#ffcad4; --tx-actif-bord:#ff8ca2; --stop-fond:#390e11; --stop-bord:#57121b; --stop-texte:#ffffff; --stop-voile:#e61426; --stop-voile-texte:#ffffff; --txflag-fond:#260b0a; --tx-voile:rgba(128, 22, 42, .85); --danger-fond:#6b6446; --alerte-fond:#5e583e; --alerte-texte:#fff7d4; --alerte-sombre:#3e3927; --alerte-sur:#26241a; --alerte-vive:#fff0b0; --alerte-halo:rgba(255, 240, 176, .55); --erreur-halo:rgba(255, 240, 176, .55); --securite-fond:#211d12; --succes-fond:#252d11; --succes-sur:#141b0b; --voile:rgba(0, 0, 0, .6); --contour:#000000; --halo-accueil:rgba(255, 160, 0, .35); --texte-sur-erreur:#000000; --texte-sur-primaire:#1a1200; --texte-sur-danger:#ffffff; --spectre-remplissage:rgba(255, 210, 122, .35); --spectre-grille:rgba(255, 182, 39, .11); --spectre-grille-forte:rgba(255, 182, 39, .24); --sdr-teinte:#b994d0; --sdr-fond:#5c4c8a; --sdr-sur:#ffffff; --waterfall-degrade:#120d02 #382808 #9c6200 #ffd27a #ffedca #ffffff; }
 /* FIN DES THÈMES */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }          /* l'attribut hidden doit toujours l'emporter sur un display défini par une classe */
@@ -99,10 +99,16 @@ button, input, select, textarea { font: inherit; }
 /* STOP maintenu (étape 392) : grand compte à rebours, sans capter le doigt (pointer-events) */
 .stop-countdown { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60; pointer-events: none;
   display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: 1.2rem 2.2rem; border-radius: 1.4rem;
-  background: var(--tx-voile); color: var(--texte-sur-tx); text-align: center; box-shadow: 0 .6rem 2rem var(--voile); }
+  background: var(--stop-voile); color: var(--stop-voile-texte); text-align: center; box-shadow: 0 .6rem 2rem var(--voile);
+  border: 2px solid var(--stop-voile-texte); min-width: 16rem; }
+/* rouge vif, texte blanc, barre qui se vide en 3 s (décision de l'utilisateur du 2026-12-15, lot F0 du modèle B) ;
+   l'animation repart à chaque affichage (display: none entre deux appuis) */
 .stop-countdown[hidden] { display: none !important; }
 .stop-countdown b { font-size: 6rem; line-height: 1; font-weight: 800; }
 .stop-count-sub { font-size: 1.1rem; font-weight: 700; }
+.stop-count-bar { display: block; align-self: stretch; height: .4rem; margin-top: .5rem; border-radius: .2rem;
+  background: var(--stop-voile-texte); transform-origin: left; animation: stop-count-bar 3s linear forwards; }
+@keyframes stop-count-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .login-form { display: contents; }
 button:disabled { opacity: .4; }
 
@@ -672,3 +678,152 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 #dif-keep-row select, #dif-saved-list select { width: auto; min-width: 8rem; }
 #dif-saved-list .row { align-items: center; flex-wrap: wrap; gap: .3rem; margin-bottom: .6rem; }
 #dif-saved-list .row > span { flex: 1 1 100%; }
+
+/* Écran de connexion (modèle B de la page, lot F1) : par-dessus la page tant qu'elle n'est pas connectée ; sous les
+   fenêtres (.keypad, z-index 50), le STOP maintenu et l'image d'accueil. Voyants : vert = sain, ambre = problème,
+   gris = éteint ou inconnu ; jamais de rouge (réservé à l'émission) ; toujours doublés d'un texte. */
+.login-screen { position: fixed; inset: 0; z-index: 40; overflow: auto; display: flex; align-items: flex-start; justify-content: center;
+  padding: max(1rem, 6vh) 1rem 2rem; background: var(--fond); }
+.login-screen[hidden] { display: none !important; }
+.login-card { width: min(100%, 30rem); display: flex; flex-direction: column; gap: .7rem; padding: 1.3rem 1.4rem;
+  border: 1px solid var(--ligne); border-radius: .9rem; background: var(--fond-panneau); }
+.login-card label { display: flex; flex-direction: column; gap: .25rem; }
+.login-card input, .login-card select { width: 100%; }
+.login-card .login-form { display: flex; flex-direction: column; gap: .7rem; }
+.login-head { display: flex; align-items: center; gap: .7rem; }
+.login-logo { width: 2.6rem; height: 2.6rem; border-radius: .5rem; }
+.login-head h1 { margin: 0; font-size: 1.25rem; color: var(--texte); }
+.login-station { list-style: none; margin: 0; padding: .55rem .7rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem;
+  border-radius: .5rem; background: var(--fond-champ); font-size: .9rem; color: var(--texte-secondaire); }
+.login-station .ls { display: flex; align-items: center; gap: .4rem; }
+.login-station .ls[hidden] { display: none; }
+.login-station .ls b { color: var(--texte); font-variant-numeric: tabular-nums; }
+.ls-dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--texte-secondaire); }
+.ls.ok .ls-dot { background: var(--succes); } .ls.bad .ls-dot { background: var(--alerte); }
+.ls.bad b { color: var(--alerte); } .ls.wait .ls-dot { opacity: .5; }
+.login-actions { gap: .6rem; } .login-actions .primary { flex: 1; font-size: 1.05rem; padding: .6rem; }
+.login-msg { margin: 0; padding: .5rem .7rem; border-radius: .5rem; background: var(--fond-champ); color: var(--texte); }
+.login-msg[hidden] { display: none; }
+.login-msg.bad { background: var(--alerte-fond); color: var(--alerte-texte); }
+.login-back { position: fixed; right: 1rem; bottom: 1rem; z-index: 45; padding: .6rem 1rem; font-weight: 700;
+  border-radius: .6rem; background: var(--accent); color: var(--texte-sur-accent); border: 0; }
+.login-back[hidden] { display: none !important; }
+
+/* ===== Modèle B (lot F2, modelb.js) : grille à zones nommées, seulement quand #app porte data-model="b". Les éléments
+   déplacés gardent leurs règles ; la colonne de gauche (#top) est la page actuelle, entière. Habillage : lot F4. */
+#app:not([data-model="b"]) > .mb { display: none; }
+#app[data-model="b"] { display: grid; max-width: none; height: 100%;
+  grid-template-columns: clamp(24rem, 27vw, 34rem) minmax(0, 1fr) clamp(18rem, 21vw, 27rem);
+  grid-template-rows: auto minmax(0, 1.15fr) auto minmax(0, 1fr) auto;
+  grid-template-areas: "bar bar bar" "left scope right" "left tabs right" "left tools right" "status status status"; }
+#app[data-model="b"][data-mb-scope="off"] { grid-template-rows: auto 0 auto minmax(0, 1fr) auto; }
+#app[data-model="b"][data-mb-scope="off"] > #mb-scope { display: none; }
+#app[data-model="b"] #sec-tune { display: none; }        /* bandes, modes et pas : colonne de gauche ; fréquence : touche sur l'affichage */
+#app[data-model="b"] > #mb-bar { grid-area: bar; }
+#app[data-model="b"] > #top { grid-area: left; overflow-y: auto; border-bottom: 0; border-right: 2px solid var(--ligne); }
+#app[data-model="b"] > #mb-scope { grid-area: scope; min-height: 0; display: flex; flex-direction: column; border-bottom: 2px solid var(--ligne); }
+#app[data-model="b"] > #bottom { grid-area: tools; min-height: 0; }
+#app[data-model="b"] > #mb-right { grid-area: right; min-height: 0; overflow-y: auto; padding: .5rem .6rem; border-left: 2px solid var(--ligne); }
+#app[data-model="b"] > #mb-status { grid-area: status; }
+#app[data-model="b"] > #safe-screen { grid-column: 1 / -1; }
+.mb-bar { display: flex; align-items: center; gap: .8rem; padding: .35rem .8rem; background: var(--fond-entete); border-bottom: 2px solid var(--ligne); }
+.mb-logo { width: 1.6rem; height: 1.6rem; border-radius: .3rem; }
+.mb-name { color: var(--texte); } .mb-rig { color: var(--texte-secondaire); }
+.mb-clock { color: var(--mesure); font-variant-numeric: tabular-nums; }
+.mb-bar-actions { display: flex; gap: .4rem; }
+.mb-status { display: flex; align-items: center; gap: 1.2rem; padding: .25rem .8rem; font-size: .8rem; color: var(--texte-secondaire);
+  background: var(--fond-entete); border-top: 2px solid var(--ligne); white-space: nowrap; overflow: hidden; }
+.mb-status b { color: var(--texte); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mb-status [hidden] { display: none; }
+/* spectre HF ancré au centre haut : toute la hauteur de la zone ; son STOP est masqué (le STOP de gauche reste visible,
+   décision de l'utilisateur du 2026-12-15) ; il revient en plein écran et dans le modèle A */
+#mb-scope .hf-dock { position: static; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: .4rem .6rem .3rem; border-bottom: 0; }
+#mb-scope .hf-dock[hidden] { display: none; }
+#mb-scope .hf.docked { flex: 1 1 auto; height: auto; min-height: 0; }
+#app[data-model="b"] .hf.docked #hf-stop { display: none; }
+/* panneau Réglages : par-dessus la page, sous l'écran de connexion et les fenêtres */
+.mb-settings { position: fixed; top: 0; right: 0; bottom: 0; z-index: 30; width: min(36rem, 92vw); overflow-y: auto; padding: .6rem .9rem 2rem;
+  background: var(--fond-panneau); border-left: 2px solid var(--ligne); box-shadow: -.5rem 0 2rem var(--voile); }
+.mb-settings[hidden] { display: none !important; }
+.mb-settings-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -.6rem; padding: .4rem 0; background: var(--fond-panneau); }
+.mb-settings h2 { margin: 0; font-size: 1.2rem; } .mb-settings h3 { margin: 1rem 0 .3rem; font-size: .95rem; color: var(--texte-secondaire); }
+
+/* Lot F3 : écran multifonction à onglets (centre bas) ; une rubrique d'onglet affichée à la fois, sans son titre */
+#app[data-model="b"] > #mb-tabs { grid-area: tabs; }
+.mb-tabs { display: flex; flex-wrap: wrap; gap: .25rem; padding: .3rem .6rem 0; border-bottom: 2px solid var(--ligne); background: var(--fond-entete); }
+.mb-tabs:empty { display: none; }
+.mb-tab { position: relative; padding: .35rem .8rem; border: 1px solid var(--ligne); border-bottom: 0; border-radius: .4rem .4rem 0 0;
+  background: var(--fond); color: var(--texte-secondaire); font-weight: 600; }
+.mb-tab.on { background: var(--fond-panneau); color: var(--texte); border-color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+.mb-tab.emits::after { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-left: .4rem; border-radius: 50%;
+  background: var(--tx); vertical-align: middle; }          /* pastille rouge : l'outil peut émettre (couleur réservée à l'émission) */
+#app[data-model="b"] #bottom > details[data-mb-tab="off"] { display: none; }
+#app[data-model="b"] #bottom > details[data-mb-tab="on"] > summary { display: none; }
+#app[data-model="b"] #bottom > details[data-mb-tab="on"] { border: 0; margin: 0; }
+/* Lot F5 : hauteurs souples ; l'onglet affiché occupe toute la zone (une colonne, deux au-delà de 2200 px, modelb.js
+   WIDE_WIDTH) et défile seul ; le waterfall du SDR prend la hauteur restante (plus de lignes, ui.js sdrResize) */
+#app[data-model="b"] #bottom { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 0 1rem; padding-bottom: .5rem; overflow: hidden; }
+#app[data-model="b"][data-mb-tabs="2"] #bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#app[data-model="b"][data-mb-tabs="2"] #bottom > details[data-mb-tab="on"] + details[data-mb-tab="on"],
+#app[data-model="b"][data-mb-tabs="2"] #bottom > details[data-mb-tab="on"] ~ details[data-mb-tab="on"] { border-left: 2px solid var(--ligne); padding-left: 1rem; }
+#app[data-model="b"] #bottom > details[data-mb-tab="on"] { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+#app[data-model="b"] #bottom > details[data-mb-tab="on"]::details-content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#app[data-model="b"] #sec-sdr[data-mb-tab="on"] > .body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#app[data-model="b"] #sec-sdr[data-mb-tab="on"] .sdr-plot { flex: 1 1 auto; height: auto; min-height: 12rem; }
+/* réglages du SDR dans la colonne de droite ; fonctions masquées par l'opérateur (modèles A et B) */
+.mb-right-sdr { margin-top: .6rem; }
+.mb-right-sdr[hidden] { display: none; }
+[data-masked] { display: none !important; }
+.mask-box { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--ligne); }
+.mask-list { flex-wrap: wrap; gap: .2rem 1rem; margin: .4rem 0; }
+
+/* Lot F4 : habillage du modèle B (seulement sous data-model="b" : le modèle A ne change pas). Code couleur :
+   « en service » = teinte --favori (ambre) avec un voyant, jamais un bouton plein ; arrêt = gris ; ROUGE réservé à
+   l'émission et au STOP (déjà --tx) ; vert = état sain (--succes). L'état ne repose jamais sur la couleur seule. */
+#app[data-model="b"] .chip.on { background: var(--bouton-fond); border-color: var(--favori); color: var(--texte); box-shadow: inset 0 0 0 1px var(--favori); }
+#app[data-model="b"] #top .chips .chip, #app[data-model="b"] #top .subrow .chip { display: inline-flex; align-items: center; gap: .35rem; }
+#app[data-model="b"] #top .chips .chip::before, #app[data-model="b"] #top .subrow .chip::before {
+  content: ""; flex: none; width: .45rem; height: .45rem; border-radius: 50%; background: var(--ligne); }
+#app[data-model="b"] #top .chips .chip.on::before, #app[data-model="b"] #top .subrow .chip.on::before {
+  background: var(--favori); box-shadow: 0 0 .35rem var(--favori); }
+#app[data-model="b"] .mb-tab.on { border-color: var(--favori); box-shadow: inset 0 2px 0 var(--favori); }
+/* chiffres à chasse fixe : fréquence, mesures, barre et bandeau */
+#app[data-model="b"] #top, #app[data-model="b"] .mb-status, #app[data-model="b"] .mb-bar, #app[data-model="b"] .hf-bar { font-variant-numeric: tabular-nums; }
+
+/* Groupes titrés « Réception » / « Émission » de la colonne de gauche (modèle B seulement). Rien n'est déplacé dans
+   le document : #top devient une suite de lignes (flex qui passe à la ligne) et chaque élément reçoit un ordre
+   d'affichage ; les rangées de boutons (.chips, .subrow) s'ouvrent (display: contents) pour que chaque bouton
+   rejoigne son groupe. Visiteur (réception seule) : disposition habituelle, rangées gardées (grisé de listener-off). */
+#app:not([data-model="b"]) .mb-group { display: none; }
+.mb-group { flex: 0 0 100%; margin: .55rem 0 .15rem; padding-top: .35rem; border-top: 1px solid var(--ligne);
+  font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-secondaire); }
+.mb-group-tx::before { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-right: .45rem; border-radius: 50%;
+  background: var(--tx); vertical-align: middle; }                   /* repère du groupe qui émet (rouge = émission) */
+#app[data-model="b"] > #top { display: flex; flex-flow: row wrap; align-content: flex-start; align-items: center; column-gap: .35rem; }
+#app[data-model="b"] > #top > * { order: 40; flex: 0 0 100%; min-width: 0; }
+#app[data-model="b"] > #top > .line1 { order: 1; } #app[data-model="b"] > #top > #net-detail { order: 2; }
+#app[data-model="b"] > #top > #blk-freq { order: 3; }
+#app[data-model="b"] > #top > #mb-group-rx { order: 10; }
+#app[data-model="b"] > #top > #blk-smeter { order: 11; } #app[data-model="b"] > #top > #waterfall { order: 12; }
+#app[data-model="b"] > #top > .chips, #app[data-model="b"] > #top > .subrow { order: 13; }
+#app[data-model="b"] > #top > #sqlvox-bench { order: 15; }
+#app[data-model="b"] > #top > #blk-audiodock, #app[data-model="b"] > #top > #audio-dock { order: 16; }   /* spectre de l'audio reçu : Réception */
+#app[data-model="b"] > #top > #mb-group-tx { order: 20; }
+#app[data-model="b"] > #top > #txzone { order: 21; } #app[data-model="b"] > #top > .pttrow { order: 23; }
+#app[data-model="b"] > #top > .statusline { order: 25; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow { display: contents; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > *,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > * { order: 13; flex: 0 0 auto; margin: .2rem 0; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-sql { flex: 1 1 12rem; }
+/* boutons de l'émission : compresseur, tuner, puissance (sous Po / SWR / ALC) ; autorisation, égaliseur de voix,
+   SELCALL, scrambler (sous le PTT) */
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-comp,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-tuner,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-pwr { order: 22; }
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-armed,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #voice-direct,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #sel-ind,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #scr-ind,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-clar[data-clar="tx"] { order: 24; }   /* XIT (ΔTX) : décale l'émission ; RIT reste en Réception */
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-armed { margin-right: .6rem; }
