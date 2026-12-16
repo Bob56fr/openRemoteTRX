@@ -1126,5 +1126,7 @@
   "modelb.sdr_rate": "{n} Zeilen/s",
   "modelb.kp_sdr_freq": "Vom SDR gehörte Frequenz",
   "modelb.kp_sdr_center": "Mitte des SDR-Wasserfalls",
-  "modelb.detach_big_title": "In einem großen eigenen Fenster öffnen"
+  "modelb.detach_big_title": "In einem großen eigenen Fenster öffnen",
+  "modelb.sdr_zoom": "Ansicht {w}",
+  "modelb.sdr_zoom_title": "Vom Wasserfall gezeigte Breite (Zoom um die gehörte Frequenz, mehr Details): nächster Wert"
 }

@@ -1126,5 +1126,7 @@
   "modelb.sdr_rate": "{n} lignes/s",
   "modelb.kp_sdr_freq": "Fréquence écoutée par le SDR",
   "modelb.kp_sdr_center": "Centre du waterfall du SDR",
-  "modelb.detach_big_title": "Ouvrir dans une grande fenêtre à part"
+  "modelb.detach_big_title": "Ouvrir dans une grande fenêtre à part",
+  "modelb.sdr_zoom": "Vue {w}",
+  "modelb.sdr_zoom_title": "Largeur affichée par le waterfall (zoom autour de la fréquence écoutée, plus de détail) : valeur suivante"
 }

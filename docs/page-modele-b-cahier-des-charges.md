@@ -451,3 +451,12 @@ règle du bouton `#sdr-line` s'appliquait aussi aux lignes de réglages du SDR (
 - Barre d'adresse de la fenêtre détachée : Chrome ne permet pas de la cacher ; décision de l'utilisateur : elle montre
   l'adresse de la station (`detache.html`) au lieu de « about:blank ». (Autre voie écartée : page installable comme
   application.)
+
+## 19. Retours sur les étapes 538-539 (étape 540, 2026-12-16)
+
+- − / 1 kHz / + : même taille que les boutons du spectre HF.
+- 145.500.00 : vérifié dans Chromium, une ligne avec les vu-mètres TRX / SDR, de 1400 à 2560 points, zoom jusqu'à 200 %.
+- Largeur du waterfall du SDR : la largeur du SDRplay ne descend pas sous 2 MHz (2, 6, 8 MHz) ; pour le détail d'une
+  station, bouton « Vue » = zoom de la station (×1 à ×16 : 2 MHz, 1 MHz, 500, 250, 125 kHz autour de la fréquence écoutée).
+- Filtre audio du SDR en BLU : 1,8 / 2,4 / 2,7 / 3 / 3,5 / 4 kHz. Il commence à 300 Hz (bord bas fixe de sdr-core) ; le
+  nombre affiché est le bord haut. CW : centré sur la note de 700 Hz ; AM / FM : ± la moitié de la largeur.

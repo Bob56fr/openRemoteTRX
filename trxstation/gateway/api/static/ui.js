@@ -3603,11 +3603,13 @@
       }
       const zoomOk = !!(state && Number.isFinite(state.zoom));                       // station 0.154.0+ : zoom du waterfall
       $("sdr-zoom-box").hidden = !zoomOk;
+      $("sdrb-zoom").hidden = !zoomOk;                                               // modèle B : largeur affichée par appuis
       if (zoomOk) {
         $("sdr-zoom").textContent = sdrx.zoomLabel(state);
         $("sdr-zoom-in").disabled = sdrx.zoomStep(state.zoom, 1) === null;
         $("sdr-zoom-out").disabled = sdrx.zoomStep(state.zoom, -1) === null;
         $("sdr-pan-down").disabled = $("sdr-pan-up").disabled = !(state.zoom > 1);
+        $("sdrb-zoom").textContent = I18N.t("modelb.sdr_zoom", { w: state.fs > 0 ? sdrx.widthLabel(Math.round(state.fs / state.zoom)) : "×" + state.zoom });
       }
       $("sdr-gain").textContent = sdrx.gainText(state);
       sdrListenRender(state);
@@ -4164,6 +4166,11 @@
         const st = client.sdrState;
         const next = st ? sdrbNext(sdrx.WIDTHS[st.mode], st.dbw) : null;
         if (next !== null) sdrSend({ dbw: Number(next) });
+      });
+      $("sdrb-zoom").addEventListener("click", () => {                             // 2 MHz, 1 MHz, 500, 250, 125 kHz, puis 2 MHz
+        const st = client.sdrState;
+        const next = st ? sdrbNext(sdrx.ZOOMS, st.zoom > 0 ? st.zoom : 1) : null;
+        if (next !== null) { sdrView.floor = null; sdrSend({ zoom: Number(next) }); }
       });
       $("sdrb-fs").addEventListener("click", () => {
         const st = client.sdrState;

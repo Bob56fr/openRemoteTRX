@@ -247,7 +247,7 @@ test("étape 538 : boutons à appuis successifs (FIL, largeur, antenne, lignes/s
 });
 
 test("étape 538 : SDR comme le TRX, Audio TX encadré, filets plus lumineux (modèle B seulement)", () => {
-  for (const id of ["sdrb-freq", "sdrb-modes", "sdrb-fil", "sdrb-center", "sdrb-fs", "sdrb-ant", "sdrb-rate", "kp-target"]) {
+  for (const id of ["sdrb-freq", "sdrb-modes", "sdrb-fil", "sdrb-center", "sdrb-zoom", "sdrb-fs", "sdrb-ant", "sdrb-rate", "kp-target"]) {
     assert.ok(new RegExp(`\\sid="${id}"`).test(html), id + " existe dans la page");
   }
   // les commandes du modèle B sont dans les réglages du SDR (qui se détachent avec lui), jamais dans #top
@@ -280,6 +280,14 @@ test("étape 539 : Réglages en onglets, grandes fenêtres, adresse de la statio
   assert.ok(server.includes('"/detache.html": ("detache.html", "text/html")'));
   const ui = fs.readFileSync(path.join(STATIC, "ui.js"), "utf-8");
   assert.ok(ui.includes('new URL("detache.html", window.location.href)') && !ui.includes("d.open(); d.write"));
+});
+
+test("étape 540 : filtres 3,5 et 4 kHz du SDR en BLU, pas de fréquence à la taille des boutons du spectre HF", () => {
+  const sdr = require(path.join(STATIC, "sdr.js"));
+  for (const m of ["USB", "LSB"]) assert.deepEqual(sdr.WIDTHS[m], [1800, 2400, 2700, 3000, 3500, 4000], m);
+  assert.equal(mb.cycleNext(sdr.ZOOMS, 16), "1");                                 // vue : retour à toute la largeur
+  const css = fs.readFileSync(path.join(STATIC, "client.css"), "utf-8");
+  assert.ok(css.includes('.freq-steps select { height: 1.95rem; min-height: 1.95rem;'));
 });
 
 test("heure UTC de la barre du haut", () => {

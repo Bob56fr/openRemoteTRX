@@ -105,7 +105,8 @@ In Modell B:
   einem großen eigenen Fenster öffnet (wie oben);
 - in den **SDR**-Einstellungen erscheinen die gehörte Frequenz und die Mitte des Wasserfalls wie die Frequenz
   des Funkgeräts: ein **Doppelklick** öffnet die Zifferntastatur; die Betriebsarten sind Tasten, **FIL** schaltet
-  zum nächsten Filter, **Breite**, **Antenne** und **Zeilen/s** schalten bei jedem Druck zum nächsten Wert;
+  zum nächsten Filter, **Ansicht** (gezeigte Breite: 2 MHz, 1 MHz, 500, 250, 125 kHz, um eine Station
+  im Detail zu sehen), **Breite**, **Antenne** und **Zeilen/s** schalten bei jedem Druck zum nächsten Wert;
 - das **Prüfsignal** (zwei Töne, Träger) befindet sich in der Registerkarte **Übertragung**;
 - zum Trennen: **STOP lange drücken** (die Schaltfläche Trennen bleibt unter Einstellungen, Abschnitt Audio).
 

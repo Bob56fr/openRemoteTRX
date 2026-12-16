@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.403.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page web : filtres 3,5 et 4 kHz pour l'écoute du SDR en BLU ; modèle B : bouton « Vue » du waterfall du SDR (2 MHz à 125 kHz, plus de détail sur une station) ; − / pas / + à la taille des boutons du spectre HF."
+en = "Web page: 3.5 and 4 kHz filters for SDR listening in SSB; model B: \"View\" button of the SDR waterfall (2 MHz to 125 kHz, more detail on a station); − / step / + the size of the HF spectrum buttons."
+de = "Webseite: Filter 3,5 und 4 kHz für das Hören mit dem SDR in SSB; Modell B: Taste „Ansicht“ des SDR-Wasserfalls (2 MHz bis 125 kHz, mehr Details einer Station); − / Schritt / + in der Größe der Tasten des HF-Spektrums."
+es = "Página web: filtros de 3,5 y 4 kHz para la escucha del SDR en BLU; modelo B: botón «Vista» de la cascada del SDR (2 MHz a 125 kHz, más detalle de una estación); − / paso / + del tamaño de los botones del espectro HF."
+
+[[change]]
+date = "2026-12-16"
 version = "0.402.0"
 type = "nouveaute"
 postes = ["*"]

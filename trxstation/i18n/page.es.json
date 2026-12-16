@@ -1126,5 +1126,7 @@
   "modelb.sdr_rate": "{n} líneas/s",
   "modelb.kp_sdr_freq": "Frecuencia que escucha el SDR",
   "modelb.kp_sdr_center": "Centro de la cascada del SDR",
-  "modelb.detach_big_title": "Abrir en una ventana grande aparte"
+  "modelb.detach_big_title": "Abrir en una ventana grande aparte",
+  "modelb.sdr_zoom": "Vista {w}",
+  "modelb.sdr_zoom_title": "Anchura mostrada por la cascada (zoom alrededor de la frecuencia escuchada, más detalle): valor siguiente"
 }

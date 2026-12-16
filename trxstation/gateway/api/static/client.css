@@ -844,11 +844,12 @@ html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-ar
 #app[data-model="b"] .freq-steps { flex: 0 0 100%; margin: 0; display: flex; justify-content: center; align-items: center; gap: .4rem; }
 #app[data-model="b"] .freq-steps[hidden] { display: none; }
 #app[data-model="b"] .freq-steps .fs-row { display: contents; }
-#app[data-model="b"] .freq-steps button, #app[data-model="b"] .freq-steps select { height: 2.2rem; min-height: 2.2rem; margin: 0;
-  border: 1px solid var(--bouton-bord); border-radius: .35rem; background: var(--bouton-fond); color: var(--texte); font-weight: 700; cursor: pointer; }
-#app[data-model="b"] .freq-steps button { flex: 0 0 2.6rem; min-width: 0; padding: 0; font-size: 1.25rem; line-height: 1; }
+#app[data-model="b"] .freq-steps button, #app[data-model="b"] .freq-steps select { height: 1.95rem; min-height: 1.95rem; margin: 0;
+  border: 1px solid var(--bouton-bord); border-radius: .3rem; background: var(--bouton-fond); color: var(--texte); font-weight: 700; cursor: pointer; }
+/* étape 540 : même taille que les boutons du spectre HF (.chip) */
+#app[data-model="b"] .freq-steps button { flex: 0 0 2.2rem; min-width: 0; padding: 0; font-size: .95rem; line-height: 1; }
 #app[data-model="b"] #step-down { order: 1; }
-#app[data-model="b"] #step-select { order: 2; width: auto; min-width: 6.5rem; padding: 0 .7rem; font-size: .95rem; color: var(--frequence);
+#app[data-model="b"] #step-select { order: 2; width: auto; min-width: 4.8rem; padding: 0 .6rem; font-size: .78rem; color: var(--texte);
   text-align: center; text-align-last: center; appearance: none; -webkit-appearance: none; }
 #app[data-model="b"] #step-up { order: 3; }
 #app[data-model="b"] .freq-steps button:hover, #app[data-model="b"] .freq-steps select:hover { border-color: var(--accent); }
