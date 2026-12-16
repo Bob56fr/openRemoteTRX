@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.407.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SDR : bouton NB (noise blanker) dans les réglages du SDR : efface les impulsions brèves (clôture électrique, allumage de moteur) du waterfall et de l'écoute, en trois crans ; la part effacée s'affiche. Suspendu pendant l'analyse du signal."
+en = "SDR: NB (noise blanker) button in the SDR settings: removes short pulses (electric fence, engine ignition) from the waterfall and listening, in three steps; the blanked share is shown. Paused during signal analysis."
+de = "SDR: Schaltfläche NB (Störaustaster) in den SDR-Einstellungen: entfernt kurze Impulse (Weidezaun, Motorzündung) aus Wasserfall und Hören, in drei Stufen; der ausgetastete Anteil wird angezeigt. Während der Signalanalyse angehalten."
+es = "SDR: botón NB (supresor de ruido) en los ajustes del SDR: elimina impulsos breves (cerca eléctrica, encendido de motor) de la cascada y la escucha, en tres pasos; se indica la parte suprimida. En pausa durante el análisis de la señal."
+
+[[change]]
+date = "2026-12-16"
 version = "0.406.0"
 type = "correctif"
 postes = ["*"]

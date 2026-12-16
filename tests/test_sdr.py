@@ -117,6 +117,19 @@ def test_settings_from_an_operator_are_checked() -> None:
             clean_settings(bad, base)
 
 
+def test_noise_blanker_setting_reaches_the_core_only_when_used() -> None:
+    """NB du SDR (étape 544) : 0 à 3, passé à sdr-core seulement s'il sert (un cœur 1.5 refuserait « --nb »)."""
+    base = Settings(7_100_000, 2, 50, 8)
+    assert clean_settings({"nb": 2}, base).nb == 2
+    for bad in ({"nb": 4}, {"nb": -1}, {"nb": True}, {"nb": 1.5}):
+        with pytest.raises(SetRefused):
+            clean_settings(bad, base)
+    sd = cfgmod.Sdr(serial="170502E910")
+    assert "--nb" not in core_args(sd, base)
+    args = core_args(sd, Settings(7_100_000, 2, 50, 8, nb=3))
+    assert args[args.index("--nb") + 1] == "3"
+
+
 def test_core_arguments_always_name_the_serial() -> None:
     sd = cfgmod.Sdr(serial="170502E910", sample_rate_hz=8_000_000)
     args = core_args(sd, Settings(7_100_000, 2, 50, 8))
@@ -173,10 +186,16 @@ def test_zoomed_waterfall_centres_on_the_listened_frequency_and_follows_it(tmp_p
         ok.append(svc.snapshot().get("res_hz") == 7.6 and svc.snapshot().get("zfft") == 8192)
         res = await svc.on_call({"action": "set", "args": {"zoom": 1}})
         ok.append(res["zoom_off"] == 0 and await wait_line(bus, 7_100_000, 2_000_000))
+        res = await svc.on_call({"action": "set", "args": {"nb": 2}})            # NB du SDR (étape 544)
+        for _ in range(60):
+            if svc.snapshot().get("nb_pct"):
+                break
+            await asyncio.sleep(0.05)
+        ok.append(res["nb"] == 2 and svc.snapshot().get("nb_pct") == 0.25 and svc.snapshot().get("nb_held") is False)
         svc.stop()
         await asyncio.wait_for(task, 10)
         return ok
-    assert asyncio.run(scenario()) == [True] * 8
+    assert asyncio.run(scenario()) == [True] * 9
 
 
 def test_width_and_antenna_from_the_page_stay_under_the_station_ceiling() -> None:
@@ -384,6 +403,48 @@ def test_real_core_reads_an_iq_file(tmp_path: Path) -> None:
     if lines:                                              # entrée fermée tout de suite : parfois aucune ligne
         peak = max(range(256), key=lambda i: lines[-1].values[i])
         assert abs(peak - (128 + 32)) <= 2                  # +25 kHz sur 200 kHz : case 160
+
+
+@pytest.mark.skipif(shutil.which("gcc") is None or sys.platform == "win32", reason="gcc et liquid-dsp absents")
+def test_real_core_noise_blanker_removes_pulses_and_keeps_the_carrier(tmp_path: Path) -> None:
+    """NB de sdr-core 1.6 (étape 544) : impulsions de 2 µs toutes les 5 ms sur une porteuse et du bruit ; avec le NB,
+    le plancher du waterfall baisse nettement, la porteuse reste, et la part effacée est publiée."""
+    exe = tmp_path / "sdr-core"
+    build = subprocess.run(["gcc", "-O2", "-DSDR_NO_SDRPLAY", "-o", str(exe),
+                            str(ROOT / "trxstation" / "sdr" / "core" / "sdr_core.c"), "-lliquid", "-lm", "-lpthread"],
+                           capture_output=True, text=True)
+    if build.returncode != 0:
+        pytest.skip("liquid-dsp absent : " + build.stderr[-200:])
+    import math
+    import random
+    import struct
+    import time
+    fs, n = 2_000_000, 1_000_000
+    rnd = random.Random(1)
+    w = 2 * math.pi * 100_000 / fs
+    buf = bytearray()
+    for i in range(n):
+        re_, im = 300 * math.cos(w * i) + rnd.gauss(0, 20), 300 * math.sin(w * i) + rnd.gauss(0, 20)
+        if i % 10_000 < 4 and i > 1000:
+            re_ += 15000
+        buf += struct.pack("<hh", max(-32767, min(32767, int(re_))), max(-32767, min(32767, int(im))))
+    (tmp_path / "t.iq").write_bytes(bytes(buf))
+
+    def run(nb: int) -> tuple[float, float, dict]:
+        proc = subprocess.Popen([str(exe), "--iq-file", str(tmp_path / "t.iq"), "--fs", str(fs), "--fft", "4096",
+                                 "--bins", "1024", "--rate", "8", "--nb", str(nb)],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        time.sleep(3)
+        out = frames.FrameReader().feed(proc.communicate(b"quit\n", timeout=10)[0])
+        lines = [f for f in out if isinstance(f, frames.Line)][2:]
+        status = [f for f in out if isinstance(f, dict) and f.get("t") == "status"]
+        values = sorted(v for line in lines for v in line.values)
+        return values[len(values) // 2] * 0.5, max(max(line.values) for line in lines) * 0.5, status[-1]
+
+    floor0, peak0, st0 = run(0)
+    floor2, peak2, st2 = run(2)
+    assert floor0 - floor2 >= 8 and abs(peak0 - peak2) <= 1.5          # plancher : 14 dB de mieux sur minix-bzh
+    assert st0["nb_pct"] == 0 and 0.1 < st2["nb_pct"] < 1 and st2["nb"] == 2
 
 
 @pytest.mark.skipif(shutil.which("gcc") is None or sys.platform == "win32", reason="gcc et liquid-dsp absents")

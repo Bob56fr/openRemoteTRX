@@ -387,7 +387,7 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
     lignes/s, `agc` booléen (AGC matériel de la FI, station 0.141.0+ : le SDR règle lui-même la réduction de gain) ;
     station 0.142.0+ : `dfreq_hz` (fréquence écoutée, dans la largeur du SDR, sinon `sdr_invalid`), `mode` (`AM`,
     `NFM`, `USB`, `LSB`, `CW` ; la largeur habituelle suit si `dbw` est absent), `dbw` (largeur du filtre, 100 à
-    15 000 Hz), `sql` (squelch, dB au-dessus du bruit estimé, 0 = ouvert, 40 au plus) ; station 0.154.0+ : `zoom`
+    15 000 Hz), `sql` (squelch, dB au-dessus du bruit estimé, 0 = ouvert, 40 au plus) ; station 0.407.0+ : `nb` (noise blanker, 0 = arrêt, 1 léger, 2 moyen, 3 fort) ; station 0.154.0+ : `zoom`
     (1, 2, 4, 8 ou 16, et 32 ou 64 depuis la station 0.405.0 : la ligne du waterfall ne couvre plus que `fs / zoom`) et `zoom_off` (centre de la fenêtre
     zoomée moins le centre du SDR, Hz, entier de -5 000 000 à 5 000 000, borné par la station à la largeur du SDR) ;
     `zoom` seul recentre la fenêtre sur la fréquence écoutée, et une fréquence écoutée qui sort de la fenêtre la fait
@@ -406,7 +406,7 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   `busy`, `service`, `core_missing`, `config`, `exit`, `removed` ; codes ORT-6001 à ORT-6005), `serial`, `fs`
   (largeur en Hz), `center`, `lna`, `gr`, `ant`, `rate`, `bins`, `agc`, `gr_now` (réduction de gain FI réellement
   appliquée, ou `null`) et `gain_db` (gain total selon le SDR, ou `null`) (0.141.0+), `dfreq`, `mode`, `dbw`, `sql`,
-  `audio` (le module démodule), `zoom` et `zoom_off` (fenêtre du waterfall, 0.154.0+), `res_hz` (largeur d'une case de la FFT en Hz, ou `null`) et `zfft` (taille de la FFT du zoom, 0 sans zoom, ou `null`) (0.405.0+, sdr-core 1.5), `fs_max` (largeur de station.toml), `fs_choices` (largeurs
+  `audio` (le module démodule), `zoom` et `zoom_off` (fenêtre du waterfall, 0.154.0+), `res_hz` (largeur d'une case de la FFT en Hz, ou `null`) et `zfft` (taille de la FFT du zoom, 0 sans zoom, ou `null`) (0.405.0+, sdr-core 1.5), `nb` (réglage du noise blanker), `nb_pct` (part des échantillons effacés sur la dernière seconde, %, ou `null`) et `nb_held` (vrai : NB suspendu par l'analyse du signal) (0.407.0+, sdr-core 1.6), `fs_max` (largeur de station.toml), `fs_choices` (largeurs
   permises depuis un client), `fs_set` (largeur demandée avant bridage) et `ant_choices` (`["A", "B"]`, ou `[]` pour une
   clé RTL-SDR) (0.155.0+), `sql_open`, `chan_db` et `noise_db` (puissance du canal écouté et bruit estimé, dBFS,
   ou `null`) (0.142.0+), `overload` (surcharge du CAN signalée par le SDR), `overloads` (surcharges

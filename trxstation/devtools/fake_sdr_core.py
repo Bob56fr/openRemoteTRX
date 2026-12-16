@@ -68,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fft", type=int, default=4096)
     ap.add_argument("--agc", type=int, default=1)
     ap.add_argument("--zoom", type=int, default=1)
+    ap.add_argument("--nb", type=int, default=0, choices=range(4))
     ap.add_argument("--zoom-off", type=float, default=0)
     ap.add_argument("--fail", choices=("absent", "service", "crash"), default=None)
     ap.add_argument("--crash-after", type=float, default=1.0)
@@ -88,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
         out.write(encode_json({"t": "error", "code": "service", "detail": "service SDRplay injoignable"})); out.flush()
         return 4
     state = {"freq": a.freq, "lna": a.lna, "gr": a.gr, "rate": a.rate, "agc": a.agc, "stop": False, "audio": 0, "iq": 0,
-             "demod": None, "zoom": a.zoom, "zoom_off": a.zoom_off, "ant": a.ant}
+             "demod": None, "zoom": a.zoom, "zoom_off": a.zoom_off, "ant": a.ant, "nb": a.nb}
     t_start = time.monotonic()
     history = [(0.0, a.lna, a.gr, a.ant)]            # (instant d'effet, lna, gr, entrée)
     lock = threading.Lock()
@@ -157,6 +158,8 @@ def main(argv: list[str] | None = None) -> int:
                 state["demod"] = (int(float(parts[1])), parts[2], int(parts[3]))
             elif parts[:1] == ["agc"] and len(parts) == 2:
                 state["agc"] = int(parts[1])
+            elif parts[:1] == ["nb"] and len(parts) == 2 and parts[1] in ("0", "1", "2", "3"):
+                state["nb"] = int(parts[1])
             elif parts[:1] == ["zoom"] and len(parts) == 3:
                 state["zoom"], state["zoom_off"] = int(parts[1]), float(parts[2])
             elif parts[:1] == ["rate"] and len(parts) == 2:
@@ -211,7 +214,9 @@ def main(argv: list[str] | None = None) -> int:
                                        "zoom": state["zoom"], "iq": state["iq"],
                                        "res_hz": round(a.fs / max(1, state["zoom"] // 2) / 8192, 1)
                                        if state["zoom"] > 1 else round(a.fs / a.fft, 1),
-                                       "zfft": 8192 if state["zoom"] > 1 else 0}))
+                                       "zfft": 8192 if state["zoom"] > 1 else 0,
+                                       "nb": 0 if state["iq"] else state["nb"],
+                                       "nb_pct": 0.25 if state["nb"] and not state["iq"] else 0.0}))
             with lock:
                 out.flush()
             time.sleep(1.0 / max(1.0, state["rate"]))

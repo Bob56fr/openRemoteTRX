@@ -512,6 +512,7 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 .sdr-head { display: flex; justify-content: space-between; gap: .5rem; }
 .sdr-head .sdr-val { min-width: 0; text-align: right; color: var(--texte); }
 .sdr-agc { align-self: center; }
+.sdr-nb { align-self: center; justify-self: start; }   /* noise blanker du SDR (étape 544) */
 .sdr-group > .note:empty { display: none; }
 .sdr-group > .note { margin: .4rem 0 0; }
 /* Afficheur avec un SDR en marche : ligne du SDR sous la fréquence, niveaux du mélange à droite, S-TRX / S-SDR.

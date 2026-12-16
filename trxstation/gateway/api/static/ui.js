@@ -3574,6 +3574,8 @@
         if (!sdrDragging("sdr-rf") && Number.isFinite(state.lna)) $("sdr-rf").value = String(sdrx.rfFromLna(state.lna));
         if (!sdrDragging("sdr-if") && Number.isFinite(state.gr)) $("sdr-if").value = String(sdrx.ifFromGr(state.gr));
         $("sdr-agc").checked = state.agc !== false;
+        $("sdr-nb").textContent = sdrx.nbLabel(state);                               // noise blanker (étape 544)
+        $("sdr-nb").classList.toggle("on", state.nb > 0);
         $("sdr-if-box").hidden = state.agc !== false || state.driver === "rtlsdr";   // clé RTL-SDR : pas de gain FI
         if (Number.isFinite(state.rate)) $("sdr-rate").value = String(state.rate);
         $("sdrb-center").textContent = Number.isFinite(state.center) ? formatIcomFrequency(state.center) : "—";
@@ -4204,6 +4206,10 @@
         sdrSend({ agc: $("sdr-agc").checked });
       });
       $("sdr-rate").addEventListener("change", () => sdrSend({ rate: Number($("sdr-rate").value) }));
+      $("sdr-nb").addEventListener("click", () => {                                  // cran suivant : arrêt, léger, moyen, fort
+        const st = client.sdrState;
+        if (st) sdrSend({ nb: ((Number.isInteger(st.nb) ? st.nb : 0) + 1) % 4 });
+      });
       $("sdr-range").addEventListener("click", () => { sdrView.range = sdrx.nextRange(sdrView.range); sdrRender(null); });
       $("sdr-spots").addEventListener("click", () => {
         sdrSpotsOn = !sdrSpotsOn;

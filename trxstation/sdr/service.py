@@ -11,7 +11,7 @@ Il lance sdr-core (programme natif, processus enfant), lit ses trames (frames.py
      "code": ..., "detail": ..., "serial", "fs", "center", "lna", "gr", "ant", "rate", "bins", "overload", "drops",
      "gaps", "cpu", "restarts", "t", "res_hz" (largeur d'une case de la FFT en Hz, sdr-core 1.5+), "zfft"}
 Commandes d'un opérateur (droit client_commands, relayées par la passerelle) : « state », « set » (center_hz, lna, gr,
-rate, agc, dfreq_hz, mode, dbw, sql, zoom, zoom_off, fs, ant). Zoom du waterfall (étape 203) : la ligne ne couvre que fs/zoom,
+rate, agc, dfreq_hz, mode, dbw, sql, zoom, zoom_off, fs, ant, nb). Zoom du waterfall (étape 203) : la ligne ne couvre que fs/zoom,
 autour de centre + zoom_off ; la fenêtre suit la fréquence écoutée quand celle-ci en sort (zoom_window).
 Largeur et antenne depuis la page (étape 204) : `fs` (0 = celle de station.toml, qui reste le PLAFOND posé sur la
 station) et `ant` (A ou B, SDRplay seulement ; vide = station.toml) ; un changement relance sdr-core. De la passerelle seulement : « audio » (quelqu'un écoute le SDR) ; le son démodulé
@@ -69,6 +69,9 @@ SET_LIMITS = {"center_hz": (1_000, 2_000_000_000), "lna": (0, 8), "gr": (20, 59)
 SET_BOOLS = ("agc",)           # AGC matériel de la FI
 # Démodulation (lot S1b) : fréquence écoutée, mode, largeur du filtre, squelch (dB au-dessus du bruit, 0 = ouvert)
 SET_LIMITS.update({"dfreq_hz": (1_000, 2_000_000_000), "dbw": (100, 15_000), "sql": (0, 40)})
+# noise blanker de sdr-core 1.6 (étape 544) : 0 = arrêt, 1 léger, 2 moyen, 3 fort ; suspendu par le cœur pendant
+# l'analyse du signal (IQ du canal), jamais appliqué aux relevés d'étalonnage
+SET_LIMITS["nb"] = (0, 3)
 MODES = ("AM", "NFM", "USB", "LSB", "CW")
 ZOOMS = (1, 2, 4, 8, 16, 32, 64)   # zoom du waterfall (sdr-core 0.152.0+ : « zoom Z DÉCALAGE ») ; décalage en Hz signé ;
 #                                    vrai zoom (sdr-core 1.5, étape 542) : bande décimée puis FFT plus fine (res_hz)
@@ -106,6 +109,7 @@ class Settings:
     zoom_off: int = 0          # centre de la fenêtre zoomée par rapport au centre du SDR (Hz)
     fs: int = 0                # largeur choisie depuis la page (0 = station.toml, jamais au-delà)
     ant: str = ""              # antenne choisie depuis la page (vide = station.toml)
+    nb: int = 0                # noise blanker (0 = arrêt)
 
 
 def zoom_window(fs: int, zoom: int, off: int, listen_off: int | None = None) -> int:
@@ -215,6 +219,7 @@ def core_args(sd: cfgmod.Sdr, s: Settings, level: int = 0, narrow: bool = False)
     decim = ["--decim", str(NARROW_DECIM)] if narrow else []     # passé seulement s'il sert (sdr-core 1.3 le refuse)
     # zoom passé seulement s'il sert : un sdr-core plus ancien refuserait l'argument (réglage refusé, code 2)
     zoom = ["--zoom", str(s.zoom), "--zoom-off", str(zoom_window(fs, s.zoom, s.zoom_off))] if s.zoom > 1 else []
+    zoom += ["--nb", str(s.nb)] if s.nb else []        # NB passé seulement s'il sert (sdr-core 1.5 le refuserait)
     return [*zoom, "--driver", sd.driver, "--dfreq", str(listened(sd, s, fs)), "--mode", s.mode, "--dbw", str(s.dbw),
             "--sql", str(s.sql), "--serial", sd.serial, "--fs", str(fs), "--bw", str(bw), *decim,
             "--freq", str(s.center_hz), "--lna", str(s.lna), "--gr", str(s.gr), "--ant", antenna(sd, s),
@@ -359,7 +364,7 @@ class SdrService:
         return {**self.state, "ant": antenna(self.sd, s), "fs_max": self.sd.sample_rate_hz,
                 "fs_choices": fs_choices(self.sd), "fs_set": base_fs(self.sd, s),
                 "ant_choices": list(ANTENNAS) if self.sd.driver == "sdrplay" else [], "center": s.center_hz, "lna": s.lna, "gr": s.gr, "rate": s.rate, "agc": s.agc,
-                "zoom": s.zoom, "zoom_off": zoom_window(fs, s.zoom, s.zoom_off),
+                "zoom": s.zoom, "zoom_off": zoom_window(fs, s.zoom, s.zoom_off), "nb": s.nb,
                 "dfreq": listened(self.sd, s, fs), "mode": s.mode, "dbw": s.dbw, "sql": s.sql, "audio": self.demodulating,
                 "restarts": self.restarts, "t": int(self.clock()), "fs": fs, "narrow": self._narrow,
                 "waking": self._waking and self.state.get("state") == "starting",
@@ -731,6 +736,8 @@ class SdrService:
             lines.append(f"demod {listened(self.sd, new, fs)} {new.mode} {new.dbw}")
         if new.sql != old.sql:
             lines.append(f"sql {new.sql}")
+        if new.nb != old.nb:
+            lines.append(f"nb {new.nb}")
         if (new.zoom, zoom_window(fs, new.zoom, new.zoom_off)) != (old.zoom, zoom_window(fs, old.zoom, old.zoom_off)):
             lines.append(f"zoom {new.zoom} {zoom_window(fs, new.zoom, new.zoom_off)}")
         await self._write_core(lines)
@@ -841,6 +848,9 @@ class SdrService:
         for key in ("overload", "drops", "gaps", "sql_open"):
             if isinstance(st.get(key), int):
                 self.state[key] = st[key]
+        pct = st.get("nb_pct")                                 # NB : part des échantillons effacés (%), sdr-core 1.6
+        self.state["nb_pct"] = pct if isinstance(pct, (int, float)) and not isinstance(pct, bool) and pct >= 0 else None
+        self.state["nb_held"] = bool(st.get("nb") == 0 and self.settings.nb) if isinstance(st.get("nb"), int) else False
         for key in ("res_hz", "zfft"):                         # résolution réelle du waterfall (sdr-core 1.5, vrai zoom)
             v = st.get(key)
             self.state[key] = v if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 else None

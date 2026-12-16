@@ -44,7 +44,7 @@
 #include <rtl-sdr.h>
 #endif
 
-#define CORE_VERSION "1.5"
+#define CORE_VERSION "1.6"
 #define FRAME_MAGIC "ORS1"
 #define FRAME_LINE 1
 #define FRAME_JSON 2
@@ -69,6 +69,7 @@ static int g_bw = 1536, g_lna = 2, g_gr = 50, g_fft = 4096, g_bins = 1024;
 static double g_rate = 8.0;
 static int g_zoom = 1;                  // zoom du waterfall : 1, 2, 4 … 64 (étape 200 ; 32 et 64 : 1.5, étape 542)
 static double g_zoom_off = 0;           // centre de la fenêtre zoomée par rapport au centre du SDR (Hz)
+static int g_nb = 0;                    // noise blanker : 0 = arrêt, 1 léger, 2 moyen, 3 fort (1.6, étape 544)
 static char g_ant = 'A';
 static int g_agc = 1;                   // AGC matériel de la FI (consigne AGC_SETPOINT_DBFS) : le SDR règle la réduction
 #define AGC_SETPOINT_DBFS (-30)
@@ -702,6 +703,51 @@ static void zoom_line(uint8_t *line, int bins) {
     Z.nacc = 0;
 }
 
+// ---------------------------------------------------------------- noise blanker (1.6, étape 544)
+// Impulsions brèves et larges (clôture électrique, allumage d'un moteur) : la puissance d'un échantillon dépasse de
+// NB_K fois la moyenne glissante (~20 ms) -> l'impulsion est effacée (zéro), avec NB_ADV_S avant et NB_HANG_S après.
+// La moyenne suit la puissance ÉCRÊTÉE au seuil (une impulsion ne la fait pas monter). Au-delà de NB_RUN_MAX_S
+// d'effacement continu, ce n'est plus une impulsion (un signal arrive) : le NB lâche et la moyenne se recale.
+// Il agit sur les COPIES du waterfall, du zoom et de l'écoute, jamais sur l'anneau (relevés d'étalonnage intacts),
+// et se suspend pendant que l'IQ du canal part vers l'analyse du signal (mesures non faussées).
+static const float NB_K[4] = { 0.0f, 30.0f, 20.0f, 12.0f };   // seuil en puissance : 14,8 / 13 / 10,8 dB
+#define NB_ADV_S 3e-6
+#define NB_HANG_S 15e-6
+#define NB_RUN_MAX_S 500e-6
+#define NB_TAU_S 0.02
+static struct { float avg; long hold, run; uint64_t blanked, seen; } NB;
+
+// masque du bloc [g_tail, g_tail + n) : 1 = échantillon effacé ; rend le nombre d'échantillons effacés
+static int nb_block(uint8_t *mask, int n, int level) {
+    const float k = NB_K[level], a = (float)(1.0 / (g_fs * NB_TAU_S));
+    const long adv = lround(g_fs * NB_ADV_S), hang = lround(g_fs * NB_HANG_S), run_max = lround(g_fs * NB_RUN_MAX_S);
+    int count = 0;
+    memset(mask, 0, (size_t)n);
+    for (int i = 0; i < n; i++) {
+        uint64_t j = (g_tail + i) & (RING_SIZE - 1);
+        float x = g_ring[2 * j], y = g_ring[2 * j + 1], pw = x * x + y * y;
+        if (NB.avg <= 0) { NB.avg = pw > 0 ? pw : 1.0f; continue; }
+        float thr = k * NB.avg;
+        int trig = pw > thr;
+        if (trig) NB.hold = hang;
+        if (NB.hold > 0) {
+            NB.hold--;
+            if (++NB.run > run_max) {                  // trop long pour une impulsion : on lâche, la moyenne se recale
+                NB.hold = 0; NB.run = 0; NB.avg = pw;
+                continue;
+            }
+            mask[i] = 1;
+            if (trig) for (long b = i - 1; b >= 0 && b >= i - adv; b--) mask[b] = 1;
+        } else {
+            NB.run = 0;
+        }
+        NB.avg += a * ((trig ? thr : pw) - NB.avg);
+    }
+    for (int i = 0; i < n; i++) count += mask[i];
+    NB.blanked += (uint64_t)count; NB.seen += (uint64_t)n;
+    return count;
+}
+
 // ---------------------------------------------------------------- commandes (entrée standard)
 static void *command_thread(void *arg) {
     (void)arg;
@@ -744,6 +790,8 @@ static void *command_thread(void *arg) {
             drv_set_agc(lna);
         } else if (sscanf(line, "zoom %d %lf", &on, &hz) == 2 && zoom_ok(on) && fabs(hz) <= g_fs / 2) {
             g_zoom = on; g_zoom_off = hz;
+        } else if (sscanf(line, "nb %d", &on) == 1 && on >= 0 && on <= 3) {
+            g_nb = on;
         } else if (sscanf(line, "rate %lf", &rate) == 1 && rate >= 1 && rate <= 25) {
             g_rate = rate;
         } else if (!strncmp(line, "quit", 4)) {
@@ -845,6 +893,7 @@ static int parse_args(int argc, char **argv, int *list) {
         else if (!strcmp(a, "--bins")) g_bins = atoi(v);
         else if (!strcmp(a, "--rate")) g_rate = atof(v);
         else if (!strcmp(a, "--zoom")) g_zoom = atoi(v);
+        else if (!strcmp(a, "--nb")) g_nb = atoi(v);
         else if (!strcmp(a, "--zoom-off")) g_zoom_off = atof(v);
         else if (!strcmp(a, "--agc")) g_agc = atoi(v);
         else if (!strcmp(a, "--dfreq")) g_dfreq = atof(v);
@@ -865,7 +914,7 @@ static int parse_args(int argc, char **argv, int *list) {
         || !is_pow2(g_fft) || g_fft < 512 || g_fft > 16384 || !is_pow2(g_bins) || g_bins < 128 || g_bins > g_fft
         || g_rate < 1 || g_rate > 25 || (g_ant != 'A' && g_ant != 'B') || (g_agc != 0 && g_agc != 1)
         || g_mode < 0 || g_dbw < 100 || g_dbw > 15000 || g_sql < 0 || g_sql > 40 || fabs(g_dfreq - g_freq) > g_fs / 2
-        || !zoom_ok(g_zoom) || fabs(g_zoom_off) > g_fs / 2
+        || !zoom_ok(g_zoom) || fabs(g_zoom_off) > g_fs / 2 || g_nb < 0 || g_nb > 3
         || (g_decim != 1 && g_decim != 2 && g_decim != 4 && g_decim != 8 && g_decim != 16 && g_decim != 32)
         || (g_decim > 1 && (g_driver != 0 || g_fs * g_decim < 2e6 || g_fs * g_decim > 10e6))) {
         fprintf(stderr, "réglage hors limites\n");
@@ -925,6 +974,7 @@ int main(int argc, char **argv) {
     float *win = malloc(sizeof(float) * N), *acc = calloc(N, sizeof(float));
     uint8_t *line = malloc(B);
     float complex *raw = malloc(sizeof(float complex) * N);
+    uint8_t *nbmask = calloc((size_t)N, 1);
     fftplan plan = fft_create_plan(N, in, out, LIQUID_FFT_FORWARD, 0);
     double wsum = 0;
     for (int i = 0; i < N; i++) { win[i] = 0.5f - 0.5f * cosf(2.0f * (float)M_PI * i / (N - 1)); wsum += win[i]; }
@@ -956,10 +1006,13 @@ int main(int argc, char **argv) {
         }
         const int zoomed = zoom_now >= 2;
         while (avail >= (uint64_t)N && !g_stop) {
+            const int nb_level = g_iq ? 0 : g_nb;            // suspendu pendant l'analyse du signal (IQ du canal)
+            const int blanked = nb_level ? nb_block(nbmask, N, nb_level) : 0;
+            if (!nb_level) { NB.avg = 0; NB.hold = NB.run = 0; }
             if (!zoomed && ((consumed / N) % skip) == 0) {
                 for (int i = 0; i < N; i++) {
                     uint64_t k = (g_tail + i) & (RING_SIZE - 1);
-                    in[i] = (g_ring[2 * k] + I * g_ring[2 * k + 1]) * win[i];
+                    in[i] = (blanked && nbmask[i]) ? 0 : (g_ring[2 * k] + I * g_ring[2 * k + 1]) * win[i];
                 }
                 fft_execute(plan);
                 for (int i = 0; i < N; i++) acc[i] += crealf(out[i]) * crealf(out[i]) + cimagf(out[i]) * cimagf(out[i]);
@@ -970,7 +1023,7 @@ int main(int argc, char **argv) {
             if (g_audio || g_iq || zoomed) {                  // son démodulé / IQ du canal / vrai zoom : TOUS les échantillons
                 for (int i = 0; i < N; i++) {
                     uint64_t k = (g_tail + i) & (RING_SIZE - 1);
-                    raw[i] = (g_ring[2 * k] + I * g_ring[2 * k + 1]) * (1.0f / 32768.0f);   // pleine échelle = 1
+                    raw[i] = (blanked && nbmask[i]) ? 0 : (g_ring[2 * k] + I * g_ring[2 * k + 1]) * (1.0f / 32768.0f);
                 }
                 if (g_audio || g_iq) demod_feed(raw, (unsigned int)N);
                 if (zoomed) zoom_feed(raw, (unsigned int)N);
@@ -1022,12 +1075,14 @@ int main(int argc, char **argv) {
                        "\"bins\":%d,\"agc\":%d,\"gr_now\":%d,\"gain_db\":%.1f,\"overload\":%d,\"samples\":%llu,"
                        "\"drops\":%llu,\"gaps\":%llu,\"audio\":%d,\"dfreq\":%.0f,\"mode\":\"%s\",\"dbw\":%d,"
                        "\"sql\":%.1f,\"sql_open\":%d,\"chan_db\":%.1f,\"noise_db\":%.1f,\"zoom\":%d,\"iq\":%d,"
-                       "\"res_hz\":%.1f,\"zfft\":%d}",
+                       "\"res_hz\":%.1f,\"zfft\":%d,\"nb\":%d,\"nb_pct\":%.3f}",
                        g_fs, g_freq, g_lna, g_gr, g_ant, g_rate, B, g_agc, g_gr_now, g_gain_db, g_overload,
                        (unsigned long long)g_samples, (unsigned long long)g_drops, (unsigned long long)g_gaps,
                        g_audio, g_dfreq, MODE_NAMES[g_mode], g_dbw, g_sql, g_sql_open,
                        (g_audio || g_iq) ? g_chan_db : -200.0, (g_audio || g_iq) ? g_noise_db : -200.0, g_zoom, g_iq,
-                       Z.zoom ? g_fs / Z.dec / Z.n : g_fs / N, Z.zoom ? Z.n : N);   // finesse d'une case (Hz), taille de la FFT
+                       Z.zoom ? g_fs / Z.dec / Z.n : g_fs / N, Z.zoom ? Z.n : N,    // finesse d'une case (Hz), taille de la FFT
+                       g_iq ? 0 : g_nb, NB.seen ? 100.0 * (double)NB.blanked / (double)NB.seen : 0.0);   // NB : part effacée
+            NB.blanked = NB.seen = 0;
         }
     }
 #ifndef SDR_NO_SDRPLAY

@@ -629,3 +629,22 @@ il zoome, plus on augmente la taille de la FFT ».
   et à ×64 ; processeur environ 13 % d'un cœur à ×1, 29 % à ×16, 23 % à ×64 (huit lignes par seconde, 25 en essai).
 - La FFT complète n'est plus calculée quand le zoom est actif ; l'écoute, l'IQ du canal et l'analyse du signal ne
   changent pas.
+
+## 18. Noise blanker (étape 544, station 0.407.0, sdr-core 1.6)
+
+Demande de l'utilisateur (2026-12-16) : traits horizontaux sur tout le waterfall (QRN de clôture électrique, moteur
+thermique mal antiparasité).
+
+- sdr-core : commande `nb 0-3` et argument `--nb` ; la puissance de chaque échantillon est comparée à sa moyenne
+  glissante (~20 ms, mise à jour écrêtée au seuil pour qu'une impulsion ne la fasse pas monter) ; seuils 30 / 20 / 12
+  fois la moyenne (léger / moyen / fort) ; l'impulsion est remplacée par zéro, avec 3 µs avant et 15 µs après ; au-delà
+  de 500 µs d'effacement continu, ce n'est plus une impulsion (un signal arrive) : le NB lâche et la moyenne se recale.
+- Le NB agit sur les copies du waterfall, du vrai zoom et de l'écoute, jamais sur l'anneau : les relevés de
+  l'étalonnage restent bruts. Pendant que l'IQ du canal part vers l'analyse du signal, il est suspendu (`nb_held`).
+- Station : réglage `nb` (gardé dans `last.json`), `nb_pct` (part effacée sur la dernière seconde). Page : bouton « NB »
+  du groupe « Gain du récepteur ».
+- Mesures sur minix-bzh (fichier IQ : porteuse, bruit, impulsions de 2 µs toutes les 5 ms) : plancher -14,5 dB à ×1,
+  -19 dB à ×16, porteuse intacte, 0,39 % effacé ; bruit seul au cran fort : 0,04 % ; porteuse forte qui arrive d'un
+  coup : lâchée en 500 µs ; +3 % d'un cœur.
+- Limites : rien contre un bruit continu (souffle, ronflement : ce serait un NR) ; un seuil bas peut abîmer un signal
+  très fort, d'où trois crans.

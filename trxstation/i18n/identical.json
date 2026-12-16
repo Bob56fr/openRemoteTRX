@@ -67,7 +67,8 @@
     "Zoom",
     "openRemoteTRX · {name}",
     "Centre",
-    "FIL {w}"
+    "FIL {w}",
+    "NB {level}"
   ],
   "de": [
     "Antenne",
@@ -115,6 +116,7 @@
     "{n} %",
     "openRemoteTRX · {name}",
     "FIL {w}",
+    "NB {level}",
     "Antenne {a}"
   ],
   "es": [
@@ -176,6 +178,7 @@
     "Zoom",
     "{n} %",
     "openRemoteTRX · {name}",
-    "FIL {w}"
+    "FIL {w}",
+    "NB {level}"
   ]
 }
