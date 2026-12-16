@@ -10,6 +10,10 @@ alias, tâche de démarrage et écriture dans ProgramData fonctionnent ; une mis
 station tourne, mais une mise à jour forcée ou une désinstallation TUE la station et laisse rigctld orphelin, poste EN
 ÉMISSION : la GARDE DE FIN (§ 4.1) est OBLIGATOIRE, essayée avec succès dans les trois cas.
 
+**EN PAUSE depuis le 2026-12-16** (décision de l'utilisateur, étape 512) : la voie Windows de l'installation express
+est un installateur EXE non signé (`docs/installation-express-cahier-des-charges.md` § 7.1). Rien n'est retiré ; le
+Store reste une seconde voie possible plus tard.
+
 Les points marqués **[à vérifier]** viennent de la documentation de Microsoft telle que connue au moment de
 l'écriture ; ils se vérifient par l'essai S0 (§ 10) avant tout code, jamais par supposition.
 

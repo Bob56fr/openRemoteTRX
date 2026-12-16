@@ -1,10 +1,11 @@
 # Installation express : cahier des charges
 
-Version 1.2 (étape 512, 2026-12-16). Aucun code. Demande et décisions de l'utilisateur des 2026-12-15 et 16.
+Version 1.3 (étape 512, 2026-12-16). Aucun code. Demande et décisions de l'utilisateur des 2026-12-15 et 16.
 v1.1 : liste des postes qualifiés publiée à part, signée par l'utilisateur (décisions 8 et 9, § 4.1).
 v1.2 : réponses aux questions Q1 à Q9 (décisions 10 à 18) : postes potentiellement compatibles admis avec rappel
 hebdomadaire, installateur EXE non signé pour Windows (Hamlib inclus), limites de bandes les plus larges, CB de 26 à
 27,999 MHz, page d'installation sans limite de durée.
+v1.3 : Q10 et Q11 répondues (décisions 19 et 20) : MSIX du Store en pause, rappel limité à 3 mois.
 
 ## 1. But
 
@@ -57,6 +58,10 @@ Réponses aux questions (2026-12-16) :
     pas à être bousculée (§ 6.2).
 18. **Q9, noms affichés acceptés** : « Installation express », « Express setup », « Schnellinstallation »,
     « Instalación exprés ».
+19. **Q10, MSIX du Microsoft Store : en PAUSE** (lots S1a, S2, S3 faits, S4 préparé ; rien n'est retiré), seconde
+    voie possible plus tard ; la voie express de Windows est l'installateur EXE (§ 7.1).
+20. **Q11, rappel des postes potentiellement compatibles limité à 3 mois** après la date d'installation, sans bouton
+    « Ne plus me rappeler » (§ 4.2).
 
 ## 3. Points à signaler (avis de Claude)
 
@@ -153,7 +158,9 @@ Réponses aux questions (2026-12-16) :
   seulement si les alertes sont réglées (menu 3.5), par un code ORT d'information nouveau (une fois par semaine au
   plus). Jamais pendant une émission.
 - Le rappel s'arrête tout seul dès qu'une des conditions tombe (rapport envoyé, ou poste qualifié par le rapport
-  d'un autre opérateur).
+  d'un autre opérateur), et dans tous les cas **3 mois après la date d'installation** (décision 20), gardée par la
+  station (date de l'installation express, pas de la dernière mise à jour). Pas de bouton « Ne plus me rappeler ».
+  Dernier rappel : « C'est le dernier rappel : tu peux toujours envoyer ton rapport depuis … ».
 
 ## 5. Détection et configuration automatiques
 
@@ -342,7 +349,11 @@ Liste à cocher, gardée par la station et montrée à chaque connexion tant qu'
 - **Mise à jour** : par le mécanisme signé actuel (`update/`, la signature Ed25519 de la station vaut pour le
   contenu, même sans signature Windows) ou en relançant un installateur plus récent.
 - **Désinstallation** propre (« Applications installées »), configuration gardée dans `C:\ProgramData\trx-remote`.
-- Le zip actuel reste. Le MSIX du Store (`docs/store-microsoft-cahier-des-charges.md`) : voir § 13.
+- **Garde de fin, obligatoire** (leçon de l'essai S0 du Store, § 4.1 de son cahier : une station tuée par une
+  désinstallation ou un remplacement de fichiers a laissé rigctld orphelin, poste EN ÉMISSION) : avant de remplacer
+  ou de retirer un fichier, l'installateur arrête la station proprement, attend la réception relue (T 0, relu sans
+  cache) et refuse de continuer pendant une émission ; tests de panne au lot E4.
+- Le zip actuel reste. Le MSIX du Store (`docs/store-microsoft-cahier-des-charges.md`) : en pause (décision 19).
 
 ### 7.2 Raspberry Pi : image prête
 
@@ -471,7 +482,7 @@ serait un service nouveau sur le VPS.
   factice et de faux ports.
 - **E2** : page d'installation du premier démarrage (§ 6.2, 6.3), preuve de présence, mot de passe, mDNS.
 - **E3** : écran « Première émission » et écran de fin (§ 6.4, 6.5), menu 3.2 cité.
-- **E4** : Windows, installateur EXE (§ 7.1) : fabrication sur le PC « tour radio », Hamlib inclus, pare-feu,
+- **E4** : Windows, installateur EXE (§ 7.1) : fabrication sur le PC « tour radio », garde de fin, Hamlib inclus, pare-feu,
   veille, profil réseau, pilote, page de téléchargement avec les avertissements en images.
 - **E5** : image Raspberry Pi (§ 7.2), fabrication sur minix-bzh, machine paramétrable.
 - **E6** : série d'essais de déploiement (§ 8), codes ORT, nœuds du dépanneur, section du rapport.
@@ -483,9 +494,4 @@ l'IC-7300MK2 (Windows, minix-bzh, Pi s'il y en a un).
 
 ## 13. Questions ouvertes
 
-Q1 à Q9 : répondues le 2026-12-16 (décisions 10 à 18, § 2). Restent :
-
-- **Q10** : le MSIX du Store (lots S1a et S2 faits, S4 préparé, S3 fait : nom réservé) : abandonné, ou gardé en
-  pause comme seconde voie pour plus tard ?
-- **Q11** : rappel hebdomadaire d'un poste potentiellement compatible : faut-il un bouton « Ne plus me rappeler »
-  (l'opérateur qui ne fera jamais les essais), ou le rappel continue tant que les deux conditions du § 4.2 tiennent ?
+Aucune : Q1 à Q9 répondues le 2026-12-16 (décisions 10 à 18), Q10 et Q11 le même jour (décisions 19 et 20).
