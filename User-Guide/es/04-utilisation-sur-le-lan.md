@@ -96,7 +96,7 @@ En el modelo B:
   (pantalla grande, segunda pantalla); en la página, la pestaña pasa a «SDR ⧉» o «Cluster ⧉» (tocarla muestra la ventana) y **↩** la
   devuelve; cerrar esa ventana, o la página, también la devuelve. El dispositivo recuerda tamaño y posición. Si no se
   abre nada, permita las ventanas emergentes para la página de la estación. Nada de lo que transmite se separa nunca;
-- control **Volumen** a la izquierda de **SQL** (grupo Recepción): volumen general de la página, audio del TRX y del SDR juntos, recordado por el dispositivo;
+- controles **Volumen** y **SQL** uno al lado del otro (grupo Recepción): Volumen = volumen general de la página, audio del TRX y del SDR juntos, recordado por el dispositivo; en la sección **SDR**, **NB** sigue a **FIL** y **Escuchar el SDR** lleva un contorno amarillo durante la escucha; el teclado de frecuencias se abre en el centro de la ventana;
 - **Ajustes**: las secciones son pestañas, ordenadas por grupo (Audio, Funciones, Pantalla, Estación, Diagnóstico);
   solo se muestra una sección. **Calidad de la red** y **Trazador CAT** tienen un **⧉** que las abre en una ventana
   grande aparte (funciona como arriba);

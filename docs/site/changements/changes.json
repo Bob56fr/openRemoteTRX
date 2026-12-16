@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.409.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page web, modèle B : Volume et SQL sur une ligne, sans valeur affichée ; NB du SDR après FIL ; « Écouter le SDR » avec un filet jaune pendant l'écoute ; onglets à la taille des titres des rubriques ; pavé des fréquences au centre.",
+   "en": "Web page, model B: Volume and SQL on one line, without value; SDR NB after FIL; “Listen to the SDR” with a yellow outline while listening; tabs sized like section titles; frequency keypad centred.",
+   "de": "Webseite, Modell B: Lautstärke und SQL in einer Zeile, ohne Wert; NB des SDR nach FIL; „SDR hören“ beim Hören gelb umrandet; Reiter so groß wie die Abschnittstitel; Frequenztastatur in der Mitte.",
+   "es": "Página web, modelo B: Volumen y SQL en una línea, sin valor; NB del SDR tras FIL; «Escuchar el SDR» con contorno amarillo durante la escucha; pestañas del tamaño de los títulos de sección; teclado de frecuencias centrado."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.408.0",
    "type": "nouveaute",
    "postes": [

@@ -472,3 +472,7 @@ règle du bouton `#sdr-line` s'appliquait aussi aux lignes de réglages du SDR (
 
 - Étape 545 : curseur « Volume » à gauche du SQL (volume général de la page, TRX et SDR ensemble ; modèle B seulement) ;
   fréquence choisie sur le waterfall du SDR calée au kHz le plus proche.
+
+- Étape 546 (essai réel de la 0.408.0) : Volume et SQL sur une même ligne, sans valeur affichée ; NB du SDR après FIL ;
+  « Écouter le SDR » avec un filet jaune pendant l'écoute ; onglets à la taille des titres des rubriques (.8rem) ;
+  pavé de saisie des fréquences au centre de la fenêtre.

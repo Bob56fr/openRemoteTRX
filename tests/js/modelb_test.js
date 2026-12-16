@@ -311,6 +311,19 @@ test("étape 545 : volume général à gauche du SQL (modèle B seulement), fré
   assert.equal((ui.match(/sdrx\.snapKHz\(sdrx\.freqAt\(/g) || []).length, 2);
 });
 
+test("étape 546 : Volume et SQL sur une ligne sans valeur, NB après FIL, « Écouter le SDR », onglets, pavé au centre", () => {
+  const html = fs.readFileSync(path.join(STATIC, "index.html"), "utf-8");
+  const css = fs.readFileSync(path.join(STATIC, "client.css"), "utf-8");
+  const ui = fs.readFileSync(path.join(STATIC, "ui.js"), "utf-8");
+  assert.ok(css.includes('#app[data-model="b"] :is(#mvol-text, #squelch-text) { display: none; }'));
+  assert.ok(html.indexOf('id="sdrb-nb"') > html.indexOf('id="sdrb-fil"') && html.indexOf('id="sdrb-nb"') < html.indexOf('id="sdr-listen"'));
+  assert.ok(ui.includes('for (const id of ["sdr-nb", "sdrb-nb"])') && ui.includes('classList.toggle("listening", listening)'));
+  assert.ok(css.includes('#app[data-model="b"] .mb-tab, .mbd-bar .mb-tab { font-size: .8rem;'));
+  assert.ok(css.includes('body:has(#app[data-model="b"]) #keypad, body:has(.mbd-body) #keypad { align-items: center; }'));
+  const fr = JSON.parse(fs.readFileSync(path.join(STATIC, "..", "..", "..", "i18n", "page.fr.json"), "utf-8"));
+  assert.equal(fr["modelb.alt.ui.sdr_listen"], "🔈 Écouter le SDR");
+});
+
 test("heure UTC de la barre du haut", () => {
   assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
 });

@@ -820,9 +820,27 @@ html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-sq
 /* volume général (étape 545) : modèle B seulement, à gauche du SQL, même largeur */
 #app:not([data-model="b"]) #blk-mvol, #app:not([data-model="b"]) .mb-break { display: none; }
 #app[data-model="b"] .mb-break { flex: 0 0 100% !important; height: 0; margin: 0 !important; }
-#app[data-model="b"] #blk-mvol { justify-content: flex-start; color: var(--texte-secondaire); margin-right: .9rem !important; }
+#app[data-model="b"] #blk-mvol { justify-content: flex-start; margin-right: .9rem !important; }   /* couleur du SQL (étape 546) */
 #mvol-text { min-width: 3rem; text-align: right; color: var(--texte-secondaire); font-weight: 400; }
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-mvol { flex: 1 1 12rem; }
+/* ===== Étape 546 : retours de l'essai réel du modèle B ===== */
+/* Volume et SQL : toujours sur une même ligne, curseurs de même taille, sans valeur affichée */
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-mvol,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-sql { flex: 1 1 0; min-width: 0; justify-content: flex-start; }
+#app[data-model="b"] :is(#blk-mvol, #blk-sql) input[type=range] { flex: 1 1 auto; min-width: 3rem; max-width: none; }
+#app[data-model="b"] :is(#mvol-text, #squelch-text) { display: none; }
+/* NB du SDR : après FIL dans « Écoute » (le bouton du groupe « Gain du récepteur » est celui du modèle A) */
+#app:not([data-model="b"]) #sdrb-nb { display: none; }
+#app[data-model="b"] #sdr-nb, .mbd-body #sdr-nb { display: none; }
+.sdrb-row .sdrb-nb { min-width: 0; }
+/* « Écouter le SDR » : filet jaune pendant l'écoute */
+#app[data-model="b"] #sdr-listen.listening, .mbd-body #sdr-listen.listening { border-color: var(--favori); color: var(--texte); }
+/* noms des onglets à la taille des titres des rubriques des panneaux (.sdr-group-title : .75rem) */
+#app[data-model="b"] .mb-tab, .mbd-bar .mb-tab { font-size: .8rem; letter-spacing: .04em; }
+#app[data-model="b"] .sdr-group-title, .mbd-body .sdr-group-title { font-size: .8rem; }
+/* pavé de saisie des fréquences : au centre de la fenêtre, comme « STOP maintenu » */
+body:has(#app[data-model="b"]) #keypad, body:has(.mbd-body) #keypad { align-items: center; }
+body:has(#app[data-model="b"]) #keypad .kp-panel, body:has(.mbd-body) #keypad .kp-panel { border-radius: .8rem; border: 1px solid var(--ligne); box-shadow: 0 0 0 .35rem var(--voile); }
 /* boutons de l'émission : compresseur, tuner, puissance (sous Po / SWR / ALC) ; autorisation, égaliseur de voix,
    SELCALL, scrambler (sous le PTT) */
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-comp,

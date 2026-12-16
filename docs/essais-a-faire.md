@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 546 (station 0.409.0) : modèle B : Volume et SQL sur une ligne, sans valeur ; NB après FIL dans « Écoute » du SDR ; « Écouter le SDR » entouré de jaune pendant l'écoute ; onglets plus petits ; pavé des fréquences (poste et SDR) au centre, aussi dans la fenêtre détachée du SDR.
+
 Étape 545 (station 0.408.0) : modèle B : curseur « Volume » à gauche du SQL : baisse TRX et SDR ensemble, retenu au rechargement ; en modèle A, rien ne change ; clic sur le waterfall du SDR : fréquence au kHz rond.
 
 Étape 544 (station 0.407.0, sdr-core 1.6, recompilé à l'installation) : SDR sur la bande où passe le QRN de clôture ou de moteur : bouton « NB » (Gain du récepteur) léger, moyen, fort : les traits horizontaux du waterfall disparaissent, la part effacée s'affiche ; écoute en BLU d'une station forte avec NB fort (pas de distorsion) ; NB arrêt.

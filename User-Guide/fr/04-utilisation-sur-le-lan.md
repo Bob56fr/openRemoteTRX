@@ -96,7 +96,7 @@ Dans le modèle B :
   navigateur (grand écran, deuxième écran) ; dans la page, l'onglet devient « SDR ⧉ » ou « Cluster ⧉ » (le toucher montre la fenêtre) et
   **↩** l'y remet ; fermer cette fenêtre, ou la page, le remet aussi. Taille et position retenues par l'appareil. Si
   rien ne s'ouvre, autorise les fenêtres surgissantes pour la page de la station. Rien de ce qui émet ne se détache ;
-- curseur **Volume** à gauche du **SQL** (groupe Réception) : volume général de la page, son du TRX et du SDR ensemble, retenu par l'appareil ;
+- curseurs **Volume** et **SQL** côte à côte (groupe Réception) : Volume = volume général de la page, son du TRX et du SDR ensemble, retenu par l'appareil ; dans la rubrique **SDR**, **NB** suit **FIL** et **Écouter le SDR** prend un filet jaune pendant l'écoute ; le pavé de saisie des fréquences s'ouvre au centre de la fenêtre ;
 - **Réglages** : les rubriques sont des onglets, rangés par groupe (Audio, Fonctions, Affichage, Station, Dépannage) ;
   une seule rubrique s'affiche. **Qualité du réseau** et **Traceur CAT** ont un **⧉** qui les ouvre dans une grande
   fenêtre à part (même fonctionnement que ci-dessus) ;

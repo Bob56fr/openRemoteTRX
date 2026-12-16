@@ -100,7 +100,7 @@ In Modell B:
   zeigt das Fenster) und **↩** holt sie zurück; das Schließen dieses Fensters oder der Seite holt sie ebenfalls zurück.
   Größe und Position merkt sich das Gerät. Öffnet sich nichts, erlauben Sie Pop-ups für die Seite der Station. Nichts,
   was sendet, wird je gelöst;
-- Regler **Lautstärke** links von **SQL** (Gruppe Empfang): Gesamtlautstärke der Seite, Ton von TRX und SDR zusammen, vom Gerät gespeichert;
+- Regler **Lautstärke** und **SQL** nebeneinander (Gruppe Empfang): Lautstärke = Gesamtlautstärke der Seite, Ton von TRX und SDR zusammen, vom Gerät gespeichert; im Abschnitt **SDR** folgt **NB** auf **FIL**, und **SDR hören** erhält beim Hören einen gelben Rahmen; die Zifferntastatur für Frequenzen öffnet sich in der Fenstermitte;
 - **Einstellungen**: die Abschnitte sind Registerkarten, nach Gruppen geordnet (Audio, Funktionen, Anzeige, Station,
   Fehlersuche); nur ein Abschnitt wird gezeigt. **Netzwerkqualität** und **CAT-Aufzeichnung** haben ein **⧉**, das sie in
   einem großen eigenen Fenster öffnet (wie oben);
