@@ -222,7 +222,7 @@
   "express.detail": "  ({detail})",
   "express.guided": "  Fahren Sie mit dem geführten Assistenten fort: openRemoteTRX Console, Menü {menu}.",
   "express.found": "  Gerät gefunden: {rig} an {port} ({speed} Baud).",
-  "express.reading": "  Vom Gerät gelesen: {freq} Hz, {mode}, auf Empfang.",
+  "express.reading": "  Vom Gerät gelesen: {freq}, {mode}, auf Empfang.",
   "express.sound": "  Ton: Empfang « {capture} », Senden « {playback} ».",
   "express.compatible": "  Hinweis: dieses Gerät ist MÖGLICHERWEISE kompatibel, noch nicht qualifiziert. Senden Sie nach Ihren Versuchen einen Fehlerbericht, damit es qualifiziert werden kann.",
   "express.confirm": "Diese Konfiguration schreiben?",
@@ -231,5 +231,6 @@
   "express.open": "  Seite der Station: {url}",
   "express.start": "  Starten Sie die Station (openRemoteTRX Console, Menü {menu}), öffnen Sie die Seite, akzeptieren Sie das Zertifikat und senden Sie dann mit der PTT-Taste (auf Dummy-Load oder abgestimmte Antenne).",
   "express.bands": "  Senden erlaubt auf {count} Bändern: alle Amateurfunkbänder der Region 1 in ihren weitesten Grenzen, dazu das 11-m-Band (26 bis 27,999 MHz). Es liegt an Ihnen, sie auf Ihre Lizenz zu beschränken: Menü {menu} (dort werden auch 45 m und 85 m hinzugefügt).",
-  "express.later": "  Später: Ihr Rufzeichen, der Fernzugang und die Android-App, über openRemoteTRX Console."
+  "express.later": "  Später: Ihr Rufzeichen, der Fernzugang und die Android-App, über openRemoteTRX Console.",
+  "express.decimal": ","
 }

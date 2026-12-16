@@ -222,7 +222,7 @@
   "express.detail": "  ({detail})",
   "express.guided": "  Continúa con el asistente guiado: openRemoteTRX Console, menú {menu}.",
   "express.found": "  Equipo encontrado: {rig} en {port} ({speed} baudios).",
-  "express.reading": "  Leído en el equipo: {freq} Hz, {mode}, en recepción.",
+  "express.reading": "  Leído en el equipo: {freq}, {mode}, en recepción.",
   "express.sound": "  Sonido: recepción « {capture} », emisión « {playback} ».",
   "express.compatible": "  Nota: este equipo es POSIBLEMENTE compatible, aún no cualificado. Tras tus pruebas, envía un informe de diagnóstico para que llegue a estarlo.",
   "express.confirm": "¿Escribir esta configuración?",
@@ -231,5 +231,6 @@
   "express.open": "  Página de la estación: {url}",
   "express.start": "  Arranca la estación (openRemoteTRX Console, menú {menu}), abre la página, acepta el certificado y luego emite con el botón PTT (sobre carga artificial o antena sintonizada).",
   "express.bands": "  Emisión permitida en {count} bandas: todas las bandas de radioaficionado de la Región 1 en sus límites más amplios, más los 11 m (26 a 27,999 MHz). Te toca ajustarlas a tu licencia: menú {menu} (allí se añaden también 45 m y 85 m).",
-  "express.later": "  Más adelante: tu indicativo, el acceso remoto y la aplicación Android, desde openRemoteTRX Console."
+  "express.later": "  Más adelante: tu indicativo, el acceso remoto y la aplicación Android, desde openRemoteTRX Console.",
+  "express.decimal": ","
 }

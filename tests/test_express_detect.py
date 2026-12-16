@@ -394,13 +394,17 @@ def _run(tmp_path, rigs, *, rig=None, answer=True, monkeypatch=None, **kw):
         monkeypatch.setattr(fetch, "current", lambda *a, **k: fetch.Source(rigs, "livree"))
     code = cli.run(out, say=said.append, confirm=lambda prompt: answer, state_dir=tmp_path,
                    link=(rig or FakeRig()).link, probe=_icom, ports=[PORT], captures=CAPS, playbacks=PLAYS,
-                   addresses=lambda: ["192.0.2.10"], running=lambda cfg: False, tls_dir=tmp_path / "tls", **kw)
+                   addresses=lambda: ["192.0.2.10", "172.17.0.1"], route=lambda: "192.0.2.10", running=lambda cfg: False,
+                   tls_dir=tmp_path / "tls", **kw)
     return code, out, "\n".join(said)
 
 
-def test_express_writes_the_configuration_after_one_confirmation(tmp_path, rigs, monkeypatch):
+def test_express_writes_the_configuration_after_one_confirmation(tmp_path, rigs, monkeypatch, capsys):
     pytest.importorskip("cryptography")
     code, out, said = _run(tmp_path, rigs, monkeypatch=monkeypatch, password="Essai-express-2026!")
+    printed = capsys.readouterr().out
+    assert "notify_url" not in printed and "Configuration écrite" in printed     # alertes réglées plus tard (559)
+    assert "172.17.0.1" not in said and "7,074 MHz" in said                      # pont Docker tu, fréquence lisible
     assert code == cli.DONE and out.exists()
     text = out.read_text(encoding="utf-8")
     assert "model = 3094" in text and 'gateway_bind = "0.0.0.0"' in text and "operateur" in text
@@ -433,3 +437,26 @@ def test_trx_setup_has_the_express_option(monkeypatch, tmp_path):
     monkeypatch.setattr(cli, "run", lambda output: seen.append(output) or 0)
     assert setup_wizard.main(["--express", "-o", str(tmp_path / "s.toml")]) == 0
     assert seen == [tmp_path / "s.toml"]
+
+
+def test_only_the_home_network_address_is_shown():
+    found = ["192.168.1.19", "172.17.0.1", "172.18.0.1"]                   # minix-bzh, ponts Docker (2026-12-17)
+    assert cli.page_addresses(found, "192.168.1.19") == ["192.168.1.19"]
+    assert cli.page_addresses(found, None) == found                        # route inconnue : toutes
+    assert cli.page_addresses(found, "10.8.0.2") == found                  # route hors liste : toutes
+
+
+@pytest.mark.parametrize("lang, freq, shown", [("fr", "3439000", "3,439 MHz"), ("en", "3439000", "3.439 MHz"),
+                                                ("de", "14000000", "14,000 MHz"), ("fr", "3439500", "3,4395 MHz"),
+                                                ("es", "144300000", "144,300 MHz"), ("fr", "?", "?")])
+def test_frequency_is_shown_in_mhz_with_the_language_separator(monkeypatch, lang, freq, shown):
+    monkeypatch.setenv("TRX_LANG", lang)
+    assert cli.mhz(freq) == shown
+
+
+def test_warnings_can_be_quieted_by_key_only():
+    cfg = cfgmod.Config()
+    cfg.rig.model = 3094
+    every = cfgmod.warnings(cfg)
+    quiet = cfgmod.warnings(cfg, cli.QUIET_WARNINGS)
+    assert len(quiet) == len(every) - 1 and all("notify_url" not in w for w in quiet)

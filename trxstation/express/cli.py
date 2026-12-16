@@ -45,6 +45,38 @@ def rigctld_link(model: int, port: str, speed: int, hamlib_dir: str = ""):
         yield query
 
 
+# Avertissements tus à la fin de l'installation express : les alertes ntfy se règlent plus tard (menu 3.5), le message
+# technique perdrait l'opérateur au moment de sa première émission (essai sur minix-bzh, étape 559)
+QUIET_WARNINGS = frozenset({"warn.no_notify"})
+
+
+def route_address() -> str | None:
+    """Adresse de l'interface qui porte la route par défaut (celle du réseau de la maison) ; aucune donnée envoyée."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.connect(("192.0.2.1", 9))
+            return sock.getsockname()[0]
+    except OSError:
+        return None
+
+
+def page_addresses(addresses: list[str], route: str | None) -> list[str]:
+    """L'adresse de la page à montrer : celle de la route par défaut, pas celles des ponts Docker ou des machines
+    virtuelles (172.17.0.1… vus sur minix-bzh) ; sans route connue, toutes."""
+    return [route] if route and route in addresses else addresses
+
+
+def mhz(freq: str) -> str:
+    """« 3439000 » -> « 3,439 MHz » (séparateur décimal de la langue) ; valeur inattendue rendue telle quelle."""
+    try:
+        value = int(float(freq)) / 1e6
+    except ValueError:
+        return freq
+    text = f"{value:.6f}".rstrip("0")
+    text = text + "000"[: max(0, 3 - len(text.split(".")[1]))]
+    return text.replace(".", _t("express.decimal")) + " MHz"
+
+
 def _sound_names(kind: str) -> list[str]:
     from ..audio_devices import list_audio_devices
     return [name for name, _ in list_audio_devices(kind)]
@@ -55,7 +87,8 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         ports: list[topology.SerialPort] | None = None, captures: list[topology.SoundCard] | None = None,
         playbacks: list[topology.SoundCard] | None = None,
         addresses: Callable[[], list[str]] | None = None, tls_dir: Path | None = None,
-        running: Callable[[Config], bool] = _station_running, password: str | None = None) -> int:
+        running: Callable[[Config], bool] = _station_running, password: str | None = None,
+        route: Callable[[], str | None] = route_address) -> int:
     confirm = confirm or (lambda prompt: ask_yes_no(prompt, True))
     if output.exists():
         say(_t("express.exists", path=output))
@@ -92,7 +125,7 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         return GUIDED
     found = outcome.found
     say(_t("express.found", rig=found.rig.name, port=found.port.device, speed=found.speed))
-    say(_t("express.reading", freq=found.freq, mode=found.mode))
+    say(_t("express.reading", freq=mhz(found.freq), mode=found.mode))
     say(_t("express.sound", capture=found.capture, playback=found.playback))
     if found.rig.category != "qualifie":
         say(_t("express.compatible"))
@@ -100,7 +133,8 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         say(_t("express.declined", menu=_menu("assistant", "2.1")))
         return DECLINED
     cfg = configure.apply(base, found)
-    hosts = (addresses or local_addresses)() + [socket.gethostname(), f"{socket.gethostname()}.local"]
+    found_addresses = (addresses or local_addresses)()
+    hosts = found_addresses + [socket.gethostname(), f"{socket.gethostname()}.local"]
     lan = True
     try:
         _make_certificate(hosts, tls_dir or output.resolve().parent / "tls", cfg)
@@ -109,11 +143,11 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         say(_t("network.no_crypto"))
         cfg.network.gateway_bind, lan = "127.0.0.1", False
     secret = add_client(cfg, ACCOUNT, password)
-    write_config(cfg, output)
+    write_config(cfg, output, skip_warnings=QUIET_WARNINGS)
     say(_t("express.account", login=ACCOUNT, password=secret))
     say(_t("password.note"))
     port = cfg.network.gateway_port
-    for address in (hosts[:-2] if lan else []) or ["127.0.0.1"]:
+    for address in (page_addresses(found_addresses, route()) if lan else []) or ["127.0.0.1"]:
         say(_t("express.open", url=f"https://{address}:{port}"))
     say(_t("express.start", menu=_menu("start", "1.1")))
     say(_t("express.bands", count=len(cfg.bands), menu=_menu("bands", "3.2")))

@@ -222,7 +222,7 @@
   "express.detail": "  ({detail})",
   "express.guided": "  Continue with the guided wizard: openRemoteTRX Console, menu {menu}.",
   "express.found": "  Rig found: {rig} on {port} ({speed} baud).",
-  "express.reading": "  Read from the rig: {freq} Hz, {mode}, receiving.",
+  "express.reading": "  Read from the rig: {freq}, {mode}, receiving.",
   "express.sound": "  Sound: receive « {capture} », transmit « {playback} ».",
   "express.compatible": "  Note: this rig is POTENTIALLY compatible, not yet qualified. After your tests, send a troubleshooting report so it can become qualified.",
   "express.confirm": "Write this configuration?",
@@ -231,5 +231,6 @@
   "express.open": "  Station page: {url}",
   "express.start": "  Start the station (openRemoteTRX Console, menu {menu}), open the page, accept the certificate, then transmit with the PTT button (into a dummy load or a tuned antenna).",
   "express.bands": "  Transmission allowed on {count} bands: all Region 1 amateur bands at their widest limits, plus 11 m (26 to 27.999 MHz). It is up to you to bring them down to your licence: menu {menu} (45 m and 85 m are also added there).",
-  "express.later": "  Later: your callsign, remote access and the Android app, from openRemoteTRX Console."
+  "express.later": "  Later: your callsign, remote access and the Android app, from openRemoteTRX Console.",
+  "express.decimal": "."
 }

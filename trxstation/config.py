@@ -1448,29 +1448,33 @@ def exposure_problem(cfg: Config) -> str:
     return _t("network.exposure", bind=n.gateway_bind)
 
 
-def warnings(cfg: Config) -> list[str]:
-    """Points non bloquants mais à connaître."""
+def warnings(cfg: Config, skip: frozenset[str] = frozenset()) -> list[str]:
+    """Points non bloquants mais à connaître ; `skip` : clés à taire (installation express : alertes réglées plus tard)."""
     w: list[str] = []
+
+    def add(key: str, **fields) -> None:
+        if key not in skip:
+            w.append(_t(key, **fields))
     if cfg.safety.enforce_bands and not cfg.bands:
-        w.append(_t("warn.no_band"))
+        add("warn.no_band")
     if not cfg.safety.enforce_bands:
-        w.append(_t("warn.bands_off"))
+        add("warn.bands_off")
     if cfg.rig.model != DUMMY_MODEL:
         if not cfg.audio.capture_device or not cfg.audio.playback_device:
-            w.append(_t("warn.no_audio"))
+            add("warn.no_audio")
     problem = exposure_problem(cfg)
     if problem:
         w.append(problem)
     if cfg.spectrum.enabled and cfg.spectrum.source == "rigctld" and cfg.rig.port and not cfg.rig.speed:
-        w.append(_t("warn.spectrum_speed", min_speed=SPECTRUM_MIN_SPEED))
+        add("warn.spectrum_speed", min_speed=SPECTRUM_MIN_SPEED)
     if any(c.token for c in cfg.clients):
-        w.append(_t("warn.token"))
+        add("warn.token")
     if not cfg.clients:
-        w.append(_t("warn.no_client"))
+        add("warn.no_client")
     if cfg.rig.model != DUMMY_MODEL and not cfg.supervisor.notify_url:
-        w.append(_t("warn.no_notify"))
+        add("warn.no_notify")
     if cfg.rig.ptt_type in ("RTS", "DTR"):
-        w.append(_t("warn.ptt_rts_dtr"))
+        add("warn.ptt_rts_dtr")
     return w
 
 

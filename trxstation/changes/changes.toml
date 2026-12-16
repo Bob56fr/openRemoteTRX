@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-17"
+version = "0.422.0"
+type = "correctif"
+postes = ["*"]
+fr = "Installation express : la fin ne montre plus que l'adresse de la page sur le réseau de la maison (plus les adresses internes de Docker), ne parle plus des alertes (réglées plus tard, menu 3.5) et donne la fréquence lue en MHz."
+en = "Express setup: the end now shows only the page address on the home network (no more internal Docker addresses), no longer mentions alerts (set up later, menu 3.5) and gives the frequency read in MHz."
+de = "Schnellinstallation: am Ende wird nur noch die Adresse der Seite im Heimnetz angezeigt (keine internen Docker-Adressen mehr), Alarme werden nicht mehr erwähnt (später einzurichten, Menü 3.5) und die gelesene Frequenz erscheint in MHz."
+es = "Instalación exprés: al final solo se muestra la dirección de la página en la red de casa (ya no las direcciones internas de Docker), ya no se habla de las alertas (se configuran más tarde, menú 3.5) y la frecuencia leída aparece en MHz."
+
+[[change]]
+date = "2026-12-17"
 version = "0.421.0"
 type = "nouveaute"
 postes = ["*"]

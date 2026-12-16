@@ -935,7 +935,7 @@ def dummy_config() -> Config:
 
 # --------------------------------------------------------------------------- écriture
 
-def write_config(cfg: Config, output: Path) -> None:
+def write_config(cfg: Config, output: Path, *, skip_warnings: frozenset[str] = frozenset()) -> None:
     problems = cfgmod.validate(cfg)
     if problems:
         raise SetupError(_t("write.refused", problems="\n  - ".join(problems)))
@@ -949,7 +949,7 @@ def write_config(cfg: Config, output: Path) -> None:
     protect(output, previous)   # le fichier contient les empreintes des mots de passe : root + groupe trx, 0640 au plus
     cfgmod.load(output)  # relecture : garantit que le fichier écrit est bien valide
     print(_t("write.done", path=output))
-    for w in cfgmod.warnings(cfg):
+    for w in cfgmod.warnings(cfg, skip_warnings):
         print(f"  ! {w}")
 
 
