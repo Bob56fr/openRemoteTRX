@@ -100,6 +100,9 @@ In Modell B:
   zeigt das Fenster) und **↩** holt sie zurück; das Schließen dieses Fensters oder der Seite holt sie ebenfalls zurück.
   Größe und Position merkt sich das Gerät. Öffnet sich nichts, erlauben Sie Pop-ups für die Seite der Station. Nichts,
   was sendet, wird je gelöst;
+- in den **SDR**-Einstellungen erscheinen die gehörte Frequenz und die Mitte des Wasserfalls wie die Frequenz
+  des Funkgeräts: ein **Doppelklick** öffnet die Zifferntastatur; die Betriebsarten sind Tasten, **FIL** schaltet
+  zum nächsten Filter, **Breite**, **Antenne** und **Zeilen/s** schalten bei jedem Druck zum nächsten Wert;
 - das **Prüfsignal** (zwei Töne, Träger) befindet sich in der Registerkarte **Übertragung**;
 - zum Trennen: **STOP lange drücken** (die Schaltfläche Trennen bleibt unter Einstellungen, Abschnitt Audio).
 

@@ -96,6 +96,9 @@ Dans le modèle B :
   navigateur (grand écran, deuxième écran) ; dans la page, l'onglet devient « SDR ⧉ » ou « Cluster ⧉ » (le toucher montre la fenêtre) et
   **↩** l'y remet ; fermer cette fenêtre, ou la page, le remet aussi. Taille et position retenues par l'appareil. Si
   rien ne s'ouvre, autorise les fenêtres surgissantes pour la page de la station. Rien de ce qui émet ne se détache ;
+- dans les réglages du **SDR**, la fréquence écoutée et le centre du waterfall s'affichent comme celle du poste :
+  un **double clic** ouvre le pavé de saisie ; les modes sont des boutons, **FIL** passe au filtre suivant, et
+  **Largeur**, **Antenne** et **lignes/s** passent à la valeur suivante à chaque appui ;
 - le **signal d'essai** (deux tons, porteuse) se trouve dans l'onglet **Diffusion** ;
 - pour se déconnecter : **appui long sur STOP** (le bouton Déconnecter reste dans Réglages, rubrique Audio).
 

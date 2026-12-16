@@ -65,7 +65,9 @@
     "FreeDV",
     "SELCALL",
     "Zoom",
-    "openRemoteTRX · {name}"
+    "openRemoteTRX · {name}",
+    "Centre",
+    "FIL {w}"
   ],
   "de": [
     "Antenne",
@@ -111,7 +113,9 @@
     "SELCALL",
     "Zoom",
     "{n} %",
-    "openRemoteTRX · {name}"
+    "openRemoteTRX · {name}",
+    "FIL {w}",
+    "Antenne {a}"
   ],
   "es": [
     " · FI auto",
@@ -171,6 +175,7 @@
     "Audio TX",
     "Zoom",
     "{n} %",
-    "openRemoteTRX · {name}"
+    "openRemoteTRX · {name}",
+    "FIL {w}"
   ]
 }

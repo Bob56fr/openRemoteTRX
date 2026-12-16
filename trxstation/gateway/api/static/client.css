@@ -520,10 +520,10 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 .freqcol { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .freqrow.vu .freq { font-size: min(4.2rem, 13vw); }
 #app.landscape .freqrow.vu .freq { font-size: min(4.2rem, 7vw); }
-.sdr-line { display: inline-flex; align-items: baseline; flex-wrap: wrap; justify-content: center; gap: .45rem; margin: -.1rem 0 .25rem; padding: .1rem .45rem; border: 0; border-radius: .3rem; background: transparent; color: var(--sdr-teinte); font-size: .8rem; cursor: pointer; }
-.sdr-line:hover { background: var(--fond-champ); }
-.sdr-line:focus-visible { outline: 2px solid var(--sdr-teinte); }
-.sdr-line.off { opacity: .6; }
+button.sdr-line { display: inline-flex; align-items: baseline; flex-wrap: wrap; justify-content: center; gap: .45rem; margin: -.1rem 0 .25rem; padding: .1rem .45rem; border: 0; border-radius: .3rem; background: transparent; color: var(--sdr-teinte); font-size: .8rem; cursor: pointer; }
+button.sdr-line:hover { background: var(--fond-champ); }
+button.sdr-line:focus-visible { outline: 2px solid var(--sdr-teinte); }
+button.sdr-line.off { opacity: .6; }
 .sdr-pill { align-self: center; padding: .05rem .4rem; border-radius: .25rem; background: var(--sdr-fond); color: var(--sdr-sur); font-size: .62rem; font-weight: 800; letter-spacing: .06em; }
 .sdr-line-freq { font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .sdr-line-mode { font-weight: 700; }
@@ -839,17 +839,19 @@ html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-ar
 /* fréquence toujours sur une ligne, jusqu'à 144.500.00 : taille d'après la largeur de la colonne (unités du conteneur) */
 #app[data-model="b"] #freqrow { container-type: inline-size; flex-wrap: wrap; justify-content: center; row-gap: .3rem; }
 #app[data-model="b"] #freqrow .freq { white-space: nowrap; font-size: clamp(2rem, calc((100cqi - 5.5rem) / 5.9), 4.6rem); }
-/* − / pas / + : une commande segmentée aux couleurs du thème, sous la fréquence */
-#app[data-model="b"] .freq-steps { flex: 0 0 100%; margin: 0; display: flex; justify-content: center; gap: 0; }
+/* − / pas / + : trois boutons séparés aux couleurs des bandes et des modes, sous la fréquence (étape 538) ; le pas
+   s'affiche comme un bouton (liste sans flèche), le choix s'ouvre au toucher */
+#app[data-model="b"] .freq-steps { flex: 0 0 100%; margin: 0; display: flex; justify-content: center; align-items: center; gap: .4rem; }
 #app[data-model="b"] .freq-steps[hidden] { display: none; }
 #app[data-model="b"] .freq-steps .fs-row { display: contents; }
-#app[data-model="b"] .freq-steps button, #app[data-model="b"] .freq-steps select { background: var(--bouton-fond); color: var(--texte);
-  border: 1px solid var(--bouton-bord); border-radius: 0; min-height: 2.3rem; font-size: 1.05rem; }
-#app[data-model="b"] .freq-steps button { flex: 0 0 3.2rem; min-width: 0; padding: 0; font-weight: 600; }
-#app[data-model="b"] #step-down { order: 1; border-radius: .5rem 0 0 .5rem; }
-#app[data-model="b"] #step-select { order: 2; width: auto; min-width: 8rem; border-left: 0; border-right: 0; text-align: center; }
-#app[data-model="b"] #step-up { order: 3; border-radius: 0 .5rem .5rem 0; }
-#app[data-model="b"] .freq-steps button:hover, #app[data-model="b"] .freq-steps select:hover { color: var(--favori); }
+#app[data-model="b"] .freq-steps button, #app[data-model="b"] .freq-steps select { height: 2.2rem; min-height: 2.2rem; margin: 0;
+  border: 1px solid var(--bouton-bord); border-radius: .35rem; background: var(--bouton-fond); color: var(--texte); font-weight: 700; cursor: pointer; }
+#app[data-model="b"] .freq-steps button { flex: 0 0 2.6rem; min-width: 0; padding: 0; font-size: 1.25rem; line-height: 1; }
+#app[data-model="b"] #step-down { order: 1; }
+#app[data-model="b"] #step-select { order: 2; width: auto; min-width: 6.5rem; padding: 0 .7rem; font-size: .95rem; color: var(--frequence);
+  text-align: center; text-align-last: center; appearance: none; -webkit-appearance: none; }
+#app[data-model="b"] #step-up { order: 3; }
+#app[data-model="b"] .freq-steps button:hover, #app[data-model="b"] .freq-steps select:hover { border-color: var(--accent); }
 #app[data-model="b"] .freq-steps button:active { background: var(--selection-fond); }
 /* barre du haut : zoom de la page, « Ouvrir la console » */
 .mb-zoom { display: inline-flex; align-items: center; gap: .35rem; color: var(--texte-secondaire); }
@@ -910,3 +912,66 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
 .mbd-body > details::details-content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .mbd-body > details > summary { display: none; }
 .mbd-body > div { min-height: 0; overflow-y: auto; padding: .5rem .6rem; border-left: 2px solid var(--ligne); }
+/* ===== Étape 538 : retours du deuxième essai (modèle B seulement) ===== */
+/* filets plus lumineux : --ligne éclaircie dans tout le modèle B (fenêtres détachées comprises), d'après le thème */
+#app[data-model="b"] { --ligne: color-mix(in srgb, var(--champ-bord) 50%, var(--texte-secondaire));
+  --bouton-texte: var(--texte); }                         /* texte des boutons (.chip) aussi lisible que celui des autres boutons */
+/* une seule charte : boutons, liens-boutons et listes de la barre du haut à la même taille et aux mêmes couleurs ;
+   boutons des onglets et de la colonne de droite comme les autres boutons du modèle B */
+#app[data-model="b"] .mb-bar :is(button, a.chip, select) { height: 2.1rem; min-height: 2.1rem; margin: 0; padding: 0 .8rem;
+  border: 1px solid var(--bouton-bord); border-radius: .35rem; background: var(--bouton-fond); color: var(--texte);
+  font-size: .85rem; font-weight: 600; text-decoration: none; }
+#app[data-model="b"] .mb-bar :is(button, a.chip) { display: inline-flex; align-items: center; }
+#app[data-model="b"] .mb-bar select { width: auto; padding: 0 .5rem; }
+#app[data-model="b"] .mb-bar :is(button, a.chip, select):hover { border-color: var(--accent); }
+#app[data-model="b"] .mb-zoom { font-size: .85rem; font-weight: 600; }
+#app[data-model="b"] :is(a, label).chip { display: inline-flex; align-items: center; text-decoration: none; }
+#app[data-model="b"] :is(#bottom, #mb-right, .mbd-body, .mb-settings) button:not([class]) { min-height: 1.95rem; padding: 0 .7rem;
+  border: 1px solid var(--bouton-bord); border-radius: .35rem; background: var(--bouton-fond); color: var(--texte); font-weight: 600; font-size: .8rem; }
+#app[data-model="b"] :is(.mb-bar, #bottom, #mb-right, .mbd-body, .mb-settings) :is(.chip, button:not([class])):hover:not(:disabled) { border-color: var(--accent); }
+
+/* SDR présenté comme le TRX : fréquence dans la police de l'afficheur (plus petite), modes en boutons, FIL ; fenêtre du
+   waterfall : centre dans la même police, largeur / antenne / lignes par appuis successifs. Les champs d'origine restent
+   (modèle A, et source des valeurs) mais sont masqués ici. */
+#app:not([data-model="b"]) .sdrb { display: none; }
+#app[data-model="b"] :is(label:has(> #sdr-mode), label:has(> #sdr-dbw), label:has(> #sdr-dfreq), #sdr-dfreq-set,
+  label:has(> #sdr-center), #sdr-center-set, #sdr-hw-box, label:has(> #sdr-rate)) { display: none !important; }
+.sdrb-listen { container-type: inline-size; display: grid; gap: .35rem; justify-items: center; margin-bottom: .5rem; }
+#app[data-model="b"] .sdrb-freq { padding: 0; font-size: clamp(1.5rem, calc(100cqi / 6.8), 3rem); color: var(--sdr-teinte); white-space: nowrap; cursor: pointer; }
+#app[data-model="b"] .sdrb-freq:focus-visible { outline: 2px solid var(--sdr-teinte); outline-offset: 2px; border-radius: .3rem; }
+.sdrb-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+.sdrb-modes { display: contents; }
+.sdrb-row .chip, .sdrb-view .chip { min-height: 2.2rem; }
+.sdrb-row .chip { min-width: 3.4rem; }
+.sdrb-row .sdrb-fil { margin-left: .5rem; }
+.sdrb-view { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin-bottom: .5rem; }
+.sdrb-cap { font-size: .75rem; color: var(--texte-secondaire); }
+#app[data-model="b"] .sdrb-center { margin-right: auto; font-size: 1.6rem; }
+#app[data-model="b"] .sdr-group { border-radius: .5rem; }
+
+/* pavé de saisie : pour quoi on saisit (SDR) */
+.kp-target { margin-bottom: .3rem; text-align: center; font-size: .85rem; font-weight: 700; color: var(--sdr-teinte); }
+.kp-target[hidden] { display: none; }
+
+/* Audio TX (égaliseur de la voix) : gain du micro et seuil de la porte côte à côte, coupe-bas et coupe-haut côte à côte ;
+   chaque curseur a son nom et sa valeur au-dessus ; chorus, réverbération et écoute au casque encadrés, colonnes alignées */
+#app[data-model="b"] .voice-mic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.2rem; }
+#app[data-model="b"] .voice-mic > * { grid-column: 1 / -1; }
+#app[data-model="b"] .voice-mic > .voice-gain-row { grid-column: 1; grid-row: 3 / span 2; align-self: end; }
+#app[data-model="b"] .voice-mic > .voice-gate-on-row { grid-column: 2; grid-row: 3; }
+#app[data-model="b"] .voice-mic > .voice-gate-db-row { grid-column: 2; grid-row: 4; }
+#app[data-model="b"] .voice-cuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.2rem; margin: .5rem 0; }
+#app[data-model="b"] :is(.voice-mic, .voice-cuts) > label:not(.check),
+#app[data-model="b"] :is(.voice-fx-chorus, .voice-fx-reverb) > .row > label {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 2.3rem; align-items: center; gap: 0 .5rem; }
+#app[data-model="b"] :is(.voice-mic, .voice-cuts) > label:not(.check) > span:first-child,
+#app[data-model="b"] :is(.voice-fx-chorus, .voice-fx-reverb) > .row > label > span:first-child { grid-area: 1 / 1; }
+#app[data-model="b"] :is(.voice-mic, .voice-cuts) > label:not(.check) > span:last-child:not(:first-child),
+#app[data-model="b"] :is(.voice-fx-chorus, .voice-fx-reverb) > .row > label > span:last-child:not(:first-child) {
+  grid-area: 1 / 2; color: var(--texte); font-variant-numeric: tabular-nums; }
+#app[data-model="b"] :is(.voice-mic, .voice-cuts) > label:not(.check) > :is(input, select),
+#app[data-model="b"] :is(.voice-fx-chorus, .voice-fx-reverb) > .row > label > :is(input, select) { grid-area: 2 / 1 / 3 / 3; width: 100%; margin: 0; }
+#app[data-model="b"] .voice-fx { margin-top: .6rem; padding: .45rem .7rem .55rem; border: 1px solid var(--ligne); border-radius: .5rem; }
+#app[data-model="b"] :is(.voice-fx-chorus, .voice-fx-reverb) > .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .2rem 1rem; align-items: start; margin-top: .35rem; }
+#app[data-model="b"] .voice-fx > .note { margin: .4rem 0 0; }

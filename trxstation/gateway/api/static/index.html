@@ -425,6 +425,11 @@
         <div id="sdr-controls" class="sdr-controls">   <!-- réglages du SDR : colonne de droite en modèle B (lot F3) -->
         <div id="sdr-listen-box" class="sdr-group">
           <div class="sdr-group-title" data-t="index.sdr_grp_listen">Écoute</div>
+          <!-- modèle B (étape 538) : fréquence, modes et FIL comme le TRX ; les champs d'origine restent la source (modèle A) -->
+          <div class="sdrb sdrb-listen">
+            <div id="sdrb-freq" class="freq sdrb-freq" role="button" tabindex="0" title="Fréquence écoutée par le SDR ; double clic : la saisir" data-t-title="modelb.sdr_freq_title">—</div>
+            <div class="sdrb-row"><span id="sdrb-modes" class="sdrb-modes"></span><button id="sdrb-fil" class="chip sdrb-fil" title="Filtre du SDR : largeur suivante" data-t-title="modelb.sdr_fil_title">FIL</button></div> <!-- i18n-ok -->
+          </div>
           <div class="sdr-line">
             <button id="sdr-listen" class="chip" aria-pressed="false" title="Son du SDR ; coupé par la station pendant toute émission" data-t="index.sdr_listen" data-t-title="index.sdr_listen_title">🔈 Écouter</button>
             <label><span data-t="index.sdr_mode_label">Mode</span> <select id="sdr-mode"></select></label>
@@ -452,6 +457,13 @@
         </div>
         <div class="sdr-group">
           <div class="sdr-group-title" data-t="index.sdr_grp_view">Fenêtre du waterfall</div>
+          <div class="sdrb sdrb-view">
+            <span class="sdrb-cap" data-t="modelb.sdr_center">Centre</span>
+            <div id="sdrb-center" class="freq sdrb-freq sdrb-center" role="button" tabindex="0" title="Centre du waterfall du SDR ; double clic : le saisir" data-t-title="modelb.sdr_center_title">—</div>
+            <button id="sdrb-fs" class="chip" hidden title="Largeur couverte par le SDR : valeur suivante (le SDR redémarre une à deux secondes)" data-t-title="modelb.sdr_fs_title">—</button>
+            <button id="sdrb-ant" class="chip" hidden title="Entrée d'antenne du SDR : la suivante (le SDR redémarre une à deux secondes)" data-t-title="modelb.sdr_ant_title">—</button>
+            <button id="sdrb-rate" class="chip" title="Lignes du waterfall par seconde : valeur suivante" data-t-title="modelb.sdr_rate_title">—</button>
+          </div>
           <div class="sdr-line">
             <label class="sdr-freq"><span data-t="index.sdr_center_label">Centre (MHz)</span> <input id="sdr-center" inputmode="decimal" size="10" autocomplete="off" spellcheck="false"></label>
             <button id="sdr-center-set" class="chip" data-t="index.sdr_center_set">Appliquer</button>
@@ -690,9 +702,9 @@
         <div class="voice-mic">
           <div data-t="index.voice_mic_title">Micro (actif même égaliseur éteint)</div>
           <div class="meter"><span class="mlabel">Mic</span><div class="mtrack voice-level"><div id="voice-gate-mark" class="sqlmark" hidden></div><div id="voice-level-mask" class="mmask"></div></div><span id="voice-level-text" class="mval">—</span></div> <!-- i18n-ok -->
-          <label><span data-t="index.voice_gain_label">Gain du micro</span> <input id="voice-gain" type="range" min="-12" max="20" step="1"><span id="voice-gain-text"></span></label>
-          <label class="check"><input id="voice-gate-on" type="checkbox"> <span data-t="index.voice_gate_on_label">Porte de bruit (atténue le fond entre les phrases)</span></label>
-          <label><span data-t="index.voice_gate_db_label">Seuil de la porte</span> <input id="voice-gate-db" type="range" min="-80" max="-20" step="1"><span id="voice-gate-db-text"></span></label>
+          <label class="voice-gain-row"><span data-t="index.voice_gain_label">Gain du micro</span> <input id="voice-gain" type="range" min="-12" max="20" step="1"><span id="voice-gain-text"></span></label>
+          <label class="check voice-gate-on-row"><input id="voice-gate-on" type="checkbox"> <span data-t="index.voice_gate_on_label">Porte de bruit (atténue le fond entre les phrases)</span></label>
+          <label class="voice-gate-db-row"><span data-t="index.voice_gate_db_label">Seuil de la porte</span> <input id="voice-gate-db" type="range" min="-80" max="-20" step="1"><span id="voice-gate-db-text"></span></label>
           <p class="note" data-t="index.voice_gate_hint">Réglez le seuil juste au-dessus du niveau du fond (repère sur le niveau), sous celui de votre voix. Trop haut : syllabes coupées.</p>
         </div>
         <p id="voice-breizh" class="note warn-text" hidden data-t="voicescreen.breizh_bypass">Traitement par Breizh Audio Box : égaliseur, chorus et réverbération coupés et
@@ -709,9 +721,12 @@
         </div>
         <canvas id="voice-graph" class="voice-graph" title="Courbe de l'égaliseur : au-dessus de 0 dB renforcé (chaud), en dessous atténué (froid) ; zone bleutée = la parole" data-t-title="index.voice_graph_title"></canvas>
         <ul id="voice-hints" class="voice-hints"></ul>
+        <div class="voice-cuts">
         <label><span data-t="voicescreen.highpass">Coupe-bas</span> <input id="voice-hp" type="range" min="20" max="1000" step="10"><span id="voice-hp-text"></span></label>
         <label><span data-t="voicescreen.lowpass">Coupe-haut</span> <input id="voice-lp" type="range" min="1500" max="8000" step="50"><span id="voice-lp-text"></span></label>
+        </div>
         <div id="voice-bands" class="voice-bands"></div>
+        <div class="voice-fx voice-fx-chorus">
         <label class="check"><input id="voice-chorus-on" type="checkbox"> <span data-t="voicescreen.chorus">Chorus</span></label>
         <div class="row">
           <label><span data-t="index.voice_chorus_type_label">Type</span> <select id="voice-chorus-type"></select></label>
@@ -719,13 +734,17 @@
           <label><span data-t="voicescreen.rate">Vitesse</span> <input id="voice-chorus-rate" type="range" min="0.1" max="5" step="0.1"></label>
           <label><span data-t="voicescreen.depth">Profondeur</span> <input id="voice-chorus-depth" type="range" min="0.5" max="8" step="0.5"></label>
         </div>
+        </div>
+        <div class="voice-fx voice-fx-reverb">
         <label class="check"><input id="voice-reverb-on" type="checkbox"> <span data-t="voicescreen.reverb">Réverbération</span></label>
         <div class="row">
           <label><span data-t="index.voice_reverb_type_label">Type</span> <select id="voice-reverb-type"></select></label>
           <label><span data-t="voicescreen.mix">Dosage</span> <input id="voice-reverb-mix" type="range" min="0" max="100" step="1"><span id="voice-reverb-mix-text"></span></label>
           <label><span data-t="voicescreen.duration">Durée</span> <input id="voice-reverb-time" type="range" min="0.2" max="4" step="0.1"><span id="voice-reverb-time-text"></span></label>
         </div>
+        </div>
         <p class="note" data-t="index.voice_fx_hint">En BLU, le chorus et la réverbération réduisent la compréhension : à doser avec prudence. Ils sont coupés net au retour en réception.</p>
+        <div class="voice-fx voice-fx-monitor">
         <label class="check"><input id="voice-monitor" type="checkbox" disabled> <span data-t="index.voice_monitor_label">Écoute de contrôle (CASQUE obligatoire : sur haut-parleur, effet Larsen)</span></label>
         <div class="row">
           <button id="voice-record" class="chip" disabled data-t="voicescreen.record">Enregistrer</button>
@@ -733,6 +752,7 @@
           <span id="voice-rec-text" class="dim small"></span>
         </div>
         <p class="note" data-t="index.voice_monitor_hint">Écoute et relecture : sur cet appareil seulement, JAMAIS envoyées à la station ; impossibles pendant l'émission. Disponibles une fois connecté avec le micro.</p>
+        </div>
       </div>
     </details>
 
@@ -1066,6 +1086,7 @@
 </div>
 <div id="keypad" class="keypad" hidden>
   <div class="kp-panel">
+    <div id="kp-target" class="kp-target" hidden></div>
     <div id="kp-display" class="kp-display">—</div>
     <div id="kp-preview" class="kp-preview" data-t="index.kp_preview">kHz si 1000 ou plus, sinon MHz (ex. 7074 ou 14.205)</div>
     <div id="kp-keys" class="kp-keys"></div>

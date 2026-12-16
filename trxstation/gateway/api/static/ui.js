@@ -520,6 +520,7 @@
       if (!det) return;
       delete detached[key];
       window.clearInterval(det.timer);
+      if ($("keypad").ownerDocument === det.doc) closeKeypad();
       for (let i = det.homes.length - 1; i >= 0; i -= 1) {
         const home = det.homes[i];
         home.parent.insertBefore(home.el, home.next && home.next.parentNode === home.parent ? home.next : null);
@@ -922,14 +923,31 @@
     }
     let keypadOpenedAt = -1e9;
     const keypadReady = () => performance.now() - keypadOpenedAt > 450;            // au toucher, Android envoie un « clic fantôme » à l'endroit du doigt : il tomberait sur le pavé qui vient de s'ouvrir  // i18n-ok
-    function openKeypad() {
-      if (frequencyLocked()) return;
+    // cible du pavé : null = le TRX ; sinon { title, apply(hz) } (modèle B, étape 538 : fréquence écoutée et centre du
+    // SDR, en réception seule). Ouvert depuis une fenêtre détachée, le pavé y est déplacé le temps de la saisie.
+    let kpTarget = null;
+    function openKeypad(target, from) {
+      if (!target && frequencyLocked()) return;
+      kpTarget = target || null;
+      $("kp-target").hidden = !kpTarget;
+      $("kp-target").textContent = kpTarget ? kpTarget.title : "";
       kpText = "";
       refreshKeypad();
       keypadOpenedAt = performance.now();
-      $("keypad").hidden = false;
+      const pad = $("keypad"), doc = from && from.ownerDocument;
+      if (doc && doc !== document && doc.body) { doc.body.appendChild(pad); doc.addEventListener("keydown", keypadKeys); }
+      pad.hidden = false;
     }
-    function closeKeypad() { $("keypad").hidden = true; }
+    function closeKeypad() {
+      const pad = $("keypad");
+      pad.hidden = true;
+      kpTarget = null;
+      const doc = pad.ownerDocument;
+      if (doc && doc !== document) {                                              // rendu à la page
+        doc.removeEventListener("keydown", keypadKeys);
+        document.body.insertBefore(pad, document.getElementById("mini-dialog"));
+      }
+    }
     function keypadPress(key) {
       if (!keypadReady()) return;
       if (key === "⌫") kpText = kpText.slice(0, -1);
@@ -946,16 +964,18 @@
     $("kp-ok").addEventListener("click", async () => {
       const hz = parseFrequencyEntry(kpText);
       if (hz === null || !keypadReady()) return;
+      if (kpTarget) { const target = kpTarget; closeKeypad(); target.apply(hz); return; }
       try { const res = await client.setFrequency(hz); if (res.ok) closeKeypad(); } catch (err) { fail(err); }
     });
-    document.addEventListener("keydown", (ev) => {                                // clavier physique quand le pavé est ouvert
+    document.addEventListener("keydown", keypadKeys);
+    function keypadKeys(ev) {                                                     // clavier physique quand le pavé est ouvert
       if ($("keypad").hidden) return;
       if (/^[0-9.]$/.test(ev.key)) keypadPress(ev.key);
       else if (ev.key === ",") keypadPress(".");
       else if (ev.key === "Backspace") keypadPress("⌫");  // i18n-ok (touches du clavier)
       else if (ev.key === "Enter") $("kp-ok").click();  // i18n-ok
       else if (ev.key === "Escape") closeKeypad();  // i18n-ok
-    });
+    }
 
     // ---- bandes (dernière fréquence et dernier mode par bande) et pas
     for (const band of BANDS) {
@@ -3470,12 +3490,16 @@
         $("sdr-agc").checked = state.agc !== false;
         $("sdr-if-box").hidden = state.agc !== false || state.driver === "rtlsdr";   // clé RTL-SDR : pas de gain FI
         if (Number.isFinite(state.rate)) $("sdr-rate").value = String(state.rate);
+        $("sdrb-center").textContent = Number.isFinite(state.center) ? formatIcomFrequency(state.center) : "—";
+        $("sdrb-rate").textContent = Number.isFinite(state.rate) ? I18N.t("modelb.sdr_rate", { n: state.rate }) : "—";
         sdrSliderLabels();
       }
       $("sdr-range").textContent = "DYN " + sdrView.range + " dB";
       $("sdr-palette").textContent = I18N.t("ui.sdr_colors", { palette: sdrx.paletteName(sdrPalette) });
       const hwOk = !!(state && Array.isArray(state.fs_choices));                    // station 0.155.0+ : largeur et antenne
       $("sdr-hw-box").hidden = !hwOk;
+      $("sdrb-fs").hidden = !hwOk || state.fs_choices.length < 2;
+      $("sdrb-ant").hidden = !hwOk || !Array.isArray(state.ant_choices) || state.ant_choices.length < 2;
       if (hwOk) {
         const sel = $("sdr-fs"), want = state.fs_choices.map(String).join(",");
         if (sel.dataset.choices !== want) {
@@ -3488,6 +3512,8 @@
         const ants = Array.isArray(state.ant_choices) ? state.ant_choices : [];
         $("sdr-ant-box").hidden = ants.length < 2;
         if (state.ant) $("sdr-ant").value = state.ant;
+        $("sdrb-fs").textContent = I18N.t("modelb.sdr_fs", { w: sdrx.rateLabel(state.fs_set) });
+        $("sdrb-ant").textContent = I18N.t("modelb.sdr_ant", { a: state.ant || "—" });
       }
       const zoomOk = !!(state && Number.isFinite(state.zoom));                       // station 0.154.0+ : zoom du waterfall
       $("sdr-zoom-box").hidden = !zoomOk;
@@ -3858,6 +3884,24 @@
       sec.open = true;
       if (sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
     });
+    // modèle B (étape 538) : écoute du SDR présentée comme le TRX ; mêmes envois que les champs du modèle A
+    const sdrbModes = new Map();
+    function sdrbListen(state) {
+      if (!sdrbModes.size) {
+        for (const m of sdrx.MODES) {
+          const button = el("button", "chip", m);
+          button.addEventListener("click", () => sdrSend({ mode: m }));
+          $("sdrb-modes").appendChild(button);
+          sdrbModes.set(m, button);
+        }
+      }
+      for (const [m, button] of sdrbModes) {
+        button.className = m === state.mode ? "chip on" : "chip";  // i18n-ok (classes)
+        button.setAttribute("aria-pressed", m === state.mode ? "true" : "false");
+      }
+      $("sdrb-fil").textContent = I18N.t("modelb.sdr_fil", { w: sdrx.widthLabel(state.dbw) });
+      $("sdrb-freq").textContent = Number.isFinite(state.dfreq) ? formatIcomFrequency(state.dfreq) : "—";
+    }
     function sdrListenRender(state) {
       const offered = !!client.sdrAudioOffered;
       $("sdr-listen-box").hidden = !offered;
@@ -3869,6 +3913,7 @@
         sdrModeOptions(state.mode);
         $("sdr-mode").value = state.mode;
         $("sdr-dbw").value = String(state.dbw);
+        sdrbListen(state);
         if (!sdrDragging("sdr-sql")) $("sdr-sql").value = String(state.sql || 0);
       }
       $("sdr-sql-val").textContent = Number($("sdr-sql").value) ? $("sdr-sql").value + " dB" : I18N.t("stationtab.squelch_open");
@@ -4020,6 +4065,35 @@
       };
       $("sdr-center-set").addEventListener("click", sdrCenterSet);
       $("sdr-dfreq-set").addEventListener("click", sdrDfreqSet);
+      // modèle B (étape 538) : double clic (ou Entrée) sur une fréquence du SDR = pavé de saisie ; boutons à appuis successifs
+      const sdrbEntry = (id, title, apply) => {
+        const open = () => openKeypad({ title: I18N.t(title), apply }, $(id));
+        $(id).addEventListener("dblclick", open);
+        $(id).addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); open(); } });  // i18n-ok (touche)
+      };
+      sdrbEntry("sdrb-freq", "modelb.kp_sdr_freq", (hz) => sdrSend(sdrTune(hz)));
+      sdrbEntry("sdrb-center", "modelb.kp_sdr_center", (hz) => sdrSend({ center_hz: hz }));
+      const sdrbNext = (values, current) => (mbx ? mbx.cycleNext(values, current) : null);
+      $("sdrb-fil").addEventListener("click", () => {
+        const st = client.sdrState;
+        const next = st ? sdrbNext(sdrx.WIDTHS[st.mode], st.dbw) : null;
+        if (next !== null) sdrSend({ dbw: Number(next) });
+      });
+      $("sdrb-fs").addEventListener("click", () => {
+        const st = client.sdrState;
+        const next = st ? sdrbNext(st.fs_choices, st.fs_set) : null;
+        if (next !== null) { sdrView.floor = null; sdrSend({ fs: Number(next) }); }
+      });
+      $("sdrb-ant").addEventListener("click", () => {
+        const st = client.sdrState;
+        const next = st ? sdrbNext(st.ant_choices, st.ant) : null;
+        if (next !== null) sdrSend({ ant: next });
+      });
+      $("sdrb-rate").addEventListener("click", () => {
+        const st = client.sdrState;
+        const next = sdrbNext(Array.from($("sdr-rate").options, (o) => o.value), st ? st.rate : $("sdr-rate").value);
+        if (next !== null) sdrSend({ rate: Number(next) });
+      });
       $("sdr-center").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); sdrCenterSet(); } });  // i18n-ok (touche)
       $("sdr-dfreq").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); sdrDfreqSet(); } });  // i18n-ok (touche)
       for (const id of ["sdr-rf", "sdr-if"]) {

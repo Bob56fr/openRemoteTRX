@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 538 (station 0.401.0) : modèle B : réglages du SDR : fréquence écoutée en grand, double clic = pavé (saisir 7074) ; boutons de mode, FIL ; centre du waterfall par double clic ; Largeur, Antenne A/B, lignes/s à chaque appui ; même chose dans la fenêtre SDR détachée ; onglet Audio TX (curseurs côte à côte, cadres) ; − / pas / + ; barre du haut ; filets plus visibles dans les trois thèmes.
+
 Étape 537 (station 0.400.0) : onglet Cluster, bouton ⧉ : fenêtre à part avec les spots ; toucher un spot règle le poste ; SDR et Cluster détachés en même temps, chacun dans sa fenêtre ; fermer la page principale ferme les deux.
 
 Étape 536 (station 0.399.0) : sur un PC à deux écrans, onglet SDR, bouton ⧉ : fenêtre à part avec le waterfall qui défile et les réglages du SDR ; la glisser sur le second écran, régler l'écoute et la fenêtre du waterfall depuis elle ; taper une fréquence dans « Centre » sans qu'elle soit écrasée ; fermer la fenêtre : le SDR revient dans l'onglet ; rouvrir : même taille et même place ; page principale recouverte ou réduite : le waterfall continue ; PTT / STOP de la page toujours actifs pendant ce temps.

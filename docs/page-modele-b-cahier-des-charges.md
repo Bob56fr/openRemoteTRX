@@ -425,3 +425,18 @@ remet à leur place ; fermer la page ferme la fenêtre ; rien de l'émission ne 
 ralenti quand la page principale est recouverte (dessiner au rythme de la fenêtre détachée), position sur le second écran
 (taille retenue ; placement exact = autorisation de Chrome, plus tard), bloqueur de fenêtres (clic obligatoire).
 Lots : D1 mécanisme + SDR, D2 Cluster. DÉCIDÉ par l'utilisateur le 2026-12-16 (« oui, fais D1 puis D2 ») ; D1 fait à l'étape 536, D2 (Cluster) à l'étape 537 (`DETACHABLE`, `cleanGeom`, `detachFeatures` de modelb.js ; `detach` / `attach` d'ui.js).
+
+## 17. Retours du deuxième essai (étape 538, 2026-12-16 ; modèle B seulement)
+
+| Demande | Fait |
+|---|---|
+| Gain du micro et seuil de la porte, coupe-bas et coupe-haut : gagner de la place | deux colonnes ; nom et valeur au-dessus de chaque curseur |
+| Chorus, réverbération, écoute au casque encadrés ; objets du chorus alignés | cadres (`voice-fx`) ; quatre colonnes communes au chorus et à la réverbération |
+| Une seule charte (« Ouvrir la console », Réglages, Zoom différents) | boutons de la barre identiques ; texte des boutons au niveau du texte (`--bouton-texte`) ; boutons sans classe des onglets et de la colonne de droite comme les autres |
+| − / 1 kHz / + pas esthétique | trois boutons séparés, comme les bandes et les modes ; le pas s'affiche comme un bouton |
+| SDR comme le TRX : fréquence dans la même police, double clic = pavé, modes en boutons, FIL | `sdrb-freq` (police de l'afficheur, violette : tout ce qui est SDR), pavé du poste réutilisé avec une cible (`kp-target`), `sdrb-modes`, `sdrb-fil` |
+| Fenêtre du waterfall : centre dans la même police, largeur et lignes/s par appuis, antenne A/B/Z en bascule | `sdrb-center`, `sdrb-fs`, `sdrb-rate`, `sdrb-ant` (`cycleNext`) ; Z (Hi-Z du RSP2) pas encore offerte par la station |
+| Filets plus lumineux | `--ligne` du modèle B mêlée à `--texte-secondaire` (d'après le thème) |
+
+Les champs d'origine du SDR restent la source des valeurs et la présentation du modèle A. Corrigé au passage (A et B) : la
+règle du bouton `#sdr-line` s'appliquait aussi aux lignes de réglages du SDR (`.sdr-line`).

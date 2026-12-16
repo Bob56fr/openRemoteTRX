@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.401.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page web, modèle B : SDR présenté comme le poste (fréquence en grand, double clic = pavé, modes en boutons, FIL, largeur, antenne et lignes/s par appuis) ; Audio TX plus compact et encadré ; − / pas / + redessinés ; filets plus clairs, boutons homogènes.",
+   "en": "Web page, model B: SDR shown like the radio (large frequency, double-click = keypad, mode buttons, FIL, width, antenna and lines/s by presses); TX audio more compact and framed; − / step / + redrawn; brighter lines, uniform buttons.",
+   "de": "Webseite, Modell B: SDR wie das Funkgerät (große Frequenz, Doppelklick = Tastatur, Betriebsarten als Tasten, FIL, Breite, Antenne und Zeilen/s per Druck); TX-Audio kompakter und gerahmt; − / Schritt / + neu; hellere Linien, einheitliche Tasten.",
+   "es": "Página web, modelo B: SDR como el equipo (frecuencia grande, doble clic = teclado, modos en botones, FIL, anchura, antena y líneas/s por pulsaciones); audio TX más compacto y enmarcado; − / paso / + rediseñados; líneas más claras, botones uniformes."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.400.0",
    "type": "nouveaute",
    "postes": [

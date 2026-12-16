@@ -143,6 +143,15 @@
     return parts.join(",");
   }
 
+  // Boutons à appuis successifs du modèle B (étape 538 : FIL, largeur, antenne, lignes/s du SDR) : valeur suivante,
+  // retour à la première après la dernière ; valeur actuelle inconnue = la première. null si rien à choisir.
+  function cycleNext(values, current) {
+    const list = Array.isArray(values) ? values.map(String) : [];
+    if (!list.length) return null;
+    const i = list.indexOf(String(current));
+    return list[(i + 1) % list.length];
+  }
+
   // Zoom de la page (étape 535), en % : à la place de « Déconnecter » (l'appui long sur STOP déconnecte)
   const ZOOMS = [50, 70, 80, 90, 100, 110, 120, 130, 150, 170, 180, 200];
   function cleanZoom(value) {
@@ -215,7 +224,7 @@
     return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " UTC";            // i18n-ok (heure, unité)
   }
 
-  const api = { DETACHABLE, cleanGeom, detachFeatures, RIGHT_TABS, pickRightTab, ZOOMS, cleanZoom, SPLIT_MIN, splitPx, MIN_WIDTH, MIN_HEIGHT, WIDE_WIDTH, tabCount, pickTabs, chooseTab, sdrRows, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
+  const api = { cycleNext, DETACHABLE, cleanGeom, detachFeatures, RIGHT_TABS, pickRightTab, ZOOMS, cleanZoom, SPLIT_MIN, splitPx, MIN_WIDTH, MIN_HEIGHT, WIDE_WIDTH, tabCount, pickTabs, chooseTab, sdrRows, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
                 Placement, utcClock };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxModelB = api; }
 })(typeof window !== "undefined" ? window : globalThis);

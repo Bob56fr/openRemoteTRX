@@ -94,6 +94,9 @@ In model B:
   (large screen, second screen); in the page, the tab becomes "SDR ⧉" or "Cluster ⧉" (touch it to show the window) and **↩** puts it
   back; closing that window, or the page, also puts it back. Size and position are remembered by the device. If
   nothing opens, allow pop-ups for the station's page. Nothing that transmits is ever detached;
+- in the **SDR** settings, the listening frequency and the waterfall centre look like the radio's frequency:
+  a **double-click** opens the keypad; the modes are buttons, **FIL** steps to the next filter, and **Width**,
+  **Antenna** and **lines/s** step to the next value at each press;
 - the **test signal** (two tones, carrier) is in the **Broadcast** tab;
 - to disconnect: **long press on STOP** (the Disconnect button stays in Settings, Audio section).
 

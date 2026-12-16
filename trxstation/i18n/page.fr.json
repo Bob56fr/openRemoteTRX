@@ -1112,5 +1112,18 @@
   "modelb.attach": "Rattacher à la page",
   "modelb.detached_title": "Dans une fenêtre à part : toucher pour l'afficher",
   "modelb.detach_window_title": "openRemoteTRX · {name}",
-  "modelb.detach_blocked": "Le navigateur a bloqué la fenêtre : autorisez les fenêtres surgissantes pour cette page, puis recommencez."
+  "modelb.detach_blocked": "Le navigateur a bloqué la fenêtre : autorisez les fenêtres surgissantes pour cette page, puis recommencez.",
+  "modelb.sdr_freq_title": "Fréquence écoutée par le SDR ; double clic : la saisir",
+  "modelb.sdr_fil_title": "Filtre du SDR : largeur suivante",
+  "modelb.sdr_center": "Centre",
+  "modelb.sdr_center_title": "Centre du waterfall du SDR ; double clic : le saisir",
+  "modelb.sdr_fs_title": "Largeur couverte par le SDR : valeur suivante (le SDR redémarre une à deux secondes)",
+  "modelb.sdr_ant_title": "Entrée d'antenne du SDR : la suivante (le SDR redémarre une à deux secondes)",
+  "modelb.sdr_rate_title": "Lignes du waterfall par seconde : valeur suivante",
+  "modelb.sdr_fil": "FIL {w}",
+  "modelb.sdr_fs": "Largeur {w}",
+  "modelb.sdr_ant": "Antenne {a}",
+  "modelb.sdr_rate": "{n} lignes/s",
+  "modelb.kp_sdr_freq": "Fréquence écoutée par le SDR",
+  "modelb.kp_sdr_center": "Centre du waterfall du SDR"
 }

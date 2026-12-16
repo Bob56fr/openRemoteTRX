@@ -237,6 +237,36 @@ test("étape 536 : taille et position retenues de la fenêtre détachée", () =>
   assert.equal(mb.detachFeatures('{"w":1600,"h":900,"x":-1600,"y":40}'), "popup=yes,width=1600,height=900,left=-1600,top=40");
 });
 
+test("étape 538 : boutons à appuis successifs (FIL, largeur, antenne, lignes/s du SDR)", () => {
+  assert.equal(mb.cycleNext([1800, 2400, 2700, 3000], 2400), "2700");
+  assert.equal(mb.cycleNext([1800, 2400, 2700, 3000], 3000), "1800");          // après la dernière : la première
+  assert.equal(mb.cycleNext(["A", "B"], "A"), "B");
+  assert.equal(mb.cycleNext(["A", "B"], "Z"), "A");                            // valeur inconnue : la première
+  assert.equal(mb.cycleNext([], "A"), null);
+  assert.equal(mb.cycleNext(undefined, 8), null);
+});
+
+test("étape 538 : SDR comme le TRX, Audio TX encadré, filets plus lumineux (modèle B seulement)", () => {
+  for (const id of ["sdrb-freq", "sdrb-modes", "sdrb-fil", "sdrb-center", "sdrb-fs", "sdrb-ant", "sdrb-rate", "kp-target"]) {
+    assert.ok(new RegExp(`\\sid="${id}"`).test(html), id + " existe dans la page");
+  }
+  // les commandes du modèle B sont dans les réglages du SDR (qui se détachent avec lui), jamais dans #top
+  const controls = html.indexOf('id="sdr-controls"'), end = html.indexOf('id="sdr-range"');
+  for (const id of ["sdrb-freq", "sdrb-center", "sdrb-rate"]) {
+    const at = html.indexOf(`id="${id}"`);
+    assert.ok(at > controls && at < end, id + " est dans #sdr-controls");
+  }
+  for (const cls of ["voice-cuts", "voice-fx voice-fx-chorus", "voice-fx voice-fx-reverb", "voice-fx voice-fx-monitor"]) {
+    assert.ok(html.includes(`class="${cls}"`), cls);
+  }
+  const css = fs.readFileSync(path.join(STATIC, "client.css"), "utf-8");
+  assert.ok(css.includes('#app:not([data-model="b"]) .sdrb { display: none; }'));
+  assert.ok(/#app\[data-model="b"\] \{ --ligne: color-mix\(/.test(css));
+  assert.ok(!/^\.sdr-line \{ display: inline-flex/m.test(css), "la règle du bouton #sdr-line ne touche plus les lignes de réglages");
+  const ui = fs.readFileSync(path.join(STATIC, "ui.js"), "utf-8");
+  assert.ok(ui.includes('sdrbEntry("sdrb-freq"') && ui.includes('sdrbEntry("sdrb-center"'));
+});
+
 test("heure UTC de la barre du haut", () => {
   assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
 });
