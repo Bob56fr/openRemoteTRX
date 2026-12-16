@@ -11,7 +11,11 @@ format figé de `docs/protocole-diffusion.md` § 6) :
 - `manifest.json` : format, version de la station, fréquence, mode, cadence, durée, fin, gabarits, échelle ;
 - `iq.bin` : I, Q entrelacés, int16 petit-boutien ; `scales.bin` : float32 petit-boutien, un par bloc ;
 - `status.json` : changements d'état du SDR pendant la capture (saturation, trous), en échantillons ;
-- `results.json` : résultats du moteur (mêmes clés que l'analyse au fil de l'eau) ; `events.json` ; `summary.json`.
+- `results.json` : résultats du moteur (mêmes clés que l'analyse au fil de l'eau) ; `events.json` ; `summary.json` ;
+- mode A seulement (station 0.394.0+, cahier § 38) : `ref.bin` = son ENVOYÉ AU POSTE ramené à 16 kHz (int16
+  petit-boutien, 320 échantillons par trame de 20 ms, trames dans l'ordre d'arrivée) et `ref.json` = {`fs`,
+  `frames` [[numéro, instant]…], `iq` [[échantillons d'IQ reçus, instant]…]}, instants en secondes depuis le début
+  de la capture (horloge monotone de la machine) : de quoi rejouer l'alignement de `reference.Reference`.
 
 Ni adresse IP, ni nom de machine, ni numéro de série. Calculs purs : aucun accès au matériel ni au réseau.
 """
@@ -36,6 +40,11 @@ MAX_S = 60                      # 60 s au PLUS (décision 9 du cahier)
 MIN_S = 1.0                     # plus courte : rien n'est traité (« trop courte »)
 BLOCK = 960                     # échantillons complexes par facteur d'échelle (20 ms, une trame IQ de sdr-core)
 FULL = 32767.0
+REF_FS = 16000                  # son envoyé au poste, dans le fichier : 16 kHz (la BLU ne passe rien au-delà de 3 kHz)
+REF_DOWN = FS // REF_FS         # 3
+REF_FRAME = 960                 # trame de la passerelle (20 ms à 48 kHz)
+REF_MAX_FRAMES = (MAX_S + 10) * 50   # 70 s de trames au plus (garde de l'émission comprise)
+REF_MAX_MARKS = (MAX_S + 10) * 100
 ENDS = ("duree", "arret", "emission", "reglage", "analyse", "sdr", "fin_emission")   # causes de fin ; fin_emission : mode A (AN5a)
 STAGES = ("analyse", "fichier")
 
@@ -59,6 +68,12 @@ class Recorder:
         self.montage = montage if self.analysis_mode == "A" else None
         self.started = clock()
         self.end: str | None = None
+        # mode A, référence (lot AN5b) : trames envoyées au poste et arrivées de l'IQ, instants relatifs à t0
+        self.t0: float | None = None
+        self.ref_frames: list[list] = []           # [numéro, instant]
+        self.ref_pcm: list[bytes] = []             # trames à 48 kHz (jusqu'à la fin), puis…
+        self.ref16: np.ndarray | None = None       # … le son à 16 kHz du fichier (après `finish`)
+        self.iq_marks: list[list] = []             # [échantillons reçus, instant]
 
     @property
     def seconds(self) -> float:
@@ -68,13 +83,29 @@ class Recorder:
     def full(self) -> bool:
         return self.n >= self.max_n
 
-    def feed(self, data: bytes) -> bool:
-        """Ajoute des IQ ; True quand les 60 s sont pleines (le reste est ignoré)."""
+    def _rel(self, at: float) -> float:
+        if self.t0 is None:
+            self.t0 = at
+        return round(at - self.t0, 6)
+
+    def note_ref(self, seq: int, at: float, pcm: bytes) -> None:
+        """Mode A : une trame de 20 ms envoyée au poste (numéro, instant monotone, int16 à 48 kHz)."""
+        if (self.analysis_mode != "A" or self.end is not None or len(self.ref_frames) >= REF_MAX_FRAMES
+                or len(pcm) < 2 * REF_FRAME):
+            return
+        self.ref_frames.append([int(seq) % 2 ** 32, self._rel(float(at))])
+        self.ref_pcm.append(bytes(pcm[:2 * REF_FRAME]))
+
+    def feed(self, data: bytes, at: float | None = None) -> bool:
+        """Ajoute des IQ ; True quand les 60 s sont pleines (le reste est ignoré). `at` (mode A) : instant
+        monotone de l'arrivée de ces IQ, gardé pour rejouer l'alignement de la référence."""
         if self.full or self.end is not None:
             return self.full
         raw = np.frombuffer(bytes(data)[: len(data) - len(data) % 8], dtype="<f4")
         x = (raw[0::2] + 1j * raw[1::2]).astype(np.complex64)
         self.pending = np.concatenate((self.pending, x))
+        if at is not None and self.analysis_mode == "A" and len(self.iq_marks) < REF_MAX_MARKS:
+            self.iq_marks.append([min(self.n + len(self.pending), self.max_n), self._rel(float(at))])
         while len(self.pending) >= BLOCK and not self.full:
             block, self.pending = self.pending[:BLOCK], self.pending[BLOCK:]
             self._store(block)
@@ -106,6 +137,49 @@ class Recorder:
         if len(self.pending) and not self.full:
             self._store(self.pending)
         self.pending = np.zeros(0, dtype=np.complex64)
+        if self.ref_pcm:                            # référence ramenée à 16 kHz : c'est elle que le fichier rejoue
+            self.ref16 = ref_down(self.ref_frames, self.ref_pcm)
+            self.ref_pcm = []
+
+
+def _segments(frames: list[list]) -> list[tuple[int, int]]:
+    """Suites de trames de numéros consécutifs (une émission) : [(début, fin)…] en indices de trame."""
+    out, a = [], 0
+    for i in range(1, len(frames) + 1):
+        if i == len(frames) or frames[i][0] != (frames[i - 1][0] + 1) % 2 ** 32:
+            out.append((a, i))
+            a = i
+    return out
+
+
+def _resample(x: np.ndarray, n_out: int) -> np.ndarray:
+    """Changement de cadence par FFT (passe-bas idéal, sans retard) d'une suite continue."""
+    spec = np.fft.rfft(x)
+    keep = min(len(spec), n_out // 2 + 1)
+    out = np.zeros(n_out // 2 + 1, dtype=complex)
+    out[:keep] = spec[:keep]
+    return np.fft.irfft(out, n_out) * (n_out / len(x))
+
+
+def ref_down(frames: list[list], pcm: list[bytes]) -> np.ndarray:
+    """Trames à 48 kHz -> son à 16 kHz (int16), chaque émission d'un seul tenant (pas de bord à chaque trame)."""
+    out = []
+    for a, b in _segments(frames):
+        x = np.frombuffer(b"".join(pcm[a:b]), dtype="<i2").astype(np.float64)
+        out.append(_resample(x, len(x) // REF_DOWN))
+    y = np.concatenate(out) if out else np.zeros(0)
+    return np.clip(np.round(y), -32768, 32767).astype("<i2")
+
+
+def ref_up(frames: list[list], ref16: np.ndarray) -> list[bytes]:
+    """Son du fichier (16 kHz) -> trames de 960 échantillons à 48 kHz, une par trame enregistrée."""
+    n16 = REF_FRAME // REF_DOWN
+    out: list[bytes] = []
+    for a, b in _segments(frames):
+        x = ref16[a * n16: b * n16].astype(np.float64)
+        y = np.clip(np.round(_resample(x, len(x) * REF_DOWN)), -32768, 32767).astype("<i2")
+        out.extend(y[i * REF_FRAME:(i + 1) * REF_FRAME].tobytes() for i in range(b - a))
+    return out
 
 
 def decode_iq(iq: np.ndarray, scales: np.ndarray, n: int) -> np.ndarray:
@@ -126,17 +200,45 @@ def process(rec: Recorder, masks_by_id: dict, progress: Callable[[str, int], Non
     x = decode_iq(rec.iq, rec.scales, rec.n)
     status = list(rec.status)
     results: list[dict] = []
-    for start in range(0, rec.n, chunk):
+    marks = _replay_marks(rec, chunk)
+    ref = None
+    if marks is not None:                       # mode A : la référence est rejouée au rythme où elle est arrivée
+        from .reference import Reference
+        ref = Reference(mode)
+        eng.ref = ref
+        frames = list(zip(rec.ref_frames, ref_up(rec.ref_frames, rec.ref16)))
+    start = 0
+    for end, at in (marks or [(min(s + chunk, rec.n), None) for s in range(0, rec.n, chunk)]):
         while status and status[0][0] <= start:
             _, ov, gaps = status.pop(0)
             eng.feed_status(overload=bool(ov), gaps=int(gaps))
-        eng.feed_iq(x[start:start + chunk])
+        if ref is not None:
+            while frames and frames[0][0][1] <= at:
+                (seq, t), pcm = frames.pop(0)
+                ref.add(seq, t, pcm)
+        eng.feed_iq(x[start:end], at=at)
+        start = end
         results.extend(eng.poll())
         if progress is not None:
-            progress("analyse", min(99, int(100 * (start + chunk) / max(1, rec.n))))
+            progress("analyse", min(99, int(100 * end / max(1, rec.n))))
     results.extend(eng.poll())
     events = [e for r in results for e in r.get("events", [])]
     return {"results": results, "events": events, "summary": summarize(results, rec)}
+
+
+def _replay_marks(rec: Recorder, chunk: int) -> list[tuple[int, float]] | None:
+    """Mode A avec référence : arrivées de l'IQ [(fin, instant)…] jusqu'à la fin de la capture ; None sinon."""
+    if rec.analysis_mode != "A" or rec.ref16 is None or not rec.ref_frames or not rec.iq_marks:
+        return None
+    out, prev = [], 0
+    for n_end, t in rec.iq_marks:
+        n_end = min(int(n_end), rec.n)
+        if n_end > prev:
+            out.append((n_end, float(t)))
+            prev = n_end
+    if prev < rec.n:                            # dernier bloc sans instant : celui du précédent
+        out.append((rec.n, out[-1][1] if out else 0.0))
+    return out
 
 
 def summarize(results: list[dict], rec: Recorder) -> dict[str, Any]:
@@ -161,8 +263,16 @@ def summarize(results: list[dict], rec: Recorder) -> dict[str, Any]:
         s["verdict"] = "hors" if s["verdicts"].get("hors") else ("dans" if s["verdicts"].get("dans") else
                                                                  ("voisin" if s["verdicts"].get("voisin")
                                                                   else "non_mesurable"))
-    return {"duration_s": round(rec.n / FS, 3), "periods": len(results), "states": states, "masks": masks,
-            "pep_max_dbfs": pep, "end": rec.end}
+    out = {"duration_s": round(rec.n / FS, 3), "periods": len(results), "states": states, "masks": masks,
+           "pep_max_dbfs": pep, "end": rec.end}
+    refs = [r["ref"] for r in results if isinstance(r.get("ref"), dict) and r["ref"].get("state") == "ok"]
+    if refs:                                    # mode A avec référence (station 0.394.0+) : médianes des périodes
+        def med(key):
+            v = sorted(x[key] for x in refs if isinstance(x.get(key), (int, float)))
+            return None if not v else round(float(v[len(v) // 2]), 2)
+        out["ref"] = {"periods_ok": len(refs), "delay_ms": med("delay_ms"), "sinad_db": med("sinad_db"),
+                      "comp_db": med("comp_db"), "df_hz": med("df_hz")}
+    return out
 
 
 def file_name(rec: Recorder, redo_t: float | None = None) -> str:
@@ -198,6 +308,11 @@ def build_orxa(rec: Recorder, processed: dict[str, Any], station_version: str,
                           "summary.json"]}
     if rec.montage:
         manifest["montage"] = rec.montage
+    with_ref = rec.ref16 is not None and bool(rec.ref_frames)
+    if with_ref:                                # mode A : son envoyé au poste (station 0.394.0+)
+        manifest["ref"] = {"file": "ref.bin", "type": "int16le", "fs": REF_FS, "frame": REF_FRAME // REF_DOWN,
+                           "frames": len(rec.ref_frames), "times": "ref.json"}
+        manifest["files"] += ["ref.bin", "ref.json"]
     if redo is not None:
         manifest["reprocessed"] = dict(redo)
     buf = io.BytesIO()
@@ -213,6 +328,9 @@ def build_orxa(rec: Recorder, processed: dict[str, Any], station_version: str,
         put("results.json", processed["results"])
         put("events.json", processed["events"])
         put("summary.json", processed["summary"])
+        if with_ref:
+            z.writestr("ref.bin", rec.ref16.tobytes())
+            put("ref.json", {"fs": REF_FS, "frames": rec.ref_frames, "iq": rec.iq_marks})
     return buf.getvalue()
 
 
@@ -286,4 +404,38 @@ def recorder_from_orxa(data: bytes) -> tuple[Recorder, dict[str, Any]]:
     rec.scales = np.frombuffer(z.read("scales.bin"), dtype="<f4")[:blocks].copy()
     rec.status = [list(r) for r in status]
     rec.end = man.get("end") if man.get("end") in ENDS else "arret"
+    if rec.analysis_mode == "A" and isinstance(man.get("ref"), dict):
+        _read_ref(z, rec, n)
     return rec, man
+
+
+def _num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and np.isfinite(v) and abs(v) < 1e6
+
+
+def _read_ref(z: zipfile.ZipFile, rec: Recorder, n: int) -> None:
+    """Référence d'un fichier relu (DONNÉE NON FIABLE) : tailles, numéros et instants vérifiés ; ValueError sinon."""
+    try:
+        info = json.loads(z.read("ref.json"))
+        size = z.getinfo("ref.bin").file_size
+    except (KeyError, ValueError) as exc:
+        raise ValueError("référence") from exc
+    if not isinstance(info, dict) or info.get("fs") != REF_FS:
+        raise ValueError("référence")
+    frames, marks = info.get("frames"), info.get("iq")
+    if (not isinstance(frames, list) or not isinstance(marks, list) or not 0 < len(frames) <= REF_MAX_FRAMES
+            or len(marks) > REF_MAX_MARKS or size != 2 * len(frames) * (REF_FRAME // REF_DOWN)):
+        raise ValueError("référence")
+    for f in frames:
+        if (not isinstance(f, list) or len(f) != 2 or isinstance(f[0], bool) or not isinstance(f[0], int)
+                or not 0 <= f[0] < 2 ** 32 or not _num(f[1])):
+            raise ValueError("référence")
+    prev = 0
+    for m in marks:
+        if (not isinstance(m, list) or len(m) != 2 or isinstance(m[0], bool) or not isinstance(m[0], int)
+                or not prev <= m[0] <= n or not _num(m[1])):
+            raise ValueError("référence")
+        prev = m[0]
+    rec.ref_frames = [[int(a), float(b)] for a, b in frames]
+    rec.iq_marks = [[int(a), float(b)] for a, b in marks]
+    rec.ref16 = np.frombuffer(z.read("ref.bin"), dtype="<i2").copy()

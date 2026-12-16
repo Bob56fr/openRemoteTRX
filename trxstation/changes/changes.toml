@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.395.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Analyse « Mon émission » : une capture garde le son envoyé au poste ; sur la page d'analyse, le transfert XY, le SINAD et la compression à la crête se revoient sur le passage choisi, et une analyse refaite les retrouve."
+en = "\"My transmission\" analysis: a capture keeps the audio sent to the rig; on the analysis page, the XY transfer, SINAD and peak compression can be reviewed on the chosen passage, and a redone analysis finds them again."
+de = "Analyse „Meine Aussendung“: Eine Aufnahme behält den an das Funkgerät gesendeten Ton; auf der Analyseseite lassen sich XY-Übertragung, SINAD und Kompression an der Spitze für den gewählten Abschnitt ansehen, und eine wiederholte Analyse findet sie wieder."
+es = "Análisis «Mi emisión»: una captura guarda el audio enviado al equipo; en la página de análisis, la transferencia XY, el SINAD y la compresión en el pico se revisan en el pasaje elegido, y un análisis rehecho los vuelve a encontrar."
+
+[[change]]
+date = "2026-12-16"
 version = "0.394.0"
 type = "correctif"
 postes = ["*"]

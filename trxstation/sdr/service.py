@@ -1341,8 +1341,11 @@ class SdrService:
             self._reference = reference.Reference(mode)
             if self._analyser is not None:
                 self._analyser.ref = self._reference
+        rec = self._rec if self._rec is not None and self._rec.end is None else None
         for seq, at, pcm in self._ref_rx.drain():
             self._reference.add(seq, at, pcm)
+            if rec is not None:                # capture en mode A : la référence est gardée dans le fichier
+                rec.note_ref(seq, at, pcm)
 
     def _new_analyser(self) -> None:
         from . import analyse, masks as masksmod
@@ -1367,14 +1370,15 @@ class SdrService:
                 log.info("référence du mode A : trames illisibles", exc_info=True)
         if self.analysis is not None and self.analysis.get("mode") == "A" and not self._tx_measuring():
             return                             # mode A : réception, ou garde de l'émission : rien n'est mesuré
+        now = self.ref_clock()                 # instant d'arrivée : même horloge que la référence
         if self._rec is not None and self._rec.end is None and not self._analysis_paused and self.analysis is not None:
-            if self._rec.feed(data):
+            if self._rec.feed(data, at=now):
                 self._capture_end("duree")
         a = self._analyser
         if a is None or self._analysis_paused:
             return
         try:
-            a.feed_iq(data, at=self.ref_clock())
+            a.feed_iq(data, at=now)
             results = a.poll()
         except Exception as exc:               # une erreur de calcul ne doit jamais arrêter le SDR ni la diffusion
             self.emit(codes.ORT_6011, logger=log, trace=True, detail=type(exc).__name__)

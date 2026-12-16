@@ -913,3 +913,25 @@ et la diffusion s'est arrêtée (ORT-6102).
   la référence coûte 11 ms par période (21 avant).
 - Essais : `test_numeric_code_runs_on_one_thread_per_program` (programme neuf, environnement sans réglage),
   `test_the_alignment_correlation_matches_the_direct_computation_without_matrix_products`.
+
+## 39. Référence du mode A dans les captures (étape 532, station 0.395.0, page du VPS)
+
+Suite du lot AN5b (§ 37) : une capture du mode A garde le son envoyé au poste, pour revoir le transfert XY et les
+chiffres de la référence après coup, et pour qu'une analyse refaite (§ 32) les retrouve.
+
+- **Enregistrement** (`sdr/capture.py`, `Recorder.note_ref`, `feed(…, at)`) : pendant la capture, chaque trame reçue
+  de la passerelle (numéro, instant) et l'instant d'arrivée de chaque bloc d'IQ (horloge monotone, en secondes depuis
+  le début de la capture). À la fin, le son est ramené à 16 kHz par FFT, chaque émission (numéros consécutifs) d'un
+  seul tenant, sans retard ajouté : la BLU ne passe rien au-delà de 3 kHz, et 60 s restent sous 16 Mo (mesuré :
+  14,8 Mo pour 58 s, dont 1,6 Mo de référence et 2,1 Mo de résultats ; 70 s de trames au plus).
+- **Rejeu** (`capture.process`) : le traitement donne au moteur l'IQ par les mêmes blocs qu'en direct, chacun avec son
+  instant, et les trames remontées à 48 kHz au rythme de leur arrivée : l'alignement se refait comme en direct. C'est
+  le son à 16 kHz du fichier qui sert, au traitement comme à une analyse refaite : mêmes résultats (test).
+- **Fichier** : `ref.bin`, `ref.json`, `manifest.ref`, `summary.ref` (`docs/protocole-diffusion.md` § 5) ; mode B,
+  émission au micro du poste ou ancienne capture : rien de tout cela, et le fichier reste lisible.
+- **Page d'analyse (VPS)** : sur une capture, le panneau « Transfert XY » montre le passage choisi (médianes du
+  retard, de la confiance, de l'écart, du SINAD et de la compression ; réponse moyenne de la chaîne en pointillés sur
+  le spectre audio ; XY = moyenne des périodes) ; sans référence dans le fichier, une phrase dit pourquoi.
+- Essais : `tests/test_sdr_an5b_capture.py` (rejeu, analyse refaite identique, ampli qui comprime, mode B, fichiers
+  abîmés refusés, taille de 60 s, trames remises à la capture par le module SDR) ; page dans Chromium (capture du mode
+  A simulée, capture réelle du mode B).

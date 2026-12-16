@@ -276,6 +276,16 @@ l'analyse ; nom du fichier : celui de la capture (date du signal) suivi de `-r<H
 Station 0.390.0+ (lot AN5a) : `analysis_mode` vaut `A` pour une capture de l'émission de la station (elle commence
 à la fin de la garde et finit avec l'émission, `end` = `fin_emission`), et le manifeste porte AUSSI `montage`
 (`bascule_b`, `derivation` ou `coupleur`) ; un lecteur plus ancien les ignore.
+Station 0.395.0+ (référence du mode A, cahier § 39) : une capture du mode A qui a reçu le son envoyé au poste porte
+AUSSI, APRÈS `summary.json`, `ref.bin` (ce son ramené à 16 kHz par FFT, chaque émission d'un seul tenant, int16
+petit-boutien, 320 échantillons par trame de 20 ms, trames dans l'ordre de `ref.json`) et `ref.json` = {`fs`
+(16 000), `frames` [[numéro de trame, instant]…], `iq` [[échantillons d'IQ reçus depuis le début, instant]…]},
+instants en secondes depuis le début de la capture (horloge monotone de la station) ; le manifeste porte `ref` =
+{`file`, `type` (`int16le`), `fs`, `frame` (320), `frames`, `times` (`ref.json`)} et les cite dans `files`. Le
+traitement (et une analyse refaite) rejoue l'alignement : trames remontées à 48 kHz et données au moteur au rythme
+de leur arrivée ; `results.json` porte alors `ref` (§ 3.3, avec `resp_db` en dB et `xy.h` en liste d'entiers) et
+`summary.json` porte `ref` = {`periods_ok`, `delay_ms`, `sinad_db`, `comp_db`, `df_hz`} (médianes). Taille : environ
+1,6 Mo de plus pour 60 s. Relecture : tailles, numéros et instants vérifiés, fichier refusé sinon.
 
 Zip contenant, dans cet ordre :
 
