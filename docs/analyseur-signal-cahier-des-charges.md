@@ -862,3 +862,33 @@ avec un signal audio large (100-3500 Hz) et un ampli qui sature à cause d'un d�
   ou artefact de réception, pas une saturation. À vérifier en mode A (§ 34).
 - Essais : `tests/test_sdr_oscillo.py` (voix nette, processeur, audio large, ampli saturé, LSB) ; page dans Chromium
   avec une voix saturée simulée et la capture réelle (`tools/essai_page_analyse.py`, `tools/essai_capture_page.py`).
+
+## 37. Lot AN5b : référence du son envoyé au poste, transfert XY (étape 530, station 0.393.0, page du VPS)
+
+En mode A, la station connaît le son qu'ELLE envoie au poste : comparé à l'émission reçue par le SDR, il dit ce que la
+chaîne d'émission AJOUTE (§ 8.3), là où le mode B ne peut que deviner.
+
+- **Liaison** : la passerelle copie chaque trame de 20 ms écrite vers le poste (après la porte d'émission, `TxTap` :
+  le micro du client, une rediffusion, la Breizh Audio Box ; rien quand la porte est fermée) au module SDR, en UDP
+  local (« ORSR », jeton, numéro, instant d'écriture, 960 échantillons), seulement en mode A et pendant l'émission.
+  Envoi sans attente et sans effet sur l'émission (test de panne : une erreur d'envoi n'arrête pas la diffusion).
+  Le module horodate l'IQ avec la même horloge monotone.
+- **Alignement** : origine de chaque flux = plus petit (arrivée − rang / 48 000) ; corrélation normalisée des
+  enveloppes au pas de 1 ms sur 0 à 1 s, puis à l'échantillon près sur ±2 ms ; accroché à 0,7, suivi sur ±20 ms,
+  décroché après 4 périodes sous 0,5. Un numéro sauté ou un trou de plus de 0,3 s = nouvelle émission (nouveau
+  segment).
+- **Mesures par période** : écart de fréquence et phase retirés (ajustement pondéré de la phase de reçu × conj(réf)
+  par blocs de 10 ms) ; réponse de la chaîne H(f) = interspectre moyenné (α = 0,3, lissage ±8 cases, 16 384 points) ;
+  émission prédite = H appliquée au signal analytique du son envoyé ; résidu → SINAD ; transfert XY (40 × 40,
+  enveloppe prédite / reçue rapportées à la crête prédite, 0 à 125 %) ; compression à la crête = rapport médian
+  reçu / prédit entre niveaux moyens (30 à 60 %) et crêtes (85 à 100 %) ; réponse par bande du spectre audio (0 dB =
+  maximum de 300 à 2 700 Hz).
+- **Banc** (`tests/test_sdr_an5b.py`, chaîne simulée : carte son en avance de 100 ms, poste, SDR, gigue, écart de
+  6 Hz) : retard retrouvé à 1 ms près ; chaîne linéaire : SINAD 40 dB, compression 0, XY sur la diagonale ; ampli
+  qui comprime (Rapp p = 2, commande 3) : SINAD 18 dB, compression 1,1 dB ; commande 6 : SINAD 10 dB, compression
+  4 dB, le XY plie ; BLI ; sans référence : `absente` ; mode B : pas de port.
+- **Page d'analyse (VPS)** : panneau « Transfert XY » (densité, diagonale en pointillés ; en mode B ou sur une capture,
+  une phrase dit pourquoi il est vide), chiffres de la référence (retard, confiance, écart, SINAD, compression), réponse
+  de la chaîne en pointillés sur le spectre audio ; 4 langues. Le serveur accepte des textes de 4 096 caractères.
+- **Pas encore** : la référence n'est pas enregistrée dans les captures `.orxa` (lot suivant), ni rejouée par l'analyse
+  refaite dans la station ; seuils de lecture (SINAD, compression) à fixer sur l'essai réel.

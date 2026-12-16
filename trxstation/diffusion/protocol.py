@@ -338,6 +338,17 @@ def compact_result(r: dict[str, Any], with_hold: bool) -> dict[str, Any]:
         out["scope"] = {"ms": scope.get("ms"), "t0": scope.get("t0"),
                         "max": base64.b64encode(bytes(max(0, min(255, int(v))) for v in scope["max"])).decode("ascii"),
                         "min": base64.b64encode(bytes(max(0, min(255, int(v))) for v in scope["min"])).decode("ascii")}
+    ref = r.get("ref")
+    if isinstance(ref, dict) and isinstance(ref.get("state"), str):
+        # mode A, référence du son envoyé au poste (station 0.393.0, lot AN5b) : chiffres tels quels, réponse de la
+        # chaîne en dBc (comme les spectres), transfert XY en octets (densité, échelle logarithmique 0 à 255)
+        out["ref"] = {k: ref[k] for k in ("state", "delay_ms", "conf", "df_hz", "sinad_db", "comp_db") if k in ref}
+        if isinstance(ref.get("resp_db"), list):
+            out["ref"]["resp"] = dbc_bytes(ref["resp_db"])
+        xy = ref.get("xy")
+        if with_hold and isinstance(xy, dict) and isinstance(xy.get("h"), list):     # XY : une fois par seconde
+            out["ref"]["xy"] = {"bins": xy.get("bins"), "max": xy.get("max"),
+                                "h": base64.b64encode(bytes(max(0, min(255, int(v))) for v in xy["h"])).decode("ascii")}
     audio = r.get("audio")
     if isinstance(audio, dict) and audio:
         out["audio"] = {k: audio[k] for k in ("hum", "masks", "low_hz", "high_hz") if k in audio}

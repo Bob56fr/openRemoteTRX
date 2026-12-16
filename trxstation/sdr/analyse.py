@@ -14,6 +14,7 @@ Seuils marqués « station » : choix de la station, pas des textes de référen
 """
 from __future__ import annotations
 
+import logging
 import math
 from collections import deque
 from dataclasses import dataclass, field
@@ -21,6 +22,8 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import masks as masksmod
+
+log = logging.getLogger("trx.sdr.analyse")
 
 FS = 48000
 NFFT = 4096                    # 11,7 Hz par case
@@ -178,6 +181,7 @@ class LiveAnalyser:
         self.sat_frames: deque[tuple[float, float]] = deque(maxlen=SAT_WINDOW_FRAMES)   # (canal, hors canal) par trame
         self.sat_win = np.hanning(SAT_FRAME)
         self.sat_f = np.fft.fftfreq(SAT_FRAME, 1.0 / FS)
+        self.ref = None                                  # mode A : référence du son envoyé au poste (reference.py, AN5b)
         self.carrier0: float | None = None
         self.out: list[dict] = []
         self.hist: deque[tuple[float, np.ndarray]] = deque(maxlen=FOLLOW_PERIODS)   # (canal en dB, spectre)
@@ -188,7 +192,8 @@ class LiveAnalyser:
         self.fine_fc: float | None = None
 
     # ------------------------------------------------------------ entrées
-    def feed_iq(self, data) -> None:
+    def feed_iq(self, data, at: float | None = None) -> None:
+        """IQ du canal ; `at` = instant d'arrivée (horloge monotone du système) pour aligner la référence (mode A)."""
         if self.state == "interrompu":
             return
         if isinstance(data, (bytes, bytearray, memoryview)):
@@ -197,6 +202,8 @@ class LiveAnalyser:
         else:
             x = np.asarray(data, dtype=np.complex128)
         self.buf = np.concatenate((self.buf, x))
+        if self.ref is not None and at is not None:
+            self.ref.note_iq(self.n_done + len(self.buf), at)
         while len(self.buf) >= self.period and self.state != "interrompu":
             block, self.buf = self.buf[:self.period], self.buf[self.period:]
             self.out.append(self._analyse(block))
@@ -296,6 +303,12 @@ class LiveAnalyser:
         res["zone_hz"] = [_r(z_lo, 1), _r(z_hi, 1)]
         res["envelope"] = self._envelope(env2, pep)
         res["ind"] = self._indicators(x, xf, env2, p_avg, pep, mean)
+        if self.ref is not None:                         # mode A : comparaison au son envoyé au poste (AN5b)
+            try:
+                res["ref"] = self.ref.measure(int(round(t * FS)), xf, self.audio_bounds)
+            except Exception:                            # une erreur ici n'arrête jamais le reste de l'analyse
+                log.info("référence du mode A : mesure impossible", exc_info=True)
+                res["ref"] = {"state": "erreur"}
         scope = self._scope(env2, pep)
         if scope is not None:
             res["scope"] = scope

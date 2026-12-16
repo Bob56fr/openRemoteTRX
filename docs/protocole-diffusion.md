@@ -169,6 +169,16 @@ envois de la station (meta, auditeur, analyse) partent UN PAR UN, `ts_ms` arrive
   `limitation` {`sd_db`, `level` = `info`} (écart ≤ 0,5 dB sur un signal modulé, facteur de crête ≥ 5 dB ; fin
   au-dessus de 0,8 dB) et `saturation` {`excess_db`, `level` = `alerte`} (≥ 6 dB ; fin sous 3 dB), au début de
   chaque épisode.
+- Station 0.393.0+ (lot AN5b, MODE A seulement, champ AJOUTÉ) : `ref` = référence du son envoyé au poste :
+  {`state` (`ok` | `absente` : aucun son envoyé par la station (micro du poste, CW, SELCALL) | `non_alignee` :
+  corrélation trop faible | `indisponible` : mode autre que BLU | `erreur`), et si `ok` : `delay_ms` (retard
+  écriture vers le poste → IQ reçu), `conf` (0 à 1, corrélation des enveloppes), `df_hz` (écart de fréquence),
+  `sinad_db` (émission prédite / ce que la chaîne ajoute), `comp_db` (perte de gain des crêtes par rapport aux
+  niveaux moyens), `resp` (réponse de la chaîne |H|² aux points du spectre audio, codée comme les spectres, 0 dB =
+  maximum de 300 à 2 700 Hz, absente = 255 là où le son envoyé est trop faible), et une fois par seconde (avec
+  `hold`) `xy` = {`bins` (40), `max` (1,25), `h`} : histogramme de |prédit|/crête (colonne ix) contre
+  |reçu|/crête (ligne iy) sur [0, `max`], indice iy × `bins` + ix, densité logarithmique 0 à 255, base64}. Le
+  serveur accepte des textes de 4 096 caractères au plus (2 000 avant).
 - Spectres (`avg`, `peak`, `hold`, `max`, `audio.spec`) : octet = −dBc × 2 (0 = 0 dBc, pas de 0,5 dB), borné à 0..255,
   valeur absente = 255, puis base64 ; points également répartis de `f0_hz` à `f1_hz` (exemple `analyse_octets`).
 - `gabarits` : au premier envoi puis toutes les 10 s : {`id`, `type` (`rf`, `largeur`, `audio`), `source` (texte de

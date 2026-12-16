@@ -430,7 +430,7 @@ def _start_diffusion_out(cfg, ctrl, pipeline, bridge, access, stop, manager=None
         return snapshot(getattr(link, "state", None), getattr(caps, "preamps", ()) or (), rms_db)
 
     arbiter = getattr(manager, "sdr_arbiter", None)
-    sdr_state = {"f": None, "m": None}             # dernier réglage du SDR connu (état publié par le module)
+    sdr_state = {"f": None, "m": None, "ref_port": None}   # dernier réglage du SDR connu (état publié par le module)
 
     def sdr_info() -> dict:                        # fréquence et mode du SDR écouté (source « sdr », lot AN1)
         out_ = {}
@@ -444,11 +444,17 @@ def _start_diffusion_out(cfg, ctrl, pipeline, bridge, access, stop, manager=None
         if arbiter is not None:
             arbiter.release_if_idle()
 
+    ref_sender = None                              # référence du mode A (lot AN5b) : port publié par le module SDR
+    if cfg.diffusion.analysis:
+        from ..sdr.reference import RefSender
+        from ..sdr.service import audio_token as sdr_token
+        ref_sender = RefSender(sdr_token(module_secret(key, "sdr")), lambda: sdr_state["ref_port"])
     out = DiffusionOut(cfg.diffusion.audio_port, audio_token(module_secret(key, "diffusion")), pipeline.hub,
                        pipeline.tx_tap, transmitting, lambda data: bridge.call("diffusion", data), overloaded, muted,
                        alert=getattr(manager, "alert", None), info=info, sdr_audio=getattr(manager, "sdr_audio", None),
                        sdr_info=sdr_info, on_end=on_end,
-                       sdr_call=(lambda data: bridge.call("sdr", data)) if cfg.diffusion.analysis else None)
+                       sdr_call=(lambda data: bridge.call("sdr", data)) if cfg.diffusion.analysis else None,
+                       send_ref=ref_sender)
     if manager is not None:                        # commande des opérateurs et état publié (lot D2)
         manager.diffusion_call = lambda data: bridge.call("diffusion", data)
 
@@ -468,6 +474,9 @@ def _start_diffusion_out(cfg, ctrl, pipeline, bridge, access, stop, manager=None
                     f = s.get("dfreq")                # fréquence écoutée (sdr/service.py snapshot)
                     sdr_state["f"] = f if isinstance(f, int) and not isinstance(f, bool) else None
                     sdr_state["m"] = s.get("mode") if isinstance(s.get("mode"), str) else None
+                    a = s.get("analysis") if isinstance(s.get("analysis"), dict) else {}
+                    rp = a.get("ref_port")
+                    sdr_state["ref_port"] = rp if isinstance(rp, int) and not isinstance(rp, bool) else None
                 except Exception:
                     pass
             try:

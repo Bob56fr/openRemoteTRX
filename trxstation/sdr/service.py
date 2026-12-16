@@ -269,6 +269,11 @@ class SdrService:
         self._tx: dict | None = None           # {"phase": "garde" | "mesure", "since", "ready_at"} pendant une émission
         self._tx_sheet: dict | None = None     # fiche d'étalonnage du montage choisi
         self._calibrated: list[str] | None = None   # montages étalonnés pour CE SDR (relu après un « save »)
+        # référence du mode A (lot AN5b) : son ÉCRIT vers le poste, copié par la passerelle (port UDP local publié
+        # dans l'état, jeton du son du SDR) ; horodaté avec l'horloge monotone du système, comme l'IQ ici
+        self._reference = None
+        self._ref_rx = None
+        self.ref_clock = time.monotonic
         self.core = core if core is not None else core_path(sd.core_path)
         self.core_prefix = list(core_prefix or [])     # essais : [python, -m, trxstation.devtools.fake_sdr_core]
         self.folder = Path(state_dir) / "sdr"
@@ -364,7 +369,9 @@ class SdrService:
                                                                 "state": self._analysis_state,
                                                                 "mode": self.analysis.get("mode", "B"),
                                                                 "montage": self.analysis.get("montage"),
-                                                                "tx": None if self._tx is None else self._tx["phase"]},
+                                                                "tx": None if self._tx is None else self._tx["phase"],
+                                                                "ref_port": None if self._ref_rx is None else self._ref_rx.port,
+                                                                "ref_frames": 0 if self._reference is None else self._reference.frames},
                 "calibrated": self.calibrated_montages(),
                 "capture": self.capture_view()}
 
@@ -897,6 +904,10 @@ class SdrService:
                     await self._tx_end(quiet=True)
                 self.analysis, self._tx_sheet = wanted, sheet
                 self.note_use(True)
+                if mode == "A":
+                    self._ref_open()
+                else:
+                    self._ref_close()
                 if narrow != self._narrow:             # fenêtre resserrée : sdr-core relancé ; « iq 1 » au redémarrage
                     self._narrow = narrow
                     self._analyser = None
@@ -911,6 +922,7 @@ class SdrService:
                 self.analysis, self._analyser, self._analysis_paused = None, None, False
                 self._tx_sheet = None
                 self._analysis_state = None
+                self._ref_close()
                 if self._narrow:                       # fin de l'analyse : retour à la pleine largeur
                     self._narrow = False
                     await self._restart_core()
@@ -1305,6 +1317,33 @@ class SdrService:
         except OSError as exc:                 # disque plein ou dossier en lecture seule : gardé en mémoire
             log.info("capture non écrite sur le disque : %s", exc)
 
+    def _ref_open(self) -> None:
+        """Mode A : port de la référence ouvert (une fois par analyse) ; sans jeton (essais sans secret) : rien."""
+        if self._ref_rx is not None or not self._audio_token:
+            return
+        from . import reference
+        try:
+            self._ref_rx = reference.RefReceiver(self._audio_token)
+        except OSError as exc:                 # port local impossible : l'analyse continue sans référence
+            log.info("référence du mode A : port local impossible (%s)", exc)
+            self._ref_rx = None
+
+    def _ref_close(self) -> None:
+        rx, self._ref_rx, self._reference = self._ref_rx, None, None
+        if rx is not None:
+            rx.close()
+
+    def _ref_drain(self) -> None:
+        """Trames de référence arrivées depuis le dernier IQ (jamais d'attente)."""
+        from . import reference
+        mode = self.settings.mode if self.settings.mode in ("USB", "LSB") else "?"
+        if self._reference is None or self._reference.mode != mode:
+            self._reference = reference.Reference(mode)
+            if self._analyser is not None:
+                self._analyser.ref = self._reference
+        for seq, at, pcm in self._ref_rx.drain():
+            self._reference.add(seq, at, pcm)
+
     def _new_analyser(self) -> None:
         from . import analyse, masks as masksmod
         if self.analysis is None:
@@ -1316,8 +1355,16 @@ class SdrService:
         self._analyser = analyse.LiveAnalyser(analyse.Settings(
             mode=mode, freq_hz=float(listened(self.sd, s, fs)), masks=[known[m] for m in self.analysis["masks"]],
             snr_min_db=float(self.analysis["snr_min_db"])))
+        if self.analysis.get("mode") == "A" and self._reference is not None:
+            self._reference.restart_iq()       # l'IQ de ce nouvel analyseur repart de l'échantillon 0
+            self._analyser.ref = self._reference
 
     def _on_iq(self, data: bytes) -> None:
+        if self._ref_rx is not None:           # mode A : référence arrivée (même en réception : vidée, pas gardée)
+            try:
+                self._ref_drain()
+            except Exception:                  # une erreur ici ne doit jamais gêner l'analyse ni le SDR
+                log.info("référence du mode A : trames illisibles", exc_info=True)
         if self.analysis is not None and self.analysis.get("mode") == "A" and not self._tx_measuring():
             return                             # mode A : réception, ou garde de l'émission : rien n'est mesuré
         if self._rec is not None and self._rec.end is None and not self._analysis_paused and self.analysis is not None:
@@ -1327,7 +1374,7 @@ class SdrService:
         if a is None or self._analysis_paused:
             return
         try:
-            a.feed_iq(data)
+            a.feed_iq(data, at=self.ref_clock())
             results = a.poll()
         except Exception as exc:               # une erreur de calcul ne doit jamais arrêter le SDR ni la diffusion
             self.emit(codes.ORT_6011, logger=log, trace=True, detail=type(exc).__name__)

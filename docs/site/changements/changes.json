@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.393.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Analyse « Mon émission » : le son envoyé au poste est comparé à l'émission reçue par le SDR : retard, réponse de la chaîne, SINAD, compression à la crête et courbe de transfert XY sur la page d'analyse.",
+   "en": "\"My transmission\" analysis: the audio sent to the rig is compared with the transmission received by the SDR: delay, chain response, SINAD, peak compression and XY transfer curve on the analysis page.",
+   "de": "Analyse „Meine Aussendung“: Der an das Funkgerät gesendete Ton wird mit der vom SDR empfangenen Aussendung verglichen: Verzögerung, Antwort der Kette, SINAD, Kompression an der Spitze und XY-Übertragungskurve auf der Analyseseite.",
+   "es": "Análisis «Mi emisión»: el audio enviado al equipo se compara con la emisión recibida por el SDR: retardo, respuesta de la cadena, SINAD, compresión en el pico y curva de transferencia XY en la página de análisis."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.392.0",
    "type": "nouveaute",
    "postes": [

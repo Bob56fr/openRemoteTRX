@@ -455,6 +455,14 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   (crête et états repartent de zéro). En réception : gain, entrée et AGC de réception rendus, résultat d'état
   `attente_tx`, ou `trop_courte` si l'émission a fini pendant la garde ; rien n'est mesuré en réception. Le module
   n'écrit qu'à SON récepteur, jamais au poste ; `pause` reste celle du mode B.
+  RÉFÉRENCE DU MODE A (station 0.393.0+, lot AN5b ; cahier § 37) : en mode A, le module ouvre un port UDP local
+  (127.0.0.1, port éphémère) publié dans `snapshot.analysis.ref_port` (`null` hors mode A), avec
+  `analysis.ref_frames` (trames reçues). Pendant une émission en mode A, la passerelle y copie chaque trame de
+  20 ms ÉCRITE vers le poste (après la porte d'émission) : « ORSR », jeton du son du SDR (16 octets), numéro
+  (uint32) et instant de l'écriture (float64, horloge monotone de la machine), puis 960 échantillons int16 à
+  48 kHz. Envoi sans attente, erreur ignorée : la chaîne d'émission n'attend jamais le module. Paquet d'un autre
+  jeton ou mal formé : ignoré et compté. Le résultat de l'analyse gagne `ref` (`docs/protocole-diffusion.md`
+  § 3.3).
 - **Ligne** `{"type": "module", "module": "sdr", "data": {"kind": "sdr_line", "scope": "sdr_view", "c": centre Hz,
   "s": largeur Hz, "d": "<base64>", "t": ms, "l": dBFS}}` : `d` = une valeur par case (uint8), de la fréquence la plus basse à la
   plus haute ; niveau en dBFS = -150 + 0,5 × valeur (0 = -150 dBFS, 255 = -22,5 dBFS). Fréquence d'une case
