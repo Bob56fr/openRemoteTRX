@@ -187,4 +187,5 @@ es = "Página web: pantalla de conexión que muestra el estado de la estación a
 - Vu connecté : écran de connexion avec les voyants réels (station, version, poste allumé) ; groupes Réception /
   Émission ; deux onglets côte à côte à 2560. Corrigé : fréquence coupée à 2560 (grossissement retiré), spectre de
   l'audio reçu (`blk-audiodock`, `audio-dock`) rangé dans Réception.
-- Question ouverte : bandes et modes (`tune-dock`) restent après le groupe Émission.
+- Bandes et modes (`tune-dock`) : restent en bas de la colonne, après le groupe Émission (décision de l’utilisateur du
+  2026-12-16).
