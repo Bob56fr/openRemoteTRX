@@ -813,6 +813,81 @@ ORT-1022:
     preconisation: 'Ningún efecto en la radio ni en la emisión. Libera espacio o comprueba los permisos de la carpeta
       de estado (instalación Debian: cuenta trx); solo afecta a las estadísticas de uso.'
 
+ORT-1023:
+  gravite: info
+  titre: Statistiques d'usage envoyées
+  message: 'Statistiques d''usage envoyées (pays par {service}) : {trame}'
+  causes:
+  - Envoi quotidien normal (une trame par jour, docs/statistiques-cahier-des-charges.md)
+  preconisation: 'Rien à faire. La trame est écrite ici en entier : pays, poste, version, temps d''émission par client
+    et par bande ; jamais d''indicatif, d''adresse ni de nom de machine. Effacement sur demande avec le numéro de
+    station (menu « Statistiques envoyées »).'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 1
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1023/
+  depuis_version: 0.413.0
+  en:
+    titre: Usage statistics sent
+    message: 'Usage statistics sent (country by {service}): {trame}'
+    causes:
+    - Normal daily sending (one frame a day, docs/statistiques-cahier-des-charges.md)
+    preconisation: 'Nothing to do. The frame is written here in full: country, radio, version, transmit time by client
+      and by band; never a callsign, an address or a machine name. Deletion on request with the station number
+      (“Statistics sent” menu).'
+  de:
+    titre: Nutzungsstatistik gesendet
+    message: 'Nutzungsstatistik gesendet (Land über {service}): {trame}'
+    causes:
+    - Normale tägliche Sendung (ein Datensatz pro Tag, docs/statistiques-cahier-des-charges.md)
+    preconisation: 'Nichts zu tun. Der Datensatz steht hier vollständig: Land, Funkgerät, Version, Sendezeit nach Client
+      und nach Band; nie ein Rufzeichen, eine Adresse oder ein Rechnername. Löschung auf Anfrage mit der
+      Stationsnummer (Menü „Gesendete Statistik“).'
+  es:
+    titre: Estadísticas de uso enviadas
+    message: 'Estadísticas de uso enviadas (país por {service}): {trame}'
+    causes:
+    - Envío diario normal (una trama al día, docs/statistiques-cahier-des-charges.md)
+    preconisation: 'Nada que hacer. La trama se escribe aquí completa: país, equipo, versión, tiempo de emisión por
+      cliente y por banda; nunca un indicativo, una dirección ni un nombre de máquina. Borrado a petición con el número
+      de estación (menú «Estadísticas enviadas»).'
+
+ORT-1024:
+  gravite: info
+  titre: Statistiques d'usage non envoyées
+  message: 'Statistiques d''usage non envoyées : {detail} ; nouvel essai dans une heure au plus tôt.'
+  causes:
+  - Pas d'accès Internet
+  - Service des statistiques injoignable ou en maintenance
+  preconisation: 'Rien à faire : aucun effet sur la radio ni sur l''émission ; la trame repart au prochain essai.'
+  action_auto: nouvel_essai
+  ntfy_defaut: false
+  priorite_ntfy: 1
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1024/
+  depuis_version: 0.413.0
+  en:
+    titre: Usage statistics not sent
+    message: 'Usage statistics not sent: {detail}; new attempt in one hour at the earliest.'
+    causes:
+    - No Internet access
+    - Statistics service unreachable or under maintenance
+    preconisation: 'Nothing to do: no effect on the radio or on transmitting; the frame goes at the next attempt.'
+  de:
+    titre: Nutzungsstatistik nicht gesendet
+    message: 'Nutzungsstatistik nicht gesendet: {detail}; neuer Versuch frühestens in einer Stunde.'
+    causes:
+    - Kein Internetzugang
+    - Statistikdienst nicht erreichbar oder in Wartung
+    preconisation: 'Nichts zu tun: keine Auswirkung auf das Funkgerät oder das Senden; der Datensatz geht beim nächsten
+      Versuch.'
+  es:
+    titre: Estadísticas de uso no enviadas
+    message: 'Estadísticas de uso no enviadas: {detail}; nuevo intento dentro de una hora como pronto.'
+    causes:
+    - Sin acceso a Internet
+    - Servicio de estadísticas inalcanzable o en mantenimiento
+    preconisation: 'Nada que hacer: ningún efecto en la radio ni en la emisión; la trama sale en el próximo intento.'
+
 ORT-1501:
   gravite: avertissement
   titre: Recherche de mise à jour impossible

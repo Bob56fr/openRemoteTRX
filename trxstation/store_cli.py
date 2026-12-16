@@ -24,6 +24,7 @@ COMMANDS = {
     "trx-journal-android": "trxstation.devtools.androidlog",
     "trx-netreport": "trxstation.netprobe.netreport",
     "trx-sdr": "trxstation.sdr.devices",
+    "trx-stats": "trxstation.stats.send",
 }
 
 

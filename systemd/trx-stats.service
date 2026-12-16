@@ -1,0 +1,24 @@
+[Unit]
+Description=Statistiques d'usage d'openRemoteTRX (pays, poste, version, temps d'émission ; jamais d'indicatif)
+# Lancée par trx-stats.timer. Lit tx-counter.json et l'état de la passerelle, écrit stats-state.json (menu de la
+# console) ; chaque trame envoyée est écrite en entier dans le journal (ORT-1023). Docs : statistiques-cahier-des-charges.md
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/trx-remote/station.toml
+
+[Service]
+Type=oneshot
+User=trx
+Group=trx
+ExecStart=/opt/trx-remote/venv/bin/python -m trxstation.stats.send --config /etc/trx-remote/station.toml
+TimeoutStartSec=90
+Nice=10
+# Envoi HTTPS seulement : aucun droit, aucun périphérique, écriture dans l'état seulement.
+NoNewPrivileges=true
+CapabilityBoundingSet=
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/trx-remote
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

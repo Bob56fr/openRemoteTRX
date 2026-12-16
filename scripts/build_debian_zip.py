@@ -39,6 +39,8 @@ SYSTEM_FILES = {                                   # dossier systeme/ du zip <- 
     "trx-remote.target": "systemd/trx-remote.target",
     "trx-update-check.service": "systemd/trx-update-check.service",
     "trx-update-check.timer": "systemd/trx-update-check.timer",
+    "trx-stats.service": "systemd/trx-stats.service",
+    "trx-stats.timer": "systemd/trx-stats.timer",
     "trx-console-web@.service": "systemd/trx-console-web@.service",
     "trx-dashboard.service": "systemd/trx-dashboard.service",
     "trx-remote-tmpfiles.conf": "debian/trx-remote-tmpfiles.conf",

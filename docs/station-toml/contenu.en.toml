@@ -231,6 +231,12 @@ intro = "<p>Search for newly published versions (nothing is installed without yo
 ou = "Menu 8.1; installation: menu 7.1."
 relu = "redemarrage"
 
+[sections.stats]
+titre = "Usage statistics [stats]"
+intro = "<p>One frame a day to the project's statistics service: country, radio, version, system, transmit time by client type and by band. Never a callsign, an address, a machine name or a frequency. Always active; content readable in the log and in the console.</p>"
+ou = "Console menu “Statistics sent”."
+relu = "redemarrage"
+
 # ---------------------------------------------------------------- racine
 
 [reglages."racine.schema_version"]
@@ -1657,3 +1663,13 @@ niveau = "courant"
 [reglages."update.allow_prerelease"]
 role = "true: also offers pre-releases (test versions)."
 niveau = "expert"
+
+# ---------------------------------------------------------------- stats
+
+[reglages."stats.url"]
+role = "Address of the service that receives the daily usage statistics frame (<code>trx-stats</code> command). Change it only for a test or another server."
+niveau = "expert"
+bornes = "https:// address; http:// only to 127.0.0.1 (tests)."
+securite = "Nothing secret is sent; the station runs nothing that comes back."
+exemple = "<code>https://server-23.rf-diy.com/stats/v1</code>"
+depuis = "0.413.0"

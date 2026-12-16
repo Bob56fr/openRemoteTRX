@@ -17,6 +17,7 @@ $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Version = (Get-Content -LiteralPath (Join-Path $Here "VERSION") -Raw).Trim()
 $AppName = "openRemoteTRX"
 $TaskName = "TRX distant"
+$StatsTaskName = "TRX distant - statistiques"   # trx-stats : passage toutes les 15 min, une trame par jour au plus
 $Base = if ($Destination) { $Destination } else { Join-Path $env:LOCALAPPDATA "Programs\TRX distant" }
 $DataDir = Join-Path $env:ProgramData "trx-remote"
 $Config = Join-Path $DataDir "station.toml"
@@ -39,7 +40,7 @@ $KeepVersions = 2
 # Commandes lançables depuis n'importe quel terminal (comme COMMANDS d'install.sh sous Debian) : toutes celles de
 # [project.scripts] SAUF trx-gateway, trx-rigctld et trx-supervisor (une seconde instance à côté de la tâche planifiée
 # n'a rien à faire en ligne de commande). Le test test_windows_package l'impose.
-$Commands = @("trx-console", "trx-setup", "trx-monitor", "trx-hwtest", "trx-qualif", "trx-journal-android", "trx-netreport", "trx-sdr")
+$Commands = @("trx-console", "trx-setup", "trx-monitor", "trx-hwtest", "trx-qualif", "trx-journal-android", "trx-netreport", "trx-sdr", "trx-stats")
 $BinDir = Join-Path $Base "bin"
 
 function Say([string]$Text) { Write-Host $Text }
@@ -215,6 +216,7 @@ if ($Desinstaller) {
     Step "Désinstallation d'openRemoteTRX"
     Stop-Station
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
+    Unregister-ScheduledTask -TaskName $StatsTaskName -Confirm:$false -ErrorAction SilentlyContinue
     Get-NetFirewallRule -Group $FirewallGroup -ErrorAction SilentlyContinue | Remove-NetFirewallRule
     if (Test-Path -LiteralPath $MenuDir) { Remove-Item -LiteralPath $MenuDir -Recurse -Force }
     if (Test-Path -LiteralPath $Shortcut) { Remove-Item -LiteralPath $Shortcut -Force }
@@ -399,6 +401,20 @@ Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Se
     -Description "Station openRemoteTRX : superviseur, rigctld et passerelle (sans fenêtre). Journaux : $LogDir" -Force | Out-Null
 Ok "la station démarre à l'ouverture de session de $me (tâche planifiée « $TaskName », sans fenêtre)"
 
+# Statistiques d'usage (docs/statistiques-cahier-des-charges.md § 9) : 5 min après l'ouverture de session puis toutes les
+# 15 min ; trx-stats décide seul s'il faut envoyer (une trame par jour au plus, jamais pendant une émission).
+$statsAction = New-ScheduledTaskAction -Execute $pythonw -WorkingDirectory $DataDir `
+    -Argument "-m trxstation.stats.send --config `"$Config`" --log-dir `"$LogDir`""
+$statsTrigger = New-ScheduledTaskTrigger -AtLogOn -User $me
+$statsTrigger.Delay = "PT5M"
+$statsTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 15)).Repetition
+$statsSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
+    -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -MultipleInstances IgnoreNew
+Register-ScheduledTask -TaskName $StatsTaskName -Action $statsAction -Trigger $statsTrigger -Settings $statsSettings `
+    -Principal $principal -Description "openRemoteTRX : statistiques d'usage (pays, poste, version, temps d'émission ; jamais d'indicatif)" `
+    -Force | Out-Null
+Ok "statistiques d'usage : une trame par jour (tâche planifiée « $StatsTaskName »)"
+
 $py = Venv-Python $Current
 $ps = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
 if (Test-Path -LiteralPath $MenuDir) { Remove-Item -LiteralPath $MenuDir -Recurse -Force }
@@ -463,5 +479,7 @@ Write-Host "Installation terminée (openRemoteTRX $Version)." -ForegroundColor G
 Say "Page web : https://<adresse-de-ce-PC>:$port depuis le téléphone (même réseau), ou https://localhost:$port ici."
 Say "Tout se fait depuis le menu Démarrer > openRemoteTRX (Console ; « h » puis un numéro = aide d'un menu)."
 Say "Guide de l'opérateur : $GuideUrl ; notice Windows : $(Join-Path $Current 'notice-windows.html')"
+Say "Statistiques d'usage : une fois par jour, la station envoie au projet openRemoteTRX son pays, son poste, sa version,"
+Say "son système et son temps d'émission (jamais d'indicatif, d'adresse ni de fréquence). Trames envoyées : Console, menu 1.7."
 try { Stop-Transcript | Out-Null } catch { }
 Pause-End

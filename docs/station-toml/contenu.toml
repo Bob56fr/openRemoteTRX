@@ -231,6 +231,12 @@ intro = "<p>Recherche des nouvelles versions publiées (rien n'est installé san
 ou = "Menu 8.1 ; installation : menu 7.1."
 relu = "redemarrage"
 
+[sections.stats]
+titre = "Statistiques d'usage [stats]"
+intro = "<p>Une trame par jour vers le service des statistiques du projet : pays, poste, version, système, temps d'émission par type de client et par bande. Jamais d'indicatif, d'adresse, de nom de machine ni de fréquence. Toujours active ; contenu lisible dans le journal et dans la console.</p>"
+ou = "Menu « Statistiques envoyées » de la console."
+relu = "redemarrage"
+
 # ---------------------------------------------------------------- racine
 
 [reglages."racine.schema_version"]
@@ -1657,3 +1663,13 @@ niveau = "courant"
 [reglages."update.allow_prerelease"]
 role = "true : propose aussi les pré-versions (versions d'essai)."
 niveau = "expert"
+
+# ---------------------------------------------------------------- stats
+
+[reglages."stats.url"]
+role = "Adresse du service qui reçoit la trame quotidienne des statistiques d'usage (commande <code>trx-stats</code>). À changer seulement pour un essai ou un autre serveur."
+niveau = "expert"
+bornes = "Adresse https:// ; http:// seulement vers 127.0.0.1 (essais)."
+securite = "Rien de secret n'est envoyé ; la station n'exécute rien de ce qui revient."
+exemple = "<code>https://server-23.rf-diy.com/stats/v1</code>"
+depuis = "0.413.0"

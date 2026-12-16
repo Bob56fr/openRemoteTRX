@@ -88,7 +88,7 @@ SECTIONS: list[tuple[str, type | None, bool]] = [
     ("spectrum", cfgmod.Spectrum, False),
     ("selcall", cfgmod.Selcall, False), ("cluster", cfgmod.Cluster, False), ("cluster.source", cfgmod.ClusterSource, True),
     ("supervisor", cfgmod.Supervisor, False), ("modules", cfgmod.Modules, False), ("update", cfgmod.Update, False),
-    ("tools", cfgmod.Tools, False), ("racine", None, False),
+    ("tools", cfgmod.Tools, False), ("stats", cfgmod.Stats, False), ("racine", None, False),
 ]
 ROOT_KEYS = ("schema_version", "config_revision")
 EXTRA_CSS = """

@@ -505,3 +505,9 @@ texte = """
 <li>Describe what you were doing, what you expected and what happened, with the approximate time.</li>
 </ol>
 """
+
+[menus.stats_sent]
+role = "Explains the usage statistics the station sends once a day to the project's service (country, radio, version, system, transmit time by client type and by band; never a callsign, an address, a machine name or a frequency) and shows the station number (to ask for deletion), the transmit time counted, the date of the last frame and of the next sending, and the last frame in full."
+quand = "To know what the station sends, or to see its total transmit time."
+modifie = "Nothing (read only)."
+admin = false

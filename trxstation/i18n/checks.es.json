@@ -172,5 +172,6 @@
   "journal.lookup": "[journal] lookup: lista de directorios sin duplicados, entre \"hamqth\" y \"qrz\"",
   "cattrace.triggers": "[cattrace] triggers: lista sin duplicados, entre {names}",
   "cattrace.commands": "[cattrace] commands: 10 comienzos de orden como máximo (letras, cifras, espacios, 32 caracteres)",
-  "cattrace.ort_codes": "[cattrace] ort_codes: 10 códigos como máximo, con la forma ORT-1234"
+  "cattrace.ort_codes": "[cattrace] ort_codes: 10 códigos como máximo, con la forma ORT-1234",
+  "stats.url": "[stats] url: se espera la dirección https:// del servicio de estadísticas (http:// solo hacia 127.0.0.1)"
 }

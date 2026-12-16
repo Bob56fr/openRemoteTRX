@@ -644,3 +644,9 @@ texte = """
 <li>Décris ce que tu faisais, ce que tu attendais et ce qui s'est passé, avec l'heure approximative.</li>
 </ol>
 """
+
+[menus.stats_sent]
+role = "Explique les statistiques d'usage que la station envoie une fois par jour au service du projet (pays, poste, version, système, temps d'émission par type de client et par bande ; jamais d'indicatif, d'adresse, de nom de machine ni de fréquence) et montre le numéro de la station (pour demander l'effacement), le temps d'émission compté, la date de la dernière trame et du prochain envoi, et la dernière trame en entier."
+quand = "Pour savoir ce que la station envoie, ou pour connaître son temps d'émission total."
+modifie = "Rien (lecture seule)."
+admin = false

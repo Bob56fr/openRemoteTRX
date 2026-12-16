@@ -505,3 +505,9 @@ texte = """
 <li>Describe lo que estabas haciendo, lo que esperabas y lo que pasó, con la hora aproximada.</li>
 </ol>
 """
+
+[menus.stats_sent]
+role = "Explica las estadísticas de uso que la estación envía una vez al día al servicio del proyecto (país, equipo, versión, sistema, tiempo de emisión por tipo de cliente y por banda; nunca un indicativo, una dirección, un nombre de máquina ni una frecuencia) y muestra el número de la estación (para pedir el borrado), el tiempo de emisión contado, la fecha de la última trama y del próximo envío, y la última trama completa."
+quand = "Para saber lo que envía la estación, o para ver su tiempo de emisión total."
+modifie = "Nada (solo lectura)."
+admin = false

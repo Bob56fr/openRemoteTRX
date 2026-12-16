@@ -561,6 +561,17 @@ class Update:
     allow_prerelease: bool = False    # true : propose aussi les pré-versions publiées sur GitHub
 
 
+@dataclass
+class Stats:
+    # Statistiques d'usage (docs/statistiques-cahier-des-charges.md, ST2) : une trame par jour vers ce service
+    # (pays, poste, version, temps d'émission par client et par bande ; jamais d'indicatif ni d'adresse). Toujours
+    # active (décision de l'utilisateur, Q1) : seule l'adresse se règle (essais, autre serveur).
+    url: str = "https://server-23.rf-diy.com/stats/v1"
+
+
+_STATS_URL_RE = re.compile(r"(https://[a-z0-9.-]{1,100}|http://(127\.0\.0\.1|localhost))(:\d{1,5})?(/[A-Za-z0-9._~-]+)*")
+
+
 SELCALL_FILTER_MODES = ("mute", "attenuate", "chime")
 
 
@@ -699,6 +710,7 @@ class Config:
     supervisor: Supervisor = field(default_factory=Supervisor)
     modules: Modules = field(default_factory=Modules)
     update: Update = field(default_factory=Update)
+    stats: Stats = field(default_factory=Stats)
     spectrum: Spectrum = field(default_factory=Spectrum)
     cluster: Cluster = field(default_factory=Cluster)
     selcall: Selcall = field(default_factory=Selcall)
@@ -879,6 +891,8 @@ def validate(cfg: Config) -> list[str]:
     for name in ("enabled", "allow_prerelease"):
         if not isinstance(getattr(cfg.update, name), bool):
             p.append(_t("bool", where="[update]", name=name))
+    if not isinstance(cfg.stats.url, str) or not _STATS_URL_RE.fullmatch(cfg.stats.url):
+        p.append(_t("stats.url"))
 
     sc = cfg.selcall
     for name in ("enabled", "send_on_tx_end", "notify_on_call"):
@@ -1486,7 +1500,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
     """
     problems: list[str] = []
     top_known = {"schema_version", "config_revision", "rig", "audio", "tools", "network",
-                 "safety", "supervisor", "modules", "update", "spectrum", "cluster", "selcall", "access", "swr", "cw", "power", "breizh",
+                 "safety", "supervisor", "modules", "update", "stats", "spectrum", "cluster", "selcall", "access", "swr", "cw", "power", "breizh",
                  "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "sqlvox", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
                  "clients"}
     for key in sorted(set(d) - top_known):
@@ -1503,6 +1517,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
             supervisor=_build(Supervisor, d.get("supervisor", {}), "supervisor", problems),
             modules=_build(Modules, d.get("modules", {}), "modules", problems),
             update=_build(Update, d.get("update", {}), "update", problems),
+            stats=_build(Stats, d.get("stats", {}), "stats", problems),
             spectrum=_build(Spectrum, d.get("spectrum", {}), "spectrum", problems),
             cluster=_build_cluster(d.get("cluster", {}), problems),
             selcall=_build(Selcall, d.get("selcall", {}), "selcall", problems),
@@ -1692,6 +1707,9 @@ def render_toml(cfg: Config) -> str:
         "[update]",
         f"enabled = {str(cfg.update.enabled).lower()}   # cherche une nouvelle version sur GitHub (installation après confirmation seulement)",
         f"allow_prerelease = {str(cfg.update.allow_prerelease).lower()}   # true : propose aussi les pré-versions",
+        "",
+        "[stats]",
+        f"url = {_s(cfg.stats.url)}   # statistiques d'usage : une trame par jour (pays, poste, temps d'émission ; jamais d'indicatif)",
         "",
         "[spectrum]",
         f"enabled = {str(cfg.spectrum.enabled).lower()}   # spectre HF du poste (waterfall HF) ; false = un seul port, comme avant",

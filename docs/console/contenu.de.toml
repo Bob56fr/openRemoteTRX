@@ -505,3 +505,9 @@ texte = """
 <li>Beschreibe, was du gemacht hast, was du erwartet hast und was passiert ist, mit ungefährer Uhrzeit.</li>
 </ol>
 """
+
+[menus.stats_sent]
+role = "Erklärt die Nutzungsstatistik, die die Station einmal pro Tag an den Dienst des Projekts sendet (Land, Funkgerät, Version, System, Sendezeit nach Art des Clients und nach Band; nie ein Rufzeichen, eine Adresse, ein Rechnername oder eine Frequenz), und zeigt die Nummer der Station (für eine Löschung), die gezählte Sendezeit, das Datum des letzten Datensatzes und der nächsten Sendung sowie den letzten Datensatz vollständig."
+quand = "Um zu wissen, was die Station sendet, oder um ihre gesamte Sendezeit zu sehen."
+modifie = "Nichts (nur lesen)."
+admin = false

@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.413.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Statistiques d'usage : une fois par jour, la station envoie au projet openRemoteTRX son pays, son poste, sa version, son système et son temps d'émission (jamais d'indicatif, d'adresse ni de fréquence). Menu 1.7 : ce qui est envoyé et le numéro pour demander l'effacement."
+en = "Usage statistics: once a day, the station sends the openRemoteTRX project its country, its radio, its version, its system and its transmit time (never a callsign, an address or a frequency). Menu 1.7: what is sent and the number to ask for deletion."
+de = "Nutzungsstatistik: Einmal pro Tag sendet die Station dem Projekt openRemoteTRX ihr Land, ihr Funkgerät, ihre Version, ihr System und ihre Sendezeit (nie ein Rufzeichen, eine Adresse oder eine Frequenz). Menü 1.7: Gesendete Daten und Nummer für einen Löschantrag."
+es = "Estadísticas de uso: una vez al día, la estación envía al proyecto openRemoteTRX su país, su equipo, su versión, su sistema y su tiempo de emisión (nunca un indicativo, una dirección ni una frecuencia). Menú 1.7: lo que se envía y el número para pedir el borrado."
+
+[[change]]
+date = "2026-12-16"
 version = "0.412.0"
 type = "nouveaute"
 postes = ["*"]

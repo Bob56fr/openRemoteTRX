@@ -40,7 +40,7 @@ from pathlib import Path
 from . import __version__
 from .diagnostics import CONFIG_PATH, UNITS, exit_code, format_checks, run_all
 from .answers import typed, yes_no
-from .i18n import ENV_LANG, LANGS, NAMES, Translator, load_lang, prefs_path, save_lang
+from .i18n import ENV_LANG, LANGS, NAMES, Translator, _prefs, _save_pref, load_lang, prefs_path, save_lang
 from .i18n import LEVELS, load_level, save_level
 from .fallback_page import port_answers
 from .paths import default_state_dir
@@ -71,7 +71,7 @@ GREEN, YELLOW, RED = "32", "33", "31"   # couleurs ANSI de l'en-tête et du menu
 # Arborescence par INTENTION de l'opérateur (station 0.166.0, étape 219 ; carte des réglages du 2026-11-16). Un
 # nouveau menu s'ajoute EN FIN de son thème : les numéros existants ne bougent plus.
 MENU_THEMES = (
-    ("1", "station", ("start", "stop", "monitor", "clear_safe_mode", "shutdown_host", "reboot_host")),
+    ("1", "station", ("start", "stop", "monitor", "clear_safe_mode", "shutdown_host", "reboot_host", "stats_sent")),
     ("2", "hardware", ("assistant", "hwtest", "profiles", "sdr", "rig", "sound", "hf_spectrum", "remote_power",
                                "rx_gain", "squelch_cal", "rig_settings")),
     ("3", "safety", ("temperature", "bands", "transmit", "local_operator", "alerts")),
@@ -86,6 +86,7 @@ MENU_THEMES = (
 # jusqu'à RENUMBER_NOTICE_UNTIL, jamais acceptés à la saisie (« 6.3 » désigne désormais le rapport de dépannage).
 RENUMBERED_IN = "0.166.0"
 RENUMBER_NOTICE_UNTIL = (0, 180, 0)
+STATS_NOTICE_PREF = "stats_notice"            # avis des statistiques d'usage déjà montré (étape 550)
 # Anciens numéros (un seul niveau, jusqu'à la station 0.125.0) -> méthode. 10 à 24 restent acceptés quelque temps
 # avec un message ; 1 à 9 ouvrent désormais un thème.
 FROM_CONSOLE_ENV, FROM_CONSOLE_TEXT = "TRX_FROM_CONSOLE", "texte"   # lu par install.sh (étape 424 ; web : worker)
@@ -534,6 +535,9 @@ class Console:
         # Langue : choisie par le menu 0 (fichier par compte), sinon celle du système, sinon le français. Les tests
         # passent `lang` (défaut "fr" quand `ask` n'est pas la saisie du terminal : sorties stables).
         self.lang_file = lang_file or prefs_path(home)
+        # Avis montrés une fois (étape 550) : seulement au vrai terminal ou avec un fichier de préférences donné
+        # (les tests ne touchent jamais les préférences du compte).
+        self.notices = ask is input or lang_file is not None
         if lang is None:
             lang = load_lang(self.lang_file) if ask is input else "fr"
         self.t = Translator(lang)
@@ -1998,6 +2002,38 @@ class Console:
             return
         done = self.t(self.reopen_key("rollback.4"), previous=previous)       # page : jamais « Quitte (q) »
         self._apply(["rollback"], done)
+
+    def stats_sent(self) -> None:
+        """Statistiques envoyées (cahier des statistiques § 9, lot ST2) : ce qui part, à qui, quand ; dernière trame, prochain
+        envoi, numéro de station (effacement sur demande), temps d'émission compté. Lecture seule."""
+        from .station_id import read_station_id
+        from .stats import counter as txc
+        from .stats import send as sts
+        state_dir = config_state_dir(self.config)
+        self.say(self.t("stats.about"))
+        self.say(self.t("stats.station_id", id=read_station_id(state_dir) or "—"))
+        data = txc.read(state_dir / txc.FILE_NAME)
+        if data is None or txc.total(data) == 0:
+            self.say(self.t("stats.no_tx"))
+        else:
+            c = data["clients"]
+            hours = lambda s: f"{s / 3600:.1f}"                     # noqa: E731
+            self.say(self.t("stats.tx_total", hours=hours(txc.total(data)), android=hours(c["android"]),
+                            auto=hours(c["android_auto"]), web=hours(sum(c["web"].values())), other=hours(c["autre"])))
+            bands = sorted(((s, b) for b, s in data["bandes"].items() if s), reverse=True)
+            self.say(self.t("stats.tx_bands", bands=", ".join(f"{b} {hours(s)} h" for s, b in bands)))
+        state = sts.read_state(sts.state_path(state_dir))
+        if state is None or state.get("last_ok") is None:
+            self.say(self.t("stats.never_sent"))
+        else:
+            self.say(self.t("stats.last_sent", date=time.strftime("%Y-%m-%d %H:%M", time.localtime(state["last_ok"])),
+                            n=state["n"]))
+            self.say(self.t("stats.next", date=time.strftime("%Y-%m-%d %H:%M", time.localtime(
+                min(state["next_due"], state["last_ok"] + sts.DAY_S)))))
+            if state.get("last_frame") and self.yes(self.t("stats.show_frame"), False):
+                self.say(json.dumps(state["last_frame"], ensure_ascii=False, indent=1))
+        if state is not None and state.get("last_error"):
+            self.say(self.t("stats.last_error", error=state["last_error"]))
 
     def changes(self) -> None:
         """Changements pour mon poste (étapes 407-408) : tableau des derniers changements d'openRemoteTRX qui touchent le
@@ -4616,6 +4652,10 @@ class Console:
         line += "\n  " + t("head.level", level=t(f"level.{self.level}"))
         if os.environ.get(SCREEN_SHARED_ENV):
             line += "\n  " + self.paint(t("head.screen_shared"), YELLOW)
+        if self.notices and self.config.exists() and not _prefs(self.lang_file).get(STATS_NOTICE_PREF):
+            # Statistiques d'usage (étape 550, cahier § 10) : avis montré une fois, installation neuve ou mise à jour.
+            line += self.banner(t("head.stats_notice", menu=menu_number("stats_sent")).split("\n"))
+            _save_pref(self.lang_file, STATS_NOTICE_PREF, "1")
         if (parse_version(self.installed) or (0,)) < RENUMBER_NOTICE_UNTIL:
             line += "\n  " + self.paint(t("head.renumbered", version=RENUMBERED_IN, update=UPDATE_MENU,
                                           zip=menu_number("install_zip"), diag=menu_number("diagnostic")), YELLOW)

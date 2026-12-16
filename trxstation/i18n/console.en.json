@@ -913,6 +913,7 @@
   "rigspec.measure": "  Measure these delays on your radio: menu {menu} (qualification), draft \"fiche-technique.toml\".",
   "menu.screen_share": "Shared screen (get or give remote help, view only)",
   "head.screen_shared": "SHARED SCREEN: your helper sees this console (cannot type); Ctrl+] stops sharing",
+  "head.stats_notice": "NEW: usage statistics. Once a day, the station sends the openRemoteTRX project its country, its radio,\nits version, its system and its transmit time (never a callsign, an address or a frequency).\nDetails, frames sent and the number to ask for deletion: menu {menu}.",
   "screen_share.terminal_only": "The shared screen works in the text console (terminal or SSH), not in the web console: run \"trx-console\" in a terminal.",
   "screen_share.intro": "\nShared screen (view only, encrypted through the rf-diy.com relay)\n  The person helping you sees your console live.\n  They cannot type anything: you type what they tell you (by phone for example).",
   "screen_share.menu": "\n  1) I am BEING HELPED: show my screen (I get a code to read out)\n  2) I HELP: view a friend's screen (I type the code they read out)\nChoice (Enter = back): ",
@@ -1188,5 +1189,16 @@
   "logbook.dest_ask_url_keep": "Site address (Enter = {v}): ",
   "logbook.dest_ask_key_keep": "Read + write API key (never shown; Enter = keep the current key): ",
   "logbook.dest_ask_station_keep": "Station profile (number, Enter = {v}): ",
-  "logbook.dest_edited": "{name} changed."
+  "logbook.dest_edited": "{name} changed.",
+  "menu.stats_sent": "Statistics sent (what is sent each day, transmit time counted)",
+  "stats.about": "\nUsage statistics: once a day, the station sends the openRemoteTRX project's service its country, its radio,\nits version, its system and its transmit time since installation (by client type and by band).\nNever a callsign, an address, a machine name or a frequency. To know the country, the station asks\na geolocation service (Cloudflare, otherwise country.is), which sees its IP address. Each frame is written\nin full in the station's log (code ORT-1023).",
+  "stats.station_id": "Station number: {id} (give it to ask for its statistics to be deleted, on the project's GitHub page).",
+  "stats.no_tx": "Transmit time counted: none yet (transmissions at the radio's microphone are not counted).",
+  "stats.tx_total": "Transmit time counted: {hours} h (app {android} h, Android Auto {auto} h, web page {web} h, other {other} h).",
+  "stats.tx_bands": "By band: {bands}.",
+  "stats.never_sent": "No frame sent yet.",
+  "stats.last_sent": "Last frame sent: {date} (number {n}).",
+  "stats.next": "Next sending: around {date}.",
+  "stats.show_frame": "Show the last frame sent?",
+  "stats.last_error": "Last attempt failed: {error} (new attempt automatically, no effect on the radio)."
 }

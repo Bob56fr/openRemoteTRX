@@ -354,9 +354,12 @@ VPS (Caddy, compte, minuteries) ira dans `openRemoteTRX-vps` ; la partie station
   fichier abîmé = recompté à partir de zéro sans bloquer la passerelle), affichage dans la console. FAIT pour la station
   et la page à l'étape 548 (station 0.411.0, `trxstation/stats/`, ORT-1021 et ORT-1022), pour l'application à l'étape
   549 (application 0.119.0, station 0.412.0 : `app`, `auto` pendant qu'Android Auto est branché, envoyé seulement si
-  `hello.features` contient `tx_origin`) ; reste l'affichage dans la console (avec le menu de ST2).
+  `hello.features` contient `tx_origin`) ; affichage dans la console fait avec le menu de ST2 (1.7).
 - **ST2** (station) : `trx-stats`, géolocalisation, timer / tâche planifiée, codes ORT, journal, menu de la console,
-  `[stats]`, avertissement d'installation et de mise à jour, guide, notices.
+  `[stats]`, avertissement d'installation et de mise à jour, guide, notices. FAIT à l'étape 550 (station 0.413.0 :
+  `trxstation/stats/send.py`, `trx-stats.timer` / tâche planifiée Windows, ORT-1023 et ORT-1024, menu 1.7, avis
+  unique en tête de la console, fin d'install.sh et d'installer.ps1, guide § 7.2) ; restent l'avis de trx-setup,
+  le README et la page publique « Données envoyées par la station ».
 - **ST3** (même fichier, ÉCRIT : calcul des totaux, règle « 1–2 », séries par mois, instantané signé et poussé ;
   restent les chiffres sur la page d'état du VPS, la minuterie et l'alerte après 3 échecs).
 - **ST4** (plugin WordPress `orx-stats`, `openRemoteTRX-stats/wp-plugin/`, ÉCRIT le 2026-12-15, version 0.1.0, non

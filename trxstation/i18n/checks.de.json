@@ -172,5 +172,6 @@
   "journal.lookup": "[journal] lookup: Liste von Verzeichnissen ohne Doppelungen, aus \"hamqth\" und \"qrz\"",
   "cattrace.triggers": "[cattrace] triggers: Liste ohne Doppelungen, aus {names}",
   "cattrace.commands": "[cattrace] commands: höchstens 10 Befehlsanfänge (Buchstaben, Ziffern, Leerzeichen, 32 Zeichen)",
-  "cattrace.ort_codes": "[cattrace] ort_codes: höchstens 10 Codes in der Form ORT-1234"
+  "cattrace.ort_codes": "[cattrace] ort_codes: höchstens 10 Codes in der Form ORT-1234",
+  "stats.url": "[stats] url: https://-Adresse des Statistikdienstes erwartet (http:// nur zu 127.0.0.1)"
 }

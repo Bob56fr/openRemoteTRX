@@ -1,0 +1,14 @@
+[Unit]
+Description=Statistiques d'usage d'openRemoteTRX (passage toutes les 15 min ; une trame par jour au plus)
+PartOf=trx-remote.target
+
+[Timer]
+Unit=trx-stats.service
+# 5 à 15 minutes après le démarrage (pas pendant la mise en route), puis toutes les 15 minutes : trx-stats décide seul
+# s'il faut envoyer (une fois par jour à l'heure tirée à l'installation, ou plus de 24 h depuis le dernier envoi).
+OnActiveSec=5min
+OnUnitActiveSec=15min
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=trx-remote.target

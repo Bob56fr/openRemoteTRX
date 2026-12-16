@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.412.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.413.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -546,6 +546,16 @@ Se modifie : Assistant (menu 2.1) ou menu 8.1. (au redémarrage).
 | Clé | Niveau | Par défaut | À quoi il sert |
 |---|---|---|---|
 | `hamlib_dir` | courant | `""` | Dossier d'installation de Hamlib sous Windows (celui qui contient `bin\rigctld.exe`). Vide : Hamlib doit être dans le PATH. Exemple : `C:\Program Files\hamlib-w64-4.7.2` |
+
+## Statistiques d'usage [stats]
+
+Une trame par jour vers le service des statistiques du projet : pays, poste, version, système, temps d'émission par type de client et par bande. Jamais d'indicatif, d'adresse, de nom de machine ni de fréquence. Toujours active ; contenu lisible dans le journal et dans la console.
+
+Se modifie : Menu « Statistiques envoyées » de la console. (au redémarrage).
+
+| Clé | Niveau | Par défaut | À quoi il sert |
+|---|---|---|---|
+| `url` | expert | `"https://server-23.rf-diy.com/stats/v1"` | Adresse du service qui reçoit la trame quotidienne des statistiques d'usage (commande `trx-stats`). À changer seulement pour un essai ou un autre serveur. Valeurs : Adresse https:// ; http:// seulement vers 127.0.0.1 (essais). **Sécurité** : Rien de secret n'est envoyé ; la station n'exécute rien de ce qui revient. Exemple : `https://server-23.rf-diy.com/stats/v1` (depuis 0.413.0) |
 
 ## En-tête du fichier
 

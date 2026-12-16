@@ -913,6 +913,7 @@
   "rigspec.measure": "  Mesurer ces délais sur ton poste : menu {menu} (qualification), brouillon « fiche-technique.toml ».",
   "menu.screen_share": "Écran partagé (être aidé ou aider à distance, lecture seule)",
   "head.screen_shared": "ÉCRAN PARTAGÉ : ton aidant voit cette console (sans pouvoir taper) ; Ctrl+] arrête le partage",
+  "head.stats_notice": "NOUVEAU : statistiques d'usage. Une fois par jour, la station envoie au projet openRemoteTRX son pays, son poste,\nsa version, son système et son temps d'émission (jamais d'indicatif, d'adresse ni de fréquence).\nDétail, trames envoyées et numéro pour demander l'effacement : menu {menu}.",
   "screen_share.terminal_only": "L'écran partagé fonctionne dans la console texte (terminal ou SSH), pas dans la console web : lance « trx-console » dans un terminal.",
   "screen_share.intro": "\nÉcran partagé (lecture seule, chiffré par le relais de rf-diy.com)\n  La personne qui t'aide voit ta console en direct.\n  Elle ne peut rien taper : c'est toi qui tapes ce qu'elle te dit (au téléphone par exemple).",
   "screen_share.menu": "\n  1) Je suis AIDÉ : montrer mon écran (je reçois un code à dicter)\n  2) J'AIDE : voir l'écran d'un ami (je tape le code qu'il me dicte)\nChoix (Entrée = retour) : ",
@@ -1188,5 +1189,16 @@
   "logbook.dest_ask_url_keep": "Adresse du site (Entrée = {v}) : ",
   "logbook.dest_ask_key_keep": "Clé d'API lecture + écriture (jamais affichée ; Entrée = garder la clé actuelle) : ",
   "logbook.dest_ask_station_keep": "Profil de station (numéro, Entrée = {v}) : ",
-  "logbook.dest_edited": "{name} modifiée."
+  "logbook.dest_edited": "{name} modifiée.",
+  "menu.stats_sent": "Statistiques envoyées (ce qui part chaque jour, temps d'émission compté)",
+  "stats.about": "\nStatistiques d'usage : une fois par jour, la station envoie au service du projet openRemoteTRX son pays, son poste,\nsa version, son système et son temps d'émission depuis l'installation (par type de client et par bande).\nJamais d'indicatif, d'adresse, de nom de machine ni de fréquence. Pour connaître le pays, la station interroge\nun service de géolocalisation (Cloudflare, sinon country.is), qui voit son adresse IP. Chaque trame est écrite\nen entier dans le journal de la station (code ORT-1023).",
+  "stats.station_id": "Numéro de la station : {id} (à donner pour demander l'effacement de ses statistiques, page GitHub du projet).",
+  "stats.no_tx": "Temps d'émission compté : aucun pour l'instant (les émissions au micro du poste ne sont pas comptées).",
+  "stats.tx_total": "Temps d'émission compté : {hours} h (application {android} h, Android Auto {auto} h, page web {web} h, autre {other} h).",
+  "stats.tx_bands": "Par bande : {bands}.",
+  "stats.never_sent": "Aucune trame envoyée pour l'instant.",
+  "stats.last_sent": "Dernière trame envoyée : {date} (numéro {n}).",
+  "stats.next": "Prochain envoi : vers {date}.",
+  "stats.show_frame": "Voir la dernière trame envoyée ?",
+  "stats.last_error": "Dernier essai sans succès : {error} (nouvel essai automatique, aucun effet sur la radio)."
 }

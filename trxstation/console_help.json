@@ -324,6 +324,13 @@
      "quand": "Nach der Konfiguration, nach einer Änderung oder wenn die Webseite nicht\nmehr antwortet.",
      "role": "Startet (oder startet neu) die Station: rigctld, Gateway, Supervisor."
     },
+    "stats_sent": {
+     "admin": false,
+     "expert": "",
+     "modifie": "Nichts (nur lesen).",
+     "quand": "Um zu wissen, was die Station sendet, oder um ihre gesamte Sendezeit zu\nsehen.",
+     "role": "Erklärt die Nutzungsstatistik, die die Station einmal pro Tag an den Dienst\ndes Projekts sendet (Land, Funkgerät, Version, System, Sendezeit nach Art\ndes Clients und nach Band; nie ein Rufzeichen, eine Adresse, ein Rechnername\noder eine Frequenz), und zeigt die Nummer der Station (für eine Löschung),\ndie gezählte Sendezeit, das Datum des letzten Datensatzes und der nächsten\nSendung sowie den letzten Datensatz vollständig."
+    },
     "stop": {
      "admin": true,
      "expert": "",
@@ -698,6 +705,13 @@
      "modifie": "The state of the services. The transceiver is always set back to receive at\nstartup.",
      "quand": "After configuration, after a change, or if the web page no longer responds.",
      "role": "Starts (or restarts) the station: rigctld, gateway, supervisor."
+    },
+    "stats_sent": {
+     "admin": false,
+     "expert": "",
+     "modifie": "Nothing (read only).",
+     "quand": "To know what the station sends, or to see its total transmit time.",
+     "role": "Explains the usage statistics the station sends once a day to the project's\nservice (country, radio, version, system, transmit time by client type and\nby band; never a callsign, an address, a machine name or a frequency) and\nshows the station number (to ask for deletion), the transmit time counted,\nthe date of the last frame and of the next sending, and the last frame in\nfull."
     },
     "stop": {
      "admin": true,
@@ -1074,6 +1088,13 @@
      "quand": "Después de la configuración, después de una modificación, o si la página web\nya no responde.",
      "role": "Arranca (o reinicia) la estación: rigctld, pasarela, supervisor."
     },
+    "stats_sent": {
+     "admin": false,
+     "expert": "",
+     "modifie": "Nada (solo lectura).",
+     "quand": "Para saber lo que envía la estación, o para ver su tiempo de emisión total.",
+     "role": "Explica las estadísticas de uso que la estación envía una vez al día al\nservicio del proyecto (país, equipo, versión, sistema, tiempo de emisión por\ntipo de cliente y por banda; nunca un indicativo, una dirección, un nombre\nde máquina ni una frecuencia) y muestra el número de la estación (para pedir\nel borrado), el tiempo de emisión contado, la fecha de la última trama y del\npróximo envío, y la última trama completa."
+    },
     "stop": {
      "admin": true,
      "expert": "",
@@ -1448,6 +1469,13 @@
      "modifie": "L'état des services. Le poste est toujours remis en réception au démarrage.",
      "quand": "Après la configuration, après une modification, ou si la page web ne répond\nplus.",
      "role": "Démarre (ou redémarre) la station : rigctld, passerelle, superviseur."
+    },
+    "stats_sent": {
+     "admin": false,
+     "expert": "",
+     "modifie": "Rien (lecture seule).",
+     "quand": "Pour savoir ce que la station envoie, ou pour connaître son temps d'émission\ntotal.",
+     "role": "Explique les statistiques d'usage que la station envoie une fois par jour au\nservice du projet (pays, poste, version, système, temps d'émission par type\nde client et par bande ; jamais d'indicatif, d'adresse, de nom de machine ni\nde fréquence) et montre le numéro de la station (pour demander\nl'effacement), le temps d'émission compté, la date de la dernière trame et\ndu prochain envoi, et la dernière trame en entier."
     },
     "stop": {
      "admin": true,

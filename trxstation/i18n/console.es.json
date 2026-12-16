@@ -913,6 +913,7 @@
   "rigspec.measure": "  Mide estos retardos en tu equipo: menú {menu} (cualificación), borrador «fiche-technique.toml».",
   "menu.screen_share": "Pantalla compartida (recibir o dar ayuda a distancia, solo lectura)",
   "head.screen_shared": "PANTALLA COMPARTIDA: quien te ayuda ve esta consola (sin poder escribir); Ctrl+] detiene la compartición",
+  "head.stats_notice": "NUEVO: estadísticas de uso. Una vez al día, la estación envía al proyecto openRemoteTRX su país, su equipo,\nsu versión, su sistema y su tiempo de emisión (nunca un indicativo, una dirección ni una frecuencia).\nDetalles, tramas enviadas y número para pedir el borrado: menú {menu}.",
   "screen_share.terminal_only": "La pantalla compartida funciona en la consola de texto (terminal o SSH), no en la consola web: lanza «trx-console» en un terminal.",
   "screen_share.intro": "\nPantalla compartida (solo lectura, cifrada por el relé de rf-diy.com)\n  La persona que te ayuda ve tu consola en directo.\n  No puede escribir nada: eres tú quien escribe lo que te dice (por teléfono, por ejemplo).",
   "screen_share.menu": "\n  1) ME AYUDAN: mostrar mi pantalla (recibo un código para dictar)\n  2) AYUDO: ver la pantalla de un amigo (tecleo el código que me dicta)\nOpción (Intro = volver): ",
@@ -1188,5 +1189,16 @@
   "logbook.dest_ask_url_keep": "Dirección del sitio (Intro = {v}): ",
   "logbook.dest_ask_key_keep": "Clave de API de lectura + escritura (nunca mostrada; Intro = conservar la clave actual): ",
   "logbook.dest_ask_station_keep": "Perfil de estación (número, Intro = {v}): ",
-  "logbook.dest_edited": "{name} modificado."
+  "logbook.dest_edited": "{name} modificado.",
+  "menu.stats_sent": "Estadísticas enviadas (lo que sale cada día, tiempo de emisión contado)",
+  "stats.about": "\nEstadísticas de uso: una vez al día, la estación envía al servicio del proyecto openRemoteTRX su país, su equipo,\nsu versión, su sistema y su tiempo de emisión desde la instalación (por tipo de cliente y por banda).\nNunca un indicativo, una dirección, un nombre de máquina ni una frecuencia. Para conocer el país, la estación\nconsulta un servicio de geolocalización (Cloudflare, si no country.is), que ve su dirección IP. Cada trama se\nescribe completa en el registro de la estación (código ORT-1023).",
+  "stats.station_id": "Número de la estación: {id} (dalo para pedir el borrado de sus estadísticas, página GitHub del proyecto).",
+  "stats.no_tx": "Tiempo de emisión contado: ninguno por ahora (las emisiones con el micrófono del equipo no se cuentan).",
+  "stats.tx_total": "Tiempo de emisión contado: {hours} h (aplicación {android} h, Android Auto {auto} h, página web {web} h, otro {other} h).",
+  "stats.tx_bands": "Por banda: {bands}.",
+  "stats.never_sent": "Ninguna trama enviada por ahora.",
+  "stats.last_sent": "Última trama enviada: {date} (número {n}).",
+  "stats.next": "Próximo envío: hacia {date}.",
+  "stats.show_frame": "¿Ver la última trama enviada?",
+  "stats.last_error": "Último intento sin éxito: {error} (nuevo intento automático, ningún efecto en la radio)."
 }

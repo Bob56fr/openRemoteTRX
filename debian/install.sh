@@ -20,8 +20,8 @@ STATE_DIR=/var/lib/trx-remote
 LOG=/var/log/trx-remote-install.log
 SERVICE_USER=trx
 UNIT_DIR=/etc/systemd/system
-UNITS=(rigctld.service trx-gateway.service trx-supervisor.service trx-dashboard.service trx-update-check.timer trx-remote.target)
-HELPER_UNITS=(trx-update-check.service trx-console-web@.service)   # copiées, jamais activées ici (timer ; menu 4.6)
+UNITS=(rigctld.service trx-gateway.service trx-supervisor.service trx-dashboard.service trx-update-check.timer trx-stats.timer trx-remote.target)
+HELPER_UNITS=(trx-update-check.service trx-stats.service trx-console-web@.service)   # copiées, jamais activées ici (timer ; menu 4.6)
 TMPFILES=/etc/tmpfiles.d/trx-remote.conf
 MM_RULE=/etc/udev/rules.d/99-trx-remote-modemmanager.rules
 WATCHDOG_CONF=/etc/systemd/system.conf.d/trx-remote-watchdog.conf   # watchdog matériel du Raspberry Pi (tenu par systemd)
@@ -33,7 +33,7 @@ BACKPORTS_SOURCES=/etc/apt/sources.list.d/trx-remote-backports.sources   # Hamli
 DESKTOP_FILE=/usr/share/applications/trx-console.desktop
 ICON_FILE=/usr/share/icons/hicolor/scalable/apps/trx-console.svg
 GNOME_EXT_DIR=/usr/share/gnome-shell/extensions/trx-distant@rf-diy.com   # indicateur de la barre du haut (lecture seule)
-COMMANDS=(trx-console trx-setup trx-monitor trx-hwtest trx-qualif trx-journal-android trx-netreport trx-sdr)
+COMMANDS=(trx-console trx-setup trx-monitor trx-hwtest trx-qualif trx-journal-android trx-netreport trx-sdr trx-stats)
 APT_PACKAGES=(python3 python3-venv python3-pip python3-dev build-essential pkg-config libffi-dev libssl-dev
               libhamlib-utils alsa-utils libportaudio2 ca-certificates
               iw                 # iw : signal et mise en veille du Wi-Fi dans le rapport de dépannage (étape 361)
@@ -671,6 +671,10 @@ fi
 
 screen_notice update_done "Installation terminée"
 printf '\n%s%sInstallation terminée%s (openRemoteTRX %s).\n' "$GREEN" "$BOLD" "$RESET" "$TRX_VERSION"
+# Statistiques d'usage (étape 550, cahier des statistiques § 10) : dites à chaque installation et mise à jour.
+printf '\nStatistiques d'\''usage : une fois par jour, la station envoie au projet openRemoteTRX son pays, son poste,\n'
+printf 'sa version, son système et son temps d'\''émission (jamais d'\''indicatif, d'\''adresse ni de fréquence).\n'
+printf 'Trames envoyées et numéro pour demander l'\''effacement : openRemoteTRX Console, menu 1.7.\n'
 # Lancé par openRemoteTRX Console (menus 7.1, 7.2, 7.3 ; TRX_FROM_CONSOLE posé par la console, étape 424) : la console
 # dit elle-même la suite ; la console web redémarre seule et prend les nouveaux droits à son redémarrage.
 case ${TRX_FROM_CONSOLE:-} in
