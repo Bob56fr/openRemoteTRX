@@ -1,7 +1,10 @@
 # Installation express : cahier des charges
 
-Version 1.1 (étape 512, 2026-12-15). Aucun code. Demande et décisions de l'utilisateur du 2026-12-15.
+Version 1.2 (étape 512, 2026-12-16). Aucun code. Demande et décisions de l'utilisateur des 2026-12-15 et 16.
 v1.1 : liste des postes qualifiés publiée à part, signée par l'utilisateur (décisions 8 et 9, § 4.1).
+v1.2 : réponses aux questions Q1 à Q9 (décisions 10 à 18) : postes potentiellement compatibles admis avec rappel
+hebdomadaire, installateur EXE non signé pour Windows (Hamlib inclus), limites de bandes les plus larges, CB de 26 à
+27,999 MHz, page d'installation sans limite de durée.
 
 ## 1. But
 
@@ -36,6 +39,25 @@ première émission, sans ligne de commande.
    de refabriquer les paquets d'installation, ni surtout l'image du Raspberry Pi (§ 4.1).
 9. **L'utilisateur signe lui-même** chaque nouvelle liste, comme une release.
 
+Réponses aux questions (2026-12-16) :
+
+10. **Q1, postes potentiellement compatibles admis** (`docs/postes/usb-integre.toml`) : installation express aussi,
+    avec une note qui invite à faire les essais pour en faire profiter la communauté, et un **rappel chaque semaine**
+    tant qu'aucun rapport n'a été envoyé ET que le poste n'est pas dans la liste des postes qualifiés (§ 4.2).
+11. **Q2, Windows : installateur EXE (ou MSI) non signé**, pas le Microsoft Store (jugé trop lourd) : les opérateurs
+    ont l'habitude d'installer des programmes non signés (§ 7.1).
+12. **Q3, c'est le poste qui impose les limites, pas la station** : chaque bande prend ses limites LES PLUS LARGES,
+    pour que ça fonctionne partout (§ 5.4).
+13. **Q4, CB 11 m : de 26,000 à 27,999 MHz.**
+14. **Q5, accès distant : simple rappel** des bandes (menu 3.2), pas de confirmation exigée.
+15. **Q6, image Raspberry Pi fabriquée sur minix-bzh**, puis plus tard sur une autre machine Linux : machine de
+    fabrication paramétrable.
+16. **Q7, paquet `.deb` : phase 2.**
+17. **Q8, pas de limite de durée** pour la page d'installation : une installation à la maison derrière une box n'a
+    pas à être bousculée (§ 6.2).
+18. **Q9, noms affichés acceptés** : « Installation express », « Express setup », « Schnellinstallation »,
+    « Instalación exprés ».
+
 ## 3. Points à signaler (avis de Claude)
 
 - **Aucune règle de sécurité d'émission n'est assouplie.** PTT en bascule, état tenu par la station, TOT de la
@@ -46,8 +68,18 @@ première émission, sans ligne de commande.
   Changement réel : la liste n'est plus choisie bande par bande par l'opérateur, c'est une valeur par défaut qu'il
   ajuste ensuite (décision 2). À écrire dans CLAUDE.md (« Règles de sécurité d'émission ») à la livraison du premier
   lot de code.
-- **L'assistant du premier démarrage est une porte ouverte** tant que le compte n'existe pas. Il est réservé au
-  réseau local, limité dans le temps et exige une preuve de présence devant le poste (§ 6.2).
+- **L'assistant du premier démarrage est une porte ouverte** tant que le compte n'existe pas : le premier qui crée
+  le compte possède la station et peut émettre. Une box ne protège pas de ce qui est DÉJÀ sur le réseau de la maison
+  (objet connecté piraté, PC infecté qui balaie le réseau, voisin qui connaît le mot de passe Wi-Fi). Sans limite de
+  durée (décision 17), c'est la **preuve de présence devant le poste** qui ferme cette porte (§ 6.2) : elle ne coûte
+  que quelques secondes à l'opérateur.
+- **Ouvrir un port série peut faire émettre** : sur certains postes, un réglage du menu met le PTT sur une ligne
+  RTS ou DTR de l'USB (IC-7300 : « USB SEND »). La détection ouvre TOUS les ports avec RTS et DTR maintenus bas,
+  avant l'ouverture quand le système le permet, et relit le PTT du poste juste après (§ 5.2). Le code actuel de
+  l'assistant (menu 2.1) est à relire sur ce point au lot E1.
+- **Limites de bandes larges, contrôle gardé** (décision 12) : la station garde `enforce_bands = true` avec des
+  limites larges. Le contrôle sert encore contre une fréquence hors de toute bande (erreur de saisie, clic dans le
+  waterfall) et c'est lui que vérifie le défi « hors bande refusé » (§ 6.4).
 - **Le TOT du poste** (dernière barrière quand le PC ou le câble tombe) n'empêche pas la première émission sur le
   réseau local : l'opérateur est dans la maison, à quelques mètres du poste. Il devient obligatoire avant l'accès
   distant (§ 9).
@@ -56,21 +88,26 @@ première émission, sans ligne de commande.
 
 ## 4. Qui a droit à l'express
 
-- **Poste** : poste présent dans la **liste des postes qualifiés** (§ 4.1), et seulement elle : le module
-  d'installation ne lit ni la page publique ni le verdict calculé. Aujourd'hui : **IC-7300MK2** ; **IC-705** et
-  **FTDX10** dès que leurs données express sont relevées sur le vrai poste.
-- **Système** : Windows 10 / 11 64 bits (paquet du Microsoft Store), Raspberry Pi 4 ou 5 (image prête), Debian 12
-  ou 13 (paquet actuel, express en dernier, § 7.3).
+- **Poste** : poste présent dans la **liste publiée** (§ 4.1), et seulement elle : le module d'installation ne lit
+  ni la page publique ni le verdict calculé. Deux catégories :
+  - **qualifié** : données express relevées sur le vrai poste. Aujourd'hui **IC-7300MK2** ; **IC-705** et
+    **FTDX10** dès que leurs données sont relevées ;
+  - **potentiellement compatible** (décision 10) : poste de `docs/postes/usb-integre.toml` (USB intégré d'après la
+    documentation du fabricant, jamais essayé) ; détection générique (§ 5.2), note et rappel (§ 4.2).
+- **Système** : Windows 10 / 11 64 bits (installateur EXE, § 7.1), Raspberry Pi 4 ou 5 (image prête), Debian 12
+  ou 13 (paquet actuel, `.deb` en phase 2, § 7.3).
 - **Liaison** : un seul câble USB (CAT et son intégrés au poste). Interfaces externes (Digirig, SignaLink) : hors
   express.
-- **Sinon** : l'express s'arrête PROPREMENT et passe à l'assistant actuel (menu 2.1), avec une phrase qui dit
-  pourquoi (« Ton poste n'est pas encore dans la liste des postes qualifiés : configuration guidée »). Rien n'est
-  perdu : ce qui a été détecté est proposé par défaut.
+- **Sinon** (poste absent de la liste, interface externe, poste muet malgré les essais) : l'express s'arrête
+  PROPREMENT et passe à l'assistant actuel (menu 2.1), avec une phrase qui dit pourquoi (« Ton poste n'est pas encore
+  dans la liste : configuration guidée »). Rien n'est perdu : ce qui a été détecté est proposé par défaut.
 
 ### 4.1 Liste des postes qualifiés (décisions 8 et 9)
 
-- **Source unique dans le dépôt** : la section `[express]` des fiches techniques
-  `trxstation/rigspec/models/<numéro Hamlib>.toml` (§ 5.1), avec `qualified = true`.
+- **Sources dans le dépôt** : la section `[express]` des fiches techniques
+  `trxstation/rigspec/models/<numéro Hamlib>.toml` (§ 5.1), avec `qualified = true`, pour les postes qualifiés ;
+  `docs/postes/usb-integre.toml` pour les postes potentiellement compatibles (numéro Hamlib, nom, `a_confirmer`,
+  plus les réponses d'identification par marque du § 5.2, à ajouter à ce fichier).
 - **Fichier fabriqué, jamais écrit à la main** : `python scripts/build_express_list.py` produit
   `docs/site/express/postes.json` (GitHub Pages) à partir de ces sections. Le script refuse `qualified = true` si la
   fiche publique du même poste (`docs/postes/donnees/`) n'a pas le verdict ★ GO ou GO avec réserve, ou si un champ
@@ -78,8 +115,8 @@ première émission, sans ligne de commande.
   publique retombée en NO-GO fait échouer le test tant que le poste reste dans la liste.
 - **Format** : JSON (lu par la bibliothèque standard). Champs de tête : `type = "openremotetrx-express-rigs"` (la
   signature ne vaut que pour ce type de fichier, jamais pour un paquet), `seq` (numéro croissant), `date`, `rigs`.
-  Par poste : numéro Hamlib, nom, données `[express]`, **`station_min`** (version de station qui sait le faire
-  marcher).
+  Par poste : numéro Hamlib, nom, catégorie (`qualifie` / `compatible`), données `[express]` (postes qualifiés),
+  **`station_min`** (version de station qui sait le faire marcher).
 - **Signé par l'utilisateur** (décision 9) : signature Ed25519 `postes.json.sig`, avec la clé et la phrase secrète
   des mises à jour (`trxstation/update/`, clés publiques de `pubkey.py`), au moment de la publication, comme une
   release. Pas de clé dédiée.
@@ -97,7 +134,26 @@ première émission, sans ligne de commande.
   jour » (avec le chemin de mise à jour du système), jamais une configuration tentée. Cas courant : une
   qualification qui a demandé une correction de code (FTDX10 et `ascii_ex`).
 - Ce qui ne change pas : les fiches techniques du paquet restent celles que la station utilise en service ; la liste
-  publiée ne sert QU'À l'installation express.
+  publiée ne sert QU'À l'installation express et au rappel du § 4.2.
+
+### 4.2 Poste potentiellement compatible : note et rappel (décision 10)
+
+- **À l'installation**, sur l'écran de fin et en tête de la page de pilotage : « Ton poste n'a pas encore été essayé
+  avec openRemoteTRX. Il devrait marcher (USB intégré), mais fais les essais du guide, sur charge fictive, puis
+  envoie ton rapport : ton poste entrera dans la liste des postes qualifiés pour toute la communauté. » Lien vers la
+  marche à suivre (valise de qualification ou Autotest, rapport, ticket GitHub).
+- Prudence en plus pour ces postes : réglages de menu non connus (ex. modulation par l'USB) ; la page de la première
+  émission le dit (« si le poste émet sans modulation, cherche le réglage de la source de modulation USB dans son
+  menu »).
+- **Rappel chaque semaine**, tant que les DEUX conditions tiennent :
+  1. aucun rapport envoyé depuis cette station (rapport de qualification ou de l'Autotest envoyé par les outils de la
+     station, ou case « J'ai envoyé mon rapport » cochée par l'opérateur quand il l'a envoyé autrement) ;
+  2. le poste n'est toujours pas qualifié dans la dernière liste publiée (relue à chaque rappel).
+- Où : bandeau à la connexion dans la page et l'application, en tête de TRX Console ; alerte sur le téléphone
+  seulement si les alertes sont réglées (menu 3.5), par un code ORT d'information nouveau (une fois par semaine au
+  plus). Jamais pendant une émission.
+- Le rappel s'arrête tout seul dès qu'une des conditions tombe (rapport envoyé, ou poste qualifié par le rapport
+  d'un autre opérateur).
 
 ## 5. Détection et configuration automatiques
 
@@ -122,9 +178,20 @@ Champ ajouté à `rigspec` = mise à jour de `RigSpec` / `check`, `generic.toml`
 
 ### 5.2 Ordre de détection
 
-1. Ports USB présents, comparés aux `usb_match` des postes de la liste qualifiée retenue (§ 4.1).
+0. **Tout port série est ouvert avec RTS et DTR maintenus bas** (réglés avant l'ouverture quand le système le
+   permet), jamais remontés pendant la détection ; juste après l'identification, le PTT du poste est relu (« t »).
+   Un poste trouvé en émission = détection arrêtée, ordre de retour en réception (T 0), message à l'opérateur et
+   passage à l'assistant guidé (§ 3).
+1. Ports USB présents, comparés aux `usb_match` des postes qualifiés de la liste retenue (§ 4.1).
 2. Pour le candidat : rigctld temporaire sur 127.0.0.1 (comme l'assistant actuel), lecture de la fréquence, du mode
    et de l'identification. Lecture seule, aucune émission.
+2b. **Aucun poste qualifié reconnu : détection générique** (postes potentiellement compatibles, décision 10). Sur
+   chaque port USB série inconnu, aux débits courants (115200, 38400, 19200, 9600, 4800), une seule commande
+   d'identification en lecture seule par famille : CI-V « 19 00 » vers l'adresse de diffusion (Icom : l'adresse
+   rendue donne le modèle), « ID; » (Yaesu, Kenwood, Elecraft : le numéro rendu donne le modèle). Réponses
+   attendues dans `usb-integre.toml` (§ 4.1). Un port qui ne répond pas est laissé tel quel ; un port reconnu comme
+   autre chose (GPS, onduleur) n'est plus jamais sondé. Puis rigctld temporaire avec le numéro Hamlib trouvé,
+   comme en 2.
 3. Carte son : celle qui partage la branche USB du port de commande ; contrôle de la réception (niveau de bruit non
    nul).
 4. Réglages de menu du poste (`checks`) : lus. Un réglage qui empêche la modulation par l'USB (DATA MOD) est
@@ -147,31 +214,41 @@ Champ ajouté à `rigspec` = mise à jour de `RigSpec` / `check`, `generic.toml`
 
 ### 5.4 Bandes par défaut (décisions 4 à 6)
 
-Fichier de données (`trxstation/express/bands_r1.toml`, proposé), limites de la Région 1 de l'IARU, ramenées à ce
-que le poste couvre en émission (`dump_caps`) :
+Fichier de données (`trxstation/express/bands.toml`, proposé). Bandes radioamateur de la Région 1 de l'IARU
+(décision 4) ; pour chacune, les limites LES PLUS LARGES qu'on trouve dans le monde (décision 12 : c'est le poste
+qui impose les limites, pas la station), ramenées à ce que le poste couvre en émission (`dump_caps`). Les limites
+sont des données de la station, pas de la liste publiée (§ 4.1) : une correction passe par une version de la
+station.
 
 | Bande | Limites (MHz) |
 |---|---|
 | 2200 m | 0,1357 – 0,1378 |
 | 630 m | 0,472 – 0,479 |
-| 160 m | 1,810 – 2,000 |
-| 80 m | 3,500 – 3,800 |
-| 60 m | 5,3515 – 5,3665 |
-| 40 m | 7,000 – 7,200 |
+| 160 m | 1,800 – 2,000 |
+| 80 m | 3,500 – 4,000 |
+| 60 m | 5,250 – 5,450 |
+| 40 m | 7,000 – 7,300 |
 | 30 m | 10,100 – 10,150 |
 | 20 m | 14,000 – 14,350 |
 | 17 m | 18,068 – 18,168 |
 | 15 m | 21,000 – 21,450 |
 | 12 m | 24,890 – 24,990 |
-| CB 11 m | 26,965 – 27,405 (Q4) |
+| CB 11 m | 26,000 – 27,999 (décision 13) |
 | 10 m | 28,000 – 29,700 |
-| 6 m | 50,000 – 54,000 (Q3) |
-| 4 m | 70,000 – 70,500 (Q3) |
-| 2 m | 144,000 – 146,000 |
-| 70 cm | 430,000 – 440,000 |
+| 6 m | 50,000 – 54,000 |
+| 4 m | 70,000 – 70,500 |
+| 2 m | 144,000 – 148,000 |
+| 70 cm | 420,000 – 450,000 |
 | 23 cm | 1240 – 1300 |
+| 13 cm | 2300 – 2450 |
+| 6 cm | 5650 – 5925 |
+| 3 cm | 10 000 – 10 500 |
 
-45 m et 85 m : absents (décision 6). `enforce_bands` garde sa valeur par défaut (`true`).
+Les bandes au-dessus de 1 GHz ne servent qu'aux postes qui les couvrent (IC-905, par exemple). Bandes d'un seul
+pays (8 m, 5 MHz hors canaux…) : ajout manuel, menu 3.2.
+
+45 m et 85 m : absents (décision 6). `enforce_bands` garde sa valeur par défaut (`true`) : contrôle gardé avec des
+limites larges (§ 3).
 
 ## 6. Parcours de l'opérateur (étape a, réseau local)
 
@@ -190,13 +267,15 @@ Aucune question à l'opérateur entre 1 et 5, sauf les boutons « Corriger » d'
 ### 6.2 Page d'installation du premier démarrage
 
 - Servie par la station tant qu'aucun compte n'existe, sur le réseau local seulement (adresses privées, refus de
-  toute autre), pendant **30 minutes** après le démarrage de la station (relancées par un redémarrage).
+  toute autre), SANS limite de durée (décision 17).
 - **Preuve de présence par le poste** : la page demande « tourne le bouton de fréquence du poste » ; la station lit
   le changement de fréquence par la CAT (lecture seule) et ouvre la suite. Sans clavier ni écran (Pi), l'opérateur
   n'a aucun code à recopier, et quelqu'un du réseau qui n'est pas devant le poste ne peut rien faire.
 - Sous Windows et Debian avec bureau, la page s'ouvre sur `localhost` : même preuve, pour rester simple et
   identique partout.
 - Une fois le compte créé, la page d'installation n'existe plus (redirection vers la page de connexion).
+- Une seule installation à la fois : la première page qui a passé la preuve de présence garde la main ; une autre
+  page voit « Installation en cours sur un autre appareil ».
 
 ### 6.3 Mot de passe et accès
 
@@ -226,8 +305,10 @@ Aucune question à l'opérateur entre 1 et 5, sauf les boutons « Corriger » d'
 
 Liste à cocher, gardée par la station et montrée à chaque connexion tant qu'elle n'est pas finie (bandeau discret) :
 
-- « Les bandes radioamateur de la Région 1 et le 11 m sont autorisées. Tu peux changer cette liste dans TRX Console,
-  menu 3.2 » (décision 4) ; 45 m et 85 m, même menu (décision 6).
+- « Les bandes radioamateur et le 11 m (26 à 27,999 MHz) sont autorisées, avec des limites larges : c'est ton poste
+  qui décide. Tu peux changer cette liste dans TRX Console, menu 3.2 » (décisions 4, 12, 13) ; 45 m et 85 m, même
+  menu (décision 6).
+- Poste potentiellement compatible : la note du § 4.2.
 - Indicatif et locator (facultatif, menu 5.5).
 - TOT du poste (relu sur l'IC-7300MK2 ; lien vers la partie du guide).
 - Les trois défis de sécurité (§ 6.4).
@@ -237,20 +318,31 @@ Liste à cocher, gardée par la station et montrée à chaque connexion tant qu'
 
 ## 7. Par système
 
-### 7.1 Windows : Microsoft Store
+### 7.1 Windows : installateur EXE non signé (décisions 7 et 11)
 
-- Voie express = le paquet **MSIX du Store** (`docs/store-microsoft-cahier-des-charges.md`) : signé par Microsoft,
-  pas d'avertissement SmartScreen, pare-feu posé sans droits d'administrateur, rien à « débloquer » (décision 7).
-- **Hamlib** : la décision 3 du Store (Hamlib installé à part par l'opérateur) est l'obstacle principal. Proposition
-  (Q2) : au premier lancement, la station télécharge le zip OFFICIEL de Hamlib 64 bits (version et SHA-256 figés à la
-  fabrication, comme `compiler-hamlib.sh`), le décompresse dans `C:\ProgramData\trx-remote\hamlib` et règle
-  `[tools] hamlib_dir`, sur un clic « Installer Hamlib ». Il reste HORS du paquet (garde de fin, § 4.1 du cahier du
-  Store). [À vérifier : règles du Store sur le téléchargement de programmes par une application.]
-- **Pilote USB** : MSIX ne peut pas installer de pilote. La station repère un pilote absent ou trop ancien (Icom
-  1.80 et plus, CP210x pour Yaesu) et ouvre la page du fabricant avec un mode d'emploi en images.
-- **Veille et profil réseau** : la station les lit et propose « Corriger » (veille désactivée sur secteur ; profil
-  Privé), avec la demande d'autorisation de Windows ; sinon un mode d'emploi en images.
-- Le zip actuel reste pour les autres cas.
+- **Un seul fichier** `openRemoteTRX-Setup-X.Y.Z.exe` (Inno Setup, gratuit ; MSI possible plus tard), non signé.
+  Il contient tout : Python embarqué avec ses modules figés par `requirements.lock` (comme le MSIX préparé), code de
+  la station, **Hamlib 64 bits** (zip officiel, version et SHA-256 figés à la fabrication, comme
+  `compiler-hamlib.sh` ; licence de Hamlib et lien vers ses sources livrés avec), décodeurs FreeDV.
+- **Une seule autorisation** (fenêtre de contrôle de compte de Windows, éditeur « inconnu ») ; l'installateur fait
+  alors tout seul ce que l'opérateur fait aujourd'hui à la main : règles du pare-feu (profil Privé), réseau de la
+  maison en profil Privé (si l'opérateur accepte), veille désactivée sur secteur (si l'opérateur accepte),
+  démarrage de la station à l'ouverture de session, raccourcis du menu Démarrer, ouverture de la page d'installation
+  (§ 6.2) à la fin.
+- **Pilote USB** : vérifié (Icom 1.80 et plus, CP210x pour Yaesu) ; absent ou trop ancien = lien vers la page du
+  fabricant et mode d'emploi en images (pilotes du fabricant non redistribués).
+- **Avertissements de Windows à expliquer AVANT le téléchargement**, en images, sur la page de téléchargement et
+  dans le guide :
+  - SmartScreen « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand
+    même » ;
+  - **Smart App Control** (Windows 11 installé à neuf) : BLOQUE tout programme non signé, sans bouton pour passer
+    outre ; seule issue, le couper dans Sécurité Windows (et Windows ne le rallume pas). À dire franchement, avec le
+    zip actuel en solution de repli. [À vérifier au lot E4 sur un PC où il est en marche.]
+  - antivirus qui se méfie d'un installateur inconnu : empreinte SHA-256 publiée à côté du fichier.
+- **Mise à jour** : par le mécanisme signé actuel (`update/`, la signature Ed25519 de la station vaut pour le
+  contenu, même sans signature Windows) ou en relançant un installateur plus récent.
+- **Désinstallation** propre (« Applications installées »), configuration gardée dans `C:\ProgramData\trx-remote`.
+- Le zip actuel reste. Le MSIX du Store (`docs/store-microsoft-cahier-des-charges.md`) : voir § 13.
 
 ### 7.2 Raspberry Pi : image prête
 
@@ -263,14 +355,17 @@ Liste à cocher, gardée par la station et montrée à chaque connexion tant qu'
   reste ainsi utilisable longtemps sans être refabriquée. Ensuite, la station attend le poste, la page
   d'installation est à `openremotetrx.local` (§ 6.2).
 - Mises à jour : le système de mise à jour signé actuel (`update/`).
-- Fabrication par `pi-gen` à chaque release (Q6 : quelle machine), hébergement dans la Release GitHub (2 Gio au plus
-  par fichier, image compressée).
+- Fabrication par `pi-gen` à chaque release, sur **minix-bzh** d'abord, plus tard sur une autre machine Linux
+  (décision 15) : machine de fabrication PARAMÉTRABLE (adresse, compte, dossier de travail dans un fichier de
+  réglages local hors dépôt), jamais écrite en dur dans les scripts. Sur minix-bzh : dans le compte de bob, sans
+  sudo si pi-gen le permet (Docker : bob est dans le groupe `docker`), et jamais pendant une émission ni un essai.
+  Hébergement dans la Release GitHub (2 Gio au plus par fichier, image compressée).
 
 ### 7.3 Debian
 
 - Priorité basse (peu de débutants). Dans un premier temps : le paquet actuel, avec la page d'installation (§ 6.2)
   ouverte à la fin de `install.sh` à la place du menu 2.1.
-- Plus tard (Q7) : paquet `.deb` ouvert d'un double-clic dans le gestionnaire de logiciels.
+- **Phase 2** (décision 16) : paquet `.deb` ouvert d'un double-clic dans le gestionnaire de logiciels.
 
 ## 8. Série d'essais de déploiement
 
@@ -311,7 +406,7 @@ qu'est le risque. Il fera l'objet de son propre cahier ; ici, le cadre.
 - TOT du poste réglé (lu quand le poste le permet, sinon confirmé par l'opérateur) ;
 - mot de passe fort (déjà le cas avec le mot de passe généré) ;
 - alertes sur le téléphone réglées, alerte d'essai reçue ;
-- bandes : rappel du menu 3.2 (Q5 : rappel seul, ou confirmation exigée).
+- bandes : simple rappel du menu 3.2 (décision 14), pas de confirmation exigée.
 
 ### 9.2 Nom et certificat sans faire passer le flux par le VPS
 
@@ -343,7 +438,7 @@ serait un service nouveau sur le VPS.
 ## 10. Langues et textes
 
 - Nom affiché : FR « Installation express », EN « Express setup », DE « Schnellinstallation », ES « Instalación
-  exprés » (Q9).
+  exprés » (décision 18).
 - Tous les textes de la page d'installation et de la première émission en 4 langues (`page.*.json`), allemand
   vouvoyé, comme le reste de la page. Langue choisie d'après le navigateur, modifiable en haut de la page.
 - Guide de l'opérateur : nouvelle partie « Installation express » en tête, dans les 4 langues ; le « Démarrage
@@ -352,29 +447,35 @@ serait un service nouveau sur le VPS.
 ## 11. Sécurité (récapitulatif)
 
 - Toutes les règles de sécurité d'émission restent actives dès la première émission (§ 3).
-- Page d'installation : réseau local, 30 min, preuve de présence par le poste, disparue après la création du compte.
+- Page d'installation : réseau local, sans limite de durée, preuve de présence par le poste, une seule installation
+  à la fois, disparue après la création du compte.
+- Détection : ports ouverts RTS et DTR bas, PTT relu après l'identification, une commande d'identification en lecture
+  seule par famille (§ 5.2).
 - Aucune écriture dans le poste sans un clic de l'opérateur ; détection en lecture seule.
 - Liste des postes qualifiés : signée par l'utilisateur, type vérifié, schéma strict, rejeu refusé, copie de
   secours (§ 4.1).
 - Bandes : liste par défaut décidée par l'utilisateur, jamais vide en express ; `enforce_bands` inchangé.
 - Accès distant fermé tant que les conditions du § 9.1 ne sont pas remplies.
 - Tests de panne à écrire pour tout ce qui touche à l'émission : première émission (bascule, TOT, onglet fermé),
-  page d'installation (accès refusé hors réseau local, après 30 min, sans preuve de présence).
+  page d'installation (accès refusé hors réseau local, sans preuve de présence, seconde page pendant une
+  installation), détection (port qui met le poste en émission à l'ouverture : arrêt, T 0, assistant guidé).
 
 ## 12. Lots
 
-- **E0** : données. Section `[express]` des fiches (IC-7300MK2 d'abord, relevée sur le vrai poste), table des bandes
+- **E0** : données. Réponses d'identification par marque dans `usb-integre.toml` (§ 5.2). Section `[express]` des fiches (IC-7300MK2 d'abord, relevée sur le vrai poste), table des bandes
   (§ 5.4), mises à jour de `rigspec` et du protocole ; `scripts/build_express_list.py`, schéma, test de cohérence
   avec les fiches publiques, publication et signature de `postes.json` (§ 4.1), procédure de signature dans
   `docs/en-attente.md` § « Mises à jour ».
-- **E1** : moteur de détection et d'écriture de `station.toml` (§ 5), avec repli vers l'assistant ; tests avec le
-  modèle factice et de faux ports.
+- **E1** : moteur de détection (qualifiée et générique) et d'écriture de `station.toml` (§ 5), RTS / DTR bas, repli
+  vers l'assistant ; rappel hebdomadaire des postes potentiellement compatibles (§ 4.2) ; tests avec le modèle
+  factice et de faux ports.
 - **E2** : page d'installation du premier démarrage (§ 6.2, 6.3), preuve de présence, mot de passe, mDNS.
 - **E3** : écran « Première émission » et écran de fin (§ 6.4, 6.5), menu 3.2 cité.
-- **E4** : Windows, voie du Store (§ 7.1) : Hamlib au premier lancement, pilote, veille, profil réseau.
-- **E5** : image Raspberry Pi (§ 7.2).
+- **E4** : Windows, installateur EXE (§ 7.1) : fabrication sur le PC « tour radio », Hamlib inclus, pare-feu,
+  veille, profil réseau, pilote, page de téléchargement avec les avertissements en images.
+- **E5** : image Raspberry Pi (§ 7.2), fabrication sur minix-bzh, machine paramétrable.
 - **E6** : série d'essais de déploiement (§ 8), codes ORT, nœuds du dépanneur, section du rapport.
-- **E7** : Debian (§ 7.3).
+- **E7** : Debian, phase 2 (§ 7.3).
 - **E8** : étape (b), cahier à part (§ 9).
 
 Chaque lot : guide de l'opérateur (4 langues), changements par poste (`changes.toml`), essais réels sur
@@ -382,17 +483,9 @@ l'IC-7300MK2 (Windows, minix-bzh, Pi s'il y en a un).
 
 ## 13. Questions ouvertes
 
-- **Q1** : express réservé aux postes qualifiés, ou ouvert aussi aux postes « potentiellement compatibles » de
-  `docs/postes/usb-integre.toml` avec un avertissement (« poste pas encore qualifié ») ?
-- **Q2** : Windows : Hamlib téléchargé par la station au premier lancement (§ 7.1), ou garder l'installation à part
-  par l'opérateur (décision 3 du Store) ?
-- **Q3** : 6 m de 50 à 54 MHz ou de 50 à 52 MHz ; 4 m (70 MHz, bande attribuée pays par pays, pas par l'UIT) dans la
-  liste par défaut ou non ?
-- **Q4** : limites du 11 m : 26,965 – 27,405 MHz (40 canaux CEPT) ou 26,565 – 27,405 MHz (80 canaux, comme en
-  Allemagne) ?
-- **Q5** : avant l'accès distant, simple rappel du menu 3.2 ou confirmation de la liste de bandes exigée ?
-- **Q6** : image Raspberry Pi : Pi 4 et Pi 5 ; machine de fabrication (pi-gen demande Linux : minix-bzh ou WSL sur
-  le PC « tour radio ») ?
-- **Q7** : paquet `.deb` pour Debian : maintenant ou plus tard ?
-- **Q8** : durée de la page d'installation (30 min proposées) et preuve de présence (bouton de fréquence) : d'accord ?
-- **Q9** : nom affiché « Installation express » et ses traductions : d'accord ?
+Q1 à Q9 : répondues le 2026-12-16 (décisions 10 à 18, § 2). Restent :
+
+- **Q10** : le MSIX du Store (lots S1a et S2 faits, S4 préparé, S3 fait : nom réservé) : abandonné, ou gardé en
+  pause comme seconde voie pour plus tard ?
+- **Q11** : rappel hebdomadaire d'un poste potentiellement compatible : faut-il un bouton « Ne plus me rappeler »
+  (l'opérateur qui ne fera jamais les essais), ou le rappel continue tant que les deux conditions du § 4.2 tiennent ?
