@@ -99,7 +99,7 @@ In model B:
   window (works as above);
 - in the **SDR** settings, the listening frequency and the waterfall centre look like the radio's frequency:
   a **touch** (or a click) opens the keypad; the modes are buttons, **FIL** steps to the next filter, and **View** (width
-  shown: 2 MHz, 1 MHz, 500, 250, 125 kHz, to see a station in detail), **Width**, **Antenna** and **lines/s** step to the
+  shown: 2 MHz, 1 MHz, 500, 250, 125, 62.5, 31 kHz, to see a station in detail; the narrower the view, the finer the detail: down to 8 Hz per point at 31 kHz, shown after the width), **Width**, **Antenna** and **lines/s** step to the
   next value at each press;
 - the **test signal** (two tones, carrier) is in the **Broadcast** tab;
 - to disconnect: **long press on STOP** (the Disconnect button stays in Settings, Audio section).

@@ -16,7 +16,7 @@
   const MODES = ["USB", "LSB", "AM", "NFM", "CW"];
   // Zoom du waterfall (station 0.154.0+, étape 203) : la ligne couvre fs / zoom autour de centre + zoom_off (Hz) ;
   // la station garde la fenêtre dans la largeur du SDR et la recentre sur l'écoute quand celle-ci en sort.
-  const ZOOMS = [1, 2, 4, 8, 16], ZOOM_OFF_MAX = 5000000;
+  const ZOOMS = [1, 2, 4, 8, 16, 32, 64], ZOOM_OFF_MAX = 5000000;
   // Palettes du waterfall du SDR (étape 204, choix gardé dans le navigateur) : « theme » = celle du thème de la page.
   // Deuxième colonne : clé du nom affiché (relu par paletteName).
   const PALETTE_STOPS = [0, 0.2, 0.45, 0.7, 0.88, 1];
@@ -315,10 +315,16 @@
     return { zoom_off: Math.max(-ZOOM_OFF_MAX, Math.min(ZOOM_OFF_MAX, off)) };
   }
 
+  function resLabel(hz) {
+    /* Résolution du waterfall (largeur d'une case de la FFT, étape 542) : « 7,6 Hz », « 31 Hz », « 0,49 kHz » non. */
+    return !(hz > 0) ? "" : hz < 10 ? I18N.decimal(hz, 1) + " Hz" : Math.round(hz) + " Hz";
+  }
+
   function zoomLabel(st) {
-    /* Libellé du zoom : « ×4 · 500 kHz » (largeur montrée). */
+    /* Libellé du zoom : « ×4 · 500 kHz » (largeur montrée), puis la résolution quand sdr-core la donne (1.5+). */
     const z = st && st.zoom > 0 ? st.zoom : 1;
-    return "×" + z + (st && st.fs > 0 ? " · " + widthLabel(Math.round(st.fs / z)) : "");
+    return "×" + z + (st && st.fs > 0 ? " · " + widthLabel(Math.round(st.fs / z)) : "") +
+      (st && st.res_hz > 0 ? " · " + resLabel(st.res_hz) : "");
   }
 
   function paletteLut(name) {
@@ -371,7 +377,7 @@
 
   const api = { DB_MIN, DB_STEP, LIMITS, BOOLS, LNA_MAX, RANGES, DEFAULT_VIEW, decodeLine, levelDb, floorDb, colorIndex,
                 binFreq, freqAt, ticks, tickDigits, formatMHz, parseMHz, checkSettings, stateText, viewWindow, badgeText, lineFreq, mixSegments, mixShown, MIX_SEGMENTS, sdrStrengthDb, meterSmooth, calRefusal, calOffset, CAL_MIN_SAMPLES, nextRange, get CODE_TEXTS() { return codeTexts(); }, rfFromLna,
-                lnaFromRf, ifFromGr, grFromIf, gainText, MODES, WIDTHS, ZOOMS, zoomStep, panArgs, zoomLabel,
+                lnaFromRf, ifFromGr, grFromIf, gainText, MODES, WIDTHS, ZOOMS, zoomStep, panArgs, zoomLabel, resLabel,
                 PALETTES, paletteLut, nextPalette, paletteName, rateLabel, spotListen, markerLeft, widthLabel, listenText, volumeOf, tuneArgs, loadText, balanceGains, get SPLITS() { return splits(); }, splitPans };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxSdr = api; }
 })(typeof window !== "undefined" ? window : globalThis);

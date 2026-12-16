@@ -612,3 +612,20 @@ Conclusions :
   Windows : compilé à la fabrication du zip), plusieurs fils ; le module, le scan, les rapports et
   l'apprentissage restent en Python.
 
+## 17. Vrai zoom du waterfall (étape 542, station 0.405.0, sdr-core 1.5)
+
+Demande de l'utilisateur (2026-12-16) : au zoom ×16, une station BLU n'était qu'une tache de quelques points ; « plus
+il zoome, plus on augmente la taille de la FFT ».
+
+- Avant : une FFT de 4096 points sur toute la largeur (488 Hz par case à 2 MHz) ; le zoom ne faisait que découper.
+- Maintenant, zoom > 1 : le signal est ramené au centre de la fenêtre (NCO), décimé par zoom / 2 (rééchantillonneur
+  liquid-dsp, 60 dB de réjection), puis une FFT de 2048 à 8192 points (la plus grande dont la durée tient dans deux
+  périodes de ligne) avec une fenêtre de Hann ; les FFT d'une ligne sont moyennées ; on garde la moitié centrale de
+  la bande décimée (bords du filtre écartés), maximum par case affichée. Sans zoom, rien ne change.
+- Zooms 1, 2, 4, 8, 16, 32, 64 (31,25 kHz à 2 MHz). Résolution à 2 MHz : ×2 244 Hz, ×4 122 Hz,
+  ×16 30,5 Hz, ×64 7,6 Hz ; publiée par sdr-core (`res_hz`, `zfft` dans le statut) et dans `sdr_state`, affichée
+  après le zoom sur la page.
+- Mesures sur minix-bzh (fichier IQ : deux porteuses à 100 000 et 100 500 Hz) : confondues à ×1, deux pics à ×16
+  et à ×64 ; processeur environ 13 % d'un cœur à ×1, 29 % à ×16, 23 % à ×64 (huit lignes par seconde, 25 en essai).
+- La FFT complète n'est plus calculée quand le zoom est actif ; l'écoute, l'IQ du canal et l'analyse du signal ne
+  changent pas.

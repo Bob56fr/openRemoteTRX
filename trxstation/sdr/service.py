@@ -9,7 +9,7 @@ Il lance sdr-core (programme natif, processus enfant), lit ses trames (frames.py
 - aux OPÉRATEURS, l'état (retenu, rejoué à l'ouverture de la rubrique) :
     {"kind": "sdr_state", "retain": "snapshot", "scope": "operators", "state": "starting"|"running"|"error"|"stopped",
      "code": ..., "detail": ..., "serial", "fs", "center", "lna", "gr", "ant", "rate", "bins", "overload", "drops",
-     "gaps", "cpu", "restarts", "t"}
+     "gaps", "cpu", "restarts", "t", "res_hz" (largeur d'une case de la FFT en Hz, sdr-core 1.5+), "zfft"}
 Commandes d'un opérateur (droit client_commands, relayées par la passerelle) : « state », « set » (center_hz, lna, gr,
 rate, agc, dfreq_hz, mode, dbw, sql, zoom, zoom_off, fs, ant). Zoom du waterfall (étape 203) : la ligne ne couvre que fs/zoom,
 autour de centre + zoom_off ; la fenêtre suit la fréquence écoutée quand celle-ci en sort (zoom_window).
@@ -70,7 +70,8 @@ SET_BOOLS = ("agc",)           # AGC matériel de la FI
 # Démodulation (lot S1b) : fréquence écoutée, mode, largeur du filtre, squelch (dB au-dessus du bruit, 0 = ouvert)
 SET_LIMITS.update({"dfreq_hz": (1_000, 2_000_000_000), "dbw": (100, 15_000), "sql": (0, 40)})
 MODES = ("AM", "NFM", "USB", "LSB", "CW")
-ZOOMS = (1, 2, 4, 8, 16)       # zoom du waterfall (sdr-core 0.152.0+ : « zoom Z DÉCALAGE ») ; décalage en Hz signé
+ZOOMS = (1, 2, 4, 8, 16, 32, 64)   # zoom du waterfall (sdr-core 0.152.0+ : « zoom Z DÉCALAGE ») ; décalage en Hz signé ;
+#                                    vrai zoom (sdr-core 1.5, étape 542) : bande décimée puis FFT plus fine (res_hz)
 ZOOM_OFF_MAX = 5_000_000       # |zoom_off| au plus (la moitié de 10 MHz) ; borné ensuite à la largeur réelle
 ANTENNAS = ("A", "B")          # entrées du RSP2 (une clé RTL-SDR n'en a pas de choix)
 # mode A « Mon émission » (lot AN5a, cahier § 8.2) : garde après le passage au gain d'émission, d'après l'étalonnage
@@ -840,6 +841,9 @@ class SdrService:
         for key in ("overload", "drops", "gaps", "sql_open"):
             if isinstance(st.get(key), int):
                 self.state[key] = st[key]
+        for key in ("res_hz", "zfft"):                         # résolution réelle du waterfall (sdr-core 1.5, vrai zoom)
+            v = st.get(key)
+            self.state[key] = v if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 else None
         for key in ("chan_db", "noise_db"):                    # puissance du canal écouté et bruit estimé (dBFS)
             v = st.get(key)
             self.state[key] = v if isinstance(v, (int, float)) and v > -190 else None

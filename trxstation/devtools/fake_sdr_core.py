@@ -208,7 +208,10 @@ def main(argv: list[str] | None = None) -> int:
                                        "noise_db": -95.0 if state["audio"] else -200,
                                        "gain_db": 61.5,
                                        "overload": 0, "samples": 0, "drops": 0, "gaps": 0,
-                                       "zoom": state["zoom"], "iq": state["iq"]}))
+                                       "zoom": state["zoom"], "iq": state["iq"],
+                                       "res_hz": round(a.fs / max(1, state["zoom"] // 2) / 8192, 1)
+                                       if state["zoom"] > 1 else round(a.fs / a.fft, 1),
+                                       "zfft": 8192 if state["zoom"] > 1 else 0}))
             with lock:
                 out.flush()
             time.sleep(1.0 / max(1.0, state["rate"]))

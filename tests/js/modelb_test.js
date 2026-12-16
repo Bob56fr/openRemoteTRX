@@ -285,7 +285,8 @@ test("étape 539 : Réglages en onglets, grandes fenêtres, adresse de la statio
 test("étape 540 : filtres 3,5 et 4 kHz du SDR en BLU, pas de fréquence à la taille des boutons du spectre HF", () => {
   const sdr = require(path.join(STATIC, "sdr.js"));
   for (const m of ["USB", "LSB"]) assert.deepEqual(sdr.WIDTHS[m], [1800, 2400, 2700, 3000, 3500, 4000], m);
-  assert.equal(mb.cycleNext(sdr.ZOOMS, 16), "1");                                 // vue : retour à toute la largeur
+  assert.equal(mb.cycleNext(sdr.ZOOMS, 16), "32");                                // vue : cran suivant (vrai zoom, étape 542)
+  assert.equal(mb.cycleNext(sdr.ZOOMS, 64), "1");                                 // puis retour à toute la largeur
   const css = fs.readFileSync(path.join(STATIC, "client.css"), "utf-8");
   assert.ok(css.includes('.freq-steps select { height: 1.95rem; min-height: 1.95rem;'));
 });

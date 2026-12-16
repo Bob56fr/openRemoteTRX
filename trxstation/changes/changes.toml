@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.405.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SDR : vrai zoom du waterfall jusqu'à ×64 (31 kHz). La station isole la fenêtre et calcule un spectre plus fin à chaque cran : jusqu'à 8 Hz par point au lieu de 488. La résolution s'affiche à côté du zoom."
+en = "SDR: true waterfall zoom up to ×64 (31 kHz). The station isolates the window and computes a finer spectrum at each step: down to 8 Hz per point instead of 488. The resolution is shown next to the zoom."
+de = "SDR: echter Wasserfall-Zoom bis ×64 (31 kHz). Die Station isoliert das Fenster und berechnet bei jeder Stufe ein feineres Spektrum: bis 8 Hz pro Punkt statt 488. Die Auflösung erscheint neben dem Zoom."
+es = "SDR: zoom real de la cascada hasta ×64 (31 kHz). La estación aísla la ventana y calcula un espectro más fino en cada paso: hasta 8 Hz por punto en lugar de 488. La resolución se muestra junto al zoom."
+
+[[change]]
+date = "2026-12-16"
 version = "0.404.0"
 type = "correctif"
 postes = ["*"]

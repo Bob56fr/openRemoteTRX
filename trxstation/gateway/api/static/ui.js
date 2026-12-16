@@ -3609,7 +3609,8 @@
         $("sdr-zoom-in").disabled = sdrx.zoomStep(state.zoom, 1) === null;
         $("sdr-zoom-out").disabled = sdrx.zoomStep(state.zoom, -1) === null;
         $("sdr-pan-down").disabled = $("sdr-pan-up").disabled = !(state.zoom > 1);
-        $("sdrb-zoom").textContent = I18N.t("modelb.sdr_zoom", { w: state.fs > 0 ? sdrx.widthLabel(Math.round(state.fs / state.zoom)) : "×" + state.zoom });
+        $("sdrb-zoom").textContent = I18N.t("modelb.sdr_zoom", { w: (state.fs > 0 ? sdrx.widthLabel(Math.round(state.fs / state.zoom)) : "×" + state.zoom) +
+          (state.res_hz > 0 ? " · " + sdrx.resLabel(state.res_hz) : "") });
       }
       $("sdr-gain").textContent = sdrx.gainText(state);
       sdrListenRender(state);

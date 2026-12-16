@@ -44,7 +44,7 @@
 #include <rtl-sdr.h>
 #endif
 
-#define CORE_VERSION "1.4"
+#define CORE_VERSION "1.5"
 #define FRAME_MAGIC "ORS1"
 #define FRAME_LINE 1
 #define FRAME_JSON 2
@@ -57,6 +57,8 @@
 #define RING_BITS 21          // 2 097 152 échantillons complexes en attente au plus
 #define RING_SIZE (1u << RING_BITS)
 #define MAX_FFT_PER_LINE 64
+#define ZOOM_MAX 64            // vrai zoom (1.5) : 1, 2, 4 … 64
+#define ZFFT_MAX 8192         // FFT du vrai zoom : 2048 à 8192 cases, d'après le zoom et les lignes/s
 
 // ---------------------------------------------------------------- réglages
 static double g_fs = 2e6, g_freq = 7.1e6;
@@ -65,7 +67,7 @@ static double g_fs = 2e6, g_freq = 7.1e6;
 static int g_decim = 1;
 static int g_bw = 1536, g_lna = 2, g_gr = 50, g_fft = 4096, g_bins = 1024;
 static double g_rate = 8.0;
-static int g_zoom = 1;                  // zoom du waterfall : 1, 2, 4, 8 ou 16 (étape 200)
+static int g_zoom = 1;                  // zoom du waterfall : 1, 2, 4 … 64 (étape 200 ; 32 et 64 : 1.5, étape 542)
 static double g_zoom_off = 0;           // centre de la fenêtre zoomée par rapport au centre du SDR (Hz)
 static char g_ant = 'A';
 static int g_agc = 1;                   // AGC matériel de la FI (consigne AGC_SETPOINT_DBFS) : le SDR règle la réduction
@@ -597,6 +599,109 @@ static void *file_thread(void *arg) {
     return NULL;
 }
 
+// ---------------------------------------------------------------- vrai zoom du waterfall (1.5, étape 542)
+// Avant 1.5, le zoom ne gardait qu'une partie de la FFT pleine largeur (une case tous les fs / fft Hz, 488 Hz à 2 MHz) :
+// une station BLU n'avait que 5 cases. Désormais (zoom >= 2) la fenêtre est ramenée au centre (NCO), décimée par
+// zoom / 2 (rééchantillonneur multi-étages de liquid-dsp), puis analysée par une FFT de 2048 à 8192 cases (la plus
+// grande dont la durée tient dans deux lignes), recouvrement 50 % (au plus 16 FFT par ligne) ; la ligne montre la moitié centrale de la bande
+// décimée (= fs / zoom, bords du filtre écartés). Finesse = fs / (zoom / 2 × taille) : ×16 à 2 MHz = 30 Hz, ×64 = 7,6 Hz.
+static int zoom_ok(int z) {
+    for (int v = 1; v <= ZOOM_MAX; v *= 2) if (z == v) return 1;
+    return 0;
+}
+static struct {
+    int zoom, dec, n;                   // zoom construit, décimation (zoom / 2), taille de la FFT
+    double off, rate;                   // décalage et lignes/s pour lesquels la chaîne est construite
+    nco_crcf nco; msresamp_crcf rs; fftplan plan;
+    float complex *ring, *x, *y, *in, *out;
+    float *win, *acc;
+    unsigned int pos, filled, since, hop;   // anneau des échantillons décimés ; depuis la dernière FFT ; pas entre FFT
+    int nacc;
+    float norm;
+} Z;
+static int zoom_fft_size(int dec, double rate) {
+    /* Plus grande FFT (2048 à 8192) dont la durée (taille × dec / fs) tient dans deux lignes. */
+    int n = ZFFT_MAX;
+    while (n > 2048 && (double)n * dec / g_fs > 2.0 / rate) n /= 2;
+    return n;
+}
+static void zoom_free(void) {
+    if (Z.nco) nco_crcf_destroy(Z.nco);
+    if (Z.rs) msresamp_crcf_destroy(Z.rs);
+    if (Z.plan) fft_destroy_plan(Z.plan);
+    Z.nco = NULL; Z.rs = NULL; Z.plan = NULL; Z.zoom = 0;
+}
+static void zoom_build(int zoom, double off, double rate, int block) {
+    /* (Re)construit la chaîne pour ce zoom, ce décalage et ce rythme de lignes ; tampons alloués une fois. */
+    zoom_free();
+    if (!Z.ring) {
+        Z.ring = malloc(sizeof(float complex) * ZFFT_MAX); Z.in = malloc(sizeof(float complex) * ZFFT_MAX);
+        Z.out = malloc(sizeof(float complex) * ZFFT_MAX); Z.win = malloc(sizeof(float) * ZFFT_MAX);
+        Z.acc = calloc(ZFFT_MAX, sizeof(float));
+    }
+    free(Z.x); free(Z.y);
+    Z.x = malloc(sizeof(float complex) * block);
+    Z.y = malloc(sizeof(float complex) * (block + 64));
+    Z.zoom = zoom; Z.off = off; Z.rate = rate; Z.dec = zoom / 2;
+    Z.n = zoom_fft_size(Z.dec, rate);
+    unsigned int per_line = (unsigned int)(g_fs / Z.dec / rate);      // échantillons décimés par ligne
+    Z.hop = (unsigned int)Z.n / 2;                                    // recouvrement 50 %, au plus 16 FFT par ligne
+    if (per_line / 16 > Z.hop) Z.hop = per_line / 16;
+    Z.nco = nco_crcf_create(LIQUID_NCO);
+    nco_crcf_set_frequency(Z.nco, (float)(2.0 * M_PI * off / g_fs));
+    if (Z.dec > 1) Z.rs = msresamp_crcf_create(1.0f / (float)Z.dec, 60.0f);
+    Z.plan = fft_create_plan((unsigned int)Z.n, Z.in, Z.out, LIQUID_FFT_FORWARD, 0);
+    double wsum = 0;
+    for (int i = 0; i < Z.n; i++) { Z.win[i] = 0.5f - 0.5f * cosf(2.0f * (float)M_PI * i / (Z.n - 1)); wsum += Z.win[i]; }
+    Z.norm = (float)(1.0 / (wsum * wsum));                     // échantillons déjà ramenés à la pleine échelle 1
+    memset(Z.acc, 0, sizeof(float) * ZFFT_MAX);
+    Z.pos = 0; Z.filled = 0; Z.since = 0; Z.nacc = 0;
+}
+static void zoom_fft(void) {
+    /* FFT des Z.n derniers échantillons décimés (fenêtre de Hann), puissance ajoutée à Z.acc. */
+    for (int i = 0; i < Z.n; i++) {
+        unsigned int k = (Z.pos + ZFFT_MAX - (unsigned int)Z.n + (unsigned int)i) % ZFFT_MAX;
+        Z.in[i] = Z.ring[k] * Z.win[i];
+    }
+    fft_execute(Z.plan);
+    for (int i = 0; i < Z.n; i++) Z.acc[i] += crealf(Z.out[i]) * crealf(Z.out[i]) + cimagf(Z.out[i]) * cimagf(Z.out[i]);
+    Z.nacc++;
+    Z.since = 0;
+}
+static void zoom_feed(const float complex *raw, unsigned int n) {
+    /* Un bloc d'échantillons pleine largeur (pleine échelle 1) : décalé, décimé, rangé ; FFT tous les Z.n / 2. */
+    nco_crcf_mix_block_down(Z.nco, (float complex *)raw, Z.x, n);
+    unsigned int m = n;
+    const float complex *src = Z.x;
+    if (Z.rs) { msresamp_crcf_execute(Z.rs, Z.x, n, Z.y, &m); src = Z.y; }
+    for (unsigned int i = 0; i < m; i++) {
+        Z.ring[Z.pos] = src[i];
+        Z.pos = (Z.pos + 1) % ZFFT_MAX;
+        if (Z.filled < (unsigned int)Z.n) Z.filled++;
+        if (++Z.since >= Z.hop && Z.filled >= (unsigned int)Z.n) zoom_fft();
+    }
+}
+static void zoom_line(uint8_t *line, int bins) {
+    /* Ligne du waterfall : moitié centrale de la bande décimée (fs / zoom), max par groupe de cases. */
+    if (Z.nacc == 0 && Z.filled >= (unsigned int)Z.n) zoom_fft();      // ligne plus rapide qu'une FFT : la dernière
+    const int N = Z.n, shown = N / 2;
+    const long start = N / 2 - shown / 2;
+    for (int b = 0; b < bins; b++) {
+        long c0 = start + (long)b * shown / bins, c1 = start + (long)(b + 1) * shown / bins;
+        if (c1 <= c0) c1 = c0 + 1;
+        float best = 0;
+        for (long c = c0; c < c1; c++) {
+            int k = (int)((c + N / 2) % N);
+            if (Z.acc[k] > best) best = Z.acc[k];
+        }
+        float db = Z.nacc ? 10.0f * log10f(best / Z.nacc * Z.norm + 1e-30f) : DB_MIN;
+        float q = (db - DB_MIN) / DB_STEP;
+        line[b] = q <= 0 ? 0 : q >= 255 ? 255 : (uint8_t)(q + 0.5f);
+    }
+    memset(Z.acc, 0, sizeof(float) * (size_t)N);
+    Z.nacc = 0;
+}
+
 // ---------------------------------------------------------------- commandes (entrée standard)
 static void *command_thread(void *arg) {
     (void)arg;
@@ -637,8 +742,7 @@ static void *command_thread(void *arg) {
         } else if (sscanf(line, "agc %d", &lna) == 1 && (lna == 0 || lna == 1)) {
             g_agc = lna;
             drv_set_agc(lna);
-        } else if (sscanf(line, "zoom %d %lf", &on, &hz) == 2 && (on == 1 || on == 2 || on == 4 || on == 8 || on == 16)
-                   && fabs(hz) <= g_fs / 2) {
+        } else if (sscanf(line, "zoom %d %lf", &on, &hz) == 2 && zoom_ok(on) && fabs(hz) <= g_fs / 2) {
             g_zoom = on; g_zoom_off = hz;
         } else if (sscanf(line, "rate %lf", &rate) == 1 && rate >= 1 && rate <= 25) {
             g_rate = rate;
@@ -761,7 +865,7 @@ static int parse_args(int argc, char **argv, int *list) {
         || !is_pow2(g_fft) || g_fft < 512 || g_fft > 16384 || !is_pow2(g_bins) || g_bins < 128 || g_bins > g_fft
         || g_rate < 1 || g_rate > 25 || (g_ant != 'A' && g_ant != 'B') || (g_agc != 0 && g_agc != 1)
         || g_mode < 0 || g_dbw < 100 || g_dbw > 15000 || g_sql < 0 || g_sql > 40 || fabs(g_dfreq - g_freq) > g_fs / 2
-        || (g_zoom != 1 && g_zoom != 2 && g_zoom != 4 && g_zoom != 8 && g_zoom != 16) || fabs(g_zoom_off) > g_fs / 2
+        || !zoom_ok(g_zoom) || fabs(g_zoom_off) > g_fs / 2
         || (g_decim != 1 && g_decim != 2 && g_decim != 4 && g_decim != 8 && g_decim != 16 && g_decim != 32)
         || (g_decim > 1 && (g_driver != 0 || g_fs * g_decim < 2e6 || g_fs * g_decim > 10e6))) {
         fprintf(stderr, "réglage hors limites\n");
@@ -843,8 +947,16 @@ int main(int argc, char **argv) {
         if (g_stop) break;
         uint64_t per_line = (uint64_t)(g_fs / g_rate);
         uint64_t ffts_line = per_line / (uint64_t)N, skip = ffts_line > MAX_FFT_PER_LINE ? ffts_line / MAX_FFT_PER_LINE : 1;
+        const int zoom_now = g_zoom; const double off_now = g_zoom_off, rate_now = g_rate;   // lus une fois par tour
+        if (zoom_now >= 2 && (Z.zoom != zoom_now || Z.off != off_now || Z.rate != rate_now)) {
+            zoom_build(zoom_now, off_now, rate_now, N);
+            memset(acc, 0, sizeof(float) * N); nacc = 0;
+        } else if (zoom_now < 2 && Z.zoom) {
+            zoom_free();
+        }
+        const int zoomed = zoom_now >= 2;
         while (avail >= (uint64_t)N && !g_stop) {
-            if (((consumed / N) % skip) == 0) {
+            if (!zoomed && ((consumed / N) % skip) == 0) {
                 for (int i = 0; i < N; i++) {
                     uint64_t k = (g_tail + i) & (RING_SIZE - 1);
                     in[i] = (g_ring[2 * k] + I * g_ring[2 * k + 1]) * win[i];
@@ -855,21 +967,28 @@ int main(int argc, char **argv) {
             }
             if (g_meas_req_ms > 0) meas_begin(N);
             if (M.left > 0) meas_block(N);
-            if (g_audio || g_iq) {                            // son démodulé / IQ du canal : TOUS les échantillons
+            if (g_audio || g_iq || zoomed) {                  // son démodulé / IQ du canal / vrai zoom : TOUS les échantillons
                 for (int i = 0; i < N; i++) {
                     uint64_t k = (g_tail + i) & (RING_SIZE - 1);
                     raw[i] = (g_ring[2 * k] + I * g_ring[2 * k + 1]) * (1.0f / 32768.0f);   // pleine échelle = 1
                 }
-                demod_feed(raw, (unsigned int)N);
+                if (g_audio || g_iq) demod_feed(raw, (unsigned int)N);
+                if (zoomed) zoom_feed(raw, (unsigned int)N);
             }
             pthread_mutex_lock(&g_lock);
             g_tail += N;
             pthread_mutex_unlock(&g_lock);
             avail -= N; consumed += N;
-            if (consumed >= next_line_at && nacc > 0) {
-                // ligne : case 0 = fréquence la plus basse (FFT recentrée), max sur chaque groupe de cases ;
-                // zoom (étape 200) : la ligne ne couvre que N/zoom cases de la FFT, autour de centre + décalage
-                int zoom = g_zoom, shown = N / zoom;
+            if (consumed >= next_line_at && zoomed && (Z.nacc > 0 || Z.filled >= (unsigned int)Z.n)) {
+                zoom_line(line, B);                            // vrai zoom (1.5) : fenêtre centrée sur centre + décalage
+                double cdb = g_chan_db;
+                uint16_t clevel = (g_audio && cdb > -190.0) ? (uint16_t)fmin(65535.0, fmax(1.0, (cdb + 200.0) * 10.0 + 0.5)) : 0;
+                struct { double center, span; uint16_t bins, level; } __attribute__((packed)) h = { g_freq + Z.off, g_fs / Z.zoom, (uint16_t)B, clevel };
+                write_frame(FRAME_LINE, &h, sizeof h, line, (uint32_t)B);
+                next_line_at = consumed + per_line;
+            } else if (consumed >= next_line_at && !zoomed && nacc > 0) {
+                // ligne : case 0 = fréquence la plus basse (FFT recentrée), max sur chaque groupe de cases
+                int zoom = 1, shown = N / zoom;
                 long start = N / 2 + lround(g_zoom_off * N / g_fs) - shown / 2;      // en cases recentrées (0 = bas)
                 if (start < 0) start = 0;
                 if (start > N - shown) start = N - shown;
@@ -902,11 +1021,13 @@ int main(int argc, char **argv) {
             json_frame("{\"t\":\"status\",\"fs\":%.0f,\"freq\":%.0f,\"lna\":%d,\"gr\":%d,\"ant\":\"%c\",\"rate\":%.1f,"
                        "\"bins\":%d,\"agc\":%d,\"gr_now\":%d,\"gain_db\":%.1f,\"overload\":%d,\"samples\":%llu,"
                        "\"drops\":%llu,\"gaps\":%llu,\"audio\":%d,\"dfreq\":%.0f,\"mode\":\"%s\",\"dbw\":%d,"
-                       "\"sql\":%.1f,\"sql_open\":%d,\"chan_db\":%.1f,\"noise_db\":%.1f,\"zoom\":%d,\"iq\":%d}",
+                       "\"sql\":%.1f,\"sql_open\":%d,\"chan_db\":%.1f,\"noise_db\":%.1f,\"zoom\":%d,\"iq\":%d,"
+                       "\"res_hz\":%.1f,\"zfft\":%d}",
                        g_fs, g_freq, g_lna, g_gr, g_ant, g_rate, B, g_agc, g_gr_now, g_gain_db, g_overload,
                        (unsigned long long)g_samples, (unsigned long long)g_drops, (unsigned long long)g_gaps,
                        g_audio, g_dfreq, MODE_NAMES[g_mode], g_dbw, g_sql, g_sql_open,
-                       (g_audio || g_iq) ? g_chan_db : -200.0, (g_audio || g_iq) ? g_noise_db : -200.0, g_zoom, g_iq);
+                       (g_audio || g_iq) ? g_chan_db : -200.0, (g_audio || g_iq) ? g_noise_db : -200.0, g_zoom, g_iq,
+                       Z.zoom ? g_fs / Z.dec / Z.n : g_fs / N, Z.zoom ? Z.n : N);   // finesse d'une case (Hz), taille de la FFT
         }
     }
 #ifndef SDR_NO_SDRPLAY

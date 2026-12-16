@@ -457,9 +457,12 @@ règle du bouton `#sdr-line` s'appliquait aussi aux lignes de réglages du SDR (
 - − / 1 kHz / + : même taille que les boutons du spectre HF.
 - 145.500.00 : vérifié dans Chromium, une ligne avec les vu-mètres TRX / SDR, de 1400 à 2560 points, zoom jusqu'à 200 %.
 - Largeur du waterfall du SDR : la largeur du SDRplay ne descend pas sous 2 MHz (2, 6, 8 MHz) ; pour le détail d'une
-  station, bouton « Vue » = zoom de la station (×1 à ×16 : 2 MHz, 1 MHz, 500, 250, 125 kHz autour de la fréquence écoutée).
+  station, bouton « Vue » = zoom de la station (×1 à ×16 : 2 MHz, 1 MHz, 500, 250, 125 kHz autour de la fréquence écoutée ; ×32 et ×64 depuis l'étape 542).
 - Filtre audio du SDR en BLU : 1,8 / 2,4 / 2,7 / 3 / 3,5 / 4 kHz. Il commence à 300 Hz (bord bas fixe de sdr-core) ; le
   nombre affiché est le bord haut. CW : centré sur la note de 700 Hz ; AM / FM : ± la moitié de la largeur.
 
 - Étape 541 : fréquences du SDR (écoutée, centre du waterfall) au simple toucher ou clic, comme la fréquence du poste : le
   double toucher d'une tablette n'arrive pas toujours en double clic.
+
+- Étape 542 : vrai zoom du SDR (sdr-core 1.5) jusqu'à ×64, FFT plus fine à chaque cran ; le bouton « Vue » montre la
+  largeur puis la résolution (« Vue 31,3 kHz · 7,6 Hz »). Détail : `docs/sdr-cahier-des-charges.md` § 17.

@@ -164,12 +164,19 @@ def test_zoomed_waterfall_centres_on_the_listened_frequency_and_follows_it(tmp_p
         res = await svc.on_call({"action": "set", "args": {"dfreq_hz": 6_900_000}})   # écoute hors fenêtre : elle suit
         ok.append(res["zoom_off"] == -200_000)
         ok.append(await wait_line(bus, 6_900_000, 500_000))
+        res = await svc.on_call({"action": "set", "args": {"zoom": 64}})       # vrai zoom (étape 542) : ×64 = 31,25 kHz
+        ok.append(res["zoom"] == 64 and await wait_line(bus, 6_900_000, 31_250))
+        for _ in range(60):                                                    # résolution publiée par le statut
+            if svc.snapshot().get("res_hz"):
+                break
+            await asyncio.sleep(0.05)
+        ok.append(svc.snapshot().get("res_hz") == 7.6 and svc.snapshot().get("zfft") == 8192)
         res = await svc.on_call({"action": "set", "args": {"zoom": 1}})
         ok.append(res["zoom_off"] == 0 and await wait_line(bus, 7_100_000, 2_000_000))
         svc.stop()
         await asyncio.wait_for(task, 10)
         return ok
-    assert asyncio.run(scenario()) == [True] * 6
+    assert asyncio.run(scenario()) == [True] * 8
 
 
 def test_width_and_antenna_from_the_page_stay_under_the_station_ceiling() -> None:
@@ -377,6 +384,42 @@ def test_real_core_reads_an_iq_file(tmp_path: Path) -> None:
     if lines:                                              # entrée fermée tout de suite : parfois aucune ligne
         peak = max(range(256), key=lambda i: lines[-1].values[i])
         assert abs(peak - (128 + 32)) <= 2                  # +25 kHz sur 200 kHz : case 160
+
+
+@pytest.mark.skipif(shutil.which("gcc") is None or sys.platform == "win32", reason="gcc et liquid-dsp absents")
+@pytest.mark.parametrize("zoom", [16, 64])
+def test_real_core_true_zoom_separates_two_carriers_500_hz_apart(tmp_path: Path, zoom: int) -> None:
+    """Vrai zoom (sdr-core 1.5, étape 542) : bande décimée autour de la fenêtre, FFT plus fine ; deux porteuses à
+    500 Hz l'une de l'autre, confondues sans zoom (488 Hz par case), sont deux pics distincts à ×16 et ×64."""
+    exe = tmp_path / "sdr-core"
+    build = subprocess.run(["gcc", "-O2", "-DSDR_NO_SDRPLAY", "-o", str(exe),
+                            str(ROOT / "trxstation" / "sdr" / "core" / "sdr_core.c"), "-lliquid", "-lm", "-lpthread"],
+                           capture_output=True, text=True)
+    if build.returncode != 0:
+        pytest.skip("liquid-dsp absent : " + build.stderr[-200:])
+    import math
+    import struct
+    fs, n = 2_000_000, 1_000_000
+    w1, w2 = 2 * math.pi * 100_000 / fs, 2 * math.pi * 100_500 / fs
+    iq = b"".join(struct.pack("<hh", int(4000 * (math.cos(w1 * i) + math.cos(w2 * i))),
+                              int(4000 * (math.sin(w1 * i) + math.sin(w2 * i)))) for i in range(n))
+    (tmp_path / "t.iq").write_bytes(iq)
+    proc = subprocess.Popen([str(exe), "--iq-file", str(tmp_path / "t.iq"), "--fs", str(fs), "--fft", "4096",
+                             "--bins", "1024", "--rate", "8", "--zoom", str(zoom), "--zoom-off", "100250"],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    import time
+    time.sleep(3)
+    out_bytes, _ = proc.communicate(b"quit\n", timeout=10)
+    out = frames.FrameReader().feed(out_bytes)
+    lines = [f for f in out if isinstance(f, frames.Line)]
+    status = [f for f in out if isinstance(f, dict) and f.get("t") == "status"]
+    assert lines and lines[-1].span_hz == fs / zoom and lines[-1].center_hz == 7_100_000 + 100_250
+    v = lines[-1].values
+    top = max(v)
+    peaks = [i for i in range(1, len(v) - 1) if v[i] >= v[i - 1] and v[i] > v[i + 1] and v[i] > top - 20]
+    assert len(peaks) == 2
+    if status:
+        assert status[-1]["res_hz"] < 40 and status[-1]["zfft"] >= 2048
 
 
 # ------------------------------------------------------------------ passerelle : diffusion et commande « sdr »

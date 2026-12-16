@@ -166,13 +166,18 @@ test("grand écran : pas de 50 kHz sur 1,5 MHz", () => {
 });
 
 test("zoom du waterfall : échelle, déplacement, libellé, limites (étape 203)", () => {
-  assert.equal(sdr.zoomStep(1, 1), 2); assert.equal(sdr.zoomStep(16, 1), null);
+  assert.equal(sdr.zoomStep(1, 1), 2); assert.equal(sdr.zoomStep(16, 1), 32); assert.equal(sdr.zoomStep(64, 1), null);
   assert.equal(sdr.zoomStep(1, -1), null); assert.equal(sdr.zoomStep(8, -1), 4);
   assert.equal(sdr.zoomStep(undefined, 1), 2);                             // station sans zoom annoncé : départ à ×1
   assert.deepEqual(sdr.panArgs({ zoom: 4, zoom_off: 100000, fs: 2000000 }, 1), { zoom_off: 350000 });
   assert.deepEqual(sdr.panArgs({ zoom: 4, zoom_off: 0, fs: 2000000 }, -1), { zoom_off: -250000 });
   assert.equal(sdr.panArgs({ zoom: 1, zoom_off: 0, fs: 2000000 }, 1), null);
   assert.equal(sdr.zoomLabel({ zoom: 4, fs: 2000000 }), "×4 · 500 kHz");
+  // vrai zoom (étape 542) : ×32 et ×64, résolution donnée par sdr-core 1.5 (res_hz)
+  assert.equal(sdr.zoomLabel({ zoom: 64, fs: 2000000, res_hz: 7.6 }), "×64 · 31,3 kHz · 7,6 Hz");
+  assert.equal(sdr.zoomLabel({ zoom: 16, fs: 2000000, res_hz: 30.5 }), "×16 · 125 kHz · 31 Hz");
+  assert.equal(sdr.checkSettings({ zoom: 64 }), "");
+  assert.notEqual(sdr.checkSettings({ zoom: 128 }), "");
   assert.equal(sdr.checkSettings({ zoom: 8 }), "");
   assert.equal(sdr.checkSettings({ zoom_off: -250000 }), "");
   assert.notEqual(sdr.checkSettings({ zoom: 3 }), "");
