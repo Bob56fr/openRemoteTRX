@@ -143,6 +143,7 @@ class PttController:
         self._tx_freq: int | None = None
         self._tx_mode: str | None = None       # mode relu à la prise d'émission (seulement si tx_modes est défini)
         self._tx_plan: tuple | None = None     # split, XIT, côté et décalage relais relus à la prise d'émission
+        self._tx_carrier: int | None = None    # fréquence d'ÉMISSION vérifiée à la prise (statistiques : bande)
         self._cooldown_until = 0.0
         self._warning = False
         self._last_cut_reason = ""
@@ -675,6 +676,7 @@ class PttController:
             self._tx_freq = freq
             self._tx_mode = mode
             self._tx_plan = plan
+            self._tx_carrier = tx_freq
             self._owner = client_id
             self._set_state(PttState.KEYING, "keying")
             try:
@@ -719,6 +721,11 @@ class PttController:
         """(fréquence, mode, plan) relus à la DERNIÈRE prise d'émission : la manipulation CW vérifie que la porteuse
         contrôlée avant la prise est bien celle de la prise."""
         return self._tx_freq, self._tx_mode, self._tx_plan
+
+    @property
+    def tx_carrier(self) -> int | None:
+        """Fréquence d'émission vérifiée à la DERNIÈRE prise (lecture seule : compteur des statistiques, bandes)."""
+        return self._tx_carrier
 
     async def _transmit_plan(self, client, rx_freq: int) -> tuple[int, tuple]:
         """Fréquence d'ÉMISSION réelle, lue à l'instant : en split, celle de l'autre VFO ; avec le ΔTX / XIT en service,

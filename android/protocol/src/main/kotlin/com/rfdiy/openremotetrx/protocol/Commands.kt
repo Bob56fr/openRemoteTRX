@@ -29,6 +29,12 @@ sealed class Command(val name: String) {
     fun encode(id: Int? = null): String = toJson(id).toString()
 
     data object Toggle : Command("toggle")
+
+    /** `toggle` qui dit d'où vient la prise (`app`, `auto`, `web`) : statistiques d'usage SEULEMENT (station 0.411.0+,
+     *  champ ignoré par une station plus ancienne) ; jamais une autorisation. */
+    data class ToggleFrom(val origin: String) : Command("toggle") {
+        override fun JsonObjectBuilder.params() { put("origin", origin) }
+    }
     data object Stop : Command("stop")
     data object Heartbeat : Command("heartbeat")
     data object GetState : Command("get_state")
@@ -126,6 +132,11 @@ sealed class Command(val name: String) {
 
     /** Appel SELCALL manuel : une ÉMISSION de ce client (micro fermé, trame du code armé N fois) ; annuler = Stop. */
     data object SelcallSend : Command("selcall_send")
+
+    /** Appel SELCALL manuel avec l'origine de la prise (comme [ToggleFrom]). */
+    data class SelcallSendFrom(val origin: String) : Command("selcall_send") {
+        override fun JsonObjectBuilder.params() { put("origin", origin) }
+    }
 
     /** Réglage automatique du niveau de la trame d'après l'ALC : une ÉMISSION (ton par paliers) ; annuler = Stop. */
     data object SelcallCalibrate : Command("selcall_calibrate")
@@ -289,7 +300,7 @@ sealed class Command(val name: String) {
      *  micro fermé ; les fronts de la clé partent sur le canal « cw ». Champs absents = valeurs de la station. */
     data class CwArm(
         val wpm: Int? = null, val toneHz: Int? = null, val delayMs: Int? = null, val align: Boolean? = null,
-        val keyInterface: String? = null, val net: String? = null, val mode: String? = null,
+        val keyInterface: String? = null, val net: String? = null, val mode: String? = null, val origin: String? = null,
     ) : Command("cw_arm") {
         override fun JsonObjectBuilder.params() {
             if (mode != null) put("mode", mode)
@@ -299,6 +310,7 @@ sealed class Command(val name: String) {
             if (align != null) put("align", align)
             if (keyInterface != null) put("interface", keyInterface)
             if (net != null) put("net", net)
+            if (origin != null) put("origin", origin)                 // statistiques d'usage seulement (0.411.0+)
         }
     }
 

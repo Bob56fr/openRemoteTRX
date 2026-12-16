@@ -36,6 +36,7 @@ from ..paths import default_config_path
 from ..procutil import pid_alive
 from ..spectrum.service import SpectrumService
 from ..station_id import ensure_station_id
+from ..stats.counter import FILE_NAME as COUNTER_FILE, TxCounter
 from ..online import ntfy_record
 from ..supervisor.notify import Notifier
 from .access_watch import AccessWatcher
@@ -91,6 +92,9 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
     beeps =BeepStore(Path(cfg.supervisor.state_dir) / "beeps.json")   # roger bip, bip de liaison perdue (téléphone)
     tail = TailPlayer(pipeline.tx_sink, beeps, gain_db=cfg.audio.tx_gain_db)   # bips et trame SELCALL entendus aussi des visiteurs
     ctrl = PttController(link, cfg, audio_gate=pipeline.gate.set_open, tail=tail)
+    # Statistiques d'usage (ST1) : temps d'émission par client et par bande, LECTURE SEULE de l'état du PTT
+    tx_counter = TxCounter(Path(cfg.supervisor.state_dir) / COUNTER_FILE, carrier=lambda: ctrl.tx_carrier)
+    ctrl.add_listener(tx_counter.on_ptt)
     ctrl.alert = Notifier(cfg.supervisor.notify_url, lang=cfg.supervisor.notify_lang,   # ORT-5020 / 5042 (étape 418)
                           record=ntfy_record(cfg, "passerelle")).alert
     if card is not None:
@@ -108,7 +112,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
     publisher = StatusPublisher(cfg.supervisor.status_path, link, ctrl, pipeline=pipeline, spectrum=spectrum,
                                 presence=lambda: access.presence(OPERATOR))
     tasks = [asyncio.create_task(link.run()), asyncio.create_task(publisher.run()),
-             asyncio.create_task(XrunWatch(pipeline.source).run(stop))]   # décrochages de la carte son : ORT-3010
+             asyncio.create_task(XrunWatch(pipeline.source).run(stop)), asyncio.create_task(tx_counter.run(stop))]   # décrochages de la carte son : ORT-3010
     if card is not None:
         tasks.append(asyncio.create_task(card.watch(stop)))           # recherche de la carte absente
     if breizh_link is not None:
@@ -122,7 +126,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
     try:
         await ctrl.start()
         await spectrum.start()                     # n'ouvre le second port qu'en réception confirmée
-        manager, runner, registry = await _start_api(cfg, ctrl, link, pipeline, capabilities, spectrum, access)
+        manager, runner, registry = await _start_api(cfg, ctrl, link, pipeline, capabilities, spectrum, access,
+                                                     tx_counter=tx_counter)
         power = PowerControl(cfg, link, ctrl, alert=Notifier(cfg.supervisor.notify_url,
                                                              lang=cfg.supervisor.notify_lang,
                                                              record=ntfy_record(cfg, "passerelle")).alert)
@@ -247,6 +252,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
             except Exception:                      # noqa: BLE001 : remis au prochain démarrage (fichier gardé)
                 pass
         await ctrl.close()
+        await tx_counter.close()                   # secondes en cours rangées, fichier écrit (après le RX confirmé)
         if pipeline.freedv is not None:
             await pipeline.freedv.close()          # décodeurs FreeDV arrêtés (processus enfants)
         await pipeline.stop()
@@ -535,7 +541,7 @@ def _no_account_page(cfg: Config) -> None:
         _FALLBACK.append(server)
 
 
-async def _start_api(cfg: Config, ctrl, link, pipeline, capabilities, spectrum=None, access=None):
+async def _start_api(cfg: Config, ctrl, link, pipeline, capabilities, spectrum=None, access=None, tx_counter=None):
     """Démarre l'API WebRTC si des clients sont autorisés, si aiortc/aiohttp sont installés et si l'exposition est sûre.
     Retourne (manager, runner, registry), ou trois None."""
     problem = exposure_problem(cfg)
@@ -592,6 +598,7 @@ async def _start_api(cfg: Config, ctrl, link, pipeline, capabilities, spectrum=N
                           lambda: listener_muted(access.settings, cfg, link.state.frequency_hz),
                           alert=notifier.alert, voices=voices, swr=swr, netprobe=netprobe, cw=cw)
     manager.cattrace = getattr(getattr(link, "client", None), "tracer", None)   # traceur CAT (lot T2), lecture seule
+    manager.tx_counter = tx_counter                # statistiques : origin des commandes d'émission (ST1)
     registry = ClientRegistry(cfg.clients)
     app = make_app(registry, manager, web_client=cfg.network.web_client,
                    trusted_proxies=cfg.network.trusted_proxies, ice_servers=cfg.network.ice_servers,

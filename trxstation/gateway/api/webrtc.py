@@ -194,6 +194,7 @@ class PeerManager:
         self.sdr_call = None                    # module SDR : (données) -> résultat du module (ModuleBridge.call)
         self.monitoring_call = None             # monitoring inter-stations : (données) -> résultat du module monlink
         self.diffusion_call = None              # diffusion en direct : (données) -> résultat du module diffusion
+        self.tx_counter = None                  # TxCounter (stats/counter.py, ST1) ou None : statistiques d'usage
         self.journal_call = None                # journal de trafic : (données) -> résultat du module journal
         self.cattrace = None                    # CatTracer (traceur CAT, lecture seule) : servi aux administrateurs
         self.diffusion_status = None            # () -> état résumé de la diffusion (state.diffusion), ou None
@@ -218,7 +219,7 @@ class PeerManager:
         return task
 
     async def handle_offer(self, client_id: str, sdp: str, sdp_type: str, source: str = "", device: str = "",
-                           agent: str = "", lang: str = "fr") -> dict:
+                           agent: str = "", lang: str = "fr", browser: str = "autre") -> dict:
         """AccessRefused (access.py) : compte désactivé, quota atteint, opérateur absent..."""
         await self.close_peer(client_id)                        # reconnexion : l'ancienne connexion est remplacée
         if self.access is not None:
@@ -284,6 +285,9 @@ class PeerManager:
                 session.wol = self.wol
                 session.sqlvox_bench = self.sqlvox_bench
                 session.host_shutdown = self.host_shutdown
+                if self.tx_counter is not None:         # statistiques : origin déclaré + famille du navigateur
+                    counter = self.tx_counter
+                    session.tx_note = lambda origin: counter.note(client_id, origin, browser)
             session.scan = self.scan               # commandes : opérateurs (liste blanche) ; état : tous
             peer.session = session
             if self.power is not None:

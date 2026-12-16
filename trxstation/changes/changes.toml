@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.411.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "La station compte son temps d'émission depuis l'installation, par type de client (application, Android Auto, page web par navigateur) et par bande, dans le fichier tx-counter.json de son dossier d'état. Les émissions faites au micro du poste ne sont pas comptées. Rien n'est envoyé pour l'instant."
+en = "The station counts its transmit time since installation, by client type (app, Android Auto, web page by browser) and by band, in the tx-counter.json file of its state folder. Transmissions made at the radio's microphone are not counted. Nothing is sent yet."
+de = "Die Station zählt ihre Sendezeit seit der Installation, nach Art des Clients (App, Android Auto, Webseite nach Browser) und nach Band, in der Datei tx-counter.json ihres Statusordners. Aussendungen am Mikrofon des Funkgeräts werden nicht gezählt. Noch wird nichts gesendet."
+es = "La estación cuenta su tiempo de emisión desde la instalación, por tipo de cliente (aplicación, Android Auto, página web por navegador) y por banda, en el archivo tx-counter.json de su carpeta de estado. Las emisiones hechas con el micrófono del equipo no se cuentan. Por ahora no se envía nada."
+
+[[change]]
+date = "2026-12-16"
 version = "0.410.0"
 type = "nouveaute"
 postes = ["*"]

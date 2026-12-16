@@ -395,6 +395,7 @@ test("PTT autorisé : toggle envoyé, micro ouvert seulement en TX confirmé et 
   await w.connected(); w.state(); w.client.setArmed(true);
   const pending = w.client.pressPtt();
   assert.equal(w.sentCommands("toggle").length, 1);
+  assert.equal(w.sentCommands("toggle")[0].origin, "web");                   // statistiques d'usage (ST1)
   w.answer(true, { ptt: { state: "TX" } });
   assert.equal((await pending).ok, true);
   w.env.tick();                                                              // heartbeats dès la demande (période de grâce)

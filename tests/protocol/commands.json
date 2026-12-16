@@ -3,8 +3,11 @@
   "format": 1,
   "commands": {
     "toggle": {
-      "valid": [{"cmd": "toggle", "id": 1}, {"cmd": "toggle"}],
+      "valid": [{"cmd": "toggle", "id": 1}, {"cmd": "toggle"}, {"cmd": "toggle", "id": 2, "origin": "app"},
+                {"cmd": "toggle", "origin": "auto"}, {"cmd": "toggle", "origin": "web"}],
       "invalid": [{"message": {"cmd": "toggle", "id": "1"}, "code": "invalid_params"},
+                  {"message": {"cmd": "toggle", "origin": "local"}, "code": "invalid_params"},
+                  {"message": {"cmd": "toggle", "origin": 1}, "code": "invalid_params"},
                   {"message": {"cmd": "toggle", "id": -1}, "code": "invalid_params"}]
     },
     "stop": {"valid": [{"cmd": "stop", "id": 2}], "invalid": []},
@@ -57,7 +60,7 @@
                   {"message": {"cmd": "selcall_options", "tx_level_dbfs": 0}, "code": "invalid_params"},
                   {"message": {"cmd": "selcall_options"}, "code": "invalid_params"}]
     },
-    "selcall_send": {"valid": [{"cmd": "selcall_send", "id": 37}], "invalid": []},
+    "selcall_send": {"valid": [{"cmd": "selcall_send", "id": 37}, {"cmd": "selcall_send", "id": 38, "origin": "web"}], "invalid": [{"message": {"cmd": "selcall_send", "origin": "car"}, "code": "invalid_params"}]},
     "selcall_calibrate": {"valid": [{"cmd": "selcall_calibrate", "id": 39}], "invalid": []},
     "listener_kick": {"valid": [{"cmd": "listener_kick", "id": 41, "account": "club1"}],
                       "invalid": [{"message": {"cmd": "listener_kick"}, "code": "invalid_params"},
@@ -163,7 +166,7 @@
     "power_on": {"valid": [{"cmd": "power_on", "id": 150, "how": "connect"}, {"cmd": "power_on"}], "invalid": [{"message": {"cmd": "power_on", "how": "auto"}, "code": "invalid_params"}, {"message": {"cmd": "power_on", "on": true}, "code": "invalid_params"}]},
     "power_off": {"valid": [{"cmd": "power_off", "id": 151, "confirm": true}], "invalid": [{"message": {"cmd": "power_off"}, "code": "invalid_params"}, {"message": {"cmd": "power_off", "confirm": "oui"}, "code": "invalid_params"}, {"message": {"cmd": "power_off", "confirm": true, "force": true}, "code": "invalid_params"}]},
     "set_lang": {"valid": [{"cmd": "set_lang", "id": 152, "lang": "de"}], "invalid": [{"message": {"cmd": "set_lang", "lang": "it"}, "code": "invalid_params"}, {"message": {"cmd": "set_lang"}, "code": "invalid_params"}]},
-    "cw_arm": {"valid": [{"cmd": "cw_arm", "id": 160, "mode": "A", "wpm": 20, "tone_hz": 700, "delay_ms": 300, "align": false, "interface": "iambic_b", "net": "cellular"}, {"cmd": "cw_arm"}], "invalid": [{"message": {"cmd": "cw_arm", "mode": "C"}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "wpm": 60}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "tone_hz": 2000}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "delay_ms": 50}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "align": "oui"}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "interface": "souris"}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "ptt": true}, "code": "invalid_params"}]},
+    "cw_arm": {"valid": [{"cmd": "cw_arm", "id": 160, "mode": "A", "wpm": 20, "tone_hz": 700, "delay_ms": 300, "align": false, "interface": "iambic_b", "net": "cellular"}, {"cmd": "cw_arm"}, {"cmd": "cw_arm", "id": 162, "origin": "app"}], "invalid": [{"message": {"cmd": "cw_arm", "mode": "C"}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "wpm": 60}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "tone_hz": 2000}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "delay_ms": 50}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "align": "oui"}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "interface": "souris"}, "code": "invalid_params"}, {"message": {"cmd": "cw_arm", "ptt": true}, "code": "invalid_params"}]},
     "cw_disarm": {"valid": [{"cmd": "cw_disarm", "id": 161}], "invalid": []},
     "rig_settings_apply": {"valid": [{"cmd": "rig_settings_apply", "id": 180, "ids": ["data_mod", "tuner_switch"]}], "invalid": [{"message": {"cmd": "rig_settings_apply"}, "code": "invalid_params"}, {"message": {"cmd": "rig_settings_apply", "ids": []}, "code": "invalid_params"}, {"message": {"cmd": "rig_settings_apply", "ids": ["data_mod"], "value": 1}, "code": "invalid_params"}, {"message": {"cmd": "rig_settings_apply", "ids": ["DATA MOD"]}, "code": "invalid_params"}]},
     "scan_start": {"valid": [{"cmd": "scan_start", "id": 190, "source": "memories", "favorites_only": true}, {"cmd": "scan_start", "id": 191, "source": "range", "step_hz": 1000, "dwell_ms": 200, "hang_s": 8.0, "resume": "stop", "spectrum": true, "acquire_s": 30, "present_s": 15}, {"cmd": "scan_start", "id": 192, "source": "range", "spectrum": true, "zone": "dx"}], "invalid": [{"message": {"cmd": "scan_start", "source": "band"}, "code": "invalid_params"}, {"message": {"cmd": "scan_start", "step_hz": 10}, "code": "invalid_params"}, {"message": {"cmd": "scan_start", "resume": "later"}, "code": "invalid_params"}, {"message": {"cmd": "scan_start", "freq": 7100000}, "code": "invalid_params"}, {"message": {"cmd": "scan_start", "spectrum": "yes"}, "code": "invalid_params"}, {"message": {"cmd": "scan_start", "acquire_s": 5}, "code": "invalid_params"}, {"message": {"cmd": "scan_start", "zone": "../dx"}, "code": "invalid_params"}]},

@@ -146,7 +146,7 @@ def test_access_refusal_of_the_offer_is_sent_in_the_language_of_the_client():
     class Manager:
         langs: list[str] = []
 
-        async def handle_offer(self, client_id, sdp, sdp_type, source="", device="", agent="", lang="fr"):
+        async def handle_offer(self, client_id, sdp, sdp_type, source="", device="", agent="", lang="fr", browser="autre"):
             self.langs.append(lang)
             raise AccessRefused("listeners_full")
 
@@ -328,7 +328,7 @@ def test_overload_message_is_sent_in_the_language_of_the_client():
             return client_id
 
     class Manager:
-        async def handle_offer(self, client_id, sdp, sdp_type, source="", device="", agent="", lang="fr"):
+        async def handle_offer(self, client_id, sdp, sdp_type, source="", device="", agent="", lang="fr", browser="autre"):
             raise AccessRefused("station_overload", message)
 
     async def scenario():

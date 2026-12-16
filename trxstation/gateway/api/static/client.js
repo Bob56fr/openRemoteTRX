@@ -2110,7 +2110,7 @@
       if (!mine && !this.armed) { this.ui.log(I18N.t("client.arm_first"), "warn"); return null; }
       if (!mine && p && p.state !== "RX") { this.ui.log(I18N.t("rigsession.tx_busy", { owner: p.owner || "?" }), "warn"); return null; }
       this.hbUntil = this.env.now() + HEARTBEAT_GRACE_MS;
-      const res = await this.send("toggle");
+      const res = await this.send("toggle", { origin: "web" });   // origin : statistiques d'usage seulement
       if (!res.ok) { this.hbUntil = 0; this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn"); }
       return res;
     }
@@ -2135,7 +2135,7 @@
       if (!this.armed) { this.ui.log(I18N.t("client.selcall_arm_first"), "warn"); return null; }
       if (p && p.state !== "RX") { this.ui.log(I18N.t("rigsession.selcall_tx_busy", { owner: p.owner || "?" }), "warn"); return null; }
       this.hbUntil = this.env.now() + HEARTBEAT_GRACE_MS;            // battements dès la demande, comme pour le PTT
-      const res = await this.send("selcall_send");
+      const res = await this.send("selcall_send", { origin: "web" });
       if (!res.ok) { this.hbUntil = 0; this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn"); }
       return res;
     }

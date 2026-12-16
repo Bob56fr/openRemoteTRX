@@ -249,6 +249,10 @@ def _cattrace_args(action: str, args: object) -> dict:
     return {}
 
 
+TX_ORIGIN_COMMANDS = ("toggle", "cw_arm", "selcall_send")   # commandes qui prennent l'émission : champ `origin`
+TX_ORIGINS = ("app", "auto", "web")                          # application, Android Auto, page web (station 0.411.0)
+
+
 def parse_command(raw: str | bytes) -> Command:
     if len(raw) > MAX_MESSAGE_BYTES:
         allowed = next((limit for prefix, limit in LARGE_MESSAGES.items()
@@ -269,6 +273,12 @@ def parse_command(raw: str | bytes) -> Command:
     if ident is not None:
         ident = _int(ident, "id", 0, 2**31 - 1)
     params: dict = {}
+    if name in TX_ORIGIN_COMMANDS and "origin" in data:
+        # D'où vient la prise d'émission (statistiques d'usage, cahier § 8) : DÉCLARÉ par le client, ne sert JAMAIS à
+        # autoriser ou refuser une émission ; absent = « autre »
+        if data["origin"] not in TX_ORIGINS:
+            raise ProtocolError("invalid_params", "origin : " + ", ".join(TX_ORIGINS))
+        params["origin"] = data["origin"]
     if name == "set_frequency":
         params["hz"] = _int(data.get("hz"), "hz", 1, 10_000_000_000)
     elif name == "set_lang":
@@ -509,7 +519,7 @@ def parse_command(raw: str | bytes) -> Command:
             raise ProtocolError("invalid_params", f"{data['action']} : args.on vaut true ou false")
         params["action"], params["args"] = data["action"], args
     elif name == "cw_arm":
-        unknown = set(data) - {"cmd", "id", "mode", "wpm", "tone_hz", "delay_ms", "align", "interface", "net"}
+        unknown = set(data) - {"cmd", "id", "mode", "wpm", "tone_hz", "delay_ms", "align", "interface", "net", "origin"}
         if unknown:
             raise ProtocolError("invalid_params", "champs inconnus : " + ", ".join(sorted(unknown))[:80])
         if data.get("mode", "A") != "A":

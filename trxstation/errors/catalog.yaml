@@ -728,6 +728,91 @@ ORT-1020:
     - Reloj de la estación erróneo (NTP ausente o bloqueado)
     preconisation: Activa la sincronización de la hora (NTP) en la estación.
 
+ORT-1021:
+  gravite: info
+  titre: Compteur du temps d'émission recompté à partir de zéro
+  message: 'Compteur du temps d''émission ({fichier}) illisible : {detail} ; recompté à partir de zéro.'
+  causes:
+  - Fichier abîmé (coupure de courant pendant une écriture, disque plein)
+  - Fichier modifié à la main
+  preconisation: 'Rien à faire : la station continue normalement. Une copie du fichier abîmé est gardée à côté
+    (.abime) ; seules les statistiques d''usage repartent de zéro.'
+  action_auto: repli_valeurs_par_defaut
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1021/
+  depuis_version: 0.411.0
+  en:
+    titre: Transmit time counter restarted from zero
+    message: 'Transmit time counter ({fichier}) unreadable: {detail}; restarted from zero.'
+    causes:
+    - Damaged file (power cut during a write, disk full)
+    - File edited by hand
+    preconisation: 'Nothing to do: the station keeps working normally. A copy of the damaged file is kept next to it
+      (.abime); only the usage statistics restart from zero.'
+  de:
+    titre: Zähler der Sendezeit bei null neu gestartet
+    message: 'Zähler der Sendezeit ({fichier}) unlesbar: {detail}; bei null neu gestartet.'
+    causes:
+    - Datei beschädigt (Stromausfall während eines Schreibvorgangs, Festplatte voll)
+    - Datei von Hand geändert
+    preconisation: 'Nichts zu tun: Die Station arbeitet normal weiter. Eine Kopie der beschädigten Datei wird daneben
+      aufbewahrt (.abime); nur die Nutzungsstatistik beginnt wieder bei null.'
+  es:
+    titre: Contador del tiempo de emisión reiniciado desde cero
+    message: 'Contador del tiempo de emisión ({fichier}) ilegible: {detail}; reiniciado desde cero.'
+    causes:
+    - Archivo dañado (corte de corriente durante una escritura, disco lleno)
+    - Archivo modificado a mano
+    preconisation: 'Nada que hacer: la estación sigue funcionando con normalidad. Se guarda una copia del archivo dañado
+      al lado (.abime); solo las estadísticas de uso vuelven a empezar desde cero.'
+
+ORT-1022:
+  gravite: info
+  titre: Compteur du temps d'émission non enregistré
+  message: 'Compteur du temps d''émission ({fichier}) : enregistrement impossible ({erreur}) ; nouvel essai à la
+    prochaine émission.'
+  causes:
+  - Disque plein
+  - Dossier d'état ([supervisor] state_dir) non accessible en écriture par le compte de la station
+  - Fichier verrouillé par un autre programme (Windows, antivirus)
+  preconisation: 'Aucun effet sur la radio ni sur l''émission. Libérer de la place ou vérifier les droits du dossier
+    d''état (installation Debian : compte trx) ; seules les statistiques d''usage sont concernées.'
+  action_auto: nouvel_essai
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1022/
+  depuis_version: 0.411.0
+  en:
+    titre: Transmit time counter not saved
+    message: 'Transmit time counter ({fichier}): cannot save ({erreur}); new attempt at the next transmission.'
+    causes:
+    - Disk full
+    - State folder ([supervisor] state_dir) not writable by the station account
+    - File locked by another program (Windows, antivirus)
+    preconisation: 'No effect on the radio or on transmitting. Free some space or check the state folder permissions
+      (Debian install: trx account); only the usage statistics are affected.'
+  de:
+    titre: Zähler der Sendezeit nicht gespeichert
+    message: 'Zähler der Sendezeit ({fichier}): Speichern nicht möglich ({erreur}); neuer Versuch bei der nächsten
+      Aussendung.'
+    causes:
+    - Festplatte voll
+    - Statusordner ([supervisor] state_dir) für das Konto der Station nicht beschreibbar
+    - Datei von einem anderen Programm gesperrt (Windows, Virenschutz)
+    preconisation: 'Keine Auswirkung auf das Funkgerät oder das Senden. Geben Sie Speicherplatz frei oder prüfen Sie die
+      Rechte des Statusordners (Debian-Installation: Konto trx); nur die Nutzungsstatistik ist betroffen.'
+  es:
+    titre: Contador del tiempo de emisión no guardado
+    message: 'Contador del tiempo de emisión ({fichier}): no se puede guardar ({erreur}); nuevo intento en la próxima
+      emisión.'
+    causes:
+    - Disco lleno
+    - Carpeta de estado ([supervisor] state_dir) sin permiso de escritura para la cuenta de la estación
+    - Archivo bloqueado por otro programa (Windows, antivirus)
+    preconisation: 'Ningún efecto en la radio ni en la emisión. Libera espacio o comprueba los permisos de la carpeta
+      de estado (instalación Debian: cuenta trx); solo afecta a las estadísticas de uso.'
+
 ORT-1501:
   gravite: avertissement
   titre: Recherche de mise à jour impossible

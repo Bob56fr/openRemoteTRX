@@ -20,6 +20,7 @@ from aiohttp import web
 
 from .access import AccessRefused
 from ...netprobe.report import clean_agent, clean_device
+from ...stats.bands import browser_family
 from .auth import DEFAULT_PROXIES, ClientRegistry, client_source
 from .protocol import PROTOCOL_VERSION
 from ...i18n.text import Text
@@ -93,7 +94,9 @@ def make_app(registry: ClientRegistry, manager: PeerManager, *, web_client: bool
             # device : identifiant tiré au hasard par le client, agent : « page Windows »... (sonde réseau, facultatifs)
             return web.json_response(await manager.handle_offer(client_id, sdp, sdp_type, source=source,
                                                                 device=clean_device(data.get("device")),
-                                                                agent=clean_agent(data.get("agent")), lang=lang))
+                                                                agent=clean_agent(data.get("agent")), lang=lang,
+                                                                # statistiques : famille du navigateur, jamais l'en-tête
+                                                                browser=browser_family(request.headers.get("User-Agent"))))
         except AccessRefused as exc:
             emit_event(codes.ORT_4021, logger=log, compte=client_id[:32], source=source[:64], detail=exc.message,
                        raison=exc.reason, code_cause=by_machine(exc.reason))

@@ -184,7 +184,7 @@ class ContractTest {
     private fun fromExample(name: String, e: JsonObject): Command {
         fun p(key: String) = e[key]!!.jsonPrimitive
         return when (name) {
-            "toggle" -> Command.Toggle
+            "toggle" -> e["origin"]?.jsonPrimitive?.content?.let { Command.ToggleFrom(it) } ?: Command.Toggle
             "stop" -> Command.Stop
             "heartbeat" -> Command.Heartbeat
             "get_state" -> Command.GetState
@@ -211,7 +211,7 @@ class ContractTest {
             "selcall_deactivate" -> Command.SelcallDeactivate
             "selcall_options" -> Command.SelcallOptions(e["filter_mode"]?.jsonPrimitive?.content, e["attenuation_db"]?.jsonPrimitive?.int,
                 e["send_on_tx_end"]?.jsonPrimitive?.boolean, e["tx_level_dbfs"]?.jsonPrimitive?.content?.toDouble())
-            "selcall_send" -> Command.SelcallSend
+            "selcall_send" -> e["origin"]?.jsonPrimitive?.content?.let { Command.SelcallSendFrom(it) } ?: Command.SelcallSend
             "selcall_calibrate" -> Command.SelcallCalibrate
             "listener_kick" -> Command.ListenerKick(p("account").content)
             "listeners_reopen" -> Command.ListenersReopen
@@ -255,7 +255,7 @@ class ContractTest {
                 wpm = e["wpm"]?.jsonPrimitive?.intOrNull, toneHz = e["tone_hz"]?.jsonPrimitive?.intOrNull,
                 delayMs = e["delay_ms"]?.jsonPrimitive?.intOrNull, align = e["align"]?.jsonPrimitive?.content?.toBooleanStrictOrNull(),
                 keyInterface = e["interface"]?.jsonPrimitive?.content, net = e["net"]?.jsonPrimitive?.content,
-                mode = e["mode"]?.jsonPrimitive?.content,
+                mode = e["mode"]?.jsonPrimitive?.content, origin = e["origin"]?.jsonPrimitive?.content,
             )
             "cw_disarm" -> Command.CwDisarm
             "wol_wake" -> Command.WolWake(e["mac"]!!.jsonPrimitive.content)

@@ -351,7 +351,9 @@ VPS (Caddy, compte, minuteries) ira dans `openRemoteTRX-vps` ; la partie station
   purge à 365 jours, essais (trame valide, refus, limite, IP absente de tous les journaux).
 - **ST1** (station, application, page) : champ `origin` des commandes d'émission, compteur `tx-counter.json` par type
   de client et par bande (§ 8.1) dans la passerelle, tests de panne (plantage pendant une émission,
-  fichier abîmé = recompté à partir de zéro sans bloquer la passerelle), affichage dans la console.
+  fichier abîmé = recompté à partir de zéro sans bloquer la passerelle), affichage dans la console. FAIT pour la station
+  et la page à l'étape 548 (station 0.411.0, `trxstation/stats/`, ORT-1021 et ORT-1022) ; restent l'application
+  (`app` / `auto`) et l'affichage dans la console (avec le menu de ST2).
 - **ST2** (station) : `trx-stats`, géolocalisation, timer / tâche planifiée, codes ORT, journal, menu de la console,
   `[stats]`, avertissement d'installation et de mise à jour, guide, notices.
 - **ST3** (même fichier, ÉCRIT : calcul des totaux, règle « 1–2 », séries par mois, instantané signé et poussé ;

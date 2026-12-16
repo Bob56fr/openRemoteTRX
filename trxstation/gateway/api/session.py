@@ -38,7 +38,8 @@ from ...i18n.text import Text
 from .texts import clean_lang, client_text, errors_lang, localize, needs_localize
 from .access import LISTENER, LISTENER_COMMANDS, MESSAGES, OPERATOR
 from ...modules.bus import CommandRefused
-from .protocol import BASE_FEATURES, MAX_MESSAGE_BYTES, PROTOCOL_VERSION, Command, ProtocolError, parse_command
+from .protocol import (BASE_FEATURES, MAX_MESSAGE_BYTES, PROTOCOL_VERSION, TX_ORIGIN_COMMANDS, Command, ProtocolError,
+                       parse_command)
 from ...errors.emit import emit_event
 
 log = logging.getLogger(__name__)
@@ -206,6 +207,7 @@ class ControlSession:
         self.probe = None                        # ClientProbe de CETTE connexion (ouverte au démarrage)
         self._net_export: tuple[str, bytes] | None = None   # dernier export fabriqué (envoyé par morceaux)
         self.device, self.agent, self.source = device, agent, source   # appareil (aléatoire), « page Windows »..., adresse
+        self.tx_note: Callable[[str | None], None] | None = None   # (origin) -> None : compteur des statistiques (ST1)
         self.max_msgs_per_s, self.state_interval_s, self.clock = max_msgs_per_s, state_interval_s, clock
         self._times: deque[float] = deque()
         self._state_task: asyncio.Task | None = None
@@ -1345,6 +1347,11 @@ class ControlSession:
         if cmd.name == "sdr":
             await self._sdr(cmd)                                 # opérateur seulement (liste blanche des visiteurs)
             return
+        if self.tx_note is not None and cmd.name in TX_ORIGIN_COMMANDS:
+            try:                                                 # statistiques : d'où vient la prise, rien d'autre
+                self.tx_note(cmd.params.get("origin"))
+            except Exception:                                    # noqa: BLE001 : jamais de gêne pour l'émission
+                emit_event(codes.ORT_1022, logger=log, trace=True, fichier="tx-counter.json", erreur="voir la trace")
         try:
             if cmd.name == "heartbeat":
                 self.ctrl.heartbeat(self.client_id)             # silencieux : 2 par seconde en émission
