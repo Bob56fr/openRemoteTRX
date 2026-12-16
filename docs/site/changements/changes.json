@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.399.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page web, modèle B : le waterfall du SDR et ses réglages se détachent dans une fenêtre à part (bouton ⧉ de l'onglet SDR), pour un très grand écran ou un deuxième écran ; ↩ ou fermer la fenêtre les remet dans la page.",
+   "en": "Web page, model B: the SDR waterfall and its settings can be detached into a separate window (⧉ button on the SDR tab), for a very large or second screen; ↩ or closing the window puts them back in the page.",
+   "de": "Webseite, Modell B: Der SDR-Wasserfall und seine Einstellungen lassen sich in ein eigenes Fenster lösen (Taste ⧉ der Registerkarte SDR), für einen sehr großen oder zweiten Bildschirm; ↩ oder Schließen des Fensters holt sie zurück.",
+   "es": "Página web, modelo B: el waterfall del SDR y sus ajustes se separan en una ventana aparte (botón ⧉ de la pestaña SDR), para una pantalla muy grande o una segunda; ↩ o cerrar la ventana los devuelve a la página."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.398.0",
    "type": "nouveaute",
    "postes": [

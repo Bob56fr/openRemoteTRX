@@ -95,6 +95,11 @@ In Modell B:
 - das **Vorhängeschloss** ersetzt das Kästchen „Senden erlaubt“: geschlossen und rot, die Seite sendet nicht;
   offen und grün, Senden ist erlaubt (dieselbe Regel wie bisher);
 - **Roger-Piep** schaltet den Roger-Piep der Station ein oder aus (dieselbe Einstellung wie im Abschnitt der Pieptöne);
+- **⧉** neben der Registerkarte **SDR**: der Wasserfall des SDR und seine Einstellungen wandern in ein **eigenes
+  Browserfenster** (großer Bildschirm, zweiter Bildschirm); in der Seite wird die Registerkarte zu „SDR ⧉“ (antippen
+  zeigt das Fenster) und **↩** holt sie zurück; das Schließen dieses Fensters oder der Seite holt sie ebenfalls zurück.
+  Größe und Position merkt sich das Gerät. Öffnet sich nichts, erlauben Sie Pop-ups für die Seite der Station. Nichts,
+  was sendet, wird je gelöst;
 - das **Prüfsignal** (zwei Töne, Träger) befindet sich in der Registerkarte **Übertragung**;
 - zum Trennen: **STOP lange drücken** (die Schaltfläche Trennen bleibt unter Einstellungen, Abschnitt Audio).
 

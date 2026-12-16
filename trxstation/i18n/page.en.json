@@ -1107,5 +1107,10 @@
   "modelb.zoom_value": "{n}%",
   "modelb.split_title": "Drag to change the height of the spectrum; double-click: original height",
   "modelb.roger": "Roger beep",
-  "modelb.roger_title": "Roger beep sent by the station when you release the PTT: on / off (station setting)"
+  "modelb.roger_title": "Roger beep sent by the station when you release the PTT: on / off (station setting)",
+  "modelb.detach_title": "Detach into a separate window (large screen, second screen)",
+  "modelb.attach": "Put back in the page",
+  "modelb.detached_title": "In a separate window: touch to show it",
+  "modelb.detach_window_title": "openRemoteTRX · {name}",
+  "modelb.detach_blocked": "The browser blocked the window: allow pop-ups for this page, then try again."
 }

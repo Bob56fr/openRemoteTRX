@@ -1107,5 +1107,10 @@
   "modelb.zoom_value": "{n} %",
   "modelb.split_title": "Arrastre para cambiar la altura del espectro; doble clic: altura original",
   "modelb.roger": "Pitido roger",
-  "modelb.roger_title": "Pitido roger emitido por la estación cuando suelta el PTT: activar / desactivar (ajuste de la estación)"
+  "modelb.roger_title": "Pitido roger emitido por la estación cuando suelta el PTT: activar / desactivar (ajuste de la estación)",
+  "modelb.detach_title": "Separar en una ventana aparte (pantalla grande, segunda pantalla)",
+  "modelb.attach": "Volver a la página",
+  "modelb.detached_title": "En una ventana aparte: toque para mostrarla",
+  "modelb.detach_window_title": "openRemoteTRX · {name}",
+  "modelb.detach_blocked": "El navegador bloqueó la ventana: permita las ventanas emergentes para esta página y vuelva a intentarlo."
 }

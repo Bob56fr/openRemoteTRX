@@ -15,7 +15,16 @@
   const mbx = root.TrxModelB || null;                // modèle B de la page (modelb.js, lot F2) ; sans lui, modèle A seul
   const lay = root.TrxLayout || null;                // mises en page personnalisées (layout.js) ; sans lui, la page reste celle d'usine
 
-  const $ = (id) => document.getElementById(id);
+  // fenêtres détachées du modèle B (étape 536) : un élément déplacé dans une autre fenêtre y est cherché aussi
+  const detachedDocs = new Set();
+  const $ = (id) => {
+    const found = document.getElementById(id);
+    if (found || !detachedDocs.size) return found;
+    for (const doc of detachedDocs) { const other = doc.getElementById(id); if (other) return other; }
+    return null;
+  };
+  // champ en cours de saisie, y compris dans une fenêtre détachée (son propre document)
+  const isFocused = (node) => !!node && !!node.ownerDocument && node.ownerDocument.activeElement === node;
   const store = {
     get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; } },
     set(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* stockage indisponible : réglage non mémorisé */ } },
@@ -242,6 +251,7 @@
     }
     // ---- modèle B (lot F2, docs/page-modele-b-cahier-des-charges.md) : mêmes éléments, déplacés dans d'autres zones
     let model = "a";
+    const detached = {};                        // fenêtres détachées (étape 536) : clé -> { win, doc, homes, timer }
     let zoomNow = 100;
     let rtabUser = store.get("trx.mbrtab", "memories"), rtabKey = rtabUser, rtabShown = "", rtabSdrWas = false;
     const placement = mbx ? new mbx.Placement(document) : null;
@@ -256,6 +266,7 @@
     function applyModel() {
       if (!placement) return;
       const next = wantedModel();
+      if (next !== "b") attachAll();                                               // fenêtres détachées : rattachées avant le modèle A
       if (next === "b") $("app").className = "landscape";                          // B = paysage large (spectre ancré, docks)
       model = next;
       if (!placement.apply(next === "b") && (next === "b") === ($("app").getAttribute("data-model") === "b")) return;
@@ -271,6 +282,7 @@
       I18N.setVariant(clear ? "modelb.alt." : "");
       I18N.apply(document);
       fillZoom(); rtabShown = "";
+      for (const key of Object.keys(detached)) I18N.apply(detached[key].doc);
       wfTexts(); hfTexts();
       if (lastView && clientReady) hfState(lastView, lastView.pttState !== "RX");
     }
@@ -331,10 +343,11 @@
     }
     function renderTabs() {
       if (!mbx || model !== "b") return;
-      const available = mbx.TABS.filter((t) => sectionOffered(t.section)).map((t) => t.key);
+      const away = Object.keys(detached);
+      const available = mbx.TABS.filter((t) => sectionOffered(t.section) && !away.includes(t.key)).map((t) => t.key);
       const count = mbx.tabCount(window.innerWidth / (zoomNow / 100));   // lot F5 : deux côte à côte (largeur après zoom)
       const current = mbx.pickTabs(tabKey, tabKey2, available, count);
-      const shown = available.join(",") + "|" + current.join(",");
+      const shown = available.join(",") + "|" + current.join(",") + "|" + away.join(",");
       if (shown === tabsShown) return;
       tabsShown = shown; tabCurrent = current;
       $("app").setAttribute("data-mb-tabs", String(current.length || 1));
@@ -348,10 +361,26 @@
         button.setAttribute("aria-selected", on ? "true" : "false");
         button.addEventListener("click", () => chooseTab(t.key));
         bar.appendChild(button);
+        if (detachSpec(t.key) && typeof window.open === "function") {     // étape 536 : détacher dans une autre fenêtre
+          const out = el("button", "mb-detach", "⧉");                       // i18n-ok (symbole)
+          out.type = "button"; out.title = I18N.t("modelb.detach_title"); out.setAttribute("aria-label", I18N.t("modelb.detach_title"));
+          out.addEventListener("click", () => detach(t.key));
+          bar.appendChild(out);
+        }
+      }
+      for (const key of away) {               // onglet parti dans sa fenêtre : la montrer, ou la rattacher
+        const spec = detachSpec(key);
+        const there = el("button", "mb-tab detached", I18N.t(spec.title) + " ⧉");   // i18n-ok (symbole)
+        there.type = "button"; there.title = I18N.t("modelb.detached_title");
+        there.addEventListener("click", () => { try { detached[key].win.focus(); } catch (e) { /* fenêtre déjà fermée */ } });
+        const back = el("button", "mb-detach", "↩");                        // i18n-ok (symbole)
+        back.type = "button"; back.title = I18N.t("modelb.attach"); back.setAttribute("aria-label", I18N.t("modelb.attach"));
+        back.addEventListener("click", () => attach(key));
+        bar.appendChild(there); bar.appendChild(back);
       }
       for (const t of mbx.TABS) {             // la rubrique de l'onglet ouverte (ses flux suivent), les autres fermées
         const sec = $(t.section);
-        if (!sec) continue;
+        if (!sec || away.includes(t.key)) continue;
         const on = current.includes(t.key);
         sec.setAttribute("data-mb-tab", on ? "on" : "off");
         if (sec.open !== on) sec.open = on;
@@ -425,6 +454,77 @@
       document.documentElement.style.zoom = z === 100 ? "" : String(z / 100);
       tabsShown = "";
     }
+    // ---- fenêtres détachées (étape 536, cahier § 16.2) : la page ouvre une seconde fenêtre et y DÉPLACE des éléments
+    // existants ; une seule connexion, mêmes gestionnaires ; fermer la fenêtre (ou la page) les remet à leur place.
+    // Rien de ce qui émet ne se détache (DETACHABLE, test).
+    function detachSpec(key) { return mbx ? mbx.DETACHABLE.find((s) => s.key === key) || null : null; }
+    function syncDetached() {                   // thème, taille du texte, rôle, langue et zoom recopiés dans les fenêtres
+      for (const key of Object.keys(detached)) {
+        const root = document.documentElement, other = detached[key].doc.documentElement;
+        for (const name of ["data-theme", "data-text", "data-role", "lang"]) {   // i18n-ok (attributs)
+          const v = root.getAttribute(name);
+          if (v === null) other.removeAttribute(name); else if (other.getAttribute(name) !== v) other.setAttribute(name, v);
+        }
+        other.style.zoom = root.style.zoom || "";
+      }
+    }
+    function detach(key) {
+      const spec = detachSpec(key);
+      if (!spec || detached[key] || model !== "b" || typeof window.open !== "function") return;
+      const win = window.open("", "orx-" + key, mbx.detachFeatures(store.get("trx.detach." + key, "")));
+      if (!win || !win.document) { ui.log(I18N.t("modelb.detach_blocked"), "warn"); return; }
+      const d = win.document;
+      d.open(); d.write("<!doctype html><html><head><meta charset=\"utf-8\"></head><body></body></html>"); d.close();   // i18n-ok
+      d.title = I18N.t("modelb.detach_window_title", { name: I18N.t(spec.title) });
+      for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {     // i18n-ok (sélecteur)
+        const copy = d.createElement("link"); copy.rel = "stylesheet"; copy.href = link.href; d.head.appendChild(copy);
+      }
+      const app = d.createElement("div");
+      app.id = "app"; app.className = "landscape"; app.setAttribute("data-model", "b"); app.setAttribute("data-detached", key);
+      const bar = d.createElement("div"); bar.className = "mbd-bar";
+      const name = d.createElement("b"); name.textContent = d.title;
+      const grow = d.createElement("span"); grow.className = "grow";
+      const back = d.createElement("button"); back.type = "button"; back.className = "chip"; back.textContent = I18N.t("modelb.attach");
+      back.addEventListener("click", () => attach(key));
+      bar.appendChild(name); bar.appendChild(grow); bar.appendChild(back);
+      const zone = d.createElement("div"); zone.className = "mbd-body";
+      app.appendChild(bar); app.appendChild(zone); d.body.appendChild(app);
+      const homes = [];
+      for (const id of spec.items) {
+        const node = $(id);
+        if (!node || !node.parentNode) continue;
+        homes.push({ el: node, parent: node.parentNode, next: node.nextSibling });
+        zone.appendChild(node);
+      }
+      const section = $(spec.items[0]);
+      if (section) { section.setAttribute("data-mb-tab", "on"); section.open = true; }
+      detachedDocs.add(d);
+      const keep = () => {                      // taille et position retenues par l'appareil
+        try { store.set("trx.detach." + key, JSON.stringify({ w: win.outerWidth, h: win.outerHeight, x: win.screenX, y: win.screenY })); } catch (e) { /* fenêtre fermée */ }
+      };
+      win.addEventListener("resize", keep);
+      win.addEventListener("pagehide", () => { keep(); attach(key); });
+      const timer = window.setInterval(() => { if (win.closed) attach(key); else { keep(); syncDetached(); } }, 1000);
+      detached[key] = { win: win, doc: d, homes: homes, timer: timer };
+      syncDetached();
+      tabsShown = ""; rtabShown = ""; renderTabs(); renderRightTabs();
+      try { win.focus(); } catch (e) { /* le navigateur décide */ }
+    }
+    function attach(key) {
+      const det = detached[key];
+      if (!det) return;
+      delete detached[key];
+      window.clearInterval(det.timer);
+      for (let i = det.homes.length - 1; i >= 0; i -= 1) {
+        const home = det.homes[i];
+        home.parent.insertBefore(home.el, home.next && home.next.parentNode === home.parent ? home.next : null);
+      }
+      detachedDocs.delete(det.doc);
+      try { if (!det.win.closed) det.win.close(); } catch (e) { /* déjà fermée */ }
+      tabsShown = ""; rtabShown = ""; renderTabs(); renderRightTabs();
+    }
+    function attachAll() { for (const key of Object.keys(detached)) attach(key); }
+    if (typeof window.addEventListener === "function") window.addEventListener("pagehide", attachAll);   // page fermée : fenêtres fermées
     // ---- séparateur spectre HF / onglets (étape 535) : part mémorisée, glisser, clavier, double clic = d'origine
     function splitTotal() { return $("mb-scope").offsetHeight + $("bottom").offsetHeight; }
     function applySplit() {
@@ -466,6 +566,7 @@
       for (const t of mbx.TABS) {            // rubrique ouverte ailleurs (indicateur SEL, FDV, DIFFUSION…) : son onglet
         if (!$(t.section)) continue;
         $(t.section).addEventListener("toggle", () => {
+          if (detached[t.key]) return;                                    // dans sa fenêtre : rien à choisir ici
           if (model !== "b" || !$(t.section).open || (tabCurrent || []).includes(t.key) || !sectionOffered(t.section)) return;
           chooseTab(t.key);
         });
@@ -2608,13 +2709,13 @@
       const selState = scx.STATE_LABELS[status.state] || status.state;
       $("sel-state").textContent = status.code && status.state !== "disabled" ? I18N.t("selcallpanel.state_code", { state: selState, code: status.code })
         : I18N.t("selcallpanel.state", { state: selState });
-      if (document.activeElement !== $("sel-code") && !$("sel-code").value) $("sel-code").value = status.code || "";
-      if (document.activeElement !== $("sel-test-code") && !$("sel-test-code").value) $("sel-test-code").value = status.code || "";
+      if (!isFocused($("sel-code")) && !$("sel-code").value) $("sel-code").value = status.code || "";
+      if (!isFocused($("sel-test-code")) && !$("sel-test-code").value) $("sel-test-code").value = status.code || "";
       $("sel-tail").checked = !!status.send_on_tx_end;
       const calOffered = !!(client.hello && Array.isArray(client.hello.features) && client.hello.features.includes("selcall_calibrate"));
       $("sel-level-box").hidden = !calOffered;
       if (calOffered) {
-        if (document.activeElement !== $("sel-level")) $("sel-level").value = status.tx_level_dbfs;
+        if (!isFocused($("sel-level"))) $("sel-level").value = status.tx_level_dbfs;
         $("sel-level-text").textContent = " " + I18N.decimal(status.tx_level_dbfs) + " dBFS";
         $("sel-calibration").textContent = status.calibration ? I18N.t("ui.sel_last_calibration", { calibration: status.calibration }) : "";
         $("sel-calibrate").disabled = !connectedFlag || !!status.sending || !(lastView && lastView.armed) || (lastView && lastView.pttState !== "RX");
@@ -2750,8 +2851,8 @@
       s.bands.forEach((b, i) => {
         const row = bandRows[i];
         row.gain.value = b.gainDb; row.gainText.textContent = (b.gainDb > 0 ? "+" : "") + b.gainDb + " dB";
-        if (document.activeElement !== row.hz) row.hz.value = Math.round(b.hz);
-        if (document.activeElement !== row.q) row.q.value = b.q;
+        if (!isFocused(row.hz)) row.hz.value = Math.round(b.hz);
+        if (!isFocused(row.q)) row.q.value = b.q;
       });
       $("voice-chorus-on").checked = s.chorus.on; $("voice-chorus-type").value = s.chorus.type;
       $("voice-chorus-mix").value = s.chorus.mix; $("voice-chorus-mix-text").textContent = " " + s.chorus.mix + " %";
@@ -3202,7 +3303,7 @@
       $("bzh-state").className = "bzh-state" + (b.level !== "off" ? " " + b.level : "");
       $("bzh-state").textContent = b.text;
       $("bzh-details").textContent = b.details;
-      if (document.activeElement !== $("bzh-gain")) $("bzh-gain").value = String(b.returnGainDb);
+      if (!isFocused($("bzh-gain"))) $("bzh-gain").value = String(b.returnGainDb);
       $("bzh-gain-text").textContent = " " + b.returnGainText;
       $("bzh-bypass").checked = b.bypass;
       $("bzh-reactivate").hidden = !b.canReactivate;
@@ -3357,8 +3458,8 @@
       $("sdr-badge").textContent = state && state.state === "running" ? sdrx.badgeText(state)
         : state && state.state === "error" ? I18N.t("ui.sdr_fault") : "";
       if (state && state.state) {
-        if (document.activeElement !== $("sdr-center") && Number.isFinite(state.center)) $("sdr-center").value = sdrx.formatMHz(state.center, 4);
-        if (document.activeElement !== $("sdr-dfreq") && Number.isFinite(state.dfreq)) $("sdr-dfreq").value = sdrx.formatMHz(state.dfreq, 4);
+        if (!isFocused($("sdr-center")) && Number.isFinite(state.center)) $("sdr-center").value = sdrx.formatMHz(state.center, 4);
+        if (!isFocused($("sdr-dfreq")) && Number.isFinite(state.dfreq)) $("sdr-dfreq").value = sdrx.formatMHz(state.dfreq, 4);
         if (!sdrDragging("sdr-rf") && Number.isFinite(state.lna)) $("sdr-rf").value = String(sdrx.rfFromLna(state.lna));
         if (!sdrDragging("sdr-if") && Number.isFinite(state.gr)) $("sdr-if").value = String(sdrx.ifFromGr(state.gr));
         $("sdr-agc").checked = state.agc !== false;
@@ -4106,7 +4207,7 @@
         $(id).className = "chip" + (on ? " on" : "");
         $(id).setAttribute("aria-checked", on ? "true" : "false");
       }
-      if (view && document.activeElement !== $("fr-pseudo")) $("fr-pseudo").value = view.pseudo || "";
+      if (view && !isFocused($("fr-pseudo"))) $("fr-pseudo").value = view.pseudo || "";
       $("fr-back").hidden = !client.friendsBackPoint;
       frBadges(view);
       frList($("fr-list"), v, false);
@@ -4790,7 +4891,7 @@
       $("sec-monitoring").hidden = !on;
       if (!on) { moStopTimer(); return; }
       $("mo-status").textContent = mx.status(view);
-      if (view && document.activeElement !== $("mo-pseudo")) $("mo-pseudo").value = view.pseudo || "";
+      if (view && !isFocused($("mo-pseudo"))) $("mo-pseudo").value = view.pseudo || "";
       const box = $("mo-list");
       box.textContent = "";
       const links = (view && view.links) || [];

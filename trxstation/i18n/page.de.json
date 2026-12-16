@@ -1107,5 +1107,10 @@
   "modelb.zoom_value": "{n} %",
   "modelb.split_title": "Ziehen, um die Höhe des Spektrums zu ändern; Doppelklick: ursprüngliche Höhe",
   "modelb.roger": "Roger-Piep",
-  "modelb.roger_title": "Roger-Piep der Station, wenn Sie die PTT loslassen: ein / aus (Einstellung der Station)"
+  "modelb.roger_title": "Roger-Piep der Station, wenn Sie die PTT loslassen: ein / aus (Einstellung der Station)",
+  "modelb.detach_title": "In ein eigenes Fenster lösen (großer Bildschirm, zweiter Bildschirm)",
+  "modelb.attach": "Zurück in die Seite",
+  "modelb.detached_title": "In einem eigenen Fenster: antippen, um es zu zeigen",
+  "modelb.detach_window_title": "openRemoteTRX · {name}",
+  "modelb.detach_blocked": "Der Browser hat das Fenster blockiert: Erlauben Sie Pop-ups für diese Seite und versuchen Sie es erneut."
 }

@@ -90,6 +90,10 @@ In model B:
 - the **padlock** replaces the "Transmit allowed" box: closed and red, the page does not transmit; open and green,
   transmitting is allowed (same rule as before);
 - **Roger beep** turns the station's roger beep on or off (the same setting as in the beeps section);
+- **⧉** next to the **SDR** tab: the SDR waterfall and its settings move into a **separate browser window**
+  (large screen, second screen); in the page, the tab becomes "SDR ⧉" (touch it to show the window) and **↩** puts it
+  back; closing that window, or the page, also puts it back. Size and position are remembered by the device. If
+  nothing opens, allow pop-ups for the station's page. Nothing that transmits is ever detached;
 - the **test signal** (two tones, carrier) is in the **Broadcast** tab;
 - to disconnect: **long press on STOP** (the Disconnect button stays in Settings, Audio section).
 

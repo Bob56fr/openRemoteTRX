@@ -201,6 +201,31 @@ test("étape 535 : fréquence sur une ligne, cadenas de l'émission, roger bip e
   assert.ok(html.indexOf('id="roger-direct"') > html.indexOf('id="voice-direct"') && html.indexOf('id="roger-direct"') < html.indexOf('id="st-direct"'));
 });
 
+test("étape 536 : fenêtres détachées, rien de ce qui émet ne part dans une autre fenêtre", () => {
+  const tabs = new Map(mb.TABS.map((t) => [t.key, t]));
+  assert.ok(mb.DETACHABLE.length >= 1);
+  for (const d of mb.DETACHABLE) {
+    assert.ok(tabs.has(d.tab), d.key);
+    assert.ok(!tabs.get(d.tab).emits, d.key + " : un outil qui émet ne se détache pas");
+    for (const id of d.items) {
+      assert.ok(!mb.LOCKED.includes(id), id);
+      assert.ok(new RegExp(`\\sid="${id}"`).test(html), id + " existe dans la page");
+      const at = html.indexOf(`id="${id}"`);
+      assert.ok(!(at > html.indexOf('<header id="top">') && at < html.indexOf("</header>")), id + " est dans #top");
+    }
+  }
+  assert.deepEqual(mb.DETACHABLE.find((d) => d.key === "sdr").items, ["sec-sdr", "sdr-controls"]);
+});
+
+test("étape 536 : taille et position retenues de la fenêtre détachée", () => {
+  assert.deepEqual(mb.cleanGeom(""), { w: 1200, h: 800 });
+  assert.deepEqual(mb.cleanGeom("{abîmé"), { w: 1200, h: 800 });
+  assert.deepEqual(mb.cleanGeom('{"w":1600,"h":900,"x":1920,"y":0}'), { w: 1600, h: 900, x: 1920, y: 0 });
+  assert.deepEqual(mb.cleanGeom({ w: 50, h: 99999, x: 10 }), { w: 1200, h: 800 });        // hors bornes, position incomplète
+  assert.equal(mb.detachFeatures(""), "popup=yes,width=1200,height=800");
+  assert.equal(mb.detachFeatures('{"w":1600,"h":900,"x":-1600,"y":40}'), "popup=yes,width=1600,height=900,left=-1600,top=40");
+});
+
 test("heure UTC de la barre du haut", () => {
   assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
 });

@@ -1107,5 +1107,10 @@
   "modelb.zoom_value": "{n} %",
   "modelb.split_title": "Glisser pour changer la hauteur du spectre ; double clic : hauteur d'origine",
   "modelb.roger": "Roger bip",
-  "modelb.roger_title": "Roger bip émis par la station quand vous relâchez le PTT : marche / arrêt (réglage de la station)"
+  "modelb.roger_title": "Roger bip émis par la station quand vous relâchez le PTT : marche / arrêt (réglage de la station)",
+  "modelb.detach_title": "Détacher dans une fenêtre à part (grand écran, deuxième écran)",
+  "modelb.attach": "Rattacher à la page",
+  "modelb.detached_title": "Dans une fenêtre à part : toucher pour l'afficher",
+  "modelb.detach_window_title": "openRemoteTRX · {name}",
+  "modelb.detach_blocked": "Le navigateur a bloqué la fenêtre : autorisez les fenêtres surgissantes pour cette page, puis recommencez."
 }

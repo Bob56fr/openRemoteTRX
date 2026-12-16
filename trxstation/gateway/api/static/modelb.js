@@ -112,6 +112,36 @@
     return pickTab(wanted, available);
   }
 
+  // Fenêtres détachées (étapes 536-537, cahier § 16.2) : la page ouvre une seconde fenêtre du navigateur et y DÉPLACE
+  // des éléments existants (une seule connexion à la station, aucun flux en plus) ; fermer cette fenêtre les remet à
+  // leur place. Rien de ce qui émet ne se détache (test) : PTT, STOP, état et outils d'émission restent dans la page.
+  const DETACHABLE = [
+    { key: "sdr", tab: "sdr", items: ["sec-sdr", "sdr-controls"], title: "modelb.tab_sdr" },
+  ];
+  const GEOM_DEFAULT = { w: 1200, h: 800 };
+
+  function cleanGeom(value) {
+    // taille et position retenues (JSON) -> { w, h, x?, y? } raisonnables ; abîmé = taille par défaut
+    let g = value;
+    if (typeof value === "string") { try { g = JSON.parse(value); } catch (e) { g = null; } }
+    const out = { w: GEOM_DEFAULT.w, h: GEOM_DEFAULT.h };
+    if (!g || typeof g !== "object") return out;
+    const n = (v, lo, hi) => (Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null);
+    const w = n(g.w, 480, 8000), h = n(g.h, 320, 5000), x = n(g.x, -8000, 16000), y = n(g.y, -8000, 16000);
+    if (w !== null) out.w = w;
+    if (h !== null) out.h = h;
+    if (x !== null && y !== null) { out.x = x; out.y = y; }
+    return out;
+  }
+
+  function detachFeatures(saved) {
+    // paramètres de window.open : fenêtre séparée (popup), taille retenue, position si connue
+    const g = cleanGeom(saved);
+    const parts = ["popup=yes", "width=" + g.w, "height=" + g.h];     // i18n-ok (paramètres du navigateur)
+    if (g.x !== undefined) parts.push("left=" + g.x, "top=" + g.y);   // i18n-ok
+    return parts.join(",");
+  }
+
   // Zoom de la page (étape 535), en % : à la place de « Déconnecter » (l'appui long sur STOP déconnecte)
   const ZOOMS = [50, 70, 80, 90, 100, 110, 120, 130, 150, 170, 180, 200];
   function cleanZoom(value) {
@@ -184,7 +214,7 @@
     return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " UTC";            // i18n-ok (heure, unité)
   }
 
-  const api = { RIGHT_TABS, pickRightTab, ZOOMS, cleanZoom, SPLIT_MIN, splitPx, MIN_WIDTH, MIN_HEIGHT, WIDE_WIDTH, tabCount, pickTabs, chooseTab, sdrRows, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
+  const api = { DETACHABLE, cleanGeom, detachFeatures, RIGHT_TABS, pickRightTab, ZOOMS, cleanZoom, SPLIT_MIN, splitPx, MIN_WIDTH, MIN_HEIGHT, WIDE_WIDTH, tabCount, pickTabs, chooseTab, sdrRows, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
                 Placement, utcClock };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxModelB = api; }
 })(typeof window !== "undefined" ? window : globalThis);

@@ -92,6 +92,10 @@ Dans le modèle B :
 - le **cadenas** remplace la case « Émission autorisée » : fermé et rouge, la page n'émet pas ; ouvert et vert,
   l'émission est autorisée (même règle qu'avant) ;
 - **Roger bip** met en marche ou arrête le roger bip de la station (le même réglage que dans la rubrique des bips) ;
+- **⧉** à côté de l'onglet **SDR** : le waterfall du SDR et ses réglages partent dans une **fenêtre à part** du
+  navigateur (grand écran, deuxième écran) ; dans la page, l'onglet devient « SDR ⧉ » (le toucher montre la fenêtre) et
+  **↩** l'y remet ; fermer cette fenêtre, ou la page, le remet aussi. Taille et position retenues par l'appareil. Si
+  rien ne s'ouvre, autorise les fenêtres surgissantes pour la page de la station. Rien de ce qui émet ne se détache ;
 - le **signal d'essai** (deux tons, porteuse) se trouve dans l'onglet **Diffusion** ;
 - pour se déconnecter : **appui long sur STOP** (le bouton Déconnecter reste dans Réglages, rubrique Audio).
 

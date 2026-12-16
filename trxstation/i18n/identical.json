@@ -64,7 +64,8 @@
     "Cluster",
     "FreeDV",
     "SELCALL",
-    "Zoom"
+    "Zoom",
+    "openRemoteTRX · {name}"
   ],
   "de": [
     "Antenne",
@@ -109,7 +110,8 @@
     "FreeDV",
     "SELCALL",
     "Zoom",
-    "{n} %"
+    "{n} %",
+    "openRemoteTRX · {name}"
   ],
   "es": [
     " · FI auto",
@@ -168,6 +170,7 @@
     "SELCALL",
     "Audio TX",
     "Zoom",
-    "{n} %"
+    "{n} %",
+    "openRemoteTRX · {name}"
   ]
 }
