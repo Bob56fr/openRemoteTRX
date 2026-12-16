@@ -112,6 +112,19 @@ object RigHub {
     const val PREF_MIC_NOISE = "mic_noise"
     const val PREF_DRIVING = "driving_manual"
     const val PREF_DRIVING_AUTO = "driving_auto"
+    /** Groupes « Amis » dont l'opérateur veut les arrivées (étape 554) : ensemble d'identifiants de groupe. */
+    const val PREF_FRIENDS_ALERTS = "friends_alert_groups"
+
+    /** Groupes suivis pour les arrivées (vide = aucune alerte, valeur par défaut). */
+    fun friendsAlertGroups(context: android.content.Context): Set<String> =
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getStringSet(PREF_FRIENDS_ALERTS, null)?.toSet().orEmpty()
+
+    /** Prévenir (ou non) des arrivées d'amis dans le groupe [g] : gardé dans le téléphone et passé à la session. */
+    fun setFriendsAlert(context: android.content.Context, g: String, on: Boolean) {
+        val groups = friendsAlertGroups(context).let { if (on) it + g else it - g }
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putStringSet(PREF_FRIENDS_ALERTS, groups).apply()
+        service?.onRig { session, now -> session.friendsAlerts(now, groups) }
+    }
 
     internal data class Request(val account: StationAccount, val password: String, val useMic: Boolean)
 

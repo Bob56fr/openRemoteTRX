@@ -194,6 +194,8 @@ class RigService : Service() {
         session.onMonitoringReport = { name, bytes -> RigHub.offerMonitoringReport(name, bytes) }
         session.onChange = { state -> onState(state) }
         session.onBandSpots = { spots -> request?.let { BandStore(this).save(it.account.id, spots) } }
+        session.onFriendsArrivals = { list -> notifyArrivals(list) }
+        RigHub.friendsAlertGroups(this).let { groups -> onRig { s, t -> s.friendsAlerts(t, groups) } }
         RigHub.service = this
         createChannel()
     }
@@ -716,6 +718,39 @@ class RigService : Service() {
             setShowBadge(false)
         }
         getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
+        // Arrivées d'amis (étape 554) : canal à part, son par défaut d'Android, réglable par l'opérateur dans Android
+        val friends = NotificationChannel(CHANNEL_FRIENDS, Tr.t("rigservice.friends_channel_name"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = Tr.t("rigservice.friends_channel_description")
+        }
+        getSystemService(NotificationManager::class.java)?.createNotificationChannel(friends)
+    }
+
+    /**
+     * Amis arrivés dans un groupe suivi : UNE notification (remplacée à chaque arrivée), toucher = ouvrir l'application.
+     * Muette pendant sa propre émission et en mode conduite (pas de son, pas de bandeau) ; n'agit jamais sur le poste.
+     */
+    private fun notifyArrivals(list: List<com.rfdiy.openremotetrx.logic.FriendsArrivals.Arrival>) {
+        if (list.isEmpty()) return
+        val ui = RigHub.ui.value
+        val prefs = getSharedPreferences(RigHub.PREFS, MODE_PRIVATE)
+        val driving = com.rfdiy.openremotetrx.logic.Driving.active(com.rfdiy.openremotetrx.logic.Driving.reason(
+            prefs.getBoolean(RigHub.PREF_DRIVING, false), prefs.getBoolean(RigHub.PREF_DRIVING_AUTO, true), ui.carConnected, ui.passenger))
+        val transmitting = session.snapshot.ptt?.let { it.mine && it.transmitting } == true
+        val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
+            PendingIntent.getActivity(this, 3, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        }
+        val text = com.rfdiy.openremotetrx.logic.FriendsArrivals.text(list)
+        val notification = NotificationCompat.Builder(this, CHANNEL_FRIENDS)
+            .setSmallIcon(R.drawable.ic_rig)
+            .setContentTitle(com.rfdiy.openremotetrx.logic.FriendsArrivals.title(list))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_SOCIAL)
+            .setAutoCancel(true)
+            .setSilent(driving || transmitting)
+            .setContentIntent(open)
+            .build()
+        runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_FRIENDS_ID, notification) }
     }
 
     private fun updateNotification(state: RigState) {
@@ -769,6 +804,8 @@ class RigService : Service() {
         const val ACTION_DISCONNECT = "com.rfdiy.openremotetrx.DISCONNECT"
         private const val CHANNEL = "rig"
         private const val NOTIFICATION_ID = 1
+        private const val CHANNEL_FRIENDS = "friends_arrivals"
+        private const val NOTIFICATION_FRIENDS_ID = 2
         /** Bip de prise 90 ms + latence de sortie et écho du haut-parleur : marge large, à peine perceptible. */
         private const val MIC_AFTER_BEEP_MS = 400L
     }

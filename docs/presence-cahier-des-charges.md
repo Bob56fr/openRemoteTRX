@@ -7,7 +7,8 @@ remoteTRX ») et ajoute :
 - des valeurs proposées pour les points laissés « à définir » (§ 14) ;
 - l'adaptation au code existant (module, bus des modules, `[[bands]]`) et un découpage en lots (§ 15).
 
-Les questions encore ouvertes sont au § 16.
+Les questions encore ouvertes sont au § 16. Ajout du 2026-12-16 (étape 554) : alerte « un ami arrive » de
+l'application (§ 2, décision 5 ; § 9.4).
 
 ## 1. Objet
 
@@ -23,7 +24,7 @@ Elle n'agit jamais sur le PTT, la porte audio ni le TOT.
 
 | Inclus | Exclu |
 |---|---|
-| Présence et statut des membres, par groupe | Notifications, sons, fenêtres surgissantes |
+| Présence et statut des membres, par groupe | Notifications, sons, fenêtres surgissantes (sauf l'alerte d'arrivée de l'application, § 9.4) |
 | Partage : fréquence + mode, « On Air », ou texte libre | Page web publique des présences |
 | Groupes avec administrateur et co-administrateurs | Compte WordPress pour les utilisateurs |
 | QSY en un clic, en réception seulement | Émission déclenchée à distance |
@@ -40,6 +41,8 @@ Elle n'agit jamais sur le PTT, la porte audio ni le TOT.
 4. 2026-11-10 : une fenêtre « toujours au premier plan » n'existe pas pour une page web ordinaire ; à la place,
    **l'opérateur peut afficher lui-même un bloc « Amis »** qui prend la place d'autres informations de la page ou de
    l'application (§ 9).
+5. 2026-12-16 (demande des bêta-testeurs, étape 554) : **notification avec son quand un ami arrive**, dans
+   l'application seule (pas la page, pas Android Auto), à l'arrivée seulement, groupe par groupe (§ 9.4).
 
 ## 3. Corrections apportées au cahier d'origine
 
@@ -195,7 +198,8 @@ La modération d'un texte chiffré relève de l'administrateur du groupe.
 
 ## 9. Affichage
 
-L'affichage est passif : aucun son, aucune notification, aucune fenêtre surgissante.
+L'affichage est passif : aucun son, aucune notification, aucune fenêtre surgissante, sauf l'alerte d'arrivée de
+l'application, choisie groupe par groupe par l'opérateur (§ 9.4).
 
 ### 9.1 Statuts et couleurs
 
@@ -234,6 +238,29 @@ veut. Le choix est mémorisé sur l'appareil.
 - **Veille du shack** (application) : plein écran, fond noir, gros caractères, luminosité basse, écran allumé
   pendant la charge ; STOP reste accessible si une émission est en cours.
 - PTT et STOP ne sont jamais cachés par le bloc « Amis ».
+
+### 9.4 Alerte « un ami arrive » (application, décision du 2026-12-16, étape 554)
+
+Demandée par les bêta-testeurs. Application Android seule (ni la page, ni Android Auto) ; rien ne change dans la
+station ni le relais.
+
+- **Choix par groupe** : pastille « 🔔 Arrivées » de chaque groupe dans la vue « Amis », désactivée par défaut,
+  gardée dans le téléphone (`friends_alert_groups`).
+- **Arrivée seulement** : un membre d'un groupe suivi devient présent (En QSO, En RX ou Au shack) alors qu'il ne
+  l'était pas dans la vue précédente (hors ligne, absent, ou nouveau dans le groupe). Aucune alerte au départ ni
+  au changement de statut d'un ami déjà là. La première vue après une connexion, ou après un changement des
+  groupes suivis, sert de référence : jamais d'alerte pour les amis déjà présents. Sa propre station n'est jamais
+  signalée ; un membre de plusieurs groupes suivis l'est une fois.
+- **Une fois par heure et par ami** au plus (liaison qui saute, station qui redémarre).
+- **Application connectée à la station** : c'est elle qui lit la vue ; tant qu'un groupe est suivi, la vue est
+  relue toutes les 30 s même écran fermé (en plus de l'avis `friends_changed`). Application fermée : pas d'alerte
+  (aucun service de push tiers, § 1).
+- **Notification** : canal Android « Arrivée d'un ami » (son par défaut, réglable dans Android), une seule
+  notification remplacée à chaque arrivée (« F4XYZ est là », groupe, statut ou fréquence partagée) ; toucher =
+  ouvrir l'application. **Muette** (ni son, ni bandeau) pendant sa propre émission et en mode conduite.
+- N'agit jamais sur le poste : pas de QSY automatique, rien sur le PTT, la porte audio ni le TOT.
+- Code : `logic/FriendsArrivals.kt` (règles, tests `FriendsArrivalsTest`), `RigSession.friendsAlerts`,
+  `RigHub.setFriendsAlert`, `RigService.notifyArrivals`, pastille dans `app/FriendsViews.kt`.
 
 ## 10. Relais
 

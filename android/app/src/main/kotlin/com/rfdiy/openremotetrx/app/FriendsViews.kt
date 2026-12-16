@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.view.WindowManager
 import androidx.compose.foundation.background
+import androidx.core.app.NotificationManagerCompat
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -126,6 +127,8 @@ internal fun FriendsPanel(rig: RigState, canSet: Boolean, compact: Boolean, pref
     var create by remember { mutableStateOf(false) }
     var watch by remember { mutableStateOf(false) }
     var pseudo by remember(view?.pseudo) { mutableStateOf(view?.pseudo.orEmpty()) }
+    val context = LocalContext.current
+    var alerts by remember { mutableStateOf(RigHub.friendsAlertGroups(context)) }    // arrivées signalées (étape 554)
 
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -161,6 +164,11 @@ internal fun FriendsPanel(rig: RigState, canSet: Boolean, compact: Boolean, pref
                  style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             if (!compact) FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (g.status == "member") CompactChip(Tr.t("friendsviews.share"), onClick = { share = g })
+                if (g.status == "member") CompactChip(Tr.t("friendsviews.alert"), selected = g.g in alerts, onClick = {
+                    val on = g.g !in alerts
+                    RigHub.setFriendsAlert(context, g.g, on)
+                    alerts = RigHub.friendsAlertGroups(context)
+                })
                 if (g.admin && g.status == "member") {
                     CompactChip(Tr.t("friendsviews.invite"), onClick = { RigHub.friendsAction("invite", mapOf("g" to g.g, "days" to 7)) })
                     CompactChip(Tr.t("friendsviews.stats"), onClick = { RigHub.friendsAction("stats", mapOf("g" to g.g)) })
@@ -203,6 +211,9 @@ internal fun FriendsPanel(rig: RigState, canSet: Boolean, compact: Boolean, pref
             }
             Text(Tr.t("friendsviews.relay_note"),
                  style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+            Text(Tr.t("friendsviews.alert_note"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+            if (alerts.isNotEmpty() && !NotificationManagerCompat.from(context).areNotificationsEnabled())
+                Text(Tr.t("friendsviews.alert_blocked"), style = MaterialTheme.typography.bodySmall, color = WARN)
         }
     }
 

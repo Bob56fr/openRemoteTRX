@@ -253,6 +253,8 @@ class RigSession(
     var snapshot = RigState()
         private set
     var onChange: ((RigState) -> Unit)? = null
+    /** Amis arrivés dans un groupe suivi (étape 554) : à signaler par une notification de l'application. */
+    var onFriendsArrivals: ((List<FriendsArrivals.Arrival>) -> Unit)? = null
     /** Mémoire des bandes modifiée : à enregistrer par l'application. */
     var onBandSpots: ((Map<String, BandSpot>) -> Unit)? = null
     private var bands = BandMemory(bandSpots)
@@ -304,6 +306,8 @@ class RigSession(
     private var friendsJoinLevel: String? = null
     private var friendsInviteGroup = ""
     private var friendsWatching = false
+    private var friendsAlertGroups: Set<String> = emptySet()    // groupes dont l'opérateur veut les arrivées (étape 554)
+    private val friendsArrivals = FriendsArrivals()
     private var friendsAskedAt = Long.MIN_VALUE / 2
     private var monitoringOffered = false               // la station a annoncé « monitoring » (opérateur)
     private var diffusionOffered = false                // la station a annoncé « diffusion » (opérateur)
@@ -563,6 +567,7 @@ class RigSession(
         friendsOffered = protocolOk && !msg.listener && msg.offers("friends")
         friendsData = null; friendsBackPoint = null; friendsTarget = null; friendsStats = null; friendsInvite = null
         friendsNotice = ""; friendsJoinLevel = null
+        friendsArrivals.reset()                                     // première vue = référence, jamais d'alerte
         if (friendsOffered) friendsAsk(now)
         // Monitoring inter-stations : vue relue à chaque connexion (opérateurs seulement)
         monitoringOffered = protocolOk && !msg.listener && msg.offers("monitoring")
@@ -1145,7 +1150,7 @@ class RigSession(
     // ------------------------------------------------------------------ minuterie (toutes les 400 ms)
 
     fun tick(now: Long, online: Boolean) {
-        if (friendsOffered && friendsWatching && connected && now - friendsAskedAt >= Friends.REFRESH_MS) friendsAsk(now)
+        if (friendsOffered && (friendsWatching || friendsAlertGroups.isNotEmpty()) && connected && now - friendsAskedAt >= Friends.REFRESH_MS) friendsAsk(now)
         if (monitoringOffered && monitoringWatching && connected && now - monitoringAskedAt >= Monitoring.REFRESH_MS) monitoringAsk(now)
         val r = reconnect
         if (r != null && netOffered && net.reportDue(now)) {          // résumés hors ligne, remis au retour
@@ -1500,6 +1505,14 @@ class RigSession(
         if (on && !was && friendsOffered && connected) friendsAsk(now)
     }
 
+    /** Groupes dont l'opérateur veut être prévenu des arrivées : la vue est alors relue aussi écran fermé. */
+    fun friendsAlerts(now: Long, groups: Set<String>) {
+        val was = friendsAlertGroups
+        friendsAlertGroups = groups.toSet()
+        if (friendsAlertGroups != was) friendsArrivals.reset()         // groupe ajouté : ses amis déjà là ne sonnent pas
+        if (was.isEmpty() && groups.isNotEmpty() && friendsOffered && connected) friendsAsk(now)
+    }
+
     fun friendsRefresh(now: Long) {
         if (friendsOffered && connected) friendsAsk(now)
         publish(now)
@@ -1570,7 +1583,11 @@ class RigSession(
             return
         }
         when (action) {
-            "view" -> { friendsData = data; friendsAt = wall() }
+            "view" -> {
+                friendsData = data; friendsAt = wall()
+                val arrived = friendsArrivals.onView(data, friendsAlertGroups, wall())
+                if (arrived.isNotEmpty()) onFriendsArrivals?.invoke(arrived)
+            }
             "qsy_mark" -> {
                 (data?.get("back") as? JsonObject)?.let { friendsBackPoint = it }
                 friendsTarget?.let { (hz, mode) -> friendsTarget = null; qsyTo(now, hz, mode) }

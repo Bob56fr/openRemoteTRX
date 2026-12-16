@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.417.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Application Android 0.120.0 : notification avec son quand un ami d'un groupe arrive (pastille « 🔔 Arrivées » de chaque groupe dans l'onglet Amis, désactivée par défaut ; une fois par heure et par ami au plus ; muette pendant votre émission et en mode conduite ; application connectée à la station).",
+   "en": "Android app 0.120.0: notification with sound when a friend from a group arrives (\"🔔 Arrivals\" chip of each group in the Friends tab, off by default; at most once an hour per friend; silent while you transmit and in driving mode; app connected to the station).",
+   "de": "Android-App 0.120.0: Benachrichtigung mit Ton, wenn ein Freund aus einer Gruppe ankommt (Schaltfläche „🔔 Ankünfte“ jeder Gruppe im Reiter Freunde, standardmäßig aus; höchstens einmal pro Stunde und Freund; stumm während Ihrer Sendung und im Fahrmodus; App mit der Station verbunden).",
+   "es": "Aplicación Android 0.120.0: notificación con sonido cuando llega un amigo de un grupo (botón «🔔 Llegadas» de cada grupo en la pestaña Amigos, desactivado por defecto; como mucho una vez por hora y por amigo; en silencio mientras transmite y en modo conducción; aplicación conectada a la estación)."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.416.0",
    "type": "nouveaute",
    "postes": [
