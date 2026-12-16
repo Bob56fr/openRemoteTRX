@@ -71,12 +71,16 @@
     <span id="mb-rig" class="mb-rig"></span>
     <span class="grow"></span>
     <span id="mb-clock" class="mb-clock"></span>
-    <button id="mb-settings-open" type="button" data-t="modelb.settings">Réglages</button>
     <span id="mb-bar-actions" class="mb-bar-actions"></span>
+    <button id="mb-settings-open" type="button" data-t="modelb.settings">Réglages</button>
+    <!-- zoom de la page (étape 535), à la place de « Déconnecter » : l'appui long sur STOP déconnecte -->
+    <label class="mb-zoom"><span data-t="modelb.zoom">Zoom</span> <select id="mb-zoom"></select></label>
   </div>
   <section id="mb-scope" class="mb mb-scope"></section>
+  <!-- séparateur (étape 535) : glisser pour partager la hauteur entre le spectre HF et les onglets ; double clic = d'origine -->
+  <div id="mb-split" class="mb mb-split" role="separator" aria-orientation="horizontal" tabindex="0" title="Glisser pour changer la hauteur du spectre ; double clic : hauteur d'origine" data-t-title="modelb.split_title"></div>
   <nav id="mb-tabs" class="mb mb-tabs" role="tablist" aria-label="Écran multifonction" data-t-aria-label="modelb.tabs_label"></nav>
-  <aside id="mb-right" class="mb mb-right"><div id="mb-right-lists"></div><div id="mb-right-sdr" class="mb-right-sdr" hidden></div></aside>
+  <aside id="mb-right" class="mb mb-right"><nav id="mb-rtabs" class="mb-rtabs" role="tablist"></nav><div id="mb-right-lists"></div><div id="mb-right-sdr" class="mb-right-sdr" hidden></div></aside>
   <div id="mb-status" class="mb mb-status" role="status">
     <span data-t="modelb.st_link">Liaison</span> <b id="mb-st-link"></b>
     <span id="mb-st-net-box"><span data-t="modelb.st_net">Réseau</span> <b id="mb-st-net"></b></span>
@@ -253,10 +257,12 @@
     </div>
 
     <div class="subrow">
-      <label id="blk-armed" class="check listener-hide"><input id="armed" type="checkbox" disabled> <span data-t="rigparts.armed">Émission autorisée</span></label>
+      <label id="blk-armed" class="check listener-hide"><input id="armed" type="checkbox" disabled> <span class="lock" aria-hidden="true"><svg class="lock-closed" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="11" rx="2"/><path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5"/></svg><svg class="lock-open" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="11" rx="2"/><path d="M7.5 10.5V7a4.5 4.5 0 0 1 8.7-1.6"/></svg></span><span data-t="rigparts.armed">Émission autorisée</span></label>
       <button id="mini-wf-on" class="chip" hidden title="Petit waterfall HF avant les bandes : affiché ou masqué" data-t-title="index.mini_wf_on_title">WF</button>
       <button id="sel-ind" class="chip sel-ind listener-hide" hidden title="SELCALL de la station : touche pour ouvrir son panneau" data-t-title="index.sel_ind_title">SEL</button>
       <button id="voice-direct" class="chip voice-direct listener-hide" title="Égaliseur et effets de voix : marche / arrêt (réglages : rubrique « Égaliseur paramétrique »)" data-t-title="index.voice_direct_title">EQ</button>
+      <!-- modèle B (étape 535) : roger bip de la station, marche / arrêt (même réglage que la rubrique des bips) -->
+      <button id="roger-direct" class="chip roger-direct listener-hide" type="button" hidden aria-pressed="false" title="Roger bip émis par la station quand vous relâchez le PTT : marche / arrêt (réglage de la station)" data-t-title="modelb.roger_title" data-t="modelb.roger">Roger bip</button>
       <button id="st-direct" class="chip st-direct" title="Spatialisation stéréo de la réception (casque) : marche / arrêt ; appui long : réglages" data-t-title="index.st_direct_title">ST</button>
       <button id="scr-ind" class="chip scr-ind listener-hide" hidden title="Scrambler en service : touche pour ouvrir sa rubrique" data-t-title="index.scr_ind_title">SCRAMBLER</button>
       <button id="bzh-ind" class="chip bzh-ind listener-hide" hidden title="Breizh Audio Box : touche pour ouvrir sa rubrique" data-t-title="index.bzh_ind_title">BZH</button>
@@ -602,6 +608,8 @@
       <summary><span data-t="diffusiondialog.title">Diffusion en direct</span> <span id="dif-badge" class="note"></span></summary>
       <div class="body">
         <p id="dif-status" class="note"></p>
+        <!-- modèle B (étape 535) : deux colonnes, remplies par modelb.js (MOVES) ; vides et cachées en modèle A -->
+        <div id="dif-cols" class="dif-cols"><div id="dif-col-a" class="dif-col"></div><div id="dif-col-b" class="dif-col"></div></div>
         <div id="dif-form">
           <div class="row"><span class="note" data-t="index.dif_access">Accès</span> <label class="check"><input type="radio" name="dif-access" id="dif-prive" value="prive" checked> <span data-t="diffusiondialog.private">Privée (identifiant et mot de passe)</span></label><label class="check"><input type="radio" name="dif-access" id="dif-public" value="public"> <span data-t="diffusiondialog.public">Publique</span></label></div>
           <div class="row" id="dif-source-row" hidden><span class="note" data-t="diffusiondialog.source">Source</span> <label class="check"><input type="radio" name="dif-source" id="dif-src-trx" value="trx" checked> <span data-t="diffusiondialog.source_trx">TRX</span></label><label class="check"><input type="radio" name="dif-source" id="dif-src-sdr" value="sdr"> <span data-t="diffusiondialog.source_sdr">SDR de la station</span></label></div>
@@ -614,18 +622,19 @@
           <div class="row"><button id="dif-start" class="chip" data-t="diffusiondialog.start">Lancer la diffusion</button></div>
         </div>
         <p id="dif-sdr-use" class="note" hidden></p>
-        <div class="row"><button id="dif-stop" class="chip dif-stop" hidden data-t="diffusiondialog.stop">Arrêter la diffusion</button></div>
-        <div class="row"><span class="note" data-t="index.dif_page_label">Page des auditeurs :</span> <a id="dif-page" target="_blank" rel="noopener noreferrer"></a> <button id="dif-copy" class="chip" data-t="index.dif_copy">Copier l'adresse</button></div>
+        <div class="row" id="dif-stop-row"><button id="dif-stop" class="chip dif-stop" hidden data-t="diffusiondialog.stop">Arrêter la diffusion</button></div>
+        <div class="row" id="dif-page-row"><span class="note" data-t="index.dif_page_label">Page des auditeurs :</span> <a id="dif-page" target="_blank" rel="noopener noreferrer"></a> <button id="dif-copy" class="chip" data-t="index.dif_copy">Copier l'adresse</button></div>
         <div class="row" id="dif-analysis-page-row" hidden><span class="note" data-t="index.dif_analysis_page_label">Page de l'analyse du signal :</span> <a id="dif-analysis-page" target="_blank" rel="noopener noreferrer"></a></div>
         <div class="row" id="dif-capture-row" hidden><button id="dif-capture" class="chip" data-t="index.dif_capture">Capturer (60 s au plus)</button> <button id="dif-capture-stop" class="chip" hidden data-t="index.dif_capture_stop">Arrêter la capture</button> <button id="dif-capture-get" class="chip" hidden data-t="index.dif_capture_get">Télécharger la capture (.orxa)</button> <a id="dif-capture-file" class="chip" hidden></a> <span id="dif-capture-status" class="note"></span></div>
         <div class="row" id="dif-keep-row" hidden><span data-t="index.dif_keep_label">Sauvegarder la dernière capture :</span> <select id="dif-keep"></select> <button id="dif-keep-go" class="chip" data-t="index.dif_keep_go">Sauvegarder</button></div>
         <div id="dif-saved" hidden><p class="note" id="dif-saved-title"></p><div id="dif-saved-list"></div><p class="note" id="dif-saved-memory" hidden data-t="index.dif_saved_memory">Raspberry Pi : les captures sauvegardées restent en mémoire jusqu'au redémarrage ; téléchargez celles à conserver.</p></div>
         <div class="row" id="dif-redo-row" hidden><span data-t="index.dif_redo_label">Refaire l'analyse :</span> <select id="dif-redo-src"></select> <select id="dif-redo-masks"></select> <button id="dif-redo-go" class="chip" data-t="index.dif_redo_go">Refaire</button> <input id="dif-redo-file" type="file" accept=".orxa,application/zip" hidden> <span id="dif-redo-status" class="note"></span></div>
-        <div class="row"><span class="note" data-t="index.dif_user_label">Auditeurs de la diffusion privée : identifiant</span> <code id="dif-user">—</code> <button id="dif-reveal" class="chip" data-t="diffusiondialog.reveal">Voir le mot de passe</button> <button id="dif-generate" class="chip" data-t="index.dif_generate">En générer un nouveau</button> <code id="dif-password"></code></div>
-        <p class="note" data-t="diffusiondialog.intro">Faire entendre le son du TRX à quelques internautes sans compte sur la station, par un serveur de
+        <div class="row" id="dif-user-row"><span class="note" data-t="index.dif_user_label">Auditeurs de la diffusion privée : identifiant</span> <code id="dif-user">—</code> <button id="dif-reveal" class="chip" data-t="diffusiondialog.reveal">Voir le mot de passe</button> <button id="dif-generate" class="chip" data-t="index.dif_generate">En générer un nouveau</button> <code id="dif-password"></code></div>
+        <p id="dif-intro" class="note" data-t="diffusiondialog.intro">Faire entendre le son du TRX à quelques internautes sans compte sur la station, par un serveur de
           diffusion : ils ne joignent jamais la station. Privée par défaut (c'est vous qui transmettez l'adresse et
           l'identifiant), 1 heure par défaut ; pendant vos émissions, silence sauf si vous cochez « Diffuser aussi ma
           voix ». Tout opérateur peut arrêter une diffusion ; elle ne reprend jamais seule.</p>
+        <div id="dif-extra" class="dif-extra"></div>
       </div>
     </details>
 

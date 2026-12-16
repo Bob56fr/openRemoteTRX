@@ -211,7 +211,7 @@
       $("app").className = chooseLayout(store.get("trx.layout", "auto"), landscape, window.innerWidth);
       renderLayout(false);
       applyModel();                                                                  // modèle B : après le designer, qui l'emporte
-      if (model === "b") renderTabs();                                               // lot F5 : un ou deux onglets selon la largeur
+      if (model === "b") { renderTabs(); applySplit(); }                             // lot F5 : un ou deux onglets selon la largeur
       syncDock();                                                                    // paysage étroit ou portrait : le spectre intégré se retire
     }
 
@@ -242,6 +242,8 @@
     }
     // ---- modèle B (lot F2, docs/page-modele-b-cahier-des-charges.md) : mêmes éléments, déplacés dans d'autres zones
     let model = "a";
+    let zoomNow = 100;
+    let rtabUser = store.get("trx.mbrtab", "memories"), rtabKey = rtabUser, rtabShown = "", rtabSdrWas = false;
     const placement = mbx ? new mbx.Placement(document) : null;
     function wantedModel() {
       if (!mbx) return "a";
@@ -261,12 +263,14 @@
       if (next !== "b") $("mb-settings").hidden = true;
       if (mbx) { if (next === "b") enterTabs(); else leaveTabs(); }
       relabel(next === "b");
+      applyZoom();
       modelTick();
     }
     function relabel(clear) {                 // libellés en clair du modèle B (lot F4) : variante « modelb.alt. » d'i18n.js
       if (!I18N || !I18N.setVariant) return;
       I18N.setVariant(clear ? "modelb.alt." : "");
       I18N.apply(document);
+      fillZoom(); rtabShown = "";
       wfTexts(); hfTexts();
       if (lastView && clientReady) hfState(lastView, lastView.pttState !== "RX");
     }
@@ -274,8 +278,8 @@
       if (model !== "b") return;
       // centre haut replié quand le spectre du poste n'est pas affiché (déconnecté, station sans spectre)
       $("app").setAttribute("data-mb-scope", $("hf-dock").hidden ? "off" : "on");
-      $("mb-right-sdr").hidden = !sectionOffered("sec-sdr");     // réglages du SDR : seulement quand la rubrique est offerte
       renderTabs();
+      renderRightTabs();                                          // réglages du SDR : onglet de droite, avec l'onglet SDR du centre
       const caps = connectedFlag && client.hello && client.hello.capabilities;
       $("mb-rig").textContent = caps ? [caps.manufacturer, caps.model_name].filter(Boolean).join(" ") : "";
       $("mb-clock").textContent = $("mb-st-clock").textContent = mbx.utcClock(new Date());
@@ -328,7 +332,7 @@
     function renderTabs() {
       if (!mbx || model !== "b") return;
       const available = mbx.TABS.filter((t) => sectionOffered(t.section)).map((t) => t.key);
-      const count = mbx.tabCount(window.innerWidth);              // lot F5 : deux côte à côte sur un très grand écran
+      const count = mbx.tabCount(window.innerWidth / (zoomNow / 100));   // lot F5 : deux côte à côte (largeur après zoom)
       const current = mbx.pickTabs(tabKey, tabKey2, available, count);
       const shown = available.join(",") + "|" + current.join(",");
       if (shown === tabsShown) return;
@@ -356,18 +360,109 @@
     function chooseTab(key) {
       [tabKey, tabKey2] = mbx.chooseTab(key, tabCurrent || []);
       store.set("trx.mbtab", tabKey); store.set("trx.mbtab2", tabKey2 || "");
-      tabsShown = ""; renderTabs();
+      tabsShown = ""; renderTabs(); renderRightTabs();
     }
+    // ---- colonne de droite en onglets (étape 535) : Mémoires, Amis, Monitoring, et SDR avec l'onglet SDR du centre
+    function sectionTitle(sec) {             // titre de la rubrique (premier texte de son summary), sans texte nouveau
+      const summary = sec && sec.querySelector ? sec.querySelector("summary") : null;
+      const first = summary ? summary.firstChild : null;
+      return (first && first.nodeType === 3 ? first.textContent : first ? first.textContent : summary ? summary.textContent : "").trim();
+    }
+    function renderRightTabs() {
+      if (!mbx || model !== "b") return;
+      const sdrCenter = (tabCurrent || []).includes("sdr");
+      const available = mbx.RIGHT_TABS.filter((r) => (r.key === "sdr" ? sdrCenter && sectionOffered("sec-sdr") : sectionOffered(r.section)))
+        .map((r) => r.key);
+      if (sdrCenter && !rtabSdrWas && available.includes("sdr")) rtabKey = "sdr";   // onglet SDR tout juste affiché au centre
+      if (rtabKey === "sdr" && !available.includes("sdr")) rtabKey = rtabUser;
+      rtabSdrWas = sdrCenter;
+      const current = mbx.pickRightTab(rtabKey, available, false);
+      const shown = available.join(",") + "|" + current;
+      $("mb-right-sdr").hidden = current !== "sdr";
+      if (shown === rtabShown) return;
+      rtabShown = shown;
+      const bar = $("mb-rtabs");
+      bar.textContent = "";
+      for (const r of mbx.RIGHT_TABS) {
+        if (!available.includes(r.key)) continue;
+        const on = r.key === current;
+        const button = el("button", "mb-tab" + (on ? " on" : ""), r.label ? I18N.t(r.label) : sectionTitle($(r.section)));
+        button.type = "button"; button.setAttribute("role", "tab"); button.setAttribute("data-rtab", r.key);
+        button.setAttribute("aria-selected", on ? "true" : "false");
+        button.addEventListener("click", () => { rtabKey = r.key; if (r.key !== "sdr") { rtabUser = r.key; store.set("trx.mbrtab", r.key); } rtabShown = ""; renderRightTabs(); });
+        bar.appendChild(button);
+      }
+      for (const r of mbx.RIGHT_TABS) {
+        if (!r.section || !$(r.section)) continue;
+        const on = r.key === current;
+        $(r.section).setAttribute("data-mb-tab", on ? "on" : "off");
+        if ($(r.section).open !== on) $(r.section).open = on;
+      }
+    }
+    function rightSections() { return mbx.RIGHT_TABS.filter((r) => r.section).map((r) => r.section); }
     function enterTabs() {                    // modèle B : on retient quelles rubriques étaient ouvertes en modèle A
-      savedOpen = mbx.TABS.map((t) => [t.section, !!($(t.section) && $(t.section).open)]);
-      tabsShown = ""; renderTabs();
+      savedOpen = mbx.TABS.map((t) => t.section).concat(rightSections()).map((id) => [id, !!($(id) && $(id).open)]);
+      tabsShown = ""; rtabShown = ""; rtabSdrWas = false; renderTabs(); renderRightTabs();
     }
     function leaveTabs() {
-      for (const t of mbx.TABS) if ($(t.section)) $(t.section).removeAttribute("data-mb-tab");
+      for (const id of mbx.TABS.map((t) => t.section).concat(rightSections())) if ($(id)) $(id).removeAttribute("data-mb-tab");
       if (savedOpen) for (const [id, open] of savedOpen) if ($(id)) $(id).open = open;
-      savedOpen = null; tabCurrent = null; tabsShown = "";
+      savedOpen = null; tabCurrent = null; tabsShown = ""; rtabShown = "";
+    }
+    // ---- zoom de la page (étape 535), modèle B seulement ; le modèle A reste à 100 %
+    function fillZoom() {
+      const select = $("mb-zoom");
+      if (!mbx || !select) return;
+      select.textContent = "";
+      for (const n of mbx.ZOOMS) select.appendChild(Object.assign(el("option", "", I18N.t("modelb.zoom_value", { n: n })), { value: String(n) }));
+      select.value = String(mbx.cleanZoom(store.get("trx.zoom", "100")));
+    }
+    function applyZoom() {
+      if (!mbx) return;
+      const z = model === "b" ? mbx.cleanZoom(store.get("trx.zoom", "100")) : 100;
+      if (z === zoomNow) return;
+      zoomNow = z;
+      document.documentElement.style.zoom = z === 100 ? "" : String(z / 100);
+      tabsShown = "";
+    }
+    // ---- séparateur spectre HF / onglets (étape 535) : part mémorisée, glisser, clavier, double clic = d'origine
+    function splitTotal() { return $("mb-scope").offsetHeight + $("bottom").offsetHeight; }
+    function applySplit() {
+      if (!mbx || model !== "b") { $("app").style.removeProperty("--mb-scope-h"); return; }
+      const px = mbx.splitPx(store.get("trx.mbsplit", ""), splitTotal());
+      if (px === null) $("app").style.removeProperty("--mb-scope-h"); else $("app").style.setProperty("--mb-scope-h", px + "px");
+    }
+    function setSplit(px) {
+      const total = splitTotal();
+      const h = mbx.splitPx(px / total, total);
+      if (h === null) return;
+      $("app").style.setProperty("--mb-scope-h", h + "px");
+      store.set("trx.mbsplit", String(h / total));
+    }
+    if (mbx && $("mb-split")) {
+      let drag = null;
+      $("mb-split").addEventListener("pointerdown", (ev) => {
+        drag = { y: ev.clientY, h: $("mb-scope").offsetHeight };
+        try { $("mb-split").setPointerCapture(ev.pointerId); } catch (e) { /* pointeur déjà relâché */ }
+        ev.preventDefault();
+      });
+      $("mb-split").addEventListener("pointermove", (ev) => { if (drag) setSplit(drag.h + (ev.clientY - drag.y) / (zoomNow / 100)); });
+      for (const type of ["pointerup", "pointercancel"]) $("mb-split").addEventListener(type, () => { drag = null; });
+      $("mb-split").addEventListener("dblclick", () => { store.set("trx.mbsplit", ""); applySplit(); });
+      $("mb-split").addEventListener("keydown", (ev) => {
+        if (ev.key !== "ArrowUp" && ev.key !== "ArrowDown") return;   // i18n-ok (touches)
+        setSplit($("mb-scope").offsetHeight + (ev.key === "ArrowUp" ? -24 : 24));   // i18n-ok (touche)
+        ev.preventDefault();
+      });
     }
     if (mbx) {
+      for (const r of mbx.RIGHT_TABS) {      // colonne de droite : rubrique ouverte ailleurs (lien, indicateur) = son onglet
+        if (!r.section || !$(r.section)) continue;
+        $(r.section).addEventListener("toggle", () => {
+          if (model !== "b" || !$(r.section).open || rtabKey === r.key || !sectionOffered(r.section)) return;
+          rtabKey = rtabUser = r.key; store.set("trx.mbrtab", r.key); rtabShown = ""; renderRightTabs();
+        });
+      }
       for (const t of mbx.TABS) {            // rubrique ouverte ailleurs (indicateur SEL, FDV, DIFFUSION…) : son onglet
         if (!$(t.section)) continue;
         $(t.section).addEventListener("toggle", () => {
@@ -532,6 +627,9 @@
       beepSettings = settings;
       const ok = !!settings && connectedFlag;
       for (const id of ["roger-on", "roger-tone", "roger-pattern", "roger-preview", "lost-on", "lost-preview"]) $(id).disabled = !ok;
+      $("roger-direct").hidden = !ok;                        // modèle B (étape 535) : même réglage que la case « Roger bip »
+      $("roger-direct").className = "chip roger-direct listener-hide" + (ok && settings.roger_enabled ? " on" : "");   // i18n-ok (classes)
+      $("roger-direct").setAttribute("aria-pressed", ok && settings.roger_enabled ? "true" : "false");
       if (!settings) {
         $("beeps-note").textContent = connectedFlag ? I18N.t("clusterandbeeps.no_beeps") : "";
         return;
@@ -553,6 +651,7 @@
     }
     function setBeeps(changes) { client.setBeeps(changes).catch(fail).finally(() => renderBeeps(client.beeps || beepSettings)); }
     $("roger-on").addEventListener("change", (ev) => setBeeps({ roger_enabled: !!ev.target.checked }));
+    $("roger-direct").addEventListener("click", () => { if (beepSettings) setBeeps({ roger_enabled: !beepSettings.roger_enabled }); });
     $("roger-tone").addEventListener("change", (ev) => setBeeps({ roger_tone: ev.target.value }));
     $("roger-pattern").addEventListener("change", (ev) => setBeeps({ roger_pattern: Number(ev.target.value) }));
     $("lost-on").addEventListener("change", (ev) => {
@@ -5841,6 +5940,10 @@
     applyMasks();
     $("mask-all").addEventListener("click", () => setMasked([]));
     $("sec-display").addEventListener("toggle", () => { if ($("sec-display").open) renderMaskList(); });
+    if ($("mb-zoom")) {
+      fillZoom();
+      $("mb-zoom").addEventListener("change", (ev) => { store.set("trx.zoom", String(mbx.cleanZoom(ev.target.value))); applyZoom(); applyDisplay(); });
+    }
     $("mb-settings-open").addEventListener("click", () => { $("mb-settings").hidden = !$("mb-settings").hidden; });
     $("mb-settings-close").addEventListener("click", () => { $("mb-settings").hidden = true; });
     document.addEventListener("keydown", (ev) => { if (ev && ev.key === "Escape" && !$("mb-settings").hidden) $("mb-settings").hidden = true; });  // i18n-ok (touche)

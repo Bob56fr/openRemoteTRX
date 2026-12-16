@@ -22,7 +22,7 @@ for (const method of ["clearRect", "fillRect", "beginPath", "moveTo", "lineTo", 
 
 class FakeElement {
   constructor(tag, attrs) {
-    this.tagName = (tag || "div").toLowerCase(); this.children = []; this.handlers = {}; this.attrs = {}; this.style = {};
+    this.tagName = (tag || "div").toLowerCase(); this.children = []; this.handlers = {}; this.attrs = {}; this.style = { setProperty(k, v) { this[k] = String(v); }, removeProperty(k) { delete this[k]; } };
     this.className = ""; this._text = ""; this.title = ""; this.value = ""; this.checked = false; this.disabled = false; this.hidden = false; this.open = false;
     this.parent = null; this.focused = false; this.rect = null; this.ctx = null; this.width = 300; this.height = 150;
     if (attrs) {
@@ -988,8 +988,15 @@ step("bips de fin d'émission : réglage de la station depuis l'onglet Audio, é
   assert.equal($("roger-tone").value, "duo"); assert.equal($("lost-on").checked, false); assert.equal($("beeps-note").textContent, "");
   await $("roger-preview").click(); await $("lost-preview").click();                            // écoute locale : aucune commande
   assert.equal(sent("beeps_set").length, 3);
+  // étape 535 : bouton « Roger bip » (modèle B, à droite d'EQ) = le même réglage de la station, marche / arrêt
+  assert.equal($("roger-direct").hidden, false); assert.equal($("roger-direct").getAttribute("aria-pressed"), "false");
+  await $("roger-direct").click(); await wait();
+  assert.deepEqual(sent("beeps_set").at(-1), { cmd: "beeps_set", id: sent("beeps_set").at(-1).id, roger_enabled: true });
+  answer(true, { settings: Object.assign({}, beeps, { roger_enabled: true }) }, "beeps_set"); await wait();
+  assert.equal($("roger-direct").getAttribute("aria-pressed"), "true"); assert.ok($("roger-direct").className.includes(" on"));
+  assert.equal($("roger-on").checked, true);
   await $("disconnect").click(); await wait();
-  assert.equal($("roger-on").disabled, true);
+  assert.equal($("roger-on").disabled, true); assert.equal($("roger-direct").hidden, true);
 });
 
 step("déconnexion : tout revient à l'état de départ", async () => {
@@ -1763,6 +1770,17 @@ step("modèle B (lot F2) : choix mémorisé, grand écran d'ordinateur, Réglage
   assert.equal($("blk-hfdock").hidden, true);                                       // le spectre est toujours au centre haut
   await $("mb-settings-open").click(); assert.equal($("mb-settings").hidden, false);
   await $("mb-settings-close").click(); assert.equal($("mb-settings").hidden, true);
+  // étape 535 : colonne de droite en onglets (rubrique choisie ouverte, les autres fermées), zoom de la page en B seulement
+  const rtabs = () => $("mb-rtabs").children.map((b) => b.getAttribute("data-rtab"));
+  assert.ok(rtabs().includes("memories"), rtabs().join(","));
+  assert.ok(!rtabs().includes("sdr"));                                              // SDR : seulement avec son onglet au centre
+  assert.equal($("sec-memories").getAttribute("data-mb-tab"), "on"); assert.equal($("sec-memories").open, true);
+  assert.equal($("mb-right-sdr").hidden, true);
+  assert.deepEqual($("mb-zoom").options.map((o) => o.value), TrxModelB.ZOOMS.map(String));
+  $("mb-zoom").value = "150"; await $("mb-zoom").dispatch("change", { target: $("mb-zoom") });
+  assert.equal(storage.get("trx.zoom"), "150"); assert.equal(document.documentElement.style.zoom, "1.5");
+  $("mb-zoom").value = "100"; await $("mb-zoom").dispatch("change", { target: $("mb-zoom") });
+  assert.equal(document.documentElement.style.zoom, "");
   // lot F3 : onglets = rubriques offertes, une seule ouverte ; masquer une fonction retire son onglet, sans rien arrêter
   const tabs = () => $("mb-tabs").children.map((b) => b.getAttribute("data-tab"));
   const offered = tabs();
@@ -1791,6 +1809,7 @@ step("modèle B (lot F2) : choix mémorisé, grand écran d'ordinateur, Réglage
   $("model-select-display").value = "a"; await $("model-select-display").dispatch("change", { target: $("model-select-display") });
   assert.equal(storage.get("trx.model"), "a"); assert.equal($("model-select").value, "a");
   assert.equal($("app").getAttribute("data-model"), null);                          // choix de l'opérateur : A même en grand
+  assert.equal($("sec-memories").getAttribute("data-mb-tab"), null);                // modèle A : les accordéons habituels
   $("model-select").value = "auto"; await $("model-select").dispatch("change", { target: $("model-select") });
   await $("mb-settings-open").click();
   await resize(1280, 800);                                                          // fenêtre réduite : retour au modèle A, Réglages fermés

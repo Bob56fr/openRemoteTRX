@@ -40,7 +40,13 @@
     ["hf-dock", "mb-scope"],                                             // spectre et waterfall HF du poste, centre haut
     ["sec-memories", "mb-right-lists"], ["sec-friends", "mb-right-lists"], ["sec-monitoring", "mb-right-lists"],
     ["sdr-controls", "mb-right-sdr"],                                    // réglages du SDR à droite, son waterfall reste dans l'onglet
-    ["disconnect", "mb-bar-actions"],                                    // « Déconnecter » dans la barre du haut
+    ["rc-dock", "mb-bar-actions"],                                       // « Ouvrir la console » dans la barre du haut (étape 535)
+    // Diffusion (étape 535) : deux colonnes, « lancer » à gauche, pages, captures et auditeurs à droite ; le signal
+    // d'essai (deux tons, porteuse) rangé sous la diffusion au lieu de s'afficher sous tous les onglets
+    ["dif-form", "dif-col-a"], ["dif-sdr-use", "dif-col-a"], ["dif-stop-row", "dif-col-a"],
+    ["dif-page-row", "dif-col-b"], ["dif-analysis-page-row", "dif-col-b"], ["dif-capture-row", "dif-col-b"],
+    ["dif-keep-row", "dif-col-b"], ["dif-saved", "dif-col-b"], ["dif-redo-row", "dif-col-b"], ["dif-user-row", "dif-col-b"],
+    ["dif-intro", "dif-col-b"], ["sec-testsig", "dif-extra"],
     ["sec-connect", "mb-set-audio"], ["sec-audio", "mb-set-audio"], ["sec-spatial", "mb-set-audio"],
     ["sec-breizh", "mb-set-functions"], ["sec-scrambler", "mb-set-functions"],
     ["sec-display", "mb-set-display"], ["sec-instruments", "mb-set-display"],
@@ -91,6 +97,38 @@
     { key: "freedv", section: "sec-freedv", label: "modelb.tab_freedv" },
     { key: "selcall", section: "sec-selcall", label: "modelb.tab_selcall", emits: true },
   ];
+  // Colonne de droite (étape 535) : onglets au lieu d'accordéons. Mémoires, Amis, Monitoring = rubriques existantes
+  // (titre = celui de la rubrique) ; SDR = ses réglages (#mb-right-sdr), offert seulement quand l'onglet SDR du centre
+  // est affiché, et choisi de lui-même quand on vient d'afficher l'onglet SDR.
+  const RIGHT_TABS = [
+    { key: "memories", section: "sec-memories" },
+    { key: "friends", section: "sec-friends" },
+    { key: "monitoring", section: "sec-monitoring" },
+    { key: "sdr", zone: "mb-right-sdr", label: "modelb.tab_sdr" },
+  ];
+
+  function pickRightTab(wanted, available, sdrJustShown) {
+    if (sdrJustShown && available.includes("sdr")) return "sdr";
+    return pickTab(wanted, available);
+  }
+
+  // Zoom de la page (étape 535), en % : à la place de « Déconnecter » (l'appui long sur STOP déconnecte)
+  const ZOOMS = [50, 70, 80, 90, 100, 110, 120, 130, 150, 170, 180, 200];
+  function cleanZoom(value) {
+    const n = Number(value);
+    return ZOOMS.includes(n) ? n : 100;
+  }
+
+  // Séparateur entre le spectre HF et les onglets (étape 535) : hauteur du spectre mémorisée en PART de la hauteur
+  // commune (spectre + outils), pour suivre la fenêtre ; chaque zone garde au moins `min` px ; rien de valable = null
+  // (partage d'origine).
+  const SPLIT_MIN = 140;
+  function splitPx(ratio, total, min) {
+    const r = Number(ratio), m = Number.isFinite(min) ? min : SPLIT_MIN;
+    if (!Number.isFinite(r) || r <= 0 || r >= 1 || !Number.isFinite(total) || total < 2 * m) return null;
+    return Math.max(m, Math.min(total - m, Math.round(r * total)));
+  }
+
   // Fonctions FACULTATIVES que l'opérateur peut masquer sur son appareil (cahier § 7.7), modèles A et B. Jamais
   // l'émission, les alertes, l'écran de connexion, les réglages ni « Signaler un problème » (test).
   const MASKABLE = TABS.map((t) => t.section).concat(["sec-memories", "sec-friends", "sec-monitoring", "sec-breizh",
@@ -146,7 +184,7 @@
     return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " UTC";            // i18n-ok (heure, unité)
   }
 
-  const api = { MIN_WIDTH, MIN_HEIGHT, WIDE_WIDTH, tabCount, pickTabs, chooseTab, sdrRows, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
+  const api = { RIGHT_TABS, pickRightTab, ZOOMS, cleanZoom, SPLIT_MIN, splitPx, MIN_WIDTH, MIN_HEIGHT, WIDE_WIDTH, tabCount, pickTabs, chooseTab, sdrRows, PREFS, MOVES, LOCKED, TABS, MASKABLE, cleanPref, chooseModel, cleanMasked, pickTab,
                 Placement, utcClock };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxModelB = api; }
 })(typeof window !== "undefined" ? window : globalThis);

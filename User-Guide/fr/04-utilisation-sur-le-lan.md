@@ -75,12 +75,25 @@ son… »** ouvre les réglages du micro, du son et de la liaison ; **« Retour 
 
 - **Modèle A** : la page classique, pour le téléphone, la tablette et les petites fenêtres.
 - **Modèle B** : la présentation **grand écran en paysage** d'un ordinateur (au moins 1400 × 860 points). À gauche,
-  la colonne habituelle, rangée en deux groupes titrés **Réception** et **Émission** (PTT, STOP et « Émission
-  autorisée » dans le groupe Émission) ; au centre, le **spectre du poste** en haut et un **écran à onglets** en bas
-  (SDR, TOS, Journal, Cluster, Audio TX, Enregistrements, Diffusion, FreeDV, SELCALL : seulement les fonctions
-  offertes par ta station) ; à droite, mémoires, amis et réglages du SDR ; en haut, **Réglages** et
-  **Déconnecter** ; en bas, un bandeau d'état (liaison, réseau, machine, version, heure UTC). Une pastille rouge sur
-  un onglet signale un outil qui peut émettre. Au-delà de 2200 points de large, deux onglets s'affichent côte à côte.
+  la colonne habituelle, rangée en deux groupes titrés **Réception** et **Émission** (PTT, STOP, le **cadenas**
+  « Émission autorisée », EQ et **Roger bip** dans le groupe Émission) ; au centre, le **spectre du poste** en haut et
+  un **écran à onglets** en bas (SDR, TOS, Journal, Cluster, Audio TX, Enregistrements, Diffusion, FreeDV, SELCALL :
+  seulement les fonctions offertes par ta station) ; à droite, des onglets **Mémoires**, **Amis**, **Monitoring** et
+  **SDR** (réglages du SDR, présent quand l'onglet SDR du centre est affiché) ; en haut, **Ouvrir la console**,
+  **Réglages** et **Zoom** ; en bas, un bandeau d'état (liaison, réseau, machine, version, heure UTC). Une pastille
+  rouge sur un onglet signale un outil qui peut émettre. Au-delà de 2200 points de large, deux onglets s'affichent
+  côte à côte.
+
+Dans le modèle B :
+
+- la **barre entre le spectre et les onglets** se glisse à la souris (ou flèches haut / bas) pour partager la
+  hauteur ; un double clic remet le partage d'origine ; il est retenu par l'appareil ;
+- **Zoom** agrandit ou réduit toute la page (de 50 à 200 %), comme le zoom du navigateur ;
+- le **cadenas** remplace la case « Émission autorisée » : fermé et rouge, la page n'émet pas ; ouvert et vert,
+  l'émission est autorisée (même règle qu'avant) ;
+- **Roger bip** met en marche ou arrête le roger bip de la station (le même réglage que dans la rubrique des bips) ;
+- le **signal d'essai** (deux tons, porteuse) se trouve dans l'onglet **Diffusion** ;
+- pour se déconnecter : **appui long sur STOP** (le bouton Déconnecter reste dans Réglages, rubrique Audio).
 
 Le choix se fait dans **Modèle de page** (écran de connexion, ou Réglages, rubrique Affichage) : **Automatique**
 (B sur un grand écran d'ordinateur, A ailleurs), **Modèle A** ou **Modèle B**. Il est retenu par l'appareil. Le

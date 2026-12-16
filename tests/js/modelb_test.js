@@ -42,7 +42,8 @@ test("placement : jamais un élément de l'émission ; chaque élément et chaqu
   assert.equal(new Set(moved).size, moved.length, "un élément déplacé deux fois");
   for (const id of mb.LOCKED) assert.ok(!moved.includes(id), id + " ne doit jamais être déplacé");
   for (const [id, zone] of mb.MOVES) { assert.ok(ids.has(id), id); assert.ok(ids.has(zone), zone); }
-  for (const id of moved) {                                                        // rien de la colonne de gauche
+  for (const id of moved) {                                                        // rien de la colonne de gauche,
+    if (id === "rc-dock") continue;                // sauf le lien « Ouvrir la console », dans la barre du haut (étape 535)
     const at = html.indexOf(`id="${id}"`);
     assert.ok(!(at > html.indexOf('<header id="top">') && at < html.indexOf("</header>")), id + " est dans #top");
   }
@@ -153,6 +154,51 @@ test("groupes titrés de la colonne de gauche : Réception puis Émission, PTT e
   // clarifieur : XIT (ΔTX) dans le groupe Émission, RIT (sans repère tx) reste en Réception
   assert.ok(/> #blk-clar\[data-clar="tx"\] \{ order: 24; \}/.test(css));
   assert.ok(!/#blk-clar\[data-clar="rx"\]/.test(css));
+});
+
+test("étape 535 : Déconnecter n'est plus dans la barre (appui long sur STOP), console en haut, signal d'essai sous la diffusion", () => {
+  const where = new Map(mb.MOVES);
+  assert.ok(!where.has("disconnect"));
+  assert.equal(where.get("rc-dock"), "mb-bar-actions");
+  assert.equal(where.get("sec-testsig"), "dif-extra");
+  assert.ok(html.indexOf('id="dif-extra"') > html.indexOf('<details id="sec-diffusion"') && html.indexOf('id="dif-extra"') < html.indexOf('<details id="sec-audio"'));
+  for (const id of ["dif-form", "dif-stop-row"]) assert.equal(where.get(id), "dif-col-a", id);
+  for (const id of ["dif-page-row", "dif-capture-row", "dif-user-row", "dif-intro"]) assert.equal(where.get(id), "dif-col-b", id);
+});
+
+test("étape 535 : colonne de droite en onglets, SDR choisi de lui-même quand on vient d'afficher son onglet", () => {
+  assert.deepEqual(mb.RIGHT_TABS.map((r) => r.key), ["memories", "friends", "monitoring", "sdr"]);
+  for (const r of mb.RIGHT_TABS) if (r.section) assert.ok(html.includes(`<details id="${r.section}"`), r.section);
+  assert.equal(mb.pickRightTab("friends", ["memories", "friends", "sdr"], false), "friends");
+  assert.equal(mb.pickRightTab("friends", ["memories", "friends", "sdr"], true), "sdr");
+  assert.equal(mb.pickRightTab("friends", ["memories", "friends"], true), "friends");   // SDR non offert
+  assert.equal(mb.pickRightTab("sdr", ["memories"], false), "memories");
+  assert.equal(mb.pickRightTab("memories", [], false), null);
+});
+
+test("étape 535 : zoom de la page (valeurs fermées) et séparateur spectre / onglets", () => {
+  assert.equal(mb.cleanZoom("150"), 150); assert.equal(mb.cleanZoom(100), 100);
+  assert.equal(mb.cleanZoom("33"), 100); assert.equal(mb.cleanZoom("abc"), 100); assert.equal(mb.cleanZoom(null), 100);
+  assert.ok(mb.ZOOMS.includes(100) && Math.min(...mb.ZOOMS) >= 50 && Math.max(...mb.ZOOMS) <= 200);
+  assert.equal(mb.splitPx(0.5, 1000), 500);
+  assert.equal(mb.splitPx(0.05, 1000), mb.SPLIT_MIN);                               // chaque zone garde sa hauteur minimale
+  assert.equal(mb.splitPx(0.98, 1000), 1000 - mb.SPLIT_MIN);
+  assert.equal(mb.splitPx("", 1000), null); assert.equal(mb.splitPx(0.5, NaN), null); assert.equal(mb.splitPx(0.5, 200), null);
+  assert.equal(mb.splitPx(1, 1000), null);
+});
+
+test("étape 535 : fréquence sur une ligne, cadenas de l'émission, roger bip et fenêtre du STOP maintenu (client.css)", () => {
+  const css = fs.readFileSync(path.join(STATIC, "client.css"), "utf-8");
+  assert.ok(/#app\[data-model="b"\] #freqrow \{ container-type: inline-size;/.test(css));
+  assert.ok(/#app\[data-model="b"\] #freqrow \.freq \{ white-space: nowrap;/.test(css));
+  assert.ok(/#armed:checked \+ \.lock \{ color: var\(--succes\); \}/.test(css));
+  assert.ok(/#app:not\(\[data-model="b"\]\) #blk-armed \.lock \{ display: none; \}/.test(css));   // modèle A : la case habituelle
+  assert.ok(/#app:not\(\[data-model="b"\]\) #roger-direct \{ display: none; \}/.test(css));
+  assert.ok(/#stophold-dialog \{ align-items: center; \}/.test(css));
+  // la case reste la commande : elle est toujours dans le libellé, avant le cadenas
+  assert.ok(/<label id="blk-armed"[^>]*><input id="armed" type="checkbox" disabled> <span class="lock"/.test(html));
+  // le bouton roger bip suit EQ (même groupe Émission)
+  assert.ok(html.indexOf('id="roger-direct"') > html.indexOf('id="voice-direct"') && html.indexOf('id="roger-direct"') < html.indexOf('id="st-direct"'));
 });
 
 test("heure UTC de la barre du haut", () => {

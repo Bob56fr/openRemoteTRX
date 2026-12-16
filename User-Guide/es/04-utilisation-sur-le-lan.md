@@ -75,12 +75,25 @@ sonido…»** abre los ajustes de micrófono, sonido y enlace; **«Volver a la c
 
 - **Modelo A**: la página clásica, para teléfono, tableta y ventanas pequeñas.
 - **Modelo B**: la presentación **pantalla grande en horizontal** de un ordenador (al menos 1400 × 860 puntos). A la
-  izquierda, la columna habitual, ordenada en dos grupos con título, **Recepción** y **Transmisión** (PTT, STOP y
-  «Transmisión permitida» en el grupo Transmisión); en el centro, el **espectro del equipo** arriba y una **pantalla
-  con pestañas** debajo (SDR, ROE, Libro, Cluster, Audio TX, Grabaciones, Difusión, FreeDV, SELCALL: solo las
-  funciones que ofrece tu estación); a la derecha, memorias, amigos y ajustes del SDR; arriba, **Ajustes** y
-  **Desconectar**; abajo, una barra de estado (enlace, red, máquina, versión, hora UTC). Un punto rojo en una pestaña
-  señala una herramienta que puede transmitir. A partir de 2200 puntos de ancho, se muestran dos pestañas lado a lado.
+  izquierda, la columna habitual, ordenada en dos grupos con título, **Recepción** y **Transmisión** (PTT, STOP, el
+  **candado** «Transmisión permitida», EQ y **Pitido roger** en el grupo Transmisión); en el centro, el **espectro
+  del equipo** arriba y una **pantalla con pestañas** debajo (SDR, ROE, Libro, Cluster, Audio TX, Grabaciones,
+  Difusión, FreeDV, SELCALL: solo las funciones que ofrece tu estación); a la derecha, las pestañas **Memorias**,
+  **Amigos**, **Monitoring** y **SDR** (ajustes del SDR, presente cuando la pestaña SDR se muestra en el centro);
+  arriba, **Abrir la consola**, **Ajustes** y **Zoom**; abajo, una barra de estado (enlace, red, máquina, versión,
+  hora UTC). Un punto rojo en una pestaña señala una herramienta que puede transmitir. A partir de 2200 puntos de
+  ancho, se muestran dos pestañas lado a lado.
+
+En el modelo B:
+
+- la **barra entre el espectro y las pestañas** se arrastra con el ratón (o las flechas arriba / abajo) para
+  repartir la altura; un doble clic devuelve el reparto original; el dispositivo lo recuerda;
+- **Zoom** amplía o reduce toda la página (de 50 a 200 %), como el zoom del navegador;
+- el **candado** sustituye a la casilla «Transmisión permitida»: cerrado y rojo, la página no transmite; abierto y
+  verde, la transmisión está permitida (la misma regla que antes);
+- **Pitido roger** activa o desactiva el pitido roger de la estación (el mismo ajuste que en la sección de pitidos);
+- la **señal de prueba** (dos tonos, portadora) está en la pestaña **Difusión**;
+- para desconectar: **pulsación larga en STOP** (el botón Desconectar sigue en Ajustes, sección Audio).
 
 Se elige en **Modelo de página** (pantalla de conexión, o Ajustes, sección Pantalla): **Automático** (B en una
 pantalla grande de ordenador, A en otro caso), **Modelo A** o **Modelo B**. El aparato lo recuerda. El cambio nunca

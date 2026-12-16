@@ -74,12 +74,24 @@ and link settings; **"Back to login"** returns to the screen.
 
 - **Model A**: the classic page, for phones, tablets and small windows.
 - **Model B**: the **large landscape screen** layout for a computer (at least 1400 × 860 points). On the left, the
-  usual column, arranged in two titled groups, **Receive** and **Transmit** (PTT, STOP and "Transmit allowed" in the
-  Transmit group); in the centre, the **radio's spectrum** at the top and a **tabbed screen** below (SDR, SWR, Log,
-  Cluster, TX audio, Recordings, Broadcast, FreeDV, SELCALL: only the functions your station offers); on the right,
-  memories, friends and SDR settings; at the top, **Settings** and **Disconnect**; at the bottom, a status bar (link,
-  network, host, version, UTC time). A red dot on a tab marks a tool that can transmit. Beyond 2200 points wide, two
-  tabs are shown side by side.
+  usual column, arranged in two titled groups, **Receive** and **Transmit** (PTT, STOP, the "Transmit allowed"
+  **padlock**, EQ and **Roger beep** in the Transmit group); in the centre, the **radio's spectrum** at the top and a
+  **tabbed screen** below (SDR, SWR, Log, Cluster, TX audio, Recordings, Broadcast, FreeDV, SELCALL: only the
+  functions your station offers); on the right, **Memories**, **Friends**, **Monitoring** and **SDR** tabs (SDR
+  settings, present when the SDR tab is shown in the centre); at the top, **Open the console**, **Settings** and
+  **Zoom**; at the bottom, a status bar (link, network, host, version, UTC time). A red dot on a tab marks a tool
+  that can transmit. Beyond 2200 points wide, two tabs are shown side by side.
+
+In model B:
+
+- the **bar between the spectrum and the tabs** can be dragged with the mouse (or the up / down arrows) to share
+  the height; a double-click restores the original split; it is remembered by the device;
+- **Zoom** enlarges or reduces the whole page (50 to 200 %), like the browser zoom;
+- the **padlock** replaces the "Transmit allowed" box: closed and red, the page does not transmit; open and green,
+  transmitting is allowed (same rule as before);
+- **Roger beep** turns the station's roger beep on or off (the same setting as in the beeps section);
+- the **test signal** (two tones, carrier) is in the **Broadcast** tab;
+- to disconnect: **long press on STOP** (the Disconnect button stays in Settings, Audio section).
 
 Choose in **Page model** (login screen, or Settings, Display section): **Automatic** (B on a large computer screen,
 A elsewhere), **Model A** or **Model B**. The device remembers it. The change never happens during a transmission:

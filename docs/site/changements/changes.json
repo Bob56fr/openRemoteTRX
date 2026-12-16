@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.398.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page web, modèle B : fréquence sur une ligne (144.500.00 compris), − / pas / + aux couleurs du thème, hauteur du spectre réglable à la souris, onglets à droite (Mémoires, Amis, Monitoring, SDR), Diffusion sur deux colonnes, égaliseur vertical, zoom, cadenas d'émission, bouton Roger bip.",
+   "en": "Web page, model B: frequency always on one line (144.500.00 included), − / step / + in the theme colours, spectrum height adjustable with the mouse, tabs on the right (Memories, Friends, Monitoring, SDR), Broadcast in two columns, vertical equaliser, page zoom, transmit padlock, Roger beep button.",
+   "de": "Webseite, Modell B: Frequenz auf einer Zeile (auch 144.500.00), − / Schritt / + in Themenfarben, Spektrumhöhe mit der Maus einstellbar, Registerkarten rechts (Speicher, Freunde, Monitoring, SDR), Übertragung in zwei Spalten, senkrechter Equalizer, Zoom, Sende-Schloss, Taste Roger-Piep.",
+   "es": "Página web, modelo B: frecuencia en una línea (incluida 144.500.00), − / paso / + con colores del tema, altura del espectro ajustable, pestañas a la derecha (Memorias, Amigos, Monitoring, SDR), Difusión en dos columnas, ecualizador vertical, zoom, candado de transmisión, botón Pitido roger."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.397.0",
    "type": "nouveaute",
    "postes": [

@@ -1102,5 +1102,10 @@
   "ui.testsig_idle": "Normal microphone.",
   "ui.testsig_armed": "Ready: the signal will replace the microphone at the next transmission.",
   "ui.testsig_sending": "Test signal on air, microphone off.",
-  "ui.testsig_need_mic": "Available once connected with the microphone."
+  "ui.testsig_need_mic": "Available once connected with the microphone.",
+  "modelb.zoom": "Zoom",
+  "modelb.zoom_value": "{n}%",
+  "modelb.split_title": "Drag to change the height of the spectrum; double-click: original height",
+  "modelb.roger": "Roger beep",
+  "modelb.roger_title": "Roger beep sent by the station when you release the PTT: on / off (station setting)"
 }

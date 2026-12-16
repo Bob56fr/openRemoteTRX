@@ -393,3 +393,35 @@ Aucune question bloquante. À vérifier pendant les lots :
   « inconnu ») ?
 - F2 : inventaire exact des états disponibles pour le bandeau d'état (§ 7.8).
 - F2 : réglages réels de `sec-sdr` à placer dans le panneau de droite (§ 7.5).
+
+## 16. Retours du premier essai sur la vraie station (étape 535, 2026-12-16)
+
+### 16.1 Faits (modèle B seulement ; modèle A et application inchangés)
+
+| Demande de l'utilisateur | Réalisation |
+| --- | --- |
+| Fréquence sur une ligne, jusqu'à 144.500.00 | taille calculée d'après la largeur de la colonne (`container-type`, `cqi`), jamais de retour à la ligne |
+| − / + et sélecteur de pas plus beaux | commande segmentée sous la fréquence, couleurs du thème |
+| Hauteur du waterfall HF réglable | séparateur glissant entre spectre et onglets (`mb-split`), part mémorisée (`trx.mbsplit`), flèches, double clic = d'origine |
+| Signal d'essai dans Diffusion | `sec-testsig` déplacé dans `dif-extra` (n'apparaît plus sous tous les onglets) |
+| Réglages du SDR seulement avec l'onglet SDR ; onglets à droite | `RIGHT_TABS` : Mémoires, Amis, Monitoring, SDR (offert avec l'onglet SDR du centre, choisi de lui-même quand on l'affiche) |
+| Diffusion moins fouillie | deux colonnes : lancer / pages, captures, auditeurs |
+| Égaliseur vertical | potentiomètres verticaux, une colonne par bande |
+| Déconnecter inutile (appui long sur STOP) | retiré de la barre (reste dans Réglages, rubrique Audio) ; à sa place le zoom de la page, 50 à 200 % (`trx.zoom`) |
+| Fenêtre du STOP maintenu au centre, cerclée | centrée, filet de la couleur du texte |
+| « Ouvrir la console » en haut | déplacé dans la barre du haut |
+| Bouton Roger bip à droite d'EQ | `roger-direct` : même réglage de la station que la case des bips (`beeps_set`), affiché quand la station a les bips |
+| Cadenas à la place de la case « Émission autorisée » | fermé rouge / ouvert vert ; la case reste la commande (clavier, lecteurs d'écran), règle inchangée |
+
+Zoom : valeurs retenues 50, 70, 80, 90, 100, 110, 120, 130, 150, 170, 180, 200 % (« 10 20 30 50 70 80 100 en + et en
+− » ; en dessous de 50 % la page ne se lit plus). Le nombre d'onglets côte à côte suit la largeur APRÈS zoom.
+
+### 16.2 Proposé, en attente de la décision de l'utilisateur : fenêtres détachées
+
+Demande : détacher le waterfall du SDR et ses réglages, et le Cluster, dans une autre fenêtre du navigateur (très grand
+écran, deux écrans). Proposition : la page ouvre une fenêtre (clic sur « Détacher ») et y DÉPLACE les éléments existants
+(même mécanisme que le modèle B) : une seule connexion à la station, pas de second flux du SDR ; fermer la fenêtre les
+remet à leur place ; fermer la page ferme la fenêtre ; rien de l'émission ne se détache. Points à surveiller : dessin
+ralenti quand la page principale est recouverte (dessiner au rythme de la fenêtre détachée), position sur le second écran
+(taille retenue ; placement exact = autorisation de Chrome, plus tard), bloqueur de fenêtres (clic obligatoire).
+Lots : D1 mécanisme + SDR, D2 Cluster.

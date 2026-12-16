@@ -1102,5 +1102,10 @@
   "ui.testsig_idle": "Normales Mikrofon.",
   "ui.testsig_armed": "Bereit: Das Signal ersetzt das Mikrofon bei der nächsten Sendung.",
   "ui.testsig_sending": "Prüfsignal wird gesendet, Mikrofon aus.",
-  "ui.testsig_need_mic": "Verfügbar, sobald Sie mit dem Mikrofon verbunden sind."
+  "ui.testsig_need_mic": "Verfügbar, sobald Sie mit dem Mikrofon verbunden sind.",
+  "modelb.zoom": "Zoom",
+  "modelb.zoom_value": "{n} %",
+  "modelb.split_title": "Ziehen, um die Höhe des Spektrums zu ändern; Doppelklick: ursprüngliche Höhe",
+  "modelb.roger": "Roger-Piep",
+  "modelb.roger_title": "Roger-Piep der Station, wenn Sie die PTT loslassen: ein / aus (Einstellung der Station)"
 }

@@ -77,12 +77,26 @@ Nach dem Startbild zeigt die Seite den Bildschirm **„Mit der Station verbinden
 
 - **Modell A**: die klassische Seite, für Telefon, Tablet und kleine Fenster.
 - **Modell B**: die Darstellung **großer Bildschirm im Querformat** eines Computers (mindestens 1400 × 860 Punkte).
-  Links die gewohnte Spalte, in zwei Gruppen mit Titel geordnet, **Empfang** und **Senden** (PTT, STOP und „Senden
-  erlaubt“ in der Gruppe Senden); in der Mitte oben das **Spektrum des Funkgeräts** und darunter ein **Bildschirm mit
-  Registerkarten** (SDR, SWR, Logbuch, Cluster, TX-Audio, Aufnahmen, Übertragung, FreeDV, SELCALL: nur die Funktionen,
-  die Ihre Station anbietet); rechts Speicher, Freunde und SDR-Einstellungen; oben **Einstellungen** und **Trennen**;
-  unten eine Statusleiste (Verbindung, Netz, Rechner, Version, UTC-Zeit). Ein roter Punkt auf einer Registerkarte
-  kennzeichnet ein Werkzeug, das senden kann. Ab 2200 Punkten Breite werden zwei Registerkarten nebeneinander gezeigt.
+  Links die gewohnte Spalte, in zwei Gruppen mit Titel geordnet, **Empfang** und **Senden** (PTT, STOP, das
+  **Vorhängeschloss** „Senden erlaubt“, EQ und **Roger-Piep** in der Gruppe Senden); in der Mitte oben das
+  **Spektrum des Funkgeräts** und darunter ein **Bildschirm mit Registerkarten** (SDR, SWR, Logbuch, Cluster,
+  TX-Audio, Aufnahmen, Übertragung, FreeDV, SELCALL: nur die Funktionen, die Ihre Station anbietet); rechts die
+  Registerkarten **Speicher**, **Freunde**, **Monitoring** und **SDR** (SDR-Einstellungen, vorhanden, wenn in der
+  Mitte die Registerkarte SDR gezeigt wird); oben **Konsole öffnen**, **Einstellungen** und **Zoom**; unten eine
+  Statusleiste (Verbindung, Netz, Rechner, Version, UTC-Zeit). Ein roter Punkt auf einer Registerkarte kennzeichnet
+  ein Werkzeug, das senden kann. Ab 2200 Punkten Breite werden zwei Registerkarten nebeneinander gezeigt.
+
+In Modell B:
+
+- die **Leiste zwischen Spektrum und Registerkarten** lässt sich mit der Maus (oder den Pfeiltasten auf / ab)
+  verschieben, um die Höhe aufzuteilen; ein Doppelklick stellt die ursprüngliche Aufteilung wieder her; das Gerät
+  merkt sie sich;
+- **Zoom** vergrößert oder verkleinert die ganze Seite (50 bis 200 %), wie der Zoom des Browsers;
+- das **Vorhängeschloss** ersetzt das Kästchen „Senden erlaubt“: geschlossen und rot, die Seite sendet nicht;
+  offen und grün, Senden ist erlaubt (dieselbe Regel wie bisher);
+- **Roger-Piep** schaltet den Roger-Piep der Station ein oder aus (dieselbe Einstellung wie im Abschnitt der Pieptöne);
+- das **Prüfsignal** (zwei Töne, Träger) befindet sich in der Registerkarte **Übertragung**;
+- zum Trennen: **STOP lange drücken** (die Schaltfläche Trennen bleibt unter Einstellungen, Abschnitt Audio).
 
 Die Wahl erfolgt unter **Seitenmodell** (Anmeldebildschirm oder Einstellungen, Abschnitt Anzeige): **Automatisch**
 (B auf einem großen Computerbildschirm, sonst A), **Modell A** oder **Modell B**. Das Gerät merkt sie sich. Der

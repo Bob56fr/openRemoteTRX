@@ -714,14 +714,14 @@ button.danger { background: var(--danger-fond); color: var(--texte-sur-danger); 
 #app:not([data-model="b"]) > .mb { display: none; }
 #app[data-model="b"] { display: grid; max-width: none; height: 100%;
   grid-template-columns: clamp(24rem, 27vw, 34rem) minmax(0, 1fr) clamp(18rem, 21vw, 27rem);
-  grid-template-rows: auto minmax(0, 1.15fr) auto minmax(0, 1fr) auto;
-  grid-template-areas: "bar bar bar" "left scope right" "left tabs right" "left tools right" "status status status"; }
-#app[data-model="b"][data-mb-scope="off"] { grid-template-rows: auto 0 auto minmax(0, 1fr) auto; }
-#app[data-model="b"][data-mb-scope="off"] > #mb-scope { display: none; }
+  grid-template-rows: auto var(--mb-scope-h, minmax(0, 1.15fr)) .55rem auto minmax(0, 1fr) auto;
+  grid-template-areas: "bar bar bar" "left scope right" "left split right" "left tabs right" "left tools right" "status status status"; }
+#app[data-model="b"][data-mb-scope="off"] { grid-template-rows: auto 0 0 auto minmax(0, 1fr) auto; }
+#app[data-model="b"][data-mb-scope="off"] > #mb-scope, #app[data-model="b"][data-mb-scope="off"] > #mb-split { display: none; }
 #app[data-model="b"] #sec-tune { display: none; }        /* bandes, modes et pas : colonne de gauche ; fréquence : touche sur l'affichage */
 #app[data-model="b"] > #mb-bar { grid-area: bar; }
 #app[data-model="b"] > #top { grid-area: left; overflow-y: auto; border-bottom: 0; border-right: 2px solid var(--ligne); }
-#app[data-model="b"] > #mb-scope { grid-area: scope; min-height: 0; display: flex; flex-direction: column; border-bottom: 2px solid var(--ligne); }
+#app[data-model="b"] > #mb-scope { grid-area: scope; min-height: 0; display: flex; flex-direction: column; }
 #app[data-model="b"] > #bottom { grid-area: tools; min-height: 0; }
 #app[data-model="b"] > #mb-right { grid-area: right; min-height: 0; overflow-y: auto; padding: .5rem .6rem; border-left: 2px solid var(--ligne); }
 #app[data-model="b"] > #mb-status { grid-area: status; }
@@ -823,7 +823,77 @@ html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-tun
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .chips > #ctl-pwr { order: 22; }
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-armed,
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #voice-direct,
+html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #roger-direct,
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #sel-ind,
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #scr-ind,
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-clar[data-clar="tx"] { order: 24; }   /* XIT (ΔTX) : décale l'émission ; RIT reste en Réception */
 html:not([data-role="listener"]) #app[data-model="b"] > #top > .subrow > #blk-armed { margin-right: .6rem; }
+
+/* ===== Étape 535 : retours du premier essai du modèle B sur la vraie station (modèle B seulement) ===== */
+/* séparateur glissant entre le spectre HF et les onglets (ui.js : --mb-scope-h, part mémorisée trx.mbsplit) */
+#app[data-model="b"] > #mb-split { grid-area: split; }
+.mb-split { position: relative; cursor: row-resize; touch-action: none; background: var(--ligne); }
+.mb-split::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3.5rem; height: .2rem; transform: translate(-50%, -50%);
+  border-radius: .1rem; background: var(--texte-secondaire); }
+.mb-split:hover, .mb-split:focus-visible { background: var(--accent); outline: none; }
+/* fréquence toujours sur une ligne, jusqu'à 144.500.00 : taille d'après la largeur de la colonne (unités du conteneur) */
+#app[data-model="b"] #freqrow { container-type: inline-size; flex-wrap: wrap; justify-content: center; row-gap: .3rem; }
+#app[data-model="b"] #freqrow .freq { white-space: nowrap; font-size: clamp(2rem, calc((100cqi - 5.5rem) / 5.9), 4.6rem); }
+/* − / pas / + : une commande segmentée aux couleurs du thème, sous la fréquence */
+#app[data-model="b"] .freq-steps { flex: 0 0 100%; margin: 0; display: flex; justify-content: center; gap: 0; }
+#app[data-model="b"] .freq-steps[hidden] { display: none; }
+#app[data-model="b"] .freq-steps .fs-row { display: contents; }
+#app[data-model="b"] .freq-steps button, #app[data-model="b"] .freq-steps select { background: var(--bouton-fond); color: var(--texte);
+  border: 1px solid var(--bouton-bord); border-radius: 0; min-height: 2.3rem; font-size: 1.05rem; }
+#app[data-model="b"] .freq-steps button { flex: 0 0 3.2rem; min-width: 0; padding: 0; font-weight: 600; }
+#app[data-model="b"] #step-down { order: 1; border-radius: .5rem 0 0 .5rem; }
+#app[data-model="b"] #step-select { order: 2; width: auto; min-width: 8rem; border-left: 0; border-right: 0; text-align: center; }
+#app[data-model="b"] #step-up { order: 3; border-radius: 0 .5rem .5rem 0; }
+#app[data-model="b"] .freq-steps button:hover, #app[data-model="b"] .freq-steps select:hover { color: var(--favori); }
+#app[data-model="b"] .freq-steps button:active { background: var(--selection-fond); }
+/* barre du haut : zoom de la page, « Ouvrir la console » */
+.mb-zoom { display: inline-flex; align-items: center; gap: .35rem; color: var(--texte-secondaire); }
+.mb-zoom select { padding: .3rem .4rem; }
+#mb-bar-actions .rc-dock { margin-top: 0; }
+/* colonne de droite en onglets */
+.mb-rtabs { display: flex; flex-wrap: wrap; gap: .25rem; margin: -.5rem -.6rem .6rem; padding: .3rem .6rem 0; position: sticky; top: -.5rem; z-index: 2;
+  border-bottom: 2px solid var(--ligne); background: var(--fond-entete); }
+.mb-rtabs:empty { display: none; }
+#app[data-model="b"] #mb-right-lists > details[data-mb-tab="off"] { display: none; }
+#app[data-model="b"] #mb-right-lists > details[data-mb-tab="on"] > summary { display: none; }
+#app[data-model="b"] #mb-right-lists > details[data-mb-tab="on"] { border: 0; margin: 0; }
+#app[data-model="b"] .mb-right-sdr { margin-top: 0; }
+/* Diffusion : deux colonnes (lancer / pages, captures, auditeurs), signal d'essai dessous */
+#app:not([data-model="b"]) .dif-cols { display: none; }
+#app[data-model="b"] .dif-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); gap: .8rem; align-items: start; }
+#app[data-model="b"] .dif-col { display: grid; gap: .5rem; align-content: start; padding: .6rem .7rem; border: 1px solid var(--ligne); border-radius: .6rem; }
+#app[data-model="b"] .dif-col:empty { display: none; }
+#app[data-model="b"] #dif-form { display: grid; gap: .5rem; }
+#app[data-model="b"] #dif-meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .15rem .8rem; }
+#app[data-model="b"] .dif-extra > details { margin-top: .8rem; }
+/* égaliseur de la voix : un potentiomètre vertical par bande (fréquence en haut, gain, puis fréquence et Q réglables) */
+#app[data-model="b"] .voice-bands { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(3.6rem, 1fr);
+  grid-template-rows: auto 10rem auto auto auto; justify-items: center; gap: .3rem .5rem; }
+#app[data-model="b"] .voice-bands input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 1.8rem; height: 100%; }
+/* « Émission autorisée » : cadenas fermé (rouge) / ouvert (vert) ; la case reste la commande (clavier, lecteurs d'écran) */
+#app:not([data-model="b"]) #blk-armed .lock { display: none; }
+#app[data-model="b"] #blk-armed { position: relative; display: inline-flex; align-items: center; gap: .45rem; padding: .25rem .7rem .25rem .45rem;
+  border: 1px solid var(--erreur); border-radius: .5rem; background: var(--bouton-fond); cursor: pointer; }
+#app[data-model="b"] #blk-armed > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+#app[data-model="b"] #blk-armed .lock { display: inline-flex; color: var(--erreur); }
+#blk-armed .lock svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#blk-armed .lock svg rect { fill: currentColor; }
+#blk-armed .lock-open { display: none; }
+#app[data-model="b"] #blk-armed:has(> #armed:checked) { border-color: var(--succes); }
+#app[data-model="b"] #armed:checked + .lock { color: var(--succes); }
+#armed:checked + .lock .lock-open { display: block; }
+#armed:checked + .lock .lock-closed { display: none; }
+#app[data-model="b"] #blk-armed:has(> #armed:disabled) { opacity: .5; cursor: default; }
+#app[data-model="b"] #blk-armed:has(> #armed:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* roger bip de la station : bouton marche / arrêt à droite d'EQ, modèle B seulement */
+#app:not([data-model="b"]) #roger-direct { display: none; }
+.roger-direct { align-self: center; }
+/* fenêtre « STOP maintenu » : au centre de l'écran, entourée d'un filet */
+body:has(#app[data-model="b"]) #stophold-dialog { align-items: center; }
+body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; border-radius: .8rem; border: 2px solid var(--texte);
+  box-shadow: 0 0 0 .35rem var(--voile); }

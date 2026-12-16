@@ -63,7 +63,8 @@
     "SDR",
     "Cluster",
     "FreeDV",
-    "SELCALL"
+    "SELCALL",
+    "Zoom"
   ],
   "de": [
     "Antenne",
@@ -106,7 +107,9 @@
     "SDR",
     "Cluster",
     "FreeDV",
-    "SELCALL"
+    "SELCALL",
+    "Zoom",
+    "{n} %"
   ],
   "es": [
     " · FI auto",
@@ -163,6 +166,8 @@
     "Cluster",
     "FreeDV",
     "SELCALL",
-    "Audio TX"
+    "Audio TX",
+    "Zoom",
+    "{n} %"
   ]
 }

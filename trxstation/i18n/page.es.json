@@ -1102,5 +1102,10 @@
   "ui.testsig_idle": "Micrófono normal.",
   "ui.testsig_armed": "Listo: la señal sustituirá al micrófono en la próxima emisión.",
   "ui.testsig_sending": "Señal de prueba en el aire, micrófono cortado.",
-  "ui.testsig_need_mic": "Disponible una vez conectado con el micrófono."
+  "ui.testsig_need_mic": "Disponible una vez conectado con el micrófono.",
+  "modelb.zoom": "Zoom",
+  "modelb.zoom_value": "{n} %",
+  "modelb.split_title": "Arrastre para cambiar la altura del espectro; doble clic: altura original",
+  "modelb.roger": "Pitido roger",
+  "modelb.roger_title": "Pitido roger emitido por la estación cuando suelta el PTT: activar / desactivar (ajuste de la estación)"
 }
