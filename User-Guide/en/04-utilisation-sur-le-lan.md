@@ -87,6 +87,7 @@ In model B:
 - the **bar between the spectrum and the tabs** can be dragged with the mouse (or the up / down arrows) to share
   the height; a double-click restores the original split; it is remembered by the device;
 - **Zoom** enlarges or reduces the whole page (50 to 200 %), like the browser zoom;
+- the **⛶** icon right of the zoom switches the browser to **full screen** (press again or Esc to leave); to keep a window without address bar, tabs or favourites without full screen, open the page as an app: Chrome, menu ⋮ → “Cast, save and share” → “Create shortcut…” with “Open as window” ticked (or “Install page as app”); Edge, menu … → “Apps” → “Install this site as an app”;
 - the **padlock** replaces the "Transmit allowed" box: closed and red, the page does not transmit; open and green,
   transmitting is allowed (same rule as before);
 - **Roger beep** turns the station's roger beep on or off (the same setting as in the beeps section);

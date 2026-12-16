@@ -92,6 +92,7 @@ In Modell B:
   verschieben, um die Höhe aufzuteilen; ein Doppelklick stellt die ursprüngliche Aufteilung wieder her; das Gerät
   merkt sie sich;
 - **Zoom** vergrößert oder verkleinert die ganze Seite (50 bis 200 %), wie der Zoom des Browsers;
+- das Symbol **⛶** rechts vom Zoom schaltet den Browser in den **Vollbildmodus** (erneut drücken oder Esc zum Verlassen); für ein Fenster ohne Adressleiste, Tabs und Favoriten ohne Vollbild öffnen Sie die Seite als App: Chrome, Menü ⋮ → „Streamen, speichern und teilen“ → „Verknüpfung erstellen…“ mit „Als Fenster öffnen“ (oder „Seite als App installieren“); Edge, Menü … → „Apps“ → „Diese Website als App installieren“;
 - das **Vorhängeschloss** ersetzt das Kästchen „Senden erlaubt“: geschlossen und rot, die Seite sendet nicht;
   offen und grün, Senden ist erlaubt (dieselbe Regel wie bisher);
 - **Roger-Piep** schaltet den Roger-Piep der Station ein oder aus (dieselbe Einstellung wie im Abschnitt der Pieptöne);

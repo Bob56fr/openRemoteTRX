@@ -476,3 +476,6 @@ règle du bouton `#sdr-line` s'appliquait aussi aux lignes de réglages du SDR (
 - Étape 546 (essai réel de la 0.408.0) : Volume et SQL sur une même ligne, sans valeur affichée ; NB du SDR après FIL ;
   « Écouter le SDR » avec un filet jaune pendant l'écoute ; onglets à la taille des titres des rubriques (.8rem) ;
   pavé de saisie des fréquences au centre de la fenêtre.
+
+- Étape 547 : icône plein écran à droite du zoom (API Fullscreen, masquée si absente) ; sans plein écran, la barre
+  d'adresse et les favoris ne se masquent que par la fenêtre d'application du navigateur (expliquée dans le guide).

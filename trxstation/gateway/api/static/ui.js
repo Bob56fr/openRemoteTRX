@@ -6248,6 +6248,30 @@
       fillZoom();
       $("mb-zoom").addEventListener("change", (ev) => { store.set("trx.zoom", String(mbx.cleanZoom(ev.target.value))); applyZoom(); applyDisplay(); });
     }
+    // plein écran du navigateur (étape 547) : bouton à droite du zoom ; Échap en sort aussi (le navigateur le gère)
+    {
+      const d = document, root = d.documentElement;
+      const enabled = !!(d.fullscreenEnabled || d.webkitFullscreenEnabled);
+      const current = () => d.fullscreenElement || d.webkitFullscreenElement || null;
+      const show = () => {
+        const on = !!current();
+        $("mb-fullscreen").classList.toggle("on", on);
+        $("mb-fullscreen").setAttribute("aria-pressed", on ? "true" : "false");
+      };
+      $("mb-fullscreen").hidden = !enabled;
+      if (enabled) $("mb-fullscreen").addEventListener("click", () => {
+        try {
+          const p = current() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d)
+            : (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+          if (p && p.catch) p.catch(() => {});                                        // refusé par le navigateur : rien
+        } catch (e) { /* navigateur sans plein écran */ }
+      });
+      if (enabled) {                                                                  // sans plein écran : bouton masqué, rien à suivre
+        d.addEventListener("fullscreenchange", show);
+        d.addEventListener("webkitfullscreenchange", show);
+        show();
+      }
+    }
     $("mb-settings-open").addEventListener("click", () => { $("mb-settings").hidden = !$("mb-settings").hidden; setShown = ""; renderSettingsTabs(); });
     $("mb-settings-close").addEventListener("click", () => { $("mb-settings").hidden = true; });
     document.addEventListener("keydown", (ev) => { if (ev && ev.key === "Escape" && !$("mb-settings").hidden) $("mb-settings").hidden = true; });  // i18n-ok (touche)

@@ -89,6 +89,7 @@ Dans le modèle B :
 - la **barre entre le spectre et les onglets** se glisse à la souris (ou flèches haut / bas) pour partager la
   hauteur ; un double clic remet le partage d'origine ; il est retenu par l'appareil ;
 - **Zoom** agrandit ou réduit toute la page (de 50 à 200 %), comme le zoom du navigateur ;
+- l'icône **⛶** à droite du zoom passe le navigateur en **plein écran** (nouvel appui ou Échap pour sortir) ; pour garder une fenêtre sans barre d'adresse, onglets ni favoris sans être en plein écran, ouvre la page comme une application : Chrome, menu ⋮ → « Caster, enregistrer et partager » → « Créer un raccourci… » en cochant « Ouvrir dans une fenêtre » (ou « Installer la page en tant qu'application ») ; Edge, menu … → « Applications » → « Installer ce site en tant qu'application » ;
 - le **cadenas** remplace la case « Émission autorisée » : fermé et rouge, la page n'émet pas ; ouvert et vert,
   l'émission est autorisée (même règle qu'avant) ;
 - **Roger bip** met en marche ou arrête le roger bip de la station (le même réglage que dans la rubrique des bips) ;

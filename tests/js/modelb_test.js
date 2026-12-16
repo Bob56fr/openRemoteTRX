@@ -324,6 +324,13 @@ test("étape 546 : Volume et SQL sur une ligne sans valeur, NB après FIL, « É
   assert.equal(fr["modelb.alt.ui.sdr_listen"], "🔈 Écouter le SDR");
 });
 
+test("étape 547 : bouton plein écran à droite du zoom, masqué sans plein écran", () => {
+  const html = fs.readFileSync(path.join(STATIC, "index.html"), "utf-8");
+  const ui = fs.readFileSync(path.join(STATIC, "ui.js"), "utf-8");
+  assert.ok(html.indexOf('id="mb-fullscreen"') > html.indexOf('id="mb-zoom"') && /id="mb-fullscreen"[^>]* hidden/.test(html));
+  assert.ok(ui.includes('$("mb-fullscreen").hidden = !enabled;') && ui.includes('        d.addEventListener("fullscreenchange", show);'));
+});
+
 test("heure UTC de la barre du haut", () => {
   assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
 });

@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.410.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page web, modèle B : icône plein écran à droite du zoom (nouvel appui ou Échap pour sortir). Le guide explique comment ouvrir la page dans une fenêtre d'application sans barre d'adresse ni favoris.",
+   "en": "Web page, model B: full-screen icon right of the zoom (press again or Esc to leave). The guide explains how to open the page in an app window without address bar or favourites.",
+   "de": "Webseite, Modell B: Vollbild-Symbol rechts vom Zoom (erneut drücken oder Esc zum Verlassen). Die Anleitung erklärt, wie Sie die Seite in einem App-Fenster ohne Adressleiste und Favoriten öffnen.",
+   "es": "Página web, modelo B: icono de pantalla completa a la derecha del zoom (pulsar de nuevo o Esc para salir). La guía explica cómo abrir la página en una ventana de aplicación sin barra de direcciones ni favoritos."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.409.0",
    "type": "correctif",
    "postes": [

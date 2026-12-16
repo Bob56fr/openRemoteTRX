@@ -412,6 +412,7 @@
   "sdr.nb_held": "angehalten (Analyse)",
   "modelb.mvol": "Lautstärke",
   "modelb.mvol_title": "Gesamtlautstärke der Seite: Ton von TRX und SDR zusammen",
+  "modelb.fullscreen_title": "Vollbild: ein / aus (Esc zum Verlassen)",
   "sdr.check_choice": "{name}: {choices}",
   "sdr.check_fs": "fs: Breite in Hz",
   "sdr.check_ant": "ant: A oder B",

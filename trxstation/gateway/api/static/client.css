@@ -951,6 +951,17 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
 #app[data-model="b"] .mb-bar select { width: auto; padding: 0 .5rem; }
 #app[data-model="b"] .mb-bar :is(button, a.chip, select):hover { border-color: var(--accent); }
 #app[data-model="b"] .mb-zoom { font-size: .85rem; font-weight: 600; }
+/* plein écran (étape 547) : icône à droite du zoom ; filet jaune quand il est actif */
+.mb-fullscreen { display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; padding: 0;
+  border: 1px solid var(--bouton-bord); border-radius: .3rem; background: var(--bouton-fond); color: var(--bouton-texte); cursor: pointer; }
+.mb-fullscreen[hidden] { display: none; }
+#app[data-model="b"] .mb-bar .mb-fullscreen { width: 2.1rem; padding: 0; justify-content: center; }
+#app[data-model="b"] .mb-bar .mb-fullscreen.on { border-color: var(--favori); }
+.mb-fullscreen svg { flex: none; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mb-fullscreen .fs-exit, .mb-fullscreen.on .fs-enter { display: none; }
+.mb-fullscreen.on .fs-exit { display: inline; }
+.mb-fullscreen.on { border-color: var(--favori); }
+.mb-fullscreen:hover { border-color: var(--accent); }
 #app[data-model="b"] :is(a, label).chip { display: inline-flex; align-items: center; text-decoration: none; }
 #app[data-model="b"] :is(#bottom, #mb-right, .mbd-body, .mb-settings) button:not([class]) { min-height: 1.95rem; padding: 0 .7rem;
   border: 1px solid var(--bouton-bord); border-radius: .35rem; background: var(--bouton-fond); color: var(--texte); font-weight: 600; font-size: .8rem; }

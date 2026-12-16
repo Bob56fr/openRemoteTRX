@@ -412,6 +412,7 @@
   "sdr.nb_held": "paused (analysis)",
   "modelb.mvol": "Volume",
   "modelb.mvol_title": "Overall page volume: TRX and SDR audio together",
+  "modelb.fullscreen_title": "Full screen: on / off (Esc to leave)",
   "sdr.check_choice": "{name}: {choices}",
   "sdr.check_fs": "fs: width in Hz",
   "sdr.check_ant": "ant: A or B",

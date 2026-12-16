@@ -89,6 +89,7 @@ En el modelo B:
 - la **barra entre el espectro y las pestañas** se arrastra con el ratón (o las flechas arriba / abajo) para
   repartir la altura; un doble clic devuelve el reparto original; el dispositivo lo recuerda;
 - **Zoom** amplía o reduce toda la página (de 50 a 200 %), como el zoom del navegador;
+- el icono **⛶** a la derecha del zoom pone el navegador en **pantalla completa** (pulsar de nuevo o Esc para salir); para tener una ventana sin barra de direcciones, pestañas ni favoritos sin pantalla completa, abre la página como aplicación: Chrome, menú ⋮ → «Enviar, guardar y compartir» → «Crear acceso directo…» marcando «Abrir como ventana» (o «Instalar página como aplicación»); Edge, menú … → «Aplicaciones» → «Instalar este sitio como una aplicación»;
 - el **candado** sustituye a la casilla «Transmisión permitida»: cerrado y rojo, la página no transmite; abierto y
   verde, la transmisión está permitida (la misma regla que antes);
 - **Pitido roger** activa o desactiva el pitido roger de la estación (el mismo ajuste que en la sección de pitidos);

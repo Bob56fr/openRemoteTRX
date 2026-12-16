@@ -75,6 +75,8 @@
     <button id="mb-settings-open" type="button" data-t="modelb.settings">Réglages</button>
     <!-- zoom de la page (étape 535), à la place de « Déconnecter » : l'appui long sur STOP déconnecte -->
     <label class="mb-zoom"><span data-t="modelb.zoom">Zoom</span> <select id="mb-zoom"></select></label>
+    <!-- plein écran du navigateur (étape 547) : masqué si le navigateur ne le permet pas -->
+    <button id="mb-fullscreen" class="mb-fullscreen" type="button" hidden aria-pressed="false" title="Plein écran : marche / arrêt (Échap pour sortir)" data-t-title="modelb.fullscreen_title"><svg class="fs-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   </div>
   <section id="mb-scope" class="mb mb-scope"></section>
   <!-- séparateur (étape 535) : glisser pour partager la hauteur entre le spectre HF et les onglets ; double clic = d'origine -->
