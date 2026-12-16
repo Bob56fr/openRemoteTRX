@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 558 (station 0.421.0, installation express lot E1a) : sur minix-bzh (après installation de la 0.421.0), station ARRÊTÉE (menu 1.2), poste allumé en réception : `trx-setup --express -o /tmp/express.toml` ; attendu « Icom IC-7300MK2 », port by-id `…-if00`, 115200 bauds, cartes son du même boîtier ; répondre NON d'abord (rien d'écrit), puis OUI : lire le fichier (model 3094, `rts_state=OFF`, bandes larges dont « CB 11m », compte `operateur`) ; ne PAS le mettre en service ; relancer la station. Variante : régler « USB SEND » sur DTR dans le poste (charge fictive) : la détection ne doit PAS faire émettre. Sous Windows (tour radio, station d'essai du FTDX10 arrêtée, à faire avec l'utilisateur) : même commande, poste FTDX10 attendu en détection générique (« ID0761; »).
+
 Étape 557 (station 0.420.0) : sur minix-bzh, rapport du menu 6.3 : `materiel.txt` contient `lsusb -t`, `/dev/serial/by-path/` (port 00 et 02 de l'IC-7300MK2) et `/dev/snd/by-path/`, sans numéro de série. Puis demander un rapport à la station du FTDX10 une fois en 0.420.0.
 
 Étape 556 (station 0.419.0) : rien à essayer sur le poste ; la liste à signer est désormais la n° 2 (`python scripts/build_express_list.py --signer`).

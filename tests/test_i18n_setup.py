@@ -17,7 +17,8 @@ from trxstation.answers import yes_no
 from trxstation.i18n import FOLDER, LANGS
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = [ROOT / "trxstation" / "setup_wizard.py", ROOT / "trxstation" / "rig_hints.py"]
+SOURCES = [ROOT / "trxstation" / "setup_wizard.py", ROOT / "trxstation" / "rig_hints.py",
+           ROOT / "trxstation" / "express" / "cli.py"]
 
 
 def _catalog(lang: str) -> dict[str, str]:

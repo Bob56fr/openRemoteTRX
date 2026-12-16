@@ -2,6 +2,18 @@
  "schema": 1,
  "change": [
   {
+   "date": "2026-12-17",
+   "version": "0.421.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Installation express, première partie : « trx-setup --express » reconnaît le poste branché (lecture seule, port ouvert sans PTT), choisit sa carte son et écrit la configuration après une seule confirmation ; un poste trouvé en émission reçoit l'ordre de retour en réception (T 0).",
+   "en": "Express setup, first part: « trx-setup --express » recognises the connected rig (read only, port opened without PTT), picks its sound card and writes the configuration after a single confirmation; a rig found transmitting gets the return-to-receive command (T 0).",
+   "de": "Schnellinstallation, erster Teil: « trx-setup --express » erkennt das angeschlossene Gerät (nur Lesen, Port ohne PTT geöffnet), wählt seine Soundkarte und schreibt die Konfiguration nach einer einzigen Bestätigung; ein sendendes Gerät erhält den Befehl zum Zurückschalten auf Empfang (T 0).",
+   "es": "Instalación exprés, primera parte: « trx-setup --express » reconoce el equipo conectado (solo lectura, puerto abierto sin PTT), elige su tarjeta de sonido y escribe la configuración tras una sola confirmación; un equipo encontrado emitiendo recibe la orden de vuelta a recepción (T 0)."
+  },
+  {
    "date": "2026-12-16",
    "version": "0.420.0",
    "type": "nouveaute",

@@ -1002,10 +1002,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--partie", choices=tuple(PARTS),
                     help="une seule partie de l'assistant, sur la configuration existante (--output) : "
                          + " ; ".join(f"{k} = {v}" for k, v in PARTS.items()))
+    ap.add_argument("--express", action="store_true",
+                    help="installation express (poste qualifié branché, station arrêtée, --output encore absent) : "
+                         "détection, une confirmation, configuration écrite sans autre question")
     ap.add_argument("--dummy", action="store_true",
                     help="génère sans questions une config de développement (poste factice Hamlib)")
     args = ap.parse_args(argv)
     try:
+        if args.express:
+            from .express.cli import run as run_express
+            return run_express(args.output)
         if args.spectre:
             return _cli_spectrum(args)
         if args.autorite_station is not None:

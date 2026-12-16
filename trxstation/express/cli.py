@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Commande `trx-setup --express` (installation express, lot E1a, étape 558 ; cahier § 6).
+
+Station ARRÊTÉE, fichier de configuration encore ABSENT : liste des postes (signée), détection du poste branché,
+résumé, une confirmation, puis écriture de station.toml (poste, son, bandes larges R1 + 11 m, réseau local en
+HTTPS, un compte « operateur » au mot de passe généré). Le moindre doute = assistant guidé (`trx-setup`, menu 2.1),
+jamais une configuration devinée. AUCUNE émission : la première se fera par l'opérateur, depuis la page.
+"""
+from __future__ import annotations
+
+import socket
+from collections.abc import Callable
+from contextlib import contextmanager
+from pathlib import Path
+
+from ..config import Config, Rig
+from ..setup_wizard import (SetupError, _make_certificate, _query, _station_running, _t, _temp_rigctld,
+                            add_client, ask_yes_no, local_addresses, write_config)
+from . import ExpressError
+from . import configure, detect, fetch, topology
+
+ACCOUNT = "operateur"
+# Codes de retour : 0 écrit, 1 refusé par l'opérateur, 2 impossible ici (fichier présent, station en marche),
+# 3 poste non reconnu avec certitude (assistant guidé)
+DONE, DECLINED, REFUSED, GUIDED = 0, 1, 2, 3
+
+
+def _menu(method: str, fallback: str) -> str:
+    try:
+        from ..console import menu_number
+        return menu_number(method)
+    except Exception:                                     # console absente d'un paquet réduit : numéro connu
+        return fallback
+
+
+@contextmanager
+def rigctld_link(model: int, port: str, speed: int, hamlib_dir: str = ""):
+    """Lien de confirmation de detect.detect : rigctld temporaire, RTS et DTR au repos, PTT par CAT."""
+    rig = Rig(model=model, port=port, speed=speed, ptt_type="RIG", extra_conf=list(detect.SAFE_CONF))
+    with _temp_rigctld(rig, hamlib_dir=hamlib_dir) as sock:
+        def query(cmd: str) -> tuple[int | None, str]:
+            code, values = _query(sock, cmd)
+            return code, next(iter(values.values()), "")
+        yield query
+
+
+def _sound_names(kind: str) -> list[str]:
+    from ..audio_devices import list_audio_devices
+    return [name for name, _ in list_audio_devices(kind)]
+
+
+def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[str], bool] | None = None,
+        download: bool = True, state_dir: Path | None = None, link=None, probe=None,
+        ports: list[topology.SerialPort] | None = None, captures: list[topology.SoundCard] | None = None,
+        playbacks: list[topology.SoundCard] | None = None,
+        addresses: Callable[[], list[str]] | None = None, tls_dir: Path | None = None,
+        running: Callable[[Config], bool] = _station_running, password: str | None = None) -> int:
+    confirm = confirm or (lambda prompt: ask_yes_no(prompt, True))
+    if output.exists():
+        say(_t("express.exists", path=output))
+        return REFUSED
+    base = Config()
+    if running(base):
+        say(_t("express.running"))
+        return REFUSED
+    say(_t("express.intro"))
+    if state_dir is None:
+        from ..paths import default_state_dir
+        state_dir = default_state_dir()
+    try:
+        source = fetch.current(state_dir, download=download)
+    except ExpressError as exc:
+        say(_t("express.list_broken", error=exc))
+        return GUIDED
+    say(_t("express.list", seq=source.rig_list.seq, date=source.rig_list.date,
+           origin=_t(f"express.origin.{source.origin}")))
+    say(_t("express.searching"))
+    if ports is None:
+        ports = topology.serial_ports()
+    if captures is None:
+        captures = topology.sound_cards("capture", names=_sound_names("capture"))
+    if playbacks is None:
+        playbacks = topology.sound_cards("playback", names=_sound_names("playback"))
+    outcome = detect.detect(source.rig_list, ports, captures, playbacks,
+                            probe=probe or detect.serial_probe, link=link or rigctld_link)
+    if not outcome.ok:
+        say(_t(f"express.reason.{outcome.reason}"))
+        if outcome.detail:
+            say(_t("express.detail", detail=outcome.detail))
+        say(_t("express.guided", menu=_menu("assistant", "2.1")))
+        return GUIDED
+    found = outcome.found
+    say(_t("express.found", rig=found.rig.name, port=found.port.device, speed=found.speed))
+    say(_t("express.reading", freq=found.freq, mode=found.mode))
+    say(_t("express.sound", capture=found.capture, playback=found.playback))
+    if found.rig.category != "qualifie":
+        say(_t("express.compatible"))
+    if not confirm(_t("express.confirm")):
+        say(_t("express.declined", menu=_menu("assistant", "2.1")))
+        return DECLINED
+    cfg = configure.apply(base, found)
+    hosts = (addresses or local_addresses)() + [socket.gethostname(), f"{socket.gethostname()}.local"]
+    lan = True
+    try:
+        _make_certificate(hosts, tls_dir or output.resolve().parent / "tls", cfg)
+        cfg.network.gateway_bind, cfg.network.allow_insecure_http = "0.0.0.0", False
+    except ImportError:
+        say(_t("network.no_crypto"))
+        cfg.network.gateway_bind, lan = "127.0.0.1", False
+    secret = add_client(cfg, ACCOUNT, password)
+    write_config(cfg, output)
+    say(_t("express.account", login=ACCOUNT, password=secret))
+    say(_t("password.note"))
+    port = cfg.network.gateway_port
+    for address in (hosts[:-2] if lan else []) or ["127.0.0.1"]:
+        say(_t("express.open", url=f"https://{address}:{port}"))
+    say(_t("express.start", menu=_menu("start", "1.1")))
+    say(_t("express.bands", count=len(cfg.bands), menu=_menu("bands", "3.2")))
+    say(_t("express.later"))
+    return DONE
+

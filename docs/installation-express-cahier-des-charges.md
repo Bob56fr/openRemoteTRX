@@ -6,6 +6,7 @@ v1.2 : réponses aux questions Q1 à Q9 (décisions 10 à 18) : postes potentiel
 hebdomadaire, installateur EXE non signé pour Windows (Hamlib inclus), limites de bandes les plus larges, CB de 26 à
 27,999 MHz, page d'installation sans limite de durée.
 v1.3 : Q10 et Q11 répondues (décisions 19 et 20) : MSIX du Store en pause, rappel limité à 3 mois.
+v1.4 (étape 558, 2026-12-17) : lot E1 découpé en E1a (fait) et E1b (§ 12) ; aucune décision changée.
 
 ## 1. But
 
@@ -81,7 +82,11 @@ Réponses aux questions (2026-12-16) :
 - **Ouvrir un port série peut faire émettre** : sur certains postes, un réglage du menu met le PTT sur une ligne
   RTS ou DTR de l'USB (IC-7300 : « USB SEND »). La détection ouvre TOUS les ports avec RTS et DTR maintenus bas,
   avant l'ouverture quand le système le permet, et relit le PTT du poste juste après (§ 5.2). Le code actuel de
-  l'assistant (menu 2.1) est à relire sur ce point au lot E1.
+  l'assistant (menu 2.1) est à relire sur ce point au lot E1. Relu à l'étape 558 : la détection express ouvre les
+  ports par `spectrum.probe.open_serial` (RTS et DTR posés à zéro avant l'ouverture) et donne `rts_state=OFF`,
+  `dtr_state=OFF` à son rigctld et à la configuration écrite ; l'ESSAI DE LIAISON de l'assistant guidé lance encore
+  rigctld sans ces options (lignes laissées à l'état par défaut du système) : à reprendre dans une étape à part,
+  en tenant compte des postes dont le PTT est justement sur RTS ou DTR.
 - **Limites de bandes larges, contrôle gardé** (décision 12) : la station garde `enforce_bands = true` avec des
   limites larges. Le contrôle sert encore contre une fréquence hors de toute bande (erreur de saisie, clic dans le
   waterfall) et c'est lui que vérifie le défi « hors bande refusé » (§ 6.4).
@@ -480,9 +485,20 @@ serait un service nouveau sur le VPS.
   (§ 5.4), mises à jour de `rigspec` et du protocole ; `scripts/build_express_list.py`, schéma, test de cohérence
   avec les fiches publiques, publication et signature de `postes.json` (§ 4.1), procédure de signature dans
   `docs/en-attente.md` § « Mises à jour ».
-- **E1** : moteur de détection (qualifiée et générique) et d'écriture de `station.toml` (§ 5), RTS / DTR bas, repli
-  vers l'assistant ; rappel hebdomadaire des postes potentiellement compatibles (§ 4.2) ; tests avec le modèle
-  factice et de faux ports.
+- **E1a** (FAIT, étape 558, station 0.421.0) : liste téléchargée et vérifiée (`express/fetch.py` : copie livrée,
+  liste gardée revérifiée à chaque lecture, liste publiée retenue seulement si signée et plus récente ; jamais
+  d'erreur sans Internet) ; boîtier USB commun (`express/topology.py` : Linux par /sys, concentrateur non racine qui
+  ne porte que des parties de poste ; Windows par le conteneur PnP, celui du PC exclu) ; détection
+  (`express/detect.py` : postes qualifiés par l'identité USB puis la réponse d'identification attendue, sinon
+  détection générique « ID; » / CI-V « 19 00 » à 115200, 38400, 19200, 9600, 4800 bauds ; confirmation par un
+  rigctld temporaire qui lit le PTT EN PREMIER, poste trouvé en émission = T 0 et arrêt) ; configuration
+  (`express/configure.py` : poste, son, toutes les bandes par défaut à leurs limites larges, sans rognage par les
+  plages de Hamlib, décision 12) ; commande `trx-setup --express` (`express/cli.py` : station arrêtée, fichier
+  absent, un résumé, UNE confirmation, réseau local en HTTPS, compte `operateur` au mot de passe généré, fin qui
+  cite les menus 1.1 et 3.2). Tout doute = assistant guidé (raisons `no_port`, `not_found`, `several`, `too_old`,
+  `silent`, `keyed`, `no_audio`).
+- **E1b** : rappel hebdomadaire des postes potentiellement compatibles (§ 4.2 : page, application, console, 3 mois
+  au plus).
 - **E2** : page d'installation du premier démarrage (§ 6.2, 6.3), preuve de présence, mot de passe, mDNS.
 - **E3** : écran « Première émission » et écran de fin (§ 6.4, 6.5), menu 3.2 cité.
 - **E4** : Windows, installateur EXE (§ 7.1) : fabrication sur le PC « tour radio », garde de fin, Hamlib inclus, pare-feu,
