@@ -290,6 +290,11 @@ test("étape 540 : filtres 3,5 et 4 kHz du SDR en BLU, pas de fréquence à la t
   assert.ok(css.includes('.freq-steps select { height: 1.95rem; min-height: 1.95rem;'));
 });
 
+test("étape 541 : un toucher (pas un double clic) ouvre le pavé des fréquences du SDR (tablette)", () => {
+  const ui = fs.readFileSync(path.join(STATIC, "ui.js"), "utf-8");
+  assert.ok(ui.includes('$(id).addEventListener("click", open);') && !ui.includes('addEventListener("dblclick", open)'));
+});
+
 test("heure UTC de la barre du haut", () => {
   assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
 });

@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-16"
+version = "0.404.0"
+type = "correctif"
+postes = ["*"]
+fr = "Page web, modèle B : un simple toucher (ou clic) sur une fréquence du SDR ouvre le pavé de saisie, comme pour le poste ; le double clic ne marchait pas sur toutes les tablettes."
+en = "Web page, model B: a single touch (or click) on an SDR frequency opens the keypad, as for the radio; the double-click did not work on every tablet."
+de = "Webseite, Modell B: Einmaliges Antippen (oder Klicken) einer SDR-Frequenz öffnet die Zifferntastatur, wie beim Funkgerät; der Doppelklick funktionierte nicht auf jedem Tablet."
+es = "Página web, modelo B: un solo toque (o clic) en una frecuencia del SDR abre el teclado, como para el equipo; el doble clic no funcionaba en todas las tabletas."
+
+[[change]]
+date = "2026-12-16"
 version = "0.403.0"
 type = "nouveaute"
 postes = ["*"]

@@ -4153,10 +4153,11 @@
       };
       $("sdr-center-set").addEventListener("click", sdrCenterSet);
       $("sdr-dfreq-set").addEventListener("click", sdrDfreqSet);
-      // modèle B (étape 538) : double clic (ou Entrée) sur une fréquence du SDR = pavé de saisie ; boutons à appuis successifs
+      // modèle B (étapes 538, 541) : toucher ou clic (ou Entrée) sur une fréquence du SDR = pavé de saisie, comme celle du
+      // poste (le double toucher d'une tablette n'arrive pas toujours en double clic) ; boutons à appuis successifs
       const sdrbEntry = (id, title, apply) => {
         const open = () => openKeypad({ title: I18N.t(title), apply }, $(id));
-        $(id).addEventListener("dblclick", open);
+        $(id).addEventListener("click", open);
         $(id).addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); open(); } });  // i18n-ok (touche)
       };
       sdrbEntry("sdrb-freq", "modelb.kp_sdr_freq", (hz) => sdrSend(sdrTune(hz)));

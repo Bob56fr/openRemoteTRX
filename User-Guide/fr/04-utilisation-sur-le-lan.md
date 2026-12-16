@@ -100,7 +100,7 @@ Dans le modèle B :
   une seule rubrique s'affiche. **Qualité du réseau** et **Traceur CAT** ont un **⧉** qui les ouvre dans une grande
   fenêtre à part (même fonctionnement que ci-dessus) ;
 - dans les réglages du **SDR**, la fréquence écoutée et le centre du waterfall s'affichent comme celle du poste :
-  un **double clic** ouvre le pavé de saisie ; les modes sont des boutons, **FIL** passe au filtre suivant, et  **Vue** (largeur affichée : 2 MHz, 1 MHz, 500, 250, 125 kHz, pour voir le détail d'une station), **Largeur**,
+  un **toucher** (ou un clic) ouvre le pavé de saisie ; les modes sont des boutons, **FIL** passe au filtre suivant, et  **Vue** (largeur affichée : 2 MHz, 1 MHz, 500, 250, 125 kHz, pour voir le détail d'une station), **Largeur**,
   **Antenne** et **lignes/s** passent à la valeur suivante à chaque appui ;
 - le **signal d'essai** (deux tons, porteuse) se trouve dans l'onglet **Diffusion** ;
 - pour se déconnecter : **appui long sur STOP** (le bouton Déconnecter reste dans Réglages, rubrique Audio).

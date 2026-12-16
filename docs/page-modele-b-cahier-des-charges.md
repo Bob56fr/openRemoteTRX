@@ -460,3 +460,6 @@ règle du bouton `#sdr-line` s'appliquait aussi aux lignes de réglages du SDR (
   station, bouton « Vue » = zoom de la station (×1 à ×16 : 2 MHz, 1 MHz, 500, 250, 125 kHz autour de la fréquence écoutée).
 - Filtre audio du SDR en BLU : 1,8 / 2,4 / 2,7 / 3 / 3,5 / 4 kHz. Il commence à 300 Hz (bord bas fixe de sdr-core) ; le
   nombre affiché est le bord haut. CW : centré sur la note de 700 Hz ; AM / FM : ± la moitié de la largeur.
+
+- Étape 541 : fréquences du SDR (écoutée, centre du waterfall) au simple toucher ou clic, comme la fréquence du poste : le
+  double toucher d'une tablette n'arrive pas toujours en double clic.

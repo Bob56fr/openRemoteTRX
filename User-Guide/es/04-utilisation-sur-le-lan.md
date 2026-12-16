@@ -100,7 +100,7 @@ En el modelo B:
   solo se muestra una sección. **Calidad de la red** y **Trazador CAT** tienen un **⧉** que las abre en una ventana
   grande aparte (funciona como arriba);
 - en los ajustes del **SDR**, la frecuencia escuchada y el centro del waterfall se muestran como la del equipo:
-  un **doble clic** abre el teclado; los modos son botones, **FIL** pasa al filtro siguiente, y **Vista** (anchura
+  un **toque** (o un clic) abre el teclado; los modos son botones, **FIL** pasa al filtro siguiente, y **Vista** (anchura
   mostrada: 2 MHz, 1 MHz, 500, 250, 125 kHz, para ver una estación en detalle), **Anchura**, **Antena** y **líneas/s**
   pasan al valor siguiente con cada pulsación;
 - la **señal de prueba** (dos tonos, portadora) está en la pestaña **Difusión**;
