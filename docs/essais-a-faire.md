@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 543 (station 0.406.0) : modèle B : boutons allumés (NB, P.AMP, AGC, FIL) et onglet actif avec un filet jaune fin, comme « Émission autorisée ».
+
 Étape 542 (station 0.405.0, sdr-core 1.5, recompilé à l'installation) : sur une station en BLU, zoom du SDR ×16, ×32 puis ×64 (bouton « Vue » en modèle B, + du zoom en modèle A) : le spectre de la voix se détaille (résolution affichée 31 / 15 / 7,6 Hz), la fenêtre suit la fréquence écoutée ; charge du module SDR (rubrique SDR) ; retour à ×1.
 
 Étape 541 (station 0.404.0) : sur une tablette en modèle B (ou en forçant le modèle B) : toucher la fréquence écoutée du SDR puis le centre du waterfall : le pavé s'ouvre avec son titre ; saisir et OK.

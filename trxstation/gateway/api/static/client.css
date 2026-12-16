@@ -780,13 +780,13 @@ button.sdr-line.off { opacity: .6; }
 /* Lot F4 : habillage du modèle B (seulement sous data-model="b" : le modèle A ne change pas). Code couleur :
    « en service » = teinte --favori (ambre) avec un voyant, jamais un bouton plein ; arrêt = gris ; ROUGE réservé à
    l'émission et au STOP (déjà --tx) ; vert = état sain (--succes). L'état ne repose jamais sur la couleur seule. */
-#app[data-model="b"] .chip.on { background: var(--bouton-fond); border-color: var(--favori); color: var(--texte); box-shadow: inset 0 0 0 1px var(--favori); }
+#app[data-model="b"] .chip.on { background: var(--bouton-fond); border-color: var(--favori); color: var(--texte); }   /* filet de 1 px, comme « Émission autorisée » (étape 543) */
 #app[data-model="b"] #top .chips .chip, #app[data-model="b"] #top .subrow .chip { display: inline-flex; align-items: center; gap: .35rem; }
 #app[data-model="b"] #top .chips .chip::before, #app[data-model="b"] #top .subrow .chip::before {
   content: ""; flex: none; width: .45rem; height: .45rem; border-radius: 50%; background: var(--ligne); }
 #app[data-model="b"] #top .chips .chip.on::before, #app[data-model="b"] #top .subrow .chip.on::before {
   background: var(--favori); box-shadow: 0 0 .35rem var(--favori); }
-#app[data-model="b"] .mb-tab.on { border-color: var(--favori); box-shadow: inset 0 2px 0 var(--favori); }
+#app[data-model="b"] .mb-tab.on { border-color: var(--favori); box-shadow: none; }   /* filet de 1 px (étape 543) */
 /* chiffres à chasse fixe : fréquence, mesures, barre et bandeau */
 #app[data-model="b"] #top, #app[data-model="b"] .mb-status, #app[data-model="b"] .mb-bar, #app[data-model="b"] .hf-bar { font-variant-numeric: tabular-nums; }
 

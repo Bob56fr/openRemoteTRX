@@ -466,3 +466,6 @@ règle du bouton `#sdr-line` s'appliquait aussi aux lignes de réglages du SDR (
 
 - Étape 542 : vrai zoom du SDR (sdr-core 1.5) jusqu'à ×64, FFT plus fine à chaque cran ; le bouton « Vue » montre la
   largeur puis la résolution (« Vue 31,3 kHz · 7,6 Hz »). Détail : `docs/sdr-cahier-des-charges.md` § 17.
+
+- Étape 543 : contour jaune des boutons allumés et de l'onglet actif ramené à un filet de 1 px (sans ombre intérieure),
+  comme « Émission autorisée ».

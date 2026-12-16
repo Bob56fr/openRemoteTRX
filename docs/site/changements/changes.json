@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-16",
+   "version": "0.406.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page web, modèle B : le contour jaune des boutons allumés (NB, P.AMP, AGC, FIL…) et de l'onglet actif est ramené à un filet fin, comme celui d'« Émission autorisée ».",
+   "en": "Web page, model B: the yellow outline of active buttons (NB, P.AMP, AGC, FIL…) and of the current tab is now a thin line, like the one of “Transmit allowed”.",
+   "de": "Webseite, Modell B: Der gelbe Rahmen aktiver Schaltflächen (NB, P.AMP, AGC, FIL…) und des aktiven Reiters ist jetzt eine dünne Linie, wie bei „Senden erlaubt“.",
+   "es": "Página web, modelo B: el contorno amarillo de los botones activos (NB, P.AMP, AGC, FIL…) y de la pestaña activa pasa a ser una línea fina, como la de «Emisión autorizada»."
+  },
+  {
+   "date": "2026-12-16",
    "version": "0.405.0",
    "type": "nouveaute",
    "postes": [

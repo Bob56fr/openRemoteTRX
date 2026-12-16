@@ -296,6 +296,11 @@ test("étape 541 : un toucher (pas un double clic) ouvre le pavé des fréquence
   assert.ok(ui.includes('$(id).addEventListener("click", open);') && !ui.includes('addEventListener("dblclick", open)'));
 });
 
+test("étape 543 : filet jaune de 1 px (sans ombre intérieure) sur les boutons allumés et l'onglet actif", () => {
+  const css = fs.readFileSync(path.join(STATIC, "client.css"), "utf-8");
+  assert.ok(!css.includes("inset 0 0 0 1px var(--favori)") && !css.includes("inset 0 2px 0 var(--favori)"));
+});
+
 test("heure UTC de la barre du haut", () => {
   assert.equal(mb.utcClock(new Date(Date.UTC(2026, 11, 15, 7, 5))), "07:05 UTC");
 });
