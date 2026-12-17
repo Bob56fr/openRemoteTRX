@@ -36,6 +36,18 @@ RADIO_PROGRAMS = {
 # (sleep_possible, sleep_after, gnome_autosuspend), que le superviseur de la station bloque dès qu'elle tourne ; le
 # démarrage et l'adresse d'écoute, qui n'ont de sens qu'une fois la station configurée
 HOST_CODES = ("greeter_suspend", "lid_suspend", "usb_suspend", "reboot_pending", "public_network", "clock_unsynced")
+# Conclusion du dépanneur de chaque constat (docs/depanneur/arbre.fr.toml, étape 571 ; tests/test_express_deploy.py
+# vérifie qu'elles existent) ; la page ouvre le dépanneur directement dessus
+NODES = {
+    "radio_program": "c-ex-programme", "port_service": "c-pm-port-pris", "serial_access": "c-ex-droits-port",
+    "usb_autosuspend": "c-ex-veille-usb", "host.usb_suspend": "c-ex-veille-usb", "hamlib_missing": "c-ex-hamlib",
+    "hamlib_old": "c-ex-hamlib", "disk": "c-ex-disque", "memory": "c-ex-memoire", "pi_undervoltage": "c-ex-alim-pi",
+    "pi_undervoltage_past": "c-ex-alim-pi", "firewall": "c-ex-parefeu", "driver.missing": "c-pm-pilote",
+    "driver.error": "c-pm-pilote", "driver.old": "c-pm-pilote", "host.public_network": "c-public",
+    "host.clock_unsynced": "c-ex-horloge", "host.reboot_pending": "c-ex-redemarrage", "host.greeter_suspend": "c-veille",
+    "host.lid_suspend": "c-veille",
+}
+QUESTION = "ex-quoi"                   # question du dépanneur qui liste tous les constats
 HAMLIB_MIN = (4, 6)                    # postes récents et lecture du PTT fiables à partir de là
 DISK_BAD, DISK_WARN = 1 << 30, 4 << 30
 MEMORY_WARN_KB = 1_500_000             # moins de 1,5 Go : page, son et spectre à l'étroit (Pi 1 Go)
@@ -285,18 +297,29 @@ def item_texts(item: Item, express_t: Callable[..., str], monitor_t: Callable[..
     return express_t(f"deploy.{item.id}", **item.fields), express_t(f"deploy.fix.{item.id}", **item.fields)
 
 
-def to_dict(result: Result, express_t: Callable[..., str], monitor_t: Callable[..., str]) -> dict:
-    """État envoyé à la page : verdict et constats déjà traduits (posés en textContent)."""
+def help_url(node: str, os_kind: str | None = None) -> str:
+    """Lien du dépanneur ouvert sur `node`, profil « Ta station » rempli (système, opérateur) ; rien d'autre."""
+    from .. import depanneur_link
+    if os_kind is None:
+        os_kind = depanneur_link.os_kind()
+    return depanneur_link.URL + "#" + depanneur_link.fragment(os=os_kind, node=node)
+
+
+def to_dict(result: Result, express_t: Callable[..., str], monitor_t: Callable[..., str],
+            os_kind: str | None = None) -> dict:
+    """État envoyé à la page : verdict et constats déjà traduits (posés en textContent), lien du dépanneur."""
     items = []
     for item in result.sorted():
         text, fix = item_texts(item, express_t, monitor_t)
         items.append({"id": item.id, "level": item.level, "text": text, "fix": fix,
+                      **({"help": help_url(NODES[item.id], os_kind)} if item.id in NODES else {}),
                       **({"url": item.fields["url"]} if str(item.fields.get("url", "")).startswith("https://")
                          else {})})
     return {"verdict": result.verdict, "count": len(result.ran), "items": items}
 
 
-def format_text(result: Result, express_t: Callable[..., str], monitor_t: Callable[..., str]) -> str:
+def format_text(result: Result, express_t: Callable[..., str], monitor_t: Callable[..., str],
+                os_kind: str | None = None) -> str:
     """Texte de la console et du rapport de dépannage."""
     lines = [express_t(f"deploy.verdict.{result.verdict}", count=len(result.ran))]
     for item in result.sorted():
@@ -305,6 +328,8 @@ def format_text(result: Result, express_t: Callable[..., str], monitor_t: Callab
         lines.append(f"  {mark} {text}")
         if fix:
             lines.append(f"        {fix}")
+    if result.items:
+        lines.append(express_t("deploy.help_all", url=help_url(QUESTION, os_kind)))
     return "\n".join(lines)
 
 

@@ -76,5 +76,7 @@
   "deploy.pi_undervoltage_past": "Raspberry Pi passé en sous-tension depuis l'allumage",
   "deploy.fix.pi_undervoltage_past": "Une alimentation trop faible fait décrocher l'USB du poste. Utilise l'alimentation officielle (5 V 3 A pour un Pi 4, 5 V 5 A pour un Pi 5) et un câble court.",
   "deploy.firewall": "Pare-feu : le port {port} n'est pas ouvert",
-  "deploy.fix.firewall": "Les téléphones et les PC du réseau local ne joindront pas la station. Windows : relance l'installateur ; Linux (ufw) : sudo ufw allow {port}/tcp."
+  "deploy.fix.firewall": "Les téléphones et les PC du réseau local ne joindront pas la station. Windows : relance l'installateur ; Linux (ufw) : sudo ufw allow {port}/tcp.",
+  "deploy.help": "Que faire ? (dépanneur)",
+  "deploy.help_all": "Que faire, point par point : {url}"
 }

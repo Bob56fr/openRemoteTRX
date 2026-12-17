@@ -43,7 +43,8 @@ def test_the_tree_is_valid_and_has_the_three_first_branches(tree: dict, refs: di
     dep.check(tree, **refs)
     first = [a["vers"] for a in tree["noeud"][tree["depart"]]["reponses"]]
     assert first[:3] == ["cx-quoi", "son-quoi", "tx-quoi"]      # décision du 2026-12-02 : connexion, son, émission
-    assert first[3:] == ["pm-quoi", "in-quoi", "sp-quoi"]       # puis poste muet, installation, spectre
+    assert first[3:] == ["pm-quoi", "in-quoi", "ex-quoi", "sp-quoi"]   # puis poste muet, installation (et ses
+    # contrôles de l'installation express, étape 571), spectre
 
 
 def test_a_dead_link_an_orphan_and_a_dead_end_are_refused(tree: dict, refs: dict) -> None:

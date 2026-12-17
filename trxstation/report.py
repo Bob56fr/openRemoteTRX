@@ -308,7 +308,9 @@ def deploy_output(sysm: System, config_text: str | None, config_path: Path) -> s
             port = int(data.get("network", {}).get("gateway_port", port) or port)
         state_dir = _state_dir(sysm, config_path)
         result = deploy.run(sysm, devices=devices, port=port, data_dir=str(state_dir or ""))
-        return deploy.format_text(result, Translator("fr", "express"), Translator("fr", "monitor")) + "\n"
+        from .depanneur_link import os_kind
+        return deploy.format_text(result, Translator("fr", "express"), Translator("fr", "monitor"),
+                                  os_kind=os_kind(sysm.platform)) + "\n"
     except Exception as exc:                            # noqa: BLE001 : le rapport se fait quand même
         return f"# essais de déploiement impossibles : {exc}\n"
 

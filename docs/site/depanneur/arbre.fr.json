@@ -223,6 +223,15 @@
      }
     },
     {
+     "texte": "L'installation express signale un point dans « Contrôles de l'ordinateur »",
+     "vers": "ex-quoi",
+     "si": {
+      "acc": [
+       "op"
+      ]
+     }
+    },
+    {
      "texte": "Le spectre, le waterfall ou le SDR ne s'affiche pas",
      "vers": "sp-quoi",
      "si": {
@@ -3406,6 +3415,476 @@
     {
      "code": "ORT-2019",
      "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2019/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "ex-quoi": {
+   "type": "question",
+   "titre": "Quel point signalent les « Contrôles de l'ordinateur » ?",
+   "ou": "Page d'installation, sous le résultat de la recherche du poste ; ou fin de trx-setup --express ; ou deploiement.txt du rapport.",
+   "reponses": [
+    {
+     "texte": "« Programme de radio ouvert »",
+     "vers": "c-ex-programme"
+    },
+    {
+     "texte": "« … peut gêner le port série du poste » (ModemManager, brltty)",
+     "vers": "c-pm-port-pris",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "« Port du poste refusé au compte de la station »",
+     "vers": "c-ex-droits-port",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "« Veille automatique USB » ou « veille sélective USB »",
+     "vers": "c-ex-veille-usb"
+    },
+    {
+     "texte": "Hamlib introuvable ou trop ancien",
+     "vers": "c-ex-hamlib"
+    },
+    {
+     "texte": "« Peu de place sur le disque »",
+     "vers": "c-ex-disque"
+    },
+    {
+     "texte": "« Peu de mémoire »",
+     "vers": "c-ex-memoire",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "« Raspberry Pi en sous-tension »",
+     "vers": "c-ex-alim-pi",
+     "si": {
+      "os": [
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "« Pare-feu : le port … n'est pas ouvert »",
+     "vers": "c-ex-parefeu"
+    },
+    {
+     "texte": "Pilote absent, en erreur ou trop ancien",
+     "vers": "c-pm-pilote",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Réseau Windows « Public »",
+     "vers": "c-public",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Horloge non synchronisée",
+     "vers": "c-ex-horloge"
+    },
+    {
+     "texte": "Redémarrage en attente",
+     "vers": "c-ex-redemarrage"
+    },
+    {
+     "texte": "Mise en veille à l'écran de connexion ou capot fermé",
+     "vers": "c-veille",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    }
+   ],
+   "indices": [
+    {
+     "source": "constat",
+     "id": "usb_suspend",
+     "present": "c-ex-veille-usb"
+    },
+    {
+     "source": "constat",
+     "id": "clock_unsynced",
+     "present": "c-ex-horloge"
+    },
+    {
+     "source": "constat",
+     "id": "reboot_pending",
+     "present": "c-ex-redemarrage"
+    }
+   ]
+  },
+  "c-ex-programme": {
+   "type": "conclusion",
+   "titre": "Un autre programme de radio tient peut-être le port du poste",
+   "cause": "Un seul programme à la fois peut ouvrir le port de commande (CAT) du poste : WSJT-X, Log4OM, OmniRig, flrig… ouverts sur l'ordinateur de la station le gardent pour eux, et la recherche du poste échoue ou le trouve « muet ».",
+   "faire": [
+    {
+     "texte": "Fermer ce programme sur l'ordinateur de la station (et vérifier qu'il ne reste pas dans la zone de notification, près de l'horloge)."
+    },
+    {
+     "texte": "Puis « Recommencer » sur la page d'installation, ou relancer trx-setup --express."
+    },
+    {
+     "texte": "Plus tard, ces programmes ne doivent pas ouvrir le port du poste pendant que la station tourne."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-droits-port": {
+   "type": "conclusion",
+   "titre": "Le compte de la station n'a pas le droit d'ouvrir le port du poste (Linux)",
+   "cause": "Sous Linux, seuls les comptes du groupe dialout peuvent ouvrir les ports série ; l'installation y met le compte de la station, mais le changement ne vaut qu'après un redémarrage ou une reconnexion.",
+   "faire": [
+    {
+     "texte": "Relancer l'installation (elle remet les droits), puis redémarrer l'ordinateur de la station."
+    },
+    {
+     "texte": "Puis « Recommencer » sur la page d'installation."
+    },
+    {
+     "texte": "Si ça ne suffit pas : menu 6.1 (diagnostic), ligne des ports série."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.1"
+   ],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-02",
+     "titre": "2. Installer la station",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-02"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-ex-veille-usb": {
+   "type": "conclusion",
+   "titre": "Le système peut couper le port USB du poste",
+   "cause": "Pour économiser l'énergie, Windows (veille sélective USB) et Linux (autosuspend) coupent un port USB qu'ils jugent inactif : le poste ou sa carte son décroche, la station perd le poste ou le son.",
+   "faire": [
+    {
+     "texte": "Options d'alimentation > Modifier les paramètres avancés > Paramètres USB > Paramètre de la suspension sélective USB : Désactivé (sur secteur).",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Ajouter usbcore.autosuspend=-1 à la fin de la ligne de /boot/firmware/cmdline.txt, puis redémarrer.",
+     "si": {
+      "os": [
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Ajouter usbcore.autosuspend=-1 aux options du noyau (GRUB_CMDLINE_LINUX_DEFAULT dans /etc/default/grub, puis sudo update-grub), puis redémarrer.",
+     "si": {
+      "os": [
+       "deb"
+      ]
+     }
+    },
+    {
+     "texte": "Brancher le poste directement sur l'ordinateur de la station, sans concentrateur USB si possible."
+    }
+   ],
+   "securite": false,
+   "textes_station": [
+    {
+     "cle": "host.fix.usb_suspend",
+     "texte": "Windows peut couper un port USB inactif : le poste ou sa carte son décroche. Options d'alimentation > Modifier les paramètres avancés > Paramètres USB > Paramètre de la suspension sélective USB : Désactivé (sur secteur)."
+    }
+   ],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-hamlib": {
+   "type": "conclusion",
+   "titre": "Hamlib absent ou trop ancien",
+   "cause": "La station parle au poste par rigctld (Hamlib). Absent, rien ne marche ; ancien (avant 4.6), les postes récents manquent et la relecture du PTT est moins fiable.",
+   "faire": [
+    {
+     "texte": "Relancer l'installateur EXE : il livre Hamlib.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Dans le dossier de l'installation : sudo bash compiler-hamlib.sh (compile la dernière version de Hamlib), puis relancer l'installation.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Puis « Recommencer » sur la page d'installation."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-02",
+     "titre": "2. Installer la station",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-02"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-ex-disque": {
+   "type": "conclusion",
+   "titre": "Peu de place sur le disque de la station",
+   "cause": "Les journaux, les mises à jour (deux versions gardées) et les enregistrements ont besoin de place ; un disque plein arrête la station au pire moment.",
+   "faire": [
+    {
+     "texte": "Libérer au moins 4 Gio sur l'ordinateur de la station (fichiers personnels, corbeille, anciens téléchargements)."
+    },
+    {
+     "texte": "Raspberry Pi : une carte SD de 32 Go ou plus est conseillée.",
+     "si": {
+      "os": [
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Puis « Recommencer » sur la page d'installation."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-memoire": {
+   "type": "conclusion",
+   "titre": "Peu de mémoire sur l'ordinateur de la station",
+   "cause": "La station tourne avec peu de mémoire, mais le spectre, le module SDR et la diffusion seront à l'étroit.",
+   "faire": [
+    {
+     "texte": "Rien d'obligatoire : la réception, l'émission et la page fonctionnent."
+    },
+    {
+     "texte": "Pour le spectre ou le SDR : un ordinateur avec 2 Gio ou plus (Raspberry Pi 4 ou 5 de 2 Gio et plus)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-alim-pi": {
+   "type": "conclusion",
+   "titre": "Alimentation du Raspberry Pi trop faible",
+   "cause": "Le Pi signale une sous-tension : sous la charge, l'USB du poste et de sa carte son décroche, et la carte SD peut s'abîmer.",
+   "faire": [
+    {
+     "texte": "Utiliser l'alimentation officielle : 5 V 3 A pour un Pi 4, 5 V 5 A pour un Pi 5, avec son propre câble court."
+    },
+    {
+     "texte": "Ne pas alimenter le Pi par un port USB d'ordinateur ni par un câble long ou fin."
+    },
+    {
+     "texte": "Puis redémarrer le Pi et « Recommencer » sur la page d'installation."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-parefeu": {
+   "type": "conclusion",
+   "titre": "Le pare-feu ferme le port de la page",
+   "cause": "Les téléphones et les PC du réseau local joignent la station par le port 8443 ; un pare-feu qui le ferme rend la page injoignable, sauf depuis l'ordinateur de la station.",
+   "faire": [
+    {
+     "texte": "Relancer l'installateur EXE en laissant cochée la case du réseau privé : il ouvre le port.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Pare-feu ufw : sudo ufw allow 8443/tcp.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Puis ouvrir la page depuis un téléphone du réseau local."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": [
+    "c-public"
+   ]
+  },
+  "c-ex-horloge": {
+   "type": "conclusion",
+   "titre": "L'horloge de la station n'est pas à l'heure",
+   "cause": "Une horloge fausse fait refuser les certificats et les messages du relais (monitoring, présence, écran partagé), et brouille les journaux.",
+   "faire": [
+    {
+     "texte": "Paramètres > Heure et langue > Date et heure : « Régler l'heure automatiquement », puis « Synchroniser maintenant ».",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "sudo timedatectl set-ntp true, puis vérifier avec timedatectl.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Raspberry Pi : il n'a pas d'horloge sauvegardée ; il se met à l'heure par le réseau après chaque démarrage.",
+     "si": {
+      "os": [
+       "pi"
+      ]
+     }
+    }
+   ],
+   "securite": false,
+   "textes_station": [
+    {
+     "cle": "host.fix.clock_unsynced",
+     "texte": "Une horloge fausse fait refuser les messages par le relais (monitoring, présence, écran partagé) et peut gêner les certificats. Debian : sudo timedatectl set-ntp true."
+    }
+   ],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-redemarrage": {
+   "type": "conclusion",
+   "titre": "Un redémarrage est en attente après une mise à jour du système",
+   "cause": "Le système redémarrera de lui-même tôt ou tard, peut-être pendant une émission ou loin de la station.",
+   "faire": [
+    {
+     "texte": "Redémarrer l'ordinateur de la station maintenant, avant la mise en service."
+    },
+    {
+     "texte": "Puis rouvrir la page d'installation (elle revient tant que la station n'est pas configurée)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
     }
    ],
    "guide": [],

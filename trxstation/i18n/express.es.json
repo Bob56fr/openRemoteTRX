@@ -76,5 +76,7 @@
   "deploy.pi_undervoltage_past": "Raspberry Pi en subtensión desde el encendido",
   "deploy.fix.pi_undervoltage_past": "Una alimentación demasiado débil hace que el USB del equipo se desconecte. Usa la fuente oficial (5 V 3 A para un Pi 4, 5 V 5 A para un Pi 5) y un cable corto.",
   "deploy.firewall": "Cortafuegos: el puerto {port} no está abierto",
-  "deploy.fix.firewall": "Los teléfonos y PC de la red local no alcanzarán la estación. Windows: vuelve a lanzar el instalador; Linux (ufw): sudo ufw allow {port}/tcp."
+  "deploy.fix.firewall": "Los teléfonos y PC de la red local no alcanzarán la estación. Windows: vuelve a lanzar el instalador; Linux (ufw): sudo ufw allow {port}/tcp.",
+  "deploy.help": "¿Qué hacer? (asistente de averías)",
+  "deploy.help_all": "Qué hacer, punto por punto: {url}"
 }

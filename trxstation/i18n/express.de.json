@@ -76,5 +76,7 @@
   "deploy.pi_undervoltage_past": "Raspberry Pi seit dem Einschalten in Unterspannung gewesen",
   "deploy.fix.pi_undervoltage_past": "Ein zu schwaches Netzteil lässt den USB-Anschluss des Transceivers ausfallen. Verwenden Sie das offizielle Netzteil (5 V 3 A für einen Pi 4, 5 V 5 A für einen Pi 5) und ein kurzes Kabel.",
   "deploy.firewall": "Firewall: Port {port} ist nicht geöffnet",
-  "deploy.fix.firewall": "Telefone und PCs im lokalen Netz erreichen die Station nicht. Windows: Starten Sie das Installationsprogramm erneut; Linux (ufw): sudo ufw allow {port}/tcp."
+  "deploy.fix.firewall": "Telefone und PCs im lokalen Netz erreichen die Station nicht. Windows: Starten Sie das Installationsprogramm erneut; Linux (ufw): sudo ufw allow {port}/tcp.",
+  "deploy.help": "Was tun? (Fehlersuche)",
+  "deploy.help_all": "Was zu tun ist, Punkt für Punkt: {url}"
 }

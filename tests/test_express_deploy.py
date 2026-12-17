@@ -171,6 +171,7 @@ def test_every_finding_has_its_text_and_fix_in_every_language(lang):
     for item_id in ("radio_program", "port_service", "serial_access", "usb_autosuspend", "hamlib_missing",
                     "hamlib_old", "disk", "memory", "pi_undervoltage", "pi_undervoltage_past", "firewall"):
         assert f"deploy.{item_id}" in catalog and f"deploy.fix.{item_id}" in catalog
+    assert catalog["deploy.help"] and "{url}" in catalog["deploy.help_all"]
     for verdict in (deploy.READY, deploy.WARNINGS, deploy.BLOCKED):
         assert "{count}" in catalog[f"deploy.verdict.{verdict}"]
     monitor = json.loads((FOLDER / f"monitor.{lang}.json").read_text(encoding="utf-8"))
@@ -190,6 +191,33 @@ def test_texts_for_the_page_and_the_console_report():
     text = deploy.format_text(result, ex, mon)
     assert text.splitlines()[0].startswith("Pas encore prête") and "  [!!] " in text and "  [ ! ] " in text
     assert deploy.to_dict(deploy.Result([], ["disk"]), Translator("de", "express"), mon)["verdict"] == "ready"
+
+
+def test_every_finding_leads_to_a_conclusion_of_the_troubleshooter():
+    import tomllib
+    tree = tomllib.loads((Path(deploy.__file__).parents[2] / "docs" / "depanneur" / "arbre.fr.toml")
+                         .read_text(encoding="utf-8"))
+    nodes = tree["noeud"]
+    possible = {"radio_program", "port_service", "serial_access", "usb_autosuspend", "hamlib_missing", "hamlib_old",
+                "disk", "memory", "pi_undervoltage", "pi_undervoltage_past", "firewall", "driver.missing",
+                "driver.error", "driver.old", *(f"host.{c}" for c in deploy.HOST_CODES)}
+    assert possible == set(deploy.NODES)
+    assert all(nodes[n]["type"] == "conclusion" for n in deploy.NODES.values())
+    question = {a["vers"] for a in nodes[deploy.QUESTION]["reponses"]}
+    assert set(deploy.NODES.values()) <= question                       # toutes listées dans « ex-quoi »
+    assert any(a["vers"] == deploy.QUESTION for a in nodes[tree["depart"]]["reponses"])
+
+
+def test_page_items_open_the_troubleshooter_on_their_conclusion():
+    result = deploy.Result([deploy.Item("radio_program", "warn", {"programs": "WSJT-X"})], ["programs"])
+    ex, mon = Translator("fr", "express"), Translator("fr", "monitor")
+    item = deploy.to_dict(result, ex, mon, os_kind="win")["items"][0]
+    assert item["help"].endswith("#s=os:win,acc:op&n=c-ex-programme")
+    text = deploy.format_text(result, ex, mon, os_kind="pi")
+    assert text.splitlines()[-1].endswith("#s=os:pi,acc:op&n=ex-quoi")
+    assert "n=" not in deploy.help_url("Pas un nœud!", "win")                    # identifiant refusé : rien
+    js = (Path(deploy.__file__).with_name("page") / "install.js").read_text(encoding="utf-8")
+    assert 'item.help.startsWith("https://")' in js and 'rel = "noopener"' in js
 
 
 def test_ort_code_of_the_series_exists():

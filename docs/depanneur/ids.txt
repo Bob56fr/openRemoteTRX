@@ -154,3 +154,14 @@ nav-ici-son
 nav-ici-tx
 nav-son
 nav-tx
+c-ex-alim-pi
+c-ex-disque
+c-ex-droits-port
+c-ex-hamlib
+c-ex-horloge
+c-ex-memoire
+c-ex-parefeu
+c-ex-programme
+c-ex-redemarrage
+c-ex-veille-usb
+ex-quoi

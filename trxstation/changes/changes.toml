@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-17"
+version = "0.434.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Installation express : chaque point des « Contrôles de l'ordinateur » ouvre sa fiche du dépanneur (nouvelle rubrique « Contrôles de l'ordinateur » et dix conclusions : programme de radio ouvert, droits du port, veille USB, Hamlib, disque, mémoire, alimentation du Pi, pare-feu, horloge, redémarrage)."
+en = "Express setup: each item of the \"Computer checks\" opens its troubleshooter sheet (new \"Computer checks\" section and ten conclusions: radio program open, port rights, USB sleep, Hamlib, disk, memory, Pi power supply, firewall, clock, restart)."
+de = "Schnellinstallation: Jeder Punkt der „Prüfungen des Computers“ öffnet sein Blatt der Fehlersuche (neuer Abschnitt und zehn Schlussfolgerungen: Funkprogramm, Portrechte, USB-Ruhezustand, Hamlib, Datenträger, Speicher, Netzteil des Pi, Firewall, Uhr, Neustart)."
+es = "Instalación exprés: cada punto de las «Comprobaciones del ordenador» abre su ficha del asistente de averías (nueva sección y diez conclusiones: programa de radio, permisos del puerto, suspensión USB, Hamlib, disco, memoria, alimentación del Pi, cortafuegos, reloj, reinicio)."
+
+[[change]]
+date = "2026-12-17"
 version = "0.433.0"
 type = "nouveaute"
 postes = ["*"]

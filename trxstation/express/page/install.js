@@ -59,6 +59,13 @@
     for (const item of d.items || []) {
       const li = el("li", item.level === "bad" ? "bad" : "warn", item.text);
       if (item.fix) li.append(el("p", "muted", item.fix));
+      if (item.help && item.help.startsWith("https://")) {     // conclusion du dépanneur (étape 571)
+        const a = el("a", "", t("deploy.help"));
+        a.href = item.help;
+        a.target = "_blank";
+        a.rel = "noopener";
+        li.append(a);
+      }
       list.append(li);
     }
     if (list.childNodes.length) box.append(list);

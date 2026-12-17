@@ -581,12 +581,14 @@ serait un service nouveau sur le VPS.
     une image dérivée de pi-gen]), images jointes à la Release (2 Gio au plus chacune ; [à vérifier : taille de
     l'image avec bureau compressée]).
 - **E6** : série d'essais de déploiement (§ 8), codes ORT, nœuds du dépanneur, section du rapport.
-  - **E6a** (sans émission) EN PARTIE, étape 570, station 0.433.0 : `trxstation/express/deploy.py` (programme de radio
+  - **E6a** (sans émission) FAIT, étapes 570-571, stations 0.433.0-0.434.0 : `trxstation/express/deploy.py` (programme de radio
     ouvert, services qui gênent le port, droits du port, veille USB, Hamlib, disque, mémoire, sous-tension du Pi,
     pare-feu, pilotes Windows, constats de l'ordinateur de `hostcheck`), verdict, page, `trx-setup --express`,
-    rapport `deploiement.txt`, ORT-9028. Restent : niveau du son de réception (nul ou saturé, fréquence
-    d'échantillonnage), nœuds du dépanneur.
-  - **E6b** (avec émission, charge fictive) : défis de sécurité, retour de HF dans l'USB, relecture du PTT.
+    rapport `deploiement.txt`, ORT-9028 ; dépanneur : question `ex-quoi` et dix conclusions `c-ex-*`, ouvertes
+    depuis chaque constat de la page (étape 571).
+  - **E6b** (poste branché) : niveau du son de réception (nul ou saturé, fréquence d'échantillonnage ; reporté d'E6a,
+    il faut un poste pour l'essayer), puis avec émission sur charge fictive : défis de sécurité, retour de HF dans
+    l'USB, relecture du PTT.
 - **E7** : Debian, phase 2 (§ 7.3).
 - **E8** : étape (b), cahier à part (§ 9).
 
