@@ -111,6 +111,10 @@ class System:
         except OSError:
             return None
 
+    def access(self, path: str | Path) -> bool:
+        """Port lisible ET inscriptible par ce compte (essais de déploiement, étape 570)."""
+        return os.access(path, os.R_OK | os.W_OK)
+
     def free_bytes(self, path: str) -> int:
         return shutil.disk_usage(path).free
 

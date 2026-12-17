@@ -41,7 +41,7 @@ from ..errors import codes
 from ..errors.emit import emit_event
 from ..i18n import FOLDER as I18N_FOLDER
 from ..i18n import LANGS
-from . import configure, detect, drivers, reminder
+from . import configure, deploy, detect, drivers, reminder
 
 log = logging.getLogger(__name__)
 
@@ -152,8 +152,11 @@ class InstallPage:
     def __init__(self, output: Path, *, port: int = 8443, hosts: list[str], detector: Callable[[], detect.Outcome],
                  link, cert: Callable[[Config], None], then: Callable[[], None] | None = None,
                  password: str | None = None, state_dir: Path | None = None, pairing_name: str = "",
-                 clock: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], float] = time.monotonic,
+                 checker: Callable[[detect.Outcome], deploy.Result] | None = None):
         self.output, self.port, self.hosts = output, port, hosts
+        self.checker = checker                # essais de déploiement sans émission (lot E6a, étape 570)
+        self.deploy: deploy.Result | None = None
         self.detector, self.link, self.cert, self.then = detector, link, cert, then
         self.password_given, self.state_dir, self.clock = password, state_dir, clock
         self.pairing_name = pairing_name or socket.gethostname()
@@ -223,7 +226,7 @@ class InstallPage:
 
     def _start_detection(self) -> None:
         if self.detecting is None or self.detecting.done():
-            self.outcome = None
+            self.outcome, self.deploy = None, None
             self.detecting = asyncio.create_task(self._detect())
 
     async def _detect(self) -> None:
@@ -232,6 +235,13 @@ class InstallPage:
         except Exception as exc:                              # noqa: BLE001
             emit_event(codes.ORT_9026, logger=log, etape="detection", detail=str(exc)[:200])
             self.outcome = detect.Outcome(reason=detect.SILENT, detail=str(exc)[:200])
+        if self.checker is not None:
+            try:
+                self.deploy = await asyncio.to_thread(self.checker, self.outcome)
+                emit_event(codes.ORT_9028, logger=log, verdict=self.deploy.verdict,
+                           constats=", ".join(f"{i.id}:{i.level}" for i in self.deploy.sorted()) or "-")
+            except Exception as exc:                          # noqa: BLE001 : les essais ne bloquent jamais la page
+                emit_event(codes.ORT_9026, logger=log, etape="essais", detail=str(exc)[:200])
 
     def phase(self, session: str) -> dict:
         if self.write_error:
@@ -272,7 +282,12 @@ class InstallPage:
                         except Exception as exc:              # noqa: BLE001 : fichier, droits, certificat
                             self.write_error = str(exc)[:300]
                             emit_event(codes.ORT_9026, logger=log, trace=True, etape="ecriture", detail=self.write_error)
-        return web.json_response(self.phase(session))
+        answer = self.phase(session)
+        if self.deploy is not None and answer["phase"] in (FAILED, PRESENCE, SHOW, DONE):
+            lang = request.query.get("lang", "")
+            lang = lang if lang in LANGS else pick_lang(request.headers.get("Accept-Language", ""))
+            answer["deploy"] = deploy.to_dict(self.deploy, *deploy.translators(lang))
+        return web.json_response(answer)
 
     async def retry(self, request: web.Request) -> web.StreamResponse:
         if self.result or (self.presence is not None and self.presence.owner and not self.write_error):
@@ -403,6 +418,12 @@ def run_page(output: Path, *, then_cmd: str = "", port: int = 8443, browser: boo
             outcome.drivers = drivers.issues()            # pilote USB manquant ou ancien (Windows, étape 566)
         return outcome
 
+    def checker(outcome: detect.Outcome) -> deploy.Result:
+        devices = [outcome.found.port.device] if outcome.ok and outcome.found else []
+        # échec de la détection : les pilotes sont déjà montrés par la page (phase « failed »)
+        return deploy.run(devices=devices, port=port, data_dir=str(state_dir),
+                          driver_issues=drivers.issues if outcome.ok else (lambda: []))
+
     def cert(cfg: Config) -> None:
         cfg.network.tls_cert, cfg.network.tls_key = holder.network.tls_cert, holder.network.tls_key
 
@@ -411,7 +432,7 @@ def run_page(output: Path, *, then_cmd: str = "", port: int = 8443, browser: boo
             subprocess.run(then_cmd, shell=True, check=False)     # commande de l'installateur (démarrage du service)
 
     page = InstallPage(output, port=port, hosts=hosts, detector=detector, link=rigctld_link, cert=cert, then=then,
-                       state_dir=state_dir)
+                       state_dir=state_dir, checker=checker)
     print(_t("express.page_open"))
     try:
         import webbrowser

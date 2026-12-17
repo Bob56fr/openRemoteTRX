@@ -10,6 +10,8 @@
   let lastPhase = "";
   let lastKey = "";
   let starting = false;
+  let lang = "fr";
+  let current = {};
   const view = document.getElementById("view");
 
   function t(key, fields) {
@@ -47,14 +49,32 @@
     return (hz / 1e6).toFixed(3).replace(".", t("decimal")) + " MHz";
   }
 
+  // Essais de déploiement sans émission (lot E6a, étape 570) : verdict et constats, textes déjà traduits par la station
+  function deployBlock(d) {
+    const box = el("section", "deploy " + (d.verdict || ""));
+    box.append(el("h3", "", t("deploy.title")),
+               el("p", d.verdict === "blocked" ? "bad" : d.verdict === "warnings" ? "warn" : "ok",
+                  t("deploy.verdict." + d.verdict, { count: d.count })));
+    const list = el("ul");
+    for (const item of d.items || []) {
+      const li = el("li", item.level === "bad" ? "bad" : "warn", item.text);
+      if (item.fix) li.append(el("p", "muted", item.fix));
+      list.append(li);
+    }
+    if (list.childNodes.length) box.append(list);
+    return box;
+  }
+
   function show(nodes) {
+    if (current.deploy) nodes.push(deployBlock(current.deploy));
     view.replaceChildren(...nodes);
   }
 
   function render(s) {
-    const key = JSON.stringify([s.phase, s.reason, s.freq, s.waiting, s.rig]);
+    const key = JSON.stringify([s.phase, s.reason, s.freq, s.waiting, s.rig, s.deploy]);
     if (key === lastKey) return;
     lastKey = key;
+    current = s;
     lastPhase = s.phase;
     const rig = s.rig || "";
     if (s.phase === "detecting") {
@@ -151,7 +171,7 @@
   async function poll() {
     if (starting) return;
     try {
-      const r = await fetch("/api/state", { cache: "no-store" });
+      const r = await fetch("/api/state?lang=" + encodeURIComponent(lang), { cache: "no-store" });
       if (r.ok) render(await r.json());
     } catch (e) { /* réseau coupé : on réessaie */ }
   }
@@ -162,7 +182,8 @@
       const r = await fetch("/api/texts?lang=" + encodeURIComponent(lang), { cache: "no-store" });
       const data = await r.json();
       T = data.texts || {};
-      document.documentElement.lang = data.lang || "fr";
+      lang = data.lang || "fr";
+      document.documentElement.lang = lang;
       document.title = t("page.title");
       document.getElementById("title").textContent = t("page.title");
     } catch (e) { /* textes absents : clés affichées, la page reste utilisable */ }

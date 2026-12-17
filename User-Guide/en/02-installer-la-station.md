@@ -138,7 +138,8 @@ protected your PC", Smart App Control, SHA-256 fingerprint): https://bob56fr.git
 Run it, accept the administrator prompt and leave the boxes ticked (private network, no sleep on mains power,
 station start-up). With the rig switched on and plugged in, the setup page opens in the browser at the end. If
 no rig is found, it reports a missing or too old USB driver (Icom: 1.80 or later) with the manufacturer's page.
-Afterwards, only the sound settings below are needed (item 5, microphone and sound card). It refuses to install
+Below, "Computer checks" says whether the station is ready for the local network (radio program open,
+firewall, disk, Hamlib…) and what to fix. Afterwards, only the sound settings below are needed (item 5, microphone and sound card). It refuses to install
 over a station installed with the zip.
 
 **With the zip** (manual installation):

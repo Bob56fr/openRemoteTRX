@@ -137,7 +137,8 @@ Windows (« Windows a protégé votre ordinateur », Smart App Control, empreint
 Lance-le, accepte la demande d'administrateur et laisse les cases cochées (réseau privé, pas de veille sur
 secteur, démarrage de la station). Poste allumé et branché, la page d'installation s'ouvre à la fin dans le
 navigateur. Si aucun poste n'est trouvé, elle signale un pilote USB absent ou trop ancien (Icom : 1.80 ou plus)
-avec la page du fabricant. Il ne faut ensuite que les réglages du son ci-dessous (point 5, micro et carte son).
+avec la page du fabricant. Dessous, « Contrôles de l'ordinateur » dit si la station est prête pour le réseau
+local (programme de radio ouvert, pare-feu, disque, Hamlib…) et quoi corriger. Il ne faut ensuite que les réglages du son ci-dessous (point 5, micro et carte son).
 Il refuse de s'installer par-dessus une station installée avec le zip.
 
 **Avec le zip** (installation manuelle) :

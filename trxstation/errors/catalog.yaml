@@ -17942,6 +17942,37 @@ ORT-9027:
     - Instalación exprés terminada (prueba de presencia superada)
     preconisation: Nada que hacer; ajuste las bandas a la licencia en el menú 3.2.
 
+ORT-9028:
+  gravite: info
+  titre: Essais de déploiement de l'installation express
+  message: 'Essais de déploiement sans émission : verdict {verdict}, constats {constats}.'
+  causes:
+  - Détection du poste terminée par la page d'installation (lot E6a)
+  preconisation: Lire les constats sur la page d'installation ; « blocked » = à corriger avant la mise en service.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 1
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/
+  depuis_version: 0.433.0
+  en:
+    titre: Express setup deployment checks
+    message: 'Deployment checks without transmission: verdict {verdict}, findings {constats}.'
+    causes:
+    - Radio detection finished by the setup page (lot E6a)
+    preconisation: Read the findings on the setup page; "blocked" = fix before putting the station into service.
+  de:
+    titre: Bereitstellungsprüfungen der Schnellinstallation
+    message: 'Bereitstellungsprüfungen ohne Senden: Ergebnis {verdict}, Befunde {constats}.'
+    causes:
+    - Erkennung des Transceivers durch die Installationsseite abgeschlossen (Paket E6a)
+    preconisation: Lesen Sie die Befunde auf der Installationsseite; „blocked“ = vor der Inbetriebnahme beheben.
+  es:
+    titre: Comprobaciones de despliegue de la instalación exprés
+    message: 'Comprobaciones de despliegue sin emisión: veredicto {verdict}, observaciones {constats}.'
+    causes:
+    - Detección del equipo terminada por la página de instalación (lote E6a)
+    preconisation: Lea las observaciones en la página de instalación; «blocked» = corregir antes de la puesta en servicio.
+
 ORT-9101:
   gravite: erreur
   titre: Profil de poste illisible ou abîmé

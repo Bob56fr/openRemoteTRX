@@ -137,7 +137,8 @@ Hamlib de 64 bits y ajustes de Windows). Lee primero su página de descarga, que
 Ábrelo, acepta la petición de administrador y deja las casillas marcadas (red privada, sin suspensión con
 corriente, arranque de la estación). Con el equipo encendido y conectado, al final se abre la página de
 instalación en el navegador. Si no encuentra ningún equipo, indica un controlador USB ausente o demasiado antiguo
-(Icom: 1.80 o posterior) con la página del fabricante. Después solo hacen falta los ajustes de sonido de abajo
+(Icom: 1.80 o posterior) con la página del fabricante. Debajo, «Comprobaciones del ordenador» indica si la estación está lista
+para la red local (programa de radio abierto, cortafuegos, disco, Hamlib…) y qué corregir. Después solo hacen falta los ajustes de sonido de abajo
 (punto 5, micrófono y tarjeta de sonido). Se niega a instalarse sobre una estación instalada con el zip.
 
 **Con el zip** (instalación manual):

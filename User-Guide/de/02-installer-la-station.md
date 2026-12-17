@@ -138,7 +138,8 @@ SHA-256-Fingerabdruck): https://bob56fr.github.io/openRemoteTRX/telecharger/de/
 Starten Sie es, bestätigen Sie die Administratorabfrage und lassen Sie die Kästchen angehakt (privates Netzwerk,
 kein Ruhezustand im Netzbetrieb, Start der Station). Mit eingeschaltetem und angeschlossenem Gerät öffnet sich am
 Ende die Installationsseite im Browser. Wird kein Gerät gefunden, meldet sie einen fehlenden oder zu alten
-USB-Treiber (Icom: 1.80 oder neuer) mit der Seite des Herstellers. Danach sind nur noch die Toneinstellungen
+USB-Treiber (Icom: 1.80 oder neuer) mit der Seite des Herstellers. Darunter sagt „Prüfungen des Computers“, ob die Station
+für das lokale Netz bereit ist (geöffnetes Funkprogramm, Firewall, Datenträger, Hamlib…) und was zu beheben ist. Danach sind nur noch die Toneinstellungen
 unten nötig (Punkt 5, Mikrofon und Soundkarte). Über eine mit dem Zip installierte Station installiert es sich
 nicht.
 

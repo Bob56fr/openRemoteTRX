@@ -295,6 +295,24 @@ def crash_files(state_dir: Path | None) -> list[Path]:
     return sorted(found.values(), key=mtime)
 
 
+def deploy_output(sysm: System, config_text: str | None, config_path: Path) -> str:
+    """Essais de déploiement sans émission (installation express, lot E6a, étape 570), en français."""
+    try:
+        from .express import deploy
+        from .i18n import Translator
+        devices, port = [], 8443
+        if config_text:
+            data = tomllib.loads(config_text)
+            device = str(data.get("rig", {}).get("port", "") or "")
+            devices = [device] if device.startswith("/dev/") else []
+            port = int(data.get("network", {}).get("gateway_port", port) or port)
+        state_dir = _state_dir(sysm, config_path)
+        result = deploy.run(sysm, devices=devices, port=port, data_dir=str(state_dir or ""))
+        return deploy.format_text(result, Translator("fr", "express"), Translator("fr", "monitor")) + "\n"
+    except Exception as exc:                            # noqa: BLE001 : le rapport se fait quand même
+        return f"# essais de déploiement impossibles : {exc}\n"
+
+
 def make_report(destination: Path | None = None, *, sysm: System | None = None,
                 config_path: Path = CONFIG_PATH, now: datetime.datetime | None = None) -> Path:
     sysm = sysm or System()
@@ -339,6 +357,7 @@ def make_report(destination: Path | None = None, *, sysm: System | None = None,
                 archive.writestr(f"traces-cat/{trace.name}", text)
         history, note = network_history(state_dir, (station_id or "").strip())
         archive.writestr("reseau.txt", network_output(sysm) + "\n" + note + "\n")
+        archive.writestr("deploiement.txt", deploy_output(sysm, config_text, config_path))
         if history is not None:
             archive.writestr("reseau/donnees.json", history)
         log = sysm.read_text(INSTALL_LOG)

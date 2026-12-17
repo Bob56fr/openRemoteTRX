@@ -19,7 +19,7 @@ from ..config import Config, Rig
 from ..setup_wizard import (SetupError, _make_certificate, _query, _station_running, _t, _temp_rigctld,
                             add_client, ask_yes_no, local_addresses, write_config)
 from . import ExpressError
-from . import configure, detect, drivers, fetch, reminder, topology
+from . import configure, deploy, detect, drivers, fetch, reminder, topology
 
 ACCOUNT = "operateur"
 # Codes de retour : 0 écrit, 1 refusé par l'opérateur, 2 impossible ici (fichier présent, station en marche),
@@ -90,7 +90,8 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         addresses: Callable[[], list[str]] | None = None, tls_dir: Path | None = None,
         running: Callable[[Config], bool] = _station_running, password: str | None = None,
         route: Callable[[], str | None] = route_address,
-        driver_check: Callable[[], list] | None = None) -> int:
+        driver_check: Callable[[], list] | None = None,
+        checker: Callable[[detect.Outcome], deploy.Result] | None = None) -> int:
     confirm = confirm or (lambda prompt: ask_yes_no(prompt, True))
     if output.exists():
         say(_t("express.exists", path=output))
@@ -113,6 +114,11 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
     say(_t("express.searching"))
     if driver_check is None and ports is None:      # vraie détection : pilotes USB relus (Windows) en cas d'échec
         driver_check = drivers.issues
+    if checker is None and ports is None:           # vraie détection : essais de déploiement sans émission (E6a)
+        def checker(outcome: detect.Outcome) -> deploy.Result:
+            devices = [outcome.found.port.device] if outcome.ok and outcome.found else []
+            return deploy.run(devices=devices, port=Config().network.gateway_port, data_dir=str(state_dir),
+                              driver_issues=drivers.issues if outcome.ok else (lambda: []))
     if ports is None:
         ports = topology.serial_ports()
     if captures is None:
@@ -121,6 +127,17 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         playbacks = topology.sound_cards("playback", names=_sound_names("playback"))
     outcome = detect.detect(source.rig_list, ports, captures, playbacks,
                             probe=probe or detect.serial_probe, link=link or rigctld_link)
+
+    def show_checks() -> None:
+        if checker is None:
+            return
+        try:
+            result = checker(outcome)
+        except Exception:                           # noqa: BLE001 : les essais ne bloquent jamais l'installation
+            return
+        express_t, monitor_t = deploy.translators()
+        say(express_t("deploy.title"))
+        say(deploy.format_text(result, express_t, monitor_t))
     if not outcome.ok:
         say(_t(f"express.reason.{outcome.reason}"))
         if outcome.detail:
@@ -130,6 +147,7 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
                 say(_t(f"express.driver.{issue.kind}", device=issue.device, vendor=issue.vendor, code=issue.code,
                        version=issue.version))
                 say(_t("express.driver.url", url=issue.url))
+        show_checks()
         say(_t("express.guided", menu=_menu("assistant", "2.1")))
         return GUIDED
     found = outcome.found
@@ -138,6 +156,7 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
     say(_t("express.sound", capture=found.capture, playback=found.playback))
     if found.rig.category != "qualifie":
         say(_t("express.compatible", menu=_menu("report", "6.3")))
+    show_checks()
     if not confirm(_t("express.confirm")):
         say(_t("express.declined", menu=_menu("assistant", "2.1")))
         return DECLINED

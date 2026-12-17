@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.433.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Installation express : contrôles de l'ordinateur sans émission (programme de radio ouvert, droits du port, veille USB, pare-feu, disque, Hamlib, alimentation du Pi) et verdict « Prête pour le réseau local » sur la page, dans trx-setup --express et dans le rapport.",
+   "en": "Express setup: computer checks without transmitting (radio program open, port rights, USB sleep, firewall, disk, Hamlib, Pi power supply) and a \"Ready for the local network\" verdict on the page, in trx-setup --express and in the report.",
+   "de": "Schnellinstallation: Prüfungen des Computers ohne Senden (geöffnetes Funkprogramm, Portrechte, USB-Ruhezustand, Firewall, Datenträger, Hamlib, Netzteil des Pi) und Ergebnis „Bereit für das lokale Netz“ auf der Seite, in trx-setup --express und im Bericht.",
+   "es": "Instalación exprés: comprobaciones del ordenador sin emitir (programa de radio abierto, permisos del puerto, suspensión USB, cortafuegos, disco, Hamlib, alimentación del Pi) y veredicto «Lista para la red local» en la página, en trx-setup --express y en el informe."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.432.0",
    "type": "nouveaute",
    "postes": [
