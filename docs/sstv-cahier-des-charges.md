@@ -1,0 +1,243 @@
+# SSTV : cahier des charges (lot SS0)
+
+Version 1.0 (étape 585, 2026-12-17). Aucun code. Demande de l'utilisateur du 2026-12-17 : « Ajout du SSTV […] afin
+de pouvoir l'utiliser entre autres sur le smartphone. L'opérateur prend une photo, la recadre, appose un de ses
+templates qu'il a déjà préparés (sous la forme d'une image). » Décisions prises au fil de la même conversation, qui a
+aussi produit le bus de canaux (`docs/canaux-cahier-des-charges.md`, lots MC0 et MC1) : la réception SSTV est un
+USAGE de ce bus.
+
+Avant d'écrire du code d'émission : relire « Règles de sécurité d'émission » de CLAUDE.md.
+
+## 1. Décisions de l'utilisateur (2026-12-17)
+
+1. **Modes d'émission de la première version** : Robot 36, Martin M1, Martin M2, Scottie S1, Scottie S2, PD 50,
+   PD 90. Pas tous les modes : ceux du trafic courant de 2026.
+2. **Réception large** : la station reconnaît le mode par le code VIS en tête d'image et décode une liste plus longue
+   (§ 3), PD 120 de l'ISS compris. Pas de SSTV numérique (EasyPal / DRM, KG-STV).
+3. **TOT** : un TOT plus court qu'une image n'a pas de sens. Une fenêtre demande l'autorisation de le dépasser ; à la
+   sortie du mode SSTV, ou si l'application est tuée, on revient au TOT d'origine, JAMAIS à celui de la SSTV (§ 6.3).
+4. **La fenêtre d'autorisation du TOT s'affiche UNE FOIS, au passage en mode SSTV** (pas à chaque image).
+5. **Gabarits rangés SUR LA STATION** : l'opérateur les prépare sur un vrai ordinateur ; jamais une application
+   exigée sur le PC de la station, qui peut n'avoir ni écran ni clavier : envoi par la page web depuis n'importe quel
+   PC (§ 8).
+6. **Images reçues rangées dans les Photos du téléphone.** Page web sous Windows / Linux : plus tard.
+7. **Client perdu** (réseau, application fermée ou tuée) : l'image EN COURS de décodage est finie et rangée, puis la
+   réception s'arrête, sauf `[sstv] rx_watch = true` (veille sans client, désactivée par défaut).
+8. **Galerie de la station : 100 images** au plus (plus serait trop à trier).
+9. **Image arrêtée avant 20 % de sa hauteur** : jetée ou non selon un réglage.
+10. **Source de réception** : `[sstv] rx_source` = `rig` (défaut), `sdr` ou `both`.
+11. **Une image reçue PENDANT sa propre émission est JETÉE** (trame `tx` du bus de canaux, § 5.3).
+
+Le son de l'émission est fabriqué PAR LA STATION, jamais par le téléphone ni passé par Opus (conseil de Claude
+accepté au fil de la conversation : un canal Opus avec gigue et pertes casse la synchronisation des lignes, et la
+porte d'émission resterait ouverte au micro pendant deux minutes).
+
+## 2. Ce qui existe déjà et sert
+
+- Bus de canaux, lot MC1 (`trxstation/channels/`, cahier des canaux § 16) : canal `rig` à 12 kHz, heure à
+  l'antenne, drapeaux `tx`, `gap`, `resumed`. Plus tard les canaux du SDR (lot MC2) sans rien changer ici.
+- Prises d'émission « normales » sans micro : SELCALL manuel (`selcall_send`, étape 75), CW armée (`cw_arm`,
+  étape 413) : mêmes refus que toggle, battements, porte d'émission réservée au son fabriqué par la station.
+- Cahier FT8 : réglage commun `[digital] mode` (mode du poste en numérique, fiche technique du poste ; décisions 12
+  et 13), menu « Modes numériques » de TRX Console, mode de la station choisi par l'opérateur (§ 4 du cahier FT8).
+
+## 3. Modes
+
+Valeurs de référence à vérifier contre la spécification publiée de chaque mode au lot SS1a (vecteurs d'essai).
+
+| Mode | VIS | Image | Durée | Émission v1 | Réception |
+|---|---|---|---|---|---|
+| Robot 36 | 8 | 320 × 240 | 36 s | ✅ | ✅ |
+| Robot 72 | 12 | 320 × 240 | 72 s | | ✅ |
+| Martin M1 | 44 | 320 × 256 | 114 s | ✅ | ✅ |
+| Martin M2 | 40 | 320 × 256 | 58 s | ✅ | ✅ |
+| Scottie S1 | 60 | 320 × 256 | 110 s | ✅ | ✅ |
+| Scottie S2 | 56 | 320 × 256 | 71 s | ✅ | ✅ |
+| Scottie DX | 76 | 320 × 256 | 269 s | | ✅ |
+| PD 50 | 93 | 320 × 256 | 50 s | ✅ | ✅ |
+| PD 90 | 99 | 320 × 256 | 90 s | ✅ | ✅ |
+| PD 120 | 95 | 640 × 496 | 126 s | | ✅ (ISS) |
+| PD 160 | 98 | 512 × 400 | 161 s | | ✅ |
+| PD 180 | 96 | 640 × 496 | 187 s | | ✅ |
+| PD 240 | 97 | 640 × 496 | 248 s | | ✅ |
+| PD 290 | 94 | 800 × 616 | 289 s | | ✅ |
+| Wraase SC2-180 | 55 | 320 × 256 | 182 s | | ✅ |
+
+- Les modes sont une TABLE DE DONNÉES (timings de chaque partie de ligne, ordre des couleurs, VIS, taille) : ajouter
+  un mode = une ligne et ses vecteurs d'essai, jamais un `if mode ==` dispersé.
+- Émission v1 : deux formats d'image seulement, 320 × 256 et 320 × 240 (Robot 36). Correction d'une indication
+  donnée pendant la discussion : PD 90 est en 320 × 256, pas en 640 × 496.
+- Avec le plafond actuel du TOT (120 s), tous les modes d'émission v1 passent ; Martin M1 (114 s) de justesse avec la
+  marge du § 6.3. Un mode plus long que le plafond reste en réception seule.
+
+## 4. Le mode « SSTV » de la station
+
+- L'opérateur choisit « SSTV » comme il choisit « FT8 » (cahier FT8 § 4) : le poste est mis dans `[digital] mode`
+  (commande de mode ORDINAIRE de l'opérateur, jamais d'elle-même par la station), l'onglet SSTV s'affiche.
+- En entrant : fenêtre d'autorisation du TOT si le mode d'émission le plus long proposé dépasse le TOT de l'opérateur
+  (décision 4, § 6.3).
+- En sortant (autre mode choisi, onglet fermé, client déconnecté) : autorisation du TOT perdue, envoi en cours coupé
+  (§ 6.4), décodage selon la décision 7.
+- Pas d'émission SSTV depuis Android Auto, le mode conduite, ni par un visiteur (comme la CW). Un visiteur peut voir
+  les images reçues (comme les messages FT8, décision 10 du cahier FT8) si l'opérateur l'a permis.
+
+## 5. Réception
+
+### 5.1 Chaîne
+
+- Usage du bus de canaux : `ChannelRequest("sstv", category="poste" ou "veille", out_rate=12000)` sur `rig` ; sur le
+  SDR (`sdr` ou `both`) quand le lot MC2 existera, à la fréquence `[sstv] sdr_freq`.
+- Décodeur sur la station (pas sur le téléphone : son à pleine qualité, rien ne passe par Opus) : démodulation de
+  la fréquence instantanée, détection du VIS, synchronisation des lignes, correction de pente (horloge de l'émetteur),
+  couleurs ; lignes envoyées aux clients au fil de l'eau (aperçu qui se remplit).
+- Langage : Python + numpy d'abord (12 kHz, coût faible) ; un module C seulement si une mesure sur un Pi l'exige.
+  Références de lecture : slowrx, QSSTV (GPL, compatibles AGPL) ; écriture propre, table des modes du § 3.
+- `both` : deux usages, deux décodeurs ; chaque image porte sa source.
+
+### 5.2 Fin d'une image
+
+Une image est **complète** (toutes ses lignes), **incomplète** (signal perdu, bruit, nouvelle image qui commence) ou
+**jetée**. Elle est jetée si :
+- elle chevauche une émission du poste (décision 11 : une trame `tx` pendant son décodage) ;
+- `[sstv] discard_partial = true` et elle s'arrête avant `partial_min_pct` (20 %) de sa hauteur (décision 9) ;
+- le bus signale un trou (`gap`, `resumed`) : l'image est close comme incomplète à cet endroit (puis même règle).
+
+### 5.3 Galerie de la station
+
+- Images gardées dans le dossier de données de la station : PNG, avec date et heure UTC, fréquence, mode, source,
+  état (complète / incomplète), marque « garder ».
+- 100 images au plus (`gallery_max`, décision 8) : la plus ancienne non marquée « garder » s'en va d'abord.
+- Veille (`rx_watch`) : décodage sans client ; sinon décodage seulement tant qu'un opérateur est en mode SSTV, plus
+  l'image en cours quand il part (décision 7).
+
+### 5.4 Téléphone
+
+- À chaque image complète, et à la reconnexion pour celles qui manquent : enregistrée dans Photos (album
+  « openRemoteTRX SSTV », MediaStore ; aucune permission depuis Android 10). openRemoteTRX Lite (Android 8-9) : hors
+  du sujet.
+- Une image incomplète reste dans la galerie de la station, avec un bouton « Enregistrer ».
+- Nom : `AAAA-MM-JJ_HHMMSS_<fréquence>kHz_<mode>[_SDR].png`, mêmes renseignements dans la description de la photo.
+
+## 6. Émission
+
+### 6.1 Image envoyée à la station
+
+- Le téléphone compose l'image (§ 7) et l'envoie à la TAILLE EXACTE du mode (320 × 256 ou 320 × 240) par une route
+  HTTPS authentifiée de la passerelle (une image dépasse la limite de 64 ko d'un message du canal de données). La
+  station refuse tout autre format ou taille, et ne garde que la dernière image du client.
+- La station fabrique le son : en-tête (calibrage et VIS) puis les lignes, d'après la table du § 3, à la cadence de la
+  carte son du poste, niveau `tx_gain_db` de la station.
+
+### 6.2 `sstv_send` : une prise d'émission normale
+
+- Mêmes refus que toggle (verrou mono-client, opérateur sur place, bandes vérifiées sur la fréquence porteuse réelle,
+  décalage relais, mise en sécurité, carte son absente…), mêmes battements (500 ms, coupure à 2 s), TOT (§ 6.3).
+- Le poste doit déjà être dans `[digital] mode`, sinon refus `sstv_mode` et bouton « Passer en … » (comme la CW) : la
+  station ne change jamais le mode d'elle-même.
+- Porte d'émission RÉSERVÉE au son SSTV fabriqué par la station : le micro du client reste fermé du début à la fin.
+- Avis au premier envoi : une image, c'est une porteuse pleine pendant jusqu'à deux minutes ; puissance à réduire
+  selon le poste. Alerte seule, rien d'imposé.
+- Désactivé par défaut (`[sstv] enabled = false`).
+
+### 6.3 TOT
+
+- Le réglage du TOT de l'opérateur n'est JAMAIS modifié. Chaque `sstv_send` reçoit SON TOT, réservé à cette émission :
+  durée du mode + `tot_margin_s` (5 s), jamais au-delà du plafond de la station (`tot_ceiling_s`, réglable sur la
+  station seulement). Au-delà du plafond : refus `sstv_tot_ceiling`.
+- Fenêtre d'autorisation (décision 4) : au passage en mode SSTV, si le mode d'émission le plus long proposé dépasse le
+  TOT de l'opérateur : « Une image Martin M1 dure 114 s, ton TOT est de 90 s. Autoriser les images SSTV jusqu'à
+  119 s ? ». Refusée : seuls les modes qui tiennent dans le TOT de l'opérateur sont proposés.
+- L'autorisation vit EN MÉMOIRE de la station, attachée à la connexion du client et au mode SSTV ; elle tombe à la
+  sortie du mode SSTV, à la déconnexion, au redémarrage de la passerelle. Rien à « remettre » : rien n'a été écrit
+  (décision 3 : on revient toujours au TOT d'origine, application tuée comprise).
+- Bip d'avertissement 10 s avant la fin du TOT réservé : seulement si l'image n'est pas finie à ce moment (blocage).
+
+### 6.4 Coupures
+
+STOP, battement perdu, déconnexion, sortie du mode SSTV, TOT, opérateur sur place, toute coupure existante : son
+coupé net (pas de fin d'image), puis « T 0 » et la suite habituelle. Fin normale de l'image : retour en réception
+comme un toggle relâché par le propriétaire (roger bip ou SELCALL de fin selon les réglages, règles du § « bips de
+fin » de CLAUDE.md, seulement si le TOT réservé le contient encore).
+
+### 6.5 Tests de panne exigés (lot SS2)
+
+Battement perdu pendant une image, connexion fermée, gel de la passerelle (superviseur), TOT réservé dépassé, STOP,
+sortie du mode SSTV, image refusée (taille, format), poste pas dans `[digital] mode`, autorisation perdue à la
+reconnexion, aucune autorisation qui survive à une nouvelle connexion, micro jamais ouvert, modèle factice Hamlib.
+
+## 7. Composition sur le téléphone
+
+1. Photo (appareil photo) ou image de la galerie (sélecteur de photos d'Android).
+2. Mode d'émission choisi AVANT le recadrage : il fixe le cadre (5:4 pour 320 × 256, 4:3 pour 320 × 240).
+3. Recadrage au toucher dans ce cadre (déplacer, agrandir).
+4. Gabarit (§ 8) posé par-dessus, choisi dans la liste de la station ; « aucun » possible.
+5. Aperçu à la taille RÉELLE de l'image (un texte fin devient illisible en 320 pixels de large) ; rappel : l'indicatif
+   doit figurer dans l'image ou être annoncé (avis seul, aucun contrôle).
+6. Envoi (§ 6.1), puis « Émettre » (§ 6.2). Progression de l'émission ligne par ligne, temps restant, STOP.
+
+## 8. Gabarits (sur la station)
+
+- PNG avec transparence, dans le dossier de données de la station ; aux tailles 320 × 256 et 320 × 240 (un gabarit
+  d'une taille sert aux modes de cette taille ; l'autre taille : proposé avec un avertissement, mis à l'échelle).
+- Rubrique « Gabarits SSTV » de la page web, ouverte depuis le navigateur de n'importe quel PC (décision 5) :
+  envoyer, voir, renommer, supprimer. Propriétaire ou administrateur seulement, jamais un visiteur.
+- Contrôles : PNG seulement, taille maximale du fichier, dimensions exactes, nom nettoyé, nombre maximal.
+- Gabarits vierges à télécharger depuis la page (cadre, zone libre au centre conseillée, emplacements de texte).
+- Plus tard (SS5) : zones de texte remplies à l'envoi (`{CALL}`, `{RST}`, `{DATE}`, indicatif du correspondant lu dans
+  le journal de trafic).
+
+## 9. Configuration (`station.toml`, section `[sstv]`, noms figés au lot qui les livre)
+
+| Clé | Défaut | Rôle |
+|---|---|---|
+| `enabled` | `false` | émission SSTV possible |
+| `rx_watch` | `false` | veille sans client (décision 7) |
+| `rx_source` | `"rig"` | `rig`, `sdr` ou `both` (décision 10) |
+| `sdr_freq` | `14230000` | fréquence de la veille par le SDR (lot SS6) |
+| `gallery_max` | `100` | images gardées sur la station (décision 8) |
+| `discard_partial` | `true` | jeter une image arrêtée trop tôt (décision 9) |
+| `partial_min_pct` | `20` | seuil de hauteur (décision 9) |
+| `tot_margin_s` | `5` | marge ajoutée à la durée d'une image pour son TOT réservé (§ 6.3) |
+| `templates_max` | `50` | gabarits gardés |
+
+Mode du poste : `[digital] mode` (commun, cahier FT8 § 10.1). Menu « Modes numériques » de TRX Console : SSTV ajouté.
+
+## 10. Protocole (noms provisoires, figés au lot qui les livre, `docs/protocole.md`)
+
+- `sstv_set {on}` : entrée et sortie du mode SSTV ; réponse avec la liste des modes proposés et `tot_needed`.
+- `sstv_tot_ack` : autorisation du TOT (§ 6.3).
+- Route HTTPS `POST /sstv/image` (§ 6.1) ; `sstv_send {mode}` ; `sstv_stop`.
+- `state.sstv` : en émission (mode, ligne, temps restant), en réception (mode reconnu, ligne, source).
+- `sstv_rx` : lignes d'une image en cours, puis fin (complète / incomplète / jetée et motif).
+- Galerie : `sstv_gallery` (liste), route HTTPS pour une image, `sstv_keep`, `sstv_delete`.
+- Gabarits : `sstv_templates` (liste), routes HTTPS d'envoi, de lecture et de suppression.
+- `hello.features` : `sstv` ; refus `sstv_mode`, `sstv_tot_ceiling`, `sstv_off`, `sstv_image` dans les cinq
+  `client.<langue>.json`.
+
+## 11. Découpage en lots
+
+| Lot | Contenu |
+|---|---|
+| SS0 | ce cahier |
+| SS1a | réception sur la station : table des modes et vecteurs, décodeur (VIS, synchronisation, pente, couleurs), usage du bus sur `rig`, galerie de 100 images, image jetée pendant une émission et arrêtée trop tôt, veille, `state.sstv` ; banc d'essai sur des enregistrements ; mesure de charge sur un Pi si possible |
+| SS1b | galerie dans la page web (lecture seule) et dans l'application, images rangées dans Photos, récupération à la reconnexion |
+| SS2 | émission : encodeur, route de l'image, `sstv_set`, `sstv_tot_ack`, `sstv_send`, TOT réservé, refus, coupures, tests de panne ; essai sur charge fictive avec un second récepteur qui décode |
+| SS3 | gabarits sur la station : rubrique de la page, gabarits vierges |
+| SS4 | composition et émission dans l'application (photo, recadrage, gabarit, aperçu, envoi, progression) |
+| SS5 | zones de texte des gabarits, indicatif lu dans le journal de trafic |
+| SS6 | réception par les canaux du SDR (`sdr`, `both`, `sdr_freq`) : après le lot MC2 du bus de canaux |
+
+Page web : composition et émission plus tard (décision 6 pour les images reçues ; même ordre que le FT8, décision 11
+du cahier FT8).
+
+Essais réels : SS1a sur minix-bzh (IC-7300MK2, 14,230 MHz) ; SS2 sur charge fictive, le son émis décodé par un autre
+récepteur (ou le SDR de la station) ; puis sur antenne avec un correspondant connu.
+
+## 12. Questions à l'utilisateur
+
+- **QS1 : PTT de phonie en mode SSTV.** Le cahier FT8 le refuse en mode FT8 (décision 14 : on trafique par l'onglet).
+  Proposé : même règle en SSTV (on annonce son indicatif en phonie en sortant du mode SSTV, ou par le gabarit). D'accord,
+  ou faut-il garder le PTT de phonie en mode SSTV (annonce vocale avant ou après une image) ?
+- **QS2 : fréquence en entrant en mode SSTV.** En FT8, la station règle la fréquence FT8 de la bande (décision 6).
+  Proposé pour la SSTV : NE PAS changer la fréquence (fréquences d'appel moins figées : 14,230 / 14,233, 7,165 /
+  7,171…), mais proposer la liste des fréquences d'appel de la bande en un toucher. D'accord ?
