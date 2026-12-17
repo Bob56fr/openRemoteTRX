@@ -109,7 +109,7 @@ Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-de
 
 Liste complète, étape par étape (la plus récente en tête) : `docs/essais-a-faire.md`. Une étape AJOUTE ses essais EN TÊTE de ce fichier, jamais ici ; un essai validé y est marqué VALIDÉ avec sa date. Ici, seulement l'état des machines :
 
-- minix-bzh : station 0.373.0 installée (2026-12-14). S25 : application 0.120.0 (versionCode 141, 2026-12-16).
+- minix-bzh : station 0.373.0 installée (2026-12-14). S25 : application 0.121.0 (versionCode 142, 2026-12-17).
 - Priorités : boutons du widget (0.111.0), raccourcis de l'icône (0.110.0), lien « Dépanneur » de la console web (bloc WordPress à recoller d'abord), modèles et sauts du scan (0.350.0-0.351.0), mise en sécurité forcée (menu 8.7).
 
 ## En attente (décisions ou travaux à venir)
