@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 RF-DIY.COM
-"""Robustesse : fichier d'état tenu ouvert (Windows), port d'écoute impossible à ouvrir."""
+"""Robustesse : fichier d'état tenu ouvert ou remplacé pendant une lecture (Windows), port d'écoute impossible
+à ouvrir."""
 from __future__ import annotations
 
 import asyncio
@@ -53,6 +54,45 @@ def test_replace_gives_up_after_a_few_tries_and_never_retries_other_errors(monke
     with pytest.raises(FileNotFoundError):
         st.replace_atomic(tmp_path / "a", tmp_path / "b", sleep=lambda s: None)
     assert len(calls) == 1
+
+
+def _status_file(tmp_path):
+    path = tmp_path / "gateway-status.json"
+    st.write_status(path, st.GatewayStatus(pid=7, seq=3, written_at=0.0, ptt={"state": "TX", "owner": "phone"},
+                                           rig={}, clients=["phone"]))
+    return path
+
+
+def test_status_read_retries_while_the_writer_replaces_the_file(monkeypatch, tmp_path):
+    # Relevé sous Windows 11 (étape 565) : une lecture sur ~3 000 reçoit PermissionError à l'instant du
+    # remplacement. Un seul raté rendait None : le superviseur jugeait la passerelle muette et coupait l'émission.
+    path, calls, waits = _status_file(tmp_path), [], []
+    real = st.Path.read_text
+
+    def busy_once(self, *args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise PermissionError(13, "Permission denied")
+        return real(self, *args, **kwargs)
+    monkeypatch.setattr(st.Path, "read_text", busy_once)
+    status = st.read_status(path, sleep=waits.append)
+    assert status is not None and status.seq == 3 and status.ptt["owner"] == "phone"
+    assert len(calls) == 2 and sum(waits) < 0.05
+
+
+def test_status_read_gives_up_after_a_few_tries_and_never_raises(monkeypatch, tmp_path):
+    path, calls = _status_file(tmp_path), []
+
+    def always_busy(self, *args, **kwargs):
+        calls.append(1)
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(st.Path, "read_text", always_busy)
+    assert st.read_status(path, sleep=lambda s: None) is None        # fichier vraiment bloqué : passerelle muette
+    assert len(calls) == st.REPLACE_RETRIES + 1
+    calls.clear()
+    monkeypatch.undo()
+    assert st.read_status(tmp_path / "absent.json", sleep=lambda s: calls.append(s)) is None
+    assert calls == []                                               # fichier absent : aucune attente
 
 
 def test_failed_status_write_leaves_no_temporary_file(monkeypatch, tmp_path):

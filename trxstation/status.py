@@ -7,7 +7,10 @@ La fraîcheur se juge sur le CHANGEMENT de `seq` mesuré avec l'horloge monotone
 jamais sur `written_at` : le Pi n'a pas toujours d'horloge fiable (pas de RTC, saut NTP).
 Écriture atomique (fichier temporaire + os.replace) : un lecteur ne voit jamais un fichier
 à moitié écrit. Sous Windows, le remplacement est refusé (PermissionError) tant qu'un lecteur
-tient le fichier ouvert : quelques millisecondes plus tard il passe, d'où `replace_atomic`.
+tient le fichier ouvert : quelques millisecondes plus tard il passe, d'où `replace_atomic`. À l'inverse, un
+lecteur qui ouvre le fichier à l'instant du remplacement reçoit PermissionError (environ une lecture sur
+3 000 relevée sous Windows 11, étape 565) : `read_text_retry` réessaie aussi, sinon le superviseur prend ce
+raté pour une passerelle morte et coupe une émission légitime.
 """
 from __future__ import annotations
 
@@ -23,6 +26,19 @@ from pathlib import Path
 SCHEMA = 1
 REPLACE_RETRIES = 3               # au pire 5 + 10 + 15 ms d'attente, puis l'erreur remonte
 REPLACE_RETRY_S = 0.005
+
+
+def read_text_retry(path: str | Path, *, retries: int = REPLACE_RETRIES,
+                    sleep: Callable[[float], None] = time.sleep) -> str:
+    """Path.read_text, réessayé brièvement si le fichier est en train d'être remplacé (Windows)."""
+    for attempt in range(retries + 1):
+        try:
+            return Path(path).read_text(encoding="utf-8")
+        except PermissionError:
+            if attempt == retries:
+                raise
+            sleep(REPLACE_RETRY_S * (attempt + 1))
+    raise AssertionError("inaccessible")  # pragma: no cover
 
 
 def replace_atomic(tmp: str | Path, path: str | Path, *, retries: int = REPLACE_RETRIES,
@@ -77,10 +93,10 @@ def write_status(path: str | Path, status: GatewayStatus) -> None:
         raise
 
 
-def read_status(path: str | Path) -> GatewayStatus | None:
+def read_status(path: str | Path, *, sleep: Callable[[float], None] = time.sleep) -> GatewayStatus | None:
     """None si le fichier est absent, illisible ou d'un format inattendu (jamais d'exception)."""
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        data = json.loads(read_text_retry(path, sleep=sleep))
         if not isinstance(data, dict) or data.get("schema") != SCHEMA:
             return None
         pid, seq = data["pid"], data["seq"]

@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.428.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Windows : le superviseur ne coupe plus une émission par erreur ni ne relance la passerelle quand il lit l'état de la passerelle à l'instant exact où elle l'écrit (environ une lecture sur 3 000).",
+   "en": "Windows: the supervisor no longer cuts a transmission by mistake or restarts the gateway when it reads the gateway state at the exact moment it is being written (about one read in 3,000).",
+   "de": "Windows: Der Supervisor unterbricht keine Sendung mehr irrtümlich und startet das Gateway nicht neu, wenn er dessen Zustand genau beim Schreiben liest (etwa eine von 3.000 Lesungen).",
+   "es": "Windows: el supervisor ya no corta una transmisión por error ni reinicia la pasarela cuando lee su estado justo en el instante en que se escribe (alrededor de una lectura de cada 3000)."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.427.0",
    "type": "correctif",
    "postes": [
