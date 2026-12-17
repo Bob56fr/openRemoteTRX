@@ -129,5 +129,9 @@ lit que le second port CI-V). Rien de codé ; la ligne « source du spectre ind�
   vérifier ; seule autre voie, une commande CAT non documentée sur le port Enhanced, débit limité à 38400 bauds).
   La lecture CAT du programme a échoué (aucune réponse à `ID;`) par sa faute : RTS gardé bas, alors que le FTDX10
   attend le contrôle de flux RTS/CTS (`CAT RTS = ENABLE`, déjà noté dans `docs/postes/yaesu-ftdx10-ftdx101.md`).
+- **Manuel du SCU-LAN10, lu par l'utilisateur (2026-12-17)** : pour le FTDX10, le boîtier exige le câble de la prise
+  ACC, qui fournit un SIGNAL ANALOGIQUE du scope. Confirmé : le waterfall du FTDX10 ne passe PAS par l'USB. Piste à
+  creuser : ce signal de la prise ACC (nature, largeur de bande, niveau, brochage, d'après le manuel du FTDX10) pourrait
+  être numérisé par la station (carte son ou SDR) pour recalculer un vrai spectre, sans dépendre d'un protocole fermé.
 - **Suite** : piste FT4222 à vérifier sur un FT-710 (un tel poste à emprunter) ; pour le FTDX10, ne reste que la
   sortie vidéo DVI ou le SDR.
