@@ -441,6 +441,31 @@ def fetch_issues(state_dir: str | Path, model: int, fetch: Fetch = http_get) -> 
         return False
 
 
+def express_daily(cfg, fetch: Fetch = http_get) -> None:
+    """Installation express (étape 560, cahier § 4.1 et § 4.2) : liste des postes publiée relue et gardée (signature
+    vérifiée), puis alerte hebdomadaire du rappel d'un poste potentiellement compatible. Seulement sur une station
+    installée par l'installation express ; jamais d'exception."""
+    import datetime as dt
+    import io
+    from ..express import fetch as xfetch
+    from ..express import reminder
+    state_dir = Path(cfg.supervisor.state_dir)
+    if reminder.read(state_dir) is None:
+        return
+
+    def opener(url: str, timeout: float):
+        try:
+            return io.BytesIO(fetch(url))
+        except Exception as exc:                  # noqa: BLE001 : CheckError, réseau : liste précédente gardée
+            raise OSError(str(exc)) from exc
+    try:
+        xfetch.current(state_dir, opener=opener)
+        from ..stats.send import transmitting
+        reminder.alert_once_a_week(cfg, dt.date.today(), transmitting=transmitting(cfg.supervisor.status_path))
+    except Exception:                             # noqa: BLE001 : un rappel ne fait jamais échouer la vérification
+        pass
+
+
 def main(argv: list[str] | None = None, *, fetch: Fetch = http_get) -> int:
     from .. import config as cfgmod
     from ..paths import default_config_path
@@ -466,6 +491,7 @@ def main(argv: list[str] | None = None, *, fetch: Fetch = http_get) -> int:
         return 1
     fetch_changes(cfg.supervisor.state_dir, fetch)
     fetch_issues(cfg.supervisor.state_dir, cfg.rig.model, fetch)
+    express_daily(cfg, fetch)
     if not state.ok:
         print(f"Recherche de mise à jour impossible : {state.error}")
     elif state.release:

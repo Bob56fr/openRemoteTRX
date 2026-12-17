@@ -224,7 +224,7 @@
   "express.found": "  Poste trouvé : {rig} sur {port} ({speed} bauds).",
   "express.reading": "  Lu sur le poste : {freq}, {mode}, en réception.",
   "express.sound": "  Son : réception « {capture} », émission « {playback} ».",
-  "express.compatible": "  Note : ce poste est POTENTIELLEMENT compatible, pas encore qualifié. Après tes essais, envoie un rapport de dépannage pour qu'il le devienne.",
+  "express.compatible": "  Note : ce poste est POTENTIELLEMENT compatible, pas encore qualifié. Fais les essais du guide sur charge fictive, puis envoie le rapport du menu {menu} dans un ticket GitHub : ton poste entrera dans la liste des postes qualifiés. Rappel chaque semaine pendant 3 mois au plus.",
   "express.confirm": "Écrire cette configuration ?",
   "express.declined": "  Rien n'a été écrit. Assistant guidé : openRemoteTRX Console, menu {menu}.",
   "express.account": "  Compte de la page : {login}, mot de passe : {password}",

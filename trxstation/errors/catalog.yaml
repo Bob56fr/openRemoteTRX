@@ -17775,6 +17775,99 @@ ORT-9023:
     - Sistema mínimo sin nano ni vi
     preconisation: sudo apt install nano, y luego otra vez el menú 8.1.
 
+ORT-9024:
+  gravite: info
+  titre: Poste pas encore qualifié, rapport attendu
+  message: 'Le poste {poste} n''a pas encore été essayé avec openRemoteTRX. Faites les essais du guide sur charge fictive,
+    puis envoyez le rapport de dépannage (menu 6.3) dans un ticket GitHub : le poste entrera dans la liste des postes
+    qualifiés pour toute la communauté. Rappel chaque semaine jusqu''au {fin}.'
+  causes:
+  - Installation express d'un poste potentiellement compatible (USB intégré, jamais essayé)
+  preconisation: 'Essais du guide sur charge fictive, rapport du menu 6.3 joint à un ticket GitHub
+    (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose), puis répondre OUI à la question « rapport envoyé »
+    du menu 6.3 : le rappel s''arrête. Il s''arrête aussi tout seul si le poste devient qualifié, et 3 mois après
+    l''installation.'
+  action_auto: aucune
+  ntfy_defaut: true
+  priorite_ntfy: 2
+  codes_machine:
+  - express_reminder
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9024/
+  depuis_version: 0.423.0
+  en:
+    titre: Rig not qualified yet, report expected
+    message: 'The rig {poste} has not been tried with openRemoteTRX yet. Run the guide''s tests into a dummy load, then
+      send the troubleshooting report (menu 6.3) in a GitHub issue: the rig will join the list of qualified rigs for the
+      whole community. Weekly reminder until {fin}.'
+    causes:
+    - Express setup of a potentially compatible rig (built-in USB, never tried)
+    preconisation: 'Guide tests into a dummy load, menu 6.3 report attached to a GitHub issue
+      (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose), then answer YES to the “report sent” question of
+      menu 6.3: the reminder stops. It also stops by itself if the rig becomes qualified, and 3 months after the setup.'
+  de:
+    titre: Gerät noch nicht qualifiziert, Bericht erwartet
+    message: 'Das Gerät {poste} wurde noch nicht mit openRemoteTRX erprobt. Führen Sie die Versuche des Leitfadens auf
+      einer Dummy-Load durch und senden Sie dann den Fehlerbericht (Menü 6.3) in einem GitHub-Ticket: das Gerät kommt
+      für die ganze Gemeinschaft in die Liste der qualifizierten Geräte. Wöchentliche Erinnerung bis zum {fin}.'
+    causes:
+    - Schnellinstallation eines möglicherweise kompatiblen Geräts (eingebautes USB, nie erprobt)
+    preconisation: 'Versuche des Leitfadens auf einer Dummy-Load, Bericht aus Menü 6.3 an ein GitHub-Ticket anhängen
+      (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose), dann die Frage „Bericht gesendet“ in Menü 6.3 mit JA
+      beantworten: die Erinnerung endet. Sie endet auch von selbst, wenn das Gerät qualifiziert wird, und 3 Monate
+      nach der Installation.'
+  es:
+    titre: Equipo aún no cualificado, se espera un informe
+    message: 'El equipo {poste} aún no se ha probado con openRemoteTRX. Haga las pruebas de la guía sobre carga
+      artificial y luego envíe el informe de diagnóstico (menú 6.3) en un ticket de GitHub: el equipo entrará en la
+      lista de equipos cualificados para toda la comunidad. Recordatorio semanal hasta el {fin}.'
+    causes:
+    - Instalación exprés de un equipo posiblemente compatible (USB integrado, nunca probado)
+    preconisation: 'Pruebas de la guía sobre carga artificial, informe del menú 6.3 adjunto a un ticket de GitHub
+      (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose), y luego responda SÍ a la pregunta «informe enviado»
+      del menú 6.3: el recordatorio se detiene. También se detiene solo si el equipo pasa a estar cualificado, y 3
+      meses después de la instalación.'
+
+ORT-9025:
+  gravite: info
+  titre: Dernier rappel, rapport attendu
+  message: 'Dernier rappel : le poste {poste} n''est toujours pas qualifié. Vous pouvez toujours envoyer votre rapport
+    de dépannage (menu 6.3) dans un ticket GitHub, après les essais du guide sur charge fictive.'
+  causes:
+  - Fin des 3 mois de rappel après l'installation express d'un poste potentiellement compatible
+  preconisation: 'Rapport du menu 6.3 joint à un ticket GitHub (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose)
+    quand vous le pourrez ; plus aucun rappel ensuite.'
+  action_auto: aucune
+  ntfy_defaut: true
+  priorite_ntfy: 2
+  codes_machine:
+  - express_reminder
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9025/
+  depuis_version: 0.423.0
+  en:
+    titre: Last reminder, report expected
+    message: 'Last reminder: the rig {poste} is still not qualified. You can still send your troubleshooting report (menu
+      6.3) in a GitHub issue, after the guide''s tests into a dummy load.'
+    causes:
+    - End of the 3-month reminder after the express setup of a potentially compatible rig
+    preconisation: 'Menu 6.3 report attached to a GitHub issue (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose)
+      whenever you can; no more reminders after this one.'
+  de:
+    titre: Letzte Erinnerung, Bericht erwartet
+    message: 'Letzte Erinnerung: das Gerät {poste} ist noch immer nicht qualifiziert. Sie können Ihren Fehlerbericht
+      (Menü 6.3) jederzeit in einem GitHub-Ticket senden, nach den Versuchen des Leitfadens auf einer Dummy-Load.'
+    causes:
+    - Ende der dreimonatigen Erinnerung nach der Schnellinstallation eines möglicherweise kompatiblen Geräts
+    preconisation: 'Bericht aus Menü 6.3 an ein GitHub-Ticket anhängen (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose),
+      sobald Sie können; danach keine Erinnerung mehr.'
+  es:
+    titre: Último recordatorio, se espera un informe
+    message: 'Último recordatorio: el equipo {poste} sigue sin estar cualificado. Puede enviar su informe de diagnóstico
+      (menú 6.3) en un ticket de GitHub cuando quiera, tras las pruebas de la guía sobre carga artificial.'
+    causes:
+    - Fin de los 3 meses de recordatorio tras la instalación exprés de un equipo posiblemente compatible
+    preconisation: 'Informe del menú 6.3 adjunto a un ticket de GitHub (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose)
+      cuando pueda; ya no habrá más recordatorios.'
+
 ORT-9101:
   gravite: erreur
   titre: Profil de poste illisible ou abîmé

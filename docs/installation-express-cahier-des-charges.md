@@ -7,6 +7,7 @@ hebdomadaire, installateur EXE non signé pour Windows (Hamlib inclus), limites 
 27,999 MHz, page d'installation sans limite de durée.
 v1.3 : Q10 et Q11 répondues (décisions 19 et 20) : MSIX du Store en pause, rappel limité à 3 mois.
 v1.4 (étape 558, 2026-12-17) : lot E1 découpé en E1a (fait) et E1b (§ 12) ; aucune décision changée.
+v1.5 (étape 560, 2026-12-17) : E1b fait ; § 4.2 précisé (case « rapport envoyé » = question du menu 6.3).
 
 ## 1. But
 
@@ -168,6 +169,16 @@ Réponses aux questions (2026-12-16) :
   d'un autre opérateur), et dans tous les cas **3 mois après la date d'installation** (décision 20), gardée par la
   station (date de l'installation express, pas de la dernière mise à jour). Pas de bouton « Ne plus me rappeler ».
   Dernier rappel : « C'est le dernier rappel : tu peux toujours envoyer ton rapport depuis … ».
+- **Fait à l'étape 560 (E1b)** : `trxstation/express/reminder.py`, fichier `express-installation.json` du dossier
+  d'état (date d'installation, poste, catégorie, rapport déclaré, date du dernier rappel par destinataire), écrit par
+  `trx-setup --express` (rendu au compte de la station si l'installation tourne en root). Une semaine = 7 jours par
+  destinataire : chaque compte opérateur à sa connexion (`rig_notice` « express_reminder », bandeau de la page et de
+  l'application sans changement de leur code), l'alerte du téléphone (vérification quotidienne `trx-update-check`,
+  qui garde aussi la liste publiée à jour), la console (préférences de la console). Codes ORT-9024 (rappel) et
+  ORT-9025 (dernier rappel, moins d'une semaine avant la fin des 3 mois). Aucun outil de la station n'envoie
+  lui-même un rapport : la « case » est la question du menu 6.3 (« As-tu DÉJÀ envoyé ton rapport ? »), posée après
+  la fabrication du rapport pendant le rappel, écrite avec les droits d'administration. Un rappel dont la date ne
+  peut pas être notée n'est pas montré (jamais un rappel à chaque connexion).
 
 ## 5. Détection et configuration automatiques
 
@@ -497,8 +508,8 @@ serait un service nouveau sur le VPS.
   absent, un résumé, UNE confirmation, réseau local en HTTPS, compte `operateur` au mot de passe généré, fin qui
   cite les menus 1.1 et 3.2). Tout doute = assistant guidé (raisons `no_port`, `not_found`, `several`, `too_old`,
   `silent`, `keyed`, `no_audio`).
-- **E1b** : rappel hebdomadaire des postes potentiellement compatibles (§ 4.2 : page, application, console, 3 mois
-  au plus).
+- **E1b** (FAIT, étape 560, station 0.423.0) : rappel hebdomadaire des postes potentiellement compatibles (§ 4.2 :
+  page, application, console, alerte du téléphone, 3 mois au plus).
 - **E2** : page d'installation du premier démarrage (§ 6.2, 6.3), preuve de présence, mot de passe, mDNS.
 - **E3** : écran « Première émission » et écran de fin (§ 6.4, 6.5), menu 3.2 cité.
 - **E4** : Windows, installateur EXE (§ 7.1) : fabrication sur le PC « tour radio », garde de fin, Hamlib inclus, pare-feu,

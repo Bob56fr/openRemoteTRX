@@ -9,6 +9,7 @@ jamais une configuration devinée. AUCUNE émission : la première se fera par l
 """
 from __future__ import annotations
 
+import datetime as dt
 import socket
 from collections.abc import Callable
 from contextlib import contextmanager
@@ -18,7 +19,7 @@ from ..config import Config, Rig
 from ..setup_wizard import (SetupError, _make_certificate, _query, _station_running, _t, _temp_rigctld,
                             add_client, ask_yes_no, local_addresses, write_config)
 from . import ExpressError
-from . import configure, detect, fetch, topology
+from . import configure, detect, fetch, reminder, topology
 
 ACCOUNT = "operateur"
 # Codes de retour : 0 écrit, 1 refusé par l'opérateur, 2 impossible ici (fichier présent, station en marche),
@@ -128,7 +129,7 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
     say(_t("express.reading", freq=mhz(found.freq), mode=found.mode))
     say(_t("express.sound", capture=found.capture, playback=found.playback))
     if found.rig.category != "qualifie":
-        say(_t("express.compatible"))
+        say(_t("express.compatible", menu=_menu("report", "6.3")))
     if not confirm(_t("express.confirm")):
         say(_t("express.declined", menu=_menu("assistant", "2.1")))
         return DECLINED
@@ -144,6 +145,7 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         cfg.network.gateway_bind, lan = "127.0.0.1", False
     secret = add_client(cfg, ACCOUNT, password)
     write_config(cfg, output, skip_warnings=QUIET_WARNINGS)
+    reminder.record_install(state_dir, found.rig.model, found.rig.name, found.rig.category, dt.date.today())
     say(_t("express.account", login=ACCOUNT, password=secret))
     say(_t("password.note"))
     port = cfg.network.gateway_port

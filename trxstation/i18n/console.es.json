@@ -1200,5 +1200,10 @@
   "stats.last_sent": "Última trama enviada: {date} (número {n}).",
   "stats.next": "Próximo envío: hacia {date}.",
   "stats.show_frame": "¿Ver la última trama enviada?",
-  "stats.last_error": "Último intento sin éxito: {error} (nuevo intento automático, ningún efecto en la radio)."
+  "stats.last_error": "Último intento sin éxito: {error} (nuevo intento automático, ningún efecto en la radio).",
+  "head.express_sent": "¿Informe enviado? Indícalo en el menú {menu}: el recordatorio se detendrá.",
+  "report.express_ask": "¿Has enviado YA tu informe (ticket de GitHub u otro) para que tu equipo sea cualificado? El recordatorio semanal se detendrá",
+  "report.express_later": "Envíalo en un ticket de GitHub (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose) y luego vuelve aquí para responder SÍ.",
+  "report.express_done": "¡Gracias! No habrá más recordatorios para este equipo.",
+  "report.express_failed": "Respuesta no guardada (derechos de administración denegados): el recordatorio continúa, vuelve a intentarlo más tarde."
 }

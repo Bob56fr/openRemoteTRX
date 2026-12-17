@@ -166,7 +166,7 @@ expert = "<p>Vollständiges Protokoll: <code>journalctl -u trx-gateway -u trx-su
 
 [menus.report]
 role = "Erstellt einen Fehlerbericht (Zip-Datei auf dem Schreibtisch): Diagnose, Protokolle, Konfiguration <strong>ohne jedes Passwort</strong>, Versionen, erkannte Hardware, von der Webseite gesendete Berichte, Kennung der Station. In der Web-Konsole holt eine Schaltfläche <strong>„Bericht herunterladen“</strong> ihn auf das Gerät, das die Seite zeigt (PC, Tablet, Telefon). Seriennummern und Adressen maskiert."
-quand = "Um Hilfe zu bitten: hänge dieses Zip an deine Anfrage an."
+quand = "Um Hilfe zu bitten: hänge dieses Zip an deine Anfrage an. Nach einer Schnellinstallation eines noch nicht qualifizierten Geräts ist es auch der Bericht, der in einem GitHub-Ticket gesendet wird, um das Gerät qualifizieren zu lassen: das Menü fragt dann, ob er bereits gesendet wurde (JA beendet die wöchentliche Erinnerung)."
 modifie = "Nichts (eine Datei wird auf dem Schreibtisch angelegt)."
 admin = false
 expert = "<p>Ohne Menü: <code>trx-console --rapport</code>. In der Datei <code>station.toml</code> des Berichts sind die Geheimnisse ausgeblendet; prüfe ihren Inhalt trotzdem vor dem Versand, wenn du möchtest. Der Bericht enthält auch die Spuren von Werkzeugen, die bei einem unerwarteten Fehler angehalten wurden (Ordner <code>plantages</code>, Code ORT-9312).</p>"

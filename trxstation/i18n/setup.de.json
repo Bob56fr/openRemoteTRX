@@ -224,7 +224,7 @@
   "express.found": "  Gerät gefunden: {rig} an {port} ({speed} Baud).",
   "express.reading": "  Vom Gerät gelesen: {freq}, {mode}, auf Empfang.",
   "express.sound": "  Ton: Empfang « {capture} », Senden « {playback} ».",
-  "express.compatible": "  Hinweis: dieses Gerät ist MÖGLICHERWEISE kompatibel, noch nicht qualifiziert. Senden Sie nach Ihren Versuchen einen Fehlerbericht, damit es qualifiziert werden kann.",
+  "express.compatible": "  Hinweis: dieses Gerät ist MÖGLICHERWEISE kompatibel, noch nicht qualifiziert. Führen Sie die Versuche des Leitfadens auf einer Dummy-Load durch und senden Sie dann den Bericht aus Menü {menu} in einem GitHub-Ticket: Ihr Gerät kommt in die Liste der qualifizierten Geräte. Wöchentliche Erinnerung höchstens 3 Monate lang.",
   "express.confirm": "Diese Konfiguration schreiben?",
   "express.declined": "  Nichts wurde geschrieben. Geführter Assistent: openRemoteTRX Console, Menü {menu}.",
   "express.account": "  Konto der Seite: {login}, Passwort: {password}",

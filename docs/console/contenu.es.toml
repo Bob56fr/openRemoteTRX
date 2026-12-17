@@ -166,7 +166,7 @@ expert = "<p>Registro completo: <code>journalctl -u trx-gateway -u trx-superviso
 
 [menus.report]
 role = "Crea un informe de solución de problemas (archivo zip en el Escritorio): diagnóstico, registros, configuración <strong>sin ninguna contraseña</strong>, versiones, hardware detectado, informes enviados desde la página, identificador de la estación. En la consola web, un botón <strong>«Descargar el informe»</strong> lo descarga en el aparato que muestra la página (PC, tableta, teléfono). Números de serie y direcciones enmascarados."
-quand = "Para pedir ayuda: adjunta este zip a tu solicitud."
+quand = "Para pedir ayuda: adjunta este zip a tu solicitud. Tras una instalación exprés de un equipo aún no cualificado, es también el informe que se envía en un ticket de GitHub para que sea cualificado: el menú pregunta entonces si ya se ha enviado (SÍ detiene el recordatorio semanal)."
 modifie = "Nada (se crea un archivo en el Escritorio)."
 admin = false
 expert = "<p>Sin el menú: <code>trx-console --rapport</code>. El archivo <code>station.toml</code> del informe tiene sus secretos ocultos; aun así, revisa su contenido antes de enviarlo si quieres. El informe incluye también las trazas de las herramientas detenidas por un error inesperado (carpeta <code>plantages</code>, código ORT-9312).</p>"

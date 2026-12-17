@@ -1200,5 +1200,10 @@
   "stats.last_sent": "Last frame sent: {date} (number {n}).",
   "stats.next": "Next sending: around {date}.",
   "stats.show_frame": "Show the last frame sent?",
-  "stats.last_error": "Last attempt failed: {error} (new attempt automatically, no effect on the radio)."
+  "stats.last_error": "Last attempt failed: {error} (new attempt automatically, no effect on the radio).",
+  "head.express_sent": "Report sent? Say so in menu {menu}: the reminder will stop.",
+  "report.express_ask": "Have you ALREADY sent your report (GitHub issue or other) to get your rig qualified? The weekly reminder will stop",
+  "report.express_later": "Send it in a GitHub issue (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose), then come back here and answer YES.",
+  "report.express_done": "Thank you! No more reminders for this rig.",
+  "report.express_failed": "Answer not saved (administrator rights refused): the reminder goes on, try again later."
 }

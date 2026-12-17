@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.423.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Installation express d'un poste potentiellement compatible : rappel une fois par semaine (page, application, console, alerte du téléphone si elle est réglée), 3 mois au plus, pour envoyer le rapport qui fera qualifier le poste ; le menu 6.3 demande s'il est envoyé (OUI arrête le rappel).",
+   "en": "Express setup of a potentially compatible rig: weekly reminder (page, app, console, phone alert if set up), 3 months at most, to send the report that will get the rig qualified; menu 6.3 asks whether it has been sent (YES stops the reminder).",
+   "de": "Schnellinstallation eines möglicherweise kompatiblen Geräts: wöchentliche Erinnerung (Seite, App, Konsole, Telefonalarm falls eingerichtet), höchstens 3 Monate, um den Bericht zu senden, mit dem das Gerät qualifiziert wird; Menü 6.3 fragt, ob er gesendet wurde (JA beendet die Erinnerung).",
+   "es": "Instalación exprés de un equipo posiblemente compatible: recordatorio semanal (página, aplicación, consola, alerta del teléfono si está configurada), 3 meses como máximo, para enviar el informe que permitirá cualificar el equipo; el menú 6.3 pregunta si se ha enviado (SÍ detiene el recordatorio)."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.422.0",
    "type": "correctif",
    "postes": [

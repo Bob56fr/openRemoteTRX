@@ -275,6 +275,10 @@ class ControlSession:
             await self._rig_tot_check(render)
         except Exception:                                # noqa: BLE001
             emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"TOT du poste pour {self.client_id}")
+        try:
+            await self._express_reminder(render)
+        except Exception:                                # noqa: BLE001
+            emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"rappel du poste compatible pour {self.client_id}")
         if self.rig_settings is not None and not self.listener and not self.closed:
             self.rig_settings.add_listener(self._rig_settings_listener)
             await self.rig_settings.on_operator(self.client_id)     # lecture, bascule en « auto » ; ne lève jamais
@@ -306,6 +310,27 @@ class ControlSession:
         emit_event(codes.ORT_5041, logger=log, **ctx)
         _, text = render(codes.ORT_5041, errors_lang(self.lang), **ctx)
         self.send({"type": "rig_notice", "event": "rig_tot_off", "detail": text, "ort": codes.ORT_5041})
+
+    async def _express_reminder(self, render) -> None:
+        """Installation express d'un poste POTENTIELLEMENT compatible (cahier § 4.2, étape 560) : `rig_notice`
+        « express_reminder » à l'opérateur qui se connecte, une fois par semaine et par compte, 3 mois au plus ; jamais
+        à un visiteur ni pendant une émission. Rien n'agit sur le poste."""
+        if self.listener or self.closed:
+            return
+        snap = self.ctrl.snapshot()
+        if snap.state != "RX" or self.link.state.ptt is not False:
+            return
+        import datetime as dt
+        from ...express import reminder
+        state_dir = self.ctrl.config.supervisor.state_dir
+        result = await asyncio.to_thread(reminder.take, state_dir, self.client_id, dt.date.today())
+        if result is None or self.closed:
+            return
+        code = reminder.code_of(result)
+        ctx = {"poste": result.name or str(result.model), "fin": result.until.isoformat()}
+        emit_event(code, logger=log, client=self.client_id, **ctx)
+        _, text = render(code, errors_lang(self.lang), **ctx)
+        self.send({"type": "rig_notice", "event": "express_reminder", "detail": text, "ort": code})
 
     async def _tuner_check(self, render) -> None:
         """Décisions de l'utilisateur (2026-11-19) : réglages de menu du poste LUS à la connexion (second port CI-V, table

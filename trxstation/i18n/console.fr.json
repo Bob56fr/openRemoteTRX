@@ -1200,5 +1200,10 @@
   "stats.last_sent": "Dernière trame envoyée : {date} (numéro {n}).",
   "stats.next": "Prochain envoi : vers {date}.",
   "stats.show_frame": "Voir la dernière trame envoyée ?",
-  "stats.last_error": "Dernier essai sans succès : {error} (nouvel essai automatique, aucun effet sur la radio)."
+  "stats.last_error": "Dernier essai sans succès : {error} (nouvel essai automatique, aucun effet sur la radio).",
+  "head.express_sent": "Rapport envoyé ? Dis-le au menu {menu} : le rappel s'arrêtera.",
+  "report.express_ask": "As-tu DÉJÀ envoyé ton rapport (ticket GitHub ou autre) pour faire qualifier ton poste ? Le rappel de chaque semaine s'arrêtera",
+  "report.express_later": "Envoie-le dans un ticket GitHub (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose), puis reviens ici répondre OUI.",
+  "report.express_done": "Merci ! Plus de rappel pour ce poste.",
+  "report.express_failed": "Réponse non enregistrée (droits d'administration refusés) : le rappel continue, réessaie plus tard."
 }

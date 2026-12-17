@@ -300,7 +300,7 @@ expert = "<p>Journal complet : <code>journalctl -u trx-gateway -u trx-supervisor
 
 [menus.report]
 role = "Crée un rapport de dépannage (fichier zip sur le Bureau) : diagnostic, journaux, configuration <strong>sans aucun mot de passe</strong>, versions, matériel détecté, rapports envoyés depuis la page, identifiant de la station. Dans la console web, un bouton <strong>« Télécharger le rapport »</strong> le récupère sur l'appareil qui affiche la page (PC, tablette, téléphone). Numéros de série et adresses masqués."
-quand = "Pour demander de l'aide : joins ce zip à ta demande."
+quand = "Pour demander de l'aide : joins ce zip à ta demande. Après une installation express d'un poste pas encore qualifié, c'est aussi le rapport à envoyer dans un ticket GitHub pour le faire qualifier : le menu demande alors s'il est déjà envoyé (OUI arrête le rappel de chaque semaine)."
 modifie = "Rien (un fichier est créé sur le Bureau)."
 admin = false
 expert = "<p>Sans le menu : <code>trx-console --rapport</code>. Le fichier <code>station.toml</code> du rapport a ses secrets masqués ; vérifie quand même son contenu avant de l'envoyer si tu le souhaites. Le rapport joint aussi les traces des outils arrêtés sur une erreur inattendue (dossier <code>plantages</code>, code ORT-9312).</p>"

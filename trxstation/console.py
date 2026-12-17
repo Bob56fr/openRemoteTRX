@@ -23,6 +23,7 @@ from .crashguard import guarded
 import argparse
 import codecs
 import dataclasses
+import datetime as dt
 import difflib
 import json
 import getpass
@@ -32,6 +33,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 from collections.abc import Callable
@@ -87,6 +89,7 @@ MENU_THEMES = (
 RENUMBERED_IN = "0.166.0"
 RENUMBER_NOTICE_UNTIL = (0, 180, 0)
 STATS_NOTICE_PREF = "stats_notice"            # avis des statistiques d'usage déjà montré (étape 550)
+EXPRESS_REMINDER_PREF = "express_reminder"    # date du dernier rappel du poste compatible montré ici (étape 560)
 # Anciens numéros (un seul niveau, jusqu'à la station 0.125.0) -> méthode. 10 à 24 restent acceptés quelque temps
 # avec un message ; 1 à 9 ouvrent désormais un thème.
 FROM_CONSOLE_ENV, FROM_CONSOLE_TEXT = "TRX_FROM_CONSOLE", "texte"   # lu par install.sh (étape 424 ; web : worker)
@@ -1578,6 +1581,7 @@ class Console:
             return
         self.say(self.t("report.2", path=path))
         self.say(self.t("report.read", menu=ANALYZER_MENU, url=ANALYZER_URL))
+        self.express_report_question()
 
     def analyzer(self) -> None:
         """Lien de l'analyseur des rapports (menu 6.3 ou rapport reçu par le monitoring) : rien n'est lancé ni envoyé."""
@@ -4656,10 +4660,53 @@ class Console:
             # Statistiques d'usage (étape 550, cahier § 10) : avis montré une fois, installation neuve ou mise à jour.
             line += self.banner(t("head.stats_notice", menu=menu_number("stats_sent")).split("\n"))
             _save_pref(self.lang_file, STATS_NOTICE_PREF, "1")
+        if self.notices and self.config.exists():
+            line += self.express_notice()
         if (parse_version(self.installed) or (0,)) < RENUMBER_NOTICE_UNTIL:
             line += "\n  " + self.paint(t("head.renumbered", version=RENUMBERED_IN, update=UPDATE_MENU,
                                           zip=menu_number("install_zip"), diag=menu_number("diagnostic")), YELLOW)
         return line
+
+    def express_notice(self, today: dt.date | None = None) -> str:
+        """Rappel du poste potentiellement compatible (installation express, cahier § 4.2, étape 560) : en tête de la
+        console une fois par semaine (date dans les préférences de la console), 3 mois au plus ; "" sinon."""
+        from .errors.emit import render
+        from .express import reminder
+        today = today or dt.date.today()
+        state_dir = config_state_dir(self.config)
+        if reminder.status(state_dir, today) is None:
+            return ""
+        if not reminder.console_due(str(_prefs(self.lang_file).get(EXPRESS_REMINDER_PREF, "")), today):
+            return ""
+        result = reminder.status(state_dir, today, reminder.kept_list(state_dir))
+        if result is None:
+            return ""
+        _save_pref(self.lang_file, EXPRESS_REMINDER_PREF, today.isoformat())
+        _, text = render(reminder.code_of(result), self.t.lang,
+                         poste=result.name or str(result.model), fin=result.until.isoformat())
+        lines = textwrap.wrap(text, 100) + [self.t("head.express_sent", menu=REPORT_MENU)]
+        return self.banner(lines)
+
+    def express_report_question(self) -> None:
+        """Menu 6.3 : pendant le rappel d'un poste compatible, « rapport envoyé ? » ; OUI = plus de rappel. Le fichier
+        est dans le dossier d'état du compte de la station : écrit avec les droits d'administration."""
+        from .express import reminder
+        today = dt.date.today()
+        state_dir = config_state_dir(self.config)
+        if reminder.status(state_dir, today) is None:
+            return
+        if not self.yes(self.t("report.express_ask"), default=False):
+            self.say(self.t("report.express_later"))
+            return
+        text = reminder.report_sent_text(state_dir, today)
+        if text is None:
+            return
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder) / reminder.FILE_NAME
+            src.write_text(text, encoding="utf-8")
+            dst = state_dir / reminder.FILE_NAME
+            code = self._install_file(src, dst, mode="0644", like=dst)
+        self.say(self.t("report.express_done") if code == 0 else self.t("report.express_failed"))
 
     def station_lines(self) -> list[str]:
         """Adresse de la station, puis alimentation et température du poste (fichier d'état de la passerelle).

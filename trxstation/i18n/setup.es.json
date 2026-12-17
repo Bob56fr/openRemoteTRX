@@ -224,7 +224,7 @@
   "express.found": "  Equipo encontrado: {rig} en {port} ({speed} baudios).",
   "express.reading": "  Leído en el equipo: {freq}, {mode}, en recepción.",
   "express.sound": "  Sonido: recepción « {capture} », emisión « {playback} ».",
-  "express.compatible": "  Nota: este equipo es POSIBLEMENTE compatible, aún no cualificado. Tras tus pruebas, envía un informe de diagnóstico para que llegue a estarlo.",
+  "express.compatible": "  Nota: este equipo es POSIBLEMENTE compatible, aún no cualificado. Haz las pruebas de la guía sobre carga artificial y luego envía el informe del menú {menu} en un ticket de GitHub: tu equipo entrará en la lista de equipos cualificados. Recordatorio semanal durante 3 meses como máximo.",
   "express.confirm": "¿Escribir esta configuración?",
   "express.declined": "  No se ha escrito nada. Asistente guiado: openRemoteTRX Console, menú {menu}.",
   "express.account": "  Cuenta de la página: {login}, contraseña: {password}",

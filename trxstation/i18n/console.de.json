@@ -1200,5 +1200,10 @@
   "stats.last_sent": "Letzter gesendeter Datensatz: {date} (Nummer {n}).",
   "stats.next": "Nächste Sendung: gegen {date}.",
   "stats.show_frame": "Den letzten gesendeten Datensatz anzeigen?",
-  "stats.last_error": "Letzter Versuch ohne Erfolg: {error} (neuer Versuch automatisch, keine Auswirkung auf das Funkgerät)."
+  "stats.last_error": "Letzter Versuch ohne Erfolg: {error} (neuer Versuch automatisch, keine Auswirkung auf das Funkgerät).",
+  "head.express_sent": "Bericht gesendet? Geben Sie es in Menü {menu} an: die Erinnerung endet.",
+  "report.express_ask": "Haben Sie Ihren Bericht BEREITS gesendet (GitHub-Ticket oder anders), um Ihr Gerät qualifizieren zu lassen? Die wöchentliche Erinnerung endet dann",
+  "report.express_later": "Senden Sie ihn in einem GitHub-Ticket (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose) und beantworten Sie dann hier die Frage mit JA.",
+  "report.express_done": "Vielen Dank! Keine Erinnerung mehr für dieses Gerät.",
+  "report.express_failed": "Antwort nicht gespeichert (Administratorrechte verweigert): die Erinnerung läuft weiter, versuchen Sie es später erneut."
 }

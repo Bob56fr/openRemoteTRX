@@ -224,7 +224,7 @@
   "express.found": "  Rig found: {rig} on {port} ({speed} baud).",
   "express.reading": "  Read from the rig: {freq}, {mode}, receiving.",
   "express.sound": "  Sound: receive « {capture} », transmit « {playback} ».",
-  "express.compatible": "  Note: this rig is POTENTIALLY compatible, not yet qualified. After your tests, send a troubleshooting report so it can become qualified.",
+  "express.compatible": "  Note: this rig is POTENTIALLY compatible, not yet qualified. Run the guide's tests into a dummy load, then send the menu {menu} report in a GitHub issue: your rig will join the list of qualified rigs. Weekly reminder for 3 months at most.",
   "express.confirm": "Write this configuration?",
   "express.declined": "  Nothing was written. Guided wizard: openRemoteTRX Console, menu {menu}.",
   "express.account": "  Page account: {login}, password: {password}",
