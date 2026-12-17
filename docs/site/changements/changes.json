@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.432.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Raspberry Pi : deux images préparées, sans bureau (Lite) et avec bureau ; sur l'image avec bureau, la page d'installation s'ouvre dans le navigateur du Pi tant que la station n'est pas configurée.",
+   "en": "Raspberry Pi: two images prepared, without desktop (Lite) and with desktop; on the desktop image, the setup page opens in the Pi's browser until the station is configured.",
+   "de": "Raspberry Pi: zwei Abbilder vorbereitet, ohne Desktop (Lite) und mit Desktop; beim Abbild mit Desktop öffnet sich die Installationsseite im Browser des Pi, solange die Station nicht eingerichtet ist.",
+   "es": "Raspberry Pi: dos imágenes preparadas, sin escritorio (Lite) y con escritorio; en la imagen con escritorio, la página de instalación se abre en el navegador del Pi mientras la estación no esté configurada."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.431.0",
    "type": "nouveaute",
    "postes": [

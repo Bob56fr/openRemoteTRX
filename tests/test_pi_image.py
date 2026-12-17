@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 RF-DIY.COM
-"""Image Raspberry Pi (installation express, lot E5a, étape 568) : premier démarrage, units, install.sh --image,
+"""Images Raspberry Pi (installation express, lots E5a et E5b, étapes 568-569) : premier démarrage, units, install.sh --image,
 mise à jour du premier démarrage, étape pi-gen et script de fabrication."""
 from __future__ import annotations
 
@@ -144,10 +144,35 @@ def test_pi_gen_stage_installs_the_station_with_install_sh_in_image_mode():
     chroot = (stage / "00-station" / "01-run-chroot.sh").read_bytes()
     assert b"\r\n" not in chroot and b"bash install.sh --image" in chroot
     assert "copy_previous" in (stage / "prerun.sh").read_text(encoding="utf-8")
-    assert 'IMG_SUFFIX="-openremotetrx"' in (stage / "EXPORT_IMAGE").read_text(encoding="utf-8")
+    assert 'IMG_SUFFIX="-openremotetrx-lite"' in (stage / "EXPORT_IMAGE").read_text(encoding="utf-8")
     config = bpi.pi_gen_config("1.2.3")
     assert "TARGET_HOSTNAME=openremotetrx" in config and "stage-openremotetrx" in config
     assert "FIRST_USER_PASS" not in config and "PUBKEY" not in config      # aucun compte ni clé dans l'image
+
+
+def test_both_images_come_from_one_build_desktop_on_top_of_the_lite_station():
+    full = bpi.pi_gen_config("1.2.3").split("STAGE_LIST=")[1].strip().strip('"').split()
+    assert full == ["stage0", "stage1", "stage2", "stage-openremotetrx", "stage3", "stage4",
+                    "stage-openremotetrx-bureau"]
+    lite = bpi.pi_gen_config("1.2.3", "lite").split("STAGE_LIST=")[1].strip().strip('"').split()
+    assert lite == full[:4]
+    script = bpi.wsl_build_script("image", "C:/dev/img")
+    assert "touch stage2/SKIP_IMAGES stage4/SKIP_IMAGES" in script            # seulement nos deux images
+    assert "touch stage2/SKIP_IMAGES\n" in bpi.wsl_build_script("image", "C:/dev/img", "lite")
+
+
+def test_desktop_stage_opens_the_install_page_only_until_the_station_is_configured():
+    stage = ROOT / "pi" / "stage-openremotetrx-bureau"
+    assert 'IMG_SUFFIX="-openremotetrx-bureau"' in (stage / "EXPORT_IMAGE").read_text(encoding="utf-8")
+    assert "copy_previous" in (stage / "prerun.sh").read_text(encoding="utf-8")
+    page = (stage / "00-page" / "files" / "openremotetrx-page-installation").read_bytes()
+    assert b"\r\n" not in page and page.startswith(b"#!/bin/bash")
+    text = page.decode("utf-8")
+    assert "/etc/trx-remote/station.toml" in text and "https://localhost:8443/" in text
+    assert text.index("station.toml") < text.index("chromium")                # configurée : rien ne s'ouvre
+    desktop = (stage / "00-page" / "files" / "openremotetrx-installation.desktop").read_text(encoding="utf-8")
+    assert "Exec=/usr/local/bin/openremotetrx-page-installation" in desktop
+    assert "/etc/xdg/autostart/" in (stage / "00-page" / "00-run.sh").read_text(encoding="utf-8")
 
 
 def test_bundle_carries_config_stage_and_package(tmp_path):
@@ -158,6 +183,11 @@ def test_bundle_carries_config_stage_and_package(tmp_path):
         assert {"config", "stage-openremotetrx/prerun.sh", "stage-openremotetrx/00-station/01-run-chroot.sh",
                 "stage-openremotetrx/00-station/files/trx-remote-debian-1.2.3.zip"} <= names
         assert tar.getmember("stage-openremotetrx/prerun.sh").mode == 0o755
+        assert {"stage-openremotetrx-bureau/prerun.sh", "stage-openremotetrx-bureau/EXPORT_IMAGE"} <= names
+        page = "stage-openremotetrx-bureau/00-page/files/openremotetrx-page-installation"
+        assert tar.getmember(page).mode == 0o755
+        assert tar.getmember("stage-openremotetrx-bureau/EXPORT_IMAGE").mode == 0o644
+        assert b"\r\n" not in tar.extractfile(page).read()
 
 
 def test_build_machine_comes_from_local_settings_never_from_the_repository(tmp_path):
@@ -170,14 +200,31 @@ def test_build_machine_comes_from_local_settings_never_from_the_repository(tmp_p
         with pytest.raises(SystemExit):
             bpi.load_settings(path)
     path.write_text('host = "bob@station.lan"\nworkdir = "image"\ncpus = 3\n', encoding="utf-8")
-    assert bpi.load_settings(path) == {"host": "bob@station.lan", "workdir": "image", "cpus": 3}
+    assert bpi.load_settings(path) == {"host": "bob@station.lan", "workdir": "image", "cpus": 3,
+                                       "wsl": "", "windows_dir": ""}
+    for bad in ('wsl = "Debian; rm"\nwindows_dir = "C:/dev/x"', 'wsl = "Debian"\nwindows_dir = "/tmp"',
+                'wsl = "Debian"', 'wsl = "Debian"\nwindows_dir = "C:/dev/../x"'):
+        path.write_text('host = "chris@tour.lan"\n' + bad + "\n", encoding="utf-8")
+        with pytest.raises(SystemExit):
+            bpi.load_settings(path)
+    path.write_text('host = "chris@tour.lan"\nwsl = "Debian"\nwindows_dir = "C:/dev/img"\n', encoding="utf-8")
+    assert bpi.load_settings(path)["wsl"] == "Debian"
     assert ".pi-image.toml" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
 
 
 def test_remote_build_refuses_while_the_station_transmits_and_limits_the_processors():
     script = bpi.remote_launch_script("image", 3)
-    assert script.index("REFUS : la station") < script.index("build-docker.sh -c config")
+    assert script.index("REFUS : une station") < script.index("build-docker.sh -c config")
     assert '["ptt"]["state"] != "RX"' in script and "--cpus=3" in script and "SKIP_IMAGES" in script
+
+
+def test_wsl_build_refuses_while_the_windows_station_transmits_and_stays_attached():
+    script = bpi.wsl_build_script("image", "C:/dev/img")
+    assert "/mnt/c/ProgramData/trx-remote/run/gateway-status.json" in script     # station Windows vue de WSL
+    assert script.index("REFUS : une station") < script.index("./build.sh -c config")
+    assert "cp /mnt/c/dev/img/bundle.tar bundle.tar" in script
+    assert "nohup" not in script and "sudo -n true" in script                   # au premier plan : WSL reste ouvert
+    assert "test -n \"$(ls deploy/*.img.xz" in script                          # échec visible
 
 
 def test_package_must_be_the_repository_version(tmp_path):

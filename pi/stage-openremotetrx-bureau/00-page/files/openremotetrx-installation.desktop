@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=openRemoteTRX : page d'installation
+Comment=Ouvre la page d'installation tant que la station n'est pas configurée
+Exec=/usr/local/bin/openremotetrx-page-installation
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

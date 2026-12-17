@@ -1,0 +1,18 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+# Image Raspberry Pi avec bureau (étape 569) : tant que la station n'est pas configurée, ouvre la page d'installation
+# (trx-express.service, https://localhost:8443) dans le navigateur dès qu'elle répond. Rien une fois configurée.
+# --allow-insecure-localhost : certificat de la page fait sur ce Pi, accepté pour localhost seulement.
+CONF=/etc/trx-remote/station.toml
+[ -f "$CONF" ] && exit 0
+for _ in $(seq 1 180); do
+  [ -f "$CONF" ] && exit 0
+  (exec 3<>/dev/tcp/127.0.0.1/8443) 2>/dev/null && break
+  sleep 5
+done
+[ -f "$CONF" ] && exit 0
+for browser in chromium chromium-browser; do
+  command -v "$browser" >/dev/null && exec "$browser" --allow-insecure-localhost --new-window https://localhost:8443/
+done
+exec xdg-open https://localhost:8443/
