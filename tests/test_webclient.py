@@ -163,6 +163,16 @@ def test_express_panel_of_the_page_follows_the_station_message():
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+def test_sstv_section_of_the_page_reads_the_station_messages():
+    """sstv.js (réception SSTV, lot SS1b) : lignes RGB vers l'aperçu, nom de fichier du cahier, textes de fin d'image
+    d'après les exemples du contrat (messages.json), motifs de fin identiques à ceux de la station."""
+    node = shutil.which("node")
+    if not node:
+        return
+    done = subprocess.run([node, str(ROOT / "tests" / "js" / "sstv_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
 def test_journal_logic_of_the_page_matches_the_station_vectors():
     """journal.js (journal de trafic, lot J5) : indicatifs, locators, modes et reports comme la station
     (journal_vectors.json) et l'application ; fiche annuaire, suggestions, export ADIF réuni."""

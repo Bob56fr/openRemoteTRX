@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-18"
+version = "0.447.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SSTV dans la page : rubrique « SSTV » (onglet en grand écran). Ouverte, la station écoute et l'image se dessine en direct ; galerie de la station : voir, enregistrer, garder, effacer. Réception seule ; l'application suivra."
+en = "SSTV in the page: “SSTV” section (tab on large screens). Open, the station listens and the picture is drawn live; station gallery: view, save, keep, delete. Receive only; the app will follow."
+de = "SSTV in der Seite: Abschnitt „SSTV“ (Reiter auf großen Bildschirmen). Geöffnet hört die Station zu und das Bild entsteht live; Galerie der Station: ansehen, speichern, behalten, löschen. Nur Empfang; die App folgt."
+es = "SSTV en la página: sección «SSTV» (pestaña en pantalla grande). Abierta, la estación escucha y la imagen se dibuja en directo; galería de la estación: ver, guardar, conservar, borrar. Solo recepción; la aplicación seguirá."
+[[change]]
+date = "2026-12-18"
 version = "0.446.0"
 type = "nouveaute"
 postes = ["*"]

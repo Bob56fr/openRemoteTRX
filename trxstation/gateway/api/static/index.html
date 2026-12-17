@@ -867,6 +867,27 @@
         <ol id="fdv-seqs" class="fdv-list"></ol>
       </div>
     </details>
+    <details id="sec-sstv" class="listener-hide" hidden>
+      <summary><span data-t="sstv.title">SSTV</span> <span id="sstv-count" class="note"></span></summary>
+      <div class="body">
+        <p class="note" data-t="sstv.intro">Images SSTV décodées par la station sur le son du poste. Rubrique ouverte : la station écoute et l'image se dessine ici ; rubrique fermée : l'image en cours est finie, puis l'écoute s'arrête (sauf veille réglée sur la station). Réception seule : rien n'est envoyé au poste.</p>
+        <p id="sstv-state" class="note"></p>
+        <div id="sstv-live-box" class="sstv-live-box" hidden>
+          <canvas id="sstv-live" class="sstv-canvas" width="320" height="256"></canvas>
+          <p id="sstv-live-text" class="note"></p>
+        </div>
+        <div class="row">
+          <span data-t="sstv.gallery">Galerie de la station</span>
+          <button id="sstv-refresh" class="chip" data-t="sstv.refresh">Actualiser</button>
+        </div>
+        <div id="sstv-view-box" class="sstv-live-box" hidden>
+          <canvas id="sstv-view" class="sstv-canvas" width="320" height="256"></canvas>
+          <p id="sstv-view-text" class="note"></p>
+          <button id="sstv-view-close" class="chip" data-t="sstv.close">Fermer l'image</button>
+        </div>
+        <div id="sstv-gallery" class="sstv-gallery"></div>
+      </div>
+    </details>
 
     <details id="sec-breizh" class="listener-hide" hidden>
       <summary>Breizh Audio Box</summary> <!-- i18n-ok -->
@@ -1288,6 +1309,7 @@
 <script src="express.js"></script>
 <script src="cattrace-panel.js"></script>
 <script src="cattrace.js"></script>
+<script src="sstv.js"></script>
 <script src="monitoring.js"></script>
 <script src="diffusion.js"></script>
 <script src="sdr.js"></script>

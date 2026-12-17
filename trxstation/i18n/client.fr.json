@@ -73,6 +73,8 @@
   "refus.journal_unavailable": "Journal de trafic indisponible sur cette station (module « journal » arrêté ou hors service).",
   "refus.journal_error": "Le journal de trafic n'a pas pu traiter la demande.",
   "refus.cattrace_unavailable": "Traceur CAT réservé aux comptes administrateurs (ou coupé sur cette station).",
+  "refus.sstv_unavailable": "Réception SSTV indisponible sur cette station.",
+  "refus.sstv_image": "Image SSTV introuvable dans la galerie de la station (déjà effacée ?).",
   "refus.cattrace_file": "Trace introuvable sur la station.",
   "refus.cattrace_error": "Le traceur CAT n'a pas pu traiter la demande.",
   "refus.journal_off": "Journal de trafic hors service sur cette station.",

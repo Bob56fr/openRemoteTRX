@@ -9,6 +9,7 @@ Funktion, die weitere Einstellungen braucht, wird abgelehnt, mit dem Menü, in d
 | **Besucher** nur im Empfang | Konten, die der Station zuhören und den Bildschirm sehen, ohne **irgendeinen** Befehl (Funkclub, Vorführung) | Menü 4.2, dann der Schalter „Mithören der Besucher“ der Seite |
 | **DX-Cluster** | Spots auf dem Spektrum und Markierungen auf den Band-Schaltflächen | Menü 5.1 |
 | **FreeDV** RADE V1 (Empfang) | digitale FreeDV-Sprache, von der Station dekodiert | Decoder kompilieren (`sudo bash compiler-freedv.sh` im Ordner des Debian-Pakets), dann Menü 5.5 („FreeDV-Empfang“); der Locator der FreeDV-Aktivität: `[freedv] locator` (Menü 8.1) |
+| **SSTV** (Empfang) | von der Station aus dem Ton des Transceivers dekodierte SSTV-Bilder: Abschnitt „SSTV“ der Seite (Reiter SSTV auf großen Bildschirmen); geöffnet entsteht das Bild live; geschlossen wird das laufende Bild fertiggestellt, dann endet das Zuhören; Galerie der Station (100 Bilder, „Behalten“, „Speichern“, „Löschen“); ein während Ihrer eigenen Sendung empfangenes Bild wird verworfen; App: folgt später | nichts zu aktivieren (nur Empfang); Dauerüberwachung ohne geöffnete Seite: `[sstv] rx_watch = true` (Menü 8.1) |
 | **SELCALL** | Squelch per Gruppenruf in SSB | Menü 5.5, dann die Rubrik SELCALL der Seite |
 | **SWR-Messung** | SWR-Kurve der Antenne über ein Band, in FM, reduzierte Leistung | Webseite oder App; die Station sendet: nur erlaubte Bänder |
 | **Gruppen-Anwesenheit** | sehen, welche Freunde mit openRemoteTRX im QSO sind, und zu ihnen wechseln | Menü 5.3 |

@@ -1,0 +1,153 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Réception SSTV vers les clients (docs/sstv-cahier-des-charges.md § 10 ; lot SS1b).
+
+- Un OPÉRATEUR ouvre le mode SSTV (`sstv` action `set` {on: true}) : il devient « spectateur ». Tant qu'il y a au
+  moins un spectateur, la station décode (`operator_active` du récepteur) ; le dernier qui part (action `set`
+  {on: false}, connexion fermée) laisse finir l'image en cours, puis le décodage s'arrête, sauf `[sstv] rx_watch`
+  (décision 7).
+- Messages poussés aux spectateurs (`type: sstv_rx`) : `start` (mode reconnu), `rows` (lignes de l'aperçu, RGB en
+  base64), `end` (complète / incomplète / jetée et motif, identifiant dans la galerie).
+- Galerie : liste, image PNG par morceaux (base64, comme `net_export`), « garder », effacer.
+Réception seule : rien ici ne touche au poste ni au PTT.
+"""
+from __future__ import annotations
+
+import base64
+import logging
+from collections.abc import Callable
+
+from ..errors import codes
+from ..errors.emit import emit_event
+from .modes import BY_NAME
+
+log = logging.getLogger(__name__)
+
+IMAGE_CHUNK = 36_000                 # octets du PNG par morceau (base64 : 48 ko), comme net_export
+ROWS_BYTES = 15_000                  # RGB brut par message `rows` au plus (base64 : 20 ko)
+ACTIONS = ("set", "gallery", "image", "keep", "delete")
+
+
+class SstvError(Exception):
+    def __init__(self, reason: str, detail: str = ""):
+        self.reason, self.detail = reason, detail
+        super().__init__(detail or reason)
+
+
+def _utc_ms(utc_ns) -> int | None:
+    return int(utc_ns) // 1_000_000 if isinstance(utc_ns, int) and not isinstance(utc_ns, bool) else None
+
+
+def entry_view(e: dict) -> dict:
+    """Une image de la galerie telle que les clients la voient (heure en millisecondes : sûre en JavaScript)."""
+    mode = BY_NAME.get(e.get("mode", ""))
+    return {"id": e["id"], "utc_ms": _utc_ms(e.get("utc_ns")), "freq_hz": e.get("freq_hz"), "mode": e.get("mode"),
+            "label": mode.label if mode else e.get("mode"), "source": e.get("source"), "status": e.get("status"),
+            "lines": e.get("lines"), "height": e.get("height"), "width": mode.width if mode else None,
+            "keep": bool(e.get("keep"))}
+
+
+class SstvClients:
+    def __init__(self, receiver):
+        self.receiver = receiver
+        self.viewers: dict[str, Callable[[dict], None]] = {}
+        receiver.operator_active = self.active
+        receiver.on_start = self._start
+        receiver.on_rows = self._rows
+        receiver.on_result = self._result
+
+    # --- spectateurs -------------------------------------------------------------------------------------------
+    def active(self) -> bool:
+        return bool(self.viewers)
+
+    def join(self, client_id: str, send: Callable[[dict], None]) -> dict:
+        self.viewers[client_id] = send
+        self.receiver.tick()                             # canal ouvert tout de suite, sans attendre le tour suivant
+        return self.status()
+
+    def leave(self, client_id: str) -> None:
+        self.viewers.pop(client_id, None)                # l'image en cours sera finie (décision 7)
+
+    def status(self) -> dict:
+        snap = self.receiver.snapshot()
+        decoding = []
+        for ch in snap["channels"]:
+            cur = ch.get("decoding")
+            if cur:
+                decoding.append({"source": ch["source"], "mode": cur.get("mode"), "label": cur.get("label"),
+                                 "lines": cur.get("lines"), "height": cur.get("height"),
+                                 "freq_hz": cur.get("freq_hz"), "utc_ms": _utc_ms(cur.get("utc_ns"))})
+        return {"watch": snap["watch"], "source": snap["source"], "viewers": len(self.viewers),
+                "channels": [{"source": ch["source"], "state": ch["state"]} for ch in snap["channels"]],
+                "decoding": decoding, "gallery": snap["gallery"]}
+
+    def _push(self, message: dict) -> None:
+        for client_id, send in list(self.viewers.items()):
+            try:
+                send(message)
+            except Exception:                            # noqa: BLE001 : un client en panne ne gêne pas les autres
+                emit_event(codes.ORT_3007, logger=log, trace=True, erreur=f"SSTV : envoi vers {client_id}")
+
+    # --- événements du récepteur -------------------------------------------------------------------------------
+    def _start(self, source: str, current: dict) -> None:
+        mode = BY_NAME.get(current.get("mode", ""))
+        self._push({"type": "sstv_rx", "event": "start", "source": source, "mode": current.get("mode"),
+                    "label": current.get("label"), "width": mode.width if mode else None,
+                    "height": current.get("height"), "freq_hz": current.get("freq_hz"),
+                    "utc_ms": _utc_ms(current.get("utc_ns"))})
+
+    def _rows(self, source: str, current: dict | None, rows) -> None:
+        if not self.viewers:
+            return
+        rgb = rows.rgb
+        width = int(rgb.shape[1])
+        step = max(1, ROWS_BYTES // (width * 3))
+        for i in range(0, len(rgb), step):
+            part = rgb[i:i + step].astype("uint8", copy=False)
+            self._push({"type": "sstv_rx", "event": "rows", "source": source,
+                        "mode": (current or {}).get("mode"), "first": int(rows.first) + i, "count": int(len(part)),
+                        "width": width, "rgb": base64.b64encode(part.tobytes()).decode("ascii")})
+
+    def _result(self, result: dict) -> None:
+        mode = BY_NAME.get(result.get("mode", ""))
+        self._push({"type": "sstv_rx", "event": "end", "source": result.get("source"), "mode": result.get("mode"),
+                    "label": mode.label if mode else result.get("mode"), "status": result.get("status"),
+                    "reason": result.get("reason") or "", "lines": result.get("lines"),
+                    "height": result.get("height"), "freq_hz": result.get("freq_hz"),
+                    "utc_ms": _utc_ms(result.get("utc_ns")), "image": result.get("id")})
+
+    # --- commandes -------------------------------------------------------------------------------------------
+    def command(self, client_id: str, send: Callable[[dict], None], action: str, args: dict) -> dict:
+        gallery = self.receiver.gallery
+        if action == "set":
+            if args.get("on"):
+                return {"sstv": self.join(client_id, send)}
+            self.leave(client_id)
+            return {"sstv": self.status()}
+        if action == "gallery":
+            return {"images": [entry_view(e) for e in reversed(gallery.entries)],
+                    "max": gallery.max_images}
+        ident = args.get("image")
+        if action == "image":
+            path = gallery.path(ident)
+            if path is None:
+                raise SstvError("sstv_image", "image inconnue")
+            try:
+                blob = path.read_bytes()
+            except OSError:
+                raise SstvError("sstv_image", "image illisible sur la station") from None
+            part = args.get("part", 0)
+            parts = max(1, -(-len(blob) // IMAGE_CHUNK))
+            if part >= parts:
+                raise SstvError("invalid", f"{parts} morceau(x) seulement")
+            return {"image": ident, "part": part, "parts": parts, "size": len(blob),
+                    "data": base64.b64encode(blob[part * IMAGE_CHUNK:(part + 1) * IMAGE_CHUNK]).decode("ascii")}
+        if action == "keep":
+            if not gallery.keep(ident, bool(args.get("keep"))):
+                raise SstvError("sstv_image", "image inconnue")
+            return {"image": ident, "keep": bool(args.get("keep"))}
+        if action == "delete":
+            if not gallery.delete(ident):
+                raise SstvError("sstv_image", "image inconnue")
+            return {"image": ident, "deleted": True}
+        raise SstvError("invalid", "action inconnue")

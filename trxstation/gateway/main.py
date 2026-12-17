@@ -143,7 +143,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 tasks.append(asyncio.create_task(power.run_idle(stop, lambda: len(manager.peers), diffusing)))
         if manager is not None:
             manager.channels = pipeline.channels        # bus de canaux : usages de la passerelle (FT8, SSTV…)
-            manager.sstv = _start_sstv(cfg, pipeline.channels, stop, tasks)
+            manager.sstv = _start_sstv(cfg, pipeline.channels, stop, tasks)   # opérateurs en mode SSTV (lot SS1b)
         if manager is not None and cfg.sqlvox.bench:          # banc du SQLvox (lot SV1) : réception seule
             from ..sqlvox.bench import BenchStore, RxRing
             ring = RxRing(transmitting=lambda: ctrl.snapshot().state != "RX")
@@ -298,9 +298,10 @@ def _start_sstv(cfg, channels, stop, tasks):
     from ..sstv.gallery import Gallery
     from ..sstv.service import SstvReceiver
     gallery = Gallery(Path(cfg.supervisor.state_dir) / "sstv" / "galerie", cfg.sstv.gallery_max)
+    from ..sstv.clients import SstvClients
     receiver = SstvReceiver(channels, cfg.sstv, gallery)
     tasks.append(asyncio.create_task(receiver.run(stop)))
-    return receiver
+    return SstvClients(receiver)                        # lot SS1b : les sessions des opérateurs y passent
 
 
 def _start_channels(pipeline, link, ctrl):

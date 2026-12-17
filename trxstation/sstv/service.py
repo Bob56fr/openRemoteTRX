@@ -3,7 +3,7 @@
 """Réception SSTV de la station : un USAGE du bus de canaux (docs/sstv-cahier-des-charges.md § 5 ; lot SS1a).
 
 - Quand recevoir (décision 7) : en veille (`[sstv] rx_watch = true`) ou tant qu'un opérateur est en mode SSTV
-  (`operator_active`, branché au lot SS1b). Quand ni l'un ni l'autre : l'image EN COURS est finie et rangée, puis
+  (`operator_active`, branché au lot SS1b : `clients.SstvClients`). Quand ni l'un ni l'autre : l'image EN COURS est finie et rangée, puis
   l'abonnement est fermé.
 - Canaux (décision 10) : `rig` (son du poste), et / ou `sdr` à `sdr_freq` (en attente tant que le bus n'a pas de source
   SDR : lot MC2). Un décodeur par canal.
@@ -90,6 +90,7 @@ class _Worker:
                 utc = self._utc0 + int((ev.sample - self._n0) * 1e9 / RATE)
                 self.current = {"mode": ev.mode.name, "label": ev.mode.label, "utc_ns": utc, "freq_hz": freq,
                                 "lines": 0, "height": ev.mode.height, "source": self.source}
+                self.owner._start(self)
             elif isinstance(ev, Rows):
                 if self.current is not None:
                     self.current["lines"] = ev.first + len(ev.rgb)
@@ -123,6 +124,7 @@ class SstvReceiver:
         self.operator_active = operator_active
         self.workers: dict[str, _Worker] = {}
         self.last: deque[dict] = deque(maxlen=LAST_KEEP)
+        self.on_start: Callable | None = None        # lot SS1b : mode reconnu, vers les clients
         self.on_rows: Callable | None = None         # lot SS1b : lignes vers les clients
         self.on_result: Callable | None = None       # lot SS1b : fin d'une image vers les clients
 
@@ -175,6 +177,13 @@ class SstvReceiver:
                 w = _Worker(self, name, req)
                 self.workers[name] = w
                 w.task = asyncio.get_running_loop().create_task(w.run())
+
+    def _start(self, worker: _Worker) -> None:
+        if self.on_start is not None and worker.current is not None:
+            try:
+                self.on_start(worker.source, dict(worker.current))
+            except Exception:                        # noqa: BLE001
+                emit_event(codes.ORT_3007, logger=log, trace=True, erreur="SSTV : envoi du début d'image en erreur")
 
     def _rows(self, worker: _Worker, rows: Rows) -> None:
         if self.on_rows is not None:

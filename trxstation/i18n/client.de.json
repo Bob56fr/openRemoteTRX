@@ -73,6 +73,8 @@
   "refus.journal_unavailable": "Logbuch auf dieser Station nicht verfügbar (Modul „journal“ gestoppt oder deaktiviert).",
   "refus.journal_error": "Das Logbuch konnte die Anfrage nicht bearbeiten.",
   "refus.cattrace_unavailable": "CAT-Aufzeichnung nur für Administratorkonten (oder auf dieser Station abgeschaltet).",
+  "refus.sstv_unavailable": "SSTV-Empfang auf dieser Station nicht verfügbar.",
+  "refus.sstv_image": "SSTV-Bild nicht in der Galerie der Station gefunden (bereits gelöscht?).",
   "refus.cattrace_file": "Aufzeichnung auf der Station nicht gefunden.",
   "refus.cattrace_error": "Die CAT-Aufzeichnung konnte die Anfrage nicht bearbeiten.",
   "refus.journal_off": "Logbuch auf dieser Station außer Betrieb.",

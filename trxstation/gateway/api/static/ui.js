@@ -2631,6 +2631,7 @@
       express(msg) { if (root.TrxExpress) root.TrxExpress.render(document, client, msg); },   // installation express (lot E3)
       friends(view) { frRender(view); },                                       // présence de groupe : vue relue
       journal(event, data) { jrEvent(event, data); },                         // journal de trafic : info, brouillons, annuaire
+      sstv(kind, msg) { if (sstvx) sstvx.update(kind, msg); },               // réception SSTV (sstv.js, lot SS1b)
       cattrace(kind) { if (ctx) ctx.update(kind); },                           // traceur CAT (cattrace.js) : administrateurs
       monitoring(view) { moRender(view); },                                    // monitoring inter-stations : vue relue
       sdrState(st) { sdrRender(st); if (dfx) difCaptureRender(null); },          // module SDR : état (opérateurs) ; capture
@@ -2812,6 +2813,7 @@
 
     const client = new TrxClient(browserEnv(), ui);
     clientReady = true;
+    const sstvx = root.TrxSstv ? root.TrxSstv.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // réception SSTV (lot SS1b)
     const ctx = root.TrxCattrace ? root.TrxCattrace.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // traceur CAT (lot T2)
 
     // ---- SELCALL (selcall.js) : squelch numérique de la station ; panneau seulement si la station l'offre

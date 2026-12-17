@@ -10,6 +10,9 @@ v1.1 (étape 586, 2026-12-18) : QS1 et QS2 répondues (décisions 12 et 13) ; lo
 SS1a / SS1b précisé (§ 11) ; étalonnage de la modulation et réglages du poste en mode numérique : sujet commun à part
 (§ 12 bis).
 
+v1.2 (étape 588, 2026-12-18) : lot SS1b FAIT (§ 14) : protocole de la réception figé (§ 10), rubrique de la page ;
+l'écran de l'application et les Photos du téléphone deviennent le lot SS1c.
+
 Avant d'écrire du code d'émission : relire « Règles de sécurité d'émission » de CLAUDE.md.
 
 ## 1. Décisions de l'utilisateur (2026-12-17)
@@ -212,6 +215,13 @@ Mode du poste : `[digital] mode` (commun, cahier FT8 § 10.1). Menu « Modes num
 
 ## 10. Protocole (noms provisoires, figés au lot qui les livre, `docs/protocole.md`)
 
+FIGÉ au lot SS1b pour la RÉCEPTION (`docs/protocole.md` § 30) : une seule commande `sstv` à actions (`set` {on} =
+mode SSTV de ce client côté réception, `gallery`, `image` {image, part} = PNG par morceaux base64 sur le canal de
+données, sans route HTTPS, `keep`, `delete`), message `sstv_rx` (`start`, `rows`, `end`), refus `sstv_unavailable`,
+`sstv_image`. Pas de `state.sstv` en réception (la réponse de `set` et les messages suffisent). Les noms ci-dessous
+restent provisoires pour l'émission (SS2) : `sstv_set` deviendra l'action `set` complétée (modes proposés,
+`tot_needed`), `sstv_tot_ack`, `sstv_send`, `sstv_stop` pourront rester des commandes à part (prises d'émission).
+
 - `sstv_set {on}` : entrée et sortie du mode SSTV ; réponse avec la liste des modes proposés et `tot_needed`.
 - `sstv_tot_ack` : autorisation du TOT (§ 6.3).
 - Route HTTPS `POST /sstv/image` (§ 6.1) ; `sstv_send {mode}` ; `sstv_stop`.
@@ -228,7 +238,8 @@ Mode du poste : `[digital] mode` (commun, cahier FT8 § 10.1). Menu « Modes num
 |---|---|
 | SS0 | ce cahier |
 | SS1a | FAIT (étape 586, § 13) : moteur de réception sur la station : table des modes, encodeur (essais, banc), décodeur (VIS, synchronisation, pente, rattrapage d'un saut, couleurs), usage du bus sur `rig` (et `sdr` en attente du lot MC2), galerie de 100 images, image jetée pendant une émission et arrêtée trop tôt, veille, section `[sstv]`, banc `python -m trxstation.sstv.bench` |
-| SS1b | protocole (`sstv_set` : mode SSTV d'un opérateur, `state.sstv`, `sstv_rx`, galerie), galerie dans la page web (lecture seule) et dans l'application, images rangées dans Photos, récupération à la reconnexion ; essai réel sur 14,230 MHz |
+| SS1b | FAIT (étape 588, § 14) : protocole de la réception (commande `sstv`, message `sstv_rx`), rubrique « SSTV » de la page (aperçu en direct, galerie : voir, enregistrer, garder, effacer), onglet SSTV du modèle B ; essai réel sur 14,230 MHz |
+| SS1c | application : onglet SSTV, aperçu, galerie, images complètes rangées dans Photos (album « openRemoteTRX SSTV »), récupération à la reconnexion de celles qui manquent |
 | SS2 | émission : encodeur, route de l'image, `sstv_set`, `sstv_tot_ack`, `sstv_send`, TOT réservé, refus, coupures, tests de panne ; essai sur charge fictive avec un second récepteur qui décode |
 | SS3 | gabarits sur la station : rubrique de la page, gabarits vierges |
 | SS4 | composition et émission dans l'application (photo, recadrage, gabarit, aperçu, envoi, progression) |
@@ -278,3 +289,17 @@ sujet ait au moins décidé son contrôle avant émission (lot SS2).
   20 ms du son : rattrapé ; signal perdu à 30 % : image close à 30 % ; bruit seul : aucune fausse image.
 - Reste à prouver sur un VRAI signal : un enregistrement réel (14,230 MHz ou ISS) passé au banc, puis la veille sur
   minix-bzh (essais de l'étape 586).
+
+## 14. Lot SS1b FAIT (étape 588, station 0.447.0)
+
+- Station : `trxstation/sstv/clients.py` (`SstvClients`) : spectateurs = opérateurs en mode SSTV ; `operator_active`
+  du récepteur = au moins un spectateur ; le dernier qui part (action `set` {on: false} ou connexion fermée) laisse
+  finir l'image en cours (décision 7) ; messages `sstv_rx` : `start`, `rows` (RGB en base64, 15 000 octets bruts au
+  plus par message), `end` (avec l'identifiant de la galerie) ; heures en millisecondes (`utc_ms`, sûres en
+  JavaScript) ; galerie : liste, PNG par morceaux de 36 000 octets, garder, effacer. Commande `sstv` (protocole,
+  accès : opérateurs seulement, session, `hello.features` « sstv »). Rien ne touche au poste ni au PTT.
+- Page : rubrique « SSTV » (`sstv.js`) : rubrique ouverte = mode SSTV (fermée = sortie ; reconnexion = mode SSTV
+  redemandé si la rubrique est ouverte), aperçu qui se dessine ligne par ligne, motif de fin, galerie (voir dans la
+  page sans URL d'image, enregistrer sous le nom du § 5.4, garder, effacer en deux appuis) ; onglet SSTV du modèle B.
+- Application : commande `Sstv` du protocole seulement (contrat) ; écran au lot SS1c.
+- Tests : `tests/test_sstv_ss1b.py`, `tests/js/sstv_test.js`, exemples du contrat (`commands.json`, `messages.json`).

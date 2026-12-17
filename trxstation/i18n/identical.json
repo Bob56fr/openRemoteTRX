@@ -68,7 +68,9 @@
     "openRemoteTRX · {name}",
     "Centre",
     "FIL {w}",
-    "NB {level}"
+    "NB {level}",
+    "{date} {time} UTC · {freq} · {mode}",
+    "SSTV"
   ],
   "de": [
     "Antenne",
@@ -117,7 +119,9 @@
     "openRemoteTRX · {name}",
     "FIL {w}",
     "NB {level}",
-    "Antenne {a}"
+    "Antenne {a}",
+    "{date} {time} UTC · {freq} · {mode}",
+    "SSTV"
   ],
   "es": [
     " · FI auto",
@@ -179,7 +183,9 @@
     "{n} %",
     "openRemoteTRX · {name}",
     "FIL {w}",
-    "NB {level}"
+    "NB {level}",
+    "{date} {time} UTC · {freq} · {mode}",
+    "SSTV"
   ],
   "pt": [
     " · FI auto",
@@ -250,6 +256,8 @@
     "{seconds} s",
     "{who} ({min} min{mode})",
     "≈ Cache",
-    "♫ chorus"
+    "♫ chorus",
+    "{date} {time} UTC · {freq} · {mode}",
+    "SSTV"
   ]
 }

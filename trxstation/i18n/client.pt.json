@@ -73,6 +73,8 @@
   "refus.journal_unavailable": "Log de QSOs indisponível nesta estação (módulo “journal” parado ou fora de serviço).",
   "refus.journal_error": "O log de QSOs não conseguiu processar o pedido.",
   "refus.cattrace_unavailable": "Rastreador CAT reservado às contas de administrador (ou desativado nesta estação).",
+  "refus.sstv_unavailable": "Recepção SSTV indisponível nesta estação.",
+  "refus.sstv_image": "Imagem SSTV não encontrada na galeria da estação (já apagada?).",
   "refus.cattrace_file": "Rastro não encontrado na estação.",
   "refus.cattrace_error": "O rastreador CAT não conseguiu processar o pedido.",
   "refus.journal_off": "Log de QSOs fora de serviço nesta estação.",

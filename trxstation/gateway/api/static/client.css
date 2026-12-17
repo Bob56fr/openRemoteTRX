@@ -1035,3 +1035,11 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
 .express-list { margin: .2rem 0; padding-left: 1rem; list-style: none; }
 .express-list li { margin: .25rem 0; }
 .express-list li.done { color: var(--texte-secondaire); }
+
+/* Réception SSTV (sstv.js, lot SS1b) : aperçu qui se remplit, image de la galerie, liste des images */
+.sstv-live-box { margin: 6px 0; }
+.sstv-canvas { display: block; width: 100%; max-width: 640px; height: auto; image-rendering: pixelated; border: 1px solid var(--ligne); }
+.sstv-gallery { display: flex; flex-direction: column; gap: 4px; }
+.sstv-row { align-items: center; flex-wrap: wrap; gap: 6px; }
+.sstv-entry { flex: 1 1 260px; }
+.sstv-entry.keep { font-weight: 600; }

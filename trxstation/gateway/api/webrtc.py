@@ -197,6 +197,7 @@ class PeerManager:
         self.tx_counter = None                  # TxCounter (stats/counter.py, ST1) ou None : statistiques d'usage
         self.journal_call = None                # journal de trafic : (données) -> résultat du module journal
         self.cattrace = None                    # CatTracer (traceur CAT, lecture seule) : servi aux administrateurs
+        self.sstv = None                        # SstvClients (sstv/clients.py, réception SSTV) : opérateurs seulement
         self.diffusion_status = None            # () -> état résumé de la diffusion (state.diffusion), ou None
         self.sdr_audio = None                   # SdrAudio : son du module SDR (seconde piste des opérateurs), ou None
         self.sdr_arbiter = None                 # SdrArbiter : qui utilise le SDR, prise d'une diffusion (lot AN1)
@@ -274,6 +275,7 @@ class PeerManager:
                 session.diffusion_call = self.diffusion_call
                 session.journal_call = self.journal_call
                 session.cattrace = self.cattrace
+                session.sstv = self.sstv
                 session.diffusion_status = self.diffusion_status
                 session.on_sdr_view = self.on_sdr_view
                 session.sdr_audio_offered = peer.sdr_track is not None

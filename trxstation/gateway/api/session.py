@@ -152,6 +152,7 @@ class ControlSession:
         # gateway/main, None sans le module. Jamais pour un visiteur.
         self.diffusion_call: Callable[[dict], Awaitable] | None = None
         self.journal_call: Callable[[dict], Awaitable] | None = None     # module journal (opérateurs, lot J1)
+        self.sstv = None         # SstvClients (sstv/clients.py) : réception SSTV, opérateurs seulement (lot SS1b)
         self.cattrace = None     # CatTracer (trxstation/cattrace, lecture seule) : opérateurs ; servi aux ADMINISTRATEURS
         self._express_on = False  # installation express pas finie (lot E3) : première émission et défis notés
         self.diffusion_status: Callable[[], dict | None] | None = None
@@ -514,6 +515,7 @@ class ControlSession:
                    "diffusion": self.diffusion_call is not None and not self.listener,
                    "journal": self.journal_call is not None and not self.listener,
                    "cattrace": self._cattrace_admin(),
+                   "sstv": self.sstv is not None and not self.listener,
                    "freedv": self.freedv is not None,
                    "sdr": self.sdr_call is not None and not self.listener,
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
@@ -680,6 +682,8 @@ class ControlSession:
             self.freedv.remove_listener(self._freedv_listener)
         if self.wol is not None:
             self.wol.remove_listener(self._wol_listener)
+        if self.sstv is not None and not self.listener:
+            self.sstv.leave(self.client_id)              # image en cours finie, puis arrêt sauf veille (décision 7)
         if self.scan is not None:
             self.scan.remove_listener(self._scan_listener)
             if not self.listener and self.scan.owner == self.client_id:
@@ -1076,6 +1080,24 @@ class ControlSession:
         log.info("traceur CAT : fin du mode diagnostic demandée par %s", self.client_id)
         return {"diag": {"requested": False, "stopped": stopped}}
 
+    def _sstv(self, cmd: Command) -> None:
+        """Réception SSTV (docs/sstv-cahier-des-charges.md § 10) : mode SSTV de CET opérateur (images décodées
+        poussées en `sstv_rx`), galerie de la station. Réception seule : rien vers le poste ni le PTT."""
+        if self.sstv is None or self.listener:
+            self._result(cmd.id, False, reason="sstv_unavailable", detail="SSTV indisponible sur cette station")
+            return
+        from ...sstv.clients import SstvError
+        try:
+            data = self.sstv.command(self.client_id, self.send, cmd.params["action"], cmd.params["args"])
+        except SstvError as exc:
+            self._result(cmd.id, False, reason=exc.reason, detail=exc.detail)
+            return
+        except Exception:
+            emit_event(codes.ORT_3007, logger=log, trace=True, erreur=f"commande sstv de {self.client_id}")
+            self._result(cmd.id, False, reason="sstv_unavailable")
+            return
+        self._result(cmd.id, True, **data)
+
     async def _cattrace(self, cmd: Command) -> None:
         """Traceur CAT (docs/trace-cat-cahier-des-charges.md, lot T2) : ADMINISTRATEURS ; LECTURE SEULE, n'agit
         jamais sur le poste (« freeze » ne fait que copier la capture dans un fichier). Fichiers lus hors de la boucle."""
@@ -1399,6 +1421,7 @@ class ControlSession:
                 and not (cmd.name == "friends" and cmd.params.get("action") in ("view", "stats"))
                 and not (cmd.name == "monitoring" and cmd.params.get("action") in ("view", "received", "report_part"))
                 and not (cmd.name == "sdr" and cmd.params.get("action") in ("watch", "state", "listen"))
+                and not (cmd.name == "sstv" and cmd.params.get("action") in ("set", "gallery", "image"))
                 and not (cmd.name == "diffusion" and cmd.params.get("action") in ("status", "reveal"))
                 and not (cmd.name == "journal" and cmd.params.get("action") in ("info", "list", "get", "history",
                                                                                 "export", "suggest", "lookup"))):
@@ -1427,6 +1450,9 @@ class ControlSession:
             return
         if cmd.name == "sdr":
             await self._sdr(cmd)                                 # opérateur seulement (liste blanche des visiteurs)
+            return
+        if cmd.name == "sstv":
+            self._sstv(cmd)                                      # opérateur seulement ; réception seule (lot SS1b)
             return
         if self.tx_note is not None and cmd.name in TX_ORIGIN_COMMANDS:
             try:                                                 # statistiques : d'où vient la prise, rien d'autre

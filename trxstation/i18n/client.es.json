@@ -73,6 +73,8 @@
   "refus.journal_unavailable": "Libro de guardia no disponible en esta estación (módulo « journal » detenido o fuera de servicio).",
   "refus.journal_error": "El libro de guardia no ha podido tratar la petición.",
   "refus.cattrace_unavailable": "Trazador CAT reservado a las cuentas de administrador (o desactivado en esta estación).",
+  "refus.sstv_unavailable": "Recepción SSTV no disponible en esta estación.",
+  "refus.sstv_image": "Imagen SSTV no encontrada en la galería de la estación (¿ya borrada?).",
   "refus.cattrace_file": "Traza no encontrada en la estación.",
   "refus.cattrace_error": "El trazador CAT no ha podido tratar la petición.",
   "refus.journal_off": "Libro de guardia fuera de servicio en esta estación.",

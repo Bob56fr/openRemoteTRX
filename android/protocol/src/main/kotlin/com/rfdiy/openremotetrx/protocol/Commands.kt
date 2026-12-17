@@ -291,6 +291,13 @@ sealed class Command(val name: String) {
         override fun JsonObjectBuilder.params() { put("action", action); if (item != null) put("item", item) }
     }
 
+    /** Réception SSTV (fonction « sstv », docs/protocole.md § 30, lot SS1b) : `action` = set {on}, gallery,
+     *  image {image, part}, keep {image, keep}, delete {image}. Réception seule ; opérateurs seulement. Écran de
+     *  l'application au lot SS1c. */
+    data class Sstv(val action: String, val args: JsonObject? = null) : Command("sstv") {
+        override fun JsonObjectBuilder.params() { put("action", action); if (args != null) put("args", args) }
+    }
+
     /** Allumage du poste (fonction « power », docs/protocole.md § 21) : `how` = "connect" (connexion demandée par
      *  l'opérateur) ou "button". Étapes reçues par des messages `power_progress`. Opérateurs seulement ; lot P3. */
     data class PowerOn(val how: String? = "connect") : Command("power_on") {
@@ -417,6 +424,7 @@ sealed class Command(val name: String) {
             "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "sqlvox_sample", "host_shutdown", "rig_settings_apply",
             "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
             "scan_template_save", "scan_template_delete", "journal", "cattrace", "express",
+            "sstv",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

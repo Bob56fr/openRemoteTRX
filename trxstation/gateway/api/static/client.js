@@ -1607,6 +1607,8 @@
         if (this.ui.express) this.ui.express(null);
         this.cattraceOffered = !!(Array.isArray(msg.features) && msg.features.includes("cattrace") && msg.role !== "listener");
         if (this.ui.cattrace) this.ui.cattrace("reset");                 // traceur CAT : administrateurs (lot T2)
+        this.sstvOffered = !!(Array.isArray(msg.features) && msg.features.includes("sstv") && msg.role !== "listener");
+        if (this.ui.sstv) this.ui.sstv("reset");                         // réception SSTV : opérateurs (lot SS1b)
         this._monitoringStart(msg);
         this.diffusionOffered = !!(Array.isArray(msg.features) && msg.features.includes("diffusion")
                                    && msg.role !== "listener");
@@ -1648,6 +1650,8 @@
       } else if (msg.type === "express") {                              // installation express : première émission, liste de fin
         this.express = msg.finished ? null : msg;
         if (this.ui.express) { try { this.ui.express(this.express); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
+      } else if (msg.type === "sstv_rx") {                              // réception SSTV : début, lignes, fin d'une image
+        if (this.ui.sstv) { try { this.ui.sstv("rx", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
       } else if (msg.type === "rig_settings") {                         // réglages de menu du poste (opérateurs)
         this._onRigSettings(msg);
       } else if (msg.type === "breizh_event") {                         // liaison avec Breizh Audio Box (opérateurs)
@@ -2848,6 +2852,29 @@
       /* Journal de trafic (fonction « journal », docs/protocole.md § 26, lot J5) : relayé au module « journal », qui
          n'agit jamais sur le poste ; réponse { ok, action, data } ou { ok: false, reason, detail }. */
       return this.send("journal", { action: action, args: args || {} });
+    }
+
+    async sstv(action, args) {
+      /* Réception SSTV (fonction « sstv », docs/protocole.md § 30) : OPÉRATEURS ; set {on}, gallery, keep, delete.
+       * Réception seule : rien n'agit sur le poste. */
+      return this.send("sstv", { action: action, args: args || {} });
+    }
+
+    async sstvImage(image) {
+      /* Image PNG de la galerie de la station, réunie à partir de ses morceaux (36 000 octets chacun) ; null si
+       * la station refuse (image effacée entre-temps). */
+      const chunks = [];
+      let parts = 1;
+      for (let part = 0; part < parts; part += 1) {
+        const res = await this.send("sstv", { action: "image", args: { image: image, part: part } });
+        if (!res || !res.ok || typeof res.data !== "string") return null;
+        parts = Math.max(1, Math.min(100, Number(res.parts) || 1));
+        chunks.push(decodeBase64(res.data));
+      }
+      const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+      let at = 0;
+      for (const c of chunks) { out.set(c, at); at += c.length; }
+      return out;
     }
 
     async cattrace(action, args) {

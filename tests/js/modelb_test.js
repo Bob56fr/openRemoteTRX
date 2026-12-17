@@ -87,7 +87,7 @@ test("placement : une fonction absente de la page n'empêche rien", () => {
 });
 
 test("onglets : ordre validé, rubriques existantes, outils qui émettent marqués", () => {
-  assert.deepEqual(mb.TABS.map((t) => t.key), ["sdr", "swr", "journal", "cluster", "voice", "replay", "diffusion", "freedv", "selcall"]);
+  assert.deepEqual(mb.TABS.map((t) => t.key), ["sdr", "swr", "journal", "cluster", "voice", "replay", "diffusion", "freedv", "selcall", "sstv"]);
   assert.deepEqual(mb.TABS.filter((t) => t.emits).map((t) => t.key), ["swr", "replay", "selcall"]);
   for (const t of mb.TABS) assert.ok(html.includes(`<details id="${t.section}"`), t.section);
   const moved = new Set(mb.MOVES.map(([id]) => id));

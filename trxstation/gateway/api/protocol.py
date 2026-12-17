@@ -128,7 +128,11 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "cattrace",
             # installation express (lot E3, cahier § 6.4-6.5) : OPÉRATEURS ; « view » relit la liste de fin, « ack » note
             # un point lu (item dans EXPRESS_ITEMS) ; n'agit JAMAIS sur le poste
-            "express")
+            "express",
+            # réception SSTV (docs/sstv-cahier-des-charges.md, lot SS1b) : OPÉRATEURS ; action dans SSTV_ACTIONS :
+            # set {on} = mode SSTV de ce client (images décodées poussées en sstv_rx), gallery, image {image, part},
+            # keep {image, keep}, delete {image} ; RÉCEPTION SEULE, n'agit jamais sur le poste
+            "sstv")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -163,9 +167,12 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "scan_spectrum",             # scan guidé par le waterfall du poste (0.334.0+, scan_start spectrum)
                      "scan_zone",                 # zones d'une plage (0.347.0+, hello.scan_zones, scan_start zone)
                      "scan_exclude",              # fréquences sautées (0.350.0+, hello.scan_excludes, scan_exclude_*)
+                     "sstv",                      # réception SSTV et galerie de la station (0.447.0+, lot SS1b)
                      "scan_template",             # modèles de scan nommés (0.351.0+, hello.scan_templates, scan_template_*)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 EXPRESS_ACTIONS = ("view", "ack")
+SSTV_ACTIONS = ("set", "gallery", "image", "keep", "delete")      # = sstv/clients.ACTIONS
+SSTV_IMAGE_RE = re.compile(r"[0-9]{8}-[0-9]{6}-[a-z0-9_]{1,16}(-[0-9]{1,4})?")   # identifiant de la galerie
 EXPRESS_ITEMS = ("bands", "compatible", "callsign", "rig_tot", "alerts", "app", "remote")   # = progress.ACKABLE
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
                    "join", "leave", "delete", "exclude", "role", "share", "rename", "qsy_mark", "qsy_back")
@@ -536,6 +543,31 @@ def parse_command(raw: str | bytes) -> Command:
         if data["action"] in ("watch", "listen") and not isinstance(args.get("on"), bool):
             raise ProtocolError("invalid_params", f"{data['action']} : args.on vaut true ou false")
         params["action"], params["args"] = data["action"], args
+    elif name == "sstv":
+        unknown = set(data) - {"cmd", "id", "action", "args"}
+        if unknown or data.get("action") not in SSTV_ACTIONS:
+            raise ProtocolError("invalid_params", f"action : une de {', '.join(SSTV_ACTIONS)}")
+        args = data.get("args", {})
+        if not isinstance(args, dict):
+            raise ProtocolError("invalid_params", "args : objet JSON")
+        action, clean = data["action"], {}
+        allowed = {"set": {"on"}, "gallery": set(), "image": {"image", "part"}, "keep": {"image", "keep"},
+                   "delete": {"image"}}[action]
+        if set(args) - allowed:
+            raise ProtocolError("invalid_params", f"{action} : champs permis {', '.join(sorted(allowed)) or 'aucun'}")
+        for key in ("on", "keep"):
+            if key in allowed:
+                if not isinstance(args.get(key), bool):
+                    raise ProtocolError("invalid_params", f"{action} : args.{key} vaut true ou false")
+                clean[key] = args[key]
+        if "image" in allowed:
+            image_id = args.get("image")
+            if not isinstance(image_id, str) or not SSTV_IMAGE_RE.fullmatch(image_id):
+                raise ProtocolError("invalid_params", f"{action} : args.image = identifiant d'une image de la galerie")
+            clean["image"] = image_id
+        if "part" in allowed:
+            clean["part"] = _int(args.get("part", 0), "part", 0, 99)
+        params["action"], params["args"] = action, clean
     elif name == "cw_arm":
         unknown = set(data) - {"cmd", "id", "mode", "wpm", "tone_hz", "delay_ms", "align", "interface", "net", "origin"}
         if unknown:

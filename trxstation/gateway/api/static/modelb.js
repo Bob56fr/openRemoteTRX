@@ -96,6 +96,7 @@
     { key: "diffusion", section: "sec-diffusion", label: "modelb.tab_diffusion" },
     { key: "freedv", section: "sec-freedv", label: "modelb.tab_freedv" },
     { key: "selcall", section: "sec-selcall", label: "modelb.tab_selcall", emits: true },
+    { key: "sstv", section: "sec-sstv", label: "modelb.tab_sstv" },     // lot SS1b : réception seule pour l'instant
   ];
   // Colonne de droite (étape 535) : onglets au lieu d'accordéons. Mémoires, Amis, Monitoring = rubriques existantes
   // (titre = celui de la rubrique) ; SDR = ses réglages (#mb-right-sdr), offert seulement quand l'onglet SDR du centre

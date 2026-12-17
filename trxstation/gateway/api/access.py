@@ -52,6 +52,7 @@ LISTENER_REFUSED = frozenset({
     "journal",                      # journal de trafic : opérateurs seulement (données personnelles)
     "cattrace",                     # traceur CAT : administrateurs seulement (lecture seule)
     "express",                      # installation express : opérateurs seulement (lot E3)
+    "sstv",                         # réception SSTV et galerie : opérateurs seulement (lot SS1b)
     "freedv_set",                   # mode FreeDV de la station : opérateurs seulement (le visiteur en voit l'état)
     "power_on", "power_off",        # allumage et extinction du poste : opérateurs seulement (le visiteur voit « éteint »)
     "cw_arm", "cw_disarm",          # manipulation CW (étape 413) : opérateurs seulement
