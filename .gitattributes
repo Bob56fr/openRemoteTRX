@@ -19,3 +19,5 @@ gradlew text eol=lf
 docs/site/express/postes.json text eol=lf
 docs/site/express/postes.json.sig text eol=lf
 trxstation/express/postes.json text eol=lf
+# Étape pi-gen de l'image Raspberry Pi (étape 568) : lue sous Linux, fichiers sans extension compris.
+pi/** text eol=lf

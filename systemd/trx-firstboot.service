@@ -1,0 +1,17 @@
+[Unit]
+Description=openRemoteTRX : premier démarrage de l'image Raspberry Pi (droits du compte, mise à jour signée)
+# Activée seulement par « install.sh --image » (image Raspberry Pi, lot E5a, étape 568). Une fois réussie, le fichier
+# premier-demarrage.fait l'empêche de revenir ; réseau absent = nouvel essai au démarrage suivant. Jamais d'émission :
+# sans station.toml aucun service de la station ne tourne, et la mise à jour est refusée si la configuration existe.
+Wants=network-online.target
+After=network-online.target userconfig.service cloud-final.service
+Before=trx-express.service
+ConditionPathExists=!/var/lib/trx-remote/premier-demarrage.fait
+
+[Service]
+Type=oneshot
+ExecStart=/opt/trx-remote/venv/bin/python -m trxstation.express.firstboot boot
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

@@ -372,6 +372,9 @@ def main(argv: list[str] | None = None, *, system: System | None = None, fetch: 
     ap.add_argument("--config", type=Path, default=default_config_path())
     ap.add_argument("--poste-injoignable", action="store_true",
                     help="poursuit si le seul doute est un poste qui ne répond pas (confirmé par l'opérateur)")
+    ap.add_argument("--premier-demarrage", action="store_true",
+                    help="image Raspberry Pi, avant toute configuration (trx-firstboot.service) : refusé si la "
+                         "configuration existe")
     sub = ap.add_subparsers(dest="action", required=True)
     inst = sub.add_parser("install", help="installe la version annoncée")
     inst.add_argument("--version", required=True)
@@ -383,6 +386,23 @@ def main(argv: list[str] | None = None, *, system: System | None = None, fetch: 
     if system is None:
         if not sys.platform.startswith("linux") or os.geteuid() != 0:
             print("Mise à jour possible seulement sous Linux (Debian), en administrateur (sudo).", file=sys.stderr)
+            return EXIT_FAILED
+    if args.premier_demarrage:
+        # Premier démarrage de l'image (étape 568) : sans configuration, aucun service de la station ne tourne
+        # (ConditionPathExists) ; la relecture de l'émission se fait quand même, avec les adresses par défaut.
+        if args.config.exists() or args.action != "install":
+            print("Premier démarrage : seulement une installation, et seulement sans configuration.", file=sys.stderr)
+            return EXIT_REFUSED
+        cfg = cfgmod.Config()
+        updater = Updater(cfg, system or real_system(cfg), fetch=fetch, download=download, app_dir=app_dir,
+                          work_root=work_root)
+        try:
+            return updater.install(args.version)
+        except UpdateRefused as exc:
+            print(f"Refusé : {exc}\nRien n'a été installé.", file=sys.stderr)
+            return EXIT_TX if isinstance(exc, TransmitRefused) else EXIT_REFUSED
+        except (OSError, zipfile.BadZipFile) as exc:
+            print(f"Mise à jour interrompue : {exc}\nRien n'a été installé.", file=sys.stderr)
             return EXIT_FAILED
     try:
         cfg = cfgmod.load(args.config)

@@ -8,6 +8,8 @@
 #   sudo bash install.sh --importer F     reprend la station.toml F d'un autre PC (comptes, alertes, bandes)
 #   sudo bash install.sh --desinstaller   désinstalle (la configuration est gardée si tu le demandes)
 #   sudo bash /opt/trx-remote/previous/install.sh --reactiver   revient à la version précédente, sans réseau
+#   bash install.sh --image                fabrication de l'image Raspberry Pi (pi-gen, dans le chroot) : aucune
+#                                          question, rien démarré ; premier démarrage et page d'installation activés
 #
 # Une station.toml posée à côté de ce script est importée automatiquement à la première installation.
 set -Eeuo pipefail
@@ -21,7 +23,9 @@ LOG=/var/log/trx-remote-install.log
 SERVICE_USER=trx
 UNIT_DIR=/etc/systemd/system
 UNITS=(rigctld.service trx-gateway.service trx-supervisor.service trx-dashboard.service trx-update-check.timer trx-stats.timer trx-remote.target)
-HELPER_UNITS=(trx-update-check.service trx-stats.service trx-console-web@.service)   # copiées, jamais activées ici (timer ; menu 4.6)
+# Copiées, jamais activées ici (timer ; menu 4.6) ; trx-firstboot et trx-express : par --image seulement (étape 568)
+HELPER_UNITS=(trx-update-check.service trx-stats.service trx-console-web@.service trx-firstboot.service trx-express.service)
+IMAGE_UNITS=(trx-firstboot.service trx-express.service)
 TMPFILES=/etc/tmpfiles.d/trx-remote.conf
 MM_RULE=/etc/udev/rules.d/99-trx-remote-modemmanager.rules
 WATCHDOG_CONF=/etc/systemd/system.conf.d/trx-remote-watchdog.conf   # watchdog matériel du Raspberry Pi (tenu par systemd)
@@ -91,11 +95,13 @@ usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; }
 
 MODE=install
 IMPORT_SOURCE=""
+IMAGE=0             # 1 : fabrication de l'image Raspberry Pi (chroot de pi-gen, lot E5a, étape 568)
 while [[ $# -gt 0 ]]; do
   case $1 in
     --desinstaller|--uninstall) MODE=uninstall ;;
     --reactiver) MODE=reactivate ;;
     --importer) IMPORT_SOURCE=${2:-}; shift ;;
+    --image) IMAGE=1 ;;
     -h|--aide|--help) usage; exit 0 ;;
     *) printf 'Option inconnue : %s\n' "$1"; usage; exit 2 ;;
   esac
@@ -163,14 +169,15 @@ install_services() {   # units de la version active (dossier systeme/ donné), a
 hardware_watchdog() {
   local model
   model=$( { tr -d '\0' </proc/device-tree/model; } 2>/dev/null || true)
-  if [[ $model != "Raspberry Pi"* || ! -e /dev/watchdog ]]; then
+  # Image Raspberry Pi : fabriquée dans un chroot (sur un PC), pas de /dev/watchdog ni de modèle à lire ici
+  if [[ $IMAGE -eq 0 ]] && [[ $model != "Raspberry Pi"* || ! -e /dev/watchdog ]]; then
     return 0
   fi
   install -d -m 0755 "$(dirname "$WATCHDOG_CONF")"
   printf '%s\n' "# openRemoteTRX (install.sh) : watchdog matériel du Raspberry Pi tenu par systemd (plafond de la puce : 15 s)." \
     "[Manager]" "RuntimeWatchdogSec=15" "RebootWatchdogSec=10min" >"$WATCHDOG_CONF"
   chmod 0644 "$WATCHDOG_CONF"
-  systemctl daemon-reexec
+  [[ $IMAGE -eq 1 ]] || systemctl daemon-reexec
   ok "watchdog matériel du Raspberry Pi actif (redémarrage si le système se fige plus de 15 s)"
 }
 
@@ -278,6 +285,7 @@ uninstall() {
   for link in "$UNIT_DIR"/multi-user.target.wants/trx-console-web@*.service; do
     [[ -L $link ]] && systemctl disable --now "$(basename "$link")" >/dev/null 2>&1 || true
   done
+  systemctl disable "${IMAGE_UNITS[@]}" >/dev/null 2>&1 || true
   for unit in "${HELPER_UNITS[@]}"; do rm -f "$UNIT_DIR/$unit"; done
   systemctl daemon-reload
   ok "services supprimés"
@@ -611,7 +619,7 @@ for dir in /usr/lib/udev/rules.d /lib/udev/rules.d; do
   [[ -f $dir/85-brltty.rules ]] && BRLTTY_RULE=$dir/85-brltty.rules && break
 done
 if [[ -n $BRLTTY_RULE && ! -f $BRLTTY_OVERRIDE ]]; then
-  if ask_yes "Utilises-tu un afficheur braille sur ce PC" n; then
+  if [[ $IMAGE -eq 0 ]] && ask_yes "Utilises-tu un afficheur braille sur ce PC" n; then
     warn "brltty laissé actif : il peut s'approprier certains adaptateurs USB série (CP210x, CH340)"
   else
     install -d -m 0755 "$(dirname "$BRLTTY_OVERRIDE")"
@@ -621,11 +629,15 @@ if [[ -n $BRLTTY_RULE && ! -f $BRLTTY_OVERRIDE ]]; then
 elif [[ -f $BRLTTY_OVERRIDE ]]; then
   ok "brltty déjà neutralisé"
 fi
-udevadm control --reload && udevadm trigger --subsystem-match=tty || warn "rechargement des règles USB impossible : redémarre le PC"
+if [[ $IMAGE -eq 0 ]]; then     # image : pas d'udev en marche dans le chroot (règles lues au démarrage du Pi)
+  udevadm control --reload && udevadm trigger --subsystem-match=tty || warn "rechargement des règles USB impossible : redémarre le PC"
+fi
 
 # Température du PROCESSEUR : lue par la station dans /sys/class/hwmon (coretemp, k10temp), comme lm-sensors, sans
 # paquet. Le pilote est d'ordinaire chargé tout seul ; sinon, on le charge et on le garde au démarrage.
-if grep -qs -E '^(coretemp|k10temp|zenpower|cpu_thermal)$' /sys/class/hwmon/hwmon*/name; then
+if [[ $IMAGE -eq 1 ]]; then
+  ok "image Raspberry Pi : température lue par cpu_thermal au démarrage du Pi"
+elif grep -qs -E '^(coretemp|k10temp|zenpower|cpu_thermal)$' /sys/class/hwmon/hwmon*/name; then
   ok "capteur de température du processeur présent"
 else
   SENSOR=""
@@ -653,8 +665,12 @@ if systemctl list-unit-files sdrplay.service >/dev/null 2>&1 && systemctl cat sd
   systemctl daemon-reload
   ok "arrêt de sdrplay.service borné à 10 s (le service n'est pas relancé)"
 fi
+if [[ $IMAGE -eq 1 ]]; then
+  systemctl enable "${IMAGE_UNITS[@]}" >/dev/null 2>&1 || fail "premier démarrage de l'image non activé"
+  ok "image : premier démarrage (droits du compte, mise à jour signée) et page d'installation activés"
+fi
 FINISHED=1
-start_if_configured
+[[ $IMAGE -eq 1 ]] || start_if_configured
 [[ $WAS_RUNNING -eq 1 && ! -f $CONF ]] && warn "la station tournait avant la mise à jour mais n'a plus de configuration"
 
 # ------------------------------------------------------------------ 8. lanceur

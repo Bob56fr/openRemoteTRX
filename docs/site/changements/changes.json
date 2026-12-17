@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.431.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Raspberry Pi : image prête préparée (pas encore publiée) : au premier démarrage, elle installe la dernière version signée puis ouvre la page d'installation à https://openremotetrx.local:8443.",
+   "en": "Raspberry Pi: ready-made image prepared (not published yet): on first boot it installs the latest signed version, then opens the setup page at https://openremotetrx.local:8443.",
+   "de": "Raspberry Pi: fertiges Abbild vorbereitet (noch nicht veröffentlicht): Beim ersten Start installiert es die neueste signierte Version und öffnet dann die Installationsseite unter https://openremotetrx.local:8443.",
+   "es": "Raspberry Pi: imagen lista preparada (aún no publicada): en el primer arranque instala la última versión firmada y abre la página de instalación en https://openremotetrx.local:8443."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.430.0",
    "type": "nouveaute",
    "postes": [

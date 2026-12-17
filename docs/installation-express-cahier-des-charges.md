@@ -564,6 +564,14 @@ serait un service nouveau sur le VPS.
   `docs/site/telecharger/` (`scripts/build_download_page.py`) ; guide. Reportés : essais avec un poste, Smart App
   Control sur un PC neuf.
 - **E5** : image Raspberry Pi (§ 7.2), fabrication sur minix-bzh, machine paramétrable.
+  - **E5a** (FAIT, étape 568, station 0.431.0) : étape pi-gen `pi/stage-openremotetrx/`, `install.sh --image`,
+    `trx-firstboot.service` (groupes du compte d'Imager, mise à jour signée `--premier-demarrage`), `trx-express.service`
+    (page sous le compte trx, configuration installée à sa sortie, station démarrée), `scripts/build_pi_image.py`
+    (`.pi-image.toml` hors dépôt, refus pendant une émission, processeurs limités).
+  - **E5b** : première fabrication sur minix-bzh (accord de l'utilisateur : binfmt arm64 enregistré jusqu'au
+    redémarrage, 1 h de calcul), essai sur un vrai Raspberry Pi 4 / 5 (Imager : compte, Wi-Fi, SSH ; nom
+    `openremotetrx` gardé), dépôt personnalisé d'Imager (`os_list` ; [à vérifier : réglages d'Imager appliqués à
+    une image dérivée de pi-gen]), image jointe à la Release (2 Gio au plus).
 - **E6** : série d'essais de déploiement (§ 8), codes ORT, nœuds du dépanneur, section du rapport.
 - **E7** : Debian, phase 2 (§ 7.3).
 - **E8** : étape (b), cahier à part (§ 9).

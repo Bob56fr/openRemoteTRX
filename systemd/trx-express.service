@@ -1,0 +1,24 @@
+[Unit]
+Description=openRemoteTRX : page d'installation du premier démarrage (https://openremotetrx.local:8443)
+# Activée seulement par « install.sh --image » (image Raspberry Pi, lot E5a, étape 568). Tant qu'aucune configuration
+# n'existe, la page d'installation (trx-setup --express --page) attend le poste ; preuve de présence par le bouton de
+# fréquence du poste. La page tourne sous le compte trx et écrit dans l'état ; à sa sortie, « firstboot finish »
+# (droits complets, préfixe +) installe la configuration dans /etc/trx-remote puis démarre la station.
+Wants=network-online.target
+After=network-online.target trx-firstboot.service
+ConditionPathExists=!/etc/trx-remote/station.toml
+
+[Service]
+Type=simple
+User=trx
+Group=trx
+SupplementaryGroups=dialout audio plugdev
+WorkingDirectory=/var/lib/trx-remote
+ExecStartPre=+/usr/bin/install -d -o trx -g trx -m 0750 /var/lib/trx-remote/express
+ExecStart=/opt/trx-remote/venv/bin/python -m trxstation.setup_wizard --express --page --output /var/lib/trx-remote/express/station.toml
+ExecStopPost=+/opt/trx-remote/venv/bin/python -m trxstation.express.firstboot finish
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

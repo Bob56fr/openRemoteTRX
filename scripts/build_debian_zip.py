@@ -43,6 +43,8 @@ SYSTEM_FILES = {                                   # dossier systeme/ du zip <- 
     "trx-stats.timer": "systemd/trx-stats.timer",
     "trx-console-web@.service": "systemd/trx-console-web@.service",
     "trx-dashboard.service": "systemd/trx-dashboard.service",
+    "trx-firstboot.service": "systemd/trx-firstboot.service",   # image Raspberry Pi (étape 568)
+    "trx-express.service": "systemd/trx-express.service",       # page du premier démarrage (étape 568)
     "trx-remote-tmpfiles.conf": "debian/trx-remote-tmpfiles.conf",
     "99-trx-remote-modemmanager.rules": "debian/99-trx-remote-modemmanager.rules",
     "trx-console.desktop": "debian/trx-console.desktop",
