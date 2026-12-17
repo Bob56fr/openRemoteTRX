@@ -139,5 +139,33 @@ lit que le second port CI-V). Rien de codé ; la ligne « source du spectre ind�
   tutoiement) : même principe que celui du FTDX10, ID attendu `ID0800;`, SCU-LAN10 lu par `EX030126;`, appareils FTDI
   DU POSTE comptés avec SCU-LAN10 sur OFF puis sur ON (second débranchement si besoin), RTS bas puis haut sur le seul
   port Enhanced. Essayé à blanc sur la tour radio ; jamais face à un vrai FT-710.
+- **ÉTAT DE L'ART SUR GITHUB (relevé du 2026-12-17)** : le flux est DÉJÀ décodé et validé sur de vrais FT-710.
+  - `ratmandu/YaesuWFTesting` (MIT, 2024) : premier relevé ; `Reid-n0rc/n1mm-scope-bridge` (GPL-3.0) :
+    `docs/protocol-yaesu-ft4222.md`, VALIDÉ sur un FT-710 le 2026-10-02 ; `kd9taw/Nexus` (GPL-3.0,
+    `crates/tempo-audio/src/yaesu_wf.rs`, mesures d'ON8ST) ; `mm5agm/Yaesu_Web_Control` (GPL-3.0,
+    `docs/design/ft710-native-scope.md`, mesures d'ut9fj) ; wfview (`wf-group/wfview`, GPL-3.0,
+    `src/ft4222handler.cpp`, `rigs/FT-710.rig`) et sa variante web `adecarolis/wfweb` ; POTACAT ; Rig-Control-Web.
+  - **Faits** : FT4222H `0403:601C`, ouvert en D2XX par la description `"FT4222 A"` ; n'apparaît qu'avec SCU-LAN10
+    sur ON (`EX0301261;`) APRÈS extinction du poste ET rebranchement du câble ; même concentrateur interne que le
+    CP2105 et le codec ; la PREMIÈRE ouverture peut bloquer plusieurs minutes (délai obligatoire). Le PC est MAÎTRE SPI
+    (le FT-710 est esclave, la cadence suit notre horloge : 84 trames/s à 48 MHz / 16, CPOL haut, CPHA arrière ;
+    11,2 trames/s à 24 MHz / 64, CPHA avant, réglage de wfview). Trame de 4096 octets terminée par `FF 01 EE 01` x 4 ;
+    lecture sans alignement, trame retrouvée par cette fin. Octets 0-849 = ligne du waterfall (850 cases, octet
+    INVERSÉ : plus petit = plus fort ; 850-851 toujours nuls, à exclure sinon fausse porteuse) ; 852 = récepteur 2
+    (FTDX101) ; 1704 FFT audio (192) ; 1896 oscilloscope audio (400, 128 = zéro) ; bloc d'état vers 2900 (renseigné
+    selon n1mm-scope-bridge, nul selon Yaesu_Web_Control : à trancher). Pas de fréquence fiable dans la trame : span par
+    `SS05;`, mode par `SS06;`, centre = VFO A en mode CENTER seulement ; ligne 1,0695 fois plus large que le span ;
+    SCOPE CTR (`EX040202`) sur FILTER décale le centre (~1,5 kHz en BLU) ; en FIX, la fenêtre part du bord de bande.
+  - **Licences** : D2XX et LibFT4222 sont FERMÉS (gratuits) : les projets GPL ne les livrent pas, ils les détectent et
+    expliquent le téléchargement ; Nexus vise une version sans bibliothèque FTDI (libusb directement). Même question
+    pour nous (AGPL) ; libft4222 existe pour Linux x86-64 et ARM.
+  - **FTDX10 / FTDX101** : MÊME format de trame, mais par la prise ACC (le poste est maître SPI à 2 MHz, mode 1,
+    broches 4-5-6, poignée de main `alive\0` à 115200 bauds sur les broches 11-12, 13,8 V sur la broche 8 avec fusible
+    non réarmable) : `SLTPLAN/FTDX10_WF` (MIT). Le SCU-LAN10 lui-même est décrit dans
+    `CarrierWaveApp/sculan10-protocol` (MIT) et `martinbradford/RemoteShareManaged` (MIT).
+- **Programme d'enquête FT-710 v2 (2026-12-17)** : en plus de l'identification, lit le flux 10 s (processus à part
+  arrêté au bout de 90 s si l'ouverture bloque), essaie les deux réglages SPI publiés, vérifie la fin de trame, la
+  cadence, les octets 850-851 et le bloc d'état, fait une image `waterfall.png` et compare la case la plus forte au
+  centre (poste accordé sur une porteuse, mode CENTER) ; D2XX et LibFT4222 facultatifs, téléchargés par l'opérateur.
 - **Suite** : piste FT4222 à vérifier sur un FT-710 (un tel poste à emprunter) ; pour le FTDX10, ne reste que la
   sortie vidéo DVI ou le SDR.
