@@ -232,5 +232,7 @@
   "express.start": "  Arranca la estación (openRemoteTRX Console, menú {menu}), abre la página, acepta el certificado y luego emite con el botón PTT (sobre carga artificial o antena sintonizada).",
   "express.bands": "  Emisión permitida en {count} bandas: todas las bandas de radioaficionado de la Región 1 en sus límites más amplios, más los 11 m (26 a 27,999 MHz). Te toca ajustarlas a tu licencia: menú {menu} (allí se añaden también 45 m y 85 m).",
   "express.later": "  Más adelante: tu indicativo, el acceso remoto y la aplicación Android, desde openRemoteTRX Console.",
-  "express.decimal": ","
+  "express.decimal": ",",
+  "express.page_no_tls": "  Certificado imposible ({error}): la página de instalación necesita el módulo « cryptography ». Usa « trx-setup --express » en el terminal.",
+  "express.page_open": "Página de instalación abierta: abre una de estas direcciones en un navegador (aviso del certificado: « Avanzado » y luego « Continuar »):"
 }

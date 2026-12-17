@@ -232,5 +232,7 @@
   "express.start": "  Starten Sie die Station (openRemoteTRX Console, Menü {menu}), öffnen Sie die Seite, akzeptieren Sie das Zertifikat und senden Sie dann mit der PTT-Taste (auf Dummy-Load oder abgestimmte Antenne).",
   "express.bands": "  Senden erlaubt auf {count} Bändern: alle Amateurfunkbänder der Region 1 in ihren weitesten Grenzen, dazu das 11-m-Band (26 bis 27,999 MHz). Es liegt an Ihnen, sie auf Ihre Lizenz zu beschränken: Menü {menu} (dort werden auch 45 m und 85 m hinzugefügt).",
   "express.later": "  Später: Ihr Rufzeichen, der Fernzugang und die Android-App, über openRemoteTRX Console.",
-  "express.decimal": ","
+  "express.decimal": ",",
+  "express.page_no_tls": "  Zertifikat nicht möglich ({error}): die Installationsseite benötigt das Modul « cryptography ». Verwenden Sie « trx-setup --express » im Terminal.",
+  "express.page_open": "Installationsseite geöffnet: öffnen Sie eine dieser Adressen in einem Browser (Zertifikatswarnung: « Erweitert » und dann « Weiter »):"
 }

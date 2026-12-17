@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 RF-DIY.COM */
+/* Page d'installation du premier démarrage (installation express, lot E2) : sombre comme la page de pilotage. */
+:root { color-scheme: dark; --bg: #10151c; --panel: #18212b; --text: #e8eef4; --muted: #9fb0c0; --ok: #2fd3c0;
+        --warn: #ffb340; --bad: #ff6b5e; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.5 system-ui, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.4em; color: var(--ok); margin: 0 0 16px; }
+h2 { font-size: 1.25em; margin: 0 0 12px; }
+section { background: var(--panel); border-radius: 12px; padding: 20px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: .9em; }
+.warn { color: var(--warn); }
+.bad { color: var(--bad); }
+.big { font-size: 2em; font-weight: 700; letter-spacing: .04em; word-break: break-all; color: var(--ok);
+       font-family: ui-monospace, Consolas, monospace; margin: 8px 0 12px; }
+.freq { font-size: 1.6em; font-family: ui-monospace, Consolas, monospace; color: var(--ok); }
+.knob { font-size: 1.5em; font-weight: 700; margin: 12px 0; }
+button { font: inherit; padding: 12px 20px; border-radius: 10px; border: 0; cursor: pointer; background: var(--ok);
+         color: #06201d; font-weight: 700; margin: 8px 8px 8px 0; }
+button.second { background: #2a3746; color: var(--text); }
+img.qr { background: #fff; padding: 8px; border-radius: 8px; width: 220px; height: 220px; image-rendering: pixelated; }
+ul { padding-left: 1.2em; }
+li { margin-bottom: 8px; }
+a { color: var(--ok); }
+.spin { display: inline-block; width: 1em; height: 1em; border: 3px solid var(--muted); border-top-color: var(--ok);
+        border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -0.15em; margin-right: .4em; }
+@keyframes spin { to { transform: rotate(360deg); } }

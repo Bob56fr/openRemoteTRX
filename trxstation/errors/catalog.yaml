@@ -17868,6 +17868,80 @@ ORT-9025:
     preconisation: 'Informe del menú 6.3 adjunto a un ticket de GitHub (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose)
       cuando pueda; ya no habrá más recordatorios.'
 
+ORT-9026:
+  gravite: erreur
+  titre: Page d'installation en échec
+  message: 'Page d''installation du premier démarrage, étape « {etape} » en échec : {detail}'
+  causes:
+  - Port 8443 déjà pris (station ou autre programme en marche)
+  - rigctld introuvable ou port du poste perdu pendant la preuve de présence
+  - Configuration impossible à écrire (droits du dossier, disque)
+  preconisation: 'Arrêter ce qui occupe le port 8443, vérifier le câble USB du poste, puis relancer l''installation
+    ; sinon installation guidée (openRemoteTRX Console, menu 2.1).'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9026/
+  depuis_version: 0.424.0
+  en:
+    titre: Setup page failed
+    message: 'First-start setup page, step « {etape} » failed: {detail}'
+    causes:
+    - Port 8443 already taken (station or another program running)
+    - rigctld not found or rig port lost during the proof of presence
+    - Configuration cannot be written (folder rights, disk)
+    preconisation: 'Stop what uses port 8443, check the rig USB cable, then start the setup again; otherwise guided
+      setup (openRemoteTRX Console, menu 2.1).'
+  de:
+    titre: Installationsseite fehlgeschlagen
+    message: 'Installationsseite des ersten Starts, Schritt « {etape} » fehlgeschlagen: {detail}'
+    causes:
+    - Port 8443 bereits belegt (Station oder anderes Programm läuft)
+    - rigctld nicht gefunden oder Port des Geräts während des Anwesenheitsnachweises verloren
+    - Konfiguration kann nicht geschrieben werden (Ordnerrechte, Datenträger)
+    preconisation: 'Beenden Sie, was Port 8443 belegt, prüfen Sie das USB-Kabel des Geräts und starten Sie die
+      Installation erneut; sonst geführte Installation (openRemoteTRX Console, Menü 2.1).'
+  es:
+    titre: Página de instalación fallida
+    message: 'Página de instalación del primer arranque, paso « {etape} » fallido: {detail}'
+    causes:
+    - Puerto 8443 ya ocupado (estación u otro programa en marcha)
+    - rigctld no encontrado o puerto del equipo perdido durante la prueba de presencia
+    - Configuración imposible de escribir (derechos de la carpeta, disco)
+    preconisation: 'Detenga lo que ocupa el puerto 8443, compruebe el cable USB del equipo y vuelva a lanzar la
+      instalación; si no, instalación guiada (openRemoteTRX Console, menú 2.1).'
+
+ORT-9027:
+  gravite: info
+  titre: Station configurée par la page d'installation
+  message: 'Station configurée par la page d''installation : poste {poste}, fichier {fichier}.'
+  causes:
+  - Installation express terminée (preuve de présence passée)
+  preconisation: Rien à faire ; bandes à ramener à la licence au menu 3.2.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 1
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9027/
+  depuis_version: 0.424.0
+  en:
+    titre: Station configured by the setup page
+    message: 'Station configured by the setup page: rig {poste}, file {fichier}.'
+    causes:
+    - Express setup finished (proof of presence passed)
+    preconisation: Nothing to do; bring the bands down to the licence in menu 3.2.
+  de:
+    titre: Station über die Installationsseite konfiguriert
+    message: 'Station über die Installationsseite konfiguriert: Gerät {poste}, Datei {fichier}.'
+    causes:
+    - Schnellinstallation abgeschlossen (Anwesenheitsnachweis erbracht)
+    preconisation: Nichts zu tun; Bänder in Menü 3.2 auf die Lizenz beschränken.
+  es:
+    titre: Estación configurada por la página de instalación
+    message: 'Estación configurada por la página de instalación: equipo {poste}, archivo {fichier}.'
+    causes:
+    - Instalación exprés terminada (prueba de presencia superada)
+    preconisation: Nada que hacer; ajuste las bandas a la licencia en el menú 3.2.
+
 ORT-9101:
   gravite: erreur
   titre: Profil de poste illisible ou abîmé

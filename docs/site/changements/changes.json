@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.424.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Installation express : page d'installation du premier démarrage (« trx-setup --express --page ») ; poste détecté, preuve de présence en tournant le bouton de fréquence du poste, mot de passe montré une fois avec le QR code de l'application, puis la page de la station s'ouvre.",
+   "en": "Express setup: first-start setup page (« trx-setup --express --page »); rig detected, proof of presence by turning the rig's frequency knob, password shown once with the app QR code, then the station page opens.",
+   "de": "Schnellinstallation: Installationsseite des ersten Starts (« trx-setup --express --page »); Gerät erkannt, Anwesenheitsnachweis durch Drehen des Frequenzknopfs, Passwort einmal mit dem QR-Code der App angezeigt, dann öffnet sich die Seite der Station.",
+   "es": "Instalación exprés: página de instalación del primer arranque (« trx-setup --express --page »); equipo detectado, prueba de presencia girando el mando de frecuencia del equipo, contraseña mostrada una vez con el código QR de la aplicación y luego se abre la página de la estación."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.423.0",
    "type": "nouveaute",
    "postes": [

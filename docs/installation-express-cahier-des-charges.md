@@ -8,6 +8,8 @@ hebdomadaire, installateur EXE non signé pour Windows (Hamlib inclus), limites 
 v1.3 : Q10 et Q11 répondues (décisions 19 et 20) : MSIX du Store en pause, rappel limité à 3 mois.
 v1.4 (étape 558, 2026-12-17) : lot E1 découpé en E1a (fait) et E1b (§ 12) ; aucune décision changée.
 v1.5 (étape 560, 2026-12-17) : E1b fait ; § 4.2 précisé (case « rapport envoyé » = question du menu 6.3).
+v1.6 (étape 561, 2026-12-17) : E2 fait ; § 6.2 et § 6.3 précisés (ordre détection puis preuve, conflit de deux pages,
+nom annoncé en mDNS repoussé au lot E5).
 
 ## 1. But
 
@@ -303,6 +305,18 @@ Aucune question à l'opérateur entre 1 et 5, sauf les boutons « Corriger » d'
 - Une seule installation à la fois : la première page qui a passé la preuve de présence garde la main ; une autre
   page voit « Installation en cours sur un autre appareil ».
 
+- **Fait à l'étape 561 (E2)** : `trxstation/express/web.py` et `trxstation/express/page/`, lancé par
+  `trx-setup --express --page [--ensuite COMMANDE]`. Ordre retenu : détection D'ABORD (lecture seule, il faut
+  connaître le poste pour lire sa fréquence), puis preuve de présence. Le serveur occupe le port de la station (8443)
+  avec le certificat qu'elle gardera : l'avertissement du navigateur n'est accepté qu'une fois. La preuve passe quand
+  la fréquence change d'au moins 10 Hz pendant qu'UNE SEULE page attend depuis la lecture de départ ; deux pages en
+  attente = « Une autre page attend aussi », personne ne passe (une page du réseau peut gêner, jamais prendre la
+  main) ; une page qui ne demande plus l'état depuis 4 s n'attend plus. PTT relu à chaque lecture : émission = T 0 et
+  arrêt. La page qui a passé la preuve reçoit le mot de passe (jusqu'à « J'ai noté mon mot de passe »), les autres
+  voient « Installation en cours sur un autre appareil ». Ensuite le serveur rend le port, lance `--ensuite`
+  (démarrage du service, fourni par les installateurs des lots E4 / E5) et la page s'ouvre toute seule sur la page
+  de la station dès qu'elle répond. Codes ORT-9026 (échec d'une étape) et ORT-9027 (station configurée).
+
 ### 6.3 Mot de passe et accès
 
 - Mot de passe fort généré par la station, montré UNE fois en gros caractères, avec un bouton « Copier » et un QR
@@ -311,7 +325,10 @@ Aucune question à l'opérateur entre 1 et 5, sauf les boutons « Corriger » d'
 - Avertissement du certificat : expliqué par une image (« Avancé » puis « Continuer ») avant d'ouvrir la page de
   pilotage depuis le téléphone ; le vrai certificat vient avec l'étape (b) (§ 9.2).
 - Nom `openremotetrx.local` annoncé en mDNS (Avahi sous Linux, natif sous Windows 10 / 11) ; l'adresse IP reste
-  affichée en secours (certaines box filtrent le mDNS).
+  affichée en secours (certaines box filtrent le mDNS). Étape 561 : le certificat couvre déjà `<nom de la
+  machine>.local` (publié par Avahi et par Windows pour le nom de la machine) ; un nom fixe `openremotetrx.local`
+  demande de nommer la machine ainsi, ce que fera l'image Raspberry Pi (lot E5) ; un annonceur mDNS à part n'est
+  pas ajouté (dépendance de plus pour un seul nom).
 
 ### 6.4 Première émission
 
@@ -510,7 +527,8 @@ serait un service nouveau sur le VPS.
   `silent`, `keyed`, `no_audio`).
 - **E1b** (FAIT, étape 560, station 0.423.0) : rappel hebdomadaire des postes potentiellement compatibles (§ 4.2 :
   page, application, console, alerte du téléphone, 3 mois au plus).
-- **E2** : page d'installation du premier démarrage (§ 6.2, 6.3), preuve de présence, mot de passe, mDNS.
+- **E2** (FAIT, étape 561, station 0.424.0) : page d'installation du premier démarrage (§ 6.2, 6.3), preuve de
+  présence, mot de passe, QR code ; nom mDNS fixe avec le lot E5.
 - **E3** : écran « Première émission » et écran de fin (§ 6.4, 6.5), menu 3.2 cité.
 - **E4** : Windows, installateur EXE (§ 7.1) : fabrication sur le PC « tour radio », garde de fin, Hamlib inclus, pare-feu,
   veille, profil réseau, pilote, page de téléchargement avec les avertissements en images.

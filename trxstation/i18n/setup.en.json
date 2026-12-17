@@ -232,5 +232,7 @@
   "express.start": "  Start the station (openRemoteTRX Console, menu {menu}), open the page, accept the certificate, then transmit with the PTT button (into a dummy load or a tuned antenna).",
   "express.bands": "  Transmission allowed on {count} bands: all Region 1 amateur bands at their widest limits, plus 11 m (26 to 27.999 MHz). It is up to you to bring them down to your licence: menu {menu} (45 m and 85 m are also added there).",
   "express.later": "  Later: your callsign, remote access and the Android app, from openRemoteTRX Console.",
-  "express.decimal": "."
+  "express.decimal": ".",
+  "express.page_no_tls": "  Certificate impossible ({error}): the setup page needs the « cryptography » module. Use « trx-setup --express » in the terminal.",
+  "express.page_open": "Setup page open: open one of these addresses in a browser (certificate warning: « Advanced » then « Continue »):"
 }
