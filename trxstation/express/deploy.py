@@ -297,12 +297,13 @@ def item_texts(item: Item, express_t: Callable[..., str], monitor_t: Callable[..
     return express_t(f"deploy.{item.id}", **item.fields), express_t(f"deploy.fix.{item.id}", **item.fields)
 
 
-def help_url(node: str, os_kind: str | None = None) -> str:
-    """Lien du dépanneur ouvert sur `node`, profil « Ta station » rempli (système, opérateur) ; rien d'autre."""
+def help_url(node: str, os_kind: str | None = None, lang: str | None = None) -> str:
+    """Lien du dépanneur ouvert sur `node`, dans `lang`, profil « Ta station » rempli (système, opérateur) ; rien
+    d'autre."""
     from .. import depanneur_link
     if os_kind is None:
         os_kind = depanneur_link.os_kind()
-    return depanneur_link.URL + "#" + depanneur_link.fragment(os=os_kind, node=node)
+    return depanneur_link.URL + "#" + depanneur_link.fragment(os=os_kind, node=node, lang=lang)
 
 
 def to_dict(result: Result, express_t: Callable[..., str], monitor_t: Callable[..., str],
@@ -312,7 +313,8 @@ def to_dict(result: Result, express_t: Callable[..., str], monitor_t: Callable[.
     for item in result.sorted():
         text, fix = item_texts(item, express_t, monitor_t)
         items.append({"id": item.id, "level": item.level, "text": text, "fix": fix,
-                      **({"help": help_url(NODES[item.id], os_kind)} if item.id in NODES else {}),
+                      **({"help": help_url(NODES[item.id], os_kind, getattr(express_t, "lang", None))}
+                         if item.id in NODES else {}),
                       **({"url": item.fields["url"]} if str(item.fields.get("url", "")).startswith("https://")
                          else {})})
     return {"verdict": result.verdict, "count": len(result.ran), "items": items}
@@ -329,7 +331,7 @@ def format_text(result: Result, express_t: Callable[..., str], monitor_t: Callab
         if fix:
             lines.append(f"        {fix}")
     if result.items:
-        lines.append(express_t("deploy.help_all", url=help_url(QUESTION, os_kind)))
+        lines.append(express_t("deploy.help_all", url=help_url(QUESTION, os_kind, getattr(express_t, "lang", None))))
     return "\n".join(lines)
 
 

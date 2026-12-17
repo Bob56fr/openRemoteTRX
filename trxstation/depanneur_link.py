@@ -10,7 +10,8 @@ scripts/build_depanneur.py) :
        d'après la famille Hamlib du modèle), acc:op (la console web est réservée aux administrateurs) ;
   c    constats du relevé de l'ordinateur (identifiants de trxstation/hostcheck.py), « - » s'il n'y en a aucun ;
   ort  derniers codes ORT des journaux (24 h, avertissement ou plus, 10 au plus, le plus récent d'abord), sans « ORT- » ;
-  n    conclusion de départ (mise en sécurité ; constat de l'installation express, étape 571).
+  n    conclusion de départ (mise en sécurité ; constat de l'installation express, étape 571) ;
+  l    langue de la page (en, de, es ; français sans paramètre), étape 572.
 JAMAIS d'adresse, de nom de machine, de numéro de série ni de texte de journal : ce lien est fait pour être collé
 sur Discord. Lecture seule, aucune dépendance hors stdlib.
 """
@@ -31,6 +32,7 @@ BRANDS = {1: "yaesu", 2: "kenwood", 3: "icom"}          # famille Hamlib = numé
 TAIL_BYTES = 256 * 1024                                 # fin de chaque journal seulement : la page s'ouvre vite
 CODE_RE = re.compile(r"^ORT-(\d{4})$")
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
+LANGS = ("en", "de", "es")                              # langues du dépanneur autres que le français (lot D2)
 NODE_RE = re.compile(r"^[a-z][a-z0-9-]{1,40}$")         # identifiant d'un nœud du dépanneur
 SAFE_RE = re.compile(r"^[A-Za-z0-9=&:,+.~_-]*$")        # caractères acceptés par le bloc WordPress du dépanneur
 
@@ -111,7 +113,7 @@ def recent_codes(state_dir: str | Path, now: float | None = None, hours: float =
 
 def fragment(*, version: str | None = None, os: str | None = None, wifi: bool | None = None,
              rig: str | None = None, findings: Iterable[str] | None = None, codes: Iterable[str] = (),
-             safe_mode: bool = False, node: str | None = None) -> str:
+             safe_mode: bool = False, node: str | None = None, lang: str | None = None) -> str:
     """Partie après « # » du lien ; seulement des valeurs connues et des caractères permis."""
     profile = [f"os:{os}"] if os in ("win", "deb", "pi") else []
     if wifi is not None:
@@ -133,6 +135,8 @@ def fragment(*, version: str | None = None, os: str | None = None, wifi: bool | 
         parts.append("n=c-secu")
     elif node and NODE_RE.match(node):            # conclusion de départ (constats de l'installation express, étape 571)
         parts.append(f"n={node}")
+    if lang in LANGS:                             # page du dépanneur dans cette langue (lot D2, étape 572)
+        parts.append(f"l={lang}")
     out = "&".join(parts)
     assert SAFE_RE.match(out), out
     return out

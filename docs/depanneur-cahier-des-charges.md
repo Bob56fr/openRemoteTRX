@@ -20,7 +20,7 @@ Le dépanneur ne remplace ni le guide (partie 8 « Dépannage ») ni les pages d
 | Sujet | Décision |
 |---|---|
 | Forme | Page **statique** publiée sur GitHub Pages (`docs/site/depanneur/`), affichée dans WordPress par un bloc iframe (`docs/wordpress/depanneur-iframe.html`), comme les codes d'erreur et la notice de station.toml. Pas d'extension WordPress native. |
-| Langues | **Français seul** le temps de valider l'arbre ; EN / DE / ES ensuite (lot D2). |
+| Langues | Français, puis EN / DE (vouvoyé) / ES depuis le lot D2 (étape 572) : mêmes nœuds, textes seulement. |
 | Retour « ça a résolu ? » | **Non** : il faudrait un serveur et une donnée collectée. Renvoi vers Discord à la place. |
 | Première branche | **Connexion** (constat de l'utilisateur : PC de la station souvent en Wi-Fi, adresse non fixe). |
 | Analyseur des rapports | Il lit **le même arbre** (contrat JSON, § 6) et répond lui-même aux questions dont la réponse est dans le rapport. L'arbre vit dans CE dépôt (testé contre les menus et les codes ORT) ; l'analyseur, dépôt privé `openRemoteTRX-analyseur`, ne fait que le lire. |
@@ -406,7 +406,7 @@ Demande de l'utilisateur du 2026-12-02 : un lien depuis la console vers la page 
 | **D1** (étape 469, station 0.353.0) | FAIT : `docs/depanneur/arbre.fr.toml` (Connexion, Son, Émission), `scripts/build_depanneur.py`, page et JSON dans `docs/site/depanneur/`, `docs/wordpress/depanneur-iframe.html`, `tests/test_depanneur.py`, tuile « Guides » de la console web, partie 8.1 du guide (4 langues). |
 | ~~D1~~ | `docs/depanneur/arbre.fr.toml` (branche Connexion), `scripts/build_depanneur.py`, page `docs/site/depanneur/` (HTML + JS sans dépendance, CSP stricte), JSON publié, bloc `docs/wordpress/depanneur-iframe.html`, tests (§ 5), lien depuis la partie 8 du guide et la tuile « Guides » de la console web. |
 | D1b | Branches 2 à 8, une ou deux à la fois, d'après les pannes réelles. |
-| D2 | EN / DE (vouvoyé) / ES, mêmes nœuds (test). |
+| **D2** (étape 572, station 0.435.0) | FAIT : `docs/depanneur/arbre.<en, de, es>.toml` = TEXTES seulement, rangés par nœud (structure toujours celle du français ; `python scripts/build_depanneur.py --squelette <langue>` remet un fichier à jour du français, textes nouveaux en français) ; refus d'une traduction qui manque, en trop, vide ou dont les nombres (menus, ports, versions) diffèrent ; interface de la page dans `docs/depanneur/interface.toml` (4 langues, mêmes clés et mêmes champs) ; pages `depanneur/`, `depanneur/en/`, `de/`, `es/`, JSON `arbre.<langue>.json` (champs ajoutés : `ui`, `langues`, `guide_frequents`) ; liens du guide dans la langue (guides des 4 langues : mêmes titres dans le même ordre) ; textes de la station de `monitor.<langue>.json` ; barre des langues qui garde l'étape ; paramètre `l=` (en, de, es) du lien de la station : la page française passe à la page de cette langue (bloc WordPress inchangé) ; console web et page d'installation l'envoient. Traductions à faire relire par des locuteurs natifs. |
 | D3 | Liens contextuels : page de secours (`#n=c-secu`), console web, page de pilotage et application sur échec de connexion (`#n=cx-quoi`), fin du diagnostic 6.1 (premier constat grave -> son nœud), refus et coupures (code -> nœud). |
 | D4 | `constats.json` dans le rapport de dépannage (station, `docs/rapport-format.md`) ; puis l'analyseur lit l'arbre (dépôt `openRemoteTRX-analyseur`, autre conversation). |
 

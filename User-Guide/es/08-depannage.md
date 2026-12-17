@@ -6,7 +6,7 @@
 2. **Registro** (menú 6.2): los mensajes empiezan por un código «ORT-NNNN».
 3. Cada código tiene su página de explicación (causa, qué hacer): https://bob56fr.github.io/openRemoteTRX/erreurs/
    (campo de búsqueda: teclea el código).
-4. **Asistente de averías** (en francés por ahora): https://bob56fr.github.io/openRemoteTRX/depanneur/ : una
+4. **Asistente de averías**: https://bob56fr.github.io/openRemoteTRX/depanneur/es/ : una
    pregunta tras otra (conexión, sonido, transmisión rechazada), hasta qué hacer y qué menú abrir.
    En la consola web, el enlace «Asistente de averías» arriba a la izquierda lo abre ya rellenado para tu estación.
 

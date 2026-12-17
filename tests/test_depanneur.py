@@ -5,6 +5,7 @@ arbre sans impasse, menus / codes / textes / ancres du guide existants, identifi
 from __future__ import annotations
 
 import copy
+import re
 import json
 import sys
 from pathlib import Path
@@ -116,7 +117,7 @@ def test_wordpress_block_and_console_tile() -> None:
     assert "allow-same-origin" in block and "trx-doc-height" in block and dep.PAGES + "depanneur/" in block
     from trxstation.console_web import docs
     guides = {d["id"]: {l["key"]: l["url"] for l in d["links"]} for d in docs.doc_tiles(lambda k: k, "de")}["guides"]
-    assert guides["depanneur"] == docs.SITE + "depanneur/"
+    assert guides["depanneur"] == docs.SITE + "depanneur/de/"                  # 4 langues depuis le lot D2
 
 
 def test_profile_conditions_and_deductions_are_checked(tree: dict, refs: dict) -> None:
@@ -151,3 +152,63 @@ def test_browser_checks_guided_test_and_conditional_exit_are_checked(tree: dict,
     broken = copy.deepcopy(tree)
     broken["noeud"]["nav-son"]["echecs"] = {"webrtc": "nulle-part"}
     _fails(broken, refs, "échec webrtc")
+
+
+# --------------------------------------------------------------------------- lot D2 : EN, DE, ES (étape 572)
+
+@pytest.mark.parametrize("lang", dep.TRANSLATED)
+def test_each_translation_has_exactly_the_french_texts_and_numbers(tree: dict, lang: str) -> None:
+    import tomllib
+    tr = tomllib.loads((dep.SOURCE / f"arbre.{lang}.toml").read_text(encoding="utf-8"))
+    assert dep.check_translation(dep.extract(tree), tr, lang) == []
+    merged = dep.merge(tree, tr)
+    for ident, node in tree["noeud"].items():                      # structure : toujours celle du français
+        other = merged["noeud"][ident]
+        assert {k: v for k, v in node.items() if k not in ("titre", "ou", "cause", "faire", "reponses")} == \
+               {k: v for k, v in other.items() if k not in ("titre", "ou", "cause", "faire", "reponses")}
+        assert [r["vers"] for r in node.get("reponses", [])] == [r["vers"] for r in other.get("reponses", [])]
+    french = {t for n in dep.extract(tree)["noeud"].values() for t in dep._strings(n) if len(t) > 25}
+    left = [t for n in dep.extract(merged)["noeud"].values() for t in dep._strings(n) if t in french]
+    assert len(left) <= 3, left[:5]                                 # pas de texte laissé en français
+
+
+def test_a_bad_translation_is_refused(tree: dict) -> None:
+    texts = dep.extract(tree)
+    tr = {"langue": "en", **copy.deepcopy(texts)}
+    tr["noeud"]["accueil"]["reponses"].pop()
+    tr["noeud"]["c-bind"]["faire"][0] = tr["noeud"]["c-bind"]["faire"][0].replace("4.5", "4.6")
+    del tr["noeud"]["c-secu"]
+    tr["noeud"]["inconnu"] = {"titre": "x"}
+    errors = "\n".join(dep.check_translation(texts, tr, "en"))
+    assert "accueil.reponses" in errors and "nombres" in errors and "c-secu : manquant" in errors
+    assert "inconnu : en trop" in errors
+
+
+def test_interface_texts_exist_in_every_language_with_the_same_fields() -> None:
+    ui = dep.interface()
+    assert set(ui) >= set(dep.LANGS) and all(ui[lang].keys() == ui["fr"].keys() for lang in dep.LANGS)
+    script = dep.APP_JS
+    for key in re.findall(r'U\("([a-z_]+)"', script):
+        assert key in ui["fr"], key
+
+
+@pytest.mark.parametrize("lang", dep.LANGS)
+def test_every_language_has_its_page_json_guide_links_and_language_bar(lang: str) -> None:
+    folder = dep.SITE / "depanneur"
+    data = json.loads((folder / f"arbre.{lang}.json").read_text(encoding="utf-8"))
+    page = (folder / ("index.html" if lang == "fr" else f"{lang}/index.html")).read_text(encoding="utf-8")
+    assert data["langue"] == lang and data["ui"]["nom_langue"] and f'<html lang="{lang}">' in page
+    assert [x["code"] for x in data["langues"]] == list(dep.LANGS)
+    bind = data["noeuds"]["c-bind"]
+    prefix = dep.PAGES + "guide/" + ("" if lang == "fr" else lang + "/") + "#p-04-41"
+    assert bind["guide"][0]["lien"].startswith(prefix)
+    assert bind["textes_station"][0]["texte"] == json.loads(
+        (ROOT / "trxstation" / "i18n" / f"monitor.{lang}.json").read_text(encoding="utf-8"))["host.fix.bind_missing"]
+    assert 'class="langues"' in page and "q.l && q.l !== data.langue" in page
+
+
+def test_station_links_carry_the_language() -> None:
+    from trxstation import depanneur_link as dl
+    assert dl.fragment(os="win", lang="de") == "s=os:win,acc:op&l=de"
+    assert dl.fragment(os="win", lang="fr") == "s=os:win,acc:op"                   # français : page par défaut
+    assert dl.fragment(lang="xx") == "s=acc:op"

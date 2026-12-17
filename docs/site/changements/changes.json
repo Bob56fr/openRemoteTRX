@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.435.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Dépanneur en anglais, allemand et espagnol : la console web et la page d'installation l'ouvrent dans leur langue ; choix de la langue en haut de la page.",
+   "en": "Troubleshooter in English, German and Spanish: the web console and the setup page open it in their language; language choice at the top of the page.",
+   "de": "Fehlersuche auf Englisch, Deutsch und Spanisch: Die Web-Konsole und die Installationsseite öffnen sie in ihrer Sprache; Sprachwahl oben auf der Seite.",
+   "es": "Asistente de averías en inglés, alemán y español: la consola web y la página de instalación lo abren en su idioma; elección del idioma arriba de la página."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.434.0",
    "type": "nouveaute",
    "postes": [

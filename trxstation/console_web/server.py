@@ -345,7 +345,7 @@ class WebConsole:
             from .. import config as cfgmod
             from ..console import config_state_dir
             kwargs: dict = {"version": __version__, "os": dl.os_kind(), "wifi": dl.route_is_wifi(),
-                            "safe_mode": bool(con.safe_mode_reason())}
+                            "safe_mode": bool(con.safe_mode_reason()), "lang": getattr(con.t, "lang", None)}
             if con.config.exists():
                 cfg, _ = cfgmod.load_unchecked(con.config)
                 kwargs["rig"] = dl.rig_brand(cfg.rig.model)

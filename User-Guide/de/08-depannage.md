@@ -6,7 +6,7 @@
 2. **Protokoll** (Menü 6.2): Die Meldungen beginnen mit einem Code „ORT-NNNN“.
 3. Jeder Code hat seine Erklärungsseite (Ursache, was zu tun ist): https://bob56fr.github.io/openRemoteTRX/erreurs/
    (Suchfeld: geben Sie den Code ein).
-4. **Interaktive Fehlersuche** (vorerst auf Französisch): https://bob56fr.github.io/openRemoteTRX/depanneur/ :
+4. **Interaktive Fehlersuche**: https://bob56fr.github.io/openRemoteTRX/depanneur/de/ :
    eine Frage nach der anderen (Verbindung, Ton, Senden verweigert), bis zur Lösung und zum passenden Menü.
    In der Web-Konsole öffnet der Link „Fehlersuche“ oben links sie bereits für Ihre Station ausgefüllt.
 

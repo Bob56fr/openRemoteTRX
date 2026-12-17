@@ -1,0 +1,1493 @@
+# Dépanneur, traduction « de » de docs/depanneur/arbre.fr.toml (lot D2, étape 572).
+# Seules les VALEURS se traduisent ; clés, identifiants, ordre et nombre de textes = ceux du français
+# (python scripts/build_depanneur.py refuse tout écart, et tout nombre différent : menus, ports, versions).
+# Allemand VOUVOYÉ (Sie) ; glossaire docs/i18n-glossaire.md ; libellés cités = ceux des catalogues de la langue.
+# Contenu public : ni adresse IP ni « @ ».
+langue = "de"
+titre = "openRemoteTRX Fehlersuche"
+intro = "Eine Frage nach der anderen, bis klar ist, was zu tun ist. Nichts wird gesendet: alles geschieht in Ihrem Browser. Weitere Themen kommen je nach Ihren Rückmeldungen hinzu."
+
+[profil.os]
+titre = "Computer der Station"
+choix = { win = "Windows", deb = "Debian", pi = "Raspberry Pi" }
+
+[profil.net]
+titre = "Computer der Station mit dem Router verbunden über"
+choix = { lan = "Netzwerkkabel", wifi = "WLAN" }
+
+[profil.cli]
+titre = "Was Sie verwenden"
+choix = { web = "Web-App (Port 8443)", and = "Android-App", con = "Web-Konsole (Port 8444)", loc = "Konsole auf dem Computer der Station" }
+
+[profil.ou]
+titre = "Von wo Sie sich verbinden (Ihr Telefon oder Ihr PC)"
+choix = { home = "Zu Hause", vpn = "Unterwegs, über VPN", open = "Unterwegs, ohne VPN" }
+
+[profil.rig]
+titre = "Ihr Funkgerät"
+choix = { icom = "Icom", yaesu = "Yaesu", kenwood = "Kenwood", other = "Anderes" }
+
+[profil.acc]
+titre = "Ihr Konto"
+choix = { op = "Operator", vis = "Besucher (nur Empfang)" }
+
+[[sortie]]
+titre = "Einen anderen Browser versuchen"
+texte = "Chrome oder Edge, aktuell (damit testen wir): Wenn es dort funktioniert, liegt die Ursache am Browser, nicht an der Station oder am Netzwerk."
+
+[[sortie]]
+titre = "Vollständige Diagnose"
+texte = "Menü 6.1, auf dem Computer der Station (Tastatur und Bildschirm, oder SSH, wenn die Station anders nicht erreichbar ist)."
+
+[[sortie]]
+titre = "Fehlerbericht"
+texte = "Menü 6.3, dann in den Analysator hochladen (Menü 6.6): Er beantwortet einen Teil der Fragen für Sie."
+
+[[sortie]]
+titre = "Direkte Hilfe"
+texte = "Geteilter Bildschirm (Menü 6.7) oder Monitoring zwischen Stationen (Menü 6.5)."
+
+[[sortie]]
+titre = "Um Hilfe bitten"
+texte = "Discord von openRemoteTRX, dann ein GitHub-Ticket mit dem Bericht (Anleitung, Teil 8.3)."
+
+[noeud.accueil]
+titre = "Was passiert?"
+reponses = [
+  "Ich kann mich nicht verbinden",
+  "Ich bin verbunden, höre aber nichts",
+  "Das Senden wird abgelehnt oder abgeschaltet",
+  "Das Funkgerät antwortet nicht",
+  "Die Installation oder das Update schlägt fehl",
+  "Die Express-Installation meldet einen Punkt unter „Prüfungen des Computers“",
+  "Das Spektrum, der Wasserfall oder der SDR wird nicht angezeigt",
+]
+
+[noeud.cx-quoi]
+titre = "Womit können Sie sich nicht verbinden?"
+reponses = [
+  "Mit der Web-App (Port 8443)",
+  "Mit der Android-App",
+  "Mit der Web-Konsole (Port 8444)",
+  "Die Konsole auf dem Computer der Station öffnet sich nicht",
+]
+
+[noeud.cx-web]
+titre = "Was passiert, wenn Sie die Web-App öffnen?"
+ou = "Browser, Adresse https://…:8443 Ihrer Station."
+reponses = [
+  "Die Seite öffnet sich nicht, oder „Die Station ist nicht erreichbar“",
+  "Sicherheitswarnung des Browsers („Verbindung ist nicht privat“)",
+  "„Benutzername oder Passwort abgelehnt“",
+  "Eine Seite „Station in Sicherheitsabschaltung“",
+  "Die Verbindung kommt zustande, bricht dann aber oft ab",
+  "Ich bin Besucher: Zuhören abgelehnt",
+]
+
+[noeud.cx-android]
+titre = "Was passiert, wenn Sie sich mit der Android-App verbinden?"
+ou = "Verbindungsbildschirm der App: Meldung unter „Verbinden“."
+reponses = [
+  "„Die Station ist nicht erreichbar“",
+  "„TLS: …“ oder Zertifikat abgelehnt",
+  "„Benutzername oder Passwort abgelehnt“",
+  "„Station in Sicherheitsabschaltung“",
+  "Die Verbindung kommt zustande, bricht dann aber oft ab",
+  "Ich bin Besucher: Zuhören abgelehnt",
+]
+
+[noeud.cx-console]
+titre = "Was passiert, wenn Sie die Web-Konsole öffnen?"
+ou = "Browser, Adresse https://…:8444 Ihrer Station."
+reponses = [
+  "Die Seite öffnet sich nicht",
+  "Sicherheitswarnung des Browsers („Verbindung ist nicht privat“)",
+  "Konto oder Passwort abgelehnt",
+  "Eine Seite „Web-Konsole deaktiviert“ oder „Station in Sicherheitsabschaltung“",
+  "Die Verbindung kommt zustande, bricht dann aber oft ab",
+]
+
+[noeud.cx-ou]
+titre = "Wo sind Sie gerade?"
+reponses = [
+  "Zu Hause, im selben Netzwerk wie die Station",
+  "Unterwegs (4G / 5G, anderes WLAN)",
+]
+
+[noeud.cx-allume]
+titre = "Ist der Computer der Station eingeschaltet und nicht im Ruhezustand?"
+ou = "Bildschirm, Leuchten, Lüfter. Eine Station im Ruhezustand antwortet nicht mehr und wacht nicht von selbst auf."
+reponses = [
+  "Ja, eingeschaltet",
+  "Ausgeschaltet oder im Ruhezustand",
+  "Ich kann es nicht sehen",
+]
+
+[noeud.cx-entete]
+titre = "Öffnen Sie auf dem Computer der Station openRemoteTRX Console. Was steht in der Kopfzeile?"
+ou = "Verknüpfung „openRemoteTRX“ (Windows), „openRemoteTRX Console“ (Debian), oder trx-console in einem Terminal."
+reponses = [
+  "„Station gestoppt“",
+  "„Sicherheitsabschaltung“ (roter Rahmen)",
+  "„Station läuft“",
+]
+
+[noeud.cx-bind]
+titre = "Meldet das Dashboard eine fehlende Adresse?"
+ou = "openRemoteTRX Console, Menü 1.3, Karte „Computer“ (der Station), Zeile „Start und Ruhezustand“ (oder die Diagnose, Menü 6.1)."
+reponses = [
+  "Ja: „Adresse … der Station fehlt auf dem Rechner“",
+  "Nein",
+]
+
+[noeud.cx-adresse]
+titre = "Ist die Adresse „Web-App: https://…“ in der Kopfzeile genau die, die Sie verwenden?"
+ou = "In der App: Verbindungsbildschirm, Feld „Adresse“ der gewählten Station."
+reponses = [
+  "Ja, identisch",
+  "Nein, sie hat sich geändert",
+  "Ich weiß nicht, wo ich meine sehe",
+]
+
+[noeud.cx-windows]
+titre = "Läuft der Computer der Station unter Windows?"
+reponses = [
+  "Ja",
+  "Nein (Debian, Raspberry Pi)",
+]
+
+[noeud.cx-public]
+titre = "Spricht die Zeile „Start und Ruhezustand“ von einem Windows-Netzwerk „Öffentlich“?"
+ou = "openRemoteTRX Console, Menü 1.3, Karte „Computer“ (der Station)."
+reponses = [
+  "Ja",
+  "Nein",
+]
+
+[noeud.cx-localhost]
+titre = "Öffnet sich https://localhost:8443 auf dem Computer der Station selbst?"
+ou = "Browser des Computers der Station. Eine Sicherheitswarnung ist hier normal: fortfahren."
+reponses = [
+  "Ja",
+  "Nein",
+]
+
+[noeud.cx-ecoute]
+titre = "Auf welcher Adresse lauscht die Station laut Menü 4.5 (Netzwerkzugang)?"
+ou = "Menü 4.5, erste Zeile. Nichts wird geändert, solange Sie nichts auswählen."
+reponses = [
+  "„Nur dieser Rechner“ / localhost",
+  "Alle Adressen, oder die Adresse der Station",
+]
+
+[noeud.v-vpn]
+titre = "Haben Sie ein VPN (WireGuard oder ein anderes), das dieses Gerät mit zu Hause verbindet?"
+reponses = [
+  "Ja",
+  "Nein",
+  "Ich weiß nicht",
+]
+
+[noeud.v-maison]
+titre = "Funktioniert die Verbindung zu Hause im WLAN?"
+reponses = [
+  "Auch nicht",
+  "Ja, nur unterwegs funktioniert es nicht",
+]
+
+[noeud.v-actif]
+titre = "Ist das VPN eingeschaltet, mit einem aktuellen „Handshake“?"
+ou = "WireGuard-App: Schalter, „Letzter Handshake“ vor weniger als 2 Minuten."
+reponses = [
+  "Nein, oder Handshake alt",
+  "Ja",
+]
+
+[noeud.v-partage]
+titre = "Wird dieses VPN-Profil gleichzeitig auch von einem anderen Gerät benutzt?"
+ou = "PC, Tablet, anderes Telefon, eingerichtet mit derselben WireGuard-Datei oder demselben QR-Code."
+reponses = [
+  "Ja, oder ich weiß nicht",
+  "Nein, ein Profil pro Gerät",
+]
+
+[noeud.k-installe]
+titre = "Haben Sie die Zertifizierungsstelle der Station auf diesem Gerät installiert?"
+ou = "Anleitung für den Operator, Teil 4.2 „Die Zertifizierungsstelle der Station installieren (einmal pro Gerät)“."
+reponses = [
+  "Nein",
+  "Ja",
+]
+
+[noeud.k-change]
+titre = "Hat sich die Adresse der Station seitdem geändert, oder wurde das Zertifikat neu erstellt (Menü 4.4)?"
+reponses = [
+  "Ja",
+  "Nein / ich weiß nicht",
+]
+
+[noeud.k-appli]
+titre = "Kommt die Meldung von der Android-App („TLS: …“)?"
+reponses = [
+  "Ja",
+  "Nein, vom Browser",
+]
+
+[noeud.m-essais]
+titre = "Hatten Sie mehrere Fehlversuche hintereinander?"
+reponses = [
+  "Ja",
+  "Nein",
+]
+
+[noeud.s-quelle]
+titre = "Welche Seite wird angezeigt?"
+reponses = [
+  "„Station in Sicherheitsabschaltung“",
+  "„Web-Konsole deaktiviert“",
+]
+
+[noeud.w-wifi]
+titre = "Ist der Computer der Station per WLAN mit dem Router verbunden?"
+ou = "Und nicht über ein Netzwerkkabel."
+reponses = [
+  "Ja",
+  "Nein, Kabel",
+  "Ich weiß nicht",
+]
+
+[noeud.w-ou]
+titre = "Bricht es auch zu Hause ab, oder nur unterwegs?"
+reponses = [
+  "Auch zu Hause",
+  "Nur unterwegs (4G, VPN)",
+]
+
+[noeud.cx-test-web]
+titre = "Machen Sie den Test: Antwortet die Station diesem Gerät?"
+ou = "Auf dem Gerät, das sich nicht verbinden kann: Geben Sie die Adresse Ihrer Station ein, tippen Sie auf „Test öffnen“ und schauen Sie in den Reiter, der sich öffnet."
+reponses = [
+  "{\"ok\":true} wird angezeigt",
+  "„Ihre Verbindung ist nicht privat“ oder „Mögliches Sicherheitsrisiko erkannt“",
+  "Eine Seite „Station in Sicherheitsabschaltung“",
+  "„Die Website ist nicht erreichbar“, oder der Reiter wartet endlos",
+]
+
+[noeud.cx-test-con]
+titre = "Machen Sie den Test: Antwortet die Web-Konsole diesem Gerät?"
+ou = "Auf dem Gerät, das sich nicht verbinden kann: Geben Sie die Adresse Ihrer Station ein, tippen Sie auf „Test öffnen“ und schauen Sie in den Reiter, der sich öffnet."
+reponses = [
+  "{\"ok\":true} wird angezeigt, oder die Anmeldeseite der Konsole",
+  "„Ihre Verbindung ist nicht privat“ oder „Mögliches Sicherheitsrisiko erkannt“",
+  "Eine Seite „Web-Konsole deaktiviert“ oder „Station in Sicherheitsabschaltung“",
+  "„Die Website ist nicht erreichbar“, oder der Reiter wartet endlos",
+]
+
+[noeud.c-test-ok]
+titre = "Die Station antwortet unter dieser Adresse"
+cause = "Station und Zertifikat sind von diesem Gerät aus in Ordnung: Das Problem liegt an der verwendeten Adresse oder am Browser."
+faire = [
+  "Genau die Adresse des Tests verwenden (https://, gleiche Adresse, gleicher Port).",
+  "Leere oder hängende Seite: neu laden, dann den Reiter schließen und wieder öffnen.",
+  "Mit aktuellem Chrome oder Edge versuchen.",
+]
+
+[noeud.nav-ici-son]
+titre = "Tritt das Problem auf dem Gerät auf, auf dem Sie diese Seite lesen?"
+ou = "Die Fehlersuche kann dann prüfen, was Ihr Browser kann (nichts wird gesendet)."
+reponses = [
+  "Ja, gleiches Gerät und gleicher Browser",
+  "Nein, ein anderes Gerät",
+]
+
+[noeud.nav-son]
+titre = "Was Ihr Browser kann"
+
+[noeud.nav-ici-tx]
+titre = "Senden Sie über die Webseite, auf dem Gerät, auf dem Sie diese Seite lesen?"
+reponses = [
+  "Ja",
+  "Nein (Android-App, oder ein anderes Gerät)",
+]
+
+[noeud.nav-tx]
+titre = "Was Ihr Browser kann"
+
+[noeud.c-nav-webrtc]
+titre = "Ihr Browser kann keinen Live-Ton"
+cause = "Die Seite der Station braucht Live-Ton (WebRTC) und das Mikrofon; dieser Browser bietet das nicht."
+faire = [
+  "Die Seite der Station in aktuellem Chrome oder Edge öffnen.",
+  "Auf dem Telefon: Der eingebaute Browser einer anderen App (Messenger, soziales Netzwerk) reicht nicht, Chrome selbst öffnen.",
+]
+
+[noeud.c-nav-ancien]
+titre = "Browser zu alt"
+cause = "Alte Browser kommen mit Live-Ton und neueren Zertifikaten schlecht zurecht."
+faire = [
+  "Den Browser aktualisieren, oder aktuelles Chrome oder Edge verwenden.",
+  "Gerät, das keine Updates mehr erhält: ein anderes Gerät oder die Android-App verwenden.",
+]
+
+[noeud.c-veille]
+titre = "Der Computer der Station schläft oder ist ausgeschaltet"
+cause = "Eine Station im Ruhezustand oder ausgeschaltet antwortet auf nichts, weder Seite noch App."
+faire = [
+  "Den Computer der Station vor Ort wieder einschalten (nicht Ihr Telefon oder Ihren PC).",
+  "Den Ruhezustand des Computers der Station abschalten: Die Diagnose (Menü 6.1) sagt, welcher aktiv ist und wie man ihn abschaltet.",
+  "Aus der Ferne: „Aufwecken…“ unter „Verbinden“ in der App (Wake-on-LAN), wenn ein Aufwecken von diesem Telefon aus schon einmal geklappt hat; Liste der Geräte: Menü 8.6.",
+]
+
+[noeud.c-arretee]
+titre = "Die Station ist gestoppt"
+cause = "Der Computer der Station läuft, aber openRemoteTRX nicht."
+faire = [
+  "Menü 1.1: die Station starten.",
+  "Wenn sie nicht startet: Protokoll (Menü 6.2), dann Diagnose (Menü 6.1).",
+  "Wenn das nach einem Neustart passiert ist: den automatischen Start prüfen.",
+  "Die Station startet bei der Anmeldung: Ohne angemeldete Sitzung bleibt sie gestoppt.",
+]
+
+[noeud.c-secu]
+titre = "Station in Sicherheitsabschaltung"
+cause = "Der Supervisor hat die Station aus Sicherheitsgründen abgeschaltet; die Ursache steht im roten Rahmen der Konsole."
+faire = [
+  "Die Ursache im roten Rahmen oben in openRemoteTRX Console lesen.",
+  "Wenn die Benachrichtigungen auf dem Telefon eingerichtet sind (Menü 3.5), nennt die Meldung ORT-8008 ebenfalls die Ursache und den Link zur Seite des Codes.",
+  "Zuerst diese Ursache beheben (Funkgerät, Kabel, rigctld…).",
+  "Dann Menü 1.4: die Station wieder in Betrieb nehmen.",
+]
+
+[noeud.c-bind]
+titre = "Die Station lauscht auf einer Adresse, die ihr Computer nicht mehr hat"
+cause = "Der Router hat dem Computer der Station eine andere Adresse gegeben; das Gateway wartet noch auf der alten."
+faire = [
+  "Menü 4.5: „alle Adressen“ oder die neue Adresse wählen.",
+  "Dann die Adresse im Router reservieren (feste DHCP-Zuweisung), damit es nicht wieder passiert.",
+]
+
+[noeud.c-ip-changee]
+titre = "Die Adresse der Station hat sich geändert"
+cause = "Der Computer der Station erhält seine Adresse vom Router (DHCP); nach einem Ausfall kann sie sich ändern."
+faire = [
+  "Die Adresse im Router reservieren (feste Zuweisung, Einstellung „DHCP“ des Routers).",
+  "App: neue Adresse im Feld „Adresse“, oder den QR-Code aus Menü 4.1 erneut scannen.",
+  "Wenn der Browser danach warnt: Zertifikat für diese Adresse neu erstellen (Menü 4.4).",
+]
+
+[noeud.c-public]
+titre = "Windows-Netzwerk „Öffentlich“: Die Firewall blockiert"
+cause = "Windows öffnet die Ports der Station nur in einem „privaten“ Netzwerk."
+faire = [
+  "Einstellungen > Netzwerk und Internet > Ihre Verbindung > Netzwerkprofiltyp: Privat.",
+  "Erneut von Ihrem Telefon oder Ihrem PC aus versuchen.",
+]
+
+[noeud.c-ecoute-locale]
+titre = "Die Station lauscht nur auf sich selbst"
+cause = "Einstellung „Nur dieser Rechner“: Aus dem Netzwerk kommt nichts herein, das ist die Standardeinstellung."
+faire = [
+  "Menü 4.5: im Netzwerk lauschen (HTTPS Pflicht).",
+  "Zertifikat der Station: Menü 4.4.",
+]
+
+[noeud.c-reseau-local]
+titre = "Die Station antwortet, aber nicht in Ihrem Netzwerk"
+cause = "Die Station funktioniert; es fehlt der Weg zwischen Ihrem Gerät und ihr."
+faire = [
+  "Ist Ihr Gerät im Gäste-WLAN oder in einem abgetrennten Netz des Routers? In das Haupt-WLAN wechseln.",
+  "Repeater oder zweiter Router: Beide müssen im selben Netzwerk sein.",
+  "Die eingegebene Adresse prüfen, dann von einem anderen Gerät aus versuchen.",
+  "Netzwerkqualität: Menü 6.4.",
+]
+
+[noeud.c-passerelle]
+titre = "Das Gateway antwortet nicht, nicht einmal auf der Station"
+cause = "Die Konsole meldet „läuft“, aber die Seite öffnet sich nicht einmal auf dem Computer der Station selbst."
+faire = [
+  "Protokoll, Menü 6.2: die letzten ORT-Codes notieren.",
+  "Die Station neu starten: Menü 1.2, dann Menü 1.1.",
+  "Diagnose, Menü 6.1; Bericht, Menü 6.3.",
+]
+
+[noeud.c-pas-de-vpn]
+titre = "Kein Weg zwischen Ihnen und zu Hause"
+cause = "Von außen ist die Station nur über ein VPN erreichbar (oder über einen am Router freigegebenen Port, mit HTTPS)."
+faire = [
+  "Anleitung für den Operator, Teil 5: das VPN einrichten (empfohlen).",
+  "Ein VPN-Profil pro Gerät.",
+]
+
+[noeud.c-vpn-tunnel]
+titre = "Das VPN ist nicht aufgebaut"
+cause = "Ohne aktuellen Handshake gibt es den Tunnel nicht."
+faire = [
+  "Das VPN auf dem Gerät einschalten.",
+  "Router: Port des VPN korrekt an den VPN-Server weitergeleitet.",
+  "Öffentliche Adresse des Zuhauses geändert? (dynamischer DNS-Name)",
+]
+
+[noeud.c-vpn-partage]
+titre = "Ein VPN-Profil auf zwei Geräten"
+cause = "Zwei Geräte mit demselben Profil stehlen sich gegenseitig den Tunnel: Verluste, langsame Konsole, Verbindung kommt nie zustande."
+faire = [
+  "Ein Profil pro Gerät anlegen (PC, Telefon, Tablet).",
+  "Der Bereich „Netzwerkqualität“ meldet „VPN-Profil geteilt?“ (Menü 6.4).",
+]
+
+[noeud.c-vpn-adresse]
+titre = "Das VPN funktioniert, aber die Station antwortet nicht darüber"
+cause = "Der Tunnel steht, führt aber nicht zur Station."
+faire = [
+  "VPN-Profil: „Allowed IPs“ (erlaubte Adressen), die das Heimnetz einschließen.",
+  "Die Adresse der Station im lokalen Netzwerk verwenden.",
+  "Menü 4.5: Lauscht die Station auf dieser Adresse?",
+]
+
+[noeud.c-cert-installer]
+titre = "Das Zertifikat der Station wird nicht anerkannt"
+cause = "Das Gerät kennt die Zertifizierungsstelle der Station nicht."
+faire = [
+  "Die Zertifizierungsstelle der Station installieren (Anleitung, Teil 4.2).",
+  "Windows: unter „Vertrauenswürdige Stammzertifizierungsstellen“, nicht unter „Eigene Zertifikate“.",
+  "Die Seite neu laden.",
+]
+
+[noeud.c-cert-refait]
+titre = "Zertifikat für die neue Adresse neu erstellen"
+cause = "Das Zertifikat enthält die Adressen der Station; eine neue Adresse ist nicht darin."
+faire = [
+  "Menü 4.4: das Zertifikat neu erstellen.",
+  "Die Zertifizierungsstelle auf jedem Gerät neu installieren, wenn sie sich geändert hat.",
+  "App: den QR-Code aus Menü 4.1 erneut scannen.",
+]
+
+[noeud.c-empreinte]
+titre = "Die App erkennt das Zertifikat nicht mehr"
+cause = "Das Zertifikat der Station hat sich geändert; die App hat noch den alten Fingerabdruck."
+faire = [
+  "Den QR-Code aus Menü 4.1 erneut scannen: „Fingerabdruck des Zertifikats AKTUALISIERT“.",
+]
+
+[noeud.c-console-compte]
+titre = "Web-Konsole: Konto abgelehnt"
+cause = "Nur Operator-Konten, die als Administrator markiert sind, öffnen die Web-Konsole."
+faire = [
+  "Menü 4.6: prüfen, ob dieses Konto Administrator ist.",
+  "5 Fehlversuche = Adresse für 15 Minuten gesperrt: warten.",
+]
+
+[noeud.c-attendre]
+titre = "Zu viele Versuche"
+cause = "Nach mehreren Fehlversuchen lehnt die Station einige Minuten lang ab."
+faire = [
+  "Einige Minuten warten.",
+  "Ein einziger sorgfältiger Versuch: Benutzername, dann Passwort.",
+]
+
+[noeud.c-compte]
+titre = "Benutzername oder Passwort falsch"
+cause = "Ein Konto pro Gerät; beim Benutzernamen spielt Groß-/Kleinschreibung keine Rolle, beim Passwort schon."
+faire = [
+  "Menü 4.3: das Konto prüfen (aktiv?), bei Bedarf ein neues Passwort vergeben.",
+]
+
+[noeud.c-console-off]
+titre = "Web-Konsole deaktiviert"
+cause = "Die Web-Konsole ist auf dieser Station nicht in Betrieb."
+faire = [
+  "Auf dem Computer der Station: Menü 4.6.",
+]
+
+[noeud.c-wifi]
+titre = "Computer der Station im WLAN"
+cause = "Das WLAN schläft ein und wechselt manchmal die Adresse: Abbrüche, abgehackter Ton."
+faire = [
+  "Am besten: ein Netzwerkkabel zwischen dem Computer der Station und dem Router.",
+  "Sonst den Energiesparmodus des WLAN abschalten.",
+  "Und die Adresse im Router reservieren.",
+]
+
+[noeud.c-coupures-lan]
+titre = "Abbrüche im Heimnetz"
+cause = "Man muss herausfinden, welcher Abschnitt abbricht: Router, WLAN, Telefon."
+faire = [
+  "Bereich „Netzwerkqualität“ der Seite, oder Menü 6.4.",
+  "Kabel für die Station; Router bei Bedarf neu starten.",
+]
+
+[noeud.c-console-locale]
+titre = "Die Konsole öffnet sich nicht auf dem Computer der Station"
+cause = "Die Konsole startet über ihre Verknüpfung oder mit dem Befehl trx-console; sie öffnet sich auch bei gestoppter Station."
+faire = [
+  "Verknüpfung „openRemoteTRX“ im Startmenü.",
+  "Verknüpfung „openRemoteTRX Console“ im Anwendungsmenü, oder trx-console in einem Terminal.",
+  "„Befehl nicht gefunden“: nach der Installation ein NEUES Terminal öffnen; sonst die Installation erneut starten.",
+  "Meldung „ORT-9312 … unerwarteter Fehler“: Die genannte Detaildatei (Ordner der Abstürze) der Hilfeanfrage beifügen.",
+]
+
+[noeud.c-visiteur]
+titre = "Zuhören der Besucher abgelehnt"
+cause = "Das ist normal, wenn kein Operator verbunden ist oder der Operator das Zuhören geschlossen hat."
+faire = [
+  "Den Operator bitten, sich zu verbinden und „Zuhören der Besucher“ zu öffnen.",
+  "Besucherkonto: Menü 4.2.",
+]
+
+[noeud.son-quoi]
+titre = "Was hören Sie?"
+ou = "Webseite oder App, im Empfang (nicht während Ihrer eigenen Sendung)."
+reponses = [
+  "Gar nichts, nicht einmal Rauschen",
+  "Rauschen, aber keine Station",
+  "Ton zu leise, zu laut oder übersteuert",
+  "Abgehackter Ton, mit Lücken",
+  "Die Anzeige FDV leuchtet und ich höre nichts",
+  "Ich bin Besucher und es ist still",
+  "Nur der Ton des SDR fehlt",
+]
+
+[noeud.son-muet]
+titre = "Ist die Taste „Stumm“ aus und die Lautstärke aufgedreht?"
+ou = "Seite: Kopfzeile und Bereich Audio. App: Reiter Station, Taste Stumm und Lautstärkeregler."
+reponses = [
+  "Stumm an oder Lautstärke auf Minimum",
+  "Nein, alles ist offen",
+]
+
+[noeud.son-appareil]
+titre = "Gibt dieses Gerät anderweitig Ton aus (ein Video, eine andere App)?"
+ou = "Gleiche Ausgabe: Lautsprecher, Kabelkopfhörer oder Bluetooth-Kopfhörer."
+reponses = [
+  "Nein, nichts kommt heraus",
+  "Ja, der Rest funktioniert",
+]
+
+[noeud.son-client]
+titre = "Webseite oder Android-App?"
+reponses = [
+  "Webseite",
+  "Android-App",
+]
+
+[noeud.son-sortie]
+titre = "Ist auf der Seite die gewählte Tonausgabe die, die Sie hören?"
+ou = "Bereich Audio, Wahl der Ausgabe (bei Browsern, die das erlauben)."
+reponses = [
+  "Nein, oder ich weiß nicht",
+  "Ja",
+]
+
+[noeud.son-carte]
+titre = "Melden die Seite, die App oder das Dashboard „Soundkarte des Funkgeräts fehlt“?"
+ou = "Meldung der Seite oder der App; openRemoteTRX Console, Menü 1.3, Karte Radio."
+reponses = [
+  "Ja",
+  "Nein",
+]
+
+[noeud.son-niveau]
+titre = "Menü 1.3, Zeile „Empfangener Pegel“: Was steht dort?"
+ou = "Dashboard der Konsole (Seite der Web-Konsole oder trx-monitor), Funkgerät auf einer Frequenz, auf der etwas zu hören ist."
+reponses = [
+  "„in Ordnung“",
+  "„zu leise“ oder „zu laut“",
+  "„zu wenig Ton zum Beurteilen“",
+]
+
+[noeud.son-poste]
+titre = "Und am Funkgerät selbst: Was hören Sie in seinem Lautsprecher?"
+ou = "Squelch, S-Meter und Lautsprecher des Funkgeräts (vor Ort, oder durch jemanden vor Ort)."
+reponses = [
+  "Nichts: Der Squelch ist geschlossen",
+  "Auch nichts: S-Meter bewegt sich nicht, Band ruhig",
+  "Das Funkgerät empfängt gut, die Station nicht",
+]
+
+[noeud.son-hache]
+titre = "Sind der Computer der Station oder Ihr Telefon im WLAN, oder in schwachem 4G?"
+ou = "Abgehackter Ton kommt fast immer vom Netzwerk."
+reponses = [
+  "Ja",
+  "Nein, alles per Kabel oder gut",
+]
+
+[noeud.c-son-muet]
+titre = "Der Ton ist auf Ihrer Seite abgeschaltet"
+cause = "„Stumm“ oder die Lautstärke schalten den Ton nur für Sie ab, die Station kann nichts dafür."
+faire = [
+  "„Stumm“ ausschalten.",
+  "Die Lautstärke der Seite oder der App erhöhen, dann die des Telefons (Medienlautstärke).",
+]
+
+[noeud.c-son-appareil]
+titre = "Ihr Gerät gibt keinen Ton aus"
+cause = "Das Problem ist das Gerät, nicht die Station."
+faire = [
+  "Medienlautstärke des Telefons (nicht der Klingelton).",
+  "Bluetooth-Kopfhörer mit einem anderen Gerät verbunden? Dort trennen oder hier neu verbinden.",
+  "Lautlos-Modus, Nicht stören, oder Tonausgabe Ihres PCs (Lautstärkesymbol).",
+]
+
+[noeud.c-son-sortie]
+titre = "Der Ton geht an eine andere Ausgabe"
+cause = "Die Seite schickt den Ton an die gewählte Ausgabe, die vielleicht nicht die ist, die Sie hören."
+faire = [
+  "Bereich Audio: die richtige Ausgabe wählen (Lautsprecher, Kopfhörer).",
+  "Die Seite lehnt die Ausgabe ab, die der Eingang des Funkgeräts ist: Das ist gewollt, damit der Ton nicht auf Sendung zurückgeht.",
+]
+
+[noeud.c-son-carte]
+titre = "Soundkarte des Funkgeräts fehlt"
+cause = "Funkgerät ausgeschaltet, vom USB getrennt oder Kabel umgesteckt: Die Station hat keinen Ton mehr zu senden."
+faire = [
+  "Das Funkgerät einschalten, das USB-Kabel prüfen.",
+  "Die Station findet die Karte in wenigen Sekunden von selbst wieder (Meldung ORT-3013 bei der Rückkehr, wenn die Benachrichtigungen auf dem Telefon eingerichtet sind).",
+  "Windows: anderer USB-Anschluss = anderer Kartenname; wenn sie nicht wiedergefunden wird, Menü 2.6.",
+]
+
+[noeud.c-son-niveau]
+titre = "Empfangspegel schlecht eingestellt"
+cause = "Die Station regelt den Pegel des Tons vom Funkgerät, bevor sie ihn sendet; ein Begrenzer verhindert Übersteuerung."
+faire = [
+  "Menü 2.9 „Empfangs-Audiopegel“: Es schlägt eine Verstärkung für einen Pegel von etwa -20 dBFS vor.",
+  "USB-Ausgangspegel des Funkgeräts (Menü des Funkgeräts: siehe die Seite Ihres Funkgeräts in der Anleitung).",
+  "Den Begrenzer eingeschaltet lassen.",
+]
+
+[noeud.c-son-client]
+titre = "Die Station sendet Ton: Er geht unterwegs verloren"
+cause = "Der Pegel an der Station ist gut; der Client oder das Netzwerk dazwischen lässt den Ton nicht durch."
+faire = [
+  "Trennen, dann neu verbinden.",
+  "Seite: den Reiter neu laden; einen anderen Browser versuchen. App: sie vollständig schließen und wieder öffnen.",
+  "Aus der Ferne ohne VPN (Port am Router freigegeben): Der Ton läuft über UDP, oft blockiert; über ein VPN gehen (Anleitung, Teil 5).",
+  "Von einem anderen Gerät aus versuchen, um herauszufinden, welches schuld ist.",
+]
+
+[noeud.c-son-squelch]
+titre = "Squelch des Funkgeräts geschlossen"
+cause = "Der Squelch schaltet den Ton ab, solange kein Signal seine Schwelle überschreitet: Das ist normal."
+faire = [
+  "Den Squelch senken (Regler SQL der Seite oder der App, oder Knopf am Funkgerät).",
+  "Die grüne Anzeige „SQL“ zeigt, wann er öffnet.",
+]
+
+[noeud.c-son-antenne]
+titre = "Das Funkgerät empfängt nichts"
+cause = "Ruhiges Band, Antenne, Abschwächer oder falsche Betriebsart: Die Station überträgt getreu ein stummes Funkgerät."
+faire = [
+  "Ein belebtes Band versuchen (7 MHz am Abend, 14 MHz tagsüber) oder eine bekannte Station.",
+  "Die Antenne und ihr Kabel prüfen, den Abschwächer (ATT) und den Vorverstärker.",
+  "Passende Betriebsart: LSB unter 10 MHz, USB darüber; AM oder FM im CB-Funk je nach Kanal.",
+]
+
+[noeud.c-son-usb]
+titre = "Das Funkgerät empfängt, gibt aber nichts über USB aus"
+cause = "Der Ton des Lautsprechers und der Ton der USB-Buchse des Funkgeräts werden getrennt eingestellt; die Soundkarte kann auch von einer anderen Software belegt sein."
+faire = [
+  "Menü des Funkgeräts: USB-Audio-Ausgangspegel (Seite Ihres Funkgeräts in der Anleitung).",
+  "Menü 2.6: Ist die richtige Soundkarte für den Empfangston gewählt?",
+  "Desktop-Apps den Zugriff auf das Mikrofon erlauben (Einstellungen > Datenschutz und Sicherheit > Mikrofon): Die Soundkarte des Funkgeräts gilt als Mikrofon.",
+  "Soundkarte des Funkgeräts vom Desktop belegt (Anleitung, Teil 1.4).",
+  "Dann Menü 2.9, um die Verstärkung anzupassen.",
+]
+
+[noeud.c-son-hache]
+titre = "Abgehackter Ton, ohne dass das Netzwerk schuld ist"
+cause = "Computer der Station überlastet, oder USB-Anschluss des Tons zu stark belastet."
+faire = [
+  "Menü 1.3, Karte „Computer“ (der Station): Last, Temperatur, Zeile „USB-Anschlüsse“.",
+  "Ein SDR mit großer Bandbreite am selben USB-Bus wie das Funkgerät kann alles überlasten (Menü 2.4).",
+  "Raspberry Pi: Stromversorgung zu schwach oder Überhitzung (Anleitung, Teil 8.2).",
+  "Netzwerkqualität: Menü 6.4.",
+]
+
+[noeud.c-son-freedv]
+titre = "Betriebsart FreeDV: Man hört nur die decodierte Sprache"
+cause = "Bei FreeDV ersetzt die Station den Ton des Funkgeräts durch die decodierte Sprache: Ohne FreeDV-Signal herrscht Stille."
+faire = [
+  "Die Betriebsart FreeDV verlassen, um den normalen Ton des Funkgeräts zu hören.",
+  "Liste „FreeDV-Aktivität“, um eine sendende Station zu finden.",
+]
+
+[noeud.c-son-visiteur]
+titre = "Stille für die Besucher"
+cause = "Für einen Besucher schweigt die Station außerhalb der erlaubten Bänder und wenn der Operator geht."
+faire = [
+  "Außerhalb der Bänder normal: nichts zu tun.",
+  "Den Operator fragen, ob er noch verbunden ist.",
+]
+
+[noeud.c-son-sdr]
+titre = "Ton des SDR fehlt"
+cause = "Der SDR hat eine eigene Tonspur und geht in den Ruhezustand, wenn niemand zuhört."
+faire = [
+  "Bereich SDR: einige Sekunden auf „wird geweckt“ warten.",
+  "Seite: „SDR-Ton nicht verfügbar“ = die Seite neu laden.",
+  "Während jeder Sendung ist der Ton des SDR abgeschaltet: Das ist gewollt.",
+]
+
+[noeud.tx-quoi]
+titre = "Was passiert, wenn Sie senden wollen?"
+ou = "Für Tests immer an der Dummy-Load."
+reponses = [
+  "Eine Ablehnungsmeldung wird angezeigt",
+  "Das Senden beginnt und bricht dann von selbst ab",
+  "Ich sende, aber ohne Leistung oder niemand hört mich",
+  "Die Sendetaste fehlt oder ist ausgegraut",
+]
+
+[noeud.tx-refus]
+titre = "Was sagt die Meldung?"
+ou = "Der genaue Text erscheint unter der Sendetaste, mit seinem Code [ORT-…], falls er einen hat."
+reponses = [
+  "„Frequenz außerhalb der erlaubten Sendebänder“",
+  "„Funkgerät vor Ort in Benutzung…“ oder „Das Funkgerät sendet gerade über sein eigenes Mikrofon“",
+  "„… Datenmodus …“ oder „Das Mikrofon des Funkgeräts ist … offen“",
+  "„… nicht lesbar … Senden aus Sicherheitsgründen abgelehnt“",
+  "„Soundkarte des Funkgeräts fehlt“, „Verbindung zum Funkgerät verloren“, „Funkgerät aus“",
+  "„Verriegelter Fehler“",
+  "„Zu schnell“, „Die Station startet“, „Eine Abschaltung oder Sendung läuft“",
+  "„Funkgerät zu heiß“",
+  "„Suchlauf beendet“ oder „Tuner des Transceivers nach dem Suchlauf nicht wieder eingeschaltet…“",
+  "Andere Meldung",
+]
+
+[noeud.tx-coupure]
+titre = "Wann wird das Senden abgeschaltet?"
+ou = "Der Grund wird bei der Abschaltung angezeigt (Seite, App, Protokoll in Menü 6.2)."
+reponses = [
+  "Immer nach derselben Dauer",
+  "Wenn ich das Funkgerät bediene oder die Frequenz wechsle",
+  "Zufällig, vor allem in 4G oder bei schwachem WLAN",
+  "„Soundkarte des Funkgeräts verloren“ oder „Verbindung zum Funkgerät verloren“",
+  "Die Station geht in die Sicherheitsabschaltung",
+]
+
+[noeud.tx-muet]
+titre = "Geht das Funkgerät wirklich auf Senden?"
+ou = "TX-Anzeige des Funkgeräts, Leistung (Po) auf der Seite oder in der App."
+reponses = [
+  "Nein, es bleibt auf Empfang",
+  "Ja, aber Po schwach oder null",
+  "Ja, mit Leistung, aber man hört mich nicht oder schlecht",
+]
+
+[noeud.c-tx-gris]
+titre = "Senden von diesem Client aus nicht möglich"
+cause = "Mehrere Fälle, in denen das Senden absichtlich nicht angeboten wird."
+faire = [
+  "Besucherkonto: nur Empfang.",
+  "App im Fahrmodus: kein PTT auf dem Bildschirm während der Fahrt („Ich bin Beifahrer“ durch langes Drücken).",
+  "Kein Sendeband in der Konfiguration: Menü 3.2.",
+  "Funkgerät ausgeschaltet: neu verbinden, um es einzuschalten (Menü 2.8 in Betrieb).",
+]
+
+[noeud.c-tx-bandes]
+titre = "Frequenz außerhalb der erlaubten Bänder"
+cause = "Die Station sendet nur in den Bändern aus station.toml, geprüft an der tatsächlichen Sendefrequenz."
+faire = [
+  "In ein erlaubtes Band zurückkehren.",
+  "Ein Band hinzufügen, für das Sie eine Berechtigung haben: Menü 3.2.",
+  "Split, ΔTX oder Relais: Es zählt die SENDEfrequenz.",
+]
+
+[noeud.c-tx-local]
+titre = "Das Funkgerät wird vor Ort benutzt"
+cause = "Eine Bedienung am Funkgerät (Mikrofon, Knopf, Betriebsart) sperrt das PTT aus der Ferne für 2 Minuten, um den anwesenden Operator nicht zu stören."
+faire = [
+  "„Kontrolle übernehmen“ auf der Seite oder in der App (nie während einer Sendung vor Ort).",
+  "Einstellung „Geteilte Station“: Menü 3.4.",
+]
+
+[noeud.c-tx-mode]
+titre = "Betriebsart oder Modulationsquelle des Funkgeräts"
+cause = "Viele Funkgeräte modulieren über USB nur im Datenmodus; und wenn das Mikrofon des Funkgeräts offen ist, ginge der Ton aus dem Raum auf Sendung."
+faire = [
+  "In den Datenmodus wechseln (PKTUSB, USB-D…).",
+  "Modulationsquelle des Funkgeräts nur auf USB: DATA MOD auf USB.",
+  "Modulationsquelle des Funkgeräts nur auf USB: MOD SOURCE und REAR SELECT.",
+  "Modulationsquelle des Funkgeräts nur auf USB (Menü des Funkgeräts: siehe seine Seite in der Anleitung oder sein Handbuch).",
+  "Menü 2.11: Die Station kann diese Menüs selbst einstellen, wenn Ihr Funkgerät qualifiziert ist.",
+]
+
+[noeud.c-tx-illisible]
+titre = "Einstellung des Funkgeräts nicht lesbar: Ablehnung aus Sicherheitsgründen"
+cause = "Ohne die tatsächliche Sendefrequenz zu kennen (Split, ΔTX, Relais, Seite MAIN / SUB), kann die Station das Band nicht prüfen."
+faire = [
+  "Split, ΔTX oder Relaisablage am Funkgerät ausschalten, dann erneut versuchen.",
+  "Wenn das PTT selbst nicht lesbar ist: Test des Funkgeräts, Menü 2.2.",
+  "Das Funkgerät melden (Ticket): Vielleicht fehlt es in Hamlib.",
+]
+
+[noeud.c-tx-poste]
+titre = "Das Funkgerät antwortet nicht, oder hat keinen Ton mehr"
+cause = "USB-Kabel, Funkgerät aus, rigctld gestoppt: Die Station verweigert das Senden ohne sichere Verbindung."
+faire = [
+  "Das Funkgerät einschalten, das USB-Kabel prüfen.",
+  "Menü 1.3: Dienste (rigctld), Karte Radio.",
+  "Test des Funkgeräts: Menü 2.2 (Station gestoppt).",
+]
+
+[noeud.c-tx-defaut]
+titre = "Verriegelter Fehler"
+cause = "Eine Abschaltung ist während einer Sendung fehlgeschlagen: Die Station sperrt das Senden, bis die Rückkehr auf Empfang nachgewiesen ist."
+faire = [
+  "Am Funkgerät prüfen, dass es wirklich auf Empfang ist.",
+  "Der Fehler löscht sich 30 s nach einer bestätigten Rücklesung auf Empfang von selbst (Meldung ORT-5042, wenn die Benachrichtigungen auf dem Telefon eingerichtet sind).",
+  "Sonst: Protokoll (Menü 6.2), dann die Station neu starten (Menü 1.2, dann Menü 1.1).",
+]
+
+[noeud.c-tx-attendre]
+titre = "Einen Moment warten"
+cause = "Zwei Tastungen zu kurz hintereinander, Station startet gerade oder Abschaltung läuft: Ablehnung für einige Sekunden."
+faire = [
+  "Ein bis zwei Sekunden warten, dann erneut versuchen.",
+]
+
+[noeud.c-tx-chaud]
+titre = "Funkgerät zu heiß"
+cause = "Die Station verweigert das Senden oberhalb der Temperaturschwelle des Funkgeräts."
+faire = [
+  "Abkühlen lassen, das Funkgerät belüften, die Leistung senken.",
+  "Schwellen: Menü 3.1.",
+]
+
+[noeud.c-tx-scan]
+titre = "Der Suchlauf wurde gerade beendet"
+cause = "Der erste Druck während eines Suchlaufs beendet den Suchlauf, ohne zu senden; der Tuner muss vor dem Senden wieder eingeschaltet werden."
+faire = [
+  "Erneut drücken, um zu senden.",
+  "„Tuner … nicht wieder eingeschaltet“: den Tuner am Funkgerät wieder einschalten.",
+]
+
+[noeud.c-tx-autre]
+titre = "Andere Ablehnung"
+cause = "Jede Ablehnung hat ihren Text und oft einen Code [ORT-…]."
+faire = [
+  "Den Code in das Feld „Ich habe einen ORT-Fehlercode“ oben auf dieser Seite eingeben.",
+  "Protokoll der Station: Menü 6.2.",
+]
+
+[noeud.c-tx-tot]
+titre = "Maximale Sendedauer (TOT)"
+cause = "Das ist eine Sicherheitsfunktion: Die Station schaltet nach Ablauf des TOT ab (90 s als Standard), mit einem Piepton 10 s vorher."
+faire = [
+  "Das Senden neu starten (erneut drücken).",
+  "Die Dauer unterhalb der Obergrenze ändern: Menü 3.3.",
+  "Das Funkgerät hat auch einen eigenen TOT (z. B. 3 min): Es kann vor der Station abschalten.",
+]
+
+[noeud.c-tx-change]
+titre = "Frequenz oder Betriebsart während des Sendens geändert"
+cause = "Jede Änderung am Funkgerät während des Sendens schaltet ab, damit nie außerhalb der Bänder gesendet wird."
+faire = [
+  "Das Funkgerät während einer Sendung aus der Ferne nicht bedienen.",
+  "Manche Funkgeräte zeigen bei Split oder Relais die Sendefrequenz an: auf Simplex wechseln.",
+]
+
+[noeud.c-tx-battement]
+titre = "Heartbeat des Clients verloren"
+cause = "Während des Sendens schickt Ihr Gerät alle 500 ms ein Signal; ohne Nachricht für 2 s schaltet die Station zurück auf Empfang."
+faire = [
+  "Das Netzwerk verbessern: näher am WLAN, besseres 4G.",
+  "Ein VPN-Profil pro Gerät.",
+]
+
+[noeud.c-tx-nokey]
+titre = "Das Funkgerät geht nicht auf Senden"
+cause = "Die Station hat den Befehl gegeben, das Funkgerät hat nicht reagiert („das Funkgerät hat nicht gesendet“)."
+faire = [
+  "PTT-Methode: Menü 2.5 (CAT, RTS, DTR…).",
+  "USB-Einstellungen des Funkgeräts: USB SEND / USB Keying.",
+  "USB-Einstellungen des Funkgeräts: RPTT SELECT, PC KEYING.",
+  "Einstellungen für das Senden über USB am Funkgerät (siehe seine Seite in der Anleitung oder sein Handbuch).",
+  "Test des Funkgeräts: Menü 2.2, an der Dummy-Load.",
+]
+
+[noeud.c-tx-puissance]
+titre = "Keine Leistung beim Senden"
+cause = "Das Funkgerät sendet, aber ohne ausreichende Modulation."
+faire = [
+  "Maximale Leistung der Station: Menü 3.3.",
+  "Lautstärke der Soundkarte des Funkgeräts auf 100 % (Einstellungen > Sound), Verbesserungen deaktiviert.",
+  "USB-Eingangspegel des Funkgeräts: USB MOD Level; ALC beobachten.",
+  "USB-Eingangspegel des Funkgeräts: RPORT GAIN; ALC beobachten.",
+  "USB-Eingangspegel des Funkgeräts (siehe seine Seite in der Anleitung oder sein Handbuch); ALC beobachten.",
+  "Datenmodus bei Funkgeräten, die nur so über USB modulieren.",
+]
+
+[noeud.c-tx-micro]
+titre = "Man hört Sie nicht oder schlecht"
+cause = "Die Station lässt Ihre Stimme zum Funkgerät durch: Das Problem ist der Ton Ihres Mikrofons."
+faire = [
+  "Dem Browser oder der App das Mikrofon erlauben; Seite über https:// geöffnet (sonst „Mikrofon nicht verfügbar“).",
+  "Bluetooth-Kopfhörer: Sein Mikrofon öffnet sich erst beim Senden, auf den Piepton warten.",
+  "Equalizer und Effekte: zurück auf „Neutral“.",
+  "Mikrofonpegel: während des Sendens die ALC beobachten.",
+]
+
+[noeud.pm-quoi]
+titre = "Was zeigt die Station für das Funkgerät an?"
+ou = "Seite oder App (Frequenz, S-Meter), oder openRemoteTRX Console, Menü 1.3, Karte Radio und Dienste."
+reponses = [
+  "„Funkgerät ausgeschaltet oder abgesteckt“ oder „FUNKGERÄT AUS“",
+  "Hamlib-Dienst (rigctld) gestoppt oder nicht erreichbar",
+  "„Das Funkgerät antwortet nicht“ oder „Zeitüberschreitung der CAT-Antwort“",
+  "„Modell des Funkgeräts diesem Hamlib unbekannt“",
+  "Die angezeigte Frequenz bewegt sich nicht mehr, ohne Meldung",
+]
+
+[noeud.pm-allume]
+titre = "Ist das Funkgerät wirklich eingeschaltet und sein USB-Kabel eingesteckt?"
+ou = "Anzeige des Funkgeräts; USB-Kabel zwischen Funkgerät und Computer der Station."
+reponses = [
+  "Nein, oder ich weiß nicht",
+  "Ja, eingeschaltet und eingesteckt",
+]
+
+[noeud.pm-premiere]
+titre = "Hat das Funkgerät mit dieser Station schon einmal funktioniert?"
+ou = "Eine erste Inbetriebnahme behebt man anders als eine neue Störung."
+reponses = [
+  "Ja, vorher hat es funktioniert",
+  "Nein, es ist das erste Mal",
+]
+
+[noeud.pm-change]
+titre = "Was hat sich seitdem geändert?"
+reponses = [
+  "Kabel oder USB-Anschluss gewechselt, oder ein anderes USB-Gerät hinzugefügt",
+  "Ein Update (Station, System, Hamlib)",
+  "Eine Einstellung im Menü des Funkgeräts, oder ein Reset des Funkgeräts",
+  "Nichts, soweit ich weiß",
+]
+
+[noeud.pm-systeme]
+titre = "Läuft der Computer der Station unter Windows?"
+reponses = [
+  "Ja",
+  "Nein (Debian, Raspberry Pi)",
+]
+
+[noeud.pm-pilote]
+titre = "Ist der USB-Treiber des Herstellers installiert?"
+ou = "Geräte-Manager > Anschlüsse (COM & LPT): Das Funkgerät muss dort einen oder zwei COM-Ports haben, ohne Ausrufezeichen."
+reponses = [
+  "Nein, oder ein Ausrufezeichen",
+  "Ja, die COM-Ports sind da",
+]
+
+[noeud.pm-linux]
+titre = "Spricht die Diagnose (Menü 6.1) von einem Dienst, der den seriellen Port stört?"
+ou = "Menü 6.1, Bereich des Funkgeräts (ModemManager, Braillezeile…)."
+reponses = [
+  "Ja",
+  "Nein",
+]
+
+[noeud.c-pm-eteint]
+titre = "Funkgerät ausgeschaltet oder abgesteckt"
+cause = "Die Station sieht den USB-Port des Funkgeräts nicht mehr: Es ist ausgeschaltet, abgesteckt, oder sein Kabel ist verschlissen."
+faire = [
+  "Das Funkgerät einschalten, das USB-Kabel wieder einstecken (am besten direkt am Computer der Station, ohne Hub).",
+  "Die Station findet das Funkgerät in wenigen Sekunden von selbst wieder.",
+  "Einschalten aus der Ferne möglich, wenn die Station es erlaubt (Menü 2.8): neu verbinden.",
+]
+
+[noeud.c-pm-rigctld]
+titre = "Der Hamlib-Dienst (rigctld) läuft nicht"
+cause = "rigctld ist das Programm, das mit dem Funkgerät spricht; ohne es liest die Station nichts mehr."
+faire = [
+  "Die Station neu starten: Menü 1.2, dann Menü 1.1 (rigctld wird mit ihr neu gestartet).",
+  "Protokoll (Menü 6.2): der Grund, warum rigctld gestoppt hat (Port, Modell, Baudrate).",
+  "Wenn es nie startet: den Teil Funkgerät des Assistenten wiederholen, Menü 2.5.",
+]
+
+[noeud.c-pm-liaison]
+titre = "Das Funkgerät antwortet nicht über seine CAT-Verbindung"
+cause = "rigctld spricht mit dem Port, aber das Funkgerät antwortet nicht wie erwartet: falscher Port, falsche Baudrate oder Einstellung des Funkgeräts."
+faire = [
+  "Menü 2.5: den Verbindungstest wiederholen (er probiert den gewählten Port und die gewählte Baudrate).",
+  "Richtiger Port: der erste Port des Funkgeräts (der zweite dient dem Spektrum).",
+  "Richtiger Port: der Port „Enhanced“ (nicht „Standard“).",
+  "Richtiger Port: der Steuerport des Funkgeräts (siehe seine Seite in der Anleitung oder sein Handbuch).",
+  "Baudrate und Verbindungseinstellungen des Funkgeräts: Seite Ihres Funkgeräts in der Anleitung, Abschnitt „Verbindung“.",
+  "Vollständiger Test des Funkgeräts, Station gestoppt: Menü 2.2.",
+]
+
+[noeud.c-pm-port]
+titre = "Der Port des Funkgeräts hat sich geändert"
+cause = "Nach einem Wechsel von Kabel oder Anschluss oder einem neuen USB-Gerät kann das Funkgerät den Port wechseln (COM oder Portname)."
+faire = [
+  "Menü 2.5: den Port des Funkgeräts erneut in der Liste wählen.",
+  "Die Station verwendet einen stabilen Portnamen (by-id): prüfen, dass es wirklich der des Funkgeräts ist.",
+  "Dann die Station neu starten, falls das Menü es nicht getan hat.",
+]
+
+[noeud.c-pm-apres-maj]
+titre = "Das Funkgerät antwortet seit einem Update nicht mehr"
+cause = "Eine neue Version (Station, System oder Hamlib) kann ein Detail der Verbindung ändern."
+faire = [
+  "Menü 6.1: Die Diagnose sagt, wo es hakt.",
+  "Bei Bedarf zur vorherigen Version der Station zurückkehren: Menü 7.2.",
+  "Das Problem mit dem Bericht melden (Menü 6.3), mit Angabe der Version vorher und nachher.",
+]
+
+[noeud.c-pm-reglages]
+titre = "Verbindungseinstellungen des Funkgeräts geändert"
+cause = "Ein Reset oder eine Einstellung im Menü des Funkgeräts setzt die USB-Verbindung oft auf Werkswerte zurück (Baudrate, Adresse, Echo)."
+faire = [
+  "Die Verbindungseinstellungen des Funkgeräts erneut vornehmen: Seite Ihres Funkgeräts in der Anleitung.",
+  "Dann Menü 2.5: Verbindungstest.",
+]
+
+[noeud.c-pm-modele]
+titre = "Modell des Funkgeräts dieser Hamlib-Version unbekannt"
+cause = "Hamlib kennt diese Modellnummer nicht: Es ist für dieses Funkgerät zu alt."
+faire = [
+  "Hamlib aktualisieren (der Assistent, Menü 2.1, zeigt die gefundene Version).",
+  "Die Installation erneut starten, sie installiert oder kompiliert ein aktuelles Hamlib.",
+  "Das gewählte Modell prüfen: Menü 2.5.",
+]
+
+[noeud.c-pm-pilote]
+titre = "USB-Treiber des Funkgeräts fehlt (Windows)"
+cause = "Ohne den Treiber des Herstellers legt Windows die COM-Ports des Funkgeräts nicht an."
+faire = [
+  "Den USB-Treiber des Herstellers installieren (Anleitung, Teil 1.1), dann das Funkgerät aus- und wieder einstecken.",
+  "Dann Menü 2.5: den COM-Port des Funkgeräts wählen.",
+]
+
+[noeud.c-pm-port-pris]
+titre = "Ein Systemdienst stört den Port des Funkgeräts (Linux)"
+cause = "Manche Dienste (ModemManager, Braillezeile) öffnen serielle Ports, sobald sie erscheinen, und stören das Funkgerät."
+faire = [
+  "Die Installation erneut starten: Sie lässt ModemManager die seriellen Ports ignorieren.",
+  "Die Frage zur Braillezeile mit „nein“ beantworten.",
+  "Dann Menü 2.5: Verbindungstest.",
+]
+
+[noeud.ex-quoi]
+titre = "Welchen Punkt melden die „Prüfungen des Computers“?"
+ou = "Installationsseite, unter dem Ergebnis der Suche nach dem Funkgerät; oder Ende von trx-setup --express; oder deploiement.txt im Bericht."
+reponses = [
+  "„Funkprogramm geöffnet“",
+  "„… kann den seriellen Port des Transceivers stören“ (ModemManager, brltty)",
+  "„Port des Transceivers für das Konto der Station gesperrt“",
+  "„Automatischer USB-Ruhezustand“ oder „selektives USB-Energiesparen“",
+  "Hamlib nicht gefunden oder zu alt",
+  "„Wenig Platz auf dem Datenträger“",
+  "„Wenig Arbeitsspeicher“",
+  "„Raspberry Pi gerade in Unterspannung“",
+  "„Firewall: Port … ist nicht geöffnet“",
+  "Treiber fehlt, fehlerhaft oder zu alt",
+  "Windows-Netzwerk „Öffentlich“",
+  "Uhr nicht synchronisiert",
+  "Neustart ausstehend",
+  "Ruhezustand am Anmeldebildschirm oder bei geschlossenem Deckel",
+]
+
+[noeud.c-ex-programme]
+titre = "Ein anderes Funkprogramm hält vielleicht den Port des Funkgeräts"
+cause = "Nur ein Programm gleichzeitig kann den Steuerport (CAT) des Funkgeräts öffnen: WSJT-X, Log4OM, OmniRig, flrig… auf dem Computer der Station geöffnet behalten ihn für sich, und die Suche nach dem Funkgerät schlägt fehl oder findet es „stumm“."
+faire = [
+  "Dieses Programm auf dem Computer der Station schließen (und prüfen, dass es nicht im Infobereich neben der Uhr weiterläuft).",
+  "Dann „Erneut versuchen“ auf der Installationsseite, oder trx-setup --express erneut starten.",
+  "Später dürfen diese Programme den Port des Funkgeräts nicht öffnen, während die Station läuft.",
+]
+
+[noeud.c-ex-droits-port]
+titre = "Das Konto der Station darf den Port des Funkgeräts nicht öffnen (Linux)"
+cause = "Unter Linux dürfen nur Konten der Gruppe dialout serielle Ports öffnen; die Installation nimmt das Konto der Station dort auf, aber die Änderung gilt erst nach einem Neustart oder einer neuen Anmeldung."
+faire = [
+  "Die Installation erneut starten (sie setzt die Rechte neu), dann den Computer der Station neu starten.",
+  "Dann „Erneut versuchen“ auf der Installationsseite.",
+  "Wenn das nicht reicht: Menü 6.1 (Diagnose), Zeile der seriellen Ports.",
+]
+
+[noeud.c-ex-veille-usb]
+titre = "Das System kann den USB-Port des Funkgeräts abschalten"
+cause = "Um Energie zu sparen, schalten Windows (selektives USB-Energiesparen) und Linux (autosuspend) einen USB-Port ab, den sie für inaktiv halten: Das Funkgerät oder seine Soundkarte fällt aus, die Station verliert das Funkgerät oder den Ton."
+faire = [
+  "Energieoptionen > Erweiterte Energieeinstellungen ändern > USB-Einstellungen > Einstellung für selektives USB-Energiesparen: Deaktiviert (Netzbetrieb).",
+  "usbcore.autosuspend=-1 am Ende der Zeile in /boot/firmware/cmdline.txt hinzufügen, dann neu starten.",
+  "usbcore.autosuspend=-1 zu den Kernel-Optionen hinzufügen (GRUB_CMDLINE_LINUX_DEFAULT in /etc/default/grub, dann sudo update-grub), dann neu starten.",
+  "Das Funkgerät direkt am Computer der Station anschließen, wenn möglich ohne USB-Hub.",
+]
+
+[noeud.c-ex-hamlib]
+titre = "Hamlib fehlt oder ist zu alt"
+cause = "Die Station spricht mit dem Funkgerät über rigctld (Hamlib). Fehlt es, funktioniert nichts; ist es alt (vor 4.6), fehlen neuere Funkgeräte und das Rücklesen des PTT ist weniger zuverlässig."
+faire = [
+  "Das EXE-Installationsprogramm erneut starten: Es liefert Hamlib mit.",
+  "Im Ordner der Installation: sudo bash compiler-hamlib.sh (kompiliert die neueste Version von Hamlib), dann die Installation erneut starten.",
+  "Dann „Erneut versuchen“ auf der Installationsseite.",
+]
+
+[noeud.c-ex-disque]
+titre = "Wenig Platz auf dem Datenträger der Station"
+cause = "Protokolle, Updates (zwei Versionen werden aufbewahrt) und Aufnahmen brauchen Platz; ein voller Datenträger stoppt die Station im ungünstigsten Moment."
+faire = [
+  "Mindestens 4 GiB auf dem Computer der Station freigeben (persönliche Dateien, Papierkorb, alte Downloads).",
+  "Raspberry Pi: Eine SD-Karte mit 32 GB oder mehr wird empfohlen.",
+  "Dann „Erneut versuchen“ auf der Installationsseite.",
+]
+
+[noeud.c-ex-memoire]
+titre = "Wenig Arbeitsspeicher auf dem Computer der Station"
+cause = "Die Station läuft mit wenig Arbeitsspeicher, aber Spektrum, SDR-Modul und Übertragung werden knapp."
+faire = [
+  "Nichts zwingend: Empfang, Senden und die Seite funktionieren.",
+  "Für Spektrum oder SDR: ein Computer mit 2 GiB oder mehr (Raspberry Pi 4 oder 5 mit 2 GiB und mehr).",
+]
+
+[noeud.c-ex-alim-pi]
+titre = "Stromversorgung des Raspberry Pi zu schwach"
+cause = "Der Pi meldet Unterspannung: Unter Last fällt der USB-Anschluss des Funkgeräts und seiner Soundkarte aus, und die SD-Karte kann beschädigt werden."
+faire = [
+  "Das offizielle Netzteil verwenden: 5 V 3 A für einen Pi 4, 5 V 5 A für einen Pi 5, mit eigenem kurzem Kabel.",
+  "Den Pi nicht über einen USB-Port eines Computers oder über ein langes oder dünnes Kabel versorgen.",
+  "Dann den Pi neu starten und „Erneut versuchen“ auf der Installationsseite.",
+]
+
+[noeud.c-ex-parefeu]
+titre = "Die Firewall schließt den Port der Seite"
+cause = "Telefone und PCs im lokalen Netzwerk erreichen die Station über Port 8443; eine Firewall, die ihn schließt, macht die Seite unerreichbar, außer vom Computer der Station aus."
+faire = [
+  "Das EXE-Installationsprogramm erneut starten und das Kästchen für das private Netzwerk angehakt lassen: Es öffnet den Port.",
+  "Firewall ufw: sudo ufw allow 8443/tcp.",
+  "Dann die Seite von einem Telefon im lokalen Netzwerk öffnen.",
+]
+
+[noeud.c-ex-horloge]
+titre = "Die Uhr der Station geht falsch"
+cause = "Eine falsche Uhr führt zur Ablehnung von Zertifikaten und Nachrichten des Relais (Monitoring, Präsenz, geteilter Bildschirm) und bringt die Protokolle durcheinander."
+faire = [
+  "Einstellungen > Zeit und Sprache > Datum und Uhrzeit: „Uhrzeit automatisch festlegen“, dann „Jetzt synchronisieren“.",
+  "sudo timedatectl set-ntp true, dann mit timedatectl prüfen.",
+  "Raspberry Pi: Er hat keine gepufferte Uhr; er stellt sich nach jedem Start über das Netzwerk.",
+]
+
+[noeud.c-ex-redemarrage]
+titre = "Nach einem Systemupdate steht ein Neustart aus"
+cause = "Das System startet früher oder später von selbst neu, vielleicht während einer Sendung oder wenn Sie weit weg von der Station sind."
+faire = [
+  "Den Computer der Station jetzt neu starten, vor der Inbetriebnahme.",
+  "Dann die Installationsseite wieder öffnen (sie erscheint, solange die Station nicht eingerichtet ist).",
+]
+
+[noeud.in-quoi]
+titre = "Was schlägt fehl?"
+reponses = [
+  "Die erste Installation",
+  "Das Update aus der Konsole (Menü 7.1)",
+  "Die Installation einer abgelegten ZIP-Datei (Menü 7.3)",
+  "Nach einem Update funktioniert die Station nicht mehr",
+]
+
+[noeud.in-premiere]
+titre = "Was sagt die Meldung der Installation?"
+ou = "Letzte Zeilen, die install.sh (Debian, Raspberry Pi) oder installer.cmd (Windows) angezeigt hat."
+reponses = [
+  "„Kein Internetzugang“",
+  "„Administratorrechte erforderlich“",
+  "„Installation der Debian-Pakete nicht möglich“",
+  "„Installation der Python-Module nicht möglich“",
+  "„Fingerabdruck eines Python-Moduls abweichend“",
+  "„Python fehlt oder ist zu alt“",
+  "„Installationspaket unvollständig“",
+  "Andere Meldung",
+]
+
+[noeud.in-maj]
+titre = "Was sagt Menü 7.1?"
+reponses = [
+  "„Suche nach Updates nicht möglich“ oder „Download nicht möglich“",
+  "„Update abgelehnt: Sendung läuft…“",
+  "„SIGNATUR ABGELEHNT“",
+  "„Die Installation ist fehlgeschlagen… die Version … bleibt aktiv“",
+  "Es bietet keine neue Version an",
+]
+
+[noeud.in-zip]
+titre = "Was passiert in Menü 7.3?"
+reponses = [
+  "Es findet die ZIP-Datei nicht",
+  "„Das Funkgerät antwortet nicht…“",
+  "„SIGNATUR ABGELEHNT“",
+  "„Die Installation ist fehlgeschlagen…“",
+]
+
+[noeud.in-apres]
+titre = "Was steht in der Kopfzeile von openRemoteTRX Console?"
+reponses = [
+  "„Konfiguration von der Version abgelehnt…“ oder station.toml ungültig",
+  "„Station gestoppt“",
+  "„Sicherheitsabschaltung“ (roter Rahmen)",
+  "„Station läuft“, aber die Seite oder die App verbinden sich nicht mehr",
+  "Das Funkgerät antwortet nicht mehr",
+]
+
+[noeud.c-in-internet]
+titre = "Kein Internetzugang von der Station aus"
+cause = "Installation und Suche nach Updates laden von GitHub und aus den Paketquellen des Systems herunter."
+faire = [
+  "Prüfen, dass der Computer der Station ins Internet kommt (Kabel, Router).",
+  "Uhr richtig gestellt (eine falsche Uhr lässt sichere Verbindungen scheitern): Diagnose, Menü 6.1.",
+  "Sonst: die ZIP-Datei auf einem anderen Gerät herunterladen (zum Beispiel Ihrem PC), auf den Desktop des Computers der Station legen, dann Menü 7.3.",
+]
+
+[noeud.c-in-admin]
+titre = "Administratorrechte erforderlich"
+cause = "Die Installation richtet Dienste und Systemregeln ein: Sie braucht Administratorrechte."
+faire = [
+  "Die angezeigte Berechtigungsanfrage annehmen.",
+  "Die Installation mit sudo starten, von einem Konto aus, das dazu berechtigt ist.",
+]
+
+[noeud.c-in-apt]
+titre = "Systempakete lassen sich nicht installieren"
+cause = "Die Paketverwaltung (apt) ist beschäftigt oder im Fehlerzustand."
+faire = [
+  "Das Ende eines automatischen Systemupdates abwarten, dann erneut starten.",
+  "In einem Terminal: sudo apt update, den Fehler lesen, beheben, dann die Installation erneut starten.",
+]
+
+[noeud.c-in-python]
+titre = "Python-Module lassen sich nicht installieren"
+cause = "Der Download der Module ist fehlgeschlagen, oder ein Modul muss auf diesem Rechner kompiliert werden."
+faire = [
+  "Den Internetzugang prüfen, dann die Installation erneut starten.",
+  "Das Installationsprotokoll der Hilfeanfrage beifügen (Bericht, Menü 6.3: installation.log).",
+]
+
+[noeud.c-in-empreinte]
+titre = "Fingerabdruck eines Moduls abweichend: Installation abgebrochen"
+cause = "Ein heruntergeladenes Modul entspricht nicht dem erwarteten: Die Station weigert sich aus Sicherheitsgründen, es zu installieren."
+faire = [
+  "Diese Ablehnung nicht umgehen.",
+  "Später erneut versuchen (Datei beim Download beschädigt), dann das Problem melden, wenn es wieder auftritt.",
+]
+
+[noeud.c-in-python-version]
+titre = "Python fehlt oder ist zu alt"
+cause = "Die Station braucht Python 3.11 oder neuer."
+faire = [
+  "Das Paket installiert, was nötig ist: installer.cmd erneut starten.",
+  "Debian 12 oder 13, aktuelles Raspberry Pi OS: Python wird vom System mitgeliefert.",
+]
+
+[noeud.c-in-incomplet]
+titre = "Installationspaket unvollständig"
+cause = "Die ZIP-Datei wurde fehlerhaft heruntergeladen oder entpackt."
+faire = [
+  "Die ZIP-Datei erneut von der Versionsseite des Projekts herunterladen.",
+  "Sie vollständig entpacken, dann die Installation aus dem entpackten Ordner erneut starten.",
+]
+
+[noeud.c-in-autre]
+titre = "Anderer Installationsfehler"
+cause = "Jeder Installationsfehler hat einen ORT-Code in der Meldung."
+faire = [
+  "Den Code in das Feld „Ich habe einen ORT-Fehlercode“ oben auf dieser Seite eingeben.",
+  "Fehlerbericht (Menü 6.3): Er enthält das Installationsprotokoll.",
+]
+
+[noeud.c-in-emission]
+titre = "Update während einer Sendung abgelehnt"
+cause = "Die Station verweigert die Installation während einer Sendung oder wenn der Zustand des Funkgeräts unbekannt ist: Im Zweifel lehnt sie ab."
+faire = [
+  "Das Senden beenden oder die Station stoppen (Menü 1.2), dann das Update erneut starten.",
+]
+
+[noeud.c-in-signature]
+titre = "Signatur des Pakets abgelehnt"
+cause = "Das Paket oder seine Signatur wurde beschädigt oder verändert: Die Station weigert sich, es zu installieren."
+faire = [
+  "Dieses Paket nicht installieren.",
+  "Es erneut von der offiziellen Versionsseite herunterladen, zusammen mit seiner .sig-Datei.",
+]
+
+[noeud.c-in-echec]
+titre = "Die Installation der neuen Version ist fehlgeschlagen"
+cause = "Die neue Version konnte nicht installiert werden; die alte bleibt aktiv, nichts ist kaputt."
+faire = [
+  "Die Details der Meldung lesen (oder installation.log im Bericht, Menü 6.3).",
+  "Die Ursache beheben (Speicherplatz, Internet), dann erneut versuchen.",
+]
+
+[noeud.c-in-a-jour]
+titre = "Keine neue Version angeboten"
+cause = "Die Station ist schon aktuell, oder die letzte Suche liegt zu lange zurück."
+faire = [
+  "Die Version in der Kopfzeile der Konsole mit der zuletzt veröffentlichten vergleichen (Versionsseite des Projekts).",
+  "Änderungen, die Ihr Funkgerät betreffen: Menü 7.4.",
+]
+
+[noeud.c-in-zip-place]
+titre = "Menü 7.3 findet die ZIP-Datei nicht"
+cause = "Es sucht das Paket auf dem Desktop und in Downloads des Kontos, das die Konsole startet."
+faire = [
+  "Die ZIP-Datei unverändert (ohne sie zu entpacken) auf den Desktop oder in Downloads dieses Kontos legen.",
+  "Das Paket heißt trx-remote-windows-….zip.",
+  "Das Paket heißt trx-remote-debian-….zip.",
+]
+
+[noeud.c-in-zip-poste]
+titre = "Installation blockiert: Das Funkgerät antwortet nicht"
+cause = "Die Station prüft, dass das Funkgerät auf Empfang ist, bevor sie sich für die Installation stoppt."
+faire = [
+  "Das Funkgerät einschalten oder wieder anschließen, dann Menü 7.3 erneut starten.",
+  "Oder JA eintippen: Die Station wird gestoppt und das Paket trotzdem installiert; nur die Eingabetaste bricht ab.",
+]
+
+[noeud.c-in-config]
+titre = "Konfiguration von der neuen Version abgelehnt"
+cause = "Die neue Version prüft station.toml strenger und lehnt eine Einstellung ab."
+faire = [
+  "Die betroffene Einstellung in der Meldung lesen.",
+  "Sie korrigieren: Menü 8.1 (oder der betroffene Teil des Assistenten).",
+  "Oder zur vorherigen Version zurückkehren (Menü 7.2): Die frühere Konfiguration wird wiederhergestellt.",
+]
+
+[noeud.sp-quoi]
+titre = "Welche Anzeige fehlt?"
+reponses = [
+  "Das HF-Spektrum (Wasserfall des Funkgeräts)",
+  "Der SDR der Station",
+  "Das Audiospektrum (Empfangston)",
+]
+
+[noeud.sp-hf]
+titre = "Liefert Ihr Funkgerät sein Spektrum über einen zweiten USB-Port (Icom IC-7300, IC-705…)?"
+ou = "Seite Ihres Funkgeräts in der Anleitung; heute tun das nur einige Icom-Geräte."
+reponses = [
+  "Ja (Icom mit zweitem Port)",
+  "Nein, oder ich weiß nicht",
+]
+
+[noeud.sp-service]
+titre = "Ist das HF-Spektrum auf der Station in Betrieb?"
+ou = "openRemoteTRX Console, Menü 2.7."
+reponses = [
+  "Nein",
+  "Ja",
+]
+
+[noeud.sp-message]
+titre = "Was zeigt die Seite oder die App?"
+reponses = [
+  "„Warten auf das Spektrum des Funkgeräts…“, das nicht endet, oder „Das Funkgerät sendet kein Spektrum“",
+  "Das Spektrum friert ein, während ich sende",
+  "Es hat funktioniert und dann aufgehört",
+  "Es wird angezeigt, aber ganz blau oder ganz rot",
+]
+
+[noeud.sdr-quoi]
+titre = "Was sagt der Bereich SDR der Seite?"
+ou = "Bereich „SDR“ der Seite; openRemoteTRX Console, Menü 1.3, Bereich SDR."
+reponses = [
+  "Kein Bereich SDR, oder „SDR nicht verfügbar“",
+  "„SDR nicht gefunden“",
+  "„Dienst des SDR nicht erreichbar“",
+  "„SDR im Ruhezustand… wird geweckt“, das nicht endet",
+  "„Gedrosselt“ oder ruckelnder Wasserfall",
+  "Der Wasserfall funktioniert, aber nicht der Ton des SDR",
+]
+
+[noeud.c-sp-pas-de-spectre]
+titre = "Dieses Funkgerät liefert der Station kein Spektrum"
+cause = "Die meisten Funkgeräte senden ihr Spektrum nicht über ihre CAT-Verbindung; die Station kann es nicht erfinden."
+faire = [
+  "Das Audiospektrum (Empfangston) bleibt auf der Seite und in der App verfügbar.",
+  "Ein an der Station angeschlossener SDR kann einen Wasserfall des Bandes liefern (Menü 2.4).",
+]
+
+[noeud.c-sp-activer]
+titre = "HF-Spektrum außer Betrieb"
+cause = "Das HF-Spektrum läuft über den zweiten Port des Funkgeräts, der einmal eingerichtet werden muss."
+faire = [
+  "Menü 2.7: den zweiten Port des Funkgeräts wählen und in Betrieb nehmen.",
+  "Zuerst das Funkgerät einstellen, wie auf seiner Seite angegeben (Abschnitt „KW-Spektrum über den zweiten Port“).",
+]
+
+[noeud.c-sp-port]
+titre = "Der zweite Port liefert kein Spektrum"
+cause = "Falscher Port, abweichende CI-V-Adresse, oder zweiter Port des Funkgeräts falsch eingestellt."
+faire = [
+  "Menü 2.7: den Port prüfen (der andere COM-Port des Funkgeräts).",
+  "Menü 2.7: den Port prüfen (der, der auf -if02 endet).",
+  "Einstellungen des zweiten Ports im Menü des Funkgeräts: Seite Ihres Funkgeräts.",
+  "Achtung: Ein falsch eingestellter zweiter Port kann das Funkgerät auf Senden schalten (Einstellungen für das Senden über USB auf OFF).",
+]
+
+[noeud.c-sp-emission]
+titre = "Spektrum während des Sendens eingefroren"
+cause = "Das Funkgerät hört auf, sein Spektrum zu senden, während es sendet: Das ist normal."
+faire = [
+  "Nichts zu tun: Das Spektrum läuft bei der Rückkehr auf Empfang wieder an.",
+]
+
+[noeud.c-sp-perdu]
+titre = "Das Spektrum hat unterwegs aufgehört"
+cause = "Der zweite Port ist verschwunden (Kabel, USB) oder das Funkgerät sendet nichts mehr."
+faire = [
+  "Das USB-Kabel des Funkgeräts prüfen; das Spektrum läuft von selbst wieder an, wenn der Port zurückkommt.",
+  "Sonst: die Station neu starten (Menü 1.2, dann Menü 1.1).",
+  "USB-Anschlüsse zu stark belastet (SDR am selben Bus): Menü 1.3, Zeile „USB-Anschlüsse“.",
+]
+
+[noeud.c-sp-reglage]
+titre = "Farben des Spektrums falsch eingestellt"
+cause = "Referenzpegel oder Bereich des Spektrums passen nicht zum Band."
+faire = [
+  "Auf den Wasserfall tippen, um seine Einstellungen zu öffnen: Referenz, Bereich, Geschwindigkeit.",
+  "Sehr ruhiges oder sehr starkes Band: die Referenz in kleinen Schritten anpassen.",
+]
+
+[noeud.c-sdr-module]
+titre = "Der SDR ist nicht in Betrieb"
+cause = "Der SDR ist eine optionale Funktion der Station, standardmäßig ausgeschaltet."
+faire = [
+  "Menü 2.4: den SDR der Station suchen und wählen.",
+  "Menü 5.5: die Funktion in Betrieb nehmen, dann die Station neu starten.",
+]
+
+[noeud.c-sdr-introuvable]
+titre = "SDR nicht gefunden"
+cause = "Der gewählte SDR (nach seiner Seriennummer) ist nicht angeschlossen, oder eine andere Software benutzt ihn bereits."
+faire = [
+  "Prüfen, dass er angeschlossen ist; Menü 2.4: SDR suchen.",
+  "Eine andere Software schließen, die ihn benutzen könnte.",
+  "RTL-SDR-Stick: TV-Treiber des Kernels belegt ihn (die Installation erneut starten).",
+  "Zwei Sticks mit derselben Seriennummer: Menü 2.4, neue Nummer.",
+]
+
+[noeud.c-sdr-service]
+titre = "Dienst des SDR-Herstellers nicht erreichbar"
+cause = "SDRplay-Geräte laufen über den Dienst ihres Herstellers (API); die Station startet ihn nie neu, andere Programme können ihn nutzen."
+faire = [
+  "Die API des Herstellers installieren, falls noch nicht geschehen.",
+  "Ihren Dienst prüfen: systemctl status sdrplay.",
+  "Ein Neustart des Computers der Station reicht oft.",
+]
+
+[noeud.c-sdr-reveil]
+titre = "Der SDR wacht nicht auf"
+cause = "Der SDR geht in den Ruhezustand, wenn niemand hinschaut; wenn er nicht wieder anläuft, hat sein Programm ein Problem."
+faire = [
+  "Den Bereich SDR schließen und wieder öffnen.",
+  "Menü 1.3, Bereich SDR: Zustand des Moduls.",
+  "Sonst: die Station neu starten (Menü 1.2, dann Menü 1.1).",
+]
+
+[noeud.c-sdr-bride]
+titre = "SDR von der Station gedrosselt"
+cause = "Der Computer der Station ist zu stark ausgelastet: Sie drosselt den SDR, um den Rest zu schützen (Funkgerät, Ton, Senden)."
+faire = [
+  "Die Bandbreite des SDR verringern (Bereich SDR, oder Menü 2.4).",
+  "Menü 1.3: Last und Temperatur des Computers der Station.",
+  "Der SDR kehrt nach einigen ruhigen Minuten von selbst zum Normalzustand zurück.",
+]

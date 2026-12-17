@@ -11,6 +11,7 @@ guide existantes, constats de hostcheck existants, aucune adresse IP ni « @ »,
 (`docs/depanneur/ids.txt`, complété par cette fabrique). Pas de numéro de version de la station dans la sortie : la
 page ne change qu'avec l'arbre ou ce qu'il cite.
 Usage : python scripts/build_depanneur.py
+        python scripts/build_depanneur.py --squelette en|de|es   (fichier de traduction à jour du français, lot D2)
 """
 from __future__ import annotations
 
@@ -32,11 +33,14 @@ SOURCE = ROOT / "docs" / "depanneur"
 IDS = SOURCE / "ids.txt"
 SITE = ROOT / "docs" / "site"
 FOLDER = "depanneur"
-LANGS = ("fr",)                      # D2 : en, de, es (mêmes nœuds)
+LANGS = ("fr", "en", "de", "es")     # D2 (étape 572) : en, de (vouvoyé), es ; mêmes nœuds, textes seulement
+TRANSLATED = LANGS[1:]
+NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")      # numéros de menus, ports, versions : identiques dans chaque langue
 PAGES = "https://bob56fr.github.io/openRemoteTRX/"
 GUIDE_HTML = SITE / "guide" / "index.html"
 CATALOG_JSON = ROOT / "trxstation" / "errors" / "catalog.json"
 STATION_TEXTS = ROOT / "trxstation" / "i18n" / "monitor.fr.json"
+INTERFACE = SOURCE / "interface.toml"
 HOSTCHECK = ROOT / "trxstation" / "hostcheck.py"
 
 ID_RE = re.compile(r"^[a-z][a-z0-9-]{1,40}$")
@@ -65,8 +69,44 @@ def error_codes() -> dict[str, dict]:
     return json.loads(CATALOG_JSON.read_text(encoding="utf-8"))["codes"]
 
 
-def station_texts() -> dict[str, str]:
-    return json.loads(STATION_TEXTS.read_text(encoding="utf-8"))
+def station_texts(lang: str = "fr") -> dict[str, str]:
+    return json.loads(STATION_TEXTS.with_name(f"monitor.{lang}.json").read_text(encoding="utf-8"))
+
+
+def interface() -> dict[str, dict[str, str]]:
+    """Textes de l'interface de la page, par langue ; DepanneurError si une langue n'a pas les clés du français."""
+    data = tomllib.loads(INTERFACE.read_text(encoding="utf-8"))
+    errors = []
+    for lang in LANGS:
+        table = data.get(lang, {})
+        missing, extra = data["fr"].keys() - table.keys(), table.keys() - data["fr"].keys()
+        if missing or extra:
+            errors.append(f"interface.toml [{lang}] : manquant {sorted(missing)}, en trop {sorted(extra)}")
+        for key, text in table.items():
+            if not isinstance(text, str) or not text.strip():
+                errors.append(f"interface.toml [{lang}] {key} : texte vide")
+            elif set(re.findall(r"\{(\w+)\}", text)) != set(re.findall(r"\{(\w+)\}", data["fr"].get(key, ""))):
+                errors.append(f"interface.toml [{lang}] {key} : champs {{…}} différents du français")
+    if errors:
+        raise DepanneurError("\n".join(errors))
+    return data
+
+
+def guide_page(lang: str) -> Path:
+    return GUIDE_HTML if lang == "fr" else SITE / "guide" / lang / "index.html"
+
+
+def guide_ids(lang: str) -> dict[str, str]:
+    """{identifiant français : identifiant dans `lang`} : les guides des 4 langues ont les mêmes titres dans le même
+    ordre (même numérotation « p-NN-NN » vérifiée) ; l'arbre ne cite que les identifiants français."""
+    def ids(path: Path) -> list[str]:
+        return [html.unescape(i) for i in re.findall(r'<h[2-4] id="([^"]+)"', path.read_text(encoding="utf-8"))]
+    fr, other = ids(GUIDE_HTML), ids(guide_page(lang))
+    number = re.compile(r"^p-\d\d(?:-\d\d)?")
+    if len(fr) != len(other) or any((number.match(a) or [None])[0] != (number.match(b) or [None])[0]
+                                    for a, b in zip(fr, other)):
+        raise DepanneurError(f"guide {lang} : titres différents du guide français (relancer build_user_guide.py ?)")
+    return dict(zip(fr, other))
 
 
 def finding_ids() -> set[str]:
@@ -82,8 +122,12 @@ def guide_headings(path: Path = GUIDE_HTML) -> dict[str, str]:
     return out
 
 
-def guide_url(ident: str) -> str:
-    return f"{PAGES}guide/#{quote(ident, safe='-')}"
+def guide_url(ident: str, lang: str = "fr") -> str:
+    return f"{PAGES}guide/{'' if lang == 'fr' else lang + '/'}#{quote(ident, safe='-')}"
+
+
+def page_url(lang: str) -> str:
+    return f"{PAGES}{FOLDER}/{'' if lang == 'fr' else lang + '/'}"
 
 
 def code_url(code: str) -> str:
@@ -289,10 +333,166 @@ def ids_text(tree: dict) -> str:
             "# Complété par python scripts/build_depanneur.py.\n" + "".join(f"{i}\n" for i in all_ids))
 
 
+# ----------------------------------------------------------------------------------------------- traductions
+# `arbre.<langue>.toml` (en, de, es) ne contient QUE les textes de l'arbre français, rangés par nœud : la structure
+# (réponses et leurs cibles, conditions, menus, codes, guide, indices) vient toujours du français. Une traduction qui
+# manque, en trop, ou dont les nombres (menus, ports, versions) diffèrent du français est refusée.
+def extract(tree: dict) -> dict:
+    """Textes à traduire de l'arbre français, dans l'ordre de la source."""
+    out: dict = {"titre": tree["titre"], "intro": tree["intro"],
+                 "profil": {g["id"]: {"titre": g["titre"], "choix": {c["id"]: c["texte"] for c in g["choix"]}}
+                            for g in tree.get("profil", [])},
+                 "sortie": [{"titre": x["titre"], "texte": x["texte"]} for x in tree.get("sortie", [])], "noeud": {}}
+    for ident, node in tree["noeud"].items():
+        kind = node["type"]
+        if kind == "question":
+            texts = {"titre": node["titre"], **({"ou": node["ou"]} if node.get("ou") else {}),
+                     "reponses": [r["texte"] for r in node["reponses"]]}
+        elif kind == "navigateur":
+            texts = {"titre": node["titre"]}
+        elif kind == "conclusion":
+            texts = {"titre": node["titre"], "cause": node["cause"],
+                     "faire": [f if isinstance(f, str) else f["texte"] for f in node["faire"]]}
+        else:
+            continue
+        out["noeud"][ident] = texts
+    return out
+
+
+def _toml_str(text: str) -> str:
+    return json.dumps(text, ensure_ascii=False)              # chaîne de base TOML (mêmes échappements que JSON)
+
+
+def skeleton(lang: str, texts: dict, current: dict | None = None) -> str:
+    """Fichier de traduction : textes de `current` (traduction existante) sinon français, à traduire sur place."""
+    cur = current or {}
+    def pick(path: list, fr):
+        node = cur
+        for key in path:
+            if isinstance(node, dict) and key in node:
+                node = node[key]
+            elif isinstance(node, list) and isinstance(key, int) and key < len(node):
+                node = node[key]
+            else:
+                return fr
+        return node if type(node) is type(fr) else fr
+    lines = [f"# Dépanneur, traduction « {lang} » de docs/depanneur/arbre.fr.toml (lot D2, étape 572).",
+             "# Seules les VALEURS se traduisent ; clés, identifiants, ordre et nombre de textes = ceux du français",
+             "# (python scripts/build_depanneur.py refuse tout écart, et tout nombre différent : menus, ports, versions).",
+             "# " + {"en": "Anglais", "de": "Allemand VOUVOYÉ (Sie)", "es": "Espagnol tutoyé (tú), comme le guide"}[lang]
+             + " ; glossaire docs/i18n-glossaire.md ; libellés cités = ceux des catalogues de la langue.",
+             "# Contenu public : ni adresse IP ni « @ ».",
+             f'langue = "{lang}"', f"titre = {_toml_str(pick(['titre'], texts['titre']))}",
+             f"intro = {_toml_str(pick(['intro'], texts['intro']))}", ""]
+    for gid, g in texts["profil"].items():
+        lines.append(f"[profil.{gid}]")
+        lines.append(f"titre = {_toml_str(pick(['profil', gid, 'titre'], g['titre']))}")
+        choix = ", ".join(f"{cid} = {_toml_str(pick(['profil', gid, 'choix', cid], t))}" for cid, t in g["choix"].items())
+        lines += [f"choix = {{ {choix} }}", ""]
+    for i, x in enumerate(texts["sortie"]):
+        lines += ["[[sortie]]", f"titre = {_toml_str(pick(['sortie', i, 'titre'], x['titre']))}",
+                  f"texte = {_toml_str(pick(['sortie', i, 'texte'], x['texte']))}", ""]
+    for ident, node in texts["noeud"].items():
+        lines.append(f"[noeud.{ident}]")
+        for key, value in node.items():
+            if isinstance(value, list):
+                lines.append(f"{key} = [")
+                lines += [f"  {_toml_str(pick(['noeud', ident, key, i], v))}," for i, v in enumerate(value)]
+                lines.append("]")
+            else:
+                lines.append(f"{key} = {_toml_str(pick(['noeud', ident, key], value))}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _numbers(text: str) -> list[str]:
+    return sorted(n.replace(",", ".") for n in NUMBER_RE.findall(text))     # « 2,5 » (fr) = « 2.5 » (en)
+
+
+def check_translation(fr_texts: dict, tr: dict, lang: str) -> list[str]:
+    """Fautes d'une traduction : même forme que `extract(français)`, aucun texte vide, mêmes nombres."""
+    errors: list[str] = []
+    if tr.get("langue") != lang:
+        errors.append(f"{lang} : langue = {lang!r} attendu")
+
+    def walk(where: str, fr, other) -> None:
+        if isinstance(fr, dict):
+            if not isinstance(other, dict):
+                errors.append(f"{lang} {where} : table attendue")
+                return
+            for key in fr.keys() - other.keys():
+                errors.append(f"{lang} {where}.{key} : manquant")
+            for key in other.keys() - fr.keys():
+                errors.append(f"{lang} {where}.{key} : en trop (absent du français)")
+            for key in fr.keys() & other.keys():
+                walk(f"{where}.{key}", fr[key], other[key])
+        elif isinstance(fr, list):
+            if not isinstance(other, list) or len(other) != len(fr):
+                errors.append(f"{lang} {where} : {len(fr)} textes attendus, comme en français")
+                return
+            for i, (a, b) in enumerate(zip(fr, other)):
+                walk(f"{where}[{i}]", a, b)
+        else:
+            if not isinstance(other, str) or not other.strip():
+                errors.append(f"{lang} {where} : texte vide")
+            elif _numbers(fr) != _numbers(other):
+                errors.append(f"{lang} {where} : nombres {NUMBER_RE.findall(other)} au lieu de {NUMBER_RE.findall(fr)}")
+            elif IP_RE.search(other) or "@" in other:
+                errors.append(f"{lang} {where} : adresse IP ou « @ » interdite")
+    body = {k: v for k, v in tr.items() if k != "langue"}
+    walk("", fr_texts, body)
+    return errors
+
+
+def merge(fr: dict, tr: dict) -> dict:
+    """Arbre complet dans la langue de `tr` (déjà vérifiée) : structure du français, textes de la traduction."""
+    import copy
+    tree = copy.deepcopy(fr)
+    tree["titre"], tree["intro"] = tr["titre"], tr["intro"]
+    for g in tree.get("profil", []):
+        g["titre"] = tr["profil"][g["id"]]["titre"]
+        for c in g["choix"]:
+            c["texte"] = tr["profil"][g["id"]]["choix"][c["id"]]
+    for item, t in zip(tree.get("sortie", []), tr["sortie"]):
+        item["titre"], item["texte"] = t["titre"], t["texte"]
+    for ident, texts in tr["noeud"].items():
+        node = tree["noeud"][ident]
+        node["titre"] = texts["titre"]
+        if "ou" in texts:
+            node["ou"] = texts["ou"]
+        for r, t in zip(node.get("reponses", []), texts.get("reponses", [])):
+            r["texte"] = t
+        if "cause" in texts:
+            node["cause"] = texts["cause"]
+            node["faire"] = [t if isinstance(f, str) else {**f, "texte": t} for f, t in zip(node["faire"], texts["faire"])]
+    return tree
+
+
+def load_lang(lang: str, fr: dict | None = None) -> dict:
+    """Arbre complet d'une langue ; DepanneurError si la traduction est absente ou fautive."""
+    fr = fr or load("fr")
+    if lang == "fr":
+        return fr
+    path = SOURCE / f"arbre.{lang}.toml"
+    if not path.exists():
+        raise DepanneurError(f"{path.name} absent : python scripts/build_depanneur.py --squelette {lang}")
+    tr = tomllib.loads(path.read_text(encoding="utf-8"))
+    errors = check_translation(extract(fr), tr, lang)
+    if errors:
+        raise DepanneurError("\n".join(errors))
+    return merge(fr, tr)
+
+
 # ----------------------------------------------------------------------------------------------- sortie
-def to_json(tree: dict, lang: str = "fr") -> dict:
-    texts = station_texts()
-    headings = guide_headings()
+def to_json(tree: dict, lang: str = "fr", ui: dict | None = None) -> dict:
+    texts = station_texts(lang)
+    mapping = guide_ids(lang) if lang != "fr" else None
+    headings = guide_headings(guide_page(lang))
+    ui = ui or interface()
+
+    def guide_entry(g: str) -> dict:
+        local = mapping[g] if mapping else g
+        return {"id": local, "titre": headings[local], "lien": guide_url(local, lang)}
     nodes = {}
     for ident, node in tree["noeud"].items():
         kind = node["type"]
@@ -314,11 +514,13 @@ def to_json(tree: dict, lang: str = "fr") -> dict:
                             "textes_station": [{"cle": k, "texte": texts[k]} for k in node.get("textes_station", [])],
                             "menus": node.get("menus", []),
                             "codes": [{"code": c, "lien": code_url(c)} for c in node.get("codes", [])],
-                            "guide": [{"id": g, "titre": headings[g], "lien": guide_url(g)} for g in node.get("guide", [])],
+                            "guide": [guide_entry(g) for g in node.get("guide", [])],
                             "voir_aussi": node.get("voir_aussi", [])}
     profil = [{"id": g["id"], "titre": g["titre"], "multiple": bool(g.get("multiple")),
                "choix": [{"id": c["id"], "texte": c["texte"]} for c in g["choix"]]} for g in tree.get("profil", [])]
     return {"format": FORMAT, "langue": lang, "titre": tree["titre"], "intro": tree["intro"], "depart": tree["depart"],
+            "ui": ui[lang], "guide_frequents": guide_entry("p-08-82-problèmes-fréquents"),
+            "langues": [{"code": code, "nom": ui[code]["nom_langue"], "url": page_url(code)} for code in LANGS],
             **({"titre_suffixe": tree["titre_suffixe"]} if tree.get("titre_suffixe") else {}),
             "profil": profil,
             "codes": dict(tree.get("raccourcis", {})), "erreurs": f"{PAGES}erreurs/",
@@ -364,6 +566,9 @@ a.puce{color:var(--emission);border-color:var(--emission);text-decoration:none}
 .sortie ol{color:var(--doux)}
 .outils{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
 .outils button{font-weight:500;padding:.45rem .7rem}
+.langues{margin:0 0 .4rem;font-size:.92rem;color:var(--doux)}
+.langues a{color:var(--doux)}
+.langues a[aria-current]{color:var(--texte);font-weight:600;text-decoration:none}
 #message{color:var(--doux);font-size:.92rem;margin-top:.6rem;overflow-wrap:anywhere}
 .parcours{position:sticky;top:1rem}
 .parcours h3{margin-bottom:.7rem}
@@ -420,6 +625,11 @@ APP_JS = r"""
   var N = data.noeuds, G = data.profil, KEY = "trx-depanneur-station";
   var S = {}, path = [], C = null, ORT = [], V = "";   // C, ORT, V : envoyés par la station (étape 474)
   var SRC = "";                                        // d'où viennent les choix de « Ta station » : lien ou visite
+  function U(k, f) {      // textes de l'interface dans la langue de la page (docs/depanneur/interface.toml, étape 572)
+    var t = Object.prototype.hasOwnProperty.call(data.ui, k) ? data.ui[k] : k;
+    for (var x in f || {}) t = t.split("{" + x + "}").join(String(f[x]));
+    return t;
+  }
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function group(id) { for (var i = 0; i < G.length; i++) if (G[i].id === id) return G[i]; return null; }
@@ -469,7 +679,7 @@ APP_JS = r"""
   function restart() { path = []; advance(data.depart); }
   function answerText(i) {
     var n = N[path[i].id], next = path[i + 1] && path[i + 1].id;
-    if (n && n.type === "navigateur" && next) return "vérifié sur cet appareil";
+    if (n && n.type === "navigateur" && next) return U("verifie_ici");
     if (!n || n.type !== "question" || !next) return "";
     for (var k = 0; k < n.reponses.length; k++) if (resolve(n.reponses[k].vers) === next) return n.reponses[k].texte;
     var t = N[next]; return t && t.titre ? t.titre : "";
@@ -477,14 +687,14 @@ APP_JS = r"""
   function summary() {
     var parts = [];
     G.forEach(function (g) { if (known(g.id)) parts.push(S[g.id].map(function (v) { return label(g.id, v); }).join(" + ")); });
-    return parts.length ? parts.join(" · ") : "rien d'indiqué (toutes les questions seront posées)";
+    return parts.length ? parts.join(" · ") : U("rien_indique");
   }
   // ------------------------------------------------------------------------------------------- « Ta station »
   function showProfile() {
     $("depannage").hidden = true; $("profil").hidden = false;
     var src = $("source-profil");
-    src.textContent = SRC === "lien" ? "Rempli d'après le lien de ta station : vérifie et corrige si besoin."
-                    : SRC === "visite" ? "Tes choix de la dernière visite sur cet appareil : vérifie qu'ils sont toujours justes." : "";
+    src.textContent = SRC === "lien" ? U("source_lien")
+                    : SRC === "visite" ? U("source_visite") : "";
     src.hidden = !src.textContent;
     var box = $("groupes"); box.textContent = "";
     G.forEach(function (g) {
@@ -515,16 +725,16 @@ APP_JS = r"""
     if (n.type === "question") {
       card.className = "carte";
       var asked = path.filter(function (p) { return !p.ded && N[p.id].type === "question"; }).length;
-      card.appendChild(el("div", "genre", asked <= 1 ? "Pour commencer" : "Question " + (asked - 1)));
+      card.appendChild(el("div", "genre", asked <= 1 ? U("pour_commencer") : U("question", { n: asked - 1 })));
       card.appendChild(el("h2", null, n.titre));
-      if (n.ou) { var ou = el("p", "ou"); ou.appendChild(el("strong", null, "Où regarder : ")); ou.appendChild(document.createTextNode(n.ou)); card.appendChild(ou); }
+      if (n.ou) { var ou = el("p", "ou"); ou.appendChild(el("strong", null, U("ou_regarder"))); ou.appendChild(document.createTextNode(n.ou)); card.appendChild(ou); }
       if (n.test) card.appendChild(testBox(n.test.port));
       var list = el("div", "reponses");
       answers(n).forEach(function (r) { var b = el("button", null, r.texte); b.type = "button"; b.onclick = function () { advance(r.vers); go(); }; list.appendChild(b); });
       card.appendChild(list);
     } else if (n.type === "navigateur") {
       card.className = "carte";
-      card.appendChild(el("div", "genre", "Vérification sur cet appareil"));
+      card.appendChild(el("div", "genre", U("verification")));
       card.appendChild(el("h2", null, n.titre));
       var res = checks(n.controles), ul = el("ul", "controles"), failed = null;
       res.forEach(function (r) {
@@ -532,37 +742,37 @@ APP_JS = r"""
         if (r.etat === "echec" && !failed && n.echecs[r.id]) failed = n.echecs[r.id];
       });
       card.appendChild(ul);
-      card.appendChild(el("p", "aide", "Rien n'est envoyé : ces vérifications se font dans ton navigateur."));
+      card.appendChild(el("p", "aide", U("rien_envoye")));
       var acts = el("div", "reponses");
-      if (failed) { var f = el("button", null, "Voir la solution"); f.type = "button"; f.onclick = function () { advance(failed); go(); }; acts.appendChild(f); }
-      var c = el("button", null, failed ? "Continuer quand même" : "Continuer"); c.type = "button"; c.onclick = function () { advance(n.vers); go(); }; acts.appendChild(c);
+      if (failed) { var f = el("button", null, U("voir_solution")); f.type = "button"; f.onclick = function () { advance(failed); go(); }; acts.appendChild(f); }
+      var c = el("button", null, failed ? U("continuer_quand_meme") : U("continuer")); c.type = "button"; c.onclick = function () { advance(n.vers); go(); }; acts.appendChild(c);
       card.appendChild(acts);
     } else {
       card.className = "carte conclusion" + (n.securite ? " securite" : "");
-      card.appendChild(el("div", "genre", "Cause probable"));
+      card.appendChild(el("div", "genre", U("cause")));
       card.appendChild(el("h2", null, n.titre));
       card.appendChild(el("p", "cause", n.cause));
       var ol = el("ol"); n.faire.forEach(function (f) { if (allowed(f.si)) ol.appendChild(el("li", null, f.texte)); }); card.appendChild(ol);
       if (n.menus.length || n.codes.length) {
         var p = el("div", "puces");
-        n.menus.forEach(function (m) { p.appendChild(el("span", "puce", "Menu " + m)); });
+        n.menus.forEach(function (m) { p.appendChild(el("span", "puce", U("menu", { m: m }))); });
         n.codes.forEach(function (c) { var a = el("a", "puce", c.code); a.href = c.lien; a.target = "_blank"; a.rel = "noopener noreferrer"; p.appendChild(a); });
         card.appendChild(p);
       }
       n.textes_station.forEach(function (t) {
-        var q = el("p", "station"); q.appendChild(el("strong", null, "Tableau de bord de la station : ")); q.appendChild(document.createTextNode(fill(t.texte))); card.appendChild(q);
+        var q = el("p", "station"); q.appendChild(el("strong", null, U("tableau_station"))); q.appendChild(document.createTextNode(fill(t.texte))); card.appendChild(q);
       });
       if (n.guide.length) {
-        var g = el("p"); g.appendChild(document.createTextNode("Guide de l'opérateur : "));
+        var g = el("p"); g.appendChild(document.createTextNode(U("guide_operateur")));
         n.guide.forEach(function (x, i) { if (i) g.appendChild(document.createTextNode(" · ")); var a = el("a", null, x.titre); a.href = x.lien; a.target = "_blank"; a.rel = "noopener noreferrer"; g.appendChild(a); });
         card.appendChild(g);
       }
       if (n.voir_aussi.length) {
         var also = el("div", "aussi");
-        n.voir_aussi.forEach(function (v) { var t = N[resolve(v)]; var b = el("button", null, "Voir aussi : " + (t.titre || v)); b.type = "button"; b.onclick = function () { advance(v); go(); }; also.appendChild(b); });
+        n.voir_aussi.forEach(function (v) { var t = N[resolve(v)]; var b = el("button", null, U("voir_aussi") + (t.titre || v)); b.type = "button"; b.onclick = function () { advance(v); go(); }; also.appendChild(b); });
         card.appendChild(also);
       }
-      var s = el("div", "sortie"); s.appendChild(el("h3", null, "Ça ne marche toujours pas ?"));
+      var s = el("div", "sortie"); s.appendChild(el("h3", null, U("toujours_pas")));
       var so = el("ol"); data.sortie.filter(function (x) { return allowed(x.si); }).forEach(function (x) { var li = el("li"); li.appendChild(el("strong", null, x.titre)); li.appendChild(document.createTextNode(" : " + x.texte)); so.appendChild(li); });
       s.appendChild(so); card.appendChild(s);
     }
@@ -572,7 +782,7 @@ APP_JS = r"""
       var a = el("a", null, N[p.id].titre); a.href = "#n=" + p.id;
       a.onclick = function (e) { e.preventDefault(); path = path.slice(0, i); path.push({ id: p.id }); go(); };
       step.appendChild(a);
-      var ans = answerText(i); if (ans) step.appendChild(el("small", null, (p.ded ? "d'après ta station : " : "→ ") + ans));
+      var ans = answerText(i); if (ans) step.appendChild(el("small", null, (p.ded ? U("d_apres_station") : "→ ") + ans));
       route.appendChild(step);
     });
     $("retour").disabled = !path.slice(0, -1).some(function (p) { return !p.ded; });
@@ -588,17 +798,17 @@ APP_JS = r"""
   function checks(controls) {
     var out = [], b = browser();
     controls.forEach(function (c) {
-      if (c === "ancien") out.push(!b.nom ? { id: c, etat: "doute", titre: "Navigateur", texte: "non reconnu ; en cas de doute, essayer Chrome ou Edge à jour." }
-        : b.v < b.min ? { id: c, etat: "echec", titre: "Navigateur", texte: b.nom + " " + b.v + ", trop ancien." }
-        : { id: c, etat: "ok", titre: "Navigateur", texte: b.nom + " " + b.v + ", à jour." });
+      if (c === "ancien") out.push(!b.nom ? { id: c, etat: "doute", titre: U("navigateur"), texte: U("nav_inconnu") }
+        : b.v < b.min ? { id: c, etat: "echec", titre: U("navigateur"), texte: U("nav_ancien", { nom: b.nom, v: b.v }) }
+        : { id: c, etat: "ok", titre: U("navigateur"), texte: U("nav_a_jour", { nom: b.nom, v: b.v }) });
       if (c === "webrtc") {
         var ok = typeof RTCPeerConnection === "function" && !!navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function";
-        out.push({ id: c, etat: ok ? "ok" : "echec", titre: "Son en direct et micro", texte: ok ? "disponibles." : "absents de ce navigateur." });
+        out.push({ id: c, etat: ok ? "ok" : "echec", titre: U("webrtc"), texte: ok ? U("webrtc_ok") : U("webrtc_absent") });
       }
       if (c === "sortie") {
         var sink = typeof HTMLMediaElement !== "undefined" && "setSinkId" in HTMLMediaElement.prototype;
-        out.push({ id: c, etat: sink ? "ok" : "doute", titre: "Choix de la sortie son",
-                   texte: sink ? "possible." : "absent : le son sort sur la sortie par défaut de l'appareil (réglage du système)." });
+        out.push({ id: c, etat: sink ? "ok" : "doute", titre: U("sortie_son"),
+                   texte: sink ? U("sortie_ok") : U("sortie_absente") });
       }
     });
     return out;
@@ -612,16 +822,16 @@ APP_JS = r"""
     return /^[A-Za-z0-9.-]{1,253}$/.test(h) ? h : "";
   }
   function testBox(port) {
-    var box = el("div", "test"), input = el("input"), link = el("a", "bouton-test", "Ouvrir le test");
-    input.id = "adresse-test"; input.placeholder = "Adresse de ta station (sans https://)"; input.autocomplete = "off";
-    input.setAttribute("aria-label", "Adresse de ta station");
+    var box = el("div", "test"), input = el("input"), link = el("a", "bouton-test", U("ouvrir_test"));
+    input.id = "adresse-test"; input.placeholder = U("adresse_placeholder"); input.autocomplete = "off";
+    input.setAttribute("aria-label", U("adresse_aria"));
     try { input.value = localStorage.getItem(ADDR) || ""; } catch (e) {}
     link.target = "_blank"; link.rel = "noopener noreferrer";
     var hint = el("p", "aide");
     function update() {
       var h = host(input.value);
-      if (h) { link.href = "https://" + h + ":" + port + "/health"; link.removeAttribute("aria-disabled"); hint.textContent = "Le test ouvre " + link.href + " dans un nouvel onglet."; }
-      else { link.removeAttribute("href"); link.setAttribute("aria-disabled", "true"); hint.textContent = "Adresse affichée par openRemoteTRX Console (« Application Web : https://… »), sans le port."; }
+      if (h) { link.href = "https://" + h + ":" + port + "/health"; link.removeAttribute("aria-disabled"); hint.textContent = U("test_ouvre", { url: link.href }); }
+      else { link.removeAttribute("href"); link.setAttribute("aria-disabled", "true"); hint.textContent = U("adresse_aide"); }
       try { localStorage.setItem(ADDR, input.value.trim()); } catch (e) {}
     }
     input.oninput = update; update();
@@ -629,7 +839,7 @@ APP_JS = r"""
     return box;
   }
   function fill(text) {
-    return text.replace(/\{address\}/g, "(adresse de ta station)").replace(/\{iface\}/g, "(carte Wi-Fi)")
+    return text.replace(/\{address\}/g, U("fill_adresse")).replace(/\{iface\}/g, U("fill_wifi"))
                .replace(/\{minutes\}/g, "N").replace(/\{[a-z_]+\}/g, "…");
   }
   function encodeProfile() { return G.filter(function (g) { return known(g.id); }).map(function (g) { return g.id + ":" + S[g.id].join("+"); }).join(","); }
@@ -644,9 +854,9 @@ APP_JS = r"""
   function renderInfos() {   // version et derniers codes d'erreur envoyés par la station
     var box = $("infos"); box.textContent = "";
     if (!V && !ORT.length) { box.hidden = true; return; }
-    if (V) box.appendChild(el("p", null, "Version de ta station : " + V));
+    if (V) box.appendChild(el("p", null, U("version") + V));
     if (ORT.length) {
-      var p = el("div", "codes-recents"); p.appendChild(el("strong", null, "Derniers codes d'erreur de ta station : "));
+      var p = el("div", "codes-recents"); p.appendChild(el("strong", null, U("derniers_codes")));
       ORT.forEach(function (n) {
         var code = "ORT-" + n, target = data.codes[code];
         if (target) {
@@ -666,13 +876,17 @@ APP_JS = r"""
     if (data.codes[c]) { path = [{ id: data.depart }, { id: data.codes[c] }]; go(); return; }
     render();
     if (/^[A-Z]{3}-\d{4}$/.test(c)) {
-      $("message").textContent = c + " n'est pas encore dans le dépanneur : ";
-      var a = el("a", null, "page du code " + c); a.href = data.erreurs + c + "/"; a.target = "_blank"; a.rel = "noopener noreferrer"; $("message").appendChild(a);
-    } else if (c) $("message").textContent = "Code attendu : ORT-1234.";
+      $("message").textContent = U("code_absent", { code: c });
+      var a = el("a", null, U("page_code", { code: c })); a.href = data.erreurs + c + "/"; a.target = "_blank"; a.rel = "noopener noreferrer"; $("message").appendChild(a);
+    } else if (c) $("message").textContent = U("code_attendu");
   }
   function fromHash() {
     var h = location.hash.slice(1), q = {};
     h.split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+    if (q.l && q.l !== data.langue) {      // lien de la station dans une autre langue (l=en…) : page de cette langue
+      var other = data.langues.filter(function (x) { return x.code === q.l; })[0];
+      if (other) { location.replace(other.url + "#" + h.split("&").filter(function (kv) { return kv.indexOf("l=") !== 0; }).join("&")); return; }
+    }
     S = stored();
     SRC = Object.keys(S).length ? "visite" : "";
     if (q.s != null) {
@@ -704,12 +918,16 @@ APP_JS = r"""
   $("recommencer").onclick = function () { restart(); go(); };
   $("copier").onclick = function () {
     var url = location.href.split("#")[0] + hash();
-    var done = function () { $("message").textContent = "Lien copié : " + url; };
+    var done = function () { $("message").textContent = U("lien_copie", { url: url }); };
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { $("message").textContent = url; });
     else $("message").textContent = url;
   };
   $("code-form").onsubmit = function (e) { e.preventDefault(); if (!path.length) restart(); fromCode($("code").value); };
   window.addEventListener("hashchange", function () { if (location.hash.slice(1) !== hash().slice(1)) fromHash(); });
+  // Langues (étape 572) : le lien d'une autre langue garde l'étape en cours (partie après « # »)
+  Array.prototype.forEach.call(document.querySelectorAll(".langues a[data-langue]"), function (a) {
+    a.onclick = function (e) { e.preventDefault(); location.href = a.href.split("#")[0] + hash(); };
+  });
   fromHash();
 })();
 """
@@ -717,42 +935,47 @@ APP_JS = r"""
 
 def render_page(data: dict) -> str:
     esc = html.escape
+    ui = data["ui"]
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    langs = " · ".join(f'<a href="{esc(x["url"])}" data-langue="{x["code"]}"' + (' aria-current="page"' if x["code"] == data["langue"] else "")
+                       + f'>{esc(x["nom"])}</a>' for x in data["langues"])
     out = ["<!doctype html>", "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->", "<!-- Copyright (C) 2026 RF-DIY.COM -->",
-           "<!-- Fabriqué par scripts/build_depanneur.py depuis docs/depanneur/arbre.fr.toml : ne pas modifier à la main. -->",
+           f"<!-- Fabriqué par scripts/build_depanneur.py depuis docs/depanneur/arbre.{data['langue']}.toml : ne pas modifier à la main. -->",
            f'<html lang="{data["langue"]}">', "<head>", '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            f"<title>{esc(data['titre'] + data.get('titre_suffixe', ''))}</title>",
            f"<style>{base.CSS.strip()}{EXTRA_CSS.strip()}</style>", "</head>", "<body>", "<main>",
+           f'<p class="langues">{langs}</p>',
            '<div class="haut-page"><div>', f"<h1>{esc(data['titre'])}" + (f'<small class="suffixe"><em>{esc(data["titre_suffixe"])}</em></small>'
                                            if data.get("titre_suffixe") else "") + "</h1>", f"<p>{esc(data['intro'])}</p>", "</div>",
-           '<form id="code-form"><input id="code" placeholder="J\'ai un code d\'erreur ORT" aria-label="J\'ai un code d\'erreur ORT" autocomplete="off">'
-           '<button type="submit">Aller</button></form></div>',
-           '<noscript><p>Le dépanneur a besoin de JavaScript. Sinon : '
-           f'<a href="{PAGES}guide/#p-08-82-probl%C3%A8mes-fr%C3%A9quents">guide, partie 8.2 « Problèmes fréquents »</a>.</p></noscript>',
+           f'<form id="code-form"><input id="code" placeholder="{esc(ui["code_placeholder"])}" aria-label="{esc(ui["code_placeholder"])}" autocomplete="off">'
+           f'<button type="submit">{esc(ui["aller"])}</button></form></div>',
+           f'<noscript><p>{esc(ui["noscript"])}'
+           f'<a href="{esc(data["guide_frequents"]["lien"])}">{esc(ui["noscript_lien"])}</a>.</p></noscript>',
            '<div id="infos" class="infos" hidden></div>',
            '<section id="profil" hidden><div class="carte">',
-           "<h2>Avant de commencer : décris ta station</h2>",
-           '<p class="aide">Touche ce qui correspond à ta station. Tout est facultatif : ce que tu laisses gris, '
-           "le dépanneur te le demandera s'il en a besoin. Tes choix restent dans ce navigateur.</p>",
+           f"<h2>{esc(ui['profil_titre'])}</h2>",
+           f'<p class="aide">{esc(ui["profil_aide"])}</p>',
            '<p id="source-profil" class="source" hidden></p>',
            '<div id="groupes" class="groupes"></div>',
-           '<div class="outils"><button id="commencer" type="button" class="principal">Commencer le dépannage</button>'
-           '<button id="effacer" type="button">Tout effacer</button><button id="passer" type="button">Passer cette étape</button></div>',
+           f'<div class="outils"><button id="commencer" type="button" class="principal">{esc(ui["commencer"])}</button>'
+           f'<button id="effacer" type="button">{esc(ui["effacer"])}</button><button id="passer" type="button">{esc(ui["passer"])}</button></div>',
            "</div></section>",
            '<section id="depannage" hidden>',
-           '<p class="bandeau"><strong>Ta station :</strong> <span id="station-texte"></span> '
-           '<button id="modifier" type="button" class="lien">Modifier</button></p>',
+           f'<p class="bandeau"><strong>{esc(ui["ta_station"])}</strong> <span id="station-texte"></span> '
+           f'<button id="modifier" type="button" class="lien">{esc(ui["modifier"])}</button></p>',
            '<div class="grille"><div>', '<div id="carte" class="carte"></div>',
-           '<div class="outils"><button id="retour" type="button">← Question précédente</button>'
-           '<button id="recommencer" type="button">Recommencer</button>'
-           '<button id="copier" type="button">Copier le lien de cette étape</button></div>',
+           f'<div class="outils"><button id="retour" type="button">{esc(ui["retour"])}</button>'
+           f'<button id="recommencer" type="button">{esc(ui["recommencer"])}</button>'
+           f'<button id="copier" type="button">{esc(ui["copier"])}</button></div>',
            '<p id="message" aria-live="polite"></p>', "</div>",
-           '<aside class="carte parcours"><h3>Ton parcours</h3><div id="route"></div></aside>', "</div>", "</section>",
+           f'<aside class="carte parcours"><h3>{esc(ui["parcours"])}</h3><div id="route"></div></aside>', "</div>", "</section>",
            "<footer>",
-           f'<p><a href="../guide/">Guide de l\'opérateur</a> · <a href="../erreurs/">Codes d\'erreur</a> · '
-           f'<a href="../console/">openRemoteTRX Console</a> · <a href="arbre.{data["langue"]}.json">arbre (JSON)</a> · '
-           f'<a href="{base.REPO_URL}" target="_blank" rel="noopener noreferrer">code source</a> · '
+           f'<p><a href="{guide_url("", data["langue"]).rstrip("#")}">{esc(ui["footer_guide"])}</a> · '
+           f'<a href="{PAGES}erreurs/">{esc(ui["footer_codes"])}</a> · '
+           f'<a href="{PAGES}console/">openRemoteTRX Console</a> · '
+           f'<a href="{PAGES}{FOLDER}/arbre.{data["langue"]}.json">{esc(ui["footer_json"])}</a> · '
+           f'<a href="{base.REPO_URL}" target="_blank" rel="noopener noreferrer">{esc(ui["footer_source"])}</a> · '
            f'<a href="{base.SITE_URL}" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>',
            "</footer>", "</main>",
            f'<script type="application/json" id="arbre">{payload}</script>',
@@ -763,13 +986,15 @@ def render_page(data: dict) -> str:
 
 def build(site: Path = SITE) -> dict[Path, str]:
     pages: dict[Path, str] = {}
+    fr = load("fr")
+    ui = interface()
     for lang in LANGS:
-        tree = load(lang)
+        tree = load_lang(lang, fr)
         check(tree)
-        data = to_json(tree, lang)
+        data = to_json(tree, lang, ui)
         pages[site / FOLDER / f"arbre.{lang}.json"] = _json_text(data)
+        pages[site / FOLDER / ("index.html" if lang == "fr" else f"{lang}/index.html")] = render_page(data)
         if lang == "fr":
-            pages[site / FOLDER / "index.html"] = render_page(data)
             pages[IDS] = ids_text(tree)
     return pages
 
@@ -779,7 +1004,15 @@ def stale_pages(site: Path = SITE) -> list[Path]:
             if not p.exists() or p.read_bytes().replace(b"\r\n", b"\n") != text.encode("utf-8")]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) == 2 and args[0] == "--squelette" and args[1] in TRANSLATED:
+        # Fichier de traduction à jour de l'arbre français : textes déjà traduits gardés, nouveaux textes en français
+        path = SOURCE / f"arbre.{args[1]}.toml"
+        current = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        path.write_text(skeleton(args[1], extract(load("fr")), current), encoding="utf-8", newline="\n")
+        print(f"{path} écrit : traduire les textes restés en français")
+        return 0
     try:
         pages = build()
     except DepanneurError as exc:

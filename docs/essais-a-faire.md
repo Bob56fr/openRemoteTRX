@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 572 (station 0.435.0, dépanneur en 4 langues) : après le push, https://bob56fr.github.io/openRemoteTRX/depanneur/en/ (puis de/, es/) : textes, barre des langues (garde l'étape en cours), liens du guide dans la langue ; console web en allemand : lien « Dépanneur » ouvre la page allemande (par la page WordPress) ; page d'installation en anglais : « What to do? » ouvre la conclusion en anglais. Relecture DE / ES par un locuteur natif.
+
 Étape 571 (station 0.434.0, dépanneur des contrôles) : après le push, page publique du dépanneur : accueil, « L'installation express signale un point… », les réponses selon le système choisi, chaque conclusion. Page d'installation avec un constat (WSJT-X ouvert) : lien « Que faire ? (dépanneur) » ouvre la conclusion « Un autre programme de radio tient peut-être le port du poste » avec le système déjà rempli.
 
 Étape 570 (station 0.433.0, essais de déploiement sans émission) : page d'installation (minix-bzh station arrêtée, ou PC Windows avec l'EXE) : sous le résultat de la détection, bloc « Contrôles de l'ordinateur » avec le verdict ; ouvrir WSJT-X ou Log4OM avant « Recommencer » : constat « Programme de radio ouvert » ; navigateur en anglais : textes en anglais ; `trx-setup --express` : mêmes contrôles avant la question ; rapport du menu 6.3 : `deploiement.txt`. Sur un Pi avec une alimentation trop faible : « sous-tension ».

@@ -1,0 +1,1493 @@
+# Dépanneur, traduction « en » de docs/depanneur/arbre.fr.toml (lot D2, étape 572).
+# Seules les VALEURS se traduisent ; clés, identifiants, ordre et nombre de textes = ceux du français
+# (python scripts/build_depanneur.py refuse tout écart, et tout nombre différent : menus, ports, versions).
+# Anglais ; glossaire docs/i18n-glossaire.md ; libellés cités = ceux des catalogues de la langue.
+# Contenu public : ni adresse IP ni « @ ».
+langue = "en"
+titre = "openRemoteTRX Troubleshooter"
+intro = "One question at a time, until you know what to do. Nothing is sent: everything happens in your browser. More topics will be added based on your feedback."
+
+[profil.os]
+titre = "Station computer"
+choix = { win = "Windows", deb = "Debian", pi = "Raspberry Pi" }
+
+[profil.net]
+titre = "Station computer connected to the router by"
+choix = { lan = "Network cable", wifi = "Wi-Fi" }
+
+[profil.cli]
+titre = "What you use"
+choix = { web = "Web App (port 8443)", and = "Android app", con = "Web Console (port 8444)", loc = "Console on the station computer" }
+
+[profil.ou]
+titre = "Where you connect from (your phone or your PC)"
+choix = { home = "At home", vpn = "Away, through a VPN", open = "Away, without a VPN" }
+
+[profil.rig]
+titre = "Your radio"
+choix = { icom = "Icom", yaesu = "Yaesu", kenwood = "Kenwood", other = "Other" }
+
+[profil.acc]
+titre = "Your account"
+choix = { op = "Operator", vis = "Visitor (listen only)" }
+
+[[sortie]]
+titre = "Try another browser"
+texte = "An up-to-date Chrome or Edge (the engine we test with): if it works there, the cause is the browser, not the station or the network."
+
+[[sortie]]
+titre = "Full diagnostic"
+texte = "menu 6.1, on the station computer (keyboard and screen, or SSH if the station cannot be reached any other way)."
+
+[[sortie]]
+titre = "Troubleshooting report"
+texte = "menu 6.3, then drop it into the analyser (menu 6.6): it answers some of the questions for you."
+
+[[sortie]]
+titre = "Get live help"
+texte = "shared screen (menu 6.7) or station-to-station monitoring (menu 6.5)."
+
+[[sortie]]
+titre = "Ask for help"
+texte = "openRemoteTRX Discord, then a GitHub issue with the report (guide, part 8.3)."
+
+[noeud.accueil]
+titre = "What is happening?"
+reponses = [
+  "I cannot connect",
+  "I am connected, but I hear nothing",
+  "Transmitting is refused or cut off",
+  "The radio does not respond",
+  "The installation or the update fails",
+  "The express installation reports an item in \"Computer checks\"",
+  "The spectrum, the waterfall or the SDR is not shown",
+]
+
+[noeud.cx-quoi]
+titre = "What can you not connect with?"
+reponses = [
+  "The Web App (port 8443)",
+  "The Android app",
+  "The Web Console (port 8444)",
+  "The console on the station computer does not open",
+]
+
+[noeud.cx-web]
+titre = "What happens when you open the Web App?"
+ou = "Browser, address https://…:8443 of your station."
+reponses = [
+  "The page does not open, or \"The station cannot be reached\"",
+  "Browser security warning (\"Your connection is not private\")",
+  "\"Username or password refused\"",
+  "A \"Station in safety lockout\" page",
+  "It connects, then often drops",
+  "I am a visitor: listening refused",
+]
+
+[noeud.cx-android]
+titre = "What happens when you connect with the Android app?"
+ou = "App login screen: message under \"Connect\"."
+reponses = [
+  "\"The station cannot be reached\"",
+  "\"TLS: …\" or certificate refused",
+  "\"Username or password refused\"",
+  "\"Station in safety lockout\"",
+  "It connects, then often drops",
+  "I am a visitor: listening refused",
+]
+
+[noeud.cx-console]
+titre = "What happens when you open the Web Console?"
+ou = "Browser, address https://…:8444 of your station."
+reponses = [
+  "The page does not open",
+  "Browser security warning (\"Your connection is not private\")",
+  "Account or password refused",
+  "A \"Web console disabled\" or \"Station in safety lockout\" page",
+  "It connects, then often drops",
+]
+
+[noeud.cx-ou]
+titre = "Where are you right now?"
+reponses = [
+  "At home, on the same network as the station",
+  "Away (4G / 5G, another Wi-Fi)",
+]
+
+[noeud.cx-allume]
+titre = "Is the station computer switched on, and not asleep?"
+ou = "Screen, lights, fan. A sleeping station no longer answers and does not wake up by itself."
+reponses = [
+  "Yes, switched on",
+  "Off or asleep",
+  "I cannot see it",
+]
+
+[noeud.cx-entete]
+titre = "On the station computer, open openRemoteTRX Console. What does the header say?"
+ou = "\"openRemoteTRX\" shortcut (Windows), \"openRemoteTRX Console\" (Debian), or trx-console in a terminal."
+reponses = [
+  "\"Station stopped\"",
+  "\"Safety lockout\" (red frame)",
+  "\"Station running\"",
+]
+
+[noeud.cx-bind]
+titre = "Does the dashboard report a missing address?"
+ou = "openRemoteTRX Console, menu 1.3, \"Computer\" card (the station's), \"Startup and sleep\" line (or the diagnostic, menu 6.1)."
+reponses = [
+  "Yes: \"station address … missing from the computer\"",
+  "No",
+]
+
+[noeud.cx-adresse]
+titre = "Is the \"Web app: https://…\" address in the header exactly the one you use?"
+ou = "In the app: login screen, \"Address\" field of the chosen station."
+reponses = [
+  "Yes, identical",
+  "No, it has changed",
+  "I don't know where to see mine",
+]
+
+[noeud.cx-windows]
+titre = "Does the station computer run Windows?"
+reponses = [
+  "Yes",
+  "No (Debian, Raspberry Pi)",
+]
+
+[noeud.cx-public]
+titre = "Does the \"Startup and sleep\" line mention a Windows \"Public\" network?"
+ou = "openRemoteTRX Console, menu 1.3, \"Computer\" card (the station's)."
+reponses = [
+  "Yes",
+  "No",
+]
+
+[noeud.cx-localhost]
+titre = "On the station computer itself, does https://localhost:8443 open?"
+ou = "Browser of the station computer. A security warning is normal here: continue."
+reponses = [
+  "Yes",
+  "No",
+]
+
+[noeud.cx-ecoute]
+titre = "In menu 4.5 (network access), which address does the station listen on?"
+ou = "Menu 4.5, first line. Nothing changes until you make a choice."
+reponses = [
+  "\"This machine only\" / localhost",
+  "All addresses, or the station's address",
+]
+
+[noeud.v-vpn]
+titre = "Do you have a VPN (WireGuard or other) linking this device to home?"
+reponses = [
+  "Yes",
+  "No",
+  "I don't know",
+]
+
+[noeud.v-maison]
+titre = "At home, on the Wi-Fi, does the connection work?"
+reponses = [
+  "No, not either",
+  "Yes, it only fails when I am away",
+]
+
+[noeud.v-actif]
+titre = "Is the VPN switched on, with a recent \"handshake\"?"
+ou = "WireGuard app: switch, \"Latest handshake\" less than 2 minutes ago."
+reponses = [
+  "No, or an old handshake",
+  "Yes",
+]
+
+[noeud.v-partage]
+titre = "Is this VPN profile also used by another device at the same time?"
+ou = "PC, tablet, other phone imported with the same WireGuard file or QR code."
+reponses = [
+  "Yes, or I don't know",
+  "No, one profile per device",
+]
+
+[noeud.k-installe]
+titre = "Have you installed the station authority on this device?"
+ou = "Operator's guide, part 4.2 \"Install the station authority (once per device)\"."
+reponses = [
+  "No",
+  "Yes",
+]
+
+[noeud.k-change]
+titre = "Has the station's address changed, or has the certificate been remade (menu 4.4) since?"
+reponses = [
+  "Yes",
+  "No / I don't know",
+]
+
+[noeud.k-appli]
+titre = "Does the message come from the Android app (\"TLS: …\")?"
+reponses = [
+  "Yes",
+  "No, from the browser",
+]
+
+[noeud.m-essais]
+titre = "Have you made several failed attempts in a row?"
+reponses = [
+  "Yes",
+  "No",
+]
+
+[noeud.s-quelle]
+titre = "Which page is shown?"
+reponses = [
+  "\"Station in safety lockout\"",
+  "\"Web console disabled\"",
+]
+
+[noeud.w-wifi]
+titre = "Is the station computer connected to the router by Wi-Fi?"
+ou = "And not by a network cable."
+reponses = [
+  "Yes",
+  "No, cable",
+  "I don't know",
+]
+
+[noeud.w-ou]
+titre = "Does it also drop at home, or only when you are away?"
+reponses = [
+  "At home too",
+  "Only when away (4G, VPN)",
+]
+
+[noeud.cx-test-web]
+titre = "Run the test: does the station answer this device?"
+ou = "On the device that cannot connect: type your station's address, tap \"Open the test\", then look at the tab that opens."
+reponses = [
+  "{\"ok\":true} is shown",
+  "\"Your connection is not private\" or \"Your connection is not secure\"",
+  "A \"Station in safety lockout\" page",
+  "\"This site can't be reached\", or the tab waits forever",
+]
+
+[noeud.cx-test-con]
+titre = "Run the test: does the Web Console answer this device?"
+ou = "On the device that cannot connect: type your station's address, tap \"Open the test\", then look at the tab that opens."
+reponses = [
+  "{\"ok\":true} is shown, or the console login page",
+  "\"Your connection is not private\" or \"Your connection is not secure\"",
+  "A \"Web console disabled\" or \"Station in safety lockout\" page",
+  "\"This site can't be reached\", or the tab waits forever",
+]
+
+[noeud.c-test-ok]
+titre = "The station answers at this address"
+cause = "The station and its certificate are fine from this device: the problem is the address used or the browser."
+faire = [
+  "Use exactly the address of the test (https://, same address, same port).",
+  "Blank or stuck page: reload, then close the tab and open it again.",
+  "Try with an up-to-date Chrome or Edge.",
+]
+
+[noeud.nav-ici-son]
+titre = "Is the problem on the device where you are reading this page?"
+ou = "The troubleshooter can then check what your browser can do (nothing is sent)."
+reponses = [
+  "Yes, same device and same browser",
+  "No, another device",
+]
+
+[noeud.nav-son]
+titre = "What your browser can do"
+
+[noeud.nav-ici-tx]
+titre = "Do you transmit from the web page, on the device where you are reading this page?"
+reponses = [
+  "Yes",
+  "No (Android app, or another device)",
+]
+
+[noeud.nav-tx]
+titre = "What your browser can do"
+
+[noeud.c-nav-webrtc]
+titre = "Your browser cannot handle live sound"
+cause = "The station's page needs live sound (WebRTC) and the microphone; this browser does not offer them."
+faire = [
+  "Open the station's page in an up-to-date Chrome or Edge.",
+  "On a phone: the built-in browser of another app (messaging, social network) is not enough, open Chrome itself.",
+]
+
+[noeud.c-nav-ancien]
+titre = "Browser too old"
+cause = "Old browsers handle live sound and recent certificates poorly."
+faire = [
+  "Update the browser, or use an up-to-date Chrome or Edge.",
+  "Device that no longer gets updates: use another device, or the Android app.",
+]
+
+[noeud.c-veille]
+titre = "The station computer is asleep or switched off"
+cause = "A sleeping or switched-off station answers nothing, neither the page nor the app."
+faire = [
+  "Switch the station computer back on, on site (not your phone or your PC).",
+  "Turn off sleep on the station computer: the diagnostic (menu 6.1) tells which one is active and how to turn it off.",
+  "From afar: \"Wake…\" under \"Connect\" in the app (Wake-on-LAN), if a wake-up has already worked from this phone; list of devices: menu 8.6.",
+]
+
+[noeud.c-arretee]
+titre = "The station is stopped"
+cause = "The station computer is running, but openRemoteTRX is not."
+faire = [
+  "Menu 1.1: start the station.",
+  "If it does not start: log (menu 6.2), then diagnostic (menu 6.1).",
+  "If it happened after a restart: check the automatic start.",
+  "The station starts when a session is opened: with no session open, it stays stopped.",
+]
+
+[noeud.c-secu]
+titre = "Station in safety lockout"
+cause = "The supervisor shut the station down for a safety reason; the cause is written in the red frame of the console."
+faire = [
+  "Read the cause in the red frame at the top of openRemoteTRX Console.",
+  "If alerts on the phone are set up (menu 3.5), alert ORT-8008 also gives the cause and the link to the code's page.",
+  "Fix that cause first (radio, cable, rigctld…).",
+  "Then menu 1.4: reactivate the station.",
+]
+
+[noeud.c-bind]
+titre = "The station listens on an address its computer no longer has"
+cause = "The router gave the station computer another address; the gateway is still waiting on the old one."
+faire = [
+  "Menu 4.5: choose \"all addresses\" or the new address.",
+  "Then reserve the address in the router (static lease) so it does not happen again.",
+]
+
+[noeud.c-ip-changee]
+titre = "The station's address has changed"
+cause = "The station computer gets its address from the router (DHCP); after a power cut, it can change."
+faire = [
+  "Reserve the address in the router (static lease, the router's \"DHCP\" setting).",
+  "App: new address in the \"Address\" field, or scan the QR code of menu 4.1 again.",
+  "If the browser then warns: the certificate must be remade for this address (menu 4.4).",
+]
+
+[noeud.c-public]
+titre = "Windows \"Public\" network: the firewall blocks"
+cause = "Windows only opens the station's ports on a \"Private\" network."
+faire = [
+  "Settings > Network & internet > your connection > Network profile type: Private.",
+  "Try again from your phone or your PC.",
+]
+
+[noeud.c-ecoute-locale]
+titre = "The station only listens to itself"
+cause = "\"This machine only\" setting: nothing comes in from the network; this is the default setting."
+faire = [
+  "Menu 4.5: listen on the network (HTTPS required).",
+  "Station certificate: menu 4.4.",
+]
+
+[noeud.c-reseau-local]
+titre = "The station answers, but not on your network"
+cause = "The station works; it is the path between your device and the station that is missing."
+faire = [
+  "Is your device on the \"guest\" Wi-Fi or a network isolated by the router? Switch to the main Wi-Fi.",
+  "Repeater or second router: both must be on the same network.",
+  "Check the address you typed, then try from another device.",
+  "Network quality: menu 6.4.",
+]
+
+[noeud.c-passerelle]
+titre = "The gateway does not answer, even on the station"
+cause = "The console says \"running\" but the page does not open on the station computer itself."
+faire = [
+  "Log, menu 6.2: note the latest ORT codes.",
+  "Restart the station: menu 1.2 then menu 1.1.",
+  "Diagnostic, menu 6.1; report, menu 6.3.",
+]
+
+[noeud.c-pas-de-vpn]
+titre = "No path between you and home"
+cause = "From outside, the station can only be reached through a VPN (or a port opened on the router, with HTTPS)."
+faire = [
+  "Operator's guide, part 5: set up the VPN (recommended).",
+  "One VPN profile per device.",
+]
+
+[noeud.c-vpn-tunnel]
+titre = "The VPN is not established"
+cause = "Without a recent handshake, the tunnel does not exist."
+faire = [
+  "Switch the VPN on on the device.",
+  "Router: VPN port correctly forwarded to the VPN server.",
+  "Has the home's public address changed? (dynamic DNS name)",
+]
+
+[noeud.c-vpn-partage]
+titre = "The same VPN profile on two devices"
+cause = "Two devices on the same profile steal the tunnel from each other: losses, slow console, connection never opened."
+faire = [
+  "Create one profile per device (PC, phone, tablet).",
+  "The \"Network quality\" section reports \"shared VPN profile?\" (menu 6.4).",
+]
+
+[noeud.c-vpn-adresse]
+titre = "The VPN works, but the station does not answer through it"
+cause = "The tunnel is there, but it does not lead to the station."
+faire = [
+  "VPN profile: \"Allowed IPs\" that include the home network.",
+  "Use the station's address on the local network.",
+  "Menu 4.5: does the station listen on this address?",
+]
+
+[noeud.c-cert-installer]
+titre = "The station's certificate is not recognised"
+cause = "The device does not know the station authority."
+faire = [
+  "Install the station authority (guide, part 4.2).",
+  "Windows: in \"Trusted Root Certification Authorities\", not in \"Personal\".",
+  "Reload the page.",
+]
+
+[noeud.c-cert-refait]
+titre = "Certificate to remake for the new address"
+cause = "The certificate contains the station's addresses; a new address is not in it."
+faire = [
+  "Menu 4.4: remake the certificate.",
+  "Reinstall the authority on each device if it has changed.",
+  "App: scan the QR code of menu 4.1 again.",
+]
+
+[noeud.c-empreinte]
+titre = "The app no longer recognises the certificate"
+cause = "The station's certificate has changed; the app keeps the old fingerprint."
+faire = [
+  "Scan the QR code of menu 4.1 again: \"certificate fingerprint UPDATED\".",
+]
+
+[noeud.c-console-compte]
+titre = "Web console: account refused"
+cause = "Only operator accounts marked as administrators open the web console."
+faire = [
+  "Menu 4.6: check that this account is an administrator.",
+  "5 failed attempts = address blocked for 15 minutes: wait.",
+]
+
+[noeud.c-attendre]
+titre = "Too many attempts"
+cause = "After several failed attempts, the station refuses for a few minutes."
+faire = [
+  "Wait a few minutes.",
+  "One careful attempt: username, then password.",
+]
+
+[noeud.c-compte]
+titre = "Wrong username or password"
+cause = "One account per device; the username ignores capital letters, the password does not."
+faire = [
+  "Menu 4.3: check the account (active?), set a new password if needed.",
+]
+
+[noeud.c-console-off]
+titre = "Web console disabled"
+cause = "The web console is not in service on this station."
+faire = [
+  "On the station computer: menu 4.6.",
+]
+
+[noeud.c-wifi]
+titre = "Station computer on Wi-Fi"
+cause = "Wi-Fi falls asleep and sometimes changes address: dropouts, choppy sound."
+faire = [
+  "Best: a network cable between the station computer and the router.",
+  "Otherwise turn off Wi-Fi power saving.",
+  "And reserve the address in the router.",
+]
+
+[noeud.c-coupures-lan]
+titre = "Dropouts on the home network"
+cause = "You need to find which section drops: router, Wi-Fi, phone."
+faire = [
+  "\"Network quality\" section of the page, or menu 6.4.",
+  "Cable for the station; restart the router if needed.",
+]
+
+[noeud.c-console-locale]
+titre = "The console does not open on the station computer"
+cause = "The console starts from its shortcut or with the trx-console command; it opens even when the station is stopped."
+faire = [
+  "\"openRemoteTRX\" shortcut in the Start menu.",
+  "\"openRemoteTRX Console\" shortcut in the applications menu, or trx-console in a terminal.",
+  "\"Command not found\": open a NEW terminal after the installation; otherwise run the installation again.",
+  "Message \"ORT-9312 … unexpected error\": attach the detail file it names (crash folder) to your request for help.",
+]
+
+[noeud.c-visiteur]
+titre = "Visitor listening refused"
+cause = "This is normal when no operator is connected, or when the operator has closed listening."
+faire = [
+  "Ask the operator to connect and turn on \"Visitor listening\".",
+  "Visitor account: menu 4.2.",
+]
+
+[noeud.son-quoi]
+titre = "What do you hear?"
+ou = "Web page or app, in receive (not during your transmission)."
+reponses = [
+  "Nothing at all, not even noise",
+  "Noise, but no stations",
+  "Sound too weak, too loud or distorted",
+  "Choppy sound, with gaps",
+  "The FDV light is on and I hear nothing",
+  "I am a visitor and it is silent",
+  "Only the SDR sound is missing",
+]
+
+[noeud.son-muet]
+titre = "Is the \"Mute\" button off, and the volume up?"
+ou = "Page: header and Audio section. App: Station tab, Mute button and volume slider."
+reponses = [
+  "Mute on or volume at minimum",
+  "No, everything is open",
+]
+
+[noeud.son-appareil]
+titre = "Does this device play sound elsewhere (a video, another app)?"
+ou = "Same output: speaker, wired headset or Bluetooth headset."
+reponses = [
+  "No, nothing comes out",
+  "Yes, the rest works",
+]
+
+[noeud.son-client]
+titre = "Web page or Android app?"
+reponses = [
+  "Web page",
+  "Android app",
+]
+
+[noeud.son-sortie]
+titre = "In the page, is the chosen sound output the one you are listening to?"
+ou = "Audio section, choice of output (browsers that allow it)."
+reponses = [
+  "No, or I don't know",
+  "Yes",
+]
+
+[noeud.son-carte]
+titre = "Do the page, the app or the dashboard report \"Sound card of the radio missing\"?"
+ou = "Message in the page or the app; openRemoteTRX Console, menu 1.3, Radio card."
+reponses = [
+  "Yes",
+  "No",
+]
+
+[noeud.son-niveau]
+titre = "Menu 1.3, line \"Advice on the received AF level\": what does it say?"
+ou = "Console dashboard (web console page or trx-monitor), radio on a frequency where something can be heard."
+reponses = [
+  "\"fine\"",
+  "\"too quiet\" or \"too loud\"",
+  "\"not enough sound to judge\"",
+]
+
+[noeud.son-poste]
+titre = "And on the radio itself: what do you hear in its speaker?"
+ou = "Squelch, S-meter and speaker of the radio (on site, or by someone on site)."
+reponses = [
+  "Nothing: the squelch is closed",
+  "Nothing either: S-meter still, quiet band",
+  "The radio receives fine, the station does not",
+]
+
+[noeud.son-hache]
+titre = "Are the station computer or your phone on Wi-Fi, or on weak 4G?"
+ou = "Choppy sound almost always comes from the network."
+reponses = [
+  "Yes",
+  "No, everything is wired or good",
+]
+
+[noeud.c-son-muet]
+titre = "The sound is cut on your side"
+cause = "\"Mute\" or the volume cut the sound for you alone; the station has nothing to do with it."
+faire = [
+  "Turn \"Mute\" off.",
+  "Turn up the volume of the page or the app, then the phone's (media volume).",
+]
+
+[noeud.c-son-appareil]
+titre = "Your device plays no sound"
+cause = "The problem is the device, not the station."
+faire = [
+  "Phone media volume (not the ringer).",
+  "Bluetooth headset connected to another device? Disconnect it or reconnect it here.",
+  "Silent mode, do not disturb, or your PC's sound output (volume icon).",
+]
+
+[noeud.c-son-sortie]
+titre = "The sound goes to another output"
+cause = "The page sends the sound to the chosen output, which may not be the one you are listening to."
+faire = [
+  "Audio section: choose the right output (speakers, headset).",
+  "The page refuses the output that is the radio's input: this is on purpose, so the sound is not sent back on the air.",
+]
+
+[noeud.c-son-carte]
+titre = "Sound card of the radio missing"
+cause = "Radio off, unplugged from USB, or cable moved to another socket: the station has no sound to send any more."
+faire = [
+  "Switch the radio on, check the USB cable.",
+  "The station finds the card again by itself within a few seconds (alert ORT-3013 when it is back, if alerts on the phone are set up).",
+  "Windows: USB socket changed = different card name; if it is not found again, menu 2.6.",
+]
+
+[noeud.c-son-niveau]
+titre = "Received level badly set"
+cause = "The station adjusts the level of the radio's sound before sending it; a limiter prevents distortion."
+faire = [
+  "Menu 2.9 \"Receive audio gain\": it suggests a gain for a level of about -20 dBFS.",
+  "USB output level of the radio (radio menu: see your radio's page in the guide).",
+  "Keep the limiter in service.",
+]
+
+[noeud.c-son-client]
+titre = "The station sends sound: it gets lost on the way"
+cause = "The level is fine at the station; it is the client, or the network between them, that does not let the sound through."
+faire = [
+  "Disconnect, then connect again.",
+  "Page: reload the tab; try another browser. App: close it completely, then open it again.",
+  "From afar without a VPN (port opened on the router): the sound goes over UDP, often blocked; use a VPN (guide, part 5).",
+  "Try from another device to find out which one is at fault.",
+]
+
+[noeud.c-son-squelch]
+titre = "Radio squelch closed"
+cause = "The squelch cuts the sound as long as no signal goes above its threshold: this is normal."
+faire = [
+  "Lower the squelch (SQL slider of the page or the app, or the radio's knob).",
+  "The green \"SQL\" light shows when it opens.",
+]
+
+[noeud.c-son-antenne]
+titre = "The radio receives nothing"
+cause = "Quiet band, antenna, attenuator or wrong mode: the station faithfully passes on a silent radio."
+faire = [
+  "Try an active band (7 MHz in the evening, 14 MHz during the day) or a known station.",
+  "Check the antenna and its cable, the attenuator (ATT) and the preamp.",
+  "Suitable mode: LSB below 10 MHz, USB above; AM or FM on CB depending on the channel.",
+]
+
+[noeud.c-son-usb]
+titre = "The radio receives but sends nothing over USB"
+cause = "The sound of the radio's speaker and that of its USB socket are set separately; the sound card may also be taken by another program."
+faire = [
+  "Radio menu: USB audio output level (your radio's page in the guide).",
+  "Menu 2.6: is the right sound card chosen for the received sound?",
+  "Allow desktop apps to use the microphone (Settings > Privacy > Microphone): the radio's sound card is seen as a microphone.",
+  "Radio's sound card taken by the desktop (guide, part 1.4).",
+  "Then menu 2.9 to adjust the gain.",
+]
+
+[noeud.c-son-hache]
+titre = "Choppy sound with no network at fault"
+cause = "Station computer overloaded, or the sound's USB port too busy."
+faire = [
+  "Menu 1.3, \"Computer\" card (the station's): load, temperature, \"USB ports\" line.",
+  "A wide-band SDR on the same USB bus as the radio can saturate everything (menu 2.4).",
+  "Raspberry Pi: power supply too weak or overheating (guide, part 8.2).",
+  "Network quality: menu 6.4.",
+]
+
+[noeud.c-son-freedv]
+titre = "FreeDV mode: you only hear the decoded voice"
+cause = "In FreeDV, the station replaces the radio's sound with the decoded voice: without a FreeDV signal, there is silence."
+faire = [
+  "Leave FreeDV mode to hear the radio's normal sound.",
+  "\"FreeDV activity\" list to find a station that is transmitting.",
+]
+
+[noeud.c-son-visiteur]
+titre = "Silence for visitors"
+cause = "For a visitor, the station goes silent outside the allowed bands and when the operator leaves."
+faire = [
+  "Normal outside the bands: nothing to do.",
+  "Ask the operator whether they are still connected.",
+]
+
+[noeud.c-son-sdr]
+titre = "SDR sound missing"
+cause = "The SDR has its own sound track and goes on standby when nobody is listening to it."
+faire = [
+  "SDR section: wait a few seconds for \"waking up\".",
+  "Page: \"SDR sound unavailable\" = reload the page.",
+  "During any transmission, the SDR sound is cut: this is on purpose.",
+]
+
+[noeud.tx-quoi]
+titre = "What happens when you want to transmit?"
+ou = "Always on a dummy load for tests."
+reponses = [
+  "A refusal message is shown",
+  "Transmission starts, then stops by itself",
+  "I transmit, but no power or nobody hears me",
+  "The transmit button is missing or greyed out",
+]
+
+[noeud.tx-refus]
+titre = "What does the message say?"
+ou = "The exact text is shown under the transmit button, with its [ORT-…] code if it has one."
+reponses = [
+  "\"Frequency outside the allowed transmit bands\"",
+  "\"Rig in use on site…\" or \"The radio is transmitting from its own microphone right now\"",
+  "\"… data mode…\" or \"The rig's microphone is open…\"",
+  "\"… unreadable … transmission refused for safety\"",
+  "\"Sound card of the radio missing\", \"Link with the radio lost\", \"Radio switched off\"",
+  "\"Latched fault\"",
+  "\"Too soon\", \"The station is starting\", \"A cut-off or a transmission is in progress\"",
+  "\"Radio too hot\"",
+  "\"Scan stopped\" or \"Rig tuner not switched back on…\"",
+  "Other message",
+]
+
+[noeud.tx-coupure]
+titre = "When does the transmission stop?"
+ou = "The reason is shown at the cut-off (page, app, log of menu 6.2)."
+reponses = [
+  "Always after the same time",
+  "When I touch the radio or change frequency",
+  "At random, especially on 4G or weak Wi-Fi",
+  "\"sound card of the radio lost\" or \"link with the radio lost\"",
+  "The station goes into safety lockout",
+]
+
+[noeud.tx-muet]
+titre = "Does the radio really go into transmit?"
+ou = "TX light of the radio, power (Po) in the page or the app."
+reponses = [
+  "No, it stays in receive",
+  "Yes, but Po low or zero",
+  "Yes with power, but I am not heard or heard badly",
+]
+
+[noeud.c-tx-gris]
+titre = "Transmitting impossible from this client"
+cause = "Several cases where transmitting is deliberately not offered."
+faire = [
+  "Visitor account: receive only.",
+  "App in driving mode: no on-screen PTT while driving (\"I am a passenger\" with a long press).",
+  "No transmit band in the configuration: menu 3.2.",
+  "Radio off: connect again to switch it on (menu 2.8 in service).",
+]
+
+[noeud.c-tx-bandes]
+titre = "Frequency outside the allowed bands"
+cause = "The station only transmits in the bands of station.toml, checked on the real transmit frequency."
+faire = [
+  "Go back into an allowed band.",
+  "Add a band you are licensed for: menu 3.2.",
+  "Split, ΔTX or repeater: it is the TRANSMIT frequency that counts.",
+]
+
+[noeud.c-tx-local]
+titre = "The radio is in use on site"
+cause = "An action on the radio (microphone, knob, mode) blocks the remote PTT for 2 minutes, so as not to disturb the operator who is there."
+faire = [
+  "\"Take back control\" in the page or the app (never during a local transmission).",
+  "\"Shared station\" setting: menu 3.4.",
+]
+
+[noeud.c-tx-mode]
+titre = "Mode or modulation source of the radio"
+cause = "Many radios only modulate over USB in data mode; and if the radio's microphone is open, the sound of the room would go on the air."
+faire = [
+  "Switch to data mode (PKTUSB, USB-D…).",
+  "Radio modulation source on USB only: DATA MOD on USB.",
+  "Radio modulation source on USB only: MOD SOURCE and REAR SELECT.",
+  "Radio modulation source on USB only (radio menu: see its page or its manual).",
+  "Menu 2.11: the station can set these menus itself if your radio is qualified.",
+]
+
+[noeud.c-tx-illisible]
+titre = "Radio setting unreadable: refused for safety"
+cause = "Without knowing the real transmit frequency (split, ΔTX, repeater, MAIN / SUB side), the station cannot check the band."
+faire = [
+  "Turn off split, ΔTX or the repeater shift on the radio, then try again.",
+  "If the PTT itself is unreadable: radio test, menu 2.2.",
+  "Report the radio (issue): Hamlib may be missing something for it.",
+]
+
+[noeud.c-tx-poste]
+titre = "The radio does not respond, or has no sound any more"
+cause = "USB cable, radio off, rigctld stopped: the station refuses to transmit without a safe link."
+faire = [
+  "Switch the radio on, check the USB cable.",
+  "Menu 1.3: services (rigctld), Radio card.",
+  "Radio test: menu 2.2 (station stopped).",
+]
+
+[noeud.c-tx-defaut]
+titre = "Latched fault"
+cause = "A transmission cut-off failed during a transmission: the station blocks transmitting until the return to receive is proven."
+faire = [
+  "Check at the radio that it really is in receive.",
+  "The fault clears by itself 30 s after a read-back in receive (alert ORT-5042, if alerts on the phone are set up).",
+  "Otherwise: log (menu 6.2), then restart the station (menu 1.2 then menu 1.1).",
+]
+
+[noeud.c-tx-attendre]
+titre = "Wait a moment"
+cause = "Two presses too close together, station starting up or cut-off in progress: refused for a few seconds."
+faire = [
+  "Wait a second or two, then try again.",
+]
+
+[noeud.c-tx-chaud]
+titre = "Radio too hot"
+cause = "The station refuses to transmit above the radio's temperature threshold."
+faire = [
+  "Let it cool down, ventilate the radio, lower the power.",
+  "Thresholds: menu 3.1.",
+]
+
+[noeud.c-tx-scan]
+titre = "The scan has just stopped"
+cause = "The first press during a scan stops the scan without transmitting; the tuner must be switched back on before transmitting."
+faire = [
+  "Press again to transmit.",
+  "\"Tuner not switched back on\": switch the tuner back on at the radio.",
+]
+
+[noeud.c-tx-autre]
+titre = "Other refusal"
+cause = "Each refusal has its text and often an [ORT-…] code."
+faire = [
+  "Type the code in the \"I have an ORT error code\" field at the top of this page.",
+  "Station log: menu 6.2.",
+]
+
+[noeud.c-tx-tot]
+titre = "Maximum transmission time (TOT)"
+cause = "This is a safety feature: the station cuts off after the TOT (90 s by default), with a beep 10 s before."
+faire = [
+  "Start transmitting again (a new press).",
+  "Change the time, below the ceiling: menu 3.3.",
+  "The radio also has its own TOT (e.g. 3 min): it may cut off before the station.",
+]
+
+[noeud.c-tx-change]
+titre = "Frequency or mode changed during the transmission"
+cause = "Any change on the radio during the transmission cuts it off, so as never to transmit out of band."
+faire = [
+  "Do not touch the radio during a remote transmission.",
+  "Some radios show the transmit frequency in split or repeater mode: switch to simplex.",
+]
+
+[noeud.c-tx-battement]
+titre = "Loss of the client's heartbeat"
+cause = "During transmission, your device sends a signal every 500 ms; with no news for 2 s, the station goes back to receive."
+faire = [
+  "Improve the network: closer Wi-Fi, better 4G.",
+  "One VPN profile per device.",
+]
+
+[noeud.c-tx-nokey]
+titre = "The radio does not go into transmit"
+cause = "The station gave the order, the radio did not follow (\"the radio did not transmit\")."
+faire = [
+  "PTT method: menu 2.5 (CAT, RTS, DTR…).",
+  "USB settings of the radio: USB SEND / USB Keying.",
+  "USB settings of the radio: RPTT SELECT, PC KEYING.",
+  "Settings for transmitting over the radio's USB (see its page or its manual).",
+  "Radio test: menu 2.2, on a dummy load.",
+]
+
+[noeud.c-tx-puissance]
+titre = "No power when transmitting"
+cause = "The radio transmits but without enough modulation."
+faire = [
+  "Maximum power of the station: menu 3.3.",
+  "Volume of the radio's sound card at 100 % (Settings > Sound), enhancements turned off.",
+  "USB input level of the radio: USB MOD Level; keep an eye on the ALC.",
+  "USB input level of the radio: RPORT GAIN; keep an eye on the ALC.",
+  "USB input level of the radio (see its page or its manual); keep an eye on the ALC.",
+  "Data mode on radios that only modulate over USB that way.",
+]
+
+[noeud.c-tx-micro]
+titre = "You are not heard, or heard badly"
+cause = "The station does pass your voice on to the radio: it is the sound of your microphone that is the problem."
+faire = [
+  "Allow the microphone for the browser or the app; page opened in https:// (otherwise \"Microphone unavailable\").",
+  "Bluetooth headset: its microphone only opens during transmission, wait for the beep.",
+  "Equaliser and effects: go back to \"Neutral\".",
+  "Microphone level: watch the ALC during transmission.",
+]
+
+[noeud.pm-quoi]
+titre = "What does the station show for the radio?"
+ou = "Page or app (frequency, S-meter), or openRemoteTRX Console, menu 1.3, Radio card and services."
+reponses = [
+  "\"Radio switched off or unplugged\" or \"RADIO OFF\"",
+  "Hamlib service (rigctld) stopped or unreachable",
+  "\"The radio is not responding\" or \"CAT response timeout\"",
+  "\"Radio model unknown to this Hamlib\"",
+  "The frequency shown no longer moves, with no message",
+]
+
+[noeud.pm-allume]
+titre = "Is the radio really switched on, and its USB cable plugged in?"
+ou = "Radio display; USB cable between the radio and the station computer."
+reponses = [
+  "No, or I don't know",
+  "Yes, switched on and plugged in",
+]
+
+[noeud.pm-premiere]
+titre = "Has the radio already worked with this station?"
+ou = "A first setup is not troubleshot like a new fault."
+reponses = [
+  "Yes, it used to work",
+  "No, it is the first time",
+]
+
+[noeud.pm-change]
+titre = "What has changed since?"
+reponses = [
+  "USB cable or socket changed, or another USB device added",
+  "An update (station, system, Hamlib)",
+  "A setting in the radio's menu, or a reset of the radio",
+  "Nothing that I know of",
+]
+
+[noeud.pm-systeme]
+titre = "Does the station computer run Windows?"
+reponses = [
+  "Yes",
+  "No (Debian, Raspberry Pi)",
+]
+
+[noeud.pm-pilote]
+titre = "Is the manufacturer's USB driver installed?"
+ou = "Device Manager > Ports (COM & LPT): the radio must have one or two COM ports there, with no exclamation mark."
+reponses = [
+  "No, or an exclamation mark",
+  "Yes, the COM ports are there",
+]
+
+[noeud.pm-linux]
+titre = "Does the diagnostic (menu 6.1) mention a service that disturbs the serial port?"
+ou = "Menu 6.1, radio section (ModemManager, braille display…)."
+reponses = [
+  "Yes",
+  "No",
+]
+
+[noeud.c-pm-eteint]
+titre = "Radio switched off or unplugged"
+cause = "The station no longer sees the radio's USB port: it is off, unplugged, or its cable is worn."
+faire = [
+  "Switch the radio on, plug the USB cable back in (preferably directly into the station computer, without a hub).",
+  "The station finds the radio again by itself within a few seconds.",
+  "Remote power-on possible if the station allows it (menu 2.8): connect again.",
+]
+
+[noeud.c-pm-rigctld]
+titre = "The Hamlib service (rigctld) is not running"
+cause = "rigctld is the program that talks to the radio; without it, the station can no longer read anything."
+faire = [
+  "Restart the station: menu 1.2 then menu 1.1 (rigctld is restarted with it).",
+  "Log (menu 6.2): the reason rigctld stopped (port, model, speed).",
+  "If it never starts: go through the radio part of the wizard again, menu 2.5.",
+]
+
+[noeud.c-pm-liaison]
+titre = "The radio does not answer on its CAT link"
+cause = "rigctld talks to the port, but the radio does not answer as expected: wrong port, wrong speed or radio setting."
+faire = [
+  "Menu 2.5: run the link test again (it tries the chosen port and speed).",
+  "Right port: the radio's first port (the second one is for the spectrum).",
+  "Right port: the \"Enhanced\" port (not \"Standard\").",
+  "Right port: the radio's command port (see its page or its manual).",
+  "Speed and link settings of the radio: your radio's page in the guide, \"Link\" section.",
+  "Full radio test, station stopped: menu 2.2.",
+]
+
+[noeud.c-pm-port]
+titre = "The radio's port has changed"
+cause = "After changing a cable, a socket or adding a new USB device, the radio may change port (COM or port name)."
+faire = [
+  "Menu 2.5: choose the radio's port again in the list.",
+  "The station uses a stable port name (by-id): check that it really is the radio's.",
+  "Then restart the station if the menu has not done it.",
+]
+
+[noeud.c-pm-apres-maj]
+titre = "The radio has not responded since an update"
+cause = "A new version (station, system or Hamlib) may change a detail of the link."
+faire = [
+  "Menu 6.1: the diagnostic says what is wrong.",
+  "Go back to the previous version of the station if needed: menu 7.2.",
+  "Report the problem with the report (menu 6.3), giving the version before and after.",
+]
+
+[noeud.c-pm-reglages]
+titre = "Radio link settings changed"
+cause = "A reset or a setting in the radio's menu often puts the USB link back to factory values (speed, address, echo)."
+faire = [
+  "Set the radio's link settings again: your radio's page in the guide.",
+  "Then menu 2.5: link test.",
+]
+
+[noeud.c-pm-modele]
+titre = "Radio model unknown to this version of Hamlib"
+cause = "Hamlib does not know this model number: it is too old for this radio."
+faire = [
+  "Update Hamlib (the wizard, menu 2.1, shows the version found).",
+  "Run the installation again; it installs or compiles a recent Hamlib.",
+  "Check the chosen model: menu 2.5.",
+]
+
+[noeud.c-pm-pilote]
+titre = "Radio USB driver missing (Windows)"
+cause = "Without the manufacturer's driver, Windows does not create the radio's COM ports."
+faire = [
+  "Install the manufacturer's USB driver (guide, part 1.1), then unplug and plug the radio back in.",
+  "Then menu 2.5: choose the radio's COM port.",
+]
+
+[noeud.c-pm-port-pris]
+titre = "A system service disturbs the radio's port (Linux)"
+cause = "Some services (ModemManager, braille display) open serial ports as soon as they appear and get in the radio's way."
+faire = [
+  "Run the installation again: it makes ModemManager ignore serial ports.",
+  "Answer \"no\" to the question about the braille display.",
+  "Then menu 2.5: link test.",
+]
+
+[noeud.ex-quoi]
+titre = "Which item do the \"Computer checks\" report?"
+ou = "Installation page, under the result of the radio search; or the end of trx-setup --express; or deploiement.txt in the report."
+reponses = [
+  "\"Radio program open\"",
+  "\"… may disturb the radio's serial port\" (ModemManager, brltty)",
+  "\"Radio port refused to the station account\"",
+  "\"USB autosuspend\" or \"USB selective suspend\"",
+  "Hamlib not found or too old",
+  "\"Little disk space\"",
+  "\"Little memory\"",
+  "\"Raspberry Pi under-voltage\"",
+  "\"Firewall: port … is not open\"",
+  "Driver missing, in error or too old",
+  "Windows \"Public\" network",
+  "Clock not synchronised",
+  "Restart pending",
+  "Sleep at the login screen or with the lid closed",
+]
+
+[noeud.c-ex-programme]
+titre = "Another radio program may be holding the radio's port"
+cause = "Only one program at a time can open the radio's command (CAT) port: WSJT-X, Log4OM, OmniRig, flrig… open on the station computer keep it for themselves, and the radio search fails or finds it \"not responding\"."
+faire = [
+  "Close that program on the station computer (and check that it is not still in the notification area, near the clock).",
+  "Then \"Try again\" on the installation page, or run trx-setup --express again.",
+  "Later on, these programs must not open the radio's port while the station is running.",
+]
+
+[noeud.c-ex-droits-port]
+titre = "The station account is not allowed to open the radio's port (Linux)"
+cause = "On Linux, only accounts in the dialout group can open serial ports; the installation adds the station account to it, but the change only takes effect after a restart or logging in again."
+faire = [
+  "Run the installation again (it sets the rights again), then restart the station computer.",
+  "Then \"Try again\" on the installation page.",
+  "If that is not enough: menu 6.1 (diagnostic), serial ports line.",
+]
+
+[noeud.c-ex-veille-usb]
+titre = "The system may switch off the radio's USB port"
+cause = "To save power, Windows (USB selective suspend) and Linux (autosuspend) switch off a USB port they consider idle: the radio or its sound card drops out, and the station loses the radio or the sound."
+faire = [
+  "Power Options > Change advanced power settings > USB settings > USB selective suspend setting: Disabled (Plugged in).",
+  "Add usbcore.autosuspend=-1 at the end of the line in /boot/firmware/cmdline.txt, then restart.",
+  "Add usbcore.autosuspend=-1 to the kernel options (GRUB_CMDLINE_LINUX_DEFAULT in /etc/default/grub, then sudo update-grub), then restart.",
+  "Plug the radio directly into the station computer, without a USB hub if possible.",
+]
+
+[noeud.c-ex-hamlib]
+titre = "Hamlib missing or too old"
+cause = "The station talks to the radio through rigctld (Hamlib). If it is missing, nothing works; if it is old (before 4.6), recent radios are missing and the PTT read-back is less reliable."
+faire = [
+  "Run the EXE installer again: it ships Hamlib.",
+  "In the installation folder: sudo bash compiler-hamlib.sh (compiles the latest version of Hamlib), then run the installation again.",
+  "Then \"Try again\" on the installation page.",
+]
+
+[noeud.c-ex-disque]
+titre = "Little space on the station's disk"
+cause = "Logs, updates (two versions kept) and recordings need room; a full disk stops the station at the worst moment."
+faire = [
+  "Free at least 4 GiB on the station computer (personal files, recycle bin, old downloads).",
+  "Raspberry Pi: an SD card of 32 GB or more is recommended.",
+  "Then \"Try again\" on the installation page.",
+]
+
+[noeud.c-ex-memoire]
+titre = "Little memory on the station computer"
+cause = "The station runs with little memory, but the spectrum, the SDR module and broadcasting will be tight."
+faire = [
+  "Nothing required: receiving, transmitting and the page work.",
+  "For the spectrum or the SDR: a computer with 2 GiB or more (Raspberry Pi 4 or 5 with 2 GiB or more).",
+]
+
+[noeud.c-ex-alim-pi]
+titre = "Raspberry Pi power supply too weak"
+cause = "The Pi reports under-voltage: under load, the USB of the radio and its sound card drops out, and the SD card can be damaged."
+faire = [
+  "Use the official power supply: 5 V 3 A for a Pi 4, 5 V 5 A for a Pi 5, with its own short cable.",
+  "Do not power the Pi from a computer's USB port or through a long or thin cable.",
+  "Then restart the Pi and \"Try again\" on the installation page.",
+]
+
+[noeud.c-ex-parefeu]
+titre = "The firewall closes the page's port"
+cause = "Phones and PCs on the local network reach the station through port 8443; a firewall that closes it makes the page unreachable, except from the station computer."
+faire = [
+  "Run the EXE installer again, leaving the private network box ticked: it opens the port.",
+  "ufw firewall: sudo ufw allow 8443/tcp.",
+  "Then open the page from a phone on the local network.",
+]
+
+[noeud.c-ex-horloge]
+titre = "The station's clock is not on time"
+cause = "A wrong clock makes certificates and relay messages (monitoring, presence, shared screen) be refused, and muddles the logs."
+faire = [
+  "Settings > Time & language > Date & time: \"Set time automatically\", then \"Sync now\".",
+  "sudo timedatectl set-ntp true, then check with timedatectl.",
+  "Raspberry Pi: it has no battery-backed clock; it sets its time from the network after each start.",
+]
+
+[noeud.c-ex-redemarrage]
+titre = "A restart is pending after a system update"
+cause = "The system will restart by itself sooner or later, perhaps during a transmission or while you are away from the station."
+faire = [
+  "Restart the station computer now, before putting it into service.",
+  "Then open the installation page again (it comes back as long as the station is not configured).",
+]
+
+[noeud.in-quoi]
+titre = "What fails?"
+reponses = [
+  "The first installation",
+  "The update from the console (menu 7.1)",
+  "Installing a dropped zip (menu 7.3)",
+  "After an update, the station no longer works",
+]
+
+[noeud.in-premiere]
+titre = "What does the installation message say?"
+ou = "Last lines shown by install.sh (Debian, Raspberry Pi) or installer.cmd (Windows)."
+reponses = [
+  "\"No Internet access\"",
+  "\"Administrator rights required\"",
+  "\"Cannot install the Debian packages\"",
+  "\"Cannot install the Python modules\"",
+  "\"Python module fingerprint differs\"",
+  "\"Python missing or too old\"",
+  "\"Incomplete installation package\"",
+  "Other message",
+]
+
+[noeud.in-maj]
+titre = "What does menu 7.1 say?"
+reponses = [
+  "\"Cannot check for updates\" or \"Download failed\"",
+  "\"Update refused: transmission in progress…\"",
+  "\"SIGNATURE REFUSED\"",
+  "\"The installation failed… version … remains active\"",
+  "It offers no new version",
+]
+
+[noeud.in-zip]
+titre = "What happens in menu 7.3?"
+reponses = [
+  "It does not find the zip",
+  "\"The radio is not responding…\"",
+  "\"SIGNATURE REFUSED\"",
+  "\"The installation failed…\"",
+]
+
+[noeud.in-apres]
+titre = "What does the openRemoteTRX Console header say?"
+reponses = [
+  "\"Configuration refused by version…\" or invalid station.toml",
+  "\"Station stopped\"",
+  "\"Safety lockout\" (red frame)",
+  "\"Station running\", but the page or the app no longer connect",
+  "The radio no longer responds",
+]
+
+[noeud.c-in-internet]
+titre = "No Internet access from the station"
+cause = "The installation and the update check download from GitHub and from the system's repositories."
+faire = [
+  "Check that the station computer can browse the Internet (cable, router).",
+  "Clock on time (a wrong clock makes secure connections fail): diagnostic, menu 6.1.",
+  "Otherwise: download the zip on another device (your PC for instance), drop it on the Desktop of the station computer, then menu 7.3.",
+]
+
+[noeud.c-in-admin]
+titre = "Administrator rights required"
+cause = "The installation sets up system services and rules: it needs administrator rights."
+faire = [
+  "Accept the permission request that is shown.",
+  "Run the installation with sudo, from an account that is allowed to.",
+]
+
+[noeud.c-in-apt]
+titre = "System packages cannot be installed"
+cause = "The package manager (apt) is busy or in error."
+faire = [
+  "Wait for an automatic system update to finish, then try again.",
+  "In a terminal: sudo apt update, read the error, fix it, then run the installation again.",
+]
+
+[noeud.c-in-python]
+titre = "Python modules cannot be installed"
+cause = "Downloading the modules failed, or a module has to be compiled on this machine."
+faire = [
+  "Check the Internet access, then run the installation again.",
+  "Attach the installation log to your request for help (report, menu 6.3: installation.log).",
+]
+
+[noeud.c-in-empreinte]
+titre = "A module's fingerprint differs: installation stopped"
+cause = "A downloaded module does not match the expected one: the station refuses to install it, for safety."
+faire = [
+  "Do not bypass this refusal.",
+  "Try again later (file damaged during the download), then report the problem if it comes back.",
+]
+
+[noeud.c-in-python-version]
+titre = "Python missing or too old"
+cause = "The station needs Python 3.11 or newer."
+faire = [
+  "The package installs what is needed: run installer.cmd again.",
+  "Debian 12 or 13, recent Raspberry Pi OS: Python is provided by the system.",
+]
+
+[noeud.c-in-incomplet]
+titre = "Incomplete installation package"
+cause = "The zip was badly downloaded or badly extracted."
+faire = [
+  "Download the zip again from the project's releases page.",
+  "Extract it completely, then run the installation again from the extracted folder.",
+]
+
+[noeud.c-in-autre]
+titre = "Other installation error"
+cause = "Each installation error has an ORT code in its message."
+faire = [
+  "Type the code in the \"I have an ORT error code\" field at the top of this page.",
+  "Troubleshooting report (menu 6.3): it contains the installation log.",
+]
+
+[noeud.c-in-emission]
+titre = "Update refused during a transmission"
+cause = "The station refuses to install during a transmission or when the radio's state is unknown: when in doubt, it refuses."
+faire = [
+  "Stop transmitting, or stop the station (menu 1.2), then run the update again.",
+]
+
+[noeud.c-in-signature]
+titre = "Package signature refused"
+cause = "The package or its signature has been damaged or modified: the station refuses to install it."
+faire = [
+  "Do not install this package.",
+  "Download it again from the official releases page, with its .sig file.",
+]
+
+[noeud.c-in-echec]
+titre = "Installing the new version failed"
+cause = "The new version could not be installed; the old one stays active, nothing is broken."
+faire = [
+  "Read the details of the message (or installation.log in the report, menu 6.3).",
+  "Fix the cause (disk space, Internet), then start again.",
+]
+
+[noeud.c-in-a-jour]
+titre = "No new version offered"
+cause = "The station is already up to date, or the last check is too old."
+faire = [
+  "Compare the version in the console header with the latest published one (the project's releases page).",
+  "Changes that concern your radio: menu 7.4.",
+]
+
+[noeud.c-in-zip-place]
+titre = "Menu 7.3 does not find the zip"
+cause = "It looks for the package on the Desktop and in Downloads of the account that runs the console."
+faire = [
+  "Drop the zip as it is (without extracting it) on the Desktop or in Downloads of that account.",
+  "The package is called trx-remote-windows-….zip.",
+  "The package is called trx-remote-debian-….zip.",
+]
+
+[noeud.c-in-zip-poste]
+titre = "Installation blocked: the radio does not respond"
+cause = "The station checks that the radio is in receive before stopping to install itself."
+faire = [
+  "Switch on or plug the radio back in, then run menu 7.3 again.",
+  "Or type YES: the station is stopped and the package installed anyway; Enter alone cancels.",
+]
+
+[noeud.c-in-config]
+titre = "Configuration refused by the new version"
+cause = "The new version checks station.toml more strictly and refuses a setting."
+faire = [
+  "Read the setting at fault in the message.",
+  "Fix it: menu 8.1 (or the relevant part of the wizard).",
+  "Or go back to the previous version (menu 7.2): the previous configuration is restored.",
+]
+
+[noeud.sp-quoi]
+titre = "Which display is missing?"
+reponses = [
+  "The HF spectrum (radio's waterfall)",
+  "The station's SDR",
+  "The audio spectrum (received sound)",
+]
+
+[noeud.sp-hf]
+titre = "Does your radio provide its spectrum through a second USB port (Icom IC-7300, IC-705…)?"
+ou = "Your radio's page in the guide; today only some Icom radios do it."
+reponses = [
+  "Yes (Icom with a second port)",
+  "No, or I don't know",
+]
+
+[noeud.sp-service]
+titre = "Is the HF spectrum in service on the station?"
+ou = "openRemoteTRX Console, menu 2.7."
+reponses = [
+  "No",
+  "Yes",
+]
+
+[noeud.sp-message]
+titre = "What do the page or the app show?"
+reponses = [
+  "\"Waiting for the rig's spectrum…\" that never ends, or \"The rig is not sending a spectrum\"",
+  "The spectrum freezes while I transmit",
+  "It worked, then it stopped",
+  "It is shown, but all blue or all red",
+]
+
+[noeud.sdr-quoi]
+titre = "What does the SDR section of the page say?"
+ou = "\"SDR\" section of the page; openRemoteTRX Console, menu 1.3, SDR section."
+reponses = [
+  "No SDR section, or \"SDR unavailable\"",
+  "\"SDR not found\"",
+  "\"SDR service unreachable\"",
+  "\"SDR on standby… waking up\" that never ends",
+  "\"Throttled\" or jerky waterfall",
+  "The waterfall works, but not the SDR sound",
+]
+
+[noeud.c-sp-pas-de-spectre]
+titre = "This radio does not provide a spectrum to the station"
+cause = "Most radios do not send their spectrum over their CAT link; the station cannot make it up."
+faire = [
+  "The audio spectrum (received sound) is still available in the page and the app.",
+  "An SDR plugged into the station can give a waterfall of the band (menu 2.4).",
+]
+
+[noeud.c-sp-activer]
+titre = "HF spectrum out of service"
+cause = "The HF spectrum goes through the radio's second port, to be set up once."
+faire = [
+  "Menu 2.7: choose the radio's second port and put it into service.",
+  "First set up the radio as shown on its page (\"HF spectrum through the second port\" section).",
+]
+
+[noeud.c-sp-port]
+titre = "The second port gives no spectrum"
+cause = "Wrong port, different CI-V address, or the radio's second port badly set."
+faire = [
+  "Menu 2.7: check the port (the radio's other COM port).",
+  "Menu 2.7: check the port (the one ending in -if02).",
+  "Settings of the second port in the radio's menu: your radio's page.",
+  "Careful: a badly set second port can put the radio into transmit (settings for transmitting over USB set to OFF).",
+]
+
+[noeud.c-sp-emission]
+titre = "Spectrum frozen during transmission"
+cause = "The radio stops sending its spectrum while it transmits: this is normal."
+faire = [
+  "Nothing to do: the spectrum starts again when back in receive.",
+]
+
+[noeud.c-sp-perdu]
+titre = "The spectrum stopped along the way"
+cause = "The second port has disappeared (cable, USB) or the radio no longer sends anything."
+faire = [
+  "Check the radio's USB cable; the spectrum resumes by itself if the port comes back.",
+  "Otherwise: restart the station (menu 1.2 then menu 1.1).",
+  "USB ports too busy (SDR on the same bus): menu 1.3, \"USB ports\" line.",
+]
+
+[noeud.c-sp-reglage]
+titre = "Spectrum colours badly set"
+cause = "The reference level or the range of the spectrum do not suit the band."
+faire = [
+  "Tap the waterfall to open its settings: reference, range, speed.",
+  "Very quiet or very strong band: adjust the reference in small steps.",
+]
+
+[noeud.c-sdr-module]
+titre = "The SDR is not in service"
+cause = "The SDR is an optional feature of the station, off by default."
+faire = [
+  "Menu 2.4: search for and choose the station's SDR.",
+  "Menu 5.5: put the feature into service, then restart the station.",
+]
+
+[noeud.c-sdr-introuvable]
+titre = "SDR not found"
+cause = "The chosen SDR (by its serial number) is not plugged in, or another program is already using it."
+faire = [
+  "Check that it is plugged in; menu 2.4: search for SDRs.",
+  "Close any other program that might be using it.",
+  "RTL-SDR dongle: the kernel's TV driver grabs it (run the installation again).",
+  "Two dongles with the same serial number: menu 2.4, new number.",
+]
+
+[noeud.c-sdr-service]
+titre = "SDR manufacturer's service unreachable"
+cause = "SDRplay SDRs go through their manufacturer's service (API); the station never restarts it, other programs may be using it."
+faire = [
+  "Install the manufacturer's API if it is not done yet.",
+  "Check its service: systemctl status sdrplay.",
+  "Restarting the station computer is often enough.",
+]
+
+[noeud.c-sdr-reveil]
+titre = "The SDR does not wake up"
+cause = "The SDR goes on standby when nobody is looking at it; if it does not start again, its program has a problem."
+faire = [
+  "Close, then reopen the SDR section.",
+  "Menu 1.3, SDR section: state of the module.",
+  "Otherwise: restart the station (menu 1.2 then menu 1.1).",
+]
+
+[noeud.c-sdr-bride]
+titre = "SDR throttled by the station"
+cause = "The station computer is overloaded: the station reduces the SDR to protect the rest (radio, sound, transmission)."
+faire = [
+  "Reduce the width of the SDR (SDR section, or menu 2.4).",
+  "Menu 1.3: load and temperature of the station computer.",
+  "The SDR goes back to normal by itself after a few minutes of quiet.",
+]
