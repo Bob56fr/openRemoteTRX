@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.445.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.446.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -319,6 +319,21 @@ Se modifie : Menu 8.1. (au redémarrage).
 |---|---|---|---|
 | `bench` | expert | `false` | true : boutons « Voix » / « Pas voix » chez les opérateurs (page et application), extraits gardés sur la station. false : rien. **Sécurité** : Réception seule : rien n'est émis ni changé sur le poste ; l'anneau du son reçu est vidé pendant une émission. (depuis 0.368.0) |
 | `bench_max` | expert | `200` | Nombre d'extraits gardés au plus (environ 1 Mo chacun) ; au-delà, un appui est refusé (rien n'est effacé d'office). Valeurs : 10 à 2 000. (depuis 0.368.0) |
+
+## SSTV, images reçues [sstv]
+
+Réception des images SSTV par la station elle-même : elle reconnaît le mode de chaque image (code VIS), la décode et la range dans sa galerie (dossier d'état, sous-dossier `sstv/galerie`), date, fréquence et mode compris. Sans veille, elle ne décode que lorsqu'un opérateur est en mode SSTV ; avec `rx_watch = true`, elle décode aussi en son absence et l'opérateur retrouve les images en revenant. Une image reçue pendant une émission de la station est jetée. Réception seule : le poste n'est pas touché ; l'émission SSTV viendra plus tard.
+
+Se modifie : Menu 8.1. (au redémarrage).
+
+| Clé | Niveau | Par défaut | À quoi il sert |
+|---|---|---|---|
+| `rx_watch` | expert | `false` | true : la station décode les images SSTV même quand aucun opérateur n'est en mode SSTV (veille) ; false : seulement pendant le mode SSTV d'un opérateur, l'image en cours étant finie s'il s'en va. **Sécurité** : Réception seule : rien n'est émis ni changé sur le poste. (depuis 0.446.0) |
+| `rx_source` | expert | `"rig"` | D'où viennent les images : rig (son du poste), sdr (canal du récepteur SDR, quand la station saura en ouvrir plusieurs) ou both (les deux, chaque image marquée de sa source). Valeurs : rig, sdr ou both. (depuis 0.446.0) |
+| `sdr_freq` | expert | `14230000` | Fréquence (Hz) écoutée par le SDR pour la SSTV quand rx_source vaut sdr ou both ; LSB sous 10 MHz, USB au-dessus. Valeurs : 100 kHz à 2 GHz. (depuis 0.446.0) |
+| `gallery_max` | expert | `100` | Images gardées au plus dans la galerie de la station ; au-delà, la plus ancienne non marquée « garder » est effacée. Valeurs : 10 à 1 000. (depuis 0.446.0) |
+| `discard_partial` | expert | `true` | true : une image arrêtée avant partial_min_pct de sa hauteur (signal perdu, bruit) est jetée ; false : elle est gardée, marquée incomplète. (depuis 0.446.0) |
+| `partial_min_pct` | expert | `20` | Hauteur reçue (en %) sous laquelle une image incomplète est jetée quand discard_partial vaut true. Valeurs : 1 à 100. (depuis 0.446.0) |
 
 ## openRemoteTRX Console sur le réseau [remote_console]
 

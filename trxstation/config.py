@@ -291,6 +291,21 @@ class Sqlvox:
 
 
 @dataclass
+class Sstv:
+    """SSTV (docs/sstv-cahier-des-charges.md). Lot SS1a : réception sur la station (images rangées dans
+    state_dir/sstv/galerie/). Réception seule : rien ne touche au poste ni à l'émission."""
+    rx_watch: bool = False            # true : veille sans client (images décodées même sans opérateur en mode SSTV)
+    rx_source: str = "rig"            # rig (son du poste), sdr (canal du SDR, lot MC2), both
+    sdr_freq: int = 14_230_000        # fréquence (Hz) de la veille par le SDR ; LSB sous 10 MHz, USB au-dessus
+    gallery_max: int = 100            # images gardées sur la station (10 à 1 000)
+    discard_partial: bool = True      # jeter une image arrêtée avant partial_min_pct de sa hauteur
+    partial_min_pct: int = 20         # 1 à 100
+
+
+SSTV_SOURCES = ("rig", "sdr", "both")
+
+
+@dataclass
 class Diffusion:
     """Diffusion en direct du TRX vers des internautes (docs/diffusion-cahier-des-charges.md, docs/protocole-diffusion.md) :
     module « diffusion », sans AUCUN droit sur le poste. Aucun serveur imposé (rien par défaut). Secrets (mot de passe
@@ -726,6 +741,7 @@ class Config:
     journal: Journal = field(default_factory=Journal)
     cattrace: Cattrace = field(default_factory=Cattrace)
     sqlvox: Sqlvox = field(default_factory=Sqlvox)
+    sstv: Sstv = field(default_factory=Sstv)
     remote_console: RemoteConsole = field(default_factory=RemoteConsole)
     dashboard: Dashboard = field(default_factory=Dashboard)
     squelch_cal: SquelchCal = field(default_factory=SquelchCal)
@@ -797,6 +813,7 @@ def validate(cfg: Config) -> list[str]:
     p += _journal_problems(cfg.journal, cfg.modules)
     p += _cattrace_problems(cfg.cattrace)
     p += _sqlvox_problems(cfg.sqlvox)
+    p += _sstv_problems(cfg.sstv)
     p += _remote_console_problems(cfg)
     p += _dashboard_problems(cfg)
     p += _squelch_cal_problems(cfg)
@@ -1203,6 +1220,23 @@ def _sdr_problems(sd: Sdr, modules: Modules) -> list[str]:
     return p
 
 
+def _sstv_problems(s: Sstv) -> list[str]:
+    p = []
+    for name in ("rx_watch", "discard_partial"):
+        if not isinstance(getattr(s, name), bool):
+            p.append(_t("bool", where="[sstv]", name=name))
+    if s.rx_source not in SSTV_SOURCES:
+        p.append(_t("sstv.choice", name="rx_source", choices=", ".join(SSTV_SOURCES)))
+    if isinstance(s.sdr_freq, bool) or not isinstance(s.sdr_freq, int) or not 100_000 <= s.sdr_freq <= 2_000_000_000:
+        p.append(_t("out_of_range", where="[sstv]", name="sdr_freq"))
+    if isinstance(s.gallery_max, bool) or not isinstance(s.gallery_max, int) or not 10 <= s.gallery_max <= 1_000:
+        p.append(_t("out_of_range", where="[sstv]", name="gallery_max"))
+    if isinstance(s.partial_min_pct, bool) or not isinstance(s.partial_min_pct, int) \
+            or not 1 <= s.partial_min_pct <= 100:
+        p.append(_t("out_of_range", where="[sstv]", name="partial_min_pct"))
+    return p
+
+
 def _sqlvox_problems(sv: Sqlvox) -> list[str]:
     p = []
     if not isinstance(sv.bench, bool):
@@ -1505,7 +1539,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
     problems: list[str] = []
     top_known = {"schema_version", "config_revision", "rig", "audio", "tools", "network",
                  "safety", "supervisor", "modules", "update", "stats", "spectrum", "cluster", "selcall", "access", "swr", "cw", "power", "breizh",
-                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "sqlvox", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
+                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "sqlvox", "sstv", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
                  "clients"}
     for key in sorted(set(d) - top_known):
         problems.append(_t("unknown_root_key", key=key))
@@ -1537,6 +1571,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
             journal=_build(Journal, d.get("journal", {}), "journal", problems),
             cattrace=_build(Cattrace, d.get("cattrace", {}), "cattrace", problems),
             sqlvox=_build(Sqlvox, d.get("sqlvox", {}), "sqlvox", problems),
+            sstv=_build(Sstv, d.get("sstv", {}), "sstv", problems),
             remote_console=_build(RemoteConsole, _remote_console_compat(d), "remote_console", problems),
             dashboard=_build(Dashboard, d.get("dashboard", {}), "dashboard", problems),
             squelch_cal=_build(SquelchCal, d.get("squelch_cal", {}), "squelch_cal", problems),

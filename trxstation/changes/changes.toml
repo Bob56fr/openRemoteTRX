@@ -10,6 +10,15 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-12-18"
+version = "0.446.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SSTV, premier lot : la station décode les images SSTV reçues par le poste (15 modes, dont Martin, Scottie, Robot, PD) et les range dans sa galerie ; veille sans opérateur possible ([sstv] rx_watch). Pas encore d'affichage dans la page ni l'application."
+en = "SSTV, first batch: the station decodes the SSTV pictures received by the radio (15 modes, including Martin, Scottie, Robot, PD) and stores them in its gallery; unattended watch possible ([sstv] rx_watch). Not shown in the page or the app yet."
+de = "SSTV, erste Lieferung: Die Station dekodiert die empfangenen SSTV-Bilder (15 Betriebsarten, darunter Martin, Scottie, Robot, PD) und legt sie in ihrer Galerie ab; Überwachung ohne Operator möglich ([sstv] rx_watch). Noch keine Anzeige in Seite und App."
+es = "SSTV, primera entrega: la estación decodifica las imágenes SSTV recibidas (15 modos, entre ellos Martin, Scottie, Robot, PD) y las guarda en su galería; vigilancia sin operador posible ([sstv] rx_watch). Aún sin visualización en la página ni en la aplicación."
+[[change]]
 date = "2026-12-17"
 version = "0.445.0"
 type = "nouveaute"

@@ -149,6 +149,13 @@ ou = "Menú 8.1."
 relu = "redemarrage"
 depuis = "0.368.0"
 
+[sections.sstv]
+titre = "SSTV, imágenes recibidas [sstv]"
+intro = "<p>La propia estación recibe las imágenes SSTV: reconoce el modo de cada imagen (código VIS), la decodifica y la guarda en su galería (carpeta de estado, subcarpeta <code>sstv/galerie</code>), con fecha, frecuencia y modo. Sin vigilancia, solo decodifica mientras un operador está en modo SSTV; con <code>rx_watch = true</code> también decodifica en su ausencia, y el operador encuentra las imágenes al volver. Una imagen recibida durante una transmisión de la estación se descarta. Solo recepción: el equipo no se toca; la transmisión SSTV llegará más adelante.</p>"
+ou = "Menú 8.1."
+relu = "redemarrage"
+depuis = "0.446.0"
+
 [sections.remote_console]
 titre = "openRemoteTRX Console en la red [remote_console]"
 intro = "<p>openRemoteTRX Console en el navegador, desde cualquier PC, tableta o teléfono de la red local o del VPN, sin SSH: <code>https://&lt;station&gt;:8444/</code>. Se entra con una cuenta de <strong>operador marcada como administrador</strong> (<code>admin = true</code> en <code>[[clients]]</code>); la sesión se cierra tras 30 minutos sin actividad. La consola funciona con una cuenta Linux normal, nunca root: la contraseña de sudo se sigue pidiendo en el terminal, una vez por sesión. Nunca accesible desde Internet (direcciones públicas rechazadas).</p>"
@@ -1029,6 +1036,41 @@ role = "Número máximo de fragmentos guardados (alrededor de 1 MB cada uno); po
 niveau = "expert"
 bornes = "10 a 2000."
 depuis = "0.368.0"
+
+[reglages."sstv.rx_watch"]
+role = "true: la estación decodifica las imágenes SSTV aunque ningún operador esté en modo SSTV (vigilancia); false: solo durante el modo SSTV de un operador, terminando la imagen en curso si se va."
+niveau = "expert"
+securite = "Solo recepción: no se transmite nada ni se cambia nada en el equipo."
+depuis = "0.446.0"
+
+[reglages."sstv.rx_source"]
+role = "De dónde vienen las imágenes: rig (sonido del equipo), sdr (canal del receptor SDR, cuando la estación sepa abrir varios) o both (ambos, cada imagen marcada con su origen)."
+niveau = "expert"
+bornes = "rig, sdr o both."
+depuis = "0.446.0"
+
+[reglages."sstv.sdr_freq"]
+role = "Frecuencia (Hz) escuchada por el SDR para SSTV cuando rx_source vale sdr o both; LSB por debajo de 10 MHz, USB por encima."
+niveau = "expert"
+bornes = "100 kHz a 2 GHz."
+depuis = "0.446.0"
+
+[reglages."sstv.gallery_max"]
+role = "Número máximo de imágenes guardadas en la galería de la estación; por encima, se borra la más antigua no marcada «guardar»."
+niveau = "expert"
+bornes = "10 a 1000."
+depuis = "0.446.0"
+
+[reglages."sstv.discard_partial"]
+role = "true: una imagen detenida antes de partial_min_pct de su altura (señal perdida, ruido) se descarta; false: se guarda, marcada incompleta."
+niveau = "expert"
+depuis = "0.446.0"
+
+[reglages."sstv.partial_min_pct"]
+role = "Altura recibida (en %) por debajo de la cual se descarta una imagen incompleta cuando discard_partial vale true."
+niveau = "expert"
+bornes = "1 a 100."
+depuis = "0.446.0"
 
 # ---------------------------------------------------------------- diffusion
 

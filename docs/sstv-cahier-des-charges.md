@@ -6,6 +6,10 @@ templates qu'il a déjà préparés (sous la forme d'une image). » Décisions p
 aussi produit le bus de canaux (`docs/canaux-cahier-des-charges.md`, lots MC0 et MC1) : la réception SSTV est un
 USAGE de ce bus.
 
+v1.1 (étape 586, 2026-12-18) : QS1 et QS2 répondues (décisions 12 et 13) ; lot SS1a FAIT (§ 13) ; contenu des lots
+SS1a / SS1b précisé (§ 11) ; étalonnage de la modulation et réglages du poste en mode numérique : sujet commun à part
+(§ 12 bis).
+
 Avant d'écrire du code d'émission : relire « Règles de sécurité d'émission » de CLAUDE.md.
 
 ## 1. Décisions de l'utilisateur (2026-12-17)
@@ -27,6 +31,10 @@ Avant d'écrire du code d'émission : relire « Règles de sécurité d'émissio
 9. **Image arrêtée avant 20 % de sa hauteur** : jetée ou non selon un réglage.
 10. **Source de réception** : `[sstv] rx_source` = `rig` (défaut), `sdr` ou `both`.
 11. **Une image reçue PENDANT sa propre émission est JETÉE** (trame `tx` du bus de canaux, § 5.3).
+12. **QS1 : pas de PTT de phonie en mode SSTV**, même règle que le FT8 (décision 14 du cahier FT8) : on trafique par
+    l'onglet SSTV ; l'indicatif s'annonce en phonie en sortant du mode SSTV, ou figure dans le gabarit.
+13. **QS2 : la fréquence n'est PAS changée en entrant en mode SSTV** ; la liste des fréquences d'appel de la bande est
+    proposée en un toucher.
 
 Le son de l'émission est fabriqué PAR LA STATION, jamais par le téléphone ni passé par Opus (conseil de Claude
 accepté au fil de la conversation : un canal Opus avec gigue et pertes casse la synchronisation des lignes, et la
@@ -219,8 +227,8 @@ Mode du poste : `[digital] mode` (commun, cahier FT8 § 10.1). Menu « Modes num
 | Lot | Contenu |
 |---|---|
 | SS0 | ce cahier |
-| SS1a | réception sur la station : table des modes et vecteurs, décodeur (VIS, synchronisation, pente, couleurs), usage du bus sur `rig`, galerie de 100 images, image jetée pendant une émission et arrêtée trop tôt, veille, `state.sstv` ; banc d'essai sur des enregistrements ; mesure de charge sur un Pi si possible |
-| SS1b | galerie dans la page web (lecture seule) et dans l'application, images rangées dans Photos, récupération à la reconnexion |
+| SS1a | FAIT (étape 586, § 13) : moteur de réception sur la station : table des modes, encodeur (essais, banc), décodeur (VIS, synchronisation, pente, rattrapage d'un saut, couleurs), usage du bus sur `rig` (et `sdr` en attente du lot MC2), galerie de 100 images, image jetée pendant une émission et arrêtée trop tôt, veille, section `[sstv]`, banc `python -m trxstation.sstv.bench` |
+| SS1b | protocole (`sstv_set` : mode SSTV d'un opérateur, `state.sstv`, `sstv_rx`, galerie), galerie dans la page web (lecture seule) et dans l'application, images rangées dans Photos, récupération à la reconnexion ; essai réel sur 14,230 MHz |
 | SS2 | émission : encodeur, route de l'image, `sstv_set`, `sstv_tot_ack`, `sstv_send`, TOT réservé, refus, coupures, tests de panne ; essai sur charge fictive avec un second récepteur qui décode |
 | SS3 | gabarits sur la station : rubrique de la page, gabarits vierges |
 | SS4 | composition et émission dans l'application (photo, recadrage, gabarit, aperçu, envoi, progression) |
@@ -233,7 +241,16 @@ du cahier FT8).
 Essais réels : SS1a sur minix-bzh (IC-7300MK2, 14,230 MHz) ; SS2 sur charge fictive, le son émis décodé par un autre
 récepteur (ou le SDR de la station) ; puis sur antenne avec un correspondant connu.
 
-## 12. Questions à l'utilisateur
+## 12 bis. Étalonnage de la modulation et réglages du poste en numérique (demande de l'utilisateur, 2026-12-18)
+
+« Il faut prévoir une phase obligatoire d'étalonnage de la modulation pour éviter la distorsion, surtout en FT8, et un
+contrôle à l'émission que les réglages n'ont pas été changés par l'opérateur (gain micro, gain audio USB, égaliseur du
+poste, DNR, NR…). On peut proposer à l'opérateur de faire ces changements pour lui quand il passe en mode numérique et
+de remettre les anciens quand il en sort. » Sujet COMMUN au FT8, à la SSTV et aux modes numériques à venir : cahier à
+part (`docs/en-attente.md`, « Modes numériques : étalonnage et réglages du poste »). La SSTV n'émet pas avant que ce
+sujet ait au moins décidé son contrôle avant émission (lot SS2).
+
+## 12. Questions à l'utilisateur (QS1 et QS2 répondues le 2026-12-18 : décisions 12 et 13)
 
 - **QS1 : PTT de phonie en mode SSTV.** Le cahier FT8 le refuse en mode FT8 (décision 14 : on trafique par l'onglet).
   Proposé : même règle en SSTV (on annonce son indicatif en phonie en sortant du mode SSTV, ou par le gabarit). D'accord,
@@ -241,3 +258,23 @@ récepteur (ou le SDR de la station) ; puis sur antenne avec un correspondant co
 - **QS2 : fréquence en entrant en mode SSTV.** En FT8, la station règle la fréquence FT8 de la bande (décision 6).
   Proposé pour la SSTV : NE PAS changer la fréquence (fréquences d'appel moins figées : 14,230 / 14,233, 7,165 /
   7,171…), mais proposer la liste des fréquences d'appel de la bande en un toucher. D'accord ?
+
+## 13. Lot SS1a FAIT (étape 586, station 0.446.0)
+
+- `trxstation/sstv/` : `modes.py` (15 modes en DONNÉES : parties du motif, synchronisations, VIS, taille ; durées
+  vérifiées par les essais), `color.py` (YUV BT.601), `encoder.py` (phase continue, chaque partie à son instant exact),
+  `decoder.py` (piste de fréquence par démodulation à 1 700 Hz ± 900 Hz, en-tête VIS sur la piste lissée avec parité,
+  synchronisations par filtre adapté, droite des moindres carrés = correction de pente, rattrapage sur une fenêtre
+  large après deux motifs sans synchronisation, aperçu ligne par ligne puis rendu final, fin complète / incomplète),
+  `gallery.py` (PNG + index, 100 images, « garder »), `service.py` (usage du bus de canaux, règles du § 5.2 : image
+  jetée sur une trame `tx`, close sur un trou, trop courte jetée selon le réglage ; décision 7 : image en cours finie
+  puis arrêt), `bench.py`.
+- Passerelle : `_start_sstv` (`gateway/main.py`), `manager.sstv`. Section `[sstv]` : `rx_watch`, `rx_source`, `sdr_freq`,
+  `gallery_max`, `discard_partial`, `partial_min_pct` (notice en cinq langues). `operator_active` reste faux jusqu'au
+  lot SS1b : sans veille, rien n'est décodé.
+- Mesures sur signaux fabriqués (tests `tests/test_sstv_ss1a.py`) : VIS reconnu pour les 15 modes avec du bruit
+  (instant de début à moins de 3 ms) ; images complètes Robot 36, Martin M2, Scottie S2, PD 50 avec un rapport
+  signal / bruit de 20 dB (écart médian de couleur < 8 sur 255) ; émetteur décalé de 0,3 % : pente corrigée ; saut de
+  20 ms du son : rattrapé ; signal perdu à 30 % : image close à 30 % ; bruit seul : aucune fausse image.
+- Reste à prouver sur un VRAI signal : un enregistrement réel (14,230 MHz ou ISS) passé au banc, puis la veille sur
+  minix-bzh (essais de l'étape 586).

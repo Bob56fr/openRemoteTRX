@@ -143,6 +143,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 tasks.append(asyncio.create_task(power.run_idle(stop, lambda: len(manager.peers), diffusing)))
         if manager is not None:
             manager.channels = pipeline.channels        # bus de canaux : usages de la passerelle (FT8, SSTV…)
+            manager.sstv = _start_sstv(cfg, pipeline.channels, stop, tasks)
         if manager is not None and cfg.sqlvox.bench:          # banc du SQLvox (lot SV1) : réception seule
             from ..sqlvox.bench import BenchStore, RxRing
             ring = RxRing(transmitting=lambda: ctrl.snapshot().state != "RX")
@@ -289,6 +290,17 @@ def _start_cattrace(cfg: Config) -> CatTracer | None:
                        max_file_kb=ct.max_file_kb, triggers=ct.triggers, commands=ct.commands, ort_codes=ct.ort_codes)
     add_sink(tracer.on_event)
     return tracer
+
+
+def _start_sstv(cfg, channels, stop, tasks):
+    """Réception SSTV (docs/sstv-cahier-des-charges.md, lot SS1a) : usage du bus de canaux ; n'ouvre un canal qu'en
+    veille (`[sstv] rx_watch`) ou quand un opérateur est en mode SSTV (lot SS1b). Réception seule."""
+    from ..sstv.gallery import Gallery
+    from ..sstv.service import SstvReceiver
+    gallery = Gallery(Path(cfg.supervisor.state_dir) / "sstv" / "galerie", cfg.sstv.gallery_max)
+    receiver = SstvReceiver(channels, cfg.sstv, gallery)
+    tasks.append(asyncio.create_task(receiver.run(stop)))
+    return receiver
 
 
 def _start_channels(pipeline, link, ctrl):

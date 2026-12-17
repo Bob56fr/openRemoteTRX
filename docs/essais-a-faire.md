@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 586 (station 0.446.0, SSTV lot SS1a) : enregistrer en WAV 1 à 3 minutes d'images SSTV réelles (14,230 MHz le week-end, ou passage de l'ISS en PD 120) puis `python -m trxstation.sstv.bench decode ENREGISTREMENT.wav --out images` : mode reconnu, image droite (pente), couleurs ; puis sur minix-bzh `[sstv] rx_watch = true`, poste sur 14,230 MHz USB pendant une heure : images dans le dossier d'état `sstv/galerie`, aucune pendant une émission, charge du processeur de la passerelle.
+
 Étape 584 (station 0.445.0, bus de canaux MC1) : installer sur minix-bzh puis Windows : la station démarre et la réception est inchangée (page, application, visiteurs, SELCALL, FreeDV) ; aucun ORT-3007 dans le journal pendant une heure de réception ; carte son du poste débranchée puis rebranchée en réception : pas d'erreur nouvelle. Le vrai contrôle de l'heure des trames viendra du DT médian des messages FT8 (lot W1b).
 
 Étape 582 (station 0.444.0, FT8 lot W1a) : sur un Raspberry Pi, `bash compiler-ft8lib.sh --prefix ~/ft8` puis `python -m trxstation.ft8.bench run` sur les enregistrements de minix-bzh (`~/ft8-w1a/reel-40m`), ft8_lib et jt9 (`sudo apt install wsjtx`) en profondeurs 1 à 3 : temps par créneau (Q9).
