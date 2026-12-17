@@ -143,6 +143,17 @@
     return typeof code === "string" && code && I18N.has("refus." + code) ? I18N.t("refus." + code) : null;
   }
 
+  // Dépanneur (lot D3, étape 573) : refus (« refus.<code> »), coupure (« coupure.<code> ») ou échec de connexion
+  // (« connexion.web ») -> lien vers la conclusion qui l'explique (table [station] de l'arbre, fabriquée par
+  // scripts/build_depanneur.py dans depanneur.js) ; "" quand le dépanneur n'en dit rien.
+  function helpLink(key, data, lang) {
+    const d = data || (typeof window !== "undefined" ? window.DEPANNEUR : null);
+    const node = d && d.liens && typeof key === "string" && Object.prototype.hasOwnProperty.call(d.liens, key) ? d.liens[key] : "";
+    if (!node) return "";
+    const l = lang || I18N.lang;
+    return d.url + "#s=cli:web&n=" + node + (["en", "de", "es"].includes(l) ? "&l=" + l : "");
+  }
+
   function reasonText(code, detail, ort) {
     const text = refusalOnly(code) !== null ? refusalOnly(code)
       : I18N.t(detail ? "refus._inconnu_detail" : "refus._inconnu", { code: code, detail: detail });
@@ -1429,7 +1440,8 @@
       }
       this._credentials = null;
       this.ui.status(I18N.t("rigparts.disconnected"), "bad");
-      this.ui.log(wasConnected ? I18N.t("rigsession.lost", { cause: entry.title }) : I18N.t("client.connect_impossible", { cause: entry.title }), wasConnected ? "bad" : "warn");
+      this.ui.log(wasConnected ? I18N.t("rigsession.lost", { cause: entry.title }) : I18N.t("client.connect_impossible", { cause: entry.title }), wasConnected ? "bad" : "warn",
+                  helpLink("connexion.web"));
       this._recordLoss(entry);
       if (wasConnected) this._linkAlert("failed");                   // sans reconnexion automatique : la liaison est perdue pour de bon
     }
@@ -1736,7 +1748,7 @@
       /* Roger bip, bip de liaison perdue : réglages de la STATION (elle seule émet les bips). */
       const res = await this.send("beeps_set", changes);
       if (res.ok && res.settings) { this.beeps = res.settings; if (this.ui.beeps) this.ui.beeps(this.beeps); }
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
@@ -1784,7 +1796,7 @@
     async _selcallCommand(cmd, params) {
       const res = await this.send(cmd, params || {});
       if (res.ok && res.status) this._setSelcall(res.status);
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
@@ -1811,7 +1823,8 @@
       if (this._wasActive && !active) {                                // fin d'émission : la case reste cochée (jusqu'à décision de l'utilisateur) i18n-ok
         const p = this._ptt();
         const why = cutText(p && p.last_cut_reason);
-        this.ui.log(why ? I18N.t("client.back_to_rx_why", { why: why }) : I18N.t("client.back_to_rx"), "");
+        this.ui.log(why ? I18N.t("client.back_to_rx_why", { why: why }) : I18N.t("client.back_to_rx"), "",
+                    helpLink("coupure." + (p && p.last_cut_reason)));
       }
       this._wasActive = active;
       this._trackSpectrum();
@@ -2116,7 +2129,7 @@
       if (!mine && p && p.state !== "RX") { this.ui.log(I18N.t("rigsession.tx_busy", { owner: p.owner || "?" }), "warn"); return null; }
       this.hbUntil = this.env.now() + HEARTBEAT_GRACE_MS;
       const res = await this.send("toggle", { origin: "web" });   // origin : statistiques d'usage seulement
-      if (!res.ok) { this.hbUntil = 0; this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn"); }
+      if (!res.ok) { this.hbUntil = 0; this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason)); }
       return res;
     }
 
@@ -2128,7 +2141,7 @@
       if (p && p.state !== "RX") { this.ui.log(I18N.t("client.calibrate_tx_busy", { owner: p.owner || "?" }), "warn"); return null; }
       this.hbUntil = this.env.now() + HEARTBEAT_GRACE_MS;
       const res = await this.send("selcall_calibrate");
-      if (!res.ok) { this.hbUntil = 0; this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn"); }
+      if (!res.ok) { this.hbUntil = 0; this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason)); }
       return res;
     }
 
@@ -2141,7 +2154,7 @@
       if (p && p.state !== "RX") { this.ui.log(I18N.t("rigsession.selcall_tx_busy", { owner: p.owner || "?" }), "warn"); return null; }
       this.hbUntil = this.env.now() + HEARTBEAT_GRACE_MS;            // battements dès la demande, comme pour le PTT
       const res = await this.send("selcall_send", { origin: "web" });
-      if (!res.ok) { this.hbUntil = 0; this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn"); }
+      if (!res.ok) { this.hbUntil = 0; this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason)); }
       return res;
     }
 
@@ -2154,20 +2167,20 @@
 
     async setFrequency(hz) {
       const res = await this.send("set_frequency", { hz: hz });
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
     async expressAck(item) {
       /* Installation express (docs/protocole.md § 29) : point de la liste de fin lu ; n'agit jamais sur le poste. */
       const res = await this.send("express", { action: "ack", item: item });
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
     async setMode(mode, passband) {
       const res = await this.send("set_mode", { mode: mode, passband: passband || 0 });
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
@@ -2200,7 +2213,7 @@
       /* Rangé sur la station (fichier texte), joint ensuite au rapport de dépannage d'openRemoteTRX Console (menu 6.3). */
       const res = await this.send("bug_report", { text: String(text).slice(0, MAX_REPORT_CHARS) });
       if (res.ok) this.ui.log(I18N.t("rigsession.bug_report_sent_name", { name: res.name }), "");
-      else this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      else this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
@@ -2209,7 +2222,7 @@
          station pendant une émission au micro du poste. */
       const res = await this.send("local_release");
       if (res.ok) this.ui.log(I18N.t("client.local_released"), "");
-      else this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      else this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
@@ -2230,7 +2243,7 @@
 
     async _rigSetting(cmd, params) {
       const res = await this.send(cmd, params);
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
@@ -2420,13 +2433,13 @@
     async setOffset(name, hz) {
       /* Décalage du clarifieur (RIT, ou XIT = ΔTX qui décale l'ÉMISSION), arrondi à 10 Hz ; refusé par la station pendant l'émission. */
       const res = await this.send("set_offset", { name: name, hz: Math.round(hz / 10) * 10 });
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
     async setSquelch(value) {
       const res = await this.send("set_squelch", { value: value });
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
@@ -2434,38 +2447,38 @@
       const params = { name: fields.name, hz: fields.hz, mode: fields.mode, favorite: !!fields.favorite };
       if (fields.memoryId) params.memory_id = fields.memoryId;
       const res = await this.send("memory_save", params);
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
     async deleteMemory(memoryId) {
       const res = await this.send("memory_delete", { memory_id: memoryId });
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
     async recallMemory(memoryId) {
       const res = await this.send("memory_recall", { memory_id: memoryId });
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
     // ---- mises en page (designer) : profil de CE compte, stocké sur la station ; aucun effet sur le poste
     async getLayout() {
       const res = await this.send("layout_get");
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;                          // { ok, profile, source: "user" | "factory", warnings }
     }
 
     async saveLayout(profile) {
       const res = await this.send("layout_save", { profile: profile });
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;                          // refus : res.errors liste les problèmes, en français
     }
 
     async resetLayout() {
       const res = await this.send("layout_reset");
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
@@ -2535,7 +2548,7 @@
       if (res.ok) {
         this.ui.log(I18N.t("sqlvox.kept", { label: I18N.t(label === "voice" ? "sqlvox.voice" : "sqlvox.other"),
                                            count: res.count, max: res.max }), "");
-      } else this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      } else this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
@@ -2967,7 +2980,7 @@
       /* Réglage du spectre du poste (mode, span, ref, speed) : refusé par la station pendant l'émission ; relu sur le poste. */
       const res = await this.send("spectrum_set", { name: name, value: value });
       if (res.ok && this.state && this.state.spectrum) this.state.spectrum.settings = res.settings || this.state.spectrum.settings;
-      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn", helpLink("refus." + res.reason));
       return res;
     }
 
@@ -3030,7 +3043,7 @@
                 powerStepsView, powerBannerView, stopHoldChoices, rigSettingsView, get POWER_STEPS_SHOWN() { return powerStepsShown(); },
                 get PTT_LABELS() { return pttLabels(); }, get LOCAL_REASONS() { return localReasons(); },
                 get CLUSTER_TITLES() { return clusterTitles(); },
-                reasonText, cutText, parseKilohertz, matchesRigDevice, dataModeHint, dataModeFor, DATA_MODES, get MODE_LABELS() { return modeLabels(); },
+                reasonText, cutText, helpLink, parseKilohertz, matchesRigDevice, dataModeHint, dataModeFor, DATA_MODES, get MODE_LABELS() { return modeLabels(); },
                 modeLabel, txModeHint, formatIcomFrequency, shortMode, sortMemories, chooseLayout, preampText, AGC_LABELS,
                 squelchMarkerFraction, squelchCal, squelchCalDb, squelchSText, formatWidth, filterLabel, nearestIndex, AGC_CYCLE, filterSteps, quickWidths, nextWidth, nearestStep,
                 POWER_STEPS, powerLabel, nextPower, parseFrequencyEntry, frequencyDigits, nudgedFrequency, STEPS_HZ, BANDS, bandOf, adaptMode, orderModes, pillModeTarget, localView, tempView, versionLabel, formatProblemReport, clusterStatusView, bandSpotLevels,

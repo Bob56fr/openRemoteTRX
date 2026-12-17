@@ -92,6 +92,8 @@
   "lang.partial": "Les menus sont traduits ; les outils qu'ils lancent (assistant, diagnostic, essai du poste, Cluster DX, présence…) sont encore en français : leur traduction viendra.",
   "stop_for_exclusive_use.1": "La station est en marche : elle va être arrêtée pendant {why}.",
   "diagnostic.1": "Diagnostic en cours (lecture seule, aucune émission)...",
+  "diagnostic.2": "Le dépanneur, pas à pas{node} : {url}",
+  "diagnostic.3": " (ouvert sur le premier problème trouvé)",
   "diagnostic_modes.1": "activé",
   "diagnostic_modes.2": "désactivé",
   "diagnostic_modes.3": "passerelle arrêtée",

@@ -340,25 +340,21 @@ class WebConsole:
         if cache is not None and now - cache[0] < self.DEPANNEUR_CACHE_S:
             return cache[1]
         from .. import depanneur_link as dl
-        url = dl.URL
+        findings = None
         try:
-            from .. import config as cfgmod
-            from ..console import config_state_dir
-            kwargs: dict = {"version": __version__, "os": dl.os_kind(), "wifi": dl.route_is_wifi(),
-                            "safe_mode": bool(con.safe_mode_reason()), "lang": getattr(con.t, "lang", None)}
             if con.config.exists():
-                cfg, _ = cfgmod.load_unchecked(con.config)
-                kwargs["rig"] = dl.rig_brand(cfg.rig.model)
                 if getattr(self, "_host_reader", None) is None:
+                    from .. import config as cfgmod
                     from .. import hostcheck
+                    cfg, _ = cfgmod.load_unchecked(con.config)
                     self._host_reader = hostcheck.cached_reader(cfg)
                 report = self._host_reader()
                 if report is not None:
-                    kwargs["findings"] = [f.code for f in report.findings]
-                kwargs["codes"] = dl.recent_codes(config_state_dir(con.config))
-            url = dl.link(**kwargs)
+                    findings = [f.code for f in report.findings]
+            url = dl.station_link(con.config, lang=getattr(con.t, "lang", None), safe_mode=bool(con.safe_mode_reason()),
+                                  findings=findings)
         except Exception:                                  # un lien moins rempli plutôt qu'une console en panne
-            pass
+            url = dl.URL
         self._depanneur_cache = (now, url)
         return url
 

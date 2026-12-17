@@ -715,10 +715,23 @@ class Console:
 
     def diagnostic(self) -> None:
         self.say(self.t("diagnostic.1"))
-        self.say(format_checks(run_all(path=self.config), color=sys.stdout.isatty()))
+        checks = run_all(path=self.config)
+        self.say(format_checks(checks, color=sys.stdout.isatty()))
         extras = self._diagnostic_modes()
         if extras:
             self.say(extras)
+        self.say(self._diagnostic_depanneur(checks))
+
+    def _diagnostic_depanneur(self, checks: list) -> str:
+        """Lien du dépanneur en fin de diagnostic (lot D3, étape 573) : ouvert sur la conclusion du premier constat
+        grave qui en a une, rempli avec ce que la station sait d'elle-même (jamais d'adresse ni de nom de machine)."""
+        from . import depanneur_link as dl
+        from .diagnostics import first_problem
+        first = first_problem(c for c in checks if dl.node_for(c.code))
+        findings = [c.code.split(".", 1)[1] for c in checks if c.code.startswith("constat.")]
+        url = dl.station_link(self.config, lang=getattr(self.t, "lang", None), safe_mode=bool(self.safe_mode_reason()),
+                              node=dl.node_for(first.code) if first else None, findings=findings)
+        return "\n" + self.t("diagnostic.2", node=self.t("diagnostic.3") if first else "", url=url)
 
     def _diagnostic_modes(self) -> str:
         """Breizh Audio Box et visiteurs en trois lignes (lecture seule, aucun secret : ni clé ni mot de passe)."""

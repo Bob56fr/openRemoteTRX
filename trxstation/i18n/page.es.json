@@ -1168,5 +1168,7 @@
   "express.item_remote": "Usar tu estación fuera de casa: próximamente; se pedirán las tres comprobaciones de seguridad.",
   "express.noted": "Entendido",
   "express.collapse": "Reducir",
-  "express.banner": "Instalación exprés: quedan {count} de {total} por ver. Toca para abrir."
+  "express.banner": "Instalación exprés: quedan {count} de {total} por ver. Toca para abrir.",
+  "ui.depanneur_what": "¿Qué hacer?",
+  "login.depanneur": "¿No se puede conectar? El asistente de averías, paso a paso"
 }

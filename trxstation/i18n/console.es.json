@@ -92,6 +92,8 @@
   "lang.partial": "Los menús están traducidos; las herramientas que lanzan (asistente, diagnóstico, prueba del transceptor, DX Cluster, presencia…) siguen en francés: su traducción llegará más adelante.",
   "stop_for_exclusive_use.1": "La estación está en marcha: se detendrá durante {why}.",
   "diagnostic.1": "Diagnóstico en curso (solo lectura, ninguna transmisión)...",
+  "diagnostic.2": "El asistente de averías, paso a paso{node}: {url}",
+  "diagnostic.3": " (abierto en el primer problema encontrado)",
   "diagnostic_modes.1": "activado",
   "diagnostic_modes.2": "desactivado",
   "diagnostic_modes.3": "pasarela detenida",

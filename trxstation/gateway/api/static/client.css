@@ -705,6 +705,7 @@ button.sdr-line.off { opacity: .6; }
 .login-actions { gap: .6rem; } .login-actions .primary { flex: 1; font-size: 1.05rem; padding: .6rem; }
 .login-msg { margin: 0; padding: .5rem .7rem; border-radius: .5rem; background: var(--fond-champ); color: var(--texte); }
 .login-msg[hidden] { display: none; }
+#log a.log-help { color: var(--accent); white-space: nowrap; }   /* « Que faire ? » : dépanneur (lot D3) */
 .login-msg.bad { background: var(--alerte-fond); color: var(--alerte-texte); }
 .login-back { position: fixed; right: 1rem; bottom: 1rem; z-index: 45; padding: .6rem 1rem; font-weight: 700;
   border-radius: .6rem; background: var(--accent); color: var(--texte-sur-accent); border: 0; }

@@ -36,7 +36,10 @@ def test_page_has_no_inline_code_and_no_external_resource():
     analyzer = ('<a id="mo-analyzer" href="https://rf-diy.com/analyseur-de-fichier-de-log-depannage-openremotetrx/" '
                 'target="_blank" rel="noopener noreferrer"')                            # et son analyseur des rapports (étape 352)
     assert HTML.count(analyzer) == 1
-    assert not re.search(r"https?://", HTML.replace(site, "").replace(analyzer, "") + JS + CSS)               # nouvel onglet, sans référent ; aucune ressource externe
+    depanneur = ('<a id="login-help" href="https://rf-diy.com/assistance-depannage-pour-openremotetrxwan/" '
+                 'target="_blank" rel="noopener noreferrer"')                           # et son dépanneur (lot D3, étape 573)
+    assert HTML.count(depanneur) == 1
+    assert not re.search(r"https?://", HTML.replace(site, "").replace(analyzer, "").replace(depanneur, "") + JS + CSS)               # nouvel onglet, sans référent ; aucune ressource externe
     for dangerous in ("eval(", "innerHTML", "document.write", "new Function"):
         assert dangerous not in JS, dangerous
 

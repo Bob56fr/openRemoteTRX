@@ -119,7 +119,7 @@ the account created by the wizard. For access from outside, see the project's "R
 # asked: sudo), expert (optional: troubleshooting details).
 
 [menus.diagnostic]
-role = "Full check of the station, read-only: system, software, configuration, hardware (serial ports, sound cards), services, HF spectrum, DX Cluster, network access and updates. At the end, three \"Station modes\" lines: Breizh Audio Box (enabled or not, link state), visitor listening (open or closed, maximum number) and visitor accounts (nickname, disabled, expired), without any secret."
+role = "Full check of the station, read-only: system, software, configuration, hardware (serial ports, sound cards), services, HF spectrum, DX Cluster, network access and updates. At the end, three \"Station modes\" lines: Breizh Audio Box (enabled or not, link state), visitor listening (open or closed, maximum number) and visitor accounts (nickname, disabled, expired), without any secret. The last line gives the link to the troubleshooter, opened at the first problem found when it has an explanation for it."
 quand = "After installation, after every change, and as a first reflex whenever something is wrong."
 modifie = "Nothing. No command to the transceiver, no transmission."
 admin = false

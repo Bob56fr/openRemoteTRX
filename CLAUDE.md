@@ -94,7 +94,7 @@ openRemoteTRX/
 
 La passerelle est le composant critique : validée seule avant tout Kotlin. Outils de test : `tools/fake_client.py` (joue le smartphone via aiortc), `tools/audio_loopback.py` (latence aller-retour), tests pytest des scénarios de panne, test du superviseur (`kill -STOP` de la passerelle pendant un TX). Le protocole (messages CAT/PTT, descripteur de capacités, format du bus d'état) est figé et documenté côté Pi avant l'étape Android.
 
-## État actuel (station 0.435.0, application 0.120.0, Autotest 0.12.0, étape 572)
+## État actuel (station 0.436.0, application 0.120.0, Autotest 0.12.0, étape 573)
 
 Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-detaille.md` ; historique de toutes les étapes : `docs/historique.md`. Les LIRE avant de toucher à un sujet. Ici, la carte.
 
@@ -120,7 +120,7 @@ Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (d
 - JOURNAL DE TRAFIC (LOG QSO) : cahier `docs/journal-trafic-cahier-des-charges.md` v2 (décisions § 17), contrat `docs/protocole-journal.md` ; J0 à J6 faits (étapes 480, 482-485, 488-491 : module « journal », onglet « Log », grand clavier, annuaires HamQTH / QRZ.com, menus 5.5 et 5.7 (indicatif, journal CB, destinations Log4OM / Wavelog / Cloudlog), page web) ; QSO TEST reçu dans Log4OM ; SUIVANT vrai QSO et PC éteint, puis J7.
 - TRACEUR CAT (« traceur Hamlib ») : cahier `docs/trace-cat-cahier-des-charges.md` (maquette validée) ; T1 à T4 faits (étapes 492-495 : capture, traces figées, rubrique de la page pour les administrateurs, façade reconstituée validée, couche B en mode diagnostic relancé par le superviseur, validée sur minix-bzh) ; étape 498 : vues sur toute la mémoire, « Relance prévue » ; SUIVANT essai de la 498, Windows ; T5 sur demande.
 - BLOCS WORDPRESS : retirer tout « & » des scripts des six autres blocs `docs/wordpress/*-iframe.html`, test pour tous, puis recoller (utilisateur).
-- DÉPANNEUR INTERACTIF : `docs/depanneur-cahier-des-charges.md` ; D1, lien de la console et D2 (étape 572 : EN / DE / ES) faits ; SUIVANT bloc WordPress à coller, relecture DE / ES, D3, D4.
+- DÉPANNEUR INTERACTIF : `docs/depanneur-cahier-des-charges.md` ; D1, lien de la console, D2 (étape 572 : EN / DE / ES) et D3a (étape 573 : liens de la page, de la page de secours et du menu 6.1, table `[station]` de l'arbre) faits ; SUIVANT D3b (application), bloc WordPress à coller, relecture DE / ES, D4.
 - SCAN DE FRÉQUENCES : `docs/scan-cahier-des-charges.md` ; SC0 à SC3l, zones, stations entendues, sauts, modèles faits ; SC2 = SQLvox (§ 26) : SV1 fait (étape 497, banc « Voix » / « Pas voix ») ; SUIVANT extraits à enregistrer (utilisateur), SV2 (banc, charge), SV3 ; puis SC5 (page), SC6.
 - RÉGLAGES DU POSTE POUR LE DISTANT : `docs/bascule-distant-cahier-des-charges.md` ; lots 1 à 6 faits, IC-7300MK2 qualifié ; SUIVANT essais réels de la bascule, puis FTDX10 (`ascii_ex` en écriture) et les autres Icom ; source du spectre à rendre indépendante du second port (Yaesu).
 - MONITORING, AIDANT DE PLUSIEURS STATIONS : lot 1 fait ; SUIVANT lot 2 (tableau des stations suivies).

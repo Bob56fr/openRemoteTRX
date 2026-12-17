@@ -67,6 +67,7 @@ class Check:
     status: str
     message: str
     fix: str = ""
+    code: str = ""          # identifiant stable d'un constat (hostcheck) : nœud du dépanneur (lot D3, étape 573)
 
 
 class System:
@@ -646,8 +647,8 @@ def check_host(sysm: System, cfg: Config | None) -> list[Check]:
     if not report.findings:
         return [Check(s, s, OK, tm("host.ok"))]
     status = {"bad": FAIL, "warn": WARN, "info": INFO}
-    return [Check(s, s, status.get(f.level, INFO), hostcheck.finding_text(f, tm), tm(f"host.fix.{f.code}", **f.fields))
-            for f in report.sorted()]
+    return [Check(s, s, status.get(f.level, INFO), hostcheck.finding_text(f, tm), tm(f"host.fix.{f.code}", **f.fields),
+                  code=f"constat.{f.code}") for f in report.sorted()]
 
 
 def check_update(sysm: System, cfg: Config | None) -> list[Check]:
@@ -729,6 +730,16 @@ def format_checks(checks: Iterable[Check], color: bool = False) -> str:
     if counts[FAIL] == 0 and counts[WARN] == 0:
         lines.append(_t("format.all_green"))
     return "\n".join(lines).lstrip("\n")
+
+
+def first_problem(checks: Iterable[Check]) -> Check | None:
+    """Premier constat grave qui a un identifiant : échec d'abord, sinon avertissement (fin du menu 6.1, lot D3)."""
+    checks = list(checks)
+    for status in (FAIL, WARN):
+        for c in checks:
+            if c.status == status and c.code:
+                return c
+    return None
 
 
 def exit_code(checks: Iterable[Check]) -> int:

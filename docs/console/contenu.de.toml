@@ -119,7 +119,7 @@ dem vom Assistenten angelegten Konto an. Für den Zugang von außen siehe die Do
 # abgefragt: sudo), expert (optional: Details für die Fehlersuche).
 
 [menus.diagnostic]
-role = "Vollständige Prüfung der Station, nur lesend: System, Software, Konfiguration, Hardware (serielle Schnittstellen, Soundkarten), Dienste, HF-Spektrum, DX-Cluster, Netzwerkzugang und Updates. Am Ende drei Zeilen „Modi der Station“: Breizh Audio Box (aktiviert oder nicht, Zustand der Verbindung), Mithören der Besucher (offen oder geschlossen, Höchstzahl) und Besucherkonten (Anzeigename, deaktiviert, abgelaufen), ohne jedes Geheimnis."
+role = "Vollständige Prüfung der Station, nur lesend: System, Software, Konfiguration, Hardware (serielle Schnittstellen, Soundkarten), Dienste, HF-Spektrum, DX-Cluster, Netzwerkzugang und Updates. Am Ende drei Zeilen „Modi der Station“: Breizh Audio Box (aktiviert oder nicht, Zustand der Verbindung), Mithören der Besucher (offen oder geschlossen, Höchstzahl) und Besucherkonten (Anzeigename, deaktiviert, abgelaufen), ohne jedes Geheimnis. Die letzte Zeile nennt den Link zur Fehlersuche, geöffnet beim ersten gefundenen Problem, wenn sie es erklärt."
 quand = "Nach der Installation, nach jeder Änderung und als erster Schritt, sobald etwas nicht stimmt."
 modifie = "Nichts. Kein Befehl an den Transceiver, kein Senden."
 admin = false

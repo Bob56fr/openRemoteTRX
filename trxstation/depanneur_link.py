@@ -12,11 +12,15 @@ scripts/build_depanneur.py) :
   ort  derniers codes ORT des journaux (24 h, avertissement ou plus, 10 au plus, le plus récent d'abord), sans « ORT- » ;
   n    conclusion de départ (mise en sécurité ; constat de l'installation express, étape 571) ;
   l    langue de la page (en, de, es ; français sans paramètre), étape 572.
+Lot D3 (étape 573) : `node_for` lit `depanneur_nodes.json` (table [station] de l'arbre, fabriquée par
+scripts/build_depanneur.py) : refus, coupure, constat, page de secours -> nœud ; `station_link` est le lien complet de
+la station (console web, fin du diagnostic 6.1, page de secours).
 JAMAIS d'adresse, de nom de machine, de numéro de série ni de texte de journal : ce lien est fait pour être collé
 sur Discord. Lecture seule, aucune dépendance hors stdlib.
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 import sys
@@ -35,6 +39,21 @@ ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 LANGS = ("en", "de", "es")                              # langues du dépanneur autres que le français (lot D2)
 NODE_RE = re.compile(r"^[a-z][a-z0-9-]{1,40}$")         # identifiant d'un nœud du dépanneur
 SAFE_RE = re.compile(r"^[A-Za-z0-9=&:,+.~_-]*$")        # caractères acceptés par le bloc WordPress du dépanneur
+NODES_FILE = Path(__file__).with_name("depanneur_nodes.json")
+
+
+@functools.lru_cache(maxsize=1)
+def _station_nodes() -> dict[str, str]:
+    try:
+        data = json.loads(NODES_FILE.read_text(encoding="utf-8"))
+        return {str(k): str(v) for k, v in data["liens"].items() if NODE_RE.match(str(v))}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}                                       # lien sans nœud de départ plutôt qu'une erreur
+
+
+def node_for(key: str) -> str | None:
+    """Nœud du dépanneur d'un « refus.<code> », « coupure.<code> », « constat.<id> », « secours.<cas> »…"""
+    return _station_nodes().get(key)
 
 
 def rig_brand(model: int | None) -> str | None:
@@ -144,3 +163,29 @@ def fragment(*, version: str | None = None, os: str | None = None, wifi: bool | 
 
 def link(**kwargs) -> str:
     return URL + "#" + fragment(**kwargs)
+
+
+def station_link(config_path: str | Path | None, *, lang: str | None = None, safe_mode: bool = False,
+                 node: str | None = None, findings: Iterable[str] | None = None) -> str:
+    """Lien rempli avec ce que la station sait d'elle-même (version, système, réseau, marque du poste, codes ORT
+    récents) ; `findings` = constats d'un relevé de l'ordinateur déjà fait (jamais refait ici : PowerShell prend 1 à
+    2 s). Jamais d'exception : un lien moins rempli plutôt qu'un outil en panne."""
+    from . import __version__
+    kwargs: dict = {"version": __version__, "safe_mode": safe_mode, "node": node, "lang": lang}
+    try:
+        kwargs["os"] = os_kind()
+        kwargs["wifi"] = route_is_wifi()
+        if findings is not None:
+            kwargs["findings"] = list(findings)
+        path = Path(config_path) if config_path else None
+        if path is not None and path.exists():
+            from . import config as cfgmod
+            cfg, _ = cfgmod.load_unchecked(path)
+            kwargs["rig"] = rig_brand(cfg.rig.model)
+            kwargs["codes"] = recent_codes(cfg.supervisor.state_dir)
+    except Exception:                                    # noqa: BLE001 : le lien doit toujours sortir
+        pass
+    try:
+        return link(**kwargs)
+    except Exception:                                    # noqa: BLE001
+        return URL

@@ -10,6 +10,9 @@ existants (MENU_THEMES), codes ORT existants et non abandonnés, marches à suiv
 guide existantes, constats de hostcheck existants, aucune adresse IP ni « @ », identifiants publiés jamais retirés
 (`docs/depanneur/ids.txt`, complété par cette fabrique). Pas de numéro de version de la station dans la sortie : la
 page ne change qu'avec l'arbre ou ce qu'il cite.
+Lot D3 (étape 573) : table `[station]` de l'arbre (ce que la station affiche -> nœud), vérifiée puis fabriquée en
+`trxstation/depanneur_nodes.json` (station : diagnostic 6.1, page de secours) et
+`trxstation/gateway/api/static/depanneur.js` (page de pilotage).
 Usage : python scripts/build_depanneur.py
         python scripts/build_depanneur.py --squelette en|de|es   (fichier de traduction à jour du français, lot D2)
 """
@@ -42,6 +45,13 @@ CATALOG_JSON = ROOT / "trxstation" / "errors" / "catalog.json"
 STATION_TEXTS = ROOT / "trxstation" / "i18n" / "monitor.fr.json"
 INTERFACE = SOURCE / "interface.toml"
 HOSTCHECK = ROOT / "trxstation" / "hostcheck.py"
+CLIENT_TEXTS = ROOT / "trxstation" / "i18n" / "client.fr.json"
+NODES_JSON = ROOT / "trxstation" / "depanneur_nodes.json"
+NODES_JS = ROOT / "trxstation" / "gateway" / "api" / "static" / "depanneur.js"
+LINK_URL = "https://rf-diy.com/assistance-depannage-pour-openremotetrxwan/"   # = trxstation/depanneur_link.URL (test)
+STATION_KINDS = {"refus": None, "coupure": None, "constat": None,
+                 "secours": {"safe_mode", "console_off", "no_account"},   # = fallback_page.KINDS (test)
+                 "connexion": {"web", "android"}}
 
 ID_RE = re.compile(r"^[a-z][a-z0-9-]{1,40}$")
 CODE_RE = re.compile(r"^[A-Z]{3}-\d{4}$")
@@ -67,6 +77,11 @@ def menu_numbers() -> set[str]:
 
 def error_codes() -> dict[str, dict]:
     return json.loads(CATALOG_JSON.read_text(encoding="utf-8"))["codes"]
+
+
+def client_keys() -> set[str]:
+    """Clés « refus.<code> » et « coupure.<code> » du tronc commun des clients (page web, application)."""
+    return set(json.loads(CLIENT_TEXTS.read_text(encoding="utf-8")))
 
 
 def station_texts(lang: str = "fr") -> dict[str, str]:
@@ -160,13 +175,15 @@ def _next(node: dict) -> list[str]:
 
 
 def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = None, texts: dict | None = None,
-          findings: set[str] | None = None, headings: dict | None = None, published: list[str] | None = None) -> None:
+          findings: set[str] | None = None, headings: dict | None = None, published: list[str] | None = None,
+          clients: set[str] | None = None) -> None:
     """Lève DepanneurError avec TOUTES les fautes trouvées."""
     menus = menu_numbers() if menus is None else menus
     codes = error_codes() if codes is None else codes
     texts = station_texts() if texts is None else texts
     findings = finding_ids() if findings is None else findings
     headings = guide_headings() if headings is None else headings
+    clients = client_keys() if clients is None else clients
     nodes: dict = tree.get("noeud", {})
     errors: list[str] = []
     if tree.get("format") != 1:
@@ -285,6 +302,19 @@ def check(tree: dict, *, menus: set[str] | None = None, codes: dict | None = Non
             errors.append(f"raccourci {code} : absent du catalogue")
         if nodes.get(target, {}).get("type") != "conclusion":
             errors.append(f"raccourci {code} : {target!r} n'est pas une conclusion")
+    for key, target in tree.get("station", {}).items():          # liens contextuels de la station (lot D3)
+        kind, _, rest = key.partition(".")
+        allowed = STATION_KINDS.get(kind, ())
+        if kind not in STATION_KINDS or not rest:
+            errors.append(f"station {key} : préfixe inconnu (refus, coupure, constat, secours, connexion)")
+        elif kind in ("refus", "coupure") and key not in clients:
+            errors.append(f"station {key} : absent de trxstation/i18n/client.fr.json")
+        elif kind == "constat" and rest not in findings:
+            errors.append(f"station {key} : constat inconnu de hostcheck")
+        elif allowed and rest not in allowed:
+            errors.append(f"station {key} : cas inconnu")
+        if target not in nodes or nodes[target].get("type") == "renvoi":
+            errors.append(f"station {key} : nœud {target!r} inconnu ou simple renvoi")
     for item in tree.get("sortie", []):
         check_si(f"sortie {item.get('titre')!r}", item.get("si"))
         for m in MENU_RE.findall(item.get("texte", "")):
@@ -984,6 +1014,22 @@ def render_page(data: dict) -> str:
     return "\n".join(out)
 
 
+def station_nodes(tree: dict) -> dict:
+    return {"url": LINK_URL, "liens": dict(sorted(tree.get("station", {}).items()))}
+
+
+def nodes_js(data: dict) -> str:
+    """Données de la page de pilotage : aucun texte montré (les libellés sont dans les catalogues de la page)."""
+    return ("// SPDX-License-Identifier: AGPL-3.0-or-later\n// Copyright (C) 2026 RF-DIY.COM\n"
+            "// Fabriqué par scripts/build_depanneur.py d'après la table [station] de docs/depanneur/arbre.fr.toml :\n"
+            "// ne pas modifier à la main. Refus, coupure ou échec de connexion -> nœud du dépanneur (lot D3).\n"
+            "(function (root) {\n"
+            f"  const data = Object.freeze({json.dumps(data, ensure_ascii=False, indent=2)});\n"
+            '  if (typeof module === "object" && module.exports) module.exports = data;\n'
+            "  else root.DEPANNEUR = data;\n"
+            '})(typeof window !== "undefined" ? window : this);\n')
+
+
 def build(site: Path = SITE) -> dict[Path, str]:
     pages: dict[Path, str] = {}
     fr = load("fr")
@@ -996,6 +1042,9 @@ def build(site: Path = SITE) -> dict[Path, str]:
         pages[site / FOLDER / ("index.html" if lang == "fr" else f"{lang}/index.html")] = render_page(data)
         if lang == "fr":
             pages[IDS] = ids_text(tree)
+            station = station_nodes(tree)
+            pages[NODES_JSON] = _json_text(station)
+            pages[NODES_JS] = nodes_js(station)
     return pages
 
 
@@ -1026,7 +1075,8 @@ def main(argv: list[str] | None = None) -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
         written += 1
-    print(f"{written} fichier(s) écrit(s) sur {len(pages)} (docs/site/{FOLDER}, docs/depanneur/ids.txt)")
+    print(f"{written} fichier(s) écrit(s) sur {len(pages)} (docs/site/{FOLDER}, docs/depanneur/ids.txt, "
+          "trxstation/depanneur_nodes.json, depanneur.js de la page)")
     return 0
 
 

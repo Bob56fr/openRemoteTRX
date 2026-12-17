@@ -84,7 +84,7 @@
      "expert": "Gleiches Ergebnis ohne Menü: trx-console --diagnostic (Exit-Code ungleich 0\nbei einem Fehler, in einem Skript verwendbar).",
      "modifie": "Nichts. Kein Befehl an den Transceiver, kein Senden.",
      "quand": "Nach der Installation, nach jeder Änderung und als erster Schritt, sobald\netwas nicht stimmt.",
-     "role": "Vollständige Prüfung der Station, nur lesend: System, Software,\nKonfiguration, Hardware (serielle Schnittstellen, Soundkarten), Dienste,\nHF-Spektrum, DX-Cluster, Netzwerkzugang und Updates. Am Ende drei Zeilen\n„Modi der Station“: Breizh Audio Box (aktiviert oder nicht, Zustand der\nVerbindung), Mithören der Besucher (offen oder geschlossen, Höchstzahl) und\nBesucherkonten (Anzeigename, deaktiviert, abgelaufen), ohne jedes Geheimnis."
+     "role": "Vollständige Prüfung der Station, nur lesend: System, Software,\nKonfiguration, Hardware (serielle Schnittstellen, Soundkarten), Dienste,\nHF-Spektrum, DX-Cluster, Netzwerkzugang und Updates. Am Ende drei Zeilen\n„Modi der Station“: Breizh Audio Box (aktiviert oder nicht, Zustand der\nVerbindung), Mithören der Besucher (offen oder geschlossen, Höchstzahl) und\nBesucherkonten (Anzeigename, deaktiviert, abgelaufen), ohne jedes Geheimnis.\nDie letzte Zeile nennt den Link zur Fehlersuche, geöffnet beim ersten\ngefundenen Problem, wenn sie es erklärt."
     },
     "diffusion": {
      "admin": true,
@@ -466,7 +466,7 @@
      "expert": "Same result without the menu: trx-console --diagnostic (non-zero exit code\non failure, usable in a script).",
      "modifie": "Nothing. No command to the transceiver, no transmission.",
      "quand": "After installation, after every change, and as a first reflex whenever\nsomething is wrong.",
-     "role": "Full check of the station, read-only: system, software, configuration,\nhardware (serial ports, sound cards), services, HF spectrum, DX Cluster,\nnetwork access and updates. At the end, three \"Station modes\" lines: Breizh\nAudio Box (enabled or not, link state), visitor listening (open or closed,\nmaximum number) and visitor accounts (nickname, disabled, expired), without\nany secret."
+     "role": "Full check of the station, read-only: system, software, configuration,\nhardware (serial ports, sound cards), services, HF spectrum, DX Cluster,\nnetwork access and updates. At the end, three \"Station modes\" lines: Breizh\nAudio Box (enabled or not, link state), visitor listening (open or closed,\nmaximum number) and visitor accounts (nickname, disabled, expired), without\nany secret. The last line gives the link to the troubleshooter, opened at\nthe first problem found when it has an explanation for it."
     },
     "diffusion": {
      "admin": true,
@@ -848,7 +848,7 @@
      "expert": "El mismo resultado sin el menú: trx-console --diagnostic (código de salida\ndistinto de 0 en caso de fallo, utilizable en un script).",
      "modifie": "Nada. Ninguna orden al transceptor, ninguna transmisión.",
      "quand": "Después de la instalación, después de cada cambio y como primer reflejo en\ncuanto algo va mal.",
-     "role": "Control completo de la estación, en solo lectura: sistema, software,\nconfiguración, hardware (puertos serie, tarjetas de sonido), servicios,\nespectro HF, DX Cluster, acceso a la red y actualizaciones. Al final del\nbalance, tres líneas « Modos de la estación »: Breizh Audio Box (activado o\nno, estado del enlace), escucha de los visitantes (abierta o cerrada, número\nmáximo) y cuentas de visitantes (seudónimo, desactivada, caducada), sin\nningún secreto."
+     "role": "Control completo de la estación, en solo lectura: sistema, software,\nconfiguración, hardware (puertos serie, tarjetas de sonido), servicios,\nespectro HF, DX Cluster, acceso a la red y actualizaciones. Al final del\nbalance, tres líneas « Modos de la estación »: Breizh Audio Box (activado o\nno, estado del enlace), escucha de los visitantes (abierta o cerrada, número\nmáximo) y cuentas de visitantes (seudónimo, desactivada, caducada), sin\nningún secreto. La última línea da el enlace del asistente de averías,\nabierto en el primer problema encontrado cuando tiene una explicación."
     },
     "diffusion": {
      "admin": true,
@@ -1230,7 +1230,7 @@
      "expert": "Même résultat sans le menu : trx-console --diagnostic (code de sortie\ndifférent de 0 en cas d'échec, utilisable dans un script).",
      "modifie": "Rien. Aucune commande au poste, aucune émission.",
      "quand": "Après l'installation, après chaque changement, et en premier réflexe dès que\nquelque chose ne va pas.",
-     "role": "Contrôle complet de la station, en lecture seule : système, logiciels,\nconfiguration, matériel (ports série, cartes son), services, spectre HF,\nCluster DX, accès réseau et mises à jour. En fin de bilan, trois lignes\n« Modes de la station » : Breizh Audio Box (activé ou non, état de la\nliaison), écoute des visiteurs (ouverte ou fermée, nombre maximal) et\ncomptes visiteurs (pseudo, désactivé, expiré), sans aucun secret."
+     "role": "Contrôle complet de la station, en lecture seule : système, logiciels,\nconfiguration, matériel (ports série, cartes son), services, spectre HF,\nCluster DX, accès réseau et mises à jour. En fin de bilan, trois lignes\n« Modes de la station » : Breizh Audio Box (activé ou non, état de la\nliaison), écoute des visiteurs (ouverte ou fermée, nombre maximal) et\ncomptes visiteurs (pseudo, désactivé, expiré), sans aucun secret. La\ndernière ligne donne le lien du dépanneur, ouvert sur le premier problème\ntrouvé quand il en a une explication."
     },
     "diffusion": {
      "admin": true,

@@ -10,5 +10,6 @@
   "console_off.what": "Para abrirla: en la estación, en openRemoteTRX Console, {m_remote_console} (cuenta de operador administrador).",
   "no_account.title": "Ninguna cuenta en esta estación",
   "no_account.text": "La estación funciona, pero no se ha creado ninguna cuenta de operador: la página de control no puede mostrarse.",
-  "no_account.what": "En la estación, en openRemoteTRX Console: {m_operators} y luego reinicia la estación ({m_stop} y después {m_start})."
+  "no_account.what": "En la estación, en openRemoteTRX Console: {m_operators} y luego reinicia la estación ({m_stop} y después {m_start}).",
+  "depanneur": "Qué hacer, paso a paso: el asistente de averías (se abre en el sitio del proyecto)"
 }

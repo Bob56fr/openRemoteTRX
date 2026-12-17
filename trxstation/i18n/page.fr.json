@@ -1168,5 +1168,7 @@
   "express.item_remote": "Utiliser ta station hors de la maison : à venir ; les trois vérifications de sécurité seront demandées.",
   "express.noted": "C'est noté",
   "express.collapse": "Réduire",
-  "express.banner": "Installation express : encore {count} sur {total} à voir. Touche pour ouvrir."
+  "express.banner": "Installation express : encore {count} sur {total} à voir. Touche pour ouvrir.",
+  "ui.depanneur_what": "Que faire ?",
+  "login.depanneur": "Connexion impossible ? Le dépanneur, pas à pas"
 }

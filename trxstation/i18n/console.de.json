@@ -92,6 +92,8 @@
   "lang.partial": "Die Menüs sind übersetzt; die Werkzeuge, die sie starten (Assistent, Diagnose, Transceiver-Test, DX-Cluster, Anwesenheit…), sind noch auf Französisch: ihre Übersetzung folgt.",
   "stop_for_exclusive_use.1": "Die Station läuft: sie wird während {why} gestoppt.",
   "diagnostic.1": "Diagnose läuft (nur lesen, kein Senden)...",
+  "diagnostic.2": "Die Fehlersuche, Schritt für Schritt{node}: {url}",
+  "diagnostic.3": " (beim ersten gefundenen Problem geöffnet)",
   "diagnostic_modes.1": "aktiviert",
   "diagnostic_modes.2": "deaktiviert",
   "diagnostic_modes.3": "Gateway gestoppt",

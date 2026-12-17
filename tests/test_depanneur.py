@@ -5,6 +5,7 @@ arbre sans impasse, menus / codes / textes / ancres du guide existants, identifi
 from __future__ import annotations
 
 import copy
+import html
 import re
 import json
 import sys
@@ -212,3 +213,63 @@ def test_station_links_carry_the_language() -> None:
     assert dl.fragment(os="win", lang="de") == "s=os:win,acc:op&l=de"
     assert dl.fragment(os="win", lang="fr") == "s=os:win,acc:op"                   # français : page par défaut
     assert dl.fragment(lang="xx") == "s=acc:op"
+
+
+# ------------------------------------------------------------------ lot D3 (étape 573) : liens contextuels de la station
+def test_station_links_are_checked(tree: dict, refs: dict) -> None:
+    from trxstation import depanneur_link, fallback_page
+    assert dep.LINK_URL == depanneur_link.URL
+    assert dep.STATION_KINDS["secours"] == set(fallback_page.KINDS)
+    for kind in ("refus", "coupure", "constat", "secours", "connexion"):
+        assert any(k.startswith(kind + ".") for k in tree["station"]), kind
+    for key, match in (("refus.inexistant", "absent de trxstation/i18n/client"), ("constat.inexistant", "constat inconnu"),
+                       ("secours.autre", "cas inconnu"), ("divers.x", "préfixe inconnu")):
+        broken = copy.deepcopy(tree)
+        broken["station"][key] = "c-secu"
+        _fails(broken, refs, match)
+    broken = copy.deepcopy(tree)
+    broken["station"]["refus.out_of_band"] = "nulle-part"
+    _fails(broken, refs, "nœud 'nulle-part' inconnu")
+
+
+def test_station_reads_the_built_table() -> None:
+    from trxstation import depanneur_link as dl
+    data = json.loads(dep.NODES_JSON.read_text(encoding="utf-8"))
+    assert data["liens"] == dict(sorted(dep.load("fr")["station"].items()))
+    assert dl.node_for("refus.out_of_band") == "c-tx-bandes" and dl.node_for("secours.safe_mode") == "c-secu"
+    assert dl.node_for("refus.inexistant") is None
+    from trxstation.gateway.api.server import WEB_FILES
+    assert WEB_FILES["/depanneur.js"][0] == "depanneur.js"
+    index = (ROOT / "trxstation" / "gateway" / "api" / "static" / "index.html").read_text(encoding="utf-8")
+    assert index.index('src="depanneur.js"') < index.index('src="client.js"')
+    assert 'id="login-help"' in index
+
+
+def test_the_fallback_page_opens_the_matching_conclusion_without_version() -> None:
+    from trxstation import fallback_page
+    for kind, node in (("safe_mode", "c-secu"), ("console_off", "c-console-off"), ("no_account", "c-compte")):
+        for lang in ("fr", "en", "de", "es"):
+            page = fallback_page.render(kind, lang)
+            url = html.unescape(re.search(r'<a href="([^"]+)" target="_blank"', page).group(1))
+            assert url.startswith(dep.LINK_URL + "#") and f"n={node}" in url
+            assert ("l=" + lang in url) == (lang != "fr")
+            assert "v=" not in url and "os:" not in url        # page vue sans mot de passe
+
+
+def test_the_diagnostic_ends_with_a_link_to_the_first_serious_finding(tmp_path: Path, monkeypatch) -> None:
+    from trxstation import console as console_mod
+    from trxstation.diagnostics import FAIL, INFO, OK, WARN, Check, first_problem
+    checks = [Check("a", "a", OK, "x"), Check("h", "h", WARN, "veille", code="constat.sleep_possible"),
+              Check("h", "h", INFO, "x", code="constat.no_autologon"), Check("b", "b", FAIL, "x"),
+              Check("h", "h", FAIL, "adresse", code="constat.bind_missing")]
+    assert first_problem(checks).code == "constat.bind_missing"
+    assert first_problem(checks[:3]).code == "constat.sleep_possible"
+    assert first_problem(checks[:1]) is None
+    con = console_mod.Console.__new__(console_mod.Console)
+    con.config = tmp_path / "station.toml"
+    con.t = console_mod.Translator("en")
+    monkeypatch.setattr(console_mod.Console, "safe_mode_reason", lambda self: None)
+    text = con._diagnostic_depanneur(checks)
+    url = re.search(r"https://\S+", text).group(0)
+    assert "n=c-bind" in url and "c=bind_missing.no_autologon.sleep_possible" in url
+    assert "n=" not in re.search(r"https://\S+", con._diagnostic_depanneur(checks[:1])).group(0)

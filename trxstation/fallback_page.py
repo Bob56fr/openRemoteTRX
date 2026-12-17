@@ -24,7 +24,7 @@ import ssl
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import https_redirect
+from . import depanneur_link, https_redirect
 from .i18n import LANGS, catalog
 
 log = logging.getLogger("trxstation.fallback")
@@ -72,8 +72,18 @@ def texts(kind: str, lang: str) -> dict[str, str]:
             "what": _t(lang, f"{kind}.what", **menus)}
 
 
+def depanneur_url(kind: str, lang: str) -> str:
+    """Dépanneur ouvert sur la conclusion de ce cas (lot D3, étape 573). Page vue SANS mot de passe : ni version ni
+    système dans le lien (rien qui aide à viser une station), ni journaux ni configuration relus."""
+    try:
+        return depanneur_link.link(safe_mode=kind == "safe_mode", node=depanneur_link.node_for(f"secours.{kind}"),
+                                   lang=lang)
+    except Exception:                                    # noqa: BLE001 : la page de secours s'affiche toujours
+        return depanneur_link.URL
+
+
 def render(kind: str, lang: str) -> str:
-    """Page HTML complète, sans script, sans ressource externe."""
+    """Page HTML complète, sans script, sans ressource externe (le lien du dépanneur s'ouvre sur le site du projet)."""
     t = texts(kind, lang)
     code = CODES[kind]
     code_line = ""
@@ -97,6 +107,7 @@ a{{color:var(--accent)}}
 <p>{html.escape(t["text"])}</p>
 <p class="what">{html.escape(t["what"])}</p>
 {code_line}
+<p><a href="{html.escape(depanneur_url(kind, lang))}" target="_blank" rel="noopener noreferrer">{html.escape(_t(lang, "depanneur"))}</a></p>
 <p class="note">{html.escape(_t(lang, "note"))}</p>
 </main></body></html>
 """

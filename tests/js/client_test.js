@@ -100,6 +100,14 @@ test("fonctions pures", () => {
   assert.match(web.reasonText("out_of_band", "", "ORT-5107"), /hors des bandes.* \[ORT-5107\]$/);
   assert.doesNotMatch(web.reasonText("out_of_band", "", "<b>ORT</b>"), /</);
   assert.doesNotMatch(web.reasonText("out_of_band"), /ORT-/);
+  // lot D3 (étape 573) : refus, coupure, échec de connexion -> conclusion du dépanneur (depanneur.js, fabriqué)
+  const dep = require(path.join(__dirname, "../../trxstation/gateway/api/static/depanneur.js"));
+  assert.equal(web.helpLink("refus.out_of_band", dep, "fr"), dep.url + "#s=cli:web&n=c-tx-bandes");
+  assert.equal(web.helpLink("coupure.tot", dep, "de"), dep.url + "#s=cli:web&n=c-tx-tot&l=de");
+  assert.equal(web.helpLink("connexion.web", dep, "es"), dep.url + "#s=cli:web&n=cx-web&l=es");
+  assert.equal(web.helpLink("coupure.toggle", dep, "fr"), "");        // coupure voulue : rien à dépanner
+  assert.equal(web.helpLink("refus.toString", dep, "fr"), "");
+  assert.equal(web.helpLink("refus.out_of_band", null, "fr"), "");      // sans la table : pas de lien
   assert.equal(web.cutText("tot"), "durée maximale d'émission atteinte"); assert.equal(web.cutText(""), "");
 });
 

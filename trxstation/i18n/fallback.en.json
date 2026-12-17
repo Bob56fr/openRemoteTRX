@@ -10,5 +10,6 @@
   "console_off.what": "To open it: on the station, in openRemoteTRX Console, {m_remote_console} (administrator operator account).",
   "no_account.title": "No account on this station",
   "no_account.text": "The station is running, but no operator account has been created: the control page cannot be served.",
-  "no_account.what": "On the station, in openRemoteTRX Console: {m_operators}, then restart the station ({m_stop} then {m_start})."
+  "no_account.what": "On the station, in openRemoteTRX Console: {m_operators}, then restart the station ({m_stop} then {m_start}).",
+  "depanneur": "What to do, step by step: the troubleshooter (opens on the project's website)"
 }

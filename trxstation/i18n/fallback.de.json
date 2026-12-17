@@ -10,5 +10,6 @@
   "console_off.what": "Zum Öffnen: auf der Station, in openRemoteTRX Console, {m_remote_console} (Bedienerkonto mit Administratorrechten).",
   "no_account.title": "Kein Konto auf dieser Station",
   "no_account.text": "Die Station läuft, aber es wurde kein Bedienerkonto angelegt: Die Bedienseite kann nicht angezeigt werden.",
-  "no_account.what": "Auf der Station, in openRemoteTRX Console: {m_operators}, dann die Station neu starten ({m_stop}, dann {m_start})."
+  "no_account.what": "Auf der Station, in openRemoteTRX Console: {m_operators}, dann die Station neu starten ({m_stop}, dann {m_start}).",
+  "depanneur": "Was tun, Schritt für Schritt: die Fehlersuche (öffnet sich auf der Website des Projekts)"
 }

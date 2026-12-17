@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-17"
+version = "0.436.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Dépanneur au bon endroit : un refus ou une coupure d'émission dans la page de pilotage propose « Que faire ? », l'écran de connexion et la page de secours y mènent, et la fin du diagnostic (menu 6.1) donne le lien du premier problème trouvé."
+en = "Troubleshooter where you need it: a transmit refusal or cut in the control page offers \"What to do?\", the login screen and the fallback page lead to it, and the end of the diagnostic (menu 6.1) gives the link of the first problem found."
+de = "Fehlersuche an der richtigen Stelle: Eine Sendeverweigerung oder -unterbrechung auf der Steuerseite bietet „Was tun?“, Anmeldebildschirm und Ersatzseite führen dorthin, das Ende der Diagnose (Menü 6.1) nennt den Link zum ersten gefundenen Problem."
+es = "Asistente de averías en el lugar adecuado: un rechazo o corte de transmisión en la página de control ofrece «¿Qué hacer?», la pantalla de conexión y la página de emergencia llevan a él, y el final del diagnóstico (menú 6.1) da el enlace del primer problema encontrado."
+
+[[change]]
+date = "2026-12-17"
 version = "0.435.0"
 type = "nouveaute"
 postes = ["*"]

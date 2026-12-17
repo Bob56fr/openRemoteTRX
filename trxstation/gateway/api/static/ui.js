@@ -2489,6 +2489,7 @@
       const shown = loginShown(), was = !$("login-screen").hidden;
       $("login-screen").hidden = !shown;
       $("login-back").hidden = connectedFlag || !loginPeek;
+      if (shown) $("login-help").href = web.helpLink("connexion.web") || $("login-help").href;   // langue de la page (lot D3)
       if (shown && !loginPoll) { loginStation(); loginPoll = window.setInterval(loginStation, 10000); }
       if (!shown && loginPoll) { window.clearInterval(loginPoll); loginPoll = null; }
       if (shown && !was) loginMessage("", "");          // message effacé seulement quand l'écran revient
@@ -2525,9 +2526,14 @@
         const b = $("status"); b.textContent = text; b.className = "badge" + (kind ? " " + kind : "");
         if (!connectedFlag) loginMessage(kind === "busy" || kind === "bad" ? text : "", kind);   // écran de connexion (lot F1)
       },
-      log(text, level) {
+      log(text, level, help) {
         if (!connectedFlag && (level === "warn" || level === "bad")) loginMessage(text, "bad");   // refus, mot de passe faux…
         const li = el("li", level || "", I18N.time(Date.now()) + "  " + text);
+        if (help) {                                            // dépanneur ouvert sur l'explication (lot D3, étape 573)
+          const a = el("a", "log-help", I18N.t("ui.depanneur_what"));
+          a.href = help; a.target = "_blank"; a.rel = "noopener noreferrer";   // i18n-ok
+          li.append(" ", a);
+        }
         logList.insertBefore(li, logList.firstChild);
         while (logList.children.length > 50) logList.removeChild(logList.lastChild);
       },

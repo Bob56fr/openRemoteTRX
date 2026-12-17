@@ -119,7 +119,7 @@ la cuenta creada por el asistente. Para el acceso desde el exterior, consulta la
 # contraseña: sudo), expert (opcional: detalles para la solución de problemas).
 
 [menus.diagnostic]
-role = "Control completo de la estación, en solo lectura: sistema, software, configuración, hardware (puertos serie, tarjetas de sonido), servicios, espectro HF, DX Cluster, acceso a la red y actualizaciones. Al final del balance, tres líneas « Modos de la estación »: Breizh Audio Box (activado o no, estado del enlace), escucha de los visitantes (abierta o cerrada, número máximo) y cuentas de visitantes (seudónimo, desactivada, caducada), sin ningún secreto."
+role = "Control completo de la estación, en solo lectura: sistema, software, configuración, hardware (puertos serie, tarjetas de sonido), servicios, espectro HF, DX Cluster, acceso a la red y actualizaciones. Al final del balance, tres líneas « Modos de la estación »: Breizh Audio Box (activado o no, estado del enlace), escucha de los visitantes (abierta o cerrada, número máximo) y cuentas de visitantes (seudónimo, desactivada, caducada), sin ningún secreto. La última línea da el enlace del asistente de averías, abierto en el primer problema encontrado cuando tiene una explicación."
 quand = "Después de la instalación, después de cada cambio y como primer reflejo en cuanto algo va mal."
 modifie = "Nada. Ninguna orden al transceptor, ninguna transmisión."
 admin = false

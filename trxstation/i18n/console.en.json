@@ -92,6 +92,8 @@
   "lang.partial": "Menus are translated; the tools they launch (wizard, diagnostic, transceiver test, DX Cluster, presence…) are still in French: their translation will follow.",
   "stop_for_exclusive_use.1": "The station is running: it will be stopped during {why}.",
   "diagnostic.1": "Diagnostic in progress (read-only, no transmission)...",
+  "diagnostic.2": "The troubleshooter, step by step{node}: {url}",
+  "diagnostic.3": " (opened at the first problem found)",
   "diagnostic_modes.1": "enabled",
   "diagnostic_modes.2": "disabled",
   "diagnostic_modes.3": "gateway stopped",

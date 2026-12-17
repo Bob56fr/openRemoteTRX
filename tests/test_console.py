@@ -349,7 +349,8 @@ def test_diagnostic_shows_breizh_and_visitors_without_secrets(tmp_path, monkeypa
     con, fake, out = console(tmp_path)
     monkeypatch.setattr(con, "_gateway_status", lambda: None)
     con.diagnostic()
-    text = out[-1]
+    assert "dépanneur" in out[-1] and "#v=" in out[-1]           # dernière ligne : lien du dépanneur (étape 573)
+    text = out[-2]
     assert "Breizh Audio Box : activé (192.168.1.50 port" in text and "passerelle arrêtée" in text
     assert "écoute OUVERTE, 3 au plus" in text
     assert "bob « Bob » (désactivé)" in text and "ann « Ann » (jusqu'au 2020-01-01) EXPIRÉ" in text
@@ -359,7 +360,7 @@ def test_diagnostic_shows_breizh_and_visitors_without_secrets(tmp_path, monkeypa
     cfg.clients = [c for c in cfg.clients if c.role != "listener"]
     (tmp_path / "station.toml").write_text(cfgmod.render_toml(cfg), encoding="utf-8")
     con.diagnostic()
-    assert "Breizh Audio Box : désactivé" in out[-1] and "écoute FERMÉE" in out[-1] and "visiteurs: aucun" in out[-1]
+    assert "Breizh Audio Box : désactivé" in out[-2] and "écoute FERMÉE" in out[-2] and "visiteurs: aucun" in out[-2]
 
 
 def test_network_menu_reports_exports_and_clears(tmp_path):
