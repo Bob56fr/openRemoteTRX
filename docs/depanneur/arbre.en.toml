@@ -115,10 +115,10 @@ reponses = [
 ]
 
 [noeud.cx-allume]
-titre = "Is the station computer switched on, and not asleep?"
+titre = "Is the station computer turned on, and not asleep?"
 ou = "Screen, lights, fan. A sleeping station no longer answers and does not wake up by itself."
 reponses = [
-  "Yes, switched on",
+  "Yes, turned on",
   "Off or asleep",
   "I cannot see it",
 ]
@@ -196,7 +196,7 @@ reponses = [
 ]
 
 [noeud.v-actif]
-titre = "Is the VPN switched on, with a recent \"handshake\"?"
+titre = "Is the VPN turned on, with a recent \"handshake\"?"
 ou = "WireGuard app: switch, \"Latest handshake\" less than 2 minutes ago."
 reponses = [
   "No, or an old handshake",
@@ -330,10 +330,10 @@ faire = [
 ]
 
 [noeud.c-veille]
-titre = "The station computer is asleep or switched off"
+titre = "The station computer is asleep or turned off"
 cause = "A sleeping or switched-off station answers nothing, neither the page nor the app."
 faire = [
-  "Switch the station computer back on, on site (not your phone or your PC).",
+  "Turn the station computer back on, on site (not your phone or your PC).",
   "Turn off sleep on the station computer: the diagnostic (menu 6.1) tells which one is active and how to turn it off.",
   "From afar: \"Wake…\" under \"Connect\" in the app (Wake-on-LAN), if a wake-up has already worked from this phone; list of devices: menu 8.6.",
 ]
@@ -422,7 +422,7 @@ faire = [
 titre = "The VPN is not established"
 cause = "Without a recent handshake, the tunnel does not exist."
 faire = [
-  "Switch the VPN on on the device.",
+  "Turn the VPN on on the device.",
   "Router: VPN port correctly forwarded to the VPN server.",
   "Has the home's public address changed? (dynamic DNS name)",
 ]
@@ -641,9 +641,9 @@ faire = [
 titre = "Sound card of the radio missing"
 cause = "Radio off, unplugged from USB, or cable moved to another socket: the station has no sound to send any more."
 faire = [
-  "Switch the radio on, check the USB cable.",
+  "Turn the radio on, check the USB cable.",
   "The station finds the card again by itself within a few seconds (alert ORT-3013 when it is back, if alerts on the phone are set up).",
-  "Windows: USB socket changed = different card name; if it is not found again, menu 2.6.",
+  "Windows: USB port changed = different card name; if it is not found again, menu 2.6.",
 ]
 
 [noeud.c-son-niveau]
@@ -684,7 +684,7 @@ faire = [
 
 [noeud.c-son-usb]
 titre = "The radio receives but sends nothing over USB"
-cause = "The sound of the radio's speaker and that of its USB socket are set separately; the sound card may also be taken by another program."
+cause = "The sound of the radio's speaker and that of its USB port are set separately; the sound card may also be taken by another program."
 faire = [
   "Radio menu: USB audio output level (your radio's page in the guide).",
   "Menu 2.6: is the right sound card chosen for the received sound?",
@@ -744,13 +744,13 @@ ou = "The exact text is shown under the transmit button, with its [ORT-…] code
 reponses = [
   "\"Frequency outside the allowed transmit bands\"",
   "\"Rig in use on site…\" or \"The radio is transmitting from its own microphone right now\"",
-  "\"… data mode…\" or \"The rig's microphone is open…\"",
+  "\"… data mode…\" or \"The transceiver's microphone is open…\"",
   "\"… unreadable … transmission refused for safety\"",
-  "\"Sound card of the radio missing\", \"Link with the radio lost\", \"Radio switched off\"",
+  "\"Sound card of the radio missing\", \"Link with the radio lost\", \"Radio turned off\"",
   "\"Latched fault\"",
   "\"Too soon\", \"The station is starting\", \"A cut-off or a transmission is in progress\"",
   "\"Radio too hot\"",
-  "\"Scan stopped\" or \"Rig tuner not switched back on…\"",
+  "\"Scan stopped\" or \"Transceiver tuner not turned back on…\"",
   "Other message",
 ]
 
@@ -781,7 +781,7 @@ faire = [
   "Visitor account: receive only.",
   "App in driving mode: no on-screen PTT while driving (\"I am a passenger\" with a long press).",
   "No transmit band in the configuration: menu 3.2.",
-  "Radio off: connect again to switch it on (menu 2.8 in service).",
+  "Radio off: connect again to turn it on (menu 2.8 in service).",
 ]
 
 [noeud.c-tx-bandes]
@@ -816,7 +816,7 @@ faire = [
 titre = "Radio setting unreadable: refused for safety"
 cause = "Without knowing the real transmit frequency (split, ΔTX, repeater, MAIN / SUB side), the station cannot check the band."
 faire = [
-  "Turn off split, ΔTX or the repeater shift on the radio, then try again.",
+  "Turn off split, ΔTX or the repeater offset on the radio, then try again.",
   "If the PTT itself is unreadable: radio test, menu 2.2.",
   "Report the radio (issue): Hamlib may be missing something for it.",
 ]
@@ -825,7 +825,7 @@ faire = [
 titre = "The radio does not respond, or has no sound any more"
 cause = "USB cable, radio off, rigctld stopped: the station refuses to transmit without a safe link."
 faire = [
-  "Switch the radio on, check the USB cable.",
+  "Turn the radio on, check the USB cable.",
   "Menu 1.3: services (rigctld), Radio card.",
   "Radio test: menu 2.2 (station stopped).",
 ]
@@ -856,10 +856,10 @@ faire = [
 
 [noeud.c-tx-scan]
 titre = "The scan has just stopped"
-cause = "The first press during a scan stops the scan without transmitting; the tuner must be switched back on before transmitting."
+cause = "The first press during a scan stops the scan without transmitting; the tuner must be turned back on before transmitting."
 faire = [
   "Press again to transmit.",
-  "\"Tuner not switched back on\": switch the tuner back on at the radio.",
+  "\"Tuner not turned back on\": turn the tuner back on at the radio.",
 ]
 
 [noeud.c-tx-autre]
@@ -932,7 +932,7 @@ faire = [
 titre = "What does the station show for the radio?"
 ou = "Page or app (frequency, S-meter), or openRemoteTRX Console, menu 1.3, Radio card and services."
 reponses = [
-  "\"Radio switched off or unplugged\" or \"RADIO OFF\"",
+  "\"Radio turned off or unplugged\" or \"RADIO OFF\"",
   "Hamlib service (rigctld) stopped or unreachable",
   "\"The radio is not responding\" or \"CAT response timeout\"",
   "\"Radio model unknown to this Hamlib\"",
@@ -940,11 +940,11 @@ reponses = [
 ]
 
 [noeud.pm-allume]
-titre = "Is the radio really switched on, and its USB cable plugged in?"
+titre = "Is the radio really turned on, and its USB cable plugged in?"
 ou = "Radio display; USB cable between the radio and the station computer."
 reponses = [
   "No, or I don't know",
-  "Yes, switched on and plugged in",
+  "Yes, turned on and plugged in",
 ]
 
 [noeud.pm-premiere]
@@ -988,10 +988,10 @@ reponses = [
 ]
 
 [noeud.c-pm-eteint]
-titre = "Radio switched off or unplugged"
+titre = "Radio turned off or unplugged"
 cause = "The station no longer sees the radio's USB port: it is off, unplugged, or its cable is worn."
 faire = [
-  "Switch the radio on, plug the USB cable back in (preferably directly into the station computer, without a hub).",
+  "Turn the radio on, plug the USB cable back in (preferably directly into the station computer, without a hub).",
   "The station finds the radio again by itself within a few seconds.",
   "Remote power-on possible if the station allows it (menu 2.8): connect again.",
 ]
@@ -1108,8 +1108,8 @@ faire = [
 ]
 
 [noeud.c-ex-veille-usb]
-titre = "The system may switch off the radio's USB port"
-cause = "To save power, Windows (USB selective suspend) and Linux (autosuspend) switch off a USB port they consider idle: the radio or its sound card drops out, and the station loses the radio or the sound."
+titre = "The system may turn off the radio's USB port"
+cause = "To save power, Windows (USB selective suspend) and Linux (autosuspend) turn off a USB port they consider idle: the radio or its sound card drops out, and the station loses the radio or the sound."
 faire = [
   "Power Options > Change advanced power settings > USB settings > USB selective suspend setting: Disabled (Plugged in).",
   "Add usbcore.autosuspend=-1 at the end of the line in /boot/firmware/cmdline.txt, then restart.",
@@ -1339,7 +1339,7 @@ faire = [
 titre = "Installation blocked: the radio does not respond"
 cause = "The station checks that the radio is in receive before stopping to install itself."
 faire = [
-  "Switch on or plug the radio back in, then run menu 7.3 again.",
+  "Turn on or plug the radio back in, then run menu 7.3 again.",
   "Or type YES: the station is stopped and the package installed anyway; Enter alone cancels.",
 ]
 
@@ -1379,7 +1379,7 @@ reponses = [
 [noeud.sp-message]
 titre = "What do the page or the app show?"
 reponses = [
-  "\"Waiting for the rig's spectrum…\" that never ends, or \"The rig is not sending a spectrum\"",
+  "\"Waiting for the rig's spectrum…\" that never ends, or \"The transceiver is not sending a spectrum\"",
   "The spectrum freezes while I transmit",
   "It worked, then it stopped",
   "It is shown, but all blue or all red",

@@ -1,7 +1,7 @@
 # Poner en servicio una estación openRemoteTRX: guía del operador
 
 Esta guía te acompaña, en orden, desde el desembalaje hasta el primer enlace desde el exterior. Vale para cualquier
-transceptor conocido por Hamlib; lo que es propio de un modelo (driver USB, menús, puertos) está en su **ficha del
+transceptor conocido por Hamlib; lo que es propio de un modelo (controlador USB, menús, puertos) está en su **ficha del
 transceptor**:
 
 - [Icom IC-7300MK2](postes/ic7300mk2.md): **validado** en un transceptor real;
@@ -20,7 +20,7 @@ pruebas de la parte 3, que sirven de validación: hazlas todas, con carga fictic
 |---|---|---|
 | [Inicio rápido](demarrage-rapide.md) | lo esencial para impacientes, pruebas de seguridad incluidas | 15 min |
 | [0. Antes de empezar](00-avant-de-commencer.md) | material, reglamentación, elección entre Debian, Raspberry Pi o Windows | 15 min de lectura |
-| [1. Preparar el transceptor](01-preparer-le-poste.md) | cableado, driver USB, menús del transceptor | 30 min |
+| [1. Preparar el transceptor](01-preparer-le-poste.md) | cableado, controlador USB, menús del transceptor | 30 min |
 | [2. Instalar la estación](02-installer-la-station.md) | software en el PC o en la Raspberry Pi | 20 min (Pi: 1 h con la tarjeta SD) |
 | [3. Integrar el TRX y probarlo](03-integrer-et-essayer-le-trx.md) | asistente, pruebas en recepción y luego en transmisión, pruebas de seguridad | 1 h 30 |
 | [4. Usar en la red local](04-utilisation-sur-le-lan.md) | página web, teléfono, aplicación Android | 30 min |

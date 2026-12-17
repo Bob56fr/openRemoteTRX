@@ -127,7 +127,7 @@
   "password.repetitive": "demasiado repetitiva (al menos 5 caracteres distintos)",
   "password.contains_login": "no debe contener el identificador",
   "password.spaces": "no debe empezar ni terminar con un espacio",
-  "probe.fallback": "Modo normal: un solo puerto, sin cascada HF.",
+  "probe.fallback": "Modo normal: un solo puerto, sin waterfall HF.",
   "probe.usb_send_warning": "ANTES DE ABRIR EL SEGUNDO PUERTO, comprueba en el equipo (MENU > SET > Conectores):\n  - «USB SEND», «USB Keying (CW)» y «USB Keying (RTTY)»: ninguno debe usar este puerto\n    (OFF, o una línea del puerto CAT solamente). Si no, su apertura puede PONER EL EQUIPO EN EMISIÓN.\n  - función del segundo puerto («USB Serial Function» o equivalente): CI-V.\n  - carga ficticia o antena conectada, potencia al mínimo (por precaución: no se emite nada).\n",
   "probe.freq_pair": "{mine} Hz frente a {cat} Hz",
   "probe.open_failed": "el puerto {port} no se puede abrir ({detail}): equipo apagado, cable desconectado, número de puerto cambiado o puerto ocupado por otro programa.",

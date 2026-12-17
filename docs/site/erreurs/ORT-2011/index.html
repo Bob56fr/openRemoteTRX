@@ -102,7 +102,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 </section>
 <section class="langue" lang="en" id="en">
 <h2>Command rejected by the rig (RPRT) <span class="g g-avertissement">warning</span></h2>
-<dl><dt>Message</dt><dd>rigctld rejected &quot;<code>{commande}</code>&quot;: RPRT <code>{code_rprt}</code> (<code>{signification}</code>).</dd><dt>Possible causes</dt><dd><ul><li>Function or value the rig does not accept in its current state (mode, band)</li><li>Incomplete Hamlib backend for this rig</li><li>Rig busy or transmitting</li></ul></dd><dt>What to do</dt><dd>Try another mode or band; if it keeps failing, run trx-qualif to check what Hamlib can do with this rig.</dd><dt>What the station does</dt><dd><code>refus</code></dd><dt>ntfy alert</dt><dd>no by default</dd><dt>Protocol codes</dt><dd><code>rig_error</code></dd><dt>Since version</dt><dd>0.123.0</dd></dl>
+<dl><dt>Message</dt><dd>rigctld rejected &quot;<code>{commande}</code>&quot;: RPRT <code>{code_rprt}</code> (<code>{signification}</code>).</dd><dt>Possible causes</dt><dd><ul><li>Function or value the transceiver does not accept in its current state (mode, band)</li><li>Incomplete Hamlib backend for this rig</li><li>Rig busy or transmitting</li></ul></dd><dt>What to do</dt><dd>Try another mode or band; if it keeps failing, run trx-qualif to check what Hamlib can do with this rig.</dd><dt>What the station does</dt><dd><code>refus</code></dd><dt>ntfy alert</dt><dd>no by default</dd><dt>Protocol codes</dt><dd><code>rig_error</code></dd><dt>Since version</dt><dd>0.123.0</dd></dl>
 </section>
 <section class="langue" lang="de" id="de">
 <h2>Befehl vom Transceiver abgelehnt (RPRT) <span class="g g-avertissement">Warnung</span></h2>

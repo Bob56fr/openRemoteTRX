@@ -124,7 +124,7 @@ Reserve o endereço do PC no seu roteador (reserva DHCP): se ele mudar, o certif
 ## 5. Antes da primeira transmissão: três testes (3 min)
 
 > **Segurança.** Carga fantasma ligada, potência reduzida, uma banda da sua licença. O **PTT é alternado (toggle)**:
-> um toque para transmitir, um toque para voltar à recepção. Depois de cada teste, olhe o **display do transceptor**,
+> um toque para transmitir, um toque para voltar à recepção. Depois de cada teste, olhe a **tela do transceptor**,
 > não só a página.
 
 | Teste | Esperado |

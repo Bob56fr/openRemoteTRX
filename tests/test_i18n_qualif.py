@@ -171,7 +171,7 @@ def test_the_plan_is_shown_in_english(monkeypatch, capsys):
     text = capsys.readouterr().out
     assert text.startswith("Test plan: Icom IC-7300MK2 (Hamlib model 3094")
     assert "Mandatory core (one failure rejects the rig)" in text and "  - Read: noise reduction (NR), level" in text
-    assert "dump_caps inconsistencies (no command sent to the rig):" in text and "To check:" in text
+    assert "dump_caps inconsistencies (no command sent to the transceiver):" in text and "To check:" in text
     assert "Preamps: the list (" in text and "\"Has async data support: Y\"" in text
     assert "Cahier de test" not in text and "Lecture :" not in text and "finding." not in text
 
@@ -200,8 +200,8 @@ def test_the_exploration_speaks_english_and_its_documents_stay_in_french(tmp_pat
     fr_dir, fr_out, _ = explore("fr")
     en_dir, en_out, en_prompts = explore("en")
     shown = "\n".join(en_out)
-    assert en_prompts == ["Type YES to start: ", "Firmware version shown by the rig (Enter if unknown): "]
-    assert "RECEIVE-ONLY exploration of a rig (expert)" in shown and "  Reading everything Hamlib declares…" in shown
+    assert en_prompts == ["Type YES to start: ", "Firmware version shown by the transceiver (Enter if unknown): "]
+    assert "RECEIVE-ONLY exploration of a transceiver (expert)" in shown and "  Reading everything Hamlib declares…" in shown
     assert "EXPLORATION FINDINGS" in shown and "\nReport: " in shown and "CONSTATS" not in shown
     assert "CONSTATS DE L'EXPLORATION" in "\n".join(fr_out)
 

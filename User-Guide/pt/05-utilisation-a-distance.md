@@ -55,7 +55,7 @@ Celular **em 4G** (Wi-Fi desligado), carga fantasma no transceptor:
 
 1. A página abre (opção B: cadeado sem aviso).
 2. Uma senha errada é recusada.
-3. A senha certa conecta: frequência, S-meter, **áudio recebido**.
+3. A senha certa conecta: frequência, medidor S, **áudio recebido**.
 4. Transmissão na carga fantasma: PTT, depois **STOP**; depois transmita e ative o modo avião: volta à recepção.
 5. Se a página abre mas o áudio não se estabelece: é o UDP que não passa (opção B): passe para a VPN.
 

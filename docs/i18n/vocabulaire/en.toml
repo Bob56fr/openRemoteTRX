@@ -1,0 +1,388 @@
+# Vocabulaire radio de référence, anglais (voir notions.toml et scripts/build_vocabulaire.py).
+langue = "en"
+
+[sources.ic7300]
+titre = "Icom IC-7300, notice de base en anglais (Basic Manual, A7292H-1EX-6, juin 2019)"
+
+[termes.transceiver]
+retenu = "transceiver"
+notice = [{ terme = "transceiver", source = "ic7300", page = "1-1" }, { terme = "radio", source = "ic7300", page = "3-3" }]
+note = "« rig » (jargon, absent de la notice) toléré dans les libellés courts (45 caractères au plus) et les bandeaux (« RIG OFF ») ; « radio » garde le langage courant."
+
+[termes.transmit]
+retenu = "transmit / transmission (TX)"
+notice = [{ terme = "transmit", source = "ic7300", page = "3-9" }, { terme = "transmission", source = "ic7300", page = "3-9" }, { terme = "TX", source = "ic7300", page = "3-9", ecran = true }]
+
+[termes.receive]
+retenu = "receive (RX)"
+notice = [{ terme = "receive / receiving", source = "ic7300", page = "4-1" }, { terme = "RX", source = "ic7300", page = "3-9", ecran = true }]
+note = "« listen » reste pour l'écoute par l'opérateur."
+
+[termes.ptt]
+retenu = "PTT"
+notice = [{ terme = "PTT", source = "ic7300", page = "3-9", ecran = true }]
+
+[termes.frequency]
+retenu = "frequency"
+notice = [{ terme = "operating frequency", source = "ic7300", page = "1-1" }, { terme = "frequency", source = "ic7300", page = "3-3" }]
+
+[termes.band]
+retenu = "band"
+notice = [{ terme = "band / operating band", source = "ic7300", page = "3-2" }]
+
+[termes.band_edge]
+retenu = "band edge"
+notice = [{ terme = "band edge", source = "ic7300", page = "3-5" }, { terme = "Band Edge Beep", source = "ic7300", page = "8-3", ecran = true }]
+note = "« allowed bands » / « band list » désignent notre liste de bandes autorisées, autre notion."
+
+[termes.mode]
+retenu = "mode"
+notice = [{ terme = "operating mode", source = "ic7300", page = "3-2" }, { terme = "mode", source = "ic7300", page = "3-2" }]
+
+[termes.ssb]
+retenu = "SSB (USB / LSB)"
+notice = [{ terme = "SSB", source = "ic7300", page = "3-2", ecran = true }, { terme = "USB / LSB", source = "ic7300", page = "3-2", ecran = true }]
+
+[termes.data_mode]
+retenu = "data mode (USB-D)"
+notice = [{ terme = "data mode", source = "ic7300", page = "3-2" }, { terme = "USB-D", source = "ic7300", page = "3-2", ecran = true }]
+note = "PKTUSB est le nom Hamlib : l'accompagner de « USB-D » quand le texte s'adresse à un opérateur Icom."
+
+[termes.filter]
+retenu = "filter (FIL1 / FIL2 / FIL3)"
+notice = [{ terme = "IF filter", source = "ic7300", page = "4-4" }, { terme = "FIL1 / FIL2 / FIL3", source = "ic7300", page = "4-4", ecran = true }]
+
+[termes.passband_width]
+retenu = "filter width / passband width"
+notice = [{ terme = "passband width", source = "ic7300", page = "4-3" }, { terme = "filter width", source = "ic7300", page = "4-11" }]
+note = "« bandwidth » garde ses autres sens (signal, bande occupée, débit du réseau) : pas d'interdit."
+
+[termes.twin_pbt]
+retenu = "Twin PBT / IF shift"
+notice = [{ terme = "Twin PBT", source = "ic7300", page = "4-3", ecran = true }, { terme = "IF shift", source = "ic7300", page = "1-4" }]
+
+[termes.roofing]
+retenu = "roofing filter"
+notice = []
+note = "Absent de la notice de l'IC-7300 (FTDX10 seulement)."
+
+[termes.vfo]
+retenu = "VFO"
+notice = [{ terme = "VFO (VFO A / VFO B)", source = "ic7300", page = "3-1", ecran = true }]
+
+[termes.split]
+retenu = "split"
+notice = [{ terme = "split frequency operation / Split function", source = "ic7300", page = "4-10" }, { terme = "SPLIT", source = "ic7300", page = "4-10", ecran = true }]
+
+[termes.rit]
+retenu = "RIT"
+notice = [{ terme = "RIT (Receive Increment Tuning) function", source = "ic7300", page = "4-1", ecran = true }]
+
+[termes.xit]
+retenu = "ΔTX (XIT)"
+notice = [{ terme = "ΔTX function", source = "ic7300", page = "4-8", ecran = true }]
+note = "Forme Icom suivie du terme générique."
+
+[termes.clarifier]
+retenu = "clarifier"
+notice = []
+note = "Terme Yaesu, absent de la notice Icom."
+
+[termes.memory]
+retenu = "memory channel"
+notice = [{ terme = "memory channel", source = "ic7300", page = "3-1" }, { terme = "Memory mode (V/M)", source = "ic7300", page = "3-1", ecran = true }]
+
+[termes.scan]
+retenu = "scan"
+notice = [{ terme = "tone scan", source = "ic7300", page = "4-17" }]
+note = "La notice de base ne cite que le « tone scan » des relais."
+
+[termes.squelch]
+retenu = "squelch"
+notice = [{ terme = "squelch / squelch level", source = "ic7300", page = "3-9" }, { terme = "SQL / SQL level", source = "ic7300", page = "3-9", ecran = true }]
+
+[termes.s_meter]
+retenu = "S-meter"
+notice = [{ terme = "S-meter", source = "ic7300", page = "3-9" }]
+
+[termes.swr]
+retenu = "SWR"
+notice = [{ terme = "SWR", source = "ic7300", page = "3-10", ecran = true }]
+
+[termes.rf_power]
+retenu = "RF power"
+notice = [{ terme = "RF power / RF POWER", source = "ic7300", page = "3-9", ecran = true }, { terme = "transmit output power / output power", source = "ic7300", page = "3-9" }]
+interdit = ['\btransmit power\b']
+note = "« output power » pour la puissance de sortie (Po, champ du journal)."
+
+[termes.alc]
+retenu = "ALC"
+notice = [{ terme = "ALC", source = "ic7300", page = "3-10", ecran = true }]
+
+[termes.speech_comp]
+retenu = "speech compressor (COMP)"
+notice = [{ terme = "speech compressor", source = "ic7300", page = "4-9" }, { terme = "COMP", source = "ic7300", page = "4-9", ecran = true }]
+
+[termes.meter]
+retenu = "meter"
+notice = [{ terme = "meter / multi-function meter", source = "ic7300", page = "3-10" }, { terme = "Po, SWR, ALC, COMP, VD, ID, TEMP", source = "ic7300", page = "3-10", ecran = true }]
+
+[termes.mic_gain]
+retenu = "mic gain"
+notice = [{ terme = "microphone gain", source = "ic7300", page = "3-10" }, { terme = "MIC GAIN", source = "ic7300", page = "4-9", ecran = true }]
+
+[termes.rf_gain]
+retenu = "RF gain"
+notice = [{ terme = "RF gain", source = "ic7300", page = "3-9" }, { terme = "RF/SQL", source = "ic7300", page = "3-9", ecran = true }]
+
+[termes.af_gain]
+retenu = "volume"
+notice = [{ terme = "volume level", source = "ic7300", page = "3-1" }, { terme = "AF (bouton AF RF/SQL)", source = "ic7300", page = "3-1", ecran = true }]
+note = "« AF gain » / « AF level » restent le nom du niveau Hamlib (traceur CAT) ; « receive audio gain » est le gain de la station, autre notion."
+
+[termes.agc]
+retenu = "AGC"
+notice = [{ terme = "AGC", source = "ic7300", page = "4-2", ecran = true }]
+
+[termes.preamp]
+retenu = "preamp (P.AMP)"
+notice = [{ terme = "preamplifier / preamp", source = "ic7300", page = "4-1" }, { terme = "P.AMP", source = "ic7300", page = "4-1", ecran = true }]
+
+[termes.attenuator]
+retenu = "attenuator (ATT)"
+notice = [{ terme = "attenuator", source = "ic7300", page = "4-1" }, { terme = "ATT", source = "ic7300", page = "4-1", ecran = true }]
+
+[termes.noise_blanker]
+retenu = "noise blanker (NB)"
+notice = [{ terme = "noise blanker", source = "ic7300", page = "4-5" }, { terme = "NB", source = "ic7300", page = "4-5", ecran = true }]
+
+[termes.noise_reduction]
+retenu = "noise reduction (NR)"
+notice = [{ terme = "noise reduction", source = "ic7300", page = "4-6" }, { terme = "NR", source = "ic7300", page = "4-6", ecran = true }]
+
+[termes.notch]
+retenu = "notch (auto / manual)"
+notice = [{ terme = "notch filter", source = "ic7300", page = "4-6" }, { terme = "Auto Notch / Manual Notch function", source = "ic7300", page = "4-6" }]
+
+[termes.contour_apf]
+retenu = "contour / APF"
+notice = []
+note = "Terme Yaesu, absent de la notice Icom."
+
+[termes.antenna_tuner]
+retenu = "antenna tuner"
+notice = [{ terme = "antenna tuner", source = "ic7300", page = "7-1" }, { terme = "tuner / auto tuning / manual tuning", source = "ic7300", page = "7-1" }, { terme = "TUNER", source = "ic7300", page = "7-1", ecran = true }]
+note = "« tuner » seul suffit quand le contexte est clair ; jamais « ATU »."
+
+[termes.antenna]
+retenu = "antenna"
+notice = [{ terme = "antenna", source = "ic7300", page = "2-3" }, { terme = "antenna connector", source = "ic7300", page = "1-3" }]
+
+[termes.dummy_load]
+retenu = "dummy load"
+notice = []
+note = "Absent de la notice, mais terme usuel."
+
+[termes.repeater]
+retenu = "repeater"
+notice = [{ terme = "repeater / FM repeater operation", source = "ic7300", page = "4-17" }]
+note = "« relay » est réservé au relais Internet (VPS), jamais au relais radio."
+
+[termes.duplex_offset]
+retenu = "repeater offset (DUP+ / DUP-)"
+notice = [{ terme = "offset / frequency offset", source = "ic7300", page = "4-17" }, { terme = "FM SPLIT Offset (HF) / (50M)", source = "ic7300", page = "8-3", ecran = true }]
+interdit = ['\brepeater shifts?\b']
+
+[termes.tone]
+retenu = "repeater tone / CTCSS"
+notice = [{ terme = "repeater tone / subaudible tone", source = "ic7300", page = "4-17" }, { terme = "TONE", source = "ic7300", page = "4-17", ecran = true }]
+note = "CTCSS est absent de la notice de base, terme générique gardé."
+
+[termes.vox]
+retenu = "VOX"
+notice = [{ terme = "VOX", source = "ic7300", page = "4-7", ecran = true }]
+
+[termes.monitor]
+retenu = "Monitor function (MONI)"
+notice = [{ terme = "Monitor function", source = "ic7300", page = "4-8" }, { terme = "MONI", source = "ic7300", page = "4-8", ecran = true }]
+note = "Chez nous « monitor / monitoring » sert surtout à la surveillance des stations (trx-monitor) : dire « Monitor function » pour l'écoute de sa propre émission."
+
+[termes.break_in]
+retenu = "break-in"
+notice = [{ terme = "break-in (Semi break-in / Full break-in)", source = "ic7300", page = "4-12" }, { terme = "BK-IN", source = "ic7300", page = "4-12", ecran = true }]
+
+[termes.keyer]
+retenu = "keyer"
+notice = [{ terme = "electronic keyer", source = "ic7300", page = "4-14" }, { terme = "keyer", source = "ic7300", page = "4-14" }]
+
+[termes.paddle]
+retenu = "paddle"
+notice = [{ terme = "paddle", source = "ic7300", page = "4-12" }]
+
+[termes.straight_key]
+retenu = "straight key"
+notice = [{ terme = "straight key", source = "ic7300", page = "2-2" }]
+
+[termes.cw_pitch]
+retenu = "CW pitch"
+notice = [{ terme = "CW pitch", source = "ic7300", page = "4-11", ecran = true }, { terme = "side tone", source = "ic7300", page = "4-14" }]
+
+[termes.key_speed]
+retenu = "key speed (WPM)"
+notice = [{ terme = "key speed", source = "ic7300", page = "4-12", ecran = true }, { terme = "WPM", source = "ic7300", page = "4-12", ecran = true }]
+
+[termes.spectrum_scope]
+retenu = "spectrum scope"
+notice = [{ terme = "spectrum scope", source = "ic7300", page = "5-1" }, { terme = "scope", source = "ic7300", page = "5-1" }]
+note = "« spectrum » seul couvre aussi le SDR : « spectrum scope » pour l'affichage du poste."
+
+[termes.waterfall]
+retenu = "waterfall"
+notice = [{ terme = "waterfall", source = "ic7300", page = "5-1" }]
+
+[termes.span]
+retenu = "span"
+notice = [{ terme = "span", source = "ic7300", page = "5-1", ecran = true }]
+
+[termes.ref_level]
+retenu = "reference level"
+notice = [{ terme = "reference level", source = "ic7300", page = "5-1" }]
+
+[termes.main_dial]
+retenu = "main dial (MAIN DIAL)"
+notice = [{ terme = "MAIN DIAL", source = "ic7300", page = "3-3", ecran = true }]
+interdit = ['\bfrequency knobs?\b']
+note = "« knob » reste pour les autres boutons (squelch, volume)."
+
+[termes.multi_knob]
+retenu = "MULTI"
+notice = [{ terme = "MULTI / multi-function", source = "ic7300", page = "1-6", ecran = true }]
+
+[termes.dial_lock]
+retenu = "dial lock"
+notice = [{ terme = "Dial Lock function / Lock function", source = "ic7300", page = "3-9" }]
+
+[termes.menu]
+retenu = "menu"
+notice = [{ terme = "MENU screen", source = "ic7300", page = "1-6", ecran = true }, { terme = "Set mode", source = "ic7300", page = "8-1" }]
+note = "« menu » désigne surtout les menus de la console ; « Set mode » pour les réglages d'un Icom."
+
+[termes.set_item]
+retenu = "setting"
+notice = [{ terme = "item / setting item", source = "ic7300", page = "1-6" }, { terme = "setting", source = "ic7300", page = "8-1" }]
+
+[termes.display]
+retenu = "display / screen"
+notice = [{ terme = "display / screen", source = "ic7300", page = "1-4" }, { terme = "touch screen / touch panel", source = "ic7300", page = "1-4" }]
+
+[termes.beep]
+retenu = "beep"
+notice = [{ terme = "beep (Confirmation beep, Band Edge Beep)", source = "ic7300", page = "3-5" }]
+
+[termes.tot]
+retenu = "TOT (time-out timer)"
+notice = [{ terme = "Time-Out Timer (CI-V)", source = "ic7300", page = "8-3", ecran = true }]
+note = "Le sigle TOT n'est pas dans la notice de base (son Time-Out Timer est celui du CI-V)."
+
+[termes.power_on_off]
+retenu = "turn on / turn off"
+notice = [{ terme = "turning power ON or OFF", source = "ic7300", page = "3-1" }, { terme = "POWER", source = "ic7300", page = "3-1", ecran = true }]
+note = "« power on / power off » reste pour les commandes d'allumage à distance ; le nom « switch-off » (extinction) est gardé. « switch on / off » reste correct et toléré (catalogue d'erreurs) : pas d'interdit."
+
+[termes.power_supply]
+retenu = "power supply"
+notice = [{ terme = "DC power supply", source = "ic7300", page = "2-3" }]
+
+[termes.microphone]
+retenu = "microphone (mic)"
+notice = [{ terme = "microphone", source = "ic7300", page = "3-1" }, { terme = "MIC", source = "ic7300", page = "12-2", ecran = true }]
+
+[termes.headphones]
+retenu = "headphones"
+notice = [{ terme = "headphones", source = "ic7300", page = "12-3" }, { terme = "PHONES", source = "ic7300", page = "12-3", ecran = true }]
+note = "« headset » désigne le casque-micro (Bluetooth), autre objet."
+
+[termes.speaker]
+retenu = "speaker"
+notice = [{ terme = "speaker / external speaker", source = "ic7300", page = "12-3" }, { terme = "EXT-SP", source = "ic7300", page = "12-3", ecran = true }]
+
+[termes.usb_port]
+retenu = "USB port"
+notice = [{ terme = "USB port", source = "ic7300", page = "2-2" }, { terme = "USB cable", source = "ic7300", page = "2-4" }]
+interdit = ['\bUSB sockets?\b']
+
+[termes.civ]
+retenu = "CI-V"
+notice = [{ terme = "CI-V", source = "ic7300", page = "8-5", ecran = true }, { terme = "remote control (REMOTE jack)", source = "ic7300", page = "12-3" }]
+
+[termes.baud_rate]
+retenu = "baud rate"
+notice = [{ terme = "baud rate (CI-V Baud Rate)", source = "ic7300", page = "8-5" }]
+interdit = ['\bserial speed\b']
+
+[termes.driver]
+retenu = "driver"
+notice = [{ terme = "USB driver", source = "ic7300", page = "2-4" }]
+
+[termes.firmware]
+retenu = "firmware"
+notice = [{ terme = "firmware / updating the firmware", source = "ic7300", page = "8-7" }]
+
+[termes.sd_card]
+retenu = "SD card"
+notice = [{ terme = "SD card", source = "ic7300", page = "6-1" }]
+
+[termes.voice_recorder]
+retenu = "voice memory (Voice TX)"
+notice = [{ terme = "Voice TX memory / Voice TX function", source = "ic7300", page = "1-4" }, { terme = "voice memory", source = "ic7300", page = "12-2" }]
+
+[termes.calibration]
+retenu = "calibration"
+notice = [{ terme = "reference frequency / calibration marker", source = "ic7300", page = "8-4" }, { terme = "REF Adjust", source = "ic7300", page = "8-7", ecran = true }]
+note = "Chez nous surtout l'étalonnage du squelch et du SDR, pas la fréquence de référence du poste."
+
+[termes.tx_inhibit]
+retenu = "out-of-band"
+notice = [{ terme = "TX inhibit zone", source = "ic7300", page = "3-10" }, { terme = "out-of-band", source = "ic7300", page = "10-1" }]
+note = "Trait d'union en adjectif (« out-of-band broadcast ») ; « out of band » reste en attribut ou en adverbe (« transmit out of band ») : pas d'interdit."
+
+[termes.carrier]
+retenu = "carrier"
+notice = [{ terme = "carrier", source = "ic7300", page = "3-11" }]
+
+[termes.sideband]
+retenu = "sideband"
+notice = [{ terme = "sideband (unwanted sideband suppression)", source = "ic7300", page = "10-1" }]
+
+[termes.amateur]
+retenu = "amateur radio"
+notice = [{ terme = "amateur radio", source = "ic7300", page = "i" }, { terme = "amateur band / ham bands", source = "ic7300", page = "3-3" }]
+
+[termes.operator]
+retenu = "operator"
+notice = [{ terme = "operation / operating", source = "ic7300", page = "4-1" }]
+note = "Absent de la notice, mais notion propre au projet."
+
+[termes.noise]
+retenu = "noise"
+notice = [{ terme = "noise", source = "ic7300", page = "4-5" }]
+
+[termes.interference]
+retenu = "interference (QRM)"
+notice = [{ terme = "interference", source = "ic7300", page = "4-3" }]
+
+[termes.overvoltage_temp]
+retenu = "temperature / overheat"
+notice = [{ terme = "temperature / TEMP", source = "ic7300", page = "3-10", ecran = true }, { terme = "overheat", source = "ic7300", page = "2-1" }]
+
+[termes.tuning_step]
+retenu = "tuning step (TS)"
+notice = [{ terme = "Tuning Step", source = "ic7300", page = "3-3" }, { terme = "TS", source = "ic7300", page = "3-3", ecran = true }]
+
+[termes.quick_menu]
+retenu = "QUICK MENU"
+notice = [{ terme = "QUICK MENU", source = "ic7300", page = "1-6", ecran = true }, { terme = "Multi-function menu / FUNCTION screen", source = "ic7300", page = "1-6", ecran = true }]
+
+[termes.selectivity]
+retenu = "selectivity"
+notice = [{ terme = "selectivity", source = "ic7300", page = "10-2" }, { terme = "sensitivity", source = "ic7300", page = "4-1" }]

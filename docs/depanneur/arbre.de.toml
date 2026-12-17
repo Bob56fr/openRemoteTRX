@@ -684,7 +684,7 @@ faire = [
 
 [noeud.c-son-usb]
 titre = "Das Funkgerät empfängt, gibt aber nichts über USB aus"
-cause = "Der Ton des Lautsprechers und der Ton der USB-Buchse des Funkgeräts werden getrennt eingestellt; die Soundkarte kann auch von einer anderen Software belegt sein."
+cause = "Der Ton des Lautsprechers und der Ton des USB-Anschlusses des Funkgeräts werden getrennt eingestellt; die Soundkarte kann auch von einer anderen Software belegt sein."
 faire = [
   "Menü des Funkgeräts: USB-Audio-Ausgangspegel (Seite Ihres Funkgeräts in der Anleitung).",
   "Menü 2.6: Ist die richtige Soundkarte für den Empfangston gewählt?",
@@ -735,12 +735,12 @@ reponses = [
   "Eine Ablehnungsmeldung wird angezeigt",
   "Das Senden beginnt und bricht dann von selbst ab",
   "Ich sende, aber ohne Leistung oder niemand hört mich",
-  "Die Sendetaste fehlt oder ist ausgegraut",
+  "Die PTT-Taste fehlt oder ist ausgegraut",
 ]
 
 [noeud.tx-refus]
 titre = "Was sagt die Meldung?"
-ou = "Der genaue Text erscheint unter der Sendetaste, mit seinem Code [ORT-…], falls er einen hat."
+ou = "Der genaue Text erscheint unter der PTT-Taste, mit seinem Code [ORT-…], falls er einen hat."
 reponses = [
   "„Frequenz außerhalb der erlaubten Sendebänder“",
   "„Funkgerät vor Ort in Benutzung…“ oder „Das Funkgerät sendet gerade über sein eigenes Mikrofon“",
@@ -925,7 +925,7 @@ faire = [
   "Dem Browser oder der App das Mikrofon erlauben; Seite über https:// geöffnet (sonst „Mikrofon nicht verfügbar“).",
   "Bluetooth-Kopfhörer: Sein Mikrofon öffnet sich erst beim Senden, auf den Piepton warten.",
   "Equalizer und Effekte: zurück auf „Neutral“.",
-  "Mikrofonpegel: während des Sendens die ALC beobachten.",
+  "Mikrofonverstärkung: während des Sendens die ALC beobachten.",
 ]
 
 [noeud.pm-quoi]
@@ -989,7 +989,7 @@ reponses = [
 
 [noeud.c-pm-eteint]
 titre = "Funkgerät ausgeschaltet oder abgesteckt"
-cause = "Die Station sieht den USB-Port des Funkgeräts nicht mehr: Es ist ausgeschaltet, abgesteckt, oder sein Kabel ist verschlissen."
+cause = "Die Station sieht den USB-Anschluss des Funkgeräts nicht mehr: Es ist ausgeschaltet, abgesteckt, oder sein Kabel ist verschlissen."
 faire = [
   "Das Funkgerät einschalten, das USB-Kabel wieder einstecken (am besten direkt am Computer der Station, ohne Hub).",
   "Die Station findet das Funkgerät in wenigen Sekunden von selbst wieder.",
@@ -1108,7 +1108,7 @@ faire = [
 ]
 
 [noeud.c-ex-veille-usb]
-titre = "Das System kann den USB-Port des Funkgeräts abschalten"
+titre = "Das System kann den USB-Anschluss des Funkgeräts abschalten"
 cause = "Um Energie zu sparen, schalten Windows (selektives USB-Energiesparen) und Linux (autosuspend) einen USB-Port ab, den sie für inaktiv halten: Das Funkgerät oder seine Soundkarte fällt aus, die Station verliert das Funkgerät oder den Ton."
 faire = [
   "Energieoptionen > Erweiterte Energieeinstellungen ändern > USB-Einstellungen > Einstellung für selektives USB-Energiesparen: Deaktiviert (Netzbetrieb).",
@@ -1441,10 +1441,10 @@ faire = [
 
 [noeud.c-sp-reglage]
 titre = "Farben des Spektrums falsch eingestellt"
-cause = "Referenzpegel oder Bereich des Spektrums passen nicht zum Band."
+cause = "Bezugspegel oder Bereich des Spektrums passen nicht zum Band."
 faire = [
-  "Auf den Wasserfall tippen, um seine Einstellungen zu öffnen: Referenz, Bereich, Geschwindigkeit.",
-  "Sehr ruhiges oder sehr starkes Band: die Referenz in kleinen Schritten anpassen.",
+  "Auf den Wasserfall tippen, um seine Einstellungen zu öffnen: Bezugspegel, Bereich, Geschwindigkeit.",
+  "Sehr ruhiges oder sehr starkes Band: den Bezugspegel in kleinen Schritten anpassen.",
 ]
 
 [noeud.c-sdr-module]

@@ -68,7 +68,7 @@
   "hint.yaesu_ftdx.check.5": "RADIO SETTING > MODE SSB, AM, FM, PSK/DATA : SSB / AM / FM / DATA MOD SOURCE = REAR et REAR SELECT = USB",
   "hint.yaesu_ftdx.check.6": "RPORT GAIN (dans chaque mode) : à régler avec l'ALC ; OUT LEVEL : niveau du son reçu envoyé vers l'USB",
   "hint.yaesu_ftdx.check.7": "Touche VOX éteinte ; OPERATION SETTING > GENERAL : TX TIME OUT TIMER = 3 (min), seconde sécurité du poste",
-  "hint.yaesu_ftdx.check.8": "Pas de spectre HF dans l'application avec ce poste (Yaesu n'envoie pas les données du scope par CAT) : spectre audio seul",
+  "hint.yaesu_ftdx.check.8": "Pas de spectre HF dans l'application avec ce poste (Yaesu n'envoie pas les données du spectre par CAT) : spectre audio seul",
   "cat.port": "Port CAT du TRX (de préférence /dev/serial/by-id/...)",
   "cat.standard_warning": "ATTENTION : ce port est le « Standard COM Port » (PTT/CW par RTS/DTR) : le poste n'y répond pas en CAT et ses lignes RTS/DTR peuvent le mettre en émission.",
   "cat.take_anyway": "Le prendre quand même",

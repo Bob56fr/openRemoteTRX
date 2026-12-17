@@ -165,7 +165,7 @@ def test_emission_prompt_shows_the_word_of_the_language_and_accepts_the_french_w
 
     assert run("TRANSMIT") and run("EMETTRE") and not run("yes") and not run("")
     assert prompts[0] == "    To go on, type TRANSMIT (anything else = skip): "
-    assert "    Dummy load connected, minimum power, you are near the rig." in out
+    assert "    Dummy load connected, minimum power, you are near the transceiver." in out
 
 
 def test_preflight_is_shown_in_the_language_and_the_french_constant_stays_for_trx_qualif(monkeypatch):

@@ -102,7 +102,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 </section>
 <section class="langue" lang="en" id="en">
 <h2>CAT response timeout <span class="g g-erreur">error</span></h2>
-<dl><dt>Message</dt><dd>rigctld did not answer <code>{commande}</code> within <code>{delai_s}</code> s: connection closed, retrying.</dd><dt>Possible causes</dt><dd><ul><li>Faulty or loose USB cable</li><li>Serial baud rate differs from the rig setting</li><li>Port held by another program</li><li>Rig busy (menu, tuning) or CI-V bus overloaded</li></ul></dd><dt>What to do</dt><dd>Check the USB cable and the rig&#x27;s CI-V / CAT RATE speed, close any other control software, then run trx-hwtest --reception-seule.</dd><dt>What the station does</dt><dd><code>nouvel_essai</code></dd><dt>ntfy alert</dt><dd>no by default</dd><dt>Since version</dt><dd>0.123.0</dd></dl>
+<dl><dt>Message</dt><dd>rigctld did not answer <code>{commande}</code> within <code>{delai_s}</code> s: connection closed, retrying.</dd><dt>Possible causes</dt><dd><ul><li>Faulty or loose USB cable</li><li>Serial baud rate differs from the rig setting</li><li>Port held by another program</li><li>Transceiver busy (menu, tuning) or CI-V bus overloaded</li></ul></dd><dt>What to do</dt><dd>Check the USB cable and the transceiver&#x27;s CI-V / CAT RATE speed, close any other control software, then run trx-hwtest --reception-seule.</dd><dt>What the station does</dt><dd><code>nouvel_essai</code></dd><dt>ntfy alert</dt><dd>no by default</dd><dt>Since version</dt><dd>0.123.0</dd></dl>
 </section>
 <section class="langue" lang="de" id="de">
 <h2>CAT-Antwortzeit überschritten <span class="g g-erreur">Fehler</span></h2>

@@ -1,0 +1,407 @@
+# Vocabulaire radio de référence, espagnol (voir notions.toml et scripts/build_vocabulaire.py).
+langue = "es"
+
+[sources.ic7300]
+titre = "Icom IC-7300, notice de base en espagnol, « Manual básico » (A7292H-16EU-1, septembre 2024)"
+
+[termes.transceiver]
+retenu = "equipo"
+notice = [{ terme = "transceptor", source = "ic7300", page = "1-1" }, { terme = "aparato", source = "ic7300", page = "3-1" }]
+note = "« equipo » est l'usage des radioamateurs hispanophones ; « transceptor », seul mot de la notice, est permis dans le guide (décision du 2026-12-17)."
+
+[termes.transmit]
+retenu = "transmisión / transmitir (emisión / emitir permis)"
+notice = [{ terme = "transmisión / transmitir", source = "ic7300", page = "3-9" }, { terme = "emisión", source = "ic7300", page = "10-1" }]
+note = "La notice réserve « emisión » aux rayonnements ; on garde aussi « emisión / emitir », courant en Espagne (décision du 2026-12-17)."
+
+[termes.receive]
+retenu = "recepción / recibir"
+notice = [{ terme = "recepción / recibir", source = "ic7300", page = "3-9" }]
+
+[termes.ptt]
+retenu = "PTT"
+notice = [{ terme = "PTT", source = "ic7300", page = "3-9", ecran = true }, { terme = "TRANSMIT", source = "ic7300", page = "3-9", ecran = true }]
+
+[termes.frequency]
+retenu = "frecuencia"
+notice = [{ terme = "frecuencia de funcionamiento", source = "ic7300", page = "3-2" }]
+note = "Forme longue, si besoin : « frecuencia de funcionamiento » (notice), plutôt que « de trabajo »."
+
+[termes.band]
+retenu = "banda (bandas de radioaficionado)"
+notice = [{ terme = "banda de funcionamiento", source = "ic7300", page = "3-2" }, { terme = "banda amateur", source = "ic7300", page = "3-5" }]
+note = "« bandas de radioaficionado » est plus naturel que « banda amateur » de la notice."
+
+[termes.band_edge]
+retenu = "límite de banda"
+notice = [{ terme = "borde de banda", source = "ic7300", page = "3-6" }]
+interdit = ['\bbordes? de (la )?banda\b']
+note = "« borde de banda » de la notice est un calque de « band edge »."
+
+[termes.mode]
+retenu = "modo"
+notice = [{ terme = "modo de funcionamiento", source = "ic7300", page = "3-2" }]
+
+[termes.ssb]
+retenu = "BLU (SSB)"
+notice = [{ terme = "SSB", source = "ic7300", page = "3-2", ecran = true }, { terme = "USB / LSB", source = "ic7300", page = "3-2", ecran = true }]
+note = "La notice ne dit que « SSB » ; « BLU » est l'usage espagnol, permis (décision du 2026-12-17)."
+
+[termes.data_mode]
+retenu = "modo de datos"
+notice = [{ terme = "modo de datos", source = "ic7300", page = "3-2" }, { terme = "USB-D / SSB-D", source = "ic7300", page = "3-2", ecran = true }, { terme = "DATA", source = "ic7300", page = "3-2", ecran = true }]
+interdit = ['\bmodos? datos\b']
+
+[termes.filter]
+retenu = "filtro (filtro de FI)"
+notice = [{ terme = "filtro IF", source = "ic7300", page = "4-4" }, { terme = "FIL1 / FIL2 / FIL3", source = "ic7300", page = "4-4", ecran = true }]
+
+[termes.passband_width]
+retenu = "ancho (de banda, del filtro)"
+notice = [{ terme = "ancho de banda", source = "ic7300", page = "4-4" }, { terme = "banda de paso", source = "ic7300", page = "4-3" }]
+interdit = ['\banchuras?\b']
+note = "La notice dit toujours « ancho » ; « anchura » ne s'emploie plus pour aucune largeur."
+
+[termes.twin_pbt]
+retenu = "PBT (Twin PBT)"
+notice = [{ terme = "Twin PBT / PBT", source = "ic7300", page = "4-3", ecran = true }]
+note = "« desplazamiento de FI » désigne l'IF shift Yaesu."
+
+[termes.roofing]
+retenu = "filtro de techo (roofing)"
+notice = []
+
+[termes.vfo]
+retenu = "VFO"
+notice = [{ terme = "VFO", source = "ic7300", page = "3-1", ecran = true }]
+
+[termes.split]
+retenu = "split"
+notice = [{ terme = "Split / función Split", source = "ic7300", page = "4-10", ecran = true }, { terme = "operación de frecuencia dividida", source = "ic7300", page = "4-10" }]
+
+[termes.rit]
+retenu = "RIT"
+notice = [{ terme = "RIT / función RIT", source = "ic7300", page = "4-1", ecran = true }]
+
+[termes.xit]
+retenu = "ΔTX (Icom) / XIT"
+notice = [{ terme = "ΔTX / función ΔTX", source = "ic7300", page = "4-8", ecran = true }]
+
+[termes.clarifier]
+retenu = "clarificador"
+notice = []
+
+[termes.memory]
+retenu = "memoria (canal de memoria)"
+notice = [{ terme = "canal de Memoria", source = "ic7300", page = "3-5" }, { terme = "memoria", source = "ic7300", page = "3-1" }]
+
+[termes.scan]
+retenu = "escaneo / escanear"
+notice = [{ terme = "escaneo (de tono)", source = "ic7300", page = "4-17" }, { terme = "T-SCAN", source = "ic7300", page = "4-17", ecran = true }]
+interdit = ['\bexploraci[oó]n(es)? de frecuencias\b', '\b(plantilla|paso|rangos?) de exploraci[oó]n\b']
+note = "« exploración » reste permis pour l'exploration des capacités Hamlib par trx-qualif (autre notion) ; « barrido » = balayage du spectre."
+
+[termes.squelch]
+retenu = "squelch (SQL)"
+notice = [{ terme = "nivel de SQL", source = "ic7300", page = "3-9" }, { terme = "SQL", source = "ic7300", page = "3-9", ecran = true }, { terme = "silenciamiento", source = "ic7300", page = "3-9" }]
+interdit = ['\bsilenciador(es)? (por|de|del) tono\b']
+note = "Jamais « silenciador » au sens du squelch (décision du 2026-12-17) ; le « silenciador » du SELCALL (filtre d'appel sélectif qui coupe le son) est une autre notion et le garde."
+
+[termes.s_meter]
+retenu = "S-metro"
+notice = [{ terme = "medidor S", source = "ic7300", page = "3-9" }]
+interdit = ['\bS-meter\b']
+note = "« medidor S » de la notice est rare chez les radioamateurs ; « S-metro » est l'usage courant."
+
+[termes.swr]
+retenu = "ROE (SWR à l'écran)"
+notice = [{ terme = "ROE", source = "ic7300", page = "3-10" }, { terme = "SWR", source = "ic7300", page = "3-10", ecran = true }]
+
+[termes.rf_power]
+retenu = "potencia de salida"
+notice = [{ terme = "potencia de salida", source = "ic7300", page = "3-9" }, { terme = "RF POWER", source = "ic7300", page = "3-9", ecran = true }]
+interdit = ['\bpotencia de emisi[oó]n\b']
+
+[termes.alc]
+retenu = "ALC"
+notice = [{ terme = "ALC", source = "ic7300", page = "3-10", ecran = true }]
+
+[termes.speech_comp]
+retenu = "compresor de voz (COMP)"
+notice = [{ terme = "compresor de voz", source = "ic7300", page = "4-9" }, { terme = "COMP", source = "ic7300", page = "4-9", ecran = true }]
+interdit = ['\bcompresor de modulaci[oó]n\b']
+
+[termes.meter]
+retenu = "medidor"
+notice = [{ terme = "medidor", source = "ic7300", page = "3-10" }, { terme = "medidor multifunción", source = "ic7300", page = "3-10" }]
+note = "La notice appelle aussi le scope « indicador » : ne pas confondre avec le mesureur."
+
+[termes.mic_gain]
+retenu = "ganancia del micrófono"
+notice = [{ terme = "ganancia del micrófono", source = "ic7300", page = "3-10" }, { terme = "MIC GAIN", source = "ic7300", page = "3-10", ecran = true }]
+
+[termes.rf_gain]
+retenu = "ganancia de RF"
+notice = [{ terme = "ganancia de RF", source = "ic7300", page = "3-9" }]
+interdit = ['\bganancia RF\b']
+
+[termes.af_gain]
+retenu = "volumen"
+notice = [{ terme = "volumen", source = "ic7300", page = "3-1" }, { terme = "AF", source = "ic7300", page = "1-1", ecran = true }, { terme = "nivel de audio", source = "ic7300", page = "1-7" }]
+
+[termes.agc]
+retenu = "AGC"
+notice = [{ terme = "AGC", source = "ic7300", page = "4-2", ecran = true }]
+interdit = ['\bCAG\b']
+note = "Sigle de l'écran (décision du 2026-12-17) ; forme développée « control automático de ganancia » au glossaire seulement."
+
+[termes.preamp]
+retenu = "preamplificador (P.AMP)"
+notice = [{ terme = "preamplificador", source = "ic7300", page = "4-1" }, { terme = "P.AMP", source = "ic7300", page = "4-1", ecran = true }]
+
+[termes.attenuator]
+retenu = "atenuador (ATT)"
+notice = [{ terme = "atenuador", source = "ic7300", page = "4-1" }, { terme = "ATT", source = "ic7300", page = "4-1", ecran = true }]
+
+[termes.noise_blanker]
+retenu = "supresor de ruido (NB)"
+notice = [{ terme = "supresor de ruido", source = "ic7300", page = "4-5" }, { terme = "NB", source = "ic7300", page = "4-5", ecran = true }]
+
+[termes.noise_reduction]
+retenu = "reducción de ruido (NR)"
+notice = [{ terme = "reducción de ruido", source = "ic7300", page = "4-6" }, { terme = "NR", source = "ic7300", page = "4-6", ecran = true }]
+interdit = ['\breductor(es)? de ruido\b']
+
+[termes.notch]
+retenu = "filtro notch"
+notice = [{ terme = "filtro de hendidura", source = "ic7300", page = "4-6" }, { terme = "Notch / función Manual Notch", source = "ic7300", page = "4-6" }, { terme = "MN / AN", source = "ic7300", page = "4-6", ecran = true }]
+interdit = ['\bfiltros? de rechazo\b', '\bfiltros? de hendidura\b']
+note = "« filtro de hendidura » de la notice est un calque peu usité ; la notice dit aussi « Notch »."
+
+[termes.contour_apf]
+retenu = "APF / contorno"
+notice = []
+
+[termes.antenna_tuner]
+retenu = "acoplador (de antena)"
+notice = [{ terme = "sintonizador de antena (interno / externo)", source = "ic7300", page = "7-1" }, { terme = "TUNER", source = "ic7300", page = "7-1", ecran = true }, { terme = "sintonización", source = "ic7300", page = "7-1" }]
+note = "La notice dit « sintonizador de antena » ; « acoplador de antena », établi chez les radioamateurs, est notre forme unique."
+
+[termes.antenna]
+retenu = "antena"
+notice = [{ terme = "antena / conector de antena", source = "ic7300", page = "1-3" }]
+
+[termes.dummy_load]
+retenu = "carga ficticia"
+notice = []
+interdit = ['\bcargas? artificial(es)?\b']
+
+[termes.repeater]
+retenu = "repetidor"
+notice = [{ terme = "repetidor", source = "ic7300", page = "4-17" }]
+note = "« relé » désigne chez nous le relais réseau du VPS, pas un répéteur (à faire relire)."
+
+[termes.duplex_offset]
+retenu = "desplazamiento (de repetidor)"
+notice = [{ terme = "desplazamiento de frecuencia", source = "ic7300", page = "4-17" }, { terme = "FM SPLIT Offset", source = "ic7300", page = "4-17", ecran = true }]
+
+[termes.tone]
+retenu = "tono del repetidor (TONE / TSQL)"
+notice = [{ terme = "tono subaudible", source = "ic7300", page = "4-17" }, { terme = "frecuencia de tono del repetidor / tono del repetidor", source = "ic7300", page = "4-17" }, { terme = "TONE / TSQL", source = "ic7300", page = "4-17", ecran = true }]
+interdit = ['\btonos? de repetidor(es)?\b']
+
+[termes.vox]
+retenu = "VOX"
+notice = [{ terme = "VOX / función VOX", source = "ic7300", page = "4-7", ecran = true }]
+
+[termes.monitor]
+retenu = "monitor (función Monitor)"
+notice = [{ terme = "función Monitor", source = "ic7300", page = "4-8" }, { terme = "MONITOR", source = "ic7300", page = "1-7", ecran = true }]
+note = "« monitorización » désigne la surveillance des stations (autre notion)."
+
+[termes.break_in]
+retenu = "break-in"
+notice = [{ terme = "Break-in / Semi Break-in / Full Break-in", source = "ic7300", page = "4-12" }, { terme = "BKIN / F-BKIN", source = "ic7300", page = "1-5", ecran = true }]
+
+[termes.keyer]
+retenu = "manipulador electrónico"
+notice = [{ terme = "manipulador electrónico", source = "ic7300", page = "4-14" }, { terme = "Electronic Keyer / Memory Keyer", source = "ic7300", page = "4-14", ecran = true }]
+
+[termes.paddle]
+retenu = "paleta"
+notice = [{ terme = "paleta", source = "ic7300", page = "4-12" }, { terme = "Paddle", source = "ic7300", page = "4-12", ecran = true }]
+
+[termes.straight_key]
+retenu = "manipulador vertical"
+notice = [{ terme = "llave recta", source = "ic7300", page = "4-13" }]
+interdit = ['\bllaves? rectas?\b']
+note = "« llave recta » de la notice est un calque de « straight key »."
+
+[termes.cw_pitch]
+retenu = "tono de CW"
+notice = [{ terme = "tono CW / tono de CW", source = "ic7300", page = "4-11" }, { terme = "CW PITCH", source = "ic7300", page = "1-7", ecran = true }]
+
+[termes.key_speed]
+retenu = "velocidad del manipulador (palabras por minuto, WPM)"
+notice = [{ terme = "velocidad del manipulador", source = "ic7300", page = "1-7" }, { terme = "KEY SPEED", source = "ic7300", page = "4-12", ecran = true }, { terme = "palabras por minuto (WPM)", source = "ic7300", page = "4-12" }]
+note = "Nos « ppm » sont des parties par million."
+
+[termes.spectrum_scope]
+retenu = "espectro"
+notice = [{ terme = "indicador de espectro", source = "ic7300", page = "5-1" }, { terme = "Spectrum Scope", source = "ic7300", page = "5-1", ecran = true }]
+note = "« indicador de espectro » est la traduction maison d'Icom."
+
+[termes.waterfall]
+retenu = "waterfall"
+notice = [{ terme = "cascada (visualización en cascada, zona de cascada)", source = "ic7300", page = "5-1" }]
+interdit = ['\bcascadas?\b']
+note = "La notice dit « cascada » ; « waterfall » partout sauf en allemand (décision commune du 2026-12-17)."
+
+[termes.span]
+retenu = "ancho mostrado"
+notice = [{ terme = "SPAN", source = "ic7300", page = "5-2", ecran = true }, { terme = "rango de visualización / rango del indicador", source = "ic7300", page = "5-1" }]
+note = "La notice dit « rango (de visualización) » ; « anchura » est interdite (passband_width)."
+
+[termes.ref_level]
+retenu = "nivel de referencia (REF)"
+notice = [{ terme = "REF / ventana REF Level", source = "ic7300", page = "5-1", ecran = true }]
+
+[termes.main_dial]
+retenu = "dial principal (MAIN DIAL)"
+notice = [{ terme = "dial principal", source = "ic7300", page = "3-3" }, { terme = "MAIN DIAL", source = "ic7300", page = "3-3", ecran = true }]
+interdit = ['\bmando de frecuencia\b']
+
+[termes.multi_knob]
+retenu = "dial multifunción (MULTI)"
+notice = [{ terme = "control multifunción / dial multifunción", source = "ic7300", page = "1-2" }, { terme = "MULTI", source = "ic7300", page = "1-7", ecran = true }]
+
+[termes.dial_lock]
+retenu = "bloqueo del dial (LOCK)"
+notice = [{ terme = "función de bloqueo", source = "ic7300", page = "1-5" }, { terme = "LOCK / Lock Function", source = "ic7300", page = "3-9", ecran = true }]
+note = "Jamais « bloqueo » seul : c'est le mot de la mise en sécurité (« bloqueo de seguridad »)."
+
+[termes.menu]
+retenu = "menú"
+notice = [{ terme = "menú", source = "ic7300", page = "1-1" }, { terme = "MENU", source = "ic7300", page = "8-1", ecran = true }, { terme = "modo Set", source = "ic7300", page = "8-1" }, { terme = "ajuste(s)", source = "ic7300", page = "8-1" }]
+
+[termes.set_item]
+retenu = "opción / elemento"
+notice = [{ terme = "elemento", source = "ic7300", page = "8-1" }, { terme = "opción", source = "ic7300", page = "8-1" }, { terme = "valor de ajuste", source = "ic7300", page = "4-4" }]
+
+[termes.display]
+retenu = "pantalla"
+notice = [{ terme = "pantalla", source = "ic7300", page = "1-4" }, { terme = "pantalla táctil / panel táctil", source = "ic7300", page = "1-4" }]
+
+[termes.beep]
+retenu = "pitido (pitido roger)"
+notice = [{ terme = "pitido", source = "ic7300", page = "3-5" }, { terme = "Beep", source = "ic7300", page = "8-3", ecran = true }]
+interdit = ['\broger beep\b']
+
+[termes.tot]
+retenu = "TOT (temporizador de transmisión)"
+notice = [{ terme = "temporizador de tiempo de espera (Time-Out Timer)", source = "ic7300", page = "8-3" }]
+note = "« temporizador de tiempo de espera » de la notice est fautif (« espera » = attente)."
+
+[termes.power_on_off]
+retenu = "encender / apagar"
+notice = [{ terme = "encender / apagar", source = "ic7300", page = "3-1" }]
+
+[termes.power_supply]
+retenu = "fuente de alimentación"
+notice = [{ terme = "fuente de alimentación CC", source = "ic7300", page = "2-3" }]
+
+[termes.microphone]
+retenu = "micrófono"
+notice = [{ terme = "micrófono", source = "ic7300", page = "3-10" }]
+note = "« micro » toléré dans les libellés courts."
+
+[termes.headphones]
+retenu = "auriculares"
+notice = [{ terme = "auriculares", source = "ic7300", page = "2-1" }]
+
+[termes.speaker]
+retenu = "altavoz"
+notice = [{ terme = "altavoz (externo)", source = "ic7300", page = "2-2" }]
+
+[termes.usb_port]
+retenu = "puerto USB"
+notice = [{ terme = "puerto USB", source = "ic7300", page = "1-3" }, { terme = "cable USB", source = "ic7300", page = "2-4" }]
+interdit = ['\btomas? USB\b']
+note = "La notice réserve « toma » aux jacks (toma KEY, toma ALC) ; « toma RS-232C » reste permis."
+
+[termes.civ]
+retenu = "CI-V (control remoto)"
+notice = [{ terme = "CI-V", source = "ic7300", page = "1-3", ecran = true }, { terme = "toma de control remoto CI-V [REMOTE]", source = "ic7300", page = "1-3" }, { terme = "control remoto", source = "ic7300", page = "2-2" }]
+note = "« a distancia » pour notre exploitation à distance, « control remoto » pour la commande par CI-V."
+
+[termes.baud_rate]
+retenu = "baudios (velocidad serie)"
+notice = [{ terme = "tasa de baudios", source = "ic7300", page = "8-7" }]
+note = "Pas d'interdit : « baud » / « {bauds} » sont une clé et un champ de station.toml."
+
+[termes.driver]
+retenu = "controlador USB"
+notice = [{ terme = "controlador de USB", source = "ic7300", page = "2-4" }]
+note = "Pas d'interdit : le titre « Instalar el driver USB » du guide est cité par le dépanneur ; la clé `driver` et les noms de produits (« Icom USB Driver ») restent."
+
+[termes.firmware]
+retenu = "firmware"
+notice = [{ terme = "firmware / actualización del firmware", source = "ic7300", page = "8-9" }, { terme = "Firmware Update", source = "ic7300", page = "8-9", ecran = true }]
+
+[termes.sd_card]
+retenu = "tarjeta SD"
+notice = [{ terme = "tarjeta SD", source = "ic7300", page = "6-1" }]
+
+[termes.voice_recorder]
+retenu = "memoria de voz / grabador de voz"
+notice = [{ terme = "grabador de voz", source = "ic7300", page = "1-4" }, { terme = "memoria de voz", source = "ic7300", page = "2-1" }, { terme = "Voice TX", source = "ic7300", page = "6-1", ecran = true }]
+
+[termes.calibration]
+retenu = "calibración"
+notice = [{ terme = "frecuencia de referencia (interna)", source = "ic7300", page = "8-4" }, { terme = "marcador de calibracion", source = "ic7300", page = "8-4" }, { terme = "REF Adjust", source = "ic7300", page = "8-4", ecran = true }]
+
+[termes.tx_inhibit]
+retenu = "fuera de banda (transmisión rechazada)"
+notice = [{ terme = "se ha inhibido la transmisión", source = "ic7300", page = "1-5" }, { terme = "zona de inhibición de TX", source = "ic7300", page = "3-10" }, { terme = "fuera de la banda", source = "ic7300", page = "3-3" }]
+
+[termes.carrier]
+retenu = "portadora"
+notice = [{ terme = "portadora", source = "ic7300", page = "4-13" }]
+
+[termes.sideband]
+retenu = "banda lateral"
+notice = [{ terme = "banda lateral", source = "ic7300", page = "10-1" }]
+
+[termes.amateur]
+retenu = "radioaficionado"
+notice = [{ terme = "banda amateur", source = "ic7300", page = "3-5" }, { terme = "radioaficionado", source = "ic7300", page = "ii" }]
+
+[termes.operator]
+retenu = "operador"
+notice = [{ terme = "funcionamiento / operación", source = "ic7300", page = "3-1" }]
+note = "La notice n'a pas de mot pour la personne."
+
+[termes.noise]
+retenu = "ruido"
+notice = [{ terme = "ruido / nivel de ruido", source = "ic7300", page = "4-5" }]
+
+[termes.interference]
+retenu = "interferencia"
+notice = [{ terme = "interferencia(s)", source = "ic7300", page = "4-3" }]
+
+[termes.overvoltage_temp]
+retenu = "temperatura / protección"
+notice = [{ terme = "temperatura", source = "ic7300", page = "1-5" }, { terme = "protección", source = "ic7300", page = "1-5" }, { terme = "sobrecalentarse", source = "ic7300", page = "2-1" }]
+
+[termes.tuning_step]
+retenu = "paso de sintonización (TS)"
+notice = [{ terme = "paso de sintonización", source = "ic7300", page = "3-3" }, { terme = "TS", source = "ic7300", page = "3-3", ecran = true }]
+interdit = ['\bpaso de sinton[ií]a\b']
+
+[termes.quick_menu]
+retenu = "QUICK MENU"
+notice = [{ terme = "QUICK MENU", source = "ic7300", page = "1-6", ecran = true }, { terme = "pantalla FUNCTION", source = "ic7300", page = "4-17", ecran = true }]
+
+[termes.selectivity]
+retenu = "selectividad / sensibilidad"
+notice = [{ terme = "sensibilidad", source = "ic7300", page = "4-1" }, { terme = "selectividad", source = "ic7300", page = "10-2" }]

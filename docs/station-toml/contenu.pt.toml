@@ -144,7 +144,7 @@ depuis = "0.364.0"
 
 [sections.sqlvox]
 titre = "SQLvox, squelch por voz [sqlvox]"
-intro = "<p>O SQLvox abrirá o áudio com uma VOZ HUMANA em vez de pela intensidade do sinal. Antes de ajustá-lo, é preciso uma bancada de gravações reais: com <code>bench = true</code>, os operadores veem sob o squelch dois botões “Voz” e “Não é voz”; um toque guarda os últimos 10 segundos recebidos (já ouvidos), com a frequência, o modo e o S-meter, na pasta de estado (subpasta <code>sqlvox-banc</code>). Nunca durante uma transmissão; nada é enviado para fora da estação. Somente recepção: o transceptor não é tocado.</p>"
+intro = "<p>O SQLvox abrirá o áudio com uma VOZ HUMANA em vez de pela intensidade do sinal. Antes de ajustá-lo, é preciso uma bancada de gravações reais: com <code>bench = true</code>, os operadores veem sob o squelch dois botões “Voz” e “Não é voz”; um toque guarda os últimos 10 segundos recebidos (já ouvidos), com a frequência, o modo e o medidor S, na pasta de estado (subpasta <code>sqlvox-banc</code>). Nunca durante uma transmissão; nada é enviado para fora da estação. Somente recepção: o transceptor não é tocado.</p>"
 ou = "Menu 8.1."
 relu = "redemarrage"
 depuis = "0.368.0"
@@ -164,7 +164,7 @@ depuis = "0.280.0"
 
 [sections.squelch_cal]
 titre = "Calibração do squelch [squelch_cal]"
-intro = "<p>Dez valores do ajuste SQL do Hamlib lidos pelo menu 2.10 do console quando o transceptor exibe um squelch em 1, 2… 9 e depois 9+10. A página e o aplicativo tiram deles a posição do marcador laranja acima do S-meter e um valor decimal (“S5,4”), como o display do transceptor. Sem calibração, a tabela do modelo (ficha técnica) é usada se existir; caso contrário, um marcador estimado. Escrito pelo menu 2.10, não à mão.</p>"
+intro = "<p>Dez valores do ajuste SQL do Hamlib lidos pelo menu 2.10 do console quando o transceptor exibe um squelch em 1, 2… 9 e depois 9+10. A página e o aplicativo tiram deles a posição do marcador laranja acima do medidor S e um valor decimal (“S5,4”), como a tela do transceptor. Sem calibração, a tabela do modelo (ficha técnica) é usada se existir; caso contrário, um marcador estimado. Escrito pelo menu 2.10, não à mão.</p>"
 ou = "Menu 2.10 do console (Calibrar o squelch)."
 relu = "chaud"
 

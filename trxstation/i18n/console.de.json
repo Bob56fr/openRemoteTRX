@@ -861,7 +861,7 @@
   "remote_power.no_ident": "nicht erfasst",
   "remote_power.unsupported": "Laut Hamlib lässt sich Ihr Funkgerät nicht über CAT ein- oder ausschalten: Funktion bleibt aus.",
   "remote_power.caps_unknown": "Hamlib-Angaben zu diesem Gerät nicht lesbar (rigctl nicht gefunden?): Funktion bleibt aus.",
-  "remote_power.warning": "ACHTUNG: ein fern ausgeschaltetes Funkgerät lässt sich nur über CAT wieder einschalten. Schaltet Ihr Gerät im ausgeschalteten Zustand sein USB ab, muss vor Ort ON/OFF gedrückt werden. Yaesu: nur USB-Buchse, nicht die RS-232C-Buchse.",
+  "remote_power.warning": "ACHTUNG: ein fern ausgeschaltetes Funkgerät lässt sich nur über CAT wieder einschalten. Schaltet Ihr Gerät im ausgeschalteten Zustand sein USB ab, muss vor Ort ON/OFF gedrückt werden. Yaesu: nur USB-Anschluss, nicht die RS-232C-Buchse.",
   "remote_power.trial_ask": "Test jetzt ausführen (Station während des Tests gestoppt, Gerät aus- und wieder eingeschaltet, keine Aussendung)",
   "remote_power.why": "Test zum Aus- und Einschalten des Funkgeräts",
   "remote_power.trial_failed": "Test fehlgeschlagen: Fern-Ein/Aus bleibt aus.",

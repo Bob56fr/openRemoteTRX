@@ -98,7 +98,7 @@
   "txmode.unchanged": "unverändert: Senden wird verweigert",
   "txmode.refused": "Wechsel abgelehnt: {error}",
   "detail.mode_mismatch": "die zurückgelesene Betriebsart stimmt nicht mit dem Befehl überein",
-  "datamode.prompt": "  Das Funkgerät ist in {mode}. Damit USB-Audio gesendet wird, braucht es meist die Datenbetriebsart ({target}); umschalten? {yn}: ",
+  "datamode.prompt": "  Das Funkgerät ist in {mode}. Damit USB-Audio gesendet wird, braucht es meist den Datenmodus ({target}); umschalten? {yn}: ",
   "datamode.refused": "  Betriebsartwechsel abgelehnt: {error}",
   "datamode.active": "  Betriebsart {target} aktiv ({mode} wird am Ende wiederhergestellt).",
   "datamode.mismatch": "  die zurückgelesene Betriebsart stimmt nicht mit dem Befehl überein",
@@ -165,7 +165,7 @@
   "cli.tot_range": "--tot muss zwischen 2 und 60 Sekunden liegen.",
   "cli.tot_error": "--tot: {error}",
   "cli.interrupted": "\nUnterbrochen: die Aussendung wurde abgeschaltet.",
-  "txaudio.no_power": "bei keinem Pegel Leistung gemessen ({last}): der Ton erreicht das Gerät nicht. Meist ist der PEGEL ZU NIEDRIG: Ausgabelautstärke im System (Windows: Soundeinstellungen, auf 100 stellen und Audioverbesserungen ausschalten), USB-Modulationspegel des Geräts (Icom: USB MOD Level); sonst der Datenbetrieb (manche Geräte nehmen die USB-Modulation nur im Datenbetrieb), die Modulationsquelle (Icom: DATA MOD = USB) oder die gewählte Soundkarte",
+  "txaudio.no_power": "bei keinem Pegel Leistung gemessen ({last}): der Ton erreicht das Gerät nicht. Meist ist der PEGEL ZU NIEDRIG: Ausgabelautstärke im System (Windows: Soundeinstellungen, auf 100 stellen und Audioverbesserungen ausschalten), USB-Modulationspegel des Geräts (Icom: USB MOD Level); sonst der Datenmodus (manche Geräte nehmen die USB-Modulation nur im Datenmodus), die Modulationsquelle (Icom: DATA MOD = USB) oder die gewählte Soundkarte",
   "txaudio.alc_stop": "  ALC bei {alc}: hier Schluss; empfohlener Pegel ≈ {advice} dBFS.",
   "txaudio.advice": "; empfohlener Sendepegel ≈ {advice} dBFS"
 }

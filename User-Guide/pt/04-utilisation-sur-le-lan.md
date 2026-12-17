@@ -45,7 +45,7 @@ O endereço a usar aparece no topo do openRemoteTRX Console e no diagnóstico.
 > Essa autoridade só pode garantir endereços privados (rede local, VPN) e os nomes da sua estação, **nada mais**:
 > mesmo se a chave dela fosse roubada, não permitiria imitar outro site (banco…) nos seus aparelhos.
 
-O que você deve ver: frequência e modo acompanhando o transceptor, S-meter, áudio recebido (toque no botão de áudio se
+O que você deve ver: frequência e modo acompanhando o transceptor, medidor S, áudio recebido (toque no botão de áudio se
 o navegador o bloqueou).
 
 Para **transmitir**, a página precisa do **microfone**: o navegador pede na primeira transmissão. Ele só o

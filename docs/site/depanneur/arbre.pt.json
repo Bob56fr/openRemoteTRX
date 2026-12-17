@@ -2022,14 +2022,14 @@
   "son-poste": {
    "type": "question",
    "titre": "E no próprio transceptor: o que você ouve no alto-falante dele?",
-   "ou": "Squelch, S-meter e alto-falante do transceptor (no local, ou por alguém no local).",
+   "ou": "Squelch, medidor S e alto-falante do transceptor (no local, ou por alguém no local).",
    "reponses": [
     {
      "texte": "Nada: o squelch está fechado",
      "vers": "c-son-squelch"
     },
     {
-     "texte": "Nada também: S-meter parado, banda calma",
+     "texte": "Nada também: medidor S parado, banda calma",
      "vers": "c-son-antenne"
     },
     {
@@ -2560,7 +2560,7 @@
      "texte": "Adicione uma banda à qual você tem direito: menu 3.2."
     },
     {
-     "texte": "Split, ΔTX ou repetidora: o que conta é a frequência de TRANSMISSÃO."
+     "texte": "Split, ΔTX ou repetidor: o que conta é a frequência de TRANSMISSÃO."
     }
    ],
    "securite": false,
@@ -2657,10 +2657,10 @@
   "c-tx-illisible": {
    "type": "conclusion",
    "titre": "Configuração do transceptor ilegível: recusa por segurança",
-   "cause": "Sem saber a frequência de transmissão real (split, ΔTX, repetidora, lado MAIN / SUB), a estação não consegue verificar a banda.",
+   "cause": "Sem saber a frequência de transmissão real (split, ΔTX, repetidor, lado MAIN / SUB), a estação não consegue verificar a banda.",
    "faire": [
     {
-     "texte": "Desative o split, o ΔTX ou o deslocamento de repetidora no transceptor e tente de novo."
+     "texte": "Desative o split, o ΔTX ou o deslocamento de repetidor no transceptor e tente de novo."
     },
     {
      "texte": "Se o próprio PTT estiver ilegível: teste do transceptor, menu 2.2."
@@ -2855,7 +2855,7 @@
      "texte": "Não mexa no transceptor durante uma transmissão remota."
     },
     {
-     "texte": "Alguns transceptores mostram a frequência de transmissão em split ou em repetidora: passe para simplex."
+     "texte": "Alguns transceptores mostram a frequência de transmissão em split ou em repetidor: passe para simplex."
     }
    ],
    "securite": false,
@@ -3036,7 +3036,7 @@
   "pm-quoi": {
    "type": "question",
    "titre": "O que a estação mostra sobre o transceptor?",
-   "ou": "Página ou aplicativo (frequência, S-meter), ou openRemoteTRX Console, menu 1.3, cartão Rádio e serviços.",
+   "ou": "Página ou aplicativo (frequência, medidor S), ou openRemoteTRX Console, menu 1.3, cartão Rádio e serviços.",
    "reponses": [
     {
      "texte": "“Transceptor desligado ou desconectado” ou “RÁDIO DESLIGADO”",
@@ -3064,7 +3064,7 @@
   "pm-allume": {
    "type": "question",
    "titre": "O transceptor está mesmo ligado, e o cabo USB conectado?",
-   "ou": "Display do transceptor; cabo USB entre o transceptor e o computador da estação.",
+   "ou": "Tela do transceptor; cabo USB entre o transceptor e o computador da estação.",
    "reponses": [
     {
      "texte": "Não, ou não sei",

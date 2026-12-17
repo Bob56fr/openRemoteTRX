@@ -6,7 +6,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ORT-3003 : Essai : audio d&#x27;émission non transmis ou ROS élevé</title>
+<title>ORT-3003 : Essai : audio d&#x27;émission non transmis ou TOS élevé</title>
 <style>:root{--fond:#0f141c;--carte:#171e29;--ligne:#2a3445;--texte:#dbe3ee;--doux:#9aa8bb;--accent:#4c9be8;--emission:#e0524a;
   --ok:#3fae72;--code:#0b1017;color-scheme:dark}
 *{box-sizing:border-box}
@@ -97,12 +97,12 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <h1><span class="code">ORT-3003</span></h1>
 <p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
-<h2>Essai : audio d&#x27;émission non transmis ou ROS élevé <span class="g g-erreur">erreur</span></h2>
-<dl><dt>Message</dt><dd>Essai de l&#x27;audio d&#x27;émission : <code>{detail}</code>.</dd><dt>Causes possibles</dt><dd><ul><li>Porte audio d&#x27;émission restée fermée</li><li>ROS &gt; 2 : charge fictive ou antenne en défaut</li></ul></dd><dt>Que faire</dt><dd>Vérifier la charge ou l&#x27;antenne avant tout nouvel essai ; vérifier [audio] output et le mode données du poste.</dd><dt>Ce que fait la station</dt><dd><code>retour_rx</code></dd><dt>Alerte ntfy</dt><dd>non par défaut</dd><dt>Codes du protocole</dt><dd><code>audio_tx</code></dd><dt>Depuis la version</dt><dd>0.123.0</dd></dl>
+<h2>Essai : audio d&#x27;émission non transmis ou TOS élevé <span class="g g-erreur">erreur</span></h2>
+<dl><dt>Message</dt><dd>Essai de l&#x27;audio d&#x27;émission : <code>{detail}</code>.</dd><dt>Causes possibles</dt><dd><ul><li>Porte audio d&#x27;émission restée fermée</li><li>TOS &gt; 2 : charge fictive ou antenne en défaut</li></ul></dd><dt>Que faire</dt><dd>Vérifier la charge ou l&#x27;antenne avant tout nouvel essai ; vérifier [audio] output et le mode données du poste.</dd><dt>Ce que fait la station</dt><dd><code>retour_rx</code></dd><dt>Alerte ntfy</dt><dd>non par défaut</dd><dt>Codes du protocole</dt><dd><code>audio_tx</code></dd><dt>Depuis la version</dt><dd>0.123.0</dd></dl>
 </section>
 <section class="langue" lang="en" id="en">
 <h2>Test: transmit audio not sent or high SWR <span class="g g-erreur">error</span></h2>
-<dl><dt>Message</dt><dd>Transmit audio test: <code>{detail}</code>.</dd><dt>Possible causes</dt><dd><ul><li>Transmit audio gate stayed closed</li><li>SWR &gt; 2: dummy load or antenna fault</li></ul></dd><dt>What to do</dt><dd>Check the load or antenna before any new test; check [audio] output and the rig&#x27;s data mode.</dd><dt>What the station does</dt><dd><code>retour_rx</code></dd><dt>ntfy alert</dt><dd>no by default</dd><dt>Protocol codes</dt><dd><code>audio_tx</code></dd><dt>Since version</dt><dd>0.123.0</dd></dl>
+<dl><dt>Message</dt><dd>Transmit audio test: <code>{detail}</code>.</dd><dt>Possible causes</dt><dd><ul><li>Transmit audio gate stayed closed</li><li>SWR &gt; 2: dummy load or antenna fault</li></ul></dd><dt>What to do</dt><dd>Check the load or antenna before any new test; check [audio] output and the transceiver&#x27;s data mode.</dd><dt>What the station does</dt><dd><code>retour_rx</code></dd><dt>ntfy alert</dt><dd>no by default</dd><dt>Protocol codes</dt><dd><code>audio_tx</code></dd><dt>Since version</dt><dd>0.123.0</dd></dl>
 </section>
 <section class="langue" lang="de" id="de">
 <h2>Test: Sende-Audio nicht übertragen oder SWR hoch <span class="g g-erreur">Fehler</span></h2>

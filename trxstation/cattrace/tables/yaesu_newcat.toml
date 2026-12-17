@@ -9,20 +9,20 @@ protocol = "yaesu_newcat"
 
 [codes]
 AB = { name = "MAIN BAND TO SUB BAND", rx = "common", fr = "Copie MAIN vers SUB", en = "Copy MAIN to SUB", de = "MAIN nach SUB kopieren", es = "Copia MAIN a SUB", pt = "Cópia MAIN para SUB" }
-AC = { name = "ANTENNA TUNER CONTROL", rx = "common", fr = "Coupleur d'antenne", en = "Antenna tuner", de = "Antennenkoppler", es = "Acoplador de antena", pt = "Acoplador de antena" }
+AC = { name = "ANTENNA TUNER CONTROL", rx = "common", fr = "Coupleur d'antenne", en = "Antenna tuner", de = "Antennentuner", es = "Acoplador de antena", pt = "Acoplador de antena" }
 AG = { name = "AF GAIN", rx = "p1", fr = "Volume AF", en = "AF gain", de = "NF-Lautstärke", es = "Volumen de audio", pt = "Volume AF" }
 AI = { name = "AUTO INFORMATION", rx = "common", fr = "Annonces automatiques du poste", en = "Auto information", de = "Automatische Meldungen des Geräts", es = "Avisos automáticos del equipo", pt = "Anúncios automáticos do transceptor" }
 AM = { name = "MAIN BAND TO MEMORY CHANNEL", rx = "main", fr = "MAIN vers mémoire", en = "MAIN to memory", de = "MAIN in Speicher", es = "MAIN a memoria", pt = "MAIN para memória" }
 AN = { name = "ANTENNA NUMBER", rx = "p1", fr = "Antenne", en = "Antenna", de = "Antenne", es = "Antena", pt = "Antena" }
 BA = { name = "SUB BAND TO MAIN BAND", rx = "common", fr = "Copie SUB vers MAIN", en = "Copy SUB to MAIN", de = "SUB nach MAIN kopieren", es = "Copia SUB a MAIN", pt = "Cópia SUB para MAIN" }
-BC = { name = "AUTO NOTCH", rx = "p1", fr = "Notch automatique", en = "Auto notch", de = "Automatisches Notch", es = "Notch automático", pt = "Notch automático" }
+BC = { name = "AUTO NOTCH", rx = "p1", fr = "Notch automatique", en = "Auto notch", de = "Automatisches Notch-Filter", es = "Notch automático", pt = "Notch automático" }
 BD = { name = "BAND DOWN", rx = "p1", fr = "Bande inférieure", en = "Band down", de = "Band abwärts", es = "Banda inferior", pt = "Banda abaixo" }
 BI = { name = "BREAK-IN", rx = "common", fr = "Break-in", en = "Break-in", de = "Break-in", es = "Break-in", pt = "Break-in" }
 BM = { name = "SUB BAND TO MEMORY CHANNEL", rx = "sub", fr = "SUB vers mémoire", en = "SUB to memory", de = "SUB in Speicher", es = "SUB a memoria", pt = "SUB para memória" }
-BP = { name = "MANUAL NOTCH", rx = "p1", fr = "Notch manuel", en = "Manual notch", de = "Manuelles Notch", es = "Notch manual", pt = "Notch manual" }
+BP = { name = "MANUAL NOTCH", rx = "p1", fr = "Notch manuel", en = "Manual notch", de = "Manuelles Notch-Filter", es = "Notch manual", pt = "Notch manual" }
 BS = { name = "BAND SELECT", rx = "common", fr = "Choix de bande", en = "Band select", de = "Bandwahl", es = "Selección de banda", pt = "Escolha de banda" }
 BU = { name = "BAND UP", rx = "p1", fr = "Bande supérieure", en = "Band up", de = "Band aufwärts", es = "Banda superior", pt = "Banda acima" }
-BY = { name = "BUSY", rx = "both", fr = "Récepteur occupé (squelch ouvert)", en = "Busy (squelch open)", de = "Empfänger belegt (Squelch offen)", es = "Receptor ocupado (silenciador abierto)", pt = "Receptor ocupado (squelch aberto)" }
+BY = { name = "BUSY", rx = "both", fr = "Récepteur occupé (squelch ouvert)", en = "Busy (squelch open)", de = "Empfänger belegt (Squelch offen)", es = "Receptor ocupado (squelch abierto)", pt = "Receptor ocupado (squelch aberto)" }
 CH = { name = "CHANNEL UP/DOWN", rx = "common", fr = "Canal mémoire suivant / précédent", en = "Memory channel up/down", de = "Speicherkanal auf / ab", es = "Canal de memoria arriba / abajo", pt = "Canal de memória seguinte / anterior" }
 CN = { name = "CTCSS/DCS NUMBER", rx = "p1", fr = "Numéro CTCSS / DCS", en = "CTCSS/DCS number", de = "CTCSS-/DCS-Nummer", es = "Número CTCSS / DCS", pt = "Número CTCSS / DCS" }
 CO = { name = "CONTOUR", rx = "p1", fr = "Contour et APF", en = "Contour and APF", de = "Contour und APF", es = "Contorno y APF", pt = "Contorno e APF" }
@@ -45,33 +45,33 @@ GT = { name = "AGC FUNCTION", rx = "p1", fr = "AGC", en = "AGC", de = "AGC", es 
 ID = { name = "IDENTIFICATION", rx = "common", fr = "Identification du poste", en = "Radio identification", de = "Kennung des Geräts", es = "Identificación del equipo", pt = "Identificação do transceptor" }
 IF = { name = "INFORMATION", rx = "main", fr = "Informations du MAIN", en = "MAIN information", de = "Informationen des MAIN", es = "Información del MAIN", pt = "Informações do MAIN" }
 IS = { name = "IF-SHIFT", rx = "p1", fr = "Décalage FI", en = "IF shift", de = "ZF-Verschiebung", es = "Desplazamiento de FI", pt = "Deslocamento de FI" }
-KM = { name = "KEYER MEMORY", rx = "common", fr = "Mémoire du manipulateur", en = "Keyer memory", de = "Speicher der Elbug", es = "Memoria del manipulador", pt = "Memória do manipulador" }
-KP = { name = "KEY PITCH", rx = "common", fr = "Tonalité CW", en = "Key pitch", de = "CW-Tonhöhe", es = "Tono CW", pt = "Tom de CW" }
-KR = { name = "KEYER", rx = "common", fr = "Manipulateur électronique", en = "Keyer", de = "Elektronische Taste", es = "Manipulador electrónico", pt = "Manipulador eletrônico" }
-KS = { name = "KEY SPEED", rx = "common", fr = "Vitesse CW", en = "Key speed", de = "CW-Geschwindigkeit", es = "Velocidad CW", pt = "Velocidade de CW" }
+KM = { name = "KEYER MEMORY", rx = "common", fr = "Mémoire du manipulateur", en = "Keyer memory", de = "Keyer-Speicher", es = "Memoria del manipulador", pt = "Memória do manipulador" }
+KP = { name = "KEY PITCH", rx = "common", fr = "Note CW", en = "Key pitch", de = "CW-Tonhöhe", es = "Tono CW", pt = "Tom de CW" }
+KR = { name = "KEYER", rx = "common", fr = "Manipulateur électronique", en = "Keyer", de = "Elektronischer Keyer", es = "Manipulador electrónico", pt = "Manipulador eletrônico" }
+KS = { name = "KEY SPEED", rx = "common", fr = "Vitesse de manipulation", en = "Key speed", de = "CW-Geschwindigkeit", es = "Velocidad CW", pt = "Velocidade de CW" }
 KY = { name = "CW KEYING", rx = "common", fr = "Message CW", en = "CW keying", de = "CW-Nachricht", es = "Mensaje CW", pt = "Mensagem CW" }
-LK = { name = "LOCK", rx = "combined", fr = "Verrouillage des molettes", en = "Dial lock", de = "Sperre der Drehknöpfe", es = "Bloqueo de los mandos", pt = "Trava dos dials" }
+LK = { name = "LOCK", rx = "combined", fr = "Verrouillage de la molette", en = "Dial lock", de = "Sperre der Drehknöpfe", es = "Bloqueo de los mandos", pt = "Trava dos dials" }
 LM = { name = "LOAD MESSAGE", rx = "common", fr = "Enregistrement de message", en = "Load message", de = "Nachricht aufnehmen", es = "Grabación de mensaje", pt = "Gravação de mensagem" }
 MA = { name = "MEMORY CHANNEL TO MAIN BAND", rx = "main", fr = "Mémoire vers MAIN", en = "Memory to MAIN", de = "Speicher nach MAIN", es = "Memoria a MAIN", pt = "Memória para MAIN" }
 MB = { name = "MEMORY CHANNEL TO SUB BAND", rx = "sub", fr = "Mémoire vers SUB", en = "Memory to SUB", de = "Speicher nach SUB", es = "Memoria a SUB", pt = "Memória para SUB" }
 MC = { name = "MEMORY CHANNEL", rx = "common", fr = "Canal mémoire", en = "Memory channel", de = "Speicherkanal", es = "Canal de memoria", pt = "Canal de memória" }
 MD = { name = "OPERATING MODE", rx = "p1", fr = "Mode", en = "Operating mode", de = "Betriebsart", es = "Modo", pt = "Modo" }
-MG = { name = "MIC GAIN", rx = "common", fr = "Gain micro", en = "Mic gain", de = "Mikrofonverstärkung", es = "Ganancia del micrófono", pt = "Ganho do mic" }
-ML = { name = "MONITOR LEVEL", rx = "common", fr = "Moniteur", en = "Monitor", de = "Mithörton", es = "Monitor", pt = "Monitor" }
+MG = { name = "MIC GAIN", rx = "common", fr = "Gain micro", en = "Mic gain", de = "Mikrofonverstärkung", es = "Ganancia del micrófono", pt = "Ganho do microfone" }
+ML = { name = "MONITOR LEVEL", rx = "common", fr = "Monitorage", en = "Monitor", de = "Monitor-Pegel", es = "Monitor", pt = "Monitor" }
 MR = { name = "MEMORY READ", rx = "common", fr = "Lecture d'une mémoire", en = "Memory read", de = "Speicher lesen", es = "Lectura de una memoria", pt = "Leitura de uma memória" }
-MS = { name = "METER SW", rx = "common", fr = "Choix des galvanomètres", en = "Meter select", de = "Wahl der Instrumente", es = "Selección de los medidores", pt = "Escolha dos medidores" }
+MS = { name = "METER SW", rx = "common", fr = "Choix de la mesure affichée", en = "Meter select", de = "Wahl der Instrumente", es = "Selección de los medidores", pt = "Escolha dos medidores" }
 MT = { name = "MEMORY CHANNEL WRITE/TAG", rx = "common", fr = "Écriture d'une mémoire", en = "Memory write/tag", de = "Speicher schreiben", es = "Escritura de una memoria", pt = "Gravação de uma memória" }
 MW = { name = "MEMORY WRITE", rx = "common", fr = "Écriture d'une mémoire", en = "Memory write", de = "Speicher schreiben", es = "Escritura de una memoria", pt = "Gravação de uma memória" }
 MX = { name = "MOX SET", rx = "common", fr = "Émission (MOX)", en = "MOX", de = "Senden (MOX)", es = "Emisión (MOX)", pt = "Transmissão (MOX)" }
 NA = { name = "NARROW", rx = "p1", fr = "Filtre étroit", en = "Narrow", de = "Schmales Filter", es = "Filtro estrecho", pt = "Filtro estreito" }
-NB = { name = "NOISE BLANKER", rx = "p1", fr = "Noise blanker", en = "Noise blanker", de = "Störaustaster", es = "Supresor de ruido", pt = "Noise blanker" }
-NL = { name = "NOISE BLANKER LEVEL", rx = "common", fr = "Niveau du noise blanker", en = "Noise blanker level", de = "Pegel des Störaustasters", es = "Nivel del supresor de ruido", pt = "Nível do noise blanker" }
-NR = { name = "NOISE REDUCTION", rx = "p1", fr = "Réduction de bruit", en = "Noise reduction", de = "Rauschminderung", es = "Reducción de ruido", pt = "Redutor de ruído" }
+NB = { name = "NOISE BLANKER", rx = "p1", fr = "Suppresseur de bruit (NB)", en = "Noise blanker", de = "Störaustaster", es = "Supresor de ruido", pt = "Supressor de ruído (NB)" }
+NL = { name = "NOISE BLANKER LEVEL", rx = "common", fr = "Niveau du suppresseur de bruit (NB)", en = "Noise blanker level", de = "Pegel des Störaustasters", es = "Nivel del supresor de ruido", pt = "Nível do supressor de ruído (NB)" }
+NR = { name = "NOISE REDUCTION", rx = "p1", fr = "Réduction de bruit", en = "Noise reduction", de = "Rauschunterdrückung", es = "Reducción de ruido", pt = "Redução de ruído" }
 OI = { name = "OPPOSITE BAND INFORMATION", rx = "sub", fr = "Informations du SUB", en = "SUB information", de = "Informationen des SUB", es = "Información del SUB", pt = "Informações do SUB" }
-OS = { name = "OFFSET (REPEATER SHIFT)", rx = "p1", fr = "Décalage relais", en = "Repeater shift", de = "Relaisablage", es = "Desplazamiento de repetidor", pt = "Deslocamento de repetidora" }
+OS = { name = "OFFSET (REPEATER SHIFT)", rx = "p1", fr = "Décalage relais", en = "Repeater offset", de = "Relaisablage", es = "Desplazamiento de repetidor", pt = "Deslocamento de repetidor" }
 PA = { name = "PRE-AMP (IPO)", rx = "p1", fr = "Préamplificateur (IPO)", en = "Preamplifier (IPO)", de = "Vorverstärker (IPO)", es = "Preamplificador (IPO)", pt = "Pré-amplificador (IPO)" }
-PB = { name = "PLAY BACK", rx = "common", fr = "Lecture d'un message vocal", en = "Voice playback", de = "Sprachnachricht abspielen", es = "Reproducción de un mensaje de voz", pt = "Reprodução de uma mensagem de voz" }
-PC = { name = "POWER CONTROL", rx = "common", fr = "Puissance d'émission", en = "RF power", de = "Sendeleistung", es = "Potencia de emisión", pt = "Potência de transmissão" }
+PB = { name = "PLAY BACK", rx = "common", fr = "Lecture d'un message vocal", en = "Voice playback", de = "Sprachspeicher abspielen", es = "Reproducción de un mensaje de voz", pt = "Reprodução de uma mensagem de voz" }
+PC = { name = "POWER CONTROL", rx = "common", fr = "Puissance d'émission", en = "RF power", de = "Sendeleistung", es = "Potencia de salida", pt = "Potência de transmissão" }
 PL = { name = "SPEECH PROCESSOR LEVEL", rx = "common", fr = "Niveau du processeur", en = "Processor level", de = "Pegel des Prozessors", es = "Nivel del procesador", pt = "Nível do processador" }
 PR = { name = "SPEECH PROCESSOR", rx = "common", fr = "Processeur et égaliseur", en = "Processor and equalizer", de = "Prozessor und Equalizer", es = "Procesador y ecualizador", pt = "Processador e equalizador" }
 PS = { name = "POWER SWITCH", rx = "common", fr = "Alimentation", en = "Power switch", de = "Stromversorgung", es = "Alimentación", pt = "Alimentação" }
@@ -81,10 +81,10 @@ QS = { name = "QUICK SPLIT", rx = "common", fr = "Split rapide", en = "Quick spl
 RA = { name = "RF ATTENUATOR", rx = "p1", fr = "Atténuateur", en = "Attenuator", de = "Abschwächer", es = "Atenuador", pt = "Atenuador" }
 RC = { name = "CLAR CLEAR", rx = "common", fr = "Remise à zéro du clarifieur", en = "Clarifier clear", de = "Clarifier löschen", es = "Puesta a cero del clarificador", pt = "Zeragem do clarificador" }
 RD = { name = "CLAR DOWN", rx = "common", fr = "Clarifieur vers le bas", en = "Clarifier down", de = "Clarifier abwärts", es = "Clarificador hacia abajo", pt = "Clarificador para baixo" }
-RF = { name = "ROOFING FILTER", rx = "p1", fr = "Filtre de toit", en = "Roofing filter", de = "Roofing-Filter", es = "Filtro de techo", pt = "Filtro de teto (roofing)" }
-RG = { name = "RF GAIN", rx = "p1", fr = "Gain HF", en = "RF gain", de = "HF-Verstärkung", es = "Ganancia de RF", pt = "Ganho de RF" }
+RF = { name = "ROOFING FILTER", rx = "p1", fr = "Filtre de toit", en = "Roofing filter", de = "Roofing-Filter", es = "Filtro de techo", pt = "Filtro roofing" }
+RG = { name = "RF GAIN", rx = "p1", fr = "Gain RF", en = "RF gain", de = "HF-Verstärkung", es = "Ganancia de RF", pt = "Ganho de RF" }
 RI = { name = "RADIO INFORMATION", rx = "common", fr = "État du poste (TOS élevé, enregistrement)", en = "Radio information", de = "Gerätezustand (hohes SWR, Aufnahme)", es = "Estado del equipo (ROE alta, grabación)", pt = "Estado do transceptor (ROE alta, gravação)" }
-RL = { name = "NOISE REDUCTION LEVEL", rx = "p1", fr = "Niveau de réduction de bruit", en = "Noise reduction level", de = "Pegel der Rauschminderung", es = "Nivel de reducción de ruido", pt = "Nível do redutor de ruído" }
+RL = { name = "NOISE REDUCTION LEVEL", rx = "p1", fr = "Niveau de réduction de bruit", en = "Noise reduction level", de = "Pegel der Rauschunterdrückung", es = "Nivel de reducción de ruido", pt = "Nível da redução de ruído" }
 RM = { name = "READ METER", rx = "common", fr = "Mesures (1 S MAIN, 2 S SUB, 3 COMP … 9 TEMP)", en = "Read meter", de = "Messwerte (1 S MAIN, 2 S SUB, 3 COMP … 9 TEMP)", es = "Medidas (1 S MAIN, 2 S SUB, 3 COMP … 9 TEMP)", pt = "Medições (1 S MAIN, 2 S SUB, 3 COMP … 9 TEMP)" }
 RS = { name = "RADIO STATUS", rx = "common", fr = "État du poste", en = "Radio status", de = "Gerätezustand", es = "Estado del equipo", pt = "Estado do transceptor" }
 RT = { name = "CLAR", rx = "common", fr = "Clarifieur RX", en = "RX clarifier", de = "RX-Clarifier", es = "Clarificador RX", pt = "Clarificador RX" }
@@ -92,9 +92,9 @@ RU = { name = "CLAR UP", rx = "common", fr = "Clarifieur vers le haut", en = "Cl
 SC = { name = "SCAN", rx = "common", fr = "Balayage", en = "Scan", de = "Suchlauf", es = "Barrido", pt = "Varredura" }
 SD = { name = "SEMI BREAK-IN DELAY TIME", rx = "common", fr = "Délai du semi break-in", en = "Break-in delay", de = "Verzögerung des Semi-Break-in", es = "Retardo del semi break-in", pt = "Atraso do semi break-in" }
 SF = { name = "SUB DIAL", rx = "common", fr = "Fonction de la petite molette", en = "Sub dial", de = "Funktion des kleinen Drehknopfs", es = "Función del mando pequeño", pt = "Função do dial pequeno" }
-SH = { name = "WIDTH", rx = "p1", fr = "Largeur du filtre", en = "Width", de = "Filterbreite", es = "Anchura del filtro", pt = "Largura do filtro" }
-SM = { name = "S METER", rx = "p1", fr = "S-mètre", en = "S-meter", de = "S-Meter", es = "S-metro", pt = "S-meter" }
-SQ = { name = "SQUELCH LEVEL", rx = "common", fr = "Squelch (commun sur ce poste)", en = "Squelch (shared on this radio)", de = "Squelch (bei diesem Gerät gemeinsam)", es = "Silenciador (común en este equipo)", pt = "Squelch (comum neste transceptor)" }
+SH = { name = "WIDTH", rx = "p1", fr = "Largeur du filtre", en = "Width", de = "Filterbreite", es = "Ancho del filtro", pt = "Largura do filtro" }
+SM = { name = "S METER", rx = "p1", fr = "S-mètre", en = "S-meter", de = "S-Meter", es = "S-metro", pt = "Medidor S" }
+SQ = { name = "SQUELCH LEVEL", rx = "common", fr = "Squelch (commun sur ce poste)", en = "Squelch (shared on this radio)", de = "Squelch (bei diesem Gerät gemeinsam)", es = "Squelch (común en este equipo)", pt = "Squelch (comum neste transceptor)" }
 ST = { name = "SPLIT", rx = "common", fr = "Split", en = "Split", de = "Split", es = "Split", pt = "Split" }
 SV = { name = "SWAP VFO", rx = "common", fr = "Échange MAIN / SUB", en = "Swap MAIN / SUB", de = "MAIN / SUB tauschen", es = "Intercambio MAIN / SUB", pt = "Troca MAIN / SUB" }
 SY = { name = "SYNC", rx = "common", fr = "Synchronisation MAIN / SUB", en = "MAIN / SUB sync", de = "Synchronisierung MAIN / SUB", es = "Sincronización MAIN / SUB", pt = "Sincronização MAIN / SUB" }

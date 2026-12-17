@@ -56,7 +56,7 @@ Pfade, wie sie im Einstellungsmenü des Transceivers erscheinen (siehe Bedienung
 | RPORT GAIN | anzupassen (Teil 3) | Pegel der über USB ankommenden Stimme: mit der ALC einzustellen |
 | SSB / AM / FM / DATA OUT LEVEL | Werkseinstellung | nur Pegel der hinteren RTTY/DATA-Buchse: **wirkungslos auf den USB-Ton** (Test vom 2026-11-19). Empfangston zu schwach: Audiopegel in Menü **2.9** von openRemoteTRX Console |
 
-Ohne „MOD SOURCE = REAR“ in SSB beschränkt der Assistent das Senden auf Datenbetriebsarten (DATA-U, DATA-L): Die
+Ohne „MOD SOURCE = REAR“ in SSB beschränkt der Assistent das Senden auf Datenmodi (DATA-U, DATA-L): Die
 Seite kann dann nicht in USB / LSB senden.
 
 > **Sicherheit: RPTT SELECT und PC KEYING.** Yaesu warnt, dass, wenn der PTT über die Leitungen des USB-Ports läuft,

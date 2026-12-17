@@ -31,7 +31,7 @@ relu = "redemarrage"
 
 [sections.rig]
 titre = "Le poste [rig]"
-intro = "<p>Le transceiver piloté par Hamlib : modèle, liaison CAT, commande du PTT, modes et puissance.</p>"
+intro = "<p>Le poste piloté par Hamlib : modèle, liaison CAT, commande du PTT, modes et puissance.</p>"
 ou = "Assistant (menu 2.1), profils de poste (menu 2.3), ou menu 8.1."
 relu = "redemarrage"
 
@@ -164,7 +164,7 @@ depuis = "0.280.0"
 
 [sections.squelch_cal]
 titre = "Étalonnage du squelch [squelch_cal]"
-intro = "<p>Dix valeurs du réglage SQL de Hamlib relevées par le menu 2.10 de la console quand le poste affiche un squelch sur 1, 2… 9 puis 9+10. La page et l'application en tirent la position du repère orange au-dessus du S-mètre et une valeur décimale (« S5,4 »), comme l'afficheur du poste. Sans étalonnage, la table du modèle (fiche technique) sert si elle existe, sinon un repère estimé. Écrit par le menu 2.10, pas à la main.</p>"
+intro = "<p>Dix valeurs du réglage SQL de Hamlib relevées par le menu 2.10 de la console quand le poste affiche un squelch sur 1, 2… 9 puis 9+10. La page et l'application en tirent la position du repère orange au-dessus du S-mètre et une valeur décimale (« S5,4 »), comme l'écran du poste. Sans étalonnage, la table du modèle (fiche technique) sert si elle existe, sinon un repère estimé. Écrit par le menu 2.10, pas à la main.</p>"
 ou = "Menu 2.10 de la console (Étalonner le squelch)."
 relu = "chaud"
 
@@ -298,7 +298,7 @@ exemple = "true si l'antenne passe par le coupleur du poste ; false (défaut) si
 depuis = "0.210.0"
 
 [reglages."rig.port_usb"]
-role = "Identité USB du port du poste (fabricant, produit, numéro de série, interface), relevée à la mise en service de l'allumage à distance. Avant chaque allumage, la station vérifie que le port de <code>port</code> est TOUJOURS celui du poste ; s'il a changé (autre prise USB sous Windows), l'allumage est refusé et le nouveau port est nommé."
+role = "Identité USB du port du poste (fabricant, produit, numéro de série, interface), relevée à la mise en service de l'allumage à distance. Avant chaque allumage, la station vérifie que le port de <code>port</code> est TOUJOURS celui du poste ; s'il a changé (autre port USB sous Windows), l'allumage est refusé et le nouveau port est nommé."
 niveau = "expert"
 securite = "La station ne fait que LIRE cette identité ; elle n'ouvre jamais un autre port de sa propre initiative (un port série ouvert par erreur peut lever RTS ou DTR, donc un PTT)."
 exemple = "<code>10C4:EA70 SN=01D0F21E IF=00</code> (port « Enhanced » du CP2105 d'un FTDX10) ; vide = non relevée."
@@ -1621,7 +1621,7 @@ niveau = "courant"
 securite = "false : toute émission non demandée par la station est coupée. Un micro tenu enfoncé résiste alors à la coupure et mène au mode sûr en une minute environ : gardez true si quelqu'un se sert du poste sur place."
 
 [reglages."supervisor.local_tx_max_s"]
-role = "Station partagée : durée d'émission au micro du poste tolérée quand un opérateur est PRÉSENT, c'est-à-dire quand une action sur le poste (volume, fréquence, mode, sortie du mode DATA, préampli, NR...) a été vue dans les 2 minutes avant la prise ou pendant l'émission. Passé le TOT absolu, simple alerte ; à cette durée, coupure par le superviseur, puis échelle de reprise et mode sûr si l'émission résiste. Sans preuve de présence, le TOT absolu s'applique."
+role = "Station partagée : durée d'émission au micro du poste tolérée quand un opérateur est PRÉSENT, c'est-à-dire quand une action sur le poste (volume, fréquence, mode, sortie du mode données, préampli, NR...) a été vue dans les 2 minutes avant la prise ou pendant l'émission. Passé le TOT absolu, simple alerte ; à cette durée, coupure par le superviseur, puis échelle de reprise et mode sûr si l'émission résiste. Sans preuve de présence, le TOT absolu s'applique."
 niveau = "expert"
 bornes = "1 à 600 s ; jamais moins que <code>tot_abs_s</code> (le plus grand des deux s'applique)."
 securite = "Un micro coincé juste après une action sur le poste émet jusqu'à cette durée avant d'être coupé."

@@ -71,10 +71,10 @@ A **UPS** for the PC, the box and the transceiver's power supply avoids most of 
 
 - Menu **1.6** “Restart the station computer”: the station is stopped cleanly, the computer starts again and the
   station comes back by itself within a few minutes. This is the right choice remotely.
-- Menu **1.5** “Shut down the station computer”: the computer **switches off**. Afterwards, no more remote and no
-  console: it is switched on again on site (button) or from another device (Wake-on-LAN, smart plug with the BIOS
-  setting of part 6.3; Raspberry Pi: unplug then plug the power supply back in). If remote power of the rig is in
-  service (menu 2.8), the console offers to switch the rig off too.
+- Menu **1.5** “Shut down the station computer”: the computer **turns off**. Afterwards, no more remote and no
+  console: it is turned on again on site (button) or from another device (Wake-on-LAN, smart plug with the BIOS
+  setting of part 6.3; Raspberry Pi: unplug then plug the power supply back in). If remote power of the transceiver is in
+  service (menu 2.8), the console offers to turn the transceiver off too.
 
 Both menus are refused during a transmission, warn the connected devices and send an alert (ORT-8032, ORT-8033). A
 red 5-second countdown lets you cancel: any key in the terminal, the **CANCEL** button in the web console. On Windows,

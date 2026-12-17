@@ -88,13 +88,13 @@ relu = "redemarrage"
 
 [sections.cw]
 titre = "CW keying [cw]"
-intro = "<p>Key CW from the touch screen of the Android app (paddles or straight key): the station itself rebuilds a clean tone, transmitted in data mode with the rig on PKTUSB. Off by default. Arming CW is a normal transmit request (TOT, heartbeats, bands, local operator); the station never changes the rig mode, the CW page only offers a « Switch to PKTUSB » button. Never from the web page, Android Auto or driving mode.</p>"
+intro = "<p>Key CW from the touch screen of the Android app (paddles or straight key): the station itself rebuilds a clean tone, transmitted in data mode with the transceiver on PKTUSB. Off by default. Arming CW is a normal transmit request (TOT, heartbeats, bands, local operator); the station never changes the transceiver mode, the CW page only offers a « Switch to PKTUSB » button. Never from the web page, Android Auto or driving mode.</p>"
 ou = "Menu 8.1."
 relu = "redemarrage"
 
 [sections.power]
 titre = "Powering the transceiver on and off remotely [power]"
-intro = "<p>Power the transceiver on when an operator connects and power it off from the page or the app (STOP held for 3 s). Off by default. Only for a transceiver that allows it over CAT (Hamlib: “set / get Power Stat”) and keeps its USB powered once switched off. The station never transmits to power the transceiver on or off.</p>"
+intro = "<p>Power the transceiver on when an operator connects and power it off from the page or the app (STOP held for 3 s). Off by default. Only for a transceiver that allows it over CAT (Hamlib: “set / get Power Stat”) and keeps its USB powered once turned off. The station never transmits to power the transceiver on or off.</p>"
 ou = "openRemoteTRX Console, menu 2.8 (enabling with a power off / power on test); fine settings: menu 8.1."
 relu = "redemarrage"
 
@@ -164,13 +164,13 @@ depuis = "0.280.0"
 
 [sections.squelch_cal]
 titre = "Squelch calibration [squelch_cal]"
-intro = "<p>Ten values of the Hamlib SQL setting read by menu 2.10 of the console when the rig shows a squelch of 1, 2… 9 then 9+10. The page and the app use them for the position of the orange marker above the S-meter and a decimal value (“S5.4”), like the rig's display. Without a calibration, the model table (spec sheet) is used if it exists, otherwise an estimated marker. Written by menu 2.10, not by hand.</p>"
+intro = "<p>Ten values of the Hamlib SQL setting read by menu 2.10 of the console when the transceiver shows a squelch of 1, 2… 9 then 9+10. The page and the app use them for the position of the orange marker above the S-meter and a decimal value (“S5.4”), like the transceiver's display. Without a calibration, the model table (spec sheet) is used if it exists, otherwise an estimated marker. Written by menu 2.10, not by hand.</p>"
 ou = "Menu 2.10 of the console (Calibrate the squelch)."
 relu = "chaud"
 
 [sections.rig_settings]
 titre = "Rig settings for remote use [rig_settings]"
-intro = "<p>Some rig menu settings matter for remote use: modulation source, tuner that tunes by itself, rig TOT. When an operator connects, the station reads those known by the rig sheet. In “auto”, it sets the rig up for remote use and puts it back as before at the end (last operator leaving, switch-off, station stop). Only settings whose writing was checked by a qualification of the rig are changed; the others are only read. Whatever the choice, a transmission is refused if the rig takes its modulation from its own microphone in this mode.</p>"
+intro = "<p>Some transceiver menu settings matter for remote use: modulation source, tuner that tunes by itself, transceiver TOT. When an operator connects, the station reads those known by the transceiver sheet. In “auto”, it sets the transceiver up for remote use and puts it back as before at the end (last operator leaving, switch-off, station stop). Only settings whose writing was checked by a qualification of the transceiver are changed; the others are only read. Whatever the choice, a transmission is refused if the transceiver takes its modulation from its own microphone in this mode.</p>"
 ou = "Console menu 2.11 (Expert level), or menu 8.1."
 relu = "redemarrage"
 
@@ -260,7 +260,7 @@ niveau = "courant"
 exemple = "Windows: <code>COM8</code>; Linux: <code>/dev/serial/by-id/usb-Silicon_Labs_…-if00-port0</code>."
 
 [reglages."rig.speed"]
-role = "Serial speed of the CAT link. Empty: Hamlib's default speed for this model. Must match the transceiver setting."
+role = "Baud rate of the CAT link. Empty: Hamlib's default speed for this model. Must match the transceiver setting."
 niveau = "courant"
 exemple = "19200, 115200."
 
@@ -298,7 +298,7 @@ exemple = "true if the antenna goes through the transceiver's tuner; false (defa
 depuis = "0.210.0"
 
 [reglages."rig.port_usb"]
-role = "USB identity of the transceiver port (manufacturer, product, serial number, interface), recorded when remote power-on is enabled. Before each power-on, the station checks that the port in <code>port</code> is STILL the transceiver's; if it has changed (another USB socket under Windows), power-on is refused and the new port is named."
+role = "USB identity of the transceiver port (manufacturer, product, serial number, interface), recorded when remote power-on is enabled. Before each power-on, the station checks that the port in <code>port</code> is STILL the transceiver's; if it has changed (another USB port under Windows), power-on is refused and the new port is named."
 niveau = "expert"
 securite = "The station only READS this identity; it never opens another port on its own initiative (a serial port opened by mistake can raise RTS or DTR, hence a PTT)."
 exemple = "<code>10C4:EA70 SN=01D0F21E IF=00</code> (“Enhanced” port of the CP2105 of an FTDX10); empty = not recorded."
@@ -641,7 +641,7 @@ bornes = "[\"A\"]."
 depuis = "0.301.0"
 
 [reglages."cw.data_mode"]
-role = "Rig mode required to arm CW (Hamlib mode). If the rig is in another mode, arming is refused and the CW page offers « Switch to … »."
+role = "Transceiver mode required to arm CW (Hamlib mode). If the transceiver is in another mode, arming is refused and the CW page offers « Switch to … »."
 niveau = "courant"
 bornes = "A mode of <code>[rig] tx_modes</code> (CW enabled)."
 securite = "The station never changes the mode by itself."
@@ -703,7 +703,7 @@ bornes = "500 to 10000 ms."
 depuis = "0.301.0"
 
 [reglages."cw.ptt_variant"]
-role = "« hang »: the rig goes back to receive after <code>hang_ms</code> of silence and transmits again at the next sign (CW stays armed); « hold »: PTT held during the whole arming."
+role = "« hang »: the transceiver goes back to receive after <code>hang_ms</code> of silence and transmits again at the next sign (CW stays armed); « hold »: PTT held during the whole arming."
 niveau = "courant"
 bornes = "« hang » or « hold »."
 securite = "In « hang », each restart is a normal transmit request (all refusals checked again); the TOT counts per restart."
@@ -1094,7 +1094,7 @@ depuis = "0.188.0"
 [reglages."diffusion.analysis"]
 role = "true: broadcasting from the SDR can be started with analysis of the received signal (mode B: spectrum, envelope, occupied bandwidth, masks, sent to the broadcast server for the listeners' page). Requires the \"sdr\" module in <code>[modules] run</code>. Computing is done on the station computer (about 5 ms every 250 ms)."
 niveau = "courant"
-securite = "Read only: the analysis never acts on the rig or on transmission; it is paused during any transmission."
+securite = "Read only: the analysis never acts on the transceiver or on transmission; it is paused during any transmission."
 depuis = "0.378.0"
 
 [reglages."diffusion.analysis_snr_min_db"]
@@ -1184,7 +1184,7 @@ exemple = "<code>screen_rotate = 180</code>"
 depuis = "0.317.0"
 
 [reglages."squelch_cal.model"]
-role = "Hamlib number of the calibrated rig. The calibration is ignored if it is no longer the number of <code>[rig] model</code> (rig changed). 0 = no calibration."
+role = "Hamlib number of the calibrated transceiver. The calibration is ignored if it is no longer the number of <code>[rig] model</code> (transceiver changed). 0 = no calibration."
 niveau = "expert"
 bornes = "Integer, 0 or more."
 exemple = "<code>model = 3094</code>"
@@ -1198,10 +1198,10 @@ exemple = "<code>points = [0.1176, 0.1608, 0.2039, 0.2471, 0.2902, 0.3333, 0.376
 depuis = "0.299.0"
 
 [reglages."rig_settings.mode"]
-role = "What the station does when an operator connects, for the WHOLE station: “auto” sets the rig up for remote use and restores it at the end; “ask” asks the operator; “never” only reads and warns."
+role = "What the station does when an operator connects, for the WHOLE station: “auto” sets the transceiver up for remote use and restores it at the end; “ask” asks the operator; “never” only reads and warns."
 niveau = "expert"
 bornes = "“auto”, “ask” or “never”."
-securite = "Never during a transmission; original values saved on disk before any write; a setting changed on the rig in the meantime is left as is."
+securite = "Never during a transmission; original values saved on disk before any write; a setting changed on the transceiver in the meantime is left as is."
 exemple = "<code>mode = \"auto\"</code>"
 depuis = "0.328.0"
 

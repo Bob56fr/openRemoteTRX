@@ -905,7 +905,7 @@ cause = "Poste éteint, débranché de l'USB, ou câble changé de prise : la st
 faire = [
   "Allumer le poste, vérifier le câble USB.",
   "La station retrouve la carte toute seule en quelques secondes (alerte ORT-3013 au retour, si les alertes sur le téléphone sont réglées).",
-  "Windows : prise USB changée = autre nom de carte ; si elle n'est pas retrouvée, menu 2.6.",
+  "Windows : port USB changé = autre nom de carte ; si elle n'est pas retrouvée, menu 2.6.",
 ]
 menus = ["2.6", "1.3"]
 codes = ["ORT-3012"]
@@ -957,7 +957,7 @@ faire = [
 [noeud.c-son-usb]
 type = "conclusion"
 titre = "Le poste reçoit mais n'envoie rien par l'USB"
-cause = "Le son du haut-parleur du poste et celui de sa prise USB sont réglés séparément ; la carte son peut aussi être prise par un autre logiciel."
+cause = "Le son du haut-parleur du poste et celui de son port USB sont réglés séparément ; la carte son peut aussi être prise par un autre logiciel."
 faire = [
   "Menu du poste : niveau de sortie audio USB (fiche de ton poste dans le guide).",
   "Menu 2.6 : la bonne carte son est-elle choisie pour le son reçu ?",
@@ -1258,7 +1258,7 @@ reponses = [
 [noeud.pm-allume]
 type = "question"
 titre = "Le poste est-il vraiment allumé, et son câble USB branché ?"
-ou = "Afficheur du poste ; câble USB entre le poste et l'ordinateur de la station."
+ou = "Écran du poste ; câble USB entre le poste et l'ordinateur de la station."
 reponses = [
   { texte = "Non, ou je ne sais pas", vers = "c-pm-eteint" },
   { texte = "Oui, allumé et branché", vers = "pm-premiere" },
@@ -1277,7 +1277,7 @@ reponses = [
 type = "question"
 titre = "Qu'est-ce qui a changé depuis ?"
 reponses = [
-  { texte = "Câble ou prise USB changés, ou un autre appareil USB ajouté", vers = "c-pm-port" },
+  { texte = "Câble ou port USB changés, ou un autre appareil USB ajouté", vers = "c-pm-port" },
   { texte = "Une mise à jour (station, système, Hamlib)", vers = "c-pm-apres-maj" },
   { texte = "Un réglage du menu du poste, ou un reset du poste", vers = "c-pm-reglages" },
   { texte = "Rien que je sache", vers = "c-pm-liaison" },

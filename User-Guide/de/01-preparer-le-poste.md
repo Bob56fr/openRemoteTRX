@@ -49,14 +49,14 @@ Stellen Sie die Menüs ein, die im Datenblatt Ihres Transceivers im Abschnitt �
 - **CAT-Baudrate** gleich der der Station (im Assistenten gewählt);
 - **Stimme über USB**: sonst moduliert der Transceiver mit seinem eigenen Mikrofon, also mit den Geräuschen im Raum.
   Bei einem Icom (IC-7300MK2): MENU > SET > Connectors > MOD Input > **DATA MOD = USB** (die Station sendet nur in
-  einer Datenbetriebsart); der Transceiver akzeptiert die USB-Buchse nur in DATA MOD **oder** DATA OFF MOD. Ist der
+  einem Datenmodus); der Transceiver akzeptiert den USB-Anschluss nur in DATA MOD **oder** DATA OFF MOD. Ist der
   zweite Port eingerichtet, prüft die Station dies bei jeder Verbindung und warnt Sie, wenn er nicht auf USB steht. Auf
   **MIC** oder **MIC,USB** (das Mikrofon des Transceivers bleibt offen) **verweigert die Station das Senden** (Code
   ORT-5119), und Seite wie App öffnen das Fenster „Funkgerät für den Fernbetrieb einstellen“. Konsolenmenü 2.11
   (Expertenstufe) legt fest, was die Station mit diesen Einstellungen tut: nie, den Operator fragen oder automatisch
   (eingestellt und am Ende wiederhergestellt);
 - **keine RTS/DTR-Leitung** für PTT oder CW: sonst kann der Transceiver beim Hochfahren des PCs auf Senden gehen;
-- **VOX aus**: Ein eingeschaltetes VOX lässt den Transceiver bei einem Geräusch im Raum senden, ganz ohne Befehl. Die Station prüft dies bei jeder Verbindung eines Operators und **schaltet es ab**, wenn es eingeschaltet ist (Meldung im Protokoll der Seite, Code ORT-5034). Bei manchen Geräten bleibt es in einer Betriebsart eingeschaltet, während es in einer anderen aus ist (beim IC-7300MK2 gesehen: aus in der Datenbetriebsart, noch eingeschaltet in Telefonie);
+- **VOX aus**: Ein eingeschaltetes VOX lässt den Transceiver bei einem Geräusch im Raum senden, ganz ohne Befehl. Die Station prüft dies bei jeder Verbindung eines Operators und **schaltet es ab**, wenn es eingeschaltet ist (Meldung im Protokoll der Seite, Code ORT-5034). Bei manchen Geräten bleibt es in einer Betriebsart eingeschaltet, während es in einer anderen aus ist (beim IC-7300MK2 gesehen: aus im Datenmodus, noch eingeschaltet in Telefonie);
 - **eingebauter Antennentuner** (wenn die Antenne über ihn läuft): Die Abstimmung muss beim Tasten auf einer neuen
   Frequenz von selbst starten. Beim IC-7300MK2: MENU > SET > Function > Tuner, **[TUNER] Switch = Auto** (Zustand
   des Tuners je Band gespeichert) und **PTT Start = ON**. Beantworten Sie die Tuner-Frage des Assistenten mit „ja“:

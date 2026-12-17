@@ -1,6 +1,6 @@
 # 1. Prepare the transceiver
 
-Station **switched off**, nothing connected: now is the time to set up the transceiver. The details of your
+Station **turned off**, nothing connected: now is the time to set up the transceiver. The details of your
 transceiver's menus are in its sheet ([Icom IC-7300MK2](postes/ic7300mk2.md), [Yaesu FTDX10](postes/ftdx10.md)); for
 another transceiver, see its manual and the “Depending on your brand” table of the [quick start](demarrage-rapide.md).
 This part tells you in which order to do things.
@@ -18,7 +18,7 @@ On Debian and on a Raspberry Pi, there is nothing to install: the kernel recogni
 
 1. Antenna disconnected, **dummy load** on the antenna socket in use.
 2. USB cable between the transceiver and the PC.
-3. Switch the transceiver on (long press on ON/OFF).
+3. Turn the transceiver on (long press on ON/OFF).
 
 The PC now sees one or two **serial ports** and a **sound card**. The transceiver sheet tells you which one is used
 for control (IC-7300MK2: the first one, the second one is used for the HF spectrum; FTDX10: the “Enhanced COM Port”,
@@ -28,7 +28,7 @@ the “Standard” one is not used).
 #### Debian
 
 Nothing to note: the wizard finds the right port by itself. To see it: `ls -l /dev/serial/by-id/` in a terminal (one
-stable name per port, which does not change from one USB socket to another).
+stable name per port, which does not change from one USB port to another).
 
 #### Raspberry Pi
 

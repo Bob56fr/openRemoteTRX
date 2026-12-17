@@ -329,7 +329,7 @@
      }
     },
     {
-     "texte": "El espectro, la cascada o el SDR no se muestran",
+     "texte": "El espectro, el waterfall o el SDR no se muestran",
      "vers": "sp-quoi",
      "si": {
       "acc": [
@@ -2022,14 +2022,14 @@
   "son-poste": {
    "type": "question",
    "titre": "¿Y en el propio equipo: qué oyes por su altavoz?",
-   "ou": "Squelch, S-meter y altavoz del equipo (allí mismo, o por alguien que esté allí).",
+   "ou": "Squelch, S-metro y altavoz del equipo (allí mismo, o por alguien que esté allí).",
    "reponses": [
     {
      "texte": "Nada: el squelch está cerrado",
      "vers": "c-son-squelch"
     },
     {
-     "texte": "Nada tampoco: S-meter quieto, banda tranquila",
+     "texte": "Nada tampoco: S-metro quieto, banda tranquila",
      "vers": "c-son-antenne"
     },
     {
@@ -2127,7 +2127,7 @@
      "texte": "La estación vuelve a encontrar la tarjeta sola en unos segundos (alerta ORT-3013 a la vuelta, si las alertas en el teléfono están configuradas)."
     },
     {
-     "texte": "Windows: toma USB cambiada = otro nombre de tarjeta; si no la vuelve a encontrar, menú 2.6."
+     "texte": "Windows: puerto USB cambiado = otro nombre de tarjeta; si no la vuelve a encontrar, menú 2.6."
     }
    ],
    "securite": false,
@@ -2253,7 +2253,7 @@
   "c-son-usb": {
    "type": "conclusion",
    "titre": "El equipo recibe pero no envía nada por el USB",
-   "cause": "El audio del altavoz del equipo y el de su toma USB se ajustan por separado; la tarjeta de sonido también puede estar ocupada por otro programa.",
+   "cause": "El audio del altavoz del equipo y el de su puerto USB se ajustan por separado; la tarjeta de sonido también puede estar ocupada por otro programa.",
    "faire": [
     {
      "texte": "Menú del equipo: nivel de salida de audio USB (ficha de tu equipo en la guía)."
@@ -2438,7 +2438,7 @@
      "vers": "c-tx-local"
     },
     {
-     "texte": "«… modo datos…» o «El micrófono del equipo está abierto…»",
+     "texte": "«… modo de datos…» o «El micrófono del equipo está abierto…»",
      "vers": "c-tx-mode"
     },
     {
@@ -2462,7 +2462,7 @@
      "vers": "c-tx-chaud"
     },
     {
-     "texte": "«Exploración detenida» o «Acoplador del equipo no vuelto a poner en marcha…»",
+     "texte": "«Escaneo detenido» o «Acoplador del equipo no vuelto a poner en marcha…»",
      "vers": "c-tx-scan"
     },
     {
@@ -2596,10 +2596,10 @@
   "c-tx-mode": {
    "type": "conclusion",
    "titre": "Modo o fuente de modulación del equipo",
-   "cause": "Muchos equipos solo modulan por USB en modo datos; y si el micrófono del equipo está abierto, el sonido de la habitación saldría al aire.",
+   "cause": "Muchos equipos solo modulan por USB en modo de datos; y si el micrófono del equipo está abierto, el sonido de la habitación saldría al aire.",
    "faire": [
     {
-     "texte": "Pasar a modo datos (PKTUSB, USB-D…)."
+     "texte": "Pasar a modo de datos (PKTUSB, USB-D…)."
     },
     {
      "texte": "Fuente de modulación del equipo solo por USB: DATA MOD en USB.",
@@ -2784,8 +2784,8 @@
   },
   "c-tx-scan": {
    "type": "conclusion",
-   "titre": "La exploración acaba de detenerse",
-   "cause": "La primera pulsación durante una exploración la detiene sin transmitir; hay que volver a poner en marcha el acoplador antes de transmitir.",
+   "titre": "El escaneo acaba de detenerse",
+   "cause": "La primera pulsación durante un escaneo lo detiene sin transmitir; hay que volver a poner en marcha el acoplador antes de transmitir.",
    "faire": [
     {
      "texte": "Pulsar de nuevo para transmitir."
@@ -2984,7 +2984,7 @@
      }
     },
     {
-     "texte": "Modo datos en los equipos que solo modulan así por el USB."
+     "texte": "Modo de datos en los equipos que solo modulan así por el USB."
     }
    ],
    "securite": false,
@@ -3036,7 +3036,7 @@
   "pm-quoi": {
    "type": "question",
    "titre": "¿Qué muestra la estación sobre el equipo?",
-   "ou": "Página o aplicación (frecuencia, S-meter), u openRemoteTRX Console, menú 1.3, tarjeta Radio y servicios.",
+   "ou": "Página o aplicación (frecuencia, S-metro), u openRemoteTRX Console, menú 1.3, tarjeta Radio y servicios.",
    "reponses": [
     {
      "texte": "«Equipo apagado o desconectado» o «EQUIPO APAGADO»",
@@ -3099,7 +3099,7 @@
    "ou": null,
    "reponses": [
     {
-     "texte": "Cable o toma USB cambiados, o se ha añadido otro dispositivo USB",
+     "texte": "Cable o puerto USB cambiados, o se ha añadido otro dispositivo USB",
      "vers": "c-pm-port"
     },
     {
@@ -4584,7 +4584,7 @@
    "ou": null,
    "reponses": [
     {
-     "texte": "El espectro HF (cascada del equipo)",
+     "texte": "El espectro HF (waterfall del equipo)",
      "vers": "sp-hf"
     },
     {
@@ -4686,11 +4686,11 @@
      "vers": "c-sdr-reveil"
     },
     {
-     "texte": "«Limitado» o cascada a saltos",
+     "texte": "«Limitado» o waterfall a saltos",
      "vers": "c-sdr-bride"
     },
     {
-     "texte": "La cascada funciona, pero no el audio del SDR",
+     "texte": "El waterfall funciona, pero no el audio del SDR",
      "vers": "c-son-sdr"
     }
    ],
@@ -4705,7 +4705,7 @@
      "texte": "El espectro de audio (audio recibido) sigue disponible en la página y en la aplicación."
     },
     {
-     "texte": "Un SDR conectado a la estación puede dar una cascada de la banda (menú 2.4)."
+     "texte": "Un SDR conectado a la estación puede dar un waterfall de la banda (menú 2.4)."
     }
    ],
    "securite": false,
@@ -4859,7 +4859,7 @@
    "cause": "El nivel de referencia o el rango del espectro no se adaptan a la banda.",
    "faire": [
     {
-     "texte": "Tocar la cascada para abrir sus ajustes: referencia, rango, velocidad."
+     "texte": "Tocar el waterfall para abrir sus ajustes: referencia, rango, velocidad."
     },
     {
      "texte": "Banda muy tranquila o muy fuerte: ajustar la referencia poco a poco."

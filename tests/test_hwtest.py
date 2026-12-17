@@ -222,7 +222,7 @@ def test_high_swr_aborts_the_audio_test_and_all_further_transmission(tmp_path):
     async def scenario(hw, fake, out, prompts):
         results = await hw.run()
         tx = next(r for r in results if r.name == "Audio TX")
-        assert tx.ok is False and "ROS" in tx.detail
+        assert tx.ok is False and "TOS" in tx.detail
         assert next(r for r in results if r.name == "Pannes").ok is None                # plus aucune émission après
         assert sum(EMIT_WORD in p for p in prompts) == 2 and fake.ptt == 0
     run(tmp_path, scenario, fake_setup=lambda f: f.levels.update({"SWR": 3.0}))

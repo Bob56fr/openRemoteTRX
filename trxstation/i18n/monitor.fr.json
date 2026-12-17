@@ -108,7 +108,7 @@
   "usb.dev.sdr": "{name} (SDR)",
   "usb.dev.audio": "{name} (son)",
   "usb.dev.other": "{name}",
-  "usb.note": "Débits estimés (SDR à la largeur de celui de la station) ; une prise USB 3 (bleue) n'accélère pas un périphérique USB 2 : il partage les 480 Mbit/s de la moitié USB 2 du contrôleur.",
+  "usb.note": "Débits estimés (SDR à la largeur de celui de la station) ; un port USB 3 (bleu) n'accélère pas un périphérique USB 2 : il partage les 480 Mbit/s de la moitié USB 2 du contrôleur.",
   "label.spectrum": "Spectre HF",
   "spectrum.ok": "reçu sur {port} ({fps}/s)",
   "spectrum.error": "PROBLÈME DE CONFIGURATION : {message}",

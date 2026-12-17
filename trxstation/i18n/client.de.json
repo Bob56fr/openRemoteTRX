@@ -1,6 +1,6 @@
 {
   "refus.sdr_calib_tx": "Beenden Sie die Sendung: Diese Messung erfolgt ohne Träger.",
-  "refus.sdr_calib_no_tx": "Senden Sie zuerst den Träger (normale PTT, Dummy-Last), dann starten Sie die Messung.",
+  "refus.sdr_calib_no_tx": "Senden Sie zuerst den Träger (normale PTT, Dummy-Load), dann starten Sie die Messung.",
   "refus.sdr_calib": "SDR-Kalibrierung abgelehnt (ungültige Einstellung oder Messung, oder SDR nicht bereit).",
   "refus.spectrum_unavailable": "HF-Spektrum zurzeit nicht verfügbar.",
   "refus.spectrum_busy": "Eine Spektrumseinstellung läuft bereits: versuchen Sie es erneut.",

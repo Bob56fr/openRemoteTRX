@@ -280,7 +280,7 @@ securite = "Hier verboten: die Optionen des Spektrums (<code>async</code>, <code
 exemple = "[\"civaddr=0x94\"]"
 
 [reglages."rig.tx_modes"]
-role = "Betriebsarten, in denen Senden erlaubt ist; leer = alle. Bei Icom wird das Audio der USB-Soundkarte nur in den Datenbetriebsarten (USB-D, LSB-D, FM-D …) gesendet: in einer anderen Betriebsart würde der Transceiver mit seinem eigenen Mikrofon modulieren."
+role = "Betriebsarten, in denen Senden erlaubt ist; leer = alle. Bei Icom wird das Audio der USB-Soundkarte nur in den Datenmodi (USB-D, LSB-D, FM-D …) gesendet: in einer anderen Betriebsart würde der Transceiver mit seinem eigenen Mikrofon modulieren."
 niveau = "courant"
 securite = "Eine Sendeanforderung in einer Betriebsart, die nicht in der Liste steht, wird abgelehnt. Die SWR-Messung verwendet die erste hier erlaubte FM-Betriebsart (FM, PKTFM oder FM-D)."
 exemple = "Icom: [\"PKTUSB\", \"PKTLSB\", \"FM-D\", \"AM-D\"]."
@@ -1110,7 +1110,7 @@ bornes = "Ein unbekannter Name wird beim Laden der Konfiguration abgelehnt."
 depuis = "0.378.0"
 
 [reglages."diffusion.analysis_narrow"]
-role = "Verengtes SDR-Fenster während der Signalanalyse (nur SDRplay): ZF-Filter 300 kHz und Dezimierung um 8 (Fenster von 250 kHz um die gehörte Frequenz). Starke Stationen außerhalb des Fensters werden vor dem Wandler abgeschnitten: weniger Übersteuerungen, niedrigerer Rauschboden. Während der Analyse zeigt das Wasserfalldiagramm des SDR-Bereichs nur dieses Fenster. Keine Wirkung bei einem RTL-SDR-Stick."
+role = "Verengtes SDR-Fenster während der Signalanalyse (nur SDRplay): ZF-Filter 300 kHz und Dezimierung um 8 (Fenster von 250 kHz um die gehörte Frequenz). Starke Stationen außerhalb des Fensters werden vor dem Wandler abgeschnitten: weniger Übersteuerungen, niedrigeres Grundrauschen. Während der Analyse zeigt das Wasserfalldiagramm des SDR-Bereichs nur dieses Fenster. Keine Wirkung bei einem RTL-SDR-Stick."
 niveau = "expert"
 bornes = "true oder false; erfordert sdr-core 1.4 (ein älteres sdr-core lehnt es ab: die Analyse läuft in voller Breite weiter)."
 depuis = "0.382.0"

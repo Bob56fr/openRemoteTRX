@@ -22,7 +22,7 @@
   "cat.model_number": "modelo {model}",
   "cat.rig": "  Transceptor: {rig}",
   "cat.frequency": "  Frequência {freq} Hz, modo {mode}, filtro {passband} Hz",
-  "cat.smeter": "  S-meter (dB / S9): {samples}",
+  "cat.smeter": "  Medidor S (dB / S9): {samples}",
   "cat.transmitting": "o transceptor está TRANSMITINDO quando não deveria: verifique o PTT/VOX",
   "cat.ptt_unreadable": "o estado do PTT não é legível: a transmissão seria recusada por segurança",
   "cat.ok": "{freq} Hz {mode}, PTT legível e em recepção",

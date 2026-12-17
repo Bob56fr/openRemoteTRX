@@ -364,7 +364,7 @@ step("ATT, NOTCH et fenêtre de réglage (double clic ou appui long) de NR, NB e
   // double clic sur NR : fenêtre, sans bascule
   const toggles = sent("set_function").length;
   await $("ctl-nr").click(); await $("ctl-nr").click(); await wait(320);
-  assert.equal($("ctl-dialog").hidden, false); assert.equal($("ctl-dialog-title").textContent, "Réducteur de bruit (NR)");
+  assert.equal($("ctl-dialog").hidden, false); assert.equal($("ctl-dialog-title").textContent, "Réduction de bruit (NR)");
   assert.equal(sent("set_function").length, toggles);                                                     // pas de bascule
   assert.equal($("ctl-level-row").hidden, false); assert.equal($("ctl-level-text").textContent, "6 / 15");
   $("ctl-level").value = "0.8"; await $("ctl-level").dispatch("input"); await wait(220);

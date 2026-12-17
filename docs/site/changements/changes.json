@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.443.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Vocabulaire radio harmonisé dans les cinq langues d'après les notices du poste (réduction de bruit, suppresseur de bruit, TOS, AGC, port USB, écran du poste…), page, application 0.124.0, console, guide et messages d'erreur.",
+   "en": "Radio vocabulary harmonised in the five languages after the transceiver manuals (filter width, USB port, transceiver, main dial…), in the page, the app 0.124.0, the console, the guide and the error messages.",
+   "de": "Funkvokabular in den fünf Sprachen nach den Gerätehandbüchern vereinheitlicht (Rauschunterdrückung, Antennentuner, Wasserfall, USB-Anschluss…), in Seite, App 0.124.0, Konsole, Anleitung und Fehlermeldungen.",
+   "es": "Vocabulario de radio armonizado en los cinco idiomas según los manuales del equipo (reducción de ruido, squelch, puerto USB, carga ficticia…), en la página, la aplicación 0.124.0, la consola, la guía y los mensajes de error."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.442.0",
    "type": "nouveaute",
    "postes": [

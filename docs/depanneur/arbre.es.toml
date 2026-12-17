@@ -60,7 +60,7 @@ reponses = [
   "El equipo no responde",
   "La instalación o la actualización falla",
   "La instalación exprés señala un punto en «Comprobaciones del ordenador»",
-  "El espectro, la cascada o el SDR no se muestran",
+  "El espectro, el waterfall o el SDR no se muestran",
 ]
 
 [noeud.cx-quoi]
@@ -597,10 +597,10 @@ reponses = [
 
 [noeud.son-poste]
 titre = "¿Y en el propio equipo: qué oyes por su altavoz?"
-ou = "Squelch, S-meter y altavoz del equipo (allí mismo, o por alguien que esté allí)."
+ou = "Squelch, S-metro y altavoz del equipo (allí mismo, o por alguien que esté allí)."
 reponses = [
   "Nada: el squelch está cerrado",
-  "Nada tampoco: S-meter quieto, banda tranquila",
+  "Nada tampoco: S-metro quieto, banda tranquila",
   "El equipo recibe bien, la estación no",
 ]
 
@@ -643,7 +643,7 @@ cause = "Equipo apagado, desconectado del USB, o cable cambiado de toma: la esta
 faire = [
   "Encender el equipo, comprobar el cable USB.",
   "La estación vuelve a encontrar la tarjeta sola en unos segundos (alerta ORT-3013 a la vuelta, si las alertas en el teléfono están configuradas).",
-  "Windows: toma USB cambiada = otro nombre de tarjeta; si no la vuelve a encontrar, menú 2.6.",
+  "Windows: puerto USB cambiado = otro nombre de tarjeta; si no la vuelve a encontrar, menú 2.6.",
 ]
 
 [noeud.c-son-niveau]
@@ -684,7 +684,7 @@ faire = [
 
 [noeud.c-son-usb]
 titre = "El equipo recibe pero no envía nada por el USB"
-cause = "El audio del altavoz del equipo y el de su toma USB se ajustan por separado; la tarjeta de sonido también puede estar ocupada por otro programa."
+cause = "El audio del altavoz del equipo y el de su puerto USB se ajustan por separado; la tarjeta de sonido también puede estar ocupada por otro programa."
 faire = [
   "Menú del equipo: nivel de salida de audio USB (ficha de tu equipo en la guía).",
   "Menú 2.6: ¿está elegida la tarjeta de sonido correcta para el audio recibido?",
@@ -744,13 +744,13 @@ ou = "El texto exacto aparece bajo el botón de transmisión, con su código [OR
 reponses = [
   "«Frecuencia fuera de las bandas de transmisión autorizadas»",
   "«Equipo en uso en el lugar…» o «El equipo está transmitiendo ahora desde su micrófono»",
-  "«… modo datos…» o «El micrófono del equipo está abierto…»",
+  "«… modo de datos…» o «El micrófono del equipo está abierto…»",
   "«… ilegible … transmisión rechazada por seguridad»",
   "«Tarjeta de sonido del equipo ausente», «Enlace con el equipo perdido», «Equipo apagado»",
   "«Fallo bloqueado»",
   "«Demasiado seguido», «La estación está arrancando», «Hay un corte o una transmisión en curso»",
   "«Equipo demasiado caliente»",
-  "«Exploración detenida» o «Acoplador del equipo no vuelto a poner en marcha…»",
+  "«Escaneo detenido» o «Acoplador del equipo no vuelto a poner en marcha…»",
   "Otro mensaje",
 ]
 
@@ -803,9 +803,9 @@ faire = [
 
 [noeud.c-tx-mode]
 titre = "Modo o fuente de modulación del equipo"
-cause = "Muchos equipos solo modulan por USB en modo datos; y si el micrófono del equipo está abierto, el sonido de la habitación saldría al aire."
+cause = "Muchos equipos solo modulan por USB en modo de datos; y si el micrófono del equipo está abierto, el sonido de la habitación saldría al aire."
 faire = [
-  "Pasar a modo datos (PKTUSB, USB-D…).",
+  "Pasar a modo de datos (PKTUSB, USB-D…).",
   "Fuente de modulación del equipo solo por USB: DATA MOD en USB.",
   "Fuente de modulación del equipo solo por USB: MOD SOURCE y REAR SELECT.",
   "Fuente de modulación del equipo solo por USB (menú del equipo: mira su ficha o su manual).",
@@ -855,8 +855,8 @@ faire = [
 ]
 
 [noeud.c-tx-scan]
-titre = "La exploración acaba de detenerse"
-cause = "La primera pulsación durante una exploración la detiene sin transmitir; hay que volver a poner en marcha el acoplador antes de transmitir."
+titre = "El escaneo acaba de detenerse"
+cause = "La primera pulsación durante un escaneo lo detiene sin transmitir; hay que volver a poner en marcha el acoplador antes de transmitir."
 faire = [
   "Pulsar de nuevo para transmitir.",
   "«Acoplador no vuelto a poner en marcha»: volver a poner en marcha el acoplador en el equipo.",
@@ -915,7 +915,7 @@ faire = [
   "Nivel de entrada USB del equipo: USB MOD Level; vigilar el ALC.",
   "Nivel de entrada USB del equipo: RPORT GAIN; vigilar el ALC.",
   "Nivel de entrada USB del equipo (mira su ficha o su manual); vigilar el ALC.",
-  "Modo datos en los equipos que solo modulan así por el USB.",
+  "Modo de datos en los equipos que solo modulan así por el USB.",
 ]
 
 [noeud.c-tx-micro]
@@ -930,7 +930,7 @@ faire = [
 
 [noeud.pm-quoi]
 titre = "¿Qué muestra la estación sobre el equipo?"
-ou = "Página o aplicación (frecuencia, S-meter), u openRemoteTRX Console, menú 1.3, tarjeta Radio y servicios."
+ou = "Página o aplicación (frecuencia, S-metro), u openRemoteTRX Console, menú 1.3, tarjeta Radio y servicios."
 reponses = [
   "«Equipo apagado o desconectado» o «EQUIPO APAGADO»",
   "Servicio Hamlib (rigctld) detenido o inaccesible",
@@ -958,7 +958,7 @@ reponses = [
 [noeud.pm-change]
 titre = "¿Qué ha cambiado desde entonces?"
 reponses = [
-  "Cable o toma USB cambiados, o se ha añadido otro dispositivo USB",
+  "Cable o puerto USB cambiados, o se ha añadido otro dispositivo USB",
   "Una actualización (estación, sistema, Hamlib)",
   "Un ajuste del menú del equipo, o un reset del equipo",
   "Nada, que yo sepa",
@@ -1355,7 +1355,7 @@ faire = [
 [noeud.sp-quoi]
 titre = "¿Qué visualización falta?"
 reponses = [
-  "El espectro HF (cascada del equipo)",
+  "El espectro HF (waterfall del equipo)",
   "El SDR de la estación",
   "El espectro de audio (audio recibido)",
 ]
@@ -1393,8 +1393,8 @@ reponses = [
   "«SDR no encontrado»",
   "«Servicio del SDR inaccesible»",
   "«SDR en espera… despertando» que no termina",
-  "«Limitado» o cascada a saltos",
-  "La cascada funciona, pero no el audio del SDR",
+  "«Limitado» o waterfall a saltos",
+  "El waterfall funciona, pero no el audio del SDR",
 ]
 
 [noeud.c-sp-pas-de-spectre]
@@ -1402,7 +1402,7 @@ titre = "Este equipo no entrega espectro a la estación"
 cause = "La mayoría de los equipos no envían su espectro por su enlace CAT; la estación no puede inventarlo."
 faire = [
   "El espectro de audio (audio recibido) sigue disponible en la página y en la aplicación.",
-  "Un SDR conectado a la estación puede dar una cascada de la banda (menú 2.4).",
+  "Un SDR conectado a la estación puede dar un waterfall de la banda (menú 2.4).",
 ]
 
 [noeud.c-sp-activer]
@@ -1443,7 +1443,7 @@ faire = [
 titre = "Colores del espectro mal ajustados"
 cause = "El nivel de referencia o el rango del espectro no se adaptan a la banda."
 faire = [
-  "Tocar la cascada para abrir sus ajustes: referencia, rango, velocidad.",
+  "Tocar el waterfall para abrir sus ajustes: referencia, rango, velocidad.",
   "Banda muy tranquila o muy fuerte: ajustar la referencia poco a poco.",
 ]
 

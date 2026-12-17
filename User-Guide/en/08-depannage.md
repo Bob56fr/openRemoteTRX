@@ -14,7 +14,7 @@
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| The diagnostic does not find the transceiver | transceiver off; wrong port (the transceiver's second port, or “Standard” on Yaesu); transceiver speed different from the one in the wizard; driver missing (Windows) | switch on; go through menu 2.5 again with the command port; set the speed (transceiver sheet) |
+| The diagnostic does not find the transceiver | transceiver off; wrong port (the transceiver's second port, or “Standard” on Yaesu); transceiver speed different from the one in the wizard; driver missing (Windows) | turn on; go through menu 2.5 again with the command port; set the speed (transceiver sheet) |
 | No received audio | transceiver sound card taken by the desktop; microphone forbidden to applications (Windows); level too low (transceiver setting, gain in menu 2.9) | part 1.4; part 2, Windows tab; transceiver sheet |
 | Transmission starts but nothing is modulated | in this mode the transceiver takes the voice from its microphone, not from USB (Icom: DATA MOD; Yaesu: MOD SOURCE and REAR SELECT) | transceiver sheet, “Voice through USB” |
 | Transmission refused "rig microphone open" (ORT-5119) | the transceiver's modulation source is its microphone in this mode (Icom: DATA MOD on MIC or MIC,USB) | set DATA MOD to USB on the transceiver (transceiver sheet, "Voice over USB"); console menu 2.11 |

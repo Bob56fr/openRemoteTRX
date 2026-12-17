@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.442.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.443.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -10,7 +10,7 @@ openRemoteTRX version 0.442.0. Page du site : https://bob56fr.github.io/openRemo
 
 ## Le poste [rig]
 
-Le transceiver piloté par Hamlib : modèle, liaison CAT, commande du PTT, modes et puissance.
+Le poste piloté par Hamlib : modèle, liaison CAT, commande du PTT, modes et puissance.
 
 Se modifie : Assistant (menu 2.1), profils de poste (menu 2.3), ou menu 8.1. (au redémarrage).
 
@@ -25,7 +25,7 @@ Se modifie : Assistant (menu 2.1), profils de poste (menu 2.3), ou menu 8.1. (au
 | `tx_modes` | courant | `[]` | Modes dans lesquels l'émission est permise ; vide = tous. Sur les Icom, l'audio de la carte son USB n'est émis qu'en modes données (USB-D, LSB-D, FM-D…) : dans un autre mode, le poste modulerait avec son propre micro. **Sécurité** : Une demande d'émission dans un mode absent de la liste est refusée. La mesure de TOS utilise le premier mode FM permis ici (FM, PKTFM ou FM-D). Exemple : Icom : ["PKTUSB", "PKTLSB", "FM-D", "AM-D"]. |
 | `max_power_w` | courant | `0` | Puissance maximale du poste en watts. 0 : inconnue, la page et l'application affichent des pourcentages au lieu de watts. Exemple : 100 pour un poste de 100 W. |
 | `tuner` | courant | `false` | Le coupleur d'antenne intégré du poste est utilisé. À chaque connexion d'un opérateur, la station lit alors les réglages d'accord automatique du poste par le second port CI-V (IC-7300MK2 : [TUNER] Switch = Auto, PTT Start = ON) et prévient s'ils sont faux ou impossibles à vérifier. Elle ne les change jamais. **Sécurité** : À distance, sans accord automatique à la prise d'émission, une nouvelle fréquence peut émettre sur un TOS élevé. Hors des bandes radioamateur, l'accord au PTT n'est pas garanti par le poste. Exemple : true si l'antenne passe par le coupleur du poste ; false (défaut) sinon. (depuis 0.210.0) |
-| `port_usb` | expert | `""` | Identité USB du port du poste (fabricant, produit, numéro de série, interface), relevée à la mise en service de l'allumage à distance. Avant chaque allumage, la station vérifie que le port de `port` est TOUJOURS celui du poste ; s'il a changé (autre prise USB sous Windows), l'allumage est refusé et le nouveau port est nommé. **Sécurité** : La station ne fait que LIRE cette identité ; elle n'ouvre jamais un autre port de sa propre initiative (un port série ouvert par erreur peut lever RTS ou DTR, donc un PTT). Exemple : `10C4:EA70 SN=01D0F21E IF=00` (port « Enhanced » du CP2105 d'un FTDX10) ; vide = non relevée. (depuis 0.222.0) |
+| `port_usb` | expert | `""` | Identité USB du port du poste (fabricant, produit, numéro de série, interface), relevée à la mise en service de l'allumage à distance. Avant chaque allumage, la station vérifie que le port de `port` est TOUJOURS celui du poste ; s'il a changé (autre port USB sous Windows), l'allumage est refusé et le nouveau port est nommé. **Sécurité** : La station ne fait que LIRE cette identité ; elle n'ouvre jamais un autre port de sa propre initiative (un port série ouvert par erreur peut lever RTS ou DTR, donc un PTT). Exemple : `10C4:EA70 SN=01D0F21E IF=00` (port « Enhanced » du CP2105 d'un FTDX10) ; vide = non relevée. (depuis 0.222.0) |
 | `ptt_port_usb` | expert | `""` | Identité USB du port du PTT quand il est séparé du port du poste (PTT par RTS ou DTR) ; même vérification que `port_usb`. Exemple : Vide (défaut) : PTT par la CAT, ou port non relevé. (depuis 0.222.0) |
 
 ## Le son [audio]
@@ -350,7 +350,7 @@ Se modifie : Menu 8.1. Adresse affichée dans l'en-tête d'openRemoteTRX Console
 
 ## Étalonnage du squelch [squelch_cal]
 
-Dix valeurs du réglage SQL de Hamlib relevées par le menu 2.10 de la console quand le poste affiche un squelch sur 1, 2… 9 puis 9+10. La page et l'application en tirent la position du repère orange au-dessus du S-mètre et une valeur décimale (« S5,4 »), comme l'afficheur du poste. Sans étalonnage, la table du modèle (fiche technique) sert si elle existe, sinon un repère estimé. Écrit par le menu 2.10, pas à la main.
+Dix valeurs du réglage SQL de Hamlib relevées par le menu 2.10 de la console quand le poste affiche un squelch sur 1, 2… 9 puis 9+10. La page et l'application en tirent la position du repère orange au-dessus du S-mètre et une valeur décimale (« S5,4 »), comme l'écran du poste. Sans étalonnage, la table du modèle (fiche technique) sert si elle existe, sinon un repère estimé. Écrit par le menu 2.10, pas à la main.
 
 Se modifie : Menu 2.10 de la console (Étalonner le squelch). (relu sans redémarrer).
 
@@ -509,7 +509,7 @@ Se modifie : Menu 8.1. (au redémarrage).
 | `disk_alert_pct` | expert | `70` | Disque utilisé (en %) au-delà duquel une alerte est envoyée, mesuré sur le dossier d'état et sur la racine du système ; 60 s de suite, une alerte par heure au plus. Un disque plein empêche d'écrire l'état et les journaux. Valeurs : 0 (aucune alerte) ou 50 à 99. (depuis 0.115.0) |
 | `alive_every_h` | courant | `1.0` | Message « Station en service » envoyé par `notify_url` toutes les N heures (priorité minimale) ; 0 : aucun. |
 | `allow_local_tx` | courant | `true` | true (« station partagée ») : une émission faite au micro du poste n'est pas coupée à distance (seul le TOT absolu s'applique), et le PTT à distance est bloqué pendant l'émission locale puis 2 minutes. **Sécurité** : false : toute émission non demandée par la station est coupée. Un micro tenu enfoncé résiste alors à la coupure et mène au mode sûr en une minute environ : gardez true si quelqu'un se sert du poste sur place. |
-| `local_tx_max_s` | expert | `300` | Station partagée : durée d'émission au micro du poste tolérée quand un opérateur est PRÉSENT, c'est-à-dire quand une action sur le poste (volume, fréquence, mode, sortie du mode DATA, préampli, NR...) a été vue dans les 2 minutes avant la prise ou pendant l'émission. Passé le TOT absolu, simple alerte ; à cette durée, coupure par le superviseur, puis échelle de reprise et mode sûr si l'émission résiste. Sans preuve de présence, le TOT absolu s'applique. Valeurs : 1 à 600 s ; jamais moins que `tot_abs_s` (le plus grand des deux s'applique). **Sécurité** : Un micro coincé juste après une action sur le poste émet jusqu'à cette durée avant d'être coupé. (depuis 0.157.0) |
+| `local_tx_max_s` | expert | `300` | Station partagée : durée d'émission au micro du poste tolérée quand un opérateur est PRÉSENT, c'est-à-dire quand une action sur le poste (volume, fréquence, mode, sortie du mode données, préampli, NR...) a été vue dans les 2 minutes avant la prise ou pendant l'émission. Passé le TOT absolu, simple alerte ; à cette durée, coupure par le superviseur, puis échelle de reprise et mode sûr si l'émission résiste. Sans preuve de présence, le TOT absolu s'applique. Valeurs : 1 à 600 s ; jamais moins que `tot_abs_s` (le plus grand des deux s'applique). **Sécurité** : Un micro coincé juste après une action sur le poste émet jusqu'à cette durée avant d'être coupé. (depuis 0.157.0) |
 | `gateway_unit` | expert | `"trx-gateway.service"` | Linux : nom du service systemd de la passerelle. |
 | `rigctld_unit` | expert | `"rigctld.service"` | Linux : nom du service systemd de rigctld. |
 

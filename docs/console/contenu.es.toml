@@ -102,7 +102,7 @@ texte = """
 <em>Configuración &gt; Sistema &gt; Sonido</em>). Si no, el escritorio ocupa la tarjeta y sus sonidos van al transceptor.</p>
 <p>Empieza por la prueba <strong>solo en recepción</strong> (opción 1): enlace CAT, sonido recibido, cambio de
 frecuencia y de modo, anchos de filtro, espectro. Solo después, la prueba <strong>completa</strong> (opción 2)
-comprueba la transmisión: <strong>carga artificial obligatoria</strong>, potencia reducida, confirmación pedida en
+comprueba la transmisión: <strong>carga ficticia obligatoria</strong>, potencia reducida, confirmación pedida en
 cada paso. La estación se detiene durante la prueba.</p>
 """
 
@@ -141,7 +141,7 @@ admin = false
 [menus.hwtest]
 role = "Prueba guiada del transceptor real. Opción 1: solo recepción (CAT, sonido recibido, sintonía, anchos de filtro, pantalla del espectro). Opción 2: lo mismo y después la transmisión."
 quand = "Después del asistente, después de un cambio de cable o de interfaz de audio, o para cualificar un transceptor nuevo."
-modifie = "Nada en la configuración. La opción 2 hace transmitir al transceptor: carga artificial, potencia reducida, confirmación (escribir <code>EMETTRE</code>) en cada paso. La estación se detiene durante la prueba."
+modifie = "Nada en la configuración. La opción 2 hace transmitir al transceptor: carga ficticia, potencia reducida, confirmación (escribir <code>EMETTRE</code>) en cada paso. La estación se detiene durante la prueba."
 admin = true
 expert = "<p>El resumen final de la prueba se muestra en pantalla: cópialo en tu solicitud de ayuda. Las respuestas escritas no distinguen mayúsculas ni acentos (se aceptan « emettre », « Émettre » y « EMETTRE »).</p>"
 
@@ -239,7 +239,7 @@ expert = "<p>El resultado se guarda en el Escritorio (<code>trx-remote-tests-AAA
 [menus.qualif]
 role = "Cualificación de un transceptor con <code>trx-qualif</code>, para un experto que quiere llegar lo más lejos posible con un transceptor nunca probado pero conocido por Hamlib. Opción 1: plan de pruebas e incoherencias de Hamlib, sin tocar el transceptor. Opción 2: exploración sin transmisión (todo lo que Hamlib declara se lee y se compara con las respuestas del transceptor). Opción 3: lo mismo, solo lectura. Opción 4: cualificación sin transmisión. Opción 5: cualificación completa. Opción 6: maletín de cualificación in situ (estado del equipo antes / después, exploración, cualificación, pruebas de seguridad cronometradas, informe zip para Claude). Opción 7: <strong>ajustes del menú del transceptor</strong> (fuente de modulación, acoplador, TOT) leídos, escritos y restablecidos, cada uno confirmado en la pantalla, sin transmitir, con las versiones del firmware: es lo que permite luego a la estación ajustar el equipo para el uso remoto (menú 2.11)."
 quand = "Antes de usar un modelo de transceptor nuevo, o para preparar un informe para los desarrolladores de Hamlib."
-modifie = "Nada en la configuración. Las opciones 2 y 4 cambian la frecuencia y algunos ajustes de recepción del transceptor y luego los restablecen; la exploración nunca cambia el modo. Solo la opción 5 transmite (carga artificial, confirmación <code>EMETTRE</code> en cada paso). La estación se detiene durante la prueba."
+modifie = "Nada en la configuración. Las opciones 2 y 4 cambian la frecuencia y algunos ajustes de recepción del transceptor y luego los restablecen; la exploración nunca cambia el modo. Solo la opción 5 transmite (carga ficticia, confirmación <code>EMETTRE</code> en cada paso). La estación se detiene durante la prueba."
 admin = true
 expert = "<p>Informes en la carpeta de estado de la estación (<code>qualifications/</code>): <code>exploration.json</code>, <code>constats.txt</code>, borradores <code>fiche-poste.md</code> y <code>rapport-hamlib.md</code> (en inglés), registro de todas las órdenes (<code>cat_trace.log</code>). La exploración nunca envía una orden de PTT y se detiene en seco si el transceptor pasa a transmisión (su propio micrófono). Los anchos de filtro solo se prueban con <code>trx-qualif --filtres</code>: en un Icom, cada ancho enviado se escribe en un preajuste FIL1/2/3.</p>"
 
@@ -308,7 +308,7 @@ expert = "<p>La autoridad está <strong>limitada por restricciones de nombre</st
 
 [menus.rig]
 role = "Cambia el <strong>transceptor</strong> y su enlace: modelo Hamlib (con los ajustes aconsejados de un transceptor conocido), puerto serie CAT, velocidad, método PTT y luego una <strong>prueba del enlace solo en lectura</strong> (sin emisión). La estación se detiene durante las preguntas: el puerto serie debe estar libre. Las mismas preguntas que la parte correspondiente del asistente completo (menú 2.1), y solo esas: Intro conserva cada ajuste actual, el resto de la configuración no se toca. Registra también la identidad USB del puerto, comprobada antes de cada encendido remoto (menú 2.8)."
-quand = "Transceptor nuevo, puerto serie cambiado (otro cable, otra toma USB), velocidad cambiada en los menús del transceptor, prueba del enlace fallida."
+quand = "Transceptor nuevo, puerto serie cambiado (otro cable, otro puerto USB), velocidad cambiada en los menús del transceptor, prueba del enlace fallida."
 modifie = "La configuración de la estación (<code>station.toml</code>), con derechos de administrador; se conserva la versión anterior (<code>station.toml.bak</code>). No se escribe nada si abandonas. La estación se reinicia a petición para aplicar el cambio."
 admin = true
 
@@ -319,14 +319,14 @@ modifie = "La configuración de la estación (<code>station.toml</code>), con de
 admin = true
 
 [menus.hf_spectrum]
-role = "Activa o desactiva el <strong>espectro HF</strong> (cascada del transceptor) por el segundo puerto serie de un Icom ajustado en CI-V. El puerto se comprueba con la estación detenida; confirmas escribiendo SÍ que los ajustes USB SEND / USB Keying están hechos, porque un segundo puerto mal ajustado puede poner el transceptor en emisión. Las mismas preguntas que la parte correspondiente del asistente completo (menú 2.1), y solo esas: Intro conserva cada ajuste actual, el resto de la configuración no se toca."
+role = "Activa o desactiva el <strong>espectro HF</strong> (waterfall del transceptor) por el segundo puerto serie de un Icom ajustado en CI-V. El puerto se comprueba con la estación detenida; confirmas escribiendo SÍ que los ajustes USB SEND / USB Keying están hechos, porque un segundo puerto mal ajustado puede poner el transceptor en emisión. Las mismas preguntas que la parte correspondiente del asistente completo (menú 2.1), y solo esas: Intro conserva cada ajuste actual, el resto de la configuración no se toca."
 quand = "Después de ajustar el segundo puerto CI-V, o para desactivar el espectro. No aplica a transceptores que no sean Icom."
 modifie = "La configuración de la estación (<code>station.toml</code>), con derechos de administrador; se conserva la versión anterior (<code>station.toml.bak</code>). No se escribe nada si abandonas. La estación se reinicia a petición para aplicar el cambio."
 admin = true
 
 [menus.remote_power]
 role = "Activa (o desactiva) el <strong>encendido y apagado remoto del equipo</strong>: un operador que se conecta enciende el equipo si está apagado, y STOP mantenido 3 s en la página o la aplicación lo apaga (con confirmación). <strong>Desactivado por defecto.</strong> La activación se rechaza si Hamlib no declara la función para tu equipo; primero propone una prueba (estación detenida durante la prueba, equipo apagado y encendido, sin emisión) y registra la identidad USB del puerto del equipo, comprobada antes de cada encendido. Opciones: apagado automático tras un tiempo sin ninguna conexión, alertas ntfy en cada encendido o apagado."
-quand = "Para una estación remota que hay que poder encender sin ir al cuarto de radio, con un equipo que mantiene su USB alimentado una vez apagado (Yaesu FTDX10 por la toma USB). Repetirlo tras cambiar el equipo de toma USB."
+quand = "Para una estación remota que hay que poder encender sin ir al cuarto de radio, con un equipo que mantiene su USB alimentado una vez apagado (Yaesu FTDX10 por el puerto USB). Repetirlo tras cambiar el equipo de puerto USB."
 modifie = "La configuración de la estación (<code>station.toml</code>: sección <code>[power]</code> e identidad USB de los puertos en <code>[rig]</code>), con derechos de administración; se conserva la versión anterior (<code>station.toml.bak</code>). No se escribe nada si abandonas. La estación se reinicia si lo pides para aplicar el cambio."
 admin = true
 
@@ -337,7 +337,7 @@ modifie = "La configuración de la estación (<code>station.toml</code>: <code>r
 admin = true
 
 [menus.squelch_cal]
-role = "<strong>Calibra el squelch</strong> para que la marca naranja sobre el S-meter (página y aplicación) y el valor mostrado («S5,4») sigan la pantalla del equipo, en todos los modos. Delante del equipo, pones el squelch en 1, 2… 9 y luego 9+10; cada vez la consola lee el ajuste SQL publicado por la estación (solo lectura: no se escribe nada en el equipo, ninguna emisión). Opción 2: <strong>exportación</strong> en zip para adjuntar a un ticket de GitHub (calibración, modo y estado del squelch en cada punto, capacidades declaradas por Hamlib, ajustes del momento, ficha técnica, versiones; ni número de serie ni dirección) para que una próxima versión conozca la tabla de este modelo. Opción 3: borrar."
+role = "<strong>Calibra el squelch</strong> para que la marca naranja sobre el S-metro (página y aplicación) y el valor mostrado («S5,4») sigan la pantalla del equipo, en todos los modos. Delante del equipo, pones el squelch en 1, 2… 9 y luego 9+10; cada vez la consola lee el ajuste SQL publicado por la estación (solo lectura: no se escribe nada en el equipo, ninguna emisión). Opción 2: <strong>exportación</strong> en zip para adjuntar a un ticket de GitHub (calibración, modo y estado del squelch en cada punto, capacidades declaradas por Hamlib, ajustes del momento, ficha técnica, versiones; ni número de serie ni dirección) para que una próxima versión conozca la tabla de este modelo. Opción 3: borrar."
 quand = "Cuando la marca del squelch no corresponde a la pantalla del equipo. Estación en marcha, equipo encendido."
 modifie = "La configuración de la estación (<code>station.toml</code>, sección <code>[squelch_cal]</code>), con derechos de administración; se conserva la versión anterior. Releída sin reiniciar: se aplica en la próxima conexión de la página y de la aplicación. La exportación se escribe en el Escritorio (botón de descarga en la consola web)."
 admin = true

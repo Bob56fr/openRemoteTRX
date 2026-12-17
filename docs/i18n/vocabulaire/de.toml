@@ -1,0 +1,415 @@
+# Vocabulaire radio de référence, allemand (vouvoyé) (voir notions.toml et scripts/build_vocabulaire.py).
+langue = "de"
+
+[sources.ic7300]
+titre = "Icom IC-7300, Basis-Bedienungsanleitung (A7292H-2EU-8, Juli 2021)"
+
+[sources.ftdx10]
+titre = "Yaesu FTDX10, Bedienungsanleitung (2012J-AS, 2020)"
+
+[termes.transceiver]
+retenu = "Funkgerät / Transceiver"
+notice = [{ terme = "Transceiver", source = "ic7300", page = "2-2" }, { terme = "Funkgerät", source = "ftdx10", page = "4" }]
+note = "Icom sagt Transceiver, Yaesu Funkgerät : nous employons les deux (glossaire) ; « Rig » reste un nom de section technique ([rig])."
+
+[termes.transmit]
+retenu = "Senden / Sendung"
+notice = [{ terme = "Senden", source = "ic7300", page = "1-1" }, { terme = "Sendung", source = "ic7300", page = "1-5" }, { terme = "TX", source = "ic7300", page = "1-5", ecran = true }, { terme = "Senden", source = "ftdx10", page = "2" }]
+
+[termes.receive]
+retenu = "Empfang / empfangen"
+notice = [{ terme = "Empfang", source = "ic7300", page = "1-1" }, { terme = "empfangen", source = "ic7300", page = "1-1" }, { terme = "RX", source = "ic7300", page = "3-9", ecran = true }, { terme = "Empfang", source = "ftdx10", page = "2" }]
+
+[termes.ptt]
+retenu = "PTT / PTT-Taste"
+notice = [{ terme = "PTT", source = "ic7300", page = "3-9", ecran = true }, { terme = "PTT-Taste", source = "ftdx10", page = "50" }]
+interdit = ['\bSendetaste\w*']
+note = "Aucune notice ne dit « Sendetaste »."
+
+[termes.frequency]
+retenu = "Frequenz"
+notice = [{ terme = "Betriebsfrequenz", source = "ic7300", page = "1-1" }, { terme = "Frequenz", source = "ic7300", page = "3-1" }, { terme = "Betriebsfrequenz", source = "ftdx10", page = "21" }]
+note = "« Betriebsfrequenz » quand il faut préciser."
+
+[termes.band]
+retenu = "Band (Bänder)"
+notice = [{ terme = "Band", source = "ic7300", page = "3-2" }, { terme = "Amateurfunkbereich", source = "ic7300", page = "3-3" }, { terme = "Band", source = "ftdx10", page = "11" }, { terme = "Amateurfunkband", source = "ftdx10", page = "54" }]
+
+[termes.band_edge]
+retenu = "Bandgrenze"
+notice = [{ terme = "Bandkante", source = "ic7300", page = "3-3" }, { terme = "Bandgrenze", source = "ftdx10", page = "75" }]
+interdit = ['\bBandkante\w*']
+note = "« Bandkante » d'Icom est un calque de l'anglais « band edge » ; Yaesu dit Bandgrenze."
+
+[termes.mode]
+retenu = "Betriebsart"
+notice = [{ terme = "Modus (SSB-Modus…)", source = "ic7300", page = "3-2" }, { terme = "Betriebsart", source = "ic7300", page = "2-4" }, { terme = "Betriebsart", source = "ftdx10", page = "15" }]
+note = "Icom écrit surtout « Modus », plus raide ; « Modus » garde ses autres sens chez nous (Fahrmodus, Modus A…)."
+
+[termes.ssb]
+retenu = "SSB"
+notice = [{ terme = "SSB", source = "ic7300", page = "3-2", ecran = true }, { terme = "SSB", source = "ftdx10", page = "15", ecran = true }]
+
+[termes.data_mode]
+retenu = "Datenmodus (Plural Datenmodi)"
+notice = [{ terme = "Datenmodus", source = "ic7300", page = "3-2" }, { terme = "USB-D", source = "ic7300", page = "3-2", ecran = true }, { terme = "DATA-Modus", source = "ftdx10", page = "20" }, { terme = "Datenbetriebsart", source = "ftdx10", page = "74" }]
+interdit = ['\bDatenbetrieb\w*']
+note = "Icom 3-2, le plus court ; Yaesu dit DATA-Modus."
+
+[termes.filter]
+retenu = "Filter (FIL1 / FIL2 / FIL3)"
+notice = [{ terme = "ZF-Filter", source = "ic7300", page = "1-2" }, { terme = "FIL1 / FIL2 / FIL3", source = "ic7300", page = "4-4", ecran = true }, { terme = "DSP-Filter", source = "ftdx10", page = "20" }]
+
+[termes.passband_width]
+retenu = "Filterbreite"
+notice = [{ terme = "Filterbreite", source = "ic7300", page = "4-6" }, { terme = "Durchlassbereich-Breite", source = "ic7300", page = "1-2" }, { terme = "Bandbreite", source = "ftdx10", page = "4" }, { terme = "WIDTH", source = "ftdx10", page = "20", ecran = true }]
+note = "« Bandbreite » (Yaesu) reste permis mais ambigu à côté du réseau : Filterbreite pour le filtre du poste."
+
+[termes.twin_pbt]
+retenu = "PBT (innen / außen) / ZF-Shift"
+notice = [{ terme = "Twin-PBT", source = "ic7300", page = "4-3" }, { terme = "PBT", source = "ic7300", page = "1-2", ecran = true }, { terme = "SHIFT / ZF-SHIFT", source = "ftdx10", page = "44", ecran = true }]
+
+[termes.roofing]
+retenu = "Roofing-Filter"
+notice = [{ terme = "Roofing-Filter", source = "ftdx10", page = "20" }]
+
+[termes.vfo]
+retenu = "VFO (VFO A, VFO B)"
+notice = [{ terme = "VFO, VFO-Modus, VFO A", source = "ic7300", page = "3-1", ecran = true }, { terme = "VFO-A", source = "ftdx10", page = "15", ecran = true }]
+
+[termes.split]
+retenu = "Split (Split-Betrieb)"
+notice = [{ terme = "Split (Quick-Split-Funktion)", source = "ic7300", page = "4-10" }, { terme = "Split-Betrieb", source = "ftdx10", page = "41" }, { terme = "Splitbetrieb", source = "ftdx10", page = "41" }]
+
+[termes.rit]
+retenu = "RIT"
+notice = [{ terme = "RIT", source = "ic7300", page = "4-1", ecran = true }, { terme = "RX-Clarifier", source = "ftdx10", page = "37" }]
+
+[termes.xit]
+retenu = "ΔTX / XIT"
+notice = [{ terme = "ΔTX", source = "ic7300", page = "1-7", ecran = true }, { terme = "TX-Clarifier", source = "ftdx10", page = "37" }]
+
+[termes.clarifier]
+retenu = "Clarifier"
+notice = [{ terme = "Clarifier", source = "ftdx10", page = "18" }, { terme = "CLAR", source = "ftdx10", page = "18", ecran = true }]
+
+[termes.memory]
+retenu = "Speicherkanal (Speicher)"
+notice = [{ terme = "Speicherkanal", source = "ic7300", page = "1-1" }, { terme = "Speichermodus", source = "ic7300", page = "3-5" }, { terme = "Speicherkanal", source = "ftdx10", page = "31" }]
+note = "« Speicher » a aussi le sens de stockage chez nous : dire Speicherkanal pour le canal du poste."
+
+[termes.scan]
+retenu = "Suchlauf"
+notice = [{ terme = "T-SCAN", source = "ic7300", page = "4-17", ecran = true }, { terme = "Suchlauf (VFO-/Speichersuchlauf)", source = "ftdx10", page = "74" }]
+note = "« SCAN » reste le libellé du bouton ; « scannen » sert au QR-Code, autre sens."
+
+[termes.squelch]
+retenu = "Squelch (SQL)"
+notice = [{ terme = "Squelch", source = "ic7300", page = "3-9" }, { terme = "SQL", source = "ic7300", page = "3-1", ecran = true }, { terme = "Squelch", source = "ftdx10", page = "35" }, { terme = "Rauschsperre", source = "ftdx10", page = "35" }]
+interdit = ['\bRauschsperre\w*']
+note = "Décision de l'utilisateur (2026-12-17) : « squelch » partout, bien que Yaesu (35) dise aussi Rauschsperre."
+
+[termes.s_meter]
+retenu = "S-Meter"
+notice = [{ terme = "S-Meter", source = "ic7300", page = "3-9" }, { terme = "S-Meter", source = "ftdx10", page = "16" }]
+
+[termes.swr]
+retenu = "SWR"
+notice = [{ terme = "SWR", source = "ic7300", page = "3-10", ecran = true }, { terme = "SWR", source = "ftdx10", page = "17" }, { terme = "Stehwellenverhältnis", source = "ftdx10", page = "17" }]
+
+[termes.rf_power]
+retenu = "Sendeleistung (Leistung)"
+notice = [{ terme = "Sendeausgangsleistung", source = "ic7300", page = "3-9" }, { terme = "Ausgangsleistung", source = "ic7300", page = "1-7" }, { terme = "RF POWER", source = "ic7300", page = "3-9", ecran = true }, { terme = "Sendeleistung", source = "ftdx10", page = "19" }, { terme = "Ausgangsleistung", source = "ftdx10", page = "47" }]
+
+[termes.alc]
+retenu = "ALC"
+notice = [{ terme = "ALC", source = "ic7300", page = "3-10", ecran = true }, { terme = "ALC", source = "ftdx10", page = "17", ecran = true }]
+
+[termes.speech_comp]
+retenu = "Sprachkompressor (COMP)"
+notice = [{ terme = "Sprachkompressor", source = "ic7300", page = "4-9" }, { terme = "COMP", source = "ic7300", page = "3-10", ecran = true }, { terme = "Sprachprozessor", source = "ftdx10", page = "17" }]
+note = "Sprachprozessor dans les textes propres à Yaesu."
+
+[termes.meter]
+retenu = "Meter"
+notice = [{ terme = "Meter", source = "ic7300", page = "3-10" }, { terme = "Multifunktion-Messer / Po-Messer", source = "ic7300", page = "3-9" }, { terme = "Meter", source = "ftdx10", page = "16" }]
+interdit = ['\b(Multifunktion|Po|TEMP)-Messer\b']
+note = "« Messer » d'Icom est un contresens (« couteau »)."
+
+[termes.mic_gain]
+retenu = "Mikrofonverstärkung (MIC GAIN)"
+notice = [{ terme = "Mikrofonverstärkung", source = "ic7300", page = "3-10" }, { terme = "MIC GAIN", source = "ic7300", page = "3-10", ecran = true }, { terme = "Mikrofonverstärkung", source = "ftdx10", page = "19" }]
+interdit = ['\bMikrofonpegel\w*']
+
+[termes.rf_gain]
+retenu = "HF-Verstärkung (RF GAIN)"
+notice = [{ terme = "RF-Verstärkung", source = "ic7300", page = "3-9" }, { terme = "HF-Verstärkung", source = "ftdx10", page = "99" }, { terme = "RF GAIN", source = "ftdx10", page = "35", ecran = true }]
+interdit = ['\bRF-Verstärkung\b']
+note = "« RF- » d'Icom est un anglicisme ; Yaesu dit HF-Verstärkung."
+
+[termes.af_gain]
+retenu = "Lautstärke (AF)"
+notice = [{ terme = "Lautstärke", source = "ic7300", page = "1-1" }, { terme = "AF", source = "ic7300", page = "3-1", ecran = true }, { terme = "Lautstärke", source = "ftdx10", page = "13" }]
+
+[termes.agc]
+retenu = "AGC"
+notice = [{ terme = "AGC, AGC-Zeitkonstante", source = "ic7300", page = "4-2", ecran = true }, { terme = "AGC", source = "ftdx10", page = "23", ecran = true }]
+
+[termes.preamp]
+retenu = "Vorverstärker (P.AMP)"
+notice = [{ terme = "Vorverstärker", source = "ic7300", page = "4-1" }, { terme = "P.AMP", source = "ic7300", page = "4-1", ecran = true }, { terme = "HF-Verstärker AMP1 / AMP2, IPO", source = "ftdx10", page = "22", ecran = true }]
+
+[termes.attenuator]
+retenu = "Abschwächer (ATT)"
+notice = [{ terme = "Abschwächer", source = "ic7300", page = "4-1" }, { terme = "ATT", source = "ic7300", page = "4-1", ecran = true }, { terme = "Abschwächer", source = "ftdx10", page = "22" }]
+
+[termes.noise_blanker]
+retenu = "Störaustaster (NB)"
+notice = [{ terme = "Störaustastung", source = "ic7300", page = "4-5" }, { terme = "NB", source = "ic7300", page = "1-2", ecran = true }, { terme = "Störaustaster", source = "ftdx10", page = "34" }]
+
+[termes.noise_reduction]
+retenu = "Rauschunterdrückung (NR)"
+notice = [{ terme = "Rauschunterdrückung", source = "ic7300", page = "4-6" }, { terme = "NR", source = "ic7300", page = "1-2", ecran = true }, { terme = "Rauschunterdrückung", source = "ftdx10", page = "5" }, { terme = "DNR", source = "ftdx10", page = "35", ecran = true }]
+interdit = ['\bRauschminderung\w*']
+
+[termes.notch]
+retenu = "Notch-Filter"
+notice = [{ terme = "Kerbfilter", source = "ic7300", page = "4-6" }, { terme = "Auto Notch / Manual Notch", source = "ic7300", page = "4-6", ecran = true }, { terme = "Notch-Filter", source = "ftdx10", page = "42" }, { terme = "DNF", source = "ftdx10", page = "19", ecran = true }]
+interdit = ['\bKerbfilter\w*']
+note = "« Notch » seul reste un libellé court."
+
+[termes.contour_apf]
+retenu = "Contour / APF"
+notice = [{ terme = "CONTOUR", source = "ftdx10", page = "43", ecran = true }, { terme = "APF", source = "ftdx10", page = "45", ecran = true }, { terme = "Audio-Spitzenfilter", source = "ftdx10", page = "46" }]
+
+[termes.antenna_tuner]
+retenu = "Antennentuner (Tuner)"
+notice = [{ terme = "Antennentuner", source = "ic7300", page = "7-1" }, { terme = "TUNER", source = "ic7300", page = "1-1", ecran = true }, { terme = "Antennentuner", source = "ftdx10", page = "54" }, { terme = "ATU", source = "ftdx10", page = "54", ecran = true }]
+interdit = ['\bAntennenkoppler\w*']
+note = "« Koppler » seul garde son sens de coupleur de mesure (étalonnage du SDR)."
+
+[termes.antenna]
+retenu = "Antenne"
+notice = [{ terme = "Antenne", source = "ic7300", page = "2-2" }, { terme = "Antennenanschluss", source = "ic7300", page = "1-3" }, { terme = "Antenne", source = "ftdx10", page = "9" }, { terme = "Antennenbuchse", source = "ftdx10", page = "48" }]
+
+[termes.dummy_load]
+retenu = "Dummy-Load"
+notice = []
+interdit = ['\bDummy-Last\b']
+note = "Absente des deux notices : choix du glossaire ; « Kunstantenne » toléré en explication."
+
+[termes.repeater]
+retenu = "Relais"
+notice = [{ terme = "Umsetzer (FM-Umsetzer-Betrieb)", source = "ic7300", page = "4-17" }, { terme = "Repeater", source = "ic7300", page = "8-6" }, { terme = "Repeater (Repeater-Betrieb)", source = "ftdx10", page = "63" }]
+note = "Décision de l'utilisateur (2026-12-17) : « Relais » comme les radioamateurs allemands et le DARC, pas « Repeater » des notices ; « Repeater » reste permis pour le répéteur Wi-Fi."
+
+[termes.duplex_offset]
+retenu = "Relaisablage (DUP+ / DUP-)"
+notice = [{ terme = "Frequenzversatz", source = "ic7300", page = "4-17" }, { terme = "Repeater-Shift", source = "ftdx10", page = "63" }, { terme = "Plus-Shift / Minus-Shift", source = "ftdx10", page = "23" }]
+note = "Gardé avec « Relais » (décision de l'utilisateur) ; les notices disent Frequenzversatz (Icom) et Repeater-Shift (Yaesu)."
+
+[termes.tone]
+retenu = "CTCSS-Ton / Ton-Squelch"
+notice = [{ terme = "Umsetzer-Tonfrequenz", source = "ic7300", page = "4-17" }, { terme = "TONE", source = "ic7300", page = "1-6", ecran = true }, { terme = "CTCSS-Ton", source = "ftdx10", page = "63" }, { terme = "Ton-Squelch", source = "ftdx10", page = "63" }, { terme = "TSQ", source = "ftdx10", page = "23", ecran = true }]
+interdit = ['\bTonsquelch\w*', '\bRelaisubton\w*']
+note = "« Relaissubton » pour la tonalité d'accès au relais."
+
+[termes.vox]
+retenu = "VOX"
+notice = [{ terme = "VOX", source = "ic7300", page = "4-7", ecran = true }, { terme = "VOX", source = "ftdx10", page = "19", ecran = true }]
+note = "« Sprachsteuerung » désigne chez nous la commande vocale du téléphone, autre sens."
+
+[termes.monitor]
+retenu = "Monitor"
+notice = [{ terme = "Monitor-Funktion", source = "ic7300", page = "4-8" }, { terme = "MONITOR", source = "ic7300", page = "1-7", ecran = true }, { terme = "MONI (Monitor)", source = "ftdx10", page = "47", ecran = true }]
+note = "« Mithören » sert aux auditeurs, autre notion."
+
+[termes.break_in]
+retenu = "Break-in (Semi / Full Break-in)"
+notice = [{ terme = "Break-in-Funktion (Semi Break-in, Full Break-in)", source = "ic7300", page = "4-12" }, { terme = "BK-IN", source = "ic7300", page = "1-1", ecran = true }, { terme = "BK-IN / QSK", source = "ftdx10", page = "56", ecran = true }]
+
+[termes.keyer]
+retenu = "elektronischer Keyer"
+notice = [{ terme = "elektronischer Keyer", source = "ic7300", page = "1-3" }, { terme = "elektronischer Keyer", source = "ftdx10", page = "14" }]
+interdit = ['\bElbug\w*', '\belektronische[nr]?\s+Taste\b']
+
+[termes.paddle]
+retenu = "Paddle"
+notice = [{ terme = "Paddle", source = "ic7300", page = "4-12" }, { terme = "Paddle", source = "ftdx10", page = "14" }]
+
+[termes.straight_key]
+retenu = "Handtaste"
+notice = [{ terme = "CW-Taster (prise KEY)", source = "ic7300", page = "2-2" }, { terme = "Handtaste", source = "ftdx10", page = "14" }, { terme = "Hubtaste", source = "ftdx10", page = "56" }]
+
+[termes.cw_pitch]
+retenu = "CW-Tonhöhe"
+notice = [{ terme = "CW-Pitch", source = "ic7300", page = "4-11" }, { terme = "CW PITCH", source = "ic7300", page = "1-7", ecran = true }, { terme = "CW-Tonhöhe", source = "ftdx10", page = "40" }]
+note = "« Mithörton » = sidetone, autre notion."
+
+[termes.key_speed]
+retenu = "Tastgeschwindigkeit (WPM)"
+notice = [{ terme = "Tastgeschwindigkeit", source = "ic7300", page = "4-12" }, { terme = "KEY SPEED", source = "ic7300", page = "1-7", ecran = true }, { terme = "Keyer-Geschwindigkeit", source = "ftdx10", page = "58" }, { terme = "WPM", source = "ftdx10", page = "58", ecran = true }]
+note = "« Tempo » garde d'autres sens ; pas d'interdit."
+
+[termes.spectrum_scope]
+retenu = "Spektrum (HF-Spektrum) ; Spektrumskop für die Funktion des Geräts"
+notice = [{ terme = "Spektrumskop", source = "ic7300", page = "1-1" }, { terme = "Scope", source = "ic7300", page = "5-1" }, { terme = "Spektrumskop", source = "ftdx10", page = "19" }, { terme = "Scope-Anzeige", source = "ftdx10", page = "24" }]
+
+[termes.waterfall]
+retenu = "Wasserfall"
+notice = [{ terme = "Wasserfall", source = "ic7300", page = "5-1" }, { terme = "Wasserfall", source = "ftdx10", page = "24" }]
+interdit = ['\bWaterfall\w*']
+note = "Décision de l'utilisateur : « waterfall » dans les autres langues, mais « Wasserfall » en allemand (les deux notices)."
+
+[termes.span]
+retenu = "Spanne (SPAN)"
+notice = [{ terme = "Spanne (Anzeigebereich)", source = "ic7300", page = "5-1" }, { terme = "SPAN", source = "ic7300", page = "5-1", ecran = true }, { terme = "Spanne / Frequenzspanne", source = "ftdx10", page = "16" }]
+note = "Pas d'interdit : « span » est aussi une balise HTML de nos textes."
+
+[termes.ref_level]
+retenu = "Bezugspegel"
+notice = [{ terme = "Bezugspegel", source = "ic7300", page = "5-1" }, { terme = "Bezugspegel (LEVEL)", source = "ftdx10", page = "19" }]
+interdit = ['\bReferenzpegel\w*']
+
+[termes.main_dial]
+retenu = "Hauptregler (MAIN DIAL)"
+notice = [{ terme = "MAIN DIAL", source = "ic7300", page = "3-3", ecran = true }, { terme = "Hauptskala", source = "ic7300", page = "1-1" }, { terme = "Hauptregler", source = "ftdx10", page = "5" }]
+interdit = ['\bHauptskala\b', '\bAbstimmknopf\w*']
+note = "« Hauptskala » d'Icom est trop littéral ; Yaesu dit Hauptregler."
+
+[termes.multi_knob]
+retenu = "Multifunktionsregler (MULTI) / [FUNC]-Regler"
+notice = [{ terme = "Multifunktionsregler", source = "ic7300", page = "1-7" }, { terme = "MULTI", source = "ic7300", page = "1-2", ecran = true }, { terme = "[FUNC]-Regler", source = "ftdx10", page = "1", ecran = true }]
+
+[termes.dial_lock]
+retenu = "Sperre (LOCK)"
+notice = [{ terme = "Skalen-Sperre-Funktion", source = "ic7300", page = "3-9" }, { terme = "Sperrfunktion", source = "ic7300", page = "1-5" }, { terme = "LOCK", source = "ftdx10", page = "15", ecran = true }]
+
+[termes.menu]
+retenu = "Einstellmodus / Einstellungsmenü (Menü des Geräts)"
+notice = [{ terme = "Einstellmodus", source = "ic7300", page = "8-1" }, { terme = "MENU", source = "ic7300", page = "1-1", ecran = true }, { terme = "Einstellungsmenü", source = "ftdx10", page = "14" }]
+note = "« Menü » seul désigne surtout les menus de la console."
+
+[termes.set_item]
+retenu = "Eintrag / Menüpunkt"
+notice = [{ terme = "Element", source = "ic7300", page = "7-1" }, { terme = "Einstellelement", source = "ic7300", page = "4-5" }, { terme = "Menüoption", source = "ftdx10", page = "14" }]
+note = "« Element » d'Icom est un calque de « item »."
+
+[termes.display]
+retenu = "Bildschirm / Display"
+notice = [{ terme = "Bildschirm", source = "ic7300", page = "1-4" }, { terme = "Touchscreen", source = "ic7300", page = "8-9" }, { terme = "Display", source = "ftdx10", page = "2" }]
+
+[termes.beep]
+retenu = "Piepton"
+notice = [{ terme = "Piepton", source = "ic7300", page = "3-5" }, { terme = "Signalton", source = "ic7300", page = "8-3" }, { terme = "Beep Level", source = "ic7300", page = "8-3", ecran = true }, { terme = "Piepton", source = "ftdx10", page = "76" }]
+note = "« Beep » seulement en libellé."
+
+[termes.tot]
+retenu = "TOT (Sendezeitbegrenzung)"
+notice = [{ terme = "Time-Out Timer (CI-V)", source = "ic7300", page = "8-3", ecran = true }, { terme = "Sendezeitbeschränkung", source = "ic7300", page = "8-3" }, { terme = "Timeout-Timer (TOT)", source = "ftdx10", page = "76" }]
+interdit = ['\bSendezeitbeschränkung\w*']
+note = "Glossaire : Sendezeitbegrenzung (Icom écrit Sendezeitbeschränkung)."
+
+[termes.power_on_off]
+retenu = "einschalten / ausschalten"
+notice = [{ terme = "einschalten / ausschalten", source = "ic7300", page = "1-1" }, { terme = "POWER", source = "ic7300", page = "3-1", ecran = true }, { terme = "einschalten / ausschalten", source = "ftdx10", page = "38" }]
+
+[termes.power_supply]
+retenu = "Netzteil / Stromversorgung"
+notice = [{ terme = "Gleichstromversorgung", source = "ic7300", page = "2-3" }, { terme = "Netzteil", source = "ic7300", page = "2-3" }, { terme = "Stromversorgung / DC-Stromversorgung", source = "ftdx10", page = "13" }]
+
+[termes.microphone]
+retenu = "Mikrofon"
+notice = [{ terme = "Mikrofon", source = "ic7300", page = "1-1" }, { terme = "MIC", source = "ic7300", page = "3-10", ecran = true }, { terme = "Mikrofon", source = "ftdx10", page = "10" }]
+
+[termes.headphones]
+retenu = "Kopfhörer"
+notice = [{ terme = "Kopfhörer", source = "ic7300", page = "3-9" }, { terme = "Kopfhörer", source = "ftdx10", page = "7" }]
+
+[termes.speaker]
+retenu = "Lautsprecher"
+notice = [{ terme = "Lautsprecher / externer Lautsprecher", source = "ic7300", page = "1-3" }, { terme = "Lautsprecher", source = "ftdx10", page = "13" }]
+
+[termes.usb_port]
+retenu = "USB-Anschluss"
+notice = [{ terme = "USB-Anschluss", source = "ic7300", page = "1-3" }, { terme = "USB-Port / USB-Kabel", source = "ic7300", page = "2-4" }, { terme = "USB-Buchse", source = "ftdx10", page = "14" }, { terme = "USB-Anschluss", source = "ftdx10", page = "64" }]
+note = "Pour la prise du poste ; « USB-Port », « USB-Buchse » restent permis côté PC."
+
+[termes.civ]
+retenu = "CAT / CI-V (Fernsteuerung)"
+notice = [{ terme = "CI-V", source = "ic7300", page = "8-7", ecran = true }, { terme = "Fernsteuerung", source = "ic7300", page = "2-2" }, { terme = "CAT / Fernsteuerung", source = "ftdx10", page = "14" }]
+note = "« Fernbetrieb » = notre trafic à distance, autre notion."
+
+[termes.baud_rate]
+retenu = "Baudrate"
+notice = [{ terme = "Baudrate", source = "ic7300", page = "8-7" }, { terme = "Übertragungsrate", source = "ic7300", page = "8-7" }, { terme = "Baudrate", source = "ftdx10", page = "99" }]
+
+[termes.driver]
+retenu = "Treiber (USB-Treiber)"
+notice = [{ terme = "USB-Treiber", source = "ic7300", page = "8-8" }, { terme = "USB-Treiber", source = "ftdx10", page = "14" }]
+
+[termes.firmware]
+retenu = "Firmware"
+notice = [{ terme = "Firmware / Firmware-Aktualisierung", source = "ic7300", page = "8-9" }, { terme = "Firmware", source = "ftdx10", page = "78" }]
+
+[termes.sd_card]
+retenu = "SD-Karte"
+notice = [{ terme = "SD-Karte", source = "ic7300", page = "6-1" }, { terme = "SD-Speicherkarte", source = "ftdx10", page = "50" }]
+
+[termes.voice_recorder]
+retenu = "Sprachspeicher"
+notice = [{ terme = "Sprachaufnahme", source = "ic7300", page = "8-5" }, { terme = "Sprachspeicher", source = "ic7300", page = "2-1" }, { terme = "Sprachspeicher", source = "ftdx10", page = "50" }, { terme = "Sprachaufzeichnung", source = "ftdx10", page = "78" }]
+note = "« Sprachnachricht » = message audio du téléphone, autre notion."
+
+[termes.calibration]
+retenu = "Kalibrierung"
+notice = [{ terme = "Bezugsfrequenz-Kalibrierung", source = "ic7300", page = "8-4" }, { terme = "REF Adjust", source = "ic7300", page = "8-4", ecran = true }, { terme = "Kalibrierung", source = "ftdx10", page = "107" }]
+note = "« Abgleich » toléré pour l'étalonnage S-mètre du SDR sur le TRX."
+
+[termes.tx_inhibit]
+retenu = "außerhalb der Bänder"
+notice = [{ terme = "außerhalb der Bandkanten", source = "ic7300", page = "3-3" }, { terme = "Sendung begrenzt (TX)", source = "ic7300", page = "1-5" }]
+
+[termes.carrier]
+retenu = "Träger"
+notice = [{ terme = "Träger", source = "ic7300", page = "4-13" }, { terme = "Träger / Trägersignal", source = "ftdx10", page = "42" }]
+
+[termes.sideband]
+retenu = "Seitenband"
+notice = [{ terme = "Seitenband", source = "ic7300", page = "10-1" }, { terme = "Seitenband", source = "ftdx10", page = "56" }]
+
+[termes.amateur]
+retenu = "Amateurfunk"
+notice = [{ terme = "Amateurfunk", source = "ic7300", page = "3-3" }, { terme = "Amateurband", source = "ic7300", page = "8-3" }, { terme = "Amateurfunkband", source = "ftdx10", page = "54" }]
+
+[termes.operator]
+retenu = "Operator"
+notice = [{ terme = "Betrieb", source = "ic7300", page = "1-4" }, { terme = "Bedienung", source = "ic7300", page = "3-1" }, { terme = "Betrieb", source = "ftdx10", page = "2" }, { terme = "Benutzer", source = "ftdx10", page = "5" }]
+note = "« Operator » = notre compte qui émet (glossaire) ; « Bediener vor Ort » ; « Betrieb » pour le trafic."
+
+[termes.noise]
+retenu = "Rauschen / Grundrauschen"
+notice = [{ terme = "Rauschen", source = "ic7300", page = "3-9" }, { terme = "Rauschen", source = "ftdx10", page = "23" }, { terme = "Grundrauschen / Hintergrundrauschen", source = "ftdx10", page = "35" }, { terme = "Rauschpegel", source = "ftdx10", page = "22" }]
+interdit = ['\bRauschboden\w*']
+
+[termes.interference]
+retenu = "Störung"
+notice = [{ terme = "Interferenz", source = "ic7300", page = "4-3" }, { terme = "Störung", source = "ftdx10", page = "2" }, { terme = "Störsignal", source = "ftdx10", page = "4" }]
+note = "« Interferenz » d'Icom est un calque ; pas d'interdit (sens physique possible)."
+
+[termes.overvoltage_temp]
+retenu = "Überhitzung / Schutzschaltung"
+notice = [{ terme = "Schutzfunktion", source = "ic7300", page = "1-5" }, { terme = "Überhitzung", source = "ic7300", page = "2-1" }, { terme = "Schutzschaltung", source = "ftdx10", page = "33" }, { terme = "Überhitzung", source = "ftdx10", page = "6" }]
+
+[termes.tuning_step]
+retenu = "Schrittweite (TS)"
+notice = [{ terme = "Abstimmschritt", source = "ic7300", page = "3-3" }, { terme = "TS", source = "ic7300", page = "3-3", ecran = true }, { terme = "Schrittweite", source = "ftdx10", page = "52" }, { terme = "Frequenzschritt", source = "ftdx10", page = "36" }]
+
+[termes.quick_menu]
+retenu = "QUICK MENU"
+notice = [{ terme = "QUICK MENU", source = "ic7300", page = "1-6", ecran = true }, { terme = "Funktionsmenü (FUNCTION, autre menu)", source = "ic7300", page = "1-6" }]
+note = "Libellé de l'écran gardé tel quel ; Yaesu n'a pas d'équivalent."
+
+[termes.selectivity]
+retenu = "Selektivität / Empfindlichkeit"
+notice = [{ terme = "Empfindlichkeit", source = "ic7300", page = "3-9" }, { terme = "Trennschärfe", source = "ic7300", page = "10-2" }, { terme = "Selektivität", source = "ftdx10", page = "115" }, { terme = "Empfindlichkeit", source = "ftdx10", page = "22" }]

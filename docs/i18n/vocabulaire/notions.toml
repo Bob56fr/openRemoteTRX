@@ -1,0 +1,356 @@
+# Vocabulaire radio de référence : la LISTE des notions (une par entrée, anglais d'Icom comme pivot).
+# Les termes de chaque langue sont dans <langue>.toml (fr, en, de, es, pt), avec la page de la notice du poste.
+# Sources : notices de base de l'Icom IC-7300 dans les cinq langues, notice du Yaesu FTDX10 en allemand.
+# Fabriqué en page lisible par scripts/build_vocabulaire.py ; tests/test_vocabulaire.py vérifie les variantes interdites.
+
+[notions.transceiver]
+en = "transceiver"
+sens = "l'appareil radio (poste) émetteur-récepteur"
+
+[notions.transmit]
+en = "transmit / transmission (TX)"
+sens = "émettre, l'émission"
+
+[notions.receive]
+en = "receive / reception (RX)"
+sens = "recevoir, la réception"
+
+[notions.ptt]
+en = "PTT (push-to-talk)"
+sens = "commande d'émission"
+
+[notions.frequency]
+en = "operating frequency"
+sens = "fréquence de trafic"
+
+[notions.band]
+en = "band (amateur band)"
+sens = "bande de fréquences"
+
+[notions.band_edge]
+en = "band edge"
+sens = "limites de bande"
+
+[notions.mode]
+en = "operating mode"
+sens = "mode (USB, LSB, CW, FM...)"
+
+[notions.ssb]
+en = "SSB (USB/LSB)"
+sens = "bande latérale unique (nom du mode en texte)"
+
+[notions.data_mode]
+en = "data mode (USB-D)"
+sens = "mode données / numérique du poste"
+
+[notions.filter]
+en = "IF filter (FIL1/FIL2/FIL3)"
+sens = "filtre de réception"
+
+[notions.passband_width]
+en = "passband width"
+sens = "largeur de bande passante"
+
+[notions.twin_pbt]
+en = "Twin PBT / IF shift"
+sens = "décalage de bande passante"
+
+[notions.roofing]
+en = "roofing filter"
+sens = "filtre de toit (FTDX10 seulement)"
+
+[notions.vfo]
+en = "VFO"
+sens = "oscillateur / VFO A, VFO B"
+
+[notions.split]
+en = "split operation"
+sens = "trafic en split"
+
+[notions.rit]
+en = "RIT"
+sens = "décalage de réception"
+
+[notions.xit]
+en = "ΔTX / XIT"
+sens = "décalage d'émission"
+
+[notions.clarifier]
+en = "clarifier (Yaesu)"
+sens = "clarificateur (FTDX10 seulement)"
+
+[notions.memory]
+en = "memory channel"
+sens = "canal mémoire"
+
+[notions.scan]
+en = "scan"
+sens = "balayage de fréquences"
+
+[notions.squelch]
+en = "squelch"
+sens = "silencieux / squelch"
+
+[notions.s_meter]
+en = "S-meter"
+sens = "S-mètre"
+
+[notions.swr]
+en = "SWR"
+sens = "rapport d'ondes stationnaires (TOS / ROS)"
+
+[notions.rf_power]
+en = "RF power / output power"
+sens = "puissance d'émission"
+
+[notions.alc]
+en = "ALC"
+sens = "contrôle automatique de niveau"
+
+[notions.speech_comp]
+en = "speech compressor (COMP)"
+sens = "compresseur de modulation"
+
+[notions.meter]
+en = "meter (Po, SWR, ALC, COMP, VD, ID)"
+sens = "galvanomètre / indicateur de mesure"
+
+[notions.mic_gain]
+en = "MIC gain"
+sens = "gain micro"
+
+[notions.rf_gain]
+en = "RF gain"
+sens = "gain HF / RF"
+
+[notions.af_gain]
+en = "AF gain / volume"
+sens = "volume (gain BF)"
+
+[notions.agc]
+en = "AGC"
+sens = "commande automatique de gain"
+
+[notions.preamp]
+en = "preamplifier (P.AMP)"
+sens = "préamplificateur"
+
+[notions.attenuator]
+en = "attenuator (ATT)"
+sens = "atténuateur"
+
+[notions.noise_blanker]
+en = "noise blanker (NB)"
+sens = "suppresseur de parasites impulsionnels"
+
+[notions.noise_reduction]
+en = "noise reduction (NR)"
+sens = "réducteur de bruit"
+
+[notions.notch]
+en = "notch filter (manual / auto notch)"
+sens = "filtre notch"
+
+[notions.contour_apf]
+en = "contour / APF"
+sens = "filtres audio (FTDX10 seulement)"
+
+[notions.antenna_tuner]
+en = "antenna tuner (internal / external, tuning)"
+sens = "boîte d'accord / coupleur, accord"
+
+[notions.antenna]
+en = "antenna / antenna connector"
+sens = "antenne"
+
+[notions.dummy_load]
+en = "dummy load"
+sens = "charge fictive"
+
+[notions.repeater]
+en = "repeater"
+sens = "relais"
+
+[notions.duplex_offset]
+en = "duplex / offset frequency (DUP+, DUP-)"
+sens = "décalage relais"
+
+[notions.tone]
+en = "repeater tone / CTCSS / tone squelch"
+sens = "tonalité d'accès, squelch à tonalité"
+
+[notions.vox]
+en = "VOX"
+sens = "commande d'émission par la voix"
+
+[notions.monitor]
+en = "monitor function"
+sens = "écoute de sa propre émission"
+
+[notions.break_in]
+en = "break-in (semi / full)"
+sens = "trafic en break-in CW"
+
+[notions.keyer]
+en = "electronic keyer"
+sens = "manipulateur électronique"
+
+[notions.paddle]
+en = "paddle"
+sens = "manipulateur à palettes"
+
+[notions.straight_key]
+en = "straight key"
+sens = "pioche"
+
+[notions.cw_pitch]
+en = "CW pitch"
+sens = "tonalité CW"
+
+[notions.key_speed]
+en = "key speed (WPM)"
+sens = "vitesse de manipulation"
+
+[notions.spectrum_scope]
+en = "spectrum scope"
+sens = "analyseur de spectre du poste"
+
+[notions.waterfall]
+en = "waterfall"
+sens = "affichage en cascade"
+
+[notions.span]
+en = "span (scope)"
+sens = "largeur d'affichage du spectre"
+
+[notions.ref_level]
+en = "reference level (scope)"
+sens = "niveau de référence"
+
+[notions.main_dial]
+en = "MAIN DIAL"
+sens = "molette / bouton principal d'accord"
+
+[notions.multi_knob]
+en = "MULTI function knob"
+sens = "bouton multifonction"
+
+[notions.dial_lock]
+en = "dial lock / lock function"
+sens = "verrouillage"
+
+[notions.menu]
+en = "MENU / SET mode / setting"
+sens = "menu, mode réglage, réglage"
+
+[notions.set_item]
+en = "item / setting value"
+sens = "rubrique de menu, valeur"
+
+[notions.display]
+en = "display / screen / touch screen"
+sens = "écran, écran tactile"
+
+[notions.beep]
+en = "beep"
+sens = "bip"
+
+[notions.tot]
+en = "time-out timer (TOT)"
+sens = "minuterie de temps d'émission"
+
+[notions.power_on_off]
+en = "turn ON / OFF the power"
+sens = "allumer / éteindre le poste"
+
+[notions.power_supply]
+en = "DC power supply"
+sens = "alimentation"
+
+[notions.microphone]
+en = "microphone"
+sens = "micro"
+
+[notions.headphones]
+en = "headphones"
+sens = "casque"
+
+[notions.speaker]
+en = "speaker / external speaker"
+sens = "haut-parleur"
+
+[notions.usb_port]
+en = "USB port / USB cable"
+sens = "prise USB"
+
+[notions.civ]
+en = "CI-V / remote control"
+sens = "commande à distance, CI-V"
+
+[notions.baud_rate]
+en = "baud rate"
+sens = "vitesse de transmission série"
+
+[notions.driver]
+en = "USB driver"
+sens = "pilote"
+
+[notions.firmware]
+en = "firmware update"
+sens = "micrologiciel, mise à jour"
+
+[notions.sd_card]
+en = "SD card"
+sens = "carte SD"
+
+[notions.voice_recorder]
+en = "voice recorder / voice TX memory"
+sens = "enregistreur / mémoires vocales"
+
+[notions.calibration]
+en = "calibration / reference frequency"
+sens = "étalonnage"
+
+[notions.tx_inhibit]
+en = "transmit inhibit / out of band"
+sens = "émission interdite / hors bande"
+
+[notions.carrier]
+en = "carrier"
+sens = "porteuse"
+
+[notions.sideband]
+en = "sideband"
+sens = "bande latérale"
+
+[notions.amateur]
+en = "amateur radio / amateur band"
+sens = "radioamateur"
+
+[notions.operator]
+en = "operator / operation"
+sens = "opérateur, trafic"
+
+[notions.noise]
+en = "noise / noise floor"
+sens = "bruit, bruit de fond"
+
+[notions.interference]
+en = "interference"
+sens = "brouillage, interférence"
+
+[notions.overvoltage_temp]
+en = "high temperature / protection circuit"
+sens = "protection, échauffement"
+
+[notions.tuning_step]
+en = "tuning step (TS)"
+sens = "pas d'accord"
+
+[notions.quick_menu]
+en = "QUICK menu / function menu"
+sens = "menu rapide"
+
+[notions.selectivity]
+en = "selectivity / sensitivity"
+sens = "sélectivité, sensibilité"

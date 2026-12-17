@@ -525,11 +525,11 @@
   },
   "cx-allume": {
    "type": "question",
-   "titre": "Is the station computer switched on, and not asleep?",
+   "titre": "Is the station computer turned on, and not asleep?",
    "ou": "Screen, lights, fan. A sleeping station no longer answers and does not wake up by itself.",
    "reponses": [
     {
-     "texte": "Yes, switched on",
+     "texte": "Yes, turned on",
      "vers": "cx-entete"
     },
     {
@@ -784,7 +784,7 @@
   },
   "v-actif": {
    "type": "question",
-   "titre": "Is the VPN switched on, with a recent \"handshake\"?",
+   "titre": "Is the VPN turned on, with a recent \"handshake\"?",
    "ou": "WireGuard app: switch, \"Latest handshake\" less than 2 minutes ago.",
    "reponses": [
     {
@@ -1125,11 +1125,11 @@
   },
   "c-veille": {
    "type": "conclusion",
-   "titre": "The station computer is asleep or switched off",
+   "titre": "The station computer is asleep or turned off",
    "cause": "A sleeping or switched-off station answers nothing, neither the page nor the app.",
    "faire": [
     {
-     "texte": "Switch the station computer back on, on site (not your phone or your PC)."
+     "texte": "Turn the station computer back on, on site (not your phone or your PC)."
     },
     {
      "texte": "Turn off sleep on the station computer: the diagnostic (menu 6.1) tells which one is active and how to turn it off."
@@ -1468,7 +1468,7 @@
    "cause": "Without a recent handshake, the tunnel does not exist.",
    "faire": [
     {
-     "texte": "Switch the VPN on on the device."
+     "texte": "Turn the VPN on on the device."
     },
     {
      "texte": "Router: VPN port correctly forwarded to the VPN server."
@@ -2121,13 +2121,13 @@
    "cause": "Radio off, unplugged from USB, or cable moved to another socket: the station has no sound to send any more.",
    "faire": [
     {
-     "texte": "Switch the radio on, check the USB cable."
+     "texte": "Turn the radio on, check the USB cable."
     },
     {
      "texte": "The station finds the card again by itself within a few seconds (alert ORT-3013 when it is back, if alerts on the phone are set up)."
     },
     {
-     "texte": "Windows: USB socket changed = different card name; if it is not found again, menu 2.6."
+     "texte": "Windows: USB port changed = different card name; if it is not found again, menu 2.6."
     }
    ],
    "securite": false,
@@ -2253,7 +2253,7 @@
   "c-son-usb": {
    "type": "conclusion",
    "titre": "The radio receives but sends nothing over USB",
-   "cause": "The sound of the radio's speaker and that of its USB socket are set separately; the sound card may also be taken by another program.",
+   "cause": "The sound of the radio's speaker and that of its USB port are set separately; the sound card may also be taken by another program.",
    "faire": [
     {
      "texte": "Radio menu: USB audio output level (your radio's page in the guide)."
@@ -2438,7 +2438,7 @@
      "vers": "c-tx-local"
     },
     {
-     "texte": "\"… data mode…\" or \"The rig's microphone is open…\"",
+     "texte": "\"… data mode…\" or \"The transceiver's microphone is open…\"",
      "vers": "c-tx-mode"
     },
     {
@@ -2446,7 +2446,7 @@
      "vers": "c-tx-illisible"
     },
     {
-     "texte": "\"Sound card of the radio missing\", \"Link with the radio lost\", \"Radio switched off\"",
+     "texte": "\"Sound card of the radio missing\", \"Link with the radio lost\", \"Radio turned off\"",
      "vers": "c-tx-poste"
     },
     {
@@ -2462,7 +2462,7 @@
      "vers": "c-tx-chaud"
     },
     {
-     "texte": "\"Scan stopped\" or \"Rig tuner not switched back on…\"",
+     "texte": "\"Scan stopped\" or \"Transceiver tuner not turned back on…\"",
      "vers": "c-tx-scan"
     },
     {
@@ -2535,7 +2535,7 @@
      "texte": "No transmit band in the configuration: menu 3.2."
     },
     {
-     "texte": "Radio off: connect again to switch it on (menu 2.8 in service)."
+     "texte": "Radio off: connect again to turn it on (menu 2.8 in service)."
     }
    ],
    "securite": false,
@@ -2660,7 +2660,7 @@
    "cause": "Without knowing the real transmit frequency (split, ΔTX, repeater, MAIN / SUB side), the station cannot check the band.",
    "faire": [
     {
-     "texte": "Turn off split, ΔTX or the repeater shift on the radio, then try again."
+     "texte": "Turn off split, ΔTX or the repeater offset on the radio, then try again."
     },
     {
      "texte": "If the PTT itself is unreadable: radio test, menu 2.2."
@@ -2684,7 +2684,7 @@
    "cause": "USB cable, radio off, rigctld stopped: the station refuses to transmit without a safe link.",
    "faire": [
     {
-     "texte": "Switch the radio on, check the USB cable."
+     "texte": "Turn the radio on, check the USB cable."
     },
     {
      "texte": "Menu 1.3: services (rigctld), Radio card."
@@ -2785,13 +2785,13 @@
   "c-tx-scan": {
    "type": "conclusion",
    "titre": "The scan has just stopped",
-   "cause": "The first press during a scan stops the scan without transmitting; the tuner must be switched back on before transmitting.",
+   "cause": "The first press during a scan stops the scan without transmitting; the tuner must be turned back on before transmitting.",
    "faire": [
     {
      "texte": "Press again to transmit."
     },
     {
-     "texte": "\"Tuner not switched back on\": switch the tuner back on at the radio."
+     "texte": "\"Tuner not turned back on\": turn the tuner back on at the radio."
     }
    ],
    "securite": false,
@@ -3039,7 +3039,7 @@
    "ou": "Page or app (frequency, S-meter), or openRemoteTRX Console, menu 1.3, Radio card and services.",
    "reponses": [
     {
-     "texte": "\"Radio switched off or unplugged\" or \"RADIO OFF\"",
+     "texte": "\"Radio turned off or unplugged\" or \"RADIO OFF\"",
      "vers": "pm-allume"
     },
     {
@@ -3063,7 +3063,7 @@
   },
   "pm-allume": {
    "type": "question",
-   "titre": "Is the radio really switched on, and its USB cable plugged in?",
+   "titre": "Is the radio really turned on, and its USB cable plugged in?",
    "ou": "Radio display; USB cable between the radio and the station computer.",
    "reponses": [
     {
@@ -3071,7 +3071,7 @@
      "vers": "c-pm-eteint"
     },
     {
-     "texte": "Yes, switched on and plugged in",
+     "texte": "Yes, turned on and plugged in",
      "vers": "pm-premiere"
     }
    ],
@@ -3182,11 +3182,11 @@
   },
   "c-pm-eteint": {
    "type": "conclusion",
-   "titre": "Radio switched off or unplugged",
+   "titre": "Radio turned off or unplugged",
    "cause": "The station no longer sees the radio's USB port: it is off, unplugged, or its cable is worn.",
    "faire": [
     {
-     "texte": "Switch the radio on, plug the USB cable back in (preferably directly into the station computer, without a hub)."
+     "texte": "Turn the radio on, plug the USB cable back in (preferably directly into the station computer, without a hub)."
     },
     {
      "texte": "The station finds the radio again by itself within a few seconds."
@@ -3700,8 +3700,8 @@
   },
   "c-ex-veille-usb": {
    "type": "conclusion",
-   "titre": "The system may switch off the radio's USB port",
-   "cause": "To save power, Windows (USB selective suspend) and Linux (autosuspend) switch off a USB port they consider idle: the radio or its sound card drops out, and the station loses the radio or the sound.",
+   "titre": "The system may turn off the radio's USB port",
+   "cause": "To save power, Windows (USB selective suspend) and Linux (autosuspend) turn off a USB port they consider idle: the radio or its sound card drops out, and the station loses the radio or the sound.",
    "faire": [
     {
      "texte": "Power Options > Change advanced power settings > USB settings > USB selective suspend setting: Disabled (Plugged in).",
@@ -4529,7 +4529,7 @@
    "cause": "The station checks that the radio is in receive before stopping to install itself.",
    "faire": [
     {
-     "texte": "Switch on or plug the radio back in, then run menu 7.3 again."
+     "texte": "Turn on or plug the radio back in, then run menu 7.3 again."
     },
     {
      "texte": "Or type YES: the station is stopped and the package installed anyway; Enter alone cancels."
@@ -4646,7 +4646,7 @@
    "ou": null,
    "reponses": [
     {
-     "texte": "\"Waiting for the rig's spectrum…\" that never ends, or \"The rig is not sending a spectrum\"",
+     "texte": "\"Waiting for the rig's spectrum…\" that never ends, or \"The transceiver is not sending a spectrum\"",
      "vers": "c-sp-port"
     },
     {

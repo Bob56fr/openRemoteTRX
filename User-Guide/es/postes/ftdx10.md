@@ -1,7 +1,7 @@
 # Ficha del transceptor: Yaesu FTDX10
 
 > **Preparado, todavía no validado en un transceptor real.** Ajustes sacados del *CAT Operation Reference Manual* del FTDX10
-> (Yaesu, edición 2308-F), del manual del driver USB (2205-E) y de las capacidades de Hamlib. El primer operador
+> (Yaesu, edición 2308-F), del manual del controlador USB (2205-E) y de las capacidades de Hamlib. El primer operador
 > que haga las pruebas de la [parte 3](../03-integrer-et-essayer-le-trx.md) valida esta ficha: gracias por
 > informar del resultado.
 
@@ -18,16 +18,16 @@
 
 ## Driver USB (Windows)
 
-1. **Cable USB desconectado.** Descarga el driver «CP210x Universal Windows Driver» (enlace en el sitio de Yaesu, o
+1. **Cable USB desconectado.** Descarga el controlador «CP210x Universal Windows Driver» (enlace en el sitio de Yaesu, o
    directamente en Silicon Labs) y descomprímelo.
 2. Clic derecho en el archivo **`silabser.inf`** > (Windows 11: «Mostrar más opciones») > **Instalar**.
-3. Conecta el cable USB, enciende el transceptor: Windows termina la instalación (a veces pide reiniciar). El driver
+3. Conecta el cable USB, enciende el transceptor: Windows termina la instalación (a veces pide reiniciar). El controlador
    de la tarjeta de sonido es el de Windows, nada que hacer.
 4. Administrador de dispositivos > Puertos (COM y LPT): dos líneas «Silicon Labs Dual CP210x USB to UART Bridge»:
    **Enhanced COM Port (COMx)** para la estación, Standard COM Port (COMy) sin usar. Un «!» o una cruz en una
-   línea: desinstala y vuelve a instalar el driver.
+   línea: desinstala y vuelve a instalar el controlador.
 
-En Debian: ningún driver. Los nombres estables de los puertos están en `/dev/serial/by-id/` (`…CP2105…-if00-port0` =
+En Debian: ningún controlador. Los nombres estables de los puertos están en `/dev/serial/by-id/` (`…CP2105…-if00-port0` =
 Enhanced, `…-if01-port0` = Standard); el asistente propone directamente el correcto.
 
 ## Menús que ajustar

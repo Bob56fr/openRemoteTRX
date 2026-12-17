@@ -1646,14 +1646,14 @@ ORT-2001:
   depuis_version: 0.123.0
   en:
     titre: Rig gone from USB during a transmission
-    message: 'The rig disappeared from USB ({port}) during a transmission: return-to-receive command (T 0) sent, automatic
+    message: 'The transceiver disappeared from USB ({port}) during a transmission: return-to-receive command (T 0) sent, automatic
       recovery under way.'
     causes:
     - Radio switched off
     - USB cable unplugged, or charge-only cable
     - Serial driver (CP210x, FTDI) missing
     - Port name changed (prefer /dev/serial/by-id)
-    preconisation: Check the rig on site; check the USB cable, then run the diagnostic (menu 6.1).
+    preconisation: Check the transceiver on site; check the USB cable, then run the diagnostic (menu 6.1).
   de:
     titre: Funkgerät während einer Sendung vom USB verschwunden
     message: 'Das Funkgerät ist während einer Sendung vom USB verschwunden ({port}): Befehl zum Zurückschalten auf Empfang
@@ -1709,10 +1709,10 @@ ORT-2002:
     causes:
     - Wrong Hamlib model number
     - Wrong serial port or port held by another program
-    - Baud rate differs from the rig's CI-V / CAT RATE setting
+    - Baud rate differs from the transceiver's CI-V / CAT RATE setting
     - Rig switched off or USB cable unplugged
     preconisation: Check model, port and baud rate in station.toml (or run trx-setup again), close any other control
-      software, power the rig on.
+      software, power the transceiver on.
   de:
     titre: rigctld startet nicht
     message: 'rigctld ist nicht innerhalb von 5 s gestartet: Hamlib-Modell {modele}, Port {port} oder Baudrate {debit} falsch,
@@ -1864,7 +1864,7 @@ ORT-2005:
     - rigctld service stopped or restarting
     - rigctld crashed after the serial port was lost
     - '[network] rigctld_port differs from rigctld''s port'
-    preconisation: 'The station restarts it by itself. If the alert comes back: rig switched on? USB cable plugged in? Diagnostic:
+    preconisation: 'The station restarts it by itself. If the alert comes back: transceiver turned on? USB cable plugged in? Diagnostic:
       menu 6.1.'
   de:
     titre: Hamlib-Dienst (rigctld) nicht erreichbar
@@ -2014,7 +2014,7 @@ ORT-2008:
     causes:
     - Response format differs between Hamlib versions
     - Rig or Hamlib backend returning an off-format value
-    preconisation: Note the Hamlib version and rig model, run trx-qualif to capture the trace and report it.
+    preconisation: Note the Hamlib version and transceiver model, run trx-qualif to capture the trace and report it.
   de:
     titre: Antwort des Transceivers unlesbar
     message: 'Unerwartete Antwort auf {commande}: {reponse}. Wert ignoriert (unbekannt).'
@@ -2055,12 +2055,12 @@ ORT-2009:
   depuis_version: 0.123.0
   en:
     titre: Optional reading dropped for this rig
-    message: Reading of {nom} ({type}) dropped for this rig ({raison}).
+    message: Reading of {nom} ({type}) dropped for this transceiver ({raison}).
     causes:
-    - The rig or its Hamlib backend does not support this reading (RPRT -4, -11…)
+    - The transceiver or its Hamlib backend does not support this reading (RPRT -4, -11…)
     - Unreadable response to this reading
     - 5 failures in a row
-    preconisation: 'Nothing to do: the function is no longer shown. If the rig has it, check the Hamlib version.'
+    preconisation: 'Nothing to do: the function is no longer shown. If the transceiver has it, check the Hamlib version.'
   de:
     titre: Optionale Abfrage für diesen Transceiver aufgegeben
     message: Abfrage von {nom} ({type}) für diesen Transceiver aufgegeben ({raison}).
@@ -2105,13 +2105,13 @@ ORT-2010:
   depuis_version: 0.123.0
   en:
     titre: Rig not answering (rigctld is)
-    message: 'rigctld answers but the rig does not ({detail}): frequency and mode unknown.'
+    message: 'rigctld answers but the transceiver does not ({detail}): frequency and mode unknown.'
     causes:
     - Rig switched off
     - CAT cable unplugged or serial port changed
     - Baud rate or CI-V address changed on the rig
     - Wrong Hamlib model number
-    preconisation: Check the rig is on, the USB cable, baud rate and CI-V address; run trx-setup again if model
+    preconisation: Check the transceiver is on, the USB cable, baud rate and CI-V address; run trx-setup again if model
       or port changed.
   de:
     titre: Der Transceiver antwortet nicht (rigctld antwortet)
@@ -2165,7 +2165,7 @@ ORT-2011:
     titre: Command rejected by the rig (RPRT)
     message: 'rigctld rejected "{commande}": RPRT {code_rprt} ({signification}).'
     causes:
-    - Function or value the rig does not accept in its current state (mode, band)
+    - Function or value the transceiver does not accept in its current state (mode, band)
     - Incomplete Hamlib backend for this rig
     - Rig busy or transmitting
     preconisation: Try another mode or band; if it keeps failing, run trx-qualif to check what Hamlib can do with
@@ -2216,11 +2216,11 @@ ORT-2012:
   depuis_version: 0.123.0
   en:
     titre: Mode or function not supported by this rig
-    message: '{nom} is not supported by this rig (according to Hamlib): command refused.'
+    message: '{nom} is not supported by this transceiver (according to Hamlib): command refused.'
     causes:
-    - Mode or function missing from the rig capability descriptor (dump_caps)
+    - Mode or function missing from the transceiver capability descriptor (dump_caps)
     - Client newer than the station or Hamlib
-    preconisation: Pick a mode or function offered by the page or app; update Hamlib if the rig does have it.
+    preconisation: Pick a mode or function offered by the page or app; update Hamlib if the transceiver does have it.
   de:
     titre: Mode oder Funktion von diesem Transceiver nicht unterstützt
     message: '{nom} wird von diesem Transceiver nicht unterstützt (laut Hamlib): Befehl abgelehnt.'
@@ -2265,7 +2265,7 @@ ORT-2013:
     titre: Value outside the rig's range
     message: '{nom}: {valeur} outside the rig''s range ({min} to {max}).'
     causes:
-    - Setting beyond the range declared by the rig ("Set level", Max RIT/XIT)
+    - Setting beyond the range declared by the transceiver ("Set level", Max RIT/XIT)
     - RIT limited to ±500 Hz by user decision
     - Filter width beyond 20 kHz
     preconisation: Pick a value within the displayed range.
@@ -2345,7 +2345,7 @@ ORT-2015:
   - Poste éteint
   - Câble USB débranché
   - Numéro de port changé (Windows) ou nom by-id changé
-  preconisation: 'Allumer le poste ou rebrancher le câble ; si le poste a changé de prise USB : menu 2.5.'
+  preconisation: 'Allumer le poste ou rebrancher le câble ; si le poste a changé de port USB : menu 2.5.'
   action_auto: aucune
   ntfy_defaut: true
   priorite_ntfy: 3
@@ -2360,7 +2360,7 @@ ORT-2015:
     - Rig switched off
     - USB cable unplugged
     - Port number changed (Windows) or by-id name changed
-    preconisation: 'Switch the rig on or plug the cable back in; if the rig moved to another USB socket: menu 2.5.'
+    preconisation: 'Turn the transceiver on or plug the cable back in; if the transceiver moved to another USB port: menu 2.5.'
   de:
     titre: Transceiver ausgeschaltet oder nicht angeschlossen
     message: 'Transceiver ausgeschaltet oder nicht angeschlossen ({port} fehlt): Die Station wartet auf seine Rückkehr,
@@ -2378,7 +2378,7 @@ ORT-2015:
     - Equipo apagado
     - Cable USB desconectado
     - Número de puerto cambiado (Windows) o nombre by-id cambiado
-    preconisation: 'Enciende el equipo o vuelve a conectar el cable; si el equipo cambió de toma USB: menú 2.5.'
+    preconisation: 'Enciende el equipo o vuelve a conectar el cable; si el equipo cambió de puerto USB: menú 2.5.'
   pt:
     titre: Transceptor desligado ou desconectado
     message: 'Transceptor desligado ou desconectado ({port} ausente): a estação aguarda sua volta, sem reiniciar nada.'
@@ -2407,7 +2407,7 @@ ORT-2016:
     causes:
     - Radio off or unplugged
     - Profile from another radio or PC
-    preconisation: Plug in and switch on the radio before starting the station.
+    preconisation: Plug in and turn on the radio before starting the station.
   de:
     titre: Port des Transceivers aus dem Profil fehlt
     message: 'Achtung: Der Port des Transceivers {port} fehlt im Moment (Transceiver ausgeschaltet oder noch nicht angeschlossen?).'
@@ -2449,7 +2449,7 @@ ORT-2017:
     titre: Radio answers badly to the link test
     message: 'Command "{commande}" failed (RPRT {code_rprt}): check model, port and speed.'
     causes:
-    - Serial speed different from the radio menu (CI-V, CAT)
+    - Baud rate different from the radio menu (CI-V, CAT)
     - Close but wrong Hamlib model
     - Radio off, faulty cable
     preconisation: Set the same speed in the wizard and in the radio menu, check the model, then rerun the test.
@@ -2812,12 +2812,12 @@ ORT-2025:
   depuis_version: 0.153.0
   en:
     titre: 'Rig reading too slow or refused: dropped'
-    message: 'Reading of {nom} ({genre}) dropped for this rig: {detail}. Other readings carry on.'
+    message: 'Reading of {nom} ({genre}) dropped for this transceiver: {detail}. Other readings carry on.'
     causes:
-    - 'Command refused by the rig then retried by Hamlib (Yaesu FTDX10 with Hamlib 4.7.2: « u COMP » = 2.5 s)'
+    - 'Command refused by the transceiver then retried by Hamlib (Yaesu FTDX10 with Hamlib 4.7.2: « u COMP » = 2.5 s)'
     - 'Function or level the rig does not support'
     - 'Unreadable answer from rigctld'
-    preconisation: 'Nothing to do: the station stops asking for this value on this rig. Report it to Hamlib if the
+    preconisation: 'Nothing to do: the station stops asking for this value on this transceiver. Report it to Hamlib if the
       rig does have the function (docs/hamlib-rapports.md).'
   de:
     titre: 'Abfrage des Transceivers zu langsam oder abgelehnt: aufgegeben'
@@ -2863,13 +2863,13 @@ ORT-2026:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2026/
   depuis_version: 0.370.0
   en:
-    titre: 'Rig reading temporarily impossible: resumed later'
+    titre: 'Transceiver reading temporarily impossible: resumed later'
     message: 'Reading of {nom} ({genre}) paused for {delai_s} s: {detail}. The last value stays on screen.'
     causes:
     - 'Rig busy (menu open, band change, tuner): it answers « ?; » and Hamlib retries (Yaesu FTDX10)'
     - 'Slow or busy CAT link'
     preconisation: 'Nothing to do: reading resumes by itself (pause doubled each time, 15 min at most; at once after a
-      setting accepted by the rig or when it is switched back on). If it happens often, raise the CAT speed of the rig
+      setting accepted by the transceiver or when it is turned back on). If it happens often, raise the CAT speed of the rig
       and of station.toml.'
   de:
     titre: 'Abfrage des Transceivers vorübergehend unmöglich: später wieder aufgenommen'
@@ -2922,8 +2922,8 @@ ORT-2104:
     - Faulty or loose USB cable
     - Serial baud rate differs from the rig setting
     - Port held by another program
-    - Rig busy (menu, tuning) or CI-V bus overloaded
-    preconisation: Check the USB cable and the rig's CI-V / CAT RATE speed, close any other control software, then
+    - Transceiver busy (menu, tuning) or CI-V bus overloaded
+    preconisation: Check the USB cable and the transceiver's CI-V / CAT RATE speed, close any other control software, then
       run trx-hwtest --reception-seule.
   de:
     titre: CAT-Antwortzeit überschritten
@@ -3013,7 +3013,7 @@ ORT-2301:
   depuis_version: 0.123.0
   en:
     titre: Rig second port cannot be opened (HF spectrum)
-    message: 'Port {port} cannot be opened ({detail}): rig off, cable unplugged, port number changed, or port held
+    message: 'Port {port} cannot be opened ({detail}): transceiver off, cable unplugged, port number changed, or port held
       by another program. Normal mode: one port, no HF waterfall.'
     causes:
     - Rig off or cable unplugged
@@ -3034,7 +3034,7 @@ ORT-2301:
   es:
     titre: Imposible abrir el segundo puerto del equipo (espectro HF)
     message: 'Imposible abrir el puerto {port} ({detail}): equipo apagado, cable desconectado, número de puerto cambiado,
-      o puerto ocupado por otro programa. Modo normal: un solo puerto, sin cascada HF.'
+      o puerto ocupado por otro programa. Modo normal: un solo puerto, sin waterfall HF.'
     causes:
     - Equipo apagado o cable desconectado
     - Número del puerto B cambiado
@@ -3072,12 +3072,12 @@ ORT-2302:
   depuis_version: 0.123.0
   en:
     titre: No CI-V answer on the second port
-    message: 'No CI-V answer on {port}: the second port is not (or no longer) set to CI-V in the rig menu, or its
+    message: 'No CI-V answer on {port}: the second port is not (or no longer) set to CI-V in the transceiver menu, or its
       baud rate changed. Normal mode: no HF waterfall.'
     causes:
     - Rig second port function other than CI-V
     - Port B baud rate changed
-    - Rig stops answering at its address while streaming
+    - Transceiver stops answering at its address while streaming
     preconisation: Set the second port to CI-V (MENU > SET > Connectors), check the baud rate, or run trx-setup
       --spectre again.
   de:
@@ -3093,7 +3093,7 @@ ORT-2302:
   es:
     titre: Ninguna respuesta CI-V en el segundo puerto
     message: 'Ninguna respuesta CI-V en {port}: el segundo puerto no está (o ya no está) ajustado en CI-V en el menú del equipo,
-      o su velocidad ha cambiado. Modo normal: sin cascada HF.'
+      o su velocidad ha cambiado. Modo normal: sin waterfall HF.'
     causes:
     - Función del segundo puerto del equipo distinta de CI-V
     - Velocidad del puerto B cambiada
@@ -3129,12 +3129,12 @@ ORT-2303:
   depuis_version: 0.123.0
   en:
     titre: Rig CI-V address changed (second port)
-    message: 'The rig answers on {port} at address {detail} instead of {attendue}: CI-V address changed in the rig
+    message: 'The transceiver answers on {port} at address {detail} instead of {attendue}: CI-V address changed in the rig
       menu.'
     causes:
     - CI-V address changed on the rig
     - Wrong [spectrum] civ_address in station.toml
-    preconisation: Set the address back on the rig, or run trx-setup --spectre {port} again.
+    preconisation: Set the address back on the transceiver, or run trx-setup --spectre {port} again.
   de:
     titre: CI-V-Adresse des Transceivers geändert (zweiter Port)
     message: 'Der Transceiver antwortet an {port} unter der Adresse {detail} statt {attendue}: CI-V-Adresse im Menü des Transceivers
@@ -3178,11 +3178,11 @@ ORT-2304:
   depuis_version: 0.123.0
   en:
     titre: Rig does not provide the spectrum over CI-V
-    message: 'The rig rejects the spectrum settings on {port}: this rig does not provide the spectrum over CI-V.'
+    message: 'The transceiver rejects the spectrum settings on {port}: this transceiver does not provide the spectrum over CI-V.'
     causes:
     - Rig without CI-V scope output
     - Firmware too old
-    preconisation: Disable [spectrum] in station.toml (audio spectrum only) or update the rig firmware.
+    preconisation: Disable [spectrum] in station.toml (audio spectrum only) or update the transceiver firmware.
   de:
     titre: Der Transceiver liefert das Spektrum nicht über CI-V
     message: 'Der Transceiver lehnt die Spektrumeinstellungen an {port} ab: Dieser Transceiver liefert das Spektrum nicht
@@ -3224,7 +3224,7 @@ ORT-2305:
   depuis_version: 0.123.0
   en:
     titre: Second port belongs to another rig
-    message: '{port} does not show the same frequency as the CAT port ({detail}): it is not the same rig.'
+    message: '{port} does not show the same frequency as the CAT port ({detail}): it is not the same transceiver.'
     causes:
     - Port B belongs to another device
     - Two rigs connected and ports swapped
@@ -3316,14 +3316,14 @@ ORT-2307:
   depuis_version: 0.123.0
   en:
     titre: No more HF spectrum data
-    message: No more spectrum data on {port} for {duree_s} s (rig screen on a menu or a screen other than the scope,
+    message: No more spectrum data on {port} for {duree_s} s (transceiver screen on a menu or a screen other than the scope,
       scope off, setting changed or cable).
     causes:
     - Rig screen on a menu
-    - Scope switched off on the rig
+    - Scope turned off on the rig
     - Port B setting changed
     - Cable
-    preconisation: Put the rig screen back on the scope; automatic retry (60 s, sooner when the HF view opens).
+    preconisation: Put the transceiver screen back on the scope; automatic retry (60 s, sooner when the HF view opens).
   de:
     titre: Keine Daten des HF-Spektrums mehr
     message: Seit {duree_s} s keine Spektrumdaten mehr an {port} (Display des Transceivers in einem Menü oder auf einer anderen
@@ -3381,7 +3381,7 @@ ORT-2308:
     - Cable unplugged
     - Rig off
     - USB driver
-    preconisation: Check the cable and rig power; automatic retry.
+    preconisation: Check the cable and transceiver power; automatic retry.
   de:
     titre: Zweiter Port des Transceivers verloren
     message: Port {port} verloren ({detail}).
@@ -3435,7 +3435,7 @@ ORT-2309:
     preconisation: Senden Sie einen Problembericht mit dem Protokoll des Gateways.
   es:
     titre: Error interno del espectro HF
-    message: 'Error interno del espectro ({detail}). Modo normal: sin cascada HF.'
+    message: 'Error interno del espectro ({detail}). Modo normal: sin waterfall HF.'
     causes:
     - Fallo del programa en el hilo del espectro
     preconisation: Envía un informe de problema con el registro de la pasarela.
@@ -3468,12 +3468,12 @@ ORT-2310:
     titre: Spectrum or FIL filter setting refused
     message: 'Spectrum setting {nom} = {valeur} refused: {raison}.'
     causes:
-    - The rig rejects this setting (in fixed mode the span cannot be set)
+    - The transceiver rejects this setting (in fixed mode the span cannot be set)
     - The rig did not confirm in time (3 s)
     - A setting is already in progress
     - HF spectrum unavailable for now
     - Value not in the allowed list
-    preconisation: Try again; check the scope mode on the rig (centre or fixed).
+    preconisation: Try again; check the scope mode on the transceiver (centre or fixed).
   de:
     titre: Einstellung des Spektrums oder des FIL-Filters abgelehnt
     message: 'Spektrumeinstellung {nom} = {valeur} abgelehnt: {raison}.'
@@ -3684,7 +3684,7 @@ ORT-2314:
     message: 'Filter widths: the initial FIL{filtre} preset could not be restored on the radio ({detail}).'
     causes:
     - Radio no longer answering on the second CI-V port while the widths were being set
-    - Radio switched off or cable unplugged at the same time
+    - Radio turned off or cable unplugged at the same time
     preconisation: 'Check the current FIL preset on the radio and set it back by hand if needed.'
   de:
     titre: Filtervoreinstellung nicht wiederhergestellt
@@ -3731,7 +3731,7 @@ ORT-2601:
     - Frequency outside the rig's coverage
     - Rig resolution coarser than 10 Hz
     - Slow or unstable CAT link
-    preconisation: Read the test detail; check rig coverage and the CAT link, then try again.
+    preconisation: Read the test detail; check transceiver coverage and the CAT link, then try again.
   de:
     titre: 'Test: Frequenz vom Transceiver nicht übernommen'
     message: 'Test „{essai}“: Die zurückgelesene Frequenz entspricht nicht dem Befehl ({detail}).'
@@ -3825,7 +3825,7 @@ ORT-2603:
     - Requested widths do not select distinct filters
     - Mode or width unreadable after the command
     - Command rejected by the rig
-    preconisation: Read the detail; on an Icom the widths read back are the rig's FIL1/2/3 settings.
+    preconisation: Read the detail; on an Icom the widths read back are the transceiver's FIL1/2/3 settings.
   de:
     titre: 'Test: Filterbreiten nicht übernommen'
     message: 'Filtertest: {detail}.'
@@ -3929,7 +3929,7 @@ ORT-2605:
     - Baud rate too high for the cable
     - Competing software on the port
     - RF interference
-    preconisation: Change the cable or USB port, lower the baud rate (rig and station.toml), close other software,
+    preconisation: Change the cable or USB port, lower the baud rate (transceiver and station.toml), close other software,
       then try again.
   de:
     titre: 'Test: Dauertest der CAT-Verbindung fehlgeschlagen'
@@ -4033,12 +4033,12 @@ ORT-2607:
   depuis_version: 0.123.0
   en:
     titre: 'Test: rig original state not restored'
-    message: 'Original state NOT restored for: {reglages}: check the rig.'
+    message: 'Original state NOT restored for: {reglages}: check the transceiver.'
     causes:
     - Restore command rejected by the rig
     - CAT link lost at the end of the test
-    - Rig still transmitting (restore refused outside receive)
-    preconisation: 'Set the listed settings back by hand on the rig (including RIT / XIT: on the IC-7300 they share
+    - Transceiver still transmitting (restore refused outside receive)
+    preconisation: 'Set the listed settings back by hand on the transceiver (including RIT / XIT: on the IC-7300 they share
       one offset).'
   de:
     titre: 'Test: Ausgangszustand des Transceivers nicht wiederhergestellt'
@@ -4084,7 +4084,7 @@ ORT-2608:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2608/
   depuis_version: 0.123.0
   en:
-    titre: 'Test: unkey made on the rig not seen by the station'
+    titre: 'Test: unkey made on the transceiver not seen by the station'
     message: 'NOT SEEN: the test TOT cut the transmission. PTT readback returns a stale state: DO NOT enable the
       spectrum.'
     causes:
@@ -4176,7 +4176,7 @@ ORT-2702:
     message: 'Qualification incomplete: {raisons}.'
     causes:
     - Core test not run or skipped
-    - Failure due to the installation (configuration, cable, sound card) not the rig
+    - Failure due to the installation (configuration, cable, sound card) not the transceiver
     - 'CAT link impossible: stopped before any transmission'
     preconisation: Fix the configuration ("to fix before concluding") then run trx-qualif again.
   de:
@@ -4206,10 +4206,10 @@ ORT-2702:
 
 ORT-2703:
   gravite: info
-  titre: 'Qualification : afficheur ou son non confirmés par l''opérateur'
+  titre: 'Qualification : écran ou son non confirmés par l''opérateur'
   message: 'Vérification visuelle « {essai} » : réponse « non » ({detail}).'
   causes:
-  - Afficheur du poste différent de la fréquence ou de la fonction commandée
+  - Écran du poste différent de la fréquence ou de la fonction commandée
   - Son non entendu dans le fichier enregistré
   preconisation: Vérifier le modèle Hamlib et la carte son ; ces réponses déclaratives figurent dans le rapport.
   action_auto: aucune
@@ -4221,7 +4221,7 @@ ORT-2703:
     titre: 'Qualification: display or audio not confirmed by the operator'
     message: 'Visual check "{essai}": answer "no" ({detail}).'
     causes:
-    - Rig display differs from the commanded frequency or function
+    - Transceiver display differs from the commanded frequency or function
     - Audio not heard in the recorded file
     preconisation: Check the Hamlib model and sound card; these declared answers appear in the report.
   de:
@@ -4239,20 +4239,20 @@ ORT-2703:
     - Sonido no oído en el archivo grabado
     preconisation: Comprueba el modelo Hamlib y la tarjeta de sonido; estas respuestas declarativas figuran en el informe.
   pt:
-    titre: 'Qualificação: display ou áudio não confirmados pelo operador'
+    titre: 'Qualificação: tela ou áudio não confirmados pelo operador'
     message: 'Verificação visual “{essai}”: resposta “não” ({detail}).'
     causes:
-    - Display do transceptor diferente da frequência ou da função comandada
+    - Tela do transceptor diferente da frequência ou da função comandada
     - Áudio não ouvido no arquivo gravado
     preconisation: Verifique o modelo Hamlib e a placa de som; essas respostas declarativas constam no relatório.
 
 ORT-2704:
   gravite: info
-  titre: Poste ou firmware non qualifié
+  titre: Poste ou micrologiciel non qualifié
   message: '{detail} : poste non qualifié dans le catalogue.'
   causes:
   - Modèle absent du catalogue
-  - Firmware différent de ceux qualifiés
+  - Micrologiciel différent de ceux qualifiés
   - Poste encore en validation
   preconisation: Le poste peut fonctionner ; lancer trx-qualif et envoyer le rapport pour l'ajouter au catalogue.
   action_auto: aucune
@@ -4267,7 +4267,7 @@ ORT-2704:
     - Model missing from the catalogue
     - Firmware differs from the qualified ones
     - Rig still in validation
-    preconisation: The rig may work; run trx-qualif and send the report to add it to the catalogue.
+    preconisation: The transceiver may work; run trx-qualif and send the report to add it to the catalogue.
   de:
     titre: Transceiver oder Firmware nicht qualifiziert
     message: '{detail}: Transceiver im Katalog nicht qualifiziert.'
@@ -4316,9 +4316,9 @@ ORT-2801:
     titre: Radio switched off remotely
     message: 'Radio switched off remotely by {par} ({comment}); switch-off read back on the radio: {relu}.'
     causes:
-    - Switch-off requested by an operator (STOP held 3 s, then « Switch the TRX off remotely »)
+    - Switch-off requested by an operator (STOP held 3 s, then « Power off the transceiver remotely »)
     - Automatic switch-off after the delay without any connection ([power] idle_off)
-    preconisation: Nothing to do. The radio switches on again at the next operator connection.
+    preconisation: Nothing to do. The radio turns on again at the next operator connection.
   de:
     titre: Transceiver aus der Ferne ausgeschaltet
     message: 'Transceiver aus der Ferne ausgeschaltet von {par} ({comment}); Ausschalten am Transceiver zurückgelesen: {relu}.'
@@ -4401,9 +4401,9 @@ ORT-2803:
     message: 'Radio cannot be switched on or off (requested by {par}): {cause}.'
     causes:
     - Radio without power (13.8 V supply off, rear switch)
-    - USB cable unplugged, or a radio that cuts its USB once switched off
+    - USB cable unplugged, or a radio that cuts its USB once turned off
     - Command refused by Hamlib, or radio too slow to start
-    preconisation: Check the radio power supply and USB cable; if needed, switch it on at the shack (ON/OFF button).
+    preconisation: Check the radio power supply and USB cable; if needed, turn it on at the shack (ON/OFF button).
   de:
     titre: Ein- oder Ausschalten des Transceivers nicht möglich
     message: 'Ein- oder Ausschalten des Transceivers nicht möglich (angefordert von {par}): {cause}.'
@@ -4450,14 +4450,14 @@ ORT-2804:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2804/
   depuis_version: 0.222.0
   en:
-    titre: Radio switched off without a station command
-    message: 'Rig read as off although the station did not switch it off: switched off at the shack, power cut or rig no
+    titre: Radio turned off without a station command
+    message: 'Transceiver read as off although the station did not turn it off: turned off at the shack, power cut or rig no
       longer answering.'
     causes:
-    - Radio switched off by hand at the shack
+    - Radio turned off by hand at the shack
     - Power cut on the radio
     - Silent radio (Hamlib reads « off » when a Yaesu stops answering)
-    preconisation: Nothing to do if the radio was switched off on purpose; otherwise check its power supply. The station
+    preconisation: Nothing to do if the radio was turned off on purpose; otherwise check its power supply. The station
       waits for it without restarting rigctld.
   de:
     titre: Transceiver ohne Befehl der Station ausgeschaltet
@@ -4510,9 +4510,9 @@ ORT-2805:
     titre: Remote power on and off unavailable
     message: 'Remote power on and off unavailable: {detail}.'
     causes:
-    - Feature switched off on the station (default; openRemoteTRX Console, menu 2.8)
+    - Feature turned off on the station (default; openRemoteTRX Console, menu 2.8)
     - Radio that does not declare « set / get Power Stat » in Hamlib
-    preconisation: Switch the feature on in openRemoteTRX Console menu 2.8, if the radio allows it.
+    preconisation: Turn the feature on in openRemoteTRX Console menu 2.8, if the radio allows it.
   de:
     titre: Ein- und Ausschalten aus der Ferne nicht verfügbar
     message: 'Ein- und Ausschalten aus der Ferne nicht verfügbar: {detail}.'
@@ -4550,10 +4550,10 @@ ORT-2806:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2806/
   depuis_version: 0.222.0
   en:
-    titre: 'Radio switched off: command refused'
+    titre: 'Radio turned off: command refused'
     message: 'Command refused: {detail}.'
     causes:
-    - The radio is switched off (remotely, at the shack, or power cut)
+    - The radio is turned off (remotely, at the shack, or power cut)
     preconisation: Switch the radio on again (new operator connection, or ON/OFF button at the shack).
   de:
     titre: 'Transceiver ausgeschaltet: Befehl abgelehnt'
@@ -4591,11 +4591,11 @@ ORT-2807:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2807/
   depuis_version: 0.222.0
   en:
-    titre: Radio switching on or off in progress
+    titre: Radio turning on or off in progress
     message: 'Command refused: {detail}.'
     causes:
-    - The radio is being switched on or off (up to 40 s)
-    - The radio is not read as switched off when switching it on
+    - The radio is being turned on or off (up to 40 s)
+    - The radio is not read as turned off when turning it on
     preconisation: Wait for the end of the switch-on or switch-off, then try again.
   de:
     titre: Ein- oder Ausschalten des Transceivers läuft
@@ -4637,8 +4637,8 @@ ORT-2808:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2808/
   depuis_version: 0.222.0
   en:
-    titre: Radio switched on while transmitting
-    message: 'The radio switched on TRANSMITTING (switch-on requested by {par}): put back to receive at once.'
+    titre: Radio turned on while transmitting
+    message: 'The radio turned on TRANSMITTING (switch-on requested by {par}): put back to receive at once.'
     causes:
     - Serial PTT line (RTS / DTR) active when the radio starts (Yaesu warns the radio may transmit when the PC starts
       if PTT goes through USB)
@@ -4679,7 +4679,7 @@ ORT-2809:
   message: 'Allumage refusé (demandé par {par}) : {detail}.'
   causes:
   - Câble USB du poste débranché
-  - Poste branché sur une autre prise USB (Windows lui donne un autre numéro COM)
+  - Poste branché sur un autre port USB (Windows lui donne un autre numéro COM)
   - Autre appareil sur le port de station.toml
   preconisation: Rebrancher le poste, ou refaire le menu 2.5 d'openRemoteTRX Console pour choisir le bon port ; aucun port
     n'est ouvert tant que ce n'est pas réglé.
@@ -4694,11 +4694,11 @@ ORT-2809:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2809/
   depuis_version: 0.222.0
   en:
-    titre: Radio serial port to check before switching on
+    titre: Radio serial port to check before turning on
     message: 'Switch-on refused (requested by {par}): {detail}.'
     causes:
     - Radio USB cable unplugged
-    - Radio plugged into another USB socket (Windows gives it another COM number)
+    - Radio plugged into another USB port (Windows gives it another COM number)
     - Another device on the station.toml port
     preconisation: Plug the radio back in, or redo openRemoteTRX Console menu 2.5 to choose the right port; no port is opened
       until this is fixed.
@@ -4716,7 +4716,7 @@ ORT-2809:
     message: 'Encendido rechazado (pedido por {par}): {detail}.'
     causes:
     - Cable USB del equipo desconectado
-    - Equipo conectado a otra toma USB (Windows le da otro número COM)
+    - Equipo conectado a otro puerto USB (Windows le da otro número COM)
     - Otro aparato en el puerto de station.toml
     preconisation: Vuelve a conectar el equipo, o rehaz el menú 2.5 de openRemoteTRX Console para elegir el puerto correcto;
       no se abre ningún puerto mientras no esté ajustado.
@@ -4791,10 +4791,10 @@ ORT-3001:
     titre: Rig audio device missing
     message: 'No audio device "{peripherique}" ({sens}): the gateway stops.'
     causes:
-    - Rig USB sound card (TRX codec, Digirig, SignaLink) unplugged or rig switched off
+    - Transceiver USB sound card (TRX codec, Digirig, SignaLink) unplugged or transceiver turned off
     - Device name changed (other USB port, driver update) or mistyped in station.toml
     - Audio driver missing
-    preconisation: Check the USB cable and rig power, then run trx-setup again and pick the device from the list
+    preconisation: Check the USB cable and transceiver power, then run trx-setup again and pick the device from the list
       ([audio] capture_device / playback_device).
   deprecated: true
   remplace_par: ORT-3012 (la passerelle ne s'arrête plus, émission refusée, carte recherchée)
@@ -4849,7 +4849,7 @@ ORT-3002:
     - Wrong capture device
     - Rig USB output off or volume zero
     - Rig USB output level too high (clipping)
-    preconisation: Check [audio] input in station.toml, the rig's USB output level and rx_gain_db.
+    preconisation: Check [audio] input in station.toml, the transceiver's USB output level and rx_gain_db.
   de:
     titre: 'Test: Empfangston fehlt, stumm oder übersteuert'
     message: 'Test des Empfangstons: {detail}.'
@@ -4877,11 +4877,11 @@ ORT-3002:
 
 ORT-3003:
   gravite: erreur
-  titre: 'Essai : audio d''émission non transmis ou ROS élevé'
+  titre: 'Essai : audio d''émission non transmis ou TOS élevé'
   message: 'Essai de l''audio d''émission : {detail}.'
   causes:
   - Porte audio d'émission restée fermée
-  - 'ROS > 2 : charge fictive ou antenne en défaut'
+  - 'TOS > 2 : charge fictive ou antenne en défaut'
   preconisation: Vérifier la charge ou l'antenne avant tout nouvel essai ; vérifier [audio] output et le mode données
     du poste.
   action_auto: retour_rx
@@ -4897,7 +4897,7 @@ ORT-3003:
     causes:
     - Transmit audio gate stayed closed
     - 'SWR > 2: dummy load or antenna fault'
-    preconisation: Check the load or antenna before any new test; check [audio] output and the rig's data mode.
+    preconisation: Check the load or antenna before any new test; check [audio] output and the transceiver's data mode.
   de:
     titre: 'Test: Sende-Audio nicht übertragen oder SWR hoch'
     message: 'Test des Sende-Audios: {detail}.'
@@ -4945,7 +4945,7 @@ ORT-3004:
     - Sound card held by another program (WSJT-X, fldigi, Breizh Audio Box in exclusive WASAPI, PipeWire)
     - Format refused by the driver (48 kHz, 16-bit, mono)
     - Device unplugged between lookup and opening
-    preconisation: Close other programs using the rig sound card, check it accepts 48 kHz, unplug and replug the
+    preconisation: Close other programs using the transceiver sound card, check it accepts 48 kHz, unplug and replug the
       audio interface, then restart the station.
   de:
     titre: Öffnen des Audiogeräts nicht möglich
@@ -5137,8 +5137,8 @@ ORT-3008:
     message: 'Cutting a beep or SELCALL burst: playback buffer flush failed ({erreur}).'
     causes:
     - Audio driver error during the cut
-    - Up to 200 ms of already buffered audio may still reach the rig
-    preconisation: Send a problem report with the log; check the rig sound card.
+    - Up to 200 ms of already buffered audio may still reach the transceiver
+    preconisation: Send a problem report with the log; check the transceiver sound card.
   de:
     titre: Leeren des Sendepuffers bei der Abschaltung nicht möglich
     message: 'Abbruch eines Pieptons oder einer SELCALL-Tonfolge: Leeren des Wiedergabepuffers nicht möglich ({erreur}).'
@@ -5221,7 +5221,7 @@ ORT-3010:
   depuis_version: 0.123.0
   en:
     titre: Frequent audio xruns
-    message: '{xruns} rig sound card glitches and {perdues} frames lost in {duree_min} min.'
+    message: '{xruns} transceiver sound card glitches and {perdues} frames lost in {duree_min} min.'
     causes:
     - Station computer overloaded (modules, FreeDV, listeners)
     - USB power management or USB hub
@@ -5307,7 +5307,7 @@ ORT-3012:
   message: 'Carte son du poste absente : {detail}. Émission refusée ; la station la recherche toutes les 5 s.'
   causes:
   - Poste éteint, ou câble USB du poste débranché
-  - 'Nom de la carte changé (autre prise USB, pilote mis à jour) : le nom de station.toml ne correspond plus'
+  - 'Nom de la carte changé (autre port USB, pilote mis à jour) : le nom de station.toml ne correspond plus'
   - Carte tenue par un autre logiciel (son du bureau, WSJT-X)
   preconisation: Rebrancher ou allumer le poste ; la station reprend toute seule. Si le message reste, choisir de
     nouveau les cartes son (openRemoteTRX Console, menu 2.6).
@@ -5323,10 +5323,10 @@ ORT-3012:
     titre: Radio sound card missing
     message: 'Radio sound card missing: {detail}. Transmission refused; the station looks for it every 5 s.'
     causes:
-    - Radio switched off, or its USB cable unplugged
-    - 'Card name changed (other USB socket, driver update): the name in station.toml no longer matches'
+    - Radio turned off, or its USB cable unplugged
+    - 'Card name changed (other USB port, driver update): the name in station.toml no longer matches'
     - Card held by another program (desktop audio, WSJT-X)
-    preconisation: Plug in or switch on the radio; the station recovers by itself. If the message stays, choose the
+    preconisation: Plug in or turn on the radio; the station recovers by itself. If the message stays, choose the
       sound cards again (openRemoteTRX Console, menu 2.6).
   de:
     titre: Soundkarte des Transceivers fehlt
@@ -5342,7 +5342,7 @@ ORT-3012:
     message: 'Tarjeta de sonido del equipo ausente: {detail}. Transmisión rechazada; la estación la busca cada 5 s.'
     causes:
     - Equipo apagado, o cable USB del equipo desconectado
-    - 'Nombre de la tarjeta cambiado (otra toma USB, controlador actualizado): el nombre de station.toml ya no coincide'
+    - 'Nombre de la tarjeta cambiado (otro puerto USB, controlador actualizado): el nombre de station.toml ya no coincide'
     - Tarjeta ocupada por otro programa (audio del escritorio, WSJT-X)
     preconisation: Vuelve a conectar o enciende el equipo; la estación se recupera sola. Si el mensaje persiste, vuelve a
       elegir las tarjetas de sonido (openRemoteTRX Console, menú 2.6).
@@ -5372,7 +5372,7 @@ ORT-3013:
     titre: Radio sound card found again
     message: 'Radio sound card found again ({entree} / {sortie}): transmission possible again.'
     causes:
-    - Radio switched back on or USB cable plugged back in
+    - Radio turned back on or USB cable plugged back in
     preconisation: Nothing to do.
   de:
     titre: Soundkarte des Transceivers wiedergefunden
@@ -7188,7 +7188,7 @@ ORT-4307:
     message: 'Listener {visiteur} sent more than {max} refused commands in one minute (modified client?): connection
       closed.'
     causes:
-    - Modified listener client trying to control the rig
+    - Modified listener client trying to control the transceiver
     - Faulty client in a loop
     preconisation: Check the listener account; disable it (openRemoteTRX Console menu 4.2) if it is an abuse attempt.
   de:
@@ -7912,11 +7912,11 @@ ORT-5003:
   depuis_version: 0.123.0
   en:
     titre: Opening the second port keys the rig
-    message: 'Opening {port} put the rig into TRANSMIT: a "USB SEND" or "USB Keying" rig setting uses this port.
+    message: 'Opening {port} put the transceiver into TRANSMIT: a "USB SEND" or "USB Keying" transceiver setting uses this port.
       Unkeyed; spectrum disabled until the station restarts.'
     causes:
     - '"USB SEND", "USB Keying (CW)" or "USB Keying (RTTY)" mapped to an RTS/DTR line of port B'
-    preconisation: On the rig (MENU > SET > Connectors), set USB SEND and USB Keying to OFF or to the CAT port only,
+    preconisation: On the transceiver (MENU > SET > Connectors), set USB SEND and USB Keying to OFF or to the CAT port only,
       then restart the station.
   de:
     titre: Das Öffnen des zweiten Ports schaltet den Transceiver auf Senden
@@ -7961,12 +7961,12 @@ ORT-5004:
   depuis_version: 0.123.0
   en:
     titre: Transmission while opening the second port (other cause)
-    message: 'The rig went to transmit right after {port} was opened, but not because of that port (rig microphone?):
+    message: 'The transceiver went to transmit right after {port} was opened, but not because of that port (rig microphone?):
       transmission left to the operator, spectrum retried later.'
     causes:
     - Local operator on the rig microphone
     - Rig VOX
-    preconisation: 'Nothing to do: the spectrum comes back by itself after the transmission made on the rig.'
+    preconisation: 'Nothing to do: the spectrum comes back by itself after the transmission made on the transceiver.'
   de:
     titre: Senden beim Öffnen des zweiten Ports (andere Ursache)
     message: 'Der Transceiver ist direkt nach dem Öffnen von {port} auf Senden gegangen, ohne dass dieser Port die Ursache
@@ -8014,10 +8014,10 @@ ORT-5005:
     titre: 'Rig in local use: remote PTT blocked'
     message: 'Rig in local use ({motif}): remote PTT blocked for another {secondes} s. Use "Take control" to unblock.'
     causes:
-    - Transmission on the rig microphone, footswitch or VOX
-    - Frequency or mode changed on the rig without a station command
+    - Transmission on the transceiver microphone, footswitch or VOX
+    - Frequency or mode changed on the transceiver without a station command
     - Another CAT program changing the frequency
-    preconisation: Coordinate with the local operator; "Take control" is possible as soon as the rig is no longer
+    preconisation: Coordinate with the local operator; "Take control" is possible as soon as the transceiver is no longer
       transmitting locally.
   de:
     titre: 'Transceiver vor Ort benutzt: Fern-PTT gesperrt'
@@ -8107,7 +8107,7 @@ ORT-5007:
     message: 'Rig in local use: control taken back remotely by {client}.'
     causes:
     - An operator used "Take control" before the 2-minute hold ended
-    preconisation: None; make sure nobody is using the rig locally.
+    preconisation: None; make sure nobody is using the transceiver locally.
   de:
     titre: Kontrolle aus der Ferne übernommen
     message: 'Transceiver vor Ort benutzt: Kontrolle aus der Ferne von {client} übernommen.'
@@ -8154,7 +8154,7 @@ ORT-5008:
     - Long or frequent high-power transmissions
     - Rig ventilation blocked
     - High SWR
-    preconisation: Let the rig cool down, reduce power or duty cycle, check ventilation and SWR.
+    preconisation: Let the transceiver cool down, reduce power or duty cycle, check ventilation and SWR.
   de:
     titre: 'Transceiver zu heiß: Fern-Senden abgeschaltet'
     message: 'Transceiver bei {temp_c} °C (Schwelle {seuil_c} °C): Fern-Senden abgeschaltet und abgelehnt, bis die Temperatur
@@ -8258,7 +8258,7 @@ ORT-5010:
     - Transmission owner no longer connected
     - Another program keying the PTT
     - Spectrum port B misconfigured
-    preconisation: 'Check the rig immediately; check VOX, footswitch, other CAT software and USB SEND / Keying settings.
+    preconisation: 'Check the transceiver immediately; check VOX, footswitch, other CAT software and USB SEND / Keying settings.
       Operator on site: menu 3.4.'
   de:
     titre: Funkgerät sendet ohne Fernoperator
@@ -8398,10 +8398,10 @@ ORT-5013:
     titre: Rig did not key up
     message: The rig did not confirm transmit; returning to receive.
     causes:
-    - Rig refusing to transmit (out of ham band, lock, mode)
+    - Transceiver refusing to transmit (out of ham band, lock, mode)
     - Wrong PTT method
     - Wrong or late PTT readback
-    preconisation: Check on the rig that it can transmit on this frequency and mode, and the PTT method in the setup
+    preconisation: Check on the transceiver that it can transmit on this frequency and mode, and the PTT method in the setup
       wizard.
   de:
     titre: Der Transceiver ist nicht auf Senden gegangen
@@ -8575,12 +8575,12 @@ ORT-5017:
     - Tuning knob, mode key, split or XIT touched on the rig
     - Another CAT program changing the frequency
     - Memory recalled on the rig
-    preconisation: Do not touch the rig during a remote transmission; make sure no other software controls it.
+    preconisation: Do not touch the transceiver during a remote transmission; make sure no other software controls it.
   de:
     titre: Einstellung am Transceiver während des Sendens geändert
     message: 'Senden abgeschaltet: {reglage} am Transceiver während des Sendens geändert.'
     causes:
-    - Abstimmknopf, Mode-Taste, Split oder ΔTX am Transceiver betätigt
+    - Hauptregler, Mode-Taste, Split oder ΔTX am Transceiver betätigt
     - Andere CAT-Software ändert die Frequenz
     - Speicher am Transceiver aufgerufen
     preconisation: Berühren Sie den Transceiver während eines Fern-Sendens nicht; prüfen Sie, dass keine andere Software ihn
@@ -8620,12 +8620,12 @@ ORT-5018:
   depuis_version: 0.123.0
   en:
     titre: Rig went back to receive on its own
-    message: 'The rig went back to receive during the transmission: transmission ended.'
+    message: 'The transceiver went back to receive during the transmission: transmission ended.'
     causes:
     - Rig's own TOT or protection
     - PTT released on the rig or by another program
     - Insufficient power supply
-    preconisation: Check the rig's internal TOT, its power supply and that no other software controls the PTT.
+    preconisation: Check the transceiver's internal TOT, its power supply and that no other software controls the PTT.
   de:
     titre: Der Transceiver ist von selbst auf Empfang zurückgegangen
     message: 'Der Transceiver ist während des Sendens auf Empfang zurückgegangen: Ende des Sendens.'
@@ -8676,8 +8676,8 @@ ORT-5019:
     causes:
     - rigctld stopped or stuck
     - USB cable unplugged, RF feedback on the cable
-    - Rig no longer answering (frequency unreadable)
-    preconisation: Check the USB cable (ferrites, RF feedback), rigctld and the rig; the supervisor also sends "T
+    - Transceiver no longer answering (frequency unreadable)
+    preconisation: Check the USB cable (ferrites, RF feedback), rigctld and the transceiver; the supervisor also sends "T
       0" if it still sees the transmission.
   de:
     titre: Verbindung zum Transceiver während des Sendens verloren
@@ -8728,13 +8728,13 @@ ORT-5020:
   depuis_version: 0.123.0
   en:
     titre: Unable to return to receive
-    message: 'The rig is still transmitting despite "PTT off" for {delai_s} s: fault latched, the supervisor takes over.'
+    message: 'The transceiver is still transmitting despite "PTT off" for {delai_s} s: fault latched, the supervisor takes over.'
     causes:
     - Rig ignoring the CAT unkey command
     - rigctld stuck or CAT link lost during the transmission
     - PTT held by other means (footswitch, RTS/DTR, other software)
-    preconisation: Check the rig IMMEDIATELY (switch it off by hand if needed), then the CAT link and the PTT method. The
-      fault clears itself after 30 s of receive read back from the rig (ORT-5042).
+    preconisation: Check the transceiver IMMEDIATELY (turn it off by hand if needed), then the CAT link and the PTT method. The
+      fault clears itself after 30 s of receive read back from the transceiver (ORT-5042).
   de:
     titre: Rückkehr auf Empfang nicht möglich
     message: 'Der Transceiver bleibt trotz „PTT off“ seit {delai_s} s auf Senden: Fehler verriegelt, der Supervisor übernimmt.'
@@ -8916,9 +8916,9 @@ ORT-5024:
       sent by the supervisor.'
     causes:
     - Gateway transmission that escaped its TOT (gateway failure)
-    - Local transmission on the rig microphone too long
+    - Local transmission on the transceiver microphone too long
     - PTT stuck on the rig
-    preconisation: 'Check the rig. If the transmission does not stop, the station restarts its services then goes into safety
+    preconisation: 'Check the transceiver. If the transmission does not stop, the station restarts its services then goes into safety
       lockout; log: menu 6.2.'
   de:
     titre: 'Absoluter TOT überschritten: Abschaltung durch den Supervisor'
@@ -8977,7 +8977,7 @@ ORT-5025:
     - Gateway frozen or crashed during a transmission
     - 'Disk full: status file not written'
     - Machine overloaded
-    preconisation: Check the rig; station log (menu 6.2), then the troubleshooting report (menu 6.3) to attach to a ticket.
+    preconisation: Check the transceiver; station log (menu 6.2), then the troubleshooting report (menu 6.3) to attach to a ticket.
   de:
     titre: Gateway stumm während eines Sendens
     message: 'Der Transceiver sendet und das Gateway veröffentlicht seit {age_s} s keinen Status mehr: Befehl zum Zurückschalten
@@ -9029,13 +9029,13 @@ ORT-5026:
   depuis_version: 0.123.0
   en:
     titre: Hamlib service (rigctld) unreachable during a transmission
-    message: 'The Hamlib service (rigctld) has not answered for {delai_s} s while the rig was transmitting ({cause}): return-to-receive
+    message: 'The Hamlib service (rigctld) has not answered for {delai_s} s while the transceiver was transmitting ({cause}): return-to-receive
       command (T 0) tried, service restarted.'
     causes:
     - rigctld crashed or stuck
     - RF feedback on the USB cable during transmit
     - USB cable unplugged
-    preconisation: 'Check the rig immediately: is it back on receive? Then check the USB cable (ferrites) and the log (menu
+    preconisation: 'Check the transceiver immediately: is it back on receive? Then check the USB cable (ferrites) and the log (menu
       6.2).'
   de:
     titre: Hamlib-Dienst (rigctld) während einer Sendung nicht erreichbar
@@ -9084,12 +9084,12 @@ ORT-5027:
   depuis_version: 0.123.0
   en:
     titre: Supervisor return-to-receive command (T 0) not confirmed
-    message: The supervisor sent the return-to-receive command (T 0) but the rig is not confirmed on receive.
+    message: The supervisor sent the return-to-receive command (T 0) but the transceiver is not confirmed on receive.
     causes:
     - rigctld unreachable
     - Rig ignoring the command
     - PTT held by other means
-    preconisation: Check the rig immediately and switch it off by hand if needed.
+    preconisation: Check the transceiver immediately and turn it off by hand if needed.
   de:
     titre: Befehl zum Zurückschalten auf Empfang (T 0) des Supervisors nicht bestätigt
     message: Der Supervisor hat den Befehl zum Zurückschalten auf Empfang (T 0) gesendet, aber der Transceiver ist nicht als auf Empfang bestätigt.
@@ -9297,7 +9297,7 @@ ORT-5032:
     causes:
     - On-site operator talking for a long time on the rig microphone
     - Microphone stuck right after an action on the rig
-    preconisation: 'If nobody is at the rig: check the microphone and the footswitch; otherwise nothing to do. Operator-on-site
+    preconisation: 'If nobody is at the transceiver: check the microphone and the footswitch; otherwise nothing to do. Operator-on-site
       settings: menu 3.4.'
   de:
     titre: Langes lokales Senden, Operator anwesend
@@ -9351,7 +9351,7 @@ ORT-5033:
     causes:
     - Rig microphone or footswitch stuck
     - On-site operator exceeding the local_tx_max_s ceiling
-    preconisation: 'Check the rig microphone and footswitch; if the transmission resists the return-to-receive command (T 0), the recovery ladder
+    preconisation: 'Check the transceiver microphone and footswitch; if the transmission resists the return-to-receive command (T 0), the recovery ladder
       then the safety lockout follow.'
   de:
     titre: 'Lokales Senden zu lang: Abschaltung durch den Supervisor'
@@ -9398,13 +9398,13 @@ ORT-5034:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5034/
   depuis_version: 0.208.0
   en:
-    titre: 'Rig VOX found on: switched off'
-    message: 'The rig VOX was on when {client} connected: the station switched it off (a VOX that is on can make the
+    titre: 'Rig VOX found on: turned off'
+    message: 'The transceiver VOX was on when {client} connected: the station switched it off (a VOX that is on can make the
       rig transmit without any command).'
     causes:
     - VOX left on by an on-site operator
     - VOX left on after a data mode (IC-7300MK2)
-    preconisation: 'Nothing to do: the station switched it off. For on-site use, switch it back on at the rig.'
+    preconisation: 'Nothing to do: the station turned it off. For on-site use, turn it back on at the rig.'
   de:
     titre: 'VOX des Transceivers eingeschaltet vorgefunden: abgeschaltet'
     message: 'Die VOX des Transceivers war bei der Verbindung von {client} eingeschaltet: Die Station hat sie abgeschaltet
@@ -9491,12 +9491,12 @@ ORT-5036:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5036/
   depuis_version: 0.208.0
   en:
-    titre: Rig VOX cannot be switched off
-    message: 'The rig VOX is on and the station could not switch it off ({erreur}): switch it off at the rig.'
+    titre: Rig VOX cannot be turned off
+    message: 'The transceiver VOX is on and the station could not turn it off ({erreur}): turn it off at the rig.'
     causes:
     - Switch-off command refused by the rig
-    - VOX kept per mode (switched off in another mode)
-    preconisation: Switch VOX off at the rig (VOX key) before transmitting remotely.
+    - VOX kept per mode (turned off in another mode)
+    preconisation: Turn VOX off at the transceiver (VOX key) before transmitting remotely.
   de:
     titre: VOX des Transceivers lässt sich nicht abschalten
     message: 'Die VOX des Transceivers ist eingeschaltet und die Station konnte sie nicht abschalten ({erreur}): Schalten
@@ -9544,7 +9544,7 @@ ORT-5037:
     causes:
     - Tuning on transmit (PTT Start) off in the tuner menu
     - Tuner state common to all bands ([TUNER] Switch = Manual)
-    preconisation: 'Set the tuner menu on the rig (IC-7300MK2: SET > Function > Tuner); the station never changes it.'
+    preconisation: 'Set the tuner menu on the transceiver (IC-7300MK2: SET > Function > Tuner); the station never changes it.'
   de:
     titre: Tuner-Einstellungen des Transceivers zu überprüfen
     message: 'Tuner-Einstellungen des Transceivers bei der Verbindung von {client} zu überprüfen: {reglages}. Ohne sie keine
@@ -9683,7 +9683,7 @@ ORT-5040:
     module pas le poste en mode données (émission sans puissance).'
   causes:
   - DATA MOD réglé sur MIC, ACC ou LAN au lieu de USB
-  - Prise USB réservée à DATA OFF MOD (le poste ne l'accepte que dans un des deux réglages)
+  - Port USB réservé à DATA OFF MOD (le poste ne l'accepte que dans un des deux réglages)
   preconisation: 'Sur le poste : MENU > SET > Connectors > MOD Input > DATA MOD = USB ; la station ne le change jamais.'
   action_auto: aucune
   ntfy_defaut: false
@@ -9694,19 +9694,19 @@ ORT-5040:
   depuis_version: 0.214.0
   en:
     titre: 'Rig data mode modulation to be checked'
-    message: 'Rig DATA MOD set to {valeur} when {client} connected (expected {attendu}): the station voice does not
-      modulate the rig in data modes (transmission without power).'
+    message: 'Transceiver DATA MOD set to {valeur} when {client} connected (expected {attendu}): the station voice does not
+      modulate the transceiver in data modes (transmission without power).'
     causes:
     - DATA MOD set to MIC, ACC or LAN instead of USB
-    - USB jack reserved for DATA OFF MOD (the rig accepts it in only one of the two settings)
-    preconisation: 'On the rig: MENU > SET > Connectors > MOD Input > DATA MOD = USB; the station never changes it.'
+    - USB jack reserved for DATA OFF MOD (the transceiver accepts it in only one of the two settings)
+    preconisation: 'On the transceiver: MENU > SET > Connectors > MOD Input > DATA MOD = USB; the station never changes it.'
   de:
     titre: Modulation des Transceivers im Datenmodus zu überprüfen
     message: 'DATA MOD des Transceivers bei der Verbindung von {client} auf {valeur} (erwartet {attendu}): Die Stimme der
       Station moduliert den Transceiver im Datenmodus nicht (Senden ohne Leistung).'
     causes:
     - DATA MOD auf MIC, ACC oder LAN statt USB eingestellt
-    - USB-Buchse für DATA OFF MOD reserviert (der Transceiver akzeptiert sie nur in einer der beiden Einstellungen)
+    - USB-Anschluss für DATA OFF MOD reserviert (der Transceiver akzeptiert ihn nur in einer der beiden Einstellungen)
     preconisation: 'Am Transceiver: MENU > SET > Connectors > MOD Input > DATA MOD = USB; die Station ändert es nie.'
   es:
     titre: Modulación del equipo en modo de datos a revisar
@@ -9714,7 +9714,7 @@ ORT-5040:
       el equipo en modo de datos (transmisión sin potencia).'
     causes:
     - DATA MOD ajustado en MIC, ACC o LAN en lugar de USB
-    - Toma USB reservada a DATA OFF MOD (el equipo solo la acepta en uno de los dos ajustes)
+    - Puerto USB reservado a DATA OFF MOD (el equipo solo lo acepta en uno de los dos ajustes)
     preconisation: 'En el equipo: MENU > SET > Connectors > MOD Input > DATA MOD = USB; la estación nunca lo cambia.'
   pt:
     titre: Modulação do transceptor em modo de dados a revisar
@@ -9742,11 +9742,11 @@ ORT-5041:
   depuis_version: 0.245.0
   en:
     titre: Rig TOT disabled
-    message: 'The rig TOT (transmit time-out timer) is disabled, read when {client} connected: if the station, the network
-      or the PC fails during a transmission, the rig may keep transmitting until someone intervenes on site.'
+    message: 'The transceiver TOT (transmit time-out timer) is disabled, read when {client} connected: if the station, the network
+      or the PC fails during a transmission, the transceiver may keep transmitting until someone intervenes on site.'
     causes:
     - Time-Out Timer (Icom) or TX TIME OUT TIMER (Yaesu) set to OFF in the rig menu
-    preconisation: 'Set the TOT in the rig menu (3 min recommended; Icom: MENU > SET > Function > Time-Out Timer (CI-V)).
+    preconisation: 'Set the TOT in the transceiver menu (3 min recommended; Icom: MENU > SET > Function > Time-Out Timer (CI-V)).
       The station only reads it, never changes it and does not prevent transmitting.'
   de:
     titre: TOT des Transceivers deaktiviert
@@ -9789,10 +9789,10 @@ ORT-5042:
   depuis_version: 0.306.0
   en:
     titre: PTT fault cleared, transmission possible again
-    message: 'The “cannot return to receive” fault (ORT-5020) is cleared: the rig has been read back in receive for
+    message: 'The “cannot return to receive” fault (ORT-5020) is cleared: the transceiver has been read back in receive for
       {duree_s} s. Remote transmission is allowed again.'
     causes:
-    - The rig finally returned to receive after an ORT-5020 fault (CAT link back, rig plugged back in or switched off
+    - The transceiver finally returned to receive after an ORT-5020 fault (CAT link back, transceiver plugged back in or switched off
       at the shack)
     preconisation: Find out why the return to receive had failed (log, menu 6.2) before transmitting again.
   de:
@@ -9834,7 +9834,7 @@ ORT-5043:
   depuis_version: 0.328.0
   en:
     titre: 'Rig set up for remote use'
-    message: 'Rig settings changed for remote use when {client} connected: {reglages}. They will be restored at the end.'
+    message: 'Transceiver settings changed for remote use when {client} connected: {reglages}. They will be restored at the end.'
     causes:
     - 'Station set to automatic, or setting accepted by the operator in the connection window'
     preconisation: 'Nothing to do: the station restores these settings when the last operator leaves.'
@@ -9874,7 +9874,7 @@ ORT-5044:
     titre: 'Rig settings restored'
     message: 'Rig settings restored ({raison}): {reglages}.'
     causes:
-    - 'Last operator left, rig switched off, station stopped or started'
+    - 'Last operator left, transceiver turned off, station stopped or started'
     preconisation: 'Nothing to do.'
   de:
     titre: 'Einstellungen des Funkgeräts wiederhergestellt'
@@ -9911,7 +9911,7 @@ ORT-5045:
     titre: 'Rig setting changed on site, left as is'
     message: '{reglage} was changed on the rig during the session ({valeur}): the station leaves it as is instead of restoring the previous value.'
     causes:
-    - 'Someone changed this setting in the rig menu during remote operation'
+    - 'Someone changed this setting in the transceiver menu during remote operation'
     preconisation: 'Check this setting on the rig if needed.'
   de:
     titre: 'Einstellung am Funkgerät geändert, belassen'
@@ -9951,10 +9951,10 @@ ORT-5046:
     titre: 'Rig settings still to restore'
     message: 'Rig settings not yet restored ({raison}): {reglages}. The station will try again (file reglages-poste.json kept).'
     causes:
-    - 'Rig switched off, unplugged or silent'
+    - 'Rig turned off, unplugged or silent'
     - 'Transmission in progress'
     - 'Restore file unreadable'
-    preconisation: 'Switch the rig back on or plug it back in: the station restores the settings as soon as it answers; otherwise set them back in the rig menu.'
+    preconisation: 'Turn the transceiver back on or plug it back in: the station restores the settings as soon as it answers; otherwise set them back in the rig menu.'
   de:
     titre: 'Einstellungen des Funkgeräts noch wiederherzustellen'
     message: 'Einstellungen des Funkgeräts noch nicht wiederhergestellt ({raison}): {reglages}. Die Station versucht es erneut (Datei reglages-poste.json behalten).'
@@ -9998,12 +9998,12 @@ ORT-5047:
   depuis_version: 0.328.0
   en:
     titre: 'Writing a rig setting failed'
-    message: 'Rig setting {reglage} not written as expected ({detail}): the station restored the original value if it could.'
+    message: 'Transceiver setting {reglage} not written as expected ({detail}): the station restored the original value if it could.'
     causes:
     - 'Rig refusing the command'
     - 'Read-back different from the written value'
     - 'Disturbed CAT link'
-    preconisation: 'Check this setting on the rig; if the failure repeats, report it (troubleshooting report, menu 6.3).'
+    preconisation: 'Check this setting on the transceiver; if the failure repeats, report it (troubleshooting report, menu 6.3).'
   de:
     titre: 'Schreiben einer Einstellung des Funkgeräts fehlgeschlagen'
     message: 'Einstellung {reglage} des Funkgeräts nicht wie vorgesehen geschrieben ({detail}): Die Station hat den ursprünglichen Wert wiederhergestellt, wenn sie konnte.'
@@ -10052,7 +10052,7 @@ ORT-5101:
     causes:
     - A return to receive failed beyond the deadline ("unkey_failed" fault)
     - The fault has not been cleared on the station yet
-    preconisation: Check that the rig is really on receive, then clear the fault on the station itself (local action
+    preconisation: Check that the transceiver is really on receive, then clear the fault on the station itself (local action
       only, never from the phone).
   de:
     titre: 'Senden abgelehnt: Fehler verriegelt'
@@ -10099,8 +10099,8 @@ ORT-5102:
     message: 'The station is starting: return to receive not confirmed yet, try again in a moment.'
     causes:
     - Gateway just started
-    - CAT link not established yet (rigctld not ready, rig off)
-    preconisation: Wait a few seconds; if it persists, check rigctld and the link to the rig.
+    - CAT link not established yet (rigctld not ready, transceiver off)
+    preconisation: Wait a few seconds; if it persists, check rigctld and the link to the transceiver.
   de:
     titre: 'Senden abgelehnt: Station startet'
     message: 'Die Station startet: Die Rückkehr auf Empfang ist noch nicht bestätigt, versuchen Sie es gleich noch einmal.'
@@ -10376,7 +10376,7 @@ ORT-5108:
   depuis_version: 0.123.0
   en:
     titre: 'Transmit refused: split unreadable'
-    message: 'The rig reports split but its transmit frequency cannot be read back ({detail}): transmit refused
+    message: 'The transceiver reports split but its transmit frequency cannot be read back ({detail}): transmit refused
       for safety.'
     causes:
     - Rig or Hamlib version unable to read the other VFO frequency
@@ -10432,7 +10432,7 @@ ORT-5109:
   depuis_version: 0.123.0
   en:
     titre: 'Transmit refused: XIT unreadable'
-    message: 'The rig reports an XIT that cannot be read back ({detail}): transmit refused for safety.'
+    message: 'The transceiver reports an XIT that cannot be read back ({detail}): transmit refused for safety.'
     causes:
     - Rig or Hamlib version unable to read the XIT offset
     - Unexpected CAT reply
@@ -10479,11 +10479,11 @@ ORT-5110:
   depuis_version: 0.123.0
   en:
     titre: 'Transmit refused: link to the rig lost'
-    message: 'CAT link to the rig lost: transmit and settings refused.'
+    message: 'CAT link to the transceiver lost: transmit and settings refused.'
     causes:
     - rigctld stopped or unreachable
     - Rig off or USB cable unplugged
-    preconisation: Check that the rig is on and connected and that rigctld is running (the supervisor restarts it);
+    preconisation: Check that the transceiver is on and connected and that rigctld is running (the supervisor restarts it);
       see also the rigctld alert.
   de:
     titre: 'Senden abgelehnt: Verbindung zum Transceiver verloren'
@@ -10581,7 +10581,7 @@ ORT-5112:
   depuis_version: 0.123.0
   en:
     titre: 'Transmit refused: PTT state unreadable'
-    message: 'The PTT state cannot be read on this rig ({detail}): transmit refused for safety.'
+    message: 'The PTT state cannot be read on this transceiver ({detail}): transmit refused for safety.'
     causes:
     - Rig or Hamlib backend unable to read PTT back
     - PTT method (RTS/DTR) without readback
@@ -10633,7 +10633,7 @@ ORT-5113:
   depuis_version: 0.123.0
   en:
     titre: 'Transmit refused: rig already transmitting'
-    message: 'The rig is already transmitting (rig microphone, footswitch, VOX or other software): remote transmit
+    message: 'The transceiver is already transmitting (transceiver microphone, footswitch, VOX or other software): remote transmit
       refused.'
     causes:
     - Local operator on the microphone
@@ -10641,7 +10641,7 @@ ORT-5113:
     - Another program keying the PTT
     - Spectrum port B misconfigured (USB SEND/Keying)
     preconisation: Wait for the local transmission to end; if nobody is transmitting locally, check VOX, footswitch
-      and the rig's USB SEND / USB Keying settings.
+      and the transceiver's USB SEND / USB Keying settings.
   de:
     titre: 'Senden abgelehnt: Der Transceiver sendet bereits'
     message: 'Der Transceiver sendet bereits (Mikrofon des Transceivers, Fußtaster, VOX oder andere Software): Fern-Senden
@@ -10695,7 +10695,7 @@ ORT-5114:
     titre: Transmit refused in this mode
     message: 'Transmit refused in {mode}: allowed modes {modes_permis}.'
     causes:
-    - 'The rig only takes USB audio in data modes (e.g. Icom: USB-D, PKTUSB)'
+    - 'The transceiver only takes USB audio in data modes (e.g. Icom: USB-D, PKTUSB)'
     - tx_modes list in station.toml
     preconisation: Switch to an allowed mode (data mode, e.g. USB-D) or adjust tx_modes on the station.
   de:
@@ -10779,7 +10779,7 @@ ORT-5116:
   depuis_version: 0.123.0
   en:
     titre: Setting refused while transmitting
-    message: 'Not possible while transmitting: frequency, mode and rig settings are locked until receive is confirmed.'
+    message: 'Not possible while transmitting: frequency, mode and transceiver settings are locked until receive is confirmed.'
     causes:
     - Frequency, mode, RIT/XIT, function, level, power or filter change requested during a transmission or a cut
     - SWR sweep requested while not on receive
@@ -10886,12 +10886,12 @@ ORT-5118:
   doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5118/
   depuis_version: 0.290.0
   en:
-    titre: 'Transmit refused: repeater shift unreadable'
-    message: 'The radio has a repeater shift (DUP+ / DUP-) that cannot be read back ({detail}): the transmit frequency is
+    titre: 'Transmit refused: repeater offset unreadable'
+    message: 'The radio has a repeater offset (DUP+ / DUP-) that cannot be read back ({detail}): the transmit frequency is
       unknown, transmit refused for safety.'
     causes:
-    - Repeater shift on but its offset reads back as 0 (Hamlib Yaesu outside the repeater bands it knows)
-    - Unexpected reply from the radio to the repeater shift read
+    - Repeater offset on but its value reads back as 0 (Hamlib Yaesu outside the repeater bands it knows)
+    - Unexpected reply from the radio to the repeater offset read
     - Disturbed CAT link
     preconisation: Switch the radio to simplex (DUP OFF) or check the repeater offset on the radio, then try again.
   de:
@@ -10915,14 +10915,14 @@ ORT-5118:
     - Enlace CAT perturbado
     preconisation: Pasa el equipo a símplex (DUP OFF) o comprueba la separación del repetidor en el equipo y vuelve a intentarlo.
   pt:
-    titre: 'Transmissão recusada: deslocamento de repetidora ilegível'
-    message: 'O transceptor tem um deslocamento de repetidora (DUP+ / DUP-) que não pode ser relido ({detail}): a frequência
+    titre: 'Transmissão recusada: deslocamento de repetidor ilegível'
+    message: 'O transceptor tem um deslocamento de repetidor (DUP+ / DUP-) que não pode ser relido ({detail}): a frequência
       de transmissão é desconhecida, transmissão recusada por segurança.'
     causes:
-    - Deslocamento de repetidora ativo, mas desvio relido como 0 (Hamlib Yaesu fora das bandas de repetidora que ele conhece)
-    - Resposta inesperada do transceptor à leitura do deslocamento de repetidora
+    - Deslocamento de repetidor ativo, mas desvio relido como 0 (Hamlib Yaesu fora das bandas de repetidor que ele conhece)
+    - Resposta inesperada do transceptor à leitura do deslocamento de repetidor
     - Enlace CAT perturbado
-    preconisation: Coloque o transceptor em simplex (DUP OFF) ou verifique o desvio da repetidora no transceptor e tente de
+    preconisation: Coloque o transceptor em simplex (DUP OFF) ou verifique o desvio do repetidor no transceptor e tente de
       novo.
 
 ORT-5119:
@@ -10943,7 +10943,7 @@ ORT-5119:
     titre: 'Transmit refused: rig microphone open'
     message: 'Transmit refused: {detail}'
     causes:
-    - 'Rig modulation source set to its microphone in this mode (Icom DATA MOD on MIC or MIC,USB, Yaesu MOD SOURCE on MIC)'
+    - 'Transceiver modulation source set to its microphone in this mode (Icom DATA MOD on MIC or MIC,USB, Yaesu MOD SOURCE on MIC)'
     preconisation: 'Set the rig up for remote use (connection window), or set the modulation source to USB in the rig menu.'
   de:
     titre: 'Senden abgelehnt: Mikrofon des Funkgeräts offen'
@@ -11169,7 +11169,7 @@ ORT-5505:
     causes:
     - Rig frequency, mode or tuner unreadable
     - Mode or power not read back after setting
-    preconisation: Check the CAT link; set the rig by hand if the restore step reports a difference.
+    preconisation: Check the CAT link; set the transceiver by hand if the restore step reports a difference.
   de:
     titre: 'SWR-Messung beendet: Transceiver nicht lesbar'
     message: 'SWR-Messung beendet: {detail}.'
@@ -11216,7 +11216,7 @@ ORT-5506:
     causes:
     - STOP or cancel by the operator
     - TOT, lost heartbeat, disconnection
-    - Safety cut (local use of the rig, CAT link...)
+    - Safety cut (local use of the transceiver, CAT link...)
     preconisation: Check the displayed reason, then restart the sweep if needed.
   de:
     titre: SWR-Messung durch eine Abschaltung unterbrochen
@@ -11304,7 +11304,7 @@ ORT-5508:
     message: 'SWR sweep error: {detail}.'
     causes:
     - Internal sweep fault
-    preconisation: Read the gateway log and report the problem; check the rig state.
+    preconisation: Read the gateway log and report the problem; check the transceiver state.
   de:
     titre: SWR-Messung fehlerhaft
     message: 'SWR-Messung fehlerhaft: {detail}.'
@@ -11342,7 +11342,7 @@ ORT-5509:
   depuis_version: 0.123.0
   en:
     titre: Unstable SWR reading on this rig
-    message: 'SWR sweep: unstable reading on this rig, {secondes} s per point.'
+    message: 'SWR sweep: unstable reading on this transceiver, {secondes} s per point.'
     causes:
     - Slow or fluctuating rig SWR meter
     - Unstable antenna or tuner
@@ -11390,7 +11390,7 @@ ORT-5510:
   depuis_version: 0.123.0
   en:
     titre: Sweep point at reduced power
-    message: 'Point {frequence}: power read below half of the request (rig protecting itself?).'
+    message: 'Point {frequence}: power read below half of the request (transceiver protecting itself?).'
     causes:
     - Rig protection on high SWR
     - Insufficient power supply
@@ -11435,8 +11435,8 @@ ORT-5511:
     titre: Sweep point without SWR reading
     message: 'Point {frequence}: no SWR reading.'
     causes:
-    - The rig gave no SWR value while transmitting the point
-    preconisation: Restart the sweep; if it repeats, check the rig's SWR meter.
+    - The transceiver gave no SWR value while transmitting the point
+    preconisation: Restart the sweep; if it repeats, check the transceiver's SWR meter.
   de:
     titre: Messpunkt ohne SWR-Wert
     message: 'Punkt {frequence}: kein SWR-Wert gelesen.'
@@ -11528,11 +11528,11 @@ ORT-5601:
     - Ein Operator hat den Suchlauf in der Seite oder der App gestartet
     preconisation: Nichts zu tun; STOP oder die PTT beendet den Suchlauf.
   es:
-    titre: Exploración de frecuencias iniciada
-    message: 'Exploración iniciada por {client}: rango {plage}, {canaux} canales ({source}).'
+    titre: Escaneo de frecuencias iniciado
+    message: 'Escaneo iniciado por {client}: rango {plage}, {canaux} canales ({source}).'
     causes:
-    - Un operador ha iniciado la exploración desde la página o la aplicación
-    preconisation: Nada que hacer; STOP o el PTT detiene la exploración.
+    - Un operador ha iniciado el escaneo desde la página o la aplicación
+    preconisation: Nada que hacer; STOP o el PTT detiene el escaneo.
   pt:
     titre: Varredura de frequências iniciada
     message: 'Varredura iniciada por {client}: faixa {plage}, {canaux} canais ({source}).'
@@ -11547,7 +11547,7 @@ ORT-5602:
   causes:
   - STOP, PTT, arrêt demandé, voix trouvée
   - Connexion perdue, action sur le poste, poste éteint
-  preconisation: Rien à faire ; le coupleur et le CAG sont remis comme avant.
+  preconisation: Rien à faire ; le coupleur et l'AGC sont remis comme avant.
   action_auto: aucune
   ntfy_defaut: false
   priorite_ntfy: 2
@@ -11560,7 +11560,7 @@ ORT-5602:
     message: 'Scan by {client} stopped: {raison}.'
     causes:
     - STOP, PTT, stop requested, voice found
-    - Connection lost, action on the rig, rig switched off
+    - Connection lost, action on the transceiver, transceiver turned off
     preconisation: Nothing to do; the tuner and the AGC are set back as before.
   de:
     titre: Frequenzsuchlauf beendet
@@ -11570,12 +11570,12 @@ ORT-5602:
     - Verbindung verloren, Bedienung am Transceiver, Transceiver ausgeschaltet
     preconisation: Nichts zu tun; Tuner und AGC werden wie vorher eingestellt.
   es:
-    titre: Exploración de frecuencias detenida
-    message: 'Exploración de {client} detenida: {raison}.'
+    titre: Escaneo de frecuencias detenido
+    message: 'Escaneo de {client} detenido: {raison}.'
     causes:
     - STOP, PTT, parada solicitada, voz encontrada
     - Conexión perdida, acción en el equipo, equipo apagado
-    preconisation: Nada que hacer; el acoplador y el CAG vuelven a como estaban.
+    preconisation: Nada que hacer; el acoplador y el AGC vuelven a como estaban.
   pt:
     titre: Varredura de frequências interrompida
     message: 'Varredura de {client} interrompida: {raison}.'
@@ -11590,9 +11590,9 @@ ORT-5603:
   message: 'Remise en état après le scan : {ecarts}.'
   causes:
   - Poste éteint ou liaison CAT perdue pendant le scan
-  - Réglage refusé ou relu différent (coupleur, CAG)
+  - Réglage refusé ou relu différent (coupleur, AGC)
   - Passerelle arrêtée pendant le scan (remise au démarrage suivant)
-  preconisation: Remettre à la main le coupleur et le CAG du poste ; tant que le coupleur n'est pas relu en marche, l'émission est refusée.
+  preconisation: Remettre à la main le coupleur et l'AGC du poste ; tant que le coupleur n'est pas relu en marche, l'émission est refusée.
   action_auto: aucune
   ntfy_defaut: false
   priorite_ntfy: 3
@@ -11605,7 +11605,7 @@ ORT-5603:
     - Rig switched off or CAT link lost during the scan
     - Setting refused or read back different (tuner, AGC)
     - Gateway stopped during the scan (restored at the next start)
-    preconisation: Set the rig tuner and AGC back by hand; as long as the tuner is not read back on, transmitting is refused.
+    preconisation: Set the transceiver tuner and AGC back by hand; as long as the tuner is not read back on, transmitting is refused.
   de:
     titre: Transceiver-Einstellungen nach dem Suchlauf nicht wiederhergestellt
     message: 'Wiederherstellung nach dem Suchlauf: {ecarts}.'
@@ -11615,13 +11615,13 @@ ORT-5603:
     - Gateway während des Suchlaufs beendet (beim nächsten Start wiederhergestellt)
     preconisation: Stellen Sie Tuner und AGC des Transceivers von Hand wieder ein; solange der Tuner nicht eingeschaltet zurückgelesen wird, wird das Senden abgelehnt.
   es:
-    titre: Ajustes del equipo no restablecidos tras la exploración
-    message: 'Restablecimiento tras la exploración: {ecarts}.'
+    titre: Ajustes del equipo no restablecidos tras el escaneo
+    message: 'Restablecimiento tras el escaneo: {ecarts}.'
     causes:
-    - Equipo apagado o enlace CAT perdido durante la exploración
-    - Ajuste rechazado o releído distinto (acoplador, CAG)
-    - Pasarela detenida durante la exploración (restablecido en el siguiente arranque)
-    preconisation: Vuelve a poner a mano el acoplador y el CAG del equipo; mientras el acoplador no se relea en marcha, se rechaza la emisión.
+    - Equipo apagado o enlace CAT perdido durante el escaneo
+    - Ajuste rechazado o releído distinto (acoplador, AGC)
+    - Pasarela detenida durante el escaneo (restablecido en el siguiente arranque)
+    preconisation: Vuelve a poner a mano el acoplador y el AGC del equipo; mientras el acoplador no se relea en marcha, se rechaza la emisión.
   pt:
     titre: Configurações do transceptor não restauradas após a varredura
     message: 'Restauração após a varredura: {ecarts}.'
@@ -11928,7 +11928,7 @@ ORT-5901:
   depuis_version: 0.123.0
   en:
     titre: 'Test: inconsistent PTT readback'
-    message: 'Cycle {n}: the state read back from the rig does not match the commands.'
+    message: 'Cycle {n}: the state read back from the transceiver does not match the commands.'
     causes:
     - PTT readback cached in rigctld
     - Wrong PTT method
@@ -11985,7 +11985,7 @@ ORT-5902:
     - Gateway safety ineffective on this rig
     - PTT does not drop via CAT
     - Wrong PTT readback
-    preconisation: Do not use this rig remotely; unkey the rig by hand, check the PTT method and send the test report.
+    preconisation: Do not use this transceiver remotely; unkey the transceiver by hand, check the PTT method and send the test report.
   de:
     titre: 'Fehlertest: Das Senden wurde nicht abgeschaltet'
     message: 'DAS SENDEN WURDE beim Test „{essai}“ NICHT RECHTZEITIG ABGESCHALTET: siehe Supervisor.'
@@ -12497,7 +12497,7 @@ ORT-6010:
     - 'Messung ohne Senden des Referenzträgers gestartet (sdr_calib_no_tx)'
     - 'Rauschmessung während einer Sendung gestartet (sdr_calib_tx)'
     - 'Ungültige Messung oder Einstellung, oder SDR nicht bereit (sdr_calib)'
-    preconisation: Starten Sie zuerst den Träger mit normaler PTT (Dummy-Last), dann die Messung; die Messung „Rauschen“
+    preconisation: Starten Sie zuerst den Träger mit normaler PTT (Dummy-Load), dann die Messung; die Messung „Rauschen“
       erfolgt ohne Sendung. Siehe den Bereich „SDR-Kalibrierung“ der Seite.
   es:
     titre: Calibración del SDR rechazada
@@ -12666,7 +12666,7 @@ ORT-6102:
     causes:
     - Stopped by an operator
     - End of the duration chosen at start
-    - Station overloaded, gateway restarted, safety lockout or feature switched off
+    - Station overloaded, gateway restarted, safety lockout or feature turned off
     - Source password refused by the server
     preconisation: Nothing to do if the stop was intended; otherwise check the cause and start the broadcast again.
   de:
@@ -12943,7 +12943,7 @@ ORT-6108:
     causes:
     - Gateway stopped or restarted
     - Rig sound card unplugged
-    preconisation: Check the gateway and the rig audio (menu 6.1); the broadcast takes the audio back as soon as it
+    preconisation: Check the gateway and the transceiver audio (menu 6.1); the broadcast takes the audio back as soon as it
       returns.
   de:
     titre: Kein Ton mehr vom Gateway für die Übertragung
@@ -13011,14 +13011,14 @@ ORT-6109:
     message: 'Broadcast: request refused ({detail}).'
     causes:
     - A broadcast is already running (diffusion_busy)
-    - Feature switched off in station.toml (diffusion_disabled)
+    - Feature turned off in station.toml (diffusion_disabled)
     - Broadcast secrets missing or unreadable (diffusion_no_secrets)
     - Responsibility warning not yet confirmed (diffusion_confirm_required)
     - Setting refused, e.g. duration outside 1 to 24 h or password too short (diffusion_malformed)
     - Broadcast from the SDR while another operator uses the SDR (diffusion_sdr_busy) or the station has no SDR
       (diffusion_sdr_absent); rig frequency not known yet (diffusion_sdr_no_freq)
     - 'SDR reserved for a broadcast with signal analysis: other use refused (sdr_busy)'
-    - 'Signal analysis switched off (diffusion_analysis_off), mode not available (diffusion_analysis_mode) or
+    - 'Signal analysis turned off (diffusion_analysis_off), mode not available (diffusion_analysis_mode) or
       requested without the SDR source (diffusion_analysis_source); mode A (my transmission) without a calibration
       of the chosen setup for the SDR of the station (diffusion_analysis_not_calibrated)'
     preconisation: Read the reason shown; stop the running broadcast, set up the feature (menu 8.1) or fix the
@@ -15120,7 +15120,7 @@ ORT-6532:
     titre: Breizh Audio Box left OpenRemoteTRX mode
     message: 'Breizh left OpenRemoteTRX mode ({motif}): transmissions go direct.'
     causes:
-    - OpenRemoteTRX mode switched off in Breizh Audio Box
+    - OpenRemoteTRX mode turned off in Breizh Audio Box
     - Breizh Audio Box closed cleanly
     preconisation: Switch OpenRemoteTRX mode back on in Breizh Audio Box if wanted.
   de:
@@ -15345,7 +15345,7 @@ ORT-6537:
     titre: Breizh Audio Box did not disable its CAT
     message: 'Link refused: Breizh has not disabled its CAT (retry in 60 s).'
     causes:
-    - 'Breizh Audio Box still controls the rig by CAT: two programs would fight over the rig'
+    - 'Breizh Audio Box still controls the transceiver by CAT: two programs would fight over the transceiver'
     preconisation: 'Disable CAT in Breizh Audio Box: only the station controls the rig.'
   de:
     titre: Breizh Audio Box hat sein CAT nicht abgeschaltet
@@ -15664,7 +15664,7 @@ ORT-6563:
   depuis_version: 0.123.0
   en:
     titre: FreeDV given up after its restarts
-    message: 'FreeDV given up after its restarts ({cause}): rig audio restored.'
+    message: 'FreeDV given up after its restarts ({cause}): transceiver audio restored.'
     causes:
     - More than 5 decoder restarts within 10 minutes
     - Decoder repeatedly missing, frozen or crashing
@@ -15706,7 +15706,7 @@ ORT-6564:
   depuis_version: 0.123.0
   en:
     titre: FreeDV mode error in the audio chain
-    message: 'FreeDV mode error: rig audio passes through unchanged ({erreur}).'
+    message: 'FreeDV mode error: transceiver audio passes through unchanged ({erreur}).'
     causes:
     - Unexpected error between the sound card and the decoders
     preconisation: Leave and re-enter FreeDV mode; send a problem report with the log.
@@ -15791,7 +15791,7 @@ ORT-6566:
     titre: FreeDV mode not changed while transmitting
     message: 'Transmitting: change FreeDV mode afterwards.'
     causes:
-    - Station or rig-microphone transmission in progress
+    - Station or transceiver-microphone transmission in progress
     preconisation: Change FreeDV mode once back on receive.
   de:
     titre: Modus FreeDV während des Sendens nicht geändert
@@ -16205,7 +16205,7 @@ ORT-6801:
   depuis_version: 0.123.0
   en:
     titre: 'SELCALL test: RIT refused or unreadable'
-    message: 'Rig RIT {etat} ({detail}): shift the SOURCE by {decalage_hz} Hz by hand.'
+    message: 'Transceiver RIT {etat} ({detail}): shift the SOURCE by {decalage_hz} Hz by hand.'
     causes:
     - Rig without RIT reachable through Hamlib
     - RIT read failed
@@ -16258,7 +16258,7 @@ ORT-6802:
     preconisation: Lassen Sie etwas früher los, damit die Tonfolge gesendet wird.
   es:
     titre: 'Trama SELCALL de fin omitida: TOT demasiado cerca'
-    message: 'Trama SELCALL de fin omitida: no queda tiempo suficiente antes del TOT ({secondes} s); roger beep en su lugar.'
+    message: 'Trama SELCALL de fin omitida: no queda tiempo suficiente antes del TOT ({secondes} s); pitido roger en su lugar.'
     causes:
     - Soltado demasiado cerca del TOT para que quepa la trama (hasta 3,7 s)
     preconisation: Suelta un poco antes para que la trama salga.
@@ -16726,7 +16726,7 @@ ORT-6813:
     message: 'Ajuste automático del nivel SELCALL: el ALC actúa desde {niveau} dBFS; nivel al mínimo ({niveau_min} dBFS).'
     causes:
     - Ganancia de entrada de audio USB del transceptor demasiado alta
-    - Transceptor no en modo datos (USB-D…)
+    - Transceptor no en modo de datos (USB-D…)
     preconisation: Reduce la ganancia de entrada (USB MOD level) del transceptor y vuelve a lanzar el ajuste automático.
   pt:
     titre: 'Ajuste automático SELCALL: ALC já no nível mais baixo'
@@ -18262,7 +18262,7 @@ ORT-7050:
     titre: Followed station silent
     message: 'Monitoring: no news from {station} for {minutes} min.'
     causes:
-    - Followed station switched off, crashed or without Internet access
+    - Followed station turned off, crashed or without Internet access
     - '"monlink" module stopped on the followed station'
     - Relay unreachable on either side
     preconisation: Contact the operator of the followed station; once back, it sends its news again by itself. Nothing
@@ -18624,7 +18624,7 @@ ORT-8002:
   depuis_version: 0.123.0
   en:
     titre: Module disabled after repeated stops
-    message: 'Module {module} stopped {n} times in less than {fenetre_s} s: switched off until the next start of the station.'
+    message: 'Module {module} stopped {n} times in less than {fenetre_s} s: turned off until the next start of the station.'
     causes:
     - The module crashes at start (damaged file, rejected configuration, missing dependency)
     preconisation: Read the log (menu 6.2) or send the troubleshooting report (menu 6.3); once fixed, restart the station
@@ -18672,7 +18672,7 @@ ORT-8003:
   depuis_version: 0.123.0
   en:
     titre: Gateway silent
-    message: 'The gateway (the program linking the page and the app to the rig) has given no news for {age_s} s: it will
+    message: 'The gateway (the program linking the page and the app to the transceiver) has given no news for {age_s} s: it will
       be restarted.'
     causes:
     - Gateway stopped, crashed or frozen
@@ -18917,12 +18917,12 @@ ORT-8008:
   depuis_version: 0.123.0
   en:
     titre: 'Station in safety lockout: receive, access cut'
-    message: 'SAFETY LOCKOUT: {raison}. Rig on receive, gateway stopped; manual intervention required.'
+    message: 'SAFETY LOCKOUT: {raison}. Transceiver on receive, gateway stopped; manual intervention required.'
     causes:
     - Too many machine reboots within an hour ({n} for {max_par_heure} allowed)
     - Faults persisting despite the recovery ladder
     - Lockout file unreadable (the station stays locked out as a precaution)
-    preconisation: Check that the rig is switched on and its USB cable plugged in, run the diagnostic (menu 6.1) and read
+    preconisation: Check that the transceiver is turned on and its USB cable plugged in, run the diagnostic (menu 6.1) and read
       the log (menu 6.2), then reactivate the station (menu 1.4).
   de:
     titre: 'Sicherheitsabschaltung der Station: Empfang, Zugang gesperrt'
@@ -19098,7 +19098,7 @@ ORT-8012:
   depuis_version: 0.123.0
   en:
     titre: Station in service
-    message: 'Station in service: gateway {passerelle}, rig {poste}, safety lockout {mode_sur}, problems {problemes};
+    message: 'Station in service: gateway {passerelle}, transceiver {poste}, safety lockout {mode_sur}, problems {problemes};
       next message in {heures} h.'
     causes:
     - Periodic heartbeat (alive_every_h)
@@ -19314,7 +19314,7 @@ ORT-8017:
   depuis_version: 0.123.0
   en:
     titre: 'Supervisor gone: gateway stopped'
-    message: 'The supervisor (pid {pid}) has disappeared: gateway stopping, rig back on receive.'
+    message: 'The supervisor (pid {pid}) has disappeared: gateway stopping, transceiver back on receive.'
     causes:
     - Supervisor stopped or crashed (managed mode)
     - Scheduled task stopped
@@ -19912,9 +19912,9 @@ ORT-8030:
     causes:
     - Power cut, insufficient or unplugged power supply (Raspberry Pi)
     - System crash (kernel, SD card), restart by the hardware watchdog
-    - Machine switched off with the button or the power cable
+    - Machine turned off with the button or the power cable
     preconisation: Check the power supply (on a Raspberry Pi, suitable supply and short cable; under-voltage and kernel
-      messages in the troubleshooting report, menu 6.3). The rig was put back on receive when the station started.
+      messages in the troubleshooting report, menu 6.3). The transceiver was put back on receive when the station started.
   de:
     titre: 'Vorheriges Anhalten nicht sauber: der Rechner ist abrupt ausgegangen'
     message: 'Die Station wurde nicht sauber angehalten: der Rechner ist neu gestartet, ohne die Station herunterzufahren.
@@ -19969,7 +19969,7 @@ ORT-8031:
     - Supervisor killed (Task Manager, kill -9) or crashed
     - Out of memory (process stopped by the system)
     preconisation: Read the station logs (menu 6.2) around the time of the last sign of life; stop the station with menu
-      1.2 rather than by killing its processes. The rig was put back on receive at startup.
+      1.2 rather than by killing its processes. The transceiver was put back on receive at startup.
   de:
     titre: 'Vorheriges Anhalten nicht sauber: Supervisor ohne Vorwarnung beendet'
     message: 'Der Supervisor war beendet worden, ohne die Station herunterzufahren, während der Rechner weiterlief.
@@ -20017,7 +20017,7 @@ ORT-8032:
   en:
     titre: Station computer shut down on request
     message: 'The station computer is shutting down at the request of {origine} (openRemoteTRX Console, menu 1.5). Rig:
-      {poste}. No remote access until the computer is switched on again on site.'
+      {poste}. No remote access until the computer is turned on again on site.'
     causes:
     - Shutdown requested in openRemoteTRX Console (menu 1.5)
     preconisation: Switch the computer on again on site (button, Wake-on-LAN, smart plug with power-on after power loss
@@ -20175,11 +20175,11 @@ ORT-8035:
     message: 'PC shutdown refused: {detail}.'
     causes:
     - Account that is not an administrator of the station
-    - Station network card on Wi-Fi, or Wake-on-LAN not armed on its card (the station could not be switched on again)
-    - Rig on without remote switch-off in service (menu 2.8), or not read back as off
+    - Station network card on Wi-Fi, or Wake-on-LAN not armed on its card (the station could not be turned on again)
+    - Transceiver on without remote switch-off in service (menu 2.8), or not read back as off
     - Request could not be left for the supervisor
     preconisation: Arm Wake-on-LAN on the wired card (BIOS, `ethtool -s <card> wol g` made permanent, on Windows "Allow
-      this device to wake the computer"); switch off or unplug the rig; or shut the PC down on site.
+      this device to wake the computer"); turn off or unplug the transceiver; or shut the PC down on site.
   de:
     titre: Herunterfahren des Stations-PCs abgelehnt
     message: 'Herunterfahren des PCs abgelehnt: {detail}.'
@@ -21290,14 +21290,14 @@ ORT-9024:
   depuis_version: 0.423.0
   en:
     titre: Rig not qualified yet, report expected
-    message: 'The rig {poste} has not been tried with openRemoteTRX yet. Run the guide''s tests into a dummy load, then
-      send the troubleshooting report (menu 6.3) in a GitHub issue: the rig will join the list of qualified rigs for the
+    message: 'The transceiver {poste} has not been tried with openRemoteTRX yet. Run the guide''s tests into a dummy load, then
+      send the troubleshooting report (menu 6.3) in a GitHub issue: the transceiver will join the list of qualified transceivers for the
       whole community. Weekly reminder until {fin}.'
     causes:
-    - Express setup of a potentially compatible rig (built-in USB, never tried)
+    - Express setup of a potentially compatible transceiver (built-in USB, never tried)
     preconisation: 'Guide tests into a dummy load, menu 6.3 report attached to a GitHub issue
       (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose), then answer YES to the “report sent” question of
-      menu 6.3: the reminder stops. It also stops by itself if the rig becomes qualified, and 3 months after the setup.'
+      menu 6.3: the reminder stops. It also stops by itself if the transceiver becomes qualified, and 3 months after the setup.'
   de:
     titre: Gerät noch nicht qualifiziert, Bericht erwartet
     message: 'Das Gerät {poste} wurde noch nicht mit openRemoteTRX erprobt. Führen Sie die Versuche des Leitfadens auf
@@ -21312,11 +21312,11 @@ ORT-9024:
   es:
     titre: Equipo aún no cualificado, se espera un informe
     message: 'El equipo {poste} aún no se ha probado con openRemoteTRX. Haga las pruebas de la guía sobre carga
-      artificial y luego envíe el informe de diagnóstico (menú 6.3) en un ticket de GitHub: el equipo entrará en la
+      ficticia y luego envíe el informe de diagnóstico (menú 6.3) en un ticket de GitHub: el equipo entrará en la
       lista de equipos cualificados para toda la comunidad. Recordatorio semanal hasta el {fin}.'
     causes:
     - Instalación exprés de un equipo posiblemente compatible (USB integrado, nunca probado)
-    preconisation: 'Pruebas de la guía sobre carga artificial, informe del menú 6.3 adjunto a un ticket de GitHub
+    preconisation: 'Pruebas de la guía sobre carga ficticia, informe del menú 6.3 adjunto a un ticket de GitHub
       (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose), y luego responda SÍ a la pregunta «informe enviado»
       del menú 6.3: el recordatorio se detiene. También se detiene solo si el equipo pasa a estar cualificado, y 3
       meses después de la instalación.'
@@ -21349,10 +21349,10 @@ ORT-9025:
   depuis_version: 0.423.0
   en:
     titre: Last reminder, report expected
-    message: 'Last reminder: the rig {poste} is still not qualified. You can still send your troubleshooting report (menu
+    message: 'Last reminder: the transceiver {poste} is still not qualified. You can still send your troubleshooting report (menu
       6.3) in a GitHub issue, after the guide''s tests into a dummy load.'
     causes:
-    - End of the 3-month reminder after the express setup of a potentially compatible rig
+    - End of the 3-month reminder after the express setup of a potentially compatible transceiver
     preconisation: 'Menu 6.3 report attached to a GitHub issue (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose)
       whenever you can; no more reminders after this one.'
   de:
@@ -21366,7 +21366,7 @@ ORT-9025:
   es:
     titre: Último recordatorio, se espera un informe
     message: 'Último recordatorio: el equipo {poste} sigue sin estar cualificado. Puede enviar su informe de diagnóstico
-      (menú 6.3) en un ticket de GitHub cuando quiera, tras las pruebas de la guía sobre carga artificial.'
+      (menú 6.3) en un ticket de GitHub cuando quiera, tras las pruebas de la guía sobre carga ficticia.'
     causes:
     - Fin de los 3 meses de recordatorio tras la instalación exprés de un equipo posiblemente compatible
     preconisation: 'Informe del menú 6.3 adjunto a un ticket de GitHub (https://github.com/Bob56fr/openRemoteTRX/issues/new/choose)
@@ -21400,9 +21400,9 @@ ORT-9026:
     message: 'First-start setup page, step « {etape} » failed: {detail}'
     causes:
     - Port 8443 already taken (station or another program running)
-    - rigctld not found or rig port lost during the proof of presence
+    - rigctld not found or transceiver port lost during the proof of presence
     - Configuration cannot be written (folder rights, disk)
-    preconisation: 'Stop what uses port 8443, check the rig USB cable, then start the setup again; otherwise guided
+    preconisation: 'Stop what uses port 8443, check the transceiver USB cable, then start the setup again; otherwise guided
       setup (openRemoteTRX Console, menu 2.1).'
   de:
     titre: Installationsseite fehlgeschlagen
@@ -21446,7 +21446,7 @@ ORT-9027:
   depuis_version: 0.424.0
   en:
     titre: Station configured by the setup page
-    message: 'Station configured by the setup page: rig {poste}, file {fichier}.'
+    message: 'Station configured by the setup page: transceiver {poste}, file {fichier}.'
     causes:
     - Express setup finished (proof of presence passed)
     preconisation: Nothing to do; bring the bands down to the licence in menu 3.2.
@@ -22631,10 +22631,10 @@ ORT-9312:
     titre: 'Tool stopped on an unexpected error'
     message: '{outil} stopped on an unexpected error: {erreur}. Details saved in {fichier}.'
     causes:
-    - 'Software defect in an unforeseen case (new rig, new sound card, unexpected answer)'
+    - 'Software defect in an unforeseen case (new transceiver, new sound card, unexpected answer)'
     - 'File or device that became unreachable while running'
     preconisation: 'Read the message, then send the file shown (or the openRemoteTRX Console menu 6.3 report) with a
-      description of what was going on. The tool put the rig back to receive if it was transmitting.'
+      description of what was going on. The tool put the transceiver back to receive if it was transmitting.'
   de:
     titre: Werkzeug wegen eines unerwarteten Fehlers beendet
     message: '{outil} wurde wegen eines unerwarteten Fehlers beendet: {erreur}. Details gespeichert in {fichier}.'
@@ -22676,9 +22676,9 @@ ORT-9313:
   depuis_version: 0.153.0
   en:
     titre: 'Station running: rig test refused'
-    message: '{outil} needs the rig for itself, but the station is running: stop it first ({comment}).'
+    message: '{outil} needs the transceiver for itself, but the station is running: stop it first ({comment}).'
     causes:
-    - 'Rig test or qualification started without stopping the station'
+    - 'Transceiver test or qualification started without stopping the station'
     preconisation: Stop the station (openRemoteTRX Console menu 1.2; on Windows, openRemoteTRX Console opens from the “openRemoteTRX”
       shortcut), run the test, then restart the station.
   de:
@@ -23404,7 +23404,7 @@ ORT-9708:
     - WAV not 16-bit PCM 48 kHz mono or stereo
     - Output file cannot be created
     - 'tone: / click: value is not a number'
-    preconisation: Fix [audio] capture_device / playback_device in station.toml (test values without a rig) or run
+    preconisation: Fix [audio] capture_device / playback_device in station.toml (test values without a transceiver) or run
       trx-setup again.
   de:
     titre: Test-Audioquelle oder -ausgabe ungültig
@@ -23494,7 +23494,7 @@ ORT-9710:
   depuis_version: 0.123.0
   en:
     titre: 'No client account: no API'
-    message: 'No authorized client ([[clients]]): no API, the rig stays receive only.'
+    message: 'No authorized client ([[clients]]): no API, the transceiver stays receive only.'
     causes:
     - station.toml without [[clients]]
     - Wizard interrupted before an account was created

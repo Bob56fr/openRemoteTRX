@@ -88,7 +88,7 @@ relu = "redemarrage"
 
 [sections.cw]
 titre = "Manipulación CW [cw]"
-intro = "<p>Manipular en CW desde la pantalla táctil de la aplicación Android (paletas o manipulador vertical): la estación recrea ella misma un tono limpio, emitido en modo datos con el equipo en PKTUSB. Desactivado por defecto. Armar la CW es una toma de emisión normal (TOT, latidos, bandas, operador en el lugar); la estación nunca cambia el modo del equipo, la página CW solo ofrece un botón « Pasar a PKTUSB ». Nunca desde la página web, Android Auto ni el modo conducción.</p>"
+intro = "<p>Manipular en CW desde la pantalla táctil de la aplicación Android (paletas o manipulador vertical): la estación recrea ella misma un tono limpio, emitido en modo de datos con el equipo en PKTUSB. Desactivado por defecto. Armar la CW es una toma de emisión normal (TOT, latidos, bandas, operador en el lugar); la estación nunca cambia el modo del equipo, la página CW solo ofrece un botón « Pasar a PKTUSB ». Nunca desde la página web, Android Auto ni el modo conducción.</p>"
 ou = "Menú 8.1."
 relu = "redemarrage"
 
@@ -164,7 +164,7 @@ depuis = "0.280.0"
 
 [sections.squelch_cal]
 titre = "Calibración del squelch [squelch_cal]"
-intro = "<p>Diez valores del ajuste SQL de Hamlib leídos por el menú 2.10 de la consola cuando el equipo muestra un squelch de 1, 2… 9 y luego 9+10. La página y la aplicación los usan para la posición de la marca naranja sobre el S-meter y un valor decimal («S5,4»), como la pantalla del equipo. Sin calibración se usa la tabla del modelo (ficha técnica) si existe, si no una marca estimada. Escrito por el menú 2.10, no a mano.</p>"
+intro = "<p>Diez valores del ajuste SQL de Hamlib leídos por el menú 2.10 de la consola cuando el equipo muestra un squelch de 1, 2… 9 y luego 9+10. La página y la aplicación los usan para la posición de la marca naranja sobre el S-metro y un valor decimal («S5,4»), como la pantalla del equipo. Sin calibración se usa la tabla del modelo (ficha técnica) si existe, si no una marca estimada. Escrito por el menú 2.10, no a mano.</p>"
 ou = "Menú 2.10 de la consola (Calibrar el squelch)."
 relu = "chaud"
 
@@ -176,7 +176,7 @@ relu = "redemarrage"
 
 [sections.spectrum]
 titre = "Espectro HF del transceptor [spectrum]"
-intro = "<p>El espectro y la cascada HF del transceptor en la página y la aplicación, por un segundo puerto del transceptor (Icom) o por Hamlib.</p>"
+intro = "<p>El espectro y el waterfall HF del transceptor en la página y la aplicación, por un segundo puerto del transceptor (Icom) o por Hamlib.</p>"
 ou = "Asistente (menú 2.1), perfiles de transceptor (menú 2.3), o menú 8.1."
 relu = "redemarrage"
 
@@ -188,7 +188,7 @@ relu = "redemarrage"
 
 [sections.sdr]
 titre = "Receptor SDR [sdr]"
-intro = "<p>Un receptor SDR en paralelo con el TRX, en solo recepción: su cascada se muestra en la página (sección « SDR »). El SDR se designa por su número de serie. Hay que instalar a mano la API del fabricante ANTES de la estación, que compila entonces el programa sdr-core, y añadir « sdr » a <code>[modules] run</code>.</p>"
+intro = "<p>Un receptor SDR en paralelo con el TRX, en solo recepción: su waterfall se muestra en la página (sección « SDR »). El SDR se designa por su número de serie. Hay que instalar a mano la API del fabricante ANTES de la estación, que compila entonces el programa sdr-core, y añadir « sdr » a <code>[modules] run</code>.</p>"
 ou = "Menú 8.1; el centro, la ganancia y la cadencia se ajustan después desde la página."
 relu = "redemarrage"
 
@@ -298,7 +298,7 @@ exemple = "true si la antena pasa por el acoplador del transceptor; false (por d
 depuis = "0.210.0"
 
 [reglages."rig.port_usb"]
-role = "Identidad USB del puerto del transceptor (fabricante, producto, número de serie, interfaz), registrada al poner en servicio el encendido a distancia. Antes de cada encendido, la estación comprueba que el puerto de <code>port</code> sigue SIENDO el del transceptor; si ha cambiado (otra toma USB en Windows), el encendido se rechaza y se indica el nuevo puerto."
+role = "Identidad USB del puerto del transceptor (fabricante, producto, número de serie, interfaz), registrada al poner en servicio el encendido a distancia. Antes de cada encendido, la estación comprueba que el puerto de <code>port</code> sigue SIENDO el del transceptor; si ha cambiado (otro puerto USB en Windows), el encendido se rechaza y se indica el nuevo puerto."
 niveau = "expert"
 securite = "La estación solo LEE esta identidad; nunca abre otro puerto por iniciativa propia (un puerto serie abierto por error puede activar RTS o DTR, es decir, un PTT)."
 exemple = "<code>10C4:EA70 SN=01D0F21E IF=00</code> (puerto « Enhanced » del CP2105 de un FTDX10); vacío = no registrada."
@@ -635,7 +635,7 @@ securite = "Armar la CW es una toma de emisión normal: mismos rechazos y mismos
 depuis = "0.301.0"
 
 [reglages."cw.modes"]
-role = "Modos de manipulación ofrecidos. Solo existe « A »: tono recreado por la estación en modo datos."
+role = "Modos de manipulación ofrecidos. Solo existe « A »: tono recreado por la estación en modo de datos."
 niveau = "expert"
 bornes = "[\"A\"]."
 depuis = "0.301.0"
@@ -753,7 +753,7 @@ depuis = "0.122.0"
 # ---------------------------------------------------------------- sdr
 
 [reglages."sdr.enabled"]
-role = "true: la sección « SDR » (cascada de un receptor SDR en paralelo con el TRX) se ofrece a los operadores. También hace falta « sdr » en <code>[modules] run</code> y el número de serie del SDR en <code>serial</code>."
+role = "true: la sección « SDR » (waterfall de un receptor SDR en paralelo con el TRX) se ofrece a los operadores. También hace falta « sdr » en <code>[modules] run</code> y el número de serie del SDR en <code>serial</code>."
 niveau = "courant"
 securite = "Solo recepción: el módulo SDR no tiene ningún derecho sobre el transceptor; « QSY del TRX » pasa por la orden habitual de frecuencia, rechazada durante una transmisión. Una avería del SDR nunca detiene la estación. La protección de la entrada del SDR contra la potencia transmitida por el TRX (antena separada, secuenciador) corre a cargo del operador."
 depuis = "0.140.0"
@@ -779,7 +779,7 @@ bornes = "Ruta de un archivo, o vacío."
 depuis = "0.140.0"
 
 [reglages."sdr.sample_rate_hz"]
-role = "Anchura cubierta por la cascada del SDR (frecuencia de muestreo). 2 MHz cubre una banda HF entera o la banda de 2 m y carga poco la máquina; 6 y 8 MHz requieren mucho más cálculo."
+role = "Ancho cubierto por el waterfall del SDR (frecuencia de muestreo). 2 MHz cubre una banda HF entera o la banda de 2 m y carga poco la máquina; 6 y 8 MHz requieren mucho más cálculo."
 niveau = "courant"
 bornes = "SDRplay: 2000000, 6000000 o 8000000; llave RTL-SDR: 1024000, 2048000 o 2400000 (Hz)."
 exemple = "<code>2000000</code>"
@@ -799,7 +799,7 @@ bornes = "A o B."
 depuis = "0.140.0"
 
 [reglages."sdr.lna_state"]
-role = "Estado del preamplificador (LNA) en el primer arranque: 0 = ganancia máxima. Después se ajusta desde la página, donde se presenta al derecho (cursor « Ganancia RF »: 8 = ganancia máxima)."
+role = "Estado del preamplificador (LNA) en el primer arranque: 0 = ganancia máxima. Después se ajusta desde la página, donde se presenta al derecho (cursor « Ganancia de RF »: 8 = ganancia máxima)."
 niveau = "expert"
 bornes = "0 a 8."
 depuis = "0.140.0"
@@ -811,7 +811,7 @@ bornes = "20 a 59 dB."
 depuis = "0.140.0"
 
 [reglages."sdr.agc"]
-role = "AGC por hardware de la FI: el SDR ajusta él mismo la reducción de ganancia de FI para mantener la señal en el nivel adecuado; la página solo ofrece entonces el cursor « Ganancia RF ». false: la reducción de ganancia se ajusta a mano (cursor « Ganancia FI »). Después se cambia desde la página."
+role = "AGC por hardware de la FI: el SDR ajusta él mismo la reducción de ganancia de FI para mantener la señal en el nivel adecuado; la página solo ofrece entonces el cursor « Ganancia de RF ». false: la reducción de ganancia se ajusta a mano (cursor « Ganancia FI »). Después se cambia desde la página."
 niveau = "courant"
 bornes = "true o false."
 depuis = "0.141.0"
@@ -819,12 +819,12 @@ depuis = "0.141.0"
 [reglages."sdr.audio_port"]
 role = "Puerto UDP por el que el módulo SDR envía el sonido demodulado a la pasarela. Solo escucha en 127.0.0.1 (nunca en la red) y solo acepta los paquetes que llevan la ficha del módulo."
 niveau = "expert"
-bornes = "1024 a 65535, distinto de <code>[modules] bus_port</code>. Puerto ya ocupado: solo cascada (código ORT-6003)."
+bornes = "1024 a 65535, distinto de <code>[modules] bus_port</code>. Puerto ya ocupado: solo waterfall (código ORT-6003)."
 exemple = "<code>47821</code>"
 depuis = "0.142.0"
 
 [reglages."sdr.fft_size"]
-role = "Número de puntos de la FFT de la cascada: cuanto mayor, más fino el detalle."
+role = "Número de puntos de la FFT del waterfall: cuanto mayor, más fino el detalle."
 niveau = "expert"
 bornes = "Potencia de 2 de 512 a 16 384."
 depuis = "0.140.0"
@@ -836,13 +836,13 @@ bornes = "Potencia de 2 de 128 a fft_size."
 depuis = "0.140.0"
 
 [reglages."sdr.lines_per_s"]
-role = "Líneas de cascada por segundo en el primer arranque; después se ajusta desde la página."
+role = "Líneas de waterfall por segundo en el primer arranque; después se ajusta desde la página."
 niveau = "expert"
 bornes = "1 a 15."
 depuis = "0.140.0"
 
 [reglages."sdr.max_cpu_pct"]
-role = "Tope de procesador del módulo SDR (sdr-core y módulo juntos), en porcentaje de UN núcleo. Por encima durante 10 s, el módulo se limita a sí mismo por escalones (cascada más lenta, luego a 1 línea/s, luego muestreo a 2 MHz); un escalón se devuelve tras 5 minutos claramente por debajo del tope. La pasarela también limita el módulo cuando ELLA sufre, con independencia de este ajuste."
+role = "Tope de procesador del módulo SDR (sdr-core y módulo juntos), en porcentaje de UN núcleo. Por encima durante 10 s, el módulo se limita a sí mismo por escalones (waterfall más lento, luego a 1 línea/s, luego muestreo a 2 MHz); un escalón se devuelve tras 5 minutos claramente por debajo del tope. La pasarela también limita el módulo cuando ELLA sufre, con independencia de este ajuste."
 niveau = "expert"
 bornes = "20 a 800 (150 = un núcleo y medio)."
 exemple = "<code>150</code>"
@@ -1110,7 +1110,7 @@ bornes = "Un nombre desconocido se rechaza al cargar la configuración."
 depuis = "0.378.0"
 
 [reglages."diffusion.analysis_narrow"]
-role = "Ventana estrechada del SDR durante el análisis de la señal (solo SDRplay): filtro de FI de 300 kHz y diezmado por 8 (ventana de 250 kHz alrededor de la frecuencia escuchada). Las estaciones fuertes fuera de la ventana se cortan antes del convertidor: menos saturaciones, suelo más bajo. Durante el análisis, la cascada de la sección SDR solo muestra esta ventana. Sin efecto en una llave RTL-SDR."
+role = "Ventana estrechada del SDR durante el análisis de la señal (solo SDRplay): filtro de FI de 300 kHz y diezmado por 8 (ventana de 250 kHz alrededor de la frecuencia escuchada). Las estaciones fuertes fuera de la ventana se cortan antes del convertidor: menos saturaciones, suelo más bajo. Durante el análisis, el waterfall de la sección SDR solo muestra esta ventana. Sin efecto en una llave RTL-SDR."
 niveau = "expert"
 bornes = "true o false; necesita sdr-core 1.4 (un sdr-core más antiguo la rechaza: el análisis sigue con el ancho completo)."
 depuis = "0.382.0"
@@ -1366,7 +1366,7 @@ depuis = "0.106.0"
 # ---------------------------------------------------------------- spectrum
 
 [reglages."spectrum.enabled"]
-role = "Espectro y cascada HF del transceptor en la página y la aplicación. false: sin espectro HF (un solo puerto hacia el transceptor)."
+role = "Espectro y waterfall HF del transceptor en la página y la aplicación. false: sin espectro HF (un solo puerto hacia el transceptor)."
 niveau = "courant"
 
 [reglages."spectrum.source"]
@@ -1404,7 +1404,7 @@ role = "Función SELCALL disponible en esta estación."
 niveau = "courant"
 
 [reglages."selcall.send_on_tx_end"]
-role = "Trama SELCALL transmitida al final de la transmisión, en lugar del roger beep (solo si el tiempo de transmisión restante la contiene)."
+role = "Trama SELCALL transmitida al final de la transmisión, en lugar del pitido roger (solo si el tiempo de transmisión restante la contiene)."
 niveau = "courant"
 
 [reglages."selcall.manual_repeat"]

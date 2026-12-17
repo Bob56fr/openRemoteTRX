@@ -2127,7 +2127,7 @@
      "texte": "La station retrouve la carte toute seule en quelques secondes (alerte ORT-3013 au retour, si les alertes sur le téléphone sont réglées)."
     },
     {
-     "texte": "Windows : prise USB changée = autre nom de carte ; si elle n'est pas retrouvée, menu 2.6."
+     "texte": "Windows : port USB changé = autre nom de carte ; si elle n'est pas retrouvée, menu 2.6."
     }
    ],
    "securite": false,
@@ -2253,7 +2253,7 @@
   "c-son-usb": {
    "type": "conclusion",
    "titre": "Le poste reçoit mais n'envoie rien par l'USB",
-   "cause": "Le son du haut-parleur du poste et celui de sa prise USB sont réglés séparément ; la carte son peut aussi être prise par un autre logiciel.",
+   "cause": "Le son du haut-parleur du poste et celui de son port USB sont réglés séparément ; la carte son peut aussi être prise par un autre logiciel.",
    "faire": [
     {
      "texte": "Menu du poste : niveau de sortie audio USB (fiche de ton poste dans le guide)."
@@ -3064,7 +3064,7 @@
   "pm-allume": {
    "type": "question",
    "titre": "Le poste est-il vraiment allumé, et son câble USB branché ?",
-   "ou": "Afficheur du poste ; câble USB entre le poste et l'ordinateur de la station.",
+   "ou": "Écran du poste ; câble USB entre le poste et l'ordinateur de la station.",
    "reponses": [
     {
      "texte": "Non, ou je ne sais pas",
@@ -3099,7 +3099,7 @@
    "ou": null,
    "reponses": [
     {
-     "texte": "Câble ou prise USB changés, ou un autre appareil USB ajouté",
+     "texte": "Câble ou port USB changés, ou un autre appareil USB ajouté",
      "vers": "c-pm-port"
     },
     {

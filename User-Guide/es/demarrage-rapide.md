@@ -37,13 +37,13 @@ Lo que cambia de un transceptor a otro, en una línea; el detalle está en la fi
 
 | | Icom | Yaesu | Kenwood | Xiegu |
 |---|---|---|---|---|
-| Driver USB (Windows) | «Icom USB Driver», versión **1.80 o superior** | Silicon Labs **CP210x**; puerto «Enhanced» para el control | driver del fabricante | driver del fabricante |
+| Controlador USB (Windows) | «Icom USB Driver», versión **1.80 o superior** | Silicon Labs **CP210x**; puerto «Enhanced» para el control | controlador del fabricante | controlador del fabricante |
 | TOT del transceptor | MENU > SET > Function > Time-Out Timer (CI-V) | OPERATION SETTING > GENERAL > TX TIME OUT TIMER | manual del transceptor | manual del transceptor |
 | Voz por el USB | MENU > SET > Connectors > DATA MOD = **USB** (transmisión en USB-D / LSB-D) | MOD SOURCE = **REAR** y REAR SELECT = **USB**, en cada modo | manual del transceptor | manual del transceptor |
 | Estado | **validado** (IC-7300MK2) | **en curso** (FTDX10) | todavía sin probar | todavía sin probar |
 | Ficha | [IC-7300MK2](postes/ic7300mk2.md) | [FTDX10](postes/ftdx10.md) | — | — |
 
-En Linux (Debian, Raspberry Pi), no hay ningún driver que instalar. Para un transceptor todavía sin probar: instala el driver USB desde el sitio de su
+En Linux (Debian, Raspberry Pi), no hay ningún controlador que instalar. Para un transceptor todavía sin probar: instala el controlador USB desde el sitio de su
 fabricante, y haz las tres pruebas del paso 5 con especial cuidado.
 
 ## 1. Instalar (5 min)

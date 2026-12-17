@@ -2253,7 +2253,7 @@
   "c-son-usb": {
    "type": "conclusion",
    "titre": "Das Funkgerät empfängt, gibt aber nichts über USB aus",
-   "cause": "Der Ton des Lautsprechers und der Ton der USB-Buchse des Funkgeräts werden getrennt eingestellt; die Soundkarte kann auch von einer anderen Software belegt sein.",
+   "cause": "Der Ton des Lautsprechers und der Ton des USB-Anschlusses des Funkgeräts werden getrennt eingestellt; die Soundkarte kann auch von einer anderen Software belegt sein.",
    "faire": [
     {
      "texte": "Menü des Funkgeräts: USB-Audio-Ausgangspegel (Seite Ihres Funkgeräts in der Anleitung)."
@@ -2418,7 +2418,7 @@
      "vers": "tx-muet"
     },
     {
-     "texte": "Die Sendetaste fehlt oder ist ausgegraut",
+     "texte": "Die PTT-Taste fehlt oder ist ausgegraut",
      "vers": "c-tx-gris"
     }
    ],
@@ -2427,7 +2427,7 @@
   "tx-refus": {
    "type": "question",
    "titre": "Was sagt die Meldung?",
-   "ou": "Der genaue Text erscheint unter der Sendetaste, mit seinem Code [ORT-…], falls er einen hat.",
+   "ou": "Der genaue Text erscheint unter der PTT-Taste, mit seinem Code [ORT-…], falls er einen hat.",
    "reponses": [
     {
      "texte": "„Frequenz außerhalb der erlaubten Sendebänder“",
@@ -3017,7 +3017,7 @@
      "texte": "Equalizer und Effekte: zurück auf „Neutral“."
     },
     {
-     "texte": "Mikrofonpegel: während des Sendens die ALC beobachten."
+     "texte": "Mikrofonverstärkung: während des Sendens die ALC beobachten."
     }
    ],
    "securite": false,
@@ -3183,7 +3183,7 @@
   "c-pm-eteint": {
    "type": "conclusion",
    "titre": "Funkgerät ausgeschaltet oder abgesteckt",
-   "cause": "Die Station sieht den USB-Port des Funkgeräts nicht mehr: Es ist ausgeschaltet, abgesteckt, oder sein Kabel ist verschlissen.",
+   "cause": "Die Station sieht den USB-Anschluss des Funkgeräts nicht mehr: Es ist ausgeschaltet, abgesteckt, oder sein Kabel ist verschlissen.",
    "faire": [
     {
      "texte": "Das Funkgerät einschalten, das USB-Kabel wieder einstecken (am besten direkt am Computer der Station, ohne Hub)."
@@ -3700,7 +3700,7 @@
   },
   "c-ex-veille-usb": {
    "type": "conclusion",
-   "titre": "Das System kann den USB-Port des Funkgeräts abschalten",
+   "titre": "Das System kann den USB-Anschluss des Funkgeräts abschalten",
    "cause": "Um Energie zu sparen, schalten Windows (selektives USB-Energiesparen) und Linux (autosuspend) einen USB-Port ab, den sie für inaktiv halten: Das Funkgerät oder seine Soundkarte fällt aus, die Station verliert das Funkgerät oder den Ton.",
    "faire": [
     {
@@ -4856,13 +4856,13 @@
   "c-sp-reglage": {
    "type": "conclusion",
    "titre": "Farben des Spektrums falsch eingestellt",
-   "cause": "Referenzpegel oder Bereich des Spektrums passen nicht zum Band.",
+   "cause": "Bezugspegel oder Bereich des Spektrums passen nicht zum Band.",
    "faire": [
     {
-     "texte": "Auf den Wasserfall tippen, um seine Einstellungen zu öffnen: Referenz, Bereich, Geschwindigkeit."
+     "texte": "Auf den Wasserfall tippen, um seine Einstellungen zu öffnen: Bezugspegel, Bereich, Geschwindigkeit."
     },
     {
-     "texte": "Sehr ruhiges oder sehr starkes Band: die Referenz in kleinen Schritten anpassen."
+     "texte": "Sehr ruhiges oder sehr starkes Band: den Bezugspegel in kleinen Schritten anpassen."
     }
    ],
    "securite": false,

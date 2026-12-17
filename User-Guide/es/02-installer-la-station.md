@@ -157,7 +157,7 @@ para la red local (programa de radio abierto, cortafuegos, disco, Hamlib…) y q
    - tarjeta de sonido del transceptor (*Configuración > Sistema > Sonido*, salida «Altavoces» del transceptor): **volumen a 100**,
      **mejoras de audio desactivadas**, formato 16 bits 48000 Hz; el nivel de transmisión se dosifica en el transceptor (Icom:
      USB MOD Level). Un volumen reducido (38 visto en un PC) da una transmisión sin potencia. Su nombre («2- USB Audio
-     Device»…) cambia si el cable del transceptor pasa a otra toma USB: rehacer entonces el menú 2.6.
+     Device»…) cambia si el cable del transceptor pasa a otro puerto USB: rehacer entonces el menú 2.6.
 
 El manual completo (`notice-windows.html`) está en el paquete.
 

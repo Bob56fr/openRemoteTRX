@@ -14,7 +14,7 @@ mittendrin abbrechen. Die Werte für Ihren Transceiver stehen in seinem Datenbla
 | Serieller Port für CAT | der **Steuer**port (Debian und Raspberry Pi: automatisch vorgeschlagen; Windows: der in Teil 1 notierte COM) |
 | Baudrate | **gleich** der im Transceiver eingestellten CAT-Baudrate |
 | PTT-Methode | **CAT** (vorgeschlagen) |
-| Geht die Stimme über USB? | **ja**, wenn der Transceiver in Telefonie über USB moduliert (Teil 1); sonst ist das Senden auf Datenbetriebsarten beschränkt |
+| Geht die Stimme über USB? | **ja**, wenn der Transceiver in Telefonie über USB moduliert (Teil 1); sonst ist das Senden auf Datenmodi beschränkt |
 | Soundkarten (Empfang, Senden) | die des **Transceivers** für beide (ihr Name steht im Datenblatt) |
 | KW-Spektrum über einen zweiten Port | der **zweite Port** des Transceivers, wenn er einen hat (Icom IC-7300MK2…); sonst **keiner** |
 | Zum Senden erlaubte Bänder | nur die Bänder **Ihrer Lizenz**. Leere Liste = nur Empfang |

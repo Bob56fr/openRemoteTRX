@@ -3,7 +3,7 @@
 ## O que você vai ter
 
 - Seu transceptor controlado de um **navegador** (PC, tablet, celular) ou do **aplicativo Android**: frequência,
-  modo, filtros, S-meter, áudio recebido e a **transmissão em fonia** com o microfone do celular ou do PC.
+  modo, filtros, medidor S, áudio recebido e a **transmissão em fonia** com o microfone do celular ou do PC.
 - Uma estação que **se protege sozinha**: ela sempre inicia em recepção, corta a transmissão após uma duração
   máxima (90 s por padrão), se o celular parar de responder ou se o enlace cair, e se recusa a transmitir fora das
   bandas que você declarou.

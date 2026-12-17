@@ -11,7 +11,7 @@ navegador; en GitHub, imprime esta página o copia la lista.
 
 ## 1. Preparar el transceptor
 
-- [ ] Driver USB del fabricante instalado antes de conectar el cable (Windows)
+- [ ] Controlador USB del fabricante instalado antes de conectar el cable (Windows)
 - [ ] Puerto de control del transceptor localizado (ficha del transceptor)
 - [ ] Velocidad CAT del transceptor anotada, menús de la ficha del transceptor ajustados
 - [ ] Voz por el USB ajustada en cada modo utilizado

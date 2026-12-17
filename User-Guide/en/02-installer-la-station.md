@@ -136,8 +136,8 @@ the Pi is slowed down, or if the memory or the disk fill up.
 64-bit and Windows settings). First read its download page, which shows what to answer Windows ("Windows
 protected your PC", Smart App Control, SHA-256 fingerprint): https://bob56fr.github.io/openRemoteTRX/telecharger/en/
 Run it, accept the administrator prompt and leave the boxes ticked (private network, no sleep on mains power,
-station start-up). With the rig switched on and plugged in, the setup page opens in the browser at the end. If
-no rig is found, it reports a missing or too old USB driver (Icom: 1.80 or later) with the manufacturer's page.
+station start-up). With the transceiver turned on and plugged in, the setup page opens in the browser at the end. If
+no transceiver is found, it reports a missing or too old USB driver (Icom: 1.80 or later) with the manufacturer's page.
 Below, "Computer checks" says whether the station is ready for the local network (radio program open,
 firewall, disk, Hamlib…) and what to fix. Afterwards, only the sound settings below are needed (item 5, microphone and sound card). It refuses to install
 over a station installed with the zip.
@@ -159,7 +159,7 @@ over a station installed with the zip.
    - transceiver sound card (*Settings > System > Sound*, the transceiver's “Speakers” output): **volume at 100**,
      **audio enhancements disabled**, format 16 bit 48000 Hz; the transmit level is set on the transceiver (Icom:
      USB MOD Level). A reduced volume (38 seen on one PC) gives a transmission with no power. Its name (“2- USB Audio
-     Device”…) changes if the transceiver cable moves to another USB socket: then redo menu 2.6.
+     Device”…) changes if the transceiver cable moves to another USB port: then redo menu 2.6.
 
 The full notice (`notice-windows.html`) is in the package.
 

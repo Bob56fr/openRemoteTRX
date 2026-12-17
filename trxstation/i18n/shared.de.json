@@ -624,7 +624,7 @@
   "hfscopeview.no_spot": "Bisher kein Spot.",
   "hfscopeview.sort_age": "Sortierung: Alter",
   "hfscopeview.spot_gone": "Spot abgelaufen oder außerhalb des Bands.",
-  "hfscopeview.width_shown": "Angezeigte Breite: {span}",
+  "hfscopeview.width_shown": "Angezeigte Spanne: {span}",
   "hostviews.reading": "Lesen…",
   "hostviews.unavailable": "Übersicht nicht verfügbar (ältere Station oder getrennt).",
   "monitoring.request_assist": "{pseudo} bittet für {hours} h um den Unterstützungsmodus: Meldungen alle 30 Sekunden und alle Ereignisse. Frequenz und Betriebsart bleiben wie von Ihnen gewählt.",

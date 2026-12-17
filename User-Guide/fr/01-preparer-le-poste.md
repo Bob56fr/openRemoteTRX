@@ -27,7 +27,7 @@ pas).
 #### Debian
 
 Rien à noter : l'assistant reconnaît lui-même le bon port. Pour le voir : `ls -l /dev/serial/by-id/` dans un
-terminal (un nom stable par port, qui ne change pas d'une prise USB à l'autre).
+terminal (un nom stable par port, qui ne change pas d'un port USB à l'autre).
 
 #### Raspberry Pi
 
@@ -47,7 +47,7 @@ indispensables :
 - **débit du CAT** identique à celui de la station (choisi dans l'assistant) ;
 - **voix par l'USB** : sinon le poste module avec son propre micro, c'est-à-dire le bruit de la pièce. Sur un Icom
   (IC-7300MK2) : MENU > SET > Connectors > MOD Input > **DATA MOD = USB** (la station n'émet qu'en mode données) ;
-  le poste n'accepte la prise USB que dans DATA MOD **ou** DATA OFF MOD. Avec le second port réglé, la station le
+  le poste n'accepte le port USB que dans DATA MOD **ou** DATA OFF MOD. Avec le second port réglé, la station le
   vérifie à chaque connexion et te prévient s'il n'est pas sur USB. Sur **MIC** ou **MIC,USB** (le micro du poste
   reste ouvert), la station **refuse d'émettre** (code ORT-5119) et la page comme l'application ouvrent la fenêtre
   « Régler le poste pour le distant ». Le menu 2.11 de la console (niveau Expert) choisit ce que fait la station avec
