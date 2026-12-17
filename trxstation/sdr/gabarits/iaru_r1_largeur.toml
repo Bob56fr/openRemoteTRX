@@ -8,5 +8,5 @@
 id = "iaru_r1_largeur"
 type = "largeur"
 source = "IARU Region 1 HF Band Plan (16/10/2020), colonne MAX. BANDWIDTH"
-nom = { fr = "IARU Région 1 (largeur)", en = "IARU Region 1 (bandwidth)", de = "IARU Region 1 (Bandbreite)", es = "IARU Región 1 (ancho de banda)" }
+nom = { fr = "IARU Région 1 (largeur)", en = "IARU Region 1 (bandwidth)", de = "IARU Region 1 (Bandbreite)", es = "IARU Región 1 (ancho de banda)", pt = "IARU Região 1 (largura de banda)" }
 largeur_hz = { USB = 2700, LSB = 2700, NFM = 6000 }

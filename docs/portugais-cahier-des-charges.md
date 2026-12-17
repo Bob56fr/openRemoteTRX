@@ -18,7 +18,7 @@ section « Portugais du Brésil ».
    l'application (`app.pt.json`), le catalogue d'erreurs (bloc `pt` des 511 codes ORT et AND, registre des modules),
    le mode d'emploi de la console et le guide de l'opérateur sont traduits : `pt` entre directement dans `LANGS`
    (console, outils, page, application, alertes ntfy, pages des erreurs).
-4. **Restent en anglais pour un opérateur en portugais** (jamais en français) : page « Télécharger », rôles des commandes du traceur CAT, noms des gabarits du SDR,
+4. **Restent en anglais pour un opérateur en portugais** (jamais en français) : page « Télécharger »,
    entrées de `changes.toml`, formulaires de tickets GitHub. À traduire plus tard, sur demande.
 5. **Mots à taper** : ceux des catalogues (TRANSMITIR, SIM, EXCLUIR, APAGAR) ; le mot français reste TOUJOURS accepté ;
    `answers.py` accepte SIM et NÃO (accent ignoré) ; CHARGE / ANTENNE de la qualification restent en français.
@@ -58,6 +58,13 @@ reste pour une langue de la station absente du dépanneur).
 `scripts/build_station_toml_doc.py` (page `station-toml/pt/`, drapeau sur les autres pages), tuile « station.toml » de la
 console web dans la langue de la console (`STATION_TOML_LANGS` de `console_web/docs.py`), lien du chapitre 07 du guide
 portugais. Toute livraison qui ajoute un réglage l'explique AUSSI dans `contenu.pt.toml` (`check_all`).
+
+## 3 quater. Traceur CAT et gabarits du SDR (étape 580)
+
+`pt` dans `LANGS` de `trxstation/cattrace/decode.py` (rôle `pt` des 246 commandes des tables `rigctld`, `icom_civ`,
+`yaesu_newcat`, et de « ?; » ; test : chaque rôle dans chaque langue) et de `trxstation/sdr/masks.py` (nom `pt` des
+trois gabarits, désormais exigé). Les noms des gabarits partent aussi dans les fichiers `.orxa` et vers la page
+d'analyse du VPS : clé ajoutée, aucune retirée (la page du VPS choisit sa langue elle-même).
 
 ## 4. Relecture
 

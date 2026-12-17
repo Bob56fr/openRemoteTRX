@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.442.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "En portugais du Brésil, le traceur CAT donne le rôle de chaque commande et l'analyse du signal nomme ses gabarits dans cette langue (au lieu de l'anglais).",
+   "en": "In Brazilian Portuguese, the CAT tracer now gives each command's role and the signal analysis names its masks in that language (instead of English).",
+   "de": "Auf brasilianischem Portugiesisch nennt der CAT-Tracer jetzt die Aufgabe jedes Befehls und die Signalanalyse ihre Masken in dieser Sprache (statt auf Englisch).",
+   "es": "En portugués de Brasil, el trazador CAT da ahora la función de cada orden y el análisis de la señal nombra sus plantillas en ese idioma (en lugar del inglés)."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.441.0",
    "type": "nouveaute",
    "postes": [

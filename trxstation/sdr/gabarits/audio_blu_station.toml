@@ -6,7 +6,7 @@
 id = "audio_blu_station"
 type = "audio"
 source = "convention de la station : 300-2700 Hz, haut de bande d'après la largeur de 2 700 Hz du plan HF IARU Région 1 (16/10/2020)"
-nom = { fr = "BLU 300-2700 Hz (station)", en = "SSB 300-2700 Hz (station)", de = "SSB 300-2700 Hz (Station)", es = "BLU 300-2700 Hz (estación)" }
+nom = { fr = "BLU 300-2700 Hz (station)", en = "SSB 300-2700 Hz (station)", de = "SSB 300-2700 Hz (Station)", es = "BLU 300-2700 Hz (estación)", pt = "SSB 300-2700 Hz (estação)" }
 modes = ["USB", "LSB"]
 bas_hz = 300
 haut_hz = 2700

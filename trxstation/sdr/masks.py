@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 FOLDER = Path(__file__).with_name("gabarits")
-LANGS = ("fr", "en", "de", "es")
+LANGS = ("fr", "en", "de", "es", "pt")
 MODES = ("USB", "LSB", "AM", "NFM", "CW")
 AUDIO_M_HZ, FM_DEV_HZ, CW_BN_HZ = 3000.0, 2500.0, 100.0
 
@@ -83,7 +83,7 @@ class Mask:
         return None
 
     def name(self, lang: str = "fr") -> str:
-        return self.names.get(lang) or self.names["fr" if lang == "fr" else "en"]   # pt (étape 576) : anglais
+        return self.names.get(lang) or self.names["fr" if lang == "fr" else "en"]   # langue inconnue : anglais ; pt à l'étape 580
 
 
 def _num(v, what: str, lo: float = 0.0, hi: float = 1e12) -> float:
@@ -102,7 +102,7 @@ def parse(data: dict, origin: str = "?") -> Mask:
     if not isinstance(source, str) or len(source) < 10:
         raise MaskError(f"{origin} : source absente (aucune valeur sans source)")
     if not isinstance(names, dict) or any(not isinstance(names.get(k), str) or not names[k] for k in LANGS):
-        raise MaskError(f"{origin} : nom dans les 4 langues attendu")
+        raise MaskError(f"{origin} : nom dans les {len(LANGS)} langues attendu")
     if kind == "rf":
         bands = []
         raw = data.get("bandes")

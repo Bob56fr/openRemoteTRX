@@ -94,7 +94,7 @@ openRemoteTRX/
 
 La passerelle est le composant critique : validée seule avant tout Kotlin. Outils de test : `tools/fake_client.py` (joue le smartphone via aiortc), `tools/audio_loopback.py` (latence aller-retour), tests pytest des scénarios de panne, test du superviseur (`kill -STOP` de la passerelle pendant un TX). Le protocole (messages CAT/PTT, descripteur de capacités, format du bus d'état) est figé et documenté côté Pi avant l'étape Android.
 
-## État actuel (station 0.441.0, application 0.123.0, Autotest 0.12.0, étape 579)
+## État actuel (station 0.442.0, application 0.123.0, Autotest 0.12.0, étape 580)
 
 Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-detaille.md` ; historique de toutes les étapes : `docs/historique.md`. Les LIRE avant de toucher à un sujet. Ici, la carte.
 
@@ -128,7 +128,7 @@ Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (d
 - INTERFACE ADAPTÉE AU POSTE (fiches `rigspec`) : lots 1 à 4 faits ; SUIVANT mesures dans l'Autotest, waterfall du mode B, points du FTDX101.
 - OPENREMOTETRX LITE : dépôt à part ; SUIVANT 30 min écran éteint, casque Bluetooth, émissions sur charge fictive.
 - APPLICATION ET PAGE EN 4 LANGUES : tous les lots faits ; restent essais réels et relecture DE / ES par un locuteur natif.
-- PORTUGAIS DU BRÉSIL (`pt`, 5e langue) : intégré partout (étape 576, `docs/portugais-cahier-des-charges.md`), dépanneur (étape 578) et notice de station.toml (étape 579) compris ; TOUT nouveau texte (console, page, application, erreurs, guide) s'écrit désormais dans les CINQ langues ; SUIVANT essais réels, relecture brésilienne.
+- PORTUGAIS DU BRÉSIL (`pt`, 5e langue) : intégré partout (étape 576, `docs/portugais-cahier-des-charges.md`), dépanneur (étape 578), notice de station.toml (étape 579), traceur CAT et gabarits SDR (étape 580) compris ; TOUT nouveau texte (console, page, application, erreurs, guide) s'écrit désormais dans les CINQ langues ; SUIVANT essais réels, relecture brésilienne.
 - MIGRATION DU RELAIS VERS LE VPS : V1 à V4 faits ; page d'état et surveillance extérieure du VPS faites (2026-12-07) ; SUIVANT V5 (retrait du relais du WordPress) ; application d'administration après.
 - MICROSOFT STORE : `docs/store-microsoft-cahier-des-charges.md` ; S1a et S2 faits ; EN PAUSE depuis le 2026-12-16 (Windows passe par l'installateur EXE de l'installation express, étape 512).
 - TOT DU POSTE SUR OFF : TP0 à TP3 faits ; SUIVANT TP4 (essai de la valise), TP0 du FTDX10.

@@ -13,7 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 
 TABLES = Path(__file__).with_name("tables")
-LANGS = ("fr", "en", "de", "es")                 # rôles des commandes : langues des tables
+LANGS = ("fr", "en", "de", "es", "pt")           # rôles des commandes : langues des tables (pt : étape 580)
 # Jetons de VFO de Hamlib (mode VFO de rigctld : le VFO vient en premier argument).
 VFO_TOKENS = frozenset({
     "VFOA", "VFOB", "VFOC", "currVFO", "VFO", "MEM", "Main", "Sub", "MainA", "MainB", "MainC", "SubA", "SubB", "SubC",
@@ -123,7 +123,8 @@ def decode_cat_ascii(text: str) -> list[dict]:
     if text and text.strip() == "?;":
         frames.append({"code": "?", "params": "", "known": True, "name": "?", "rx": "common",
                        "fr": "Commande refusée par le poste", "en": "Command rejected by the radio",
-                       "de": "Befehl vom Gerät abgelehnt", "es": "Orden rechazada por el equipo"})
+                       "de": "Befehl vom Gerät abgelehnt", "es": "Orden rechazada por el equipo",
+                       "pt": "Comando recusado pelo transceptor"})
     return frames
 
 

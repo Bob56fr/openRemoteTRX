@@ -318,7 +318,7 @@ def file_name(rec: Recorder, redo_t: float | None = None) -> str:
 
 
 def masks_info(ids: list[str]) -> list[dict[str, Any]]:
-    """Description des gabarits (type, source citée, noms en 4 langues), pour relire le fichier sans la station."""
+    """Description des gabarits (type, source citée, noms dans toutes les langues), pour relire le fichier sans la station."""
     from . import masks as masksmod
     known = masksmod.load_all()
     return [{"id": m.id, "type": m.type, "source": m.source, "nom": dict(m.names)}

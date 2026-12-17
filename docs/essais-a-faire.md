@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 580 (station 0.442.0, traceur CAT et gabarits SDR en portugais) : page en portugais, compte administrateur : rubrique du traceur CAT, rôles des commandes en portugais (Icom et rigctld) ; analyse du signal de la diffusion : noms des gabarits en portugais.
+
 Étape 579 (station 0.441.0, notice de station.toml en portugais) : après le push, https://bob56fr.github.io/openRemoteTRX/station-toml/pt/ : drapeau brésilien sur les cinq pages, textes, liens vers la console pt ; console web en portugais, en anglais ou en espagnol : tuile « station.toml » dans la langue de la console.
 
 Étape 578 (station 0.440.0, application 0.123.0, dépanneur en portugais) : après le push, https://bob56fr.github.io/openRemoteTRX/depanneur/pt/ : barre des langues, textes, liens du guide vers guide/pt/ ; page de pilotage en portugais : « O que fazer? » après un refus ouvre le dépanneur en portugais ; application 0.123.0 en portugais : même chose ; console web en portugais : tuile du dépanneur vers depanneur/pt/ ; menu 6.1 en portugais : lien final avec l=pt.

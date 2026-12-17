@@ -13,7 +13,7 @@
 id = "uit_sm1541_amateur"
 type = "rf"
 source = "UIT-R SM.1541-7 (09/2024), annexe 9, figures 41 et 43 ; UIT-R SM.1539-2 (09/2024), tableau 2"
-nom = { fr = "UIT-R SM.1541 (amateur)", en = "ITU-R SM.1541 (amateur)", de = "ITU-R SM.1541 (Amateurfunk)", es = "UIT-R SM.1541 (aficionados)" }
+nom = { fr = "UIT-R SM.1541 (amateur)", en = "ITU-R SM.1541 (amateur)", de = "ITU-R SM.1541 (Amateurfunk)", es = "UIT-R SM.1541 (aficionados)", pt = "UIT-R SM.1541 (radioamador)" }
 
 [[bandes]]                       # figure 41 : sous 30 MHz, référence = puissance en crête (PEP)
 f_max_hz = 30000000

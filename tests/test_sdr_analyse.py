@@ -62,6 +62,8 @@ def test_mask_files_load_with_sources():
 @pytest.mark.parametrize("bad", [
     {"type": "rf"},
     {"id": "x", "type": "rf", "source": "court", "nom": {"fr": "a", "en": "a", "de": "a", "es": "a"}, "bandes": []},
+    {"id": "x", "type": "rf", "source": "une source assez longue", "nom": {"fr": "a", "en": "a", "de": "a", "es": "a"},
+     "bandes": [{"min_hz": 1, "max_hz": 2}]},   # sans pt (étape 580) : refusé
     {"id": "x", "type": "largeur", "source": "une source assez longue", "nom": {"fr": "a"}, "largeur_hz": {"USB": 1}},
     {"id": "x", "type": "rf", "source": "une source assez longue", "nom": {k: "a" for k in masks.LANGS},
      "bandes": [{"f_max_hz": 3e7, "b_l_hz": 4000, "reference": "pep", "paliers": [[50, 120, 10, 100], [130, 225, 31, 100]]}]},

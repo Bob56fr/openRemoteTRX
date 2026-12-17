@@ -428,7 +428,24 @@ def test_view_since_and_roles_in_the_client_language():
     assert de[0]["role"] == "Pegel lesen: S-Meter" and "mono" not in de[0]
     assert de[1]["cat"]["frames"][0]["role"].startswith("Sendeseite") and "fr" not in de[1]["cat"]["frames"][0]
     assert tr.view(lang="xx", collapse=False)[0]["role"].startswith("Read level")
-    assert "fr" in tr.entries()[1]["cat"]["frames"][0]       # le tampon garde les quatre langues
+    assert "fr" in tr.entries()[1]["cat"]["frames"][0]       # le tampon garde toutes les langues
+    pt = tr.view(lang="pt", collapse=False)                  # portugais du Brésil (étape 580)
+    assert pt[0]["role"] and pt[0]["role"] != tr.view(lang="en", collapse=False)[0]["role"]
+
+
+def test_every_role_of_the_tables_exists_in_every_language():
+    """Étape 580 : un rôle de commande sans traduction ferait planter le décodage (spec[lang])."""
+    from trxstation.cattrace.decode import LANGS
+    assert LANGS == ("fr", "en", "de", "es", "pt")
+    for name in ("rigctld", "icom_civ", "yaesu_newcat"):
+        data = tomllib.loads((TABLES / f"{name}.toml").read_text(encoding="utf-8"))
+        specs = list(data.get("commands", {}).values()) + list(data.get("codes", {}).values())
+        for section in ("levels", "funcs", "parms"):
+            specs += [v for v in data.get(section, {}).values() if isinstance(v, dict)]
+        assert specs, name
+        for spec in specs:
+            if "fr" in spec:
+                assert all(isinstance(spec.get(lang), str) and spec[lang] for lang in LANGS), (name, spec.get("name"))
 
 
 def test_session_serves_administrators_only_and_never_a_listener():
