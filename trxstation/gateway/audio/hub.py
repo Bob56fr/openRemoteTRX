@@ -67,7 +67,7 @@ class RxHub:
                 tap(pcm)
             except Exception:
                 self.taps.remove(tap)
-                emit_event(codes.ORT_3007, logger=log, trace=True, erreur="copie du son reçu retirée (banc SQLvox)")
+                emit_event(codes.ORT_3007, logger=log, trace=True, erreur="copie du son reçu retirée (banc SQLvox, bus de canaux)")
         freedv = self.freedv
         if freedv is not None and freedv.on:
             try:

@@ -35,6 +35,7 @@ class AudioPipeline:
         self.selcall = None                       # SelcallReceiver si [selcall] enabled (gateway/main)
         self.route = None                         # TxRoute si [breizh] enabled (gateway/main) : micro -> Breizh -> porte
         self.freedv = None                        # FreedvService si [freedv] enabled (gateway/main) : voix décodée
+        self.channels = None                      # ChannelBus (gateway/main, lot MC1) : canal `rig` des usages
 
     @property
     def tx_input(self):

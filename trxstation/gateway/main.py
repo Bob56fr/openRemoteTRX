@@ -106,6 +106,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
     pipeline.selcall = _start_selcall(cfg, pipeline, ctrl, link)        # [selcall] enabled = false : rien
     breizh_link = _start_breizh(cfg, pipeline, config_path)              # [breizh] enabled = false : rien
     pipeline.freedv = _start_freedv(cfg, pipeline)                       # [freedv] enabled = false : rien
+    pipeline.channels = _start_channels(pipeline, link, ctrl)            # bus de canaux (lot MC1) : réception seule
     spectrum = SpectrumService(cfg.spectrum, link, ctrl, model=cfg.rig.model)   # [spectrum] source = "civ_port" ; sinon inactif
     access = AccessControl(cfg.clients, cfg.access)       # rôles, quotas, présence de l'opérateur (visiteurs)
     access.switch = ListenerSwitch(Path(cfg.supervisor.state_dir) / "listeners.json")   # commutateur de l'opérateur
@@ -140,6 +141,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 return "diffusion" if isinstance(status, dict) and status.get("active") else ""
             if power.available and cfg.power.idle_off:
                 tasks.append(asyncio.create_task(power.run_idle(stop, lambda: len(manager.peers), diffusing)))
+        if manager is not None:
+            manager.channels = pipeline.channels        # bus de canaux : usages de la passerelle (FT8, SSTV…)
         if manager is not None and cfg.sqlvox.bench:          # banc du SQLvox (lot SV1) : réception seule
             from ..sqlvox.bench import BenchStore, RxRing
             ring = RxRing(transmitting=lambda: ctrl.snapshot().state != "RX")
@@ -286,6 +289,28 @@ def _start_cattrace(cfg: Config) -> CatTracer | None:
                        max_file_kb=ct.max_file_kb, triggers=ct.triggers, commands=ct.commands, ort_codes=ct.ort_codes)
     add_sink(tracer.on_event)
     return tracer
+
+
+def _start_channels(pipeline, link, ctrl):
+    """Bus de canaux (docs/canaux-cahier-des-charges.md, lot MC1) et sa source `rig` : le son du poste, copié de
+    RxHub, horodaté ; drapeau `tx` LU dans l'état du PTT (émission de la station ou locale). Réception seule."""
+    from ..channels import ChannelBus
+    from ..channels.rig import RigSource
+
+    def tx_active() -> bool:
+        snap = ctrl.snapshot()
+        return snap.state != "RX" or bool(snap.local_tx)
+
+    source = pipeline.source
+    bus = ChannelBus(tx_active=tx_active)
+    rig = RigSource(lambda: link.state, available=lambda: bool(getattr(source, "card", None) is None
+                                                               or source.card.available),
+                    latency_s=lambda: float(getattr(source, "latency", 0.0) or 0.0),
+                    overruns=lambda: int(getattr(source, "overruns", 0) or 0),
+                    xruns=lambda: int(getattr(source, "xruns", 0) or 0))
+    bus.add_source(rig)
+    pipeline.hub.taps.append(rig.feed)
+    return bus
 
 
 def _rig_card(cfg: Config):

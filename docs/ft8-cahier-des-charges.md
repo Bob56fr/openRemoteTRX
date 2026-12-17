@@ -208,6 +208,9 @@ Contrairement à la CW, l'émission FT8 sera permise depuis la PAGE : aucun gest
   Contrat ÉCRIT (étape 583) : `docs/canaux-cahier-des-charges.md` (MC0) ; une source FT8 = un canal du bus
   (`rig`, `sdr:2`…), trames du § 5.1 de ce cahier-là (12 kHz, `utc_ns` avec le retard de capture déjà retranché,
   `freq_hz`, drapeau `tx`) ; W1b se branche sur le lot MC1 ; Q10 proposée en MQ1 (§ 9 de ce cahier-là).
+  MC1 FAIT (étape 584, station 0.445.0 ; mode d'emploi au § 16 du cahier des canaux) ; Q10 répondue OUI (décision 10
+  du cahier des canaux : l'analyse du signal suspend la veille du SDR qu'elle reconfigure, le canal du poste
+  continue).
 - Émission, enchaînement d'un QSO, `to_me` qui déclenche une réponse : source `trx` SEULE (décision 17).
 - Pendant une émission du TRX (et 1 s après), les créneaux des sources du SDR sont marqués « émission en cours »
   et ignorés (décision 18) ; la source `trx` ne décode pas pendant sa propre émission.

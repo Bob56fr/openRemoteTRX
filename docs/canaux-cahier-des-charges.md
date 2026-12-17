@@ -1,6 +1,8 @@
 # SDR multicanal et bus de canaux : cahier des charges (lot MC0)
 
-Version 1.0 (étape 583, 2026-12-17). Aucun code. Contrat commun à TOUS les usages qui écoutent quelque chose : écoute
+Version 1.0 (étape 583, 2026-12-17). Aucun code.
+v1.1 (étape 584, 2026-12-17) : MQ1 et MQ2 répondues OUI (décisions 10 et 11) ; lot MC1 FAIT (§ 16) ; précision du
+§ 4.4 : la cadence et le format de sortie appartiennent à l'ABONNEMENT, pas au canal. Contrat commun à TOUS les usages qui écoutent quelque chose : écoute
 d'un QSO, FT8 (`docs/ft8-cahier-des-charges.md` § 5.1), SSTV (cahier SS0 à écrire), enregistrement, diffusion,
 analyse, et les modes numériques à venir. Il complète le cahier du SDR (`docs/sdr-cahier-des-charges.md` § 2.4.3,
 § 5, § 7, § 16.1), qui reste valable pour tout ce que ce cahier ne change pas.
@@ -26,6 +28,10 @@ alimentant un USAGE. FT8 et SSTV sont EN PAUSE côté code jusqu'à ce que ce co
    avec le matériel qui le permet (§ 3.2).
 8. **SSTV : source de réception `rig` (défaut), `sdr` ou `both`** (`[sstv] rx_source`, cahier SS0).
 9. **FT8 et SSTV en pause côté code jusqu'au contrat MC0 figé** (ce cahier), pas jusqu'au nouveau sdr-core.
+10. **MQ1 (= Q10 du cahier FT8), oui** : pendant une analyse du signal qui reconfigure un SDR, la veille FT8 / SSTV de
+    CE SDR est suspendue (`source_reservee`) puis reprend ; le canal du poste continue (§ 9).
+11. **MQ2, oui** : quand plus aucun opérateur n'utilise une source `tuned`, un usage de veille peut la recaler sur sa
+    fréquence si son réglage le demande (§ 8.1).
 
 Décisions du cahier FT8 reprises ici (décisions 17 à 20, § 5.1 de ce cahier-là) : émission décidée sur la source du
 poste seule ; créneaux du SDR ignorés pendant une émission du poste et 1 s après ; canal à retirer ou déplacer pour
@@ -110,7 +116,10 @@ Liste ouverte : `usb`, `lsb`, `cw`, `am`, `sam`, `nfm`, `wfm`, `iq`. Un mode inc
 
 ### 4.4 Identité d'un canal
 
-`id` = `<source>:<n>` (`sdr:2`, `hf:5`) ; le canal du poste s'appelle `rig`. Un numéro n'est pas réutilisé tant que la
+`id` = `<source>:<n>` (`sdr:2`, `hf:5`) ; le canal du poste s'appelle `rig`. Un canal = source + fréquence + mode +
+largeur ; la cadence et le format de sortie sont ceux de chaque ABONNEMENT (deux usages du même canal à 12 et 48 kHz
+partagent le canal, chacun sa conversion ; `sample_index` compte depuis l'ouverture du canal, à la cadence de la
+trame : l'index à 48 kHz vaut 4 fois celui à 12 kHz). Un numéro n'est pas réutilisé tant que la
 passerelle tourne. C'est le nom que le cahier FT8 appelle `source` dans `ft8_decodes`.
 
 ### 4.5 États d'un canal
@@ -316,9 +325,35 @@ Tests exigés dès MC1 : source factice à heure connue (horodatage à la tolér
 pendant et 1 s après une émission simulée, usage lent qui ne ralentit pas la capture du poste, file bornée, état et
 motifs des canaux, vecteurs `ORS2`.
 
-## 15. Questions à l'utilisateur
+## 15. Questions à l'utilisateur (MQ1 et MQ2 répondues le 2026-12-17 : décisions 10 et 11)
 
 - **MQ1 (= Q10 du cahier FT8)** : pendant une analyse du signal qui reconfigure le SDR, la veille FT8 / SSTV de CE SDR
   est suspendue puis reprend (§ 9) ; le canal du poste continue. D'accord ?
 - **MQ2** : un usage de veille peut-il recaler une source `tuned` quand plus aucun opérateur ne l'utilise (§ 8.1) ?
   Proposé : oui, si le réglage de l'usage le demande.
+
+## 16. Lot MC1 FAIT (étape 584, station 0.445.0)
+
+- `trxstation/channels/` : `frames.py` (trame `Frame` du § 5.1, format `ORS2` du § 5.3, octets décrits en tête du
+  fichier ; vecteurs `tests/protocol/channels_vectors.json`), `bus.py` (`ChannelBus`, `ChannelRequest`,
+  `Subscription` : file bornée qui jette la plus ancienne, états et motifs du § 4.5, demandes en attente de leur
+  source, drapeau `tx` pendant l'émission et `TX_HOLD_S` = 1 s après, une erreur d'usage ou de conversion n'arrête
+  jamais la source), `resample.py` (48 kHz vers 8 / 12 / 16 / 24 / 48 kHz, filtre à phase linéaire continu d'une
+  trame à l'autre, retard du filtre retranché de l'heure), `rig.py` (source `rig`).
+- Source `rig` : copie de `RxHub` (après gain et limiteur, avant FreeDV et SELCALL) ; heure à l'antenne = minimum
+  glissant sur 10 s de `arrivée - retard de capture - position`, la carte livrant en retard et jamais en avance (suit
+  aussi la dérive entre les horloges) ; retard de capture lu sur PortAudio (`SoundDeviceSource.latency`) ; trames
+  jetées par la file de la carte = trou et saut d'index ; décrochage PortAudio = drapeau `gap` ; carte absente =
+  canal `suspendu` (`source_absente`), puis `resumed` + `gap`.
+- Passerelle : `gateway/main.py` `_start_channels` ; bus dans `pipeline.channels` et `manager.channels` ; `tx` lu
+  dans l'état du PTT (émission de la station ou au micro du poste ; état illisible = marqué). Aucun réglage, aucune
+  commande client, aucun code ORT nouveau (une erreur interne réutilise ORT-3007).
+- Tests `tests/test_channels_mc1.py` : vecteurs, conversion sans repliement (> 60 dB), heure d'un clic retrouvée à
+  moins de 2 ms avec et sans retard de capture (contrat : 50 ms), indexes cohérents entre deux cadences, émission
+  marquée pendant et 1 s après, état du PTT illisible, trous, carte absente puis revenue, usage lent, erreurs, attente
+  d'une trame, branchement dans la passerelle.
+- Pour les usages (FT8 W1b, SSTV) : `bus = manager.channels` ; `sub = bus.subscribe(ChannelRequest("ft8",
+  category="poste", out_rate=12000))` ; `frame = await sub.get()` ; `sub.close()` à la fin. Le retard de capture
+  (`rx_latency_ms` du cahier FT8) est déjà retranché dans `utc_ns`.
+- Reste à mesurer sur le vrai matériel : l'écart réel entre `utc_ns` et l'heure UTC (DT médian des messages FT8 au lot
+  W1b, qui dira si le retard annoncé par PortAudio suffit ou s'il faut une correction réglable).

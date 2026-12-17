@@ -237,6 +237,15 @@ class SoundDeviceSource:
     async def read(self) -> bytes:
         return await self._queue.get()
 
+    @property
+    def latency(self) -> float:
+        """Retard de capture annoncé par PortAudio (s) : retranché de l'heure des trames du bus de canaux."""
+        try:
+            value = self._stream.latency if self._stream is not None else 0.0
+            return float(value[0] if isinstance(value, (tuple, list)) else value)
+        except Exception:                       # noqa: BLE001
+            return 0.0
+
     async def stop(self) -> None:
         if self._stream is not None:
             self._stream.stop()

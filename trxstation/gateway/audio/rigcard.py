@@ -153,6 +153,10 @@ class _CardSource:
     def overruns(self) -> int:
         return getattr(self.card._source, "overruns", 0)
 
+    @property
+    def latency(self) -> float:
+        return getattr(self.card._source, "latency", 0.0)
+
     async def start(self) -> None:
         await self.card.open()                   # absente : la passerelle démarre quand même (recherche ensuite)
 

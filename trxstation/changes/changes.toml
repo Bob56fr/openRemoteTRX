@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-17"
+version = "0.445.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Préparation des modes numériques (FT8, SSTV) : la station distribue en interne le son reçu du poste, daté à l'antenne, aux futurs décodeurs ; rien ne change dans la page ni l'application."
+en = "Groundwork for digital modes (FT8, SSTV): the station now distributes the received sound of the transceiver internally, stamped with its antenna time, to the future decoders; nothing changes in the page or the app."
+de = "Vorbereitung der Digitalbetriebsarten (FT8, SSTV): Die Station verteilt den Empfangston des Transceivers intern, mit seiner Zeit an der Antenne, an die künftigen Decoder; in Seite und App ändert sich nichts."
+es = "Preparación de los modos digitales (FT8, SSTV): la estación distribuye internamente el sonido recibido del equipo, fechado en la antena, a los futuros decodificadores; nada cambia en la página ni en la aplicación."
+[[change]]
+date = "2026-12-17"
 version = "0.444.0"
 type = "nouveaute"
 postes = ["*"]
