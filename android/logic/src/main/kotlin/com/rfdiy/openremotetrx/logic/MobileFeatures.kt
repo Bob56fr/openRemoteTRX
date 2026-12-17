@@ -26,6 +26,8 @@ enum class MobileFeature(val key: String, val default: Boolean) {
     FRIENDS("friends", true),
     /** Onglet « Log » du journal de trafic (décision de l'utilisateur du 2026-12-04 : masquable). */
     LOG("log", true),
+    /** Onglet « SSTV » (lot SS1c) : réception d'images décodées par la station, masquable. */
+    SSTV("sstv", true),
     BIG_PTT("big_ptt", true);
 
     /** Nom de la fonction (clé `mobilefeatures.<clé>_label`), lu à l'affichage. */

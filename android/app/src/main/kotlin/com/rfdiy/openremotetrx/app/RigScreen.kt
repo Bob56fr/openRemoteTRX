@@ -260,6 +260,7 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
     }
     if (tab == Tab.AMIS && !friendsTab(rig)) tab = Tab.MEMOIRES
     if (tab == Tab.LOG && !logTab(rig)) tab = Tab.MEMOIRES
+    if (tab == Tab.SSTV && !sstvTab(rig)) tab = Tab.MEMOIRES
     val viewportBottom = remember { androidx.compose.runtime.mutableFloatStateOf(Float.NaN) }
     Column(modifier.fillMaxSize()) {
       Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { viewportBottom.floatValue = it.boundsInRoot().bottom }) {
@@ -281,6 +282,7 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
                 }
                 Tab.AMIS -> FriendsPanel(rig, scope.canSet, compact = false, prefs = scope.prefs)
                 Tab.LOG -> scope.LogTab()
+                Tab.SSTV -> scope.SstvTab()
                 Tab.EQ -> VoiceTab(
                     transmitting = ptt?.transmitting == true, profiles = rig.voiceProfiles,
                     replayAllowed = hello?.replay != null && !listener, canBroadcast = pttEnabled && !mineTx,
@@ -316,11 +318,16 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
 /** Onglets du téléphone : « Amis » seulement quand la station fait partie d'un groupe. Page CW (étape 413) :
  *  jamais un onglet, ouverte par les modes CW / CWR ([CwPage.opens]). */
 internal fun phoneTabs(rig: RigState): List<Tab> =
-    Tab.entries.filter { it != Tab.CW && (it != Tab.AMIS || friendsTab(rig)) && (it != Tab.LOG || logTab(rig)) }
+    Tab.entries.filter { it != Tab.CW && (it != Tab.AMIS || friendsTab(rig)) && (it != Tab.LOG || logTab(rig))
+                         && (it != Tab.SSTV || sstvTab(rig)) }
 
 /** Onglet « Log » : journal offert par la station (opérateur) et onglet affiché (« Fonctionnalités mobiles »). */
 internal fun logTab(rig: RigState): Boolean =
     rig.journal != null && Features.shown(com.rfdiy.openremotetrx.logic.MobileFeature.LOG)
+
+/** Onglet « SSTV » (lot SS1c) : réception offerte par la station (opérateur) et onglet affiché. */
+internal fun sstvTab(rig: RigState): Boolean =
+    rig.sstv != null && Features.shown(com.rfdiy.openremotetrx.logic.MobileFeature.SSTV)
 
 /** Onglet « Amis » : station dans un groupe et fonction affichée (« Fonctionnalités mobiles », étape 300). */
 internal fun friendsTab(rig: RigState): Boolean =

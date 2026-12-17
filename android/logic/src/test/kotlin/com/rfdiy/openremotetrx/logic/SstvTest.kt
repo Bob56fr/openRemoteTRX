@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremotetrx.logic
+
+import com.rfdiy.openremotetrx.protocol.Command
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import java.io.File
+import java.util.Base64
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Réception SSTV de l'application (lot SS1c) : exemples du contrat (tests/protocol/messages.json), comme la page. */
+class SstvTest {
+    private val messages: JsonObject =
+        Json.parseToJsonElement(File(System.getProperty("trx.repo"), "tests/protocol/messages.json").readText()).jsonObject
+    private val gallery = messages.getValue("sstv_gallery_result").jsonObject
+    private val first = SstvImage.of(gallery.getValue("images").jsonArray[0].jsonObject)!!
+
+    private class Sent {
+        val list = mutableListOf<Pair<Command.Sstv, String>>()
+        val send: (Command, String) -> Unit = { c, t -> list.add((c as Command.Sstv) to t) }
+    }
+
+    private fun result(vararg fields: Pair<String, Any?>): JsonObject = buildJsonObject {
+        for ((k, v) in fields) when (v) {
+            is Int -> put(k, v)
+            is Boolean -> put(k, v)
+            is String -> put(k, v)
+        }
+    }
+
+    @Test
+    fun `image de la galerie lue, nom de fichier et texte comme la page`() {
+        assertEquals("martin1", first.mode); assertEquals(14_230_000L, first.freqHz); assertEquals(320, first.width)
+        val u = Sstvs.utc(first.utcMs)
+        assertEquals("${u.date}_${u.compact}_14230kHz_martin1.png", Sstvs.fileName(first))
+        assertTrue(Sstvs.fileName(first.copy(source = "sdr")).endsWith("_martin1_SDR.png"))
+        assertTrue(!Sstvs.fileName(first.copy(mode = "../x")).contains("/"))
+        val line = Sstvs.entryText(first)
+        assertTrue("UTC" in line && "14,230 MHz" in line && "Martin M1" in line, line)
+        assertTrue("50 %" in Sstvs.entryText(first.copy(status = "incomplete", lines = 128)))
+        assertNull(SstvImage.of(buildJsonObject { put("id", "../index.json") }))
+        assertEquals("Robot 36 : image jetée (le poste a émis pendant l'image).", Sstvs.endText("discarded", "Robot 36", "emission"))
+    }
+
+    @Test
+    fun `lignes RGB vers ARGB, message incoherent refuse`() {
+        val rgb = Base64.getEncoder().encodeToString(byteArrayOf(1, 2, 3, -1, 0, 0))
+        assertContentEquals(intArrayOf(0xFF010203.toInt(), 0xFFFF0000.toInt()), Sstvs.rowsArgb(rgb, 2, 1))
+        assertNull(Sstvs.rowsArgb(rgb, 3, 1))
+        assertNull(Sstvs.rowsArgb("@@", 2, 1))
+        assertNull(Sstvs.rowsArgb(rgb, 2000, 1))
+    }
+
+    @Test
+    fun `connexion, onglet, apercu, fin d'image puis Photos`() {
+        val c = SstvClient(); val s = Sent()
+        val saved = mutableListOf<Pair<String, ByteArray>>()
+        c.wantSave = { it.status == "complete" }
+        c.onSave = { e, png -> saved.add(e.id to png) }
+        c.reset(true, s.send)
+        assertEquals(listOf("gallery"), s.list.map { it.second })              // galerie relue à la connexion
+        c.setView(true, s.send)
+        assertEquals("set", s.list.last().first.action)
+        c.onResult("set", true, messages.getValue("sstv_set_result").jsonObject, { "" }, s.send)
+        assertTrue(c.view()!!.viewing)
+        val rx = messages.getValue("sstv_rx").jsonArray.map { it.jsonObject }
+        c.onRx(rx[0], s.send)
+        val live = assertNotNull(c.view()!!.live)
+        assertEquals(320 to 256, live.width to live.height)
+        val red = Base64.getEncoder().encodeToString(ByteArray(320 * 3) { if (it % 3 == 0) -1 else 0 })
+        c.onRx(JsonObject(rx[1] + ("rgb" to JsonPrimitive(red))), s.send)
+        assertEquals(0xFFFF0000.toInt(), c.view()!!.live!!.pixels[12 * 320])
+        assertEquals(13, c.view()!!.live!!.lines)
+        s.list.clear()
+        c.onRx(rx[2], s.send)                                                   // fin : galerie relue
+        assertNull(c.view()!!.live)
+        assertEquals("Martin M1 : image complète, rangée dans la galerie.", c.view()!!.lastEnd)
+        assertEquals("gallery", s.list.single().first.action)
+        c.onResult("gallery", true, gallery, { "" }, s.send)                     // image complète manquante : téléchargée
+        assertEquals("image:0", s.list.last().second)
+        val png = ByteArray(50_000) { it.toByte() }
+        val b64 = Base64.getEncoder()
+        c.onResult("image:0", true, result("parts" to 2, "data" to b64.encodeToString(png.copyOfRange(0, 36_000))), { "" }, s.send)
+        assertEquals("image:1", s.list.last().second)
+        c.onResult("image:1", true, result("parts" to 2, "data" to b64.encodeToString(png.copyOfRange(36_000, 50_000))), { "" }, s.send)
+        assertEquals(first.id, saved.single().first)
+        assertContentEquals(png, saved.single().second)
+        c.onResult("gallery", true, gallery, { "" }, s.send)                     // déjà demandée : pas deux fois
+        assertEquals(1, s.list.count { it.second == "image:0" })
+    }
+
+    @Test
+    fun `onglet quitte puis reconnexion, visiteur ou station sans SSTV`() {
+        val c = SstvClient(); val s = Sent()
+        c.reset(true, s.send)
+        c.setView(true, s.send); c.setView(false, s.send)
+        assertEquals(listOf(true, false), s.list.filter { it.second == "set" }.map { (it.first.args!!["on"] as JsonPrimitive).content.toBoolean() })
+        c.setView(true, s.send); s.list.clear()
+        c.reset(true, s.send)                                                   // nouvelle connexion : mode redemandé
+        assertEquals(listOf("gallery", "set"), s.list.map { it.second })
+        c.reset(false, s.send)
+        assertNull(c.view())
+    }
+}

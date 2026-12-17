@@ -659,5 +659,19 @@
   "journal.kbd_setting": "Grand clavier pour l'indicatif et le locator",
   "journal.kbd_layout": "Disposition",
   "journal.kbd_left": "Clavier pour gaucher (Valider et effacer à gauche)",
-  "diffusiondialog.analysis_page": "Page de l'analyse du signal"
+  "diffusiondialog.analysis_page": "Page de l'analyse du signal",
+  "rigwidgets.tab_sstv": "SSTV",
+  "mobilefeatures.sstv_label": "Images SSTV reçues",
+  "mobilefeatures.sstv_where": "onglet SSTV",
+  "sstv.photos_saved": "Image SSTV rangée dans Photos : {name}",
+  "sstv.photos_failed": "Image SSTV non rangée dans Photos : {name}",
+  "sstvtab.live": "Image en cours de réception",
+  "sstvtab.photos_note": "Les images complètes arrivent dans Photos (album « openRemoteTRX SSTV »), même celles reçues quand le téléphone n'était pas connecté.",
+  "sstvtab.to_photos": "Ranger dans Photos",
+  "sstvtab.photos": "Photos",
+  "sstvtab.close": "Fermer",
+  "sstvtab.gallery": "Galerie de la station",
+  "sstvtab.refresh": "Actualiser",
+  "sstvtab.connecting": "Mode SSTV demandé à la station…",
+  "sstvtab.listening": "La station écoute tant que cet onglet est ouvert."
 }

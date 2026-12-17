@@ -195,6 +195,13 @@ class RigService : Service() {
         session.onChange = { state -> onState(state) }
         session.onBandSpots = { spots -> request?.let { BandStore(this).save(it.account.id, spots) } }
         session.onFriendsArrivals = { list -> notifyArrivals(list) }
+        // SSTV (lot SS1c) : images complètes qui manquent au téléphone, rangées dans Photos
+        val photos = SstvPhotos(this)
+        session.sstvWantSave = { e -> request?.let { photos.wanted(it.account.id, e) } ?: false }
+        session.onSstvSave = { e, png ->
+            val ok = request?.let { photos.save(it.account.id, e, png) } ?: false
+            onRig { s, t -> s.sstvSaved(t, e, ok) }
+        }
         RigHub.friendsAlertGroups(this).let { groups -> onRig { s, t -> s.friendsAlerts(t, groups) } }
         RigHub.service = this
         createChannel()

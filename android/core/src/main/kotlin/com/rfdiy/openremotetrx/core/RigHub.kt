@@ -282,6 +282,15 @@ object RigHub {
     fun diffusionConfirm(yes: Boolean) { service?.onRig { session, now -> session.diffusionConfirm(now, yes) } }
     fun diffusionStop() { service?.onRig { session, now -> session.diffusionStop(now) } }
     // Journal de trafic (lot J2) : tenu par la station
+    // Réception SSTV (lot SS1c) : onglet affiché = mode SSTV ; galerie de la station
+    fun sstvView(on: Boolean) { service?.onRig { session, now -> session.sstvView(now, on) } }
+    fun sstvRefresh() { service?.onRig { session, now -> session.sstvRefresh(now) } }
+    fun sstvOpen(e: com.rfdiy.openremotetrx.logic.SstvImage) { service?.onRig { session, now -> session.sstvOpen(now, e) } }
+    fun sstvSave(e: com.rfdiy.openremotetrx.logic.SstvImage) { service?.onRig { session, now -> session.sstvSave(now, e) } }
+    fun sstvClose() { service?.onRig { session, now -> session.sstvClose(now) } }
+    fun sstvKeep(e: com.rfdiy.openremotetrx.logic.SstvImage) { service?.onRig { session, now -> session.sstvKeep(now, e) } }
+    fun sstvDelete(e: com.rfdiy.openremotetrx.logic.SstvImage) { service?.onRig { session, now -> session.sstvDelete(now, e) } }
+
     fun journalSelect(activity: String) { service?.onRig { session, now -> session.journalSelect(now, activity) } }
     fun journalRefresh() { service?.onRig { session, now -> session.journalRefresh(now) } }
     fun journalOpen(q: com.rfdiy.openremotetrx.logic.JournalQso) { service?.onRig { session, now -> session.journalOpen(now, q) } }

@@ -125,6 +125,8 @@ data class RigState(
     val diffusion: DiffusionState? = null,
     /** Journal de trafic (fonction « journal », opérateurs, lot J2) ; null = pas offert par la station, ou visiteur. */
     val journal: JournalState? = null,
+    /** Réception SSTV (fonction « sstv », opérateurs, lot SS1c) ; null = pas offerte par la station, ou visiteur. */
+    val sstv: SstvState? = null,
     /** FreeDV RADE V1 en réception (state.freedv, TOUS les comptes) ; null = station sans FreeDV. */
     val freedv: FreeDvView? = null,
     /** Dernier refus du mode FreeDV (montré dans sa fenêtre, là où l'on a cliqué) ; vide sinon. */
@@ -256,6 +258,14 @@ class RigSession(
     var onChange: ((RigState) -> Unit)? = null
     /** Amis arrivés dans un groupe suivi (étape 554) : à signaler par une notification de l'application. */
     var onFriendsArrivals: ((List<FriendsArrivals.Arrival>) -> Unit)? = null
+    /** Image SSTV complète téléchargée pour Photos (lot SS1c) : à ranger par l'application. */
+    var onSstvSave: ((SstvImage, ByteArray) -> Unit)?
+        get() = sstv.onSave
+        set(value) { sstv.onSave = value }
+    /** Image SSTV complète de la galerie qui manque au téléphone (lot SS1c) ; réglé par l'application. */
+    var sstvWantSave: (SstvImage) -> Boolean
+        get() = sstv.wantSave
+        set(value) { sstv.wantSave = value }
     /** Mémoire des bandes modifiée : à enregistrer par l'application. */
     var onBandSpots: ((Map<String, BandSpot>) -> Unit)? = null
     private var bands = BandMemory(bandSpots)
@@ -315,6 +325,7 @@ class RigSession(
     private var diffusionSdrOffered = false             // … et « diffusion_sdr » (diffusion depuis le SDR, lot AN1b)
     private var diffusionAnalysisOffered = false        // … et « analysis » (analyse du signal, lot AN3b)
     private val journal = JournalClient()               // journal de trafic (fonction « journal », opérateurs)
+    private val sstv = SstvClient()                     // réception SSTV (fonction « sstv », opérateurs, lot SS1c)
     private var diffusionNotice = ""
     private var diffusionNoticeBad = false
     private var diffusionUser: String? = null           // identifiants des auditeurs révélés à la demande
@@ -500,6 +511,7 @@ class RigSession(
             is RigSettingsMessage -> onRigSettings(msg)
             is com.rfdiy.openremotetrx.protocol.ScanMessage -> onScan(msg)
             is FreedvEvent -> onFreedvEvent(msg)
+            is com.rfdiy.openremotetrx.protocol.SstvRx -> if (!listener) sstv.onRx(msg.raw, sstvSend(now))
             is NetPing -> link.send(Command.NetPong(msg.seq, msg.t, now).encode())      // écho immédiat, sans file d'attente
             is NetPong -> net.pong(msg.seq, msg.t, now)
             is NetEvent -> onNetEvent(msg)
@@ -586,6 +598,8 @@ class RigSession(
         diffusionStartArgs = null; diffusionConfirm = false
         // Journal de trafic : tenu par la station, relu à chaque connexion (opérateurs seulement)
         journal.reset(protocolOk && !msg.listener && msg.offers("journal")) { c, t -> send(now, c, t) }
+        // Réception SSTV : galerie relue (images manquantes vers Photos), mode SSTV redemandé si l'onglet est ouvert
+        sstv.reset(protocolOk && !msg.listener && msg.offers("sstv")) { c, t -> send(now, c, t) }
         // Allumage et extinction du poste : opérateurs seulement
         powerOffered = protocolOk && !msg.listener && msg.offers("power")
         powerRun = null; powerOffNotice = ""
@@ -696,6 +710,11 @@ class RigSession(
         }
         if (entry.cmd == "diffusion") {
             onDiffusionResult(entry.tag, msg)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "sstv") {
+            sstv.onResult(entry.tag, msg.ok, msg.raw, { refusalOf(msg) }, sstvSend(now))
             publish(now)
             return
         }
@@ -1633,6 +1652,22 @@ class RigSession(
     private fun refusalOf(msg: Result): String =
         Texts.withCode(Texts.refusal(msg.reason, msg.detail), (msg.raw["ort"] as? JsonPrimitive)?.contentOrNull)
 
+    // ------------------------------------------------------------------ réception SSTV (opérateurs, lot SS1c)
+    private fun sstvSend(now: Long): (Command, String) -> Unit = { c, t -> if (connected && protocolOk) send(now, c, t) }
+
+    fun sstvView(now: Long, on: Boolean) { sstv.setView(on, sstvSend(now)); publish(now) }
+    fun sstvRefresh(now: Long) { sstv.refresh(sstvSend(now)) }
+    fun sstvOpen(now: Long, e: SstvImage) { sstv.open(e, sstvSend(now)); publish(now) }
+    fun sstvSave(now: Long, e: SstvImage) { sstv.save(e, sstvSend(now)); publish(now) }
+    fun sstvClose(now: Long) { sstv.closeShown(); publish(now) }
+    fun sstvSaved(now: Long, e: SstvImage, ok: Boolean) {
+        sstv.saved(e, ok)
+        log(Tr.t(if (ok) "sstv.photos_saved" else "sstv.photos_failed", "name" to Sstvs.fileName(e)), if (ok) LogLevel.INFO else LogLevel.WARN)
+        publish(now)
+    }
+    fun sstvKeep(now: Long, e: SstvImage) { sstv.keep(e, sstvSend(now)) }
+    fun sstvDelete(now: Long, e: SstvImage) { sstv.delete(e, sstvSend(now)); publish(now) }
+
     // ------------------------------------------------------------------ journal de trafic (opérateurs, lot J2)
     private fun journalSend(now: Long): (Command, String) -> Unit = { c, t -> if (connected && protocolOk) send(now, c, t) }
 
@@ -2155,6 +2190,7 @@ class RigSession(
                                                                           diffusionPassword, diffusionConfirm,
                                                                           diffusionSdrOffered, diffusionAnalysisOffered) else null,
             journal = if (listener) null else journal.view(),
+            sstv = if (listener) null else sstv.view(),
             friends = if (friendsOffered && !listener) FriendsState(friendsData, friendsAt, friendsBackPoint != null,
                                                                     friendsStats, friendsInvite, friendsNotice) else null,
             freedv = if (hello?.offers("freedv") == true) FreeDvs.view(state?.freedv ?: hello?.freedv, wall() / 1000.0) else null,

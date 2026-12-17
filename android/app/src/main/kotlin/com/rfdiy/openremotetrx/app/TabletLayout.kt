@@ -64,7 +64,7 @@ private const val PREF_TEXT_PCT = "tablet_text_pct"
 private const val PREF_HF = "tablet_hf_on"
 private const val PREF_AUDIO = "tablet_audio_on"
 private const val PREF_SPLIT = "tablet_split"
-private val SECTIONS = listOf(Tab.MEMOIRES, Tab.LOG, Tab.AMIS, Tab.EQ, Tab.REGLAGES)
+private val SECTIONS = listOf(Tab.MEMOIRES, Tab.LOG, Tab.SSTV, Tab.AMIS, Tab.EQ, Tab.REGLAGES)
 
 /**
  * Tablette, fenêtre LARGE en paysage (lot A5 ; choix de l'utilisateur du 2026-11-09, étape 152).
@@ -191,7 +191,8 @@ internal fun RigScope.TabletLayout(
             ) {
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail {
-                        for (s in SECTIONS.filter { (it != Tab.AMIS || friendsTab(rig)) && (it != Tab.LOG || logTab(rig)) }) {
+                        for (s in SECTIONS.filter { (it != Tab.AMIS || friendsTab(rig)) && (it != Tab.LOG || logTab(rig))
+                                                 && (it != Tab.SSTV || sstvTab(rig)) }) {
                             NavigationRailItem(selected = s == section, onClick = { section = s },
                                 icon = { TabIcon(s, if (s == section) Page.MESURE else Page.TEXTE_2) },
                                 label = { Text(s.label) })
@@ -219,6 +220,7 @@ internal fun RigScope.TabletLayout(
                                 Tab.AMIS -> if (friendsTab(rig)) FriendsPanel(rig, canSet, compact = false, prefs = prefs)
                                             else MemoriesTab(mini = false)
                                 Tab.LOG -> if (logTab(rig)) LogTab() else MemoriesTab(mini = false)
+                                Tab.SSTV -> if (sstvTab(rig)) SstvTab() else MemoriesTab(mini = false)
                                 else -> MemoriesTab(mini = false)
                             }
                         }

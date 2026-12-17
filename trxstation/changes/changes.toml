@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-18"
+version = "0.448.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Application 0.125.0 : onglet « SSTV ». L'image reçue se dessine en direct ; les images complètes arrivent dans Photos (album « openRemoteTRX SSTV »), même celles reçues en ton absence ; galerie de la station : voir, garder, effacer."
+en = "App 0.125.0: “SSTV” tab. The received picture is drawn live; complete pictures arrive in Photos (album “openRemoteTRX SSTV”), even those received while you were away; station gallery: view, keep, delete."
+de = "App 0.125.0: Reiter „SSTV“. Das empfangene Bild entsteht live; vollständige Bilder landen in Fotos (Album „openRemoteTRX SSTV“), auch die während Ihrer Abwesenheit empfangenen; Galerie der Station: ansehen, behalten, löschen."
+es = "Aplicación 0.125.0: pestaña «SSTV». La imagen recibida se dibuja en directo; las imágenes completas llegan a Fotos (álbum «openRemoteTRX SSTV»), incluso las recibidas en tu ausencia; galería de la estación: ver, conservar, borrar."
+[[change]]
+date = "2026-12-18"
 version = "0.447.0"
 type = "nouveaute"
 postes = ["*"]

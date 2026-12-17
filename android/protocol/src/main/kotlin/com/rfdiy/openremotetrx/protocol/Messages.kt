@@ -552,6 +552,9 @@ data class PowerProgress(val step: String, val status: String, val detail: Strin
 /** Manipulation CW (étape 413, § 22) : `cw_state`, `cw_fault`, `cw_stats` de MA manipulation ; lus par logic/Cw. */
 data class CwMessage(val type: String, val raw: JsonObject) : ServerMessage
 
+/** Réception SSTV (station 0.447.0+, docs/protocole.md § 30) : `event` start / rows / end ; lu par logic/Sstv. */
+data class SstvRx(val event: String, val raw: JsonObject) : ServerMessage
+
 /** Liste Wake-on-LAN changée sur la station (menu 8.6) : REMPLACE la liste reçue dans `hello.wol` (étape 428). */
 data class WolDevices(val devices: List<WolDevice>) : ServerMessage
 
@@ -672,6 +675,7 @@ object ServerMessages {
                     json.decodeFromJsonElement<List<RigSettingItem>>(obj["items"] ?: JsonArray(emptyList())),
                     (obj["pending_restore"] as? JsonPrimitive)?.contentOrNull == "true")
                 "scan" -> json.decodeFromJsonElement<ScanMessage>(JsonObject(obj - "type"))
+                "sstv_rx" -> SstvRx(obj.text("event"), obj)
                 "wol_devices" -> WolDevices(json.decodeFromJsonElement<List<WolDevice>>(obj["devices"] ?: JsonArray(emptyList())))
                 else -> Unknown(type)
             }

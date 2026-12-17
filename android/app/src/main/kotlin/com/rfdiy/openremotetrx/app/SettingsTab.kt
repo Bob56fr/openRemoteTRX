@@ -256,6 +256,7 @@ internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit
                         MobileFeature.SCRAMBLER -> voiceNow.scrambler.tx || voiceNow.scrambler.rx
                         MobileFeature.BIG_PTT -> bigPttRequested
                         MobileFeature.REPLAY, MobileFeature.FRIENDS, MobileFeature.LOG -> false
+                        MobileFeature.SSTV -> rig.sstv?.viewing == true
                     }
                 }
             }

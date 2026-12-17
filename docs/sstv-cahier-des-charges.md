@@ -13,6 +13,9 @@ SS1a / SS1b précisé (§ 11) ; étalonnage de la modulation et réglages du pos
 v1.2 (étape 588, 2026-12-18) : lot SS1b FAIT (§ 14) : protocole de la réception figé (§ 10), rubrique de la page ;
 l'écran de l'application et les Photos du téléphone deviennent le lot SS1c.
 
+v1.3 (étape 589, 2026-12-18) : lot SS1c FAIT (§ 15) ; règle de récupération précisée (§ 5.4 : images reçues depuis la
+première connexion du téléphone à la station).
+
 Avant d'écrire du code d'émission : relire « Règles de sécurité d'émission » de CLAUDE.md.
 
 ## 1. Décisions de l'utilisateur (2026-12-17)
@@ -239,7 +242,7 @@ restent provisoires pour l'émission (SS2) : `sstv_set` deviendra l'action `set`
 | SS0 | ce cahier |
 | SS1a | FAIT (étape 586, § 13) : moteur de réception sur la station : table des modes, encodeur (essais, banc), décodeur (VIS, synchronisation, pente, rattrapage d'un saut, couleurs), usage du bus sur `rig` (et `sdr` en attente du lot MC2), galerie de 100 images, image jetée pendant une émission et arrêtée trop tôt, veille, section `[sstv]`, banc `python -m trxstation.sstv.bench` |
 | SS1b | FAIT (étape 588, § 14) : protocole de la réception (commande `sstv`, message `sstv_rx`), rubrique « SSTV » de la page (aperçu en direct, galerie : voir, enregistrer, garder, effacer), onglet SSTV du modèle B ; essai réel sur 14,230 MHz |
-| SS1c | application : onglet SSTV, aperçu, galerie, images complètes rangées dans Photos (album « openRemoteTRX SSTV »), récupération à la reconnexion de celles qui manquent |
+| SS1c | FAIT (étape 589, § 15) : application : onglet SSTV, aperçu, galerie, images complètes rangées dans Photos (album « openRemoteTRX SSTV »), récupération à la reconnexion de celles qui manquent |
 | SS2 | émission : encodeur, route de l'image, `sstv_set`, `sstv_tot_ack`, `sstv_send`, TOT réservé, refus, coupures, tests de panne ; essai sur charge fictive avec un second récepteur qui décode |
 | SS3 | gabarits sur la station : rubrique de la page, gabarits vierges |
 | SS4 | composition et émission dans l'application (photo, recadrage, gabarit, aperçu, envoi, progression) |
@@ -303,3 +306,20 @@ sujet ait au moins décidé son contrôle avant émission (lot SS2).
   page sans URL d'image, enregistrer sous le nom du § 5.4, garder, effacer en deux appuis) ; onglet SSTV du modèle B.
 - Application : commande `Sstv` du protocole seulement (contrat) ; écran au lot SS1c.
 - Tests : `tests/test_sstv_ss1b.py`, `tests/js/sstv_test.js`, exemples du contrat (`commands.json`, `messages.json`).
+
+## 15. Lot SS1c FAIT (étape 589, station 0.448.0, application 0.125.0)
+
+- Logique (`android/logic/.../Sstv.kt`, `SstvClient`, même rôle que `sstv.js`) : onglet affiché = action `set`
+  {on: true}, quitté = {on: false} ; reconnexion = galerie relue et mode SSTV redemandé si l'onglet est ouvert ;
+  aperçu ARGB rempli ligne par ligne ; galerie ; téléchargement par morceaux, un à la fois ; nom de fichier et
+  textes identiques à la page (catalogue `shared`, même clé des deux côtés).
+- Photos (`android/core/.../SstvPhotos.kt`) : album « openRemoteTRX SSTV » (MediaStore, Android 10+, sans
+  autorisation), nom du § 5.4, description = ligne de la galerie, date de prise de vue = heure de l'image. Rangées
+  d'office : les images COMPLÈTES qui manquent, à chaque fin d'image et à chaque connexion (galerie relue). Pour ne
+  pas verser d'un coup la galerie d'une station déjà pleine, seules les images reçues DEPUIS la première connexion du
+  téléphone à cette station (compte) sont rangées d'office ; les autres, et les incomplètes, par le bouton « Photos ».
+  Une image rangée est retenue (par compte), même si l'écriture a échoué (pas de boucle) : le bouton la refait.
+- Onglet « SSTV » (`app/.../SstvTab.kt`) : état de la réception, aperçu, motif de fin, image ouverte, galerie (voir,
+  Photos, garder, effacer en deux appuis) ; masquable dans « Fonctionnalités mobiles » (affiché par défaut) ;
+  tablette : section SSTV. Pas dans Android Auto ni le mode conduite (aucun onglet là-bas).
+- Tests : `SstvTest.kt` (exemples du contrat), `ContractTest` (`sstv_rx`).

@@ -70,7 +70,8 @@
     "FIL {w}",
     "NB {level}",
     "{date} {time} UTC · {freq} · {mode}",
-    "SSTV"
+    "SSTV",
+    "Photos"
   ],
   "de": [
     "Antenne",

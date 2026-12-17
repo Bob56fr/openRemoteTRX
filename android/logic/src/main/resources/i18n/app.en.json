@@ -659,5 +659,19 @@
   "journal.kbd_setting": "Large keyboard for the callsign and the locator",
   "journal.kbd_layout": "Layout",
   "journal.kbd_left": "Left-handed keyboard (Done and delete on the left)",
-  "diffusiondialog.analysis_page": "Signal analysis page"
+  "diffusiondialog.analysis_page": "Signal analysis page",
+  "rigwidgets.tab_sstv": "SSTV",
+  "mobilefeatures.sstv_label": "Received SSTV pictures",
+  "mobilefeatures.sstv_where": "SSTV tab",
+  "sstv.photos_saved": "SSTV picture saved in Photos: {name}",
+  "sstv.photos_failed": "SSTV picture not saved in Photos: {name}",
+  "sstvtab.live": "Picture being received",
+  "sstvtab.photos_note": "Complete pictures arrive in Photos (album “openRemoteTRX SSTV”), even those received while the phone was not connected.",
+  "sstvtab.to_photos": "Save to Photos",
+  "sstvtab.photos": "Photos",
+  "sstvtab.close": "Close",
+  "sstvtab.gallery": "Station gallery",
+  "sstvtab.refresh": "Refresh",
+  "sstvtab.connecting": "SSTV mode requested from the station…",
+  "sstvtab.listening": "The station listens while this tab is open."
 }

@@ -253,6 +253,8 @@ internal enum class Tab(val symbol: String, private val key: String) {
     STATION("◉", "rigwidgets.tab_station"), SPECTRE("≋", "rigwidgets.tab_spectre"), MEMOIRES("★", "rigwidgets.tab_memories"),
     /** Journal de trafic (lot J2, décision de l'utilisateur du 2026-12-04) : entre Mémoires et Amis, masquable. */
     LOG("✎", "rigwidgets.tab_log"),
+    /** Réception SSTV (lot SS1c) : quand la station l'offre (opérateur), masquable ; onglet affiché = mode SSTV. */
+    SSTV("▦", "rigwidgets.tab_sstv"),
     /** Manipulation CW (étape 413) : seulement quand la station l'annonce ; écran plein, sans barre d'onglets. */
     CW("·–", "rigwidgets.tab_cw"),
     /** Présence de groupe : seulement quand la station fait partie d'un groupe (pictogramme dessiné : tête stylisée). */
