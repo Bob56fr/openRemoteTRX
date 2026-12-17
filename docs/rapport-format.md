@@ -37,6 +37,7 @@ encore mises à jour : tout fichier peut manquer.
 | `reseau.txt` | 0.268.0 | Sorties de commandes : `ip -br link`, `iw dev`, `cat /proc/net/wireless` (signal en dBm), puis pour chaque interface Wi-Fi `iw dev <wlan> link` (signal, débit) et `iw dev <wlan> get power_save` (mise en veille du Wi-Fi) ; dernière ligne : `# historique de la sonde réseau : …` (joint, absent avec la raison, ou illisible avec l'erreur). |
 | `chauffe/chauffe.jsonl` | 0.274.0 | Historique de chauffe du superviseur (Linux), dernières 24 h (8 640 lignes au plus), une ligne JSON par relevé toutes les 10 s (voir ci-dessous). Absent hors Linux ou si le superviseur n'a jamais tourné en 0.274.0. |
 | `deploiement.txt` | 0.433.0 | Essais de déploiement sans émission de l'installation express (lot E6a, `trxstation/express/deploy.py`), en français : première ligne = verdict (« Prête pour le réseau local… », « …avec des conseils… », « Pas encore prête… » et le nombre de contrôles menés), puis un constat par ligne précédé de `[!!]` (bloquant) ou `[ ! ]` (conseil), suivi du geste qui corrige sur la ligne d'après (8 espaces). Port du poste lu dans `station.toml` quand il y en a un. |
+| `constats.json` | 0.438.0 | Constats lisibles par une machine (dépanneur, lot D4) : identifiants des constats de l'ordinateur et des essais de déploiement, niveau, nœud du dépanneur, codes ORT récents, lien du dépanneur (voir ci-dessous). |
 | `reseau/donnees.json` | 0.268.0 | Historique ANONYME de la sonde réseau sur 30 jours : le `donnees.json` de l'export de la sonde (`trxstation/netprobe/export.py`, `format` 1 : réglages, statistiques, coupures, heures, dernières 24 h ; appareils renommés `appareil-N`, aucune adresse). Absent si la sonde n'a jamais tourné. |
 
 ## Sorties de commandes
@@ -72,6 +73,42 @@ $ <commande et ses arguments>  (code <n>)
 - `fuseau` : fuseau horaire de la station (`timedatectl`, sinon `/etc/timezone`) ; `null` s'il est inconnu (Windows).
 - `decalage_min` : décalage de l'heure locale avec l'UTC au moment du rapport, en minutes (60 = UTC+1). Sert à lire
   `journal.txt`, qui est en heure locale sans fuseau.
+
+## `constats.json`
+
+Depuis 0.438.0 (dépanneur, lot D4, `trxstation/report.py`, `constats_output`). Les mêmes constats que `diagnostic.txt` et
+`deploiement.txt`, mais par IDENTIFIANT (aucun texte traduit à deviner) ; JAMAIS les valeurs relevées (adresses, noms
+de cartes, chemins), qui restent dans les fichiers texte.
+
+```json
+{
+ "format": 1,
+ "station": "0.438.0",
+ "profil": {"os": "deb", "rig": "icom"},
+ "ordinateur": [{"id": "bind_missing", "niveau": "bad", "noeud": "c-bind"},
+                {"id": "dhcp", "niveau": "info", "noeud": null}],
+ "deploiement": {"verdict": "warnings",
+                 "constats": [{"id": "radio_program", "niveau": "warn", "noeud": "c-ex-programme"}]},
+ "codes_recents": [{"code": "ORT-2015", "noeud": "c-pm-eteint"}],
+ "depanneur": "https://rf-diy.com/assistance-depannage-pour-openremotetrxwan/#v=0.438.0&s=os:deb,rig:icom,acc:op&c=bind_missing.dhcp&ort=2015&n=c-bind"
+}
+```
+
+- `format` : version de ce fichier (entier) ; les champs s'ajoutent sans le changer.
+- `profil` : groupes « Ta station » du dépanneur que la station connaît : `os` (`win`, `deb`, `pi`) et `rig` (`icom`,
+  `yaesu`, `kenwood`, `other`, d'après la famille Hamlib du modèle) ; `null` si inconnu.
+- `ordinateur` : constats du relevé de l'ordinateur (`trxstation/hostcheck.py`, rubrique « Démarrage et veille » du
+  diagnostic) ; `niveau` = `bad`, `warn` ou `info` ; liste vide = aucun constat.
+- `deploiement` : essais de déploiement sans émission (`deploiement.txt`) : `verdict` (`ready`, `warnings`, `blocked`)
+  et constats (identifiants de `trxstation/express/deploy.py`, `niveau` = `bad` ou `warn`) ; `null` si les essais
+  n'ont pas pu être menés.
+- `codes_recents` : codes ORT des journaux structurés joints, gravité avertissement ou plus, dernières 24 h, 10 au plus,
+  le plus récent d'abord.
+- `noeud` : identifiant du nœud du dépanneur qui l'explique (`docs/site/depanneur/arbre.<langue>.json`, identifiants
+  jamais retirés), `null` si l'arbre n'en a pas.
+- `depanneur` : lien du dépanneur rempli comme celui de la console web, ouvert sur le premier constat grave qui a un
+  nœud (ordinateur d'abord, puis essai de déploiement bloquant).
+- En cas d'erreur pendant la fabrication : `{"format": 1, "erreur": "…"}`.
 
 ## Journaux structurés (`journaux/*.jsonl`)
 

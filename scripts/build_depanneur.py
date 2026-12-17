@@ -1015,7 +1015,8 @@ def render_page(data: dict) -> str:
 
 
 def station_nodes(tree: dict) -> dict:
-    return {"url": LINK_URL, "liens": dict(sorted(tree.get("station", {}).items()))}
+    return {"url": LINK_URL, "liens": dict(sorted(tree.get("station", {}).items())),
+            "codes": dict(sorted(tree.get("raccourcis", {}).items()))}       # codes ORT -> conclusion (lot D4)
 
 
 def nodes_js(data: dict) -> str:

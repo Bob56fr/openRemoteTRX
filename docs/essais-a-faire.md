@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 575 (station 0.438.0, constats.json du rapport) : menu 6.3 sur minix-bzh et sur un PC Windows : le zip contient `constats.json` (profil, constats de l'ordinateur, verdict des essais de déploiement, codes ORT récents, lien) ; ouvrir le lien `depanneur` : le dépanneur part du premier constat grave ; vérifier qu'aucune adresse ni aucun nom de machine n'y figure.
+
 Étape 574 (application 0.121.0, station 0.437.0, dépanneur dans l'application, lot D3b) : sur le S25, fréquence hors bandes : PTT refusé, Réglages > Journal : « Que faire ? » ouvre « Fréquence hors des bandes autorisées » dans le navigateur (application en anglais : page anglaise) ; émission coupée par le TOT : « Que faire ? » à côté de « Dernière coupure » ; mode conduite : pas de bouton ; station éteinte : l'écran de connexion propose « Que faire ? » sous le message d'échec, et « Connexion impossible ? » en permanence.
 
 Étape 573 (station 0.436.0, liens contextuels du dépanneur, lot D3a) : page de pilotage sur une fréquence hors bandes : PTT refusé, ligne du journal suivie de « Que faire ? » qui ouvre « Fréquence hors des bandes autorisées » (page en anglais : page anglaise) ; émission coupée par le TOT : « Que faire ? » ouvre « Durée maximale d'émission » ; écran de connexion : lien « Connexion impossible ? » ; station mise en sécurité : la page de secours (port 8443) mène à « Station mise en sécurité » ; menu 6.1 : dernière ligne = lien du dépanneur (sur minix-bzh, ouvert sur le premier constat de l'ordinateur s'il y en a un).

@@ -273,3 +273,53 @@ def test_the_diagnostic_ends_with_a_link_to_the_first_serious_finding(tmp_path: 
     url = re.search(r"https://\S+", text).group(0)
     assert "n=c-bind" in url and "c=bind_missing.no_autologon.sleep_possible" in url
     assert "n=" not in re.search(r"https://\S+", con._diagnostic_depanneur(checks[:1])).group(0)
+
+
+# ------------------------------------------------------------------ lot D4 (étape 575) : constats.json du rapport
+def test_the_report_carries_machine_readable_findings(tmp_path: Path) -> None:
+    import zipfile
+
+    from trxstation import report
+    from trxstation.diagnostics import FAIL, INFO, OK, WARN, Check
+    checks = [Check("a", "a", OK, "x"), Check("h", "h", INFO, "dhcp 192.168.1.30", code="constat.dhcp"),
+              Check("h", "h", FAIL, "adresse 192.168.1.30 absente", code="constat.bind_missing"),
+              Check("h", "h", WARN, "veille", code="constat.sleep_possible")]
+
+    class Item:
+        def __init__(self, ident: str, level: str) -> None:
+            self.id, self.level = ident, level
+
+    class Deploy:
+        verdict = "blocked"
+
+        def sorted(self) -> list:
+            return [Item("radio_program", "bad"), Item("inconnu", "warn")]
+
+    class Sys:
+        platform = "win32"
+
+    now = 1_800_000_000.0
+    from datetime import datetime, timezone
+    stamp = datetime.fromtimestamp(now - 60, timezone.utc).isoformat()
+    journal = "\n".join([json.dumps({"ts": stamp, "code": "ORT-2015", "gravite": "erreur"}),
+                         json.dumps({"ts": stamp, "code": "ORT-9999", "gravite": "info"}), "pas du json"])
+    data = json.loads(report.constats_output(Sys(), checks, Deploy(), "[rig]\nmodel = 3094\n", [journal], now))
+    assert data["format"] == 1 and data["profil"] == {"os": "win", "rig": "icom"}
+    assert data["ordinateur"] == [{"id": "dhcp", "niveau": "info", "noeud": None},
+                                  {"id": "bind_missing", "niveau": "bad", "noeud": "c-bind"},
+                                  {"id": "sleep_possible", "niveau": "warn", "noeud": "c-veille"}]
+    assert data["deploiement"] == {"verdict": "blocked", "constats": [
+        {"id": "radio_program", "niveau": "bad", "noeud": "c-ex-programme"}, {"id": "inconnu", "niveau": "warn", "noeud": None}]}
+    assert data["codes_recents"] == [{"code": "ORT-2015", "noeud": "c-pm-eteint"}]
+    assert "n=c-bind" in data["depanneur"] and "ort=2015" in data["depanneur"] and "os:win,rig:icom" in data["depanneur"]
+    assert "192.168" not in json.dumps(data)                     # identifiants seulement, jamais les valeurs relevées
+    # rapport réel : le fichier est dans le zip, même sans configuration
+    data = json.loads(report.constats_output(Sys(), [], None, None, [], now))
+    assert data["deploiement"] is None and data["ordinateur"] == [] and "n=" not in data["depanneur"]
+    assert "constats.json" in (ROOT / "docs" / "rapport-format.md").read_text(encoding="utf-8")
+
+
+def test_station_table_has_the_ort_shortcuts(tree: dict) -> None:
+    from trxstation import depanneur_link as dl
+    assert json.loads(dep.NODES_JSON.read_text(encoding="utf-8"))["codes"] == dict(sorted(tree["raccourcis"].items()))
+    assert dl.node_for_code("ORT-8008") == "c-secu" and dl.node_for_code("ORT-0000") is None

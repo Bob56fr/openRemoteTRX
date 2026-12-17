@@ -42,18 +42,27 @@ SAFE_RE = re.compile(r"^[A-Za-z0-9=&:,+.~_-]*$")        # caractères acceptés 
 NODES_FILE = Path(__file__).with_name("depanneur_nodes.json")
 
 
-@functools.lru_cache(maxsize=1)
-def _station_nodes() -> dict[str, str]:
+@functools.lru_cache(maxsize=2)
+def _table(name: str) -> dict[str, str]:
     try:
         data = json.loads(NODES_FILE.read_text(encoding="utf-8"))
-        return {str(k): str(v) for k, v in data["liens"].items() if NODE_RE.match(str(v))}
+        return {str(k): str(v) for k, v in data[name].items() if NODE_RE.match(str(v))}
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return {}                                       # lien sans nœud de départ plutôt qu'une erreur
 
 
+def _station_nodes() -> dict[str, str]:
+    return _table("liens")
+
+
 def node_for(key: str) -> str | None:
     """Nœud du dépanneur d'un « refus.<code> », « coupure.<code> », « constat.<id> », « secours.<cas> »…"""
-    return _station_nodes().get(key)
+    return _table("liens").get(key)
+
+
+def node_for_code(code: str) -> str | None:
+    """Conclusion du dépanneur d'un code ORT (« ORT-2015 » ; raccourcis du champ « J'ai un code », lot D4)."""
+    return _table("codes").get(code)
 
 
 def rig_brand(model: int | None) -> str | None:
@@ -104,23 +113,27 @@ def _tail(path: Path) -> list[str]:
 
 def recent_codes(state_dir: str | Path, now: float | None = None, hours: float = 24, limit: int = 10) -> list[str]:
     """Numéros des codes ORT récents (« 2015 »), le plus récent d'abord, sans doublon."""
+    return codes_from_lines((line for name in JOURNALS for line in _tail(Path(state_dir) / name)), now, hours, limit)
+
+
+def codes_from_lines(lines: Iterable[str], now: float | None = None, hours: float = 24, limit: int = 10) -> list[str]:
+    """Même lecture sur des lignes de journaux structurés déjà lues (rapport de dépannage, lot D4)."""
     now = time.time() if now is None else now
     seen: list[tuple[float, str]] = []
-    for name in JOURNALS:
-        for line in _tail(Path(state_dir) / name):
-            try:
-                event = json.loads(line)
-                m = CODE_RE.match(str(event.get("code", "")))
-                if not m or event.get("gravite") not in SERIOUS:
-                    continue
-                at = datetime.fromisoformat(str(event["ts"]).replace("Z", "+00:00"))
-                if at.tzinfo is None:
-                    at = at.replace(tzinfo=timezone.utc)
-            except (ValueError, KeyError, TypeError, AttributeError):
+    for line in lines:
+        try:
+            event = json.loads(line)
+            m = CODE_RE.match(str(event.get("code", "")))
+            if not m or event.get("gravite") not in SERIOUS:
                 continue
-            ts = at.timestamp()
-            if now - hours * 3600 <= ts <= now + 300:
-                seen.append((ts, m.group(1)))
+            at = datetime.fromisoformat(str(event["ts"]).replace("Z", "+00:00"))
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=timezone.utc)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        ts = at.timestamp()
+        if now - hours * 3600 <= ts <= now + 300:
+            seen.append((ts, m.group(1)))
     out: list[str] = []
     for _, code in sorted(seen, reverse=True):
         if code not in out:

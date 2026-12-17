@@ -277,4 +277,6 @@ def test_report_contains_the_deployment_file(tmp_path, monkeypatch):
     sysm, path = healthy(tmp_path)
     with zipfile.ZipFile(make_report(tmp_path, sysm=sysm, config_path=path)) as archive:
         text = archive.read("deploiement.txt").decode("utf-8")
+        constats = json.loads(archive.read("constats.json"))           # dépanneur, lot D4 (étape 575)
+    assert constats["format"] == 1 and "erreur" not in constats and constats["depanneur"].startswith("https://")
     assert text.splitlines()[0].startswith(("Prête", "Pas encore", "# essais"))

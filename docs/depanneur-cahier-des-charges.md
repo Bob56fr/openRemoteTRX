@@ -173,7 +173,7 @@ Chaque question peut porter des `indices` : d'où lire sa réponse dans un rappo
 
 | `source` | Lu dans | Exemple |
 |---|---|---|
-| `constat` | **`constats.json`** du rapport (À AJOUTER, lot D4) : identifiants des constats de `hostcheck` (`dhcp`, `wifi_powersave`, `bind_missing`, `public_network`, `sleep_possible`, `greeter_suspend`, `not_at_boot`, `no_autologon`…) | adresse absente -> `c-bind` |
+| `constat` | **`constats.json`** du rapport (FAIT, lot D4, station 0.438.0 ; format dans `docs/rapport-format.md`) : identifiants des constats de `hostcheck` (`dhcp`, `wifi_powersave`, `bind_missing`, `public_network`, `sleep_possible`, `greeter_suspend`, `not_at_boot`, `no_autologon`…) | adresse absente -> `c-bind` |
 | `toml` | `station.toml` du rapport (déjà présent) : chemin d'un champ et valeur comparée | `network.gateway_bind` = `127.0.0.1` -> « écoute sur la machine seule » |
 | `systeme` | système de la station (`systeme.txt`, ou `constats.json` au lot D4) | Windows -> question du réseau « Public » |
 | `fichier` | présence d'un fichier du rapport | `reseau/donnees.json` absent = sonde réseau jamais lancée |
@@ -410,7 +410,7 @@ Demande de l'utilisateur du 2026-12-02 : un lien depuis la console vers la page 
 | **D3a** (étape 573, station 0.436.0) | FAIT : table `[station]` de l'arbre (refus, coupures, constats, page de secours, connexion -> nœud), vérifiée et fabriquée en `trxstation/depanneur_nodes.json` et `depanneur.js` de la page ; « Que faire ? » après un refus, une coupure ou un échec de connexion dans la page de pilotage, lien de l'écran de connexion ; page de secours (sans version ni système) ; fin du menu 6.1 (premier constat grave, constats dans `c=`). |
 | **D3b** (étape 574, application 0.121.0) | FAIT : table copiée dans `:logic` à la compilation, `logic/Depanneur.kt`, « Que faire ? » sous les refus et échecs de connexion du journal, à côté de la dernière coupure (jamais en mode conduite), lien « Connexion impossible ? » de l'écran de connexion ; textes dans le catalogue commun. |
 | ~~D3~~ | Liens contextuels : page de secours (`#n=c-secu`), console web, page de pilotage et application sur échec de connexion (`#n=cx-quoi`), fin du diagnostic 6.1 (premier constat grave -> son nœud), refus et coupures (code -> nœud). |
-| D4 | `constats.json` dans le rapport de dépannage (station, `docs/rapport-format.md`) ; puis l'analyseur lit l'arbre (dépôt `openRemoteTRX-analyseur`, autre conversation). |
+| **D4** (étape 575, station 0.438.0) | Partie station FAITE : `constats.json` dans le rapport de dépannage (`report.constats_output`, format 1 figé dans `docs/rapport-format.md` : profil, constats de l'ordinateur et des essais de déploiement par identifiant avec leur nœud, codes ORT récents et leur raccourci, lien rempli) ; raccourcis des codes dans `depanneur_nodes.json`. RESTE : l'analyseur lit `constats.json` et l'arbre (dépôt `openRemoteTRX-analyseur`, autre conversation). |
 
 ## 10. Questions tranchées (2026-12-02)
 

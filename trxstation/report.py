@@ -297,6 +297,11 @@ def crash_files(state_dir: Path | None) -> list[Path]:
 
 def deploy_output(sysm: System, config_text: str | None, config_path: Path) -> str:
     """Essais de déploiement sans émission (installation express, lot E6a, étape 570), en français."""
+    return _deploy(sysm, config_text, config_path)[0]
+
+
+def _deploy(sysm: System, config_text: str | None, config_path: Path):
+    """(texte de deploiement.txt, résultat des essais ou None)."""
     try:
         from .express import deploy
         from .i18n import Translator
@@ -310,9 +315,47 @@ def deploy_output(sysm: System, config_text: str | None, config_path: Path) -> s
         result = deploy.run(sysm, devices=devices, port=port, data_dir=str(state_dir or ""))
         from .depanneur_link import os_kind
         return deploy.format_text(result, Translator("fr", "express"), Translator("fr", "monitor"),
-                                  os_kind=os_kind(sysm.platform)) + "\n"
+                                  os_kind=os_kind(sysm.platform)) + "\n", result
     except Exception as exc:                            # noqa: BLE001 : le rapport se fait quand même
-        return f"# essais de déploiement impossibles : {exc}\n"
+        return f"# essais de déploiement impossibles : {exc}\n", None
+
+
+CONSTATS_FORMAT = 1
+LEVELS = {"fail": "bad", "warn": "warn", "info": "info"}     # statut d'un contrôle du diagnostic -> niveau
+
+
+def constats_output(sysm: System, checks: list, deploy_result, config_text: str | None,
+                    journals: list[str], now: float | None = None) -> str:
+    """constats.json (dépanneur, lot D4, étape 575) : ce que le dépanneur et l'analyseur lisent sans deviner un texte
+    traduit. IDENTIFIANTS seulement (jamais les valeurs relevées : adresses, noms, chemins), avec le nœud du dépanneur
+    quand l'arbre en a un, et le lien du dépanneur ouvert sur le premier constat grave. Format figé :
+    docs/rapport-format.md."""
+    from . import __version__
+    from . import depanneur_link as dl
+    rig = None
+    try:
+        model = tomllib.loads(config_text or "").get("rig", {}).get("model")
+        rig = dl.rig_brand(model if isinstance(model, int) else None)
+    except (tomllib.TOMLDecodeError, AttributeError):
+        pass
+    os_name = dl.os_kind(getattr(sysm, "platform", "linux"))
+    host = [{"id": c.code.split(".", 1)[1], "niveau": LEVELS.get(c.status, "info"), "noeud": dl.node_for(c.code)}
+            for c in checks if getattr(c, "code", "").startswith("constat.")]
+    deploy = None
+    if deploy_result is not None:
+        from .express.deploy import NODES
+        deploy = {"verdict": deploy_result.verdict,
+                  "constats": [{"id": i.id, "niveau": i.level, "noeud": NODES.get(i.id)} for i in deploy_result.sorted()]}
+    codes = dl.codes_from_lines((line for text in journals for line in text.splitlines()), now)
+    recent = [{"code": f"ORT-{c}", "noeud": dl.node_for_code(f"ORT-{c}")} for c in codes]
+    first = next((h["noeud"] for level in ("bad", "warn") for h in host if h["niveau"] == level and h["noeud"]), None)
+    first = first or next((d["noeud"] for d in (deploy or {}).get("constats", []) if d["niveau"] == "bad" and d["noeud"]),
+                          None)
+    link = dl.link(version=__version__, os=os_name, rig=rig, findings=[h["id"] for h in host], codes=codes, node=first)
+    return json.dumps({"format": CONSTATS_FORMAT, "station": __version__,
+                       "profil": {"os": os_name, "rig": rig},
+                       "ordinateur": host, "deploiement": deploy, "codes_recents": recent,
+                       "depanneur": link}, ensure_ascii=False, indent=1) + "\n"
 
 
 def make_report(destination: Path | None = None, *, sysm: System | None = None,
@@ -323,7 +366,8 @@ def make_report(destination: Path | None = None, *, sysm: System | None = None,
     target = folder / f"trx-remote-rapport-{stamp}.zip"
     with _Pending() as archive:
         archive.writestr("rapport.json", report_meta(sysm))                  # en tête du zip (format, fuseau)
-        archive.writestr("diagnostic.txt", format_checks(run_all(sysm, config_path)) + "\n")
+        checks = run_all(sysm, config_path)
+        archive.writestr("diagnostic.txt", format_checks(checks) + "\n")
         config_text = sysm.read_text(config_path)
         archive.writestr("station.toml", redact_config(config_text) if config_text is not None
                          else "# configuration absente ou illisible pour ce compte\n")
@@ -338,10 +382,12 @@ def make_report(destination: Path | None = None, *, sysm: System | None = None,
         archive.writestr("cluster-etat.json", cluster if cluster is not None else "{}\n")
         station_id = sysm.read_text(id_path(state_dir)) if state_dir else None    # GUID de la station
         archive.writestr("station-id.txt", (station_id or "inconnu (station jamais démarrée ?)\n").strip() + "\n")
+        journals: list[str] = []
         for process in JSON_JOURNALS:                # journaux structurés (codes d'erreur), fichier courant seulement
             text = sysm.read_text(state_dir / f"journal-{process}.jsonl") if state_dir else None
             if text is not None:
                 archive.writestr(f"journaux/journal-{process}.jsonl", text)
+                journals.append(text)
         heat = heat_history(sysm, state_dir)
         if heat is not None:
             archive.writestr("chauffe/chauffe.jsonl", heat)
@@ -359,7 +405,12 @@ def make_report(destination: Path | None = None, *, sysm: System | None = None,
                 archive.writestr(f"traces-cat/{trace.name}", text)
         history, note = network_history(state_dir, (station_id or "").strip())
         archive.writestr("reseau.txt", network_output(sysm) + "\n" + note + "\n")
-        archive.writestr("deploiement.txt", deploy_output(sysm, config_text, config_path))
+        deploy_text, deploy_result = _deploy(sysm, config_text, config_path)
+        archive.writestr("deploiement.txt", deploy_text)
+        try:                                          # constats lisibles par une machine (dépanneur, lot D4)
+            archive.writestr("constats.json", constats_output(sysm, checks, deploy_result, config_text, journals))
+        except Exception as exc:                      # noqa: BLE001 : le rapport se fait quand même
+            archive.writestr("constats.json", json.dumps({"format": CONSTATS_FORMAT, "erreur": str(exc)[:200]}) + "\n")
         if history is not None:
             archive.writestr("reseau/donnees.json", history)
         log = sysm.read_text(INSTALL_LOG)

@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.438.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Rapport de dépannage (menu 6.3) : nouveau fichier constats.json, les constats de l'ordinateur et des essais de déploiement par identifiant avec leur fiche du dépanneur, les codes ORT récents et le lien du dépanneur ; aucune adresse ni aucun nom.",
+   "en": "Troubleshooting report (menu 6.3): new constats.json file, the computer and deployment check findings by identifier with their troubleshooter sheet, recent ORT codes and the troubleshooter link; no address and no name.",
+   "de": "Fehlerbericht (Menü 6.3): neue Datei constats.json mit den Befunden des Computers und der Einsatzprüfungen nach Kennung samt Blatt der Fehlersuche, den letzten ORT-Codes und dem Link zur Fehlersuche; keine Adresse, kein Name.",
+   "es": "Informe de averías (menú 6.3): nuevo archivo constats.json, con los hallazgos del ordenador y de las pruebas de despliegue por identificador y su ficha del asistente, los códigos ORT recientes y el enlace del asistente; ninguna dirección ni nombre."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.437.0",
    "type": "nouveaute",
    "postes": [
