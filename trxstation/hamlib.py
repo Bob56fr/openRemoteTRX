@@ -17,13 +17,23 @@ WINDOWS_PATTERNS = (r"C:\Program Files\hamlib*", r"C:\Program Files (x86)\hamlib
                     r"C:\Hamlib*")
 
 
+def bundled_dir() -> Path:
+    """Hamlib livré avec l'installateur EXE (lot E4a) : dossier `hamlib` à côté du Python embarqué
+    (`…\\openRemoteTRX\\python` -> `…\\openRemoteTRX\\hamlib\\bin\\rigctld.exe`), version figée à la fabrication."""
+    return Path(sys.prefix).parent / "hamlib"
+
+
 def find_tool(name: str, hamlib_dir: str = "", *, env: Mapping[str, str] | None = None,
               which: Callable[[str], str | None] = shutil.which,
-              globber: Callable[[str], list[str]] = glob.glob, platform: str | None = None) -> str | None:
+              globber: Callable[[str], list[str]] = glob.glob, platform: str | None = None,
+              bundled: Path | None = None) -> str | None:
+    """Réglage [tools] hamlib_dir, TRX_HAMLIB_DIR, Hamlib livré avec l'installateur, PATH, puis dossiers habituels."""
     plat = platform or sys.platform
     env = os.environ if env is None else env
     exe = name + (".exe" if plat == "win32" else "")
     directories = [d for d in (hamlib_dir, env.get("TRX_HAMLIB_DIR", "")) if d]
+    if plat == "win32":
+        directories.append(str(bundled if bundled is not None else bundled_dir()))
     for directory in directories:
         for candidate in (Path(directory) / "bin" / exe, Path(directory) / exe):
             if candidate.is_file():

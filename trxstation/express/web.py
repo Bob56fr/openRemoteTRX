@@ -340,7 +340,8 @@ def install_hosts(addresses: list[str]) -> list[str]:
 
 
 async def serve(page: InstallPage, ssl_context: ssl.SSLContext, *, bind: str = "0.0.0.0",
-                announce: Callable[[str], None] = print, linger_s: float = 1.0) -> bool:
+                announce: Callable[[str], None] = print, linger_s: float = 1.0,
+                ready: Callable[[], None] | None = None) -> bool:
     from ..https_site import make_site
     runner = web.AppRunner(page.app(), access_log=None)
     await runner.setup()
@@ -354,6 +355,8 @@ async def serve(page: InstallPage, ssl_context: ssl.SSLContext, *, bind: str = "
     for host in page.hosts:
         if host not in ("localhost", "127.0.0.1"):
             announce(f"https://{host}:{page.port}/")
+    if ready is not None:
+        ready()                                           # installateur EXE : navigateur ouvert, port déjà à l'écoute
     try:
         await page.finished.wait()
         await asyncio.sleep(linger_s)                     # dernière réponse partie avant de fermer le port
@@ -366,7 +369,7 @@ async def serve(page: InstallPage, ssl_context: ssl.SSLContext, *, bind: str = "
     return True
 
 
-def run_page(output: Path, *, then_cmd: str = "", port: int = 8443) -> int:
+def run_page(output: Path, *, then_cmd: str = "", port: int = 8443, browser: bool = False) -> int:
     """`trx-setup --express --page` ; 0 = configuration écrite et port rendu, 2 = impossible ici."""
     from ..setup_wizard import _make_certificate, _station_running, _t, local_addresses
     from .cli import _sound_names, rigctld_link
@@ -407,7 +410,9 @@ def run_page(output: Path, *, then_cmd: str = "", port: int = 8443) -> int:
                        state_dir=state_dir)
     print(_t("express.page_open"))
     try:
-        done = asyncio.run(serve(page, context))
+        import webbrowser
+        opener = (lambda: webbrowser.open(f"https://localhost:{port}/")) if browser else None
+        done = asyncio.run(serve(page, context, ready=opener))
     except KeyboardInterrupt:
         return 1
     return 0 if done else 2

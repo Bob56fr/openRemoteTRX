@@ -12,6 +12,7 @@ v1.6 (étape 561, 2026-12-17) : E2 fait ; § 6.2 et § 6.3 précisés (ordre dé
 nom annoncé en mDNS repoussé au lot E5).
 v1.7 (étape 562, 2026-12-17) : E3 fait ; § 6.4 et § 6.5 précisés (défis notés par la station seulement, pas de case
 à cocher ; fréquence proposée et fréquence du défi « hors bande » choisies d'après la liste des bandes).
+v1.8 (étape 563, 2026-12-17) : E4 découpé en E4a (fait : fabrication de l'EXE, garde de l'installateur) et E4b (§ 12).
 
 ## 1. But
 
@@ -543,8 +544,20 @@ serait un service nouveau sur le VPS.
 - **E3** (FAIT, étape 562, station 0.425.0) : écran « Première émission » et écran de fin (§ 6.4, 6.5), menu 3.2
   cité ; message et commande `express` (docs/protocole.md § 29), panneau `express.js` de la page ; écran de
   l'application à faire.
-- **E4** : Windows, installateur EXE (§ 7.1) : fabrication sur le PC « tour radio », garde de fin, Hamlib inclus, pare-feu,
-  veille, profil réseau, pilote, page de téléchargement avec les avertissements en images.
+- **E4a** (FAIT, étape 563, station 0.426.0) : installateur EXE (§ 7.1), `scripts/build_windows_exe.py` (sur le PC
+  « tour radio », Inno Setup 6) et `windows/exe/` : Python embarqué et modules figés comme le MSIX, Hamlib 64 bits
+  officiel (dernière Release, empreinte de son SHA256SUM-w64 ; version figée sans réseau) trouvé par la station
+  (`hamlib.bundled_dir`), FreeDV facultatif ; une seule autorisation UAC ; cases « réseau en profil Privé », « pas de
+  veille sur secteur », « indicateur près de l'horloge » ; pare-feu (réseaux privés), tâches planifiées et raccourci
+  comme le zip ; page d'installation ouverte dans le navigateur à la fin (`--navigateur`) si la station n'est pas
+  configurée, sinon « Démarrer la station ». GARDE DE L'INSTALLATEUR `trxstation/express/installguard.py`
+  (bibliothèque standard seule, Python embarqué nu extrait AVANT toute copie) : émission en cours = refus, sans rien
+  arrêter ; sinon arrêt propre demandé au superviseur, puis tout rigctld qui répond encore : cache coupé, « T 0 »,
+  PTT relu à 0 ; station qui ne s'arrête pas ou poste qui reste en émission = refus ; même garde avant la
+  désinstallation. Installation par le zip présente = refus (la désinstaller d'abord, configuration gardée).
+- **E4b** : essai réel de l'EXE (PC de l'utilisateur ; jamais sur le PC « tour radio », station d'essai du FTDX10),
+  SmartScreen et Smart App Control vérifiés, pilote USB vérifié (Icom 1.80+, CP210x), commandes dans le PATH, page de
+  téléchargement avec les avertissements en images et l'empreinte SHA-256, guide de l'opérateur.
 - **E5** : image Raspberry Pi (§ 7.2), fabrication sur minix-bzh, machine paramétrable.
 - **E6** : série d'essais de déploiement (§ 8), codes ORT, nœuds du dépanneur, section du rapport.
 - **E7** : Debian, phase 2 (§ 7.3).

@@ -238,6 +238,6 @@ def test_page_files_have_their_license_header_and_no_inline_script():
 def test_trx_setup_has_the_page_option(monkeypatch, tmp_path):
     from trxstation import setup_wizard
     seen = []
-    monkeypatch.setattr(web, "run_page", lambda output, then_cmd="": seen.append((output, then_cmd)) or 0)
+    monkeypatch.setattr(web, "run_page", lambda output, then_cmd="", browser=False: seen.append((output, then_cmd)) or 0)
     assert setup_wizard.main(["--express", "--page", "--ensuite", "true", "-o", str(tmp_path / "s.toml")]) == 0
     assert seen == [(tmp_path / "s.toml", "true")]

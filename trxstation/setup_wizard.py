@@ -1010,13 +1010,15 @@ def main(argv: list[str] | None = None) -> int:
                          "preuve de présence par le bouton de fréquence du poste")
     ap.add_argument("--ensuite", metavar="COMMANDE", default="",
                     help="avec --express --page : commande lancée une fois le port rendu (ex. démarrage du service)")
+    ap.add_argument("--navigateur", action="store_true",
+                    help="avec --express --page : ouvre la page dans le navigateur de ce PC (installateur Windows)")
     ap.add_argument("--dummy", action="store_true",
                     help="génère sans questions une config de développement (poste factice Hamlib)")
     args = ap.parse_args(argv)
     try:
         if args.express and args.page:
             from .express.web import run_page
-            return run_page(args.output, then_cmd=args.ensuite)
+            return run_page(args.output, then_cmd=args.ensuite, browser=args.navigateur)
         if args.express:
             from .express.cli import run as run_express
             return run_express(args.output)

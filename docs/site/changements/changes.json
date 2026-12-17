@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.426.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Windows : installateur EXE en un seul fichier (Python, Hamlib et station inclus), réglages de Windows faits avec une seule autorisation ; il arrête la station proprement et refuse de continuer pendant une émission.",
+   "en": "Windows: single-file EXE installer (Python, Hamlib and station included), Windows settings done with a single authorisation; it stops the station cleanly and refuses to continue during a transmission.",
+   "de": "Windows: EXE-Installationsprogramm in einer einzigen Datei (Python, Hamlib und Station enthalten), Windows-Einstellungen mit einer einzigen Freigabe; es hält die Station sauber an und bricht während einer Sendung ab.",
+   "es": "Windows: instalador EXE en un solo archivo (Python, Hamlib y estación incluidos), ajustes de Windows con una sola autorización; detiene la estación limpiamente y se niega a continuar durante una transmisión."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.425.0",
    "type": "nouveaute",
    "postes": [
