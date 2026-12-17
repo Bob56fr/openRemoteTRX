@@ -7,6 +7,9 @@ décodeur externe ») ; enchaînement automatique limité à UN QSO ; l'onglet F
 mode « FT8 ».
 v1.1 (2026-12-17) : réponses Q1 à Q6 (décisions 6 à 11) ; page web codée APRÈS la version Android (lots réordonnés,
 § 14).
+v1.2 (2026-12-17) : le mode du poste en numérique dépend du modèle (PKTUSB sur les Icom, USB possible sur les Yaesu) ;
+réglage commun `[digital] mode` tiré par défaut de la fiche technique du poste, menu « Modes numériques » de la
+console (FT8 d'abord, SSTV et autres plus tard) : décisions 12 et 13, § 10 ; questions Q7 et Q8 (§ 15).
 Maquette des écrans du smartphone : https://claude.ai/artifact/LdRkCppnSLQqpFdfncFzrm (privée ; écran 3 à corriger
 d'après le § 4.3).
 
@@ -47,6 +50,17 @@ Réponses du 2026-12-17 (§ 15) :
 10. **Q5** : les visiteurs voient les messages décodés.
 11. **Q6** : la page web offrira aussi le mode FT8, émission comprise, mais elle sera codée APRÈS la version Android.
 
+Remarques de l'utilisateur du 2026-12-17 (v1.2) :
+
+12. **Le mode du poste en numérique dépend du modèle** : sur un Icom il faut PKTUSB (le son de l'USB n'entre en
+    modulation qu'en mode données : réglage « DATA MOD » de la fiche de l'IC-7300MK2) ; sur un Yaesu on peut garder
+    USB (le son de l'USB entre aussi en BLU : réglage « SSB MOD SOURCE » de la fiche du FTDX10). Un réglage COMMUN à
+    tous les modes numériques, `[digital] mode` ; vide = valeur de la fiche technique du poste (`rigspec`, nouveau
+    champ `[digital] mode`), sinon PKTUSB (fiche générique). DONNÉE seulement : jamais de `if model ==`.
+13. **Menu « Modes numériques » dans TRX Console** (thème des fonctions) : réglages communs (mode du poste, niveau
+    du signal envoyé) et un sous-choix par mode : FT8 d'abord, puis SSTV, FT4, RTTY… quand ils existeront ; UN menu
+    pour tous les modes numériques, pas un menu par mode (§ 10.2).
+
 ## 3. Ce qui existe déjà et sert
 
 | Existant | Usage pour le FT8 |
@@ -54,7 +68,8 @@ Réponses du 2026-12-17 (§ 15) :
 | Capture du son du poste par la passerelle | source du décodage (rééchantillonnée à 12 kHz) |
 | Porte audio d'émission, tonalité recréée de la CW (`cw/`) | même chemin : seule la forme d'onde FT8 passe, jamais le micro |
 | `safety/ptt.py` : refus, verrou mono-client, battements, TOT, opérateur sur place, bandes | chaque émission FT8 passe par là |
-| `[cw] data_mode` et le refus `cw_mode` | modèle du mode de données exigé (`[ft8] data_mode`) |
+| `[cw] data_mode` et le refus `cw_mode` | modèle du mode du poste exigé (`[digital] mode`, Q8) |
+| Fiche technique `rigspec`, `[remote_settings]` (DATA MOD de l'IC-7300MK2, SSB / DATA MOD SOURCE du FTDX10) | mode numérique par défaut du poste ; contrôle du réglage d'entrée du son (§ 10.2) |
 | FreeDV (`freedv/`) : décodeurs externes, relances, `state.freedv` | modèle du moteur de décodage et de ses pannes |
 | `[journal] callsign`, `[journal] locator` (menu 5.5) | indicatif et locator émis ; « pour moi » |
 | Module « journal », origine `decoded`, modes `FT8` / `FT4` (`docs/protocole-journal.md`) | QSO enregistré tout seul (W3) |
@@ -69,8 +84,9 @@ Réponses du 2026-12-17 (§ 15) :
 - Quand la station offre FT8 (`hello.features` contient `ft8`), la liste des modes de la page et de l'application
   gagne un bouton **FT8**, à côté des modes du poste. Ce n'est PAS un mode Hamlib : c'est un mode de la station.
 - Appui sur FT8 (OPÉRATEUR seulement) = commande `ft8_set {on: true}` :
-  1. la station met le poste dans `[ft8] data_mode` (PKTUSB par défaut ; un mode de `tx_modes`) par la commande de
-     mode ORDINAIRE, comme si l'opérateur l'avait choisi ; largeur de filtre : celle de `rig_spec.filters.mode_width`
+  1. la station met le poste dans le MODE NUMÉRIQUE (`[digital] mode`, sinon celui de la fiche du poste, sinon
+     PKTUSB : décision 12 ; un mode de `tx_modes`) par la commande de mode ORDINAIRE, comme si l'opérateur l'avait
+     choisi ; largeur de filtre : celle de `rig_spec.filters.mode_width`
      (jamais de largeur explicite sur un Icom) ;
   2. décision 6 : poste dans une bande RADIOAMATEUR ayant une fréquence FT8 dans la liste (§ 9) et pas déjà dessus =
      la station règle cette fréquence (commande ordinaire) ; hors des bandes amateurs (CB comprise), fréquence
@@ -83,16 +99,18 @@ Réponses du 2026-12-17 (§ 15) :
 
 - L'opérateur choisit un autre mode (USB, LSB, CW…) dans la page ou l'application : FT8 quitté, décodage arrêté,
   onglet retiré ; si une émission FT8 était armée, elle est coupée (`ft8_off`) AVANT le changement de mode.
-- Le mode du poste change sans commande de la station (face avant, autre logiciel) et n'est plus `data_mode` :
+- Le mode du poste change sans commande de la station (face avant, autre logiciel) et n'est plus le mode numérique :
   FT8 quitté de la même façon (coupure `ft8_mode_left` si une émission était armée ; « T 0 » d'abord).
 - Un changement de FRÉQUENCE ne quitte pas FT8 (QSY entre bandes FT8) ; il coupe une émission armée (`ft8_qsy`).
 - Arrêt de la station, reconnexion : FT8 n'est jamais rétabli tout seul en émission ; le mode FT8 (réception) est
-  gardé tant que le poste reste en `data_mode`.
+  gardé tant que le poste reste dans le mode numérique.
+- Mode numérique = USB (Yaesu) : le mode du poste ne distingue plus le FT8 de la phonie. Pendant le mode FT8, le PTT
+  de phonie (toggle) est REFUSÉ (`ft8_on` : « Quitter le mode FT8 d'abord »), quel que soit le poste (Q7).
 
 ### 4.3 Conséquence sur la maquette
 
 L'écran 3 de la maquette (« Le poste est en USB », bouton « Passer en PKTUSB ») disparaît : le poste est mis en
-PKTUSB au choix du mode. Il devient : « Le poste a quitté le mode PKTUSB : FT8 arrêté » (bandeau d'une ligne sur
+mode numérique au choix du mode. Il devient : « Le poste a quitté le mode PKTUSB (ou USB) : FT8 arrêté » (bandeau d'une ligne sur
 l'écran Radio) ; le refus d'horloge (§ 8) reste dans l'onglet.
 
 ### 4.4 Qui voit quoi
@@ -137,7 +155,7 @@ Contrairement à la CW, l'émission FT8 sera permise depuis la PAGE : aucun gest
 - « Armer FT8 » (`ft8_arm`) = prise d'émission NORMALE du client : mêmes refus que toggle (verrou mono-client,
   opérateur sur place, bandes, TOT, mise en sécurité…), battements 500 ms / 2 s pendant TOUT l'armement, retour RX et
   désarmement si la connexion tombe.
-- Refus propres au FT8 : `ft8_mode` (poste pas en `data_mode`), `ft8_clock` (§ 8), `ft8_engine` (décodeur en panne),
+- Refus propres au FT8 : `ft8_mode` (poste pas dans le mode numérique), `ft8_clock` (§ 8), `ft8_engine` (décodeur en panne),
   `ft8_callsign` (`[journal] callsign` vide ou non standard), `ft8_offset` (fréquence audio hors 200-2900 Hz).
 - Bandes vérifiées sur la fréquence PORTEUSE réelle : fréquence affichée + décalage audio d'émission (et décalage
   relais éventuel), comme la CW.
@@ -208,13 +226,38 @@ Contrairement à la CW, l'émission FT8 sera permise depuis la PAGE : aucun gest
 - Décalages audio : réception (`rx_hz`) et émission (`tx_hz`) choisis au toucher sur le waterfall ; par défaut
   l'émission reste là où l'opérateur l'a posée (pas de « suivre le correspondant »).
 
-## 10. Configuration (`station.toml`, section `[ft8]`)
+## 10. Configuration (`station.toml`)
+
+### 10.1 Section `[digital]` (commune aux modes numériques)
+
+| Clé | Défaut | Rôle |
+|---|---|---|
+| `mode` | `""` | mode du poste en numérique ; vide = fiche technique du poste, sinon PKTUSB ; un mode de `tx_modes` et des modes du poste (erreur bloquante sinon) |
+
+Fiche technique (`trxstation/rigspec/models/<numéro Hamlib>.toml`) : nouveau champ `[digital] mode` (PKTUSB dans
+`generic.toml` et les Icom ; USB à RELEVER sur le FTDX10 et les FTDX101 avant `verified = true`). Le lot qui l'ajoute
+suit la convention des fiches : `RigSpec` / `check`, `generic.toml`, chaque fichier, exemple `hello.rig_spec` de
+`tests/protocol/messages.json`, `docs/protocole.md`, `RigSpecInfo` (android/protocol).
+
+### 10.2 Menu « Modes numériques » de TRX Console
+
+- Thème des fonctions, à côté de FreeDV ; cinq langues (`menu.<méthode>`, `[menus.<méthode>]` des cinq
+  `contenu*.toml`, aide `h`, mode d'emploi publié) ; administrateur.
+- **Réglages communs** : mode du poste en numérique (choix parmi les modes du poste en bande latérale supérieure, la
+  valeur de la fiche marquée « conseillé pour ce poste ») ; rappel du réglage d'entrée du son qui va avec, lu sur le
+  poste quand la fiche le permet (`[remote_settings]` : DATA MOD de l'IC-7300MK2, SSB MOD SOURCE ou DATA MOD SOURCE
+  du FTDX10), avec un avertissement s'il ne correspond pas (affichage seul : l'écriture reste celle des réglages du
+  poste pour le distant).
+- **Un sous-choix par mode** : FT8 (marche / arrêt, émission permise, décodeur, limites du § 7, niveau, fréquences) ;
+  SSTV, FT4, RTTY… s'y ajouteront, chacun avec sa section (`[sstv]`…) et son cahier.
+- Notice de `station.toml` (cinq langues) pour `[digital]` et `[ft8]`.
+
+### 10.3 Section `[ft8]`
 
 | Clé | Défaut | Rôle |
 |---|---|---|
 | `enabled` | `false` | offre le mode FT8 (`hello.features`) |
 | `tx_enabled` | `false` | permet l'émission (W2) ; sans lui, réception seule |
-| `data_mode` | `"PKTUSB"` | mode du poste en FT8 ; un mode de `tx_modes` (erreur bloquante sinon) |
 | `decoder` | `"ft8_lib"` | `ft8_lib`, `jt9`, `auto` (jt9 s'il est trouvé) |
 | `jt9_path` | `"jt9"` | nom seul = cherché dans le PATH |
 | `frequencies` | liste du § 9 | fréquences affichées des bandes FT8 (Hz) |
@@ -224,14 +267,13 @@ Contrairement à la CW, l'émission FT8 sera permise depuis la PAGE : aucun gest
 | `idle_disarm_s` | `60` | désarmement sans activité |
 | `rx_latency_ms`, `tx_latency_ms` | mesurés | corrections de calage (W1a, W2) |
 
-Réglages faits dans TRX Console : un menu « FT8 » dans le thème des fonctions, à côté de FreeDV (cinq langues, aide `h`,
-mode d'emploi publié) ; notice de `station.toml` (cinq langues).
+Réglages faits dans le menu « Modes numériques » (§ 10.2).
 
 ## 11. Protocole (noms provisoires, figés au lot qui les livre)
 
 | Message | Sens | Contenu |
 |---|---|---|
-| `hello.ft8` | station → client | `{tx, data_mode, frequencies, callsign_ok}` ou `null` |
+| `hello.ft8` | station → client | `{tx, mode (mode numérique résolu du poste), frequencies, callsign_ok}` ou `null` |
 | `state.ft8` | station → tous | `on`, `engine`, `decoder`, `cycle` (début, parité, secondes restantes), `clock` (`offset_s`, `synced`, `level`), `rx_hz`, `tx_hz`, `tx` (`armed`, `next`, `sequence` : étapes et état), `count` (messages du dernier créneau) |
 | `ft8_decodes` | station → tous (en mode FT8) | `cycle`, `items` : `{db, dt, hz, msg, calls, grid, cq, to_me, country, km, az, new}` |
 | `ft8_set` | opérateur | `{on}` (§ 4) |
@@ -240,7 +282,7 @@ mode d'emploi publié) ; notice de `station.toml` (cinq langues).
 | `ft8_send` | opérateur (W2) | `{message}` ou `{reply_to: n° du message décodé}` |
 | `ft8_qso` | opérateur (W3) | `{reply_to}` ou `{cq: "", "DX", "POTA"…}` |
 
-Refus (`refus.<code>`, cinq langues) : `ft8_unavailable`, `ft8_tx`, `ft8_busy`, `ft8_mode`, `ft8_clock`, `ft8_engine`,
+Refus (`refus.<code>`, cinq langues) : `ft8_unavailable`, `ft8_tx`, `ft8_busy`, `ft8_on` (PTT de phonie en mode FT8), `ft8_mode`, `ft8_clock`, `ft8_engine`,
 `ft8_callsign`, `ft8_offset`, `ft8_retake_refused`. Coupures (`coupure.<code>`) : `ft8_off`, `ft8_mode_left`,
 `ft8_qsy`, `ft8_no_answer`, `ft8_idle`. Chaque livraison met à jour `docs/protocole.md`, `tests/protocol/`,
 `docs/parite-web-android.md`, `Command` / `NAMES` d'`android/protocol`.
@@ -271,7 +313,7 @@ le modèle factice Hamlib (numéro 1).
 |---|---|
 | W0 | ce cahier |
 | W1a | moteur de décodage seul : programme `ft8_lib` fabriqué (Debian, Pi, Windows), `jt9` facultatif, banc d'essai sur des enregistrements faits sur minix-bzh, mesures de sensibilité et de charge (Pi), `rx_latency_ms` |
-| W1b | mode FT8 en réception côté station : `ft8_set`, poste mis en `data_mode` et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu de la console, notice ; essayé avec `tools/fake_client.py` |
+| W1b | mode FT8 en réception côté station : `[digital]` et champ `[digital] mode` des fiches, `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
 | W1c | onglet FT8 de l'application (réception), guide |
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application |
 | W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application |
@@ -281,7 +323,7 @@ le modèle factice Hamlib (numéro 1).
 Essais réels : W1b sur minix-bzh (IC-7300MK2, 20 m), W2 et W3 sur charge fictive PUIS sur antenne avec un
 correspondant connu, signal contrôlé par l'analyseur (mode A).
 
-## 15. Questions à l'utilisateur (toutes répondues le 2026-12-17 : décisions 6 à 11 du § 2)
+## 15. Questions à l'utilisateur (Q1 à Q6 répondues le 2026-12-17 : décisions 6 à 11 du § 2)
 
 - **Q1** fréquence FT8 réglée au choix du mode : OUI dans les bandes radioamateur ; ailleurs, l'opérateur.
 - **Q2** horloge : orange à 0,5 s, refus à 1 s d'écart mesuré (conseil de Claude d'après la pratique courante).
@@ -289,3 +331,7 @@ correspondant connu, signal contrôlé par l'analyseur (mode A).
 - **Q4** décodeur : `ft8_lib` par défaut, `jt9` en option (conseil de Claude), revu après W1a.
 - **Q5** visiteurs : voient les messages décodés.
 - **Q6** page web : oui, émission comprise, codée après la version Android (W5).
+- **Q7** (ouverte) : en mode FT8, le PTT de phonie est-il refusé (« Quitter le mode FT8 d'abord ») ? Conseil : OUI,
+  sur tous les postes : avec un Yaesu en USB, rien d'autre n'empêche de parler sur la fréquence FT8.
+- **Q8** (ouverte) : la manipulation CW (mode A) suit-elle le même réglage `[digital] mode` ? Conseil : OUI quand
+  `[cw] data_mode` est laissé vide (nouveau défaut) ; une valeur déjà écrite dans `station.toml` est gardée.
