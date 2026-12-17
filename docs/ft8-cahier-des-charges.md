@@ -13,6 +13,8 @@ console (FT8 d'abord, SSTV et autres plus tard) : décisions 12 et 13, § 10 ; q
 v1.3 (2026-12-17) : Q7 et Q8 répondues (décisions 14 et 15) : pas de PTT de phonie en mode FT8, la CW suit
 `[digital] mode`.
 v1.4 (étape 582, 2026-12-17) : lot W1a fait ; résultats des mesures et question Q9 sur le choix du décodeur (§ 16).
+v1.5 (étape 582, 2026-12-17) : Q9 répondue (décision 16) : décodage en deux temps, ft8_lib puis jt9 s'il est installé
+(§ 5, § 10.3, § 11).
 Maquette des écrans du smartphone : https://claude.ai/artifact/LdRkCppnSLQqpFdfncFzrm (privée ; écran 3 à corriger
 d'après le § 4.3).
 
@@ -49,7 +51,7 @@ Réponses du 2026-12-17 (§ 15) :
    seule (§ 8).
 8. **Q3** : 4 appels CQ sans réponse, puis arrêt.
 9. **Q4** (sur conseil de Claude) : `ft8_lib` par défaut ; `jt9` en option (« utiliser WSJT-X s'il est
-   installé ») ; défaut revu si W1a mesure plus de 2 dB d'écart.
+   installé ») ; défaut revu si W1a mesure plus de 2 dB d'écart. Remplacée par la décision 16 après les mesures.
 10. **Q5** : les visiteurs voient les messages décodés.
 11. **Q6** : la page web offrira aussi le mode FT8, émission comprise, mais elle sera codée APRÈS la version Android.
 
@@ -69,6 +71,12 @@ Remarques de l'utilisateur du 2026-12-17 (v1.2) :
     commande vocale, Android Auto), sur tous les postes. Quitter le mode FT8 (§ 4.2) rend le PTT de phonie.
 15. **Q8 : la CW suit `[digital] mode`** : `[cw] data_mode` vide (nouveau défaut) = même mode du poste que les modes
     numériques ; une valeur déjà écrite dans `station.toml` est gardée.
+
+Réponse de l'utilisateur du 2026-12-17 après les mesures du lot W1a (v1.5) :
+
+16. **Q9 : décodage en deux temps** (conseil de Claude, § 16.4) : ft8_lib à chaque créneau (toujours livré),
+    puis jt9 de WSJT-X s'il est installé, en complément, à la profondeur que l'ordinateur tient dans le délai ;
+    sans WSJT-X, ft8_lib seul (§ 5).
 
 ## 3. Ce qui existe déjà et sert
 
@@ -141,14 +149,27 @@ Contrairement à la CW, l'émission FT8 sera permise depuis la PAGE : aucun gest
   de la latence de capture `rx_latency_ms`, mesurée au lot W1a).
 - À la fin de chaque créneau (vers 13,5 s), le décodeur reçoit les 15 s de son et rend la liste : dB, DT, Hz,
   message. Un décodage plus long qu'un créneau est abandonné (jamais de retard qui s'accumule) et compté.
-- Décodeurs (`[ft8] decoder = "ft8_lib" | "jt9" | "auto"`, `ft8_lib` par défaut : décision 9) :
-  - **`ft8_lib`** (C, licence MIT, compatible AGPL) : petit programme compilé et livré avec la station (Debian / Pi :
-    compilé par l'installation, comme `compiler-hamlib.sh` ; Windows : livré dans le zip et l'EXE) ; léger.
-  - **`jt9`** (WSJT-X, GPL-3) : seulement s'il est déjà installé sur l'ordinateur de la station
-    (`[ft8] jt9_path`) ; programme séparé, jamais livré par openRemoteTRX ; plus sensible (décodage a priori).
-  - `auto` = `jt9` s'il est trouvé, sinon `ft8_lib`.
-  - Écart de sensibilité et charge du processeur (Raspberry Pi 4 / 5, minix-bzh) MESURÉS au lot W1a sur les mêmes
-    enregistrements ; plus de 2 dB d'écart = défaut revu avec l'utilisateur.
+- Décodage en DEUX TEMPS (décision 16 ; mesures du § 16) :
+  1. **Première passe, `ft8_lib`** (C, licence MIT, compatible AGPL ; trx-ft8-decode, livré avec la station :
+     Debian / Pi par `compiler-ft8lib.sh`, Windows dans le zip et l'EXE) : à CHAQUE créneau, ~0,03 s ; la liste part
+     aussitôt aux clients (`pass: 1`) ; SNR estimé par la station.
+  2. **Seconde passe, `jt9`** (WSJT-X, GPL-3), seulement s'il est installé sur l'ordinateur de la station
+     (`[ft8] jt9_path` ; jamais livré par openRemoteTRX ; programme séparé) et si `[ft8] second_pass` n'est pas
+     `off` : lancé juste après la première passe sur le MÊME son ; ses messages nouveaux S'AJOUTENT à la liste dès
+     qu'ils arrivent (`pass: 2`) ; un message déjà listé n'est pas répété, il prend le SNR de jt9.
+  - Profondeur de jt9 (`[ft8] jt9_depth`, 0 = automatique) : la station garde la plus grande profondeur (1 à 3) dont
+    la durée mesurée (90e percentile des 8 derniers créneaux) tient dans `[ft8] second_pass_budget_s` (2 s) ; elle
+    redescend d'un cran dès qu'un créneau dépasse, remonte au plus d'un cran toutes les 5 minutes.
+  - Jamais plus d'un jt9 à la fois : une seconde passe pas finie quand le créneau suivant doit être décodé est
+    abandonnée (comptée) ; la première passe n'attend JAMAIS la seconde.
+  - Enchaînement d'un QSO (§ 7) : la station décide du message suivant avec TOUS les messages connus à ce moment ;
+    une réponse trouvée par la seule seconde passe, arrivée trop tard pour le créneau suivant, sert au créneau
+    d'après (comme un QSO manuel dans WSJT-X).
+  - jt9 absent, en panne ou trop lent même en profondeur 1 : seconde passe arrêtée (`state.ft8.second_pass`),
+    première passe inchangée ; aucune alerte au-delà d'une ligne d'état.
+  - Le guide explique comment ajouter WSJT-X (Windows : son installateur ; Debian / Pi : `sudo apt install wsjtx`,
+    dont la station n'utilise que jt9) et ce que l'on y gagne (presque deux fois plus de messages sur une bande
+    chargée).
 - Panne du décodeur (absent, plante, trop lent 4 créneaux de suite) : relances comme FreeDV, puis `state.ft8.engine =
   "panne"` et code ORT ; une panne du décodeur n'empêche jamais une COUPURE d'émission et bloque toute nouvelle
   émission (on n'émet pas sans entendre).
@@ -268,8 +289,10 @@ suit la convention des fiches : `RigSpec` / `check`, `generic.toml`, chaque fich
 |---|---|---|
 | `enabled` | `false` | offre le mode FT8 (`hello.features`) |
 | `tx_enabled` | `false` | permet l'émission (W2) ; sans lui, réception seule |
-| `decoder` | `"ft8_lib"` | `ft8_lib`, `jt9`, `auto` (jt9 s'il est trouvé) |
-| `jt9_path` | `"jt9"` | nom seul = cherché dans le PATH |
+| `second_pass` | `"auto"` | `auto` (jt9 s'il est trouvé), `off` (ft8_lib seul) |
+| `jt9_path` | `"jt9"` | nom seul = cherché dans le PATH (puis dossiers habituels de WSJT-X sous Windows) |
+| `jt9_depth` | `0` | 0 = profondeur choisie par la station ; 1 à 3 = imposée |
+| `second_pass_budget_s` | `2.0` | durée visée de la seconde passe (1 à 10 s) |
 | `frequencies` | liste du § 9 | fréquences affichées des bandes FT8 (Hz) |
 | `clock_max_s` | `1.0` | écart d'horloge au-delà duquel l'émission est refusée (0,2 à 1,0) |
 | `tx_level_db` | `-12` | niveau du signal envoyé au poste |
@@ -284,8 +307,8 @@ Réglages faits dans le menu « Modes numériques » (§ 10.2).
 | Message | Sens | Contenu |
 |---|---|---|
 | `hello.ft8` | station → client | `{tx, mode (mode numérique résolu du poste), frequencies, callsign_ok}` ou `null` |
-| `state.ft8` | station → tous | `on`, `engine`, `decoder`, `cycle` (début, parité, secondes restantes), `clock` (`offset_s`, `synced`, `level`), `rx_hz`, `tx_hz`, `tx` (`armed`, `next`, `sequence` : étapes et état), `count` (messages du dernier créneau) |
-| `ft8_decodes` | station → tous (en mode FT8) | `cycle`, `items` : `{db, dt, hz, msg, calls, grid, cq, to_me, country, km, az, new}` |
+| `state.ft8` | station → tous | `on`, `engine`, `second_pass` (`{state: off / on / absent / panne, depth}`), `cycle` (début, parité, secondes restantes), `clock` (`offset_s`, `synced`, `level`), `rx_hz`, `tx_hz`, `tx` (`armed`, `next`, `sequence` : étapes et état), `count` (messages du dernier créneau) |
+| `ft8_decodes` | station → tous (en mode FT8) | `cycle`, `pass` (1 : liste du créneau ; 2 : ajouts de la seconde passe), `items` : `{db, dt, hz, msg, calls, grid, cq, to_me, country, km, az, new, pass}` |
 | `ft8_set` | opérateur | `{on}` (§ 4) |
 | `ft8_offsets` | opérateur | `{rx_hz, tx_hz}` |
 | `ft8_arm`, `ft8_stop`, `ft8_stop_after` | opérateur | § 6 |
@@ -323,7 +346,7 @@ le modèle factice Hamlib (numéro 1).
 |---|---|
 | W0 | ce cahier |
 | W1a | FAIT (étape 582, résultats § 16) : moteur de décodage seul : programme `ft8_lib` fabriqué (Debian, Pi, Windows), `jt9` facultatif, banc d'essai sur des enregistrements faits sur minix-bzh, mesures de sensibilité et de charge (Pi), `rx_latency_ms` |
-| W1b | mode FT8 en réception côté station : `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
+| W1b | mode FT8 en réception côté station : décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
 | W1c | onglet FT8 de l'application (réception), guide |
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application |
 | W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application |
@@ -333,7 +356,7 @@ le modèle factice Hamlib (numéro 1).
 Essais réels : W1b sur minix-bzh (IC-7300MK2, 20 m), W2 et W3 sur charge fictive PUIS sur antenne avec un
 correspondant connu, signal contrôlé par l'analyseur (mode A).
 
-## 15. Questions à l'utilisateur (toutes répondues le 2026-12-17 : décisions 6 à 11, 14 et 15 du § 2)
+## 15. Questions à l'utilisateur (toutes répondues le 2026-12-17 : décisions 6 à 11 et 14 à 16 du § 2)
 
 - **Q1** fréquence FT8 réglée au choix du mode : OUI dans les bandes radioamateur ; ailleurs, l'opérateur.
 - **Q2** horloge : orange à 0,5 s, refus à 1 s d'écart mesuré (conseil de Claude d'après la pratique courante).
@@ -343,6 +366,7 @@ correspondant connu, signal contrôlé par l'analyseur (mode A).
 - **Q6** page web : oui, émission comprise, codée après la version Android (W5).
 - **Q7** PTT de phonie en mode FT8 : impossible ; on trafique par l'onglet FT8 (décision 14).
 - **Q8** CW : suit `[digital] mode` quand `[cw] data_mode` est vide ; valeur écrite gardée (décision 15).
+- **Q9** décodeur : en deux temps, ft8_lib puis jt9 s'il est installé (décision 16, § 5).
 
 ## 16. Résultats du lot W1a (étape 582, 2026-12-17)
 
@@ -392,7 +416,7 @@ Messages décodés en 15 créneaux, temps de calcul moyen (maximum) par créneau
 - Mesures brutes (JSON) gardées hors du dépôt : `~/ft8-w1a/` sur minix-bzh (enregistrements des trois bandes) et
   `C:\dev\ft8-w1a\` sur la tour radio (fichiers d'essai).
 
-### 16.4 Question Q9 (ouverte) : choix du décodeur
+### 16.4 Question Q9 : choix du décodeur (répondue : décision 16)
 
 L'écart dépasse les 2 dB de la décision 9 et, surtout, ft8_lib perd la moitié des messages d'une bande chargée.
 Conseil de Claude : **décodage en deux temps** quand jt9 est installé, comme les deux passes de WSJT-X :
