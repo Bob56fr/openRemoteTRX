@@ -133,5 +133,7 @@ lit que le second port CI-V). Rien de codé ; la ligne « source du spectre ind�
   ACC, qui fournit un SIGNAL ANALOGIQUE du scope. Confirmé : le waterfall du FTDX10 ne passe PAS par l'USB. Piste à
   creuser : ce signal de la prise ACC (nature, largeur de bande, niveau, brochage, d'après le manuel du FTDX10) pourrait
   être numérisé par la station (carte son ou SDR) pour recalculer un vrai spectre, sans dépendre d'un protocole fermé.
+- **DÉCISION DE L'UTILISATEUR (2026-12-17)** : FTDX10 MIS DE CÔTÉ (pas d'étude de la prise ACC) ; le sujet se
+  concentre sur le **FT-710**, dont le waterfall sort par le câble USB.
 - **Suite** : piste FT4222 à vérifier sur un FT-710 (un tel poste à emprunter) ; pour le FTDX10, ne reste que la
   sortie vidéo DVI ou le SDR.
