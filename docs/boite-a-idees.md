@@ -94,3 +94,31 @@ a déjà « Télécharger le rapport » et le lien de l'analyseur).
   matériel) est réservé aux administrateurs avec sudo ; la passerelle (compte `trx`) relit moins le journal système ;
   un zip de plusieurs Mo ne passe pas par la liaison de l'application (messages de 64 ko), il faudrait un téléchargement
   authentifié de plus.
+
+## Scope (waterfall) des Yaesu par le câble USB (2026-12-17)
+
+Idée de l'utilisateur : afficher le vrai scope HF des Yaesu récents, comme celui des Icom (aujourd'hui, `spectrum/` ne
+lit que le second port CI-V). Rien de codé ; la ligne « source du spectre indépendante du second port (Yaesu) » de
+« En attente » est le sujet voisin.
+
+- **Ce que disent les manuels Yaesu** (FT-710 CAT 2306-C, FTDX10 CAT 2308-F, dans `C:\dev\postes-docs`) : aucune
+  donnée du scope par le CAT ; `SS` ne fait que RÉGLER l'affichage (vitesse, span 1 kHz à 1 MHz, mode 3DSS / W/F,
+  niveau, couleur). Le FT-710 a un réglage `OPERATION SETTING > GENERAL > SCU-LAN10` (n° 26, OFF / ON) ; le manuel du
+  FTDX10 n'en a pas.
+- **Piste découverte** (article Passion Radio sur « 710 Console », logiciel Windows GRATUIT mais PROPRIÉTAIRE de
+  M7XTD, https://710console.co.uk/) : le FT-710 contient, à côté du CP210x (CAT) et du codec audio, un **pont
+  USB-SPI FTDI FT4222** par lequel sortent les données du scope interne (pilote FTDI D2XX), réglage SCU-LAN10 sur ON.
+  C'est sans doute le chemin du boîtier SCU-LAN10, qui marche aussi avec le FTDX10 et les FTDX101 (micrologiciel
+  minimal requis). Protocole NON documenté : il faudrait le relever nous-mêmes (capture USB sur notre propre poste),
+  jamais décompiler ni reprendre 710 Console ; libft4222 existe pour Linux et ARM (à vérifier sur Debian et le Pi).
+  Pas de Hamlib : source « scope Yaesu » à côté de `spectrum/`, déclarée par la fiche du poste (jamais de
+  `if model ==`).
+- **Repli** : sortie vidéo EXT-DISPLAY (DVI-D, 800×480) + carte de capture UVC = une image, pas des dB (décodage des
+  couleurs possible en imposant palette et mode par `SS`) ; ou le module SDR, mais le FT-710 n'a qu'une prise
+  d'antenne (séparateur avec protection du SDR en émission).
+- **Enquête en cours** : programme en lecture seule pour le propriétaire du FTDX10 (Windows 10), hors du dépôt dans
+  `C:\dev\ftdx10-scope-enquete` (zip, LISEZMOI, mail au tutoiement) : versions du micrologiciel, réglage SCU-LAN10,
+  appareils USB apparus en rebranchant le câble (FTDI `VID_0403`, `PID_601C` = FT4222H), menu `EX0301nn` lu par le
+  CAT, rapport zip. Jamais essayé face à un vrai FTDX10.
+- **Suite si un FT4222 apparaît** : capture USB pendant que le logiciel Yaesu du SCU-LAN10 affiche le scope, puis
+  cahier des charges avant tout code.
