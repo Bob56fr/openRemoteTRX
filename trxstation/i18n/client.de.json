@@ -69,6 +69,7 @@
   "refus.monitoring_unavailable": "Monitoring auf dieser Station nicht verfügbar (Modul „monlink“ gestoppt oder deaktiviert).",
   "refus.monitoring_error": "Das Monitoring konnte die Anfrage nicht bearbeiten.",
   "refus.diffusion_unavailable": "Übertragung auf dieser Station nicht verfügbar (Modul „diffusion“ gestoppt oder deaktiviert).",
+  "refus.express_unavailable": "Auf dieser Station ist keine Schnellinstallation zu verfolgen.",
   "refus.journal_unavailable": "Logbuch auf dieser Station nicht verfügbar (Modul „journal“ gestoppt oder deaktiviert).",
   "refus.journal_error": "Das Logbuch konnte die Anfrage nicht bearbeiten.",
   "refus.cattrace_unavailable": "CAT-Aufzeichnung nur für Administratorkonten (oder auf dieser Station abgeschaltet).",

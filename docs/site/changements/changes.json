@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.425.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Installation express : la page de la station guide la première émission (charge fictive, fréquence proposée), propose trois vérifications de sécurité notées par la station (STOP, onglet fermé, hors bande) et garde une liste de fin dans un bandeau discret.",
+   "en": "Express setup: the station page guides the first transmission (dummy load, suggested frequency), offers three safety checks recorded by the station (STOP, tab closed, out of band) and keeps a finishing list in a discreet banner.",
+   "de": "Schnellinstallation: Die Seite der Station führt durch die erste Sendung (Dummy-Load, vorgeschlagene Frequenz), bietet drei von der Station erfasste Sicherheitsprüfungen (STOP, Reiter geschlossen, außerhalb der Bänder) und eine Abschlussliste in einem dezenten Banner.",
+   "es": "Instalación exprés: la página de la estación guía la primera transmisión (carga ficticia, frecuencia propuesta), propone tres comprobaciones de seguridad registradas por la estación (STOP, pestaña cerrada, fuera de banda) y una lista final en un aviso discreto."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.424.0",
    "type": "nouveaute",
    "postes": [

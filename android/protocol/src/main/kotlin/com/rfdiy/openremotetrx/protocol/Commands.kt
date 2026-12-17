@@ -285,6 +285,12 @@ sealed class Command(val name: String) {
         override fun JsonObjectBuilder.params() { put("action", action); if (args != null) put("args", args) }
     }
 
+    /** Installation express (docs/protocole.md § 29, lot E3) : `action` = "view" ou "ack" (avec `item`, point de la
+     *  liste de fin lu). N'agit jamais sur le poste ; opérateurs seulement. L'application n'a pas encore d'écran. */
+    data class Express(val action: String, val item: String? = null) : Command("express") {
+        override fun JsonObjectBuilder.params() { put("action", action); if (item != null) put("item", item) }
+    }
+
     /** Allumage du poste (fonction « power », docs/protocole.md § 21) : `how` = "connect" (connexion demandée par
      *  l'opérateur) ou "button". Étapes reçues par des messages `power_progress`. Opérateurs seulement ; lot P3. */
     data class PowerOn(val how: String? = "connect") : Command("power_on") {
@@ -410,7 +416,7 @@ sealed class Command(val name: String) {
             "net_export", "friends", "freedv_set", "sdr", "monitoring", "diffusion", "power_on", "power_off",
             "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "sqlvox_sample", "host_shutdown", "rig_settings_apply",
             "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
-            "scan_template_save", "scan_template_delete", "journal", "cattrace",
+            "scan_template_save", "scan_template_delete", "journal", "cattrace", "express",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

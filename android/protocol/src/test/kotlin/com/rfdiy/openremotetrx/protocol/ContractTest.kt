@@ -248,6 +248,7 @@ class ContractTest {
             "diffusion" -> Command.Diffusion(p("action").content, e["args"]?.jsonObject)
             "journal" -> Command.Journal(p("action").content, e["args"]?.jsonObject)
             "cattrace" -> Command.Cattrace(p("action").content, e["args"]?.jsonObject)
+            "express" -> Command.Express(p("action").content, e["item"]?.jsonPrimitive?.content)
             "power_on" -> Command.PowerOn(e["how"]?.jsonPrimitive?.content)
             "power_off" -> Command.PowerOff
             "set_lang" -> Command.SetLang(p("lang").content)

@@ -1590,6 +1590,8 @@
         this._netStart(msg);
         this._friendsStart(msg);
         this._journalStart(msg);
+        this.express = null;                                             // installation express : message « express » à suivre
+        if (this.ui.express) this.ui.express(null);
         this.cattraceOffered = !!(Array.isArray(msg.features) && msg.features.includes("cattrace") && msg.role !== "listener");
         if (this.ui.cattrace) this.ui.cattrace("reset");                 // traceur CAT : administrateurs (lot T2)
         this._monitoringStart(msg);
@@ -1630,6 +1632,9 @@
         const text = String(msg.detail || msg.event || "").slice(0, 300) + (msg.ort ? " [" + String(msg.ort).slice(0, 12) + "]" : "");
         this.ui.log(text, level);
         if (this.ui.rigNotice) this.ui.rigNotice(String(msg.event || ""), text, level);   // bandeau (et bip pour le TOS)
+      } else if (msg.type === "express") {                              // installation express : première émission, liste de fin
+        this.express = msg.finished ? null : msg;
+        if (this.ui.express) { try { this.ui.express(this.express); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
       } else if (msg.type === "rig_settings") {                         // réglages de menu du poste (opérateurs)
         this._onRigSettings(msg);
       } else if (msg.type === "breizh_event") {                         // liaison avec Breizh Audio Box (opérateurs)
@@ -2149,6 +2154,13 @@
 
     async setFrequency(hz) {
       const res = await this.send("set_frequency", { hz: hz });
+      if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
+      return res;
+    }
+
+    async expressAck(item) {
+      /* Installation express (docs/protocole.md § 29) : point de la liste de fin lu ; n'agit jamais sur le poste. */
+      const res = await this.send("express", { action: "ack", item: item });
       if (!res.ok) this.ui.log(reasonText(res.reason, res.detail, res.ort), "warn");
       return res;
     }

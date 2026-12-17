@@ -10,6 +10,8 @@ v1.4 (étape 558, 2026-12-17) : lot E1 découpé en E1a (fait) et E1b (§ 12) ; 
 v1.5 (étape 560, 2026-12-17) : E1b fait ; § 4.2 précisé (case « rapport envoyé » = question du menu 6.3).
 v1.6 (étape 561, 2026-12-17) : E2 fait ; § 6.2 et § 6.3 précisés (ordre détection puis preuve, conflit de deux pages,
 nom annoncé en mDNS repoussé au lot E5).
+v1.7 (étape 562, 2026-12-17) : E3 fait ; § 6.4 et § 6.5 précisés (défis notés par la station seulement, pas de case
+à cocher ; fréquence proposée et fréquence du défi « hors bande » choisies d'après la liste des bandes).
 
 ## 1. But
 
@@ -343,6 +345,12 @@ Aucune question à l'opérateur entre 1 et 5, sauf les boutons « Corriger » d'
 - Ensuite, trois petits défis facultatifs, présentés comme un jeu (« Vérifie que la sécurité marche ») : STOP pendant
   une émission ; fermer l'onglet pendant une émission (retour en réception en 2 s) ; PTT sur une fréquence hors de
   la liste (refus). Ils sont OBLIGATOIRES avant l'étape (b) (§ 9.1), pas avant la première émission.
+- RÉALISATION (lot E3, étape 562) : panneau de la page `express.js`, ouvert tant que la première émission n'est pas
+  faite. Fréquence proposée : 28,5, 14,25, 7,15, 3,7 MHz ou 145,5 MHz, la première permise par la liste ; mode =
+  premier de `[rig] tx_modes` (mode données d'un Icom), sinon USB. Les défis sont NOTÉS PAR LA STATION quand ils
+  arrivent vraiment, jamais cochés par la page : STOP pendant SA propre émission ; connexion fermée pendant SA propre
+  émission ; `toggle` refusé `out_of_band` (fréquence proposée : 10, 5, 15 ou 20 MHz, la première hors de la liste).
+  La puissance réglée est affichée (niveau RFPOWER) ; l'ALC et le TOT restent sur les instruments habituels.
 
 ### 6.5 Écran de fin
 
@@ -358,6 +366,9 @@ Liste à cocher, gardée par la station et montrée à chaque connexion tant qu'
 - Alertes sur le téléphone (menu 3.5).
 - Application Android (QR).
 - « Utiliser ta station hors de la maison » = étape (b).
+- RÉALISATION (lot E3, étape 562) : gardée dans `express-installation.json` (`first_tx`, `challenges`, `acks`,
+  `finished`) ; bandeau discret dès la première émission faite, ouvert d'un toucher ; « C'est noté » pour chaque point
+  sauf les défis ; indicatif et alertes comptent aussi s'ils sont déjà réglés ; liste finie = plus rien.
 
 ## 7. Par système
 
@@ -529,7 +540,9 @@ serait un service nouveau sur le VPS.
   page, application, console, alerte du téléphone, 3 mois au plus).
 - **E2** (FAIT, étape 561, station 0.424.0) : page d'installation du premier démarrage (§ 6.2, 6.3), preuve de
   présence, mot de passe, QR code ; nom mDNS fixe avec le lot E5.
-- **E3** : écran « Première émission » et écran de fin (§ 6.4, 6.5), menu 3.2 cité.
+- **E3** (FAIT, étape 562, station 0.425.0) : écran « Première émission » et écran de fin (§ 6.4, 6.5), menu 3.2
+  cité ; message et commande `express` (docs/protocole.md § 29), panneau `express.js` de la page ; écran de
+  l'application à faire.
 - **E4** : Windows, installateur EXE (§ 7.1) : fabrication sur le PC « tour radio », garde de fin, Hamlib inclus, pare-feu,
   veille, profil réseau, pilote, page de téléchargement avec les avertissements en images.
 - **E5** : image Raspberry Pi (§ 7.2), fabrication sur minix-bzh, machine paramétrable.

@@ -69,6 +69,7 @@
   "refus.monitoring_unavailable": "Monitoring no disponible en esta estación (módulo « monlink » detenido o desactivado).",
   "refus.monitoring_error": "El monitoring no ha podido tratar la petición.",
   "refus.diffusion_unavailable": "Difusión no disponible en esta estación (módulo « diffusion » detenido o fuera de servicio).",
+  "refus.express_unavailable": "No hay instalación exprés que seguir en esta estación.",
   "refus.journal_unavailable": "Libro de guardia no disponible en esta estación (módulo « journal » detenido o fuera de servicio).",
   "refus.journal_error": "El libro de guardia no ha podido tratar la petición.",
   "refus.cattrace_unavailable": "Trazador CAT reservado a las cuentas de administrador (o desactivado en esta estación).",

@@ -69,6 +69,7 @@
   "refus.monitoring_unavailable": "Monitoring indisponible sur cette station (module « monlink » arrêté ou désactivé).",
   "refus.monitoring_error": "Le monitoring n'a pas pu traiter la demande.",
   "refus.diffusion_unavailable": "Diffusion indisponible sur cette station (module « diffusion » arrêté ou hors service).",
+  "refus.express_unavailable": "Pas d’installation express à suivre sur cette station.",
   "refus.journal_unavailable": "Journal de trafic indisponible sur cette station (module « journal » arrêté ou hors service).",
   "refus.journal_error": "Le journal de trafic n'a pas pu traiter la demande.",
   "refus.cattrace_unavailable": "Traceur CAT réservé aux comptes administrateurs (ou coupé sur cette station).",

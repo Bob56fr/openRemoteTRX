@@ -1023,3 +1023,14 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
 #mb-settings details[data-mb-tab="off"] { display: none; }
 #mb-settings details[data-mb-tab="on"] > summary { display: none; }
 #mb-settings details[data-mb-tab="on"] { margin: 0; border: 0; }
+
+/* Installation express, lot E3 (express.js) : panneau « Ta première émission » et bandeau discret de la liste de fin */
+.alert.express-card { background: var(--fond-panneau); color: var(--texte); border: 1px solid var(--accent); font-weight: 400; }
+.alert.express-card .ctl-title { margin: .4rem 0 .2rem; font-weight: 600; }
+.alert.express-banner { cursor: pointer; color: var(--texte-secondaire); border-color: var(--ligne); }
+.express-card .express-warn { color: var(--alerte); font-weight: 600; }
+.express-card .express-tx { color: var(--tx); font-weight: 700; }
+.express-card .express-ok { color: var(--succes); }
+.express-list { margin: .2rem 0; padding-left: 1rem; list-style: none; }
+.express-list li { margin: .25rem 0; }
+.express-list li.done { color: var(--texte-secondaire); }

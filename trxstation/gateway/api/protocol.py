@@ -125,7 +125,10 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "journal",
             # traceur CAT (docs/trace-cat-cahier-des-charges.md, lot T2) : ADMINISTRATEURS ; LECTURE SEULE (vue de la
             # capture, traces figées) ; « freeze » fige une copie de la capture, n'envoie rien au poste
-            "cattrace")
+            "cattrace",
+            # installation express (lot E3, cahier § 6.4-6.5) : OPÉRATEURS ; « view » relit la liste de fin, « ack » note
+            # un point lu (item dans EXPRESS_ITEMS) ; n'agit JAMAIS sur le poste
+            "express")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -161,6 +164,8 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "scan_exclude",              # fréquences sautées (0.350.0+, hello.scan_excludes, scan_exclude_*)
                      "scan_template",             # modèles de scan nommés (0.351.0+, hello.scan_templates, scan_template_*)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
+EXPRESS_ACTIONS = ("view", "ack")
+EXPRESS_ITEMS = ("bands", "compatible", "callsign", "rig_tot", "alerts", "app", "remote")   # = progress.ACKABLE
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
                    "join", "leave", "delete", "exclude", "role", "share", "rename", "qsy_mark", "qsy_back")
 MAX_FRIENDS_ARGS_BYTES = 1500
@@ -486,6 +491,17 @@ def parse_command(raw: str | bytes) -> Command:
         if not isinstance(args, dict) or len(json.dumps(args, ensure_ascii=False).encode("utf-8")) > MAX_JOURNAL_ARGS_BYTES:
             raise ProtocolError("invalid_params", f"args : objet JSON de {MAX_JOURNAL_ARGS_BYTES} octets au plus")
         params["action"], params["args"] = data["action"], args
+    elif name == "express":
+        unknown = set(data) - {"cmd", "id", "action", "item"}
+        if unknown or data.get("action") not in EXPRESS_ACTIONS:
+            raise ProtocolError("invalid_params", f"action : une de {', '.join(EXPRESS_ACTIONS)}")
+        if data["action"] == "ack" and data.get("item") not in EXPRESS_ITEMS:
+            raise ProtocolError("invalid_params", f"item : un de {', '.join(EXPRESS_ITEMS)}")
+        if data["action"] == "view" and "item" in data:
+            raise ProtocolError("invalid_params", "item : seulement avec ack")
+        params["action"] = data["action"]
+        if data["action"] == "ack":
+            params["item"] = data["item"]
     elif name == "cattrace":
         unknown = set(data) - {"cmd", "id", "action", "args"}
         if unknown or data.get("action") not in CATTRACE_ACTIONS:

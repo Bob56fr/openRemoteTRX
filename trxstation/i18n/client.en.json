@@ -69,6 +69,7 @@
   "refus.monitoring_unavailable": "Monitoring unavailable on this station (« monlink » module stopped or disabled).",
   "refus.monitoring_error": "Monitoring could not handle the request.",
   "refus.diffusion_unavailable": "Broadcasting unavailable on this station (« diffusion » module stopped or disabled).",
+  "refus.express_unavailable": "No express setup to follow on this station.",
   "refus.journal_unavailable": "Logbook unavailable on this station (« journal » module stopped or disabled).",
   "refus.journal_error": "The logbook could not handle the request.",
   "refus.cattrace_unavailable": "CAT tracer reserved for administrator accounts (or disabled on this station).",

@@ -2622,6 +2622,7 @@
         if (event === "swr_high") playSequence([[880, 150], [0, 80], [880, 150], [0, 80], [880, 150]]);
       },
       breizhEvent(entry, alarm) { bzhLogRender(); if (alarm) playSequence([[660, 120], [0, 60], [440, 200]]); },   // repli pendant MON émission
+      express(msg) { if (root.TrxExpress) root.TrxExpress.render(document, client, msg); },   // installation express (lot E3)
       friends(view) { frRender(view); },                                       // présence de groupe : vue relue
       journal(event, data) { jrEvent(event, data); },                         // journal de trafic : info, brouillons, annuaire
       cattrace(kind) { if (ctx) ctx.update(kind); },                           // traceur CAT (cattrace.js) : administrateurs

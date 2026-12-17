@@ -156,6 +156,7 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 | `bye` | juste avant que la station ferme la connexion (station 0.71.0+) | `reason` (`listeners_closed` (0.74.0+), `station_overload` (0.73.0+), `operator_absent`, `listeners_off`, `account_disabled`, `account_expired`, `account_changed`, `kicked`, `too_many_forbidden`, `host_poweroff` / `host_reboot` (0.305.0+ : l'ordinateur de la station s'arrête ou redémarre, openRemoteTRX Console menus 1.5 / 1.6 ; envoyé à TOUS les terminaux, opérateurs compris)), `message` (texte à afficher). Le client affiche le message et NE se reconnecte PAS tout seul |
 | `breizh_event` | à chaque opérateur, à chaque événement de la liaison avec Breizh (station 0.100.0+, § 14) | `t`, `event`, `detail` (texte à afficher, dans la langue du client depuis la station 0.238.0) ; `event` : `connected`, `lost` (Breizh perdu hors émission), `fallback` (perdu PENDANT une émission : alerte et bip court du client), `back` (Breizh répond de nouveau), `reactivated`, `refused`, `bad_packets`, `bypass`, `unbypass` |
 | `rig_notice` | à l'OPÉRATEUR qui vient de se connecter (station 0.208.0+), poste en réception seulement : le VOX du poste a été relu à l'ouverture de la connexion | `event` : `vox_off` (VOX trouvé en marche, COUPÉ par la station), `vox_unknown` (état illisible : vérifier sur le poste), `vox_still_on` (en marche et impossible à couper : le couper sur le poste), et depuis 0.210.0 si `[rig] tuner` : `tuner_settings` (réglages d'accord automatique du coupleur à revoir, lus par le second port CI-V) ou `tuner_unverified` (non vérifiables : port B absent, modèle sans table), et depuis 0.214.0 `data_mod` (DATA MOD du poste lu par le second port et qui n'est pas sur USB : la voix de la station ne module pas en mode données ; rien si illisible) ; depuis 0.245.0 `rig_tot_off` (TOT du poste, minuterie d'émission interne, lu « à coup sûr » sur OFF par une commande brute de rigctld d'après la table `trxstation/rigtot.py` ; une fois par jour et par compte ; rien si la lecture est incertaine, si le modèle n'est pas qualifié ou si `[safety] rig_tot_warn = false` ; la station ne l'écrit jamais et n'empêche pas d'émettre ; docs/tot-poste-cahier-des-charges.md) ; depuis 0.423.0 `express_reminder` (installation express d'un poste potentiellement compatible : rapport attendu, ORT-9024, ou dernier rappel, ORT-9025 ; une fois par semaine et par compte, 3 mois au plus, jamais pendant une émission ; docs/installation-express-cahier-des-charges.md § 4.2); depuis 0.212.0, PENDANT l'émission et à celui qui émet seulement : `swr_high` (TOS au-dessus de `[safety] swr_alert` plus d'1 s, une fois par émission, champ `swr` en plus ; alerte seule, aucune coupure) ; `ort` (code du catalogue), `detail` (texte français à afficher). Aucun message si le VOX est à l'arrêt ou si le poste n'en a pas. La station ne met JAMAIS le VOX en marche ; un visiteur ne reçoit rien |
+| `express` | à l'OPÉRATEUR (station 0.425.0+), à la connexion et à chaque changement, tant que la liste de fin d'une installation express n'est pas finie (§ 29) ; jamais à un visiteur | `category` (qualifie, compatible), `model`, `name`, `first_tx`, `challenges` {`stop`, `close`, `band`}, `items` [{`id`, `done`}], `suggest` {`hz`, `mode`} ou null, `outside_hz`, `bands`, `finished` |
 | `net_ping` | chaque seconde (`[netprobe] heartbeat_interval_s`) à chaque client, station 0.106.0+ avec la fonction `netprobe` | `seq`, `t` (horloge monotone de la station, ms) ; le client répond AUSSITÔT par la commande `net_pong` |
 | `net_pong` | réponse immédiate à la commande `net_ping` | `seq`, `t` (repris), `tr` (horloge monotone de la station) |
 | `net_event` | aux OPÉRATEURS : coupure close et diagnostiquée, profil VPN probablement partagé | `event` : `outage` (`outage` : `start_ms`, `end_ms` (heure Unix de la station), `duration_ms`, `diagnosis`, `basis`, `agent`, `net_type`, `kind` = `in_session` ou `disconnect`) ou `vpn_shared` (`warning` : `address`, `kind` = `same_time`, `alternate` ou `pattern`, `agents`, `since_ms`, `period_ms`) |
@@ -893,3 +894,25 @@ station écrit les 10 dernières secondes du son REÇU (après gain et limiteur,
 dans `state_dir/sqlvox-banc/`. L'anneau du son reçu est vidé pendant une émission : un extrait ne contient jamais de
 son émis. Rien n'est effacé d'office : au-delà de `[sqlvox] bench_max`, refus `sqlvox_bench_full`. Réception seule :
 aucune commande vers le poste.
+
+## 29. Installation express : première émission et liste de fin (station 0.425.0+, lot E3)
+
+Cahier : `docs/installation-express-cahier-des-charges.md` § 6.4, § 6.5. Seulement pour une station installée par
+l'installation express (fichier `express-installation.json` du dossier d'état) tant que sa liste n'est pas finie ;
+jamais à un visiteur. Rien n'agit sur le poste : la fréquence proposée passe par `set_mode` puis `set_frequency`,
+l'émission par le `toggle` habituel.
+
+- Message `express` (voir § 8) : `first_tx` (une émission à distance a été CONFIRMÉE), `challenges` = les trois défis
+  de sécurité, notés par la STATION quand ils arrivent vraiment, jamais cochés par le client : `stop` (STOP pendant
+  SA propre émission), `close` (connexion fermée pendant SA propre émission), `band` (`toggle` refusé
+  `out_of_band`) ; `items` dans l'ordre de la liste : `bands`, `compatible` (poste potentiellement compatible
+  seulement), `callsign` (fait aussi si `[journal] callsign` est réglé), `rig_tot`, `challenges` (fait quand les
+  trois défis le sont), `alerts` (fait aussi si les alertes du téléphone sont réglées), `app`, `remote` ; `suggest` =
+  fréquence permise par la liste des bandes (28,5, 14,25, 7,15, 3,7 MHz ou 145,5 MHz, la première permise) et mode
+  (premier de `[rig] tx_modes`, sinon USB, FM au-dessus de 100 MHz) ; `outside_hz` = fréquence HORS de la liste
+  pour le défi `band` (10, 5, 15 ou 20 MHz, la première refusée ; null si toutes sont permises).
+- Commande `express` {`action`} : `view` -> `result` avec `express` (le message, ou null) ; `ack` {`item` : bands,
+  compatible, callsign, rig_tot, alerts, app, remote} : point lu, puis le message à jour. Liste finie : plus aucun
+  message.
+- Refus : `express_unavailable` (pas d'installation express, ou point absent de la liste).
+

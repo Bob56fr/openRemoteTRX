@@ -153,6 +153,7 @@ class ControlSession:
         self.diffusion_call: Callable[[dict], Awaitable] | None = None
         self.journal_call: Callable[[dict], Awaitable] | None = None     # module journal (opérateurs, lot J1)
         self.cattrace = None     # CatTracer (trxstation/cattrace, lecture seule) : opérateurs ; servi aux ADMINISTRATEURS
+        self._express_on = False  # installation express pas finie (lot E3) : première émission et défis notés
         self.diffusion_status: Callable[[], dict | None] | None = None
         # Module SDR : commande relayée au module « sdr » (ModuleBridge.call) et rejeu de son état à l'ouverture de la
         # rubrique (ModuleBridge.on_sdr_view) ; posés par gateway/main, None sans le module. Jamais pour un visiteur.
@@ -279,6 +280,10 @@ class ControlSession:
             await self._express_reminder(render)
         except Exception:                                # noqa: BLE001
             emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"rappel du poste compatible pour {self.client_id}")
+        try:
+            await self._express_send()
+        except Exception:                                # noqa: BLE001
+            emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"liste de l'installation express pour {self.client_id}")
         if self.rig_settings is not None and not self.listener and not self.closed:
             self.rig_settings.add_listener(self._rig_settings_listener)
             await self.rig_settings.on_operator(self.client_id)     # lecture, bascule en « auto » ; ne lève jamais
@@ -331,6 +336,51 @@ class ControlSession:
         emit_event(code, logger=log, client=self.client_id, **ctx)
         _, text = render(code, errors_lang(self.lang), **ctx)
         self.send({"type": "rig_notice", "event": "express_reminder", "detail": text, "ort": code})
+
+    async def _express_send(self) -> None:
+        """Installation express (lot E3, cahier § 6.4-6.5) : message « express » (première émission, défis, liste de
+        fin) à l'opérateur, à la connexion et à chaque changement, tant que la liste n'est pas finie. Jamais à un
+        visiteur. Rien n'agit sur le poste."""
+        if self.listener or self.closed:
+            return
+        from ...express import progress
+        view = await asyncio.to_thread(progress.view, self.ctrl.config.supervisor.state_dir, self.ctrl.config)
+        self._express_on = view is not None
+        if view is not None and not self.closed:
+            self.send(view)
+
+    async def _express_note(self, kind: str) -> None:
+        """Première émission ou défi de sécurité réussi (STOP, connexion fermée, refus hors bande) PENDANT/POUR SA
+        propre émission : noté par la station, jamais coché par le client. Ne lève jamais."""
+        if not self._express_on or self.listener:
+            return
+        from ...express import progress
+        try:
+            changed = await asyncio.to_thread(progress.record, self.ctrl.config.supervisor.state_dir, kind,
+                                              self.ctrl.config)
+            if changed and not self.closed:
+                await self._express_send()
+        except Exception:                                # noqa: BLE001 : jamais de gêne pour l'émission
+            emit_event(codes.ORT_4018, logger=log, trace=True, erreur=f"installation express ({kind}) pour {self.client_id}")
+
+    def _own_tx(self) -> bool:
+        snap = self.ctrl.snapshot()
+        return snap.owner == self.client_id and snap.state in ("KEYING", "TX")
+
+    async def _express(self, cmd: Command) -> None:
+        """Commande « express » : relire la liste ou noter un point lu. Opérateurs seulement (liste blanche)."""
+        from ...express import progress
+        cfg = self.ctrl.config
+        if cmd.params["action"] == "ack":
+            ok = await asyncio.to_thread(progress.ack, cfg.supervisor.state_dir, cmd.params["item"], cfg)
+            if not ok:
+                self._result(cmd.id, False, reason="express_unavailable", detail="pas d'installation express à suivre")
+                return
+        view = await asyncio.to_thread(progress.view, cfg.supervisor.state_dir, cfg)
+        self._express_on = view is not None
+        self._result(cmd.id, True, express=view)
+        if view is not None and not self.closed:
+            self.send(view)
 
     async def _tuner_check(self, render) -> None:
         """Décisions de l'utilisateur (2026-11-19) : réglages de menu du poste LUS à la connexion (second port CI-V, table
@@ -652,7 +702,10 @@ class ControlSession:
         if self.cw is not None:
             self.cw.forget(self.client_id)                   # tonalité arrêtée net AVANT la coupure du PTT
         if not self.listener:
+            own_tx = self._express_on and self._own_tx()
             await self.ctrl.disconnect_client(self.client_id)
+            if own_tx:
+                await self._express_note("close")           # défi : connexion fermée pendant SA propre émission
 
     async def _state_loop(self) -> None:
         last_key, last_sent = "", 0.0
@@ -1366,6 +1419,9 @@ class ControlSession:
         if cmd.name == "journal":
             await self._journal(cmd)                             # opérateur seulement (liste blanche des visiteurs)
             return
+        if cmd.name == "express":
+            await self._express(cmd)                             # opérateur seulement (liste blanche des visiteurs)
+            return
         if cmd.name == "cattrace":
             await self._cattrace(cmd)                            # administrateurs seulement, lecture seule
             return
@@ -1400,9 +1456,14 @@ class ControlSession:
             elif cmd.name == "toggle":
                 snapshot = await self.ctrl.toggle(self.client_id)
                 self._result(cmd.id, True, ptt=snapshot.to_dict())
+                if self._express_on and snapshot.state == "TX" and snapshot.owner == self.client_id:
+                    await self._express_note("first_tx")
             elif cmd.name == "stop":
+                own_tx = self._express_on and self._own_tx()
                 await self.ctrl.force_rx("stop", by=self.client_id)
                 self._result(cmd.id, True, ptt=self.ctrl.snapshot().to_dict())
+                if own_tx:
+                    await self._express_note("stop")        # défi : STOP pendant SA propre émission
             elif cmd.name == "local_release":                    # ne commande rien au poste : lève seulement l'attente
                 self._result(cmd.id, True, ptt=self.ctrl.release_local(self.client_id).to_dict())
             elif cmd.name == "bug_report":                       # aucun effet sur le poste : un fichier texte sur la station
@@ -1558,6 +1619,8 @@ class ControlSession:
                 self._layout_command(cmd)
         except Refused as exc:
             self._result(cmd.id, False, reason=exc.reason, detail=str(exc))
+            if cmd.name == "toggle" and exc.reason == "out_of_band":
+                await self._express_note("band")            # défi : émission refusée hors des bandes
         except ValueError as exc:
             self._result(cmd.id, False, reason="invalid", detail=str(exc))
         except RigError as exc:
