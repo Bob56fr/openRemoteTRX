@@ -177,6 +177,8 @@ def test_desktop_stage_opens_the_install_page_only_until_the_station_is_configur
     desktop = (stage / "00-page" / "files" / "openremotetrx-installation.desktop").read_text(encoding="utf-8")
     assert "Exec=/usr/local/bin/openremotetrx-page-installation" in desktop
     assert "/etc/xdg/autostart/" in (stage / "00-page" / "00-run.sh").read_text(encoding="utf-8")
+    # pi-gen n'installe que rpi-chromium-mods : le navigateur lui-même vient de notre étape (première fabrication)
+    assert "chromium" in (stage / "00-page" / "00-packages").read_text(encoding="utf-8").split()
 
 
 def test_bundle_carries_config_stage_and_package(tmp_path):
