@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-8035</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Arrêt du PC de la station refusé <span class="g g-info">info</span></h2>
 <dl><dt>Message</dt><dd>Arrêt du PC refusé : <code>{detail}</code>.</dd><dt>Causes possibles</dt><dd><ul><li>Compte qui n&#x27;est pas administrateur de la station</li><li>Carte réseau de la station en Wi-Fi, ou Wake-on-LAN non armé sur sa carte (la station ne pourrait pas être rallumée)</li><li>TRX allumé sans extinction à distance en service (menu 2.8), ou pas relu éteint</li><li>Demande impossible à déposer pour le superviseur</li></ul></dd><dt>Que faire</dt><dd>Armer le Wake-on-LAN de la carte filaire (BIOS, `ethtool -s &lt;carte&gt; wol g` rendu permanent, sous Windows « Autoriser ce périphérique à sortir l&#x27;ordinateur du mode veille ») ; éteindre ou débrancher le TRX ; ou éteindre le PC sur place.</dd><dt>Ce que fait la station</dt><dd><code>refus</code></dd><dt>Alerte ntfy</dt><dd>non par défaut</dd><dt>Codes du protocole</dt><dd><code>host_not_admin</code>, <code>host_wol_unknown</code>, <code>host_wol_wifi</code>, <code>host_wol_unarmed</code>, <code>host_rig_on</code>, <code>host_request_failed</code></dd><dt>Depuis la version</dt><dd>0.319.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>Apagado del PC de la estación rechazado <span class="g g-info">info</span></h2>
 <dl><dt>Mensaje</dt><dd>Apagado del PC rechazado: <code>{detail}</code>.</dd><dt>Causas posibles</dt><dd><ul><li>Cuenta que no es administradora de la estación</li><li>Tarjeta de red de la estación en Wi-Fi, o Wake-on-LAN no armado en su tarjeta (la estación no podría volver a encenderse)</li><li>Equipo encendido sin apagado a distancia en servicio (menú 2.8), o no leído apagado</li><li>Petición imposible de dejar para el supervisor</li></ul></dd><dt>Qué hacer</dt><dd>Arma el Wake-on-LAN de la tarjeta por cable (BIOS, `ethtool -s &lt;tarjeta&gt; wol g` hecho permanente, en Windows «Permitir que este dispositivo reactive el equipo»); apaga o desconecta el equipo; o apaga el PC en el sitio.</dd><dt>Qué hace la estación</dt><dd><code>refus</code></dd><dt>Alerta ntfy</dt><dd>no por defecto</dd><dt>Códigos del protocolo</dt><dd><code>host_not_admin</code>, <code>host_wol_unknown</code>, <code>host_wol_wifi</code>, <code>host_wol_unarmed</code>, <code>host_rig_on</code>, <code>host_request_failed</code></dd><dt>Desde la versión</dt><dd>0.319.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Desligamento do PC da estação recusado <span class="g g-info">info</span></h2>
+<dl><dt>Mensagem</dt><dd>Desligamento do PC recusado: <code>{detail}</code>.</dd><dt>Causas possíveis</dt><dd><ul><li>Conta que não é administradora da estação</li><li>Placa de rede da estação em Wi-Fi, ou Wake-on-LAN não armado na placa (a estação não poderia ser religada)</li><li>Transceptor ligado sem o desligamento remoto em serviço (menu 2.8), ou não lido de volta como desligado</li><li>Pedido impossível de deixar para o supervisor</li></ul></dd><dt>O que fazer</dt><dd>Arme o Wake-on-LAN da placa cabeada (BIOS, `ethtool -s &lt;carte&gt; wol g` tornado permanente, no Windows “Permitir que este dispositivo acorde o computador”); desligue ou desconecte o transceptor; ou desligue o PC no local.</dd><dt>O que a estação faz</dt><dd><code>refus</code></dd><dt>Alerta ntfy</dt><dd>não por padrão</dd><dt>Códigos do protocolo</dt><dd><code>host_not_admin</code>, <code>host_wol_unknown</code>, <code>host_wol_wifi</code>, <code>host_wol_unarmed</code>, <code>host_rig_on</code>, <code>host_request_failed</code></dd><dt>Desde a versão</dt><dd>0.319.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

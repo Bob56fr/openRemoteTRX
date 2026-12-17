@@ -762,7 +762,7 @@
       }
     }
     // Langue de la page (lot T5) : choisie HORS connexion (la page se recharge dans la nouvelle langue)
-    const LANG_NAMES = { fr: "Français", en: "English", de: "Deutsch", es: "Español" };   // i18n-ok : noms des langues
+    const LANG_NAMES = { fr: "Français", en: "English", de: "Deutsch", es: "Español", pt: "Português (Brasil)" };   // i18n-ok : noms des langues
     function langControl() {
       const offered = I18N ? I18N.OFFERED : [];
       $("lang-label").hidden = offered.length < 2;

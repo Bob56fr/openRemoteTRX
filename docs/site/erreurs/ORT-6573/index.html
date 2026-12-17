@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-6573</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Réveil Wake-on-LAN refusé <span class="g g-info">info</span></h2>
 <dl><dt>Message</dt><dd>Réveil refusé : <code>{detail}</code>.</dd><dt>Causes possibles</dt><dd><ul><li>L&#x27;équipement demandé n&#x27;est plus dans la liste de la station (menu 8.6)</li><li>La station n&#x27;a pas pu envoyer le paquet de réveil sur son réseau (aucune carte réseau active)</li></ul></dd><dt>Que faire</dt><dd>Rouvrir la fenêtre de réveil (la liste est envoyée de nouveau à chaque changement) ; vérifier le réseau de la station et la liste du menu 8.6.</dd><dt>Ce que fait la station</dt><dd><code>refus</code></dd><dt>Alerte ntfy</dt><dd>non par défaut</dd><dt>Codes du protocole</dt><dd><code>wol_unknown</code>, <code>wol_send_failed</code></dd><dt>Depuis la version</dt><dd>0.318.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>Despertar por Wake-on-LAN rechazado <span class="g g-info">info</span></h2>
 <dl><dt>Mensaje</dt><dd>Despertar rechazado: <code>{detail}</code>.</dd><dt>Causas posibles</dt><dd><ul><li>El equipo pedido ya no está en la lista de la estación (menú 8.6)</li><li>La estación no pudo enviar el paquete de despertar en su red (ninguna tarjeta de red activa)</li></ul></dd><dt>Qué hacer</dt><dd>Vuelve a abrir la ventana de despertar (la lista se envía de nuevo en cada cambio); comprueba la red de la estación y la lista del menú 8.6.</dd><dt>Qué hace la estación</dt><dd><code>refus</code></dd><dt>Alerta ntfy</dt><dd>no por defecto</dd><dt>Códigos del protocolo</dt><dd><code>wol_unknown</code>, <code>wol_send_failed</code></dd><dt>Desde la versión</dt><dd>0.318.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Despertar Wake-on-LAN recusado <span class="g g-info">info</span></h2>
+<dl><dt>Mensagem</dt><dd>Despertar recusado: <code>{detail}</code>.</dd><dt>Causas possíveis</dt><dd><ul><li>O equipamento pedido não está mais na lista da estação (menu 8.6)</li><li>A estação não conseguiu enviar o pacote de despertar na sua rede (nenhuma placa de rede ativa)</li></ul></dd><dt>O que fazer</dt><dd>Reabra a janela de despertar (a lista é reenviada a cada alteração); verifique a rede da estação e a lista do menu 8.6.</dd><dt>O que a estação faz</dt><dd><code>refus</code></dd><dt>Alerta ntfy</dt><dd>não por padrão</dd><dt>Códigos do protocolo</dt><dd><code>wol_unknown</code>, <code>wol_send_failed</code></dd><dt>Desde a versão</dt><dd>0.318.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

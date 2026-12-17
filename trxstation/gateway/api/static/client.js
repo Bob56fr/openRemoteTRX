@@ -151,7 +151,8 @@
     const node = d && d.liens && typeof key === "string" && Object.prototype.hasOwnProperty.call(d.liens, key) ? d.liens[key] : "";
     if (!node) return "";
     const l = lang || I18N.lang;
-    return d.url + "#s=cli:web&n=" + node + (["en", "de", "es"].includes(l) ? "&l=" + l : "");
+    // langue pas encore traduite dans le dépanneur (pt, étape 576) : l'anglais plutôt que le français
+    return d.url + "#s=cli:web&n=" + node + (["en", "de", "es"].includes(l) ? "&l=" + l : I18N.LANGS.includes(l) && l !== "fr" ? "&l=en" : "");
   }
 
   function reasonText(code, detail, ort) {

@@ -130,6 +130,17 @@ def test_set_lang_changes_the_language_of_the_texts_without_reconnecting():
     assert "set_lang" in LISTENER_COMMANDS and "set_lang" in BASE_FEATURES
 
 
+def test_portuguese_is_offered_and_announced():
+    """Étape 576 : `pt` accepté par la station, annoncé par `lang_pt` (une station plus ancienne le refuserait)."""
+    from trxstation.gateway.api.protocol import BASE_FEATURES
+    from trxstation.gateway.api.texts import clean_lang
+    assert "pt" in LANGS and "lang_pt" in BASE_FEATURES and clean_lang("pt") == "pt"
+    from trxstation.console_web import docs
+    links = {key: url(lang) for _, _, _, items in docs.GROUPS for key, url in items for lang in ("pt",)}
+    assert links["console"].endswith("console/pt/") and links["guide"].endswith("guide/pt/")
+    assert links["depanneur"].endswith("depanneur/en/")                   # dépanneur pas encore en portugais
+
+
 def test_access_refusal_of_the_offer_is_sent_in_the_language_of_the_client():
     from aiohttp.test_utils import TestClient, TestServer
 

@@ -870,7 +870,7 @@ def validate(cfg: Config) -> list[str]:
         p.append(_t("supervisor.paths"))
     if v.notify_url and not v.notify_url.startswith(("https://", "http://")):
         p.append(_t("supervisor.notify_url"))
-    if v.notify_lang not in ("fr", "en", "de", "es"):
+    if v.notify_lang not in ("fr", "en", "de", "es", "pt"):
         p.append(_t("supervisor.notify_lang"))
 
     m = cfg.modules

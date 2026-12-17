@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-8026</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Garde de fin impossible à lancer <span class="g g-critique">critique</span></h2>
 <dl><dt>Message</dt><dd>La garde de fin n&#x27;a pas pu être lancée (<code>{raison}</code>) : la station ne démarre pas.</dd><dt>Causes possibles</dt><dd><ul><li>Programme Python de la station absent ou endommagé</li><li>Lancement bloqué par un antivirus ou une stratégie de l&#x27;administrateur du PC (AppLocker, WDAC, Smart App Control)</li><li>Garde arrêtée aussitôt après son lancement</li></ul></dd><dt>Que faire</dt><dd>Réinstaller la station ; vérifier qu&#x27;aucun antivirus ni stratégie du PC ne bloque ses programmes. Sans garde, une station fermée de force pendant une émission laisserait le poste émettre.</dd><dt>Ce que fait la station</dt><dd><code>refus</code></dd><dt>Alerte ntfy</dt><dd>oui par défaut, priorité 5</dd><dt>Depuis la version</dt><dd>0.252.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>Guarda de fin imposible de lanzar <span class="g g-critique">crítico</span></h2>
 <dl><dt>Mensaje</dt><dd>La guarda de fin no se ha podido lanzar (<code>{raison}</code>): la estación no arranca.</dd><dt>Causas posibles</dt><dd><ul><li>Programa Python de la estación ausente o dañado</li><li>Lanzamiento bloqueado por un antivirus o una directiva del administrador del PC (AppLocker, WDAC, Smart App Control)</li><li>Guarda detenida justo después de lanzarse</li></ul></dd><dt>Qué hacer</dt><dd>Reinstala la estación; comprueba que ningún antivirus ni directiva del PC bloquea sus programas. Sin guarda, una estación cerrada a la fuerza durante una emisión dejaría el equipo transmitiendo.</dd><dt>Qué hace la estación</dt><dd><code>refus</code></dd><dt>Alerta ntfy</dt><dd>sí por defecto, prioridad 5</dd><dt>Desde la versión</dt><dd>0.252.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Guarda de fim impossível de iniciar <span class="g g-critique">crítico</span></h2>
+<dl><dt>Mensagem</dt><dd>A guarda de fim não pôde ser iniciada (<code>{raison}</code>): a estação não inicia.</dd><dt>Causas possíveis</dt><dd><ul><li>Programa Python da estação ausente ou danificado</li><li>Início bloqueado por um antivírus ou por uma política do administrador do PC (AppLocker, WDAC, Smart App Control)</li><li>Guarda parada logo após ser iniciada</li></ul></dd><dt>O que fazer</dt><dd>Reinstale a estação; verifique se nenhum antivírus nem política do PC bloqueia os programas dela. Sem a guarda, uma estação fechada à força durante uma transmissão deixaria o transceptor transmitindo.</dd><dt>O que a estação faz</dt><dd><code>refus</code></dd><dt>Alerta ntfy</dt><dd>sim por padrão, prioridade 5</dd><dt>Desde a versão</dt><dd>0.252.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

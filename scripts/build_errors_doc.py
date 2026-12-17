@@ -33,23 +33,27 @@ CODE_RE = re.compile(r"^[A-Z]{3}-\d{4}$")
 CITED_RE = re.compile(r"\b[A-Z]{3}-\d{4}\b")
 
 # Domaines du cahier (§ 7) : premier chiffre d'un code ORT. Les autres préfixes ont leur propre domaine.
-LANGS = ("fr", "en", "de", "es")
-LANG_NAMES = {"fr": "Français", "en": "English", "de": "Deutsch", "es": "Español"}
+LANGS = ("fr", "en", "de", "es", "pt")      # pt : portugais du Brésil (étape 576)
+LANG_NAMES = {"fr": "Français", "en": "English", "de": "Deutsch", "es": "Español", "pt": "Português (Brasil)"}
 DOMAINS = {
-    "1": ("Système", "System", "System", "Sistema"),
+    "1": ("Système", "System", "System", "Sistema", "Sistema"),
     "2": ("CAT, Hamlib, rigctld, port série", "CAT, Hamlib, rigctld, serial port", "CAT, Hamlib, rigctld, serielle Schnittstelle",
-          "CAT, Hamlib, rigctld, puerto serie"),
-    "3": ("Audio", "Audio", "Audio", "Audio"),
-    "4": ("Réseau, accès, clients", "Network, access, clients", "Netzwerk, Zugang, Clients", "Red, acceso, clientes"),
-    "5": ("PTT et sécurité d'émission", "PTT and transmit safety", "PTT und Sendesicherheit", "PTT y seguridad de transmisión"),
-    "6": ("Modules", "Modules", "Module", "Módulos"),
-    "7": ("Monitor inter-stations", "Inter-station monitor", "Überwachung zwischen Stationen", "Monitorización entre estaciones"),
-    "8": ("Superviseur et processus", "Supervisor and processes", "Supervisor und Prozesse", "Supervisor y procesos"),
+          "CAT, Hamlib, rigctld, puerto serie", "CAT, Hamlib, rigctld, porta serial"),
+    "3": ("Audio", "Audio", "Audio", "Audio", "Áudio"),
+    "4": ("Réseau, accès, clients", "Network, access, clients", "Netzwerk, Zugang, Clients", "Red, acceso, clientes", "Rede, acesso, clientes"),
+    "5": ("PTT et sécurité d'émission", "PTT and transmit safety", "PTT und Sendesicherheit", "PTT y seguridad de transmisión",
+          "PTT e segurança de transmissão"),
+    "6": ("Modules", "Modules", "Module", "Módulos", "Módulos"),
+    "7": ("Monitor inter-stations", "Inter-station monitor", "Überwachung zwischen Stationen", "Monitorización entre estaciones",
+          "Monitoramento entre estações"),
+    "8": ("Superviseur et processus", "Supervisor and processes", "Supervisor und Prozesse", "Supervisor y procesos", "Supervisor e processos"),
     "9": ("Configuration et installation", "Configuration and installation", "Konfiguration und Installation",
-          "Configuración e instalación"),
+          "Configuración e instalación", "Configuração e instalação"),
 }
-GRAVITES = {"info": ("info", "info", "Info", "info"), "avertissement": ("avertissement", "warning", "Warnung", "aviso"),
-            "erreur": ("erreur", "error", "Fehler", "error"), "critique": ("critique", "critical", "kritisch", "crítico")}
+GRAVITES = {"info": ("info", "info", "Info", "info", "info"),
+            "avertissement": ("avertissement", "warning", "Warnung", "aviso", "aviso"),
+            "erreur": ("erreur", "error", "Fehler", "error", "erro"),
+            "critique": ("critique", "critical", "kritisch", "crítico", "crítico")}
 TXT = {
     "fr": {"message": "Message", "causes": "Causes possibles", "preco": "Que faire", "auto": "Ce que fait la station",
            "ntfy": "Alerte ntfy", "ntfy_oui": "oui par défaut, priorité {p}", "ntfy_non": "non par défaut",
@@ -71,6 +75,11 @@ TXT = {
            "machine": "Códigos del protocolo", "depuis": "Desde la versión", "prevu": "Código reservado: la estación aún no lo produce.",
            "deprecated": "Código abandonado, conservado para los registros antiguos. Sustituido por {r}.",
            "tous": "Todos los códigos", "aucune": "nada automático"},
+    "pt": {"message": "Mensagem", "causes": "Causas possíveis", "preco": "O que fazer", "auto": "O que a estação faz",
+           "ntfy": "Alerta ntfy", "ntfy_oui": "sim por padrão, prioridade {p}", "ntfy_non": "não por padrão",
+           "machine": "Códigos do protocolo", "depuis": "Desde a versão", "prevu": "Código reservado: a estação ainda não o produz.",
+           "deprecated": "Código abandonado, mantido para os registros antigos. Substituído por {r}.",
+           "tous": "Todos os códigos", "aucune": "nada automático"},
 }
 INTRO = {
     "fr": "Chaque problème relevé par la station porte un code stable (par exemple <code>ORT-2104</code>), visible dans les "
@@ -84,8 +93,11 @@ INTRO = {
     "es": "Cada problema detectado por la estación lleva un código estable (por ejemplo <code>ORT-2104</code>), visible en "
           "los registros, las alertas ntfy y openRemoteTRX Console. Escribe el código o una palabra para encontrar su página: "
           "causas, qué hacer, qué hace la estación.",
+    "pt": "Cada problema detectado pela estação tem um código estável (por exemplo <code>ORT-2104</code>), visível nos "
+          "registros, nos alertas ntfy e no openRemoteTRX Console. Digite o código ou uma palavra para encontrar a página dele: "
+          "causas, o que fazer, o que a estação faz.",
 }
-TITLE = {"fr": "Codes d'erreur", "en": "Error codes", "de": "Fehlercodes", "es": "Códigos de error"}
+TITLE = {"fr": "Codes d'erreur", "en": "Error codes", "de": "Fehlercodes", "es": "Códigos de error", "pt": "Códigos de erro"}
 EXTRA_CSS = """
 [hidden]{display:none !important}
 .g{display:inline-block;border-radius:1rem;padding:0 .55rem;font-size:.8rem;font-weight:600;vertical-align:middle}
@@ -101,7 +113,7 @@ EXTRA_CSS = """
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}
@@ -119,7 +131,7 @@ FILTER_JS = """
   var m = /[?&]code=([A-Za-z]{3}-\\d{4})/.exec(location.search);
   if (m) { box.value = m[1].toUpperCase(); filter(); }
   function lang(l) {
-    if (["fr", "en", "de", "es"].indexOf(l) < 0) l = "en";
+    if (["fr", "en", "de", "es", "pt"].indexOf(l) < 0) l = "en";
     document.body.className = "l-" + l;
     document.querySelectorAll(".choix button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.l === l)); });
     try { localStorage.setItem("trx-erreurs-langue", l); } catch (e) {}

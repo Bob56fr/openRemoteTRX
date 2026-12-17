@@ -10,10 +10,11 @@ l'utiliser sur le réseau local et à distance. (La documentation technique et l
 | English | [en/README.md](en/README.md) | https://bob56fr.github.io/openRemoteTRX/guide/en/ |
 | Deutsch | [de/README.md](de/README.md) | https://bob56fr.github.io/openRemoteTRX/guide/de/ |
 | Español | [es/README.md](es/README.md) | https://bob56fr.github.io/openRemoteTRX/guide/es/ |
+| Português (Brasil) | [pt/README.md](pt/README.md) | https://bob56fr.github.io/openRemoteTRX/guide/pt/ |
 
-Le guide français est la **référence** : toute modification s'y fait d'abord, puis dans les trois traductions (mêmes
+Le guide français est la **référence** : toute modification s'y fait d'abord, puis dans les quatre traductions (mêmes
 noms de fichiers dans chaque dossier, mêmes blocs d'onglets, d'accordéons et d'encadrés « Sécurité » : les tests le
-vérifient). Traductions allemande et espagnole à faire relire par quelqu'un dont c'est la langue.
+vérifient). Traductions allemande, espagnole et portugaise à faire relire par quelqu'un dont c'est la langue.
 
 ## Onglets par système et accordéons
 

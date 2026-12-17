@@ -232,7 +232,7 @@ def test_every_finding_has_its_texts_in_the_four_languages():
     found = {n.args[0].value for n in ast.walk(ast.parse(inspect.getsource(hc)))
              if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "Finding" and isinstance(n.args[0], ast.Constant)}
     assert len(found) == 17
-    for lang in ("fr", "en", "de", "es"):
+    for lang in ("fr", "en", "de", "es", "pt"):
         t = Translator(lang, "monitor")
         for code in found:
             assert t(f"host.{code}") != f"host.{code}" and t(f"host.fix.{code}") != f"host.fix.{code}", (lang, code)

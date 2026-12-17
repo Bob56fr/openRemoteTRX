@@ -163,7 +163,7 @@ class I18nAppTest {
     @Test
     fun `langues declarees a Android 13+ = langues proposees`() {
         val xml = File("../app/src/main/res/xml/locales_config.xml").readText(Charsets.UTF_8)
-        val declared = Regex("""<locale android:name="([a-z]{2})"""").findAll(xml).map { it.groupValues[1] }.toList()
+        val declared = Regex("""<locale android:name="([a-z]{2})(?:-[A-Z]{2})?"""").findAll(xml).map { it.groupValues[1] }.toList()
         assertEquals(Tr.OFFERED, declared)
     }
 

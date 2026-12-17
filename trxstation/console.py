@@ -44,6 +44,7 @@ from .diagnostics import CONFIG_PATH, UNITS, exit_code, format_checks, run_all
 from .answers import typed, yes_no
 from .i18n import ENV_LANG, LANGS, NAMES, Translator, _prefs, _save_pref, load_lang, prefs_path, save_lang
 from .i18n import LEVELS, load_level, save_level
+from .errors.emit import LANGS as ERROR_LANGS
 from .fallback_page import port_answers
 from .paths import default_state_dir
 from . import profiles as prof
@@ -1291,7 +1292,7 @@ class Console:
                     continue
             elif choice == "2":
                 answer = self.ask(self.t("alerts.lang", lang=v.notify_lang)).strip().lower()
-                if answer not in ("", "fr", "en"):
+                if answer not in ("", *ERROR_LANGS):              # langues du catalogue d'erreurs (étape 576)
                     self.say(self.t("alerts.lang_bad"))
                     continue
                 v.notify_lang = answer or v.notify_lang

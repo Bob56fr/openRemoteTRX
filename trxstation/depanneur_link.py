@@ -29,6 +29,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
+from .i18n import LANGS as I18N_LANGS
+
 URL = "https://rf-diy.com/assistance-depannage-pour-openremotetrxwan/"
 JOURNALS = ("journal-passerelle.jsonl", "journal-superviseur.jsonl")
 SERIOUS = ("avertissement", "erreur", "critique")
@@ -169,6 +171,8 @@ def fragment(*, version: str | None = None, os: str | None = None, wifi: bool | 
         parts.append(f"n={node}")
     if lang in LANGS:                             # page du dépanneur dans cette langue (lot D2, étape 572)
         parts.append(f"l={lang}")
+    elif lang in I18N_LANGS and lang != "fr":     # langue de la station pas encore traduite ici (pt) : l'anglais (576)
+        parts.append("l=en")
     out = "&".join(parts)
     assert SAFE_RE.match(out), out
     return out

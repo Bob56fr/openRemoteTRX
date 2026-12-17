@@ -20,8 +20,8 @@ MODULES = ERRORS_DIR / "modules.yaml"
 
 GRAVITES = {"info", "avertissement", "erreur", "critique"}
 REQUIRED = ("gravite", "titre", "message", "causes", "preconisation", "action_auto",
-            "ntfy_defaut", "priorite_ntfy", "depuis_version", "en", "de", "es")
-TRANSLATIONS = ("en", "de", "es")          # blocs traduits de chaque entrée (de / es : lot T8)
+            "ntfy_defaut", "priorite_ntfy", "depuis_version", "en", "de", "es", "pt")
+TRANSLATIONS = ("en", "de", "es", "pt")    # blocs traduits de chaque entrée (de / es : lot T8 ; pt : étape 576)
 REQUIRED_EN = ("titre", "message", "causes", "preconisation")
 CODE_RE = re.compile(r"^(?P<prefix>[A-Z]{3})-(?P<num>\d{4})$")
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")

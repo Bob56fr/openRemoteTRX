@@ -22,3 +22,9 @@ def test_yes_no():
     assert [yes_no(a) for a in ("o", "OUI", "Oui", "y", "Yes")] == [True] * 5
     assert [yes_no(a) for a in ("n", "NON", "Non", "no")] == [False] * 4
     assert [yes_no(a) for a in ("", None, "peut-être", "ouii")] == [None] * 4
+
+
+def test_portuguese_yes_and_no():
+    """Portugais du Brésil (étape 576) : « sim » et « não » (accent ignoré)."""
+    assert [yes_no(a) for a in ("sim", "SIM", "Sim")] == [True] * 3
+    assert [yes_no(a) for a in ("não", "nao", "NÃO")] == [False] * 3

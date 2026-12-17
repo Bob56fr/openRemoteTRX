@@ -33,7 +33,7 @@ le tableau de bord et <code>station.toml</code> s'affichent dans la page. Sur la
 </ul>
 <p><strong>Les numéros</strong> : les menus sont rangés en 8 thèmes. Tape le numéro du thème puis celui du menu, ou
 directement les deux : <code>4.1</code> pour appairer un téléphone. <code>0</code> choisit la <strong>langue</strong>
-(français, English, Deutsch, Español) et le <strong>niveau d'affichage</strong> : Basic (mettre en service, utiliser,
+(français, English, Deutsch, Español, Português) et le <strong>niveau d'affichage</strong> : Basic (mettre en service, utiliser,
 demander de l'aide ; par défaut), Normal (tous les réglages courants), Expert (en plus, réglages fins et outils de
 développement). Le niveau cache des menus pour simplifier, sans rien interdire : un numéro tapé ouvre toujours son
 menu.</p>
@@ -513,7 +513,7 @@ modifie = "La section <code>[supervisor]</code> de <code>station.toml</code> (<c
 admin = true
 
 [menus.alerts]
-role = "Règle les <strong>alertes sur le téléphone</strong> par ntfy : l'adresse (un sujet long et secret : qui le connaît lit les alertes ; l'écran ne la montre jamais en entier), la langue (français, anglais, allemand ou espagnol ; le journal reste en français), le message « Station en service » (toutes les N heures, sans sonnerie), et <strong>envoie une alerte d'essai</strong> (code ORT-8025) pour vérifier que tout arrive."
+role = "Règle les <strong>alertes sur le téléphone</strong> par ntfy : l'adresse (un sujet long et secret : qui le connaît lit les alertes ; l'écran ne la montre jamais en entier), la langue (français, anglais, allemand, espagnol ou portugais ; le journal reste en français), le message « Station en service » (toutes les N heures, sans sonnerie), et <strong>envoie une alerte d'essai</strong> (code ORT-8025) pour vérifier que tout arrive."
 quand = "À la mise en service (guide, partie 6), après un changement de téléphone ou d'abonnement ntfy, ou quand aucune alerte n'arrive."
 modifie = "La section <code>[supervisor]</code> de <code>station.toml</code> (<code>notify_url</code>, <code>notify_lang</code>, <code>alive_every_h</code>), par le chemin vérifié du menu 8.1 ; l'essai n'écrit rien."
 admin = true

@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-4101</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Certificat TLS inutilisable : API non démarrée <span class="g g-erreur">erreur</span></h2>
 <dl><dt>Message</dt><dd>API non démarrée (réception seule) : certificat TLS inutilisable (<code>{erreur}</code>).</dd><dt>Causes possibles</dt><dd><ul><li>Fichier tls_cert ou tls_key absent ou illisible par le compte de la station</li><li>Clé qui ne correspond pas au certificat</li><li>Fichier qui ne contient pas de certificat PEM</li></ul></dd><dt>Que faire</dt><dd>Vérifier [network] tls_cert / tls_key et leurs droits, ou régénérer le certificat auto-signé avec trx-setup ; refaire l&#x27;appairage du téléphone si l&#x27;empreinte change.</dd><dt>Ce que fait la station</dt><dd><code>repli_reception_seule</code></dd><dt>Alerte ntfy</dt><dd>non par défaut</dd><dt>Depuis la version</dt><dd>0.123.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>Certificado TLS inutilizable: API no iniciada <span class="g g-erreur">error</span></h2>
 <dl><dt>Mensaje</dt><dd>API no iniciada (solo recepción): certificado TLS inutilizable (<code>{erreur}</code>).</dd><dt>Causas posibles</dt><dd><ul><li>Archivo tls_cert o tls_key ausente o ilegible para la cuenta de la estación</li><li>Clave que no corresponde al certificado</li><li>Archivo que no contiene un certificado PEM</li></ul></dd><dt>Qué hacer</dt><dd>Comprueba [network] tls_cert / tls_key y sus permisos, o regenera el certificado autofirmado con trx-setup; rehaz el emparejamiento del teléfono si la huella cambia.</dd><dt>Qué hace la estación</dt><dd><code>repli_reception_seule</code></dd><dt>Alerta ntfy</dt><dd>no por defecto</dd><dt>Desde la versión</dt><dd>0.123.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Certificado TLS inutilizável: API não iniciada <span class="g g-erreur">erro</span></h2>
+<dl><dt>Mensagem</dt><dd>API não iniciada (somente recepção): certificado TLS inutilizável (<code>{erreur}</code>).</dd><dt>Causas possíveis</dt><dd><ul><li>Arquivo tls_cert ou tls_key ausente ou ilegível pela conta da estação</li><li>Chave que não corresponde ao certificado</li><li>Arquivo que não contém um certificado PEM</li></ul></dd><dt>O que fazer</dt><dd>Verifique [network] tls_cert / tls_key e suas permissões, ou gere de novo o certificado autoassinado com o trx-setup; refaça o pareamento do celular se a impressão digital mudar.</dd><dt>O que a estação faz</dt><dd><code>repli_reception_seule</code></dd><dt>Alerta ntfy</dt><dd>não por padrão</dd><dt>Desde a versão</dt><dd>0.123.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

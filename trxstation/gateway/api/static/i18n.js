@@ -21,11 +21,11 @@
 (function (root) {
   "use strict";   // i18n-ok
 
-  const LANGS = ["fr", "en", "de", "es"];
+  const LANGS = ["fr", "en", "de", "es", "pt"];
   const DOMAINS = ["client", "shared", "page"];
   // Langues PROPOSÉES par la page : une langue n'y entre que lorsque ses trois catalogues sont complets (lot T5 :
-  // anglais ; allemand et espagnol au lot T6) — tests/test_i18n_page.py le vérifie.
-  const OFFERED = ["fr", "en", "de", "es"];
+  // anglais ; allemand et espagnol au lot T6 ; portugais du Brésil à l'étape 576) — tests/test_i18n_page.py le vérifie.
+  const OFFERED = ["fr", "en", "de", "es", "pt"];
   const STORE_KEY = "trx.lang";
 
   const catalogs = {};                  // langue -> {clé: texte}
@@ -99,7 +99,7 @@
   // Formats (cahier § 3.5) : les FRÉQUENCES gardent le format radio (7.074.00, formatFrequency) ; les nombres
   // décimaux affichés prennent le séparateur de la langue CHOISIE et les dates son format, jamais ceux du navigateur.
   // Un nombre qui part vers la station n'est jamais localisé.
-  const LOCALES = { fr: "fr-FR", en: "en-GB", de: "de-DE", es: "es-ES" };
+  const LOCALES = { fr: "fr-FR", en: "en-GB", de: "de-DE", es: "es-ES", pt: "pt-BR" };
   function locale() { return LOCALES[current] || LOCALES.fr; }
 
   function decimal(v, digits) {

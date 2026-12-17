@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-6009</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>SDR de la station pris par un autre programme <span class="g g-erreur">erreur</span></h2>
 <dl><dt>Message</dt><dd>Le SDR <code>{serial}</code> de la station est pris par un autre programme ou débranché (programme : <code>{holder}</code>).</dd><dt>Causes possibles</dt><dd><ul><li>Un autre projet de la machine a ouvert le SDR de la station (ex. un récepteur AIS qui prend le premier SDR libre à son démarrage)</li><li>SDR débranché, ou hub USB sans alimentation suffisante</li></ul></dd><dt>Que faire</dt><dd>Arrêter le programme qui tient le SDR et lui donner SON numéro de série dans sa configuration, ou rebrancher le SDR ; « trx-sdr --list » montre les SDR libres. La station n&#x27;ouvre jamais un autre SDR à la place.</dd><dt>Ce que fait la station</dt><dd>rien d&#x27;automatique</dd><dt>Alerte ntfy</dt><dd>oui par défaut, priorité 4</dd><dt>Depuis la version</dt><dd>0.373.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>SDR de la estación ocupado por otro programa <span class="g g-erreur">error</span></h2>
 <dl><dt>Mensaje</dt><dd>El SDR <code>{serial}</code> de la estación está ocupado por otro programa o desconectado (programa: <code>{holder}</code>).</dd><dt>Causas posibles</dt><dd><ul><li>Otro proyecto de la máquina abrió el SDR de la estación (p. ej. un receptor AIS que toma el primer SDR libre al arrancar)</li><li>SDR desconectado, o hub USB sin alimentación suficiente</li></ul></dd><dt>Qué hacer</dt><dd>Detén el programa que ocupa el SDR y dale SU número de serie en su configuración, o vuelve a conectar el SDR; «trx-sdr --list» muestra los SDR libres. La estación nunca abre otro SDR en su lugar.</dd><dt>Qué hace la estación</dt><dd>nada automático</dd><dt>Alerta ntfy</dt><dd>sí por defecto, prioridad 4</dd><dt>Desde la versión</dt><dd>0.373.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>SDR da estação ocupado por outro programa <span class="g g-erreur">erro</span></h2>
+<dl><dt>Mensagem</dt><dd>O SDR <code>{serial}</code> da estação está ocupado por outro programa ou desconectado (programa: <code>{holder}</code>).</dd><dt>Causas possíveis</dt><dd><ul><li>Outro projeto da máquina abriu o SDR da estação (ex.: um receptor AIS que pega o primeiro SDR livre ao iniciar)</li><li>SDR desconectado, ou hub USB sem alimentação suficiente</li></ul></dd><dt>O que fazer</dt><dd>Pare o programa que está usando o SDR e informe o número de série DELE na configuração desse programa, ou reconecte o SDR; “trx-sdr --list” mostra os SDR livres. A estação nunca abre outro SDR no lugar.</dd><dt>O que a estação faz</dt><dd>nada automático</dd><dt>Alerta ntfy</dt><dd>sim por padrão, prioridade 4</dd><dt>Desde a versão</dt><dd>0.373.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

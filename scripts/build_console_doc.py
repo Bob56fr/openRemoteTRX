@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "docs" / "console" / "contenu.toml"
-LANGS = ("fr", "en", "de", "es")                         # même liste que trxstation.i18n.LANGS (vérifié par les tests)
+LANGS = ("fr", "en", "de", "es", "pt")                   # même liste que trxstation.i18n.LANGS (vérifié par les tests)
 UI_KEYS = ("lang_name", "version", "nav_first", "nav_menus", "nav_expert", "h_first", "h_menus", "menus_intro", "dt_role",
            "dt_when", "dt_changes", "dt_rights", "rights_yes", "rights_no", "more", "latest", "others", "footer",
            "source", "langs", "toc", "top", "start_here")

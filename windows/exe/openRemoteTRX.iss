@@ -57,52 +57,64 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [CustomMessages]
 french.TaskPrivate=Mettre le réseau de la maison en profil « Privé » (nécessaire pour joindre la station depuis le téléphone)
 english.TaskPrivate=Set the home network to the « Private » profile (needed to reach the station from the phone)
 german.TaskPrivate=Das Heimnetz auf das Profil „Privat“ stellen (nötig, um die Station vom Telefon aus zu erreichen)
 spanish.TaskPrivate=Poner la red de casa en el perfil « Privada » (necesario para llegar a la estación desde el teléfono)
+brazilianportuguese.TaskPrivate=Colocar a rede de casa no perfil “Privada” (necessário para acessar a estação pelo celular)
 french.TaskNoSleep=Ne jamais mettre ce PC en veille quand il est sur secteur (la station doit rester joignable)
 english.TaskNoSleep=Never put this PC to sleep when plugged in (the station must stay reachable)
 german.TaskNoSleep=Diesen PC am Netzstrom nie in den Energiesparmodus versetzen (die Station muss erreichbar bleiben)
 spanish.TaskNoSleep=No suspender nunca este PC cuando está enchufado (la estación debe seguir accesible)
+brazilianportuguese.TaskNoSleep=Nunca colocar este PC em suspensão quando estiver na tomada (a estação deve continuar acessível)
 french.TaskTray=Afficher l'indicateur de la station près de l'horloge
 english.TaskTray=Show the station indicator next to the clock
 german.TaskTray=Die Stationsanzeige neben der Uhr anzeigen
 spanish.TaskTray=Mostrar el indicador de la estación junto al reloj
+brazilianportuguese.TaskTray=Mostrar o indicador da estação ao lado do relógio
 french.GroupWindows=Réglages de Windows :
 english.GroupWindows=Windows settings:
 german.GroupWindows=Windows-Einstellungen:
 spanish.GroupWindows=Ajustes de Windows:
+brazilianportuguese.GroupWindows=Configurações do Windows:
 french.RunPage=Ouvrir la page d'installation (détection du poste, mot de passe)
 english.RunPage=Open the setup page (rig detection, password)
 german.RunPage=Die Installationsseite öffnen (Geräteerkennung, Passwort)
 spanish.RunPage=Abrir la página de instalación (detección del equipo, contraseña)
+brazilianportuguese.RunPage=Abrir a página de instalação (detecção do transceptor, senha)
 french.RunStart=Démarrer la station
 english.RunStart=Start the station
 german.RunStart=Die Station starten
 spanish.RunStart=Iniciar la estación
+brazilianportuguese.RunStart=Iniciar a estação
 french.GuardTransmitting=Le poste est EN ÉMISSION : finissez l'émission, puis relancez l'installation. Rien n'a été modifié.
 english.GuardTransmitting=The rig is TRANSMITTING: finish the transmission, then run the setup again. Nothing was changed.
 german.GuardTransmitting=Das Gerät SENDET: Beenden Sie die Sendung und starten Sie die Installation erneut. Nichts wurde geändert.
 spanish.GuardTransmitting=El equipo está TRANSMITIENDO: termine la transmisión y vuelva a lanzar la instalación. No se ha cambiado nada.
+brazilianportuguese.GuardTransmitting=O transceptor está TRANSMITINDO: termine a transmissão e execute a instalação de novo. Nada foi alterado.
 french.GuardNoStop=La station ne s'arrête pas : arrêtez-la dans openRemoteTRX Console (menu 1.2), puis relancez. Rien n'a été modifié.
 english.GuardNoStop=The station does not stop: stop it in openRemoteTRX Console (menu 1.2), then try again. Nothing was changed.
 german.GuardNoStop=Die Station hält nicht an: Stoppen Sie sie in openRemoteTRX Console (Menü 1.2) und versuchen Sie es erneut. Nichts wurde geändert.
 spanish.GuardNoStop=La estación no se detiene: deténgala en openRemoteTRX Console (menú 1.2) y vuelva a intentarlo. No se ha cambiado nada.
+brazilianportuguese.GuardNoStop=A estação não para: pare-a no openRemoteTRX Console (menu 1.2) e tente de novo. Nada foi alterado.
 french.GuardKeyed=LE POSTE RESTE EN ÉMISSION : remettez-le en réception sur sa face avant. Rien n'a été modifié.
 english.GuardKeyed=THE RIG STAYS IN TRANSMIT: put it back to receive on its front panel. Nothing was changed.
 german.GuardKeyed=DAS GERÄT BLEIBT AUF SENDUNG: Schalten Sie es an der Frontplatte auf Empfang zurück. Nichts wurde geändert.
 spanish.GuardKeyed=EL EQUIPO SIGUE TRANSMITIENDO: vuélvalo a recepción en su panel frontal. No se ha cambiado nada.
+brazilianportuguese.GuardKeyed=O TRANSCEPTOR CONTINUA TRANSMITINDO: volte-o para recepção no painel frontal. Nada foi alterado.
 french.GuardOther=La vérification de la station a échoué (code %1) : rien n'a été modifié.
 english.GuardOther=The station check failed (code %1): nothing was changed.
 german.GuardOther=Die Prüfung der Station ist fehlgeschlagen (Code %1): Nichts wurde geändert.
 spanish.GuardOther=La comprobación de la estación ha fallado (código %1): no se ha cambiado nada.
+brazilianportuguese.GuardOther=A verificação da estação falhou (código %1): nada foi alterado.
 french.ZipInstalled=openRemoteTRX est déjà installé par le zip. Désinstallez-le d'abord (Paramètres > Applications > openRemoteTRX) : la configuration est gardée.
 english.ZipInstalled=openRemoteTRX is already installed from the zip. Uninstall it first (Settings > Apps > openRemoteTRX): the configuration is kept.
 german.ZipInstalled=openRemoteTRX ist bereits aus dem Zip installiert. Deinstallieren Sie es zuerst (Einstellungen > Apps > openRemoteTRX): Die Konfiguration bleibt erhalten.
 spanish.ZipInstalled=openRemoteTRX ya está instalado desde el zip. Desinstálelo primero (Configuración > Aplicaciones > openRemoteTRX): la configuración se conserva.
+brazilianportuguese.ZipInstalled=O openRemoteTRX já está instalado pelo zip. Desinstale-o primeiro (Configurações > Aplicativos > openRemoteTRX): a configuração é mantida.
 
 [Tasks]
 Name: "privatenet"; Description: "{cm:TaskPrivate}"; GroupDescription: "{cm:GroupWindows}"

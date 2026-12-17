@@ -39,6 +39,13 @@ AND-1001:
     - Excepción no capturada en la aplicación (Kotlin)
     - 'Fallo nativo (WebRTC, audio): señal del código nativo'
     preconisation: Envía el informe HTML (sin datos personales) con la versión de la aplicación.
+  pt:
+    titre: 'Aplicativo Android: falha'
+    message: '{type} do aplicativo: {exception}.'
+    causes:
+    - Exceção não tratada no aplicativo (Kotlin)
+    - 'Falha nativa (WebRTC, áudio): sinal do código nativo'
+    preconisation: Envie o relatório HTML (sem dados pessoais) com a versão do aplicativo.
 
 AND-1002:
   gravite: erreur
@@ -72,6 +79,12 @@ AND-1002:
     causes:
     - Hilo principal de la aplicación bloqueado (red, audio, disco)
     preconisation: Envía el informe HTML con lo que se estaba haciendo en el momento del bloqueo.
+  pt:
+    titre: Aplicativo Android travado (ANR)
+    message: 'Aplicativo travado (ANR): {detail}.'
+    causes:
+    - Thread principal do aplicativo bloqueada (rede, áudio, disco)
+    preconisation: Envie o relatório HTML com o que estava sendo feito no momento do travamento.
 
 AND-1003:
   gravite: avertissement
@@ -113,6 +126,14 @@ AND-1003:
     - Archivo APK dañado
     - Error de Play Store (DF-…)
     preconisation: Desinstala la versión anterior (debug) y vuelve a instalar desde la Store.
+  pt:
+    titre: 'Aplicativo Android: falha na instalação'
+    message: 'Instalação (Play Store): {detail}.'
+    causes:
+    - Versão debug instalada que bloqueia a da Store (outra assinatura)
+    - Arquivo APK danificado
+    - Erro da Play Store (DF-…)
+    preconisation: Desinstale a versão antiga (debug) e reinstale pela Store.
 
 AND-1004:
   gravite: avertissement
@@ -150,6 +171,13 @@ AND-1004:
     - Falta de memoria del teléfono (lowmemorykiller)
     - Ahorro de batería que mata el servicio
     preconisation: Excluye la aplicación de la optimización de batería; cierra las aplicaciones que consumen mucho.
+  pt:
+    titre: Aplicativo Android encerrado pelo Android
+    message: 'Aplicativo encerrado pelo Android: {detail}.'
+    causes:
+    - Falta de memória no celular (lowmemorykiller)
+    - Economia de bateria que encerra o serviço
+    preconisation: Exclua o aplicativo da otimização de bateria; feche os aplicativos que consomem muito.
 
 AND-1005:
   gravite: info
@@ -183,4 +211,10 @@ AND-1005:
     causes:
     - Errores registrados por la aplicación o por WebRTC en su proceso
     preconisation: Lee los más frecuentes en el informe HTML; adjúntalos a un informe de problema.
+  pt:
+    titre: Erros registrados pelo aplicativo Android
+    message: 'Erros registrados pelo aplicativo: {tag}: {message} ({nombre} vezes).'
+    causes:
+    - Erros registrados pelo aplicativo ou pelo WebRTC no processo dele
+    preconisation: Leia os mais frequentes no relatório HTML; anexe-o a um relatório de problema.
 

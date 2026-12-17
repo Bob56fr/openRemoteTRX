@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-5106</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Émission refusée : aucune bande autorisée <span class="g g-avertissement">avertissement</span></h2>
 <dl><dt>Message</dt><dd>Aucune bande d&#x27;émission n&#x27;est autorisée dans station.toml : la station est en réception seule.</dd><dt>Causes possibles</dt><dd><ul><li>Liste [[bands]] vide alors que enforce_bands est actif</li><li>Configuration incomplète après l&#x27;assistant</li></ul></dd><dt>Que faire</dt><dd>Ajouter les bandes autorisées par votre licence dans station.toml (assistant ou openRemoteTRX Console), sur la station.</dd><dt>Ce que fait la station</dt><dd><code>refus</code></dd><dt>Alerte ntfy</dt><dd>non par défaut</dd><dt>Codes du protocole</dt><dd><code>tx_disabled</code></dd><dt>Depuis la version</dt><dd>0.123.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>Transmisión rechazada: ninguna banda permitida <span class="g g-avertissement">aviso</span></h2>
 <dl><dt>Mensaje</dt><dd>Ninguna banda de transmisión está permitida en station.toml: la estación está en solo recepción.</dd><dt>Causas posibles</dt><dd><ul><li>Lista [[bands]] vacía con enforce_bands activo</li><li>Configuración incompleta tras el asistente</li></ul></dd><dt>Qué hacer</dt><dd>Añade las bandas permitidas por tu licencia en station.toml (asistente o openRemoteTRX Console), en la estación.</dd><dt>Qué hace la estación</dt><dd><code>refus</code></dd><dt>Alerta ntfy</dt><dd>no por defecto</dd><dt>Códigos del protocolo</dt><dd><code>tx_disabled</code></dd><dt>Desde la versión</dt><dd>0.123.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Transmissão recusada: nenhuma banda permitida <span class="g g-avertissement">aviso</span></h2>
+<dl><dt>Mensagem</dt><dd>Nenhuma banda de transmissão está permitida no station.toml: a estação está em somente recepção.</dd><dt>Causas possíveis</dt><dd><ul><li>Lista [[bands]] vazia com enforce_bands ativo</li><li>Configuração incompleta após o assistente</li></ul></dd><dt>O que fazer</dt><dd>Adicione as bandas permitidas pela sua licença no station.toml (assistente ou openRemoteTRX Console), na estação.</dd><dt>O que a estação faz</dt><dd><code>refus</code></dd><dt>Alerta ntfy</dt><dd>não por padrão</dd><dt>Códigos do protocolo</dt><dd><code>tx_disabled</code></dd><dt>Desde a versão</dt><dd>0.123.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

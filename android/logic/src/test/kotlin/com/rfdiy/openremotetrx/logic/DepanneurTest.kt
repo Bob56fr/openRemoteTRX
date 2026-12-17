@@ -28,6 +28,7 @@ class DepanneurTest {
         assertEquals(Depanneur.URL + "#s=cli:and&n=c-tx-bandes", Depanneur.link("refus.out_of_band", "fr"))
         assertEquals(Depanneur.URL + "#s=cli:and&n=c-tx-tot&l=de", Depanneur.link("coupure.tot", "de"))
         assertEquals(Depanneur.URL + "#s=cli:and&n=cx-android&l=es", Depanneur.connection("es"))
+        assertEquals(Depanneur.URL + "#s=cli:and&n=cx-android&l=en", Depanneur.connection("pt"))   // pas encore en portugais
         assertEquals("", Depanneur.link("coupure.toggle", "fr"))          // coupure voulue : rien à dépanner
         assertEquals("", Depanneur.link("refus.inconnu", "en"))
     }
@@ -49,6 +50,7 @@ class DepanneurTest {
     @Test
     fun `the page builds the same link with its own client`() {
         val page = File(repo, "trxstation/gateway/api/static/client.js").readText()
-        assertTrue(page.contains("d.url + \"#s=cli:web&n=\" + node + ([\"en\", \"de\", \"es\"].includes(l) ? \"&l=\" + l : \"\")"))
+        // langue de la page pas encore traduite dans le dépanneur (pt) : l'anglais, comme Depanneur.link (étape 576)
+        assertTrue(page.contains("""d.url + "#s=cli:web&n=" + node + (["en", "de", "es"].includes(l) ? "&l=" + l : I18N.LANGS.includes(l) && l !== "fr" ? "&l=en" : "")"""))
     }
 }

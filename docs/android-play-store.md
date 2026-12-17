@@ -93,14 +93,14 @@ version du Play Store s'essaie sur un AUTRE téléphone.
 Les textes sont dans `docs/play-store/listing/<langue>/` (format « supply » de fastlane, pour un envoi automatique
 plus tard) : `title.txt`, `short_description.txt` (80 caractères au plus), `full_description.txt` (4 000 au plus),
 `changelogs/default.txt` (notes de version, 500 au plus). Langues : `fr-FR` (langue par défaut de la fiche), `en-US`,
-`de-DE`, `es-ES`. `tests/test_play_listing.py` vérifie les limites de Google, le lien vers les sources (AGPL) et que
+`de-DE`, `es-ES`, `pt-BR` (étape 576). `tests/test_play_listing.py` vérifie les limites de Google, le lien vers les sources (AGPL) et que
 chaque langue de l'application a sa fiche.
 
 Dans la Play Console (une seule fois, puis à chaque changement des textes) :
 
 1. Développer la croissance > Présence sur le Play Store > Fiche Play Store principale : coller les textes de `fr-FR`.
 2. « Gérer les traductions » > « Ajouter vos propres traductions » : cocher anglais (États-Unis) `en-US`, allemand
-   `de-DE`, espagnol (Espagne) `es-ES` (ne PAS choisir la traduction automatique de Google), puis coller les textes de
+   `de-DE`, espagnol (Espagne) `es-ES`, portugais (Brésil) `pt-BR` (ne PAS choisir la traduction automatique de Google), puis coller les textes de
    chaque dossier.
 3. Captures d'écran PAR LANGUE (facultatif : sinon celles du français sont montrées partout) : sur le téléphone de
    test, Réglages > Langue (ou Réglages d'Android > Applications > openRemoteTRX > Langue, Android 13+), puis les

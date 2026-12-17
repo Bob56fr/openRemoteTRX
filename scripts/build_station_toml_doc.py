@@ -35,7 +35,8 @@ CONTENT = ROOT / "docs" / "station-toml" / "contenu.toml"
 SITE = ROOT / "docs" / "site"
 MARKDOWN = ROOT / "docs" / "station-toml.md"
 FOLDER = "station-toml"
-LANGS = base.LANGS                                  # fr, en, de, es ; « fr » = référence, page à la racine de station-toml/
+LANGS = ("fr", "en", "de", "es")                    # « fr » = référence, page à la racine de station-toml/ ; notice
+                                                    # pas encore traduite en portugais (étape 576) : pt absent ici
 FLAGS = base.GUIDE.FLAGS                            # drapeaux en SVG du guide de l'opérateur
 LANG_NAMES = base.GUIDE.LANG_NAMES
 # Champs qui ne se traduisent pas : ils doivent être les mêmes dans toutes les langues.

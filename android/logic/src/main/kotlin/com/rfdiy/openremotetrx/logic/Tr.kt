@@ -19,13 +19,13 @@ import java.util.concurrent.ConcurrentHashMap
  * une clé absente partout s'affiche telle quelle (jamais d'exception : l'écran doit toujours s'afficher).
  */
 object Tr {
-    val LANGS = listOf("fr", "en", "de", "es")
+    val LANGS = listOf("fr", "en", "de", "es", "pt")
 
     /**
      * Langues PROPOSÉES par l'application : une langue n'y entre que lorsque ses catalogues sont complets (lot T5 :
-     * anglais ; allemand et espagnol au lot T6) — I18nAppTest le vérifie.
+     * anglais ; allemand et espagnol au lot T6 ; portugais du Brésil à l'étape 576) — I18nAppTest le vérifie.
      */
-    val OFFERED = listOf("fr", "en", "de", "es")
+    val OFFERED = listOf("fr", "en", "de", "es", "pt")
 
     private val DOMAINS = listOf("client", "shared", "app")
     private val json = Json { ignoreUnknownKeys = true }
@@ -47,13 +47,21 @@ object Tr {
     val stationLang: String get() = if (lang == PSEUDO) "fr" else lang
 
     /**
-     * Locale de la langue CHOISIE (formats de date du cahier § 3.5 : fr-FR, en-GB, de-DE, es-ES ; pseudo-langue =
+     * Langue à demander à une station d'après `hello.features` : le portugais seulement à une station qui annonce
+     * `lang_pt` (0.439.0+) ; une station plus ancienne le refuserait (`set_lang`) ou prendrait le français (`/offer`) :
+     * l'anglais à la place (étape 576).
+     */
+    fun forStation(lang: String, features: List<String>): String = if (lang == "pt" && "lang_pt" !in features) "en" else lang
+
+    /**
+     * Locale de la langue CHOISIE (formats de date du cahier § 3.5 : fr-FR, en-GB, de-DE, es-ES, pt-BR ; pseudo-langue =
      * français), jamais celle du téléphone. Les nombres décimaux passent par [Format.decimal].
      */
     val locale: Locale get() = when (lang) {
         "en" -> Locale.UK
         "de" -> Locale.GERMANY
         "es" -> Locale.forLanguageTag("es-ES")
+        "pt" -> Locale.forLanguageTag("pt-BR")
         else -> Locale.FRANCE
     }
 

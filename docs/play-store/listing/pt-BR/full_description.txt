@@ -1,0 +1,13 @@
+O openRemoteTRX controla A SUA estação de radioamador pelo celular: escuta do receptor, transmissão (PTT em alternância), frequência, modo, filtros, S-meter, espectro HF, memórias, DX Cluster, medição de ROE.
+
+Você precisa de uma estação openRemoteTRX: o software livre (AGPL-3.0) instalado no PC ligado ao seu transceptor (Windows, Debian; qualquer transceptor compatível com o Hamlib). https://github.com/Bob56fr/openRemoteTRX
+
+A segurança da transmissão é garantida pela estação: PTT somente em alternância, corte ao atingir o tempo máximo (TOT), volta à recepção se o celular parar de responder, uma única pessoa transmite por vez, botão STOP sempre visível.
+
+Modo direção e Android Auto: escuta, memórias, comando de voz; transmitir dirigindo está sujeito às regras do seu país.
+
+Aplicativo em português do Brasil, inglês, francês, alemão e espanhol.
+
+Somente para radioamadores licenciados: você é responsável pelas suas transmissões.
+
+Sem anúncios, sem conta, sem rastreadores: o aplicativo só fala com a sua estação.

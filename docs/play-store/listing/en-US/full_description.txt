@@ -6,7 +6,7 @@ Transmit safety is enforced by the station: toggle PTT only, cut-off after the m
 
 Driving mode and Android Auto: listening, memories, voice commands; transmitting while driving is subject to the rules of your country.
 
-App in English, French, German and Spanish.
+App in English, French, German, Spanish and Brazilian Portuguese.
 
 For licensed radio amateurs only: you are responsible for your transmissions.
 

@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-3001</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Périphérique audio du poste absent <span class="g g-critique">critique</span></h2>
 <p class="note">Code abandonné, gardé pour les anciens journaux. Remplacé par <a href="../ORT-3012/">ORT-3012</a> (la passerelle ne s&#x27;arrête plus, émission refusée, carte recherchée).</p>
@@ -115,6 +115,11 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <h2>Dispositivo de audio del equipo ausente <span class="g g-critique">crítico</span></h2>
 <p class="note">Código abandonado, conservado para los registros antiguos. Sustituido por <a href="../ORT-3012/">ORT-3012</a> (la passerelle ne s&#x27;arrête plus, émission refusée, carte recherchée).</p>
 <dl><dt>Mensaje</dt><dd>Ningún dispositivo de audio «<code>{peripherique}</code>» (<code>{sens}</code>): la pasarela se detiene.</dd><dt>Causas posibles</dt><dd><ul><li>Interfaz de audio del equipo (tarjeta de sonido USB del TRX, Digirig, SignaLink) desconectada o equipo apagado</li><li>Nombre del dispositivo cambiado (otro puerto USB, actualización del controlador) o mal copiado en station.toml</li><li>Controlador de audio ausente</li></ul></dd><dt>Qué hacer</dt><dd>Comprueba el cable USB y la alimentación del equipo, y vuelve a lanzar trx-setup para elegir el dispositivo en la lista ([audio] capture_device / playback_device).</dd><dt>Qué hace la estación</dt><dd><code>arreter_passerelle</code></dd><dt>Alerta ntfy</dt><dd>no por defecto</dd><dt>Desde la versión</dt><dd>0.123.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Dispositivo de áudio do transceptor ausente <span class="g g-critique">crítico</span></h2>
+<p class="note">Código abandonado, mantido para os registros antigos. Substituído por <a href="../ORT-3012/">ORT-3012</a> (la passerelle ne s&#x27;arrête plus, émission refusée, carte recherchée).</p>
+<dl><dt>Mensagem</dt><dd>Nenhum dispositivo de áudio “<code>{peripherique}</code>” (<code>{sens}</code>): o gateway para.</dd><dt>Causas possíveis</dt><dd><ul><li>Interface de áudio do transceptor (placa de som USB do TRX, Digirig, SignaLink) desconectada ou transceptor desligado</li><li>Nome do dispositivo mudou (outra porta USB, atualização do driver) ou foi copiado errado no station.toml</li><li>Driver de áudio ausente</li></ul></dd><dt>O que fazer</dt><dd>Verifique o cabo USB e a alimentação do transceptor e execute de novo o trx-setup para escolher o dispositivo na lista ([audio] capture_device / playback_device).</dd><dt>O que a estação faz</dt><dd><code>arreter_passerelle</code></dd><dt>Alerta ntfy</dt><dd>não por padrão</dd><dt>Desde a versão</dt><dd>0.123.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

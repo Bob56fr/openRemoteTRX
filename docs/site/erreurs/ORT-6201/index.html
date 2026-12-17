@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-6201</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Base du journal de trafic inutilisable <span class="g g-erreur">erreur</span></h2>
 <dl><dt>Message</dt><dd>Journal de trafic : base <code>{fichier}</code> impossible à ouvrir (<code>{detail}</code>) ; les commandes du journal sont refusées.</dd><dt>Causes possibles</dt><dd><ul><li>Disque plein ou en lecture seule</li><li>Droits du dossier d&#x27;état modifiés à la main</li><li>Fichier abîmé (coupure de courant pendant une écriture)</li></ul></dd><dt>Que faire</dt><dd>Vérifier la place sur le disque et les droits du dossier journal de la station (rapport de dépannage, menu 6.3), puis redémarrer la station (menus 1.2 et 1.1).</dd><dt>Ce que fait la station</dt><dd>rien d&#x27;automatique</dd><dt>Alerte ntfy</dt><dd>oui par défaut, priorité 3</dd><dt>Depuis la version</dt><dd>0.356.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>Base de datos del libro de guardia inutilizable <span class="g g-erreur">error</span></h2>
 <dl><dt>Mensaje</dt><dd>Libro de guardia: no se puede abrir la base <code>{fichier}</code> (<code>{detail}</code>); se rechazan las órdenes del libro.</dd><dt>Causas posibles</dt><dd><ul><li>Disco lleno o de solo lectura</li><li>Permisos de la carpeta de estado cambiados a mano</li><li>Archivo dañado (corte de corriente durante una escritura)</li></ul></dd><dt>Qué hacer</dt><dd>Comprueba el espacio en disco y los permisos de la carpeta del libro de la estación (informe de averías, menú 6.3) y reinicia la estación (menús 1.2 y 1.1).</dd><dt>Qué hace la estación</dt><dd>nada automático</dd><dt>Alerta ntfy</dt><dd>sí por defecto, prioridad 3</dd><dt>Desde la versión</dt><dd>0.356.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Banco do log de QSOs inutilizável <span class="g g-erreur">erro</span></h2>
+<dl><dt>Mensagem</dt><dd>Log de QSOs: impossível abrir o banco <code>{fichier}</code> (<code>{detail}</code>); os comandos do log são recusados.</dd><dt>Causas possíveis</dt><dd><ul><li>Disco cheio ou somente leitura</li><li>Permissões da pasta de estado alteradas à mão</li><li>Arquivo danificado (queda de energia durante uma gravação)</li></ul></dd><dt>O que fazer</dt><dd>Verifique o espaço em disco e as permissões da pasta do log da estação (relatório de diagnóstico, menu 6.3), depois reinicie a estação (menus 1.2 e 1.1).</dd><dt>O que a estação faz</dt><dd>nada automático</dd><dt>Alerta ntfy</dt><dd>sim por padrão, prioridade 3</dd><dt>Desde a versão</dt><dd>0.356.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

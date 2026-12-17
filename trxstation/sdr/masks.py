@@ -83,7 +83,7 @@ class Mask:
         return None
 
     def name(self, lang: str = "fr") -> str:
-        return self.names.get(lang) or self.names["fr"]
+        return self.names.get(lang) or self.names["fr" if lang == "fr" else "en"]   # pt (étape 576) : anglais
 
 
 def _num(v, what: str, lo: float = 0.0, hi: float = 1e12) -> float:

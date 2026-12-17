@@ -182,11 +182,11 @@ def test_hamlib_release_is_read_from_its_sha256sum_file():
 
 # ---------------------------------------------------------------------------- script Inno Setup, réglages de Windows
 
-def test_every_custom_message_exists_in_the_four_languages():
-    rows = re.findall(r"^(french|english|german|spanish)\.(\w+)=", ISS, re.M)
+def test_every_custom_message_exists_in_the_five_languages():
+    rows = re.findall(r"^(french|english|german|spanish|brazilianportuguese)\.(\w+)=", ISS, re.M)
     keys = {k for _, k in rows}
     for key in keys:
-        assert {lang for lang, k in rows if k == key} == {"french", "english", "german", "spanish"}, key
+        assert {lang for lang, k in rows if k == key} == {"french", "english", "german", "spanish", "brazilianportuguese"}, key
     used = set(re.findall(r"\{cm:(\w+)\}", ISS)) | set(re.findall(r"CustomMessage\('(\w+)'\)", ISS))
     assert used <= keys and used, used - keys
 

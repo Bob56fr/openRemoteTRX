@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "trxstation" / "i18n"
 STATIC = ROOT / "trxstation" / "gateway" / "api" / "static"
 APP = ROOT / "android" / "logic" / "src" / "main" / "resources" / "i18n" / "app.fr.json"
-LANGS = ("fr", "en", "de", "es")
+LANGS = ("fr", "en", "de", "es", "pt")      # pt : portugais du Brésil (étape 576)
 KEY = re.compile(r"^[a-z0-9]+(\.[a-z0-9_]+)+$")
 FIELD = re.compile(r"\{([a-z_]+)\}")
 

@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-17"
+version = "0.439.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Nouvelle langue : portugais du Brésil (pt) dans la page, l'application 0.122.0, openRemoteTRX Console, l'installation express, les codes d'erreur, les alertes ntfy et le guide de l'opérateur. La langue des alertes se choisit maintenant parmi les cinq langues (menu 3.5)."
+en = "New language: Brazilian Portuguese (pt) in the page, the app 0.122.0, openRemoteTRX Console, the express installation, the error codes, the ntfy alerts and the operator guide. The alert language can now be any of the five languages (menu 3.5)."
+de = "Neue Sprache: brasilianisches Portugiesisch (pt) in der Seite, der App 0.122.0, openRemoteTRX Console, der Express-Installation, den Fehlercodes, den ntfy-Alarmen und der Bedieneranleitung. Die Sprache der Alarme ist jetzt unter den fünf Sprachen wählbar (Menü 3.5)."
+es = "Nuevo idioma: portugués de Brasil (pt) en la página, la aplicación 0.122.0, openRemoteTRX Console, la instalación exprés, los códigos de error, las alertas ntfy y la guía del operador. El idioma de las alertas puede ser ahora cualquiera de los cinco idiomas (menú 3.5)."
+[[change]]
+date = "2026-12-17"
 version = "0.438.0"
 type = "nouveaute"
 postes = ["*"]

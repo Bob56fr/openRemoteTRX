@@ -1,4 +1,4 @@
-# Glossaire de traduction (FR / EN / DE / ES)
+# Glossaire de traduction (FR / EN / DE / ES / PT)
 
 Termes communs à openRemoteTRX Console, à l'application Android, à la page web et au guide (cahier
 `docs/application-traduction-cahier-des-charges.md`, § 6). Une notion = un mot dans chaque langue, partout. Les
@@ -101,3 +101,149 @@ OpenRemoteTRX, Breizh Audio Box, Android Auto, www.rf-diy.com, unités (kHz, dB,
 | antiparasite (NB) / réducteur de bruit (NR) | noise blanker / noise reduction | Störaustaster / Rauschminderung | supresor de ruido / reductor de ruido | |
 | coupe-bas / coupe-haut | low cut / high cut | Tiefensperre / Höhensperre | corte de graves / corte de agudos | |
 | onglet | tab | Reiter | pestaña | |
+
+## Portugais du Brésil (PT-BR, étape 576)
+
+Section à part plutôt qu'une colonne de plus : même rôle que les colonnes du tableau ci-dessus. Code de langue
+`pt` (le téléphone en `pt-BR` ou `pt-PT` est ramené à `pt`), dates et nombres en `pt-BR`.
+
+Registre : « você », phrases courtes, impératif pour les actions (« Conecte », « Pare a transmissão »).
+Guillemets : “…”. Nombres : virgule décimale (7,074 MHz). Unités et sigles inchangés.
+
+### Ne se traduit pas
+Comme le glossaire FR/EN/DE/ES : PTT, TX, RX, SQL, NB, NR, ATT, P.AMP, AGC, FIL1/2/3, RIT, XIT, ΔTX, split, QSY, QSO,
+S-meter (S9+20), Po, ALC, VFO, modes Hamlib (USB, LSB, CW, FM, AM, PKTUSB…), USB-D / LSB-D, FreeDV, SELCALL, ST, EQ,
+BZH, FDV, DIF, DX Cluster, RBN, codes ORT / AND, numéros de menus (« menu 2.8 »), indicatifs, noms des mémoires,
+openRemoteTRX, Breizh Audio Box, Android Auto, www.rf-diy.com, unités (kHz, dB, dBFS, W, ms), waterfall, squelch,
+heartbeat, jitter, noise gate, roger beep, gateway, shack.
+
+### Termes
+
+| Français | PT-BR | Remarque |
+|---|---|---|
+| station | estação | |
+| poste, TRX | transceptor ; rádio (libellés courts) | |
+| passerelle | gateway | |
+| superviseur | supervisor | |
+| émission, émettre | transmissão, transmitir | « EN ÉMISSION » = « TRANSMITINDO » |
+| prise d'émission | acionamento do TX | état KEYING |
+| coupure (de l'émission) | corte | « COUPURE EN COURS » = « CORTANDO TX » |
+| réception | recepção | « réception seule » = « somente recepção » |
+| retour en réception | volta à recepção | |
+| ordre de retour en réception (T 0) | comando de volta à recepção (T 0) | décision du 2026-11-22 |
+| mise en sécurité / station mise en sécurité | bloqueio de segurança / estação em bloqueio de segurança | jamais « modo seguro » |
+| réactiver la station | reativar a estação | |
+| charge fictive | carga fantasma | |
+| antenne | antena | |
+| TOS | ROE | |
+| mesure de TOS | medição de ROE | |
+| coupleur | acoplador | |
+| puissance | potência | |
+| TOT | TOT (temporizador de TX) | |
+| battement / signal de vie | heartbeat | |
+| liaison | enlace | |
+| connexion | conexão | |
+| perte de liaison | enlace perdido | |
+| reconnexion | reconectando / reconexão | |
+| opérateur | operador | |
+| visiteur | visitante | somente recepção |
+| auditeur (diffusion) | ouvinte | |
+| compte | conta | |
+| identifiant | usuário | |
+| mot de passe | senha | |
+| appairage | pareamento | |
+| empreinte (certificat) | impressão digital | |
+| mémoire (canal) | memória | |
+| favori ★ | favorito | |
+| bande | banda | |
+| hors bande | fora de banda | |
+| bandes autorisées | bandas permitidas | |
+| fréquence | frequência | |
+| filtre | filtro | |
+| spectre HF | espectro HF | |
+| son reçu | áudio recebido | |
+| micro | microfone ; mic (court) | |
+| égaliseur | equalizador | |
+| brouilleur (scrambler) / brouiller / débrouiller / en clair | embaralhador (scrambler) / embaralhar / desembaralhar / em claro | jamais « criptografar » |
+| rediffusion (sur l'air) | retransmissão da gravação (replay) | jamais « reproduzir » seul : c'est une émission |
+| diffusion en direct | difusão ao vivo | pas « transmissão » (= TX) |
+| Amis (présence de groupe) | Amigos (presença de grupo) | |
+| pseudo | apelido | |
+| Au shack | No shack | |
+| veille du shack | vigília | |
+| monitoring entre stations | monitoramento entre estações | |
+| rapport de dépannage | relatório de diagnóstico | |
+| signaler un problème | relatar um problema | |
+| qualité du réseau | qualidade da rede | |
+| opérateur sur place | operador local | |
+| reprendre la main | retomar o controle | bouton et refus disent la même chose |
+| allumer / éteindre le poste | ligar / desligar o transceptor | |
+| POSTE ÉTEINT | RÁDIO DESLIGADO | |
+| mode conduite | modo direção | |
+| Réglages | Configurações | |
+| Fermer, Annuler, Enregistrer | Fechar, Cancelar, Salvar | |
+| Émission autorisée (armement) | Transmissão permitida | |
+| ÉMETTRE / FIN D'ÉMISSION | TRANSMITIR / FIM TX | |
+| coupure (réseau) | queda | |
+| gigue / aller-retour / perte | jitter / ida e volta / perda | |
+| box (Internet) | roteador | |
+| rubrique, onglet | seção, aba | |
+| toucher / appui long | tocar / toque longo | |
+| bips de fin | bipes de fim de transmissão | |
+| bridé (SDR) | limitado | |
+| spatialisation | espacialização | |
+| armer (SELCALL, CW) | armar | |
+| trame (SELCALL) | sequência | |
+| antiparasite (NB) / réducteur de bruit (NR) | supressor de ruído (NB) / redutor de ruído (NR) | |
+| coupe-bas / coupe-haut | corte de graves / corte de agudos | |
+| journal de trafic | log de QSOs | |
+| visiteur / opérateur | visitante / operador | |
+
+### Ajouts faits pendant la traduction (2026-12-17), harmonisés
+
+| Français | PT-BR | Remarque |
+|---|---|---|
+| téléphone | celular (court) / telefone | les deux coexistent : à unifier à la relecture |
+| casque / micro-casque | fone / microfone do headset | |
+| relais (présence, monitoring) | relay | harmonisé (« relé » = relais électrique) |
+| BLU | SSB | harmonisé |
+| CB, journal CB | PX, log PX | nom brésilien de la CB |
+| scan (texte) / bouton | varredura / SCAN | |
+| gabarit | máscara | |
+| préréglage | predefinição | |
+| plage | faixa | |
+| annuaire | diretório | |
+| brouillon | rascunho | |
+| banc (SQLvox) | bancada | |
+| extrait (SQLvox) | trecho | |
+| décalage relais (DUP+/-) | deslocamento de repetidora | |
+| traceur CAT / trace figée / trame CAT | rastreador CAT / rastro congelado / quadro CAT | |
+| façade du poste | painel do transceptor | |
+| Dépannage / Dépanneur | Diagnóstico / Solução de problemas | |
+| journal de la station / de la page | registro | « log » réservé au log de QSOs |
+| Journal (trafic) | Log | |
+| Diffusion | Difusão | |
+| mise en page | layout | |
+| fenêtre détachée | janela destacada / separada | à unifier |
+| Plein écran | Tela cheia | |
+| pilote | driver | |
+| clé RTL-SDR | dongle | |
+| étalonnage | calibração | |
+| Wake-on-LAN, réveiller | despertar | |
+| box | roteador | |
+| pioche / palette / retour local (CW) | manipulador vertical / paddle / sidetone | |
+| Rejeu (CW) | Reprodução | À REVOIR : c'est le délai du rejeu de la manipulation |
+| Accorder | Sintonizar | |
+| tableau de bord | Painel | |
+
+### À faire relire en priorité (relecteur brésilien)
+- Tous les textes `refus.*`, `coupure.*` (client.pt.json) et `station.*` : sécurité.
+- Libellés courts plus longs que le français (`longueurs.txt`) : TRANSMITINDO, Configurações, Manipulador vertical…
+- celular / telefone ; janela destacada / separada ; Rejeu CW.
+- Console et erreurs : « Chave do operador » (commutateur, « chave » veut aussi dire clé), « maleta de qualificação »,
+  « registro » (journal de la station) / « log de QSOs », le repli de Breizh (recuo / MODO DE CONTINGÊNCIA / RESERVA :
+  à unifier), « guarda de fim », « escala de recuperação », « Passo N » / « Etapa », « hashes das senhas ».
+- Guide : libellés de Windows en portugais (“Executar assim mesmo”, “Gerenciador de Dispositivos”…) à vérifier sur
+  un vrai Windows pt-BR ; mention de l'Anatel ajoutée à côté de l'ANFR au chapitre 00 (à garder ou retirer).
+- Mots à taper : TRANSMITIR, SIM, EXCLUIR, APAGAR (catalogues) ; le mot français reste toujours accepté ; CHARGE /
+  ANTENNE de la qualification restent en français, comme en espagnol.

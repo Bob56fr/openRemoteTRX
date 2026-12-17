@@ -1549,7 +1549,7 @@ securite = "Wählen Sie ein schwer zu erratendes Thema: Wer es kennt, liest Ihre
 [reglages."supervisor.notify_lang"]
 role = "Sprache der ntfy-Benachrichtigungen ans Telefon: Titel, Meldung und Vorgehensweise aus dem Fehlerkatalog. Das Protokoll der Station bleibt auf Französisch; ein gemessener Wert (Detail) bleibt so, wie die Station ihn schreibt."
 niveau = "courant"
-bornes = "<code>fr</code> (Standard), <code>en</code>, <code>de</code> oder <code>es</code>: die Sprachen des Fehlerkatalogs (Deutsch und Spanisch seit Version 0.241.0)."
+bornes = "<code>fr</code> (Standard), <code>en</code>, <code>de</code>, <code>es</code> oder <code>pt</code>: die Sprachen des Fehlerkatalogs (Deutsch und Spanisch seit Version 0.241.0, brasilianisches Portugiesisch seit Version 0.439.0)."
 exemple = "<code>en</code>"
 depuis = "0.165.0"
 

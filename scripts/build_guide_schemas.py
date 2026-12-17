@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 RF-DIY.COM
-"""Schémas de la partie 0 du guide de l'opérateur, en thème clair, dans les quatre langues :
+"""Schémas de la partie 0 du guide de l'opérateur, en thème clair, dans les cinq langues :
 User-Guide/<langue>/images/reseau.svg (appareils, 4G / 5G, box et VPN, réseau local, station, poste), briques.svg
 (l'intérieur du PC de la station, sur fond ambre) et, pour la partie 4, applis.svg (les trois pages ouvertes dans le
 navigateur, chacune sur son port). Un seul dessin, les textes de chaque langue dans T : un changement
@@ -302,6 +302,35 @@ T = {
         audio="audio", rig_usb1="un solo cable USB en la mayoría de equipos:",
         rig_usb2="control (CAT) + tarjeta de sonido del equipo", alerts="Alertas ntfy",
         al1="en tu teléfono: corte,", al2="avería, bloqueo de seguridad"),
+    "pt": dict(
+        r_title="Onde fica cada coisa: os aparelhos, a rede, a estação",
+        r_desc="No alto, fora de casa: notebook, tablet e smartphone chegam à Internet pelo 4G, pelo 5G ou por outro Wi-Fi, e depois ao roteador de casa por um túnel VPN criptografado (ou uma porta 443 aberta). Em casa, na rede local (cabo ou Wi-Fi): o PC da estação (Debian, Raspberry Pi ou Windows), ligado ao transceptor por um cabo USB, e os mesmos aparelhos, que abrem o mesmo endereço https://<station>:8443.",
+        away="FORA DE CASA: 4G / 5G, OUTRO WI-FI", laptop="Notebook", browser="navegador", tablet="Tablet",
+        browser_or_app="navegador ou aplicativo", phone="Smartphone", app_auto="aplicativo, Android Auto",
+        vpn_profile="um perfil VPN por aparelho, nunca compartilhado", mobile="rede móvel 4G / 5G ou outro roteador",
+        tunnel="túnel VPN cifrado (recomendado)", tunnel_ex="WireGuard do roteador, Tailscale…",
+        port_note="ou porta 443 aberta no roteador (parte 5)", home="EM CASA: REDE LOCAL",
+        box="Roteador de Internet", box_sub="servidor VPN · endereço reservado à estação",
+        cable_wifi="cabo ou Wi-Fi", cable_advised="cabo recomendado", station_pc="PC da estação",
+        systems="Debian, Raspberry Pi ou Windows", page_audio="página e áudio: https://…:8443",
+        station_parts="gateway, supervisor, seguranças", detail_next="detalhes: próximo diagrama",
+        home_too="EM CASA TAMBÉM", pc_browser="PC · navegador", phone_wifi="Smartphone no Wi-Fi", usb="cabo USB",
+        usb_sub="comando (CAT) + áudio", rig="Transceptor (TRX)", antenna="antena, ou carga fantasma",
+        for_tests="para os testes", same_address="Mesmo endereço sempre", home_and_vpn="em casa e pela VPN:",
+        b_title="Os blocos de uma estação openRemoteTRX",
+        b_desc="De cima para baixo: o usuário (navegador ou aplicativo Android) chega pela rede local ou pela VPN ao gateway do PC da estação; o gateway comanda o transceptor pelo rigctld (Hamlib) e troca o áudio com a placa de som dele; o supervisor vigia tudo, só pode cortar a transmissão (T 0) e envia os alertas ntfy; o openRemoteTRX Console e os painéis leem o estado; o station.toml guarda a configuração; o transceptor é ligado por um cabo USB.",
+        user_side="LADO DO USUÁRIO", browser_t="Navegador", devices="PC, tablet, celular",
+        android_app="Aplicativo Android", android_auto="+ Android Auto no carro",
+        net="Rede local ou VPN (diagrama anterior)", net_sub="HTTPS porta 8443 (comandos) + WebRTC (áudio)",
+        station_caps="PC DA ESTAÇÃO", gateway="Gateway · trx-gateway",
+        gw1="serve a página, verifica as contas, transporta o áudio, decide a",
+        gw2="transmissão: PTT em alternância, TOT, bandas, volta à recepção", commands="comandos",
+        rig1="fala com o transceptor; escuta", rig2="somente nesta máquina", supervisor="Supervisor",
+        sup1="vigia tudo, só pode", sup2="CORTAR a transmissão", watch="vigia, reinicia", config="a configuração",
+        tools="Ferramentas", tools1="openRemoteTRX Console, painéis:", tools2="leem o estado;",
+        tools3="única ação: STOP TX", audio="áudio", rig_usb1="um só cabo USB na maioria dos transceptores:",
+        rig_usb2="comando (CAT) + placa de som do rádio", alerts="Alertas ntfy", al1="no seu celular: corte,",
+        al2="pane, bloqueio de segurança"),
 }
 
 APPLIS = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 672" width="760" height="672" role="img" aria-labelledby="a-titre a-desc" font-family="{font}">
@@ -527,6 +556,25 @@ TA = {
         a_ok="[OK] rigctld responde", a_warn="[ATENCIÓN] actualización disponible",
         a_rig="TRANSCEPTOR", a_machine="EQUIPO", a_conn="CONEXIONES", a_tablet="tableta", a_inet="Internet OK",
         a_alert="1 alerta en 24 h", a_tot="TOT 90 s · bandas OK"),
+    "pt": dict(
+        a_title="Três páginas da estação no navegador",
+        a_desc="Três páginas separadas, cada uma ligada diretamente à sua própria porta do PC da estação, no mesmo endereço: o aplicativo Web (https://<station>:8443) para controlar o transceptor, o único que pode transmitir; openRemoteTRX Console (https://<station>:8444) para configurar e diagnosticar, somente contas de administrador; o painel de sinais vitais (https://<station>:8450), somente leitura, no Debian e no Raspberry Pi.",
+        a_head="NO SEU NAVEGADOR: PC, TABLET, CELULAR",
+        a_sub="três páginas separadas: cada uma abre sozinha, na sua própria porta da estação",
+        a_web="Aplicativo Web", a_web1="controlar o transceptor: frequência,",
+        a_web2="modo, áudio recebido, transmissão", a_web3="contas de operador e visitante",
+        a_web4="(ou o aplicativo Android)", a_web5="o único que pode transmitir",
+        a_con1="configurar, iniciar, testar,", a_con2="atualizar, diagnosticar",
+        a_con3="somente contas de administrador", a_con4="(ativar no menu 4.6)", a_con5="nunca pela Internet",
+        a_dash="Painel de", a_dash2="sinais vitais", a_das1="acompanhar de relance:",
+        a_das2="transceptor, computador, conexões", a_das3="somente leitura, sem senha",
+        a_das4="tela pequena perto do rádio", a_das5="Debian e Raspberry Pi", a_one="um único endereço",
+        a_three1="três páginas", a_three2="independentes", a_running="Estação ligada", a_search="Pesquisar um menu…",
+        a_t1="1 Estação", a_t1d="iniciar, parar", a_t2="2 Transceptor", a_t2d="assistente, teste",
+        a_t3="3 Segurança", a_t3d="bandas, TOT", a_t4="4 Acesso", a_t4d="contas, pareamento", a_t6="6 Diagnóstico",
+        a_t6d="diagnóstico, relatório", a_t7="7 Atualizações", a_t7d="nova versão", a_ok="[OK] rigctld responde",
+        a_warn="[ATENÇÃO] atualização disponível", a_rig="TRANSCEPTOR", a_machine="COMPUTADOR", a_conn="CONEXÕES",
+        a_tablet="tablet", a_inet="Internet OK", a_alert="1 alerta nas últimas 24 h", a_tot="TOT 90 s · bandas OK"),
 }
 
 

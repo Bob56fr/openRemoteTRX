@@ -59,8 +59,9 @@ test("dates : locale de la langue choisie, jamais celle du navigateur", () => {
   assert.equal(inLang("en", () => I18N.locale), "en-GB");
   assert.equal(inLang("de", () => I18N.locale), "de-DE");
   assert.equal(inLang("es", () => I18N.locale), "es-ES");
+  assert.equal(inLang("pt", () => I18N.locale), "pt-BR");
   assert.equal(inLang(I18N.PSEUDO, () => I18N.locale), "fr-FR");
-  for (const [lang, loc] of [["fr", "fr-FR"], ["en", "en-GB"], ["de", "de-DE"], ["es", "es-ES"]]) {
+  for (const [lang, loc] of [["fr", "fr-FR"], ["en", "en-GB"], ["de", "de-DE"], ["es", "es-ES"], ["pt", "pt-BR"]]) {
     assert.equal(inLang(lang, () => I18N.dateTime(at)), new Date(at).toLocaleString(loc));
     assert.equal(inLang(lang, () => I18N.time(at)), new Date(at).toLocaleTimeString(loc));
   }
@@ -78,7 +79,7 @@ test("variante du modèle B : libellés en clair quand le catalogue les a, sinon
     assert.equal(hfscope.modeSettingLabel("center"), "Centré"); assert.equal(hfscope.modeSettingLabel("bizarre"), "MODE ?");
     assert.equal(I18N.t("index.connect"), "Se connecter");                                  // sans variante : texte habituel
     assert.equal(inLang("de", () => I18N.t("hfscope.speed_slow")), "Langsam");
-    for (const lang of ["en", "de", "es"]) {                                                   // mêmes clés dans chaque langue
+    for (const lang of ["en", "de", "es", "pt"]) {                                             // mêmes clés dans chaque langue
       const alt = (l) => Object.keys(CATALOGS[l]).filter((k) => k.startsWith("modelb.alt.")).sort();
       assert.deepEqual(alt(lang), alt("fr"), lang);
     }

@@ -134,7 +134,8 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
                  "i18n",                 # textes (`detail`, `message`) dans la langue annoncée par /offer `lang` (0.236.0+)
                  "set_lang",             # langue changée en cours de connexion, sans se reconnecter (0.243.0+)
-                 "tx_origin")            # champ `origin` des commandes d'émission accepté (statistiques, 0.412.0+)
+                 "tx_origin",            # champ `origin` des commandes d'émission accepté (statistiques, 0.412.0+)
+                 "lang_pt")              # langue `pt` (portugais du Brésil) acceptée par /offer et set_lang (0.439.0+)
 OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "selcall",
                      "selcall_send",              # appel SELCALL manuel et trame de fin (0.62.0+) : le client n'offre le bouton que si annoncé
                      "selcall_calibrate",         # niveau de la trame et réglage automatique d'après l'ALC (0.64.0+)

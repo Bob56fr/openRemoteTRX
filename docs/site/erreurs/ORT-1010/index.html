@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-1010</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Processeur de l&#x27;ordinateur trop chaud <span class="g g-avertissement">avertissement</span></h2>
 <dl><dt>Message</dt><dd>Processeur de l&#x27;ordinateur de la station à <code>{temp_c}</code> °C depuis <code>{duree_s}</code> s (seuil <code>{seuil_c}</code> °C). <code>{resume}</code></dd><dt>Causes possibles</dt><dd><ul><li>Ventilation insuffisante ou boîtier fermé</li><li>Charge élevée (visiteurs, spectre, modules, FreeDV)</li><li>Pâte thermique ou ventilateur défaillant</li><li>Programme étranger à la station sur la même machine</li></ul></dd><dt>Que faire</dt><dd>Vérifier la ventilation de l&#x27;ordinateur et sa charge. L&#x27;historique (un relevé toutes les 10 s) est joint au rapport de dépannage (menu 6.3).</dd><dt>Ce que fait la station</dt><dd>rien d&#x27;automatique</dd><dt>Alerte ntfy</dt><dd>oui par défaut, priorité 3</dd><dt>Codes du protocole</dt><dd><code>cpu_hot</code></dd><dt>Depuis la version</dt><dd>0.123.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>Procesador del ordenador demasiado caliente <span class="g g-avertissement">aviso</span></h2>
 <dl><dt>Mensaje</dt><dd>Procesador del ordenador de la estación a <code>{temp_c}</code> °C desde hace <code>{duree_s}</code> s (umbral <code>{seuil_c}</code> °C). <code>{resume}</code></dd><dt>Causas posibles</dt><dd><ul><li>Ventilación insuficiente o caja cerrada</li><li>Carga elevada (visitantes, espectro, módulos, FreeDV)</li><li>Pasta térmica o ventilador defectuosos</li><li>Un programa ajeno a la estación en la misma máquina</li></ul></dd><dt>Qué hacer</dt><dd>Comprueba la ventilación del ordenador y su carga. El historial (una lectura cada 10 s) va adjunto al informe de diagnóstico (menú 6.3).</dd><dt>Qué hace la estación</dt><dd>nada automático</dd><dt>Alerta ntfy</dt><dd>sí por defecto, prioridad 3</dd><dt>Códigos del protocolo</dt><dd><code>cpu_hot</code></dd><dt>Desde la versión</dt><dd>0.123.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Processador do computador quente demais <span class="g g-avertissement">aviso</span></h2>
+<dl><dt>Mensagem</dt><dd>Processador do computador da estação a <code>{temp_c}</code> °C há <code>{duree_s}</code> s (limite <code>{seuil_c}</code> °C). <code>{resume}</code></dd><dt>Causas possíveis</dt><dd><ul><li>Ventilação insuficiente ou gabinete fechado</li><li>Carga elevada (visitantes, espectro, módulos, FreeDV)</li><li>Pasta térmica ou ventoinha com defeito</li><li>Programa alheio à estação na mesma máquina</li></ul></dd><dt>O que fazer</dt><dd>Verifique a ventilação do computador e a carga. O histórico (uma leitura a cada 10 s) vai anexado ao relatório de diagnóstico (menu 6.3).</dd><dt>O que a estação faz</dt><dd>nada automático</dd><dt>Alerta ntfy</dt><dd>sim por padrão, prioridade 3</dd><dt>Códigos do protocolo</dt><dd><code>cpu_hot</code></dd><dt>Desde a versão</dt><dd>0.123.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

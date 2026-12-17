@@ -14,7 +14,7 @@
      "expert": "",
      "modifie": "Der Abschnitt [supervisor] von station.toml (notify_url, notify_lang,\nalive_every_h), über den geprüften Weg von Menü 8.1; der Test schreibt\nnichts.",
      "quand": "Bei der Inbetriebnahme (Handbuch, Teil 6), nach einem Wechsel des Telefons\noder des ntfy-Abonnements, oder wenn kein Alarm ankommt.",
-     "role": "Stellt die Alarme auf dem Telefon über ntfy ein: die Adresse (ein langes\ngeheimes Thema: wer es kennt, liest die Alarme; der Bildschirm zeigt sie nie\nvollständig), die Sprache (fr oder en), die Meldung „Station in Betrieb“\n(alle N Stunden, ohne Ton), und sendet einen Testalarm (Code ORT-8025), um\nzu prüfen, dass alles ankommt."
+     "role": "Stellt die Alarme auf dem Telefon über ntfy ein: die Adresse (ein langes\ngeheimes Thema: wer es kennt, liest die Alarme; der Bildschirm zeigt sie nie\nvollständig), die Sprache (fr, en, de, es oder pt), die Meldung „Station in\nBetrieb“ (alle N Stunden, ohne Ton), und sendet einen Testalarm (Code\nORT-8025), um zu prüfen, dass alles ankommt."
     },
     "analyzer": {
      "admin": false,
@@ -396,7 +396,7 @@
      "expert": "",
      "modifie": "The [supervisor] section of station.toml (notify_url, notify_lang,\nalive_every_h), through the checked path of menu 8.1; the test writes\nnothing.",
      "quand": "At commissioning (guide, part 6), after changing phone or ntfy subscription,\nor when no alert arrives.",
-     "role": "Sets the alerts on the phone through ntfy: the address (a long secret topic:\nwhoever knows it reads the alerts; the screen never shows it in full), the\nlanguage (fr or en), the \"Station in service\" message (every N hours,\nsilent), and sends a test alert (code ORT-8025) to check that everything\narrives."
+     "role": "Sets the alerts on the phone through ntfy: the address (a long secret topic:\nwhoever knows it reads the alerts; the screen never shows it in full), the\nlanguage (fr, en, de, es or pt), the \"Station in service\" message (every N\nhours, silent), and sends a test alert (code ORT-8025) to check that\neverything arrives."
     },
     "analyzer": {
      "admin": false,
@@ -778,7 +778,7 @@
      "expert": "",
      "modifie": "La sección [supervisor] de station.toml (notify_url, notify_lang,\nalive_every_h), por el camino comprobado del menú 8.1; la prueba no escribe\nnada.",
      "quand": "En la puesta en servicio (guía, parte 6), tras cambiar de teléfono o de\nsuscripción ntfy, o cuando no llega ninguna alerta.",
-     "role": "Ajusta las alertas en el teléfono por ntfy: la dirección (un tema largo y\nsecreto: quien lo conoce lee las alertas; la pantalla nunca la muestra\nentera), el idioma (fr o en), el mensaje «Estación en servicio» (cada N\nhoras, sin sonido), y envía una alerta de prueba (código ORT-8025) para\ncomprobar que todo llega."
+     "role": "Ajusta las alertas en el teléfono por ntfy: la dirección (un tema largo y\nsecreto: quien lo conoce lee las alertas; la pantalla nunca la muestra\nentera), el idioma (fr, en, de, es o pt), el mensaje «Estación en servicio»\n(cada N horas, sin sonido), y envía una alerta de prueba (código ORT-8025)\npara comprobar que todo llega."
     },
     "analyzer": {
      "admin": false,
@@ -1160,7 +1160,7 @@
      "expert": "",
      "modifie": "La section [supervisor] de station.toml (notify_url, notify_lang,\nalive_every_h), par le chemin vérifié du menu 8.1 ; l'essai n'écrit rien.",
      "quand": "À la mise en service (guide, partie 6), après un changement de téléphone ou\nd'abonnement ntfy, ou quand aucune alerte n'arrive.",
-     "role": "Règle les alertes sur le téléphone par ntfy : l'adresse (un sujet long et\nsecret : qui le connaît lit les alertes ; l'écran ne la montre jamais en\nentier), la langue (français, anglais, allemand ou espagnol ; le journal\nreste en français), le message « Station en service » (toutes les N heures,\nsans sonnerie), et envoie une alerte d'essai (code ORT-8025) pour vérifier\nque tout arrive."
+     "role": "Règle les alertes sur le téléphone par ntfy : l'adresse (un sujet long et\nsecret : qui le connaît lit les alertes ; l'écran ne la montre jamais en\nentier), la langue (français, anglais, allemand, espagnol ou portugais ; le\njournal reste en français), le message « Station en service » (toutes les N\nheures, sans sonnerie), et envoie une alerte d'essai (code ORT-8025) pour\nvérifier que tout arrive."
     },
     "analyzer": {
      "admin": false,
@@ -1525,6 +1525,388 @@
      "modifie": "La liste des équipements (wol.json, à côté de station.toml), avec les droits\nd'administration. La configuration de la station n'est pas changée.",
      "quand": "Pour allumer à distance un équipement relié par câble au même réseau que la\nstation, dont le Wake-on-LAN est activé (BIOS et carte réseau ; sous\nWindows, démarrage rapide désactivé). Un équipement éteint n'apparaît pas à\nla recherche : l'ajouter pendant qu'il est allumé.",
      "role": "Réveille un équipement du réseau local par Wake-on-LAN (NAS, PC du shack,\nautre station) : liste avec nom, MAC et adresse ; à l'entrée, présence\nvérifiée par ping (présent, éteint ou absent, état inconnu) ; ajout par une\nrecherche sur le réseau local (nom, adresse, MAC) ou à la main, avec un\nessai du ping ; suppression ; après un réveil, la console attend la réponse\nde l'équipement (2 min au plus). Rien n'est envoyé au poste. La liste\n(station comprise) est envoyée aux opérateurs connectés : l'application la\ngarde pour réveiller la station éteinte depuis son écran de connexion."
+    }
+   }
+  },
+  "pt": {
+   "menus": {
+    "access_network": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml), com direitos de administração; a\nversão anterior é guardada (station.toml.bak). Nada é gravado se você\ndesistir. A estação é reiniciada se você pedir, para aplicar a mudança.",
+     "quand": "Na colocação em serviço, após uma mudança de endereço do PC, ou para abrir a\nestação ao celular.",
+     "role": "Escolhe de onde se conecta à estação: só desta máquina, ou da rede local e\nda VPN em HTTPS com um certificado assinado pela autoridade da estação. Um\nnovo certificado exige refazer o pareamento do aplicativo (menu 4.1). As\nmesmas perguntas da parte correspondente do assistente completo (menu 2.1),\ne só elas: Enter mantém cada configuração atual, o resto da configuração não\né alterado."
+    },
+    "alerts": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A seção [supervisor] do station.toml (notify_url, notify_lang,\nalive_every_h), pelo caminho verificado do menu 8.1; o teste não grava nada.",
+     "quand": "Na colocação em serviço (guia, parte 6), após uma troca de celular ou de\nassinatura ntfy, ou quando nenhum alerta chega.",
+     "role": "Ajusta os alertas no celular pelo ntfy: o endereço (um tópico longo e\nsecreto: quem o conhece lê os alertas; a tela nunca o mostra inteiro), o\nidioma (francês, inglês, alemão, espanhol ou português; o registro continua\nem francês), a mensagem “Estação em serviço” (a cada N horas, sem toque), e\nenvia um alerta de teste (código ORT-8025) para verificar que tudo chega."
+    },
+    "analyzer": {
+     "admin": false,
+     "expert": "",
+     "modifie": "Nada: o menu só mostra o link e o passo a passo.",
+     "quand": "Depois do menu 6.3, para ver os problemas encontrados antes de pedir ajuda,\nou quando você ajuda alguém que mandou o relatório dele.",
+     "role": "Dá o link do analisador dos relatórios de diagnóstico: uma página do site\nrf-diy.com onde você envia o zip do menu 6.3 (ou o recebido de um amigo pelo\nmonitoramento, menu 6.5 opção 10). A análise é feita no seu navegador: o\nrelatório não é enviado a lugar nenhum."
+    },
+    "assistant": {
+     "admin": true,
+     "expert": "O transceptor só é consultado em leitura. Uma configuração importada de uma\nestação antiga (station.import.toml) serve de ponto de partida.\n\nAo adicionar um transceptor, o assistente pergunta se a retransmissão de\ngravações é permitida (aplicativo: gravar o áudio recebido e depois enviá-lo\nde novo em transmissão, com duração limitada ao tempo máximo de transmissão\nmenos 5 s). Resposta padrão: não. Retransmitir a transmissão de uma estação\npara terceiros em geral é proibido no serviço de radioamador: só aceite se\nvocê tiver uso para isso e sob sua responsabilidade ([safety] allow_replay).",
+     "modifie": "O station.toml (somente se você for até o fim). A estação fica parada\ndurante o assistente e depois é reiniciada se você pedir.",
+     "quand": "Na primeira instalação, ou para refazer tudo (troca de transceptor, de\ninterface de áudio, de PC).",
+     "role": "Assistente de configuração: transceptor, portas, PTT, placas de som, bandas\npermitidas, acesso à rede, contas. Grava o station.toml."
+    },
+    "bands": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml), com direitos de administração; a\nversão anterior é guardada (station.toml.bak). Nada é gravado se você\ndesistir. A estação é reiniciada se você pedir, para aplicar a mudança.",
+     "quand": "Na colocação em serviço, após uma mudança de licença, ou se a estação\nrecusar uma transmissão em uma banda permitida.",
+     "role": "Decide quem impede a transmissão fora das suas bandas: a estação (lista de\nbandas permitidas, pontos de partida da região 1 da IARU a conferir conforme\na sua licença) ou o próprio transceptor. Lista vazia = somente recepção. As\nmesmas perguntas da parte correspondente do assistente completo (menu 2.1),\ne só elas: Enter mantém cada configuração atual, o resto da configuração não\né alterado."
+    },
+    "breizh": {
+     "admin": true,
+     "expert": "Segurança: o Breizh nunca pode fazer a estação transmitir; ela mantém o PTT,\no TOT, a porta de áudio e o limitador dela, e passa para direto com ganho\nreduzido (−6 dB por padrão) se o Breizh deixar de responder por 100 ms, sem\ncortar a transmissão. O modo OpenRemoteTRX do Breizh desliga o CAT dele. O\náudio do microfone circula em claro na rede local: só um endereço IP privado\né aceito. No PC do Breizh, o firewall deve deixar entrar o UDP da porta\nescolhida (47100 por padrão). O teste envia uma chamada e cinco PING, nunca\náudio; se a estação estiver rodando com o Breizh ativado, o Breizh responde\n“ocupado” (ele já atende o gateway): é normal, o estado aparece no topo do\nmenu. Ajustes finos (tempos, ganho de fallback, volta automática): [breizh],\nmenu 8.1 e o manual do station.toml. Detalhes:\ndocs/breizh-cahier-des-charges.md.",
+     "modifie": "A chave: arquivo breizh.key ao lado do station.toml (nunca dentro dele), com\nos direitos da configuração. O endereço, a porta e a ativação: seção\n[breizh] do station.toml, pelo mesmo caminho verificado do menu 8.1\n(diferenças mostradas, confirmação, versão anterior guardada); a estação os\naplica no reinício (proposto). O teste e o registro não modificam nada.",
+     "quand": "Na instalação do Breizh, após uma reinstalação do Breizh (nova chave),\nquando a página ou o aplicativo indicam um fallback, ou para verificar o\nenlace antes de uma transmissão.",
+     "role": "Liga a estação ao Breizh Audio Box, o processamento de voz que roda em um PC\nda mesma rede local: a voz do operador passa pelo Breizh antes de ir para o\ntransceptor. Aqui você cria a chave de pareamento (mostrada uma única vez, a\ncopiar na aba “OpenRemoteTRX” das configurações do Breizh com o endereço da\nestação e a porta), ajusta o endereço IP e a porta UDP do PC do Breizh,\nativa ou desativa a passagem pelo Breizh, faz um teste do enlace sem áudio e\nlê o registro (conexões, fallbacks, recusas). O estado atual do enlace\n(pronto, transmissão pelo Breizh, fallback, recusa, ida e volta) aparece no\ntopo."
+    },
+    "certificate": {
+     "admin": true,
+     "expert": "A autoridade é limitada por restrições de nome aos endereços privados (rede\nlocal, VPN) e aos nomes da estação: mesmo roubada, a chave dela não\npermitiria se passar por outro site nos aparelhos que a instalaram. A chave\nfica na estação, legível só pelo administrador. Ela é reutilizada enquanto\nsuas restrições cobrem os nomes pedidos; um novo nome DNS exige uma nova\nautoridade, a reinstalar. O mesmo pela linha de comando: trx-setup --output\n/etc/trx-remote/station.toml --autorite-station [NOMS…].",
+     "modifie": "Os arquivos da pasta tls da estação (autoridade criada se necessário,\ncertificado do gateway refeito) e [network] tls_cert / tls_key se\nnecessário. A impressão digital muda: o aplicativo Android precisa ser\npareado de novo (menu 4.1). A estação precisa reiniciar para usá-lo\n(proposto).",
+     "quand": "Uma vez, para não ver mais o aviso do navegador e voltar a ter a senha\nsalva; para adicionar um nome ou um endereço (VPN, nome local) ao\ncertificado.",
+     "role": "Mostra o certificado HTTPS da estação (nomes e endereços, validade, origem)\ne o refaz assinado pela autoridade da estação. Depois que essa autoridade é\ninstalada em um aparelho (PC, celular), o navegador não mostra mais aviso e\npode lembrar a senha (o Chrome se recusa a salvá-la com um certificado não\nreconhecido). O link para baixar a autoridade é mostrado; a página também o\noferece."
+    },
+    "changes": {
+     "admin": false,
+     "expert": "",
+     "modifie": "Nada (somente leitura).",
+     "quand": "Para saber o que mudou para o seu transceptor ao longo das versões, antes ou\ndepois de uma atualização.",
+     "role": "Mostra em tabela as últimas mudanças do openRemoteTRX (correções, novidades,\nsegurança) que afetam o SEU modelo de transceptor, com a data e a versão que\nas traz; se quiser, também as que valem para todos os transceptores. No\nmáximo 50 linhas; ★ = específico do seu transceptor ou da marca dele. As\nmudanças das versões publicadas mas ainda não instaladas (lista baixada\njunto com a busca de atualização) são marcadas [em breve], e o menu 7.1 as\nmostra antes de instalar. Opção 2: os tickets do GitHub (abertos e fechados)\ndo seu transceptor, de acordo com a etiqueta colocada pela lista “Modelo de\nTRX” dos formulários, com o endereço deles."
+    },
+    "clear_safe_mode": {
+     "admin": true,
+     "expert": "O bloqueio de segurança sobrevive às reinicializações e às correções: é\npreciso reativar a estação explicitamente aqui.",
+     "modifie": "Apaga o bloqueio de segurança memorizado e reinicia a estação.",
+     "quand": "Somente depois de encontrar e corrigir a causa (menus 6.1 e 6.2). Enquanto a\nestação está em bloqueio de segurança, um quadro vermelho lembra disso no\ntopo do console, com a causa (selo vermelho “BLOQUEIO DE SEGURANÇA” no\nconsole web: um clique abre este menu).",
+     "role": "Reativa a estação depois de um bloqueio de segurança. O supervisor coloca a\nestação em bloqueio de segurança depois de falhas repetidas: parada sem\nperigo (transceptor em recepção, acesso cortado), ela espera uma\nintervenção."
+    },
+    "cluster": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A seção Cluster do station.toml; uma reinicialização é proposta em seguida.",
+     "quand": "Para mostrar os spots no espectro e os indicadores dos botões de banda na\npágina.",
+     "role": "Configurações do DX Cluster: spots acompanhados, fontes (RBN, servidores\ntelnet, web), filtros, teste das fontes."
+    },
+    "config_download": {
+     "admin": false,
+     "expert": "",
+     "modifie": "Nada: a configuração não é alterada; uma cópia datada é gravada na Área de\nTrabalho da conta do console.",
+     "quand": "Antes de uma grande modificação, antes de reinstalar a estação, ou para\nguardar uma cópia das configurações fora da estação.",
+     "role": "Faz uma cópia de backup do station.toml (todas as configurações da estação)\nna Área de Trabalho; no console web, um botão a baixa no seu aparelho. A\ncópia contém os hashes das senhas e o endereço dos alertas ntfy: guarde-a só\npara você."
+    },
+    "diagnostic": {
+     "admin": false,
+     "expert": "Mesmo resultado sem o menu: trx-console --diagnostic (código de saída\ndiferente de 0 em caso de falha, utilizável em um script).",
+     "modifie": "Nada. Nenhum comando ao transceptor, nenhuma transmissão.",
+     "quand": "Depois da instalação, depois de cada mudança, e como primeiro reflexo assim\nque algo não vai bem.",
+     "role": "Verificação completa da estação, somente em leitura: sistema, softwares,\nconfiguração, hardware (portas seriais, placas de som), serviços, espectro\nHF, DX Cluster, acesso à rede e atualizações. No fim do balanço, três linhas\n“Modos da estação”: Breizh Audio Box (ativado ou não, estado do enlace),\nescuta dos visitantes (aberta ou fechada, número máximo) e contas de\nvisitantes (apelido, desativada, expirada), sem nenhum segredo. A última\nlinha dá o link da solução de problemas, aberta no primeiro problema\nencontrado quando há uma explicação para ele."
+    },
+    "diffusion": {
+     "admin": true,
+     "expert": "",
+     "modifie": "[diffusion] do station.toml (servidor, estação, codec, fora das bandas) pelo\ncaminho verificado do menu 8.1, e o arquivo diffusion.key (0600, legível só\npelo serviço). Nada mexe no transceptor: o módulo “diffusion” não tem nenhum\ndireito sobre ele; o que é difundido é responsabilidade sua.",
+     "quand": "Para deixar amigos ou um clube escutarem o transceptor, durante uma noite ou\num concurso; na configuração, com o que o administrador do servidor passou\npara você.",
+     "role": "Faz alguns ouvintes na Internet escutarem o áudio do TRX, sem conta na\nestação: eles escutam na página de um servidor de difusão e nunca acessam a\nestação. Aqui você vê o estado (ao vivo ou não, canal, ouvintes, tempo\nrestante, quem iniciou), inicia uma difusão (canal privado por padrão, com\nusuário e senha, ou público; duração, 1 hora por padrão; a sua voz durante\nas suas transmissões, não por padrão) e a para. Você lê ou troca a senha dos\nouvintes (“Gerar uma”: quem está escutando não é cortado), ajusta o servidor\n(endereço, nome da estação, codec, difusão fora das bandas permitidas: não\npor padrão, silêncio para os ouvintes) e salva os segredos dele (senha da\nfonte e chave, nunca mostradas). Um aviso deve ser confirmado na primeira\nvez que você inicia."
+    },
+    "edit_config": {
+     "admin": true,
+     "expert": "No nano: Ctrl+O e depois Enter para salvar, Ctrl+X para sair. As cópias de\nsegurança se chamam station.toml.avant-modification-AAAAMMJJ-HHMMSS.\n\nExplicação de TODAS as configurações (função, valor padrão, limites,\nsegurança, menu que as altera):\nhttps://bob56fr.github.io/openRemoteTRX/station-toml/, também no site\nrf-diy.com.",
+     "modifie": "O station.toml, somente se a cópia for válida: ela é verificada, as\ndiferenças são mostradas, uma confirmação é pedida e a versão antiga é\nmantida ao lado. Uma configuração inválida nunca é gravada.",
+     "quand": "Para uma configuração específica sem executar o assistente inteiro de novo.",
+     "role": "Modifica o station.toml em uma cópia: no editor nano no terminal (Bloco de\nNotas no Windows), em um campo da página no navegador."
+    },
+    "expert": {
+     "admin": true,
+     "expert": "O resultado é salvo na Área de Trabalho\n(trx-remote-tests-AAAAMMJJ-HHMM.txt): envie este arquivo se algum teste\nfalhar. A ferramenta de teste (pytest) é instalada no primeiro uso (Internet\nnecessária).\n\nOs pontos aparecem à medida que os testes avançam; se nada de novo aparecer\ndurante um minuto, o console lembra que os testes continuam. Um teste\nrealmente travado por 10 minutos mostra a pilha das suas threads: é isso que\ndeve ser enviado (Ctrl+C interrompe os testes).",
+     "modifie": "Nada. Os testes usam um transceptor simulado: nenhum comando ao transceptor\nreal, nenhuma transmissão. A estação fica parada durante os testes (7 a 10\nminutos em um PC recente, 30 minutos ou mais em um PC pequeno) e depois é\nreiniciada se você pedir.",
+     "quand": "Para ajudar na depuração, ou verificar se uma instalação está saudável.",
+     "role": "Menu avançado: executa toda a bateria de testes automáticos do software na\nestação."
+    },
+    "features_switch": {
+     "admin": true,
+     "expert": "",
+     "modifie": "As seções das funções (enabled) e [modules] run do station.toml, pelo\ncaminho verificado do menu 8.1; a estação reinicia se você pedir.",
+     "quand": "Para experimentar ou retirar uma função sem editar o station.toml.",
+     "role": "Coloca em serviço ou para cada função da estação por um número: DX Cluster,\nFreeDV, atividade FreeDV, SELCALL, presença de grupo, monitoramento, SDR,\nBreizh Audio Box, sonda de rede, medição de ROE, difusão ao vivo. O\ninterruptor ajusta ao mesmo tempo a função e o início do módulo dela. Uma\nfunção que exige outras configurações é recusada, com o menu onde fazê-las."
+    },
+    "friends": {
+     "admin": true,
+     "expert": "O console deixa o pedido para o módulo “presence” (arquivo\npresence-request.json da pasta de estado, com sudo se preciso) e lê a\nresposta (presence/console-reply.json, apagada após um minuto: pode conter\num convite). A função é ativada no station.toml (menu 8.1): [presence]\nenabled = true e “presence” em [modules] run, depois reinicie a estação. O\nrelay só vê estados criptografados: nem frequência, nem modo, nem status. Um\nconvite contém a chave do grupo: envie-o só para a pessoa convidada; ele\nserve uma única vez e expira após 7 dias. Detalhes:\ndocs/presence-cahier-des-charges.md.",
+     "modifie": "As configurações de presença da estação, guardadas à parte na pasta de\nestado (não no station.toml); a criação, o convite, a entrada e a saída\npassam pelo relay de presença. Nada mexe no transceptor: um QSY para um\namigo se faz pela página ou pelo aplicativo.",
+     "quand": "Para configurar a presença com amigos que usam o openRemoteTRX, ou quando a\npágina e o aplicativo não estão à mão.",
+     "role": "Gerencia a presença de grupo: o apelido da estação, os grupos de amigos\n(criar, convidar por um link e um QR code, entrar com um convite recebido,\nsair, excluir), e o que a estação compartilha em cada grupo (frequência e\nmodo, só “On Air”, ou um texto curto; invisível). Aqui você também vê quem,\nem cada grupo, está em QSO, em recepção, no shack, ausente ou offline."
+    },
+    "hf_spectrum": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml), com direitos de administração; a\nversão anterior é guardada (station.toml.bak). Nada é gravado se você\ndesistir. A estação é reiniciada se você pedir, para aplicar a mudança.",
+     "quand": "Depois de configurar a segunda porta CI-V do transceptor, ou para desligar o\nespectro. Não se aplica a transceptores que não são Icom.",
+     "role": "Ativa ou desliga o espectro HF (waterfall do transceptor) pela segunda porta\nserial de um Icom configurado em CI-V. A porta é verificada com a estação\nparada; é preciso confirmar digitando OUI que as configurações USB SEND /\nUSB Keying do transceptor foram feitas, porque uma segunda porta mal\nconfigurada pode colocar o transceptor em transmissão. As mesmas perguntas\nda parte correspondente do assistente completo (menu 2.1), e só elas: Enter\nmantém cada configuração atual, o resto da configuração não é alterado."
+    },
+    "hwtest": {
+     "admin": true,
+     "expert": "O resumo final do teste aparece na tela: copie-o no seu pedido de ajuda. As\nrespostas digitadas não diferenciam maiúsculas nem acentos (“emettre”,\n“Émettre” e “EMETTRE” são aceitos).",
+     "modifie": "Nada na configuração. A opção 2 faz o transceptor transmitir: carga\nfantasma, potência reduzida, confirmação (digitar EMETTRE) a cada etapa. A\nestação fica parada durante o teste.",
+     "quand": "Depois do assistente, depois de trocar um cabo ou a interface de áudio, ou\npara qualificar um novo transceptor.",
+     "role": "Teste guiado do transceptor real. Opção 1: somente recepção (CAT, áudio\nrecebido, sintonia, larguras de filtro, tela do espectro). Opção 2: a mesma\ncoisa e depois a transmissão."
+    },
+    "indicator": {
+     "admin": false,
+     "expert": "Arquivos lidos a cada segundo: /run/trx-remote/gateway-status.json, e em\n/var/lib/trx-remote/: safe_mode, cluster/status.json, update/latest.json,\nstation-id. Extensão instalada em\n/usr/share/gnome-shell/extensions/trx-distant@rf-diy.com. O menu do\nindicador também abre a página web, o openRemoteTRX Console e o painel.",
+     "modifie": "Somente a exibição da sua área de trabalho. O indicador apenas LÊ o estado\npublicado pela estação: ele não pode comandar nada.",
+     "quand": "Uma vez, depois da instalação (e depois de sair e entrar de novo na sessão),\npara ficar de olho na estação o tempo todo.",
+     "role": "Ativa ou desativa o indicador da barra superior (área de trabalho GNOME):\numa luz à esquerda do som (verde recepção, vermelho transmissão, laranja\nalerta, cinza estação parada, roxo estação em bloqueio de segurança), a\nfrequência ou a contagem regressiva da transmissão e, ao clicar, o estado\ncompleto: transmissão, frequência e filtro, clientes web conectados, enlace\ncom o transceptor, operador local, último corte, temperatura, alimentação,\nespectro HF, DX Cluster, atualização disponível, versão e identificador. No\nWindows, este menu abre o indicador perto do relógio (mesmas cores, somente\nleitura) e escolhe se ele inicia a cada login."
+    },
+    "install_zip": {
+     "admin": true,
+     "expert": "Colocar o zip na pasta não basta: é preciso instalá-lo aqui. Relatório da\ninstalação: /var/log/trx-remote-install.log.",
+     "modifie": "Como o menu 7.1: nova versão ao lado da antiga, configuração mantida. Um\npacote não assinado pede para digitar OUI e depois o número da versão.",
+     "quand": "Estação sem Internet, versão de teste, ou volta a uma versão específica.",
+     "role": "Instala uma versão a partir de um arquivo trx-remote-debian-X.Y.Z.zip\ncolocado na Área de Trabalho, em Downloads ou na pasta pessoal."
+    },
+    "journal": {
+     "admin": true,
+     "expert": "Registro completo: journalctl -u trx-gateway -u trx-supervisor -u rigctld\n--since \"1 hour ago\". No Windows: últimas linhas dos arquivos da pasta logs\nque fica ao lado do station.toml.",
+     "modifie": "Nada.",
+     "quand": "Quando o diagnóstico indica um serviço com falha, ou para entender um corte\nde transmissão.",
+     "role": "Mostra as 80 últimas linhas do registro dos serviços da estação."
+    },
+    "local_operator": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A seção [supervisor] do station.toml (allow_local_tx, tot_abs_s,\nlocal_tx_max_s), pelo caminho verificado do menu 8.1; a estação reinicia se\nvocê pedir.",
+     "quand": "Na colocação em serviço, se um operador usa o transceptor no local, ou se a\nestação entrar em bloqueio de segurança após transmissões pelo microfone do\ntransceptor.",
+     "role": "Ajusta o que a estação faz quando alguém transmite pelo microfone do\ntransceptor, na frente dele. Estação compartilhada (padrão): essa\ntransmissão só é cortada pelo TOT absoluto do supervisor (135 s por padrão),\nou após a duração tolerada (300 s por padrão) quando a presença do operador\né comprovada (ele mexeu no transceptor logo antes). Caso contrário, toda\ntransmissão local é cortada na hora. A transmissão remota fica bloqueada\ndurante uma transmissão local e mais 2 minutos."
+    },
+    "logbook": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Indicativo, locator e log PX: seção [journal] do station.toml (callsign,\nlocator, cb, cb_callsign), pelo mesmo caminho verificado do menu 8.1\n(diferenças mostradas, confirmação, versão anterior guardada), aplicados no\nreinício (proposto). Contas: arquivo journal.key, ao lado do station.toml\n(mesmos direitos, nunca legível por todas as contas), relido pelo módulo\n“journal” em até um minuto. A ordem dos diretórios e a duração do cache se\najustam em [journal] (lookup, lookup_cache_days). Nada mexe no transceptor.\nDestinos: campo destinations do journal.key (chaves incluídas, nunca\nmostradas), relido em até um minuto; fila de envio na base do log, estado em\njournal/destinations.json da pasta de estado.",
+     "quand": "Ao colocar o log de QSOs em serviço, após uma troca de senha no HamQTH ou no\nQRZ.com, ou quando o aplicativo indica “credenciais recusadas”.",
+     "role": "Ajusta o log de QSOs sem editar o station.toml: indicativo e locator da\nestação, log PX (ativado ou não: os QSOs feitos fora das bandas de\nradioamador, 11 m incluídos, vão para um log separado, nunca misturados ao\nlog de radioamador; desativado, “Marcar QSO” e o registro nele são\nrecusados) com o indicativo PX, e contas dos diretórios de indicativos:\nHamQTH (gratuito) e QRZ.com (ficha completa com uma assinatura XML). Durante\no registro de um QSO, a estação procura nelas o nome, o QTH, o locator, o\npaís e a forma de QSL do correspondente, guarda as fichas em cache na\nestação e preenche os campos vazios da ficha do QSO. Uma conta é testada\nantes de ser salva; você também pode testar as contas salvas ou apagar uma.\nAs senhas nunca são mostradas. Destinos (opção 7): cada QSO validado vai\nsozinho para os seus programas de log: Log4OM ou qualquer programa que\nreceba ADIF por UDP em um PC (endereço IP e porta; o console mostra o ajuste\na fazer no Log4OM), Wavelog ou Cloudlog (endereço do site e chave de API de\nleitura + escrita, verificada na hora, perfil de estação escolhido na\nlista). Se um destino não responde (PC desligado, Internet caída), o QSO\nespera na estação e é reenviado sozinho. Cada ficha mostra o seu estado\n(atualizado, QSOs em espera, último erro) e pode ser testada (um QSO com o\nindicativo TEST, a excluir depois), modificada (Enter mantém cada valor),\ndesativada ou excluída. O log PX nunca vai para o Wavelog nem para o\nCloudlog."
+    },
+    "monitor": {
+     "admin": false,
+     "expert": "",
+     "modifie": "Nada, exceto uma tecla: STOP TX força a recepção. O painel nunca pode fazer\ntransmitir. No navegador, o mesmo painel é desenhado pela página, com o\nmesmo botão STOP TX.",
+     "quand": "Para vigiar a estação no local, ou durante um teste.",
+     "role": "Painel ao vivo, no terminal: frequência, modo, transmissão ou recepção,\nreceptor SDR se estiver em serviço, clientes conectados, serviços,\ncomputador (incluindo a linha “Inicialização e suspensão”: suspensão\npossível, inicialização automática, endereço da estação, rede Windows\n“Pública”, relógio; detalhe no menu 6.1), áudio, rede (botão “Detalhe”),\nserviços on-line (relay, difusão, alertas ntfy) se uma destas funções\nestiver em serviço, registro. Ele abre em uma nova aba ou em uma nova janela\n(Windows Terminal, GNOME Terminal, tmux, screen): o openRemoteTRX Console\ncontinua aberto ao lado; por SSH sem tmux, ele abre no mesmo terminal."
+    },
+    "monitoring": {
+     "admin": true,
+     "expert": "O console deixa o pedido para o módulo “monlink” (arquivo\nmonlink-request.json da pasta de estado, com sudo se preciso) e lê a\nresposta (monlink/console-reply.json, apagada após um minuto). A função é\nativada no station.toml (menu 8.1): [monitor_link] enabled = true e\n“monlink” em [modules] run, depois reinicie a estação. Tudo o que sai é\nmascarado (senhas, endereços, números de série, nome da máquina). O código\nserve uma vez e expira após 15 minutos; dígitos diferentes = enlace\nrecusado. Detalhes: docs/cdc-monitoring.md § 17.",
+     "modifie": "Os enlaces, o apelido e o que é enviado, guardados à parte na pasta de\nestado (não no station.toml); tudo passa criptografado pelo relay. Nada mexe\nno transceptor: a estação que ajuda só pode ler e PEDIR, nunca comandar; o\noperador ajudado pode parar tudo a qualquer momento.",
+     "quand": "Quando um operador precisa de ajuda com a estação dele, ou quando você pede\najuda: ao telefone com a pessoa que ajuda, menu aberto dos dois lados.",
+     "role": "Ajudar um operador com dificuldades, ou ser ajudado, sem VPN nem porta\naberta. Na entrada, você escolhe o seu papel: “eu ajudo” ou “sou ajudado”\n(deduzido sozinho se os seus enlaces só têm um papel; opção 9 para trocar de\nlado); só o menu desse papel é mostrado, com no topo quem você ajuda e quem\najuda você. Quem ajuda cria um código de 10 caracteres e o dita; o operador\najudado o digita; os dois comparam 6 dígitos de viva voz. O operador ajudado\nescolhe o que envia (essencial, ou diagnóstico com o estado do transceptor;\nfrequência e modo só se ele quiser). Aqui você vê as últimas notícias e os\núltimos códigos de erro de cada estação acompanhada, pede ou aceita o modo\nassistência (notícias a cada 30 segundos, por um tempo escolhido), pausa e\nencerra um enlace. Quem ajuda também pode pedir o relatório de diagnóstico\n(o do menu 6.3, totalmente mascarado); o operador ajudado o aceita ou o\nenvia por conta própria, e quem ajuda o copia para a Área de Trabalho. O\nandamento do relatório aparece na linha da estação (pedido, aceito,\nrecebendo N/M partes, recebido, recusado); um pedido de cada vez, abandonado\nsem notícias após 30 minutos. As notícias chegam no ritmo do relay (a\npróxima leitura é mostrada). Quem ajuda recebe um alerta no celular (ntfy da\nestação dele) quando uma estação acompanhada para de dar notícias, quando\nela volta, ou quando ela indica um evento crítico."
+    },
+    "network": {
+     "admin": true,
+     "expert": "A estação envia um heartbeat de um segundo a cada cliente conectado e espera\no eco; três heartbeats sem resposta contam como uma queda. Após cada queda,\nela cruza as próprias sondas (roteador, Internet, ping ou então TCP), as\nmedições enviadas pelo cliente (incluindo o acesso à estação em HTTPS\ndurante a queda) e a regularidade das quedas para dizer qual trecho\nprovavelmente falhou; é uma probabilidade, nunca uma certeza. Dois aparelhos\nno mesmo perfil VPN roubam o enlace um do outro a cada 15 a 30 s: um perfil\npor aparelho. A sonda só mede: ela nunca age sobre a transmissão. Arquivos:\npasta netprobe da pasta de estado (registro de 7 dias, quedas e estatísticas\nde 30 dias). O mesmo resumo pela linha de comando: trx-netreport (--jours\n30, --export FICHIER). Configurações: seção [netprobe] do station.toml (menu\n8.1). “Apagar tudo” pede sudo: os arquivos pertencem à conta da estação.\nDetalhes: docs/netprobe-cahier-des-charges.md.",
+     "modifie": "Nada, exceto “Apagar tudo” (confirmação digitando EFFACER): o histórico de\nrede da estação (quedas, estatísticas, aparelhos vistos). Os limites do\nindicador escolhidos na página ou no aplicativo são mantidos. A exportação é\num arquivo zip na Área de Trabalho.",
+     "quand": "Quando o enlace cai com frequência (no carro, em 4G, através de uma VPN),\npara saber se é o celular, a rede móvel, o túnel, o roteador ou a estação;\nantes de pedir ajuda (exportação).",
+     "role": "Mostra a qualidade dos enlaces entre a estação e os celulares ou navegadores\nconectados: para cada um, o estado (boa, média, fraca, queda), o tipo de\nrede, a perda e o tempo de ida e volta; o estado das sondas da estação para\no roteador e para a Internet; a última queda com o trecho provável; e o\naviso “perfil VPN provavelmente compartilhado” quando dois aparelhos parecem\nusar o mesmo perfil VPN. Aqui você lê o resumo das últimas 24 horas ou dos\núltimos 30 dias (quedas, duração, trechos, horários mais afetados, por\nrede), cria uma exportação anônima na Área de Trabalho para a equipe de\ndesenvolvimento, e pode apagar tudo."
+    },
+    "operators": {
+     "admin": true,
+     "expert": "A última conta de operador ativa não pode ser desativada nem excluída: a\nestação não poderia mais ser controlada. A senha nunca é gravada em texto\nclaro (apenas hash scrypt): uma senha esquecida é substituída. Uma conta por\naparelho também permite saber quem transmite (a estação recusa a transmissão\naos outros enquanto isso) e retirar um único aparelho. O mesmo pela linha de\ncomando: trx-setup --output /etc/trx-remote/station.toml --add-client NOM ou\n--set-password NOM. As contas de visitante (somente recepção) ficam no menu\n4.2.",
+     "modifie": "As contas [[clients]] do station.toml, pelo mesmo caminho verificado do menu\n8.1 (diferenças mostradas, confirmação, versão anterior guardada; o arquivo\né reescrito no formato padrão). A estação as relê sozinha em poucos\nsegundos, sem reiniciar: a conexão de uma conta desativada, excluída ou cuja\nsenha mudou é fechada na hora (a transmissão dela é cortada).",
+     "quand": "Quando chega um aparelho novo (celular, tablet, segundo PC); após a perda ou\no roubo de um celular (desativar a conta dele); para trocar uma senha.",
+     "role": "Gerencia as contas de operador, as que comandam o transceptor e transmitem.\nA regra: uma conta por aparelho (PC, celular, tablet), com o nome do\naparelho (PC, S25…). A mesma conta aberta em um segundo aparelho fecha a\nconexão do primeiro e corta a transmissão dele. Aqui você adiciona uma conta\n(senha digitada ou gerada, depois QR code de pareamento dessa conta para o\naplicativo Android), troca uma senha, desativa ou reativa uma conta, escolhe\no apelido dela (mostrado aos outros conectados) e a exclui. As contas\nconectadas são indicadas."
+    },
+    "pairing": {
+     "admin": false,
+     "expert": "Mesma exibição na linha de comando: trx-setup --output\n/etc/trx-remote/station.toml --empreinte. Se o certificado só puder ser lido\npela estação, o console o relê com permissões de administrador. Estação\nlimitada a esta máquina (loopback): nenhum celular consegue se conectar, o\nconsole avisa. Atrás de um proxy HTTPS, a impressão digital a fixar é a do\ncertificado do proxy (sem QR code). O QR code é desenhado para um terminal\nde fundo escuro; o aplicativo também lê um terminal claro. Se ele não\naparecer (pacote “segno” ausente), reinstale a estação (menu 7.3) ou digite\na impressão digital à mão.",
+     "modifie": "Nada: somente leitura.",
+     "quand": "Na hora de adicionar a estação no aplicativo Android, e depois de refazer o\ncertificado (menu 4.4).",
+     "role": "Mostra o necessário para parear o aplicativo Android com esta estação: o\nendereço a digitar, as contas permitidas, a impressão digital do certificado\n(SHA-256, em duas linhas), e depois um QR code para ler com o aplicativo\n(“Ler o QR code da estação”): ele preenche o endereço, o usuário e a\nimpressão digital. Se houver vários endereços ou várias contas, o console\npergunta quais colocar no QR code (Enter = opção proposta). Nem o QR code\nnem a tela contêm senha: a estação não as conhece em texto claro, ela é\ndigitada no aplicativo."
+    },
+    "profiles": {
+     "admin": true,
+     "expert": "Arquivos: /etc/trx-remote/profils/<nom>.toml. Cada perfil tem um número de\nformato. Um perfil de uma versão antiga é convertido no carregamento quando\npossível (uma chave ausente recebe o valor padrão); senão, ou se ele vier de\numa versão mais recente, é recusado com o procedimento a seguir: refazer a\nconfiguração deste transceptor (menu 2.1) e depois salvá-lo de novo. O\narquivo original nunca é modificado no carregamento.",
+     "modifie": "Carregar um perfil só muda as configurações do TRANSCEPTOR no station.toml\n(modelo, portas, PTT, placas de som, espectro), pelo mesmo caminho\nverificado do menu 8.1 (diferenças mostradas, confirmação, versão antiga\nmantida). Contas, rede, bandas permitidas e proteções nunca mudam. Recusado\ndurante uma transmissão.",
+     "quand": "Depois de configurar e testar um transceptor (menus 2.1 e 2.2): salve-o.\nPara trocar de transceptor: conecte-o, carregue o perfil dele, a estação\nreinicia com ele.",
+     "role": "Perfis de transceptor, para quem opera vários TRX alternadamente: salvar a\nconfiguração do transceptor em serviço com um nome (“IC-7300 casa”),\nrecarregá-la mais tarde, ou excluir um perfil. O perfil em serviço é\nindicado na lista."
+    },
+    "qualif": {
+     "admin": true,
+     "expert": "Relatórios na pasta de estado da estação (qualifications/):\nexploration.json, constats.txt, rascunhos fiche-poste.md e rapport-hamlib.md\n(em inglês), rastro de todos os comandos (cat_trace.log). A exploração nunca\nenvia comando de PTT e para na hora se o transceptor entrar em transmissão\n(microfone do transceptor). As larguras de filtro só são testadas com\ntrx-qualif --filtres: em um Icom, cada largura enviada é gravada em uma\npredefinição FIL1/2/3.",
+     "modifie": "Nada na configuração. As opções 2 e 4 mudam a frequência e alguns ajustes de\nrecepção do transceptor e depois os restauram; o modo nunca é alterado pela\nexploração. Só a opção 5 faz transmitir (carga fantasma, confirmação EMETTRE\na cada etapa). A estação fica parada durante o teste.",
+     "quand": "Antes de usar um novo modelo de transceptor, ou para preparar um relatório\npara os desenvolvedores do Hamlib.",
+     "role": "Qualificação de um transceptor com o trx-qualif, para um especialista que\nquer ir o mais longe possível com um transceptor nunca testado, mas\nconhecido pelo Hamlib. Opção 1: caderno de testes e incoerências do Hamlib,\nsem tocar no transceptor. Opção 2: exploração sem transmissão (tudo o que o\nHamlib declara é lido e comparado às respostas do transceptor). Opção 3: a\nmesma coisa somente em leitura. Opção 4: qualificação sem transmissão. Opção\n5: qualificação completa. Opção 6: maleta de qualificação no local (leituras\ndo transceptor antes / depois, exploração, qualificação, testes de segurança\ncronometrados, relatório zip para o Claude). Opção 7: ajustes de menu do\ntransceptor (fonte da modulação, acoplador, TOT) lidos, gravados e depois\nrestaurados, cada um confirmado no visor do transceptor, sem transmissão,\ncom as versões do firmware: é isso que permite depois que a estação ajuste o\ntransceptor para o uso remoto (menu 2.11)."
+    },
+    "reboot_host": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Nada na configuração. Recusado durante uma transmissão. Confirmação,\npermissões de administrador, depois a mesma contagem regressiva vermelha de\n5 s, cancelável, do menu 1.5. No Windows, a estação só volta quando a sessão\né aberta: sem login automático do Windows, é preciso abrir a sessão no\nlocal.",
+     "quand": "A distância, quando o computador está lento, depois de uma atualização do\nsistema, ou quando o menu 1.5 seria definitivo demais. O TRX continua\nligado.",
+     "role": "Reinicia o computador da estação: terminais avisados, estação parada\ncorretamente (transceptor em recepção), alerta ntfy (ORT-8033), depois o\ncomputador volta e a estação reinicia sozinha em alguns minutos."
+    },
+    "remote_console": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml: [remote_console] e a marca admin\ndas contas), com direitos de administração; a versão anterior é guardada. No\nDebian, o serviço trx-console-web@compte é iniciado ou parado; no Windows, a\nestação é reiniciada.",
+     "quand": "Para administrar a estação de outro aparelho, sem conhecer SSH. Uma\ninstalação nova na rede já o tem em serviço (assistente 2.1, primeira conta\nde operador administrador): este menu serve para pará-lo ou escolher outras\ncontas. Enquanto estiver desativado, o endereço dele mostra uma página\n“Console Web desativado” que remete a este menu (na rede, com um\ncertificado), e o cabeçalho do console diz “ativado mas não responde” se\nestiver ativado sem responder.",
+     "role": "Coloca o openRemoteTRX Console na rede: os mesmos menus no navegador de\nqualquer PC, tablet ou celular da rede local ou da VPN, sem SSH nem atalho,\nno endereço https://<station>:8444/. Você entra com uma conta de operador\nmarcada como administrador (escolhida aqui); a sessão se fecha após 30\nminutos sem ação; a senha sudo da estação continua sendo pedida uma vez por\nsessão. 5 falhas bloqueiam o endereço por 15 minutos e cada conexão envia um\nalerta ntfy. Nunca acessível pela Internet. Um administrador conectado à\npágina de controle também encontra o link lá."
+    },
+    "remote_power": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml: seção [power] e identidade USB das\nportas em [rig]), com direitos de administração; a versão anterior é\nguardada (station.toml.bak). Nada é gravado se você desistir. A estação é\nreiniciada se você pedir, para aplicar a mudança.",
+     "quand": "Para uma estação remota que precisa ser religada sem ir ao shack, com um\ntransceptor que mantém o USB alimentado quando desligado (Yaesu FTDX10 pela\ntomada USB). Refaça a ativação depois de mudar o transceptor de tomada USB.",
+     "role": "Coloca em serviço (ou fora de serviço) o ligar e desligar remoto do\ntransceptor: um operador que se conecta liga o transceptor se ele estiver\ndesligado, e STOP mantido por 3 s na página ou no aplicativo permite\ndesligá-lo (com confirmação). Fora de serviço por padrão. A ativação é\nrecusada se o Hamlib não declarar a função para o seu transceptor; antes,\nela propõe um teste (estação parada durante o teste, transceptor desligado e\nreligado, nenhuma transmissão) e registra a identidade USB da porta do\ntransceptor, verificada antes de cada ligação. Opções: desligamento\nautomático após um tempo sem nenhuma conexão, alertas ntfy a cada ligação ou\ndesligamento."
+    },
+    "report": {
+     "admin": false,
+     "expert": "Sem o menu: trx-console --rapport. O arquivo station.toml do relatório tem\nos segredos mascarados; mesmo assim, verifique o conteúdo antes de enviar,\nse quiser. O relatório também inclui os rastros das ferramentas\ninterrompidas por um erro inesperado (pasta plantages, código ORT-9312).",
+     "modifie": "Nada (um arquivo é criado na Área de Trabalho).",
+     "quand": "Para pedir ajuda: anexe este zip ao seu pedido. Depois de uma instalação\nexpressa de um transceptor ainda não qualificado, este também é o relatório\na enviar em um ticket do GitHub para qualificá-lo: o menu pergunta então se\nele já foi enviado (OUI encerra o lembrete semanal).",
+     "role": "Cria um relatório de diagnóstico (arquivo zip na Área de Trabalho):\ndiagnóstico, registros, configuração sem nenhuma senha, versões, hardware\ndetectado, relatórios enviados pela página, identificador da estação. No\nconsole web, um botão “Baixar o relatório” o transfere para o dispositivo\nque mostra a página (PC, tablet, celular). Números de série e endereços\nmascarados. Desde a 0.438.0, ele também contém constats.json: as\nconstatações do computador por identificador, com a ficha correspondente da\nsolução de problemas."
+    },
+    "rig": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml), com direitos de administração; a\nversão anterior é guardada (station.toml.bak). Nada é gravado se você\ndesistir. A estação é reiniciada se você pedir, para aplicar a mudança.",
+     "quand": "Transceptor novo, porta serial trocada (outro cabo, outra tomada USB),\nvelocidade alterada nos menus do transceptor, teste de enlace com falha.",
+     "role": "Troca o transceptor e o enlace com ele: modelo Hamlib (com as configurações\nrecomendadas de um transceptor conhecido), porta serial do CAT, velocidade,\nmétodo de PTT, e depois um teste de enlace somente leitura (nenhuma\ntransmissão). A estação fica parada durante as perguntas: a porta serial\nprecisa estar livre. As mesmas perguntas da parte correspondente do\nassistente completo (menu 2.1), e só elas: Enter mantém cada configuração\natual, o resto da configuração não é alterado. Também registra a identidade\nUSB da porta, verificada antes de cada ligação remota (menu 2.8)."
+    },
+    "rig_settings": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml, seção [rig_settings]), com direitos\nde administração; a versão anterior é guardada. Aplicada no próximo início\nda estação.",
+     "quand": "Para decidir se a estação pode alterar as configurações do transceptor, ou\npara ver o que ela leu.",
+     "role": "Escolhe o que a estação faz, quando um operador se conecta, com as\nconfigurações do menu do transceptor úteis para a operação remota (fonte da\nmodulação, acoplador, TOT do transceptor), para TODA a estação: 1 nunca\nmexer nelas (só leitura e aviso), 2 perguntar ao operador (janela “Ajustar o\ntransceptor para operação remota” da página e do aplicativo), 3 ajustar\nautomaticamente e depois deixar o transceptor como estava no final (opção\npadrão). Também mostra as configurações conhecidas do seu transceptor, a\núltima leitura delas e se podem ser alteradas pela estação (escrita\nqualificada). Só as configurações qualificadas são gravadas; qualquer que\nseja a opção, a transmissão é recusada se o transceptor pegar a modulação do\npróprio microfone."
+    },
+    "rollback": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A versão ativa. A configuração é mantida.",
+     "quand": "Se a nova versão der problema.",
+     "role": "Volta à versão anterior, mantida na última atualização, sem Internet."
+    },
+    "rx_gain": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml: rx_gain_db e rx_limiter da seção\n[audio]), com direitos de administração; a versão anterior é guardada\n(station.toml.bak). Nada é gravado se você desistir. A estação é reiniciada\nse você pedir, para aplicar a mudança.",
+     "quand": "Quando o áudio recebido está fraco ou forte demais em todos os terminais,\npor exemplo com um transceptor cuja saída USB não é ajustável (Yaesu\nFTDX10). Meça com a estação iniciada e sinal na antena.",
+     "role": "Ajusta o ganho do áudio recebido enviado pela estação a todos os terminais\n(celulares, página, visitantes, difusão) e o limitador do áudio recebido\n(picos limitados a -1 dBFS, ativo por padrão). O menu mostra o nível\nrecebido no momento e sugere um ganho para chegar a -20 dBFS. Com o\nlimitador, um ganho alto não satura; desligá-lo só serve para diagnóstico. O\nvolume de cada celular se ajusta na página ou no aplicativo."
+    },
+    "screen_share": {
+     "admin": false,
+     "expert": "",
+     "modifie": "Nada na estação: o console só é reiniciado em um pseudoterminal durante o\ncompartilhamento, e a tela dele é enviada ao relay, que a apaga após 10\nminutos ou no fim do compartilhamento.",
+     "quand": "Quando um amigo não consegue instalar ou configurar a estação dele: ele\ncompartilha a tela, você o guia de viva voz vendo o que ele vê. Funciona\nmesmo antes de o station.toml existir. Só no console de texto (terminal ou\nSSH), não no console web; a janela de quem assiste deve ser pelo menos tão\ngrande quanto a do amigo (o título da janela avisa).",
+     "role": "Tela compartilhada, somente leitura, pelo relay do rf-diy.com (criptografada\nde ponta a ponta). Opção 1 (Debian e Raspberry Pi): o console dá um código\nde 10 caracteres para você ditar à pessoa que ajuda você, e depois reinicia;\ntudo o que aparece é visto por ela ao vivo. Opção 2 (em todo lugar, Windows\nincluído): você digita o código ditado por um amigo e vê o console dele.\nQuem assiste não pode digitar nada: o amigo digita ele mesmo o que lhe dizem\n(por telefone, por exemplo). Ctrl+] para o compartilhamento (o console\ncontinua); sair do console para tudo; 2 horas no máximo. Também pela linha\nde comando: trx-console --partage e trx-console --voir CODE."
+    },
+    "sdr": {
+     "admin": true,
+     "expert": "Um SDR em uso (por exemplo por outro projeto) ou com número de série\nrepetido (comum nos dongles RTL-SDR de fábrica) é recusado: a estação\npoderia pegar o aparelho errado. A busca também indica um SDR conectado no\nmesmo hub do transceptor (a evitar). O mesmo pela linha de comando: trx-sdr\n--list (com sudo, aparece o nome do programa que está usando um dongle\nRTL-SDR).",
+     "modifie": "A seção [sdr] do station.toml (e “sdr” em [modules] run ao colocar em\nserviço), pelo mesmo caminho verificado do menu 8.1; reinício da estação\nproposto. A busca não modifica nada e não abre nenhum SDR.",
+     "quand": "Quando chega um SDR; quando um SDR muda de porta ou um segundo SDR é\nconectado (verifique se a estação mantém o certo); se o SDR consome demais\nem um PC pequeno (largura, limites).",
+     "role": "Prepara o receptor SDR da estação (somente recepção, ao lado do TRX). Aqui\nvocê procura os SDR conectados em todas as portas USB, hubs incluídos\n(SDRplay, dongles RTL-SDR), sem abrir nenhum: tipo, número de série, local\n(porta, hub) e estado (livre, usado por um programa, usado pelo driver de TV\ndo kernel, SDR desta estação). Você escolhe o SDR da estação pelo número de\nsérie (nunca pela porta), depois a largura (2, 6 ou 8 MHz), a antena (A ou\nB), os limites de processador e de memória do módulo, e o coloca em serviço.\nUm dongle RTL-SDR com número de fábrica repetido pode receber um novo número\nde série (um único dongle conectado, memória do dongle salva antes; depois\ndesconecte e reconecte)."
+    },
+    "shutdown_host": {
+     "admin": true,
+     "expert": "O desligamento é confiado a um pequeno programa separado do console\n(systemd-run no Debian e no Raspberry Pi, processo separado no Windows): ele\nsobrevive à parada da estação e do console web, verifica de novo que nenhuma\ntransmissão está em curso, e então executa systemctl poweroff\n--check-inhibitors=no (Windows: shutdown /s /f). Como a estação foi parada\ncorretamente, não há alerta de “parada incorreta” (ORT-8030) ao religar. Um\nTRX que se recusa a desligar fica ligado em recepção; o computador desliga\nmesmo assim.",
+     "modifie": "Nada na configuração. Recusado durante uma transmissão (estação ou microfone\ndo transceptor). Confirmação, permissões de administrador, depois uma\ncontagem regressiva vermelha de 5 s que permite cancelar (uma tecla no\nterminal; tela cheia com um botão CANCELAR no console web, inclusive no\ncelular); o desligamento só acontece no fim da contagem. Os outros programas\ndo computador também são fechados.",
+     "quand": "Antes de uma longa ausência ou de uma tempestade, quando ninguém mais vai\nprecisar da estação. Depois disso, nada de remoto nem de console: não é\npossível religar pelo console, isso é feito no local (botão) ou por outro\ndispositivo (Wake-on-LAN, tomada inteligente com o religamento na volta da\nenergia configurado na BIOS; Raspberry Pi: cortar e depois restabelecer a\nalimentação). Para apenas reiniciar a máquina, use de preferência o menu\n1.6.",
+     "role": "Desliga o computador da estação (PC ou Raspberry Pi), não só a estação: os\nterminais conectados são avisados, a estação é parada corretamente\n(transceptor em recepção), o TRX também é desligado se você pedir (somente\nquando ligar a distância está em serviço, menu 2.8), um alerta ntfy é\nenviado (ORT-8032), e então o sistema desliga sem esperar os programas da\nárea de trabalho."
+    },
+    "sound": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml), com direitos de administração; a\nversão anterior é guardada (station.toml.bak). Nada é gravado se você\ndesistir. A estação é reiniciada se você pedir, para aplicar a mudança.",
+     "quand": "Sem áudio recebido, voz que não sai, placa de som trocada ou reconectada em\noutra tomada.",
+     "role": "Escolhe as placas de som: a que recebe o áudio do transceptor e a que envia\na voz para o transceptor. A estação fica parada durante as perguntas: uma\nplaca ocupada não aparece na lista. As mesmas perguntas da parte\ncorrespondente do assistente completo (menu 2.1), e só elas: Enter mantém\ncada configuração atual, o resto da configuração não é alterado."
+    },
+    "special": {
+     "admin": true,
+     "expert": "",
+     "modifie": "O arquivo de bloqueio de segurança da pasta de estado (safe_mode), com\ndireitos de administração. A configuração da estação não é alterada.",
+     "quand": "Para verificar uma vez que o bloqueio de segurança funciona (alerta\nrecebido, página de emergência, reativação) sem esperar uma falha real; a\nestação deve estar iniciada.",
+     "role": "Força um bloqueio de segurança da estação para um teste voluntário: o\nsupervisor em funcionamento faz exatamente o que faz após falhas repetidas\n(transceptor devolvido à recepção, gateway parado, página de emergência na\npágina e no aplicativo, alerta ORT-8008 no celular). A palavra OUI é pedida.\nDepois, reative pelo menu 1.4."
+    },
+    "squelch_cal": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml, seção [squelch_cal]), com direitos\nde administração; a versão anterior é guardada. Relida sem reiniciar:\naplicada na próxima conexão da página e do aplicativo. A exportação é\ngravada na Área de Trabalho (botão de download no console web).",
+     "quand": "Quando a marca do squelch não corresponde ao display do transceptor. Estação\niniciada, transceptor ligado.",
+     "role": "Calibra o squelch para que a marca laranja acima do S-meter (página e\naplicativo) e o valor mostrado (“S5,4”) acompanhem o display do transceptor,\nem todos os modos. Na frente do transceptor, você coloca o squelch em 1, 2…\n9 e depois 9+10; a cada vez, o console lê o ajuste SQL publicado pela\nestação (somente leitura: nada é gravado no transceptor, nenhuma\ntransmissão). Opção 2: exportação em zip para anexar a um ticket do GitHub\n(calibração, modo e estado do squelch em cada ponto, capacidades declaradas\npelo Hamlib, configurações do momento, ficha técnica, versões; sem número de\nsérie nem endereço), para que uma próxima versão conheça a tabela desse\nmodelo. Opção 3: apagar."
+    },
+    "start": {
+     "admin": true,
+     "expert": "",
+     "modifie": "O estado dos serviços. O transceptor sempre volta à recepção na\ninicialização.",
+     "quand": "Depois da configuração, depois de uma modificação, ou se a página web não\nresponder mais.",
+     "role": "Inicia (ou reinicia) a estação: rigctld, gateway, supervisor."
+    },
+    "stats_sent": {
+     "admin": false,
+     "expert": "",
+     "modifie": "Nada (somente leitura).",
+     "quand": "Para saber o que a estação envia, ou para ver o tempo total de transmissão\ndela.",
+     "role": "Explica as estatísticas de uso que a estação envia uma vez por dia ao\nserviço do projeto (país, transceptor, versão, sistema, tempo de transmissão\npor tipo de cliente e por banda; nunca indicativo, endereço, nome de máquina\nnem frequência) e mostra o número da estação (para pedir a exclusão), o\ntempo de transmissão contado, a data do último envio e do próximo, e o\núltimo envio completo."
+    },
+    "stop": {
+     "admin": true,
+     "expert": "",
+     "modifie": "O estado dos serviços. O transceptor fica em recepção.",
+     "quand": "Antes de ligar ou desligar o cabo do transceptor ou da interface de áudio,\nou para usar outro software no transceptor.",
+     "role": "Para a estação."
+    },
+    "swr_report": {
+     "admin": false,
+     "expert": "Arquivo lido: swr.json na pasta de estado da estação (últimas escolhas de\ncada conta, tempo de leitura da ROE calibrado por modelo de transceptor,\núltima medição). Configurações da estação: seção [swr] do station.toml (menu\n8.1: enabled, teto de potência max_power_pct, max_points, point_tx_max_s).\nDetalhe: docs/tos-cahier-des-charges.md.",
+     "modifie": "Nada.",
+     "quand": "Para rever uma medição feita a distância, compará-la com uma nova, ou\nverificar se um ajuste do transceptor foi mesmo restaurado depois de uma\nmedição interrompida.",
+     "role": "Mostra a última medição de ROE da antena guardada na estação: data,\npotência, modo, faixa, e a ROE de cada ponto com uma pequena barra (“ALTA”\nacima de 2), o melhor ponto e os ajustes do transceptor que não tenham sido\nrestaurados. Somente leitura: o console nunca inicia uma medição (uma\nferramenta só pode cortar uma transmissão); a medição é iniciada pela página\nou pelo aplicativo."
+    },
+    "temperature": {
+     "admin": true,
+     "expert": "Sem efeito se o transceptor não informa a temperatura pelo Hamlib (caso do\nIC-7300MK2). O operador no microfone do transceptor nunca é cortado por esse\nmotivo.",
+     "modifie": "As chaves rig_temp_warn_c e rig_temp_cut_c do station.toml, pelo mesmo\ncaminho verificado do menu 8.1.",
+     "quand": "Se o seu transceptor esquenta em uso normal (modos digitais contínuos, por\nexemplo) ou para mais prudência.",
+     "role": "Limites de temperatura do transceptor: primeiro limite (aviso na página e\nnotificação), segundo limite (transmissão remota cortada e recusada até\nvoltar abaixo do primeiro limite). 40 e 50 °C por padrão."
+    },
+    "transmit": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml), com direitos de administração; a\nversão anterior é guardada (station.toml.bak). Nada é gravado se você\ndesistir. A estação é reiniciada se você pedir, para aplicar a mudança.",
+     "quand": "Na colocação em serviço, ou para encurtar ou alongar a duração de uma\ntransmissão.",
+     "role": "Ajusta a potência máxima do transceptor (a página a mostra em watts) e a\nduração máxima de uma transmissão (TOT, 90 s por padrão, bipe 10 s antes do\ncorte, limite da estação). De qualquer forma, o supervisor corta além do TOT\nabsoluto. As mesmas perguntas da parte correspondente do assistente completo\n(menu 2.1), e só elas: Enter mantém cada configuração atual, o resto da\nconfiguração não é alterado."
+    },
+    "update": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Instala a nova versão ao lado da antiga (mantida para o menu 7.2). O\nstation.toml e os certificados são mantidos. Recusado enquanto o transceptor\ntransmite. Se o transceptor não responder (cabo USB desconectado,\ntransceptor desligado), o console explica e oferece continuar: digitando\nOUI, a própria atualização para a estação (nunca se uma transmissão tiver\nsido vista). É preciso digitar o número da versão para confirmar. No\nWindows, o menu apenas a anuncia: a atualização é feita executando o\ninstaller.cmd do novo pacote.",
+     "quand": "Quando um quadro “NOVA VERSÃO … DISPONÍVEL” aparece no alto do console\n(amarelo em um terminal) e o menu 7.1 está marcado “<== NOVA VERSÃO”. A\nbusca acontece 2 minutos depois da inicialização da estação e depois a cada\n24 h.",
+     "role": "Atualização pela Internet: apresenta a nova versão, oferece ver a natureza\ndas mudanças (notas de CADA versão publicada desde a sua, a mais recente\nprimeiro, por páginas: Enter = continuar, q = parar aqui), e então a instala\ndepois de verificar a assinatura. Já atualizado: oferece uma nova busca\nimediata no GitHub."
+    },
+    "visitors": {
+     "admin": true,
+     "expert": "Os outros conectados nunca veem o usuário de uma conta, somente o apelido\n(várias contas podem ter o mesmo); só um operador vê usuários e endereços.\nDurante uma transmissão, os visitantes ouvem a voz do operador (o que vai\npara o transceptor); o código SELCALL nunca é mostrado a eles. Um visitante\nsó pode enviar dois comandos (reler o estado, mostrar ou não o espectro HF):\ntodo o resto é recusado pela estação, e acima de 20 recusas em um minuto a\nconexão dele é fechada com um alerta. Os visitantes têm sua própria cota:\neles nunca ocupam o lugar de um operador. Se a estação sofrer (processador a\n85 °C, carregado a 90 %, gateway com atraso de mais de 100 ms ou memória\nquase cheia, durante 10 s), os visitantes são desconectados com a causa\nexata; a escuta reabre sozinha depois de 5 minutos claramente abaixo dos\nlimites, ou manualmente (opção 6) depois de 3 cortes em uma hora. Limites:\n[access] overload_* (menu 8.1). Retransmitir o que se recebe para terceiros\né responsabilidade do operador: veja o guia de acesso remoto. Detalhe:\ndocs/visiteurs-cahier-des-charges.md.",
+     "modifie": "As contas e a seção [access] do station.toml, pelo mesmo caminho verificado\ndo menu 8.1 (diferenças mostradas, confirmação, versão antiga mantida; o\narquivo é regravado na sua forma padrão). A estação os relê sozinha em\nalguns segundos, sem reiniciar: uma conta desativada, expirada ou excluída é\ndesconectada na hora. “Desconectar” não mexe no station.toml.",
+     "quand": "Antes de uma demonstração no radioclube, de um treinamento ou da escuta\ncompartilhada de um QSO; para retirar o acesso de um visitante (desativar ou\nexcluir a conta dele).",
+     "role": "Gerencia os visitantes somente em recepção: contas que escutam a estação e\nveem a tela do operador, sem nenhum comando para o transceptor (nem\nfrequência, nem modo, nem transmissão, nem STOP). Aqui se ajusta o número\nmáximo de visitantes (0 = escuta fechada na estação; senão, é o operador\nquem abre ou fecha a escuta pela página ou pelo aplicativo, chave “Escuta\ndos visitantes”, fechada por padrão), a chave “operador obrigatório”\n(visitantes admitidos só se um operador estiver conectado, e desconectados\ndepois de uma espera ajustável, 60 s por padrão, se ele perder o enlace), a\nescuta fora das bandas da estação (cortada por padrão: silêncio) e a taxa do\nespectro HF dos visitantes (5 imagens por segundo por padrão). Aqui se\ncriam, modificam (apelido, senha, ativada, data de término) e excluem as\ncontas de visitantes, se desconecta um visitante conectado, e se reabre a\nescuta suspensa por uma sobrecarga."
+    },
+    "wake_on_lan": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A lista de equipamentos (wol.json, ao lado do station.toml), com direitos de\nadministração. A configuração da estação não é alterada.",
+     "quand": "Para ligar à distância um equipamento conectado por cabo à mesma rede da\nestação, com o Wake-on-LAN ativado (BIOS e placa de rede; no Windows,\ninicialização rápida desativada). Um equipamento desligado não aparece na\nbusca: adicione-o enquanto estiver ligado.",
+     "role": "Desperta um equipamento da rede local por Wake-on-LAN (NAS, PC do shack,\noutra estação): lista com nome, MAC e endereço; na entrada, presença\nverificada por ping (presente, desligado ou ausente, estado desconhecido);\nadição por uma busca na rede local (nome, endereço, MAC) ou à mão, com um\nteste de ping; exclusão; depois de despertar, o console espera a resposta do\nequipamento (2 min no máximo). Nada é enviado ao transceptor. A lista\n(estação incluída) é enviada aos operadores conectados: o aplicativo a\nguarda para despertar a estação desligada pela tela de conexão."
     }
    }
   }

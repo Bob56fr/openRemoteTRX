@@ -1,0 +1,1 @@
+Ouça e controle sua estação de radioamador a distância (openRemoteTRX).

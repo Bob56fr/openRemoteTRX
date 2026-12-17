@@ -112,10 +112,10 @@ private val HEALTH = mapOf("green" to Page.SUCCES, "orange" to Page.ALERTE, "red
 private val DOT_COLORS = mapOf(1 to Page.TEXTE_2, 2 to Page.ALERTE, 3 to Page.TX)    // pastilles des bandes (page : lvl1..3)
 
 /** Noms des langues dans leur propre langue (jamais traduits). */
-private val LANG_NAMES = mapOf("fr" to "Français", "en" to "English", "de" to "Deutsch", "es" to "Español") // i18n-ok
+private val LANG_NAMES = mapOf("fr" to "Français", "en" to "English", "de" to "Deutsch", "es" to "Español", "pt" to "Português (Brasil)") // i18n-ok
 
 /** Drapeau devant chaque langue (anglais britannique, comme les textes) ; "" = langue du téléphone. */
-private val LANG_FLAGS = mapOf("" to "📱", "fr" to "🇫🇷", "en" to "🇬🇧", "de" to "🇩🇪", "es" to "🇪🇸", Tr.PSEUDO to "🧪")
+private val LANG_FLAGS = mapOf("" to "📱", "fr" to "🇫🇷", "en" to "🇬🇧", "de" to "🇩🇪", "es" to "🇪🇸", "pt" to "🇧🇷", Tr.PSEUDO to "🧪")
 
 /**
  * Réglages > Langue : langue du téléphone ou une langue proposée ; refusée pendant une émission. L'écran se redessine

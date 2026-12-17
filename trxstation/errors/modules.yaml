@@ -25,6 +25,9 @@ prefixes:
     es:
       nom: openRemoteTRX (núcleo)
       role: reservado al núcleo de la estación (pasarela, supervisor, herramientas, módulos internos)
+    pt:
+      nom: openRemoteTRX (núcleo)
+      role: reservado ao núcleo da estação (gateway, supervisor, ferramentas, módulos internos)
 
   BZA:
     nom: Breizh Audio Box
@@ -42,6 +45,9 @@ prefixes:
     es:
       nom: Breizh Audio Box
       role: procesamiento de la voz transmitida entre el micrófono del cliente y el equipo (ruta de transmisión de la estación)
+    pt:
+      nom: Breizh Audio Box
+      role: processamento da voz transmitida entre o microfone do cliente e o transceptor (rota de transmissão da estação)
 
   FDV:
     nom: FreeDV
@@ -59,6 +65,9 @@ prefixes:
     es:
       nom: FreeDV
       role: codificación y decodificación digital en la pasarela (hoy, RADE V1 en recepción)
+    pt:
+      nom: FreeDV
+      role: codificação e decodificação digital no gateway (hoje, RADE V1 em recepção)
 
   AND:
     nom: application Android OpenRemoteTRX
@@ -76,3 +85,6 @@ prefixes:
     es:
       nom: aplicación Android OpenRemoteTRX
       role: cliente de la estación en teléfono, tableta y Android Auto
+    pt:
+      nom: aplicativo Android OpenRemoteTRX
+      role: cliente da estação no celular, tablet e Android Auto

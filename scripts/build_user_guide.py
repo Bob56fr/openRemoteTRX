@@ -35,8 +35,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "User-Guide"
 SITE = ROOT / "docs" / "site" / "guide"
-LANGS = ("fr", "en", "de", "es")     # langues publiées ; « fr » = référence (page à la racine de guide/)
-LANG_NAMES = {"fr": "Français", "en": "English", "de": "Deutsch", "es": "Español"}
+LANGS = ("fr", "en", "de", "es", "pt")     # langues publiées (pt : étape 576) ; « fr » = référence (page à la racine de guide/)
+LANG_NAMES = {"fr": "Français", "en": "English", "de": "Deutsch", "es": "Español", "pt": "Português (Brasil)"}
 TABS_OPEN, TABS_CLOSE = "<!-- onglets -->", "<!-- /onglets -->"
 # Drapeaux du choix de langue, en SVG comme dans la console web (Windows n'affiche pas les drapeaux en emoji).
 FLAGS = {
@@ -50,6 +50,8 @@ FLAGS = {
     "de": '<rect width="60" height="14" fill="#000"/><rect y="13" width="60" height="14" fill="#DD0000"/>'
           '<rect y="26" width="60" height="14" fill="#FFCE00"/>',
     "es": '<rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/>',
+    "pt": '<rect width="60" height="40" fill="#009C3B"/><path d="M30,4 L56,20 L30,36 L4,20 Z" fill="#FFDF00"/>'
+          '<circle cx="30" cy="20" r="8" fill="#002776"/>',
 }
 REPO_URL = "https://github.com/Bob56fr/openRemoteTRX"
 PART = re.compile(r"^(\d\d)-[a-z0-9-]+\.md$")
@@ -111,6 +113,18 @@ UI = {
                            "teclado) para leerla sin salir de la página. Todas las definiciones están en el",
            "bubbles_link": "glosario de la guía del operador",
            "danger": "**Seguridad", "lang_label": "Idioma", "tabs_label": "Elegir el sistema"},
+    "pt": {"progress": "{n} / {m} passos marcados", "reset": "Desmarcar tudo", "print": "Imprimir",
+           "saved": "As caixas marcadas ficam guardadas neste navegador.",
+           "unsaved": "Este navegador não guarda as caixas: imprima a página para manter um registro.",
+           "source": "Fonte deste guia no GitHub", "footer": "Software livre (AGPL-3.0-or-later)",
+           "top": "Voltar ao topo", "enlarge": "abrir o esquema em tamanho grande",
+           "pdf": "Baixar em PDF", "pdf_hint": "A4, uma parte por página, para imprimir",
+           "glossary_more": "Ver o glossário",
+           "bubbles_title": "As palavras sublinhadas com pontos",
+           "bubbles_note": "têm uma definição: passe o mouse por cima ou toque nelas (Tab e depois Enter no "
+                           "teclado) para lê-la sem sair da página. Todas as definições estão no",
+           "bubbles_link": "glossário do guia do operador",
+           "danger": "**Segurança", "lang_label": "Idioma", "tabs_label": "Escolher o sistema"},
 }
 
 # Infobulles : termes du glossaire (premier nom en gras d'une ligne, ou un autre nom en gras de la même ligne)
@@ -140,6 +154,12 @@ BUBBLES = {
            "certificado", "Huella del certificado", "VPN", "Perfil VPN", "Puerto abierto", "CGNAT", "ntfy",
            "Código ORT", "Emparejamiento", "Visitante", "Cuenta de operador", "WebRTC", "Red local",
            "Puerta de audio de transmisión", "SSH"),
+    "pt": ("CAT", "Carga fantasma", "ALC", "ROE", "Hamlib", "rigctld", "Gateway", "Supervisor", "openRemoteTRX Console",
+           "Assistente de configuração", "Painel", "station.toml", "Perfil do transceptor", "PTT", "TOT",
+           "TOT absoluto", "Heartbeat", "Bandas permitidas", "Operador local", "Bloqueio de segurança", "HTTPS",
+           "certificado", "Impressão digital do certificado", "VPN", "Perfil VPN", "Porta aberta", "CGNAT", "ntfy",
+           "Código ORT", "Pareamento", "Visitante", "Conta de operador", "WebRTC", "Rede local",
+           "Comporta de áudio de transmissão", "SSH"),
 }
 NO_BUBBLE_TAGS = ("code", "pre", "a", "h1", "h2", "h3", "h4", "th", "figcaption", "button", "summary", "svg")   # svg : schéma intégré
 

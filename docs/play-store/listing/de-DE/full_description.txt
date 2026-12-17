@@ -6,7 +6,7 @@ Die Sendesicherheit gewährleistet die Station: PTT nur im Wechsel, Abschaltung 
 
 Fahrmodus und Android Auto: Hören, Speicher, Sprachsteuerung; für das Senden während der Fahrt gelten die Regeln Ihres Landes.
 
-App auf Deutsch, Englisch, Französisch und Spanisch.
+App auf Deutsch, Englisch, Französisch, Spanisch und brasilianischem Portugiesisch.
 
 Nur für lizenzierte Funkamateure: Sie sind für Ihre Aussendungen verantwortlich.
 

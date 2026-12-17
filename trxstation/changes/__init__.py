@@ -37,7 +37,8 @@ class Change:
     texts: dict[str, str]
 
     def text(self, lang: str) -> str:
-        return self.texts.get(lang) or self.texts["fr"]
+        # langue sans texte (pt, étape 576) : l'anglais plutôt que le français
+        return self.texts.get(lang) or self.texts["fr" if lang == "fr" else "en"]
 
     @property
     def common(self) -> bool:

@@ -23,9 +23,10 @@ from typing import Any, Callable
 
 CATALOG_JSON = Path(__file__).with_name("catalog.json")
 LEVELS = {"info": logging.INFO, "avertissement": logging.WARNING, "erreur": logging.ERROR, "critique": logging.CRITICAL}
-LANGS = ("fr", "en", "de", "es")          # blocs `en`, `de`, `es` du catalogue (lot T8 : allemand et espagnol)
+LANGS = ("fr", "en", "de", "es", "pt")    # blocs `en`, `de`, `es`, `pt` du catalogue (lot T8 ; pt : étape 576)
 UNKNOWN_TITLE = {"fr": "Code d'erreur absent du catalogue", "en": "Error code missing from the catalogue",
-                 "de": "Fehlercode nicht im Katalog", "es": "Código de error ausente del catálogo"}
+                 "de": "Fehlercode nicht im Katalog", "es": "Código de error ausente del catálogo",
+                 "pt": "Código de erro ausente do catálogo"}
 
 log = logging.getLogger("trxstation.errors")
 _lock = threading.Lock()

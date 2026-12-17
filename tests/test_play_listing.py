@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LISTING = ROOT / "docs" / "play-store" / "listing"
-LOCALES = ("fr-FR", "en-US", "de-DE", "es-ES")
+LOCALES = ("fr-FR", "en-US", "de-DE", "es-ES", "pt-BR")
 LIMITS = {"title.txt": 30, "short_description.txt": 80, "full_description.txt": 4000, "changelogs/default.txt": 500}
 
 

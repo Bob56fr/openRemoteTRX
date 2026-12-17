@@ -92,7 +92,7 @@ def run_worker(tmp_path, key, answers, timeout=60):
 def test_worker_plays_the_language_menu_without_a_terminal(tmp_path):
     events, errors = run_worker(tmp_path, "0", ["2", "3"])
     forms = [e for e in events if e["type"] == "form"]
-    assert [f["kind"] for f in forms] == ["choice", "choice"] and len(forms[0]["choices"]) == 4
+    assert [f["kind"] for f in forms] == ["choice", "choice"] and len(forms[0]["choices"]) == 5
     assert events[-1] == {"type": "done", "code": 0, "id": events[-1]["id"]}
     assert "Fatal" not in errors and "Traceback" not in errors                      # fin nette (os._exit)
     prefs = next((tmp_path / "appdata").rglob("console.json"), None) or next((tmp_path / "home").rglob("console.json"))
@@ -380,7 +380,7 @@ def test_the_page_changes_the_language_in_the_same_preferences_as_menu_0(tmp_pat
         async with TestClient(test_server) as client:
             origin = await login(wc, client)
             data = await (await client.get("/api/state")).json()
-            assert [c for c, _ in data["langs"]] == ["fr", "en", "de", "es"]
+            assert [c for c, _ in data["langs"]] == ["fr", "en", "de", "es", "pt"]
             wc.ensure_terminal()
             wc.on_output("menu" + IDLE_MARK)
             term = wc.terminal

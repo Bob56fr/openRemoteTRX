@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 RF-DIY.COM
-"""Langues des outils de la station (aujourd'hui : openRemoteTRX Console). Français, anglais, allemand, espagnol ; d'autres
-langues viendront : ajouter son code à LANGS, son nom à NAMES et ses catalogues.
+"""Langues des outils de la station (aujourd'hui : openRemoteTRX Console). Français, anglais, allemand, espagnol, portugais du
+Brésil (étape 576) ; d'autres langues viendront : ajouter son code à LANGS, son nom à NAMES et ses catalogues.
 
 Catalogues : `trxstation/i18n/<domaine>.<langue>.json` (livrés avec la station), un objet {clé: texte} ; les
 textes acceptent des champs `{nom}` (str.format). Le FRANÇAIS est la référence : une clé absente d'une autre langue
@@ -21,11 +21,11 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-LANGS = ("fr", "en", "de", "es")
-NAMES = {"fr": "Français", "en": "English", "de": "Deutsch", "es": "Español"}
+LANGS = ("fr", "en", "de", "es", "pt")                  # pt : portugais du Brésil (étape 576)
+NAMES = {"fr": "Français", "en": "English", "de": "Deutsch", "es": "Español", "pt": "Português (Brasil)"}
 DEFAULT = "fr"
 FOLDER = Path(__file__).resolve().parent
-_WINDOWS_NAMES = {"french": "fr", "english": "en", "german": "de", "spanish": "es"}
+_WINDOWS_NAMES = {"french": "fr", "english": "en", "german": "de", "spanish": "es", "portuguese": "pt"}
 
 
 @lru_cache(maxsize=None)

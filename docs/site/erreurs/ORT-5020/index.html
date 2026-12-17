@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-5020</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Retour en réception impossible <span class="g g-critique">critique</span></h2>
 <dl><dt>Message</dt><dd>Le poste reste en émission malgré « PTT off » depuis <code>{delai_s}</code> s : défaut verrouillé, le superviseur prend le relais.</dd><dt>Causes possibles</dt><dd><ul><li>Poste qui ignore la commande CAT de fin d&#x27;émission</li><li>rigctld bloqué ou liaison CAT coupée pendant l&#x27;émission</li><li>PTT tenu par un autre moyen (pédale, RTS/DTR, autre logiciel)</li></ul></dd><dt>Que faire</dt><dd>Contrôler le poste IMMÉDIATEMENT (le couper à la main au besoin), puis la liaison CAT et la méthode PTT. Le défaut s&#x27;efface seul après 30 s de réception relue sur le poste (ORT-5042).</dd><dt>Ce que fait la station</dt><dd><code>redemarrer_passerelle</code></dd><dt>Alerte ntfy</dt><dd>oui par défaut, priorité 5</dd><dt>Codes du protocole</dt><dd><code>unkey_failed</code>, <code>gateway_cannot_unkey</code></dd><dt>Depuis la version</dt><dd>0.123.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>Vuelta a recepción imposible <span class="g g-critique">crítico</span></h2>
 <dl><dt>Mensaje</dt><dd>El equipo sigue en transmisión pese a «PTT off» desde hace <code>{delai_s}</code> s: fallo bloqueado, el supervisor toma el relevo.</dd><dt>Causas posibles</dt><dd><ul><li>Equipo que ignora el comando CAT de fin de transmisión</li><li>rigctld bloqueado o enlace CAT cortado durante la transmisión</li><li>PTT mantenido por otro medio (pedal, RTS/DTR, otro programa)</li></ul></dd><dt>Qué hacer</dt><dd>Revisa el equipo INMEDIATAMENTE (apágalo a mano si hace falta), luego el enlace CAT y el método PTT. El fallo se borra solo tras 30 s de recepción leída en el equipo (ORT-5042).</dd><dt>Qué hace la estación</dt><dd><code>redemarrer_passerelle</code></dd><dt>Alerta ntfy</dt><dd>sí por defecto, prioridad 5</dd><dt>Códigos del protocolo</dt><dd><code>unkey_failed</code>, <code>gateway_cannot_unkey</code></dd><dt>Desde la versión</dt><dd>0.123.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Volta à recepção impossível <span class="g g-critique">crítico</span></h2>
+<dl><dt>Mensagem</dt><dd>O transceptor continua transmitindo apesar do “PTT off” há <code>{delai_s}</code> s: falha travada, o supervisor assume.</dd><dt>Causas possíveis</dt><dd><ul><li>Transceptor que ignora o comando CAT de fim de transmissão</li><li>rigctld travado ou enlace CAT cortado durante a transmissão</li><li>PTT mantido por outro meio (pedal, RTS/DTR, outro software)</li></ul></dd><dt>O que fazer</dt><dd>Verifique o transceptor IMEDIATAMENTE (desligue-o manualmente se necessário), depois o enlace CAT e o método de PTT. A falha se apaga sozinha após 30 s de recepção relida no transceptor (ORT-5042).</dd><dt>O que a estação faz</dt><dd><code>redemarrer_passerelle</code></dd><dt>Alerta ntfy</dt><dd>sim por padrão, prioridade 5</dd><dt>Códigos do protocolo</dt><dd><code>unkey_failed</code>, <code>gateway_cannot_unkey</code></dd><dt>Desde a versão</dt><dd>0.123.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

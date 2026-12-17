@@ -22,6 +22,8 @@
     de: [["rect", { width: 60, height: 14, fill: "#000" }], ["rect", { y: 13, width: 60, height: 14, fill: "#DD0000" }],
       ["rect", { y: 26, width: 60, height: 14, fill: "#FFCE00" }]],
     es: [["rect", { width: 60, height: 40, fill: "#AA151B" }], ["rect", { y: 10, width: 60, height: 20, fill: "#F1BF00" }]],
+    pt: [["rect", { width: 60, height: 40, fill: "#009C3B" }], ["path", { d: "M30,4 L56,20 L30,36 L4,20 Z", fill: "#FFDF00" }],
+      ["circle", { cx: 30, cy: 20, r: 8, fill: "#002776" }]],
     en: [["rect", { width: 60, height: 40, fill: "#012169" }],
       ["path", { d: "M0,0 L60,40 M60,0 L0,40", stroke: "#fff", "stroke-width": 8 }],
       ["path", { d: "M0,0 L60,40 M60,0 L0,40", stroke: "#C8102E", "stroke-width": 3 }],

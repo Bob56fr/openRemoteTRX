@@ -134,8 +134,8 @@ def test_alert_in_english_for_the_phone_while_the_journal_stays_in_french(caplog
     assert Notifier(lang="it").lang == "fr"                            # langue absente du catalogue : français
     _, problems = cfgmod.build({"rig": {"model": 1}, "supervisor": {"notify_lang": "it"}})
     assert any("notify_lang" in p for p in problems)
-    # Lot T8 : allemand et espagnol (blocs `de` / `es` du catalogue)
-    for lang in ("de", "es"):
+    # Lot T8 : allemand et espagnol (blocs `de` / `es` du catalogue) ; portugais (étape 576)
+    for lang in ("de", "es", "pt"):
         _, problems = cfgmod.build({"rig": {"model": 1}, "supervisor": {"notify_lang": lang}})
         assert not any("notify_lang" in p for p in problems), lang
         n = Notifier("https://ntfy.sh/x", post=lambda *a: sent.append(a), threaded=False, lang=lang)

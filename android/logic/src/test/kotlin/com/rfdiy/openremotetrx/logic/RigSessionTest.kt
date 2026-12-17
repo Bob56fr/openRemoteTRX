@@ -53,6 +53,37 @@ private fun transmitting(): Pair<RigSession, FakeLink> {
 
 class RigSessionTest {
     @Test
+    fun `portugais demande en anglais a une station sans lang_pt`() {
+        assertEquals("en", Tr.forStation("pt", listOf("set_lang")))
+        assertEquals("pt", Tr.forStation("pt", listOf("set_lang", "lang_pt")))
+        assertEquals("de", Tr.forStation("de", emptyList()))
+        val old = Tr.lang
+        try {
+            Tr.lang = "pt"
+            fun connect(features: String, lang: String): FakeLink {
+                val link = FakeLink()
+                val s = RigSession(link) { 0L }
+                s.begin(0, 30)
+                s.answered(0)
+                s.onMessage(0, """{"type":"hello","protocol":1,"client_id":"$ME","version":"0.438.0","lang":"$lang","features":[$features]}""")
+                s.onMessage(0, state("RX"))
+                assertTrue(s.setLang(0, "pt"))
+                return link
+            }
+            // station d'avant l'étape 576 : elle a pris le français pour « pt » ; l'anglais à la connexion et au changement
+            val older = connect("\"set_lang\"", "fr").sent.filter { it.contains("\"set_lang\"") }
+            assertEquals(2, older.size)
+            assertTrue(older.all { it.contains("\"lang\":\"en\"") }, older.toString())
+            // station qui annonce lang_pt : rien à la connexion (déjà en portugais), « pt » au changement
+            val newer = connect("\"set_lang\",\"lang_pt\"", "pt").sent.filter { it.contains("\"set_lang\"") }
+            assertEquals(1, newer.size)
+            assertTrue(newer.single().contains("\"lang\":\"pt\""), newer.toString())
+        } finally {
+            Tr.lang = old
+        }
+    }
+
+    @Test
     fun `origine de la prise envoyee seulement si la station annonce tx_origin`() {
         val (old, oldLink) = connected()                     // station sans tx_origin : commande inchangée
         old.setArmed(0, true)

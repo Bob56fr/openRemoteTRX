@@ -29,7 +29,9 @@ object Depanneur {
     /** Lien du dépanneur pour `key`, dans la langue de l'application ; "" quand le dépanneur n'en dit rien. */
     fun link(key: String, lang: String = Tr.stationLang): String {
         val node = links[key] ?: return ""
-        return URL + "#s=cli:and&n=" + node + (if (lang in LANGS) "&l=$lang" else "")
+        // langue pas encore traduite dans le dépanneur (pt, étape 576) : l'anglais plutôt que le français
+        val l = if (lang in LANGS) lang else if (lang in Tr.LANGS && lang != "fr") "en" else ""
+        return URL + "#s=cli:and&n=" + node + (if (l.isNotEmpty()) "&l=$l" else "")
     }
 
     /** Dépanneur ouvert sur l'échec de connexion de l'application (écran de connexion). */

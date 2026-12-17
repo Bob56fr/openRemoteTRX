@@ -546,6 +546,9 @@ class RigSession(
         selcall = SelcallStatus.parse(msg.selcall)
         memories = Radio.sortMemories(msg.memories)
         status = LinkStatus.CONNECTED
+        // Langue (étape 576) : une station sans `lang_pt` a pris le français pour « pt » : l'anglais à la place
+        val wantedLang = Tr.forStation(Tr.stationLang, msg.features)
+        if (msg.offers("set_lang") && msg.lang.isNotEmpty() && msg.lang != wantedLang) send(now, Command.SetLang(wantedLang))
         // La station oublie l'abonnement avec la connexion : on le redemande si la vue du spectre est ouverte.
         if (spectrumWanted && msg.spectrum != null && msg.protocol == Protocol.VERSION) send(now, Command.SpectrumWatch(true))
         // Profils d'égaliseur de ce compte (opérateur) : relus à chaque connexion
@@ -1292,7 +1295,7 @@ class RigSession(
      */
     fun setLang(now: Long, lang: String): Boolean {
         if (!stationSetsLang) return false
-        send(now, Command.SetLang(lang))
+        send(now, Command.SetLang(Tr.forStation(lang, hello?.features.orEmpty())))
         return true
     }
 

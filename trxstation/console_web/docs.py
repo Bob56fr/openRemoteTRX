@@ -10,24 +10,28 @@ from typing import Callable
 SITE = "https://bob56fr.github.io/openRemoteTRX/"
 ISSUES = "https://github.com/Bob56fr/openRemoteTRX/issues/new/choose"
 # Langues publiées : mêmes listes que scripts/build_user_guide.py et scripts/build_console_doc.py (vérifié par les tests).
-GUIDE_LANGS = ("fr", "en", "de", "es")   # guide traduit à l'étape 388
-CONSOLE_LANGS = ("fr", "en", "de", "es")
+GUIDE_LANGS = ("fr", "en", "de", "es", "pt")   # guide traduit à l'étape 388 ; pt à l'étape 576
+CONSOLE_LANGS = ("fr", "en", "de", "es", "pt")
+DEPANNEUR_LANGS = ("fr", "en", "de", "es")      # dépanneur : pas encore en portugais (anglais à la place)
 
 
 def _in(langs: tuple[str, ...], lang: str) -> str:
-    """Sous-dossier de la langue ("" pour le français, à la racine ; français aussi si la langue n'est pas publiée)."""
+    """Sous-dossier de la langue ("" pour le français, à la racine) ; langue pas encore publiée : l'anglais (étape
+    576 : un opérateur en portugais lit mieux l'anglais que le français), le français s'il n'y en a pas."""
+    if lang not in langs and lang != "fr":
+        lang = "en" if "en" in langs else "fr"
     return f"{lang}/" if lang in langs and lang != "fr" else ""
 
 
 def _guide_lang(lang: str) -> str:
-    return lang if lang in GUIDE_LANGS else "fr"
+    return lang if lang in GUIDE_LANGS else "en"
 
 
 # (clé, pictogramme, couleur, [(clé du lien, adresse selon la langue)]) ; ordre = pertinence.
 GROUPS: tuple[tuple[str, str, str, tuple[tuple[str, Callable[[str], str]], ...]], ...] = (
     ("guides", "📚", "#38bdf8", (
         ("console", lambda lg: f"{SITE}console/{_in(CONSOLE_LANGS, lg)}"),
-        ("depanneur", lambda lg: f"{SITE}depanneur/{_in(GUIDE_LANGS, lg)}"),   # dépanneur (étape 469), 4 langues (572)
+        ("depanneur", lambda lg: f"{SITE}depanneur/{_in(DEPANNEUR_LANGS, lg)}"),   # dépanneur (étape 469), 4 langues (572)
         ("quick", lambda lg: f"{SITE}guide/{_in(GUIDE_LANGS, lg)}#demarrage-rapide"),
         ("guide", lambda lg: f"{SITE}guide/{_in(GUIDE_LANGS, lg)}"),
         ("pdf", lambda lg: f"{SITE}guide/{_in(GUIDE_LANGS, lg)}guide-openRemoteTRX-{_guide_lang(lg)}.pdf"),

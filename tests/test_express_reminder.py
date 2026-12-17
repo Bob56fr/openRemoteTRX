@@ -93,7 +93,7 @@ def test_report_sent_text_keeps_the_rest(tmp_path):
 
 def test_texts_of_both_codes_in_the_four_languages():
     for code in (codes.ORT_9024, codes.ORT_9025):
-        for lang in ("fr", "en", "de", "es"):
+        for lang in ("fr", "en", "de", "es", "pt"):
             _, text = render(code, lang, poste="Icom IC-705", fin="2027-03-16")
             assert "Icom IC-705" in text and "6.3" in text and "{" not in text, (code, lang)
 

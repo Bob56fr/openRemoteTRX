@@ -21,9 +21,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs" / "site" / "guide"
 PDF_NAME = "guide-openRemoteTRX-{lang}.pdf"      # même nom dans le lien de la page (build_user_guide.py)
-LANGS = ("fr", "en", "de", "es")
+LANGS = ("fr", "en", "de", "es", "pt")
 FOOTER = {"fr": "openRemoteTRX — Guide de l'opérateur", "en": "openRemoteTRX — Operator guide",
-          "de": "openRemoteTRX — Bedieneranleitung", "es": "openRemoteTRX — Guía del operador"}
+          "de": "openRemoteTRX — Bedieneranleitung", "es": "openRemoteTRX — Guía del operador",
+          "pt": "openRemoteTRX — Guia do operador"}
 
 # Ajouté à la page pour l'impression : police de 9,5 pt (environ 20 pages A4), marges serrées, une partie par page,
 # liens de navigation et boutons masqués.

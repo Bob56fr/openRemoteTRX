@@ -1,0 +1,15 @@
+{
+  "menu": "menu {number} “{label}”",
+  "code": "Código:",
+  "note": "Esta página é exibida no lugar da página solicitada. Ela não permite nenhum comando e desaparecerá sozinha quando o problema for resolvido.",
+  "safe_mode.title": "Estação em bloqueio de segurança",
+  "safe_mode.text": "O supervisor colocou esta estação em bloqueio de segurança após falhas repetidas: o transceptor está em recepção e o acesso remoto está cortado. Por isso a página de controle não é exibida.",
+  "safe_mode.what": "Na estação, no openRemoteTRX Console: procure a causa ({m_diagnostic}, {m_journal}) e depois {m_clear_safe_mode}.",
+  "console_off.title": "Console web desativado",
+  "console_off.text": "O openRemoteTRX Console não está aberto na rede para esta estação.",
+  "console_off.what": "Para abri-lo: na estação, no openRemoteTRX Console, {m_remote_console} (conta de operador administrador).",
+  "no_account.title": "Nenhuma conta nesta estação",
+  "no_account.text": "A estação está rodando, mas nenhuma conta de operador foi criada: a página de controle não pode ser exibida.",
+  "no_account.what": "Na estação, no openRemoteTRX Console: {m_operators} e depois reinicie a estação ({m_stop} e depois {m_start}).",
+  "depanneur": "O que fazer, passo a passo: a solução de problemas (abre no site do projeto)"
+}

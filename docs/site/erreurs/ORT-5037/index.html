@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-5037</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Réglages du coupleur du poste à revoir <span class="g g-avertissement">avertissement</span></h2>
 <dl><dt>Message</dt><dd>Réglages du coupleur du poste à revoir à la connexion de <code>{client}</code> : <code>{reglages}</code>. Sans eux, pas d&#x27;accord automatique à la prise d&#x27;émission sur une nouvelle fréquence : émission à vos risques.</dd><dt>Causes possibles</dt><dd><ul><li>Accord à la prise d&#x27;émission (PTT Start) à l&#x27;arrêt dans le menu du coupleur</li><li>État du coupleur commun à toutes les bandes ([TUNER] Switch = Manual)</li></ul></dd><dt>Que faire</dt><dd>Régler le menu du coupleur sur le poste (IC-7300MK2 : SET &gt; Function &gt; Tuner) ; la station ne le change jamais.</dd><dt>Ce que fait la station</dt><dd>rien d&#x27;automatique</dd><dt>Alerte ntfy</dt><dd>non par défaut</dd><dt>Codes du protocole</dt><dd><code>tuner_settings</code></dd><dt>Depuis la version</dt><dd>0.210.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>Ajustes del acoplador del equipo a revisar <span class="g g-avertissement">aviso</span></h2>
 <dl><dt>Mensaje</dt><dd>Ajustes del acoplador del equipo a revisar al conectarse <code>{client}</code>: <code>{reglages}</code>. Sin ellos, no hay sintonía automática al conmutar a TX en una frecuencia nueva: transmisión bajo tu responsabilidad.</dd><dt>Causas posibles</dt><dd><ul><li>Sintonía al conmutar a TX (PTT Start) desactivada en el menú del acoplador</li><li>Estado del acoplador común a todas las bandas ([TUNER] Switch = Manual)</li></ul></dd><dt>Qué hacer</dt><dd>Ajusta el menú del acoplador en el equipo (IC-7300MK2: SET &gt; Function &gt; Tuner); la estación nunca lo cambia.</dd><dt>Qué hace la estación</dt><dd>nada automático</dd><dt>Alerta ntfy</dt><dd>no por defecto</dd><dt>Códigos del protocolo</dt><dd><code>tuner_settings</code></dd><dt>Desde la versión</dt><dd>0.210.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Configurações do acoplador do transceptor a revisar <span class="g g-avertissement">aviso</span></h2>
+<dl><dt>Mensagem</dt><dd>Configurações do acoplador do transceptor a revisar na conexão de <code>{client}</code>: <code>{reglages}</code>. Sem elas, não há sintonia automática no acionamento do TX em uma nova frequência: transmissão por sua conta e risco.</dd><dt>Causas possíveis</dt><dd><ul><li>Sintonia no acionamento do TX (PTT Start) desligada no menu do acoplador</li><li>Estado do acoplador comum a todas as bandas ([TUNER] Switch = Manual)</li></ul></dd><dt>O que fazer</dt><dd>Ajuste o menu do acoplador no transceptor (IC-7300MK2: SET &gt; Function &gt; Tuner); a estação nunca o altera.</dd><dt>O que a estação faz</dt><dd>nada automático</dd><dt>Alerta ntfy</dt><dd>não por padrão</dd><dt>Códigos do protocolo</dt><dd><code>tuner_settings</code></dd><dt>Desde a versão</dt><dd>0.210.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

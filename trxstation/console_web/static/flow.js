@@ -29,11 +29,11 @@
     renderForm();
   }
 
-  // Mise en forme des lignes (messages et sortie des commandes), d'après des signes communs aux quatre langues :
+  // Mise en forme des lignes (messages et sortie des commandes), d'après des signes communs aux cinq langues :
   // « === Titre === » titre, [OK] vert, [ATTENTION] ou « ! » orange, [ERREUR] rouge, « -> conseil » en retrait.
   const TONES = [[/^\s*={2,}.*={2,}\s*$/, "head"], [/^\s*\[(OK)\]/, "ok"],
-    [/^\s*(!|\[(ATTENTION|WARNING|WARN|ACHTUNG|AVISO)\])/i, "warn"],
-    [/^\s*\[(ERREUR|ERROR|FEHLER|ÉCHEC|FAIL)\]|^\s*(Erreur|Error|Fehler)\b/i, "bad"], [/^\s*->/, "hint"]];
+    [/^\s*(!|\[(ATTENTION|WARNING|WARN|ACHTUNG|AVISO|ATENÇÃO)\])/i, "warn"],
+    [/^\s*\[(ERREUR|ERROR|FEHLER|ÉCHEC|FAIL|ERRO|FALHA)\]|^\s*(Erreur|Error|Fehler|Erro)\b/i, "bad"], [/^\s*->/, "hint"]];
   const toneOf = (line) => { const t = TONES.find(([re]) => re.test(line)); return t ? t[1] : ""; };
   // Une adresse https:// d'un message devient un lien (nouvel onglet), ex. l'analyseur des rapports (menu 6.6,
   // étape 352) ; tout le reste reste du texte (jamais de HTML venu de la console).

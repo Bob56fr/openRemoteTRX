@@ -87,7 +87,7 @@ footer{margin-top:2.5rem;color:var(--doux);font-size:.9rem;border-top:1px solid 
   color:var(--texte);font:inherit;margin:.6rem 0}
 .choix button{background:var(--carte);color:var(--texte);border:1px solid var(--ligne);border-radius:2rem;
   padding:.2rem .9rem;font:inherit;cursor:pointer}.choix button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es]{display:inline}
+.lt{display:none}body.l-fr .lt[lang=fr],body.l-en .lt[lang=en],body.l-de .lt[lang=de],body.l-es .lt[lang=es],body.l-pt .lt[lang=pt]{display:inline}
 section.langue{background:var(--carte);border:1px solid var(--ligne);border-radius:.6rem;padding:.4rem 1rem .8rem;margin:1rem 0}
 .note{border-left:.3rem solid var(--emission);padding:.3rem .8rem;background:var(--carte);border-radius:.4rem}
 @media (max-width:30rem){.liste li{grid-template-columns:5.6rem 1fr}.liste li .g{display:none}}</style>
@@ -95,7 +95,7 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <body>
 <main>
 <h1><span class="code">ORT-6572</span></h1>
-<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a></p>
+<p class="version"><a href="../">← Tous les codes</a> · <a href="#en">English ↓</a> · <a href="#de">Deutsch ↓</a> · <a href="#es">Español ↓</a> · <a href="#pt">Português (Brasil) ↓</a></p>
 <section class="langue" lang="fr" id="fr">
 <h2>Écran d&#x27;état USB injoignable <span class="g g-avertissement">avertissement</span></h2>
 <dl><dt>Message</dt><dd>Écran d&#x27;état USB sur <code>{port}</code> : <code>{erreur}</code> ; nouvel essai toutes les 10 s.</dd><dt>Causes possibles</dt><dd><ul><li>Écran débranché, ou câble USB défaillant</li><li>Écran qui ne répond pas à la demande d&#x27;identité (autre modèle, micrologiciel différent)</li><li>Module Pillow absent de l&#x27;installation</li></ul></dd><dt>Que faire</dt><dd>Rebrancher l&#x27;écran ; si le message revient, débrancher puis rebrancher son câble USB, sinon joindre le rapport de dépannage (menu 6.3) à un ticket. Pour ne plus chercher d&#x27;écran, mettre [dashboard] screen = &quot;&quot; (menu 8.1). La station et la page du tableau de bord continuent sans l&#x27;écran.</dd><dt>Ce que fait la station</dt><dd><code>nouvel_essai</code></dd><dt>Alerte ntfy</dt><dd>non par défaut</dd><dt>Depuis la version</dt><dd>0.317.0</dd></dl>
@@ -111,6 +111,10 @@ section.langue{background:var(--carte);border:1px solid var(--ligne);border-radi
 <section class="langue" lang="es" id="es">
 <h2>Pantalla de estado USB inaccesible <span class="g g-avertissement">aviso</span></h2>
 <dl><dt>Mensaje</dt><dd>Pantalla de estado USB en <code>{port}</code>: <code>{erreur}</code>; nuevo intento cada 10 s.</dd><dt>Causas posibles</dt><dd><ul><li>Pantalla desconectada, o cable USB defectuoso</li><li>Pantalla que no responde a la petición de identidad (otro modelo, firmware distinto)</li><li>Falta el módulo Pillow en la instalación</li></ul></dd><dt>Qué hacer</dt><dd>Vuelve a conectar la pantalla; si el mensaje vuelve, desconecta y conecta de nuevo su cable USB, si no, adjunta el informe de diagnóstico (menú 6.3) a un ticket. Para no buscar más una pantalla, pon [dashboard] screen = &quot;&quot; (menú 8.1). La estación y la página del panel siguen funcionando sin la pantalla.</dd><dt>Qué hace la estación</dt><dd><code>nouvel_essai</code></dd><dt>Alerta ntfy</dt><dd>no por defecto</dd><dt>Desde la versión</dt><dd>0.317.0</dd></dl>
+</section>
+<section class="langue" lang="pt" id="pt">
+<h2>Tela de estado USB inacessível <span class="g g-avertissement">aviso</span></h2>
+<dl><dt>Mensagem</dt><dd>Tela de estado USB em <code>{port}</code>: <code>{erreur}</code>; nova tentativa a cada 10 s.</dd><dt>Causas possíveis</dt><dd><ul><li>Tela desconectada, ou cabo USB com defeito</li><li>Tela que não responde ao pedido de identificação (outro modelo, firmware diferente)</li><li>Módulo Pillow ausente da instalação</li></ul></dd><dt>O que fazer</dt><dd>Reconecte a tela; se a mensagem voltar, desconecte e reconecte o cabo USB dela, senão anexe o relatório de diagnóstico (menu 6.3) a um chamado. Para não procurar mais a tela, defina [dashboard] screen = &quot;&quot; (menu 8.1). A estação e a página do painel continuam sem a tela.</dd><dt>O que a estação faz</dt><dd><code>nouvel_essai</code></dd><dt>Alerta ntfy</dt><dd>não por padrão</dd><dt>Desde a versão</dt><dd>0.317.0</dd></dl>
 </section>
 <footer>
 <p><a href="../">Tous les codes / All codes</a> · <a href="../../console/">openRemoteTRX Console</a> · <a href="../../station-toml/">station.toml</a> · <a href="https://github.com/Bob56fr/openRemoteTRX" target="_blank" rel="noopener noreferrer">code source</a> · <a href="https://www.rf-diy.com" target="_blank" rel="noopener noreferrer">rf-diy.com</a></p>

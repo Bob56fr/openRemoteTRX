@@ -57,13 +57,13 @@ def test_every_key_used_by_the_diagnostic_exists_in_french():
 
 
 # Mêmes motifs que TONES de trxstation/console_web/static/flow.js (couleurs de la page)
-TONES = {"warn": r"^\s*(!|\[(ATTENTION|WARNING|WARN|ACHTUNG|AVISO)\])",
-         "bad": r"^\s*\[(ERREUR|ERROR|FEHLER|ÉCHEC|FAIL)\]|^\s*(Erreur|Error|Fehler)\b", "ok": r"^\s*\[(OK)\]"}
+TONES = {"warn": r"^\s*(!|\[(ATTENTION|WARNING|WARN|ACHTUNG|AVISO|ATENÇÃO)\])",
+         "bad": r"^\s*\[(ERREUR|ERROR|FEHLER|ÉCHEC|FAIL|ERRO|FALHA)\]|^\s*(Erreur|Error|Fehler|Erro)\b", "ok": r"^\s*\[(OK)\]"}
 
 
 def test_markers_are_recognised_by_the_web_page_in_every_language():
     flow = (ROOT / "trxstation" / "console_web" / "static" / "flow.js").read_text(encoding="utf-8")
-    for word in ("ATTENTION", "WARNING", "ACHTUNG", "AVISO", "ERREUR", "ERROR", "FEHLER"):
+    for word in ("ATTENTION", "WARNING", "ACHTUNG", "AVISO", "ATENÇÃO", "ERREUR", "ERROR", "FEHLER", "ERRO"):
         assert word in flow                                       # la page connaît toujours ces marques
     for lang in LANGS:
         cat = _catalog(lang)

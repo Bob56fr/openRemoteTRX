@@ -72,7 +72,7 @@ def snapshots():
 
 def test_four_catalogs_with_the_same_keys_and_fields():
     reference = catalog("fr")
-    assert set(LANGS) == {"fr", "en", "de", "es"}
+    assert set(LANGS) == {"fr", "en", "de", "es", "pt"}
     for lang in LANGS:
         path = I18N / f"monitor.{lang}.json"
         raw = path.read_bytes().decode("utf-8")
