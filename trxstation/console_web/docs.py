@@ -12,7 +12,7 @@ ISSUES = "https://github.com/Bob56fr/openRemoteTRX/issues/new/choose"
 # Langues publiées : mêmes listes que scripts/build_user_guide.py et scripts/build_console_doc.py (vérifié par les tests).
 GUIDE_LANGS = ("fr", "en", "de", "es", "pt")   # guide traduit à l'étape 388 ; pt à l'étape 576
 CONSOLE_LANGS = ("fr", "en", "de", "es", "pt")
-DEPANNEUR_LANGS = ("fr", "en", "de", "es")      # dépanneur : pas encore en portugais (anglais à la place)
+DEPANNEUR_LANGS = ("fr", "en", "de", "es", "pt")   # dépanneur en portugais depuis l'étape 578
 
 
 def _in(langs: tuple[str, ...], lang: str) -> str:
@@ -31,7 +31,7 @@ def _guide_lang(lang: str) -> str:
 GROUPS: tuple[tuple[str, str, str, tuple[tuple[str, Callable[[str], str]], ...]], ...] = (
     ("guides", "📚", "#38bdf8", (
         ("console", lambda lg: f"{SITE}console/{_in(CONSOLE_LANGS, lg)}"),
-        ("depanneur", lambda lg: f"{SITE}depanneur/{_in(DEPANNEUR_LANGS, lg)}"),   # dépanneur (étape 469), 4 langues (572)
+        ("depanneur", lambda lg: f"{SITE}depanneur/{_in(DEPANNEUR_LANGS, lg)}"),   # dépanneur (étape 469), 4 langues (572), pt (578)
         ("quick", lambda lg: f"{SITE}guide/{_in(GUIDE_LANGS, lg)}#demarrage-rapide"),
         ("guide", lambda lg: f"{SITE}guide/{_in(GUIDE_LANGS, lg)}"),
         ("pdf", lambda lg: f"{SITE}guide/{_in(GUIDE_LANGS, lg)}guide-openRemoteTRX-{_guide_lang(lg)}.pdf"),

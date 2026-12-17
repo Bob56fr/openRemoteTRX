@@ -6,7 +6,7 @@
 2. **Registro** (menu 6.2): as mensagens começam com um código “ORT-NNNN”.
 3. Cada código tem sua página de explicação (causa, o que fazer): https://bob56fr.github.io/openRemoteTRX/erreurs/
    (campo de busca: digite o código).
-4. **Solução de problemas interativa** (por enquanto em inglês): https://bob56fr.github.io/openRemoteTRX/depanneur/en/ : uma
+4. **Solução de problemas interativa**: https://bob56fr.github.io/openRemoteTRX/depanneur/pt/ : uma
    pergunta por vez (conexão, áudio, transmissão recusada), até o que fazer e o menu a abrir.
    No console web, o link “Solução de problemas”, no alto à esquerda, abre a página já preenchida para a sua estação.
 

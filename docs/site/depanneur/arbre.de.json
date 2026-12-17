@@ -94,6 +94,11 @@
    "code": "es",
    "nom": "Español",
    "url": "https://bob56fr.github.io/openRemoteTRX/depanneur/es/"
+  },
+  {
+   "code": "pt",
+   "nom": "Português (Brasil)",
+   "url": "https://bob56fr.github.io/openRemoteTRX/depanneur/pt/"
   }
  ],
  "titre_suffixe": "WAN",

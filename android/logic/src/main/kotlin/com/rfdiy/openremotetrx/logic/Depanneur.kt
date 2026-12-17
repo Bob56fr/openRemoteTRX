@@ -15,7 +15,7 @@ import kotlinx.serialization.json.jsonPrimitive
 object Depanneur {
     const val URL = "https://rf-diy.com/assistance-depannage-pour-openremotetrxwan/"
     private val NODE = Regex("^[a-z][a-z0-9-]{1,40}$")
-    private val LANGS = setOf("en", "de", "es")
+    private val LANGS = setOf("en", "de", "es", "pt")
 
     /** « refus.<code> », « coupure.<code> », « connexion.android »… -> nœud ; vide si la ressource manque. */
     val links: Map<String, String> by lazy {

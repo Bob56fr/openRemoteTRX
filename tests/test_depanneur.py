@@ -213,7 +213,7 @@ def test_station_links_carry_the_language() -> None:
     assert dl.fragment(os="win", lang="de") == "s=os:win,acc:op&l=de"
     assert dl.fragment(os="win", lang="fr") == "s=os:win,acc:op"                   # français : page par défaut
     assert dl.fragment(lang="xx") == "s=acc:op"
-    assert dl.fragment(lang="pt") == "s=acc:op&l=en"                               # pas encore traduit : anglais (576)
+    assert dl.fragment(lang="pt") == "s=acc:op&l=pt"                               # portugais (étape 578)
 
 
 # ------------------------------------------------------------------ lot D3 (étape 573) : liens contextuels de la station
@@ -253,7 +253,7 @@ def test_the_fallback_page_opens_the_matching_conclusion_without_version() -> No
             page = fallback_page.render(kind, lang)
             url = html.unescape(re.search(r'<a href="([^"]+)" target="_blank"', page).group(1))
             assert url.startswith(dep.LINK_URL + "#") and f"n={node}" in url
-            assert ("l=" + {"pt": "en"}.get(lang, lang) in url) == (lang != "fr")   # pt : dépanneur en anglais (576)
+            assert ("l=" + lang in url) == (lang != "fr")
             assert "v=" not in url and "os:" not in url        # page vue sans mot de passe
 
 

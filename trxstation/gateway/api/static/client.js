@@ -152,7 +152,7 @@
     if (!node) return "";
     const l = lang || I18N.lang;
     // langue pas encore traduite dans le dépanneur (pt, étape 576) : l'anglais plutôt que le français
-    return d.url + "#s=cli:web&n=" + node + (["en", "de", "es"].includes(l) ? "&l=" + l : I18N.LANGS.includes(l) && l !== "fr" ? "&l=en" : "");
+    return d.url + "#s=cli:web&n=" + node + (["en", "de", "es", "pt"].includes(l) ? "&l=" + l : I18N.LANGS.includes(l) && l !== "fr" ? "&l=en" : "");
   }
 
   function reasonText(code, detail, ort) {

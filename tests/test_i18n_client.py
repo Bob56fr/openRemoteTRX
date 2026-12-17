@@ -138,7 +138,7 @@ def test_portuguese_is_offered_and_announced():
     from trxstation.console_web import docs
     links = {key: url(lang) for _, _, _, items in docs.GROUPS for key, url in items for lang in ("pt",)}
     assert links["console"].endswith("console/pt/") and links["guide"].endswith("guide/pt/")
-    assert links["depanneur"].endswith("depanneur/en/")                   # dépanneur pas encore en portugais
+    assert links["depanneur"].endswith("depanneur/pt/")                   # dépanneur en portugais (étape 578)
 
 
 def test_access_refusal_of_the_offer_is_sent_in_the_language_of_the_client():

@@ -1,0 +1,5036 @@
+{
+ "format": 2,
+ "langue": "pt",
+ "titre": "Solução de problemas openRemoteTRX",
+ "intro": "Uma pergunta por vez, até chegar ao que deve ser feito. Nada é enviado: tudo acontece no seu navegador. Outros assuntos serão adicionados conforme o retorno de vocês.",
+ "depart": "accueil",
+ "ui": {
+  "nom_langue": "Português (Brasil)",
+  "titre_page": "Solução de problemas openRemoteTRX",
+  "code_placeholder": "Tenho um código de erro ORT",
+  "aller": "Ir",
+  "noscript": "A solução de problemas precisa de JavaScript. Senão: ",
+  "noscript_lien": "guia, parte 8.2 “Problemas frequentes”",
+  "profil_titre": "Antes de começar: descreva a sua estação",
+  "profil_aide": "Toque no que corresponde à sua estação. Tudo é opcional: o que ficar em cinza, a solução de problemas perguntará se precisar. As suas escolhas ficam neste navegador.",
+  "commencer": "Começar a solução de problemas",
+  "effacer": "Apagar tudo",
+  "passer": "Pular esta etapa",
+  "ta_station": "Sua estação:",
+  "modifier": "Alterar",
+  "retour": "← Pergunta anterior",
+  "recommencer": "Recomeçar",
+  "copier": "Copiar o link desta etapa",
+  "parcours": "Seu percurso",
+  "footer_guide": "Guia do operador",
+  "footer_codes": "Códigos de erro",
+  "footer_json": "árvore (JSON)",
+  "footer_source": "código-fonte",
+  "verifie_ici": "verificado neste dispositivo",
+  "rien_indique": "nada indicado (todas as perguntas serão feitas)",
+  "source_lien": "Preenchido a partir do link da sua estação: confira e corrija se necessário.",
+  "source_visite": "Suas escolhas da última visita neste dispositivo: confira se ainda estão corretas.",
+  "pour_commencer": "Para começar",
+  "question": "Pergunta {n}",
+  "ou_regarder": "Onde olhar: ",
+  "verification": "Verificação neste dispositivo",
+  "rien_envoye": "Nada é enviado: estas verificações são feitas no seu navegador.",
+  "voir_solution": "Ver a solução",
+  "continuer_quand_meme": "Continuar mesmo assim",
+  "continuer": "Continuar",
+  "cause": "Causa provável",
+  "menu": "Menu {m}",
+  "tableau_station": "Painel da estação: ",
+  "guide_operateur": "Guia do operador: ",
+  "voir_aussi": "Veja também: ",
+  "toujours_pas": "Ainda não funciona?",
+  "d_apres_station": "segundo a sua estação: ",
+  "navigateur": "Navegador",
+  "nav_inconnu": "não reconhecido; na dúvida, experimente um Chrome ou Edge atualizado.",
+  "nav_ancien": "{nom} {v}, antigo demais.",
+  "nav_a_jour": "{nom} {v}, atualizado.",
+  "webrtc": "Som ao vivo e microfone",
+  "webrtc_ok": "disponíveis.",
+  "webrtc_absent": "ausentes neste navegador.",
+  "sortie_son": "Escolha da saída de som",
+  "sortie_ok": "possível.",
+  "sortie_absente": "ausente: o som sai pela saída padrão do dispositivo (configuração do sistema).",
+  "ouvrir_test": "Abrir o teste",
+  "adresse_placeholder": "Endereço da sua estação (sem https://)",
+  "adresse_aria": "Endereço da sua estação",
+  "test_ouvre": "O teste abre {url} em uma nova aba.",
+  "adresse_aide": "Endereço mostrado pelo openRemoteTRX Console (“Aplicativo Web: https://…”), sem a porta.",
+  "fill_adresse": "(endereço da sua estação)",
+  "fill_wifi": "(placa Wi-Fi)",
+  "version": "Versão da sua estação: ",
+  "derniers_codes": "Últimos códigos de erro da sua estação: ",
+  "code_absent": "{code} ainda não está na solução de problemas: ",
+  "page_code": "página do código {code}",
+  "code_attendu": "Código esperado: ORT-1234.",
+  "lien_copie": "Link copiado: {url}"
+ },
+ "guide_frequents": {
+  "id": "p-08-82-problemas-frequentes",
+  "titre": "8.2 Problemas frequentes",
+  "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-08-82-problemas-frequentes"
+ },
+ "langues": [
+  {
+   "code": "fr",
+   "nom": "Français",
+   "url": "https://bob56fr.github.io/openRemoteTRX/depanneur/"
+  },
+  {
+   "code": "en",
+   "nom": "English",
+   "url": "https://bob56fr.github.io/openRemoteTRX/depanneur/en/"
+  },
+  {
+   "code": "de",
+   "nom": "Deutsch",
+   "url": "https://bob56fr.github.io/openRemoteTRX/depanneur/de/"
+  },
+  {
+   "code": "es",
+   "nom": "Español",
+   "url": "https://bob56fr.github.io/openRemoteTRX/depanneur/es/"
+  },
+  {
+   "code": "pt",
+   "nom": "Português (Brasil)",
+   "url": "https://bob56fr.github.io/openRemoteTRX/depanneur/pt/"
+  }
+ ],
+ "titre_suffixe": "WAN",
+ "profil": [
+  {
+   "id": "os",
+   "titre": "Computador da estação",
+   "multiple": false,
+   "choix": [
+    {
+     "id": "win",
+     "texte": "Windows"
+    },
+    {
+     "id": "deb",
+     "texte": "Debian"
+    },
+    {
+     "id": "pi",
+     "texte": "Raspberry Pi"
+    }
+   ]
+  },
+  {
+   "id": "net",
+   "titre": "Computador da estação ligado ao roteador por",
+   "multiple": false,
+   "choix": [
+    {
+     "id": "lan",
+     "texte": "Cabo de rede"
+    },
+    {
+     "id": "wifi",
+     "texte": "Wi-Fi"
+    }
+   ]
+  },
+  {
+   "id": "cli",
+   "titre": "O que você usa",
+   "multiple": true,
+   "choix": [
+    {
+     "id": "web",
+     "texte": "Aplicativo Web (porta 8443)"
+    },
+    {
+     "id": "and",
+     "texte": "Aplicativo Android"
+    },
+    {
+     "id": "con",
+     "texte": "Console Web (porta 8444)"
+    },
+    {
+     "id": "loc",
+     "texte": "Console no computador da estação"
+    }
+   ]
+  },
+  {
+   "id": "ou",
+   "titre": "De onde você se conecta (seu celular ou seu PC)",
+   "multiple": false,
+   "choix": [
+    {
+     "id": "home",
+     "texte": "Em casa"
+    },
+    {
+     "id": "vpn",
+     "texte": "Fora, por VPN"
+    },
+    {
+     "id": "open",
+     "texte": "Fora, sem VPN"
+    }
+   ]
+  },
+  {
+   "id": "rig",
+   "titre": "Seu transceptor",
+   "multiple": false,
+   "choix": [
+    {
+     "id": "icom",
+     "texte": "Icom"
+    },
+    {
+     "id": "yaesu",
+     "texte": "Yaesu"
+    },
+    {
+     "id": "kenwood",
+     "texte": "Kenwood"
+    },
+    {
+     "id": "other",
+     "texte": "Outro"
+    }
+   ]
+  },
+  {
+   "id": "acc",
+   "titre": "Sua conta",
+   "multiple": false,
+   "choix": [
+    {
+     "id": "op",
+     "texte": "Operador"
+    },
+    {
+     "id": "vis",
+     "texte": "Visitante (somente recepção)"
+    }
+   ]
+  }
+ ],
+ "codes": {
+  "ORT-8008": "c-secu",
+  "ORT-4023": "c-console-compte",
+  "ORT-3012": "c-son-carte",
+  "ORT-5119": "c-tx-mode",
+  "ORT-5040": "c-tx-mode",
+  "ORT-5020": "c-tx-defaut",
+  "ORT-2015": "c-pm-eteint",
+  "ORT-2016": "c-pm-eteint",
+  "ORT-2005": "c-pm-rigctld",
+  "ORT-2002": "c-pm-rigctld",
+  "ORT-2010": "c-pm-liaison",
+  "ORT-2104": "c-pm-liaison",
+  "ORT-2018": "c-pm-modele",
+  "ORT-2019": "c-pm-port-pris",
+  "ORT-1501": "c-in-internet",
+  "ORT-1505": "c-in-emission",
+  "ORT-1506": "c-in-signature",
+  "ORT-1510": "c-in-echec",
+  "ORT-9306": "c-in-internet",
+  "ORT-9311": "c-in-empreinte",
+  "ORT-9310": "c-in-config",
+  "ORT-9001": "c-in-config",
+  "ORT-2302": "c-sp-port",
+  "ORT-2305": "c-sp-port",
+  "ORT-2304": "c-sp-pas-de-spectre",
+  "ORT-2307": "c-sp-perdu",
+  "ORT-6001": "c-sdr-introuvable",
+  "ORT-6002": "c-sdr-service",
+  "ORT-6006": "c-sdr-bride"
+ },
+ "erreurs": "https://bob56fr.github.io/openRemoteTRX/erreurs/",
+ "sortie": [
+  {
+   "titre": "Tentar outro navegador",
+   "texte": "Chrome ou Edge, atualizados (o motor dos nossos testes): se funcionar ali, a causa é o navegador, não a estação nem a rede.",
+   "si": {
+    "cli": [
+     "web",
+     "con"
+    ]
+   }
+  },
+  {
+   "titre": "Diagnóstico completo",
+   "texte": "menu 6.1, no computador da estação (teclado e tela, ou SSH se a estação estiver inacessível de outra forma)."
+  },
+  {
+   "titre": "Relatório de diagnóstico",
+   "texte": "menu 6.3, depois envie-o ao analisador (menu 6.6): ele responde a uma parte das perguntas por você."
+  },
+  {
+   "titre": "Receber ajuda ao vivo",
+   "texte": "tela compartilhada (menu 6.7) ou monitoramento entre estações (menu 6.5)."
+  },
+  {
+   "titre": "Pedir ajuda",
+   "texte": "Discord do openRemoteTRX, depois um ticket no GitHub com o relatório (guia, parte 8.3)."
+  }
+ ],
+ "noeuds": {
+  "accueil": {
+   "type": "question",
+   "titre": "O que está acontecendo?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Não consigo me conectar",
+     "vers": "cx-quoi"
+    },
+    {
+     "texte": "Estou conectado, mas não ouço nada",
+     "vers": "son-quoi"
+    },
+    {
+     "texte": "A transmissão é recusada ou cortada",
+     "vers": "tx-quoi",
+     "si": {
+      "acc": [
+       "op"
+      ]
+     }
+    },
+    {
+     "texte": "O transceptor não responde",
+     "vers": "pm-quoi",
+     "si": {
+      "acc": [
+       "op"
+      ]
+     }
+    },
+    {
+     "texte": "A instalação ou a atualização falha",
+     "vers": "in-quoi",
+     "si": {
+      "acc": [
+       "op"
+      ]
+     }
+    },
+    {
+     "texte": "A instalação express aponta um item em “Verificações do computador”",
+     "vers": "ex-quoi",
+     "si": {
+      "acc": [
+       "op"
+      ]
+     }
+    },
+    {
+     "texte": "O espectro, o waterfall ou o SDR não aparece",
+     "vers": "sp-quoi",
+     "si": {
+      "acc": [
+       "op"
+      ]
+     }
+    }
+   ],
+   "indices": []
+  },
+  "cx-quoi": {
+   "type": "question",
+   "titre": "Com o que você não consegue se conectar?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "O Aplicativo Web (porta 8443)",
+     "vers": "cx-web",
+     "si": {
+      "cli": [
+       "web"
+      ]
+     }
+    },
+    {
+     "texte": "O aplicativo Android",
+     "vers": "cx-android",
+     "si": {
+      "cli": [
+       "and"
+      ]
+     }
+    },
+    {
+     "texte": "O Console Web (porta 8444)",
+     "vers": "cx-console",
+     "si": {
+      "cli": [
+       "con"
+      ]
+     }
+    },
+    {
+     "texte": "O console no computador da estação não abre",
+     "vers": "c-console-locale",
+     "si": {
+      "cli": [
+       "loc"
+      ]
+     }
+    }
+   ],
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "cli",
+     "valeurs": {
+      "web": "cx-web",
+      "and": "cx-android",
+      "con": "cx-console",
+      "loc": "c-console-locale"
+     }
+    }
+   ]
+  },
+  "cx-web": {
+   "type": "question",
+   "titre": "O que acontece quando você abre o Aplicativo Web?",
+   "ou": "Navegador, endereço https://…:8443 da sua estação.",
+   "reponses": [
+    {
+     "texte": "A página não abre, ou “A estação está inacessível”",
+     "vers": "cx-test-web"
+    },
+    {
+     "texte": "Aviso de segurança do navegador (“conexão não particular”)",
+     "vers": "k-installe"
+    },
+    {
+     "texte": "“Usuário ou senha recusados”",
+     "vers": "m-essais"
+    },
+    {
+     "texte": "Uma página “Estação em bloqueio de segurança”",
+     "vers": "c-secu"
+    },
+    {
+     "texte": "Conecta, mas depois cai com frequência",
+     "vers": "w-wifi"
+    },
+    {
+     "texte": "Sou visitante: escuta recusada",
+     "vers": "c-visiteur",
+     "si": {
+      "acc": [
+       "vis"
+      ]
+     }
+    }
+   ],
+   "indices": []
+  },
+  "cx-android": {
+   "type": "question",
+   "titre": "O que acontece quando você se conecta com o aplicativo Android?",
+   "ou": "Tela de conexão do aplicativo: mensagem abaixo de “Conectar”.",
+   "reponses": [
+    {
+     "texte": "“A estação está inacessível”",
+     "vers": "cx-ou"
+    },
+    {
+     "texte": "“TLS: …” ou certificado recusado",
+     "vers": "k-change"
+    },
+    {
+     "texte": "“Usuário ou senha recusados”",
+     "vers": "m-essais"
+    },
+    {
+     "texte": "“Estação em bloqueio de segurança”",
+     "vers": "c-secu"
+    },
+    {
+     "texte": "Conecta, mas depois cai com frequência",
+     "vers": "w-wifi"
+    },
+    {
+     "texte": "Sou visitante: escuta recusada",
+     "vers": "c-visiteur",
+     "si": {
+      "acc": [
+       "vis"
+      ]
+     }
+    }
+   ],
+   "indices": []
+  },
+  "cx-console": {
+   "type": "question",
+   "titre": "O que acontece quando você abre o Console Web?",
+   "ou": "Navegador, endereço https://…:8444 da sua estação.",
+   "reponses": [
+    {
+     "texte": "A página não abre",
+     "vers": "cx-test-con"
+    },
+    {
+     "texte": "Aviso de segurança do navegador (“conexão não particular”)",
+     "vers": "k-installe"
+    },
+    {
+     "texte": "Conta ou senha recusada",
+     "vers": "c-console-compte"
+    },
+    {
+     "texte": "Uma página “Console web desativado” ou “Estação em bloqueio de segurança”",
+     "vers": "s-quelle"
+    },
+    {
+     "texte": "Conecta, mas depois cai com frequência",
+     "vers": "w-wifi"
+    }
+   ],
+   "indices": []
+  },
+  "cx-ou": {
+   "type": "question",
+   "titre": "Onde você está agora?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Em casa, na mesma rede da estação",
+     "vers": "cx-allume"
+    },
+    {
+     "texte": "Fora (4G / 5G, outro Wi-Fi)",
+     "vers": "v-vpn"
+    }
+   ],
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "ou",
+     "valeurs": {
+      "home": "cx-allume",
+      "vpn": "v-vpn",
+      "open": "v-vpn"
+     }
+    }
+   ]
+  },
+  "cx-allume": {
+   "type": "question",
+   "titre": "O computador da estação está ligado, e não em suspensão?",
+   "ou": "Tela, luzes, ventilador. Uma estação em suspensão não responde mais e não desperta sozinha.",
+   "reponses": [
+    {
+     "texte": "Sim, ligado",
+     "vers": "cx-entete"
+    },
+    {
+     "texte": "Desligado ou em suspensão",
+     "vers": "c-veille"
+    },
+    {
+     "texte": "Não consigo ver",
+     "vers": "c-veille"
+    }
+   ],
+   "indices": [
+    {
+     "source": "constat",
+     "id": "sleep_possible",
+     "present": "c-veille"
+    },
+    {
+     "source": "constat",
+     "id": "sleep_after",
+     "present": "c-veille"
+    },
+    {
+     "source": "constat",
+     "id": "gnome_autosuspend",
+     "present": "c-veille"
+    },
+    {
+     "source": "constat",
+     "id": "greeter_suspend",
+     "present": "c-veille"
+    },
+    {
+     "source": "constat",
+     "id": "lid_suspend",
+     "present": "c-veille"
+    }
+   ]
+  },
+  "cx-entete": {
+   "type": "question",
+   "titre": "No computador da estação, abra o openRemoteTRX Console. O que diz o cabeçalho?",
+   "ou": "Atalho “openRemoteTRX” (Windows), “openRemoteTRX Console” (Debian), ou trx-console em um terminal.",
+   "reponses": [
+    {
+     "texte": "“Estação parada”",
+     "vers": "c-arretee"
+    },
+    {
+     "texte": "“Bloqueio de segurança” (quadro vermelho)",
+     "vers": "c-secu"
+    },
+    {
+     "texte": "“Estação em funcionamento”",
+     "vers": "cx-bind"
+    }
+   ],
+   "indices": [
+    {
+     "source": "constat",
+     "id": "not_at_boot",
+     "present": "c-arretee"
+    },
+    {
+     "source": "constat",
+     "id": "no_autologon",
+     "present": "c-arretee"
+    }
+   ]
+  },
+  "cx-bind": {
+   "type": "question",
+   "titre": "O painel aponta um endereço ausente?",
+   "ou": "openRemoteTRX Console, menu 1.3, quadro “Computador” (o da estação), linha “Inicialização e suspensão” (ou o diagnóstico, menu 6.1).",
+   "reponses": [
+    {
+     "texte": "Sim: “endereço … da estação ausente do computador”",
+     "vers": "c-bind"
+    },
+    {
+     "texte": "Não",
+     "vers": "cx-adresse"
+    }
+   ],
+   "indices": [
+    {
+     "source": "constat",
+     "id": "bind_missing",
+     "present": "c-bind",
+     "absent": "cx-adresse"
+    }
+   ]
+  },
+  "cx-adresse": {
+   "type": "question",
+   "titre": "O endereço “Aplicativo Web: https://…” do cabeçalho é exatamente o que você usa?",
+   "ou": "No aplicativo: tela de conexão, campo “Endereço” da estação escolhida.",
+   "reponses": [
+    {
+     "texte": "Sim, idêntico",
+     "vers": "cx-windows"
+    },
+    {
+     "texte": "Não, ele mudou",
+     "vers": "c-ip-changee"
+    },
+    {
+     "texte": "Não sei onde ver o meu",
+     "vers": "c-ip-changee"
+    }
+   ],
+   "indices": []
+  },
+  "cx-windows": {
+   "type": "question",
+   "titre": "O computador da estação usa Windows?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "cx-public"
+    },
+    {
+     "texte": "Não (Debian, Raspberry Pi)",
+     "vers": "cx-localhost"
+    }
+   ],
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "os",
+     "valeurs": {
+      "win": "cx-public",
+      "deb": "cx-localhost",
+      "pi": "cx-localhost"
+     }
+    },
+    {
+     "source": "systeme",
+     "windows": "cx-public",
+     "linux": "cx-localhost"
+    }
+   ]
+  },
+  "cx-public": {
+   "type": "question",
+   "titre": "A linha “Inicialização e suspensão” fala de uma rede do Windows “Pública”?",
+   "ou": "openRemoteTRX Console, menu 1.3, quadro “Computador” (o da estação).",
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "c-public"
+    },
+    {
+     "texte": "Não",
+     "vers": "cx-localhost"
+    }
+   ],
+   "indices": [
+    {
+     "source": "constat",
+     "id": "public_network",
+     "present": "c-public",
+     "absent": "cx-localhost"
+    }
+   ]
+  },
+  "cx-localhost": {
+   "type": "question",
+   "titre": "No próprio computador da estação, https://localhost:8443 abre?",
+   "ou": "Navegador do computador da estação. Um aviso de segurança é normal aqui: continue.",
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "cx-ecoute"
+    },
+    {
+     "texte": "Não",
+     "vers": "c-passerelle"
+    }
+   ],
+   "indices": []
+  },
+  "cx-ecoute": {
+   "type": "question",
+   "titre": "No menu 4.5 (acesso à rede), em qual endereço a estação escuta?",
+   "ou": "Menu 4.5, primeira linha. Nada é alterado enquanto você não escolher.",
+   "reponses": [
+    {
+     "texte": "“Somente esta máquina” / localhost",
+     "vers": "c-ecoute-locale"
+    },
+    {
+     "texte": "Todos os endereços, ou o endereço da estação",
+     "vers": "c-reseau-local"
+    }
+   ],
+   "indices": [
+    {
+     "source": "toml",
+     "champ": "network.gateway_bind",
+     "commence_par": "127.",
+     "vrai": "c-ecoute-locale",
+     "faux": "c-reseau-local"
+    }
+   ]
+  },
+  "v-vpn": {
+   "type": "question",
+   "titre": "Você tem uma VPN (WireGuard ou outra) que liga este aparelho à sua casa?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "v-maison"
+    },
+    {
+     "texte": "Não",
+     "vers": "c-pas-de-vpn"
+    },
+    {
+     "texte": "Não sei",
+     "vers": "c-pas-de-vpn"
+    }
+   ],
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "ou",
+     "valeurs": {
+      "vpn": "v-maison",
+      "open": "c-pas-de-vpn"
+     }
+    }
+   ]
+  },
+  "v-maison": {
+   "type": "question",
+   "titre": "Em casa, no Wi-Fi, a conexão funciona?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Também não",
+     "vers": "cx-allume"
+    },
+    {
+     "texte": "Sim, só não funciona fora de casa",
+     "vers": "v-actif"
+    }
+   ],
+   "indices": []
+  },
+  "v-actif": {
+   "type": "question",
+   "titre": "A VPN está ativada, com um “handshake” recente?",
+   "ou": "Aplicativo WireGuard: chave, “Último handshake” de menos de 2 minutos.",
+   "reponses": [
+    {
+     "texte": "Não, ou handshake antigo",
+     "vers": "c-vpn-tunnel"
+    },
+    {
+     "texte": "Sim",
+     "vers": "v-partage"
+    }
+   ],
+   "indices": []
+  },
+  "v-partage": {
+   "type": "question",
+   "titre": "Este perfil VPN também é usado por outro aparelho ao mesmo tempo?",
+   "ou": "PC, tablet, outro celular importados com o mesmo arquivo ou QR code do WireGuard.",
+   "reponses": [
+    {
+     "texte": "Sim, ou não sei",
+     "vers": "c-vpn-partage"
+    },
+    {
+     "texte": "Não, um perfil por aparelho",
+     "vers": "c-vpn-adresse"
+    }
+   ],
+   "indices": []
+  },
+  "k-installe": {
+   "type": "question",
+   "titre": "Você instalou a autoridade da estação neste aparelho?",
+   "ou": "Guia do operador, parte 4.2 “Instalar a autoridade da estação (uma vez por aparelho)”.",
+   "reponses": [
+    {
+     "texte": "Não",
+     "vers": "c-cert-installer"
+    },
+    {
+     "texte": "Sim",
+     "vers": "k-change"
+    }
+   ],
+   "indices": []
+  },
+  "k-change": {
+   "type": "question",
+   "titre": "O endereço da estação mudou, ou o certificado foi refeito (menu 4.4) desde então?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "c-cert-refait"
+    },
+    {
+     "texte": "Não / não sei",
+     "vers": "k-appli"
+    }
+   ],
+   "indices": []
+  },
+  "k-appli": {
+   "type": "question",
+   "titre": "A mensagem vem do aplicativo Android (“TLS: …”)?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "c-empreinte"
+    },
+    {
+     "texte": "Não, do navegador",
+     "vers": "c-cert-installer"
+    }
+   ],
+   "indices": []
+  },
+  "m-quoi": {
+   "type": "renvoi",
+   "vers": "m-essais"
+  },
+  "m-essais": {
+   "type": "question",
+   "titre": "Você fez várias tentativas sem sucesso seguidas?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "c-attendre"
+    },
+    {
+     "texte": "Não",
+     "vers": "c-compte"
+    }
+   ],
+   "indices": []
+  },
+  "s-quelle": {
+   "type": "question",
+   "titre": "Qual página aparece?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "“Estação em bloqueio de segurança”",
+     "vers": "c-secu"
+    },
+    {
+     "texte": "“Console web desativado”",
+     "vers": "c-console-off"
+    }
+   ],
+   "indices": []
+  },
+  "w-wifi": {
+   "type": "question",
+   "titre": "O computador da estação está ligado ao roteador por Wi-Fi?",
+   "ou": "E não por um cabo de rede.",
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "c-wifi"
+    },
+    {
+     "texte": "Não, cabo",
+     "vers": "w-ou"
+    },
+    {
+     "texte": "Não sei",
+     "vers": "c-wifi"
+    }
+   ],
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "net",
+     "valeurs": {
+      "wifi": "c-wifi",
+      "lan": "w-ou"
+     }
+    },
+    {
+     "source": "constat",
+     "id": "wifi_powersave",
+     "present": "c-wifi"
+    }
+   ]
+  },
+  "w-ou": {
+   "type": "question",
+   "titre": "Cai também em casa, ou só fora de casa?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Também em casa",
+     "vers": "c-coupures-lan"
+    },
+    {
+     "texte": "Só fora de casa (4G, VPN)",
+     "vers": "v-partage"
+    }
+   ],
+   "indices": []
+  },
+  "cx-test-web": {
+   "type": "question",
+   "titre": "Faça o teste: a estação responde a este aparelho?",
+   "ou": "No aparelho que não consegue se conectar: digite o endereço da sua estação, toque em “Abrir o teste” e veja a aba que se abre.",
+   "reponses": [
+    {
+     "texte": "{\"ok\":true} aparece",
+     "vers": "c-test-ok"
+    },
+    {
+     "texte": "“Sua conexão não é particular” ou “Sua conexão não é segura”",
+     "vers": "c-cert-installer"
+    },
+    {
+     "texte": "Uma página “Estação em bloqueio de segurança”",
+     "vers": "c-secu"
+    },
+    {
+     "texte": "“Não é possível acessar esse site”, ou a aba fica esperando sem fim",
+     "vers": "cx-ou"
+    }
+   ],
+   "indices": [],
+   "test": {
+    "port": 8443
+   }
+  },
+  "cx-test-con": {
+   "type": "question",
+   "titre": "Faça o teste: o Console Web responde a este aparelho?",
+   "ou": "No aparelho que não consegue se conectar: digite o endereço da sua estação, toque em “Abrir o teste” e veja a aba que se abre.",
+   "reponses": [
+    {
+     "texte": "{\"ok\":true} aparece, ou a página de login do console",
+     "vers": "c-test-ok"
+    },
+    {
+     "texte": "“Sua conexão não é particular” ou “Sua conexão não é segura”",
+     "vers": "c-cert-installer"
+    },
+    {
+     "texte": "Uma página “Console web desativado” ou “Estação em bloqueio de segurança”",
+     "vers": "s-quelle"
+    },
+    {
+     "texte": "“Não é possível acessar esse site”, ou a aba fica esperando sem fim",
+     "vers": "cx-ou"
+    }
+   ],
+   "indices": [],
+   "test": {
+    "port": 8444
+   }
+  },
+  "c-test-ok": {
+   "type": "conclusion",
+   "titre": "A estação responde neste endereço",
+   "cause": "A estação e o certificado dela estão bons a partir deste aparelho: o problema vem do endereço usado ou do navegador.",
+   "faire": [
+    {
+     "texte": "Use exatamente o endereço do teste (https://, mesmo endereço, mesma porta)."
+    },
+    {
+     "texte": "Página em branco ou travada: recarregue, depois feche a aba e abra de novo."
+    },
+    {
+     "texte": "Tente com Chrome ou Edge atualizados."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": [
+    "c-ip-changee"
+   ]
+  },
+  "nav-ici-son": {
+   "type": "question",
+   "titre": "O problema está no aparelho em que você lê esta página?",
+   "ou": "A solução de problemas pode então verificar o que o seu navegador sabe fazer (nada é enviado).",
+   "reponses": [
+    {
+     "texte": "Sim, mesmo aparelho e mesmo navegador",
+     "vers": "nav-son"
+    },
+    {
+     "texte": "Não, outro aparelho",
+     "vers": "son-sortie"
+    }
+   ],
+   "indices": []
+  },
+  "nav-son": {
+   "type": "navigateur",
+   "titre": "O que o seu navegador sabe fazer",
+   "controles": [
+    "ancien",
+    "webrtc",
+    "sortie"
+   ],
+   "echecs": {
+    "ancien": "c-nav-ancien",
+    "webrtc": "c-nav-webrtc"
+   },
+   "vers": "son-sortie"
+  },
+  "nav-ici-tx": {
+   "type": "question",
+   "titre": "Você transmite pela página web, no aparelho em que lê esta página?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "nav-tx"
+    },
+    {
+     "texte": "Não (aplicativo Android, ou outro aparelho)",
+     "vers": "c-tx-micro"
+    }
+   ],
+   "indices": []
+  },
+  "nav-tx": {
+   "type": "navigateur",
+   "titre": "O que o seu navegador sabe fazer",
+   "controles": [
+    "ancien",
+    "webrtc"
+   ],
+   "echecs": {
+    "ancien": "c-nav-ancien",
+    "webrtc": "c-nav-webrtc"
+   },
+   "vers": "c-tx-micro"
+  },
+  "c-nav-webrtc": {
+   "type": "conclusion",
+   "titre": "Seu navegador não consegue tocar áudio ao vivo",
+   "cause": "A página da estação precisa de áudio ao vivo (WebRTC) e do microfone; este navegador não os oferece.",
+   "faire": [
+    {
+     "texte": "Abra a página da estação no Chrome ou no Edge, atualizados."
+    },
+    {
+     "texte": "No celular: o navegador embutido de outro aplicativo (mensagens, rede social) não basta, abra o próprio Chrome."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-nav-ancien": {
+   "type": "conclusion",
+   "titre": "Navegador antigo demais",
+   "cause": "Navegadores antigos lidam mal com áudio ao vivo e com certificados recentes.",
+   "faire": [
+    {
+     "texte": "Atualize o navegador, ou use Chrome ou Edge atualizados."
+    },
+    {
+     "texte": "Aparelho que não recebe mais atualizações: use outro aparelho, ou o aplicativo Android."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-veille": {
+   "type": "conclusion",
+   "titre": "O computador da estação está em suspensão ou desligado",
+   "cause": "Uma estação em suspensão ou desligada não responde a nada, nem página nem aplicativo.",
+   "faire": [
+    {
+     "texte": "Ligue de novo o computador da estação, no local (não o seu celular nem o seu PC)."
+    },
+    {
+     "texte": "Desative a suspensão do computador da estação: o diagnóstico (menu 6.1) diz qual está ativa e como desativá-la."
+    },
+    {
+     "texte": "À distância: “Despertar…” abaixo de “Conectar” no aplicativo (Wake-on-LAN), se um despertar já funcionou a partir deste celular; lista dos equipamentos: menu 8.6."
+    }
+   ],
+   "securite": false,
+   "textes_station": [
+    {
+     "cle": "host.fix.sleep_possible",
+     "texte": "Suspensa, a estação não responde mais e não desperta sozinha. Desative a suspensão (Debian: sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target), ou mantenha a estação rodando: o supervisor dela então bloqueia a suspensão."
+    },
+    {
+     "cle": "host.fix.greeter_suspend",
+     "texte": "Quando nenhuma sessão da área de trabalho está aberta (após uma reinicialização ou um desligamento pelo menu 1.5), a tela de login suspende o computador após {minutes} min: a estação não responde mais. Desative a suspensão do sistema: sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target (feito pela instalação desde a 0.312.0)."
+    }
+   ],
+   "menus": [
+    "6.1",
+    "8.6"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-06-63-depois-de-uma-queda-de-energia",
+     "titre": "6.3 Depois de uma queda de energia",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-06-63-depois-de-uma-queda-de-energia"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-arretee": {
+   "type": "conclusion",
+   "titre": "A estação está parada",
+   "cause": "O computador da estação está funcionando, mas o openRemoteTRX não.",
+   "faire": [
+    {
+     "texte": "Menu 1.1: inicie a estação."
+    },
+    {
+     "texte": "Se ela não iniciar: log (menu 6.2), depois diagnóstico (menu 6.1)."
+    },
+    {
+     "texte": "Se isso aconteceu após uma reinicialização: verifique a inicialização automática."
+    },
+    {
+     "texte": "A estação inicia quando a sessão é aberta: sem sessão aberta, ela fica parada.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    }
+   ],
+   "securite": false,
+   "textes_station": [
+    {
+     "cle": "host.fix.not_at_boot",
+     "texte": "Após uma queda de energia, a estação não voltaria sozinha. Reative o início automático: sudo systemctl enable trx-remote.target, ou reinstale (menu 7.3)."
+    },
+    {
+     "cle": "host.fix.no_autologon",
+     "texte": "A estação inicia na abertura da sessão do Windows. Após uma queda de energia ou uma atualização que reinicia o computador, ela fica parada até que alguém abra a sessão (no local ou pela Área de Trabalho Remota)."
+    }
+   ],
+   "menus": [
+    "1.1",
+    "6.2",
+    "6.1"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-06-63-depois-de-uma-queda-de-energia",
+     "titre": "6.3 Depois de uma queda de energia",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-06-63-depois-de-uma-queda-de-energia"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-secu": {
+   "type": "conclusion",
+   "titre": "Estação em bloqueio de segurança",
+   "cause": "O supervisor bloqueou a estação por um motivo de segurança; a causa está escrita no quadro vermelho do console.",
+   "faire": [
+    {
+     "texte": "Leia a causa no quadro vermelho no topo do openRemoteTRX Console."
+    },
+    {
+     "texte": "Se os alertas no celular estiverem configurados (menu 3.5), o alerta ORT-8008 também dá a causa e o link da página do código."
+    },
+    {
+     "texte": "Corrija essa causa primeiro (transceptor, cabo, rigctld…)."
+    },
+    {
+     "texte": "Depois menu 1.4: reative a estação."
+    }
+   ],
+   "securite": true,
+   "textes_station": [],
+   "menus": [
+    "1.4",
+    "3.5"
+   ],
+   "codes": [
+    {
+     "code": "ORT-8008",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-8008/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-06-62-o-bloqueio-de-segurança",
+     "titre": "6.2 O bloqueio de segurança",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-06-62-o-bloqueio-de-seguran%C3%A7a"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-bind": {
+   "type": "conclusion",
+   "titre": "A estação escuta em um endereço que o computador dela não tem mais",
+   "cause": "O roteador deu outro endereço ao computador da estação; o gateway ainda espera o antigo.",
+   "faire": [
+    {
+     "texte": "Menu 4.5: escolha “todos os endereços” ou o novo endereço."
+    },
+    {
+     "texte": "Depois reserve o endereço no roteador (concessão estática) para que isso não volte a acontecer."
+    }
+   ],
+   "securite": false,
+   "textes_station": [
+    {
+     "cle": "host.fix.bind_missing",
+     "texte": "O gateway deve escutar em {address}, que o computador não tem mais (endereço alterado pelo roteador?): a página e o aplicativo estão inacessíveis. Menu 4.5 (acesso à rede): escolha “todos os endereços” ou o novo endereço."
+    },
+    {
+     "cle": "host.fix.dhcp",
+     "texte": "O roteador pode dar outro endereço ao computador (após uma queda de energia, por exemplo): o aplicativo pareado e o certificado não o reconheceriam mais. Reserve este endereço no roteador (concessão estática), ou fixe-o no computador."
+    }
+   ],
+   "menus": [
+    "4.5"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-04-41-um-endereço-fixo-para-a-estação",
+     "titre": "4.1 Um endereço fixo para a estação",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-04-41-um-endere%C3%A7o-fixo-para-a-esta%C3%A7%C3%A3o"
+    }
+   ],
+   "voir_aussi": [
+    "c-ip-changee"
+   ]
+  },
+  "c-ip-changee": {
+   "type": "conclusion",
+   "titre": "O endereço da estação mudou",
+   "cause": "O computador da estação recebe o endereço do roteador (DHCP); depois de uma queda, ele pode mudar.",
+   "faire": [
+    {
+     "texte": "Reserve o endereço no roteador (concessão estática, configuração “DHCP” do roteador)."
+    },
+    {
+     "texte": "Aplicativo: novo endereço no campo “Endereço”, ou escaneie de novo o QR code do menu 4.1."
+    },
+    {
+     "texte": "Se o navegador avisar em seguida: refaça o certificado para esse endereço (menu 4.4)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [
+    {
+     "cle": "host.fix.dhcp",
+     "texte": "O roteador pode dar outro endereço ao computador (após uma queda de energia, por exemplo): o aplicativo pareado e o certificado não o reconheceriam mais. Reserve este endereço no roteador (concessão estática), ou fixe-o no computador."
+    }
+   ],
+   "menus": [
+    "4.1",
+    "4.4"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-04-41-um-endereço-fixo-para-a-estação",
+     "titre": "4.1 Um endereço fixo para a estação",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-04-41-um-endere%C3%A7o-fixo-para-a-esta%C3%A7%C3%A3o"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-public": {
+   "type": "conclusion",
+   "titre": "Rede do Windows “Pública”: o firewall bloqueia",
+   "cause": "O Windows só abre as portas da estação em uma rede “Privada”.",
+   "faire": [
+    {
+     "texte": "Configurações > Rede e Internet > sua conexão > Tipo de perfil de rede: Privada."
+    },
+    {
+     "texte": "Tente de novo pelo seu celular ou pelo seu PC."
+    }
+   ],
+   "securite": false,
+   "textes_station": [
+    {
+     "cle": "host.fix.public_network",
+     "texte": "O firewall da estação só abre as portas em uma rede “Privada”. Configurações > Rede e Internet > (sua conexão) > Tipo de perfil de rede: Privado."
+    }
+   ],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ecoute-locale": {
+   "type": "conclusion",
+   "titre": "A estação só escuta nela mesma",
+   "cause": "Configuração “somente esta máquina”: nada entra pela rede; é a configuração padrão.",
+   "faire": [
+    {
+     "texte": "Menu 4.5: escutar na rede (HTTPS obrigatório)."
+    },
+    {
+     "texte": "Certificado da estação: menu 4.4."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "4.5",
+    "4.4"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-04-42-a-página-web",
+     "titre": "4.2 A página web",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-04-42-a-p%C3%A1gina-web"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-reseau-local": {
+   "type": "conclusion",
+   "titre": "A estação responde, mas não na sua rede",
+   "cause": "A estação funciona; o que falta é o caminho entre o seu aparelho e ela.",
+   "faire": [
+    {
+     "texte": "Seu aparelho está no Wi-Fi de “convidados” ou em uma rede isolada do roteador? Passe para o Wi-Fi principal."
+    },
+    {
+     "texte": "Repetidor ou segundo roteador: os dois devem estar na mesma rede."
+    },
+    {
+     "texte": "Confira o endereço digitado e depois tente de outro aparelho."
+    },
+    {
+     "texte": "Qualidade da rede: menu 6.4."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.4"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-passerelle": {
+   "type": "conclusion",
+   "titre": "O gateway não responde, nem na estação",
+   "cause": "A console diz “em funcionamento”, mas a página não abre no próprio computador da estação.",
+   "faire": [
+    {
+     "texte": "Registro, menu 6.2: anote os últimos códigos ORT."
+    },
+    {
+     "texte": "Reinicie a estação: menu 1.2 e depois menu 1.1."
+    },
+    {
+     "texte": "Diagnóstico, menu 6.1; relatório, menu 6.3."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.2",
+    "1.2",
+    "1.1",
+    "6.1",
+    "6.3"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-pas-de-vpn": {
+   "type": "conclusion",
+   "titre": "Não há caminho entre você e a sua casa",
+   "cause": "De fora, a estação só é acessível por uma VPN (ou por uma porta aberta no roteador, com HTTPS).",
+   "faire": [
+    {
+     "texte": "Guia do operador, parte 5: configure a VPN (recomendado)."
+    },
+    {
+     "texte": "Um perfil VPN por aparelho."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-05-51-escolher-vpn-ou-porta-aberta",
+     "titre": "5.1 Escolher: VPN ou porta aberta",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-05-51-escolher-vpn-ou-porta-aberta"
+    },
+    {
+     "id": "p-05-52-opção-a-vpn",
+     "titre": "5.2 Opção A: VPN",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-05-52-op%C3%A7%C3%A3o-a-vpn"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-vpn-tunnel": {
+   "type": "conclusion",
+   "titre": "A VPN não está estabelecida",
+   "cause": "Sem um handshake recente, o túnel não existe.",
+   "faire": [
+    {
+     "texte": "Ative a VPN no aparelho."
+    },
+    {
+     "texte": "Roteador: porta da VPN corretamente redirecionada para o servidor VPN."
+    },
+    {
+     "texte": "O endereço público da casa mudou? (nome DNS dinâmico)"
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-05-52-opção-a-vpn",
+     "titre": "5.2 Opção A: VPN",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-05-52-op%C3%A7%C3%A3o-a-vpn"
+    },
+    {
+     "id": "p-05-54-testes-de-fora",
+     "titre": "5.4 Testes de fora",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-05-54-testes-de-fora"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-vpn-partage": {
+   "type": "conclusion",
+   "titre": "Um mesmo perfil VPN em dois aparelhos",
+   "cause": "Dois aparelhos com o mesmo perfil roubam o túnel um do outro: perdas, console lenta, conexão que nunca abre.",
+   "faire": [
+    {
+     "texte": "Crie um perfil por aparelho (PC, celular, tablet)."
+    },
+    {
+     "texte": "A seção “Qualidade da rede” indica “perfil VPN compartilhado?” (menu 6.4)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.4"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-05-52-opção-a-vpn",
+     "titre": "5.2 Opção A: VPN",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-05-52-op%C3%A7%C3%A3o-a-vpn"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-vpn-adresse": {
+   "type": "conclusion",
+   "titre": "A VPN funciona, mas a estação não responde por ela",
+   "cause": "O túnel existe, mas não leva até a estação.",
+   "faire": [
+    {
+     "texte": "Perfil VPN: “endereços permitidos” que incluam a rede da casa."
+    },
+    {
+     "texte": "Use o endereço da estação na rede local."
+    },
+    {
+     "texte": "Menu 4.5: a estação escuta nesse endereço?"
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "4.5"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-05-52-opção-a-vpn",
+     "titre": "5.2 Opção A: VPN",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-05-52-op%C3%A7%C3%A3o-a-vpn"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-cert-installer": {
+   "type": "conclusion",
+   "titre": "O certificado da estação não é reconhecido",
+   "cause": "O aparelho não conhece a autoridade da estação.",
+   "faire": [
+    {
+     "texte": "Instale a autoridade da estação (guia, parte 4.2)."
+    },
+    {
+     "texte": "Windows: em “Autoridades de Certificação Raiz Confiáveis”, não em “Pessoal”."
+    },
+    {
+     "texte": "Recarregue a página."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "4.4"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-04-instalar-a-autoridade-da-estação-uma-vez-por-aparelho",
+     "titre": "Instalar a autoridade da estação (uma vez por aparelho)",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-04-instalar-a-autoridade-da-esta%C3%A7%C3%A3o-uma-vez-por-aparelho"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-cert-refait": {
+   "type": "conclusion",
+   "titre": "Certificado a refazer para o novo endereço",
+   "cause": "O certificado contém os endereços da estação; um endereço novo não está nele.",
+   "faire": [
+    {
+     "texte": "Menu 4.4: refaça o certificado."
+    },
+    {
+     "texte": "Reinstale a autoridade em cada aparelho se ela mudou."
+    },
+    {
+     "texte": "Aplicativo: escaneie de novo o QR code do menu 4.1."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "4.4",
+    "4.1"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-04-instalar-a-autoridade-da-estação-uma-vez-por-aparelho",
+     "titre": "Instalar a autoridade da estação (uma vez por aparelho)",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-04-instalar-a-autoridade-da-esta%C3%A7%C3%A3o-uma-vez-por-aparelho"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-empreinte": {
+   "type": "conclusion",
+   "titre": "O aplicativo não reconhece mais o certificado",
+   "cause": "O certificado da estação mudou; o aplicativo guarda a impressão digital antiga.",
+   "faire": [
+    {
+     "texte": "Escaneie de novo o QR code do menu 4.1: “impressão digital do certificado ATUALIZADA”."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "4.1"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-04-44-o-aplicativo-android",
+     "titre": "4.4 O aplicativo Android",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-04-44-o-aplicativo-android"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-console-compte": {
+   "type": "conclusion",
+   "titre": "Console web: conta recusada",
+   "cause": "Só as contas de operador marcadas como administrador abrem a console web.",
+   "faire": [
+    {
+     "texte": "Menu 4.6: verifique se esta conta é administrador."
+    },
+    {
+     "texte": "5 tentativas erradas = endereço bloqueado por 15 minutos: aguarde."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "4.6",
+    "4.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-4023",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4023/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-07-75-o-console-no-navegador",
+     "titre": "7.5 O console no navegador",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-07-75-o-console-no-navegador"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-attendre": {
+   "type": "conclusion",
+   "titre": "Tentativas demais",
+   "cause": "Depois de várias tentativas erradas, a estação recusa por alguns minutos.",
+   "faire": [
+    {
+     "texte": "Aguarde alguns minutos."
+    },
+    {
+     "texte": "Uma única tentativa cuidadosa: usuário e depois senha."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-compte": {
+   "type": "conclusion",
+   "titre": "Usuário ou senha incorretos",
+   "cause": "Uma conta por aparelho; o usuário não diferencia maiúsculas, a senha sim.",
+   "faire": [
+    {
+     "texte": "Menu 4.3: verifique a conta (ativa?) e defina uma nova senha se necessário."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "4.3"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-04-43-vários-aparelhos-vários-usuários",
+     "titre": "4.3 Vários aparelhos, vários usuários",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-04-43-v%C3%A1rios-aparelhos-v%C3%A1rios-usu%C3%A1rios"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-console-off": {
+   "type": "conclusion",
+   "titre": "Console web desativada",
+   "cause": "A console web não está ativada nesta estação.",
+   "faire": [
+    {
+     "texte": "No computador da estação: menu 4.6."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "4.6"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-07-75-o-console-no-navegador",
+     "titre": "7.5 O console no navegador",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-07-75-o-console-no-navegador"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-wifi": {
+   "type": "conclusion",
+   "titre": "Computador da estação no Wi-Fi",
+   "cause": "O Wi-Fi entra em suspensão e às vezes muda de endereço: quedas, áudio picotado.",
+   "faire": [
+    {
+     "texte": "O melhor: um cabo de rede entre o computador da estação e o roteador."
+    },
+    {
+     "texte": "Senão, desative a economia de energia do Wi-Fi."
+    },
+    {
+     "texte": "E reserve o endereço no roteador."
+    }
+   ],
+   "securite": false,
+   "textes_station": [
+    {
+     "cle": "host.fix.wifi_powersave",
+     "texte": "O Wi-Fi cochila entre dois pacotes: áudio picotado, latência. Melhor: um cabo de rede; senão desative a economia de energia: sudo iw dev {iface} set power_save off (a refazer após uma reinicialização, ou ajuste no gerenciador de rede)."
+    },
+    {
+     "cle": "host.fix.dhcp",
+     "texte": "O roteador pode dar outro endereço ao computador (após uma queda de energia, por exemplo): o aplicativo pareado e o certificado não o reconheceriam mais. Reserve este endereço no roteador (concessão estática), ou fixe-o no computador."
+    }
+   ],
+   "menus": [
+    "6.4"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-04-41-um-endereço-fixo-para-a-estação",
+     "titre": "4.1 Um endereço fixo para a estação",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-04-41-um-endere%C3%A7o-fixo-para-a-esta%C3%A7%C3%A3o"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-coupures-lan": {
+   "type": "conclusion",
+   "titre": "Quedas na rede da casa",
+   "cause": "É preciso descobrir qual trecho cai: roteador, Wi-Fi, celular.",
+   "faire": [
+    {
+     "texte": "Seção “Qualidade da rede” da página, ou menu 6.4."
+    },
+    {
+     "texte": "Cabo para a estação; reinicie o roteador se necessário."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.4"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-console-locale": {
+   "type": "conclusion",
+   "titre": "A console não abre no computador da estação",
+   "cause": "A console abre pelo seu atalho ou pelo comando trx-console; ela abre mesmo com a estação parada.",
+   "faire": [
+    {
+     "texte": "Atalho “openRemoteTRX” do menu Iniciar.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Atalho “openRemoteTRX Console” do menu de aplicativos, ou trx-console em um terminal.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "“Comando não encontrado”: abra um NOVO terminal depois da instalação; senão, execute a instalação de novo."
+    },
+    {
+     "texte": "Mensagem “ORT-9312 … erro inesperado”: anexe ao pedido de ajuda o arquivo de detalhes indicado (pasta de falhas)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9714",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9714/"
+    },
+    {
+     "code": "ORT-9312",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9312/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-07-71-iniciar-parar-acompanhar",
+     "titre": "7.1 Iniciar, parar, acompanhar",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-07-71-iniciar-parar-acompanhar"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-visiteur": {
+   "type": "conclusion",
+   "titre": "Escuta dos visitantes recusada",
+   "cause": "É normal sem operador conectado, ou quando o operador fechou a escuta.",
+   "faire": [
+    {
+     "texte": "Peça ao operador que se conecte e abra “Escuta dos visitantes”."
+    },
+    {
+     "texte": "Conta de visitante: menu 4.2."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "4.2"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "son-quoi": {
+   "type": "question",
+   "titre": "O que você está ouvindo?",
+   "ou": "Página web ou aplicativo, em recepção (não durante a sua transmissão).",
+   "reponses": [
+    {
+     "texte": "Nada, nem mesmo chiado",
+     "vers": "son-muet"
+    },
+    {
+     "texte": "Chiado, mas nenhuma estação",
+     "vers": "son-poste"
+    },
+    {
+     "texte": "Um áudio baixo demais, alto demais ou saturado",
+     "vers": "c-son-niveau"
+    },
+    {
+     "texte": "Um áudio picotado, com buracos",
+     "vers": "son-hache"
+    },
+    {
+     "texte": "O indicador FDV está aceso e não ouço nada",
+     "vers": "c-son-freedv"
+    },
+    {
+     "texte": "Sou visitante e está em silêncio",
+     "vers": "c-son-visiteur",
+     "si": {
+      "acc": [
+       "vis"
+      ]
+     }
+    },
+    {
+     "texte": "Só falta o áudio do SDR",
+     "vers": "c-son-sdr"
+    }
+   ],
+   "indices": []
+  },
+  "son-muet": {
+   "type": "question",
+   "titre": "O botão “Mudo” está ativado, e o volume está alto?",
+   "ou": "Página: cabeçalho e seção Áudio. Aplicativo: aba Estação, botão Mudo e controle de volume.",
+   "reponses": [
+    {
+     "texte": "Mudo ativado ou volume no mínimo",
+     "vers": "c-son-muet"
+    },
+    {
+     "texte": "Não, está tudo aberto",
+     "vers": "son-appareil"
+    }
+   ],
+   "indices": []
+  },
+  "son-appareil": {
+   "type": "question",
+   "titre": "Este aparelho toca som em outra coisa (um vídeo, outro aplicativo)?",
+   "ou": "Mesma saída: alto-falante, fone com fio ou fone Bluetooth.",
+   "reponses": [
+    {
+     "texte": "Não, não sai nada",
+     "vers": "c-son-appareil"
+    },
+    {
+     "texte": "Sim, o resto funciona",
+     "vers": "son-client"
+    }
+   ],
+   "indices": []
+  },
+  "son-client": {
+   "type": "question",
+   "titre": "Página web ou aplicativo Android?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Página web",
+     "vers": "nav-ici-son"
+    },
+    {
+     "texte": "Aplicativo Android",
+     "vers": "son-carte"
+    }
+   ],
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "cli",
+     "valeurs": {
+      "web": "nav-ici-son",
+      "and": "son-carte"
+     }
+    }
+   ]
+  },
+  "son-sortie": {
+   "type": "question",
+   "titre": "Na página, a saída de áudio escolhida é a que você está ouvindo?",
+   "ou": "Seção Áudio, escolha da saída (nos navegadores que permitem).",
+   "reponses": [
+    {
+     "texte": "Não, ou não sei",
+     "vers": "c-son-sortie"
+    },
+    {
+     "texte": "Sim",
+     "vers": "son-carte"
+    }
+   ],
+   "indices": []
+  },
+  "son-carte": {
+   "type": "question",
+   "titre": "A página, o aplicativo ou o painel indicam “Placa de som do transceptor ausente”?",
+   "ou": "Mensagem da página ou do aplicativo; openRemoteTRX Console, menu 1.3, quadro Rádio.",
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "c-son-carte"
+    },
+    {
+     "texte": "Não",
+     "vers": "son-niveau"
+    }
+   ],
+   "indices": []
+  },
+  "son-niveau": {
+   "type": "question",
+   "titre": "Menu 1.3, linha “Nível recebido”: o que ela diz?",
+   "ou": "Painel da console (página da console web ou trx-monitor), com o transceptor em uma frequência onde se ouve algo.",
+   "reponses": [
+    {
+     "texte": "“correto”",
+     "vers": "c-son-client"
+    },
+    {
+     "texte": "“baixo demais” ou “alto demais”",
+     "vers": "c-son-niveau"
+    },
+    {
+     "texte": "“áudio insuficiente para avaliar”",
+     "vers": "son-poste"
+    }
+   ],
+   "indices": []
+  },
+  "son-poste": {
+   "type": "question",
+   "titre": "E no próprio transceptor: o que você ouve no alto-falante dele?",
+   "ou": "Squelch, S-meter e alto-falante do transceptor (no local, ou por alguém no local).",
+   "reponses": [
+    {
+     "texte": "Nada: o squelch está fechado",
+     "vers": "c-son-squelch"
+    },
+    {
+     "texte": "Nada também: S-meter parado, banda calma",
+     "vers": "c-son-antenne"
+    },
+    {
+     "texte": "O transceptor recebe bem, a estação não",
+     "vers": "c-son-usb"
+    }
+   ],
+   "indices": []
+  },
+  "son-hache": {
+   "type": "question",
+   "titre": "O computador da estação ou o seu celular estão no Wi-Fi, ou em 4G fraco?",
+   "ou": "O áudio picotado vem quase sempre da rede.",
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "w-wifi"
+    },
+    {
+     "texte": "Não, tudo é cabeado ou está bom",
+     "vers": "c-son-hache"
+    }
+   ],
+   "indices": []
+  },
+  "c-son-muet": {
+   "type": "conclusion",
+   "titre": "O áudio está cortado do seu lado",
+   "cause": "“Mudo” ou o volume cortam o áudio só para você; a estação não tem nada a ver com isso.",
+   "faire": [
+    {
+     "texte": "Desative “Mudo”."
+    },
+    {
+     "texte": "Aumente o volume da página ou do aplicativo e depois o do celular (volume de mídia)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-son-appareil": {
+   "type": "conclusion",
+   "titre": "Seu aparelho não toca nenhum som",
+   "cause": "O problema é o aparelho, não a estação.",
+   "faire": [
+    {
+     "texte": "Volume de mídia do celular (não o do toque)."
+    },
+    {
+     "texte": "Fone Bluetooth conectado a outro aparelho? Desconecte ou reconecte aqui."
+    },
+    {
+     "texte": "Modo silencioso, não perturbe, ou saída de áudio do seu PC (ícone de volume)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-son-sortie": {
+   "type": "conclusion",
+   "titre": "O áudio vai para outra saída",
+   "cause": "A página envia o áudio para a saída escolhida, que talvez não seja a que você está ouvindo.",
+   "faire": [
+    {
+     "texte": "Seção Áudio: escolha a saída certa (alto-falantes, fone)."
+    },
+    {
+     "texte": "A página recusa a saída que é a entrada do transceptor: é proposital, para não devolver o áudio ao ar."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-son-carte": {
+   "type": "conclusion",
+   "titre": "Placa de som do transceptor ausente",
+   "cause": "Transceptor desligado, desconectado do USB, ou cabo trocado de porta: a estação não tem mais áudio para enviar.",
+   "faire": [
+    {
+     "texte": "Ligue o transceptor e confira o cabo USB."
+    },
+    {
+     "texte": "A estação encontra a placa sozinha em alguns segundos (alerta ORT-3013 na volta, se os alertas no celular estiverem configurados)."
+    },
+    {
+     "texte": "Windows: porta USB trocada = outro nome de placa; se ela não for encontrada, menu 2.6."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.6",
+    "1.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-3012",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-3012/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": [
+    "c-arretee"
+   ]
+  },
+  "c-son-niveau": {
+   "type": "conclusion",
+   "titre": "Nível recebido mal ajustado",
+   "cause": "A estação ajusta o nível do áudio do transceptor antes de enviá-lo; um limitador evita a saturação.",
+   "faire": [
+    {
+     "texte": "Menu 2.9 “Ganho de áudio de recepção”: ele propõe um ganho para um nível de cerca de -20 dBFS."
+    },
+    {
+     "texte": "Nível de saída USB do transceptor (menu do transceptor: veja a ficha do seu transceptor no guia)."
+    },
+    {
+     "texte": "Mantenha o limitador ativado."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.9",
+    "1.3"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-01-13-ajustar-os-menus-do-transceptor",
+     "titre": "1.3 Ajustar os menus do transceptor",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-01-13-ajustar-os-menus-do-transceptor"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-son-client": {
+   "type": "conclusion",
+   "titre": "A estação envia áudio: ele se perde no caminho",
+   "cause": "O nível está bom na estação; é o cliente, ou a rede entre os dois, que não deixa o áudio passar.",
+   "faire": [
+    {
+     "texte": "Desconecte e conecte de novo."
+    },
+    {
+     "texte": "Página: recarregue a aba; tente outro navegador. Aplicativo: feche-o completamente e abra de novo."
+    },
+    {
+     "texte": "De longe sem VPN (porta aberta no roteador): o áudio passa por UDP, muitas vezes bloqueado; use uma VPN (guia, parte 5)."
+    },
+    {
+     "texte": "Tente de outro aparelho para saber qual é o culpado."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-05-51-escolher-vpn-ou-porta-aberta",
+     "titre": "5.1 Escolher: VPN ou porta aberta",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-05-51-escolher-vpn-ou-porta-aberta"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-son-squelch": {
+   "type": "conclusion",
+   "titre": "Squelch do transceptor fechado",
+   "cause": "O squelch corta o áudio enquanto nenhum sinal passa do limiar: é normal.",
+   "faire": [
+    {
+     "texte": "Abaixe o squelch (controle SQL da página ou do aplicativo, ou botão do transceptor)."
+    },
+    {
+     "texte": "O indicador “SQL” verde mostra quando ele abre."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-son-antenne": {
+   "type": "conclusion",
+   "titre": "O transceptor não recebe nada",
+   "cause": "Banda calma, antena, atenuador ou modo errado: a estação transmite fielmente um transceptor mudo.",
+   "faire": [
+    {
+     "texte": "Tente uma banda ativa (7 MHz à noite, 14 MHz de dia) ou uma estação conhecida."
+    },
+    {
+     "texte": "Verifique a antena e o cabo dela, o atenuador (ATT) e o pré-amplificador."
+    },
+    {
+     "texte": "Modo adequado: LSB abaixo de 10 MHz, USB acima; AM ou FM em CB conforme o canal."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-son-usb": {
+   "type": "conclusion",
+   "titre": "O transceptor recebe, mas não envia nada pelo USB",
+   "cause": "O áudio do alto-falante do transceptor e o da porta USB são ajustados separadamente; a placa de som também pode estar ocupada por outro programa.",
+   "faire": [
+    {
+     "texte": "Menu do transceptor: nível de saída de áudio USB (ficha do seu transceptor no guia)."
+    },
+    {
+     "texte": "Menu 2.6: a placa de som certa está escolhida para o áudio recebido?"
+    },
+    {
+     "texte": "Permita o microfone para os aplicativos da área de trabalho (Configurações > Privacidade > Microfone): a placa de som do transceptor é vista como um microfone.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Placa de som do transceptor ocupada pela área de trabalho (guia, parte 1.4).",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Depois, menu 2.9 para ajustar o ganho."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.6",
+    "2.9"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-01-14-áudio-do-pc",
+     "titre": "1.4 Áudio do PC",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-01-14-%C3%A1udio-do-pc"
+    },
+    {
+     "id": "p-01-13-ajustar-os-menus-do-transceptor",
+     "titre": "1.3 Ajustar os menus do transceptor",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-01-13-ajustar-os-menus-do-transceptor"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-son-hache": {
+   "type": "conclusion",
+   "titre": "Áudio picotado sem culpa da rede",
+   "cause": "Computador da estação sobrecarregado, ou porta USB do áudio carregada demais.",
+   "faire": [
+    {
+     "texte": "Menu 1.3, quadro “Computador” (o da estação): carga, temperatura, linha “Portas USB”."
+    },
+    {
+     "texte": "Um SDR de banda larga no mesmo barramento USB do transceptor pode saturar tudo (menu 2.4)."
+    },
+    {
+     "texte": "Raspberry Pi: alimentação fraca demais ou superaquecimento (guia, parte 8.2)."
+    },
+    {
+     "texte": "Qualidade da rede: menu 6.4."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "1.3",
+    "2.4",
+    "6.4"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-08-82-problemas-frequentes",
+     "titre": "8.2 Problemas frequentes",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-08-82-problemas-frequentes"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-son-freedv": {
+   "type": "conclusion",
+   "titre": "Modo FreeDV: só se ouve a voz decodificada",
+   "cause": "Em FreeDV, a estação substitui o áudio do transceptor pela voz decodificada: sem sinal FreeDV, há silêncio.",
+   "faire": [
+    {
+     "texte": "Saia do modo FreeDV para ouvir o áudio normal do transceptor."
+    },
+    {
+     "texte": "Lista “Atividade FreeDV” para encontrar uma estação que esteja transmitindo."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-son-visiteur": {
+   "type": "conclusion",
+   "titre": "Silêncio para os visitantes",
+   "cause": "Para um visitante, a estação se cala fora das bandas permitidas e quando o operador sai.",
+   "faire": [
+    {
+     "texte": "Normal fora de banda: nada a fazer."
+    },
+    {
+     "texte": "Pergunte ao operador se ele ainda está conectado."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-son-sdr": {
+   "type": "conclusion",
+   "titre": "Áudio do SDR ausente",
+   "cause": "O SDR tem sua própria trilha de áudio e entra em espera quando ninguém o escuta.",
+   "faire": [
+    {
+     "texte": "Seção SDR: aguarde alguns segundos o “despertando”."
+    },
+    {
+     "texte": "Página: “Áudio do SDR indisponível” = recarregue a página."
+    },
+    {
+     "texte": "Durante toda transmissão, o áudio do SDR é cortado: é proposital."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.4"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "tx-quoi": {
+   "type": "question",
+   "titre": "O que acontece quando você quer transmitir?",
+   "ou": "Para os testes, sempre em carga fantasma.",
+   "reponses": [
+    {
+     "texte": "Aparece uma mensagem de recusa",
+     "vers": "tx-refus"
+    },
+    {
+     "texte": "A transmissão começa e depois se corta sozinha",
+     "vers": "tx-coupure"
+    },
+    {
+     "texte": "Transmito, mas sem potência ou ninguém me ouve",
+     "vers": "tx-muet"
+    },
+    {
+     "texte": "O botão de transmissão está ausente ou acinzentado",
+     "vers": "c-tx-gris"
+    }
+   ],
+   "indices": []
+  },
+  "tx-refus": {
+   "type": "question",
+   "titre": "O que diz a mensagem?",
+   "ou": "O texto exato aparece sob o botão de transmissão, com o código [ORT-…], se houver.",
+   "reponses": [
+    {
+     "texte": "“Frequência fora das bandas de transmissão permitidas”",
+     "vers": "c-tx-bandes"
+    },
+    {
+     "texte": "“Transceptor em uso no local…” ou “O transceptor está transmitindo agora pelo próprio microfone”",
+     "vers": "c-tx-local"
+    },
+    {
+     "texte": "“… modo de dados…” ou “O microfone do transceptor está aberto…”",
+     "vers": "c-tx-mode"
+    },
+    {
+     "texte": "“… ilegível … transmissão recusada por segurança”",
+     "vers": "c-tx-illisible"
+    },
+    {
+     "texte": "“Placa de som do transceptor ausente”, “Enlace com o transceptor perdido”, “Transceptor desligado”",
+     "vers": "c-tx-poste"
+    },
+    {
+     "texte": "“Falha travada”",
+     "vers": "c-tx-defaut"
+    },
+    {
+     "texte": "“Muito em seguida”, “A estação está iniciando”, “Um corte ou uma transmissão está em andamento”",
+     "vers": "c-tx-attendre"
+    },
+    {
+     "texte": "“Transceptor quente demais”",
+     "vers": "c-tx-chaud"
+    },
+    {
+     "texte": "“Varredura parada” ou “Acoplador do transceptor não religado…”",
+     "vers": "c-tx-scan"
+    },
+    {
+     "texte": "Outra mensagem",
+     "vers": "c-tx-autre"
+    }
+   ],
+   "indices": []
+  },
+  "tx-coupure": {
+   "type": "question",
+   "titre": "Quando a transmissão é cortada?",
+   "ou": "O motivo aparece no corte (página, aplicativo, registro do menu 6.2).",
+   "reponses": [
+    {
+     "texte": "Sempre após o mesmo tempo",
+     "vers": "c-tx-tot"
+    },
+    {
+     "texte": "Quando mexo no transceptor ou mudo de frequência",
+     "vers": "c-tx-change"
+    },
+    {
+     "texte": "Ao acaso, principalmente em 4G ou com Wi-Fi fraco",
+     "vers": "c-tx-battement"
+    },
+    {
+     "texte": "“placa de som do transceptor perdida” ou “enlace com o transceptor perdido”",
+     "vers": "c-tx-poste"
+    },
+    {
+     "texte": "A estação entra em bloqueio de segurança",
+     "vers": "c-secu"
+    }
+   ],
+   "indices": []
+  },
+  "tx-muet": {
+   "type": "question",
+   "titre": "O transceptor entra mesmo em transmissão?",
+   "ou": "Indicador TX do transceptor, potência (Po) na página ou no aplicativo.",
+   "reponses": [
+    {
+     "texte": "Não, ele fica em recepção",
+     "vers": "c-tx-nokey"
+    },
+    {
+     "texte": "Sim, mas Po baixa ou nula",
+     "vers": "c-tx-puissance"
+    },
+    {
+     "texte": "Sim, com potência, mas não me ouvem ou me ouvem mal",
+     "vers": "nav-ici-tx"
+    }
+   ],
+   "indices": []
+  },
+  "c-tx-gris": {
+   "type": "conclusion",
+   "titre": "Transmissão impossível a partir deste cliente",
+   "cause": "Vários casos em que a transmissão não é oferecida de propósito.",
+   "faire": [
+    {
+     "texte": "Conta de visitante: somente recepção."
+    },
+    {
+     "texte": "Aplicativo em modo direção: sem PTT na tela em movimento (“Sou passageiro” com toque longo)."
+    },
+    {
+     "texte": "Nenhuma banda de transmissão na configuração: menu 3.2."
+    },
+    {
+     "texte": "Transceptor desligado: conecte-se de novo para ligá-lo (menu 2.8 ativado)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "3.2",
+    "2.8"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-bandes": {
+   "type": "conclusion",
+   "titre": "Frequência fora das bandas permitidas",
+   "cause": "A estação só transmite nas bandas do station.toml, verificadas na frequência de transmissão real.",
+   "faire": [
+    {
+     "texte": "Volte para uma banda permitida."
+    },
+    {
+     "texte": "Adicione uma banda à qual você tem direito: menu 3.2."
+    },
+    {
+     "texte": "Split, ΔTX ou repetidora: o que conta é a frequência de TRANSMISSÃO."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "3.2"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-local": {
+   "type": "conclusion",
+   "titre": "O transceptor está em uso no local",
+   "cause": "Uma ação no transceptor (microfone, botão, modo) bloqueia o PTT remoto por 2 minutos, para não atrapalhar o operador local.",
+   "faire": [
+    {
+     "texte": "“Retomar o controle” na página ou no aplicativo (nunca durante uma transmissão local)."
+    },
+    {
+     "texte": "Configuração “estação compartilhada”: menu 3.4."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "3.4"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-mode": {
+   "type": "conclusion",
+   "titre": "Modo ou fonte de modulação do transceptor",
+   "cause": "Muitos transceptores só modulam pela USB em modo de dados; e, se o microfone do transceptor estiver aberto, o som do ambiente iria para o ar.",
+   "faire": [
+    {
+     "texte": "Passe para o modo de dados (PKTUSB, USB-D…)."
+    },
+    {
+     "texte": "Fonte de modulação do transceptor somente pela USB: DATA MOD em USB.",
+     "si": {
+      "rig": [
+       "icom"
+      ]
+     }
+    },
+    {
+     "texte": "Fonte de modulação do transceptor somente pela USB: MOD SOURCE e REAR SELECT.",
+     "si": {
+      "rig": [
+       "yaesu"
+      ]
+     }
+    },
+    {
+     "texte": "Fonte de modulação do transceptor somente pela USB (menu do transceptor: veja a ficha ou o manual dele).",
+     "si": {
+      "rig": [
+       "kenwood",
+       "other"
+      ]
+     }
+    },
+    {
+     "texte": "Menu 2.11: a própria estação pode ajustar esses menus se o seu transceptor for qualificado."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.11"
+   ],
+   "codes": [
+    {
+     "code": "ORT-5119",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5119/"
+    },
+    {
+     "code": "ORT-5040",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5040/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-01-13-ajustar-os-menus-do-transceptor",
+     "titre": "1.3 Ajustar os menus do transceptor",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-01-13-ajustar-os-menus-do-transceptor"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-tx-illisible": {
+   "type": "conclusion",
+   "titre": "Configuração do transceptor ilegível: recusa por segurança",
+   "cause": "Sem saber a frequência de transmissão real (split, ΔTX, repetidora, lado MAIN / SUB), a estação não consegue verificar a banda.",
+   "faire": [
+    {
+     "texte": "Desative o split, o ΔTX ou o deslocamento de repetidora no transceptor e tente de novo."
+    },
+    {
+     "texte": "Se o próprio PTT estiver ilegível: teste do transceptor, menu 2.2."
+    },
+    {
+     "texte": "Relate o transceptor (ticket): talvez falte algo no Hamlib."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.2"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-poste": {
+   "type": "conclusion",
+   "titre": "O transceptor não responde, ou ficou sem áudio",
+   "cause": "Cabo USB, transceptor desligado, rigctld parado: a estação se recusa a transmitir sem um enlace seguro.",
+   "faire": [
+    {
+     "texte": "Ligue o transceptor, verifique o cabo USB."
+    },
+    {
+     "texte": "Menu 1.3: serviços (rigctld), cartão Rádio."
+    },
+    {
+     "texte": "Teste do transceptor: menu 2.2 (estação parada)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "1.3",
+    "2.2"
+   ],
+   "codes": [
+    {
+     "code": "ORT-3012",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-3012/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": [
+    "c-son-carte"
+   ]
+  },
+  "c-tx-defaut": {
+   "type": "conclusion",
+   "titre": "Falha travada",
+   "cause": "Um corte de transmissão falhou durante uma transmissão: a estação bloqueia a transmissão até ter prova da volta à recepção.",
+   "faire": [
+    {
+     "texte": "Verifique no transceptor se ele está mesmo em recepção."
+    },
+    {
+     "texte": "A falha se apaga sozinha 30 s após uma releitura em recepção (alerta ORT-5042, se os alertas no celular estiverem configurados)."
+    },
+    {
+     "texte": "Senão: registro (menu 6.2) e depois reinicie a estação (menu 1.2 e depois menu 1.1)."
+    }
+   ],
+   "securite": true,
+   "textes_station": [],
+   "menus": [
+    "6.2",
+    "1.2",
+    "1.1"
+   ],
+   "codes": [
+    {
+     "code": "ORT-5020",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5020/"
+    },
+    {
+     "code": "ORT-5042",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5042/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-attendre": {
+   "type": "conclusion",
+   "titre": "Aguarde um instante",
+   "cause": "Dois acionamentos do TX muito em seguida, estação iniciando ou corte em andamento: recusa de alguns segundos.",
+   "faire": [
+    {
+     "texte": "Aguarde um ou dois segundos e tente de novo."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-chaud": {
+   "type": "conclusion",
+   "titre": "Transceptor quente demais",
+   "cause": "A estação se recusa a transmitir acima do limite de temperatura do transceptor.",
+   "faire": [
+    {
+     "texte": "Deixe esfriar, ventile o transceptor, reduza a potência."
+    },
+    {
+     "texte": "Limites: menu 3.1."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "3.1"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-scan": {
+   "type": "conclusion",
+   "titre": "A varredura acabou de parar",
+   "cause": "O primeiro toque durante uma varredura para a varredura sem transmitir; o acoplador precisa ser religado antes de transmitir.",
+   "faire": [
+    {
+     "texte": "Toque de novo para transmitir."
+    },
+    {
+     "texte": "“Acoplador não religado”: religue o acoplador no transceptor."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-autre": {
+   "type": "conclusion",
+   "titre": "Outra recusa",
+   "cause": "Cada recusa tem o seu texto e, muitas vezes, um código [ORT-…].",
+   "faire": [
+    {
+     "texte": "Digite o código no campo “Tenho um código de erro ORT” no alto desta página."
+    },
+    {
+     "texte": "Registro da estação: menu 6.2."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.2"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-tot": {
+   "type": "conclusion",
+   "titre": "Tempo máximo de transmissão (TOT)",
+   "cause": "É uma segurança: a estação corta após o TOT (90 s por padrão), com um bipe 10 s antes.",
+   "faire": [
+    {
+     "texte": "Reinicie a transmissão (um novo toque)."
+    },
+    {
+     "texte": "Mude o tempo abaixo do limite máximo: menu 3.3."
+    },
+    {
+     "texte": "O transceptor também tem o próprio TOT (ex. 3 min): ele pode cortar antes da estação."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "3.3"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-change": {
+   "type": "conclusion",
+   "titre": "Frequência ou modo alterados durante a transmissão",
+   "cause": "Qualquer alteração no transceptor durante a transmissão a corta, para nunca transmitir fora de banda.",
+   "faire": [
+    {
+     "texte": "Não mexa no transceptor durante uma transmissão remota."
+    },
+    {
+     "texte": "Alguns transceptores mostram a frequência de transmissão em split ou em repetidora: passe para simplex."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-tx-battement": {
+   "type": "conclusion",
+   "titre": "Perda do heartbeat do cliente",
+   "cause": "Durante a transmissão, o seu aparelho envia um sinal a cada 500 ms; sem notícias por 2 s, a estação volta à recepção.",
+   "faire": [
+    {
+     "texte": "Melhore a rede: Wi-Fi mais perto, 4G melhor."
+    },
+    {
+     "texte": "Um perfil VPN por aparelho."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.4"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": [
+    "w-wifi",
+    "c-vpn-partage"
+   ]
+  },
+  "c-tx-nokey": {
+   "type": "conclusion",
+   "titre": "O transceptor não entra em transmissão",
+   "cause": "A estação deu o comando, o transceptor não obedeceu (“o transceptor não transmitiu”).",
+   "faire": [
+    {
+     "texte": "Método de PTT: menu 2.5 (CAT, RTS, DTR…)."
+    },
+    {
+     "texte": "Configurações USB do transceptor: USB SEND / USB Keying.",
+     "si": {
+      "rig": [
+       "icom"
+      ]
+     }
+    },
+    {
+     "texte": "Configurações USB do transceptor: RPTT SELECT, PC KEYING.",
+     "si": {
+      "rig": [
+       "yaesu"
+      ]
+     }
+    },
+    {
+     "texte": "Configurações de transmissão pela USB do transceptor (veja a ficha ou o manual dele).",
+     "si": {
+      "rig": [
+       "kenwood",
+       "other"
+      ]
+     }
+    },
+    {
+     "texte": "Teste do transceptor: menu 2.2, com carga fantasma."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5",
+    "2.2"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-03-33-o-teste-guiado-do-transceptor-menu-22",
+     "titre": "3.3 O teste guiado do transceptor (menu 2.2)",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-03-33-o-teste-guiado-do-transceptor-menu-22"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-tx-puissance": {
+   "type": "conclusion",
+   "titre": "Sem potência na transmissão",
+   "cause": "O transceptor transmite, mas sem modulação suficiente.",
+   "faire": [
+    {
+     "texte": "Potência máxima da estação: menu 3.3."
+    },
+    {
+     "texte": "Volume da placa de som do transceptor em 100 % (Configurações > Som), aprimoramentos desativados.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Nível de entrada USB do transceptor: USB MOD Level; fique de olho no ALC.",
+     "si": {
+      "rig": [
+       "icom"
+      ]
+     }
+    },
+    {
+     "texte": "Nível de entrada USB do transceptor: RPORT GAIN; fique de olho no ALC.",
+     "si": {
+      "rig": [
+       "yaesu"
+      ]
+     }
+    },
+    {
+     "texte": "Nível de entrada USB do transceptor (veja a ficha ou o manual dele); fique de olho no ALC.",
+     "si": {
+      "rig": [
+       "kenwood",
+       "other"
+      ]
+     }
+    },
+    {
+     "texte": "Modo de dados nos transceptores que só modulam pela USB dessa forma."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "3.3"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-03-34-iniciar-a-estação-e-ajustar-a-modulação",
+     "titre": "3.4 Iniciar a estação e ajustar a modulação",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-03-34-iniciar-a-esta%C3%A7%C3%A3o-e-ajustar-a-modula%C3%A7%C3%A3o"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-tx-micro": {
+   "type": "conclusion",
+   "titre": "Não ouvem você, ou ouvem mal",
+   "cause": "A estação deixa a sua voz passar até o transceptor: o problema é o som do seu microfone.",
+   "faire": [
+    {
+     "texte": "Permita o microfone no navegador ou no aplicativo; página aberta em https:// (senão, “Microfone indisponível”)."
+    },
+    {
+     "texte": "Fone Bluetooth: o microfone dele só abre durante a transmissão, aguarde o bipe."
+    },
+    {
+     "texte": "Equalizador e efeitos: volte para “Neutro”."
+    },
+    {
+     "texte": "Nível do microfone: observe o ALC durante a transmissão."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-03-34-iniciar-a-estação-e-ajustar-a-modulação",
+     "titre": "3.4 Iniciar a estação e ajustar a modulação",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-03-34-iniciar-a-esta%C3%A7%C3%A3o-e-ajustar-a-modula%C3%A7%C3%A3o"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "pm-quoi": {
+   "type": "question",
+   "titre": "O que a estação mostra sobre o transceptor?",
+   "ou": "Página ou aplicativo (frequência, S-meter), ou openRemoteTRX Console, menu 1.3, cartão Rádio e serviços.",
+   "reponses": [
+    {
+     "texte": "“Transceptor desligado ou desconectado” ou “RÁDIO DESLIGADO”",
+     "vers": "pm-allume"
+    },
+    {
+     "texte": "Serviço Hamlib (rigctld) parado ou inacessível",
+     "vers": "c-pm-rigctld"
+    },
+    {
+     "texte": "“O transceptor não responde” ou “Tempo de resposta CAT esgotado”",
+     "vers": "pm-premiere"
+    },
+    {
+     "texte": "“Modelo do transceptor desconhecido por este Hamlib”",
+     "vers": "c-pm-modele"
+    },
+    {
+     "texte": "A frequência exibida não muda mais, sem mensagem",
+     "vers": "pm-premiere"
+    }
+   ],
+   "indices": []
+  },
+  "pm-allume": {
+   "type": "question",
+   "titre": "O transceptor está mesmo ligado, e o cabo USB conectado?",
+   "ou": "Display do transceptor; cabo USB entre o transceptor e o computador da estação.",
+   "reponses": [
+    {
+     "texte": "Não, ou não sei",
+     "vers": "c-pm-eteint"
+    },
+    {
+     "texte": "Sim, ligado e conectado",
+     "vers": "pm-premiere"
+    }
+   ],
+   "indices": []
+  },
+  "pm-premiere": {
+   "type": "question",
+   "titre": "O transceptor já funcionou com esta estação?",
+   "ou": "Uma primeira instalação não se resolve como uma falha nova.",
+   "reponses": [
+    {
+     "texte": "Sim, funcionava antes",
+     "vers": "pm-change"
+    },
+    {
+     "texte": "Não, é a primeira vez",
+     "vers": "pm-systeme"
+    }
+   ],
+   "indices": []
+  },
+  "pm-change": {
+   "type": "question",
+   "titre": "O que mudou desde então?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Cabo ou porta USB trocados, ou outro dispositivo USB adicionado",
+     "vers": "c-pm-port"
+    },
+    {
+     "texte": "Uma atualização (estação, sistema, Hamlib)",
+     "vers": "c-pm-apres-maj"
+    },
+    {
+     "texte": "Uma configuração do menu do transceptor, ou um reset do transceptor",
+     "vers": "c-pm-reglages"
+    },
+    {
+     "texte": "Nada, que eu saiba",
+     "vers": "c-pm-liaison"
+    }
+   ],
+   "indices": []
+  },
+  "pm-systeme": {
+   "type": "question",
+   "titre": "O computador da estação usa Windows?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "pm-pilote"
+    },
+    {
+     "texte": "Não (Debian, Raspberry Pi)",
+     "vers": "pm-linux"
+    }
+   ],
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "os",
+     "valeurs": {
+      "win": "pm-pilote",
+      "deb": "pm-linux",
+      "pi": "pm-linux"
+     }
+    },
+    {
+     "source": "systeme",
+     "windows": "pm-pilote",
+     "linux": "pm-linux"
+    }
+   ]
+  },
+  "pm-pilote": {
+   "type": "question",
+   "titre": "O driver USB do fabricante está instalado?",
+   "ou": "Gerenciador de Dispositivos > Portas (COM e LPT): o transceptor deve ter ali uma ou duas portas COM, sem ponto de exclamação.",
+   "reponses": [
+    {
+     "texte": "Não, ou com ponto de exclamação",
+     "vers": "c-pm-pilote"
+    },
+    {
+     "texte": "Sim, as portas COM estão lá",
+     "vers": "c-pm-port"
+    }
+   ],
+   "indices": []
+  },
+  "pm-linux": {
+   "type": "question",
+   "titre": "O diagnóstico (menu 6.1) fala de um serviço que atrapalha a porta serial?",
+   "ou": "Menu 6.1, seção do transceptor (ModemManager, display braille…).",
+   "reponses": [
+    {
+     "texte": "Sim",
+     "vers": "c-pm-port-pris"
+    },
+    {
+     "texte": "Não",
+     "vers": "c-pm-port"
+    }
+   ],
+   "indices": []
+  },
+  "c-pm-eteint": {
+   "type": "conclusion",
+   "titre": "Transceptor desligado ou desconectado",
+   "cause": "A estação não vê mais a porta USB do transceptor: ele está desligado, desconectado, ou o cabo está gasto.",
+   "faire": [
+    {
+     "texte": "Ligue o transceptor, reconecte o cabo USB (de preferência direto no computador da estação, sem hub)."
+    },
+    {
+     "texte": "A estação reencontra o transceptor sozinha em alguns segundos."
+    },
+    {
+     "texte": "Ligar a distância é possível se a estação permitir (menu 2.8): conecte-se de novo."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.8",
+    "1.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2015",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2015/"
+    },
+    {
+     "code": "ORT-2016",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2016/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-01-12-conectar",
+     "titre": "1.2 Conectar",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-01-12-conectar"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-pm-rigctld": {
+   "type": "conclusion",
+   "titre": "O serviço Hamlib (rigctld) não está rodando",
+   "cause": "rigctld é o programa que fala com o transceptor; sem ele, a estação não lê mais nada.",
+   "faire": [
+    {
+     "texte": "Reinicie a estação: menu 1.2 e depois menu 1.1 (o rigctld é reiniciado junto)."
+    },
+    {
+     "texte": "Registro (menu 6.2): o motivo da parada do rigctld (porta, modelo, velocidade)."
+    },
+    {
+     "texte": "Se ele nunca iniciar: refaça a parte do transceptor no assistente, menu 2.5."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "1.2",
+    "1.1",
+    "6.2",
+    "2.5"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2005",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2005/"
+    },
+    {
+     "code": "ORT-2002",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2002/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-pm-liaison": {
+   "type": "conclusion",
+   "titre": "O transceptor não responde pelo enlace CAT",
+   "cause": "O rigctld fala com a porta, mas o transceptor não responde como esperado: porta errada, velocidade errada ou configuração do transceptor.",
+   "faire": [
+    {
+     "texte": "Menu 2.5: refaça o teste de enlace (ele testa a porta e a velocidade escolhidas)."
+    },
+    {
+     "texte": "Porta certa: a primeira porta do transceptor (a segunda serve para o espectro).",
+     "si": {
+      "rig": [
+       "icom"
+      ]
+     }
+    },
+    {
+     "texte": "Porta certa: a porta “Enhanced” (não a “Standard”).",
+     "si": {
+      "rig": [
+       "yaesu"
+      ]
+     }
+    },
+    {
+     "texte": "Porta certa: a de comando do transceptor (veja a ficha ou o manual dele).",
+     "si": {
+      "rig": [
+       "kenwood",
+       "other"
+      ]
+     }
+    },
+    {
+     "texte": "Velocidade e configurações de enlace do transceptor: ficha do seu transceptor no guia, seção “Enlace”."
+    },
+    {
+     "texte": "Teste completo do transceptor, com a estação parada: menu 2.2."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5",
+    "2.2"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2010",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2010/"
+    },
+    {
+     "code": "ORT-2104",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2104/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-01-13-ajustar-os-menus-do-transceptor",
+     "titre": "1.3 Ajustar os menus do transceptor",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-01-13-ajustar-os-menus-do-transceptor"
+    },
+    {
+     "id": "p-03-33-o-teste-guiado-do-transceptor-menu-22",
+     "titre": "3.3 O teste guiado do transceptor (menu 2.2)",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-03-33-o-teste-guiado-do-transceptor-menu-22"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-pm-port": {
+   "type": "conclusion",
+   "titre": "A porta do transceptor mudou",
+   "cause": "Depois de trocar o cabo, a porta USB ou adicionar um novo dispositivo USB, o transceptor pode mudar de porta (COM ou nome da porta).",
+   "faire": [
+    {
+     "texte": "Menu 2.5: escolha de novo a porta do transceptor na lista."
+    },
+    {
+     "texte": "A estação usa um nome de porta estável (by-id): verifique se é mesmo o do transceptor.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Depois reinicie a estação, se o menu não tiver feito isso."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-03-31-o-assistente-de-configuração-menu-21",
+     "titre": "3.1 O assistente de configuração (menu 2.1)",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-03-31-o-assistente-de-configura%C3%A7%C3%A3o-menu-21"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-pm-apres-maj": {
+   "type": "conclusion",
+   "titre": "O transceptor não responde mais desde uma atualização",
+   "cause": "Uma nova versão (estação, sistema ou Hamlib) pode mudar um detalhe do enlace.",
+   "faire": [
+    {
+     "texte": "Menu 6.1: o diagnóstico diz o que está travando."
+    },
+    {
+     "texte": "Volte para a versão anterior da estação, se necessário: menu 7.2."
+    },
+    {
+     "texte": "Relate o problema com o relatório (menu 6.3), informando a versão de antes e a de depois."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.1",
+    "7.2",
+    "6.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2200",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2200/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-pm-reglages": {
+   "type": "conclusion",
+   "titre": "Configurações de enlace do transceptor alteradas",
+   "cause": "Um reset ou uma configuração do menu do transceptor muitas vezes volta o enlace USB aos valores de fábrica (velocidade, endereço, eco).",
+   "faire": [
+    {
+     "texte": "Refaça as configurações de enlace do transceptor: ficha do seu transceptor no guia."
+    },
+    {
+     "texte": "Depois, menu 2.5: teste de enlace."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-01-13-ajustar-os-menus-do-transceptor",
+     "titre": "1.3 Ajustar os menus do transceptor",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-01-13-ajustar-os-menus-do-transceptor"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-pm-modele": {
+   "type": "conclusion",
+   "titre": "Modelo do transceptor desconhecido por esta versão do Hamlib",
+   "cause": "O Hamlib não conhece este número de modelo: ele é antigo demais para este transceptor.",
+   "faire": [
+    {
+     "texte": "Atualize o Hamlib (o assistente, menu 2.1, indica a versão encontrada).",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Execute de novo a instalação, que instala ou compila um Hamlib recente.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Verifique o modelo escolhido: menu 2.5."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.1",
+    "2.5"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2018",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2018/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-pm-pilote": {
+   "type": "conclusion",
+   "titre": "Driver USB do transceptor ausente (Windows)",
+   "cause": "Sem o driver do fabricante, o Windows não cria as portas COM do transceptor.",
+   "faire": [
+    {
+     "texte": "Instale o driver USB do fabricante (guia, parte 1.1), depois desconecte e reconecte o transceptor."
+    },
+    {
+     "texte": "Depois, menu 2.5: escolha a porta COM do transceptor."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-01-11-instalar-o-driver-usb-somente-windows",
+     "titre": "1.1 Instalar o driver USB (somente Windows)",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-01-11-instalar-o-driver-usb-somente-windows"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-pm-port-pris": {
+   "type": "conclusion",
+   "titre": "Um serviço do sistema atrapalha a porta do transceptor (Linux)",
+   "cause": "Alguns serviços (ModemManager, display braille) abrem as portas seriais assim que elas aparecem e atrapalham o transceptor.",
+   "faire": [
+    {
+     "texte": "Execute de novo a instalação: ela faz o ModemManager ignorar as portas seriais."
+    },
+    {
+     "texte": "Responda “não” à pergunta sobre o display braille."
+    },
+    {
+     "texte": "Depois, menu 2.5: teste de enlace."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.5"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2019",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2019/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "ex-quoi": {
+   "type": "question",
+   "titre": "Qual ponto as “Verificações do computador” apontam?",
+   "ou": "Página de instalação, abaixo do resultado da busca do transceptor; ou fim do trx-setup --express; ou deploiement.txt do relatório.",
+   "reponses": [
+    {
+     "texte": "“Programa de rádio aberto”",
+     "vers": "c-ex-programme"
+    },
+    {
+     "texte": "“… pode atrapalhar a porta serial do transceptor” (ModemManager, brltty)",
+     "vers": "c-pm-port-pris",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "“Porta do transceptor recusada à conta da estação”",
+     "vers": "c-ex-droits-port",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "“Suspensão automática USB” ou “suspensão seletiva de USB”",
+     "vers": "c-ex-veille-usb"
+    },
+    {
+     "texte": "Hamlib não encontrado ou antigo demais",
+     "vers": "c-ex-hamlib"
+    },
+    {
+     "texte": "“Pouco espaço em disco”",
+     "vers": "c-ex-disque"
+    },
+    {
+     "texte": "“Pouca memória”",
+     "vers": "c-ex-memoire",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "“Raspberry Pi com subtensão”",
+     "vers": "c-ex-alim-pi",
+     "si": {
+      "os": [
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "“Firewall: a porta … não está aberta”",
+     "vers": "c-ex-parefeu"
+    },
+    {
+     "texte": "Driver ausente, com erro ou antigo demais",
+     "vers": "c-pm-pilote",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Rede do Windows “Pública”",
+     "vers": "c-public",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Relógio não sincronizado",
+     "vers": "c-ex-horloge"
+    },
+    {
+     "texte": "Reinicialização pendente",
+     "vers": "c-ex-redemarrage"
+    },
+    {
+     "texte": "Suspensão na tela de login ou com a tampa fechada",
+     "vers": "c-veille",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    }
+   ],
+   "indices": [
+    {
+     "source": "constat",
+     "id": "usb_suspend",
+     "present": "c-ex-veille-usb"
+    },
+    {
+     "source": "constat",
+     "id": "clock_unsynced",
+     "present": "c-ex-horloge"
+    },
+    {
+     "source": "constat",
+     "id": "reboot_pending",
+     "present": "c-ex-redemarrage"
+    }
+   ]
+  },
+  "c-ex-programme": {
+   "type": "conclusion",
+   "titre": "Outro programa de rádio talvez esteja ocupando a porta do transceptor",
+   "cause": "Só um programa por vez pode abrir a porta de comando (CAT) do transceptor: WSJT-X, Log4OM, OmniRig, flrig… abertos no computador da estação ficam com ela, e a busca do transceptor falha ou o encontra “mudo”.",
+   "faire": [
+    {
+     "texte": "Feche esse programa no computador da estação (e verifique se ele não continua na área de notificação, perto do relógio)."
+    },
+    {
+     "texte": "Depois clique em “Tentar novamente” na página de instalação, ou execute de novo trx-setup --express."
+    },
+    {
+     "texte": "Mais tarde, esses programas não devem abrir a porta do transceptor enquanto a estação estiver rodando."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-droits-port": {
+   "type": "conclusion",
+   "titre": "A conta da estação não tem permissão para abrir a porta do transceptor (Linux)",
+   "cause": "No Linux, só as contas do grupo dialout podem abrir as portas seriais; a instalação coloca nele a conta da estação, mas a mudança só vale após uma reinicialização ou um novo login.",
+   "faire": [
+    {
+     "texte": "Execute de novo a instalação (ela restaura as permissões) e depois reinicie o computador da estação."
+    },
+    {
+     "texte": "Depois clique em “Tentar novamente” na página de instalação."
+    },
+    {
+     "texte": "Se não bastar: menu 6.1 (diagnóstico), linha das portas seriais."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.1"
+   ],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-02",
+     "titre": "2. Instalar a estação",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-02"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-ex-veille-usb": {
+   "type": "conclusion",
+   "titre": "O sistema pode desligar a porta USB do transceptor",
+   "cause": "Para economizar energia, o Windows (suspensão seletiva de USB) e o Linux (autosuspend) desligam uma porta USB que consideram inativa: o transceptor ou a placa de som dele se desconecta, e a estação perde o transceptor ou o áudio.",
+   "faire": [
+    {
+     "texte": "Opções de Energia > Alterar configurações de energia avançadas > Configurações de USB > Configuração de suspensão seletiva de USB: Desabilitado (Conectado).",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Adicione usbcore.autosuspend=-1 ao fim da linha de /boot/firmware/cmdline.txt e depois reinicie.",
+     "si": {
+      "os": [
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Adicione usbcore.autosuspend=-1 às opções do kernel (GRUB_CMDLINE_LINUX_DEFAULT em /etc/default/grub, depois sudo update-grub) e depois reinicie.",
+     "si": {
+      "os": [
+       "deb"
+      ]
+     }
+    },
+    {
+     "texte": "Conecte o transceptor direto no computador da estação, sem hub USB se possível."
+    }
+   ],
+   "securite": false,
+   "textes_station": [
+    {
+     "cle": "host.fix.usb_suspend",
+     "texte": "O Windows pode desligar uma porta USB inativa: o transceptor ou a placa de som dele cai. Opções de Energia > Alterar configurações de energia avançadas > Configurações USB > Configuração de suspensão seletiva USB: Desabilitado (Conectado)."
+    }
+   ],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-hamlib": {
+   "type": "conclusion",
+   "titre": "Hamlib ausente ou antigo demais",
+   "cause": "A estação fala com o transceptor pelo rigctld (Hamlib). Ausente, nada funciona; antigo (antes da 4.6), faltam os transceptores recentes e a releitura do PTT é menos confiável.",
+   "faire": [
+    {
+     "texte": "Execute de novo o instalador EXE: ele traz o Hamlib.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Na pasta da instalação: sudo bash compiler-hamlib.sh (compila a versão mais recente do Hamlib) e depois execute de novo a instalação.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Depois, “Tentar novamente” na página de instalação."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-02",
+     "titre": "2. Instalar a estação",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-02"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-ex-disque": {
+   "type": "conclusion",
+   "titre": "Pouco espaço no disco da estação",
+   "cause": "Os registros, as atualizações (duas versões guardadas) e as gravações precisam de espaço; um disco cheio para a estação no pior momento.",
+   "faire": [
+    {
+     "texte": "Libere pelo menos 4 GiB no computador da estação (arquivos pessoais, lixeira, downloads antigos)."
+    },
+    {
+     "texte": "Raspberry Pi: recomenda-se um cartão SD de 32 GB ou mais.",
+     "si": {
+      "os": [
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Depois, “Tentar novamente” na página de instalação."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-memoire": {
+   "type": "conclusion",
+   "titre": "Pouca memória no computador da estação",
+   "cause": "A estação funciona com pouca memória, mas o espectro, o módulo SDR e a difusão ficarão apertados.",
+   "faire": [
+    {
+     "texte": "Nada obrigatório: a recepção, a transmissão e a página funcionam."
+    },
+    {
+     "texte": "Para o espectro ou o SDR: um computador com 2 GiB ou mais (Raspberry Pi 4 ou 5 de 2 GiB ou mais)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-alim-pi": {
+   "type": "conclusion",
+   "titre": "Fonte do Raspberry Pi fraca demais",
+   "cause": "O Pi indica subtensão: sob carga, o USB do transceptor e da sua placa de som cai, e o cartão SD pode se danificar.",
+   "faire": [
+    {
+     "texte": "Use a fonte oficial: 5 V 3 A para um Pi 4, 5 V 5 A para um Pi 5, com seu próprio cabo curto."
+    },
+    {
+     "texte": "Não alimente o Pi por uma porta USB de computador nem por um cabo longo ou fino."
+    },
+    {
+     "texte": "Depois, reinicie o Pi e “Tentar novamente” na página de instalação."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-parefeu": {
+   "type": "conclusion",
+   "titre": "O firewall fecha a porta da página",
+   "cause": "Os celulares e os PCs da rede local acessam a estação pela porta 8443; um firewall que a fecha torna a página inacessível, exceto a partir do computador da estação.",
+   "faire": [
+    {
+     "texte": "Execute de novo o instalador EXE deixando marcada a caixa da rede privada: ele abre a porta.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Firewall ufw: sudo ufw allow 8443/tcp.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Depois, abra a página em um celular da rede local."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": [
+    "c-public"
+   ]
+  },
+  "c-ex-horloge": {
+   "type": "conclusion",
+   "titre": "O relógio da estação não está certo",
+   "cause": "Um relógio errado faz recusar os certificados e as mensagens do relay (monitoramento, presença, tela compartilhada) e embaralha os registros.",
+   "faire": [
+    {
+     "texte": "Configurações > Hora e idioma > Data e hora: “Definir horário automaticamente” e depois “Sincronizar agora”.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "sudo timedatectl set-ntp true e depois verifique com timedatectl.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Raspberry Pi: ele não tem relógio com bateria; acerta a hora pela rede após cada inicialização.",
+     "si": {
+      "os": [
+       "pi"
+      ]
+     }
+    }
+   ],
+   "securite": false,
+   "textes_station": [
+    {
+     "cle": "host.fix.clock_unsynced",
+     "texte": "Um relógio errado faz o relay recusar as mensagens (monitoramento, presença, tela compartilhada) e pode atrapalhar os certificados. Debian: sudo timedatectl set-ntp true."
+    }
+   ],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-ex-redemarrage": {
+   "type": "conclusion",
+   "titre": "Uma reinicialização está pendente após uma atualização do sistema",
+   "cause": "O sistema vai reiniciar sozinho mais cedo ou mais tarde, talvez durante uma transmissão ou longe da estação.",
+   "faire": [
+    {
+     "texte": "Reinicie o computador da estação agora, antes de colocá-la em serviço."
+    },
+    {
+     "texte": "Depois, abra de novo a página de instalação (ela volta enquanto a estação não estiver configurada)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9028",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9028/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "in-quoi": {
+   "type": "question",
+   "titre": "O que está falhando?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "A primeira instalação",
+     "vers": "in-premiere"
+    },
+    {
+     "texte": "A atualização pela console (menu 7.1)",
+     "vers": "in-maj"
+    },
+    {
+     "texte": "A instalação de um zip colocado na máquina (menu 7.3)",
+     "vers": "in-zip"
+    },
+    {
+     "texte": "Depois de uma atualização, a estação não funciona mais",
+     "vers": "in-apres"
+    }
+   ],
+   "indices": []
+  },
+  "in-premiere": {
+   "type": "question",
+   "titre": "O que diz a mensagem da instalação?",
+   "ou": "Últimas linhas mostradas por install.sh (Debian, Raspberry Pi) ou installer.cmd (Windows).",
+   "reponses": [
+    {
+     "texte": "“Sem acesso à Internet”",
+     "vers": "c-in-internet"
+    },
+    {
+     "texte": "“Direitos de administrador necessários”",
+     "vers": "c-in-admin"
+    },
+    {
+     "texte": "“Instalação dos pacotes Debian impossível”",
+     "vers": "c-in-apt",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "“Instalação dos módulos Python impossível”",
+     "vers": "c-in-python"
+    },
+    {
+     "texte": "“Impressão digital de um módulo Python diferente”",
+     "vers": "c-in-empreinte"
+    },
+    {
+     "texte": "“Python ausente ou antigo demais”",
+     "vers": "c-in-python-version"
+    },
+    {
+     "texte": "“Pacote de instalação incompleto”",
+     "vers": "c-in-incomplet"
+    },
+    {
+     "texte": "Outra mensagem",
+     "vers": "c-in-autre"
+    }
+   ],
+   "indices": []
+  },
+  "in-maj": {
+   "type": "question",
+   "titre": "O que diz o menu 7.1?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "“Busca de atualização impossível” ou “Download impossível”",
+     "vers": "c-in-internet"
+    },
+    {
+     "texte": "“Atualização recusada: transmissão em andamento…”",
+     "vers": "c-in-emission"
+    },
+    {
+     "texte": "“ASSINATURA RECUSADA”",
+     "vers": "c-in-signature"
+    },
+    {
+     "texte": "“A instalação falhou… a versão … continua ativa”",
+     "vers": "c-in-echec"
+    },
+    {
+     "texte": "Ele não oferece nenhuma versão nova",
+     "vers": "c-in-a-jour"
+    }
+   ],
+   "indices": []
+  },
+  "in-zip": {
+   "type": "question",
+   "titre": "O que acontece no menu 7.3?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "Ele não encontra o zip",
+     "vers": "c-in-zip-place"
+    },
+    {
+     "texte": "“O transceptor não responde…”",
+     "vers": "c-in-zip-poste"
+    },
+    {
+     "texte": "“ASSINATURA RECUSADA”",
+     "vers": "c-in-signature"
+    },
+    {
+     "texte": "“A instalação falhou…”",
+     "vers": "c-in-echec"
+    }
+   ],
+   "indices": []
+  },
+  "in-apres": {
+   "type": "question",
+   "titre": "O que diz o cabeçalho da openRemoteTRX Console?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "“Configuração recusada pela versão…” ou station.toml inválido",
+     "vers": "c-in-config"
+    },
+    {
+     "texte": "“Estação parada”",
+     "vers": "c-arretee"
+    },
+    {
+     "texte": "“Bloqueio de segurança” (quadro vermelho)",
+     "vers": "c-secu"
+    },
+    {
+     "texte": "“Estação em funcionamento”, mas a página ou o aplicativo não conectam mais",
+     "vers": "cx-quoi"
+    },
+    {
+     "texte": "O transceptor não responde mais",
+     "vers": "c-pm-apres-maj"
+    }
+   ],
+   "indices": []
+  },
+  "c-in-internet": {
+   "type": "conclusion",
+   "titre": "Sem acesso à Internet a partir da estação",
+   "cause": "A instalação e a busca de atualização baixam do GitHub e dos repositórios do sistema.",
+   "faire": [
+    {
+     "texte": "Verifique se o computador da estação navega na Internet (cabo, roteador)."
+    },
+    {
+     "texte": "Relógio certo (um relógio errado faz falhar as conexões seguras): diagnóstico, menu 6.1."
+    },
+    {
+     "texte": "Senão: baixe o zip em outro aparelho (seu PC, por exemplo), coloque-o na Área de Trabalho do computador da estação e depois use o menu 7.3."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.1",
+    "7.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-9306",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9306/"
+    },
+    {
+     "code": "ORT-1501",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1501/"
+    },
+    {
+     "code": "ORT-1508",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1508/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-admin": {
+   "type": "conclusion",
+   "titre": "Direitos de administrador necessários",
+   "cause": "A instalação cria serviços e regras do sistema: ela precisa de direitos de administração.",
+   "faire": [
+    {
+     "texte": "Aceite o pedido de autorização que aparece.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Execute a instalação com sudo, a partir de uma conta que tenha esse direito.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9305",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9305/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-02",
+     "titre": "2. Instalar a estação",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-02"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-in-apt": {
+   "type": "conclusion",
+   "titre": "Pacotes do sistema impossíveis de instalar",
+   "cause": "O gerenciador de pacotes (apt) está ocupado ou com erro.",
+   "faire": [
+    {
+     "texte": "Espere o fim de uma atualização automática do sistema e depois tente de novo."
+    },
+    {
+     "texte": "Em um terminal: sudo apt update, leia o erro, corrija-o e depois execute de novo a instalação."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9307",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9307/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-02",
+     "titre": "2. Instalar a estação",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-02"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-in-python": {
+   "type": "conclusion",
+   "titre": "Módulos Python impossíveis de instalar",
+   "cause": "O download dos módulos falhou, ou um módulo precisa ser compilado nesta máquina.",
+   "faire": [
+    {
+     "texte": "Verifique o acesso à Internet e depois execute de novo a instalação."
+    },
+    {
+     "texte": "Anexe o relatório da instalação ao pedido de ajuda (relatório de diagnóstico, menu 6.3: installation.log)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-9308",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9308/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-empreinte": {
+   "type": "conclusion",
+   "titre": "Impressão digital de um módulo diferente: instalação interrompida",
+   "cause": "Um módulo baixado não corresponde ao esperado: a estação se recusa a instalá-lo, por segurança.",
+   "faire": [
+    {
+     "texte": "Não contorne essa recusa."
+    },
+    {
+     "texte": "Tente de novo mais tarde (arquivo danificado durante o download) e depois relate o problema se ele voltar."
+    }
+   ],
+   "securite": true,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9311",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9311/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-python-version": {
+   "type": "conclusion",
+   "titre": "Python ausente ou antigo demais",
+   "cause": "A estação precisa do Python 3.11 ou mais recente.",
+   "faire": [
+    {
+     "texte": "O pacote instala o que for preciso: execute de novo installer.cmd.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Debian 12 ou 13, Raspberry Pi OS recente: o Python é fornecido pelo sistema.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9301",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9301/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-02",
+     "titre": "2. Instalar a estação",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-02"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-in-incomplet": {
+   "type": "conclusion",
+   "titre": "Pacote de instalação incompleto",
+   "cause": "O zip foi mal baixado ou mal descompactado.",
+   "faire": [
+    {
+     "texte": "Baixe de novo o zip na página de versões do projeto."
+    },
+    {
+     "texte": "Descompacte-o por inteiro e depois execute de novo a instalação a partir da pasta descompactada."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-9304",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9304/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-autre": {
+   "type": "conclusion",
+   "titre": "Outro erro de instalação",
+   "cause": "Cada erro de instalação tem um código ORT na mensagem.",
+   "faire": [
+    {
+     "texte": "Digite o código no campo “Tenho um código de erro ORT” no alto desta página."
+    },
+    {
+     "texte": "Relatório de diagnóstico (menu 6.3): ele contém o relatório da instalação."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.3"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-emission": {
+   "type": "conclusion",
+   "titre": "Atualização recusada durante uma transmissão",
+   "cause": "A estação se recusa a se instalar durante uma transmissão ou quando o estado do transceptor é desconhecido: na dúvida, ela recusa.",
+   "faire": [
+    {
+     "texte": "Corte a transmissão, ou pare a estação (menu 1.2), e depois execute de novo a atualização."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "1.2",
+    "7.1"
+   ],
+   "codes": [
+    {
+     "code": "ORT-1505",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1505/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-signature": {
+   "type": "conclusion",
+   "titre": "Assinatura do pacote recusada",
+   "cause": "O pacote ou a sua assinatura foi danificado ou modificado: a estação se recusa a instalá-lo.",
+   "faire": [
+    {
+     "texte": "Não instale esse pacote."
+    },
+    {
+     "texte": "Baixe-o de novo na página oficial de versões, com o seu arquivo .sig."
+    }
+   ],
+   "securite": true,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-1506",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1506/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-echec": {
+   "type": "conclusion",
+   "titre": "A instalação da nova versão falhou",
+   "cause": "A nova versão não pôde ser instalada; a antiga continua ativa, nada quebrou.",
+   "faire": [
+    {
+     "texte": "Leia os detalhes da mensagem (ou installation.log no relatório de diagnóstico, menu 6.3)."
+    },
+    {
+     "texte": "Corrija a causa (espaço em disco, Internet) e depois tente de novo."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "6.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-1510",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1510/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "p-07-72-atualizar",
+     "titre": "7.2 Atualizar",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-07-72-atualizar"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-in-a-jour": {
+   "type": "conclusion",
+   "titre": "Nenhuma versão nova oferecida",
+   "cause": "A estação já está atualizada, ou a última busca é antiga demais.",
+   "faire": [
+    {
+     "texte": "Compare a versão do cabeçalho da console com a última publicada (página de versões do projeto)."
+    },
+    {
+     "texte": "Mudanças que dizem respeito ao seu transceptor: menu 7.4."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "7.4"
+   ],
+   "codes": [
+    {
+     "code": "ORT-1502",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-1502/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-zip-place": {
+   "type": "conclusion",
+   "titre": "O menu 7.3 não encontra o zip",
+   "cause": "Ele procura o pacote na Área de Trabalho e em Downloads da conta que abre a console.",
+   "faire": [
+    {
+     "texte": "Coloque o zip como está (sem descompactar) na Área de Trabalho ou em Downloads dessa conta."
+    },
+    {
+     "texte": "O pacote se chama trx-remote-windows-….zip.",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "O pacote se chama trx-remote-debian-….zip.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "7.3"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-zip-poste": {
+   "type": "conclusion",
+   "titre": "Instalação bloqueada: o transceptor não responde",
+   "cause": "A estação verifica se o transceptor está em recepção antes de parar para se instalar.",
+   "faire": [
+    {
+     "texte": "Ligue ou reconecte o transceptor e depois abra de novo o menu 7.3."
+    },
+    {
+     "texte": "Ou digite SIM: a estação é parada e o pacote é instalado assim mesmo; Enter sozinho cancela."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "7.3"
+   ],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-in-config": {
+   "type": "conclusion",
+   "titre": "Configuração recusada pela nova versão",
+   "cause": "A nova versão verifica station.toml de forma mais rigorosa e recusa uma configuração.",
+   "faire": [
+    {
+     "texte": "Leia na mensagem a configuração em causa."
+    },
+    {
+     "texte": "Corrija-a: menu 8.1 (ou a parte correspondente do assistente)."
+    },
+    {
+     "texte": "Ou volte à versão anterior (menu 7.2): a configuração de antes é restaurada."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "8.1",
+    "7.2"
+   ],
+   "codes": [
+    {
+     "code": "ORT-9310",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9310/"
+    },
+    {
+     "code": "ORT-9001",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-9001/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "sp-quoi": {
+   "type": "question",
+   "titre": "Qual exibição está faltando?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "O espectro HF (waterfall do transceptor)",
+     "vers": "sp-hf"
+    },
+    {
+     "texte": "O SDR da estação",
+     "vers": "sdr-quoi"
+    },
+    {
+     "texte": "O espectro de áudio (áudio recebido)",
+     "vers": "son-quoi"
+    }
+   ],
+   "indices": []
+  },
+  "sp-hf": {
+   "type": "question",
+   "titre": "Seu transceptor fornece o espectro por uma segunda porta USB (Icom IC-7300, IC-705…)?",
+   "ou": "Ficha do seu transceptor no guia; hoje só alguns Icom fazem isso.",
+   "reponses": [
+    {
+     "texte": "Sim (Icom com segunda porta)",
+     "vers": "sp-service"
+    },
+    {
+     "texte": "Não, ou não sei",
+     "vers": "c-sp-pas-de-spectre"
+    }
+   ],
+   "indices": [
+    {
+     "source": "profil",
+     "groupe": "rig",
+     "valeurs": {
+      "icom": "sp-service",
+      "yaesu": "c-sp-pas-de-spectre",
+      "kenwood": "c-sp-pas-de-spectre"
+     }
+    }
+   ]
+  },
+  "sp-service": {
+   "type": "question",
+   "titre": "O espectro HF está ativado na estação?",
+   "ou": "openRemoteTRX Console, menu 2.7.",
+   "reponses": [
+    {
+     "texte": "Não",
+     "vers": "c-sp-activer"
+    },
+    {
+     "texte": "Sim",
+     "vers": "sp-message"
+    }
+   ],
+   "indices": []
+  },
+  "sp-message": {
+   "type": "question",
+   "titre": "O que mostra a página ou o aplicativo?",
+   "ou": null,
+   "reponses": [
+    {
+     "texte": "“Aguardando o espectro do transceptor…” que não termina, ou “O transceptor não envia espectro”",
+     "vers": "c-sp-port"
+    },
+    {
+     "texte": "O espectro congela enquanto transmito",
+     "vers": "c-sp-emission"
+    },
+    {
+     "texte": "Funcionava e depois parou",
+     "vers": "c-sp-perdu"
+    },
+    {
+     "texte": "Aparece, mas todo azul ou todo vermelho",
+     "vers": "c-sp-reglage"
+    }
+   ],
+   "indices": []
+  },
+  "sdr-quoi": {
+   "type": "question",
+   "titre": "O que diz a seção SDR da página?",
+   "ou": "Seção “SDR” da página; openRemoteTRX Console, menu 1.3, seção SDR.",
+   "reponses": [
+    {
+     "texte": "Não há seção SDR, ou “SDR indisponível”",
+     "vers": "c-sdr-module"
+    },
+    {
+     "texte": "“SDR não encontrado”",
+     "vers": "c-sdr-introuvable"
+    },
+    {
+     "texte": "“Serviço do SDR inacessível”",
+     "vers": "c-sdr-service"
+    },
+    {
+     "texte": "“SDR em espera… despertando” que não termina",
+     "vers": "c-sdr-reveil"
+    },
+    {
+     "texte": "“Limitado” ou waterfall aos trancos",
+     "vers": "c-sdr-bride"
+    },
+    {
+     "texte": "O waterfall funciona, mas não o áudio do SDR",
+     "vers": "c-son-sdr"
+    }
+   ],
+   "indices": []
+  },
+  "c-sp-pas-de-spectre": {
+   "type": "conclusion",
+   "titre": "Este transceptor não fornece espectro à estação",
+   "cause": "A maioria dos transceptores não envia o espectro pelo enlace CAT; a estação não pode inventá-lo.",
+   "faire": [
+    {
+     "texte": "O espectro de áudio (áudio recebido) continua disponível na página e no aplicativo."
+    },
+    {
+     "texte": "Um SDR ligado à estação pode dar um waterfall da banda (menu 2.4)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.4"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2304",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2304/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sp-activer": {
+   "type": "conclusion",
+   "titre": "Espectro HF desativado",
+   "cause": "O espectro HF passa pela segunda porta do transceptor, a configurar uma vez.",
+   "faire": [
+    {
+     "texte": "Menu 2.7: escolha a segunda porta do transceptor e ative-a."
+    },
+    {
+     "texte": "Configure antes o transceptor como indicado na ficha dele (seção “Espectro HF pela segunda porta”)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.7"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "poste-ic7300mk2-espectro-hf-pela-segunda-porta",
+     "titre": "Espectro HF pela segunda porta",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#poste-ic7300mk2-espectro-hf-pela-segunda-porta"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-sp-port": {
+   "type": "conclusion",
+   "titre": "A segunda porta não fornece espectro",
+   "cause": "Porta errada, endereço CI-V diferente, ou segunda porta do transceptor mal configurada.",
+   "faire": [
+    {
+     "texte": "Menu 2.7: verifique a porta (a outra porta COM do transceptor).",
+     "si": {
+      "os": [
+       "win"
+      ]
+     }
+    },
+    {
+     "texte": "Menu 2.7: verifique a porta (a que termina em -if02).",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Configurações da segunda porta no menu do transceptor: ficha do seu transceptor."
+    },
+    {
+     "texte": "Atenção: uma segunda porta mal configurada pode colocar o transceptor em transmissão (configurações de transmissão pelo USB em OFF)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.7"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2302",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2302/"
+    },
+    {
+     "code": "ORT-2305",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2305/"
+    }
+   ],
+   "guide": [
+    {
+     "id": "poste-ic7300mk2-espectro-hf-pela-segunda-porta",
+     "titre": "Espectro HF pela segunda porta",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#poste-ic7300mk2-espectro-hf-pela-segunda-porta"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-sp-emission": {
+   "type": "conclusion",
+   "titre": "Espectro congelado durante a transmissão",
+   "cause": "O transceptor para de enviar o espectro enquanto transmite: é normal.",
+   "faire": [
+    {
+     "texte": "Nada a fazer: o espectro volta na volta à recepção."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sp-perdu": {
+   "type": "conclusion",
+   "titre": "O espectro parou no meio do caminho",
+   "cause": "A segunda porta sumiu (cabo, USB) ou o transceptor não envia mais nada.",
+   "faire": [
+    {
+     "texte": "Verifique o cabo USB do transceptor; o espectro volta sozinho se a porta voltar."
+    },
+    {
+     "texte": "Senão: reinicie a estação (menu 1.2 e depois menu 1.1)."
+    },
+    {
+     "texte": "Portas USB carregadas demais (SDR no mesmo barramento): menu 1.3, linha “Portas USB”."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "1.2",
+    "1.1",
+    "1.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-2307",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2307/"
+    },
+    {
+     "code": "ORT-2308",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-2308/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sp-reglage": {
+   "type": "conclusion",
+   "titre": "Cores do espectro mal ajustadas",
+   "cause": "O nível de referência ou a faixa do espectro não combinam com a banda.",
+   "faire": [
+    {
+     "texte": "Toque no waterfall para abrir as configurações dele: referência, faixa, velocidade."
+    },
+    {
+     "texte": "Banda muito calma ou muito forte: ajuste a referência em passos pequenos."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sdr-module": {
+   "type": "conclusion",
+   "titre": "O SDR não está ativado",
+   "cause": "O SDR é uma função opcional da estação, desativada por padrão.",
+   "faire": [
+    {
+     "texte": "Menu 2.4: procure e escolha o SDR da estação."
+    },
+    {
+     "texte": "Menu 5.5: ative a função e depois reinicie a estação."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.4",
+    "5.5"
+   ],
+   "codes": [],
+   "guide": [
+    {
+     "id": "p-09",
+     "titre": "9. Funções opcionais",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/pt/#p-09"
+    }
+   ],
+   "voir_aussi": []
+  },
+  "c-sdr-introuvable": {
+   "type": "conclusion",
+   "titre": "SDR não encontrado",
+   "cause": "O SDR escolhido (pelo número de série) não está conectado, ou outro programa já o está usando.",
+   "faire": [
+    {
+     "texte": "Verifique se ele está conectado; menu 2.4: procure os SDRs."
+    },
+    {
+     "texte": "Feche outro programa que o esteja usando."
+    },
+    {
+     "texte": "Dongle RTL-SDR: driver de TV do kernel que o toma (execute de novo a instalação).",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Dois dongles com o mesmo número de série: menu 2.4, número novo."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.4"
+   ],
+   "codes": [
+    {
+     "code": "ORT-6001",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6001/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sdr-service": {
+   "type": "conclusion",
+   "titre": "Serviço do fabricante do SDR inacessível",
+   "cause": "Os SDR SDRplay passam pelo serviço do fabricante (API); a estação nunca o reinicia, outros programas podem usá-lo.",
+   "faire": [
+    {
+     "texte": "Instale a API do fabricante, se ainda não estiver instalada."
+    },
+    {
+     "texte": "Verifique o serviço: systemctl status sdrplay.",
+     "si": {
+      "os": [
+       "deb",
+       "pi"
+      ]
+     }
+    },
+    {
+     "texte": "Uma reinicialização do computador da estação muitas vezes basta."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [],
+   "codes": [
+    {
+     "code": "ORT-6002",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6002/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sdr-reveil": {
+   "type": "conclusion",
+   "titre": "O SDR não desperta",
+   "cause": "O SDR entra em espera quando ninguém o olha; se não volta, o programa dele tem um problema.",
+   "faire": [
+    {
+     "texte": "Feche e abra de novo a seção SDR."
+    },
+    {
+     "texte": "Menu 1.3, seção SDR: estado do módulo."
+    },
+    {
+     "texte": "Senão: reinicie a estação (menu 1.2 e depois menu 1.1)."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "1.3",
+    "1.2",
+    "1.1"
+   ],
+   "codes": [
+    {
+     "code": "ORT-6004",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6004/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  },
+  "c-sdr-bride": {
+   "type": "conclusion",
+   "titre": "SDR limitado pela estação",
+   "cause": "O computador da estação está carregado demais: ela reduz o SDR para proteger o resto (transceptor, áudio, transmissão).",
+   "faire": [
+    {
+     "texte": "Reduza a largura do SDR (seção SDR, ou menu 2.4)."
+    },
+    {
+     "texte": "Menu 1.3: carga e temperatura do computador da estação."
+    },
+    {
+     "texte": "O SDR volta sozinho ao normal após alguns minutos de calma."
+    }
+   ],
+   "securite": false,
+   "textes_station": [],
+   "menus": [
+    "2.4",
+    "1.3"
+   ],
+   "codes": [
+    {
+     "code": "ORT-6006",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-6006/"
+    }
+   ],
+   "guide": [],
+   "voir_aussi": []
+  }
+ }
+}

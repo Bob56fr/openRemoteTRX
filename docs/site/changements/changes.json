@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.440.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Le dépanneur interactif existe en portugais du Brésil ; la page, l'application 0.123.0, la console et la page de secours l'ouvrent dans cette langue.",
+   "en": "The interactive troubleshooter is now available in Brazilian Portuguese; the page, the app 0.123.0, the console and the fallback page open it in that language.",
+   "de": "Die interaktive Fehlersuche gibt es jetzt auf brasilianischem Portugiesisch; Seite, App 0.123.0, Konsole und Notfallseite öffnen sie in dieser Sprache.",
+   "es": "El asistente de averías existe ahora en portugués de Brasil; la página, la aplicación 0.123.0, la consola y la página de emergencia lo abren en ese idioma."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.439.0",
    "type": "nouveaute",
    "postes": [

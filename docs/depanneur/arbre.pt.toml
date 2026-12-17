@@ -1,0 +1,1490 @@
+# Dépanneur, traduction « pt » de docs/depanneur/arbre.fr.toml (lot D2, étape 572).
+# Seules les VALEURS se traduisent ; clés, identifiants, ordre et nombre de textes = ceux du français
+# (python scripts/build_depanneur.py refuse tout écart, et tout nombre différent : menus, ports, versions).
+# Portugais du Brésil (você), comme le guide ; glossaire docs/i18n-glossaire.md ; libellés cités = ceux des catalogues de la langue.
+# Contenu public : ni adresse IP ni « @ ».
+langue = "pt"
+titre = "Solução de problemas openRemoteTRX"
+intro = "Uma pergunta por vez, até chegar ao que deve ser feito. Nada é enviado: tudo acontece no seu navegador. Outros assuntos serão adicionados conforme o retorno de vocês."
+
+[profil.os]
+titre = "Computador da estação"
+choix = { win = "Windows", deb = "Debian", pi = "Raspberry Pi" }
+
+[profil.net]
+titre = "Computador da estação ligado ao roteador por"
+choix = { lan = "Cabo de rede", wifi = "Wi-Fi" }
+
+[profil.cli]
+titre = "O que você usa"
+choix = { web = "Aplicativo Web (porta 8443)", and = "Aplicativo Android", con = "Console Web (porta 8444)", loc = "Console no computador da estação" }
+
+[profil.ou]
+titre = "De onde você se conecta (seu celular ou seu PC)"
+choix = { home = "Em casa", vpn = "Fora, por VPN", open = "Fora, sem VPN" }
+
+[profil.rig]
+titre = "Seu transceptor"
+choix = { icom = "Icom", yaesu = "Yaesu", kenwood = "Kenwood", other = "Outro" }
+
+[profil.acc]
+titre = "Sua conta"
+choix = { op = "Operador", vis = "Visitante (somente recepção)" }
+
+[[sortie]]
+titre = "Tentar outro navegador"
+texte = "Chrome ou Edge, atualizados (o motor dos nossos testes): se funcionar ali, a causa é o navegador, não a estação nem a rede."
+
+[[sortie]]
+titre = "Diagnóstico completo"
+texte = "menu 6.1, no computador da estação (teclado e tela, ou SSH se a estação estiver inacessível de outra forma)."
+
+[[sortie]]
+titre = "Relatório de diagnóstico"
+texte = "menu 6.3, depois envie-o ao analisador (menu 6.6): ele responde a uma parte das perguntas por você."
+
+[[sortie]]
+titre = "Receber ajuda ao vivo"
+texte = "tela compartilhada (menu 6.7) ou monitoramento entre estações (menu 6.5)."
+
+[[sortie]]
+titre = "Pedir ajuda"
+texte = "Discord do openRemoteTRX, depois um ticket no GitHub com o relatório (guia, parte 8.3)."
+
+[noeud.accueil]
+titre = "O que está acontecendo?"
+reponses = [
+  "Não consigo me conectar",
+  "Estou conectado, mas não ouço nada",
+  "A transmissão é recusada ou cortada",
+  "O transceptor não responde",
+  "A instalação ou a atualização falha",
+  "A instalação express aponta um item em “Verificações do computador”",
+  "O espectro, o waterfall ou o SDR não aparece",
+]
+
+[noeud.cx-quoi]
+titre = "Com o que você não consegue se conectar?"
+reponses = [
+  "O Aplicativo Web (porta 8443)",
+  "O aplicativo Android",
+  "O Console Web (porta 8444)",
+  "O console no computador da estação não abre",
+]
+
+[noeud.cx-web]
+titre = "O que acontece quando você abre o Aplicativo Web?"
+ou = "Navegador, endereço https://…:8443 da sua estação."
+reponses = [
+  "A página não abre, ou “A estação está inacessível”",
+  "Aviso de segurança do navegador (“conexão não particular”)",
+  "“Usuário ou senha recusados”",
+  "Uma página “Estação em bloqueio de segurança”",
+  "Conecta, mas depois cai com frequência",
+  "Sou visitante: escuta recusada",
+]
+
+[noeud.cx-android]
+titre = "O que acontece quando você se conecta com o aplicativo Android?"
+ou = "Tela de conexão do aplicativo: mensagem abaixo de “Conectar”."
+reponses = [
+  "“A estação está inacessível”",
+  "“TLS: …” ou certificado recusado",
+  "“Usuário ou senha recusados”",
+  "“Estação em bloqueio de segurança”",
+  "Conecta, mas depois cai com frequência",
+  "Sou visitante: escuta recusada",
+]
+
+[noeud.cx-console]
+titre = "O que acontece quando você abre o Console Web?"
+ou = "Navegador, endereço https://…:8444 da sua estação."
+reponses = [
+  "A página não abre",
+  "Aviso de segurança do navegador (“conexão não particular”)",
+  "Conta ou senha recusada",
+  "Uma página “Console web desativado” ou “Estação em bloqueio de segurança”",
+  "Conecta, mas depois cai com frequência",
+]
+
+[noeud.cx-ou]
+titre = "Onde você está agora?"
+reponses = [
+  "Em casa, na mesma rede da estação",
+  "Fora (4G / 5G, outro Wi-Fi)",
+]
+
+[noeud.cx-allume]
+titre = "O computador da estação está ligado, e não em suspensão?"
+ou = "Tela, luzes, ventilador. Uma estação em suspensão não responde mais e não desperta sozinha."
+reponses = [
+  "Sim, ligado",
+  "Desligado ou em suspensão",
+  "Não consigo ver",
+]
+
+[noeud.cx-entete]
+titre = "No computador da estação, abra o openRemoteTRX Console. O que diz o cabeçalho?"
+ou = "Atalho “openRemoteTRX” (Windows), “openRemoteTRX Console” (Debian), ou trx-console em um terminal."
+reponses = [
+  "“Estação parada”",
+  "“Bloqueio de segurança” (quadro vermelho)",
+  "“Estação em funcionamento”",
+]
+
+[noeud.cx-bind]
+titre = "O painel aponta um endereço ausente?"
+ou = "openRemoteTRX Console, menu 1.3, quadro “Computador” (o da estação), linha “Inicialização e suspensão” (ou o diagnóstico, menu 6.1)."
+reponses = [
+  "Sim: “endereço … da estação ausente do computador”",
+  "Não",
+]
+
+[noeud.cx-adresse]
+titre = "O endereço “Aplicativo Web: https://…” do cabeçalho é exatamente o que você usa?"
+ou = "No aplicativo: tela de conexão, campo “Endereço” da estação escolhida."
+reponses = [
+  "Sim, idêntico",
+  "Não, ele mudou",
+  "Não sei onde ver o meu",
+]
+
+[noeud.cx-windows]
+titre = "O computador da estação usa Windows?"
+reponses = [
+  "Sim",
+  "Não (Debian, Raspberry Pi)",
+]
+
+[noeud.cx-public]
+titre = "A linha “Inicialização e suspensão” fala de uma rede do Windows “Pública”?"
+ou = "openRemoteTRX Console, menu 1.3, quadro “Computador” (o da estação)."
+reponses = [
+  "Sim",
+  "Não",
+]
+
+[noeud.cx-localhost]
+titre = "No próprio computador da estação, https://localhost:8443 abre?"
+ou = "Navegador do computador da estação. Um aviso de segurança é normal aqui: continue."
+reponses = [
+  "Sim",
+  "Não",
+]
+
+[noeud.cx-ecoute]
+titre = "No menu 4.5 (acesso à rede), em qual endereço a estação escuta?"
+ou = "Menu 4.5, primeira linha. Nada é alterado enquanto você não escolher."
+reponses = [
+  "“Somente esta máquina” / localhost",
+  "Todos os endereços, ou o endereço da estação",
+]
+
+[noeud.v-vpn]
+titre = "Você tem uma VPN (WireGuard ou outra) que liga este aparelho à sua casa?"
+reponses = [
+  "Sim",
+  "Não",
+  "Não sei",
+]
+
+[noeud.v-maison]
+titre = "Em casa, no Wi-Fi, a conexão funciona?"
+reponses = [
+  "Também não",
+  "Sim, só não funciona fora de casa",
+]
+
+[noeud.v-actif]
+titre = "A VPN está ativada, com um “handshake” recente?"
+ou = "Aplicativo WireGuard: chave, “Último handshake” de menos de 2 minutos."
+reponses = [
+  "Não, ou handshake antigo",
+  "Sim",
+]
+
+[noeud.v-partage]
+titre = "Este perfil VPN também é usado por outro aparelho ao mesmo tempo?"
+ou = "PC, tablet, outro celular importados com o mesmo arquivo ou QR code do WireGuard."
+reponses = [
+  "Sim, ou não sei",
+  "Não, um perfil por aparelho",
+]
+
+[noeud.k-installe]
+titre = "Você instalou a autoridade da estação neste aparelho?"
+ou = "Guia do operador, parte 4.2 “Instalar a autoridade da estação (uma vez por aparelho)”."
+reponses = [
+  "Não",
+  "Sim",
+]
+
+[noeud.k-change]
+titre = "O endereço da estação mudou, ou o certificado foi refeito (menu 4.4) desde então?"
+reponses = [
+  "Sim",
+  "Não / não sei",
+]
+
+[noeud.k-appli]
+titre = "A mensagem vem do aplicativo Android (“TLS: …”)?"
+reponses = [
+  "Sim",
+  "Não, do navegador",
+]
+
+[noeud.m-essais]
+titre = "Você fez várias tentativas sem sucesso seguidas?"
+reponses = [
+  "Sim",
+  "Não",
+]
+
+[noeud.s-quelle]
+titre = "Qual página aparece?"
+reponses = [
+  "“Estação em bloqueio de segurança”",
+  "“Console web desativado”",
+]
+
+[noeud.w-wifi]
+titre = "O computador da estação está ligado ao roteador por Wi-Fi?"
+ou = "E não por um cabo de rede."
+reponses = [
+  "Sim",
+  "Não, cabo",
+  "Não sei",
+]
+
+[noeud.w-ou]
+titre = "Cai também em casa, ou só fora de casa?"
+reponses = [
+  "Também em casa",
+  "Só fora de casa (4G, VPN)",
+]
+
+[noeud.cx-test-web]
+titre = "Faça o teste: a estação responde a este aparelho?"
+ou = "No aparelho que não consegue se conectar: digite o endereço da sua estação, toque em “Abrir o teste” e veja a aba que se abre."
+reponses = [
+  "{\"ok\":true} aparece",
+  "“Sua conexão não é particular” ou “Sua conexão não é segura”",
+  "Uma página “Estação em bloqueio de segurança”",
+  "“Não é possível acessar esse site”, ou a aba fica esperando sem fim",
+]
+
+[noeud.cx-test-con]
+titre = "Faça o teste: o Console Web responde a este aparelho?"
+ou = "No aparelho que não consegue se conectar: digite o endereço da sua estação, toque em “Abrir o teste” e veja a aba que se abre."
+reponses = [
+  "{\"ok\":true} aparece, ou a página de login do console",
+  "“Sua conexão não é particular” ou “Sua conexão não é segura”",
+  "Uma página “Console web desativado” ou “Estação em bloqueio de segurança”",
+  "“Não é possível acessar esse site”, ou a aba fica esperando sem fim",
+]
+
+[noeud.c-test-ok]
+titre = "A estação responde neste endereço"
+cause = "A estação e o certificado dela estão bons a partir deste aparelho: o problema vem do endereço usado ou do navegador."
+faire = [
+  "Use exatamente o endereço do teste (https://, mesmo endereço, mesma porta).",
+  "Página em branco ou travada: recarregue, depois feche a aba e abra de novo.",
+  "Tente com Chrome ou Edge atualizados.",
+]
+
+[noeud.nav-ici-son]
+titre = "O problema está no aparelho em que você lê esta página?"
+ou = "A solução de problemas pode então verificar o que o seu navegador sabe fazer (nada é enviado)."
+reponses = [
+  "Sim, mesmo aparelho e mesmo navegador",
+  "Não, outro aparelho",
+]
+
+[noeud.nav-son]
+titre = "O que o seu navegador sabe fazer"
+
+[noeud.nav-ici-tx]
+titre = "Você transmite pela página web, no aparelho em que lê esta página?"
+reponses = [
+  "Sim",
+  "Não (aplicativo Android, ou outro aparelho)",
+]
+
+[noeud.nav-tx]
+titre = "O que o seu navegador sabe fazer"
+
+[noeud.c-nav-webrtc]
+titre = "Seu navegador não consegue tocar áudio ao vivo"
+cause = "A página da estação precisa de áudio ao vivo (WebRTC) e do microfone; este navegador não os oferece."
+faire = [
+  "Abra a página da estação no Chrome ou no Edge, atualizados.",
+  "No celular: o navegador embutido de outro aplicativo (mensagens, rede social) não basta, abra o próprio Chrome.",
+]
+
+[noeud.c-nav-ancien]
+titre = "Navegador antigo demais"
+cause = "Navegadores antigos lidam mal com áudio ao vivo e com certificados recentes."
+faire = [
+  "Atualize o navegador, ou use Chrome ou Edge atualizados.",
+  "Aparelho que não recebe mais atualizações: use outro aparelho, ou o aplicativo Android.",
+]
+
+[noeud.c-veille]
+titre = "O computador da estação está em suspensão ou desligado"
+cause = "Uma estação em suspensão ou desligada não responde a nada, nem página nem aplicativo."
+faire = [
+  "Ligue de novo o computador da estação, no local (não o seu celular nem o seu PC).",
+  "Desative a suspensão do computador da estação: o diagnóstico (menu 6.1) diz qual está ativa e como desativá-la.",
+  "À distância: “Despertar…” abaixo de “Conectar” no aplicativo (Wake-on-LAN), se um despertar já funcionou a partir deste celular; lista dos equipamentos: menu 8.6.",
+]
+
+[noeud.c-arretee]
+titre = "A estação está parada"
+cause = "O computador da estação está funcionando, mas o openRemoteTRX não."
+faire = [
+  "Menu 1.1: inicie a estação.",
+  "Se ela não iniciar: log (menu 6.2), depois diagnóstico (menu 6.1).",
+  "Se isso aconteceu após uma reinicialização: verifique a inicialização automática.",
+  "A estação inicia quando a sessão é aberta: sem sessão aberta, ela fica parada.",
+]
+
+[noeud.c-secu]
+titre = "Estação em bloqueio de segurança"
+cause = "O supervisor bloqueou a estação por um motivo de segurança; a causa está escrita no quadro vermelho do console."
+faire = [
+  "Leia a causa no quadro vermelho no topo do openRemoteTRX Console.",
+  "Se os alertas no celular estiverem configurados (menu 3.5), o alerta ORT-8008 também dá a causa e o link da página do código.",
+  "Corrija essa causa primeiro (transceptor, cabo, rigctld…).",
+  "Depois menu 1.4: reative a estação.",
+]
+
+[noeud.c-bind]
+titre = "A estação escuta em um endereço que o computador dela não tem mais"
+cause = "O roteador deu outro endereço ao computador da estação; o gateway ainda espera o antigo."
+faire = [
+  "Menu 4.5: escolha “todos os endereços” ou o novo endereço.",
+  "Depois reserve o endereço no roteador (concessão estática) para que isso não volte a acontecer.",
+]
+
+[noeud.c-ip-changee]
+titre = "O endereço da estação mudou"
+cause = "O computador da estação recebe o endereço do roteador (DHCP); depois de uma queda, ele pode mudar."
+faire = [
+  "Reserve o endereço no roteador (concessão estática, configuração “DHCP” do roteador).",
+  "Aplicativo: novo endereço no campo “Endereço”, ou escaneie de novo o QR code do menu 4.1.",
+  "Se o navegador avisar em seguida: refaça o certificado para esse endereço (menu 4.4).",
+]
+[noeud.c-public]
+titre = "Rede do Windows “Pública”: o firewall bloqueia"
+cause = "O Windows só abre as portas da estação em uma rede “Privada”."
+faire = [
+  "Configurações > Rede e Internet > sua conexão > Tipo de perfil de rede: Privada.",
+  "Tente de novo pelo seu celular ou pelo seu PC.",
+]
+
+[noeud.c-ecoute-locale]
+titre = "A estação só escuta nela mesma"
+cause = "Configuração “somente esta máquina”: nada entra pela rede; é a configuração padrão."
+faire = [
+  "Menu 4.5: escutar na rede (HTTPS obrigatório).",
+  "Certificado da estação: menu 4.4.",
+]
+
+[noeud.c-reseau-local]
+titre = "A estação responde, mas não na sua rede"
+cause = "A estação funciona; o que falta é o caminho entre o seu aparelho e ela."
+faire = [
+  "Seu aparelho está no Wi-Fi de “convidados” ou em uma rede isolada do roteador? Passe para o Wi-Fi principal.",
+  "Repetidor ou segundo roteador: os dois devem estar na mesma rede.",
+  "Confira o endereço digitado e depois tente de outro aparelho.",
+  "Qualidade da rede: menu 6.4.",
+]
+
+[noeud.c-passerelle]
+titre = "O gateway não responde, nem na estação"
+cause = "A console diz “em funcionamento”, mas a página não abre no próprio computador da estação."
+faire = [
+  "Registro, menu 6.2: anote os últimos códigos ORT.",
+  "Reinicie a estação: menu 1.2 e depois menu 1.1.",
+  "Diagnóstico, menu 6.1; relatório, menu 6.3.",
+]
+
+[noeud.c-pas-de-vpn]
+titre = "Não há caminho entre você e a sua casa"
+cause = "De fora, a estação só é acessível por uma VPN (ou por uma porta aberta no roteador, com HTTPS)."
+faire = [
+  "Guia do operador, parte 5: configure a VPN (recomendado).",
+  "Um perfil VPN por aparelho.",
+]
+
+[noeud.c-vpn-tunnel]
+titre = "A VPN não está estabelecida"
+cause = "Sem um handshake recente, o túnel não existe."
+faire = [
+  "Ative a VPN no aparelho.",
+  "Roteador: porta da VPN corretamente redirecionada para o servidor VPN.",
+  "O endereço público da casa mudou? (nome DNS dinâmico)",
+]
+
+[noeud.c-vpn-partage]
+titre = "Um mesmo perfil VPN em dois aparelhos"
+cause = "Dois aparelhos com o mesmo perfil roubam o túnel um do outro: perdas, console lenta, conexão que nunca abre."
+faire = [
+  "Crie um perfil por aparelho (PC, celular, tablet).",
+  "A seção “Qualidade da rede” indica “perfil VPN compartilhado?” (menu 6.4).",
+]
+
+[noeud.c-vpn-adresse]
+titre = "A VPN funciona, mas a estação não responde por ela"
+cause = "O túnel existe, mas não leva até a estação."
+faire = [
+  "Perfil VPN: “endereços permitidos” que incluam a rede da casa.",
+  "Use o endereço da estação na rede local.",
+  "Menu 4.5: a estação escuta nesse endereço?",
+]
+
+[noeud.c-cert-installer]
+titre = "O certificado da estação não é reconhecido"
+cause = "O aparelho não conhece a autoridade da estação."
+faire = [
+  "Instale a autoridade da estação (guia, parte 4.2).",
+  "Windows: em “Autoridades de Certificação Raiz Confiáveis”, não em “Pessoal”.",
+  "Recarregue a página.",
+]
+
+[noeud.c-cert-refait]
+titre = "Certificado a refazer para o novo endereço"
+cause = "O certificado contém os endereços da estação; um endereço novo não está nele."
+faire = [
+  "Menu 4.4: refaça o certificado.",
+  "Reinstale a autoridade em cada aparelho se ela mudou.",
+  "Aplicativo: escaneie de novo o QR code do menu 4.1.",
+]
+
+[noeud.c-empreinte]
+titre = "O aplicativo não reconhece mais o certificado"
+cause = "O certificado da estação mudou; o aplicativo guarda a impressão digital antiga."
+faire = [
+  "Escaneie de novo o QR code do menu 4.1: “impressão digital do certificado ATUALIZADA”.",
+]
+
+[noeud.c-console-compte]
+titre = "Console web: conta recusada"
+cause = "Só as contas de operador marcadas como administrador abrem a console web."
+faire = [
+  "Menu 4.6: verifique se esta conta é administrador.",
+  "5 tentativas erradas = endereço bloqueado por 15 minutos: aguarde.",
+]
+
+[noeud.c-attendre]
+titre = "Tentativas demais"
+cause = "Depois de várias tentativas erradas, a estação recusa por alguns minutos."
+faire = [
+  "Aguarde alguns minutos.",
+  "Uma única tentativa cuidadosa: usuário e depois senha.",
+]
+
+[noeud.c-compte]
+titre = "Usuário ou senha incorretos"
+cause = "Uma conta por aparelho; o usuário não diferencia maiúsculas, a senha sim."
+faire = [
+  "Menu 4.3: verifique a conta (ativa?) e defina uma nova senha se necessário.",
+]
+
+[noeud.c-console-off]
+titre = "Console web desativada"
+cause = "A console web não está ativada nesta estação."
+faire = [
+  "No computador da estação: menu 4.6.",
+]
+
+[noeud.c-wifi]
+titre = "Computador da estação no Wi-Fi"
+cause = "O Wi-Fi entra em suspensão e às vezes muda de endereço: quedas, áudio picotado."
+faire = [
+  "O melhor: um cabo de rede entre o computador da estação e o roteador.",
+  "Senão, desative a economia de energia do Wi-Fi.",
+  "E reserve o endereço no roteador.",
+]
+
+[noeud.c-coupures-lan]
+titre = "Quedas na rede da casa"
+cause = "É preciso descobrir qual trecho cai: roteador, Wi-Fi, celular."
+faire = [
+  "Seção “Qualidade da rede” da página, ou menu 6.4.",
+  "Cabo para a estação; reinicie o roteador se necessário.",
+]
+
+[noeud.c-console-locale]
+titre = "A console não abre no computador da estação"
+cause = "A console abre pelo seu atalho ou pelo comando trx-console; ela abre mesmo com a estação parada."
+faire = [
+  "Atalho “openRemoteTRX” do menu Iniciar.",
+  "Atalho “openRemoteTRX Console” do menu de aplicativos, ou trx-console em um terminal.",
+  "“Comando não encontrado”: abra um NOVO terminal depois da instalação; senão, execute a instalação de novo.",
+  "Mensagem “ORT-9312 … erro inesperado”: anexe ao pedido de ajuda o arquivo de detalhes indicado (pasta de falhas).",
+]
+
+[noeud.c-visiteur]
+titre = "Escuta dos visitantes recusada"
+cause = "É normal sem operador conectado, ou quando o operador fechou a escuta."
+faire = [
+  "Peça ao operador que se conecte e abra “Escuta dos visitantes”.",
+  "Conta de visitante: menu 4.2.",
+]
+
+[noeud.son-quoi]
+titre = "O que você está ouvindo?"
+ou = "Página web ou aplicativo, em recepção (não durante a sua transmissão)."
+reponses = [
+  "Nada, nem mesmo chiado",
+  "Chiado, mas nenhuma estação",
+  "Um áudio baixo demais, alto demais ou saturado",
+  "Um áudio picotado, com buracos",
+  "O indicador FDV está aceso e não ouço nada",
+  "Sou visitante e está em silêncio",
+  "Só falta o áudio do SDR",
+]
+
+[noeud.son-muet]
+titre = "O botão “Mudo” está ativado, e o volume está alto?"
+ou = "Página: cabeçalho e seção Áudio. Aplicativo: aba Estação, botão Mudo e controle de volume."
+reponses = [
+  "Mudo ativado ou volume no mínimo",
+  "Não, está tudo aberto",
+]
+
+[noeud.son-appareil]
+titre = "Este aparelho toca som em outra coisa (um vídeo, outro aplicativo)?"
+ou = "Mesma saída: alto-falante, fone com fio ou fone Bluetooth."
+reponses = [
+  "Não, não sai nada",
+  "Sim, o resto funciona",
+]
+
+[noeud.son-client]
+titre = "Página web ou aplicativo Android?"
+reponses = [
+  "Página web",
+  "Aplicativo Android",
+]
+
+[noeud.son-sortie]
+titre = "Na página, a saída de áudio escolhida é a que você está ouvindo?"
+ou = "Seção Áudio, escolha da saída (nos navegadores que permitem)."
+reponses = [
+  "Não, ou não sei",
+  "Sim",
+]
+
+[noeud.son-carte]
+titre = "A página, o aplicativo ou o painel indicam “Placa de som do transceptor ausente”?"
+ou = "Mensagem da página ou do aplicativo; openRemoteTRX Console, menu 1.3, quadro Rádio."
+reponses = [
+  "Sim",
+  "Não",
+]
+
+[noeud.son-niveau]
+titre = "Menu 1.3, linha “Nível recebido”: o que ela diz?"
+ou = "Painel da console (página da console web ou trx-monitor), com o transceptor em uma frequência onde se ouve algo."
+reponses = [
+  "“correto”",
+  "“baixo demais” ou “alto demais”",
+  "“áudio insuficiente para avaliar”",
+]
+
+[noeud.son-poste]
+titre = "E no próprio transceptor: o que você ouve no alto-falante dele?"
+ou = "Squelch, S-meter e alto-falante do transceptor (no local, ou por alguém no local)."
+reponses = [
+  "Nada: o squelch está fechado",
+  "Nada também: S-meter parado, banda calma",
+  "O transceptor recebe bem, a estação não",
+]
+
+[noeud.son-hache]
+titre = "O computador da estação ou o seu celular estão no Wi-Fi, ou em 4G fraco?"
+ou = "O áudio picotado vem quase sempre da rede."
+reponses = [
+  "Sim",
+  "Não, tudo é cabeado ou está bom",
+]
+
+[noeud.c-son-muet]
+titre = "O áudio está cortado do seu lado"
+cause = "“Mudo” ou o volume cortam o áudio só para você; a estação não tem nada a ver com isso."
+faire = [
+  "Desative “Mudo”.",
+  "Aumente o volume da página ou do aplicativo e depois o do celular (volume de mídia).",
+]
+
+[noeud.c-son-appareil]
+titre = "Seu aparelho não toca nenhum som"
+cause = "O problema é o aparelho, não a estação."
+faire = [
+  "Volume de mídia do celular (não o do toque).",
+  "Fone Bluetooth conectado a outro aparelho? Desconecte ou reconecte aqui.",
+  "Modo silencioso, não perturbe, ou saída de áudio do seu PC (ícone de volume).",
+]
+
+[noeud.c-son-sortie]
+titre = "O áudio vai para outra saída"
+cause = "A página envia o áudio para a saída escolhida, que talvez não seja a que você está ouvindo."
+faire = [
+  "Seção Áudio: escolha a saída certa (alto-falantes, fone).",
+  "A página recusa a saída que é a entrada do transceptor: é proposital, para não devolver o áudio ao ar.",
+]
+
+[noeud.c-son-carte]
+titre = "Placa de som do transceptor ausente"
+cause = "Transceptor desligado, desconectado do USB, ou cabo trocado de porta: a estação não tem mais áudio para enviar."
+faire = [
+  "Ligue o transceptor e confira o cabo USB.",
+  "A estação encontra a placa sozinha em alguns segundos (alerta ORT-3013 na volta, se os alertas no celular estiverem configurados).",
+  "Windows: porta USB trocada = outro nome de placa; se ela não for encontrada, menu 2.6.",
+]
+
+[noeud.c-son-niveau]
+titre = "Nível recebido mal ajustado"
+cause = "A estação ajusta o nível do áudio do transceptor antes de enviá-lo; um limitador evita a saturação."
+faire = [
+  "Menu 2.9 “Ganho de áudio de recepção”: ele propõe um ganho para um nível de cerca de -20 dBFS.",
+  "Nível de saída USB do transceptor (menu do transceptor: veja a ficha do seu transceptor no guia).",
+  "Mantenha o limitador ativado.",
+]
+
+[noeud.c-son-client]
+titre = "A estação envia áudio: ele se perde no caminho"
+cause = "O nível está bom na estação; é o cliente, ou a rede entre os dois, que não deixa o áudio passar."
+faire = [
+  "Desconecte e conecte de novo.",
+  "Página: recarregue a aba; tente outro navegador. Aplicativo: feche-o completamente e abra de novo.",
+  "De longe sem VPN (porta aberta no roteador): o áudio passa por UDP, muitas vezes bloqueado; use uma VPN (guia, parte 5).",
+  "Tente de outro aparelho para saber qual é o culpado.",
+]
+
+[noeud.c-son-squelch]
+titre = "Squelch do transceptor fechado"
+cause = "O squelch corta o áudio enquanto nenhum sinal passa do limiar: é normal."
+faire = [
+  "Abaixe o squelch (controle SQL da página ou do aplicativo, ou botão do transceptor).",
+  "O indicador “SQL” verde mostra quando ele abre.",
+]
+
+[noeud.c-son-antenne]
+titre = "O transceptor não recebe nada"
+cause = "Banda calma, antena, atenuador ou modo errado: a estação transmite fielmente um transceptor mudo."
+faire = [
+  "Tente uma banda ativa (7 MHz à noite, 14 MHz de dia) ou uma estação conhecida.",
+  "Verifique a antena e o cabo dela, o atenuador (ATT) e o pré-amplificador.",
+  "Modo adequado: LSB abaixo de 10 MHz, USB acima; AM ou FM em CB conforme o canal.",
+]
+
+[noeud.c-son-usb]
+titre = "O transceptor recebe, mas não envia nada pelo USB"
+cause = "O áudio do alto-falante do transceptor e o da porta USB são ajustados separadamente; a placa de som também pode estar ocupada por outro programa."
+faire = [
+  "Menu do transceptor: nível de saída de áudio USB (ficha do seu transceptor no guia).",
+  "Menu 2.6: a placa de som certa está escolhida para o áudio recebido?",
+  "Permita o microfone para os aplicativos da área de trabalho (Configurações > Privacidade > Microfone): a placa de som do transceptor é vista como um microfone.",
+  "Placa de som do transceptor ocupada pela área de trabalho (guia, parte 1.4).",
+  "Depois, menu 2.9 para ajustar o ganho.",
+]
+
+[noeud.c-son-hache]
+titre = "Áudio picotado sem culpa da rede"
+cause = "Computador da estação sobrecarregado, ou porta USB do áudio carregada demais."
+faire = [
+  "Menu 1.3, quadro “Computador” (o da estação): carga, temperatura, linha “Portas USB”.",
+  "Um SDR de banda larga no mesmo barramento USB do transceptor pode saturar tudo (menu 2.4).",
+  "Raspberry Pi: alimentação fraca demais ou superaquecimento (guia, parte 8.2).",
+  "Qualidade da rede: menu 6.4.",
+]
+
+[noeud.c-son-freedv]
+titre = "Modo FreeDV: só se ouve a voz decodificada"
+cause = "Em FreeDV, a estação substitui o áudio do transceptor pela voz decodificada: sem sinal FreeDV, há silêncio."
+faire = [
+  "Saia do modo FreeDV para ouvir o áudio normal do transceptor.",
+  "Lista “Atividade FreeDV” para encontrar uma estação que esteja transmitindo.",
+]
+
+[noeud.c-son-visiteur]
+titre = "Silêncio para os visitantes"
+cause = "Para um visitante, a estação se cala fora das bandas permitidas e quando o operador sai."
+faire = [
+  "Normal fora de banda: nada a fazer.",
+  "Pergunte ao operador se ele ainda está conectado.",
+]
+
+[noeud.c-son-sdr]
+titre = "Áudio do SDR ausente"
+cause = "O SDR tem sua própria trilha de áudio e entra em espera quando ninguém o escuta."
+faire = [
+  "Seção SDR: aguarde alguns segundos o “despertando”.",
+  "Página: “Áudio do SDR indisponível” = recarregue a página.",
+  "Durante toda transmissão, o áudio do SDR é cortado: é proposital.",
+]
+
+[noeud.tx-quoi]
+titre = "O que acontece quando você quer transmitir?"
+ou = "Para os testes, sempre em carga fantasma."
+reponses = [
+  "Aparece uma mensagem de recusa",
+  "A transmissão começa e depois se corta sozinha",
+  "Transmito, mas sem potência ou ninguém me ouve",
+  "O botão de transmissão está ausente ou acinzentado",
+]
+[noeud.tx-refus]
+titre = "O que diz a mensagem?"
+ou = "O texto exato aparece sob o botão de transmissão, com o código [ORT-…], se houver."
+reponses = [
+  "“Frequência fora das bandas de transmissão permitidas”",
+  "“Transceptor em uso no local…” ou “O transceptor está transmitindo agora pelo próprio microfone”",
+  "“… modo de dados…” ou “O microfone do transceptor está aberto…”",
+  "“… ilegível … transmissão recusada por segurança”",
+  "“Placa de som do transceptor ausente”, “Enlace com o transceptor perdido”, “Transceptor desligado”",
+  "“Falha travada”",
+  "“Muito em seguida”, “A estação está iniciando”, “Um corte ou uma transmissão está em andamento”",
+  "“Transceptor quente demais”",
+  "“Varredura parada” ou “Acoplador do transceptor não religado…”",
+  "Outra mensagem",
+]
+
+[noeud.tx-coupure]
+titre = "Quando a transmissão é cortada?"
+ou = "O motivo aparece no corte (página, aplicativo, registro do menu 6.2)."
+reponses = [
+  "Sempre após o mesmo tempo",
+  "Quando mexo no transceptor ou mudo de frequência",
+  "Ao acaso, principalmente em 4G ou com Wi-Fi fraco",
+  "“placa de som do transceptor perdida” ou “enlace com o transceptor perdido”",
+  "A estação entra em bloqueio de segurança",
+]
+
+[noeud.tx-muet]
+titre = "O transceptor entra mesmo em transmissão?"
+ou = "Indicador TX do transceptor, potência (Po) na página ou no aplicativo."
+reponses = [
+  "Não, ele fica em recepção",
+  "Sim, mas Po baixa ou nula",
+  "Sim, com potência, mas não me ouvem ou me ouvem mal",
+]
+
+[noeud.c-tx-gris]
+titre = "Transmissão impossível a partir deste cliente"
+cause = "Vários casos em que a transmissão não é oferecida de propósito."
+faire = [
+  "Conta de visitante: somente recepção.",
+  "Aplicativo em modo direção: sem PTT na tela em movimento (“Sou passageiro” com toque longo).",
+  "Nenhuma banda de transmissão na configuração: menu 3.2.",
+  "Transceptor desligado: conecte-se de novo para ligá-lo (menu 2.8 ativado).",
+]
+
+[noeud.c-tx-bandes]
+titre = "Frequência fora das bandas permitidas"
+cause = "A estação só transmite nas bandas do station.toml, verificadas na frequência de transmissão real."
+faire = [
+  "Volte para uma banda permitida.",
+  "Adicione uma banda à qual você tem direito: menu 3.2.",
+  "Split, ΔTX ou repetidora: o que conta é a frequência de TRANSMISSÃO.",
+]
+
+[noeud.c-tx-local]
+titre = "O transceptor está em uso no local"
+cause = "Uma ação no transceptor (microfone, botão, modo) bloqueia o PTT remoto por 2 minutos, para não atrapalhar o operador local."
+faire = [
+  "“Retomar o controle” na página ou no aplicativo (nunca durante uma transmissão local).",
+  "Configuração “estação compartilhada”: menu 3.4.",
+]
+
+[noeud.c-tx-mode]
+titre = "Modo ou fonte de modulação do transceptor"
+cause = "Muitos transceptores só modulam pela USB em modo de dados; e, se o microfone do transceptor estiver aberto, o som do ambiente iria para o ar."
+faire = [
+  "Passe para o modo de dados (PKTUSB, USB-D…).",
+  "Fonte de modulação do transceptor somente pela USB: DATA MOD em USB.",
+  "Fonte de modulação do transceptor somente pela USB: MOD SOURCE e REAR SELECT.",
+  "Fonte de modulação do transceptor somente pela USB (menu do transceptor: veja a ficha ou o manual dele).",
+  "Menu 2.11: a própria estação pode ajustar esses menus se o seu transceptor for qualificado.",
+]
+
+[noeud.c-tx-illisible]
+titre = "Configuração do transceptor ilegível: recusa por segurança"
+cause = "Sem saber a frequência de transmissão real (split, ΔTX, repetidora, lado MAIN / SUB), a estação não consegue verificar a banda."
+faire = [
+  "Desative o split, o ΔTX ou o deslocamento de repetidora no transceptor e tente de novo.",
+  "Se o próprio PTT estiver ilegível: teste do transceptor, menu 2.2.",
+  "Relate o transceptor (ticket): talvez falte algo no Hamlib.",
+]
+
+[noeud.c-tx-poste]
+titre = "O transceptor não responde, ou ficou sem áudio"
+cause = "Cabo USB, transceptor desligado, rigctld parado: a estação se recusa a transmitir sem um enlace seguro."
+faire = [
+  "Ligue o transceptor, verifique o cabo USB.",
+  "Menu 1.3: serviços (rigctld), cartão Rádio.",
+  "Teste do transceptor: menu 2.2 (estação parada).",
+]
+
+[noeud.c-tx-defaut]
+titre = "Falha travada"
+cause = "Um corte de transmissão falhou durante uma transmissão: a estação bloqueia a transmissão até ter prova da volta à recepção."
+faire = [
+  "Verifique no transceptor se ele está mesmo em recepção.",
+  "A falha se apaga sozinha 30 s após uma releitura em recepção (alerta ORT-5042, se os alertas no celular estiverem configurados).",
+  "Senão: registro (menu 6.2) e depois reinicie a estação (menu 1.2 e depois menu 1.1).",
+]
+
+[noeud.c-tx-attendre]
+titre = "Aguarde um instante"
+cause = "Dois acionamentos do TX muito em seguida, estação iniciando ou corte em andamento: recusa de alguns segundos."
+faire = [
+  "Aguarde um ou dois segundos e tente de novo.",
+]
+
+[noeud.c-tx-chaud]
+titre = "Transceptor quente demais"
+cause = "A estação se recusa a transmitir acima do limite de temperatura do transceptor."
+faire = [
+  "Deixe esfriar, ventile o transceptor, reduza a potência.",
+  "Limites: menu 3.1.",
+]
+
+[noeud.c-tx-scan]
+titre = "A varredura acabou de parar"
+cause = "O primeiro toque durante uma varredura para a varredura sem transmitir; o acoplador precisa ser religado antes de transmitir."
+faire = [
+  "Toque de novo para transmitir.",
+  "“Acoplador não religado”: religue o acoplador no transceptor.",
+]
+
+[noeud.c-tx-autre]
+titre = "Outra recusa"
+cause = "Cada recusa tem o seu texto e, muitas vezes, um código [ORT-…]."
+faire = [
+  "Digite o código no campo “Tenho um código de erro ORT” no alto desta página.",
+  "Registro da estação: menu 6.2.",
+]
+
+[noeud.c-tx-tot]
+titre = "Tempo máximo de transmissão (TOT)"
+cause = "É uma segurança: a estação corta após o TOT (90 s por padrão), com um bipe 10 s antes."
+faire = [
+  "Reinicie a transmissão (um novo toque).",
+  "Mude o tempo abaixo do limite máximo: menu 3.3.",
+  "O transceptor também tem o próprio TOT (ex. 3 min): ele pode cortar antes da estação.",
+]
+
+[noeud.c-tx-change]
+titre = "Frequência ou modo alterados durante a transmissão"
+cause = "Qualquer alteração no transceptor durante a transmissão a corta, para nunca transmitir fora de banda."
+faire = [
+  "Não mexa no transceptor durante uma transmissão remota.",
+  "Alguns transceptores mostram a frequência de transmissão em split ou em repetidora: passe para simplex.",
+]
+
+[noeud.c-tx-battement]
+titre = "Perda do heartbeat do cliente"
+cause = "Durante a transmissão, o seu aparelho envia um sinal a cada 500 ms; sem notícias por 2 s, a estação volta à recepção."
+faire = [
+  "Melhore a rede: Wi-Fi mais perto, 4G melhor.",
+  "Um perfil VPN por aparelho.",
+]
+
+[noeud.c-tx-nokey]
+titre = "O transceptor não entra em transmissão"
+cause = "A estação deu o comando, o transceptor não obedeceu (“o transceptor não transmitiu”)."
+faire = [
+  "Método de PTT: menu 2.5 (CAT, RTS, DTR…).",
+  "Configurações USB do transceptor: USB SEND / USB Keying.",
+  "Configurações USB do transceptor: RPTT SELECT, PC KEYING.",
+  "Configurações de transmissão pela USB do transceptor (veja a ficha ou o manual dele).",
+  "Teste do transceptor: menu 2.2, com carga fantasma.",
+]
+
+[noeud.c-tx-puissance]
+titre = "Sem potência na transmissão"
+cause = "O transceptor transmite, mas sem modulação suficiente."
+faire = [
+  "Potência máxima da estação: menu 3.3.",
+  "Volume da placa de som do transceptor em 100 % (Configurações > Som), aprimoramentos desativados.",
+  "Nível de entrada USB do transceptor: USB MOD Level; fique de olho no ALC.",
+  "Nível de entrada USB do transceptor: RPORT GAIN; fique de olho no ALC.",
+  "Nível de entrada USB do transceptor (veja a ficha ou o manual dele); fique de olho no ALC.",
+  "Modo de dados nos transceptores que só modulam pela USB dessa forma.",
+]
+
+[noeud.c-tx-micro]
+titre = "Não ouvem você, ou ouvem mal"
+cause = "A estação deixa a sua voz passar até o transceptor: o problema é o som do seu microfone."
+faire = [
+  "Permita o microfone no navegador ou no aplicativo; página aberta em https:// (senão, “Microfone indisponível”).",
+  "Fone Bluetooth: o microfone dele só abre durante a transmissão, aguarde o bipe.",
+  "Equalizador e efeitos: volte para “Neutro”.",
+  "Nível do microfone: observe o ALC durante a transmissão.",
+]
+
+[noeud.pm-quoi]
+titre = "O que a estação mostra sobre o transceptor?"
+ou = "Página ou aplicativo (frequência, S-meter), ou openRemoteTRX Console, menu 1.3, cartão Rádio e serviços."
+reponses = [
+  "“Transceptor desligado ou desconectado” ou “RÁDIO DESLIGADO”",
+  "Serviço Hamlib (rigctld) parado ou inacessível",
+  "“O transceptor não responde” ou “Tempo de resposta CAT esgotado”",
+  "“Modelo do transceptor desconhecido por este Hamlib”",
+  "A frequência exibida não muda mais, sem mensagem",
+]
+
+[noeud.pm-allume]
+titre = "O transceptor está mesmo ligado, e o cabo USB conectado?"
+ou = "Display do transceptor; cabo USB entre o transceptor e o computador da estação."
+reponses = [
+  "Não, ou não sei",
+  "Sim, ligado e conectado",
+]
+
+[noeud.pm-premiere]
+titre = "O transceptor já funcionou com esta estação?"
+ou = "Uma primeira instalação não se resolve como uma falha nova."
+reponses = [
+  "Sim, funcionava antes",
+  "Não, é a primeira vez",
+]
+
+[noeud.pm-change]
+titre = "O que mudou desde então?"
+reponses = [
+  "Cabo ou porta USB trocados, ou outro dispositivo USB adicionado",
+  "Uma atualização (estação, sistema, Hamlib)",
+  "Uma configuração do menu do transceptor, ou um reset do transceptor",
+  "Nada, que eu saiba",
+]
+
+[noeud.pm-systeme]
+titre = "O computador da estação usa Windows?"
+reponses = [
+  "Sim",
+  "Não (Debian, Raspberry Pi)",
+]
+
+[noeud.pm-pilote]
+titre = "O driver USB do fabricante está instalado?"
+ou = "Gerenciador de Dispositivos > Portas (COM e LPT): o transceptor deve ter ali uma ou duas portas COM, sem ponto de exclamação."
+reponses = [
+  "Não, ou com ponto de exclamação",
+  "Sim, as portas COM estão lá",
+]
+
+[noeud.pm-linux]
+titre = "O diagnóstico (menu 6.1) fala de um serviço que atrapalha a porta serial?"
+ou = "Menu 6.1, seção do transceptor (ModemManager, display braille…)."
+reponses = [
+  "Sim",
+  "Não",
+]
+
+[noeud.c-pm-eteint]
+titre = "Transceptor desligado ou desconectado"
+cause = "A estação não vê mais a porta USB do transceptor: ele está desligado, desconectado, ou o cabo está gasto."
+faire = [
+  "Ligue o transceptor, reconecte o cabo USB (de preferência direto no computador da estação, sem hub).",
+  "A estação reencontra o transceptor sozinha em alguns segundos.",
+  "Ligar a distância é possível se a estação permitir (menu 2.8): conecte-se de novo.",
+]
+
+[noeud.c-pm-rigctld]
+titre = "O serviço Hamlib (rigctld) não está rodando"
+cause = "rigctld é o programa que fala com o transceptor; sem ele, a estação não lê mais nada."
+faire = [
+  "Reinicie a estação: menu 1.2 e depois menu 1.1 (o rigctld é reiniciado junto).",
+  "Registro (menu 6.2): o motivo da parada do rigctld (porta, modelo, velocidade).",
+  "Se ele nunca iniciar: refaça a parte do transceptor no assistente, menu 2.5.",
+]
+
+[noeud.c-pm-liaison]
+titre = "O transceptor não responde pelo enlace CAT"
+cause = "O rigctld fala com a porta, mas o transceptor não responde como esperado: porta errada, velocidade errada ou configuração do transceptor."
+faire = [
+  "Menu 2.5: refaça o teste de enlace (ele testa a porta e a velocidade escolhidas).",
+  "Porta certa: a primeira porta do transceptor (a segunda serve para o espectro).",
+  "Porta certa: a porta “Enhanced” (não a “Standard”).",
+  "Porta certa: a de comando do transceptor (veja a ficha ou o manual dele).",
+  "Velocidade e configurações de enlace do transceptor: ficha do seu transceptor no guia, seção “Enlace”.",
+  "Teste completo do transceptor, com a estação parada: menu 2.2.",
+]
+
+[noeud.c-pm-port]
+titre = "A porta do transceptor mudou"
+cause = "Depois de trocar o cabo, a porta USB ou adicionar um novo dispositivo USB, o transceptor pode mudar de porta (COM ou nome da porta)."
+faire = [
+  "Menu 2.5: escolha de novo a porta do transceptor na lista.",
+  "A estação usa um nome de porta estável (by-id): verifique se é mesmo o do transceptor.",
+  "Depois reinicie a estação, se o menu não tiver feito isso.",
+]
+
+[noeud.c-pm-apres-maj]
+titre = "O transceptor não responde mais desde uma atualização"
+cause = "Uma nova versão (estação, sistema ou Hamlib) pode mudar um detalhe do enlace."
+faire = [
+  "Menu 6.1: o diagnóstico diz o que está travando.",
+  "Volte para a versão anterior da estação, se necessário: menu 7.2.",
+  "Relate o problema com o relatório (menu 6.3), informando a versão de antes e a de depois.",
+]
+
+[noeud.c-pm-reglages]
+titre = "Configurações de enlace do transceptor alteradas"
+cause = "Um reset ou uma configuração do menu do transceptor muitas vezes volta o enlace USB aos valores de fábrica (velocidade, endereço, eco)."
+faire = [
+  "Refaça as configurações de enlace do transceptor: ficha do seu transceptor no guia.",
+  "Depois, menu 2.5: teste de enlace.",
+]
+
+[noeud.c-pm-modele]
+titre = "Modelo do transceptor desconhecido por esta versão do Hamlib"
+cause = "O Hamlib não conhece este número de modelo: ele é antigo demais para este transceptor."
+faire = [
+  "Atualize o Hamlib (o assistente, menu 2.1, indica a versão encontrada).",
+  "Execute de novo a instalação, que instala ou compila um Hamlib recente.",
+  "Verifique o modelo escolhido: menu 2.5.",
+]
+
+[noeud.c-pm-pilote]
+titre = "Driver USB do transceptor ausente (Windows)"
+cause = "Sem o driver do fabricante, o Windows não cria as portas COM do transceptor."
+faire = [
+  "Instale o driver USB do fabricante (guia, parte 1.1), depois desconecte e reconecte o transceptor.",
+  "Depois, menu 2.5: escolha a porta COM do transceptor.",
+]
+
+[noeud.c-pm-port-pris]
+titre = "Um serviço do sistema atrapalha a porta do transceptor (Linux)"
+cause = "Alguns serviços (ModemManager, display braille) abrem as portas seriais assim que elas aparecem e atrapalham o transceptor."
+faire = [
+  "Execute de novo a instalação: ela faz o ModemManager ignorar as portas seriais.",
+  "Responda “não” à pergunta sobre o display braille.",
+  "Depois, menu 2.5: teste de enlace.",
+]
+
+[noeud.ex-quoi]
+titre = "Qual ponto as “Verificações do computador” apontam?"
+ou = "Página de instalação, abaixo do resultado da busca do transceptor; ou fim do trx-setup --express; ou deploiement.txt do relatório."
+reponses = [
+  "“Programa de rádio aberto”",
+  "“… pode atrapalhar a porta serial do transceptor” (ModemManager, brltty)",
+  "“Porta do transceptor recusada à conta da estação”",
+  "“Suspensão automática USB” ou “suspensão seletiva de USB”",
+  "Hamlib não encontrado ou antigo demais",
+  "“Pouco espaço em disco”",
+  "“Pouca memória”",
+  "“Raspberry Pi com subtensão”",
+  "“Firewall: a porta … não está aberta”",
+  "Driver ausente, com erro ou antigo demais",
+  "Rede do Windows “Pública”",
+  "Relógio não sincronizado",
+  "Reinicialização pendente",
+  "Suspensão na tela de login ou com a tampa fechada",
+]
+
+[noeud.c-ex-programme]
+titre = "Outro programa de rádio talvez esteja ocupando a porta do transceptor"
+cause = "Só um programa por vez pode abrir a porta de comando (CAT) do transceptor: WSJT-X, Log4OM, OmniRig, flrig… abertos no computador da estação ficam com ela, e a busca do transceptor falha ou o encontra “mudo”."
+faire = [
+  "Feche esse programa no computador da estação (e verifique se ele não continua na área de notificação, perto do relógio).",
+  "Depois clique em “Tentar novamente” na página de instalação, ou execute de novo trx-setup --express.",
+  "Mais tarde, esses programas não devem abrir a porta do transceptor enquanto a estação estiver rodando.",
+]
+
+[noeud.c-ex-droits-port]
+titre = "A conta da estação não tem permissão para abrir a porta do transceptor (Linux)"
+cause = "No Linux, só as contas do grupo dialout podem abrir as portas seriais; a instalação coloca nele a conta da estação, mas a mudança só vale após uma reinicialização ou um novo login."
+faire = [
+  "Execute de novo a instalação (ela restaura as permissões) e depois reinicie o computador da estação.",
+  "Depois clique em “Tentar novamente” na página de instalação.",
+  "Se não bastar: menu 6.1 (diagnóstico), linha das portas seriais.",
+]
+
+[noeud.c-ex-veille-usb]
+titre = "O sistema pode desligar a porta USB do transceptor"
+cause = "Para economizar energia, o Windows (suspensão seletiva de USB) e o Linux (autosuspend) desligam uma porta USB que consideram inativa: o transceptor ou a placa de som dele se desconecta, e a estação perde o transceptor ou o áudio."
+faire = [
+  "Opções de Energia > Alterar configurações de energia avançadas > Configurações de USB > Configuração de suspensão seletiva de USB: Desabilitado (Conectado).",
+  "Adicione usbcore.autosuspend=-1 ao fim da linha de /boot/firmware/cmdline.txt e depois reinicie.",
+  "Adicione usbcore.autosuspend=-1 às opções do kernel (GRUB_CMDLINE_LINUX_DEFAULT em /etc/default/grub, depois sudo update-grub) e depois reinicie.",
+  "Conecte o transceptor direto no computador da estação, sem hub USB se possível.",
+]
+[noeud.c-ex-hamlib]
+titre = "Hamlib ausente ou antigo demais"
+cause = "A estação fala com o transceptor pelo rigctld (Hamlib). Ausente, nada funciona; antigo (antes da 4.6), faltam os transceptores recentes e a releitura do PTT é menos confiável."
+faire = [
+  "Execute de novo o instalador EXE: ele traz o Hamlib.",
+  "Na pasta da instalação: sudo bash compiler-hamlib.sh (compila a versão mais recente do Hamlib) e depois execute de novo a instalação.",
+  "Depois, “Tentar novamente” na página de instalação.",
+]
+
+[noeud.c-ex-disque]
+titre = "Pouco espaço no disco da estação"
+cause = "Os registros, as atualizações (duas versões guardadas) e as gravações precisam de espaço; um disco cheio para a estação no pior momento."
+faire = [
+  "Libere pelo menos 4 GiB no computador da estação (arquivos pessoais, lixeira, downloads antigos).",
+  "Raspberry Pi: recomenda-se um cartão SD de 32 GB ou mais.",
+  "Depois, “Tentar novamente” na página de instalação.",
+]
+
+[noeud.c-ex-memoire]
+titre = "Pouca memória no computador da estação"
+cause = "A estação funciona com pouca memória, mas o espectro, o módulo SDR e a difusão ficarão apertados."
+faire = [
+  "Nada obrigatório: a recepção, a transmissão e a página funcionam.",
+  "Para o espectro ou o SDR: um computador com 2 GiB ou mais (Raspberry Pi 4 ou 5 de 2 GiB ou mais).",
+]
+
+[noeud.c-ex-alim-pi]
+titre = "Fonte do Raspberry Pi fraca demais"
+cause = "O Pi indica subtensão: sob carga, o USB do transceptor e da sua placa de som cai, e o cartão SD pode se danificar."
+faire = [
+  "Use a fonte oficial: 5 V 3 A para um Pi 4, 5 V 5 A para um Pi 5, com seu próprio cabo curto.",
+  "Não alimente o Pi por uma porta USB de computador nem por um cabo longo ou fino.",
+  "Depois, reinicie o Pi e “Tentar novamente” na página de instalação.",
+]
+
+[noeud.c-ex-parefeu]
+titre = "O firewall fecha a porta da página"
+cause = "Os celulares e os PCs da rede local acessam a estação pela porta 8443; um firewall que a fecha torna a página inacessível, exceto a partir do computador da estação."
+faire = [
+  "Execute de novo o instalador EXE deixando marcada a caixa da rede privada: ele abre a porta.",
+  "Firewall ufw: sudo ufw allow 8443/tcp.",
+  "Depois, abra a página em um celular da rede local.",
+]
+
+[noeud.c-ex-horloge]
+titre = "O relógio da estação não está certo"
+cause = "Um relógio errado faz recusar os certificados e as mensagens do relay (monitoramento, presença, tela compartilhada) e embaralha os registros."
+faire = [
+  "Configurações > Hora e idioma > Data e hora: “Definir horário automaticamente” e depois “Sincronizar agora”.",
+  "sudo timedatectl set-ntp true e depois verifique com timedatectl.",
+  "Raspberry Pi: ele não tem relógio com bateria; acerta a hora pela rede após cada inicialização.",
+]
+
+[noeud.c-ex-redemarrage]
+titre = "Uma reinicialização está pendente após uma atualização do sistema"
+cause = "O sistema vai reiniciar sozinho mais cedo ou mais tarde, talvez durante uma transmissão ou longe da estação."
+faire = [
+  "Reinicie o computador da estação agora, antes de colocá-la em serviço.",
+  "Depois, abra de novo a página de instalação (ela volta enquanto a estação não estiver configurada).",
+]
+
+[noeud.in-quoi]
+titre = "O que está falhando?"
+reponses = [
+  "A primeira instalação",
+  "A atualização pela console (menu 7.1)",
+  "A instalação de um zip colocado na máquina (menu 7.3)",
+  "Depois de uma atualização, a estação não funciona mais",
+]
+
+[noeud.in-premiere]
+titre = "O que diz a mensagem da instalação?"
+ou = "Últimas linhas mostradas por install.sh (Debian, Raspberry Pi) ou installer.cmd (Windows)."
+reponses = [
+  "“Sem acesso à Internet”",
+  "“Direitos de administrador necessários”",
+  "“Instalação dos pacotes Debian impossível”",
+  "“Instalação dos módulos Python impossível”",
+  "“Impressão digital de um módulo Python diferente”",
+  "“Python ausente ou antigo demais”",
+  "“Pacote de instalação incompleto”",
+  "Outra mensagem",
+]
+
+[noeud.in-maj]
+titre = "O que diz o menu 7.1?"
+reponses = [
+  "“Busca de atualização impossível” ou “Download impossível”",
+  "“Atualização recusada: transmissão em andamento…”",
+  "“ASSINATURA RECUSADA”",
+  "“A instalação falhou… a versão … continua ativa”",
+  "Ele não oferece nenhuma versão nova",
+]
+
+[noeud.in-zip]
+titre = "O que acontece no menu 7.3?"
+reponses = [
+  "Ele não encontra o zip",
+  "“O transceptor não responde…”",
+  "“ASSINATURA RECUSADA”",
+  "“A instalação falhou…”",
+]
+
+[noeud.in-apres]
+titre = "O que diz o cabeçalho da openRemoteTRX Console?"
+reponses = [
+  "“Configuração recusada pela versão…” ou station.toml inválido",
+  "“Estação parada”",
+  "“Bloqueio de segurança” (quadro vermelho)",
+  "“Estação em funcionamento”, mas a página ou o aplicativo não conectam mais",
+  "O transceptor não responde mais",
+]
+
+[noeud.c-in-internet]
+titre = "Sem acesso à Internet a partir da estação"
+cause = "A instalação e a busca de atualização baixam do GitHub e dos repositórios do sistema."
+faire = [
+  "Verifique se o computador da estação navega na Internet (cabo, roteador).",
+  "Relógio certo (um relógio errado faz falhar as conexões seguras): diagnóstico, menu 6.1.",
+  "Senão: baixe o zip em outro aparelho (seu PC, por exemplo), coloque-o na Área de Trabalho do computador da estação e depois use o menu 7.3.",
+]
+
+[noeud.c-in-admin]
+titre = "Direitos de administrador necessários"
+cause = "A instalação cria serviços e regras do sistema: ela precisa de direitos de administração."
+faire = [
+  "Aceite o pedido de autorização que aparece.",
+  "Execute a instalação com sudo, a partir de uma conta que tenha esse direito.",
+]
+
+[noeud.c-in-apt]
+titre = "Pacotes do sistema impossíveis de instalar"
+cause = "O gerenciador de pacotes (apt) está ocupado ou com erro."
+faire = [
+  "Espere o fim de uma atualização automática do sistema e depois tente de novo.",
+  "Em um terminal: sudo apt update, leia o erro, corrija-o e depois execute de novo a instalação.",
+]
+
+[noeud.c-in-python]
+titre = "Módulos Python impossíveis de instalar"
+cause = "O download dos módulos falhou, ou um módulo precisa ser compilado nesta máquina."
+faire = [
+  "Verifique o acesso à Internet e depois execute de novo a instalação.",
+  "Anexe o relatório da instalação ao pedido de ajuda (relatório de diagnóstico, menu 6.3: installation.log).",
+]
+
+[noeud.c-in-empreinte]
+titre = "Impressão digital de um módulo diferente: instalação interrompida"
+cause = "Um módulo baixado não corresponde ao esperado: a estação se recusa a instalá-lo, por segurança."
+faire = [
+  "Não contorne essa recusa.",
+  "Tente de novo mais tarde (arquivo danificado durante o download) e depois relate o problema se ele voltar.",
+]
+
+[noeud.c-in-python-version]
+titre = "Python ausente ou antigo demais"
+cause = "A estação precisa do Python 3.11 ou mais recente."
+faire = [
+  "O pacote instala o que for preciso: execute de novo installer.cmd.",
+  "Debian 12 ou 13, Raspberry Pi OS recente: o Python é fornecido pelo sistema.",
+]
+
+[noeud.c-in-incomplet]
+titre = "Pacote de instalação incompleto"
+cause = "O zip foi mal baixado ou mal descompactado."
+faire = [
+  "Baixe de novo o zip na página de versões do projeto.",
+  "Descompacte-o por inteiro e depois execute de novo a instalação a partir da pasta descompactada.",
+]
+
+[noeud.c-in-autre]
+titre = "Outro erro de instalação"
+cause = "Cada erro de instalação tem um código ORT na mensagem."
+faire = [
+  "Digite o código no campo “Tenho um código de erro ORT” no alto desta página.",
+  "Relatório de diagnóstico (menu 6.3): ele contém o relatório da instalação.",
+]
+
+[noeud.c-in-emission]
+titre = "Atualização recusada durante uma transmissão"
+cause = "A estação se recusa a se instalar durante uma transmissão ou quando o estado do transceptor é desconhecido: na dúvida, ela recusa."
+faire = [
+  "Corte a transmissão, ou pare a estação (menu 1.2), e depois execute de novo a atualização.",
+]
+
+[noeud.c-in-signature]
+titre = "Assinatura do pacote recusada"
+cause = "O pacote ou a sua assinatura foi danificado ou modificado: a estação se recusa a instalá-lo."
+faire = [
+  "Não instale esse pacote.",
+  "Baixe-o de novo na página oficial de versões, com o seu arquivo .sig.",
+]
+
+[noeud.c-in-echec]
+titre = "A instalação da nova versão falhou"
+cause = "A nova versão não pôde ser instalada; a antiga continua ativa, nada quebrou."
+faire = [
+  "Leia os detalhes da mensagem (ou installation.log no relatório de diagnóstico, menu 6.3).",
+  "Corrija a causa (espaço em disco, Internet) e depois tente de novo.",
+]
+
+[noeud.c-in-a-jour]
+titre = "Nenhuma versão nova oferecida"
+cause = "A estação já está atualizada, ou a última busca é antiga demais."
+faire = [
+  "Compare a versão do cabeçalho da console com a última publicada (página de versões do projeto).",
+  "Mudanças que dizem respeito ao seu transceptor: menu 7.4.",
+]
+
+[noeud.c-in-zip-place]
+titre = "O menu 7.3 não encontra o zip"
+cause = "Ele procura o pacote na Área de Trabalho e em Downloads da conta que abre a console."
+faire = [
+  "Coloque o zip como está (sem descompactar) na Área de Trabalho ou em Downloads dessa conta.",
+  "O pacote se chama trx-remote-windows-….zip.",
+  "O pacote se chama trx-remote-debian-….zip.",
+]
+
+[noeud.c-in-zip-poste]
+titre = "Instalação bloqueada: o transceptor não responde"
+cause = "A estação verifica se o transceptor está em recepção antes de parar para se instalar."
+faire = [
+  "Ligue ou reconecte o transceptor e depois abra de novo o menu 7.3.",
+  "Ou digite SIM: a estação é parada e o pacote é instalado assim mesmo; Enter sozinho cancela.",
+]
+
+[noeud.c-in-config]
+titre = "Configuração recusada pela nova versão"
+cause = "A nova versão verifica station.toml de forma mais rigorosa e recusa uma configuração."
+faire = [
+  "Leia na mensagem a configuração em causa.",
+  "Corrija-a: menu 8.1 (ou a parte correspondente do assistente).",
+  "Ou volte à versão anterior (menu 7.2): a configuração de antes é restaurada.",
+]
+
+[noeud.sp-quoi]
+titre = "Qual exibição está faltando?"
+reponses = [
+  "O espectro HF (waterfall do transceptor)",
+  "O SDR da estação",
+  "O espectro de áudio (áudio recebido)",
+]
+
+[noeud.sp-hf]
+titre = "Seu transceptor fornece o espectro por uma segunda porta USB (Icom IC-7300, IC-705…)?"
+ou = "Ficha do seu transceptor no guia; hoje só alguns Icom fazem isso."
+reponses = [
+  "Sim (Icom com segunda porta)",
+  "Não, ou não sei",
+]
+
+[noeud.sp-service]
+titre = "O espectro HF está ativado na estação?"
+ou = "openRemoteTRX Console, menu 2.7."
+reponses = [
+  "Não",
+  "Sim",
+]
+
+[noeud.sp-message]
+titre = "O que mostra a página ou o aplicativo?"
+reponses = [
+  "“Aguardando o espectro do transceptor…” que não termina, ou “O transceptor não envia espectro”",
+  "O espectro congela enquanto transmito",
+  "Funcionava e depois parou",
+  "Aparece, mas todo azul ou todo vermelho",
+]
+
+[noeud.sdr-quoi]
+titre = "O que diz a seção SDR da página?"
+ou = "Seção “SDR” da página; openRemoteTRX Console, menu 1.3, seção SDR."
+reponses = [
+  "Não há seção SDR, ou “SDR indisponível”",
+  "“SDR não encontrado”",
+  "“Serviço do SDR inacessível”",
+  "“SDR em espera… despertando” que não termina",
+  "“Limitado” ou waterfall aos trancos",
+  "O waterfall funciona, mas não o áudio do SDR",
+]
+
+[noeud.c-sp-pas-de-spectre]
+titre = "Este transceptor não fornece espectro à estação"
+cause = "A maioria dos transceptores não envia o espectro pelo enlace CAT; a estação não pode inventá-lo."
+faire = [
+  "O espectro de áudio (áudio recebido) continua disponível na página e no aplicativo.",
+  "Um SDR ligado à estação pode dar um waterfall da banda (menu 2.4).",
+]
+
+[noeud.c-sp-activer]
+titre = "Espectro HF desativado"
+cause = "O espectro HF passa pela segunda porta do transceptor, a configurar uma vez."
+faire = [
+  "Menu 2.7: escolha a segunda porta do transceptor e ative-a.",
+  "Configure antes o transceptor como indicado na ficha dele (seção “Espectro HF pela segunda porta”).",
+]
+
+[noeud.c-sp-port]
+titre = "A segunda porta não fornece espectro"
+cause = "Porta errada, endereço CI-V diferente, ou segunda porta do transceptor mal configurada."
+faire = [
+  "Menu 2.7: verifique a porta (a outra porta COM do transceptor).",
+  "Menu 2.7: verifique a porta (a que termina em -if02).",
+  "Configurações da segunda porta no menu do transceptor: ficha do seu transceptor.",
+  "Atenção: uma segunda porta mal configurada pode colocar o transceptor em transmissão (configurações de transmissão pelo USB em OFF).",
+]
+
+[noeud.c-sp-emission]
+titre = "Espectro congelado durante a transmissão"
+cause = "O transceptor para de enviar o espectro enquanto transmite: é normal."
+faire = [
+  "Nada a fazer: o espectro volta na volta à recepção.",
+]
+
+[noeud.c-sp-perdu]
+titre = "O espectro parou no meio do caminho"
+cause = "A segunda porta sumiu (cabo, USB) ou o transceptor não envia mais nada."
+faire = [
+  "Verifique o cabo USB do transceptor; o espectro volta sozinho se a porta voltar.",
+  "Senão: reinicie a estação (menu 1.2 e depois menu 1.1).",
+  "Portas USB carregadas demais (SDR no mesmo barramento): menu 1.3, linha “Portas USB”.",
+]
+
+[noeud.c-sp-reglage]
+titre = "Cores do espectro mal ajustadas"
+cause = "O nível de referência ou a faixa do espectro não combinam com a banda."
+faire = [
+  "Toque no waterfall para abrir as configurações dele: referência, faixa, velocidade.",
+  "Banda muito calma ou muito forte: ajuste a referência em passos pequenos.",
+]
+
+[noeud.c-sdr-module]
+titre = "O SDR não está ativado"
+cause = "O SDR é uma função opcional da estação, desativada por padrão."
+faire = [
+  "Menu 2.4: procure e escolha o SDR da estação.",
+  "Menu 5.5: ative a função e depois reinicie a estação.",
+]
+
+[noeud.c-sdr-introuvable]
+titre = "SDR não encontrado"
+cause = "O SDR escolhido (pelo número de série) não está conectado, ou outro programa já o está usando."
+faire = [
+  "Verifique se ele está conectado; menu 2.4: procure os SDRs.",
+  "Feche outro programa que o esteja usando.",
+  "Dongle RTL-SDR: driver de TV do kernel que o toma (execute de novo a instalação).",
+  "Dois dongles com o mesmo número de série: menu 2.4, número novo.",
+]
+
+[noeud.c-sdr-service]
+titre = "Serviço do fabricante do SDR inacessível"
+cause = "Os SDR SDRplay passam pelo serviço do fabricante (API); a estação nunca o reinicia, outros programas podem usá-lo."
+faire = [
+  "Instale a API do fabricante, se ainda não estiver instalada.",
+  "Verifique o serviço: systemctl status sdrplay.",
+  "Uma reinicialização do computador da estação muitas vezes basta.",
+]
+
+[noeud.c-sdr-reveil]
+titre = "O SDR não desperta"
+cause = "O SDR entra em espera quando ninguém o olha; se não volta, o programa dele tem um problema."
+faire = [
+  "Feche e abra de novo a seção SDR.",
+  "Menu 1.3, seção SDR: estado do módulo.",
+  "Senão: reinicie a estação (menu 1.2 e depois menu 1.1).",
+]
+
+[noeud.c-sdr-bride]
+titre = "SDR limitado pela estação"
+cause = "O computador da estação está carregado demais: ela reduz o SDR para proteger o resto (transceptor, áudio, transmissão)."
+faire = [
+  "Reduza a largura do SDR (seção SDR, ou menu 2.4).",
+  "Menu 1.3: carga e temperatura do computador da estação.",
+  "O SDR volta sozinho ao normal após alguns minutos de calma.",
+]

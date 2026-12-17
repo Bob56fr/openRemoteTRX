@@ -38,7 +38,7 @@ BRANDS = {1: "yaesu", 2: "kenwood", 3: "icom"}          # famille Hamlib = numé
 TAIL_BYTES = 256 * 1024                                 # fin de chaque journal seulement : la page s'ouvre vite
 CODE_RE = re.compile(r"^ORT-(\d{4})$")
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
-LANGS = ("en", "de", "es")                              # langues du dépanneur autres que le français (lot D2)
+LANGS = ("en", "de", "es", "pt")                        # langues du dépanneur autres que le français (lot D2 ; pt : 578)
 NODE_RE = re.compile(r"^[a-z][a-z0-9-]{1,40}$")         # identifiant d'un nœud du dépanneur
 SAFE_RE = re.compile(r"^[A-Za-z0-9=&:,+.~_-]*$")        # caractères acceptés par le bloc WordPress du dépanneur
 NODES_FILE = Path(__file__).with_name("depanneur_nodes.json")

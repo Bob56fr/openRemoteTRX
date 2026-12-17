@@ -18,8 +18,7 @@ section « Portugais du Brésil ».
    l'application (`app.pt.json`), le catalogue d'erreurs (bloc `pt` des 511 codes ORT et AND, registre des modules),
    le mode d'emploi de la console et le guide de l'opérateur sont traduits : `pt` entre directement dans `LANGS`
    (console, outils, page, application, alertes ntfy, pages des erreurs).
-4. **Restent en anglais pour un opérateur en portugais** (jamais en français) : dépanneur interactif (`l=en`),
-   notice de `station.toml`, page « Télécharger », rôles des commandes du traceur CAT, noms des gabarits du SDR,
+4. **Restent en anglais pour un opérateur en portugais** (jamais en français) : notice de `station.toml`, page « Télécharger », rôles des commandes du traceur CAT, noms des gabarits du SDR,
    entrées de `changes.toml`, formulaires de tickets GitHub. À traduire plus tard, sur demande.
 5. **Mots à taper** : ceux des catalogues (TRANSMITIR, SIM, EXCLUIR, APAGAR) ; le mot français reste TOUJOURS accepté ;
    `answers.py` accepte SIM et NÃO (accent ignoré) ; CHARGE / ANTENNE de la qualification restent en français.
@@ -45,6 +44,13 @@ La page est servie par la station elle-même : toujours de la même version, rie
   (nom et drapeau), `RigSession` (§ 2), `Depanneur` (anglais).
 - Installateur Windows : langue `brazilianportuguese` (`BrazilianPortuguese.isl` d'Inno Setup) et ses 11 messages.
 - Pages publiques : console (`console/pt/`), guide (`guide/pt/` et son PDF), erreurs (bouton « Português (Brasil) »).
+
+## 3 bis. Dépanneur en portugais (étape 578)
+
+Arbre `docs/depanneur/arbre.pt.toml` (traduit du français, mêmes nœuds et mêmes nombres, vérifié par
+`build_depanneur.py`), textes de la page `[pt]` de `docs/depanneur/interface.toml`, page `depanneur/pt/` ; les liens
+de la station, de la page, de l'application 0.123.0 et de la console web passent de `l=en` à `l=pt` (le repli anglais
+reste pour une langue de la station absente du dépanneur).
 
 ## 4. Relecture
 

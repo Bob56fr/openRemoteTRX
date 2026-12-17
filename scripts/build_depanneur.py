@@ -14,7 +14,7 @@ Lot D3 (étape 573) : table `[station]` de l'arbre (ce que la station affiche ->
 `trxstation/depanneur_nodes.json` (station : diagnostic 6.1, page de secours) et
 `trxstation/gateway/api/static/depanneur.js` (page de pilotage).
 Usage : python scripts/build_depanneur.py
-        python scripts/build_depanneur.py --squelette en|de|es   (fichier de traduction à jour du français, lot D2)
+        python scripts/build_depanneur.py --squelette en|de|es|pt   (fichier de traduction à jour du français, lot D2)
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ SOURCE = ROOT / "docs" / "depanneur"
 IDS = SOURCE / "ids.txt"
 SITE = ROOT / "docs" / "site"
 FOLDER = "depanneur"
-LANGS = ("fr", "en", "de", "es")     # D2 (étape 572) : en, de (vouvoyé), es ; mêmes nœuds, textes seulement
+LANGS = ("fr", "en", "de", "es", "pt")   # D2 (étape 572) : en, de (vouvoyé), es ; pt (portugais du Brésil, étape 578)
 TRANSLATED = LANGS[1:]
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")      # numéros de menus, ports, versions : identiques dans chaque langue
 PAGES = "https://bob56fr.github.io/openRemoteTRX/"
@@ -409,7 +409,8 @@ def skeleton(lang: str, texts: dict, current: dict | None = None) -> str:
     lines = [f"# Dépanneur, traduction « {lang} » de docs/depanneur/arbre.fr.toml (lot D2, étape 572).",
              "# Seules les VALEURS se traduisent ; clés, identifiants, ordre et nombre de textes = ceux du français",
              "# (python scripts/build_depanneur.py refuse tout écart, et tout nombre différent : menus, ports, versions).",
-             "# " + {"en": "Anglais", "de": "Allemand VOUVOYÉ (Sie)", "es": "Espagnol tutoyé (tú), comme le guide"}[lang]
+             "# " + {"en": "Anglais", "de": "Allemand VOUVOYÉ (Sie)", "es": "Espagnol tutoyé (tú), comme le guide",
+                   "pt": "Portugais du Brésil (você), comme le guide"}[lang]
              + " ; glossaire docs/i18n-glossaire.md ; libellés cités = ceux des catalogues de la langue.",
              "# Contenu public : ni adresse IP ni « @ ».",
              f'langue = "{lang}"', f"titre = {_toml_str(pick(['titre'], texts['titre']))}",
