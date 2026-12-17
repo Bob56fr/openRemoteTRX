@@ -18,7 +18,7 @@ section « Portugais du Brésil ».
    l'application (`app.pt.json`), le catalogue d'erreurs (bloc `pt` des 511 codes ORT et AND, registre des modules),
    le mode d'emploi de la console et le guide de l'opérateur sont traduits : `pt` entre directement dans `LANGS`
    (console, outils, page, application, alertes ntfy, pages des erreurs).
-4. **Restent en anglais pour un opérateur en portugais** (jamais en français) : notice de `station.toml`, page « Télécharger », rôles des commandes du traceur CAT, noms des gabarits du SDR,
+4. **Restent en anglais pour un opérateur en portugais** (jamais en français) : page « Télécharger », rôles des commandes du traceur CAT, noms des gabarits du SDR,
    entrées de `changes.toml`, formulaires de tickets GitHub. À traduire plus tard, sur demande.
 5. **Mots à taper** : ceux des catalogues (TRANSMITIR, SIM, EXCLUIR, APAGAR) ; le mot français reste TOUJOURS accepté ;
    `answers.py` accepte SIM et NÃO (accent ignoré) ; CHARGE / ANTENNE de la qualification restent en français.
@@ -51,6 +51,13 @@ Arbre `docs/depanneur/arbre.pt.toml` (traduit du français, mêmes nœuds et mê
 `build_depanneur.py`), textes de la page `[pt]` de `docs/depanneur/interface.toml`, page `depanneur/pt/` ; les liens
 de la station, de la page, de l'application 0.123.0 et de la console web passent de `l=en` à `l=pt` (le repli anglais
 reste pour une langue de la station absente du dépanneur).
+
+## 3 ter. Notice de `station.toml` (étape 579)
+
+`docs/station-toml/contenu.pt.toml` (traduit du français, « você »), `pt` dans `LANGS` et `UI` de
+`scripts/build_station_toml_doc.py` (page `station-toml/pt/`, drapeau sur les autres pages), tuile « station.toml » de la
+console web dans la langue de la console (`STATION_TOML_LANGS` de `console_web/docs.py`), lien du chapitre 07 du guide
+portugais. Toute livraison qui ajoute un réglage l'explique AUSSI dans `contenu.pt.toml` (`check_all`).
 
 ## 4. Relecture
 

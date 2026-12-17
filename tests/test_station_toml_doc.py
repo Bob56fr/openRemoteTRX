@@ -43,7 +43,7 @@ def test_published_page_and_markdown_are_up_to_date():
 def test_translations_have_the_same_settings_and_fields_as_french():
     contents = doc.load_all()
     doc.check_all(contents)
-    assert set(contents) == {"fr", "en", "de", "es"}
+    assert set(contents) == {"fr", "en", "de", "es", "pt"}
     contents["en"]["reglages"].pop("safety.tot_s")
     with pytest.raises(doc.DocError, match=r"\[en\].*safety.tot_s"):
         doc.check_all(contents)
@@ -62,7 +62,7 @@ def test_each_language_has_its_page_and_flags_to_switch():
         sub = "" if lang == "fr" else lang + "/"
         page = (doc.SITE / "station-toml" / sub / "index.html").read_text(encoding="utf-8")
         assert f'<html lang="{lang}">' in page
-        assert page.count("<svg") == 4 and 'class="langues"' in page and 'aria-current="page" lang="' + lang + '"' in page
+        assert page.count("<svg") == 5 and 'class="langues"' in page and 'aria-current="page" lang="' + lang + '"' in page
         for other in doc.LANGS:
             if other != lang:
                 target = (doc.SITE / "station-toml" / sub / ((("../" if lang != "fr" else "")
@@ -70,7 +70,7 @@ def test_each_language_has_its_page_and_flags_to_switch():
                 assert (target / "index.html").is_file(), (lang, other)
 
 
-@pytest.mark.parametrize("lang", ["fr", "en", "de", "es"])
+@pytest.mark.parametrize("lang", ["fr", "en", "de", "es", "pt"])
 def test_page_is_public_self_contained_and_reports_its_height(lang):
     page = (doc.SITE / "station-toml" / ("" if lang == "fr" else lang) / "index.html").read_text(encoding="utf-8")
     assert page.startswith("<!doctype html>\n<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->")

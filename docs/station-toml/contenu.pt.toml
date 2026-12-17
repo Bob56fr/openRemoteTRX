@@ -1,0 +1,1672 @@
+# Guia dos ajustes do station.toml (página pública, tema escuro, iframe do site rf-diy.com).
+# A LISTA de ajustes e seus valores padrão vêm do código (trxstation/config.py); as explicações, daqui.
+# Um ajuste sem explicação, ou uma explicação sem ajuste, interrompe scripts/build_station_toml_doc.py e os testes.
+# Conteúdo público: somente exemplos genéricos, nunca um endereço IP real, um nome de máquina, um usuário nem uma chave.
+#
+# [reglages."section.cle"]: role (obrigatório), niveau = "courant" | "expert", e se necessário: bornes, securite,
+# exemple, defaut (substitui o valor do código quando ele depende do sistema), depuis (versão em que apareceu).
+
+[page]
+titre = "Ajustes da estação: station.toml"
+intro = """
+<p><code>station.toml</code> é o arquivo de configuração da estação: o transceptor, as placas de som, a rede, as
+seguranças de transmissão, as contas, as funções opcionais. Ele é escrito pelo assistente do openRemoteTRX Console e depois é modificado
+pelo openRemoteTRX Console (menu 8.1, e os menus específicos citados em cada seção). A estação o <strong>verifica</strong>
+a cada inicialização: um valor incoerente é recusado com uma mensagem precisa, nunca ignorado em silêncio.</p>
+"""
+lecture = """
+<p><strong>Iniciante</strong>: somente os ajustes <span class="courant">courant</span> dizem respeito a você; o assistente os configura
+para você. Os ajustes <span class="pro">expert</span> têm valores padrão seguros: só mexa neles sabendo
+o que está fazendo. Local do arquivo: <code>/etc/trx-remote/station.toml</code> (Debian, Raspberry Pi),
+<code>C:\\ProgramData\\trx-remote\\station.toml</code> (Windows).</p>
+"""
+
+# ---------------------------------------------------------------- seções
+
+[sections.racine]
+titre = "Cabeçalho do arquivo"
+intro = "<p>Dois números gerenciados pela própria estação.</p>"
+ou = "Nada a fazer: escritos pela estação."
+relu = "redemarrage"
+
+[sections.rig]
+titre = "O transceptor [rig]"
+intro = "<p>O transceptor controlado pelo Hamlib: modelo, enlace CAT, comando do PTT, modos e potência.</p>"
+ou = "Assistente (menu 2.1), perfis de transceptor (menu 2.3) ou menu 8.1."
+relu = "redemarrage"
+
+[sections.audio]
+titre = "O áudio [audio]"
+intro = "<p>Os dois sentidos de áudio entre a estação e o transceptor (interface de som tipo Digirig, SignaLink ou placa USB do transceptor).</p>"
+ou = "Assistente (menu 2.1), perfis de transceptor (menu 2.3) ou menu 8.1."
+relu = "redemarrage"
+
+[sections.tools]
+titre = "Ferramentas [tools]"
+intro = "<p>Onde encontrar o Hamlib quando ele não está no caminho (PATH) do sistema.</p>"
+ou = "Assistente (menu 2.1) ou menu 8.1."
+relu = "redemarrage"
+
+[sections.network]
+titre = "Rede [network]"
+intro = "<p>Como a página web e o aplicativo chegam à estação. Veja também o guia de acesso remoto (VPN ou porta exposta com HTTPS).</p>"
+ou = "Assistente (menu 2.1), pareamento de um telefone (menu 4.1) ou menu 8.1."
+relu = "redemarrage"
+
+[sections.safety]
+titre = "Seguranças de transmissão [safety]"
+intro = "<p>As regras que a estação aplica a TODA transmissão pedida a distância, independentemente da página e do aplicativo.</p>"
+ou = "Menu 8.1; limites de temperatura: menu 3.1; retransmissão da gravação: assistente (menu 2.1)."
+relu = "redemarrage"
+
+[sections.bands]
+titre = "Bandas permitidas [[bands]]"
+intro = """
+<p>Uma entrada por banda em que a transmissão é permitida. <strong>Lista vazia = somente recepção.</strong> As bandas propostas
+pelo assistente (IARU Região 1) são um ponto de partida: confira-as para a sua licença e o seu país.</p>
+"""
+ou = "Assistente (menu 2.1) ou menu 8.1."
+relu = "redemarrage"
+
+[sections.clients]
+titre = "Contas [[clients]]"
+intro = "<p>Uma entrada por conta que pode se conectar: operadores (controle completo) e visitantes (somente escuta).</p>"
+ou = "Assistente (menu 2.1), visitantes (menu 4.2), comando <code>trx-setup --add-client</code>."
+relu = "chaud"
+
+[sections.access]
+titre = "Visitantes em somente recepção [access]"
+intro = "<p>Contas que escutam a estação e veem a tela do operador, sem nenhum comando para o transceptor.</p>"
+ou = "Menu 4.2."
+relu = "chaud"
+
+[sections.swr]
+titre = "Medição de ROE [swr]"
+intro = "<p>A curva de ROE da antena, iniciada pela página ou pelo aplicativo: uma curta portadora FM por ponto. Última medição: menu 5.4.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+
+[sections.cw]
+titre = "Manipulação CW [cw]"
+intro = "<p>Manipular em CW pela tela sensível ao toque do aplicativo Android (paddle ou manipulador vertical): a própria estação recria um tom limpo, transmitido em modo de dados, transceptor em PKTUSB. Desativado por padrão. Armar a CW é um acionamento do TX normal (TOT, heartbeats, bandas, operador local); a estação nunca muda o modo do transceptor, a página CW só oferece um botão “Passar para PKTUSB”. Nunca pela página web, pelo Android Auto nem pelo modo direção.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+
+[sections.power]
+titre = "Ligar e desligar o transceptor a distância [power]"
+intro = "<p>Ligar o transceptor quando um operador se conecta e desligá-lo pela página ou pelo aplicativo (STOP mantido por 3 s). Desativado por padrão. Somente para um transceptor que permite isso pela CAT (Hamlib: “set / get Power Stat”) e que mantém sua USB alimentada depois de desligado. A estação nunca transmite para ligar ou desligar o transceptor.</p>"
+ou = "openRemoteTRX Console, menu 2.8 (colocação em serviço com um teste de desligar / religar); ajustes finos: menu 8.1."
+relu = "redemarrage"
+
+[sections.breizh]
+titre = "Breizh Audio Box na transmissão [breizh]"
+intro = "<p>O áudio do microfone passa pelo Breizh Audio Box (processamento da voz) em outro PC da rede local antes de ir para o transceptor. Se o Breizh deixar de responder, a estação volta sozinha para o modo direto. O áudio do microfone circula EM CLARO na rede local: somente em uma rede de confiança.</p>"
+ou = "Menu 8.1; a chave de pareamento é criada com o openRemoteTRX Console (arquivo <code>breizh.key</code> ao lado do station.toml)."
+relu = "redemarrage"
+
+[sections.netprobe]
+titre = "Sonda de qualidade da rede [netprobe]"
+intro = "<p>A estação mede continuamente o enlace com cada telefone ou navegador conectado (perdas, tempo de ida e volta, jitter, quedas) e diz, depois de uma queda, qual trecho provavelmente falhou. Um pequeno indicador mostra isso; as estatísticas dos últimos 30 dias, a limpeza e a exportação estão na página e no aplicativo. A sonda só mede: ela nunca age sobre a transmissão.</p>"
+ou = "Menu 8.1. Os limites do indicador escolhidos na página ou no aplicativo (estatísticas, seção “Limites”) são guardados à parte e têm prioridade sobre os daqui."
+relu = "redemarrage"
+
+[sections.presence]
+titre = "Presença de grupo [presence]"
+intro = "<p>Um grupo de amigos equipados com openRemoteTRX vê quem está ativo na sua estação e, se cada um quiser, em qual frequência e em qual modo. Um relay na Internet transporta estados CRIPTOGRAFADOS que ele não consegue ler. O módulo “presence” não tem nenhum direito sobre o transceptor: ele não pode nem transmitir nem mudar de frequência; um QSY para um amigo só é feito por um toque do operador, em recepção.</p>"
+ou = "Menu 8.1, e adicionar “presence” a <code>[modules] run</code>. Os grupos, o apelido e o que é compartilhado são configurados na página, no aplicativo ou no openRemoteTRX Console (guardados à parte, não no station.toml)."
+relu = "redemarrage"
+
+[sections.monitor_link]
+titre = "Monitoramento entre estações [monitor_link]"
+intro = "<p>Para AJUDAR um operador em dificuldade, ou SER AJUDADO, sem VPN nem porta aberta: a estação do operador ajudado envia, pelo mesmo relay da presença e criptografado de ponta a ponta, o que o SEU operador aceitou (heartbeat, saúde da máquina, estado do transceptor sem frequência nem modo por padrão, códigos de erro), sempre mascarado (senhas, endereços, números de série). A estação que ajuda só pode ler e PEDIR: não existe nenhum comando para a estação ajudada. O módulo “monlink” não tem nenhum direito sobre o transceptor.</p>"
+ou = "Menu 8.1, e adicionar “monlink” a <code>[modules] run</code>. Apelido, convites, vínculos e perfis de envio são configurados no openRemoteTRX Console (guardados à parte, não no station.toml)."
+relu = "redemarrage"
+
+[sections.diffusion]
+titre = "Difusão ao vivo [diffusion]"
+intro = "<p>Fazer alguns internautas que NÃO têm nenhuma conta na estação ouvirem o áudio do TRX, como um podcast ao vivo: a estação envia o áudio para um servidor de difusão (Icecast), e os ouvintes o escutam na página desse servidor ou no VLC. Eles nunca acessam a estação. Fechada por padrão, privada por padrão (usuário e senha de ouvinte), 1 hora por padrão; a voz transmitida pelo operador só é difundida se ele pedir. O módulo “diffusion” não tem nenhum direito sobre o transceptor. Nenhum servidor é imposto: o que o administrador do servidor fornecer, com a senha de fonte e a chave dos metadados (arquivo à parte, nunca no station.toml).</p>"
+ou = "Menu 8.1, e adicionar “diffusion” a <code>[modules] run</code>. Protocolo: <code>docs/protocole-diffusion.md</code> do repositório."
+relu = "redemarrage"
+
+[sections.journal]
+titre = "Log de QSOs [journal]"
+intro = "<p>Um caderno de tráfego mantido pela estação: cada QSO com sua frequência, seu modo, sua hora UTC e o operador conectado; rascunhos dos QSOs prováveis abertos a partir das passagens em transmissão; registro técnico de todas as transmissões. Os QSOs, as notas e os ajustes dos QSOs prováveis são guardados na pasta de estado (subpasta <code>journal</code>), nunca no station.toml. O módulo “journal” não tem nenhum direito sobre o transceptor: ele só lê. Visitantes: nenhum acesso.</p>"
+ou = "Menu 8.1, e adicionar “journal” a <code>[modules] run</code>."
+relu = "redemarrage"
+depuis = "0.356.0"
+
+[sections.cattrace]
+titre = "Rastreador CAT [cattrace]"
+intro = "<p>O rastreador CAT guarda NA MEMÓRIA as últimas trocas da estação com o transceptor (pelo rigctld): nome e função de cada comando, resposta, duração, receptor MAIN ou SUB, anomalias (comando recusado, transceptor mudo, frequência incoerente, PTT relido diferente…). Diante de um gatilho, ele congela uma cópia da janela em torno do evento na pasta de estado (subpasta <code>traces</code>), anexada ao relatório de diagnóstico. Somente leitura: ele nunca envia nada ao transceptor. Seção “Rastreador CAT” da página: somente contas de administrador.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.364.0"
+
+[sections.sqlvox]
+titre = "SQLvox, squelch por voz [sqlvox]"
+intro = "<p>O SQLvox abrirá o áudio com uma VOZ HUMANA em vez de pela intensidade do sinal. Antes de ajustá-lo, é preciso uma bancada de gravações reais: com <code>bench = true</code>, os operadores veem sob o squelch dois botões “Voz” e “Não é voz”; um toque guarda os últimos 10 segundos recebidos (já ouvidos), com a frequência, o modo e o S-meter, na pasta de estado (subpasta <code>sqlvox-banc</code>). Nunca durante uma transmissão; nada é enviado para fora da estação. Somente recepção: o transceptor não é tocado.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.368.0"
+
+[sections.remote_console]
+titre = "openRemoteTRX Console na rede [remote_console]"
+intro = "<p>O openRemoteTRX Console no navegador, a partir de qualquer PC, tablet ou telefone da rede local ou da VPN, sem SSH: <code>https://&lt;station&gt;:8444/</code>. A conexão é feita com uma conta de <strong>operador marcada como administrador</strong> (<code>admin = true</code> em <code>[[clients]]</code>); a sessão é fechada após 30 minutos sem ação. O console roda sob uma conta Linux comum, nunca root: a senha do sudo continua sendo pedida no terminal, uma vez por sessão. Nunca acessível pela Internet (endereços públicos recusados).</p>"
+ou = "Menu 4.6 do openRemoteTRX Console."
+relu = "redemarrage"
+
+[sections.dashboard]
+titre = "Painel de sinais vitais [dashboard]"
+intro = "<p>Uma página SOMENTE DE LEITURA que mostra num relance o estado da estação: transceptor, transmissão, serviços, computador, rede, alertas das últimas 24 horas. Ela é feita para uma pequena tela ligada à estação (<code>http://127.0.0.1:8450/</code>) e para um telefone pela rede local ou pela VPN. Nenhum comando, nenhuma senha: nada vital é mostrado nela. As bolinhas dos terminais são as contas de operador de <code>[[clients]]</code> (visitantes excluídos), na ordem do arquivo. Serviço à parte (<code>trx-dashboard</code>): a tela continua acesa quando o gateway cai e exibe “estação muda”.</p>"
+ou = "Menu 8.1. Endereço exibido no cabeçalho do openRemoteTRX Console (“Painel Web”)."
+relu = "redemarrage"
+depuis = "0.280.0"
+
+[sections.squelch_cal]
+titre = "Calibração do squelch [squelch_cal]"
+intro = "<p>Dez valores do ajuste SQL do Hamlib lidos pelo menu 2.10 do console quando o transceptor exibe um squelch em 1, 2… 9 e depois 9+10. A página e o aplicativo tiram deles a posição do marcador laranja acima do S-meter e um valor decimal (“S5,4”), como o display do transceptor. Sem calibração, a tabela do modelo (ficha técnica) é usada se existir; caso contrário, um marcador estimado. Escrito pelo menu 2.10, não à mão.</p>"
+ou = "Menu 2.10 do console (Calibrar o squelch)."
+relu = "chaud"
+
+[sections.rig_settings]
+titre = "Ajustes do transceptor para o uso remoto [rig_settings]"
+intro = "<p>Alguns ajustes de menu do transceptor contam para o uso a distância: fonte da modulação, acoplador que sintoniza sozinho, TOT do transceptor. Quando um operador se conecta, a estação lê os que a ficha do transceptor conhece. Em “automático”, ela ajusta o transceptor para o uso remoto e depois o devolve como estava no fim (saída do último operador, desligamento, parada da estação). Só são alterados os ajustes cuja escrita foi verificada por uma qualificação do transceptor; os outros são apenas lidos. Qualquer que seja a escolha, uma transmissão é recusada se o transceptor tirar a modulação do próprio microfone nesse modo.</p>"
+ou = "Menu 2.11 do console (nível Expert) ou menu 8.1."
+relu = "redemarrage"
+
+[sections.spectrum]
+titre = "Espectro HF do transceptor [spectrum]"
+intro = "<p>O espectro e o waterfall HF do transceptor na página e no aplicativo, por uma segunda porta do transceptor (Icom) ou pelo Hamlib.</p>"
+ou = "Assistente (menu 2.1), perfis de transceptor (menu 2.3) ou menu 8.1."
+relu = "redemarrage"
+
+[sections.freedv]
+titre = "FreeDV em recepção [freedv]"
+intro = "<p>A própria estação decodifica a voz digital FreeDV (RADE V1) com dois programas da equipe FreeDV, iniciados somente quando o operador escolhe o modo FreeDV na página: todos os conectados, visitantes incluídos, ouvem então a voz decodificada no lugar do áudio do transceptor, com a sincronia, o SNR e os indicativos recebidos. Somente recepção: nada é transmitido, e o transceptor não é tocado.</p>"
+ou = "Menu 8.1; o modo FreeDV é escolhido na página (seção “FreeDV”) e não é mantido após reiniciar."
+relu = "redemarrage"
+
+[sections.sdr]
+titre = "Receptor SDR [sdr]"
+intro = "<p>Um receptor SDR em paralelo ao TRX, somente em recepção: seu waterfall aparece na página (seção “SDR”). O SDR é identificado pelo seu número de série. É preciso instalar manualmente a API do fabricante ANTES da estação, que então compila o programa sdr-core, e adicionar “sdr” a <code>[modules] run</code>.</p>"
+ou = "Menu 8.1; o centro, o ganho e a taxa são ajustados depois pela página."
+relu = "redemarrage"
+
+[sections.selcall]
+titre = "SELCALL [selcall]"
+intro = "<p>Squelch digital por chamada de grupo: o áudio recebido fica cortado até a chamada do seu código.</p>"
+ou = "Menu 8.1; o código e as opções são ajustados pela página ou pelo aplicativo."
+relu = "redemarrage"
+
+[sections.cluster]
+titre = "DX Cluster [cluster]"
+intro = "<p>Os spots dos DX Clusters, do RBN e dos operadores de PX, exibidos no espectro e em lista.</p>"
+ou = "Menu 8.1; senhas das fontes: arquivo <code>secrets.toml</code> (nunca aqui)."
+relu = "redemarrage"
+
+[sections."cluster.source"]
+titre = "Fontes do DX Cluster [[cluster.source]]"
+intro = "<p>Uma entrada por fonte de spots (cluster telnet, RBN, site web).</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+
+[sections.supervisor]
+titre = "Supervisor [supervisor]"
+intro = """
+<p>A segunda camada de segurança, independente do gateway: ela vigia a transmissão, o rigctld e a máquina, corta
+a transmissão em caso de dúvida e reinicia o que não responde mais.</p>
+"""
+ou = "Menu 8.1."
+relu = "redemarrage"
+
+[sections.modules]
+titre = "Módulos [modules]"
+intro = "<p>Programas complementares iniciados ao lado da estação (DX Cluster…), ligados por um barramento local.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+
+[sections.update]
+titre = "Atualizações [update]"
+intro = "<p>Busca das novas versões publicadas (nada é instalado sem a sua concordância).</p>"
+ou = "Menu 8.1; instalação: menu 7.1."
+relu = "redemarrage"
+
+[sections.stats]
+titre = "Estatísticas de uso [stats]"
+intro = "<p>Um envio por dia para o serviço de estatísticas do projeto: país, transceptor, versão, sistema, tempo de transmissão por tipo de cliente e por banda. Nunca indicativo, endereço, nome de máquina nem frequência. Sempre ativo; conteúdo legível no registro e no console.</p>"
+ou = "Menu “Estatísticas enviadas” do console."
+relu = "redemarrage"
+
+# ---------------------------------------------------------------- raiz
+
+[reglages."racine.schema_version"]
+role = "Versão do formato do arquivo. A própria estação a atualiza durante uma migração."
+niveau = "expert"
+
+[reglages."racine.config_revision"]
+role = "Contador incrementado a cada gravação pelo openRemoteTRX Console: permite saber qual versão do arquivo está em uso."
+niveau = "expert"
+
+# ---------------------------------------------------------------- rig
+
+[reglages."rig.model"]
+role = "Número do modelo do transceptor no Hamlib (lista: <code>rigctl -l</code>). 1 = transceptor fictício, para testar sem equipamento."
+niveau = "courant"
+exemple = "IC-7300MK2: 3094 (Hamlib 4.7)."
+
+[reglages."rig.port"]
+role = "Porta serial do enlace CAT. No Linux, prefira o nome estável <code>/dev/serial/by-id/…</code> (ele não muda de uma reinicialização para outra)."
+niveau = "courant"
+exemple = "Windows: <code>COM8</code>; Linux: <code>/dev/serial/by-id/usb-Silicon_Labs_…-if00-port0</code>."
+
+[reglages."rig.speed"]
+role = "Velocidade serial do enlace CAT. Vazio: a velocidade padrão do Hamlib para esse modelo. Deve ser idêntica ao ajuste do transceptor."
+niveau = "courant"
+exemple = "19200, 115200."
+
+[reglages."rig.ptt_type"]
+role = "Como a estação põe o transceptor em transmissão: <code>RIG</code> (comando CAT), <code>RTS</code> ou <code>DTR</code> (linha de uma porta serial), <code>GPIO</code> / <code>GPION</code> (pino do Raspberry Pi), <code>NONE</code> (nenhum: somente recepção)."
+niveau = "courant"
+securite = "A estação relê o estado do PTT após cada comando; com <code>NONE</code>, nenhuma transmissão é possível."
+
+[reglages."rig.ptt_port"]
+role = "Porta do comando PTT quando ele não está na porta CAT (RTS ou DTR de outra porta). Vazio: a porta CAT."
+niveau = "expert"
+
+[reglages."rig.extra_conf"]
+role = "Opções adicionais passadas ao rigctld (<code>-C nome=valor</code>), para um transceptor que precise delas."
+niveau = "expert"
+securite = "Proibidas aqui: as opções do espectro (<code>async</code>, <code>multicast_…</code>, ajustadas por [spectrum]) e <code>cache_timeout</code>. A estação sempre inicia o rigctld com <code>cache_timeout=0</code> (desde 0.134.0): com um cache, o rigctld devolveria, após um corte, o valor comandado em vez do estado real do transceptor, e um transceptor que ficou em transmissão pareceria cortado."
+exemple = "[\"civaddr=0x94\"]"
+
+[reglages."rig.tx_modes"]
+role = "Modos em que a transmissão é permitida; vazio = todos. Nos Icom, o áudio da placa de som USB só é transmitido nos modos de dados (USB-D, LSB-D, FM-D…): em outro modo, o transceptor modularia com o próprio microfone."
+niveau = "courant"
+securite = "Um pedido de transmissão em um modo ausente da lista é recusado. A medição de ROE usa o primeiro modo FM permitido aqui (FM, PKTFM ou FM-D)."
+exemple = "Icom: [\"PKTUSB\", \"PKTLSB\", \"FM-D\", \"AM-D\"]."
+
+[reglages."rig.max_power_w"]
+role = "Potência máxima do transceptor em watts. 0: desconhecida, a página e o aplicativo exibem porcentagens em vez de watts."
+niveau = "courant"
+exemple = "100 para um transceptor de 100 W."
+
+[reglages."rig.tuner"]
+role = "O acoplador de antena interno do transceptor é usado. A cada conexão de um operador, a estação lê então os ajustes de sintonia automática do transceptor pela segunda porta CI-V (IC-7300MK2: [TUNER] Switch = Auto, PTT Start = ON) e avisa se estiverem errados ou impossíveis de verificar. Ela nunca os altera."
+niveau = "courant"
+securite = "A distância, sem sintonia automática no acionamento do TX, uma nova frequência pode transmitir com ROE elevada. Fora das bandas de radioamador, a sintonia pelo PTT não é garantida pelo transceptor."
+exemple = "true se a antena passa pelo acoplador do transceptor; false (padrão) caso contrário."
+depuis = "0.210.0"
+
+[reglages."rig.port_usb"]
+role = "Identidade USB da porta do transceptor (fabricante, produto, número de série, interface), levantada na colocação em serviço do ligar a distância. Antes de cada ligar, a estação verifica se a porta de <code>port</code> é SEMPRE a do transceptor; se tiver mudado (outra tomada USB no Windows), o ligar é recusado e a nova porta é indicada."
+niveau = "expert"
+securite = "A estação só LÊ essa identidade; ela nunca abre outra porta por iniciativa própria (uma porta serial aberta por engano pode levantar RTS ou DTR, ou seja, um PTT)."
+exemple = "<code>10C4:EA70 SN=01D0F21E IF=00</code> (porta “Enhanced” do CP2105 de um FTDX10); vazio = não levantada."
+depuis = "0.222.0"
+
+[reglages."rig.ptt_port_usb"]
+role = "Identidade USB da porta do PTT quando ela é separada da porta do transceptor (PTT por RTS ou DTR); mesma verificação que <code>port_usb</code>."
+niveau = "expert"
+exemple = "Vazio (padrão): PTT pela CAT, ou porta não levantada."
+depuis = "0.222.0"
+
+# ---------------------------------------------------------------- audio
+
+[reglages."audio.capture_device"]
+role = "Placa de som que recebe o áudio do transceptor (o som ouvido a distância). Vazio: a placa padrão do sistema."
+niveau = "courant"
+exemple = "Linux: <code>plughw:CARD=CODEC,DEV=0</code>; Windows: <code>Microphone (USB Audio CODEC)</code>."
+
+[reglages."audio.playback_device"]
+role = "Placa de som que envia o áudio para o transceptor (a sua voz em transmissão). Vazio: a placa padrão do sistema."
+niveau = "courant"
+
+[reglages."audio.sample_rate"]
+role = "Taxa de amostragem. Somente o valor 48 000 é suportado (codec Opus)."
+niveau = "expert"
+bornes = "Somente 48000."
+
+[reglages."audio.rx_gain_db"]
+role = "Ganho aplicado ao áudio recebido, em dB (negativo = mais baixo), para todos os terminais, visitantes e difusão incluídos. Ajustado pelo openRemoteTRX Console, menu 2.9, que propõe um valor conforme o nível recebido."
+niveau = "courant"
+bornes = "-40 a +20 dB."
+
+[reglages."audio.rx_limiter"]
+role = "Limitador do áudio recebido: picos limitados a -1 dBFS antes dos terminais, para que um ganho alto ou um sinal forte não sature. <code>false</code> = ganho aplicado sem limite (saturação possível), somente para diagnóstico. openRemoteTRX Console, menu 2.9."
+niveau = "courant"
+depuis = "0.227.0"
+exemple = "rx_limiter = true"
+
+[reglages."audio.tx_gain_db"]
+role = "Ganho aplicado ao áudio enviado ao transceptor, em dB."
+niveau = "courant"
+securite = "Um excesso satura o transmissor: ajuste-o em carga fantasma observando o ALC."
+
+# ---------------------------------------------------------------- tools
+
+[reglages."tools.hamlib_dir"]
+role = "Pasta de instalação do Hamlib no Windows (a que contém <code>bin\\rigctld.exe</code>). Vazio: o Hamlib deve estar no PATH."
+niveau = "courant"
+exemple = "<code>C:\\Program Files\\hamlib-w64-4.7.2</code>"
+
+# ---------------------------------------------------------------- network
+
+[reglages."network.rigctld_host"]
+role = "Endereço de escuta do rigctld, o serviço do Hamlib que fala com o transceptor."
+niveau = "expert"
+securite = "O rigctld NÃO tem NENHUMA autenticação: ele deve escutar somente localmente (127.0.0.1). A estação recusa qualquer outro valor."
+
+[reglages."network.rigctld_port"]
+role = "Porta local do rigctld."
+niveau = "expert"
+
+[reglages."network.gateway_bind"]
+role = "Endereço de escuta da estação para a página e o aplicativo. <code>127.0.0.1</code>: somente esta máquina; o endereço da máquina na sua VPN; ou <code>0.0.0.0</code>: todos os endereços dela."
+niveau = "courant"
+securite = "Fora da máquina, HTTPS é exigido (<code>tls_cert</code>, <code>tls_key</code>), exceto com <code>allow_insecure_http</code> dentro de uma VPN."
+
+[reglages."network.gateway_port"]
+role = "Porta da estação para a página web e o aplicativo."
+niveau = "courant"
+
+[reglages."network.web_client"]
+role = "Serve a página web de controle na mesma porta que o aplicativo. false: somente o aplicativo."
+niveau = "expert"
+
+[reglages."network.public_status"]
+role = "Exibe na tela de conexão da página, ANTES da senha, a versão da estação e se o transceptor está ligado ou desligado (rota GET /public-status). Nada mais: nem indicativo, nem frequência, nem cliente conectado, nem transmissão. false: a tela só exibe “estação acessível”."
+niveau = "expert"
+depuis = "0.397.0"
+securite = "Qualquer pessoa que chegue à página vê essas duas informações, inclusive pela Internet se a porta estiver exposta: a versão indica quais falhas conhecidas explorar. Coloque false se a estação estiver exposta sem VPN."
+
+[reglages."network.tls_cert"]
+role = "Certificado HTTPS da estação (arquivo PEM). O assistente gera um; a impressão digital dele serve para o pareamento do telefone (menu 4.1)."
+niveau = "courant"
+
+[reglages."network.tls_key"]
+role = "Chave privada do certificado HTTPS."
+niveau = "courant"
+securite = "Arquivo secreto: ele só deve poder ser lido pela estação."
+
+[reglages."network.allow_insecure_http"]
+role = "Permite a escuta fora da máquina SEM HTTPS. Só aceite isso dentro de uma VPN que já criptografa tudo."
+niveau = "expert"
+securite = "Na Internet sem VPN, senhas e áudio passariam em claro: deixe false."
+
+[reglages."network.trusted_proxies"]
+role = "Endereços (ou faixas) dos relays de confiança à frente da estação, cujo cabeçalho X-Forwarded-For é aceito para conhecer o endereço real do cliente."
+niveau = "expert"
+
+[reglages."network.ice_servers"]
+role = "Servidores STUN/TURN para estabelecer o áudio (WebRTC) através da Internet. []: somente rede local ou VPN."
+niveau = "expert"
+
+# ---------------------------------------------------------------- safety
+
+[reglages."safety.tot_s"]
+role = "Tempo máximo de uma transmissão (TOT) em segundos: depois disso, a estação volta à recepção, com um bipe de aviso antes."
+niveau = "courant"
+bornes = "Acima de 0 e no máximo <code>tot_ceiling_s</code>."
+securite = "Limita também a duração de uma gravação retransmitida (TOT menos 5 s)."
+
+[reglages."safety.tot_ceiling_s"]
+role = "Teto do TOT: o valor de <code>tot_s</code> não pode ultrapassá-lo."
+niveau = "courant"
+securite = "O supervisor corta por conta própria acima de <code>[supervisor] tot_abs_s</code>, que deve continuar maior."
+
+[reglages."safety.enforce_bands"]
+role = "true: a estação se recusa a transmitir fora das <code>[[bands]]</code>. false: é o transceptor que impede (por exemplo o “TX limit” dos Icom); a responsabilidade é sua."
+niveau = "courant"
+securite = "Com true e uma lista de bandas vazia, nenhuma transmissão é possível (somente recepção)."
+
+[reglages."safety.warn_before_s"]
+role = "Segundos antes do fim do TOT em que o aviso é dado."
+niveau = "expert"
+bornes = "Entre 0 e <code>tot_s</code>."
+
+[reglages."safety.heartbeat_interval_ms"]
+role = "Cadência esperada dos heartbeats do telefone ou da página durante uma transmissão (prova de que o cliente continua lá)."
+niveau = "expert"
+
+[reglages."safety.heartbeat_timeout_ms"]
+role = "Sem heartbeat durante esse tempo, a estação volta à recepção (cliente perdido, rede caída)."
+niveau = "expert"
+securite = "Não aumente sem motivo: é isso que corta uma transmissão cujo cliente desapareceu."
+[reglages."safety.rig_temp_warn_c"]
+role = "Temperatura do transceptor (se o Hamlib a fornecer) a partir da qual um aviso é exibido e enviado."
+niveau = "courant"
+bornes = "Entre 20 e 90 °C, menor que <code>rig_temp_cut_c</code>."
+
+[reglages."safety.rig_temp_cut_c"]
+role = "Acima dela, a transmissão remota é cortada e recusada até a temperatura voltar abaixo de <code>rig_temp_warn_c</code>."
+niveau = "courant"
+
+[reglages."safety.swr_alert"]
+role = "ROE acima da qual a estação avisa o operador que está transmitindo (faixa vermelha e bipe na página), se a ROE lida ficar acima por mais de um segundo; um alerta por transmissão. 0: desativado."
+niveau = "courant"
+bornes = "0, ou de 1,2 a 10."
+securite = "SOMENTE alerta: a estação nunca corta a transmissão por causa de uma ROE alta (o transceptor já reduz a potência por conta própria)."
+exemple = "2.0 (padrão)."
+depuis = "0.212.0"
+
+[reglages."safety.allow_replay"]
+role = "Permite a retransmissão de uma gravação do áudio recebido (página e aplicativo): gravar um correspondente e depois enviá-lo de volta em transmissão. Perguntado pelo assistente ao adicionar o transceptor; recusado por padrão."
+niveau = "courant"
+securite = "Retransmitir a transmissão de uma estação para terceiros é em geral PROIBIDO no serviço de radioamador: ative somente com pleno conhecimento, sob sua responsabilidade."
+depuis = "0.91.0"
+
+[reglages."safety.rig_tot_warn"]
+role = "TOT do transceptor (temporizador de transmissão interno) LIDO na conexão de um operador: se estiver em OFF, a página e o aplicativo avisam, uma vez por dia e por conta. Somente para um transceptor cuja leitura foi qualificada (hoje o Icom IC-7300MK2, PTT pela CAT); para os outros, o assistente lembra de configurá-lo."
+niveau = "courant"
+securite = "Somente LEITURA: a estação nunca altera o TOT do transceptor e não impede a transmissão. Uma leitura incerta (transceptor mudo, resposta inesperada) nunca resulta em “OFF”: nenhum aviso."
+exemple = "true (padrão)."
+depuis = "0.245.0"
+
+# ---------------------------------------------------------------- bands
+
+[reglages."bands.name"]
+role = "Nome da banda, exibido nas mensagens."
+niveau = "courant"
+exemple = "\"40m\""
+
+[reglages."bands.low_mhz"]
+role = "Limite inferior da banda, em MHz."
+niveau = "courant"
+exemple = "7.000"
+
+[reglages."bands.high_mhz"]
+role = "Limite superior da banda, em MHz."
+niveau = "courant"
+exemple = "7.200"
+
+# ---------------------------------------------------------------- clients
+
+[reglages."clients.id"]
+role = "Usuário de conexão da conta, digitado na página ou no aplicativo. Desde a 0.247.0, maiúsculas e minúsculas não contam na conexão (“PC” abre a conta “pc”): duas contas que diferem apenas por maiúsculas são recusadas."
+niveau = "courant"
+exemple = "\"telephone\", \"voiture\""
+
+[reglages."clients.token"]
+role = "Antigo segredo em texto claro (versões antigas). Ainda aceito, mas deve ser substituído por uma senha (<code>password_hash</code>)."
+niveau = "expert"
+securite = "Um segredo em texto claro no arquivo pode ser lido por quem lê o arquivo: substitua-o."
+
+[reglages."clients.password_hash"]
+role = "Hash da senha (scrypt); nunca a própria senha. Escrito pelo assistente, pelo menu 4.2 ou por <code>trx-setup --set-password</code>."
+niveau = "courant"
+
+[reglages."clients.role"]
+role = "<code>operator</code>: controle completo; <code>listener</code>: visitante somente em escuta, nenhum comando para o transceptor."
+niveau = "courant"
+
+[reglages."clients.pseudo"]
+role = "Nome mostrado aos outros conectados no lugar do usuário (várias contas podem ter o mesmo)."
+niveau = "courant"
+
+[reglages."clients.enabled"]
+role = "false: conexão recusada, e uma conexão em andamento é fechada."
+niveau = "courant"
+
+[reglages."clients.expires"]
+role = "Data de término da conta (AAAA-MM-DD, hora da estação); vazio: nunca."
+niveau = "courant"
+
+[reglages."clients.admin"]
+role = "true: esta conta de operador também pode abrir o openRemoteTRX Console pela rede (<code>[remote_console]</code>, menu 4.6). Os outros operadores controlam o transceptor, mas não administram a estação."
+niveau = "courant"
+bornes = "Somente operadores (nunca um visitante)."
+securite = "A senha de uma conta de administrador abre a configuração da estação: não a empreste."
+depuis = "0.178.0"
+
+# ---------------------------------------------------------------- access
+
+[reglages."access.max_listeners"]
+role = "Número de visitantes conectados ao mesmo tempo; 0: escuta dos visitantes fechada na estação. Caso contrário, o operador abre ou fecha a escuta pela página ou pelo aplicativo."
+niveau = "courant"
+bornes = "0 a 20."
+
+[reglages."access.max_operators"]
+role = "Número de conexões de operador ao mesmo tempo (cota separada: um visitante nunca ocupa o lugar de um operador)."
+niveau = "expert"
+bornes = "1 a 8."
+
+[reglages."access.listeners_need_operator"]
+role = "true: visitantes admitidos somente se um operador estiver conectado remotamente."
+niveau = "courant"
+
+[reglages."access.operator_grace_s"]
+role = "Após a perda do último operador, espera antes de desconectar os visitantes."
+niveau = "expert"
+bornes = "0 a 600 s."
+
+[reglages."access.listeners_outside_bands"]
+role = "false: silêncio para os visitantes quando a recepção sai das bandas da estação."
+niveau = "courant"
+
+[reglages."access.listener_spectrum_fps"]
+role = "Taxa máxima do espectro HF enviado aos visitantes (quadros por segundo); o operador mantém a sua."
+niveau = "expert"
+bornes = "1 a 20."
+
+[reglages."access.overload_temp_c"]
+role = "Proteção da estação: temperatura do processador acima da qual (durante 10 s) os visitantes são desconectados."
+niveau = "expert"
+bornes = "50 a 105 °C."
+
+[reglages."access.overload_cpu_pct"]
+role = "Mesma proteção: carga do processador (todos os núcleos) em %."
+niveau = "expert"
+bornes = "50 a 100 %."
+
+[reglages."access.overload_lag_ms"]
+role = "Mesma proteção: atraso do laço da estação, em milissegundos."
+niveau = "expert"
+bornes = "20 a 2000 ms."
+
+[reglages."access.overload_mem_pct"]
+role = "Mesma proteção: memória livre mínima, em %."
+niveau = "expert"
+bornes = "1 a 50 %."
+
+# ---------------------------------------------------------------- swr
+
+[reglages."power.enabled"]
+role = "true: o transceptor é ligado na conexão de um operador e desligado pela página ou pelo aplicativo. false (padrão): nem ligar nem desligar remotamente."
+niveau = "courant"
+securite = "Desligamento recusado durante qualquer transmissão e quando o transceptor está sendo usado localmente; depois de ligar, a estação relê o PTT e coloca o transceptor de volta em recepção se ele ligou em transmissão."
+exemple = "Ativar pelo menu 2.8 do openRemoteTRX Console, que primeiro tenta desligar e religar o transceptor."
+depuis = "0.222.0"
+
+[reglages."power.on_timeout_s"]
+role = "Espera pela resposta do transceptor após o comando de ligar. Passado esse tempo, a ligação é declarada como falha com uma mensagem clara."
+niveau = "expert"
+bornes = "5 a 120 s (padrão 30; um FTDX10 responde em cerca de 8 s)."
+depuis = "0.222.0"
+
+[reglages."power.idle_off"]
+role = "Desligamento automático do transceptor quando ninguém mais está conectado (nem operador nem visitante) há <code>idle_off_hours</code> horas, sem difusão em andamento nem ação no transceptor. Adiado em 10 min durante uma transmissão, nunca forçado."
+niveau = "courant"
+exemple = "false (padrão)."
+depuis = "0.222.0"
+
+[reglages."power.idle_off_hours"]
+role = "Tempo sem nenhuma conexão antes do desligamento automático."
+niveau = "courant"
+bornes = "1 a 168 h (padrão 4)."
+depuis = "0.222.0"
+
+[reglages."power.notify"]
+role = "Alerta ntfy a cada ligação, desligamento ou falha (quem, como). Um transceptor ligado EM TRANSMISSÃO sempre gera alerta, mesmo sem este ajuste."
+niveau = "courant"
+exemple = "false (padrão); exige <code>[supervisor] notify_url</code>."
+depuis = "0.222.0"
+
+[reglages."swr.enabled"]
+role = "false: a medição de ROE não é oferecida."
+niveau = "courant"
+depuis = "0.90.0"
+
+[reglages."swr.max_power_pct"]
+role = "Limite de potência da medição, em % da potência do transceptor. O operador escolhe a potência (15 % por padrão) abaixo desse limite."
+niveau = "courant"
+bornes = "5 a 50 %."
+securite = "Nunca acima de 50 %: alguns watts bastam para medir."
+depuis = "0.90.0"
+
+[reglages."swr.max_points"]
+role = "Número máximo de pontos de uma medição."
+niveau = "expert"
+bornes = "2 a 200."
+depuis = "0.90.0"
+
+[reglages."swr.point_tx_max_s"]
+role = "Duração máxima da transmissão de um ponto. O tempo real é calibrado no primeiro uso para cada modelo de transceptor, sem ultrapassar este valor."
+niveau = "expert"
+bornes = "0,5 a 3 s."
+depuis = "0.90.0"
+
+# ---------------------------------------------------------------- cw
+
+[reglages."cw.enabled"]
+role = "true: a estação oferece a manipulação CW aos operadores do aplicativo Android (função “cw”)."
+niveau = "courant"
+securite = "Armar a CW é um acionamento do TX normal: as mesmas recusas e os mesmos cortes que o PTT."
+depuis = "0.301.0"
+
+[reglages."cw.modes"]
+role = "Modos de manipulação oferecidos. Só existe “A”: tom recriado pela estação em modo de dados."
+niveau = "expert"
+bornes = "[\"A\"]."
+depuis = "0.301.0"
+
+[reglages."cw.data_mode"]
+role = "Modo do transceptor exigido para armar a CW (modo Hamlib). Se o transceptor estiver em outro modo, o armamento é recusado e a página CW oferece “Passar para …”."
+niveau = "courant"
+bornes = "Um modo de <code>[rig] tx_modes</code> (CW ativada)."
+securite = "A estação nunca muda o modo por conta própria."
+exemple = "<code>data_mode = \"PKTUSB\"</code>"
+depuis = "0.301.0"
+
+[reglages."cw.tone_hz"]
+role = "Frequência do tom recriado: a portadora sai na frequência exibida mais este valor."
+niveau = "courant"
+bornes = "300 a 1200 Hz."
+depuis = "0.301.0"
+
+[reglages."cw.edge_ms"]
+role = "Duração das bordas do tom (cosseno elevado): evita os cliques de manipulação."
+niveau = "expert"
+bornes = "3 a 8 ms."
+depuis = "0.301.0"
+
+[reglages."cw.delay_ms"]
+role = "Atraso da reprodução: a estação reproduz a manipulação com este atraso para absorver o jitter da rede."
+niveau = "expert"
+bornes = "150 a 500 ms, entre <code>delay_min_ms</code> e <code>delay_max_ms</code>."
+depuis = "0.301.0"
+
+[reglages."cw.adaptive"]
+role = "true: o atraso da reprodução se adapta, entre duas sequências, ao jitter medido (dentro dos limites mín. / máx.)."
+niveau = "expert"
+depuis = "0.301.0"
+
+[reglages."cw.delay_min_ms"]
+role = "Menor atraso de reprodução permitido (modo adaptativo)."
+niveau = "expert"
+bornes = "150 a 500 ms."
+depuis = "0.301.0"
+
+[reglages."cw.delay_max_ms"]
+role = "Maior atraso de reprodução permitido (modo adaptativo)."
+niveau = "expert"
+bornes = "150 a 500 ms."
+depuis = "0.301.0"
+
+[reglages."cw.lease_grace_ms"]
+role = "Margem da concessão: o tom é cortado na hora se a continuação da manipulação não chegar a tempo, depois desta margem."
+niveau = "expert"
+bornes = "20 a 200 ms."
+securite = "Um enlace cortado nunca pode deixar o tom ligado."
+depuis = "0.301.0"
+
+[reglages."cw.max_keydown_ms"]
+role = "Maior pressionamento contínuo: acima disso, o tom é cortado."
+niveau = "expert"
+bornes = "100 a 5000 ms."
+depuis = "0.301.0"
+
+[reglages."cw.seq_gap_ms"]
+role = "Silêncio que encerra uma sequência de manipulação (estatísticas, atraso adaptativo)."
+niveau = "expert"
+bornes = "500 a 10000 ms."
+depuis = "0.301.0"
+
+[reglages."cw.ptt_variant"]
+role = "“hang”: o transceptor volta à recepção após <code>hang_ms</code> de silêncio e retoma a transmissão no sinal seguinte (a CW continua armada); “hold”: PTT mantido durante todo o armamento."
+niveau = "courant"
+bornes = "“hang” ou “hold”."
+securite = "Em “hang”, cada retomada é um acionamento do TX normal (todas as recusas verificadas de novo); o TOT conta por retomada."
+depuis = "0.301.0"
+
+[reglages."cw.idle_disarm_s"]
+role = "A CW se desarma sozinha após este tempo sem manipulação."
+niveau = "expert"
+bornes = "2 a 60 s."
+depuis = "0.301.0"
+
+[reglages."cw.hang_ms"]
+role = "Variante “hang”: silêncio antes da volta à recepção."
+niveau = "expert"
+bornes = "200 a 3000 ms."
+depuis = "0.301.0"
+
+# ---------------------------------------------------------------- freedv
+
+[reglages."freedv.enabled"]
+role = "true: o FreeDV é oferecido na página (seção e indicador “FDV”); os decodificadores só rodam durante o modo FreeDV escolhido pelo operador."
+niveau = "courant"
+securite = "Somente recepção: o modo FreeDV não muda nem a frequência nem o modo do transceptor, e é recusado durante uma transmissão. Uma falha dos decodificadores nunca para a estação: após 5 reinícios em 10 minutos, o áudio do transceptor volta."
+depuis = "0.122.0"
+
+[reglages."freedv.ka9q_path"]
+role = "Programa que decodifica a voz e o indicativo (freedv-ka9q, do freedv-integrations). Um nome sozinho é procurado no PATH e depois entre os decodificadores fornecidos com a estação (pacote Windows). Debian e Raspberry Pi: <code>sudo bash compiler-freedv.sh</code> (pasta do pacote) os compila e os coloca no PATH; nada mais a configurar depois."
+niveau = "expert"
+bornes = "Caminho de um arquivo, ou nome sozinho; nunca vazio. Não encontrado: o modo FreeDV é recusado com o nome do programa ausente."
+exemple = "<code>freedv-ka9q</code> (padrão, Debian e Windows), ou o caminho completo de um programa compilado à parte."
+depuis = "0.122.0"
+
+[reglages."freedv.locator"]
+role = "Locator Maidenhead da estação. Serve para a lista “Atividade FreeDV” (módulo <code>freedv_activity</code> de <code>[modules] run</code>): distância de cada estação e nota de chance de recepção. Ele não é enviado a lugar nenhum: o FreeDV Reporter é lido como simples observador."
+niveau = "courant"
+bornes = "4 ou 6 caracteres (JN18 ou JN18du), ou vazio (lista sem distância, nota menos precisa)."
+exemple = "<code>JN18du</code>"
+depuis = "0.125.0"
+
+[reglages."freedv.radae_rx_path"]
+role = "Programa que fornece o sincronismo, o SNR e o desvio de frequência (radae_rx, do rade_c). Um nome sozinho é procurado no PATH e depois entre os decodificadores fornecidos com a estação (pacote Windows), como o freedv-ka9q."
+niveau = "expert"
+bornes = "Caminho de um arquivo, ou nome sozinho; nunca vazio."
+exemple = "<code>radae_rx</code>"
+depuis = "0.122.0"
+
+# ---------------------------------------------------------------- sdr
+
+[reglages."sdr.enabled"]
+role = "true: a seção “SDR” (waterfall de um receptor SDR em paralelo com o TRX) é oferecida aos operadores. Também é preciso “sdr” em <code>[modules] run</code> e o número de série do SDR em <code>serial</code>."
+niveau = "courant"
+securite = "Somente recepção: o módulo SDR não tem nenhum direito sobre o transceptor; “QSY do TRX” passa pelo comando de frequência habitual, recusado durante uma transmissão. Uma falha do SDR nunca para a estação. A proteção da entrada do SDR contra a potência transmitida pelo TRX (antena separada, sequenciador) é responsabilidade do operador."
+depuis = "0.140.0"
+
+[reglages."sdr.driver"]
+role = "Tipo de SDR. <code>sdrplay</code>: RSP da SDRplay, cuja API se instala manualmente (software do fabricante) ANTES da instalação da estação. <code>rtlsdr</code> (estação 0.149.0+): dongle RTL-SDR (incluindo o RTL-SDR Blog V4), driver instalado pela própria estação; o driver de TV do kernel é desativado. Escolhido no menu 2.4 do openRemoteTRX Console com o SDR."
+niveau = "expert"
+bornes = "<code>sdrplay</code> ou <code>rtlsdr</code>."
+depuis = "0.140.0"
+
+[reglages."sdr.serial"]
+role = "Número de série do SDR desta estação. O SDR é sempre designado por este número, nunca pela porta USB: em uma máquina com vários SDR, cada um atende o aplicativo certo. <code>trx-sdr --list</code> mostra os SDR livres e os já ocupados por outro aplicativo."
+niveau = "courant"
+bornes = "Letras e algarismos, 4 a 32; obrigatório quando <code>enabled = true</code>. Número ausente na inicialização: o módulo espera (nova tentativa a cada 30 s) e nunca abre outro SDR."
+securite = "Nunca coloque o número de um SDR usado por outro aplicativo da máquina."
+exemple = "<code>1234567ABC</code>"
+depuis = "0.140.0"
+
+[reglages."sdr.core_path"]
+role = "Programa sdr-core (núcleo nativo do módulo SDR). Vazio: o que a instalação compilou (ao lado da estação), senão o PATH."
+niveau = "expert"
+bornes = "Caminho de um arquivo, ou vazio."
+depuis = "0.140.0"
+
+[reglages."sdr.sample_rate_hz"]
+role = "Largura coberta pelo waterfall do SDR (taxa de amostragem). 2 MHz cobrem uma banda de HF inteira ou a banda de 2 m e pesam pouco na máquina; 6 e 8 MHz exigem muito mais processamento."
+niveau = "courant"
+bornes = "SDRplay: 2000000, 6000000 ou 8000000; dongle RTL-SDR: 1024000, 2048000 ou 2400000 (Hz)."
+exemple = "<code>2000000</code>"
+depuis = "0.140.0"
+
+[reglages."sdr.center_hz"]
+role = "Frequência central do SDR na primeira inicialização. Depois, a última escolhida pela página é retomada (guardada na estação, não neste arquivo)."
+niveau = "courant"
+bornes = "1 kHz a 2 GHz (1000 a 2000000000 Hz)."
+exemple = "<code>7100000</code>"
+depuis = "0.140.0"
+
+[reglages."sdr.antenna"]
+role = "Entrada de antena do SDR (RSP2: A ou B; sem efeito em um dongle RTL-SDR, que só tem uma)."
+niveau = "courant"
+bornes = "A ou B."
+depuis = "0.140.0"
+
+[reglages."sdr.lna_state"]
+role = "Estado do pré-amplificador (LNA) na primeira inicialização: 0 = ganho máximo. Depois se ajusta pela página, onde é apresentado no sentido direto (controle deslizante “Ganho RF”: 8 = ganho máximo)."
+niveau = "expert"
+bornes = "0 a 8."
+depuis = "0.140.0"
+
+[reglages."sdr.gain_reduction_db"]
+role = "Redução de ganho da FI na primeira inicialização, usada quando o AGC da FI está desligado (<code>agc = false</code>). Depois se ajusta pela página; aumente em caso de sobrecarga sinalizada."
+niveau = "expert"
+bornes = "20 a 59 dB."
+depuis = "0.140.0"
+
+[reglages."sdr.agc"]
+role = "AGC de hardware da FI: o próprio SDR ajusta a redução de ganho da FI para manter o sinal no nível certo; a página então oferece apenas o controle “Ganho RF”. false: a redução de ganho se ajusta manualmente (controle “Ganho FI”). Pode ser alterado depois pela página."
+niveau = "courant"
+bornes = "true ou false."
+depuis = "0.141.0"
+
+[reglages."sdr.audio_port"]
+role = "Porta UDP pela qual o módulo SDR envia o áudio demodulado ao gateway. Ela só escuta em 127.0.0.1 (nunca na rede) e só aceita os pacotes que trazem o token do módulo."
+niveau = "expert"
+bornes = "1024 a 65535, diferente de <code>[modules] bus_port</code>. Porta já ocupada: só o waterfall (código ORT-6003)."
+exemple = "<code>47821</code>"
+depuis = "0.142.0"
+
+[reglages."sdr.fft_size"]
+role = "Número de pontos da FFT do waterfall: quanto maior, mais fino o detalhe."
+niveau = "expert"
+bornes = "Potência de 2 de 512 a 16.384."
+depuis = "0.140.0"
+
+[reglages."sdr.bins"]
+role = "Número de células de uma linha enviada aos clientes (cada célula guarda o máximo dos pontos que cobre). Menos células = menos dados móveis."
+niveau = "expert"
+bornes = "Potência de 2 de 128 a fft_size."
+depuis = "0.140.0"
+
+[reglages."sdr.lines_per_s"]
+role = "Linhas de waterfall por segundo na primeira inicialização; depois se ajusta pela página."
+niveau = "expert"
+bornes = "1 a 15."
+depuis = "0.140.0"
+
+[reglages."sdr.max_cpu_pct"]
+role = "Limite de processador do módulo SDR (sdr-core e módulo juntos), em porcentagem de UM núcleo. Acima disso durante 10 s, o módulo se limita sozinho por degraus (waterfall mais lento, depois 1 linha/s, depois amostragem a 2 MHz); um degrau é devolvido após 5 minutos bem abaixo do limite. O gateway também limita o módulo quando ELE próprio está sobrecarregado, independentemente deste ajuste."
+niveau = "expert"
+bornes = "20 a 800 (150 = um núcleo e meio)."
+exemple = "<code>150</code>"
+depuis = "0.144.0"
+
+[reglages."sdr.max_mem_mb"]
+role = "Limite de memória do módulo SDR (sdr-core e módulo juntos), em MB. Acima disso durante 10 s, o módulo se limita sozinho como para <code>max_cpu_pct</code>."
+niveau = "expert"
+bornes = "50 a 4000."
+exemple = "<code>400</code>"
+depuis = "0.144.0"
+
+[reglages."sdr.capture_keep_mb"]
+role = "Espaço máximo das capturas da análise do sinal GUARDADAS (botão “Guardar” da seção “Difusão ao vivo”, 1 dia, 7 dias, 30 dias ou sem limite), em MB. Acima disso, um novo salvamento é recusado com a causa; nada é apagado automaticamente. Em um Raspberry Pi, as capturas ficam na memória (nunca no cartão SD) e este limite é reduzido a 100 MB."
+niveau = "expert"
+bornes = "20 a 20000 (uma captura de 60 s ocupa cerca de 11,5 MB)."
+exemple = "<code>500</code>"
+depuis = "0.386.0"
+
+# ---------------------------------------------------------------- presence
+
+[reglages."presence.enabled"]
+role = "true: a estação se registra no relay e troca a presença com os grupos dos quais é membro (“presence” também deve constar em <code>[modules] run</code>)."
+niveau = "courant"
+securite = "A presença apenas mostra: nenhum dado recebido do relay pode comandar o transceptor."
+depuis = "0.117.0"
+[reglages."presence.relay_url"]
+role = "Endereço do relay de presença."
+niveau = "expert"
+bornes = "https:// obrigatório; http:// somente para 127.0.0.1 ou localhost (testes com um relay na mesma máquina)."
+exemple = "Relay padrão: <code>https://relay.rf-diy.com</code> (desde 0.257.0; antes: <code>https://rf-diy.com/orx-relay/public</code>, retirado após a migração: um station.toml que ainda o tenha deve ser corrigido); teste local: <code>http://127.0.0.1:8099</code>."
+depuis = "0.117.0"
+
+[reglages."presence.key_file"]
+role = "Arquivo das chaves da estação para a presença (assinatura e recebimento das chaves de grupo). Vazio: <code>presence.key</code> na pasta de estado, criado pelo módulo na primeira inicialização. Relativo: ao lado do station.toml."
+niveau = "expert"
+securite = "Este arquivo identifica a estação perante o relay e os grupos: nunca o copie para outra estação."
+depuis = "0.117.0"
+
+# ---------------------------------------------------------------- monitor_link
+
+[reglages."monitor_link.enabled"]
+role = "true: a estação se registra no relay do monitoramento, busca as mensagens dos seus enlaces e envia o que cada perfil permite (“monlink” também deve constar em <code>[modules] run</code>). Sem enlace confirmado, nada é enviado."
+niveau = "courant"
+securite = "O monitoramento apenas lê e mostra: nenhuma mensagem recebida pode comandar o transceptor nem a estação."
+depuis = "0.159.0"
+
+[reglages."monitor_link.relay_url"]
+role = "Endereço do relay do monitoramento (o mesmo da presença)."
+niveau = "expert"
+bornes = "https:// obrigatório; http:// somente para 127.0.0.1 ou localhost (testes com um relay na mesma máquina)."
+exemple = "Relay padrão: <code>https://relay.rf-diy.com</code> (desde 0.257.0; antes: <code>https://rf-diy.com/orx-relay/public</code>, retirado após a migração: um station.toml que ainda o tenha deve ser corrigido); teste local: <code>http://127.0.0.1:8099</code>."
+depuis = "0.159.0"
+
+[reglages."monitor_link.key_file"]
+role = "Arquivo das chaves da estação para o monitoramento (assinatura, criptografia dos enlaces). Vazio: <code>monlink.key</code> na pasta de estado (subpasta <code>monlink</code>), criado pelo módulo na primeira inicialização. Relativo: ao lado do station.toml. Diferente das chaves da presença: os dois serviços não podem ser associados."
+niveau = "expert"
+securite = "Este arquivo identifica a estação perante os seus parceiros de monitoramento: nunca o copie para outra estação."
+depuis = "0.159.0"
+
+# ---------------------------------------------------------------- journal
+
+[reglages."journal.enabled"]
+role = "true: o módulo “journal” registra as transmissões, abre os rascunhos dos QSOs prováveis e responde aos operadores (“journal” também deve constar em <code>[modules] run</code>)."
+niveau = "courant"
+securite = "O log apenas lê o transceptor: ele não pode mudar a frequência nem transmitir."
+depuis = "0.356.0"
+
+[reglages."journal.cb"]
+role = "true: a atividade PX é mantida em um log separado (QSOs fora das bandas de radioamador, nunca misturados aos QSOs de radioamador nem enviados a um serviço de radioamador). false: nenhum rascunho fora das bandas de radioamador."
+niveau = "courant"
+depuis = "0.356.0"
+
+[reglages."journal.callsign"]
+role = "Indicativo de radioamador da estação, gravado em cada QSO de radioamador (STATION_CALLSIGN do ADIF)."
+niveau = "courant"
+bornes = "Letras, algarismos e “/”, sem espaço, no máximo 20 caracteres."
+depuis = "0.356.0"
+
+[reglages."journal.cb_callsign"]
+role = "Identificação PX da estação, gravada em cada QSO PX."
+niveau = "courant"
+bornes = "Letras, algarismos, “/”, “-” e espaços, no máximo 64 caracteres."
+depuis = "0.356.0"
+
+[reglages."journal.locator"]
+role = "Locator Maidenhead da estação: distância e azimute dos correspondentes, MY_GRIDSQUARE do ADIF."
+niveau = "courant"
+bornes = "AA00 ou AA00aa."
+depuis = "0.356.0"
+
+[reglages."journal.lookup"]
+role = "Diretórios de indicativos consultados pela estação durante o registro de um QSO (nome, QTH, locator, país, QSL), por ordem de prioridade: em caso de respostas diferentes, o primeiro prevalece. Somente os que têm uma conta em <code>journal.key</code> (menu 5.7 do console) são consultados. [] = nenhuma busca."
+niveau = "expert"
+bornes = "\"hamqth\" e \"qrz\", sem repetição."
+exemple = "lookup = [\"qrz\", \"hamqth\"]"
+depuis = "0.358.0"
+
+[reglages."journal.lookup_cache_days"]
+role = "Tempo durante o qual uma ficha de diretório fica na estação antes de ser pedida de novo; mais antiga, ela é apagada (dados pessoais). Um indicativo ausente dos diretórios é pedido de novo após um dia."
+niveau = "expert"
+bornes = "1 a 365 dias."
+depuis = "0.358.0"
+
+# ---------------------------------------------------------------- cattrace
+
+[reglages."cattrace.enabled"]
+role = "true: a estação guarda as suas últimas trocas com o transceptor e congela um rastro em caso de erro. false: nenhuma captura, seção ausente da página."
+niveau = "courant"
+securite = "Somente leitura: o rastreador não pode transmitir nem mudar um ajuste do transceptor."
+depuis = "0.364.0"
+
+[reglages."cattrace.buffer_entries"]
+role = "Número de trocas guardadas na memória; as mais antigas são descartadas. 20 000 = cerca de 8 minutos a 40 trocas por segundo."
+niveau = "expert"
+bornes = "1 000 a 200 000."
+depuis = "0.364.0"
+
+[reglages."cattrace.slow_ms"]
+role = "Uma troca mais longa é marcada como “lenta” (gatilho <code>slow</code>)."
+niveau = "expert"
+bornes = "50 a 10 000 ms."
+depuis = "0.364.0"
+
+[reglages."cattrace.pre_s"]
+role = "Rastro congelado: segundos guardados ANTES do gatilho."
+niveau = "expert"
+bornes = "0 a 300 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.post_s"]
+role = "Rastro congelado: segundos guardados DEPOIS do gatilho; o arquivo é gravado no fim dessa janela."
+niveau = "expert"
+bornes = "0 a 120 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.cooldown_s"]
+role = "No máximo um rastro congelado por período: uma rajada de erros gera um único arquivo."
+niveau = "expert"
+bornes = "10 a 3 600 s."
+depuis = "0.364.0"
+
+[reglages."cattrace.max_files"]
+role = "Rastros congelados guardados na pasta de estado; os mais antigos são apagados."
+niveau = "expert"
+bornes = "1 a 200."
+depuis = "0.364.0"
+
+[reglages."cattrace.max_file_kb"]
+role = "Tamanho de um rastro congelado; acima disso, as trocas mais antigas da janela são descartadas (contadas no cabeçalho do arquivo)."
+niveau = "expert"
+bornes = "64 a 16 384 KB."
+depuis = "0.364.0"
+
+[reglages."cattrace.triggers"]
+role = "Eventos que congelam um rastro: <code>rprt</code> (comando recusado), <code>timeout</code> (transceptor mudo), <code>link</code> (rigctld perdido), <code>protocol</code> (resposta ilegível), <code>slow</code>, <code>freq_jump</code> (frequência ×10ⁿ sem comando), <code>freq_change</code> (frequência mudada no transceptor), <code>ptt_mismatch</code> (PTT relido diferente do comando), <code>ptt_change</code> (qualquer mudança de estado do PTT), <code>reply_mismatch</code> (resposta CAT a outra pergunta), <code>unknown_cmd</code>, <code>safety_cut</code> (corte de segurança: TOT, heartbeats perdidos…)."
+niveau = "expert"
+bornes = "Lista sem repetição entre: rprt, timeout, link, protocol, slow, freq_jump, freq_change, ptt_mismatch, ptt_change, reply_mismatch, unknown_cmd, safety_cut."
+depuis = "0.364.0"
+
+[reglages."cattrace.commands"]
+role = "Comandos rigctld monitorados: uma troca que começa por um desses textos congela um rastro (ex.: <code>\"L RFPOWER\"</code>, <code>\"w FT;\"</code>)."
+niveau = "expert"
+bornes = "No máximo 10, com 32 caracteres cada (letras, algarismos, espaços, “;”, “.”, “-”)."
+depuis = "0.364.0"
+
+[reglages."cattrace.ort_codes"]
+role = "Códigos de erro da estação que congelam um rastro quando são emitidos (ex.: <code>\"ORT-2005\"</code>, enlace com o rigctld perdido)."
+niveau = "expert"
+bornes = "No máximo 10, no formato ORT-1234."
+depuis = "0.364.0"
+
+# ---------------------------------------------------------------- sqlvox
+
+[reglages."sqlvox.bench"]
+role = "true: botões “Voz” / “Não é voz” para os operadores (página e aplicativo), trechos guardados na estação. false: nada."
+niveau = "expert"
+securite = "Somente recepção: nada é transmitido nem mudado no transceptor; o anel do áudio recebido é esvaziado durante uma transmissão."
+depuis = "0.368.0"
+
+[reglages."sqlvox.bench_max"]
+role = "Número máximo de trechos guardados (cerca de 1 MB cada); acima disso, um toque é recusado (nada é apagado automaticamente)."
+niveau = "expert"
+bornes = "10 a 2 000."
+depuis = "0.368.0"
+
+# ---------------------------------------------------------------- diffusion
+
+[reglages."diffusion.enabled"]
+role = "true: o módulo “diffusion” aceita que um operador inicie uma difusão. Nenhuma difusão começa sozinha, nem na inicialização, nem após um reinício do gateway ou um bloqueio de segurança."
+niveau = "courant"
+securite = "Ativar a retransmissão do seu TRX é responsabilidade do operador (a estação não filtra as bandas)."
+depuis = "0.188.0"
+
+[reglages."diffusion.server"]
+role = "Nome do servidor de difusão, fornecido pelo seu administrador. Vazio: nenhuma difusão possível (nenhum servidor imposto)."
+niveau = "courant"
+exemple = "server = \"diffusion.example.org\""
+depuis = "0.188.0"
+
+[reglages."diffusion.station"]
+role = "Nome da estação nesse servidor (2 a 32 caracteres a-z, 0-9 e -), fornecido pelo seu administrador: ele forma o endereço da página dos ouvintes (<code>https://&lt;serveur&gt;/ecoute/&lt;station&gt;</code>) e dos fluxos."
+niveau = "courant"
+exemple = "station = \"f4xyz\""
+depuis = "0.188.0"
+
+[reglages."diffusion.source_port"]
+role = "Porta TLS para a qual a estação envia o áudio, diretamente ao servidor Icecast (não a porta 443: um proxy HTTP não sabe retransmitir uma fonte)."
+niveau = "expert"
+bornes = "1 a 65535"
+depuis = "0.188.0"
+
+[reglages."diffusion.api_port"]
+role = "Porta HTTPS dos metadados (apelido, frequência…) e do número de ouvintes."
+niveau = "expert"
+bornes = "1 a 65535"
+depuis = "0.188.0"
+
+[reglages."diffusion.codec"]
+role = "<code>opus</code> (32 kb/s, o mais leve, padrão) ou <code>mp3</code> (64 kb/s: iPhones antigos, aplicativos de rádio)."
+niveau = "courant"
+depuis = "0.188.0"
+
+[reglages."diffusion.audio_port"]
+role = "Porta UDP pela qual o gateway entrega o áudio ao módulo, somente em 127.0.0.1 (pacotes assinados com um token). Mude-a somente se outro programa a usar."
+niveau = "expert"
+bornes = "1024 a 65535, diferente de [modules] bus_port e de [sdr] audio_port"
+depuis = "0.188.0"
+
+[reglages."diffusion.key_file"]
+role = "Arquivo dos segredos da difusão (senha da fonte, chave dos metadados, usuário e senha dos ouvintes). Vazio: <code>diffusion.key</code> na pasta de estado (subpasta <code>diffusion</code>). Relativo: ao lado do station.toml."
+niveau = "expert"
+securite = "Permissões 0600 exigidas no Linux: um arquivo legível por outras contas é recusado. Nunca o anexe a uma mensagem."
+depuis = "0.188.0"
+
+[reglages."diffusion.outside_bands"]
+role = "false (padrão): silêncio para os ouvintes quando a recepção sai das bandas permitidas (<code>[[bands]]</code>) ou a frequência é desconhecida, sem parar a difusão: o áudio volta assim que o transceptor entra de novo em uma banda. true: tudo é difundido, qualquer que seja a frequência. Independente de <code>[access] listeners_outside_bands</code> (visitantes)."
+niveau = "courant"
+securite = "O que é difundido é responsabilidade do operador (decisão do usuário de 2026-11-17)."
+depuis = "0.189.0"
+
+[reglages."diffusion.tls"]
+role = "true: conexões criptografadas e certificado do servidor verificado. false somente para 127.0.0.1 (servidor falso de teste, <code>python -m trxstation.devtools.fake_icecast</code>)."
+niveau = "expert"
+securite = "Recusado para qualquer outro servidor: a senha da fonte passaria em claro."
+depuis = "0.188.0"
+
+[reglages."diffusion.analysis"]
+role = "true: a difusão a partir do SDR pode ser iniciada com a análise do sinal recebido (modo B: espectro, envoltória, largura ocupada, máscaras, enviados ao servidor de difusão para a página dos ouvintes). Exige o módulo “sdr” em <code>[modules] run</code>. Os cálculos são feitos no computador da estação (cerca de 5 ms a cada 250 ms)."
+niveau = "courant"
+securite = "Somente leitura: a análise nunca age sobre o transceptor nem sobre a transmissão; ela é pausada durante toda transmissão."
+depuis = "0.378.0"
+
+[reglages."diffusion.analysis_snr_min_db"]
+role = "Relação sinal/ruído (dB) abaixo da qual a análise diz “sinal fraco demais para avaliar” em vez de dar veredictos de máscara."
+niveau = "expert"
+bornes = "10 a 40 dB."
+depuis = "0.378.0"
+
+[reglages."diffusion.analysis_masks"]
+role = "Máscaras aplicadas durante a análise: nomes dos arquivos de <code>trxstation/sdr/gabarits</code> (sem .toml). Padrão: <code>uit_sm1541_amateur</code> (UIT-R SM.1541, emissões fora de banda), <code>iaru_r1_largeur</code> (largura do plano de bandas da IARU Região 1), <code>audio_blu_station</code> (banda de áudio SSB de 300 a 2 700 Hz, convenção da estação)."
+niveau = "expert"
+bornes = "Um nome desconhecido é recusado no carregamento da configuração."
+depuis = "0.378.0"
+
+[reglages."diffusion.analysis_narrow"]
+role = "Janela estreitada do SDR durante a análise do sinal (somente SDRplay): filtro de FI de 300 kHz e decimação por 8 (janela de 250 kHz em torno da frequência escutada). As estações fortes fora da janela são cortadas antes do conversor: menos saturações, piso mais baixo. Durante a análise, o waterfall da seção SDR passa a mostrar somente essa janela. Sem efeito em um dongle RTL-SDR."
+niveau = "expert"
+bornes = "true ou false; sdr-core 1.4 necessário (um sdr-core mais antigo a recusa: a análise continua na largura total)."
+depuis = "0.382.0"
+
+[reglages."remote_console.enabled"]
+role = "true: a estação serve o openRemoteTRX Console em HTTPS na rede (serviço <code>trx-console-web@compte</code> no Debian, processo do supervisor no Windows)."
+niveau = "courant"
+securite = "Uma conta de administrador equivale quase a um acesso SSH à estação: senha forte, somente rede local ou VPN. 5 falhas bloqueiam o endereço por 15 minutos; cada conexão envia um alerta ntfy."
+depuis = "0.178.0"
+
+[reglages."remote_console.account"]
+role = "Conta Linux sob a qual o console roda (a do operador que administra: ela deve poder usar sudo e fazer parte do grupo <code>trx</code>). Vazio no Windows."
+niveau = "courant"
+bornes = "Nome de conta Linux: minúsculas, algarismos, _ . - (no máximo 32 caracteres). Nunca root."
+exemple = "<code>account = \"pi\"</code>"
+depuis = "0.178.0"
+
+[reglages."remote_console.port"]
+role = "Porta HTTPS do console. O endereço de escuta é o da página de controle (<code>[network] gateway_bind</code>), com o mesmo certificado."
+niveau = "expert"
+bornes = "1024 a 65535, diferente da porta da página de controle e do rigctld."
+depuis = "0.178.0"
+
+[reglages."remote_console.idle_min"]
+role = "Tempo sem ação (menu aberto, tecla pressionada) após o qual a sessão se fecha: é preciso se conectar de novo."
+niveau = "expert"
+bornes = "5 a 240 minutos."
+depuis = "0.178.0"
+
+# ---------------------------------------------------------------- dashboard
+
+[reglages."dashboard.enabled"]
+role = "true: a estação serve o painel dos sinais vitais (serviço <code>trx-dashboard</code>). false: serviço parado."
+niveau = "courant"
+depuis = "0.280.0"
+
+[reglages."dashboard.port"]
+role = "Porta do painel."
+niveau = "expert"
+bornes = "1024 a 65535, diferente da porta da página de controle, do rigctld e do openRemoteTRX Console."
+depuis = "0.280.0"
+
+[reglages."dashboard.listen"]
+role = "Endereços escutados. VAZIO (padrão desde 0.281.0): automático, como a página de controle: <code>127.0.0.1</code> (tela da estação), mais o endereço da página (<code>[network] gateway_bind</code>) ou, se ela escuta em todos, os endereços privados da estação (rede local, VPN), em HTTPS com o certificado de <code>[network]</code>; um endereço surgido após a inicialização (VPN, DHCP) é incluído em até um minuto. Preenchido: somente esses endereços (por exemplo <code>[\"127.0.0.1\"]</code> só para a tela da estação)."
+niveau = "expert"
+bornes = "Lista vazia, ou endereços IP exatos; nunca 0.0.0.0 nem ::. Um endereço da rede exige <code>[network] tls_cert</code> e <code>tls_key</code>, ou <code>allow_insecure_http = true</code> em uma VPN (no automático, sem eles: somente 127.0.0.1)."
+securite = "Sem senha: qualquer pessoa que alcance esses endereços vê o estado da estação (nenhum comando possível). Nunca um endereço da Internet, mesmo no automático."
+exemple = "<code>listen = []</code> (automático) ou <code>listen = [\"127.0.0.1\"]</code>"
+depuis = "0.280.0"
+
+[reglages."dashboard.rig_name"]
+role = "Nome do transceptor exibido no painel (a estação só conhece o seu número Hamlib). Vazio: nenhum nome exibido."
+niveau = "courant"
+bornes = "No máximo 40 caracteres."
+exemple = "<code>rig_name = \"IC-7300MK2\"</code>"
+depuis = "0.280.0"
+
+[reglages."dashboard.screen"]
+role = "Tela de estado USB ligada à estação (pequena tela serial “Hongtai”, identidade USB 33C3, por exemplo 960×480): o estado do painel é desenhado nela uma vez por segundo, sem navegador. <code>\"auto\"</code> (padrão): tela procurada entre as portas seriais e retomada sozinha se for desconectada e reconectada; vazio: nenhuma tela; caso contrário, a porta da tela. Quando o serviço para, a tela exibe “Tableau de bord arrêté”."
+niveau = "courant"
+bornes = "<code>\"auto\"</code>, vazio, ou uma porta serial (<code>/dev/serial/by-id/…</code>, <code>COM5</code>); nunca a porta do transceptor."
+securite = "Somente uma porta com a identidade USB dessas telas (33C3) é aberta, e só lhe são enviados o pedido de identidade, o acionamento da exibição e imagens: a porta do transceptor nunca é tocada."
+exemple = "<code>screen = \"auto\"</code>"
+depuis = "0.317.0"
+
+[reglages."dashboard.screen_rotate"]
+role = "0 (padrão) ou 180: imagem invertida, para uma tela montada de cabeça para baixo."
+niveau = "expert"
+bornes = "0 ou 180."
+exemple = "<code>screen_rotate = 180</code>"
+depuis = "0.317.0"
+
+[reglages."squelch_cal.model"]
+role = "Número Hamlib do transceptor calibrado. A calibração é ignorada se esse número não for mais o de <code>[rig] model</code> (transceptor trocado). 0 = nenhuma calibração."
+niveau = "expert"
+bornes = "Inteiro, 0 ou mais."
+exemple = "<code>model = 3094</code>"
+depuis = "0.299.0"
+
+[reglages."squelch_cal.points"]
+role = "Os 10 valores do ajuste SQL (0 a 1), na ordem 1, 2… 9, 9+10. Vazio = nenhuma calibração."
+niveau = "expert"
+bornes = "Exatamente 10 valores de 0 a 1, estritamente crescentes."
+exemple = "<code>points = [0.1176, 0.1608, 0.2039, 0.2471, 0.2902, 0.3333, 0.3765, 0.4196, 0.4706, 0.5373]</code>"
+depuis = "0.299.0"
+
+[reglages."rig_settings.mode"]
+role = "O que a estação faz na conexão de um operador, para TODA a estação: “auto” ajusta o transceptor para o uso remoto e depois o deixa como antes no fim; “ask” pergunta ao operador; “never” apenas lê e avisa."
+niveau = "expert"
+bornes = "“auto”, “ask” ou “never”."
+securite = "Nunca durante uma transmissão; valores originais gravados no disco antes de qualquer escrita; um ajuste mudado no transceptor nesse meio-tempo é deixado como está."
+exemple = "<code>mode = \"auto\"</code>"
+depuis = "0.328.0"
+
+# ---------------------------------------------------------------- breizh
+
+[reglages."breizh.enabled"]
+role = "true: o áudio do microfone do operador passa pelo Breizh Audio Box durante a transmissão, quando o Breizh responde."
+niveau = "courant"
+securite = "O Breizh nunca pode acionar nem prolongar uma transmissão: a estação mantém o PTT, a porta de áudio de transmissão e o seu limitador."
+depuis = "0.99.0"
+
+[reglages."breizh.host"]
+role = "Endereço IP do PC onde roda o Breizh Audio Box (127.0.0.1 se for o mesmo PC)."
+niveau = "courant"
+bornes = "Somente endereço IP privado (RFC 1918: 10/8, 172.16/12, 192.168/16; link-local 169.254/16; local 127/8; IPv6 fd00::/8, fe80::/10). Nem nome de host nem endereço público."
+securite = "O áudio do microfone não é criptografado: um endereço público é recusado."
+depuis = "0.99.0"
+
+[reglages."breizh.port"]
+role = "Porta UDP na qual o Breizh espera a estação (a mesma da aba “OpenRemoteTRX” do Breizh)."
+niveau = "expert"
+bornes = "1024 a 65535."
+depuis = "0.99.0"
+
+[reglages."breizh.key_file"]
+role = "Arquivo da chave de pareamento compartilhada com o Breizh. Vazio: <code>breizh.key</code> ao lado do station.toml. A chave nunca é gravada no station.toml."
+niveau = "expert"
+securite = "Arquivo recusado se for legível por todas as contas."
+depuis = "0.99.0"
+
+[reglages."breizh.block_timeout_ms"]
+role = "Prazo além do qual um bloco de áudio (10 ms) que não voltou do Breizh sai sem processamento, com ganho reduzido."
+niveau = "expert"
+bornes = "15 a 100 ms."
+depuis = "0.99.0"
+
+[reglages."breizh.lost_ms"]
+role = "Sem nenhum retorno do Breizh durante esse prazo, a transmissão continua direta até o fim (modo de contingência)."
+niveau = "expert"
+bornes = "50 a 500 ms, maior que block_timeout_ms."
+depuis = "0.99.0"
+
+[reglages."breizh.fallback_gain_db"]
+role = "Ganho do áudio direto durante a contingência (Breizh perdido), para não sobremodular um áudio previsto para ser processado."
+niveau = "expert"
+bornes = "-20 a 0 dB."
+depuis = "0.99.0"
+
+[reglages."breizh.reactivate_after_s"]
+role = "Após uma contingência, tempo durante o qual o Breizh deve responder sem falha antes de ser retomado automaticamente (nunca durante uma transmissão). 0: somente quando o operador pedir."
+niveau = "expert"
+bornes = "0, ou 30 a 3600 s."
+depuis = "0.99.0"
+
+# ---------------------------------------------------------------- netprobe
+
+[reglages."netprobe.enabled"]
+role = "true: a estação mede a qualidade do enlace com cada cliente (heartbeat de rede de um segundo nos dois sentidos, algumas dezenas de bytes)."
+niveau = "courant"
+securite = "A sonda apenas mede e exibe: ela nunca corta nem aciona uma transmissão."
+depuis = "0.106.0"
+
+[reglages."netprobe.heartbeat_interval_s"]
+role = "Período do heartbeat de rede entre a estação e cada cliente."
+niveau = "expert"
+bornes = "0,5 a 10 s."
+depuis = "0.106.0"
+
+[reglages."netprobe.outage_missed_beats"]
+role = "Número de heartbeats sem eco que fazem declarar uma queda."
+niveau = "expert"
+bornes = "2 a 20."
+depuis = "0.106.0"
+
+[reglages."netprobe.lan_target"]
+role = "Roteador (gateway da rede local) que a estação sonda para saber se uma queda vem da sua própria rede. auto: o gateway padrão da máquina."
+niveau = "expert"
+depuis = "0.106.0"
+
+[reglages."netprobe.internet_target"]
+role = "Endereço na Internet que a estação sonda para saber se uma queda vem da conexão do roteador. Vazio: nenhuma sonda de Internet."
+niveau = "expert"
+depuis = "0.106.0"
+
+[reglages."netprobe.loss_warn_pct"]
+role = "Perda de heartbeats em 60 s a partir da qual o indicador fica laranja (valor inicial)."
+niveau = "expert"
+bornes = "0,1 a 100 %, menor que loss_alert_pct."
+depuis = "0.106.0"
+
+[reglages."netprobe.loss_alert_pct"]
+role = "Perda de heartbeats em 60 s a partir da qual o indicador fica vermelho (valor inicial)."
+niveau = "expert"
+bornes = "0,1 a 100 %."
+depuis = "0.106.0"
+
+[reglages."netprobe.rtt_warn_ms"]
+role = "Tempo de ida e volta (p95 em 60 s) a partir do qual o indicador fica laranja. Valor inicial: a seção “Limiares” das estatísticas propõe valores conforme as suas medições."
+niveau = "expert"
+bornes = "20 a 5 000 ms, menor que rtt_alert_ms."
+depuis = "0.106.0"
+
+[reglages."netprobe.rtt_alert_ms"]
+role = "Tempo de ida e volta (p95 em 60 s) a partir do qual o indicador fica vermelho (valor inicial)."
+niveau = "expert"
+bornes = "20 a 5 000 ms."
+depuis = "0.106.0"
+
+[reglages."netprobe.alert_outage_s"]
+role = "Uma queda mais longa envia um alerta pelo endereço de notificação de [supervisor] (notify_url). 0: nenhum alerta de queda."
+niveau = "courant"
+bornes = "0 a 3 600 s."
+depuis = "0.106.0"
+
+[reglages."netprobe.alert_cooldown_s"]
+role = "Intervalo mínimo entre dois alertas da sonda (queda, perda)."
+niveau = "expert"
+bornes = "30 a 86 400 s."
+depuis = "0.106.0"
+
+[reglages."netprobe.log_retention_days"]
+role = "Tempo de conservação das medições detalhadas (resumos de 10 s)."
+niveau = "expert"
+bornes = "1 a 30 dias."
+depuis = "0.106.0"
+[reglages."netprobe.stats_retention_days"]
+role = "Tempo de retenção das quedas e das estatísticas por hora (visão dos últimos 30 dias)."
+niveau = "expert"
+bornes = "7 a 90 dias."
+depuis = "0.106.0"
+
+[reglages."netprobe.vpn_shared_warn"]
+role = "true: avisa quando dois aparelhos parecem compartilhar o mesmo perfil de VPN (mesmo endereço privado, ou quedas muito regulares), causa conhecida de quedas a cada 15 a 30 s."
+niveau = "courant"
+depuis = "0.106.0"
+
+[reglages."netprobe.rsrp_warn_dbm"]
+role = "Sinal 4G/5G medido pelo aplicativo (RSRP) abaixo do qual o indicador fica laranja."
+niveau = "expert"
+bornes = "-140 a -40 dBm, acima de rsrp_alert_dbm."
+depuis = "0.106.0"
+
+[reglages."netprobe.rsrp_alert_dbm"]
+role = "Sinal 4G/5G (RSRP) abaixo do qual o indicador fica vermelho."
+niveau = "expert"
+bornes = "-140 a -40 dBm."
+depuis = "0.106.0"
+
+[reglages."netprobe.sinr_warn_db"]
+role = "Relação sinal/ruído 4G/5G medida pelo aplicativo abaixo da qual o indicador fica laranja."
+niveau = "expert"
+bornes = "-20 a 30 dB, acima de sinr_alert_db."
+depuis = "0.106.0"
+
+[reglages."netprobe.sinr_alert_db"]
+role = "Relação sinal/ruído 4G/5G abaixo da qual o indicador fica vermelho."
+niveau = "expert"
+bornes = "-20 a 30 dB."
+depuis = "0.106.0"
+
+# ---------------------------------------------------------------- spectrum
+
+[reglages."spectrum.enabled"]
+role = "Espectro e waterfall HF do transceptor na página e no aplicativo. false: sem espectro HF (uma única porta para o transceptor)."
+niveau = "courant"
+
+[reglages."spectrum.source"]
+role = "<code>civ_port</code>: segunda porta serial do transceptor configurada em CI-V (Icom, recomendado); <code>rigctld</code>: fluxo do Hamlib 4.6+ (não recomendado no Windows)."
+niveau = "courant"
+
+[reglages."spectrum.data_port"]
+role = "Fonte rigctld: porta UDP local da difusão do espectro."
+niveau = "expert"
+
+[reglages."spectrum.max_fps"]
+role = "Taxa máxima do espectro enviado aos clientes (quadros por segundo)."
+niveau = "expert"
+
+[reglages."spectrum.port"]
+role = "Fonte civ_port: segunda porta serial do transceptor."
+niveau = "courant"
+securite = "Nunca a porta CAT nem a porta PTT. No IC-7300, configure “USB SEND” e “USB Keying” em OFF para essa porta: caso contrário, ela poderia colocar o transceptor em transmissão."
+exemple = "Windows: <code>COM7</code>; Linux: <code>/dev/serial/by-id/…-if02-port0</code>."
+
+[reglages."spectrum.civ_address"]
+role = "Fonte civ_port: endereço CI-V do transceptor, em hexadecimal (verificado novamente a cada abertura)."
+niveau = "courant"
+exemple = "IC-7300MK2: B6."
+
+[reglages."spectrum.baud"]
+role = "Fonte civ_port: velocidade da segunda porta (idêntica à configuração do transceptor)."
+niveau = "courant"
+bornes = "9600, 19200, 38400, 57600 ou 115200."
+
+# ---------------------------------------------------------------- selcall
+
+[reglages."selcall.enabled"]
+role = "Função SELCALL disponível nesta estação."
+niveau = "courant"
+
+[reglages."selcall.send_on_tx_end"]
+role = "Sequência SELCALL transmitida no fim da transmissão, no lugar do roger beep (somente se o tempo de transmissão restante comportá-la)."
+niveau = "courant"
+
+[reglages."selcall.manual_repeat"]
+role = "Chamada manual: número de transmissões da sequência."
+niveau = "expert"
+bornes = "1 a 5."
+
+[reglages."selcall.manual_gap_ms"]
+role = "Chamada manual: silêncio entre duas sequências, em milissegundos."
+niveau = "expert"
+
+[reglages."selcall.filter_mode"]
+role = "O que acontece com os tons SELCALL no áudio recebido: <code>mute</code> (cortados), <code>attenuate</code> (atenuados), <code>chime</code> (substituídos por um carrilhão)."
+niveau = "expert"
+
+[reglages."selcall.attenuation_db"]
+role = "Modo attenuate: atenuação dos tons, em dB."
+niveau = "expert"
+
+[reglages."selcall.audio_delay_ms"]
+role = "Atraso do áudio recebido para que os tons sejam filtrados antes de serem ouvidos."
+niveau = "expert"
+bornes = "250 a 1000 ms."
+
+[reglages."selcall.tx_level_dbfs"]
+role = "Nível da sequência transmitida, abaixo do limiar do ALC (ajustável automaticamente pela página ou pelo aplicativo)."
+niveau = "expert"
+
+[reglages."selcall.notify_on_call"]
+role = "Alerta ntfy (URL `notify_url` do supervisor), enviado pelo gateway quando uma chamada abre o squelch, no máximo um por minuto. O código SELCALL nunca aparece nele (um tópico ntfy público pode ser adivinhado)."
+niveau = "courant"
+
+[reglages."selcall.history_size"]
+role = "Número de últimos códigos guardados."
+niveau = "expert"
+
+# ---------------------------------------------------------------- cluster
+
+[reglages."cluster.enabled"]
+role = "Módulo DX Cluster (spots dos clusters, do RBN e dos operadores de PX)."
+niveau = "courant"
+
+[reglages."cluster.call"]
+role = "SEU indicativo de radioamador, o único enviado aos clusters e ao RBN. Vazio: o módulo se recusa a iniciar."
+niveau = "courant"
+
+[reglages."cluster.cb_call"]
+role = "Seu indicativo de PX (fontes PX); hoje não é enviado a lugar nenhum."
+niveau = "expert"
+
+[reglages."cluster.modes"]
+role = "Modos acompanhados (CW, SSB, AM, FM, FREEDV); vazio: todos. Nunca os modos digitais."
+niveau = "courant"
+
+[reglages."cluster.bands"]
+role = "Bandas acompanhadas; vazio: todas."
+niveau = "courant"
+
+[reglages."cluster.continents"]
+role = "Continente do SPOTTER (quem anuncia); vazio: todos."
+niveau = "expert"
+
+[reglages."cluster.blacklist"]
+role = "Indicativos ignorados; <code>XX*</code> designa um prefixo."
+niveau = "expert"
+
+[reglages."cluster.ttl_min"]
+role = "Tempo de vida dos spots dos clusters e dos operadores de PX, em minutos."
+niveau = "expert"
+
+[reglages."cluster.rbn_ttl_min"]
+role = "Tempo de vida dos spots do RBN, em minutos."
+niveau = "expert"
+
+[reglages."cluster.cty_update"]
+role = "Atualização semanal da lista de países dos indicativos (cty.dat)."
+niveau = "expert"
+
+[reglages."cluster.source"]
+role = "As fontes de spots: veja a seção seguinte."
+niveau = "expert"
+
+# ---------------------------------------------------------------- cluster.source
+
+[reglages."cluster.source.name"]
+role = "Nome da fonte, exibido no estado dos fluxos."
+niveau = "expert"
+
+[reglages."cluster.source.type"]
+role = "<code>telnet</code> (DX Cluster), <code>rbn</code> (Reverse Beacon Network), <code>web</code> (site, operadores de PX)."
+niveau = "expert"
+
+[reglages."cluster.source.host"]
+role = "telnet, rbn: nome do servidor."
+niveau = "expert"
+
+[reglages."cluster.source.port"]
+role = "telnet, rbn: porta do servidor."
+niveau = "expert"
+
+[reglages."cluster.source.url"]
+role = "web: endereço da página (somente https)."
+niveau = "expert"
+
+[reglages."cluster.source.call"]
+role = "Indicativo próprio desta fonte; vazio: <code>[cluster] call</code>."
+niveau = "expert"
+
+[reglages."cluster.source.secret"]
+role = "NOME de uma senha guardada em <code>secrets.toml</code> (nunca a própria senha); vazio: nenhuma."
+niveau = "expert"
+
+[reglages."cluster.source.priority"]
+role = "Clusters telnet: 1 = principal, depois reservas na ordem."
+niveau = "expert"
+
+[reglages."cluster.source.enabled"]
+role = "false: fonte ignorada."
+niveau = "expert"
+
+# ---------------------------------------------------------------- supervisor
+
+[reglages."supervisor.tot_abs_s"]
+role = "TOT absoluto do supervisor: além dele, o supervisor corta a transmissão por conta própria, mesmo que o gateway não o faça. Corta também uma transmissão feita pelo microfone do transceptor."
+niveau = "courant"
+securite = "Deve permanecer estritamente maior que <code>[safety] tot_ceiling_s</code>."
+
+[reglages."supervisor.poll_interval_s"]
+role = "Frequência de supervisão em repouso (mais rápida durante uma transmissão)."
+niveau = "expert"
+
+[reglages."supervisor.max_reboots_per_hour"]
+role = "Reinicializações da máquina permitidas por hora; além disso, bloqueio de segurança (recepção, acesso cortado)."
+niveau = "expert"
+
+[reglages."supervisor.notify_url"]
+role = "Endereço de notificação ntfy para os alertas da estação (opcional). Cada alerta traz um código estável (por exemplo “ORT-5024 TOT absoluto ultrapassado”), a prioridade ntfy desse código, o que fazer e o link para a página do código (<a href=\"https://bob56fr.github.io/openRemoteTRX/erreurs/\" target=\"_blank\" rel=\"noopener noreferrer\">lista dos códigos de erro</a>); um código sem alerta por padrão é apenas registrado no registro."
+niveau = "courant"
+exemple = "<code>https://ntfy.sh/mon-sujet-secret</code>"
+securite = "Escolha um tópico difícil de adivinhar: qualquer pessoa que o conheça lê seus alertas."
+
+[reglages."supervisor.notify_lang"]
+role = "Idioma dos alertas ntfy enviados ao celular: título, mensagem e procedimento do catálogo de erros. O registro da estação continua em francês; um valor medido (detalhe) permanece como a estação o escreve."
+niveau = "courant"
+bornes = "<code>fr</code> (padrão), <code>en</code>, <code>de</code>, <code>es</code> ou <code>pt</code>: os idiomas do catálogo de erros (alemão e espanhol desde a versão 0.241.0, português do Brasil desde a versão 0.439.0)."
+exemple = "<code>en</code>"
+depuis = "0.165.0"
+
+[reglages."supervisor.status_path"]
+role = "Arquivo de estado escrito pelo gateway e lido pelo supervisor, pelo trx-monitor e pelo openRemoteTRX Console."
+niveau = "expert"
+defaut = "<code>/run/trx-remote/gateway-status.json</code> (Linux); <code>C:\\ProgramData\\trx-remote\\run\\gateway-status.json</code> (Windows)."
+
+[reglages."supervisor.state_dir"]
+role = "Pasta de estado da estação: bloqueio de segurança, memórias, perfis, medições de ROE, identificador da estação."
+niveau = "expert"
+defaut = "<code>/var/lib/trx-remote</code> (Linux); <code>C:\\ProgramData\\trx-remote\\state</code> (Windows)."
+
+[reglages."supervisor.service_mode"]
+role = "<code>auto</code>, <code>systemd</code> (Linux: serviços do sistema) ou <code>managed</code> (o supervisor inicia ele mesmo os processos, Windows)."
+niveau = "expert"
+
+[reglages."supervisor.instance_lock_port"]
+role = "Porta local reservada para garantir que apenas um supervisor esteja rodando."
+niveau = "expert"
+
+[reglages."supervisor.stale_after_s"]
+role = "Gateway considerado mudo se o seu arquivo de estado não muda mais há esse tempo."
+niveau = "expert"
+
+[reglages."supervisor.startup_grace_s"]
+role = "Prazo de tolerância na inicialização, o tempo para o gateway e o rigctld ficarem prontos."
+niveau = "expert"
+
+[reglages."supervisor.mismatch_grace_s"]
+role = "Tolerância antes de considerar uma transmissão “inexplicada” (transceptor em transmissão sem cliente)."
+niveau = "expert"
+
+[reglages."supervisor.rigctld_fail_s"]
+role = "rigctld inacessível há esse tempo: ele é reiniciado."
+niveau = "expert"
+
+[reglages."supervisor.recovery_wait_s"]
+role = "Espera entre dois níveis da escala de recuperação (reinícios, reset USB, bloqueio de segurança)."
+niveau = "expert"
+
+[reglages."supervisor.healthy_reset_s"]
+role = "Tempo sem problemas antes de recomeçar do primeiro nível da escala de recuperação."
+niveau = "expert"
+
+[reglages."supervisor.temp_alert_c"]
+role = "Temperatura da máquina acima da qual um alerta é enviado (sem outra ação)."
+niveau = "expert"
+
+[reglages."supervisor.mem_alert_pct"]
+role = "Memória usada (em %) acima da qual um alerta <code>notify_url</code> é enviado, se isso durar 60 s; no máximo um alerta por hora. Nenhuma outra ação (nem reinicialização, nem bloqueio de segurança)."
+niveau = "expert"
+bornes = "0 (nenhum alerta) ou 50 a 99."
+depuis = "0.115.0"
+
+[reglages."supervisor.disk_alert_pct"]
+role = "Disco usado (em %) acima do qual um alerta é enviado, medido na pasta de estado e na raiz do sistema; 60 s seguidos, no máximo um alerta por hora. Um disco cheio impede de gravar o estado e os registros."
+niveau = "expert"
+bornes = "0 (nenhum alerta) ou 50 a 99."
+depuis = "0.115.0"
+
+[reglages."supervisor.alive_every_h"]
+role = "Mensagem “Estação em serviço” enviada por <code>notify_url</code> a cada N horas (prioridade mínima); 0: nenhuma."
+niveau = "courant"
+
+[reglages."supervisor.allow_local_tx"]
+role = "true (“estação compartilhada”): uma transmissão feita pelo microfone do transceptor não é cortada a distância (só o TOT absoluto se aplica), e o PTT a distância fica bloqueado durante a transmissão local e mais 2 minutos."
+niveau = "courant"
+securite = "false: toda transmissão não pedida pela estação é cortada. Um microfone mantido pressionado resiste então ao corte e leva ao bloqueio de segurança em cerca de um minuto: mantenha true se alguém usa o transceptor no local."
+
+[reglages."supervisor.local_tx_max_s"]
+role = "Estação compartilhada: duração de transmissão pelo microfone do transceptor tolerada quando um operador está PRESENTE, ou seja, quando uma ação no transceptor (volume, frequência, modo, saída do modo DATA, pré-amplificador, NR...) foi vista nos 2 minutos antes do acionamento do TX ou durante a transmissão. Passado o TOT absoluto, apenas um alerta; nessa duração, corte pelo supervisor, depois escala de recuperação e bloqueio de segurança se a transmissão resistir. Sem prova de presença, o TOT absoluto se aplica."
+niveau = "expert"
+bornes = "1 a 600 s; nunca menos que <code>tot_abs_s</code> (o maior dos dois se aplica)."
+securite = "Um microfone travado logo após uma ação no transceptor transmite até essa duração antes de ser cortado."
+depuis = "0.157.0"
+
+[reglages."supervisor.gateway_unit"]
+role = "Linux: nome do serviço systemd do gateway."
+niveau = "expert"
+
+[reglages."supervisor.rigctld_unit"]
+role = "Linux: nome do serviço systemd do rigctld."
+niveau = "expert"
+
+# ---------------------------------------------------------------- modules
+
+[reglages."modules.run"]
+role = "Módulos a executar; vazio: nenhum (sem barramento)."
+niveau = "expert"
+exemple = "[\"cluster\"]"
+
+[reglages."modules.bus_port"]
+role = "Porta da API interna dos módulos, somente local."
+niveau = "expert"
+
+[reglages."modules.run_as"]
+role = "Linux: conta sob a qual os módulos rodam (nunca root)."
+niveau = "expert"
+
+[reglages."modules.extra_dir"]
+role = "Pasta de módulos adicionais; vazio: somente os módulos fornecidos."
+niveau = "expert"
+
+# ---------------------------------------------------------------- update
+
+[reglages."update.enabled"]
+role = "Procura uma nova versão na inicialização e depois a cada 24 h; o console a anuncia, nada é instalado sem o seu consentimento."
+niveau = "courant"
+
+[reglages."update.allow_prerelease"]
+role = "true: oferece também as pré-versões (versões de teste)."
+niveau = "expert"
+
+# ---------------------------------------------------------------- stats
+
+[reglages."stats.url"]
+role = "Endereço do serviço que recebe o envio diário das estatísticas de uso (comando <code>trx-stats</code>). Mude somente para um teste ou outro servidor."
+niveau = "expert"
+bornes = "Endereço https://; http:// somente para 127.0.0.1 (testes)."
+securite = "Nada secreto é enviado; a estação não executa nada do que volta."
+exemple = "<code>https://server-23.rf-diy.com/stats/v1</code>"
+depuis = "0.413.0"

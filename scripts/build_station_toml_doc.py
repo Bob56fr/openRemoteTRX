@@ -5,11 +5,11 @@ une iframe du site rf-diy.com, plus sa version Markdown pour le dépôt.
 
 La LISTE des réglages et leurs valeurs par défaut viennent du code (`trxstation.config`) ; les explications de
 `docs/station-toml/contenu.toml` (français, référence) et de ses traductions `contenu.en.toml`, `contenu.de.toml`,
-`contenu.es.toml` (mêmes sections, mêmes réglages, mêmes champs). Un réglage sans explication, ou une explication sans
+`contenu.es.toml`, `contenu.pt.toml` (mêmes sections, mêmes réglages, mêmes champs). Un réglage sans explication, ou une explication sans
 réglage, dans N'IMPORTE QUELLE langue, arrête la fabrication (et les tests) : la notice suit le code à chaque livraison.
 
 Résultat :
-  - `docs/site/station-toml/index.html` (français) et `…/en/`, `…/de/`, `…/es/` : dernière version (adresse fixe, celle
+  - `docs/site/station-toml/index.html` (français) et `…/en/`, `…/de/`, `…/es/`, `…/pt/` : dernière version (adresse fixe, celle
     de l'iframe du site), avec un choix de langue par drapeaux (les mêmes que le guide de l'opérateur) ;
   - `docs/site/station-toml/<version>/[<langue>/]index.html` : une copie par version, gardée ;
   - `docs/station-toml.md` : la notice française en Markdown (lecture sur GitHub).
@@ -35,8 +35,8 @@ CONTENT = ROOT / "docs" / "station-toml" / "contenu.toml"
 SITE = ROOT / "docs" / "site"
 MARKDOWN = ROOT / "docs" / "station-toml.md"
 FOLDER = "station-toml"
-LANGS = ("fr", "en", "de", "es")                    # « fr » = référence, page à la racine de station-toml/ ; notice
-                                                    # pas encore traduite en portugais (étape 576) : pt absent ici
+LANGS = ("fr", "en", "de", "es", "pt")              # « fr » = référence, page à la racine de station-toml/ ; pt à
+                                                    # l'étape 579
 FLAGS = base.GUIDE.FLAGS                            # drapeaux en SVG du guide de l'opérateur
 LANG_NAMES = base.GUIDE.LANG_NAMES
 # Champs qui ne se traduisent pas : ils doivent être les mêmes dans toutes les langues.
@@ -79,6 +79,15 @@ UI: dict[str, dict[str, str]] = {
            "latest": "Última versión", "others": "Otras versiones: {list}.",
            "console": "Manual de openRemoteTRX Console: <a href=\"{href}\">consola</a>.",
            "footer": "Software libre (AGPL-3.0-or-later)", "source": "código fuente", "langs": "Idioma"},
+    "pt": {"version": "openRemoteTRX versão {version}", "role": "Para que serve", "default": "Padrão",
+           "values": "Valores", "example": "Exemplo", "safety": "Segurança", "courant": "comum", "expert": "avançado",
+           "since": "desde {version}", "where": "Altera-se com: {where} — {when}.",
+           "hot": "relido pela estação em poucos segundos, sem reiniciar",
+           "restart": "aplicado quando a estação reinicia (o openRemoteTRX Console oferece fazer isso)",
+           "required": "obrigatório", "empty": "vazio", "file_start": "(início do arquivo)",
+           "latest": "Última versão", "others": "Outras versões: {list}.",
+           "console": "Manual do openRemoteTRX Console: <a href=\"{href}\">console</a>.",
+           "footer": "Software livre (AGPL-3.0-or-later)", "source": "código-fonte", "langs": "Idioma"},
 }
 
 # Ordre de la notice : du plus courant au plus technique. (section, classe ou None pour la racine, tableau ?)

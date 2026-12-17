@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.441.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "La notice des réglages de station.toml existe en portugais du Brésil ; le lien « station.toml » de la console web s'ouvre maintenant dans la langue de la console.",
+   "en": "The station.toml settings guide is now available in Brazilian Portuguese; the web console's \"station.toml\" link now opens in the console's language.",
+   "de": "Die Erklärung der Einstellungen von station.toml gibt es jetzt auf brasilianischem Portugiesisch; der Link „station.toml“ der Web-Konsole öffnet sich jetzt in der Sprache der Konsole.",
+   "es": "La guía de los ajustes de station.toml existe ahora en portugués de Brasil; el enlace «station.toml» de la consola web se abre ahora en el idioma de la consola."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.440.0",
    "type": "nouveaute",
    "postes": [

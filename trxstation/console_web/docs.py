@@ -13,6 +13,7 @@ ISSUES = "https://github.com/Bob56fr/openRemoteTRX/issues/new/choose"
 GUIDE_LANGS = ("fr", "en", "de", "es", "pt")   # guide traduit à l'étape 388 ; pt à l'étape 576
 CONSOLE_LANGS = ("fr", "en", "de", "es", "pt")
 DEPANNEUR_LANGS = ("fr", "en", "de", "es", "pt")   # dépanneur en portugais depuis l'étape 578
+STATION_TOML_LANGS = ("fr", "en", "de", "es", "pt")   # notice de station.toml : es (étape 391), pt (étape 579)
 
 
 def _in(langs: tuple[str, ...], lang: str) -> str:
@@ -39,7 +40,7 @@ GROUPS: tuple[tuple[str, str, str, tuple[tuple[str, Callable[[str], str]], ...]]
     ("refs", "🔎", "#a3a3a3", (
         ("errors", lambda lg: f"{SITE}erreurs/"),            # la page choisit seule la langue du navigateur
         ("rigs", lambda lg: f"{SITE}postes/"),
-        ("toml", lambda lg: f"{SITE}station-toml/"),
+        ("toml", lambda lg: f"{SITE}station-toml/{_in(STATION_TOML_LANGS, lg)}"),
         ("autotest", lambda lg: f"{SITE}autotest/"),
         ("github", lambda lg: ISSUES),
     )),
