@@ -149,6 +149,7 @@ details[open]>summary{margin-bottom:.3rem}
 <pre><code>scp -o User=&lt;account&gt; trx-remote-debian-X.Y.Z.zip &lt;pi-address&gt;:
 ssh -t -l &lt;account&gt; &lt;pi-address&gt;</code></pre>
 <p>and on the Pi: <code>unzip -q trx-remote-debian-X.Y.Z.zip &amp;&amp; cd trx-remote-debian-X.Y.Z &amp;&amp; sudo bash install.sh</code>. Log back in at the end.</p></div><div class="onglet" role="tabpanel" id="demarrage-rapide-o1-windows" aria-labelledby="demarrage-rapide-o1-windows-b"><h4 class="onglet-titre" id="demarrage-rapide-windows">Windows</h4>
+<p><strong>The simplest</strong>: the EXE installer, once its page has been read (SmartScreen, Smart App Control): <a href="https://bob56fr.github.io/openRemoteTRX/telecharger/en/" target="_blank" rel="noopener noreferrer">https://bob56fr.github.io/openRemoteTRX/telecharger/en/</a> ; otherwise, with the zip:</p>
 <ol>
 <li>First install <strong><span class="terme" tabindex="0" role="button" aria-expanded="false" data-def="def-hamlib">Hamlib</span> 64-bit</strong> 4.7 or later (<code>hamlib-w64-X.Y.Z.exe</code>): <a href="https://github.com/Hamlib/Hamlib/releases" target="_blank" rel="noopener noreferrer">https://github.com/Hamlib/Hamlib/releases</a></li>
 <li>Right-click <code>trx-remote-windows-X.Y.Z.zip</code> &gt; Properties &gt; <strong>Unblock</strong>, then Extract All and double-click <strong><code>installer.cmd</code></strong>.</li>
@@ -521,6 +522,8 @@ unzip -q trx-remote-debian-X.Y.Z.zip &amp;&amp; cd trx-remote-debian-X.Y.Z &amp;
 <li><strong>Shut down the Pi</strong>: <code>sudo poweroff</code>, then wait until the green LED stops blinking before cutting the power (a sudden power cut can damage the SD card).</li>
 </ul></details></div><div class="onglet" role="tabpanel" id="p-02-o1-windows" aria-labelledby="p-02-o1-windows-b"><h4 class="onglet-titre" id="p-02-windows">Windows</h4>
 <p><strong>Windows 10 or 11, 64-bit.</strong></p>
+<p><strong>The simplest: the EXE installer</strong> (<code>openRemoteTRX-Setup-X.Y.Z.exe</code>, a single file: station, Python, Hamlib 64-bit and Windows settings). First read its download page, which shows what to answer Windows (&quot;Windows protected your PC&quot;, Smart App Control, SHA-256 fingerprint): <a href="https://bob56fr.github.io/openRemoteTRX/telecharger/en/" target="_blank" rel="noopener noreferrer">https://bob56fr.github.io/openRemoteTRX/telecharger/en/</a> Run it, accept the administrator prompt and leave the boxes ticked (private network, no sleep on mains power, station start-up). With the rig switched on and plugged in, the setup page opens in the browser at the end. If no rig is found, it reports a missing or too old USB driver (Icom: 1.80 or later) with the manufacturer&#x27;s page. Afterwards, only the sound settings below are needed (item 5, microphone and sound card). It refuses to install over a station installed with the zip.</p>
+<p><strong>With the zip</strong> (manual installation):</p>
 <ol>
 <li>Install <strong>Hamlib 64-bit</strong> (<code>hamlib-w64-X.Y.Z.exe</code>, version <strong>4.7</strong> or later: recent transceivers such as the IC-7300MK2 do not exist before) from <a href="https://github.com/Hamlib/Hamlib/releases" target="_blank" rel="noopener noreferrer">https://github.com/Hamlib/Hamlib/releases</a>, in the suggested folder.</li>
 <li>Copy <code>trx-remote-windows-X.Y.Z.zip</code> to the PC. Right-click &gt; Properties &gt; tick <strong>Unblock</strong> &gt; OK.</li>
@@ -537,7 +540,7 @@ unzip -q trx-remote-debian-X.Y.Z.zip &amp;&amp; cd trx-remote-debian-X.Y.Z &amp;
 <p>The full notice (<code>notice-windows.html</code>) is in the package.</p>
 <p><strong>openRemoteTRX Console on Windows.</strong> The installation creates <strong>a single shortcut</strong>: Start menu &gt; <strong>openRemoteTRX</strong>. It opens openRemoteTRX Console, with the same numbered menus as on Debian: this guide applies as is (1.1 start, 2.1 configuration, 6.1 diagnostic…). Differences:</p>
 <ul>
-<li><strong>Updates</strong> (menus 7.1 to 7.3): on Windows, extract the new zip and run its <code>installer.cmd</code>; the configuration is kept. Going back: run <code>installer.cmd</code> of the old version again.</li>
+<li><strong>Updates</strong> (menus 7.1 to 7.3): on Windows, extract the new zip and run its <code>installer.cmd</code>; the configuration is kept. Going back: run <code>installer.cmd</code> of the old version again. Installed with the EXE: run the newer EXE installer (the station is stopped cleanly, never during a transmission).</li>
 <li><strong>Indicator next to the clock</strong>: menu 8.4 (start it, or start it at each session login).</li>
 <li><strong>Uninstall</strong>: Settings &gt; Apps &gt; <strong>openRemoteTRX</strong> &gt; Uninstall (the configuration is kept unless you ask to erase it).</li>
 <li>The configuration is in <code>C:\ProgramData\trx-remote\station.toml</code>; the commands (<code>trx-console</code>, <code>trx-setup</code>, <code>trx-monitor</code>…) can also be run in a terminal opened <strong>after</strong> the installation.</li>

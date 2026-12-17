@@ -131,6 +131,17 @@ te enviará una alerta (parte 6) si la Pi se ralentiza, si la memoria o el disco
 
 **Windows 10 u 11, 64 bits.**
 
+**Lo más sencillo: el instalador EXE** (`openRemoteTRX-Setup-X.Y.Z.exe`, un solo archivo: estación, Python,
+Hamlib de 64 bits y ajustes de Windows). Lee primero su página de descarga, que muestra qué responder a Windows
+(«Windows protegió su PC», Control inteligente de aplicaciones, huella SHA-256): https://bob56fr.github.io/openRemoteTRX/telecharger/es/
+Ábrelo, acepta la petición de administrador y deja las casillas marcadas (red privada, sin suspensión con
+corriente, arranque de la estación). Con el equipo encendido y conectado, al final se abre la página de
+instalación en el navegador. Si no encuentra ningún equipo, indica un controlador USB ausente o demasiado antiguo
+(Icom: 1.80 o posterior) con la página del fabricante. Después solo hacen falta los ajustes de sonido de abajo
+(punto 5, micrófono y tarjeta de sonido). Se niega a instalarse sobre una estación instalada con el zip.
+
+**Con el zip** (instalación manual):
+
 1. Instala **Hamlib de 64 bits** (`hamlib-w64-X.Y.Z.exe`, versión **4.7** o más reciente: los transceptores recientes como
    el IC-7300MK2 no existen antes) desde https://github.com/Hamlib/Hamlib/releases, en la carpeta propuesta.
 2. Copia `trx-remote-windows-X.Y.Z.zip` en el PC. Clic derecho > Propiedades > marca **Desbloquear** > Aceptar.
@@ -154,7 +165,8 @@ El manual completo (`notice-windows.html`) está en el paquete.
 se aplica tal cual (1.1 arrancar, 2.1 configuración, 6.1 diagnóstico…). Diferencias:
 
 - **Actualizaciones** (menús 7.1 a 7.3): en Windows, extrae el nuevo zip y lanza su `installer.cmd`; la
-  configuración se conserva. Vuelta atrás: vuelve a lanzar el `installer.cmd` de la versión anterior.
+  configuración se conserva. Vuelta atrás: vuelve a lanzar el `installer.cmd` de la versión anterior. Instalada con el EXE:
+  lanza el instalador EXE más reciente (la estación se detiene limpiamente, nunca durante una transmisión).
 - **Indicador junto al reloj**: menú 8.4 (lanzarlo, o lanzarlo en cada inicio de sesión).
 - **Desinstalar**: Configuración > Aplicaciones > **openRemoteTRX** > Desinstalar (la configuración se conserva salvo si
   pides borrarla).

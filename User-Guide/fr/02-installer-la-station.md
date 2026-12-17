@@ -131,6 +131,17 @@ t'enverra une alerte (partie 6) si le Pi est ralenti, si la mémoire ou le disqu
 
 **Windows 10 ou 11, 64 bits.**
 
+**Le plus simple : l'installateur EXE** (`openRemoteTRX-Setup-X.Y.Z.exe`, un seul fichier : station, Python,
+Hamlib 64 bits et réglages de Windows). Lis d'abord sa page de téléchargement, qui montre quoi répondre à
+Windows (« Windows a protégé votre ordinateur », Smart App Control, empreinte SHA-256) : https://bob56fr.github.io/openRemoteTRX/telecharger/
+Lance-le, accepte la demande d'administrateur et laisse les cases cochées (réseau privé, pas de veille sur
+secteur, démarrage de la station). Poste allumé et branché, la page d'installation s'ouvre à la fin dans le
+navigateur. Si aucun poste n'est trouvé, elle signale un pilote USB absent ou trop ancien (Icom : 1.80 ou plus)
+avec la page du fabricant. Il ne faut ensuite que les réglages du son ci-dessous (point 5, micro et carte son).
+Il refuse de s'installer par-dessus une station installée avec le zip.
+
+**Avec le zip** (installation manuelle) :
+
 1. Installe **Hamlib 64 bits** (`hamlib-w64-X.Y.Z.exe`, version **4.7** ou plus récente : les postes récents comme
    l'IC-7300MK2 n'existent pas avant) depuis https://github.com/Hamlib/Hamlib/releases, dans le dossier proposé.
 2. Copie `trx-remote-windows-X.Y.Z.zip` sur le PC. Clic droit > Propriétés > coche **Débloquer** > OK.
@@ -154,7 +165,8 @@ La notice complète (`notice-windows.html`) est dans le paquet.
 s'applique tel quel (1.1 démarrer, 2.1 configuration, 6.1 diagnostic…). Différences :
 
 - **Mises à jour** (menus 7.1 à 7.3) : sous Windows, extrais le nouveau zip et lance son `installer.cmd` ; la
-  configuration est gardée. Retour en arrière : relance `installer.cmd` de l'ancienne version.
+  configuration est gardée. Retour en arrière : relance `installer.cmd` de l'ancienne version. Installé par l'EXE : lance
+  l'installateur EXE plus récent (la station est arrêtée proprement, jamais pendant une émission).
 - **Indicateur près de l'horloge** : menu 8.4 (le lancer, ou le lancer à chaque ouverture de session).
 - **Désinstaller** : Paramètres > Applications > **openRemoteTRX** > Désinstaller (la configuration est gardée sauf si
   tu demandes de l'effacer).

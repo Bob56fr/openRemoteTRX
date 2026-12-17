@@ -131,6 +131,19 @@ Supervisor einen Alarm (Teil 6), wenn der Pi gedrosselt ist oder sich Speicher o
 
 **Windows 10 oder 11, 64 Bit.**
 
+**Am einfachsten: das EXE-Installationsprogramm** (`openRemoteTRX-Setup-X.Y.Z.exe`, eine einzige Datei:
+Station, Python, Hamlib 64 Bit und Windows-Einstellungen). Lesen Sie zuerst seine Download-Seite, die zeigt, was
+Sie Windows antworten („Der Computer wurde durch Windows geschützt“, intelligente App-Steuerung,
+SHA-256-Fingerabdruck): https://bob56fr.github.io/openRemoteTRX/telecharger/de/
+Starten Sie es, bestätigen Sie die Administratorabfrage und lassen Sie die Kästchen angehakt (privates Netzwerk,
+kein Ruhezustand im Netzbetrieb, Start der Station). Mit eingeschaltetem und angeschlossenem Gerät öffnet sich am
+Ende die Installationsseite im Browser. Wird kein Gerät gefunden, meldet sie einen fehlenden oder zu alten
+USB-Treiber (Icom: 1.80 oder neuer) mit der Seite des Herstellers. Danach sind nur noch die Toneinstellungen
+unten nötig (Punkt 5, Mikrofon und Soundkarte). Über eine mit dem Zip installierte Station installiert es sich
+nicht.
+
+**Mit dem Zip** (manuelle Installation):
+
 1. Installieren Sie **Hamlib 64 Bit** (`hamlib-w64-X.Y.Z.exe`, Version **4.7** oder neuer: neuere Transceiver wie der
    IC-7300MK2 gibt es davor nicht) von https://github.com/Hamlib/Hamlib/releases, im vorgeschlagenen Ordner.
 2. Kopieren Sie `trx-remote-windows-X.Y.Z.zip` auf den PC. Rechtsklick > Eigenschaften > **Zulassen** ankreuzen > OK.
@@ -156,7 +169,8 @@ Die vollständige Anleitung (`notice-windows.html`) liegt im Paket.
 Handbuch gilt unverändert (1.1 starten, 2.1 Konfiguration, 6.1 Diagnose…). Unterschiede:
 
 - **Aktualisierungen** (Menüs 7.1 bis 7.3): Unter Windows entpacken Sie das neue Zip und starten sein
-  `installer.cmd`; die Konfiguration bleibt erhalten. Zurück: Starten Sie `installer.cmd` der alten Version.
+  `installer.cmd`; die Konfiguration bleibt erhalten. Zurück: Starten Sie `installer.cmd` der alten Version. Mit dem EXE installiert: Starten Sie
+  das neuere EXE-Installationsprogramm (die Station wird sauber angehalten, nie während einer Sendung).
 - **Anzeige neben der Uhr**: Menü 8.4 (starten oder bei jeder Anmeldung starten).
 - **Deinstallieren**: Einstellungen > Apps > **openRemoteTRX** > Deinstallieren (die Konfiguration bleibt erhalten,
   außer Sie verlangen, sie zu löschen).

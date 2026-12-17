@@ -1,0 +1,9 @@
+# Installateur EXE pour Windows PUBLIÉ (installation express, lot E4b, étape 567) : lu par
+# scripts/build_download_page.py pour la page publique docs/site/telecharger/.
+# À mettre à jour quand l'utilisateur publie une Release qui contient l'EXE :
+#   python scripts/build_download_page.py --publier dist/openRemoteTRX-Setup-X.Y.Z.exe.sha256 --date AAAA-MM-JJ
+# Vide = aucun installateur publié : la page renvoie au zip.
+# Adresse du fichier : https://github.com/Bob56fr/openRemoteTRX/releases/download/v<version>/openRemoteTRX-Setup-<version>.exe
+version = ""
+sha256 = ""
+date = ""

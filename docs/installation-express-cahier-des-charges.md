@@ -558,6 +558,11 @@ serait un service nouveau sur le VPS.
 - **E4b** : essai réel de l'EXE (PC de l'utilisateur ; jamais sur le PC « tour radio », station d'essai du FTDX10),
   SmartScreen et Smart App Control vérifiés, pilote USB vérifié (Icom 1.80+, CP210x), commandes dans le PATH, page de
   téléchargement avec les avertissements en images et l'empreinte SHA-256, guide de l'opérateur.
+  FAIT (étapes 564-567, 2026-12-17) : installateur validé sur un PC (installation, mise à jour, garde, désinstallation) ;
+  deux défauts corrigés (droits du dossier de données ; lecture de l'état de la passerelle réessayée sous Windows) ;
+  pilote USB vérifié quand aucun poste n'est trouvé (`express/drivers.py`) ; commandes dans le PATH du système ; page
+  `docs/site/telecharger/` (`scripts/build_download_page.py`) ; guide. Reportés : essais avec un poste, Smart App
+  Control sur un PC neuf.
 - **E5** : image Raspberry Pi (§ 7.2), fabrication sur minix-bzh, machine paramétrable.
 - **E6** : série d'essais de déploiement (§ 8), codes ORT, nœuds du dépanneur, section du rapport.
 - **E7** : Debian, phase 2 (§ 7.3).

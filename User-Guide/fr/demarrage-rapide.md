@@ -77,6 +77,9 @@ Reconnecte-toi à la fin.
 
 #### Windows
 
+**Le plus simple** : l'installateur EXE, une fois sa page lue (SmartScreen, Smart App Control) :
+https://bob56fr.github.io/openRemoteTRX/telecharger/ ; sinon, avec le zip :
+
 1. Installe d'abord **Hamlib 64 bits** 4.7 ou plus récent (`hamlib-w64-X.Y.Z.exe`) :
    https://github.com/Hamlib/Hamlib/releases
 2. Clic droit sur `trx-remote-windows-X.Y.Z.zip` > Propriétés > **Débloquer**, puis Extraire tout et double-clic sur

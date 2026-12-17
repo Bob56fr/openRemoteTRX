@@ -132,6 +132,17 @@ the Pi is slowed down, or if the memory or the disk fill up.
 
 **Windows 10 or 11, 64-bit.**
 
+**The simplest: the EXE installer** (`openRemoteTRX-Setup-X.Y.Z.exe`, a single file: station, Python, Hamlib
+64-bit and Windows settings). First read its download page, which shows what to answer Windows ("Windows
+protected your PC", Smart App Control, SHA-256 fingerprint): https://bob56fr.github.io/openRemoteTRX/telecharger/en/
+Run it, accept the administrator prompt and leave the boxes ticked (private network, no sleep on mains power,
+station start-up). With the rig switched on and plugged in, the setup page opens in the browser at the end. If
+no rig is found, it reports a missing or too old USB driver (Icom: 1.80 or later) with the manufacturer's page.
+Afterwards, only the sound settings below are needed (item 5, microphone and sound card). It refuses to install
+over a station installed with the zip.
+
+**With the zip** (manual installation):
+
 1. Install **Hamlib 64-bit** (`hamlib-w64-X.Y.Z.exe`, version **4.7** or later: recent transceivers such as the
    IC-7300MK2 do not exist before) from https://github.com/Hamlib/Hamlib/releases, in the suggested folder.
 2. Copy `trx-remote-windows-X.Y.Z.zip` to the PC. Right-click > Properties > tick **Unblock** > OK.
@@ -156,7 +167,8 @@ The full notice (`notice-windows.html`) is in the package.
 is (1.1 start, 2.1 configuration, 6.1 diagnostic…). Differences:
 
 - **Updates** (menus 7.1 to 7.3): on Windows, extract the new zip and run its `installer.cmd`; the configuration is
-  kept. Going back: run `installer.cmd` of the old version again.
+  kept. Going back: run `installer.cmd` of the old version again. Installed with the EXE: run the newer
+  EXE installer (the station is stopped cleanly, never during a transmission).
 - **Indicator next to the clock**: menu 8.4 (start it, or start it at each session login).
 - **Uninstall**: Settings > Apps > **openRemoteTRX** > Uninstall (the configuration is kept unless you ask to erase
   it).

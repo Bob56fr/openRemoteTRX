@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.430.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Windows : page de téléchargement de l'installateur EXE (empreinte SHA-256, SmartScreen expliqué en schéma, Smart App Control) et guide de l'opérateur mis à jour.",
+   "en": "Windows: download page for the EXE installer (SHA-256 fingerprint, SmartScreen explained with a diagram, Smart App Control) and updated operator's guide.",
+   "de": "Windows: Download-Seite für das EXE-Installationsprogramm (SHA-256-Fingerabdruck, SmartScreen als Schema erklärt, intelligente App-Steuerung) und aktualisiertes Bedienerhandbuch.",
+   "es": "Windows: página de descarga del instalador EXE (huella SHA-256, SmartScreen explicado con un esquema, Control inteligente de aplicaciones) y guía del operador actualizada."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.429.0",
    "type": "nouveaute",
    "postes": [
