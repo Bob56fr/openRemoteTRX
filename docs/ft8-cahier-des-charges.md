@@ -12,6 +12,7 @@ réglage commun `[digital] mode` tiré par défaut de la fiche technique du post
 console (FT8 d'abord, SSTV et autres plus tard) : décisions 12 et 13, § 10 ; questions Q7 et Q8 (§ 15).
 v1.3 (2026-12-17) : Q7 et Q8 répondues (décisions 14 et 15) : pas de PTT de phonie en mode FT8, la CW suit
 `[digital] mode`.
+v1.4 (étape 582, 2026-12-17) : lot W1a fait ; résultats des mesures et question Q9 sur le choix du décodeur (§ 16).
 Maquette des écrans du smartphone : https://claude.ai/artifact/LdRkCppnSLQqpFdfncFzrm (privée ; écran 3 à corriger
 d'après le § 4.3).
 
@@ -321,7 +322,7 @@ le modèle factice Hamlib (numéro 1).
 | Lot | Contenu |
 |---|---|
 | W0 | ce cahier |
-| W1a | moteur de décodage seul : programme `ft8_lib` fabriqué (Debian, Pi, Windows), `jt9` facultatif, banc d'essai sur des enregistrements faits sur minix-bzh, mesures de sensibilité et de charge (Pi), `rx_latency_ms` |
+| W1a | FAIT (étape 582, résultats § 16) : moteur de décodage seul : programme `ft8_lib` fabriqué (Debian, Pi, Windows), `jt9` facultatif, banc d'essai sur des enregistrements faits sur minix-bzh, mesures de sensibilité et de charge (Pi), `rx_latency_ms` |
 | W1b | mode FT8 en réception côté station : `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
 | W1c | onglet FT8 de l'application (réception), guide |
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application |
@@ -342,3 +343,62 @@ correspondant connu, signal contrôlé par l'analyseur (mode A).
 - **Q6** page web : oui, émission comprise, codée après la version Android (W5).
 - **Q7** PTT de phonie en mode FT8 : impossible ; on trafique par l'onglet FT8 (décision 14).
 - **Q8** CW : suit `[digital] mode` quand `[cw] data_mode` est vide ; valeur écrite gardée (décision 15).
+
+## 16. Résultats du lot W1a (étape 582, 2026-12-17)
+
+Livré : `debian/compiler-ft8lib.sh` (ft8_lib épinglé au commit `9fec6ca`, MIT ; Debian / Pi, `--prefix`, `--windows`
+en compilation croisée MinGW, exécutables liés en statique), `trxstation/ft8/` (`decoders` : lancement et lecture de
+trx-ft8-decode et de jt9 ; `signal` : créneaux UTC, son à 12 kHz, SNR estimé ; `bench` : banc de mesure
+`python -m trxstation.ft8.bench synth | run | record`), tests `tests/test_ft8_w1a.py`. Aucun lien avec la passerelle.
+
+### 16.1 Ce que fait ft8_lib (et ce qu'il ne fait pas)
+
+- `decode_ft8` ne calcule PAS de SNR (il affiche une note de détection divisée par deux) : la station l'estime
+  (`signal.estimate_snr`, puissance dans les 8 tonalités contre un bas percentile du bruit de 200 à 2 900 Hz). Écart
+  avec le SNR réel des fichiers d'essai : +0,1 dB en moyenne (écart type 0,2 dB) sur des signaux séparés, +0,9 dB
+  (écart type 1,1 dB) sur une bande chargée (voisins dans les mêmes cases). Même mesure faite sur les décodés de jt9.
+- Son temps est le début absolu du signal plus 0,18 s : ramené au DT de WSJT-X par 0,68 s (écart mesuré -0,02 s).
+- Pas de soustraction des signaux décodés ni de décodage « a priori » : un réglage poussé (seuil de détection 5,
+  300 candidats, 50 itérations du LDPC) ne gagne que 0,1 dB.
+
+### 16.2 Sensibilité sur des fichiers d'essai (tour radio, Windows ; mêmes résultats sur minix-bzh)
+
+Signaux de gen_ft8 dans un bruit blanc, SNR de WSJT-X (dans 2 500 Hz), 40 signaux par palier de 1 dB.
+
+| | ft8_lib | jt9 (WSJT-X 2.6.1 / 2.7.0, profondeur 3) |
+|---|---|---|
+| Seuil à 50 %, signaux séparés | -18,7 dB | -20,8 dB |
+| Bande chargée (30 signaux qui se chevauchent), à -8 dB | 74 % | 99 % |
+| Faux décodages | 0 sur 931 | 4 sur 1 200 |
+
+### 16.3 Bandes réelles (minix-bzh, IC-7300MK2 en PKTUSB, 2026-12-17 vers 21 h UTC, 15 créneaux par bande)
+
+Messages décodés en 15 créneaux, temps de calcul moyen (maximum) par créneau sur l'Intel N300 (un cœur) :
+
+| Bande | ft8_lib | jt9 profondeur 1 | jt9 profondeur 2 | jt9 profondeur 3 |
+|---|---|---|---|---|
+| 40 m (7,074) | 292 ; 0,03 s | 448 ; 0,9 s (1,7) | 557 ; 3,1 s (4,4) | 591 ; 6,0 s (7,3) |
+| 80 m (3,573) | 272 ; 0,03 s | | | 534 ; 4,8 s (5,9) |
+| 20 m (14,074) | 101 ; 0,02 s | | | 149 ; 2,9 s (4,3) |
+
+- Sur une bande chargée, jt9 décode presque DEUX FOIS plus de messages ; ceux qu'il est seul à trouver ne sont pas
+  faibles (SNR estimé médian vers -2 dB) : ce sont des signaux qui se chevauchent, séparés par soustraction.
+- ft8_lib ne trouve presque rien que jt9 n'ait pas (1 à 8 messages par bande).
+- DT médian des messages réels : +0,10 à +0,12 s (carte son lue directement, horloge synchronisée) : retard de
+  capture négligeable par ce chemin ; celui de la passerelle (`rx_latency_ms`) se mesure au lot W1b.
+- Délai : pour répondre au créneau suivant (enchaînement du § 7), les messages doivent être connus vers 15,5 s, soit
+  environ 2 s après la fin du signal. Sur le N300, seul jt9 en profondeur 1 tient ce délai ; un Raspberry Pi 4 est
+  plus lent (non mesuré, pas de Pi disponible).
+- Mesures brutes (JSON) gardées hors du dépôt : `~/ft8-w1a/` sur minix-bzh (enregistrements des trois bandes) et
+  `C:\dev\ft8-w1a\` sur la tour radio (fichiers d'essai).
+
+### 16.4 Question Q9 (ouverte) : choix du décodeur
+
+L'écart dépasse les 2 dB de la décision 9 et, surtout, ft8_lib perd la moitié des messages d'une bande chargée.
+Conseil de Claude : **décodage en deux temps** quand jt9 est installé, comme les deux passes de WSJT-X :
+1. ft8_lib à la fin de chaque créneau (0,03 s, toujours livré) : liste immédiate, base de l'enchaînement ;
+2. jt9 (s'il est installé) juste après, en profondeur choisie d'après la machine (mesurée par la station sur les
+   premiers créneaux : la plus profonde qui finit dans le délai) ; ses messages s'AJOUTENT à la liste dès qu'ils
+   arrivent, et servent à l'enchaînement s'ils arrivent à temps.
+Sans jt9 : ft8_lib seul (rien à installer). Le guide explique comment ajouter WSJT-X (Windows : installateur de
+WSJT-X ; Debian / Pi : `sudo apt install wsjtx`, dont la station n'utilise que jt9).

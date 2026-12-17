@@ -137,3 +137,11 @@ Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Avant de coder sur un sujet, 
 - **Python, nom local qui écrase un paramètre** (étape 552) : dans une longue fonction de câblage (`gateway/main.py` `_start_api`), une fonction locale définie dans un `if` (`def tx_counter():` de la sonde réseau) remplaçait le paramètre du même nom SEULEMENT quand la fonction facultative est en service : les tests (sonde arrêtée) ne le voyaient pas. Un test AST interdit désormais tout nom local égal à un paramètre de `_start_api`.
 
 - **SUDO_USER dans le chroot de pi-gen (étape 569)** : `sudo ./build.sh` transmet SUDO_USER (compte du PC de fabrication) jusqu'aux scripts `*-run-chroot.sh` ; un script d'installation qui s'en sert (`usermod`, dossier personnel) échoue ou vise un compte qui n'existe pas dans l'image. En mode image, ignorer SUDO_USER ; les comptes de l'opérateur se règlent au premier démarrage.
+
+- **FT8, décodeurs (étape 582)** : jt9 exige un nom de fichier horodaté `AAMMJJ_HHMMSS.wav` (sinon erreur Fortran
+  « Substring out of bounds ») et écrit `decoded.txt`, `timer.out`, `jt9_wisdom.dat` dans `-a` / `-t` : un dossier à
+  lui ; un décodeur lancé avec `cwd` = son dossier de travail doit recevoir un chemin ABSOLU du WAV ; `decode_ft8` de
+  ft8_lib n'a pas de SNR (note de détection / 2) et donne le début absolu du signal + 0,18 s (DT = t - 0,68) ; son
+  `load_wav` n'accepte qu'un WAV mono 16 bits avec un bloc `fmt` de 16 octets suivi de `data` (module `wave` : oui) ;
+  MinGW n'a pas `stpcpy` et `decode_ft8` garde 15 s de son sur la pile (pile de 16 Mo) ; la règle de liaison du
+  Makefile de ft8_lib ignore LDFLAGS.

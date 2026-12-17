@@ -304,6 +304,11 @@ uninstall() {
     [[ -L /usr/local/bin/$fdv && $(readlink "/usr/local/bin/$fdv") == /usr/local/lib/trx-freedv/* ]] && rm -f "/usr/local/bin/$fdv"
   done
   rm -rf /usr/local/lib/trx-freedv
+  # Décodeur FT8 de compiler-ft8lib.sh (lot W1a) : liens et dossier
+  for ft8 in trx-ft8-decode trx-ft8-gen; do
+    [[ -L /usr/local/bin/$ft8 && $(readlink "/usr/local/bin/$ft8") == /usr/local/lib/trx-ft8/* ]] && rm -f "/usr/local/bin/$ft8"
+  done
+  rm -rf /usr/local/lib/trx-ft8
   if [[ -f $BRLTTY_OVERRIDE ]] && grep -q 'trx-remote' "$BRLTTY_OVERRIDE"; then rm -f "$BRLTTY_OVERRIDE"; fi
   command -v udevadm >/dev/null && udevadm control --reload || true
   command -v update-desktop-database >/dev/null && update-desktop-database -q /usr/share/applications || true

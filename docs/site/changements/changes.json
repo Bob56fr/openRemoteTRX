@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.444.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Préparation du FT8 : le paquet Debian contient compiler-ft8lib.sh (décodeur FT8 ft8_lib, réception seule) ; le mode FT8 n'est pas encore proposé dans la page ni l'application.",
+   "en": "FT8 groundwork: the Debian package contains compiler-ft8lib.sh (ft8_lib FT8 decoder, receive only); the FT8 mode is not offered in the page or the app yet.",
+   "de": "Vorbereitung von FT8: Das Debian-Paket enthält compiler-ft8lib.sh (FT8-Decoder ft8_lib, nur Empfang); der FT8-Modus wird in Seite und App noch nicht angeboten.",
+   "es": "Preparación del FT8: el paquete Debian contiene compiler-ft8lib.sh (decodificador FT8 ft8_lib, solo recepción); el modo FT8 aún no se ofrece en la página ni en la aplicación."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.443.0",
    "type": "nouveaute",
    "postes": [

@@ -96,7 +96,8 @@ def manifest(root: Path = ROOT) -> list[tuple[str, Path]]:
     files = [("install.sh", root / "debian" / "install.sh"), ("releases.sh", root / "debian" / "releases.sh"),
              ("LISEZMOI.txt", root / "debian" / "LISEZMOI.txt"), ("LICENSE", root / "LICENSE"),
              ("compiler-hamlib.sh", root / "debian" / "compiler-hamlib.sh"),   # Hamlib récent (postes absents de Debian)
-             ("compiler-freedv.sh", root / "debian" / "compiler-freedv.sh")]   # décodeurs FreeDV (sources épinglées)
+             ("compiler-freedv.sh", root / "debian" / "compiler-freedv.sh"),   # décodeurs FreeDV (sources épinglées)
+             ("compiler-ft8lib.sh", root / "debian" / "compiler-ft8lib.sh")]   # décodeur FT8 ft8_lib (lot W1a)
     files += [(f"freedv-patches/{p.name}", p) for p in sorted((root / "debian" / "freedv-patches").glob("*.patch"))]
     files += [(f"systeme/{name}", root / source) for name, source in SYSTEM_FILES.items()]
     files += _app_files(root)
