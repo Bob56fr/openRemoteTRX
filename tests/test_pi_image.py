@@ -119,6 +119,10 @@ def test_image_mode_asks_nothing_starts_nothing_and_reads_nothing_of_the_build_p
     assert "--image) IMAGE=1 ;;" in INSTALL
     assert '[[ $IMAGE -eq 0 ]] && ask_yes "Utilises-tu un afficheur braille' in INSTALL
     assert "[[ $IMAGE -eq 1 ]] || start_if_configured" in INSTALL
+    # SUDO_USER du chroot = compte du PC de fabrication (sudo build.sh) : jamais touché, trx-firstboot s'en charge
+    at = INSTALL.index("if [[ $IMAGE -eq 1 ]]; then   # image : SUDO_USER")
+    assert INSTALL[at:INSTALL.index("\n", INSTALL.index("\n", at) + 1)].endswith('TARGET_USER=""')
+    assert at < INSTALL.index('usermod -aG "$groups_to_add" "$TARGET_USER"')
     assert "[[ $IMAGE -eq 1 ]] || systemctl daemon-reexec" in INSTALL
     udev = INSTALL[INSTALL.index("if [[ $IMAGE -eq 0 ]]; then     # image : pas d'udev"):]
     assert udev.index("udevadm control") < udev.index("\nfi\n")

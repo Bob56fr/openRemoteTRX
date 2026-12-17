@@ -403,7 +403,10 @@ for host in deb.debian.org pypi.org files.pythonhosted.org; do
   getent hosts "$host" >/dev/null || fail "pas d'accès à $host : vérifie la connexion Internet."
 done
 ok "connexion Internet"
-if [[ -z $TARGET_USER || $TARGET_USER == root ]]; then
+if [[ $IMAGE -eq 1 ]]; then   # image : SUDO_USER est celui du PC de fabrication ; trx-firstboot règle le compte d'Imager
+  TARGET_USER=""
+  ok "image Raspberry Pi : droits du compte de l'opérateur donnés au premier démarrage"
+elif [[ -z $TARGET_USER || $TARGET_USER == root ]]; then
   warn "lancé sans sudo depuis un compte utilisateur : aucun compte n'aura accès aux ports série pour les tests"
   TARGET_USER=""
 else
