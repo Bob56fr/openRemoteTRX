@@ -962,5 +962,7 @@
   "diffusion.analysis_state_attente_tx": "esperando su próxima emisión",
   "diffusion.analysis_state_trop_courte": "emisión demasiado corta para medirla",
   "diffusion.analysis_state_tx_guard": "ajuste del SDR para la emisión",
-  "diffusiondialog.analysis": "Análisis de la señal recibida (modo B): espectro y máscaras en la página de los oyentes"
+  "diffusiondialog.analysis": "Análisis de la señal recibida (modo B): espectro y máscaras en la página de los oyentes",
+  "depanneur.what": "¿Qué hacer?",
+  "depanneur.login": "¿No se puede conectar? El asistente de averías, paso a paso"
 }

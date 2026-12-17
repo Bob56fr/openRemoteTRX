@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.437.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Application Android 0.121.0 : un refus d'émission, la dernière coupure ou un échec de connexion proposent « Que faire ? », qui ouvre le dépanneur sur l'explication ; l'écran de connexion a un lien vers le dépanneur.",
+   "en": "Android app 0.121.0: a transmit refusal, the last cut or a connection failure offer \"What to do?\", which opens the troubleshooter at the explanation; the login screen links to the troubleshooter.",
+   "de": "Android-App 0.121.0: Eine Sendeverweigerung, die letzte Unterbrechung oder ein Verbindungsfehler bieten „Was tun?“, das die Fehlersuche bei der Erklärung öffnet; der Anmeldebildschirm verlinkt die Fehlersuche.",
+   "es": "Aplicación Android 0.121.0: un rechazo de transmisión, el último corte o un fallo de conexión ofrecen «¿Qué hacer?», que abre el asistente de averías en la explicación; la pantalla de conexión enlaza con el asistente."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.436.0",
    "type": "nouveaute",
    "postes": [

@@ -198,7 +198,11 @@ internal fun RigScope.HeaderAndBanners(replay: ReplayUi, driving: DrivingReason,
                     "warn" -> Banner(Tr.t("rigparts.hot"), WARN)
                 }
                 if (ptt.fault.isNotEmpty()) Banner(Tr.t("rigparts.fault", "fault" to ptt.fault), TX_RED)
-                if (ptt.lastCut.isNotEmpty() && !ptt.transmitting) Text(Tr.t("rigparts.last_cut", "cut" to ptt.lastCut), style = MaterialTheme.typography.bodySmall)
+                if (ptt.lastCut.isNotEmpty() && !ptt.transmitting) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(Tr.t("rigparts.last_cut", "cut" to ptt.lastCut), style = MaterialTheme.typography.bodySmall,
+                         modifier = Modifier.weight(1f, fill = false))
+                    if (driving == DrivingReason.OFF) HelpLink(ptt.lastCutHelp)          // jamais en roulant (lot D3b)
+                }
             }
 
             if (driving == DrivingReason.PASSENGER) Row(verticalAlignment = Alignment.CenterVertically) {

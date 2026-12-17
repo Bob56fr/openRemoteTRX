@@ -50,6 +50,7 @@ import com.rfdiy.openremotetrx.protocol.Fingerprint
 import com.rfdiy.openremotetrx.protocol.PairingCode
 import com.rfdiy.openremotetrx.core.RigUi
 import com.rfdiy.openremotetrx.core.StationAccount
+import com.rfdiy.openremotetrx.logic.Depanneur
 import com.rfdiy.openremotetrx.logic.Tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -195,6 +196,7 @@ fun StationScreen(
             if (last != null && error.isEmpty()) {
                 Text(Tr.t("stationscreen.last_message", "message" to last.text), style = MaterialTheme.typography.bodyMedium,
                      color = if (last.level == LogLevel.BAD) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+                HelpLink(last.help)                                     // dépanneur ouvert sur l'échec (lot D3b)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
@@ -229,6 +231,7 @@ fun StationScreen(
                     select(accounts.firstOrNull())
                 }) { Text(Tr.t("common.delete")) }
             }
+            if (last?.help.isNullOrEmpty()) HelpLink(Depanneur.connection(), Tr.t("depanneur.login"))   // lot D3b
             UpdatesBlock(editing?.id)              // nouvelles versions (application, station) vues à la dernière connexion
             WolBlock(editing)                      // Wake-on-LAN : rallumer la station (liste gardée, étape 428)
         }

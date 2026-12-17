@@ -44,7 +44,8 @@ enum class LinkAlert { LOST, RESTORED, FAILED, SELCALL_CALL,
 
 enum class LogLevel { INFO, WARN, BAD }
 
-data class LogLine(val atMs: Long, val text: String, val level: LogLevel)
+/** `help` : dépanneur ouvert sur l'explication (refus, échec de connexion ; lot D3b), "" sinon. */
+data class LogLine(val atMs: Long, val text: String, val level: LogLevel, val help: String = "")
 
 data class ReconnectInfo(val remainingS: Int, val attempts: Int, val windowS: Int, val lastError: String)
 
@@ -419,7 +420,7 @@ class RigSession(
             return
         }
         status = LinkStatus.DISCONNECTED
-        log(Tr.t("rigsession.connect_failed", "cause" to text), LogLevel.BAD)
+        log(Tr.t("rigsession.connect_failed", "cause" to text), LogLevel.BAD, Depanneur.connection())
         publish(now)
     }
 
@@ -627,7 +628,7 @@ class RigSession(
             } else {
                 heartbeat.cancelGrace()
                 cw.armResult(false, refusalOf(msg), null, null)
-                log(Tr.t("cw.refused", "detail" to refusalOf(msg)), LogLevel.WARN)
+                log(Tr.t("cw.refused", "detail" to refusalOf(msg)), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
             }
             afterState()
             publish(now)
@@ -780,7 +781,7 @@ class RigSession(
         }
         if (!msg.ok) {
             if (entry.cmd == "toggle") heartbeat.cancelGrace()
-            log(refusalOf(msg), LogLevel.WARN)
+            log(refusalOf(msg), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
         }
     }
 
@@ -2052,7 +2053,7 @@ class RigSession(
         teardown()
         reconnect = null
         status = LinkStatus.DISCONNECTED
-        log(Tr.t("rigsession.giveup", "why" to why), LogLevel.BAD)
+        log(Tr.t("rigsession.giveup", "why" to why), LogLevel.BAD, Depanneur.connection())
         link.alert(LinkAlert.FAILED)
     }
 
@@ -2099,8 +2100,8 @@ class RigSession(
         status = LinkStatus.DISCONNECTED
     }
 
-    private fun log(text: String, level: LogLevel) {
-        log.addLast(LogLine(wall(), text, level))
+    private fun log(text: String, level: LogLevel, help: String = "") {
+        log.addLast(LogLine(wall(), text, level, help))
         while (log.size > MAX_LOG) log.removeFirst()
     }
 

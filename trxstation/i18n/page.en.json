@@ -1168,7 +1168,5 @@
   "express.item_remote": "Using your station away from home: coming soon; the three safety checks will be required.",
   "express.noted": "Noted",
   "express.collapse": "Collapse",
-  "express.banner": "Express setup: {count} of {total} left to see. Tap to open.",
-  "ui.depanneur_what": "What to do?",
-  "login.depanneur": "Cannot connect? The troubleshooter, step by step"
+  "express.banner": "Express setup: {count} of {total} left to see. Tap to open."
 }

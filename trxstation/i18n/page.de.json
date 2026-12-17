@@ -1168,7 +1168,5 @@
   "express.item_remote": "Ihre Station außer Haus nutzen: folgt bald; die drei Sicherheitsprüfungen werden verlangt.",
   "express.noted": "Verstanden",
   "express.collapse": "Einklappen",
-  "express.banner": "Schnellinstallation: noch {count} von {total} anzusehen. Zum Öffnen tippen.",
-  "ui.depanneur_what": "Was tun?",
-  "login.depanneur": "Keine Verbindung? Die Fehlersuche, Schritt für Schritt"
+  "express.banner": "Schnellinstallation: noch {count} von {total} anzusehen. Zum Öffnen tippen."
 }

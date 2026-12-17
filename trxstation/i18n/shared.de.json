@@ -962,5 +962,7 @@
   "diffusion.analysis_state_attente_tx": "wartet auf Ihre nächste Aussendung",
   "diffusion.analysis_state_trop_courte": "Aussendung zu kurz für eine Messung",
   "diffusion.analysis_state_tx_guard": "SDR wird für die Aussendung eingestellt",
-  "diffusiondialog.analysis": "Analyse des empfangenen Signals (Modus B): Spektrum und Masken auf der Seite der Zuhörer"
+  "diffusiondialog.analysis": "Analyse des empfangenen Signals (Modus B): Spektrum und Masken auf der Seite der Zuhörer",
+  "depanneur.what": "Was tun?",
+  "depanneur.login": "Keine Verbindung? Die Fehlersuche, Schritt für Schritt"
 }

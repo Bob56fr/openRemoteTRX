@@ -194,6 +194,7 @@ internal fun RigScope.SettingsTab(textPct: Int? = null, onTextPct: (Int) -> Unit
                         LogLevel.INFO -> MaterialTheme.colorScheme.onSurface
                     },
                 )
+                HelpLink(line.help)                                     // dépanneur (lot D3b)
             }
             }
             Panel {

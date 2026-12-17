@@ -2530,7 +2530,7 @@
         if (!connectedFlag && (level === "warn" || level === "bad")) loginMessage(text, "bad");   // refus, mot de passe faux…
         const li = el("li", level || "", I18N.time(Date.now()) + "  " + text);
         if (help) {                                            // dépanneur ouvert sur l'explication (lot D3, étape 573)
-          const a = el("a", "log-help", I18N.t("ui.depanneur_what"));
+          const a = el("a", "log-help", I18N.t("depanneur.what"));
           a.href = help; a.target = "_blank"; a.rel = "noopener noreferrer";   // i18n-ok
           li.append(" ", a);
         }

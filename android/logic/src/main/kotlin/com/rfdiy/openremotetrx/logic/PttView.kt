@@ -31,6 +31,8 @@ data class PttView(
     /** Défaut verrouillé (unkey_failed) : intervention sur la station. */
     val fault: String,
     val lastCut: String,
+    /** Dépanneur ouvert sur l'explication de la dernière coupure (lot D3b), "" si rien à dépanner. */
+    val lastCutHelp: String = "",
 ) {
     companion object {
         /** Causes du blocage « poste utilisé sur place » (clés `pttview.local_<cause>`). */
@@ -58,6 +60,7 @@ data class PttView(
                 tempAlert = ptt.tempAlert.takeIf { it == "warn" || it == "hot" } ?: "",
                 fault = ptt.fault,
                 lastCut = ptt.lastCutReason.takeIf { it.isNotEmpty() }?.let { Texts.cut(it) } ?: "",
+                lastCutHelp = ptt.lastCutReason.takeIf { it.isNotEmpty() }?.let { Depanneur.link("coupure.$it") } ?: "",
             )
         }
     }

@@ -962,5 +962,7 @@
   "diffusion.analysis_state_attente_tx": "waiting for your next transmission",
   "diffusion.analysis_state_trop_courte": "transmission too short to be measured",
   "diffusion.analysis_state_tx_guard": "setting the SDR for the transmission",
-  "diffusiondialog.analysis": "Analysis of the received signal (mode B): spectrum and masks on the listeners' page"
+  "diffusiondialog.analysis": "Analysis of the received signal (mode B): spectrum and masks on the listeners' page",
+  "depanneur.what": "What to do?",
+  "depanneur.login": "Cannot connect? The troubleshooter, step by step"
 }
