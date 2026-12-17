@@ -1,0 +1,291 @@
+# FT8 : cahier des charges (lot W0)
+
+Version 1.0 (étape 577, 2026-12-17). Aucun code. Lot W0 de l'intégration du FT8 ; les lots s'appellent « W… » pour ne pas
+confondre avec le mode FT4.
+Décisions de l'utilisateur du 2026-12-17 : décodage et émission par la STATION (approche « module de la station,
+décodeur externe ») ; enchaînement automatique limité à UN QSO ; l'onglet FT8 s'affiche quand l'opérateur choisit le
+mode « FT8 ».
+v1.1 (2026-12-17) : réponses Q1 à Q6 (décisions 6 à 11) ; page web codée APRÈS la version Android (lots réordonnés,
+§ 14).
+Maquette des écrans du smartphone : https://claude.ai/artifact/LdRkCppnSLQqpFdfncFzrm (privée ; écran 3 à corriger
+d'après le § 4.3).
+
+## 1. But
+
+Faire du FT8 à distance depuis la page et l'application, sans WSJT-X ni bureau à distance. Le téléphone n'échange que
+du TEXTE (messages décodés, ordres de l'opérateur) : le FT8 marche en 4G faible, même sans le son.
+
+Hors du périmètre de la V1 : FT4 (lot W4), modes de concours (Field Day, RTTY Roundup, EU VHF), mode DXpédition
+(Fox / Hound), indicatifs non standards en émission (préfixe ou suffixe : `F/EA3ABC`, `F4XXX/P`), envoi à PSK
+Reporter (W4), décodage sur plusieurs bandes par le SDR (W4, cahier à part), Android Auto, openRemoteTRX Lite.
+
+## 2. Décisions
+
+1. **Tout se fait sur la station** (comme FreeDV, cahier du modèle B § 12) : le décodage lit le son du poste tel que
+   la passerelle le capture, jamais le son reçu par le client (Opus et gigue du réseau font perdre plusieurs dB et le
+   calage des créneaux) ; le signal émis est fabriqué par la station.
+2. **Le PTT reste à la passerelle** : aucun programme extérieur (WSJT-X, JTDX) ne pilote le poste ni le PTT. Une
+   émission FT8 est une prise d'émission NORMALE du client (§ 6).
+3. **Enchaînement automatique limité à UN QSO** (§ 7) : jamais de QSO suivant enchaîné tout seul, jamais d'appel CQ
+   sans limite.
+4. **Mode « FT8 »** : l'opérateur le choisit dans la liste des modes ; la station met alors le poste dans son mode
+   de données et lance le décodage ; l'onglet FT8 n'existe que dans ce mode (§ 4).
+5. **Décodeur interchangeable** (§ 5) : `ft8_lib` (licence MIT) livré avec la station ; `jt9` de WSJT-X utilisé s'il
+   est installé et choisi.
+
+Réponses du 2026-12-17 (§ 15) :
+
+6. **Q1** : en choisissant FT8, la station règle la fréquence FT8 de la bande en cours, si le poste est dans une bande
+   RADIOAMATEUR qui a une fréquence FT8 dans `[ft8] frequencies`. En dehors des bandes amateurs (CB comprise), la
+   fréquence ne change pas : c'est à l'opérateur de se mettre sur la bonne fréquence.
+7. **Q2** (sur conseil de Claude, l'utilisateur ne connaissant pas la pratique) : alerte orange au-delà de 0,5 s
+   d'écart MESURÉ, émission refusée au-delà de 1 s ; un système « non synchronisé » sans écart mesuré = alerte
+   seule (§ 8).
+8. **Q3** : 4 appels CQ sans réponse, puis arrêt.
+9. **Q4** (sur conseil de Claude) : `ft8_lib` par défaut ; `jt9` en option (« utiliser WSJT-X s'il est
+   installé ») ; défaut revu si W1a mesure plus de 2 dB d'écart.
+10. **Q5** : les visiteurs voient les messages décodés.
+11. **Q6** : la page web offrira aussi le mode FT8, émission comprise, mais elle sera codée APRÈS la version Android.
+
+## 3. Ce qui existe déjà et sert
+
+| Existant | Usage pour le FT8 |
+|---|---|
+| Capture du son du poste par la passerelle | source du décodage (rééchantillonnée à 12 kHz) |
+| Porte audio d'émission, tonalité recréée de la CW (`cw/`) | même chemin : seule la forme d'onde FT8 passe, jamais le micro |
+| `safety/ptt.py` : refus, verrou mono-client, battements, TOT, opérateur sur place, bandes | chaque émission FT8 passe par là |
+| `[cw] data_mode` et le refus `cw_mode` | modèle du mode de données exigé (`[ft8] data_mode`) |
+| FreeDV (`freedv/`) : décodeurs externes, relances, `state.freedv` | modèle du moteur de décodage et de ses pannes |
+| `[journal] callsign`, `[journal] locator` (menu 5.5) | indicatif et locator émis ; « pour moi » |
+| Module « journal », origine `decoded`, modes `FT8` / `FT4` (`docs/protocole-journal.md`) | QSO enregistré tout seul (W3) |
+| `cluster/cty.py` (cty.dat) | pays du correspondant, filtre « Nouveaux » (W3) |
+| `hostcheck` (`clock_unsynced`) | état de la synchronisation de l'heure |
+| Analyseur de signal (mode A) | contrôle de la pureté du signal FT8 émis (essais) |
+
+## 4. Le mode « FT8 »
+
+### 4.1 Choisir le mode
+
+- Quand la station offre FT8 (`hello.features` contient `ft8`), la liste des modes de la page et de l'application
+  gagne un bouton **FT8**, à côté des modes du poste. Ce n'est PAS un mode Hamlib : c'est un mode de la station.
+- Appui sur FT8 (OPÉRATEUR seulement) = commande `ft8_set {on: true}` :
+  1. la station met le poste dans `[ft8] data_mode` (PKTUSB par défaut ; un mode de `tx_modes`) par la commande de
+     mode ORDINAIRE, comme si l'opérateur l'avait choisi ; largeur de filtre : celle de `rig_spec.filters.mode_width`
+     (jamais de largeur explicite sur un Icom) ;
+  2. décision 6 : poste dans une bande RADIOAMATEUR ayant une fréquence FT8 dans la liste (§ 9) et pas déjà dessus =
+     la station règle cette fréquence (commande ordinaire) ; hors des bandes amateurs (CB comprise), fréquence
+     inchangée : l'opérateur se met lui-même sur la bonne fréquence ;
+  3. le décodage démarre ; `state.ft8.on = true` ; l'onglet FT8 s'affiche et s'ouvre.
+- Refusé pendant toute émission (de la station ou au micro du poste) : `ft8_tx` ; refusé si CW armée ou FreeDV en
+  service (modes de la station exclusifs : quitter l'autre d'abord) : `ft8_busy`.
+
+### 4.2 Quitter le mode
+
+- L'opérateur choisit un autre mode (USB, LSB, CW…) dans la page ou l'application : FT8 quitté, décodage arrêté,
+  onglet retiré ; si une émission FT8 était armée, elle est coupée (`ft8_off`) AVANT le changement de mode.
+- Le mode du poste change sans commande de la station (face avant, autre logiciel) et n'est plus `data_mode` :
+  FT8 quitté de la même façon (coupure `ft8_mode_left` si une émission était armée ; « T 0 » d'abord).
+- Un changement de FRÉQUENCE ne quitte pas FT8 (QSY entre bandes FT8) ; il coupe une émission armée (`ft8_qsy`).
+- Arrêt de la station, reconnexion : FT8 n'est jamais rétabli tout seul en émission ; le mode FT8 (réception) est
+  gardé tant que le poste reste en `data_mode`.
+
+### 4.3 Conséquence sur la maquette
+
+L'écran 3 de la maquette (« Le poste est en USB », bouton « Passer en PKTUSB ») disparaît : le poste est mis en
+PKTUSB au choix du mode. Il devient : « Le poste a quitté le mode PKTUSB : FT8 arrêté » (bandeau d'une ligne sur
+l'écran Radio) ; le refus d'horloge (§ 8) reste dans l'onglet.
+
+### 4.4 Qui voit quoi
+
+| Client | Onglet FT8 | Émission |
+|---|---|---|
+| Opérateur, application | oui, en mode FT8 | oui (W2) |
+| Opérateur, page (modèle ordinaire et modèle B : F6) | oui, après la version Android (lot W5) ; avant : bouton FT8 absent, le poste s'affiche en PKTUSB, un autre mode choisi quitte FT8 (§ 4.2) | oui (W5) |
+| Opérateur en mode conduite | lecture seule | non |
+| Visiteur (`listener`) | lecture seule, si la station est en mode FT8 (Q5) | non |
+| Android Auto | rien (pas de liste, pas de texte) | non |
+
+Contrairement à la CW, l'émission FT8 sera permise depuis la PAGE : aucun geste n'y est minuté au doigt (décision 11).
+
+## 5. Décodage
+
+- Son du poste capturé par la passerelle, rééchantillonné à 12 kHz, découpé sur les créneaux UTC de 15 s (corrigé
+  de la latence de capture `rx_latency_ms`, mesurée au lot W1a).
+- À la fin de chaque créneau (vers 13,5 s), le décodeur reçoit les 15 s de son et rend la liste : dB, DT, Hz,
+  message. Un décodage plus long qu'un créneau est abandonné (jamais de retard qui s'accumule) et compté.
+- Décodeurs (`[ft8] decoder = "ft8_lib" | "jt9" | "auto"`, `ft8_lib` par défaut : décision 9) :
+  - **`ft8_lib`** (C, licence MIT, compatible AGPL) : petit programme compilé et livré avec la station (Debian / Pi :
+    compilé par l'installation, comme `compiler-hamlib.sh` ; Windows : livré dans le zip et l'EXE) ; léger.
+  - **`jt9`** (WSJT-X, GPL-3) : seulement s'il est déjà installé sur l'ordinateur de la station
+    (`[ft8] jt9_path`) ; programme séparé, jamais livré par openRemoteTRX ; plus sensible (décodage a priori).
+  - `auto` = `jt9` s'il est trouvé, sinon `ft8_lib`.
+  - Écart de sensibilité et charge du processeur (Raspberry Pi 4 / 5, minix-bzh) MESURÉS au lot W1a sur les mêmes
+    enregistrements ; plus de 2 dB d'écart = défaut revu avec l'utilisateur.
+- Panne du décodeur (absent, plante, trop lent 4 créneaux de suite) : relances comme FreeDV, puis `state.ft8.engine =
+  "panne"` et code ORT ; une panne du décodeur n'empêche jamais une COUPURE d'émission et bloque toute nouvelle
+  émission (on n'émet pas sans entendre).
+- Chaque message décodé est enrichi par la station : indicatifs, locator, distance et azimut (d'après
+  `[journal] locator`), pays (cty.dat), `cq` (appel général, avec son modificateur `CQ DX`, `CQ POTA`…), `to_me`
+  (contient `[journal] callsign`), `new` (W3 : pays ou indicatif jamais contacté d'après le journal).
+- Conseils montrés (alerte seule, jamais de réglage changé) : filtre du poste plus étroit que 2,5 kHz, squelch du
+  poste fermé (`state.rig.dcd`), réducteur de bruit ou NB en service si lisibles.
+
+## 6. Émission (lot W2)
+
+### 6.1 Armer FT8
+
+- « Armer FT8 » (`ft8_arm`) = prise d'émission NORMALE du client : mêmes refus que toggle (verrou mono-client,
+  opérateur sur place, bandes, TOT, mise en sécurité…), battements 500 ms / 2 s pendant TOUT l'armement, retour RX et
+  désarmement si la connexion tombe.
+- Refus propres au FT8 : `ft8_mode` (poste pas en `data_mode`), `ft8_clock` (§ 8), `ft8_engine` (décodeur en panne),
+  `ft8_callsign` (`[journal] callsign` vide ou non standard), `ft8_offset` (fréquence audio hors 200-2900 Hz).
+- Bandes vérifiées sur la fréquence PORTEUSE réelle : fréquence affichée + décalage audio d'émission (et décalage
+  relais éventuel), comme la CW.
+
+### 6.2 Un créneau = une prise
+
+- Chaque émission dure 12,64 s, commence 0,5 s après le début du créneau (corrigé de la latence de sortie
+  `tx_latency_ms`) et se termine par le relâchement du PTT ; entre deux émissions le PTT est TOUJOURS relâché.
+- Chaque émission suivante reprend par le chemin NORMAL de la prise (tous les refus revérifiés) ; un refus = séquence
+  arrêtée et FT8 désarmé (`ft8_retake_refused`). TOT compté par reprise, comme la V2 de la CW.
+- Signal pas prêt à +1 s du début du créneau (machine chargée) : créneau SAUTÉ, jamais d'émission en retard ni à
+  cheval sur deux créneaux.
+- Porte audio : seule la forme d'onde FT8 fabriquée par la station passe ; le micro du client reste FERMÉ du début à
+  la fin de l'armement. Niveau réglé par `[ft8] tx_level_db` ; ALC lue si le poste la donne : ALC au-dessus de zéro
+  = ALERTE seule (comme le TOS : jamais de coupure pour ce motif).
+- Fabrication du signal : encodeur de `ft8_lib` ou code Python (numpy) ; choix au lot W2, avec un test sur des
+  vecteurs de référence (messages connus et leurs 79 symboles).
+
+### 6.3 Arrêter
+
+- **STOP** (toujours visible pendant l'armement) : tonalité coupée net, « T 0 », désarmement.
+- **« Arrêter après ce créneau »** : l'émission en cours va à son terme, puis désarmement.
+- Toute coupure existante (battements perdus, connexion fermée, TOT, opérateur sur place, superviseur, mise en
+  sécurité, changement de mode ou de fréquence, panne du décodeur) arrête la séquence pour de bon.
+- Sans activité de l'opérateur ni de la séquence pendant `[ft8] idle_disarm_s` (60 s), désarmement seul.
+
+## 7. Enchaînement d'UN QSO (lot W3 ; manuel au lot W2)
+
+- **W2, manuel** : l'opérateur choisit chaque message (réponse proposée par la station, ou texte libre de 13
+  caractères au plus) ; un appui = UNE émission au prochain créneau de la bonne parité.
+- **W3, un QSO** : l'opérateur lance un QSO ; la station enchaîne les messages standards jusqu'à sa fin, puis
+  désarme. Deux départs :
+  - **Répondre** (toucher un message décodé) : émission sur la parité opposée à celle du correspondant ;
+    `Grid` → `report` → `R-report` → `RR73` / `73` selon le cas.
+  - **Appeler CQ** : CQ répété au plus `[ft8] cq_max` fois (4 par défaut, Q3) sans réponse, puis désarmement ; la
+    PREMIÈRE station qui répond devient le correspondant ; les autres appels sont montrés, jamais pris.
+- Fin du QSO : `RR73` ou `73` envoyé ou reçu (selon le sens), puis désarmement ; JAMAIS de CQ relancé ni de QSO
+  suivant enchaîné.
+- Même message répété au plus `[ft8] retries` fois (4) sans réponse attendue : arrêt (`ft8_no_answer`).
+- Plafond absolu d'une séquence : `[ft8] max_tx` émissions (12 ; plafond de la station 20).
+- Le correspondant envoie autre chose (message à un autre, texte libre) : la séquence attend, puis s'arrête par
+  `retries`.
+- Fin de QSO (W3) : fiche envoyée au module « journal » (origine `decoded`, mode `FT8`, heures de début et de fin,
+  fréquence porteuse, reports envoyé et reçu, locator) ; envoi vers Log4OM / Wavelog / Cloudlog selon les réglages du
+  journal.
+
+## 8. Horloge de la station
+
+- Le FT8 exige une heure juste à mieux qu'1 s. La station suit deux indices :
+  - la synchronisation du système (`timedatectl` / `chronyc tracking` sous Linux, `w32tm /query /status` sous
+    Windows) : synchronisée ou non, écart annoncé ;
+  - la médiane du DT des messages décodés (au moins 5 messages sur les 4 derniers créneaux).
+- Affichage permanent dans l'onglet : « Horloge +0,1 s » (vert), orange au-delà de 0,5 s, rouge au-delà de 1 s.
+- Pratique courante (pour mémoire) : WSJT-X ne bloque jamais l'émission ; les opérateurs gardent |DT| sous 0,5 s par
+  NTP ; au-delà d'environ 1 s les correspondants perdent des décodages, vers 2 s plus personne ne décode.
+- Émission REFUSÉE (`ft8_clock`) si l'écart MESURÉ dépasse `[ft8] clock_max_s` (1 s, décision 7) ; un système
+  « non synchronisé » sans écart mesuré au-delà du seuil = alerte orange seule (beaucoup de PC Windows se disent
+  synchronisés à peu près) ; le décodage continue toujours ; lien « Que faire ? » du dépanneur (nœud à écrire).
+- Le service d'heure de Windows est souvent trop lâche : le guide explique comment le resserrer (W1b).
+
+## 9. Fréquences FT8
+
+- `[ft8] frequencies` : fréquences affichées des bandes FT8 (par défaut 1,840 ; 3,573 ; 5,357 ; 7,074 ; 10,136 ;
+  14,074 ; 18,100 ; 21,074 ; 24,915 ; 28,074 ; 50,313 ; 144,174 MHz), modifiables sur la station. Aucun contrôle par
+  pays ou classe de licence : seule la liste des bandes de la station compte.
+- L'onglet propose des boutons de bande (fréquence FT8 de chaque bande de la liste) ; un appui = changement de
+  fréquence ordinaire de l'opérateur.
+- Décalages audio : réception (`rx_hz`) et émission (`tx_hz`) choisis au toucher sur le waterfall ; par défaut
+  l'émission reste là où l'opérateur l'a posée (pas de « suivre le correspondant »).
+
+## 10. Configuration (`station.toml`, section `[ft8]`)
+
+| Clé | Défaut | Rôle |
+|---|---|---|
+| `enabled` | `false` | offre le mode FT8 (`hello.features`) |
+| `tx_enabled` | `false` | permet l'émission (W2) ; sans lui, réception seule |
+| `data_mode` | `"PKTUSB"` | mode du poste en FT8 ; un mode de `tx_modes` (erreur bloquante sinon) |
+| `decoder` | `"ft8_lib"` | `ft8_lib`, `jt9`, `auto` (jt9 s'il est trouvé) |
+| `jt9_path` | `"jt9"` | nom seul = cherché dans le PATH |
+| `frequencies` | liste du § 9 | fréquences affichées des bandes FT8 (Hz) |
+| `clock_max_s` | `1.0` | écart d'horloge au-delà duquel l'émission est refusée (0,2 à 1,0) |
+| `tx_level_db` | `-12` | niveau du signal envoyé au poste |
+| `cq_max`, `retries`, `max_tx` | `4`, `4`, `12` | limites du § 7 (plafond de `max_tx` : 20) |
+| `idle_disarm_s` | `60` | désarmement sans activité |
+| `rx_latency_ms`, `tx_latency_ms` | mesurés | corrections de calage (W1a, W2) |
+
+Réglages faits dans TRX Console : un menu « FT8 » dans le thème des fonctions, à côté de FreeDV (cinq langues, aide `h`,
+mode d'emploi publié) ; notice de `station.toml` (cinq langues).
+
+## 11. Protocole (noms provisoires, figés au lot qui les livre)
+
+| Message | Sens | Contenu |
+|---|---|---|
+| `hello.ft8` | station → client | `{tx, data_mode, frequencies, callsign_ok}` ou `null` |
+| `state.ft8` | station → tous | `on`, `engine`, `decoder`, `cycle` (début, parité, secondes restantes), `clock` (`offset_s`, `synced`, `level`), `rx_hz`, `tx_hz`, `tx` (`armed`, `next`, `sequence` : étapes et état), `count` (messages du dernier créneau) |
+| `ft8_decodes` | station → tous (en mode FT8) | `cycle`, `items` : `{db, dt, hz, msg, calls, grid, cq, to_me, country, km, az, new}` |
+| `ft8_set` | opérateur | `{on}` (§ 4) |
+| `ft8_offsets` | opérateur | `{rx_hz, tx_hz}` |
+| `ft8_arm`, `ft8_stop`, `ft8_stop_after` | opérateur | § 6 |
+| `ft8_send` | opérateur (W2) | `{message}` ou `{reply_to: n° du message décodé}` |
+| `ft8_qso` | opérateur (W3) | `{reply_to}` ou `{cq: "", "DX", "POTA"…}` |
+
+Refus (`refus.<code>`, cinq langues) : `ft8_unavailable`, `ft8_tx`, `ft8_busy`, `ft8_mode`, `ft8_clock`, `ft8_engine`,
+`ft8_callsign`, `ft8_offset`, `ft8_retake_refused`. Coupures (`coupure.<code>`) : `ft8_off`, `ft8_mode_left`,
+`ft8_qsy`, `ft8_no_answer`, `ft8_idle`. Chaque livraison met à jour `docs/protocole.md`, `tests/protocol/`,
+`docs/parite-web-android.md`, `Command` / `NAMES` d'`android/protocol`.
+
+## 12. Écrans
+
+- Smartphone (maquette, écrans 1 et 2) : en-tête (fréquence, mode, horloge, UTC), barre du créneau, waterfall audio
+  0-3000 Hz avec repères RX / TX, filtres Tous / CQ / Pour moi / Nouveaux, liste des messages, boutons « Appeler CQ »
+  et « Armer FT8 » ; en émission : bandeau « ÉMISSION EN COURS », puissance / ALC / TOS, étapes du QSO, fiche du
+  journal, « Arrêter après ce créneau » et STOP.
+- Page (lot W5, après la version Android) : onglet FT8 du modèle B (F6, nombre de messages dans l'onglet) et de la
+  page ordinaire ; mêmes éléments.
+- Tablette : liste et QSO côte à côte (après le smartphone).
+- Tous les textes dans les cinq langues (fr, en, de, es, pt ; `I18N.t`, `Tr.t`), aucun texte en dur.
+
+## 13. Sécurité : tests de panne exigés (W2, W3)
+
+Battements perdus pendant une émission et entre deux émissions ; connexion fermée entre deux créneaux (aucune
+émission suivante) ; gel de la passerelle (superviseur : « T 0 ») ; TOT ; opérateur sur place (émission locale, action
+sur la face avant) ; mode ou fréquence changés au poste pendant l'armement ; STOP au milieu d'une émission ; bande
+quittée par le décalage audio (porteuse hors bande) ; horloge qui saute pendant une séquence ; décodeur planté ou trop
+lent ; signal en retard (créneau sauté) ; `max_tx`, `retries`, `cq_max` atteints ; deux opérateurs (verrou). Tous avec
+le modèle factice Hamlib (numéro 1).
+
+## 14. Découpage en lots
+
+| Lot | Contenu |
+|---|---|
+| W0 | ce cahier |
+| W1a | moteur de décodage seul : programme `ft8_lib` fabriqué (Debian, Pi, Windows), `jt9` facultatif, banc d'essai sur des enregistrements faits sur minix-bzh, mesures de sensibilité et de charge (Pi), `rx_latency_ms` |
+| W1b | mode FT8 en réception côté station : `ft8_set`, poste mis en `data_mode` et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu de la console, notice ; essayé avec `tools/fake_client.py` |
+| W1c | onglet FT8 de l'application (réception), guide |
+| W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application |
+| W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application |
+| W4 | FT4, PSK Reporter (au choix de l'opérateur), décodage multi-bandes par le SDR (cahier à part) |
+| W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 |
+
+Essais réels : W1b sur minix-bzh (IC-7300MK2, 20 m), W2 et W3 sur charge fictive PUIS sur antenne avec un
+correspondant connu, signal contrôlé par l'analyseur (mode A).
+
+## 15. Questions à l'utilisateur (toutes répondues le 2026-12-17 : décisions 6 à 11 du § 2)
+
+- **Q1** fréquence FT8 réglée au choix du mode : OUI dans les bandes radioamateur ; ailleurs, l'opérateur.
+- **Q2** horloge : orange à 0,5 s, refus à 1 s d'écart mesuré (conseil de Claude d'après la pratique courante).
+- **Q3** appels CQ sans réponse : 4.
+- **Q4** décodeur : `ft8_lib` par défaut, `jt9` en option (conseil de Claude), revu après W1a.
+- **Q5** visiteurs : voient les messages décodés.
+- **Q6** page web : oui, émission comprise, codée après la version Android (W5).
