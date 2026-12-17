@@ -41,7 +41,7 @@ from ..errors import codes
 from ..errors.emit import emit_event
 from ..i18n import FOLDER as I18N_FOLDER
 from ..i18n import LANGS
-from . import configure, detect, reminder
+from . import configure, detect, drivers, reminder
 
 log = logging.getLogger(__name__)
 
@@ -243,7 +243,8 @@ class InstallPage:
         if self.outcome is None:
             return {"phase": DETECTING}
         if not self.outcome.ok:
-            return {"phase": FAILED, "reason": self.outcome.reason, "detail": self.outcome.detail}
+            return {"phase": FAILED, "reason": self.outcome.reason, "detail": self.outcome.detail,
+                    "drivers": [i.to_dict() for i in self.outcome.drivers]}
         found = self.outcome.found
         info = {"rig": found.rig.name, "port": found.port.device, "compatible": found.rig.category != "qualifie"}
         p = self.presence
@@ -395,9 +396,12 @@ def run_page(output: Path, *, then_cmd: str = "", port: int = 8443, browser: boo
 
     def detector() -> detect.Outcome:
         source = fetch.current(state_dir)
-        return detect.detect(source.rig_list, topology.serial_ports(),
-                             topology.sound_cards("capture", names=_sound_names("capture")),
-                             topology.sound_cards("playback", names=_sound_names("playback")), link=rigctld_link)
+        outcome = detect.detect(source.rig_list, topology.serial_ports(),
+                                topology.sound_cards("capture", names=_sound_names("capture")),
+                                topology.sound_cards("playback", names=_sound_names("playback")), link=rigctld_link)
+        if outcome.reason in detect.DRIVER_REASONS:
+            outcome.drivers = drivers.issues()            # pilote USB manquant ou ancien (Windows, étape 566)
+        return outcome
 
     def cert(cfg: Config) -> None:
         cfg.network.tls_cert, cfg.network.tls_key = holder.network.tls_cert, holder.network.tls_key

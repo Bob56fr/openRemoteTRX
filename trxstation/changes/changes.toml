@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-17"
+version = "0.429.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Windows : si aucun poste n'est trouvé, l'installation express signale un pilote USB absent, en erreur ou trop ancien (Icom avant 1.80) avec la page du fabricant ; l'installateur EXE met les commandes trx-console, trx-setup… dans le PATH."
+en = "Windows: when no rig is found, the express setup reports a missing, failing or too old USB driver (Icom before 1.80) with the manufacturer's page; the EXE installer puts the trx-console, trx-setup… commands in the PATH."
+de = "Windows: Wird kein Gerät gefunden, meldet die Express-Installation einen fehlenden, fehlerhaften oder zu alten USB-Treiber (Icom vor 1.80) mit der Seite des Herstellers; das EXE-Installationsprogramm legt die Befehle trx-console, trx-setup… in den PATH."
+es = "Windows: si no se encuentra ningún equipo, la instalación exprés indica un controlador USB ausente, con error o demasiado antiguo (Icom antes de 1.80) con la página del fabricante; el instalador EXE pone las órdenes trx-console, trx-setup… en el PATH."
+
+[[change]]
+date = "2026-12-17"
 version = "0.428.0"
 type = "correctif"
 postes = ["*"]

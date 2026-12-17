@@ -19,7 +19,7 @@ from ..config import Config, Rig
 from ..setup_wizard import (SetupError, _make_certificate, _query, _station_running, _t, _temp_rigctld,
                             add_client, ask_yes_no, local_addresses, write_config)
 from . import ExpressError
-from . import configure, detect, fetch, reminder, topology
+from . import configure, detect, drivers, fetch, reminder, topology
 
 ACCOUNT = "operateur"
 # Codes de retour : 0 écrit, 1 refusé par l'opérateur, 2 impossible ici (fichier présent, station en marche),
@@ -89,7 +89,8 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         playbacks: list[topology.SoundCard] | None = None,
         addresses: Callable[[], list[str]] | None = None, tls_dir: Path | None = None,
         running: Callable[[Config], bool] = _station_running, password: str | None = None,
-        route: Callable[[], str | None] = route_address) -> int:
+        route: Callable[[], str | None] = route_address,
+        driver_check: Callable[[], list] | None = None) -> int:
     confirm = confirm or (lambda prompt: ask_yes_no(prompt, True))
     if output.exists():
         say(_t("express.exists", path=output))
@@ -110,6 +111,8 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
     say(_t("express.list", seq=source.rig_list.seq, date=source.rig_list.date,
            origin=_t(f"express.origin.{source.origin}")))
     say(_t("express.searching"))
+    if driver_check is None and ports is None:      # vraie détection : pilotes USB relus (Windows) en cas d'échec
+        driver_check = drivers.issues
     if ports is None:
         ports = topology.serial_ports()
     if captures is None:
@@ -122,6 +125,11 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         say(_t(f"express.reason.{outcome.reason}"))
         if outcome.detail:
             say(_t("express.detail", detail=outcome.detail))
+        if outcome.reason in detect.DRIVER_REASONS:
+            for issue in (driver_check() if driver_check else []):
+                say(_t(f"express.driver.{issue.kind}", device=issue.device, vendor=issue.vendor, code=issue.code,
+                       version=issue.version))
+                say(_t("express.driver.url", url=issue.url))
         say(_t("express.guided", menu=_menu("assistant", "2.1")))
         return GUIDED
     found = outcome.found

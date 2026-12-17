@@ -231,3 +231,34 @@ def test_data_folder_rights_never_strip_existing_files(name):
 
 def test_programs_holding_files_are_closed_only_after_the_guard():
     assert "CloseApplications=force" in ISS and "RestartApplications=no" in ISS
+
+
+def test_commands_in_the_path_are_the_same_as_the_zip():
+    """Étape 566 : un relais .cmd par commande tapée par l'opérateur, comme $Commands de installer.ps1 (zip)."""
+    zipped = (ROOT / "windows" / "installer.ps1").read_text(encoding="utf-8-sig")
+    listed = re.search(r'^\$Commands = @\(([^)]*)\)', zipped, re.MULTILINE).group(1)
+    assert set(bwe.commands(ROOT)) == set(re.findall(r'"([a-z0-9-]+)"', listed))
+    assert not set(bwe.NOT_COMMANDS) & set(bwe.commands(ROOT))
+
+
+def test_relay_runs_the_entry_point_with_its_name(tmp_path):
+    import subprocess
+    text = bwe.relay("trx-setup", bwe.commands(ROOT)["trx-setup"])
+    text.encode("ascii")                                                   # chemin relatif, pur ASCII
+    assert text.startswith("@echo off\r\n") and '"%~dp0..\\python\\python.exe" -c "' in text and text.endswith('%*\r\n')
+    code = re.search(r'-c "([^"]+)"', text).group(1)
+    done = subprocess.run([sys.executable, "-c", code, "--help"], capture_output=True, text=True, timeout=120,
+                          cwd=ROOT, encoding="utf-8", errors="replace")
+    assert done.returncode == 0 and "trx-setup" in done.stdout
+    with pytest.raises(SystemExit):
+        bwe.relay("trx-x", "trxstation.console:main;import os")             # jamais de code glissé dans un relais
+
+
+def test_bin_folder_is_installed_put_in_the_path_and_removed():
+    text = POST.read_text(encoding="utf-8-sig")
+    assert 'Source: "{#Stage}\\bin\\*"; DestDir: "{app}\\bin"' in ISS and 'Name: "{app}\\bin"' in ISS
+    assert "ChangesEnvironment=yes" in ISS
+    assert "LocalMachine" in text and "DoNotExpandEnvironmentNames" in text and "ExpandString" in text
+    remove = text[text.index("function Remove-Station"):text.index("if ($Uninstall)")]
+    assert "Without-BinDir" in remove and "Set-MachinePath" in remove     # retiré à la désinstallation
+    assert "[Environment]::SetEnvironmentVariable(\"Path\"" not in text    # REG_EXPAND_SZ jamais perdu

@@ -62,8 +62,18 @@
       p.append(el("span", "spin"), document.createTextNode(t("detecting")));
       show([el("h2", "", t("title.detect")), p, el("p", "muted", t("detecting.note"))]);
     } else if (s.phase === "failed") {
-      show([el("h2", "bad", t("title.failed")), el("p", "", t("reason." + (s.reason || "silent"))),
-            el("p", "muted", s.detail || ""), button(t("retry"), retry), el("p", "muted", t("guided"))]);
+      const nodes = [el("h2", "bad", t("title.failed")), el("p", "", t("reason." + (s.reason || "silent"))),
+                     el("p", "muted", s.detail || "")];
+      for (const d of s.drivers || []) {            // pilote USB manquant, en erreur ou ancien (Windows, étape 566)
+        nodes.push(el("p", "warn", t("driver." + d.kind, d)));
+        const link = el("a", "", t("driver.link"));
+        link.href = d.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        nodes.push(link);
+      }
+      nodes.push(button(t("retry"), retry), el("p", "muted", t("guided")));
+      show(nodes);
     } else if (s.phase === "presence" && s.waiting === false) {
       const nodes = [el("h2", "", t("title.found")), el("p", "", t("found", { rig: rig }))];
       if (s.compatible) nodes.push(el("p", "warn", t("compatible")));

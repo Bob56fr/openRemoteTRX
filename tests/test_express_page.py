@@ -181,6 +181,23 @@ def test_detection_failure_and_retry(tmp_path):
     assert seen["s"]["reason"] == "no_audio" and len(calls) == 2 and seen["presence"] == {"ok": False}
 
 
+def test_failure_carries_the_usb_driver_advice(tmp_path):
+    from trxstation.express import drivers
+    port = _free_port()
+    outcome = _outcome(detect.NO_PORT)
+    outcome.drivers = [drivers.Issue(drivers.OLD, "Icom", "IC-7300MK2 (COM8)", "https://www.icomjapan.com/", 0, "1.3")]
+    page, _ = _page(tmp_path, FakeRig(), outcome=outcome, port=port)
+    seen = {}
+
+    async def scenario():
+        async with TestClient(TestServer(page.app(), host="127.0.0.1", port=port)) as client:
+            seen["s"] = await _until(client, port, "a", {"failed"})
+    _run(scenario)
+    assert seen["s"]["reason"] == "no_port" and seen["s"]["drivers"] == [
+        {"kind": "old", "vendor": "Icom", "device": "IC-7300MK2 (COM8)", "url": "https://www.icomjapan.com/",
+         "code": 0, "version": "1.3"}]
+
+
 def test_guards_host_origin_cookie_and_files(tmp_path):
     port = _free_port()
     page, _ = _page(tmp_path, FakeRig(), port=port)

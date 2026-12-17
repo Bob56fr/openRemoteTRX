@@ -24,16 +24,40 @@ $Python = Join-Path $AppDir "python\python.exe"
 $Pythonw = Join-Path $AppDir "python\pythonw.exe"
 New-Item -ItemType Directory -Force -Path $DataDir, $LogDir | Out-Null
 
+$BinDir = Join-Path $AppDir "bin"
+$EnvKey = "SYSTEM\CurrentControlSet\Control\Session Manager\Environment"
+
+# PATH du SYSTÈME (installation pour tous les comptes, dans Program Files), lu et écrit dans le registre sans
+# développer les %VARIABLES% : [Environment]::GetEnvironmentVariable les remplacerait (REG_EXPAND_SZ perdu).
+# Inno Setup (ChangesEnvironment=yes) prévient ensuite les programmes ouverts : un NOUVEAU terminal voit les commandes.
+function Get-MachinePath {
+    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($EnvKey)
+    try { return [string]$key.GetValue("Path", "", [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) }
+    finally { $key.Close() }
+}
+function Set-MachinePath([string]$Value) {
+    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($EnvKey, $true)
+    try { $key.SetValue("Path", $Value, [Microsoft.Win32.RegistryValueKind]::ExpandString) } finally { $key.Close() }
+}
+function Without-BinDir([string]$PathValue) {
+    return @($PathValue -split ';' | Where-Object {
+        $_.Trim() -and -not [string]::Equals($_.Trim().TrimEnd('\'), $BinDir.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)
+    }) -join ';'
+}
+
 function Remove-Station {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
     Unregister-ScheduledTask -TaskName $StatsTaskName -Confirm:$false -ErrorAction SilentlyContinue
     Get-NetFirewallRule -Group $FirewallGroup -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+    $current = Get-MachinePath
+    $clean = Without-BinDir $current
+    if ($clean -and $clean -ne $current) { Set-MachinePath $clean }     # jamais un PATH vide
 }
 
 if ($Uninstall) {
     Start-Transcript -LiteralPath (Join-Path $LogDir "installateur.log") -Append | Out-Null
     Remove-Station
-    Write-Host "tâches planifiées et règles du pare-feu retirées ; configuration gardée dans $DataDir"
+    Write-Host "tâches planifiées, règles du pare-feu et commandes (PATH) retirées ; configuration gardée dans $DataDir"
     Stop-Transcript | Out-Null
     exit 0
 }
@@ -104,7 +128,16 @@ Register-ScheduledTask -TaskName $StatsTaskName -Action $statsAction -Trigger $s
     -Force | Out-Null
 Write-Host "station démarrée à l'ouverture de session de $me (tâche « $TaskName »)"
 
-# 6. Vérification des modules du Python embarqué.
+# 6. Commandes trx-console, trx-setup… dans le PATH du système (relais .cmd de bin\, fabriqués avec l'installateur).
+if (Test-Path -LiteralPath $BinDir) {
+    $current = Get-MachinePath
+    $clean = Without-BinDir $current
+    $wanted = if ($clean) { "$clean;$BinDir" } else { $BinDir }
+    if ($wanted -ne $current) { Set-MachinePath $wanted }
+    Write-Host "commandes lançables depuis un NOUVEAU terminal (dossier $BinDir ajouté au PATH du système)"
+}
+
+# 7. Vérification des modules du Python embarqué.
 & $Python -c "import trxstation, aiohttp, aiortc, sounddevice, cryptography, serial; print('modules OK')"
 Stop-Transcript | Out-Null
 exit $LASTEXITCODE

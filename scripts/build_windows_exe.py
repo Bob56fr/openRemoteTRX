@@ -11,7 +11,9 @@ Installation express, lot E4a (étape 563) ; cahier `docs/installation-express-c
   (`trxstation/hamlib.py`, `bundled_dir`) ;
 - `freedv\\` (facultatif, `--freedv DOSSIER`) : décodeurs FreeDV ;
 - `guard\\` : Python embarqué nu + `installguard.py` (garde de l'installateur, bibliothèque standard seule) ;
-- `windows\\` : `post-install.ps1`, licence, icône, notice.
+- `windows\\` : `post-install.ps1`, licence, icône, notice ;
+- `bin\\` : un relais `.cmd` par commande (`[project.scripts]` moins celles que le superviseur lance), dossier
+  ajouté au PATH du système par `post-install.ps1` (étape 566).
 
 À lancer sur le PC « tour radio » (Inno Setup 6 installé ; `--iscc CHEMIN` sinon), depuis une copie extraite de
 `git archive HEAD` avec `--source` (pas de git là-bas). Le paquet n'est PAS signé.
@@ -52,6 +54,9 @@ VERSION_RE = re.compile(r"^\d+\.\d+(\.\d+)*$")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 ISCC_PATHS = (r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe", r"C:\Program Files\Inno Setup 6\ISCC.exe")
 GUARD_PTH = f"python{msix.PY_TAG}.zip\n.\n"          # garde : bibliothèque standard seule, aucun site-packages
+# Commandes lancées par le superviseur, jamais tapées : pas de relais dans bin\ (même liste que $Commands de installer.ps1)
+NOT_COMMANDS = ("trx-gateway", "trx-rigctld", "trx-supervisor")
+ENTRY_RE = re.compile(r"^[A-Za-z0-9_.]+:[A-Za-z0-9_]+$")
 
 
 class HamlibLookupError(RuntimeError):
@@ -152,6 +157,31 @@ def stage_windows(stage: Path, src: Path) -> None:
                                                 sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (256, 256)])
 
 
+def commands(src: Path) -> dict[str, str]:
+    """{commande: "module:fonction"} des commandes tapées par l'opérateur, d'après [project.scripts]."""
+    scripts = tomllib.loads((src / "pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"]
+    return {name: target for name, target in scripts.items() if name not in NOT_COMMANDS}
+
+
+def relay(name: str, target: str) -> str:
+    """Relais .cmd vers le Python embarqué, chemin relatif au relais (%~dp0) ; pur ASCII. Même effet qu'un
+    lanceur de pip : sys.argv[0] = nom de la commande, code de sortie = valeur rendue par la fonction."""
+    if not ENTRY_RE.match(target) or not re.match(r"^[a-z0-9-]+$", name):
+        raise SystemExit(f"commande inattendue dans pyproject.toml : {name} = {target}")
+    module, func = target.split(":")
+    return ("@echo off\r\n"
+            f"rem openRemoteTRX : commande {name} (installateur EXE)\r\n"
+            f"\"%~dp0..\\python\\python.exe\" -c \"import sys;sys.argv[0]='{name}';"
+            f"from {module} import {func};sys.exit({func}())\" %*\r\n")
+
+
+def stage_bin(stage: Path, src: Path) -> None:
+    folder = stage / "bin"
+    folder.mkdir(parents=True)
+    for name, target in commands(src).items():
+        (folder / f"{name}.cmd").write_bytes(relay(name, target).encode("ascii"))
+
+
 def iscc_path(given: Path | None) -> Path:
     for candidate in ([given] if given else []) + [Path(p) for p in ISCC_PATHS] + \
             [Path.home() / "AppData" / "Local" / "Programs" / "Inno Setup 6" / "ISCC.exe"]:
@@ -185,6 +215,7 @@ def build(out_dir: Path, *, freedv: Path | None, iscc: Path | None, source: Path
         else:
             print("ATTENTION : installateur SANS décodeurs FreeDV (--freedv DOSSIER pour les inclure)", flush=True)
         stage_windows(stage, src)
+        stage_bin(stage, src)
         out_dir.mkdir(parents=True, exist_ok=True)
         msix.run([str(compiler), "/Q", f"/DAppVersion={version}", f"/DStage={stage}", f"/DOutDir={out_dir.resolve()}",
                   str(src / ISS)])

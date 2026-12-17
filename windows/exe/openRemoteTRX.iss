@@ -48,6 +48,8 @@ WizardStyle=modern
 ; garde (PrepareToInstall passe avant cette vérification), jamais relancés.
 CloseApplications=force
 RestartApplications=no
+; bin\ ajouté au PATH du système par post-install.ps1 (étape 566) : terminaux ouverts ENSUITE prévenus
+ChangesEnvironment=yes
 ShowLanguageDialog=auto
 
 [Languages]
@@ -113,12 +115,14 @@ Source: "{#Stage}\python\*"; DestDir: "{app}\python"; Flags: ignoreversion recur
 Source: "{#Stage}\hamlib\*"; DestDir: "{app}\hamlib"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Stage}\freedv\*"; DestDir: "{app}\freedv"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "{#Stage}\windows\*"; DestDir: "{app}\windows"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Stage}\bin\*"; DestDir: "{app}\bin"; Flags: ignoreversion
 
 [InstallDelete]
 ; une version précédente ne laisse aucun module Python périmé
 Type: filesandordirs; Name: "{app}\python"
 Type: filesandordirs; Name: "{app}\hamlib"
 Type: filesandordirs; Name: "{app}\freedv"
+Type: filesandordirs; Name: "{app}\bin"
 
 [Icons]
 Name: "{autoprograms}\openRemoteTRX"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoExit -Command ""& '{app}\python\python.exe' -m trxstation.console --config '{commonappdata}\trx-remote\station.toml'; if ($LASTEXITCODE -eq 0) {{ exit }"""; WorkingDir: "{commonappdata}\trx-remote"; IconFilename: "{app}\windows\openRemoteTRX.ico"

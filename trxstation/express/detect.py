@@ -34,6 +34,8 @@ _ID_RE = re.compile(rb"ID[0-9]{3,4};")
 # Raisons du repli vers l'assistant guidé (clés express.reason.<code> des textes de l'outil)
 NO_PORT, NOT_FOUND, SEVERAL, TOO_OLD, SILENT, KEYED, NO_AUDIO = (
     "no_port", "not_found", "several", "too_old", "silent", "keyed", "no_audio")
+# Raisons pour lesquelles un pilote USB peut être en cause : les pilotes sont alors relus (drivers.issues)
+DRIVER_REASONS = (NO_PORT, NOT_FOUND, SILENT)
 
 
 @dataclass(frozen=True)
@@ -59,6 +61,7 @@ class Outcome:
     reason: str = ""                     # vide = installation express possible
     detail: str = ""                     # précision technique (poste, port, débit)
     notes: list[str] = field(default_factory=list)
+    drivers: list = field(default_factory=list)   # drivers.Issue : pilote USB manquant ou ancien (Windows, étape 566)
 
     @property
     def ok(self) -> bool:
