@@ -135,5 +135,9 @@ lit que le second port CI-V). Rien de codé ; la ligne « source du spectre ind�
   être numérisé par la station (carte son ou SDR) pour recalculer un vrai spectre, sans dépendre d'un protocole fermé.
 - **DÉCISION DE L'UTILISATEUR (2026-12-17)** : FTDX10 MIS DE CÔTÉ (pas d'étude de la prise ACC) ; le sujet se
   concentre sur le **FT-710**, dont le waterfall sort par le câble USB.
+- **Programme d'enquête FT-710 PRÊT (2026-12-17)**, hors du dépôt dans `C:\dev\ft710-scope-enquete` (zip, LISEZMOI au
+  tutoiement) : même principe que celui du FTDX10, ID attendu `ID0800;`, SCU-LAN10 lu par `EX030126;`, appareils FTDI
+  DU POSTE comptés avec SCU-LAN10 sur OFF puis sur ON (second débranchement si besoin), RTS bas puis haut sur le seul
+  port Enhanced. Essayé à blanc sur la tour radio ; jamais face à un vrai FT-710.
 - **Suite** : piste FT4222 à vérifier sur un FT-710 (un tel poste à emprunter) ; pour le FTDX10, ne reste que la
   sortie vidéo DVI ou le SDR.
