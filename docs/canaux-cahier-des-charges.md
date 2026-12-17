@@ -1,0 +1,324 @@
+# SDR multicanal et bus de canaux : cahier des charges (lot MC0)
+
+Version 1.0 (étape 583, 2026-12-17). Aucun code. Contrat commun à TOUS les usages qui écoutent quelque chose : écoute
+d'un QSO, FT8 (`docs/ft8-cahier-des-charges.md` § 5.1), SSTV (cahier SS0 à écrire), enregistrement, diffusion,
+analyse, et les modes numériques à venir. Il complète le cahier du SDR (`docs/sdr-cahier-des-charges.md` § 2.4.3,
+§ 5, § 7, § 16.1), qui reste valable pour tout ce que ce cahier ne change pas.
+
+Origine : conversation SSTV du 2026-12-17. En cherchant d'où la SSTV recevrait ses images (poste ou SDR), l'utilisateur
+a demandé que le SDR puisse démoduler PLUSIEURS fréquences de sa bande, dans des modes différents, chacune
+alimentant un USAGE. FT8 et SSTV sont EN PAUSE côté code jusqu'à ce que ce contrat soit figé (décision du
+2026-12-17) ; ils reprennent ensuite sur le canal du poste (`rig`) pendant que le moteur SDR se refait.
+
+## 1. Décisions de l'utilisateur (2026-12-17)
+
+1. **Plusieurs démodulateurs dans la bande du SDR**, de modes différents, chacun fournissant un flux à un usage :
+   écouter un QSO, décoder FT8, décoder SSTV, d'autres modes numériques plus tard.
+2. **La seule limite est la puissance de calcul de l'ordinateur de la station.** Aucun plafond arbitraire : un refus
+   seulement quand la machine sature, annoncé clairement.
+3. **Pendant une émission du poste, tous les canaux SDR sont brouillés** ; l'opérateur le sait. Rien n'est interdit
+   pour cette raison ; les trames sont marquées (§ 7).
+4. **On ne se limite pas aux SDRplay.** D'autres SDR arrivent (exemple : RX-888, qui numérise tout le décamétrique
+   d'un bloc). Aucun appareil précis n'est exigé maintenant ; le contrat décrit des TYPES de sources.
+5. **Aucun choix « par simplicité » qui bloquerait plus tard.** Le contrat ne dépend d'aucun moteur.
+6. **Une source qui ne fonctionne simplement que sous Linux ne sera prise en charge que sous Linux.**
+7. **Toutes les bandes à la fois** (par exemple 80 m à 17 m) doivent rester possibles, sur une machine puissante et
+   avec le matériel qui le permet (§ 3.2).
+8. **SSTV : source de réception `rig` (défaut), `sdr` ou `both`** (`[sstv] rx_source`, cahier SS0).
+9. **FT8 et SSTV en pause côté code jusqu'au contrat MC0 figé** (ce cahier), pas jusqu'au nouveau sdr-core.
+
+Décisions du cahier FT8 reprises ici (décisions 17 à 20, § 5.1 de ce cahier-là) : émission décidée sur la source du
+poste seule ; créneaux du SDR ignorés pendant une émission du poste et 1 s après ; canal à retirer ou déplacer pour
+décaler la bande du SDR ; priorité du processeur au poste.
+
+## 2. Vocabulaire
+
+| Mot | Sens |
+|---|---|
+| **Source** | ce qui fournit des échantillons : le poste (sa carte son), un SDR, plus tard une autre station |
+| **Moteur** | le programme qui tire des canaux d'une source : la passerelle pour le poste, `sdr-core` pour un SDR, peut-être un moteur tiers (§ 11) |
+| **Vue** | la fenêtre d'une source montrée à l'opérateur (centre, largeur, zoom du waterfall) ; elle ne démodule rien |
+| **Canal** | une fréquence absolue, un mode, une largeur, une cadence de sortie ; produit un flux de trames horodatées |
+| **Usage** | un consommateur branché sur un canal : écouter, FT8, SSTV, enregistrer, diffuser, analyser… |
+| **Bus de canaux** | le service de la station qui ouvre les canaux à la demande des usages et leur distribue les trames |
+
+Un canal existe tant qu'au moins un usage y est branché ; plusieurs usages peuvent partager un canal identique (même
+source, fréquence, mode, largeur, cadence). Le poste est une source comme une autre, avec UN canal : `rig`.
+
+## 3. Sources
+
+### 3.1 Types de sources
+
+| Type | Exemples | Accord | Échantillons | Plage |
+|---|---|---|---|---|
+| `rig` | carte son du poste | celui du poste (la station le LIT, ne le change jamais pour un usage) | son démodulé par le poste, 48 kHz | un canal, à la fréquence du poste |
+| `tuned` | SDRplay, RTL-SDR, Airspy | centre réglable | IQ complexes | quelques MHz autour du centre |
+| `direct` | RX-888 et successeurs, SDR à échantillonnage direct | aucun : tout est numérisé | réels (souvent 16 bits, plusieurs dizaines de Méch/s) | fixe, par exemple 0 à 30 MHz |
+| `remote` (plus tard) | canal d'une autre station (monitoring) | celui de l'autre station | son ou IQ | un ou plusieurs canaux |
+
+### 3.2 Descripteur d'une source
+
+Chaque moteur publie, pour chaque source, un descripteur (lu par le bus, la page et l'application) :
+
+- `id` : nom court et stable (`rig`, `sdr` pour le SDR actuel ; le nom de l'élément `[[sdr]]` quand il y en aura
+  plusieurs, § 12) ;
+- `type` : `rig`, `tuned`, `direct`, `remote` (liste ouverte : un type inconnu est montré mais pas utilisé) ;
+- `ranges` : plages couvertes en ce moment, en Hz absolus (une `tuned` : centre ± demi-bande utile ; une `direct` :
+  sa plage fixe) ;
+- `sample_rate`, `sample_kind` (`real` ou `complex`), `bits` ;
+- `modes` : modes de canal que le moteur sait produire (§ 4.2) ;
+- `platforms` : systèmes où ce type de source est pris en charge (décision 6) ;
+- `clock` : qualité de l'heure de ses échantillons (§ 6.2) ;
+- `state` : `ok`, `absente`, `reservee` (§ 9), `saturee`, `panne`.
+
+Toutes les bandes à la fois (décision 7) : soit une source `direct` qui couvre la plage, soit plusieurs sources
+`tuned` (une par bande). Le bus rattache chaque canal à une source qui couvre sa fréquence ; le choix est
+automatique quand une seule convient, demandé quand plusieurs conviennent (§ 4.3).
+
+## 4. Canaux
+
+### 4.1 Demande d'un canal
+
+Un usage demande un canal par :
+
+| Champ | Contenu | Règle |
+|---|---|---|
+| `source` | `id` d'une source, ou `auto` | `auto` = la source qui couvre la fréquence (§ 4.3) |
+| `freq_hz` | fréquence ABSOLUE, entier (64 bits) | jamais relative au centre d'une source |
+| `mode` | § 4.2 | doit être dans `modes` de la source |
+| `bw_hz` | largeur du filtre | bornée par le moteur ; refus motivé au-delà |
+| `out_rate` | 8 000, 12 000, 16 000, 24 000 ou 48 000 Hz | FT8 : 12 000 ; SSTV : 12 000 ; écoute : 48 000 |
+| `out_format` | `pcm16` (son mono int16), `f32` (son mono float32) ou `iq32` (IQ complexe float32) | `iq32` pour un décodeur ou l'analyse qui démodule lui-même |
+| `usage` | catégorie (§ 8) et nom de l'usage (`ft8`, `sstv`, `listen:<opérateur>`…) | sert aux priorités et à l'affichage |
+| `agc` | `on` / `off` / `slow` | décodeurs : `slow` ou `off` conseillé (un AGC rapide abîme le SNR mesuré) |
+
+Pour la source `rig`, seuls `out_rate` et `out_format` (`pcm16` / `f32`) comptent : fréquence, mode et largeur sont
+ceux du poste, recopiés dans l'état du canal.
+
+### 4.2 Modes de canal
+
+Liste ouverte : `usb`, `lsb`, `cw`, `am`, `sam`, `nfm`, `wfm`, `iq`. Un mode inconnu d'un moteur est refusé
+(`mode`). Un nouveau mode s'ajoute sans changer le contrat.
+
+### 4.3 Choix de la source
+
+- `source` explicite : refus (`hors_plage`) si sa plage ne contient pas la fréquence.
+- `auto` : la source dont la plage contient la fréquence ; plusieurs : `rig` d'abord si le poste y est, puis la
+  source qui en a le moins sur les bras ; aucune : refus `aucune_source`.
+- Un usage en veille (FT8, SSTV) garde sa demande : si la source devient disponible plus tard, le canal s'ouvre
+  de lui-même (état `en_attente` jusque-là).
+
+### 4.4 Identité d'un canal
+
+`id` = `<source>:<n>` (`sdr:2`, `hf:5`) ; le canal du poste s'appelle `rig`. Un numéro n'est pas réutilisé tant que la
+passerelle tourne. C'est le nom que le cahier FT8 appelle `source` dans `ft8_decodes`.
+
+### 4.5 États d'un canal
+
+| État | Sens |
+|---|---|
+| `actif` | trames produites |
+| `en_attente` | demande gardée, aucune source ne convient encore |
+| `suspendu` | trames arrêtées, motif dans `reason` : `hors_plage` (la vue d'une source `tuned` a bougé), `source_absente`, `source_reservee` (§ 9), `charge` (§ 10) |
+| `refuse` | motif dans `reason` : `mode`, `largeur`, `hors_plage`, `aucune_source`, `charge`, `droits` |
+
+Chaque passage en `suspendu` ou `refuse` est dit par un code ORT (attribué au lot qui l'émet, § 14 ; un code n'est
+jamais réutilisé). Un passage de `suspendu` à `actif` aussi (code de reprise), pour que l'usage sache qu'il y a un
+trou.
+
+## 5. Trames
+
+### 5.1 Contenu (figé)
+
+Chaque trame porte :
+
+| Champ | Type | Sens |
+|---|---|---|
+| `channel` | texte | `id` du canal |
+| `seq` | entier 32 bits | numéro de trame du canal ; un saut = trame perdue |
+| `sample_index` | entier 64 bits | index, à la cadence de SORTIE du canal, du premier échantillon de la trame, compté depuis l'ouverture du canal ; continu sauf trou marqué |
+| `utc_ns` | entier 64 bits | heure UTC (ns depuis 1970) à laquelle le premier échantillon est arrivé À L'ANTENNE : retard de capture et de filtrage du moteur déjà retranchés |
+| `rate` | entier | cadence de sortie (Hz) |
+| `format` | `pcm16`, `f32`, `iq32` | |
+| `freq_hz`, `mode`, `bw_hz` | | valeurs EN VIGUEUR pour cette trame (le canal `rig` suit le poste : un changement de fréquence apparaît à la trame près) |
+| `flags` | bits | `tx` (émission du poste en cours ou dans la seconde qui suit, § 7), `gap` (échantillons manquants juste avant), `overload` (saturation de la source), `clip` (écrêtage dans le moteur), `resumed` (première trame après une suspension) |
+| `samples` | | 20 ms par défaut (240 échantillons à 12 kHz, 960 à 48 kHz) |
+
+Le cahier FT8 (§ 5.1) demandait : son à 12 kHz, heure des échantillons, fréquence affichée, nom de la source, retard de
+capture propre. Tout y est : `rate`, `utc_ns` (retard déjà retranché, l'usage n'a plus de `rx_latency_ms` à gérer),
+`freq_hz`, `channel`.
+
+### 5.2 Deux formes d'un même contrat
+
+- **Dans la passerelle** (usages écrits en Python, comme le moteur FT8 et la SSTV) : un abonnement au bus
+  (`subscribe(demande) -> abonnement`) qui rend des objets `Frame` portant les champs du § 5.1, dans une file bornée
+  qui jette la plus ancienne (un usage lent ne ralentit jamais la capture ; la perte est vue par `seq`).
+- **Entre processus** (moteurs SDR vers la passerelle, usages externes plus tard) : trames `ORS2` (§ 5.3).
+
+Le bus convertit l'une en l'autre ; un usage ne sait pas si son canal vient de la carte son, de `sdr-core` ou d'un
+autre moteur.
+
+### 5.3 Trames `ORS2` entre processus
+
+- Successeur de `ORS1` (sortie de `sdr-core`) et de `ORSA` (son du SDR vers la passerelle) : en-tête versionné
+  avec sa longueur, donc un type inconnu est sauté sans casser le flux ; jeton du module comme `ORSA`.
+- Transport LOCAL seulement : tube ou socket de la machine, ou UDP sur 127.0.0.1 authentifié par le jeton comme
+  aujourd'hui. Jamais d'adresse réseau, jamais de multicast sur une interface réseau.
+- Octets exacts, petit-boutiste, et vecteurs d'essai (`tests/protocol/`) : figés au lot MC1 qui les livre ; ils
+  portent EXACTEMENT les champs du § 5.1.
+- `ORS1` et `ORSA` restent compris tant que l'ancien `sdr-core` peut tourner (installation pas encore recompilée).
+
+## 6. Horodatage
+
+### 6.1 Exigences
+
+- FT8 : heure juste à mieux qu'1 s au total ; le DT mesuré des messages en dépend (cahier FT8 § 8). Le bus garantit
+  que `utc_ns` ne s'écarte pas de plus de 50 ms de la vérité AU-DELÀ de l'erreur de l'horloge du système (retards
+  de capture mesurés et retranchés par chaque moteur).
+- SSTV, écoute : continuité seulement (`sample_index`, `gap`).
+
+### 6.2 Qualité de l'heure
+
+Champ `clock` du descripteur de source : `system` (horloge du système, synchronisée ou non : état lu comme au § 8 du
+cahier FT8), plus tard `gps` / `pps` (un SDR qui date ses échantillons lui-même). Un usage qui a besoin de l'heure
+lit cette qualité ; le bus ne refuse rien pour une horloge douteuse (le FT8 décide de son côté, `ft8_clock`).
+
+### 6.3 Retards
+
+Chaque moteur mesure ses retards (capture de la carte son, tampons, filtres) et les retranche dans `utc_ns`. Le
+retard de la carte son du poste (`rx_latency_ms`, mesuré au lot W1a du FT8) passe donc du moteur FT8 au bus.
+
+## 7. Émission du poste
+
+- L'état du PTT est celui de la passerelle (source de vérité). Toute trame produite pendant une émission du poste,
+  et pendant 1 s après le retour en réception (décision 18 du cahier FT8), porte `tx`.
+- **Le bus ne coupe aucun canal pour une émission** (décision 3). Chaque usage décide :
+  - écoute d'un canal SDR par un opérateur : fondu vers le silence pendant l'émission, reprise 0,5 s après, comme
+    aujourd'hui (`sdr_audio.py`) ;
+  - FT8 : créneau ignoré s'il contient une trame `tx` (décision 18) ; la source `rig` ne décode pas sa propre
+    émission ;
+  - SSTV : question ouverte du cahier SS0 (image reçue pendant sa propre émission : gardée avec la mention, ou
+    jetée).
+- Le canal `rig` pendant une émission : le poste ne rend pas de son reçu ; trames `tx` (silence ou ce que rend la
+  carte), jamais le son émis.
+- La protection matérielle de l'entrée d'un SDR reste à la charge de l'opérateur (cahier du SDR § 13.2). Pour une
+  source `direct` (large bande, sans présélection), le guide la présente comme un PRÉREQUIS : limiteur ou
+  commutateur émission / réception sur l'entrée.
+- Rien dans le bus ne peut déclencher une émission ni toucher au PTT : réception seule. Les règles de sécurité
+  d'émission ne changent pas.
+
+## 8. Usages et priorités
+
+| Catégorie | Exemples | Priorité | Peut déplacer la vue d'une source `tuned` |
+|---|---|---|---|
+| `operateur` | écouter un QSO, waterfall | 1 | oui (§ 8.1) |
+| `poste` | FT8 / SSTV sur le canal `rig` | 1 (décision 20 du cahier FT8 : le poste passe d'abord) | non concerné |
+| `veille` | FT8, SSTV, autres décodeurs sur un canal SDR | 2 | jamais |
+| `enregistrement`, `diffusion` | | 2 | jamais |
+| `exclusif` | analyse du signal qui reconfigure la source, étalonnage | § 9 | par la prise exclusive seulement |
+
+### 8.1 Déplacer la vue d'une source `tuned`
+
+- Seul un opérateur déplace le centre d'une source `tuned` ; un usage de fond ne le fait jamais.
+- Un déplacement qui ferait sortir de la plage des canaux ACTIFS d'autres usages est REFUSÉ avec la liste de ces
+  canaux (décision 19 du cahier FT8) ; la page et l'application proposent « retirer ou déplacer ces canaux, puis
+  déplacer ». Un canal de l'opérateur lui-même suit son geste.
+- Quand plus aucun opérateur n'utilise la source, un usage de veille peut la recaler sur sa fréquence si ce réglage
+  le demande (par exemple `[sstv] sdr_freq`) ; plusieurs veilles qui ne tiennent pas dans une même plage : la plus
+  ancienne garde la source, les autres `en_attente`.
+- Une source `direct` n'a pas de centre : la question ne se pose pas, la vue ne bouge que l'affichage.
+
+## 9. Exclusivités
+
+Aujourd'hui l'arbitre (`gateway/sdr_owner.py`) donne le SDR ENTIER à une diffusion avec analyse ou à l'étalonnage.
+Désormais :
+
+- Une prise exclusive ne vaut que pour un usage qui doit RECONFIGURER la source (décimation dans le RSP, filtre FI
+  étroit, entrée d'antenne) : les canaux des autres usages sur CETTE source passent `suspendu` (`source_reservee`)
+  et reprennent à la fin, avec `resumed`.
+- Un usage qui n'a besoin que d'un canal `iq32` n'est pas exclusif : il prend un canal comme les autres.
+- Proposition pour la question Q10 du cahier FT8 (canaux du SDR pendant une analyse du signal) : l'analyse
+  ACTUELLE reconfigure le RSP (décimation, `--bw 300`), elle reste donc exclusive et suspend la veille FT8 / SSTV
+  du SDR pendant sa durée ; le canal `rig` n'est jamais touché. Sur une source `direct`, l'analyse deviendra un
+  simple canal `iq32` et ne suspendra plus rien. À confirmer par l'utilisateur (§ 15).
+
+## 10. Charge du processeur
+
+- Admission : avant d'ouvrir un canal, le moteur estime son coût (mesuré, pas supposé) ; au-delà du plafond de
+  charge, refus `charge` avec ce qui occupe la machine. Pas de plafond de NOMBRE de canaux (décision 2).
+- Bridage (cahier du SDR § 2.3, `sdr/load.py`) : le cran « canaux parallèles » prévu s'insère avant le waterfall,
+  dans cet ordre : canaux `veille` les plus récents suspendus d'abord (`charge`), puis les seconds passages des
+  décodeurs (jt9 du FT8), puis `enregistrement` ; jamais les canaux `operateur` ni `poste` avant les autres
+  (décision 20 du cahier FT8). Hystérésis comme aujourd'hui.
+- Les décodeurs tournent en sous-processus à priorité basse (cahier du SDR § 5) ; un décodeur qui plante ne fait
+  jamais tomber le bus.
+
+## 11. Moteurs
+
+### 11.1 `sdr-core` aujourd'hui (version 1.6, `trxstation/sdr/core/sdr_core.c`)
+
+Ce qui l'empêche aujourd'hui d'être le moteur de ce contrat :
+
+1. UN démodulateur, en variables globales (`g_mode`, structure `D`) ; zoom (`Z`) et mesures aussi.
+2. Centre du SDR, waterfall et fréquence écoutée liés (`freq` accorde le tuner) : il faut séparer source, vue et
+   canaux (§ 2).
+3. Entrée IQ complexe int16 seulement ; anneau de 2 M échantillons (1 s à 2 MHz, 32 ms pour une source `direct`).
+4. Trames `ORS1` sans numéro de canal ni heure UTC.
+5. Un seul fil de calcul. Mesures du § 16.1 du cahier du SDR (i3-N300) : canaliseur par FFT, 16 canaux à 2 MHz =
+   41 % d'un cœur ; à 8 MHz, limite atteinte. Une source `direct` (≈ 65 Méch/s réels) demande un canaliseur
+   multifil optimisé et une machine bien plus puissante.
+
+### 11.2 Évolution : moteur libre, contrat fixe
+
+- `sdr-core` 2 (lots MC2, MC4) : N canaux, séparation source / vue / canaux, canaliseur par FFT (overlap-save)
+  partagé, plusieurs fils, entrée réelle ou complexe, trames `ORS2`. Il garde tout ce qu'il fait déjà (waterfall,
+  vrai zoom, NB, IQ de l'analyse, étalonnage, mesures).
+- Un moteur tiers reste possible pour un type de source, à condition de produire le contrat : candidat connu pour
+  les sources `direct`, ka9q-radio (Phil Karn, KA9Q, GPL-3, Linux seulement, éprouvé avec le RX-888 et des centaines
+  de canaux). Il parle par multicast IP : utilisable SEULEMENT s'il peut être confiné à la machine (à vérifier ;
+  sinon écarté). Programme séparé, compatible AGPL.
+- Le choix du moteur d'un type de source se fait SUR MESURE, par un essai hors dépôt comme S0 (novembre 2026),
+  quand le matériel existera (§ 14, MC4). Décision 6 : une source simple seulement sous Linux ne sera prise en
+  charge que sous Linux (pilotes Windows d'un RX-888 : ExtIO_sddc / libsddc existent, licence et qualité à
+  vérifier à ce moment).
+
+## 12. Configuration
+
+- Aucun nouveau réglage dans ce lot. Les usages de veille portent leurs propres réglages dans leurs sections
+  (`[ft8]`, `[sstv] rx_source`, `[sstv] sdr_freq`…), écrits par leur lot.
+- Plusieurs SDR : `[sdr]` deviendra la liste `[[sdr]]` (cahier du SDR § 2.4.3 : nom court par SDR, migration
+  automatique, un processus moteur par SDR) au lot MC3. Rien « à moitié » avant.
+- Plafond de charge : `[sdr] max_cpu_pct` existant, puis par source.
+
+## 13. Clients (page, application)
+
+- État publié (noms provisoires, figés au lot qui les livre, `docs/protocole.md`) : sources (descripteurs), canaux
+  (id, usage, fréquence, mode, état, motif, charge estimée).
+- Page et application : canaux actifs marqués sur le waterfall (couleur par usage), liste des canaux avec qui les
+  utilise ; refus et suspensions dits dans la langue de l'opérateur (textes des clients, 5 langues).
+- Un client ancien ne voit que ce qu'il voit aujourd'hui : écoute du SDR et waterfall inchangés.
+
+## 14. Découpage en lots
+
+| Lot | Contenu | Débloque |
+|---|---|---|
+| MC0 | ce cahier | reprise du FT8 (W1b) et de la SSTV (SS0, SS1a) sur le canal `rig` |
+| MC1 | bus de canaux dans la passerelle : source `rig`, `subscribe`, `Frame` (§ 5.1), horodatage avec retard retranché, `tx` / `gap` / `resumed`, état des canaux ; octets d'`ORS2` et vecteurs d'essai ; tests (source factice, trous, émission, horloge) | FT8 W1b, SSTV SS1a |
+| MC2 | `sdr-core` 2 sur UNE source `tuned` (le SDRplay ou le RTL-SDR actuel) : N canaux, source / vue / canaux séparés, canaliseur par FFT multifil, `ORS2`, admission et bridage, refus de déplacement (§ 8.1), exclusivité restreinte (§ 9) ; page et application | FT8 W4, SSTV par le SDR |
+| MC3 | plusieurs sources : `[[sdr]]`, un moteur par SDR, choix `auto` (§ 4.3) | toutes les bandes par plusieurs SDR |
+| MC4 | sources `direct` (large bande) : essai hors dépôt avec le matériel (moteur `sdr-core` ou tiers, Linux / Windows), puis intégration | toutes les bandes par un seul SDR |
+| MC5 | usages en processus séparés par `ORS2` (décodeurs tiers), si un usage le demande | |
+
+MC1 est court et passe en premier ; MC2 à MC4 se font à côté, sans bloquer les usages, qui n'ont rien à changer quand
+leurs canaux passent du poste au SDR.
+
+Tests exigés dès MC1 : source factice à heure connue (horodatage à la tolérance du § 6.1), trous et `seq`, trame `tx`
+pendant et 1 s après une émission simulée, usage lent qui ne ralentit pas la capture du poste, file bornée, état et
+motifs des canaux, vecteurs `ORS2`.
+
+## 15. Questions à l'utilisateur
+
+- **MQ1 (= Q10 du cahier FT8)** : pendant une analyse du signal qui reconfigure le SDR, la veille FT8 / SSTV de CE SDR
+  est suspendue puis reprend (§ 9) ; le canal du poste continue. D'accord ?
+- **MQ2** : un usage de veille peut-il recaler une source `tuned` quand plus aucun opérateur ne l'utilise (§ 8.1) ?
+  Proposé : oui, si le réglage de l'usage le demande.

@@ -7,6 +7,9 @@
 - v3 : 2026-11-16 (étape 196), demandes de l'utilisateur : clés **RTL-SDR** (§ 2.4.1), menu **2.4 « Récepteur
   SDR »** de TRX Console avec recherche sur tous les ports USB et hubs (§ 2.4.2), autorité de certification de la
   station (étape 195, hors SDR), lot « confort » (§ 15).
+- Étape 583 (2026-12-17) : SDR MULTICANAL ET BUS DE CANAUX, cahier `docs/canaux-cahier-des-charges.md` (MC0) :
+  sources (poste, SDR accordé, SDR large bande type RX-888), canaux, usages, trames horodatées ; il complète les § 2.4.3,
+  § 5, § 7 et § 16.1 ci-dessous et prime sur eux pour les canaux.
 - Lot S1a FAIT (étape 188, station 0.140.0) : `trxstation/sdr/` (sdr-core en C, module « sdr », `trx-sdr`),
   commande `sdr`, rubrique « SDR » de la page ; protocole : `docs/protocole.md` § 18.
 
