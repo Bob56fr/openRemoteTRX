@@ -23,7 +23,6 @@ $LogDir = Join-Path $DataDir "logs"
 $Python = Join-Path $AppDir "python\python.exe"
 $Pythonw = Join-Path $AppDir "python\pythonw.exe"
 New-Item -ItemType Directory -Force -Path $DataDir, $LogDir | Out-Null
-Start-Transcript -LiteralPath (Join-Path $LogDir "installateur.log") -Append | Out-Null
 
 function Remove-Station {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
@@ -32,6 +31,7 @@ function Remove-Station {
 }
 
 if ($Uninstall) {
+    Start-Transcript -LiteralPath (Join-Path $LogDir "installateur.log") -Append | Out-Null
     Remove-Station
     Write-Host "tâches planifiées et règles du pare-feu retirées ; configuration gardée dans $DataDir"
     Stop-Transcript | Out-Null
@@ -41,8 +41,14 @@ if ($Uninstall) {
 $me = "$env:USERDOMAIN\$env:USERNAME"
 
 # 1. Dossier de la configuration : station.toml contient les empreintes des mots de passe.
-& icacls $DataDir /inheritance:r /grant:r "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "${me}:(OI)(CI)M" /T /C /Q | Out-Null
-Write-Host "$DataDir réservé à $me (et aux administrateurs)"
+# Droits posés sur le DOSSIER seul (par le SID du compte : un nom « AzureAD\… » n'est pas toujours compris), puis tout
+# son contenu remis en héritage. JAMAIS « /inheritance:r … /T » : sur les fichiers déjà là, il retire les droits hérités
+# sans rien remettre (liste vide : la station ne lit plus son état ; essai de l'étape 564).
+$mySid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+& icacls $DataDir /inheritance:r /grant:r "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*${mySid}:(OI)(CI)M" /C /Q | Out-Null
+& icacls (Join-Path $DataDir "*") /reset /T /C /Q | Out-Null
+Start-Transcript -LiteralPath (Join-Path $LogDir "installateur.log") -Append | Out-Null
+Write-Host "$DataDir réservé à $me (et aux administrateurs), contenu remis en héritage"
 
 # 2. Pare-feu : réseaux PRIVÉS seulement, jamais « Public ».
 Get-NetFirewallRule -Group $FirewallGroup -ErrorAction SilentlyContinue | Remove-NetFirewallRule

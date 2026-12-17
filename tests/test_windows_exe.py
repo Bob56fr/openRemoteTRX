@@ -213,3 +213,21 @@ def test_windows_settings_match_the_zip_installer():
         assert line in text and line in zipped
     assert "-Profile Private" in text and "-Profile Public" not in text and "Profile Any" not in text
     assert '/TN ""TRX distant""' in ISS and "--express --page --navigateur" in ISS
+
+
+@pytest.mark.parametrize("name", ["installer.ps1", "exe/post-install.ps1"])
+def test_data_folder_rights_never_strip_existing_files(name):
+    """Essai de l'étape 564 : « icacls /inheritance:r … /T » laisse les fichiers déjà là SANS aucun droit (liste vide) :
+    droits posés sur le dossier seul, par le SID du compte, puis contenu remis en héritage."""
+    text = (ROOT / "windows" / name).read_text(encoding="utf-8-sig")
+    lines = [line for line in text.splitlines() if line.strip().startswith("& icacls")]
+    assert lines and not any("/inheritance:r" in line and "/T" in line for line in lines)
+    assert any("/reset /T" in line for line in lines)
+    assert "GetCurrent().User.Value" in text and "${me}:(OI)" not in text
+    if name.startswith("exe"):                       # journal ouvert APRÈS les droits (sinon fichier verrouillé, illisible)
+        body = text[text.index("$me = "):]
+        assert body.index("/reset /T") < body.index("Start-Transcript")
+
+
+def test_programs_holding_files_are_closed_only_after_the_guard():
+    assert "CloseApplications=force" in ISS and "RestartApplications=no" in ISS

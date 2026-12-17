@@ -44,7 +44,10 @@ LicenseFile={#Stage}\windows\LICENSE.txt
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-CloseApplications=no
+; Programmes qui tiennent encore un fichier (page d'installation ouverte, indicateur) : fermés par Windows APRÈS la
+; garde (PrepareToInstall passe avant cette vérification), jamais relancés.
+CloseApplications=force
+RestartApplications=no
 ShowLanguageDialog=auto
 
 [Languages]

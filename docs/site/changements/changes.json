@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-17",
+   "version": "0.427.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Windows : une réinstallation par-dessus une station existante ne rend plus illisibles ses fichiers (droits du dossier C:\\ProgramData\\trx-remote) ; l'installateur ferme la page d'installation restée ouverte.",
+   "en": "Windows: reinstalling over an existing station no longer makes its files unreadable (rights of the C:\\ProgramData\\trx-remote folder); the installer closes a setup page left open.",
+   "de": "Windows: Eine Neuinstallation über eine bestehende Station macht deren Dateien nicht mehr unlesbar (Rechte des Ordners C:\\ProgramData\\trx-remote); das Installationsprogramm schließt eine offen gebliebene Installationsseite.",
+   "es": "Windows: reinstalar sobre una estación existente ya no deja sus archivos ilegibles (permisos de la carpeta C:\\ProgramData\\trx-remote); el instalador cierra la página de instalación que quedó abierta."
+  },
+  {
+   "date": "2026-12-17",
    "version": "0.426.0",
    "type": "nouveaute",
    "postes": [
