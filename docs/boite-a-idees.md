@@ -120,5 +120,14 @@ lit que le second port CI-V). Rien de codé ; la ligne « source du spectre ind�
   `C:\dev\ftdx10-scope-enquete` (zip, LISEZMOI, mail au tutoiement) : versions du micrologiciel, réglage SCU-LAN10,
   appareils USB apparus en rebranchant le câble (FTDI `VID_0403`, `PID_601C` = FT4222H), menu `EX0301nn` lu par le
   CAT, rapport zip. Jamais essayé face à un vrai FTDX10.
-- **Suite si un FT4222 apparaît** : capture USB pendant que le logiciel Yaesu du SCU-LAN10 affiche le scope, puis
-  cahier des charges avant tout code.
+- **RÉSULTAT DE L'ENQUÊTE FTDX10 (2026-12-17) : NÉGATIF.** Micrologiciel MAIN V01-15, DISPLAY V01-06, puis V01-20,
+  V01-01, V01-00 ; pas de réglage SCU-LAN10 dans OPERATION SETTING > GENERAL. Derrière le câble USB : un concentrateur
+  interne Microchip USB2512 (`VID_0424&PID_2512`, DEUX ports descendants) qui porte le CP2105 (`VID_10C4&PID_EA70`,
+  Enhanced + Standard) et le codec audio TI (`VID_08BB&PID_29C3`, son + HID). Les deux ports du concentrateur sont
+  pris : **aucun FTDI, et pas de place pour un troisième appareil**. Le FTDX10 ne sort donc pas son scope par l'USB
+  comme le FT-710. Reste à savoir par où le SCU-LAN10 lit le scope du FTDX10 (s'il le lit : manuel du SCU-LAN10 à
+  vérifier ; seule autre voie, une commande CAT non documentée sur le port Enhanced, débit limité à 38400 bauds).
+  La lecture CAT du programme a échoué (aucune réponse à `ID;`) par sa faute : RTS gardé bas, alors que le FTDX10
+  attend le contrôle de flux RTS/CTS (`CAT RTS = ENABLE`, déjà noté dans `docs/postes/yaesu-ftdx10-ftdx101.md`).
+- **Suite** : piste FT4222 à vérifier sur un FT-710 (un tel poste à emprunter) ; pour le FTDX10, ne reste que la
+  sortie vidéo DVI ou le SDR.
