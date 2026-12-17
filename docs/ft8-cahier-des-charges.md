@@ -15,6 +15,10 @@ v1.3 (2026-12-17) : Q7 et Q8 répondues (décisions 14 et 15) : pas de PTT de ph
 v1.4 (étape 582, 2026-12-17) : lot W1a fait ; résultats des mesures et question Q9 sur le choix du décodeur (§ 16).
 v1.5 (étape 582, 2026-12-17) : Q9 répondue (décision 16) : décodage en deux temps, ft8_lib puis jt9 s'il est installé
 (§ 5, § 10.3, § 11).
+v1.6 (étape 582, 2026-12-17) : canaux de réception du SDR (proposition d'une autre conversation, SSTV) : le moteur
+FT8 décode des SOURCES de son (TRX d'abord, canaux du SDR ensuite), émission décidée sur la source du TRX seule,
+créneaux du SDR aveuglés pendant une émission, canal à retirer ou déplacer pour décaler la bande du SDR, priorité
+du processeur au TRX : décisions 17 à 20, § 5.1 ; question Q10 (canaux du SDR pendant une analyse du signal).
 Maquette des écrans du smartphone : https://claude.ai/artifact/LdRkCppnSLQqpFdfncFzrm (privée ; écran 3 à corriger
 d'après le § 4.3).
 
@@ -77,6 +81,20 @@ Réponse de l'utilisateur du 2026-12-17 après les mesures du lot W1a (v1.5) :
 16. **Q9 : décodage en deux temps** (conseil de Claude, § 16.4) : ft8_lib à chaque créneau (toujours livré),
     puis jt9 de WSJT-X s'il est installé, en complément, à la profondeur que l'ordinateur tient dans le délai ;
     sans WSJT-X, ft8_lib seul (§ 5).
+
+Canaux de réception du SDR (proposition de la conversation SSTV, réponses de l'utilisateur du 2026-12-17, v1.6) :
+le SDR pourra porter plusieurs canaux de réception à la fois (écoute d'un QSO, FT8, SSTV, d'autres modes plus
+tard) selon la puissance de l'ordinateur ; l'ÉMISSION FT8 se fait toujours sur le TRX.
+
+17. **Émission décidée sur la source du TRX seule** : seuls les messages entendus par le poste qui émet servent à
+    l'enchaînement d'un QSO et aux réponses ; les canaux du SDR ne font que de la VEILLE (liste, « Nouveaux »,
+    carte). Toucher un message vu sur le SDR propose d'y envoyer le TRX (commande ordinaire de l'opérateur).
+18. **Créneaux du SDR aveuglés pendant une émission** du TRX (même antenne ou antenne voisine : saturation,
+    perte de sensibilité) : marqués « émission en cours », leurs messages ne comptent pas.
+19. **Bande du SDR limitée** (8 à 10 MHz autour de sa fréquence centrale) : pour décaler la bande de réception,
+    l'opérateur doit RETIRER ou DÉPLACER le canal qui en sortirait ; jamais un canal arrêté sans qu'il le sache.
+20. **Processeur partagé, priorité au TRX** : première passe et seconde passe (jt9) du TRX d'abord ; les canaux du
+    SDR prennent le reste (ft8_lib seul sur une petite machine), dans le délestage du SDR.
 
 ## 3. Ce qui existe déjà et sert
 
@@ -178,6 +196,21 @@ Contrairement à la CW, l'émission FT8 sera permise depuis la PAGE : aucun gest
   (contient `[journal] callsign`), `new` (W3 : pays ou indicatif jamais contacté d'après le journal).
 - Conseils montrés (alerte seule, jamais de réglage changé) : filtre du poste plus étroit que 2,5 kHz, squelch du
   poste fermé (`state.rig.dcd`), réducteur de bruit ou NB en service si lisibles.
+
+### 5.1 Sources de son (décisions 17 à 20)
+
+- Le moteur FT8 ne lit pas la carte son lui-même : il décode des SOURCES. Une source fournit le son à 12 kHz,
+  l'heure de ses échantillons, la fréquence affichée, son nom (`trx`, `sdr:2`…) et son propre retard de capture.
+  Un moteur (deux passes, § 5) par source, messages marqués de leur source (`source` dans `ft8_decodes`).
+- W1b livre la source `trx` (son du poste capturé par la passerelle). Les canaux du SDR (lot W4) viendront du
+  module SDR (`sdr-core` : canaliseur, cahier `docs/sdr-cahier-des-charges.md` § 5) ; la conversation FT8 ne
+  modifie pas `trxstation/sdr/` : contrat d'une source à écrire avec la conversation qui fera les canaux.
+- Émission, enchaînement d'un QSO, `to_me` qui déclenche une réponse : source `trx` SEULE (décision 17).
+- Pendant une émission du TRX (et 1 s après), les créneaux des sources du SDR sont marqués « émission en cours »
+  et ignorés (décision 18) ; la source `trx` ne décode pas pendant sa propre émission.
+- Points relevant du cahier des canaux du SDR, signalés ici : canal à retirer ou déplacer pour décaler la bande du
+  SDR (décision 19) ; partage du processeur avec priorité au TRX (décision 20) ; canaux du SDR pendant une analyse
+  du signal (Q10).
 
 ## 6. Émission (lot W2)
 
@@ -308,7 +341,7 @@ Réglages faits dans le menu « Modes numériques » (§ 10.2).
 |---|---|---|
 | `hello.ft8` | station → client | `{tx, mode (mode numérique résolu du poste), frequencies, callsign_ok}` ou `null` |
 | `state.ft8` | station → tous | `on`, `engine`, `second_pass` (`{state: off / on / absent / panne, depth}`), `cycle` (début, parité, secondes restantes), `clock` (`offset_s`, `synced`, `level`), `rx_hz`, `tx_hz`, `tx` (`armed`, `next`, `sequence` : étapes et état), `count` (messages du dernier créneau) |
-| `ft8_decodes` | station → tous (en mode FT8) | `cycle`, `pass` (1 : liste du créneau ; 2 : ajouts de la seconde passe), `items` : `{db, dt, hz, msg, calls, grid, cq, to_me, country, km, az, new, pass}` |
+| `ft8_decodes` | station → tous (en mode FT8) | `source` (`trx`, `sdr:n`), `cycle`, `pass` (1 : liste du créneau ; 2 : ajouts de la seconde passe), `items` : `{db, dt, hz, msg, calls, grid, cq, to_me, country, km, az, new, pass}` |
 | `ft8_set` | opérateur | `{on}` (§ 4) |
 | `ft8_offsets` | opérateur | `{rx_hz, tx_hz}` |
 | `ft8_arm`, `ft8_stop`, `ft8_stop_after` | opérateur | § 6 |
@@ -346,17 +379,17 @@ le modèle factice Hamlib (numéro 1).
 |---|---|
 | W0 | ce cahier |
 | W1a | FAIT (étape 582, résultats § 16) : moteur de décodage seul : programme `ft8_lib` fabriqué (Debian, Pi, Windows), `jt9` facultatif, banc d'essai sur des enregistrements faits sur minix-bzh, mesures de sensibilité et de charge (Pi), `rx_latency_ms` |
-| W1b | mode FT8 en réception côté station : décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
+| W1b | mode FT8 en réception côté station : sources de son (§ 5.1, source `trx`), décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
 | W1c | onglet FT8 de l'application (réception), guide |
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application |
 | W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application |
-| W4 | FT4, PSK Reporter (au choix de l'opérateur), décodage multi-bandes par le SDR (cahier à part) |
+| W4 | FT4, PSK Reporter (au choix de l'opérateur), sources FT8 sur les canaux du SDR (veille, § 5.1 ; quand le module SDR aura ses canaux) |
 | W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 |
 
 Essais réels : W1b sur minix-bzh (IC-7300MK2, 20 m), W2 et W3 sur charge fictive PUIS sur antenne avec un
 correspondant connu, signal contrôlé par l'analyseur (mode A).
 
-## 15. Questions à l'utilisateur (toutes répondues le 2026-12-17 : décisions 6 à 11 et 14 à 16 du § 2)
+## 15. Questions à l'utilisateur (Q1 à Q9 répondues le 2026-12-17 : décisions 6 à 11 et 14 à 16 du § 2)
 
 - **Q1** fréquence FT8 réglée au choix du mode : OUI dans les bandes radioamateur ; ailleurs, l'opérateur.
 - **Q2** horloge : orange à 0,5 s, refus à 1 s d'écart mesuré (conseil de Claude d'après la pratique courante).
@@ -367,6 +400,9 @@ correspondant connu, signal contrôlé par l'analyseur (mode A).
 - **Q7** PTT de phonie en mode FT8 : impossible ; on trafique par l'onglet FT8 (décision 14).
 - **Q8** CW : suit `[digital] mode` quand `[cw] data_mode` est vide ; valeur écrite gardée (décision 15).
 - **Q9** décodeur : en deux temps, ft8_lib puis jt9 s'il est installé (décision 16, § 5).
+- **Q10** (ouverte) : pendant une analyse du signal (qui prend le SDR pour elle seule, décision du 2026-12-13 du
+  cahier de l'analyseur), les canaux du SDR s'arrêtent, l'écran affiche « SDR pris par l'analyse » et ils
+  reprennent seuls après ; le FT8 du TRX n'est pas touché. Conseil de Claude : oui.
 
 ## 16. Résultats du lot W1a (étape 582, 2026-12-17)
 
