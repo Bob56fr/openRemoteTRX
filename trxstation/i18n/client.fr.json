@@ -336,5 +336,10 @@
   "refus.diffusion_analysis_off": "Analyse du signal hors service sur cette station ([diffusion] analysis = false).",
   "refus.diffusion_analysis_mode": "Mode d'analyse inconnu.",
   "refus.diffusion_analysis_not_calibrated": "Analyse de votre émission (mode A) : ce montage n'est pas étalonné pour le SDR de la station (étalonnage à faire ou refaire sur la station).",
-  "refus.diffusion_analysis_source": "L'analyse du signal demande la diffusion depuis le SDR de la station."
+  "refus.diffusion_analysis_source": "L'analyse du signal demande la diffusion depuis le SDR de la station.",
+  "refus.ft8_unavailable": "FT8 indisponible sur cette station.",
+  "refus.ft8_tx": "Émission en cours : choisissez le mode FT8 après le retour en réception.",
+  "refus.ft8_busy": "Un autre mode de la station est en service (CW armée ou FreeDV) : quittez-le d'abord.",
+  "refus.ft8_on": "Mode FT8 : trafic par l'onglet FT8 (PTT de phonie désactivé).",
+  "refus.ft8_engine": "Décodeur FT8 introuvable ou en panne sur la station."
 }

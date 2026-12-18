@@ -107,6 +107,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
     breizh_link = _start_breizh(cfg, pipeline, config_path)              # [breizh] enabled = false : rien
     pipeline.freedv = _start_freedv(cfg, pipeline)                       # [freedv] enabled = false : rien
     pipeline.channels = _start_channels(pipeline, link, ctrl)            # bus de canaux (lot MC1) : réception seule
+    pipeline.ft8 = _start_ft8(cfg, pipeline.channels, link, ctrl)        # [ft8] enabled = false : rien (lot W1b)
     spectrum = SpectrumService(cfg.spectrum, link, ctrl, model=cfg.rig.model)   # [spectrum] source = "civ_port" ; sinon inactif
     access = AccessControl(cfg.clients, cfg.access)       # rôles, quotas, présence de l'opérateur (visiteurs)
     access.switch = ListenerSwitch(Path(cfg.supervisor.state_dir) / "listeners.json")   # commutateur de l'opérateur
@@ -118,6 +119,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         tasks.append(asyncio.create_task(card.watch(stop)))           # recherche de la carte absente
     if breizh_link is not None:
         tasks.append(asyncio.create_task(breizh_link.run(stop)))
+    if pipeline.ft8 is not None:
+        tasks.append(asyncio.create_task(pipeline.ft8.run(stop)))     # suivi du mode du poste, décodage en mode FT8
     if link.client.tracer is not None:            # couche B du traceur CAT (mode diagnostic, lot T4) : lecture seule
         tasks.append(asyncio.create_task(LayerBReader(cfg.supervisor.state_dir, link.client.tracer).run(stop)))
     if parent_pid is not None:
@@ -302,6 +305,32 @@ def _start_sstv(cfg, channels, stop, tasks):
     receiver = SstvReceiver(channels, cfg.sstv, gallery)
     tasks.append(asyncio.create_task(receiver.run(stop)))
     return SstvClients(receiver)                        # lot SS1b : les sessions des opérateurs y passent
+
+
+def _start_ft8(cfg, channels, link, ctrl):
+    """Mode FT8 en réception (docs/ft8-cahier-des-charges.md, lot W1b) : usage du bus de canaux (source `trx` = canal
+    `rig`) ; décodage seulement en mode FT8, choisi par un opérateur ; PTT de phonie refusé pendant ce mode (ft8_on).
+    Ne fait jamais émettre. Une erreur ici n'empêche jamais la passerelle de démarrer."""
+    if cfg.ft8.enabled is not True:
+        return None
+    try:
+        from ..cluster import cty as ctymod
+        from ..ft8.messages import Enricher
+        from ..ft8.service import Ft8Service
+        table, _ = ctymod.load_or_empty(Path(cfg.supervisor.state_dir) / "cluster" / "cty.dat")
+        service = Ft8Service(cfg.ft8, cfgmod.digital_mode(cfg), channels, link, ctrl,
+                             Path(cfg.supervisor.state_dir) / "ft8",
+                             enricher=Enricher(cfg.journal.callsign, cfg.journal.locator, table if len(table) else None))
+    except Exception:                                    # noqa: BLE001 : numpy absent, dossier… : station sans FT8
+        emit_event(codes.ORT_6501, logger=log, trace=True, module="FT8", detail="mode FT8 indisponible")
+        return None
+    ctrl.voice_block = lambda: "ft8_on" if service.on else None   # décision 14 : pas de PTT de phonie en mode FT8
+    if not service.available():
+        emit_event(codes.ORT_6501, logger=log, module="FT8",
+                   detail=f"décodeur {cfg.ft8.ft8lib_path} introuvable : le mode FT8 sera refusé (compiler-ft8lib.sh)")
+    else:
+        log.info("FT8 disponible (réception, mode choisi par l'opérateur ; poste en %s)", cfgmod.digital_mode(cfg))
+    return service
 
 
 def _start_channels(pipeline, link, ctrl):

@@ -19,6 +19,9 @@ v1.6 (étape 582, 2026-12-17) : canaux de réception du SDR (proposition d'une a
 FT8 décode des SOURCES de son (TRX d'abord, canaux du SDR ensuite), émission décidée sur la source du TRX seule,
 créneaux du SDR aveuglés pendant une émission, canal à retirer ou déplacer pour décaler la bande du SDR, priorité
 du processeur au TRX : décisions 17 à 20, § 5.1 ; question Q10 (canaux du SDR pendant une analyse du signal).
+v1.7 (étape 590, 2026-12-18) : Q10 répondue par le cahier des canaux (décision 10 de ce cahier-là) ; barre d'onglets
+de l'application (décision 21 : boutons FT8 et SSTV dans la rangée des modes, onglet du mode numérique à la place
+d'« Audio ») ; Q11 ouverte (PTT de phonie en SSTV), Q12 répondue ; lot W1b coupé en W1b-1 (FAIT, § 17) et W1b-2.
 Maquette des écrans du smartphone : https://claude.ai/artifact/LdRkCppnSLQqpFdfncFzrm (privée ; écran 3 à corriger
 d'après le § 4.3).
 
@@ -95,6 +98,23 @@ tard) selon la puissance de l'ordinateur ; l'ÉMISSION FT8 se fait toujours sur 
     l'opérateur doit RETIRER ou DÉPLACER le canal qui en sortirait ; jamais un canal arrêté sans qu'il le sache.
 20. **Processeur partagé, priorité au TRX** : première passe et seconde passe (jt9) du TRX d'abord ; les canaux du
     SDR prennent le reste (ft8_lib seul sur une petite machine), dans le délestage du SDR.
+
+Barre d'onglets de l'application (décision de l'utilisateur du 2026-12-18, v1.7 ; la barre du téléphone a déjà
+jusqu'à 8 onglets) :
+
+21. **Boutons des modes numériques dans la rangée des modes** : « FT8 » et « SSTV » s'ajoutent aux boutons des modes
+    du poste (fonction annoncée, opérateurs seulement). C'est SEULEMENT l'appui sur l'un d'eux qui fait entrer dans
+    ce mode (réglages du poste par la station, interface de l'application) et affiche son onglet ; l'onglet FT8 ou
+    SSTV prend la PLACE de l'onglet « Audio », masqué pendant le mode numérique (cet onglet ne règle que la voix
+    émise : en numérique, effets sur la voix et roger bip sont sans objet). Un appui sur un mode de phonie quitte le
+    mode numérique, remet ce mode au poste et rend l'onglet « Audio ». Le bouton s'allume d'après l'état renvoyé par
+    la station (`state.ft8.on`), jamais d'après une supposition. Même échange dans les sections de la tablette ; même
+    principe dans la page au lot W5. Le réglage « masquer l'onglet SSTV » de l'application devient inutile (onglet
+    affiché par le mode seulement). Côté application : lot W1c, SSTV compris (une seule reprise de la barre).
+    **Q12** (réponse de l'utilisateur) : le bouton SSTV lance les changements dans les réglages du poste ET dans
+    l'interface de l'application (comme FT8 : mode numérique du poste) ; le détail des réglages de la SSTV suit son
+    cahier (`docs/sstv-cahier-des-charges.md`). **Q11** (ouverte) : PTT de phonie en mode SSTV, permis ou non ? À
+    décider à l'essai sur le smartphone (ergonomie réelle) ; en attendant, le refus `ft8_on` ne vaut que pour FT8.
 
 ## 3. Ce qui existe déjà et sert
 
@@ -329,7 +349,8 @@ suit la convention des fiches : `RigSpec` / `check`, `generic.toml`, chaque fich
 | `enabled` | `false` | offre le mode FT8 (`hello.features`) |
 | `tx_enabled` | `false` | permet l'émission (W2) ; sans lui, réception seule |
 | `second_pass` | `"auto"` | `auto` (jt9 s'il est trouvé), `off` (ft8_lib seul) |
-| `jt9_path` | `"jt9"` | nom seul = cherché dans le PATH (puis dossiers habituels de WSJT-X sous Windows) |
+| `ft8lib_path` | `"trx-ft8-decode"` | première passe (ft8_lib) ; nom seul = PATH puis à côté de la station (ajouté au lot W1b) |
+| `jt9_path` | `"jt9"` | nom seul = cherché dans le PATH (dossiers habituels de WSJT-X sous Windows : à faire) |
 | `jt9_depth` | `0` | 0 = profondeur choisie par la station ; 1 à 3 = imposée |
 | `second_pass_budget_s` | `2.0` | durée visée de la seconde passe (1 à 10 s) |
 | `frequencies` | liste du § 9 | fréquences affichées des bandes FT8 (Hz) |
@@ -342,6 +363,9 @@ suit la convention des fiches : `RigSpec` / `check`, `generic.toml`, chaque fich
 Réglages faits dans le menu « Modes numériques » (§ 10.2).
 
 ## 11. Protocole (noms provisoires, figés au lot qui les livre)
+
+FIGÉS au lot W1b (`docs/protocole.md` § 31) : `hello.ft8`, `state.ft8`, `ft8_decodes`, `ft8_set` ; refus
+`ft8_unavailable`, `ft8_tx`, `ft8_busy`, `ft8_on`, `ft8_engine`. Les autres restent provisoires (W2, W3).
 
 | Message | Sens | Contenu |
 |---|---|---|
@@ -385,8 +409,10 @@ le modèle factice Hamlib (numéro 1).
 |---|---|
 | W0 | ce cahier |
 | W1a | FAIT (étape 582, résultats § 16) : moteur de décodage seul : programme `ft8_lib` fabriqué (Debian, Pi, Windows), `jt9` facultatif, banc d'essai sur des enregistrements faits sur minix-bzh, mesures de sensibilité et de charge (Pi), `rx_latency_ms` |
-| W1b | mode FT8 en réception côté station : sources de son (§ 5.1, source `trx`), décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
-| W1c | onglet FT8 de l'application (réception), guide |
+| W1b-1 | FAIT (étape 590, § 17) : moteur, `ft8_set`, `state.ft8`, `ft8_decodes`, `[digital] mode`, `[ft8]`, PTT de phonie refusé, protocole, notice |
+| W1b-2 | fiche technique (`[digital] mode` des fiches `rigspec`), `[cw] data_mode` vide = `[digital] mode`, menu « Modes numériques », synchronisation de l'heure du système (§ 8), guide ; essai réel sur minix-bzh (DT médian réel) |
+| W1b (contenu d'origine) | mode FT8 en réception côté station : sources de son (§ 5.1, source `trx`), décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
+| W1c | onglet FT8 de l'application (réception), boutons FT8 et SSTV de la rangée des modes et onglet à la place d'« Audio » (décision 21), guide |
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application |
 | W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application |
 | W4 | FT4, PSK Reporter (au choix de l'opérateur), sources FT8 sur les canaux du SDR (veille, § 5.1 ; quand le module SDR aura ses canaux) |
@@ -406,7 +432,7 @@ correspondant connu, signal contrôlé par l'analyseur (mode A).
 - **Q7** PTT de phonie en mode FT8 : impossible ; on trafique par l'onglet FT8 (décision 14).
 - **Q8** CW : suit `[digital] mode` quand `[cw] data_mode` est vide ; valeur écrite gardée (décision 15).
 - **Q9** décodeur : en deux temps, ft8_lib puis jt9 s'il est installé (décision 16, § 5).
-- **Q10** (ouverte) : pendant une analyse du signal (qui prend le SDR pour elle seule, décision du 2026-12-13 du
+- **Q10** (RÉPONDUE OUI par le cahier des canaux, décision 10 de ce cahier-là) : pendant une analyse du signal (qui prend le SDR pour elle seule, décision du 2026-12-13 du
   cahier de l'analyseur), les canaux du SDR s'arrêtent, l'écran affiche « SDR pris par l'analyse » et ils
   reprennent seuls après ; le FT8 du TRX n'est pas touché. Conseil de Claude : oui.
 
@@ -468,3 +494,35 @@ Conseil de Claude : **décodage en deux temps** quand jt9 est installé, comme l
    arrivent, et servent à l'enchaînement s'ils arrivent à temps.
 Sans jt9 : ft8_lib seul (rien à installer). Le guide explique comment ajouter WSJT-X (Windows : installateur de
 WSJT-X ; Debian / Pi : `sudo apt install wsjtx`, dont la station n'utilise que jt9).
+
+## 17. Lot W1b-1 (étape 590, station 0.449.0, 2026-12-18)
+
+- `trxstation/ft8/engine.py` : `SlotAssembler` (trames du canal `rig` à 12 kHz -> créneaux UTC de 15 s, rendus à 14 s ;
+  créneau JETÉ s'il contient une trame `tx` ou s'il lui manque plus de 10 % de son ; heure revenue en arrière
+  ignorée), `DepthControl` (profondeur de jt9 : un cran de moins dès qu'un créneau dépasse le budget, un de plus au
+  plus toutes les 5 min quand le 90e percentile des 8 derniers tient dans la moitié du budget ; départ à 1),
+  `first_pass` (ft8_lib, SNR estimé par la station), `second_pass` (jt9, 12,5 s au plus).
+- `trxstation/ft8/messages.py` : lecture des messages standards (CQ et son modificateur, destinataire, émetteur,
+  locator, report, RR73 / 73, indicatif haché `<...>`, texte libre), `to_me` d'après `[journal] callsign` (indicatif
+  de base : `F/EA3ABC/P` -> `EA3ABC`), distance et azimut d'après `[journal] locator`, pays par cty.dat.
+- `trxstation/ft8/service.py` : mode FT8 de la STATION (un seul pour tous les clients ; il reste quand les clients
+  partent, le décodage continue tant que le poste est dans le mode numérique) ; `set_on` (mode numérique puis
+  fréquence FT8 de la bande radioamateur, par `PttController.set_mode` / `set_frequency` : mêmes refus que l'opérateur
+  ; bandes radioamateur toutes régions réunies, CB exclue) ; sortie `mode_left` quand le poste n'est plus dans le mode
+  numérique (5 s de grâce tant qu'il n'a jamais été lu dans ce mode) ; décodages dans un fil à part ; seconde passe
+  sautée si la précédente n'a pas fini ; panne après 4 créneaux ratés (ORT-6501, une fois) ; horloge = médiane du
+  DT des 4 derniers créneaux (5 messages au moins).
+- Passerelle : `_start_ft8` (`gateway/main.py`), `PttController.voice_block` (refus `ft8_on` de `toggle` et de
+  `selcall_send`, jamais d'une coupure ; erreur de lecture = refus), `cw_arm` et `freedv_set` refusés en mode FT8
+  (`ft8_busy`) et réciproquement ; `hello.ft8`, `state.ft8` (visiteurs compris), `ft8_decodes` (tous, derniers
+  créneaux renvoyés à un client qui arrive), commande `ft8_set` (opérateurs), `docs/protocole.md` § 31.
+- Réglages : `[digital] mode` (vide = PKTUSB ; confronté à `[rig] tx_modes` seulement si FT8 est en service), `[ft8]`
+  (`enabled`, `ft8lib_path`, `second_pass`, `jt9_path`, `jt9_depth`, `second_pass_budget_s`, `frequencies`,
+  `clock_max_s`) ; notice en cinq langues. Les clés d'émission (`tx_enabled`, `tx_level_db`, limites du QSO…)
+  viendront avec W2 et W3.
+- Pas encore : valeur de `[digital] mode` tirée de la fiche du poste, `[cw] data_mode` sur `[digital] mode`, menu
+  de la console, état de synchronisation du système, guide (W1b-2) ; écrans (W1c).
+- Tests `tests/test_ft8_w1b.py` (créneaux, profondeur, messages, bandes, mode, sortie du mode, deux passes, émission
+  pendant un créneau, pannes des deux passes, horloge, PTT de phonie refusé avec le faux rigctld, mode FT8 de bout en
+  bout avec le modèle factice, session, protocole, textes en cinq langues, réglages, exemples du contrat).
+

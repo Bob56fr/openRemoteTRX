@@ -9,6 +9,10 @@ USAGE de ce bus.
 v1.1 (étape 586, 2026-12-18) : QS1 et QS2 répondues (décisions 12 et 13) ; lot SS1a FAIT (§ 13) ; contenu des lots
 SS1a / SS1b précisé (§ 11) ; étalonnage de la modulation et réglages du poste en mode numérique : sujet commun à part
 (§ 12 bis).
+Note (étape 590, 2026-12-18, décision 21 du cahier FT8) : bouton « SSTV » dans la rangée des modes de l'application ;
+son appui fait entrer dans le mode SSTV (réglages du poste et interface) et affiche l'onglet SSTV à la place
+d'« Audio » ; réglage « masquer l'onglet SSTV » appelé à disparaître ; fait avec le lot W1c du FT8. Q11 du cahier
+FT8 (PTT de phonie en mode SSTV) ouverte, à décider à l'essai sur le smartphone.
 
 v1.2 (étape 588, 2026-12-18) : lot SS1b FAIT (§ 14) : protocole de la réception figé (§ 10), rubrique de la page ;
 l'écran de l'application et les Photos du téléphone deviennent le lot SS1c.

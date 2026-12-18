@@ -25,6 +25,7 @@
                 "last_call": null, "send_on_tx_end": false, "sending": "", "tx_level_dbfs": -6.0, "calibration": ""},
     "freedv": {"on": false, "engine": "arret", "sync": "search", "confirmed": false, "snr_db": null, "foff_hz": null,
                "restarts": 0, "cause": null, "fault": null, "calls": [], "sequences": []},
+    "ft8": null,
     "lang": "fr",
     "features": ["ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release", "i18n", "set_lang", "tx_origin",
                  "memories", "layouts", "spectrum", "beeps", "bug_report", "selcall", "selcall_send", "selcall_calibrate", "host", "voice_profiles", "replay"],
@@ -187,5 +188,9 @@
   "sqlvox_sample_refused": {"type": "result", "id": 173, "ok": false, "reason": "sqlvox_bench_short"},
   "wol_probe_result": {"type": "result", "id": 171, "ok": true, "states": {"AA:BB:CC:DD:EE:01": "on", "AA:BB:CC:DD:EE:02": "unknown", "AA:BB:CC:DD:EE:03": "off"}},
   "host_shutdown_result": {"type": "result", "id": 172, "ok": true, "rig": "switched_off"},
-  "host_shutdown_refused": {"type": "result", "id": 172, "ok": false, "reason": "host_wol_unarmed", "ort": "ORT-8035", "detail": "Wake-on-LAN non armé sur la carte réseau de la station : elle ne pourrait pas être rallumée."}
+  "host_shutdown_refused": {"type": "result", "id": 172, "ok": false, "reason": "host_wol_unarmed", "ort": "ORT-8035", "detail": "Wake-on-LAN non armé sur la carte réseau de la station : elle ne pourrait pas être rallumée."},
+  "state_ft8": {"_note": "champ « ft8 » de state (TOUTES les connexions, visiteurs compris ; station avec [ft8] enabled) ; absent sinon", "ft8": {"on": true, "reason": "", "mode": "PKTUSB", "engine": "ok", "second_pass": {"state": "on", "depth": 1}, "cycle": {"start_ms": 1797590100000, "parity": 0}, "clock": {"offset_s": 0.1, "level": "green", "max_s": 1.0}, "count": 3, "source": "trx", "channel": "actif", "counts": {"slots": 40, "skipped_tx": 0, "skipped_gap": 1, "pass2_abandoned": 0}}},
+  "hello_ft8": {"_note": "champ « ft8 » de hello (opérateurs, station avec [ft8] enabled ; null sinon)", "ft8": {"mode": "PKTUSB", "frequencies": [7074000, 14074000, 21074000], "tx": false, "callsign_ok": true, "available": true}},
+  "ft8_decodes": [{"type": "ft8_decodes", "source": "trx", "cycle": {"start_ms": 1797590100000, "parity": 0, "freq_hz": 14074000}, "pass": 1, "items": [{"db": -10, "dt": 0.1, "hz": 1200, "msg": "CQ K1ABC FN42", "calls": ["K1ABC"], "from": "K1ABC", "to": "", "grid": "FN42", "cq": "", "report": "", "to_me": false, "country": "United States", "km": 5165, "az": 289, "new": null, "decoder": "ft8_lib", "pass": 1}, {"db": -5, "dt": 0.2, "hz": 800, "msg": "F4ABC EA3XYZ JN11", "calls": ["F4ABC", "EA3XYZ"], "from": "EA3XYZ", "to": "F4ABC", "grid": "JN11", "cq": null, "report": "", "to_me": true, "country": "Spain", "km": 700, "az": 164, "new": null, "decoder": "ft8_lib", "pass": 1}]}, {"type": "ft8_decodes", "source": "trx", "cycle": {"start_ms": 1797590100000, "parity": 0, "freq_hz": 14074000}, "pass": 2, "items": [{"db": -20, "dt": 0.0, "hz": 2000, "msg": "CQ DX JA1ZZZ PM95", "calls": ["JA1ZZZ"], "from": "JA1ZZZ", "to": "", "grid": "PM95", "cq": "DX", "report": "", "to_me": false, "country": "Japan", "km": 9750, "az": 33, "new": null, "decoder": "jt9", "pass": 2}], "updates": [{"msg": "CQ K1ABC FN42", "db": -14}]}],
+  "ft8_set_result": {"type": "result", "id": 210, "ok": true, "ft8": {"on": true, "reason": "", "mode": "PKTUSB", "engine": "ok", "second_pass": {"state": "on", "depth": 1}, "cycle": {"start_ms": 1797590100000, "parity": 0}, "clock": {"offset_s": 0.1, "level": "green", "max_s": 1.0}, "count": 3, "source": "trx", "channel": "actif", "counts": {"slots": 40, "skipped_tx": 0, "skipped_gap": 1, "pass2_abandoned": 0}}}
 }

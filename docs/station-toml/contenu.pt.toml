@@ -156,6 +156,20 @@ ou = "Menu 8.1."
 relu = "redemarrage"
 depuis = "0.446.0"
 
+
+[sections.digital]
+titre = "Modos digitais, ajustes comuns [digital]"
+intro = "<p>Ajustes compartilhados pelos modos digitais da estação (hoje FT8; depois SSTV, FT4 e outros). O modo do rádio em digital depende do modelo: num Icom, o áudio enviado pela USB só modula no modo de dados (PKTUSB); num Yaesu, USB pode bastar.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.449.0"
+
+[sections.ft8]
+titre = "FT8 [ft8]"
+intro = "<p>Modo FT8 em recepção: um botão FT8 se junta aos modos para os operadores; ao escolhê-lo, a estação coloca o rádio no modo digital e, dentro de uma faixa de radioamador, na sua frequência FT8; depois decodifica cada intervalo de 15 s e envia as mensagens a todos os clientes (ouvintes incluídos). Decodificação em duas passadas: ft8_lib, fornecido com a estação, em cada intervalo; depois o jt9 do WSJT-X, se estiver instalado no computador da estação, que encontra quase o dobro de mensagens numa faixa movimentada. Durante o modo FT8, o PTT de fonia é recusado. A transmissão FT8 virá depois.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.449.0"
 [sections.remote_console]
 titre = "openRemoteTRX Console na rede [remote_console]"
 intro = "<p>O openRemoteTRX Console no navegador, a partir de qualquer PC, tablet ou telefone da rede local ou da VPN, sem SSH: <code>https://&lt;station&gt;:8444/</code>. A conexão é feita com uma conta de <strong>operador marcada como administrador</strong> (<code>admin = true</code> em <code>[[clients]]</code>); a sessão é fechada após 30 minutos sem ação. O console roda sob uma conta Linux comum, nunca root: a senha do sudo continua sendo pedida no terminal, uma vez por sessão. Nunca acessível pela Internet (endereços públicos recusados).</p>"
@@ -1069,6 +1083,59 @@ role = "Altura recebida (em %) abaixo da qual uma imagem incompleta é descartad
 niveau = "expert"
 bornes = "1 a 100."
 depuis = "0.446.0"
+
+[reglages."digital.mode"]
+role = "Modo em que a estação coloca o rádio quando o operador escolhe um modo digital (FT8). Vazio: PKTUSB."
+niveau = "expert"
+bornes = "Nome de um modo do rádio (letras e algarismos); quando [rig] tx_modes está preenchido e o FT8 está ativo, um desses modos."
+exemple = "USB"
+depuis = "0.449.0"
+
+[reglages."ft8.enabled"]
+role = "true: a estação oferece o modo FT8 aos operadores (botão FT8)."
+niveau = "courant"
+securite = "Somente recepção: o rádio não transmite em FT8; durante o modo FT8, o PTT de fonia é recusado."
+depuis = "0.449.0"
+
+[reglages."ft8.ft8lib_path"]
+role = "Programa da primeira passada (ft8_lib, instalado por compiler-ft8lib.sh no Debian e no Raspberry Pi, fornecido no Windows). Só um nome: procurado no PATH e depois ao lado da estação."
+niveau = "expert"
+depuis = "0.449.0"
+
+[reglages."ft8.second_pass"]
+role = "auto: segunda passada pelo jt9 do WSJT-X quando ele é encontrado; off: só ft8_lib (computador pequeno)."
+niveau = "expert"
+bornes = "auto ou off."
+depuis = "0.449.0"
+
+[reglages."ft8.jt9_path"]
+role = "Programa jt9 do WSJT-X para a segunda passada (instalado com o WSJT-X; nunca fornecido pelo openRemoteTRX). Só um nome: procurado no PATH."
+niveau = "expert"
+depuis = "0.449.0"
+
+[reglages."ft8.jt9_depth"]
+role = "Profundidade do jt9: 0 = escolhida pela estação para caber em second_pass_budget_s; 1 a 3 = imposta."
+niveau = "expert"
+bornes = "0 a 3."
+depuis = "0.449.0"
+
+[reglages."ft8.second_pass_budget_s"]
+role = "Duração visada da segunda passada, em segundos: a estação baixa a profundidade do jt9 assim que um intervalo a ultrapassa."
+niveau = "expert"
+bornes = "1 a 10 s."
+depuis = "0.449.0"
+
+[reglages."ft8.frequencies"]
+role = "Frequências FT8 (Hz) das faixas: ao escolher FT8, o rádio vai para a da sua faixa de radioamador; fora das faixas de radioamador, a frequência não muda."
+niveau = "expert"
+bornes = "1 a 40 frequências, de 100 kHz a 2 GHz."
+depuis = "0.449.0"
+
+[reglages."ft8.clock_max_s"]
+role = "Desvio de relógio medido (mediana do DT das mensagens recebidas) acima do qual o relógio fica vermelho; a transmissão FT8, quando vier, será recusada acima dele."
+niveau = "expert"
+bornes = "0,2 a 1,0 s."
+depuis = "0.449.0"
 
 # ---------------------------------------------------------------- diffusion
 

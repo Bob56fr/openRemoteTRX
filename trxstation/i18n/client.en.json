@@ -336,5 +336,10 @@
   "refus.diffusion_analysis_off": "Signal analysis is disabled on this station ([diffusion] analysis = false).",
   "refus.diffusion_analysis_mode": "Unknown analysis mode.",
   "refus.diffusion_analysis_not_calibrated": "Analysis of your transmission (mode A): this setup is not calibrated for the station's SDR (calibration to do or redo on the station).",
-  "refus.diffusion_analysis_source": "Signal analysis requires broadcasting from the station's SDR."
+  "refus.diffusion_analysis_source": "Signal analysis requires broadcasting from the station's SDR.",
+  "refus.ft8_unavailable": "FT8 is not available on this station.",
+  "refus.ft8_tx": "Transmission in progress: choose FT8 mode once back on receive.",
+  "refus.ft8_busy": "Another station mode is in use (CW armed or FreeDV): leave it first.",
+  "refus.ft8_on": "FT8 mode: operate from the FT8 tab (voice PTT disabled).",
+  "refus.ft8_engine": "FT8 decoder missing or failing on the station."
 }

@@ -174,6 +174,10 @@ class PttController:
         # refus « rig_mod_mic » si la source de modulation est lue sur le micro du poste, sinon None ; appelé sous le
         # verrou de l'émission avant chaque prise ; une erreur ne refuse pas (valeur illisible = pas de refus)
         self.tx_precheck: Callable[[str | None], Awaitable[str | None]] | None = None
+        # Mode numérique de la station en service (FT8, docs/ft8-cahier-des-charges.md décision 14) : () -> motif du
+        # refus (« ft8_on ») ou None. Seules les prises de PHONIE (toggle, appel SELCALL) le consultent ; une coupure
+        # n'est jamais refusée ; une erreur de lecture refuse (en cas de doute, ne pas émettre)
+        self.voice_block: Callable[[], str | None] | None = None
 
     # ------------------------------------------------------------------ état
 
@@ -372,7 +376,18 @@ class PttController:
             else:
                 await self.force_rx("toggle", by=client_id)
             return self.snapshot()
+        self._check_voice_block()
         return await self._key(client_id)
+
+    def _check_voice_block(self) -> None:
+        if self.voice_block is None:
+            return
+        try:
+            why = self.voice_block()
+        except Exception:                     # noqa: BLE001 : en cas de doute, ne pas émettre
+            why = "ft8_on"
+        if why:
+            raise Refused(why, "mode numérique de la station en service : trafic par son onglet")
 
     async def force_rx(self, reason: str, by: str | None = None) -> None:
         """Coupure. Jamais refusée, idempotente, envoie toujours « PTT off »."""
@@ -409,6 +424,7 @@ class PttController:
         nouvel appui) l'interrompt net : la séquence est la « tâche de fin » que `force_rx` arrête."""
         if duration_s + 1.0 > self.limits.tot_s:
             raise Refused("selcall_too_long", f"{duration_s:.1f} s pour un TOT de {self.limits.tot_s:.0f} s")
+        self._check_voice_block()
         snap = await self._key(client_id, open_gate=False)
         epoch = self._epoch
         task = asyncio.get_running_loop().create_task(sequence())

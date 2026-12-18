@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-18"
+version = "0.449.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "FT8, réception côté station ([ft8] enabled) : en choisissant FT8, le poste passe en mode numérique ([digital] mode, PKTUSB par défaut) sur la fréquence FT8 de la bande et la station décode chaque créneau (ft8_lib, puis jt9 de WSJT-X s'il est installé). Pas de PTT de phonie en FT8."
+en = "FT8, receive on the station side ([ft8] enabled): choosing FT8 puts the radio in digital mode ([digital] mode, PKTUSB by default) on the band's FT8 frequency and the station decodes every slot (ft8_lib, then WSJT-X's jt9 if installed). No voice PTT in FT8."
+de = "FT8, Empfang auf der Station ([ft8] enabled): Mit FT8 geht das Gerät in die digitale Betriebsart ([digital] mode, standardmäßig PKTUSB) auf die FT8-Frequenz des Bands, und die Station dekodiert jeden Zeitschlitz (ft8_lib, dann jt9 von WSJT-X, falls installiert). Keine Sprach-PTT in FT8."
+es = "FT8, recepción en la estación ([ft8] enabled): al elegir FT8, el equipo pasa a modo digital ([digital] mode, PKTUSB por defecto) en la frecuencia FT8 de la banda y la estación decodifica cada intervalo (ft8_lib, después jt9 de WSJT-X si está instalado). Sin PTT de fonía en FT8."
+[[change]]
+date = "2026-12-18"
 version = "0.448.0"
 type = "nouveaute"
 postes = ["*"]

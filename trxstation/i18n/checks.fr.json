@@ -174,5 +174,9 @@
   "cattrace.triggers": "[cattrace] triggers : liste sans doublon, parmi {names}",
   "cattrace.commands": "[cattrace] commands : 10 débuts de commande au plus (lettres, chiffres, espaces, 32 caractères)",
   "cattrace.ort_codes": "[cattrace] ort_codes : 10 codes au plus, de la forme ORT-1234",
-  "stats.url": "[stats] url : adresse https:// du service des statistiques attendue (http:// seulement vers 127.0.0.1)"
+  "stats.url": "[stats] url : adresse https:// du service des statistiques attendue (http:// seulement vers 127.0.0.1)",
+  "digital.mode": "[digital] mode '{mode}' : nom de mode du poste attendu (lettres et chiffres), un mode de [rig] tx_modes quand cette liste est remplie (autorisés : {allowed})",
+  "ft8.choice": "[ft8] {name} : valeur non permise (choix : {choices})",
+  "ft8.path": "[ft8] {name} : nom ou chemin d'un programme attendu (400 caractères au plus)",
+  "ft8.frequencies": "[ft8] frequencies : liste de 1 à 40 fréquences en Hz attendue (entiers entre 100000 et 2000000000)"
 }

@@ -132,7 +132,11 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             # réception SSTV (docs/sstv-cahier-des-charges.md, lot SS1b) : OPÉRATEURS ; action dans SSTV_ACTIONS :
             # set {on} = mode SSTV de ce client (images décodées poussées en sstv_rx), gallery, image {image, part},
             # keep {image, keep}, delete {image} ; RÉCEPTION SEULE, n'agit jamais sur le poste
-            "sstv")
+            "sstv",
+            # mode FT8 de la station (docs/ft8-cahier-des-charges.md § 4, lot W1b) : OPÉRATEURS ; {on} ; en entrant, le
+            # poste est mis dans le mode numérique et sur la fréquence FT8 de la bande (commandes ordinaires) ; PTT de
+            # phonie refusé tant que le mode dure (ft8_on) ; aucune émission FT8 dans ce lot
+            "ft8_set")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -168,6 +172,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "scan_zone",                 # zones d'une plage (0.347.0+, hello.scan_zones, scan_start zone)
                      "scan_exclude",              # fréquences sautées (0.350.0+, hello.scan_excludes, scan_exclude_*)
                      "sstv",                      # réception SSTV et galerie de la station (0.447.0+, lot SS1b)
+                     "ft8",                       # mode FT8 en réception (0.449.0+, lot W1b) : bouton FT8, hello.ft8
                      "scan_template",             # modèles de scan nommés (0.351.0+, hello.scan_templates, scan_template_*)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 EXPRESS_ACTIONS = ("view", "ack")
@@ -543,6 +548,11 @@ def parse_command(raw: str | bytes) -> Command:
         if data["action"] in ("watch", "listen") and not isinstance(args.get("on"), bool):
             raise ProtocolError("invalid_params", f"{data['action']} : args.on vaut true ou false")
         params["action"], params["args"] = data["action"], args
+    elif name == "ft8_set":
+        unknown = set(data) - {"cmd", "id", "on"}
+        if unknown or not isinstance(data.get("on"), bool):
+            raise ProtocolError("invalid_params", "ft8_set : on vaut true ou false, rien d'autre")
+        params["on"] = data["on"]
     elif name == "sstv":
         unknown = set(data) - {"cmd", "id", "action", "args"}
         if unknown or data.get("action") not in SSTV_ACTIONS:

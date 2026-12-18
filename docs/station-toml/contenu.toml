@@ -156,6 +156,20 @@ ou = "Menu 8.1."
 relu = "redemarrage"
 depuis = "0.446.0"
 
+
+[sections.digital]
+titre = "Modes numériques, réglages communs [digital]"
+intro = "<p>Réglages partagés par les modes numériques de la station (FT8 aujourd'hui ; SSTV, FT4 et d'autres ensuite). Le mode du poste en numérique dépend du modèle : sur un Icom, le son envoyé par l'USB n'entre en modulation qu'en mode données (PKTUSB) ; sur un Yaesu, l'USB peut suffire.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.449.0"
+
+[sections.ft8]
+titre = "FT8 [ft8]"
+intro = "<p>Mode FT8 en réception : un bouton FT8 s'ajoute aux modes chez les opérateurs ; en le choisissant, la station met le poste dans le mode numérique et, dans une bande radioamateur, sur sa fréquence FT8, puis décode chaque créneau de 15 s et envoie les messages à tous les clients (visiteurs compris). Décodage en deux temps : ft8_lib, livré avec la station, à chaque créneau ; puis jt9 de WSJT-X, s'il est installé sur l'ordinateur de la station, qui trouve presque deux fois plus de messages sur une bande chargée. Pendant le mode FT8, le PTT de phonie est refusé. L'émission FT8 viendra plus tard.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.449.0"
 [sections.remote_console]
 titre = "openRemoteTRX Console sur le réseau [remote_console]"
 intro = "<p>openRemoteTRX Console dans le navigateur, depuis n'importe quel PC, tablette ou téléphone du réseau local ou du VPN, sans SSH : <code>https://&lt;station&gt;:8444/</code>. On s'y connecte avec un compte <strong>opérateur marqué administrateur</strong> (<code>admin = true</code> dans <code>[[clients]]</code>) ; la session se ferme après 30 minutes sans action. La console tourne sous un compte Linux ordinaire, jamais root : le mot de passe sudo reste demandé dans le terminal, une fois par session. Jamais joignable depuis Internet (adresses publiques refusées).</p>"
@@ -1071,6 +1085,59 @@ role = "Hauteur reçue (en %) sous laquelle une image incomplète est jetée qua
 niveau = "expert"
 bornes = "1 à 100."
 depuis = "0.446.0"
+
+[reglages."digital.mode"]
+role = "Mode dans lequel la station met le poste quand l'opérateur choisit un mode numérique (FT8). Vide : PKTUSB."
+niveau = "expert"
+bornes = "Nom d'un mode du poste (lettres et chiffres) ; quand [rig] tx_modes est rempli et que FT8 est en service, un de ces modes."
+exemple = "USB"
+depuis = "0.449.0"
+
+[reglages."ft8.enabled"]
+role = "true : la station offre le mode FT8 aux opérateurs (bouton FT8)."
+niveau = "courant"
+securite = "Réception seule : le poste n'émet pas en FT8 ; pendant le mode FT8, le PTT de phonie est refusé."
+depuis = "0.449.0"
+
+[reglages."ft8.ft8lib_path"]
+role = "Programme de la première passe (ft8_lib, installé par compiler-ft8lib.sh sous Debian et Raspberry Pi, livré sous Windows). Nom seul : cherché dans le PATH puis à côté de la station."
+niveau = "expert"
+depuis = "0.449.0"
+
+[reglages."ft8.second_pass"]
+role = "auto : seconde passe par jt9 de WSJT-X quand il est trouvé ; off : ft8_lib seul (petite machine)."
+niveau = "expert"
+bornes = "auto ou off."
+depuis = "0.449.0"
+
+[reglages."ft8.jt9_path"]
+role = "Programme jt9 de WSJT-X pour la seconde passe (installé avec WSJT-X ; jamais livré par openRemoteTRX). Nom seul : cherché dans le PATH."
+niveau = "expert"
+depuis = "0.449.0"
+
+[reglages."ft8.jt9_depth"]
+role = "Profondeur de jt9 : 0 = choisie par la station pour tenir dans second_pass_budget_s ; 1 à 3 = imposée."
+niveau = "expert"
+bornes = "0 à 3."
+depuis = "0.449.0"
+
+[reglages."ft8.second_pass_budget_s"]
+role = "Durée visée de la seconde passe, en secondes : la station baisse la profondeur de jt9 dès qu'un créneau la dépasse."
+niveau = "expert"
+bornes = "1 à 10 s."
+depuis = "0.449.0"
+
+[reglages."ft8.frequencies"]
+role = "Fréquences FT8 (Hz) des bandes : en choisissant FT8, le poste va sur celle de sa bande radioamateur ; hors des bandes radioamateur, la fréquence ne change pas."
+niveau = "expert"
+bornes = "1 à 40 fréquences, de 100 kHz à 2 GHz."
+depuis = "0.449.0"
+
+[reglages."ft8.clock_max_s"]
+role = "Écart d'horloge mesuré (médiane du DT des messages reçus) au-delà duquel l'horloge passe au rouge ; l'émission FT8, quand elle viendra, sera refusée au-delà."
+niveau = "expert"
+bornes = "0,2 à 1,0 s."
+depuis = "0.449.0"
 
 # ---------------------------------------------------------------- diffusion
 

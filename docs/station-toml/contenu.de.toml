@@ -156,6 +156,20 @@ ou = "Menü 8.1."
 relu = "redemarrage"
 depuis = "0.446.0"
 
+
+[sections.digital]
+titre = "Digitale Betriebsarten, gemeinsame Einstellungen [digital]"
+intro = "<p>Einstellungen, die die digitalen Betriebsarten der Station teilen (heute FT8; später SSTV, FT4 und andere). Die Betriebsart des Geräts für Digitalbetrieb hängt vom Modell ab: Bei einem Icom wird der über USB gesendete Ton nur im Datenmodus (PKTUSB) moduliert; bei einem Yaesu kann USB genügen.</p>"
+ou = "Menü 8.1."
+relu = "redemarrage"
+depuis = "0.449.0"
+
+[sections.ft8]
+titre = "FT8 [ft8]"
+intro = "<p>FT8-Modus, Empfang: Für Operatoren kommt eine Schaltfläche FT8 zu den Betriebsarten hinzu; wird sie gewählt, schaltet die Station das Gerät in die digitale Betriebsart und, innerhalb eines Amateurfunkbands, auf dessen FT8-Frequenz, dekodiert dann jeden 15-s-Zeitschlitz und sendet die Meldungen an alle Clients (Zuhörer eingeschlossen). Dekodierung in zwei Durchgängen: ft8_lib, mit der Station geliefert, in jedem Zeitschlitz; dann jt9 von WSJT-X, falls es auf dem Rechner der Station installiert ist, das auf einem belegten Band fast doppelt so viele Meldungen findet. Während des FT8-Modus wird die Sprach-PTT abgelehnt. Das Senden in FT8 kommt später.</p>"
+ou = "Menü 8.1."
+relu = "redemarrage"
+depuis = "0.449.0"
 [sections.remote_console]
 titre = "openRemoteTRX Console im Netzwerk [remote_console]"
 intro = "<p>Die openRemoteTRX Console im Browser, von jedem PC, Tablet oder Telefon im lokalen Netzwerk oder im VPN, ohne SSH: <code>https://&lt;station&gt;:8444/</code>. Man meldet sich mit einem <strong>als Administrator markierten Operatorkonto</strong> an (<code>admin = true</code> in <code>[[clients]]</code>); die Sitzung wird nach 30 Minuten ohne Aktion geschlossen. Die Konsole läuft unter einem gewöhnlichen Linux-Konto, niemals root: Das sudo-Passwort wird weiterhin im Terminal abgefragt, einmal pro Sitzung. Niemals aus dem Internet erreichbar (öffentliche Adressen werden abgelehnt).</p>"
@@ -1071,6 +1085,59 @@ role = "Empfangene Höhe (in %), unter der ein unvollständiges Bild verworfen w
 niveau = "expert"
 bornes = "1 bis 100."
 depuis = "0.446.0"
+
+[reglages."digital.mode"]
+role = "Betriebsart, in die die Station das Gerät schaltet, wenn der Operator eine digitale Betriebsart (FT8) wählt. Leer: PKTUSB."
+niveau = "expert"
+bornes = "Name einer Betriebsart des Geräts (Buchstaben und Ziffern); wenn [rig] tx_modes gefüllt und FT8 aktiv ist, eine dieser Betriebsarten."
+exemple = "USB"
+depuis = "0.449.0"
+
+[reglages."ft8.enabled"]
+role = "true: Die Station bietet den Operatoren den FT8-Modus an (Schaltfläche FT8)."
+niveau = "courant"
+securite = "Nur Empfang: Das Gerät sendet nicht in FT8; während des FT8-Modus wird die Sprach-PTT abgelehnt."
+depuis = "0.449.0"
+
+[reglages."ft8.ft8lib_path"]
+role = "Programm des ersten Durchgangs (ft8_lib, unter Debian und Raspberry Pi von compiler-ft8lib.sh installiert, unter Windows mitgeliefert). Nur ein Name: wird im PATH und dann neben der Station gesucht."
+niveau = "expert"
+depuis = "0.449.0"
+
+[reglages."ft8.second_pass"]
+role = "auto: zweiter Durchgang mit jt9 von WSJT-X, wenn es gefunden wird; off: nur ft8_lib (kleiner Rechner)."
+niveau = "expert"
+bornes = "auto oder off."
+depuis = "0.449.0"
+
+[reglages."ft8.jt9_path"]
+role = "Programm jt9 von WSJT-X für den zweiten Durchgang (mit WSJT-X installiert; nie von openRemoteTRX geliefert). Nur ein Name: wird im PATH gesucht."
+niveau = "expert"
+depuis = "0.449.0"
+
+[reglages."ft8.jt9_depth"]
+role = "Tiefe von jt9: 0 = von der Station gewählt, damit second_pass_budget_s eingehalten wird; 1 bis 3 = fest."
+niveau = "expert"
+bornes = "0 bis 3."
+depuis = "0.449.0"
+
+[reglages."ft8.second_pass_budget_s"]
+role = "Angestrebte Dauer des zweiten Durchgangs in Sekunden: Die Station senkt die Tiefe von jt9, sobald ein Zeitschlitz sie überschreitet."
+niveau = "expert"
+bornes = "1 bis 10 s."
+depuis = "0.449.0"
+
+[reglages."ft8.frequencies"]
+role = "FT8-Frequenzen (Hz) der Bänder: Bei der Wahl von FT8 geht das Gerät auf die seines Amateurfunkbands; außerhalb der Amateurfunkbänder ändert sich die Frequenz nicht."
+niveau = "expert"
+bornes = "1 bis 40 Frequenzen, von 100 kHz bis 2 GHz."
+depuis = "0.449.0"
+
+[reglages."ft8.clock_max_s"]
+role = "Gemessene Uhrabweichung (Median des DT der empfangenen Meldungen), ab der die Uhr rot wird; das Senden in FT8 wird, wenn es kommt, darüber abgelehnt."
+niveau = "expert"
+bornes = "0,2 bis 1,0 s."
+depuis = "0.449.0"
 
 # ---------------------------------------------------------------- diffusion
 

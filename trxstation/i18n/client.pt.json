@@ -336,5 +336,10 @@
   "refus.diffusion_analysis_off": "Análise do sinal fora de serviço nesta estação ([diffusion] analysis = false).",
   "refus.diffusion_analysis_mode": "Modo de análise desconhecido.",
   "refus.diffusion_analysis_not_calibrated": "Análise da sua transmissão (modo A): esta montagem não está calibrada para o SDR da estação (calibração a fazer ou refazer na estação).",
-  "refus.diffusion_analysis_source": "A análise do sinal exige a difusão a partir do SDR da estação."
+  "refus.diffusion_analysis_source": "A análise do sinal exige a difusão a partir do SDR da estação.",
+  "refus.ft8_unavailable": "FT8 não está disponível nesta estação.",
+  "refus.ft8_tx": "Transmissão em andamento: escolha o modo FT8 depois de voltar à recepção.",
+  "refus.ft8_busy": "Outro modo da estação está em uso (CW armada ou FreeDV): saia dele primeiro.",
+  "refus.ft8_on": "Modo FT8: opere pela aba FT8 (PTT de fonia desativado).",
+  "refus.ft8_engine": "Decodificador FT8 não encontrado ou com defeito na estação."
 }

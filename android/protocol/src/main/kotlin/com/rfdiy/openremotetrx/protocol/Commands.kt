@@ -397,6 +397,13 @@ sealed class Command(val name: String) {
         override fun JsonObjectBuilder.params() { put("name", template) }
     }
     /** Fréquences sautées par le scan guidé (station 0.350.0+, fonction « scan_exclude »), gardées sur la station. */
+    /** Mode FT8 de la station (fonction « ft8 », docs/protocole.md § 31, lot W1b) : en entrant, la station met le
+     *  poste dans le mode numérique et sur la fréquence FT8 de la bande ; PTT de phonie refusé pendant ce mode.
+     *  Écran de l'application au lot W1c. */
+    data class Ft8Set(val on: Boolean) : Command("ft8_set") {
+        override fun JsonObjectBuilder.params() { put("on", on) }
+    }
+
     data class ScanExcludeAdd(val hz: Long, val mode: String) : Command("scan_exclude_add") {
         override fun JsonObjectBuilder.params() { put("hz", hz); put("mode", mode) }
     }
@@ -424,7 +431,7 @@ sealed class Command(val name: String) {
             "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "sqlvox_sample", "host_shutdown", "rig_settings_apply",
             "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
             "scan_template_save", "scan_template_delete", "journal", "cattrace", "express",
-            "sstv",
+            "sstv", "ft8_set",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

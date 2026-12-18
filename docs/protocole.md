@@ -115,6 +115,7 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 | `net_export` | `part` (0 à 99 ; 0 = fabriquer un nouvel export) | OPÉRATEUR (station 0.109.0+) : export ANONYME des 30 derniers jours (zip : `rapport.html`, `donnees.json`), par morceaux ; réponse `name` (nom de fichier), `part`, `parts`, `size` (octets du zip), `data` (36 000 octets au plus, en base64) ; le client demande `part` = 1, 2… jusqu'à `parts` - 1 et assemble |
 | `friends` | `action` (une de `view`, `stats`, `pseudo`, `texts`, `shack_for`, `shack_cancel`, `shack_rules`, `create`, `invite`, `join`, `leave`, `delete`, `exclude`, `role`, `share`, `rename`, `qsy_mark`, `qsy_back`), `args` (objet, 1 500 octets au plus, vérifié par le module) | OPÉRATEUR (station 0.118.0+, fonction `friends`, § 16) : présence de groupe, relayée au module « presence » ; réponse `action`, `data` (résultat de l'action) ; refus : `reason` du module ou `friends_unavailable` |
 | `freedv_set` | `on` (booléen) | OPÉRATEUR (station 0.122.0+, fonction `freedv`, § 17) : mode FreeDV de la station en RÉCEPTION (voix décodée vers tous les clients, visiteurs compris) ; n'agit JAMAIS sur le poste ; refusé pendant toute émission (`freedv_tx`) ; réponse `freedv` (état comme `state.freedv`) ; refus : `freedv_unavailable`, `freedv_tx`, `freedv_missing` (décodeur introuvable), `freedv_storage_error` |
+| `ft8_set` | `on` (booléen) | OPÉRATEUR (station 0.449.0+, fonction `ft8`, § 31) : mode FT8 de la station ; en entrant, le poste est mis dans le mode numérique (`hello.ft8.mode`) et, dans une bande radioamateur, sur sa fréquence FT8, par les commandes ordinaires (mêmes refus qu'un changement de mode) ; réponse `ft8` (état comme `state.ft8`) ; refus : `ft8_unavailable`, `ft8_tx`, `ft8_busy`, `ft8_engine` |
 | `power_on` | `how` facultatif : `connect` (allumage à la connexion, défaut des clients) ou `button` | OPÉRATEUR (station 0.222.0+, fonction `power`, § 21) : allume le poste après vérification des ports série ; étapes envoyées par des messages `power_progress` ; réponse `result` (`on` ou `already_on`), `seconds`, `rig`, `power` ; refus : `reason`, `ort`, `step`, `detail` (§ 21) ; n'émet jamais |
 | `power_off` | `confirm` = `true` (exigé) | OPÉRATEUR (fonction `power`, § 21) : éteint le poste, refusé pendant toute émission et quand le poste est utilisé sur place ; réponse `power` |
 | `sqlvox_sample` | `label` = `voice` ou `other` | OPÉRATEUR (station 0.368.0+, fonction `sqlvox_bench`, § 28) : la station garde les 10 dernières secondes REÇUES avec cette étiquette ; réponse `name`, `seconds`, `count`, `max` ; refus `sqlvox_bench_off`, `sqlvox_bench_tx` (émission en cours), `sqlvox_bench_busy` (2 s entre deux), `sqlvox_bench_short` (moins de 3 s reçues), `sqlvox_bench_full`, `sqlvox_bench_disk`, `sqlvox_bench_storage` ; réception seule |
@@ -949,3 +950,41 @@ SUR LA STATION, sur le son du poste à pleine qualité (bus de canaux), jamais s
   complètes dans Photos, lot SS1c).
 - Refus : `sstv_unavailable` (fonction absente, visiteur), `sstv_image` (image inconnue ou illisible), `invalid`
   (morceau au-delà de `parts`).
+
+## 31. Mode FT8, réception (station 0.449.0+, fonction `ft8`)
+
+Cahier : `docs/ft8-cahier-des-charges.md` § 4, § 5, § 8 et § 11 (lot W1b). Le décodage tourne SUR LA STATION, sur le
+son du poste à pleine qualité (canal `rig` du bus de canaux) ; le téléphone ne reçoit que du texte. Aucune émission
+FT8 dans ce lot (W2).
+
+- `hello.ft8` (opérateurs ; null sinon) : `mode` (mode numérique du poste, `[digital] mode`, PKTUSB par défaut),
+  `frequencies` (Hz, `[ft8] frequencies`), `tx` (false : émission au lot W2), `callsign_ok` (`[journal] callsign`
+  rempli), `available` (décodeur ft8_lib trouvé). Fonction `ft8` dans `hello.features` : bouton FT8 de la rangée des
+  modes (opérateurs seulement).
+- Commande `ft8_set` {`on`} : mode de la STATION (un seul pour tous les clients). En entrant : mode numérique, puis
+  fréquence FT8 de la bande si le poste est dans une bande radioamateur qui en a une dans la liste (hors des bandes
+  amateurs, CB comprise, la fréquence ne change pas). En sortant (`on` false) : décodage arrêté, poste inchangé (le
+  client envoie ensuite le mode de phonie choisi par l'opérateur).
+- Le mode FT8 est quitté de lui-même quand le poste n'est plus dans le mode numérique (autre mode choisi par un
+  client, face avant) : `state.ft8.on` false, `reason` = `mode_left`. Un changement de fréquence ne le quitte pas.
+- Pendant le mode FT8, le PTT de PHONIE est refusé par la station, quelle que soit sa source (`toggle`,
+  `selcall_send`) : refus `ft8_on` ; `cw_arm` et `freedv_set` {on} : refus `ft8_busy` (modes de la station
+  exclusifs). Une coupure (STOP, `toggle` pendant une émission) n'est jamais refusée.
+- `state.ft8` (TOUTES les connexions, visiteurs compris) : `on`, `reason` (dernière sortie : `operator`,
+  `mode_left`), `mode`, `engine` (`ok`, `absent`, `panne`), `second_pass` {`state` (`on`, `off`, `absent`,
+  `panne`), `depth` (profondeur de jt9, 1 à 3)}, `cycle` {`start_ms` (début UTC du créneau en cours), `parity`
+  (0 pair, 1 impair)}, `clock` {`offset_s` (médiane du DT des messages des 4 derniers créneaux, null sous 5
+  messages), `level` (`green` jusqu'à 0,5 s, `orange`, `red` au-delà de `max_s`, `unknown`), `max_s`}, `count`
+  (messages du dernier créneau), `source` (`trx`), `channel` (état de l'abonnement au canal, null hors du mode),
+  `counts` (créneaux vus, sautés pendant une émission ou faute de son, secondes passes abandonnées).
+- Message `ft8_decodes` (tous les clients, visiteurs compris ; les derniers créneaux sont renvoyés à un client qui
+  arrive pendant le mode FT8) : `source`, `cycle` {`start_ms`, `parity`, `freq_hz` (fréquence affichée du poste)},
+  `pass` (1 : liste du créneau par ft8_lib ; 2 : AJOUTS de la seconde passe par jt9, s'il est installé), `items`
+  [{`db` (SNR dans 2 500 Hz ; estimé par la station en passe 1), `dt` (s, convention de WSJT-X), `hz` (fréquence
+  audio), `msg`, `calls`, `from` (émetteur), `to` (destinataire, "" pour un CQ), `grid`, `cq` (null : pas un appel
+  général ; "" : CQ ; sinon son modificateur : DX, POTA…), `report`, `to_me` (contient `[journal] callsign`),
+  `country` (cty.dat), `km`, `az` (depuis `[journal] locator`), `new` (null : lot W3), `decoder`, `pass`}] ;
+  en passe 2, `updates` [{`msg`, `db`}] : SNR de jt9 pour un message déjà listé.
+- Un créneau n'est pas décodé pendant une émission du poste (et 1 s après) ni s'il manque plus de 10 % de son.
+- Exemples : `hello_ft8`, `state_ft8`, `ft8_decodes`, `ft8_set_result` de
+  [`tests/protocol/messages.json`](../tests/protocol/messages.json) ; commande `ft8_set` de `commands.json`.

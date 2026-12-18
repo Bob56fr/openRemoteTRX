@@ -100,6 +100,8 @@ def build_state(link: CatLink, ctrl: PttController, pipeline=None, spectrum=None
         **({} if net is None else {"net": net}),
         # FreeDV en réception ([freedv] enabled) : mode, synchro, SNR, indicatifs ; visiteurs compris
         **({} if getattr(pipeline, "freedv", None) is None else {"freedv": pipeline.freedv.snapshot()}),
+        # mode FT8 de la station ([ft8] enabled, docs/ft8-cahier-des-charges.md § 11) : visiteurs compris (Q5)
+        **({} if getattr(pipeline, "ft8", None) is None else {"ft8": pipeline.ft8.snapshot()}),
         # diffusion en direct (module « diffusion ») : OPÉRATEURS seulement, si la station l'emploie
         **({} if listener or diffusion is None else {"diffusion": diffusion}),
         # allumage / extinction à distance (gateway/power.py) : OPÉRATEURS seulement, si la station l'a
@@ -196,6 +198,8 @@ class ControlSession:
         self._breizh_listener = lambda entry: self.send({"type": "breizh_event", **entry})
         self._freedv_listener = lambda event: self.send({"type": "freedv_event", **event})
         self.freedv = getattr(pipeline, "freedv", None)   # FreedvService (freedv/service.py) ou None : [freedv] enabled = false
+        self.ft8 = getattr(pipeline, "ft8", None)         # Ft8Service (ft8/service.py) ou None : [ft8] enabled = false
+        self._ft8_listener = lambda message: self.send(message)   # ft8_decodes : à tous, visiteurs compris (Q5)
         self.breizh = None if role == LISTENER else getattr(pipeline, "route", None)   # TxRoute ou None
         receiver = getattr(pipeline, "selcall", None)
         self.selcall = getattr(receiver, "store", None)   # SELCALL (selcall/receiver.py) ou None : [selcall] enabled = false
@@ -443,6 +447,8 @@ class ControlSession:
                    "beeps": self.beeps.config.to_dict() if self.beeps is not None else None,
                    "selcall": self.selcall.status.to_dict() if self.selcall is not None else None,
                    "freedv": self.freedv.snapshot() if self.freedv is not None else None,
+                   # FT8 (lot W1b) : mode numérique du poste, fréquences FT8 ; opérateurs seulement
+                   "ft8": self.ft8.hello() if self.ft8 is not None and not self.listener else None,
                    # rediffusion d'un enregistrement (application) : accordée sur la station, durée bornée au TOT - 5 s
                    "replay": {"max_s": max(0, int(self.ctrl.limits.tot_s) - 5)} if self._replay_allowed() else None,
                    # openRemoteTRX Console sur le réseau (étape 233) : lien pour les opérateurs administrateurs seulement
@@ -479,6 +485,11 @@ class ControlSession:
             self.breizh.store.add_listener(self._breizh_listener)     # repli, retour, refus : prévenir l'opérateur
         if self.freedv is not None:
             self.freedv.add_listener(self._freedv_listener)           # indicatifs, fins de séquence, abandon : tous
+        if self.ft8 is not None:
+            self.ft8.add_listener(self._ft8_listener)                 # messages décodés : tous les clients
+            if self.ft8.on:
+                for message in list(self.ft8.recent):                 # derniers créneaux, pour un client qui arrive
+                    self.send(message)
         if self.wol is not None and not self.listener:
             self.wol.add_listener(self._wol_listener)
         if self.scan is not None:
@@ -517,6 +528,7 @@ class ControlSession:
                    "cattrace": self._cattrace_admin(),
                    "sstv": self.sstv is not None and not self.listener,
                    "freedv": self.freedv is not None,
+                   "ft8": self.ft8 is not None and not self.listener,
                    "sdr": self.sdr_call is not None and not self.listener,
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
                    "diffusion_sdr": (self.diffusion_call is not None and self.sdr_call is not None
@@ -680,6 +692,8 @@ class ControlSession:
             self.breizh.store.remove_listener(self._breizh_listener)
         if self.freedv is not None:
             self.freedv.remove_listener(self._freedv_listener)
+        if self.ft8 is not None:
+            self.ft8.remove_listener(self._ft8_listener)          # le mode FT8 est celui de la STATION : il reste
         if self.wol is not None:
             self.wol.remove_listener(self._wol_listener)
         if self.sstv is not None and not self.listener:
@@ -806,6 +820,29 @@ class ControlSession:
             return
         log.info("mode FreeDV %s par %s", "choisi" if cmd.params["on"] else "quitté", self.client_id)
         self._result(cmd.id, True, freedv=self.freedv.snapshot())
+
+    async def _ft8_set(self, cmd) -> None:
+        """Mode FT8 de la station (docs/ft8-cahier-des-charges.md § 4, lot W1b) : en entrant, le poste est mis dans le
+        mode numérique et sur la fréquence FT8 de la bande par les commandes ORDINAIRES (Refused comme un changement de
+        mode) ; refusé pendant toute émission. Réception seule : aucune émission FT8 dans ce lot."""
+        from ...ft8.service import Ft8Error
+        if self.ft8 is None or self.listener:
+            self._result(cmd.id, False, reason="ft8_unavailable")
+            return
+        on = cmd.params["on"]
+        if on:
+            if self.ctrl.snapshot().state != "RX" or bool(getattr(self.link.state, "ptt", False)):
+                self._result(cmd.id, False, reason="ft8_tx", detail="émission en cours : mode FT8 choisi après")
+                return
+            if (self.cw is not None and getattr(self.cw, "owner", None)) or (self.freedv is not None and self.freedv.on):
+                self._result(cmd.id, False, reason="ft8_busy", detail="CW armée ou FreeDV en service")
+                return
+        try:
+            await self.ft8.set_on(on, by=self.client_id)
+        except Ft8Error as exc:
+            self._result(cmd.id, False, reason=exc.reason, detail=exc.detail)
+            return
+        self._result(cmd.id, True, ft8=self.ft8.snapshot())
 
     def _breizh_command(self, cmd) -> None:
         """Breizh Audio Box : réglages de la route du micro, jamais d'effet sur le PTT ; pris à la PROCHAINE émission."""
@@ -1470,6 +1507,8 @@ class ControlSession:
             elif cmd.name == "cw_arm":
                 if self.cw is None or not self.cw.enabled:
                     self._result(cmd.id, False, reason="cw_unavailable")
+                elif self.ft8 is not None and self.ft8.on:
+                    self._result(cmd.id, False, reason="ft8_busy", detail="mode FT8 en service : le quitter d'abord")
                 else:                                            # prise d'émission NORMALE ; Refused : refus comme toggle
                     info = await self.cw.arm(self.client_id, cmd.params, self.send)
                     emit_event(codes.ORT_4019, logger=log, compte=self.client_id,
@@ -1588,7 +1627,12 @@ class ControlSession:
             elif cmd.name.startswith("breizh_"):
                 self._breizh_command(cmd)
             elif cmd.name == "freedv_set":
-                await self._freedv_set(cmd)
+                if cmd.params["on"] and self.ft8 is not None and self.ft8.on:
+                    self._result(cmd.id, False, reason="ft8_busy", detail="mode FT8 en service : le quitter d'abord")
+                else:
+                    await self._freedv_set(cmd)
+            elif cmd.name == "ft8_set":
+                await self._ft8_set(cmd)
             elif cmd.name in ("power_on", "power_off"):
                 await self._power_command(cmd)
             elif cmd.name == "wol_wake":                 # opérateur seulement (liste blanche) ; n'agit pas sur le poste

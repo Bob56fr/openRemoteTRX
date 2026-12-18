@@ -156,6 +156,20 @@ ou = "Menu 8.1."
 relu = "redemarrage"
 depuis = "0.446.0"
 
+
+[sections.digital]
+titre = "Digital modes, shared settings [digital]"
+intro = "<p>Settings shared by the station's digital modes (FT8 today; SSTV, FT4 and others later). The radio mode for digital work depends on the model: on an Icom, audio sent over USB only modulates in data mode (PKTUSB); on a Yaesu, USB may be enough.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.449.0"
+
+[sections.ft8]
+titre = "FT8 [ft8]"
+intro = "<p>FT8 mode, receive: an FT8 button joins the modes for operators; when it is chosen, the station puts the radio in the digital mode and, inside an amateur band, on its FT8 frequency, then decodes every 15 s slot and sends the messages to every client (listeners included). Two-pass decoding: ft8_lib, shipped with the station, on every slot; then WSJT-X's jt9, if it is installed on the station computer, which finds almost twice as many messages on a busy band. During FT8 mode, voice PTT is refused. FT8 transmission will come later.</p>"
+ou = "Menu 8.1."
+relu = "redemarrage"
+depuis = "0.449.0"
 [sections.remote_console]
 titre = "openRemoteTRX Console on the network [remote_console]"
 intro = "<p>openRemoteTRX Console in the browser, from any PC, tablet or phone on the local network or the VPN, without SSH: <code>https://&lt;station&gt;:8444/</code>. You log in with an <strong>operator account marked as administrator</strong> (<code>admin = true</code> in <code>[[clients]]</code>); the session closes after 30 minutes without activity. The console runs under an ordinary Linux account, never root: the sudo password is still asked in the terminal, once per session. Never reachable from the Internet (public addresses refused).</p>"
@@ -1071,6 +1085,59 @@ role = "Received height (in %) below which an incomplete picture is discarded wh
 niveau = "expert"
 bornes = "1 to 100."
 depuis = "0.446.0"
+
+[reglages."digital.mode"]
+role = "Mode the station puts the radio in when the operator chooses a digital mode (FT8). Empty: PKTUSB."
+niveau = "expert"
+bornes = "A radio mode name (letters and digits); when [rig] tx_modes is set and FT8 is enabled, one of those modes."
+exemple = "USB"
+depuis = "0.449.0"
+
+[reglages."ft8.enabled"]
+role = "true: the station offers FT8 mode to operators (FT8 button)."
+niveau = "courant"
+securite = "Receive only: the radio does not transmit FT8; during FT8 mode, voice PTT is refused."
+depuis = "0.449.0"
+
+[reglages."ft8.ft8lib_path"]
+role = "First-pass program (ft8_lib, installed by compiler-ft8lib.sh on Debian and Raspberry Pi, shipped on Windows). Name only: looked up in the PATH, then next to the station."
+niveau = "expert"
+depuis = "0.449.0"
+
+[reglages."ft8.second_pass"]
+role = "auto: second pass by WSJT-X's jt9 when it is found; off: ft8_lib only (small computer)."
+niveau = "expert"
+bornes = "auto or off."
+depuis = "0.449.0"
+
+[reglages."ft8.jt9_path"]
+role = "WSJT-X's jt9 program for the second pass (installed with WSJT-X; never shipped by openRemoteTRX). Name only: looked up in the PATH."
+niveau = "expert"
+depuis = "0.449.0"
+
+[reglages."ft8.jt9_depth"]
+role = "jt9 depth: 0 = chosen by the station to fit in second_pass_budget_s; 1 to 3 = forced."
+niveau = "expert"
+bornes = "0 to 3."
+depuis = "0.449.0"
+
+[reglages."ft8.second_pass_budget_s"]
+role = "Target duration of the second pass, in seconds: the station lowers the jt9 depth as soon as a slot exceeds it."
+niveau = "expert"
+bornes = "1 to 10 s."
+depuis = "0.449.0"
+
+[reglages."ft8.frequencies"]
+role = "FT8 frequencies (Hz) of the bands: when FT8 is chosen, the radio goes to the one of its amateur band; outside amateur bands, the frequency does not change."
+niveau = "expert"
+bornes = "1 to 40 frequencies, from 100 kHz to 2 GHz."
+depuis = "0.449.0"
+
+[reglages."ft8.clock_max_s"]
+role = "Measured clock offset (median DT of received messages) beyond which the clock turns red; FT8 transmission, when it comes, will be refused beyond it."
+niveau = "expert"
+bornes = "0.2 to 1.0 s."
+depuis = "0.449.0"
 
 # ---------------------------------------------------------------- diffusion
 

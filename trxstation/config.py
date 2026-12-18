@@ -306,6 +306,43 @@ SSTV_SOURCES = ("rig", "sdr", "both")
 
 
 @dataclass
+class Digital:
+    """Réglages communs aux modes numériques (docs/ft8-cahier-des-charges.md § 10.1, décision 12). Lot W1b : mode du
+    poste mis par la station quand l'opérateur choisit le mode FT8 ; vide = PKTUSB (la valeur tirée de la fiche
+    technique du poste viendra au lot W1b-2)."""
+    mode: str = ""                    # mode du poste en numérique (PKTUSB sur un Icom, USB possible sur un Yaesu)
+
+
+DIGITAL_DEFAULT_MODE = "PKTUSB"
+
+
+def digital_mode(cfg: "Config") -> str:
+    """Mode du poste en numérique : `[digital] mode`, sinon PKTUSB."""
+    return (cfg.digital.mode or "").strip().upper() or DIGITAL_DEFAULT_MODE
+
+
+FT8_DEFAULT_FREQUENCIES = [1_840_000, 3_573_000, 5_357_000, 7_074_000, 10_136_000, 14_074_000, 18_100_000,
+                           21_074_000, 24_915_000, 28_074_000, 50_313_000, 144_174_000]
+
+
+@dataclass
+class Ft8:
+    """FT8 (docs/ft8-cahier-des-charges.md § 10.3). Lot W1b : mode FT8 en RÉCEPTION (poste mis dans le mode numérique
+    et sur la fréquence FT8 de la bande, décodage en deux temps, messages vers les clients). Aucune émission FT8."""
+    enabled: bool = False             # offre le mode FT8 aux opérateurs (hello.features « ft8 »)
+    ft8lib_path: str = "trx-ft8-decode"   # première passe (ft8_lib, livré avec la station)
+    second_pass: str = "auto"         # auto : jt9 de WSJT-X s'il est installé ; off : ft8_lib seul
+    jt9_path: str = "jt9"             # nom seul = cherché dans le PATH
+    jt9_depth: int = 0                # 0 = profondeur choisie par la station ; 1 à 3 = imposée
+    second_pass_budget_s: float = 2.0  # durée visée de la seconde passe (1 à 10 s)
+    frequencies: list[int] = field(default_factory=lambda: list(FT8_DEFAULT_FREQUENCIES))   # Hz
+    clock_max_s: float = 1.0          # écart d'horloge au-delà duquel l'émission sera refusée (0,2 à 1,0) ; rouge
+
+
+FT8_SECOND_PASS = ("auto", "off")
+
+
+@dataclass
 class Diffusion:
     """Diffusion en direct du TRX vers des internautes (docs/diffusion-cahier-des-charges.md, docs/protocole-diffusion.md) :
     module « diffusion », sans AUCUN droit sur le poste. Aucun serveur imposé (rien par défaut). Secrets (mot de passe
@@ -742,6 +779,8 @@ class Config:
     cattrace: Cattrace = field(default_factory=Cattrace)
     sqlvox: Sqlvox = field(default_factory=Sqlvox)
     sstv: Sstv = field(default_factory=Sstv)
+    digital: Digital = field(default_factory=Digital)
+    ft8: Ft8 = field(default_factory=Ft8)
     remote_console: RemoteConsole = field(default_factory=RemoteConsole)
     dashboard: Dashboard = field(default_factory=Dashboard)
     squelch_cal: SquelchCal = field(default_factory=SquelchCal)
@@ -814,6 +853,8 @@ def validate(cfg: Config) -> list[str]:
     p += _cattrace_problems(cfg.cattrace)
     p += _sqlvox_problems(cfg.sqlvox)
     p += _sstv_problems(cfg.sstv)
+    p += _digital_problems(cfg.digital, cfg.rig, used=cfg.ft8.enabled is True)
+    p += _ft8_problems(cfg.ft8)
     p += _remote_console_problems(cfg)
     p += _dashboard_problems(cfg)
     p += _squelch_cal_problems(cfg)
@@ -1237,6 +1278,42 @@ def _sstv_problems(s: Sstv) -> list[str]:
     return p
 
 
+def _digital_problems(d: Digital, rig: Rig, used: bool = True) -> list[str]:
+    """`used` : un mode numérique en service ([ft8] enabled) ; sinon le mode n'est pas confronté à tx_modes (le
+    défaut PKTUSB n'a pas à exister sur un poste qui ne fait pas de numérique), comme [cw] data_mode."""
+    p = []
+    mode = d.mode
+    if not isinstance(mode, str) or (mode.strip() and not re.fullmatch(r"[A-Za-z0-9]{1,12}", mode.strip())):
+        p.append(_t("digital.mode", mode=str(mode)[:16], allowed=", ".join(rig.tx_modes) or "-"))
+    elif used and rig.tx_modes and (mode.strip().upper() or DIGITAL_DEFAULT_MODE) not in rig.tx_modes:
+        p.append(_t("digital.mode", mode=mode.strip().upper() or DIGITAL_DEFAULT_MODE,
+                    allowed=", ".join(rig.tx_modes)))
+    return p
+
+
+def _ft8_problems(f: Ft8) -> list[str]:
+    p = []
+    if not isinstance(f.enabled, bool):
+        p.append(_t("bool", where="[ft8]", name="enabled"))
+    if f.second_pass not in FT8_SECOND_PASS:
+        p.append(_t("ft8.choice", name="second_pass", choices=", ".join(FT8_SECOND_PASS)))
+    for name in ("ft8lib_path", "jt9_path"):
+        value = getattr(f, name)
+        if not isinstance(value, str) or not value.strip() or len(value) > 400:
+            p.append(_t("ft8.path", name=name))
+    if isinstance(f.jt9_depth, bool) or not isinstance(f.jt9_depth, int) or not 0 <= f.jt9_depth <= 3:
+        p.append(_t("number_between", where="[ft8]", name="jt9_depth", low=0, high=3))
+    for name, low, high in (("second_pass_budget_s", 1, 10), ("clock_max_s", 0.2, 1.0)):
+        value = getattr(f, name)
+        if not _number(value) or not low <= value <= high:
+            p.append(_t("number_between", where="[ft8]", name=name, low=low, high=high))
+    freqs = f.frequencies
+    if not isinstance(freqs, list) or not 1 <= len(freqs) <= 40 or any(
+            isinstance(x, bool) or not isinstance(x, int) or not 100_000 <= x <= 2_000_000_000 for x in freqs):
+        p.append(_t("ft8.frequencies"))
+    return p
+
+
 def _sqlvox_problems(sv: Sqlvox) -> list[str]:
     p = []
     if not isinstance(sv.bench, bool):
@@ -1539,7 +1616,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
     problems: list[str] = []
     top_known = {"schema_version", "config_revision", "rig", "audio", "tools", "network",
                  "safety", "supervisor", "modules", "update", "stats", "spectrum", "cluster", "selcall", "access", "swr", "cw", "power", "breizh",
-                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "sqlvox", "sstv", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
+                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "sqlvox", "sstv", "digital", "ft8", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
                  "clients"}
     for key in sorted(set(d) - top_known):
         problems.append(_t("unknown_root_key", key=key))
@@ -1572,6 +1649,8 @@ def build(d: dict) -> tuple[Config, list[str]]:
             cattrace=_build(Cattrace, d.get("cattrace", {}), "cattrace", problems),
             sqlvox=_build(Sqlvox, d.get("sqlvox", {}), "sqlvox", problems),
             sstv=_build(Sstv, d.get("sstv", {}), "sstv", problems),
+            digital=_build(Digital, d.get("digital", {}), "digital", problems),
+            ft8=_build(Ft8, d.get("ft8", {}), "ft8", problems),
             remote_console=_build(RemoteConsole, _remote_console_compat(d), "remote_console", problems),
             dashboard=_build(Dashboard, d.get("dashboard", {}), "dashboard", problems),
             squelch_cal=_build(SquelchCal, d.get("squelch_cal", {}), "squelch_cal", problems),

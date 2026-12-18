@@ -174,5 +174,9 @@
   "cattrace.triggers": "[cattrace] triggers: lista sem duplicatas, entre {names}",
   "cattrace.commands": "[cattrace] commands: 10 inícios de comando no máximo (letras, números, espaços, 32 caracteres)",
   "cattrace.ort_codes": "[cattrace] ort_codes: 10 códigos no máximo, no formato ORT-1234",
-  "stats.url": "[stats] url: esperado um endereço https:// do serviço de estatísticas (http:// somente para 127.0.0.1)"
+  "stats.url": "[stats] url: esperado um endereço https:// do serviço de estatísticas (http:// somente para 127.0.0.1)",
+  "digital.mode": "[digital] mode '{mode}': esperado um nome de modo do rádio (letras e algarismos), um modo de [rig] tx_modes quando essa lista está preenchida (permitidos: {allowed})",
+  "ft8.choice": "[ft8] {name}: valor não permitido (opções: {choices})",
+  "ft8.path": "[ft8] {name}: esperado o nome ou o caminho de um programa (no máximo 400 caracteres)",
+  "ft8.frequencies": "[ft8] frequencies: esperada uma lista de 1 a 40 frequências em Hz (inteiros entre 100000 e 2000000000)"
 }
