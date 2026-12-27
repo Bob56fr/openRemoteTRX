@@ -243,6 +243,8 @@ Contrairement à la CW, l'émission FT8 sera permise depuis la PAGE : aucun gest
 
 ## 6. Émission (lot W2)
 
+Préalable : étalonnage et contrôle avant chaque émission, `docs/numerique-etalonnage-cahier-des-charges.md` (lot N3).
+
 ### 6.1 Armer FT8
 
 - « Armer FT8 » (`ft8_arm`) = prise d'émission NORMALE du client : mêmes refus que toggle (verrou mono-client,

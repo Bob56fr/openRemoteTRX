@@ -265,7 +265,7 @@ récepteur (ou le SDR de la station) ; puis sur antenne avec un correspondant co
 contrôle à l'émission que les réglages n'ont pas été changés par l'opérateur (gain micro, gain audio USB, égaliseur du
 poste, DNR, NR…). On peut proposer à l'opérateur de faire ces changements pour lui quand il passe en mode numérique et
 de remettre les anciens quand il en sort. » Sujet COMMUN au FT8, à la SSTV et aux modes numériques à venir : cahier à
-part (`docs/en-attente.md`, « Modes numériques : étalonnage et réglages du poste »). La SSTV n'émet pas avant que ce
+part : `docs/numerique-etalonnage-cahier-des-charges.md` (étape 593). La SSTV n'émet pas avant que ce
 sujet ait au moins décidé son contrôle avant émission (lot SS2).
 
 ## 12. Questions à l'utilisateur (QS1 et QS2 répondues le 2026-12-18 : décisions 12 et 13)
