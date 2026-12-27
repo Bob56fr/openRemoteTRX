@@ -1,6 +1,7 @@
 {
   "_note": "Textes des clients qui s'écrivent PAREIL qu'en français dans une langue (mots identiques, noms propres) : seuls permis par les tests tests/test_i18n_page.py et I18nAppTest.",
   "en": [
+    "{time} UTC",
     "Audio",
     "Breizh Audio Box",
     "Centre (MHz)",
@@ -74,6 +75,7 @@
     "Photos"
   ],
   "de": [
+    "{time} UTC",
     "Antenne",
     "Audio",
     "Breizh Audio Box",
@@ -125,6 +127,7 @@
     "SSTV"
   ],
   "es": [
+    "{time} UTC",
     " · FI auto",
     "Audio",
     "Breizh Audio Box",
@@ -189,6 +192,7 @@
     "SSTV"
   ],
   "pt": [
+    "{time} UTC",
     " · FI auto",
     "), ou",
     "7074 (kHz) ou 14.205 (MHz)",

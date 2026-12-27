@@ -283,6 +283,9 @@ object RigHub {
     fun diffusionStop() { service?.onRig { session, now -> session.diffusionStop(now) } }
     // Journal de trafic (lot J2) : tenu par la station
     // Réception SSTV (lot SS1c) : onglet affiché = mode SSTV ; galerie de la station
+    /** Boutons « FT8 » / « SSTV » de la rangée des modes (lot W1c, décision 21) ; un mode du poste les quitte. */
+    fun ft8Enter() { service?.onRig { session, now -> session.ft8Enter(now) } }
+    fun sstvEnter() { service?.onRig { session, now -> session.sstvEnter(now) } }
     fun sstvView(on: Boolean) { service?.onRig { session, now -> session.sstvView(now, on) } }
     fun sstvRefresh() { service?.onRig { session, now -> session.sstvRefresh(now) } }
     fun sstvOpen(e: com.rfdiy.openremotetrx.logic.SstvImage) { service?.onRig { session, now -> session.sstvOpen(now, e) } }

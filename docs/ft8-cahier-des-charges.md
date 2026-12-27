@@ -22,6 +22,7 @@ du processeur au TRX : décisions 17 à 20, § 5.1 ; question Q10 (canaux du SDR
 v1.7 (étape 590, 2026-12-18) : Q10 répondue par le cahier des canaux (décision 10 de ce cahier-là) ; barre d'onglets
 de l'application (décision 21 : boutons FT8 et SSTV dans la rangée des modes, onglet du mode numérique à la place
 d'« Audio ») ; Q11 ouverte (PTT de phonie en SSTV), Q12 répondue ; lot W1b coupé en W1b-1 (FAIT, § 17) et W1b-2.
+v1.9 (étape 592, 2026-12-27) : lot W1c fait (application 0.126.0 : boutons FT8 et SSTV, onglet FT8, § 19).
 v1.8 (étape 591, 2026-12-27) : essai réel du W1b-1 validé sur minix-bzh (DT médian 0,0 à 0,1 s, horloge +0,04 s :
 aucune correction de calage en réception) ; lot W1b-2 fait (§ 18).
 Maquette des écrans du smartphone : https://claude.ai/artifact/LdRkCppnSLQqpFdfncFzrm (privée ; écran 3 à corriger
@@ -414,7 +415,7 @@ le modèle factice Hamlib (numéro 1).
 | W1b-1 | FAIT (étape 590, § 17) : moteur, `ft8_set`, `state.ft8`, `ft8_decodes`, `[digital] mode`, `[ft8]`, PTT de phonie refusé, protocole, notice |
 | W1b-2 | FAIT (étape 591, § 18) : fiche technique (`[digital] mode` des fiches `rigspec`), `[cw] data_mode` vide = mode numérique, menu 5.8 « Modes numériques », synchronisation de l'heure du système (§ 8), jt9 sous Windows, guide ; essai réel du W1b-1 sur minix-bzh VALIDÉ (2026-12-27) |
 | W1b (contenu d'origine) | mode FT8 en réception côté station : sources de son (§ 5.1, source `trx`), décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
-| W1c | onglet FT8 de l'application (réception), boutons FT8 et SSTV de la rangée des modes et onglet à la place d'« Audio » (décision 21), guide |
+| W1c | FAIT (étape 592) : onglet FT8 de l'application (réception), boutons FT8 et SSTV de la rangée des modes et onglet à la place d'« Audio » (décision 21), guide |
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application |
 | W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application |
 | W4 | FT4, PSK Reporter (au choix de l'opérateur), sources FT8 sur les canaux du SDR (veille, § 5.1 ; quand le module SDR aura ses canaux) |
@@ -558,3 +559,33 @@ WSJT-X ; Debian / Pi : `sudo apt install wsjtx`, dont la station n'utilise que j
   effacé par la création d'un compte au menu 4.3) ; rendu `_render_flat`, test de l'aller-retour de toute la
   configuration.
 - Tests `tests/test_ft8_w1b2.py`.
+
+## 19. Lot W1c (étape 592, station 0.451.0, application 0.126.0, 2026-12-27)
+
+- Rangée des modes de l'onglet Station (et menu des modes du téléphone en paysage) : boutons « FT8 » (fonction
+  `ft8` et `hello.ft8`) et « SSTV » (fonction `sstv`), OPÉRATEURS seulement (`DigitalModes.chips`). Bouton allumé
+  d'après la station seule : `state.ft8.on`, et pour SSTV le mode confirmé par la réponse à `sstv set`. Pendant un
+  mode numérique, le bouton du mode du poste n'est plus allumé.
+- FT8 : appui = `ft8_set {on: true}` (la station met le poste dans le mode numérique et sur la fréquence FT8) ;
+  l'onglet FT8 s'ouvre tout de suite (« Mode FT8 demandé… ») et disparaît sur un refus, montré sous les modes.
+- SSTV (Q12) : appui = commande de mode ORDINAIRE vers le mode numérique (`hello.digital.mode`, nouveau champ de
+  la station 0.451.0 : `[digital] mode`, sinon la fiche du poste), puis `sstv set {on: true}` ; le mode SSTV n'est
+  plus lié à l'onglet affiché (un autre onglet ne l'arrête plus) ; il se quitte par un mode du poste choisi, ou
+  quand le poste quitte le mode numérique après y être entré (face avant), comme FT8.
+- Un mode du poste choisi pendant un mode numérique (`setMode`) envoie d'abord `ft8_set {on: false}` ou `sstv set
+  {on: false}`, puis le mode : sur un Yaesu en USB, repasser en USB quitte donc FT8 (limite du § 18 levée côté
+  application). FT8 puis SSTV, ou l'inverse : l'autre mode est quitté d'abord.
+- Onglets : « FT8 » et « SSTV » affichés par leur mode seulement, à la place d'« Audio » (masqué pendant un mode
+  numérique) ; même échange dans le rail de la tablette ; un onglet retiré renvoie à l'onglet du mode numérique
+  (depuis « Audio ») ou à « Station ». Le réglage « masquer l'onglet SSTV » (Fonctionnalités mobiles) est retiré.
+- Onglet FT8 (`app/Ft8Tab.kt`, `logic/Ft8.kt`) : fréquence, mode, heure UTC, voyant de l'horloge de la station
+  (écart, heure de l'ordinateur synchronisée ou non), barre du créneau de 15 s, moteur absent ou en panne, sortie
+  `mode_left`, seconde passe ; filtres Tous / CQ / Pour moi ; waterfall audio à la demande ; messages des derniers
+  créneaux (400 au plus, 120 dessinés), passe 2 fusionnée (ajouts, SNR de jt9), créneau renvoyé à la reconnexion
+  remplacé ; CQ en vert, messages pour moi en rouge ; pays et distance. Visiteur : onglet en lecture seule quand la
+  station est en mode FT8, sans bouton.
+- PTT de phonie désactivé dans l'application pendant `state.ft8.on` (décision 14 ; couper une émission reste
+  possible) ; la station le refuse de toute façon (`ft8_on`).
+- Pas encore : filtre « Nouveaux » et repères RX / TX sur le waterfall (W3, W2), page web (W5).
+- Tests : `logic/Ft8Test.kt` (exemples du contrat, fusion des passes, filtres, boutons, ordre des commandes, refus
+  pendant une émission, sortie de SSTV), `ContractTest` (hello.ft8, hello.digital, state.ft8, ft8_decodes).

@@ -152,9 +152,14 @@ internal fun LandscapeScope(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, 
                 var modeMenu by remember { mutableStateOf(false) }
                 CompactChip(Radio.modeLabel(radio?.mode) + " ▾", onClick = { modeMenu = true }, enabled = canSet) // i18n-ok
                 DropdownMenu(expanded = modeMenu, onDismissRequest = { modeMenu = false }) {
+                    val digitalOn = digitalOn(rig)
                     for (m in Radio.orderModes(CwPage.modes(rig, rig.hello?.capabilities?.modes.orEmpty()))) {
-                        DropdownMenuItem(text = { Text(Radio.modeLabel(m), fontWeight = if (m == radio?.mode) FontWeight.Bold else null) },
-                            onClick = { modeMenu = false; if (CwPage.opens(rig, m)) onCw() else if (m != radio?.mode) RigHub.setMode(m) })
+                        DropdownMenuItem(text = { Text(Radio.modeLabel(m), fontWeight = if (m == radio?.mode && !digitalOn) FontWeight.Bold else null) },
+                            onClick = { modeMenu = false; if (CwPage.opens(rig, m)) onCw() else if (m != radio?.mode || digitalOn) RigHub.setMode(m) })
+                    }
+                    for (d in rig.digitalChips) {                    // FT8 / SSTV (lot W1c) : modes de la station
+                        DropdownMenuItem(text = { Text(d, fontWeight = if (digitalLit(rig, d)) FontWeight.Bold else null) },
+                            onClick = { modeMenu = false; if (!digitalLit(rig, d)) enterDigital(d) })
                     }
                 }
             }
@@ -253,13 +258,15 @@ internal enum class Tab(val symbol: String, private val key: String) {
     STATION("◉", "rigwidgets.tab_station"), SPECTRE("≋", "rigwidgets.tab_spectre"), MEMOIRES("★", "rigwidgets.tab_memories"),
     /** Journal de trafic (lot J2, décision de l'utilisateur du 2026-12-04) : entre Mémoires et Amis, masquable. */
     LOG("✎", "rigwidgets.tab_log"),
-    /** Réception SSTV (lot SS1c) : quand la station l'offre (opérateur), masquable ; onglet affiché = mode SSTV. */
-    SSTV("▦", "rigwidgets.tab_sstv"),
     /** Manipulation CW (étape 413) : seulement quand la station l'annonce ; écran plein, sans barre d'onglets. */
     CW("·–", "rigwidgets.tab_cw"),
     /** Présence de groupe : seulement quand la station fait partie d'un groupe (pictogramme dessiné : tête stylisée). */
     AMIS("", "rigwidgets.tab_friends"),
-    EQ("♫", "rigwidgets.tab_audio"), REGLAGES("⚙", "rigwidgets.tab_settings");
+    EQ("♫", "rigwidgets.tab_audio"),
+    /** Modes numériques (lot W1c, décision 21) : onglet affiché par le mode seulement, à la PLACE d'« Audio ». */
+    FT8("⌁", "rigwidgets.tab_ft8"),
+    SSTV("▦", "rigwidgets.tab_sstv"),
+    REGLAGES("⚙", "rigwidgets.tab_settings");
 
     /** Libellé lu à l'affichage (langue en cours). */
     val label: String get() = Tr.t(key)

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,8 +32,9 @@ import com.rfdiy.openremotetrx.logic.Sstvs
 import com.rfdiy.openremotetrx.logic.Tr
 
 /**
- * Onglet « SSTV » (lot SS1c ; docs/sstv-cahier-des-charges.md § 5.4). Onglet affiché = mode SSTV de ce téléphone : la
- * STATION décode et pousse les lignes, l'image se dessine ici ; onglet quitté = sortie (l'image en cours est finie
+ * Onglet « SSTV » (lot SS1c ; docs/sstv-cahier-des-charges.md § 5.4). Mode SSTV choisi par le bouton SSTV de la
+ * rangée des modes (lot W1c) : la STATION décode et pousse les lignes, l'image se dessine ici ; un mode de phonie
+ * choisi = sortie (l'image en cours est finie
  * sur la station). Les images complètes reçues arrivent dans Photos (album « openRemoteTRX SSTV »), y compris celles
  * reçues pendant l'absence du téléphone. Galerie de la station : voir, ranger dans Photos, garder, effacer.
  * Réception seule : rien ici n'émet ni ne change le poste.
@@ -42,10 +42,6 @@ import com.rfdiy.openremotetrx.logic.Tr
 @Composable
 internal fun RigScope.SstvTab() {
     val s = rig.sstv ?: return
-    DisposableEffect(Unit) {
-        RigHub.sstvView(true)
-        onDispose { RigHub.sstvView(false) }
-    }
     LaunchedEffect(connected) { if (connected) RigHub.sstvRefresh() }
 
     Panel {

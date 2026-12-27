@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-27",
+   "version": "0.451.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Application 0.126.0 : boutons FT8 et SSTV dans la rangée des modes ; leur onglet prend la place d'« Audio » ; onglet FT8 (horloge, créneau, messages, filtres) ; un mode de phonie quitte le mode numérique ; PTT de phonie désactivé en FT8.",
+   "en": "App 0.126.0: FT8 and SSTV buttons in the row of modes; their tab takes the place of “Audio”; FT8 tab (clock, slot, messages, filters); a voice mode leaves the digital mode; voice PTT disabled in FT8.",
+   "de": "App 0.126.0: Schaltflächen FT8 und SSTV in der Reihe der Betriebsarten; ihr Reiter ersetzt „Audio“; Reiter FT8 (Uhr, Zeitfenster, Meldungen, Filter); eine Sprechfunk-Betriebsart verlässt den Datenmodus; Sprach-PTT im FT8-Modus gesperrt.",
+   "es": "Aplicación 0.126.0: botones FT8 y SSTV en la fila de modos; su pestaña ocupa el lugar de «Audio»; pestaña FT8 (reloj, intervalo, mensajes, filtros); un modo de fonía sale del modo digital; PTT de fonía desactivado en FT8."
+  },
+  {
+   "date": "2026-12-27",
    "version": "0.450.0",
    "type": "correctif",
    "postes": [

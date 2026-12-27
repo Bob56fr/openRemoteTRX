@@ -122,6 +122,8 @@ data class SstvState(
     val busy: String?,
     val notice: String,
     val noticeBad: Boolean,
+    /** Mode SSTV choisi par l'opérateur (bouton SSTV) : onglet affiché ; `viewing` = confirmé par la station. */
+    val wanted: Boolean = false,
 )
 
 /**
@@ -153,6 +155,8 @@ class SstvClient {
     var onSave: ((SstvImage, ByteArray) -> Unit)? = null
 
     val isOffered: Boolean get() = offered
+    /** Mode SSTV choisi par l'opérateur (bouton SSTV de la rangée des modes, lot W1c). */
+    val isWanted: Boolean get() = wanted
 
     fun reset(offeredNow: Boolean, send: (Command, String) -> Unit) {
         offered = offeredNow
@@ -311,6 +315,6 @@ class SstvClient {
 
     fun view(): SstvState? {
         if (!offered) return null
-        return SstvState(viewing, watch, waiting, noSource, live, liveRev, lastEnd, images, max, shown, busy(), notice, noticeBad)
+        return SstvState(viewing, watch, waiting, noSource, live, liveRev, lastEnd, images, max, shown, busy(), notice, noticeBad, wanted)
     }
 }

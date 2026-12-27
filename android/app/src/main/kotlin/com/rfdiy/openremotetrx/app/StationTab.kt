@@ -306,10 +306,21 @@ internal fun RigScope.StationControls(miniWaterfall: Boolean = true) {
             val modes = Radio.orderModes(CwPage.modes(rig, hello?.capabilities?.modes.orEmpty()))
             if (modes.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    val digital = digitalOn(rig)
                     for (mode in modes) {
                         CompactChip(Radio.modeLabel(mode), onClick = { if (CwPage.opens(rig, mode)) tab = Tab.CW else RigHub.setMode(mode) },
-                            enabled = canSet, selected = mode == radio?.mode)
+                            enabled = canSet, selected = mode == radio?.mode && !digital)
                     }
+                    // FT8 / SSTV (lot W1c, décision 21) : modes de la station ; seul l'appui y fait entrer
+                    for (d in rig.digitalChips) {
+                        CompactChip(d, onClick = {
+                            if (!digitalLit(rig, d)) enterDigital(d)
+                            tab = if (d == com.rfdiy.openremotetrx.logic.DigitalModes.FT8) Tab.FT8 else Tab.SSTV
+                        }, enabled = canSet, selected = digitalLit(rig, d))
+                    }
+                }
+                rig.ft8?.notice?.takeIf { it.isNotEmpty() }?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = Page.ALERTE)
                 }
                 if (hello?.txModes?.isNotEmpty() == true) {
                     Text(Tr.t("stationtab.tx_modes", "modes" to hello.txModes.joinToString(", ") { Radio.modeLabel(it) }),

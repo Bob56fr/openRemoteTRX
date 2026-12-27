@@ -23,7 +23,7 @@ from collections.abc import Awaitable, Callable
 
 from ...scan import plan as scanplan
 from ... import __version__, squelchcal
-from ...config import cw_data_mode
+from ...config import cw_data_mode, digital_mode
 from ...errors import codes
 from ...errors.emit import by_machine
 from ...hostinfo import hamlib_version, host_details, shared_monitor
@@ -450,6 +450,8 @@ class ControlSession:
                    "freedv": self.freedv.snapshot() if self.freedv is not None else None,
                    # FT8 (lot W1b) : mode numérique du poste, fréquences FT8 ; opérateurs seulement
                    "ft8": self.ft8.hello() if self.ft8 is not None and not self.listener else None,
+                   # mode du poste en numérique (lot W1c) : bouton SSTV de l'application (commande de mode ORDINAIRE)
+                   "digital": {"mode": digital_mode(self.ctrl.config)} if not self.listener else None,
                    # rediffusion d'un enregistrement (application) : accordée sur la station, durée bornée au TOT - 5 s
                    "replay": {"max_s": max(0, int(self.ctrl.limits.tot_s) - 5)} if self._replay_allowed() else None,
                    # openRemoteTRX Console sur le réseau (étape 233) : lien pour les opérateurs administrateurs seulement

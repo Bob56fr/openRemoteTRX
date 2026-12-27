@@ -90,6 +90,10 @@ data class Hello(
     /** FreeDV RADE V1 en réception (station 0.122.0+, comme `state.freedv`) ; null sans `[freedv] enabled`. */
     val freedv: FreedvStatus? = null,
     /** openRemoteTRX Console sur le réseau (station 0.178.0+) : `{port}` pour un opérateur ADMINISTRATEUR, sinon null. */
+    /** Mode FT8 de la station (station 0.449.0+, opérateurs, docs/protocole.md § 31) ; null sans `[ft8] enabled`. */
+    val ft8: Ft8Hello? = null,
+    /** Mode du poste en numérique (station 0.451.0+, opérateurs) : bouton SSTV de la rangée des modes ; null sinon. */
+    val digital: DigitalInfo? = null,
     @SerialName("remote_console") val remoteConsole: RemoteConsoleInfo? = null,
     /** Mises à jour connues de la station (station 0.283.0+, opérateurs) : null pour un visiteur ou une station ancienne. */
     val updates: UpdatesInfo? = null,
@@ -448,6 +452,58 @@ data class FreedvStatus(
     val sequences: List<FreedvSequence> = emptyList(),
 )
 
+/** `hello.digital` (station 0.451.0+) : mode du poste en numérique (`[digital] mode`, sinon fiche du poste). */
+@Serializable
+data class DigitalInfo(val mode: String = "")
+
+/** `hello.ft8` (station 0.449.0+, opérateurs, docs/protocole.md § 31). */
+@Serializable
+data class Ft8Hello(
+    val mode: String = "",
+    val frequencies: List<Long> = emptyList(),
+    /** Émission FT8 offerte (false jusqu'au lot W2). */
+    val tx: Boolean = false,
+    @SerialName("callsign_ok") val callsignOk: Boolean = false,
+    /** Décodeur ft8_lib trouvé sur la station. */
+    val available: Boolean = false,
+)
+
+@Serializable
+data class Ft8SecondPass(val state: String = "", val depth: Int = 0)
+
+@Serializable
+data class Ft8Cycle(@SerialName("start_ms") val startMs: Long = 0, val parity: Int = 0)
+
+/** Synchronisation de l'heure de l'ordinateur de la station (station 0.450.0+), lecture seule. */
+@Serializable
+data class Ft8SystemClock(val synced: Boolean? = null, @SerialName("offset_s") val offsetS: Double? = null, val tool: String = "")
+
+@Serializable
+data class Ft8Clock(
+    @SerialName("offset_s") val offsetS: Double? = null,
+    /** green, orange, red, unknown. */
+    val level: String = "unknown",
+    @SerialName("max_s") val maxS: Double = 1.0,
+    val system: Ft8SystemClock? = null,
+)
+
+/** `state.ft8` (station 0.449.0+, TOUTES les connexions, visiteurs compris) : `on` absent = objet illisible. */
+@Serializable
+data class Ft8Status(
+    val on: Boolean? = null,
+    /** Dernière sortie : operator, mode_left ; "" sinon. */
+    val reason: String = "",
+    val mode: String = "",
+    /** ok, absent, panne. */
+    val engine: String = "",
+    @SerialName("second_pass") val secondPass: Ft8SecondPass? = null,
+    val cycle: Ft8Cycle? = null,
+    val clock: Ft8Clock? = null,
+    val count: Int = 0,
+    val source: String = "",
+    val channel: String? = null,
+)
+
 /** Sonde de qualité réseau (station 0.106.0+, docs/protocole.md § 15) : la liaison de CE téléphone. */
 @Serializable
 data class NetState(
@@ -501,6 +557,8 @@ data class State(
     val freedv: FreedvStatus? = null,
     val diffusion: DiffusionStatus? = null,
     val power: PowerStatus? = null,
+    /** Mode FT8 de la station (station 0.449.0+, TOUTES les connexions) ; null sans `[ft8] enabled`. */
+    val ft8: Ft8Status? = null,
 ) : ServerMessage
 
 /** Réponse à une commande ; `raw` garde les champs propres à chaque commande (memory, settings, profile…). */
@@ -559,6 +617,9 @@ data class CwMessage(val type: String, val raw: JsonObject) : ServerMessage
 
 /** Réception SSTV (station 0.447.0+, docs/protocole.md § 30) : `event` start / rows / end ; lu par logic/Sstv. */
 data class SstvRx(val event: String, val raw: JsonObject) : ServerMessage
+
+/** Messages FT8 d'un créneau (station 0.449.0+, docs/protocole.md § 31, tous les clients) : lu par logic/Ft8. */
+data class Ft8Decodes(val raw: JsonObject) : ServerMessage
 
 /** Liste Wake-on-LAN changée sur la station (menu 8.6) : REMPLACE la liste reçue dans `hello.wol` (étape 428). */
 data class WolDevices(val devices: List<WolDevice>) : ServerMessage
@@ -681,6 +742,7 @@ object ServerMessages {
                     (obj["pending_restore"] as? JsonPrimitive)?.contentOrNull == "true")
                 "scan" -> json.decodeFromJsonElement<ScanMessage>(JsonObject(obj - "type"))
                 "sstv_rx" -> SstvRx(obj.text("event"), obj)
+                "ft8_decodes" -> Ft8Decodes(obj)
                 "wol_devices" -> WolDevices(json.decodeFromJsonElement<List<WolDevice>>(obj["devices"] ?: JsonArray(emptyList())))
                 else -> Unknown(type)
             }

@@ -252,15 +252,15 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
     // Rediffusion : durée permise par la station (null = non accordée) ; diffusion suivie sur l'onglet Station
     LaunchedEffect(hello?.replay?.maxS, listener) { com.rfdiy.openremotetrx.core.ReplayHub.setMax(if (listener) null else hello?.replay?.maxS) }
     val replay by com.rfdiy.openremotetrx.core.ReplayHub.ui.collectAsState()
-    val pttEnabled = connected && rig.protocolOk && ui.micAllowed && !listener && (mineTx || (ptt?.transmitting != true && rig.armed))
+    // Mode FT8 (décision 14) : PTT de phonie désactivé, la station le refuse aussi ; couper une émission reste possible
+    val pttEnabled = connected && rig.protocolOk && ui.micAllowed && !listener &&
+        (mineTx || (ptt?.transmitting != true && rig.armed && rig.ft8?.on != true))
     if (wide) {
         scope.TabletLayout(modifier, replay, driving, pttEnabled, voice, spatial, debounce, context)
         scope.RigDialogsHost()
         return
     }
-    if (tab == Tab.AMIS && !friendsTab(rig)) tab = Tab.MEMOIRES
-    if (tab == Tab.LOG && !logTab(rig)) tab = Tab.MEMOIRES
-    if (tab == Tab.SSTV && !sstvTab(rig)) tab = Tab.MEMOIRES
+    if (!tabShown(rig, tab)) tab = fallbackTab(rig, tab)
     val viewportBottom = remember { androidx.compose.runtime.mutableFloatStateOf(Float.NaN) }
     Column(modifier.fillMaxSize()) {
       Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { viewportBottom.floatValue = it.boundsInRoot().bottom }) {
@@ -283,6 +283,7 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
                 Tab.AMIS -> FriendsPanel(rig, scope.canSet, compact = false, prefs = scope.prefs)
                 Tab.LOG -> scope.LogTab()
                 Tab.SSTV -> scope.SstvTab()
+                Tab.FT8 -> scope.Ft8Tab()
                 Tab.EQ -> VoiceTab(
                     transmitting = ptt?.transmitting == true, profiles = rig.voiceProfiles,
                     replayAllowed = hello?.replay != null && !listener, canBroadcast = pttEnabled && !mineTx,
@@ -317,17 +318,47 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
 
 /** Onglets du téléphone : « Amis » seulement quand la station fait partie d'un groupe. Page CW (étape 413) :
  *  jamais un onglet, ouverte par les modes CW / CWR ([CwPage.opens]). */
-internal fun phoneTabs(rig: RigState): List<Tab> =
-    Tab.entries.filter { it != Tab.CW && (it != Tab.AMIS || friendsTab(rig)) && (it != Tab.LOG || logTab(rig))
-                         && (it != Tab.SSTV || sstvTab(rig)) }
+internal fun phoneTabs(rig: RigState): List<Tab> = Tab.entries.filter { it != Tab.CW && tabShown(rig, it) }
+
+/** Onglet affiché ? « FT8 » / « SSTV » par leur mode seulement, à la place d'« Audio » (décision 21 du cahier FT8). */
+internal fun tabShown(rig: RigState, tab: Tab): Boolean = when (tab) {
+    Tab.AMIS -> friendsTab(rig)
+    Tab.LOG -> logTab(rig)
+    Tab.SSTV -> sstvTab(rig)
+    Tab.FT8 -> ft8Tab(rig)
+    Tab.EQ -> !digitalOn(rig)
+    Tab.CW -> rig.cw.offered
+    else -> true
+}
+
+/** Onglet qui remplace un onglet retiré : « Audio » -> onglet du mode numérique ; mode numérique quitté -> Station. */
+internal fun fallbackTab(rig: RigState, tab: Tab): Tab = when (tab) {
+    Tab.EQ -> if (ft8Tab(rig)) Tab.FT8 else Tab.SSTV
+    Tab.FT8, Tab.SSTV, Tab.CW -> Tab.STATION
+    else -> Tab.MEMOIRES
+}
+
+/** Onglet « FT8 » : mode FT8 de la station (state.ft8.on, tous les comptes) ou entrée demandée par ce téléphone. */
+internal fun ft8Tab(rig: RigState): Boolean = rig.ft8?.let { it.on || it.requested } == true
+
+/** Onglet « SSTV » : mode SSTV choisi par le bouton SSTV de la rangée des modes (opérateur). */
+internal fun sstvTab(rig: RigState): Boolean = rig.sstv?.let { it.wanted || it.viewing } == true
+
+/** Un mode numérique de la station est en cours (onglet « Audio » masqué). */
+internal fun digitalOn(rig: RigState): Boolean = ft8Tab(rig) || sstvTab(rig)
+
+/** Bouton « FT8 » / « SSTV » allumé : d'après l'état renvoyé par la station, jamais une supposition. */
+internal fun digitalLit(rig: RigState, mode: String): Boolean =
+    if (mode == com.rfdiy.openremotetrx.logic.DigitalModes.FT8) rig.ft8?.on == true else rig.sstv?.viewing == true
+
+internal fun enterDigital(mode: String) {
+    if (mode == com.rfdiy.openremotetrx.logic.DigitalModes.FT8) RigHub.ft8Enter() else RigHub.sstvEnter()
+}
 
 /** Onglet « Log » : journal offert par la station (opérateur) et onglet affiché (« Fonctionnalités mobiles »). */
 internal fun logTab(rig: RigState): Boolean =
     rig.journal != null && Features.shown(com.rfdiy.openremotetrx.logic.MobileFeature.LOG)
 
-/** Onglet « SSTV » (lot SS1c) : réception offerte par la station (opérateur) et onglet affiché. */
-internal fun sstvTab(rig: RigState): Boolean =
-    rig.sstv != null && Features.shown(com.rfdiy.openremotetrx.logic.MobileFeature.SSTV)
 
 /** Onglet « Amis » : station dans un groupe et fonction affichée (« Fonctionnalités mobiles », étape 300). */
 internal fun friendsTab(rig: RigState): Boolean =

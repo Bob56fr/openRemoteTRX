@@ -171,6 +171,28 @@ class ContractTest {
     }
 
     @Test
+    fun `FT8 - etat, hello, messages decodes et reponse d exemple`() {
+        val wrapped = "{\"type\":\"state\",\"ft8\":" + messages["state_ft8"]!!.jsonObject["ft8"].toString() + "}"
+        val f = assertIs<State>(ServerMessages.decode(wrapped)).ft8!!
+        assertEquals(true, f.on); assertEquals("PKTUSB", f.mode); assertEquals("ok", f.engine)
+        assertEquals("on", f.secondPass!!.state); assertEquals(1797590100000L, f.cycle!!.startMs)
+        assertEquals("green", f.clock!!.level); assertEquals(0.1, f.clock!!.offsetS); assertEquals(true, f.clock!!.system!!.synced)
+        assertEquals("chronyc", f.clock!!.system!!.tool); assertEquals(3, f.count)
+        assertNull(assertIs<State>(ServerMessages.decode(messages["state"].toString())).ft8)          // station sans FT8
+        val hwrap = "{\"type\":\"hello\",\"protocol\":1,\"client_id\":\"x\",\"ft8\":" +
+            messages["hello_ft8"]!!.jsonObject["ft8"].toString() + "}"
+        val h = assertIs<Hello>(ServerMessages.decode(hwrap)).ft8!!
+        assertEquals("PKTUSB", h.mode); assertEquals(listOf(7074000L, 14074000L, 21074000L), h.frequencies)
+        assertTrue(h.available); assertTrue(h.callsignOk); assertEquals(false, h.tx)
+        val hello = assertIs<Hello>(ServerMessages.decode(messages["hello"].toString()))
+        assertNull(hello.ft8); assertEquals("PKTUSB", hello.digital!!.mode)
+        val d = messages["ft8_decodes"]!!.jsonArray.map { assertIs<Ft8Decodes>(ServerMessages.decode(it.toString())) }
+        assertEquals(2, d.size); assertTrue(d[1].raw.containsKey("updates"))
+        val r = assertIs<Result>(ServerMessages.decode(messages["ft8_set_result"].toString()))
+        assertTrue(r.ok); assertTrue(r.raw.containsKey("ft8"))
+    }
+
+    @Test
     fun `Activite FreeDV - message de module d exemple`() {
         val msg = assertIs<ModuleMessage>(ServerMessages.decode(messages["module_freedv_activity"].toString()))
         assertEquals("freedv_activity", msg.module)

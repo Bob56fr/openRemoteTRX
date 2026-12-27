@@ -127,6 +127,10 @@ data class RigState(
     val journal: JournalState? = null,
     /** Réception SSTV (fonction « sstv », opérateurs, lot SS1c) ; null = pas offerte par la station, ou visiteur. */
     val sstv: SstvState? = null,
+    /** Mode FT8 de la station (fonction « ft8 », lot W1c, TOUS les comptes) ; null = pas offert par la station. */
+    val ft8: Ft8View? = null,
+    /** Boutons « FT8 » / « SSTV » de la rangée des modes (opérateurs, fonctions annoncées ; décision 21). */
+    val digitalChips: List<String> = emptyList(),
     /** FreeDV RADE V1 en réception (state.freedv, TOUS les comptes) ; null = station sans FreeDV. */
     val freedv: FreeDvView? = null,
     /** Dernier refus du mode FreeDV (montré dans sa fenêtre, là où l'on a cliqué) ; vide sinon. */
@@ -325,6 +329,8 @@ class RigSession(
     private var diffusionSdrOffered = false             // … et « diffusion_sdr » (diffusion depuis le SDR, lot AN1b)
     private var diffusionAnalysisOffered = false        // … et « analysis » (analyse du signal, lot AN3b)
     private val journal = JournalClient()               // journal de trafic (fonction « journal », opérateurs)
+    private val ft8 = Ft8Client()                       // mode FT8 de la station (fonction « ft8 », lot W1c)
+    private var sstvSawDigital = false                  // poste vu dans le mode numérique depuis le choix de SSTV
     private val sstv = SstvClient()                     // réception SSTV (fonction « sstv », opérateurs, lot SS1c)
     private var diffusionNotice = ""
     private var diffusionNoticeBad = false
@@ -496,7 +502,7 @@ class RigSession(
             is Hello -> onHello(now, msg)
             is State -> {
                 state = msg
-                afterState()
+                afterState(now)
                 powerAfterState(now, msg)
                 if (bands.observe(now, msg.rig.frequencyHz, msg.rig.mode)) onBandSpots?.invoke(bands.spots)
             }
@@ -512,6 +518,7 @@ class RigSession(
             is com.rfdiy.openremotetrx.protocol.ScanMessage -> onScan(msg)
             is FreedvEvent -> onFreedvEvent(msg)
             is com.rfdiy.openremotetrx.protocol.SstvRx -> if (!listener) sstv.onRx(msg.raw, sstvSend(now))
+            is com.rfdiy.openremotetrx.protocol.Ft8Decodes -> ft8.onDecodes(msg.raw)
             is NetPing -> link.send(Command.NetPong(msg.seq, msg.t, now).encode())      // écho immédiat, sans file d'attente
             is NetPong -> net.pong(msg.seq, msg.t, now)
             is NetEvent -> onNetEvent(msg)
@@ -600,6 +607,9 @@ class RigSession(
         journal.reset(protocolOk && !msg.listener && msg.offers("journal")) { c, t -> send(now, c, t) }
         // Réception SSTV : galerie relue (images manquantes vers Photos), mode SSTV redemandé si l'onglet est ouvert
         sstv.reset(protocolOk && !msg.listener && msg.offers("sstv")) { c, t -> send(now, c, t) }
+        sstvSawDigital = false
+        // Mode FT8 : état dans chaque state (visiteurs compris) ; derniers créneaux renvoyés par la station
+        ft8.reset(protocolOk && msg.offers("ft8"))
         // Allumage et extinction du poste : opérateurs seulement
         powerOffered = protocolOk && !msg.listener && msg.offers("power")
         powerRun = null; powerOffNotice = ""
@@ -629,7 +639,7 @@ class RigSession(
             log(Tr.plural("rigsession.reconnected", r.attempts, "seconds" to r.elapsedS(now)), LogLevel.INFO)
             link.alert(LinkAlert.RESTORED)                       // la station est en RÉCEPTION : rien ne reprend tout seul
         }
-        afterState()
+        afterState(now)
     }
 
     private fun onResult(now: Long, msg: Result) {
@@ -647,7 +657,7 @@ class RigSession(
                 cw.armResult(false, refusalOf(msg), null, null)
                 log(Tr.t("cw.refused", "detail" to refusalOf(msg)), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
             }
-            afterState()
+            afterState(now)
             publish(now)
             return
         }
@@ -689,6 +699,13 @@ class RigSession(
                 val pending = (msg.raw["pending"] as? JsonPrimitive)?.contentOrNull == "true"
                 log(Tr.t(if (pending) "rigsession.breizh_pending" else "rigsession.breizh_resumed"), LogLevel.INFO)
             }
+            publish(now)
+            return
+        }
+        if (entry.cmd == "ft8_set") {                           // mode FT8 : refus montré dans l'onglet et le journal
+            ft8.onResult(msg.ok) { refusalOf(msg) }
+            if (msg.ok) log(Tr.t(if (entry.tag == "true") "rigsession.ft8_on" else "rigsession.ft8_off"), LogLevel.INFO)
+            else log(Tr.t("rigsession.ft8_refused", "detail" to refusalOf(msg)), LogLevel.WARN)
             publish(now)
             return
         }
@@ -1030,10 +1047,21 @@ class RigSession(
         }
     }
 
-    private fun afterState() {
+    private fun afterState(now: Long) {
         // CW armée : l'émission est celle de la tonalité recréée par la station, le micro reste FERMÉ ; la fin de
         // l'armement vient TOUJOURS de la station (cw_state « idle », pour toute coupure) ou de la perte de la liaison
         link.setMicOpen(mineTx() && !cw.active)                 // micro ouvert seulement en TX confirmé de ce téléphone
+        // Mode SSTV (lot W1c) : quitté quand le poste sort du mode numérique (autre mode, face avant), comme FT8
+        val digital = DigitalModes.rigMode(hello)
+        val mode = state?.rig?.mode
+        if (sstv.isWanted && digital.isNotEmpty() && !mode.isNullOrEmpty()) {
+            if (mode == digital) sstvSawDigital = true
+            else if (sstvSawDigital) {
+                sstvSawDigital = false
+                sstv.setView(false) { c, t -> if (connected && protocolOk) send(now, c, t) }
+                log(Tr.t("rigsession.sstv_mode_left", "mode" to digital), LogLevel.INFO)
+            }
+        }
     }
 
     // ------------------------------------------------------------------ manipulation CW (étape 413)
@@ -1333,7 +1361,37 @@ class RigSession(
 
     fun setFrequency(now: Long, hz: Long) = control(now, Command.SetFrequency(hz.coerceIn(Radio.MIN_HZ, Radio.MAX_HZ)))
 
-    fun setMode(now: Long, mode: String) = control(now, Command.SetMode(mode))
+    /** Mode du poste choisi par l'opérateur : quitte d'abord un mode numérique de la station (FT8, SSTV ; décision 21). */
+    fun setMode(now: Long, mode: String) {
+        if (connected && protocolOk && !listener && (state?.ptt?.state ?: "RX") == "RX") leaveDigital(now)
+        control(now, Command.SetMode(mode))
+    }
+
+    private fun leaveDigital(now: Long) {
+        if (state?.ft8?.on == true && ft8.isOffered) send(now, ft8.command(false), "false")
+        if (sstv.isWanted) { sstv.setView(false, sstvSend(now)); sstvSawDigital = false }
+    }
+
+    /** Bouton « FT8 » : mode FT8 de la station (la station met le poste dans le mode numérique et sur la fréquence). */
+    fun ft8Enter(now: Long) {
+        if (!connected || !protocolOk || listener || !ft8.isOffered || hello?.ft8 == null) return
+        if ((state?.ptt?.state ?: "RX") != "RX") { log(Texts.refusal("tx_active"), LogLevel.WARN); publish(now); return }
+        if (sstv.isWanted) { sstv.setView(false, sstvSend(now)); sstvSawDigital = false }
+        send(now, ft8.command(true), "true")
+        publish(now)
+    }
+
+    /** Bouton « SSTV » : poste mis dans le mode numérique par une commande de mode ORDINAIRE, puis mode SSTV (Q12). */
+    fun sstvEnter(now: Long) {
+        if (!connected || !protocolOk || listener || !sstv.isOffered) return
+        if ((state?.ptt?.state ?: "RX") != "RX") { log(Texts.refusal("tx_active"), LogLevel.WARN); publish(now); return }
+        if (state?.ft8?.on == true && ft8.isOffered) send(now, ft8.command(false), "false")
+        val digital = DigitalModes.rigMode(hello)
+        if (digital.isNotEmpty() && digital != state?.rig?.mode) send(now, Command.SetMode(digital))
+        sstvSawDigital = digital.isNotEmpty() && digital == state?.rig?.mode
+        sstv.setView(true, sstvSend(now))
+        publish(now)
+    }
 
     fun recallMemory(now: Long, id: String) = control(now, Command.MemoryRecall(id))
 
@@ -2191,6 +2249,8 @@ class RigSession(
                                                                           diffusionSdrOffered, diffusionAnalysisOffered) else null,
             journal = if (listener) null else journal.view(),
             sstv = if (listener) null else sstv.view(),
+            ft8 = ft8.view(state?.ft8),
+            digitalChips = if (connected && protocolOk) DigitalModes.chips(hello) else emptyList(),
             friends = if (friendsOffered && !listener) FriendsState(friendsData, friendsAt, friendsBackPoint != null,
                                                                     friendsStats, friendsInvite, friendsNotice) else null,
             freedv = if (hello?.offers("freedv") == true) FreeDvs.view(state?.freedv ?: hello?.freedv, wall() / 1000.0) else null,
