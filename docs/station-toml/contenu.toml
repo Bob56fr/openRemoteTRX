@@ -160,14 +160,14 @@ depuis = "0.446.0"
 [sections.digital]
 titre = "Modes numériques, réglages communs [digital]"
 intro = "<p>Réglages partagés par les modes numériques de la station (FT8 aujourd'hui ; SSTV, FT4 et d'autres ensuite). Le mode du poste en numérique dépend du modèle : sur un Icom, le son envoyé par l'USB n'entre en modulation qu'en mode données (PKTUSB) ; sur un Yaesu, l'USB peut suffire.</p>"
-ou = "Menu 8.1."
+ou = "Menu 5.8 de la console (Modes numériques), ou menu 8.1."
 relu = "redemarrage"
 depuis = "0.449.0"
 
 [sections.ft8]
 titre = "FT8 [ft8]"
 intro = "<p>Mode FT8 en réception : un bouton FT8 s'ajoute aux modes chez les opérateurs ; en le choisissant, la station met le poste dans le mode numérique et, dans une bande radioamateur, sur sa fréquence FT8, puis décode chaque créneau de 15 s et envoie les messages à tous les clients (visiteurs compris). Décodage en deux temps : ft8_lib, livré avec la station, à chaque créneau ; puis jt9 de WSJT-X, s'il est installé sur l'ordinateur de la station, qui trouve presque deux fois plus de messages sur une bande chargée. Pendant le mode FT8, le PTT de phonie est refusé. L'émission FT8 viendra plus tard.</p>"
-ou = "Menu 8.1."
+ou = "Menu 5.8 de la console (Modes numériques), ou menu 8.1."
 relu = "redemarrage"
 depuis = "0.449.0"
 [sections.remote_console]
@@ -662,11 +662,11 @@ bornes = "[\"A\"]."
 depuis = "0.301.0"
 
 [reglages."cw.data_mode"]
-role = "Mode du poste exigé pour armer la CW (mode Hamlib). Si le poste est dans un autre mode, l'armement est refusé et la page CW propose « Passer en … »."
+role = "Mode du poste exigé pour armer la CW (mode Hamlib). Si le poste est dans un autre mode, l'armement est refusé et la page CW propose « Passer en … ». Vide (depuis la 0.450.0) : le mode numérique de la station (<code>[digital] mode</code>, sinon la fiche technique du poste)."
 niveau = "courant"
-bornes = "Un mode de <code>[rig] tx_modes</code> (CW en service)."
+bornes = "Vide, ou un mode de <code>[rig] tx_modes</code> (CW en service)."
 securite = "La station ne change jamais le mode d'elle-même."
-exemple = "<code>data_mode = \"PKTUSB\"</code>"
+exemple = "<code>data_mode = \"\"</code> (mode numérique de la station) ; <code>data_mode = \"PKTUSB\"</code>"
 depuis = "0.301.0"
 
 [reglages."cw.tone_hz"]
@@ -1087,7 +1087,7 @@ bornes = "1 à 100."
 depuis = "0.446.0"
 
 [reglages."digital.mode"]
-role = "Mode dans lequel la station met le poste quand l'opérateur choisit un mode numérique (FT8). Vide : PKTUSB."
+role = "Mode dans lequel la station met le poste quand l'opérateur choisit un mode numérique (FT8). Vide : le mode conseillé par la fiche technique du poste (PKTUSB sur les Icom, USB sur les Yaesu ; menu 5.8 de la console)."
 niveau = "expert"
 bornes = "Nom d'un mode du poste (lettres et chiffres) ; quand [rig] tx_modes est rempli et que FT8 est en service, un de ces modes."
 exemple = "USB"

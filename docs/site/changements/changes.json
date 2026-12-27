@@ -2,6 +2,30 @@
  "schema": 1,
  "change": [
   {
+   "date": "2026-12-27",
+   "version": "0.450.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Un enregistrement par un menu de la console (comptes, réglages) effaçait les sections [cw], [sqlvox], [sstv], [digital] et [ft8] de station.toml. Corrigé ; vérifiez ces sections si vous les aviez réglées (menu 8.1).",
+   "en": "Saving from a console menu (accounts, settings) erased the [cw], [sqlvox], [sstv], [digital] and [ft8] sections of station.toml. Fixed; check these sections if you had set them (menu 8.1).",
+   "de": "Das Speichern über ein Menü der Konsole (Konten, Einstellungen) löschte die Abschnitte [cw], [sqlvox], [sstv], [digital] und [ft8] von station.toml. Behoben; prüfen Sie diese Abschnitte, falls Sie sie eingestellt hatten (Menü 8.1).",
+   "es": "Guardar desde un menú de la consola (cuentas, ajustes) borraba las secciones [cw], [sqlvox], [sstv], [digital] y [ft8] de station.toml. Corregido; revise estas secciones si las había ajustado (menú 8.1)."
+  },
+  {
+   "date": "2026-12-27",
+   "version": "0.450.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Menu 5.8 « Modes numériques » : mode du poste en numérique (par défaut celui de la fiche du poste : PKTUSB sur les Icom, USB sur les Yaesu), entrée de modulation, FT8 (décodeurs, horloge, fréquences), heure de l'ordinateur. La CW suit ce mode si [cw] data_mode est vide.",
+   "en": "Menu 5.8 “Digital modes”: transceiver mode in digital (by default the one of the transceiver sheet: PKTUSB on Icom, USB on Yaesu), modulation input, FT8 (decoders, clock, frequencies), computer time. CW follows this mode if [cw] data_mode is empty.",
+   "de": "Menü 5.8 „Digitale Betriebsarten“: Modus des Transceivers (standardmäßig der des Datenblatts: PKTUSB bei Icom, USB bei Yaesu), Modulationseingang, FT8 (Decoder, Uhr, Frequenzen), Uhrzeit des Rechners. CW folgt diesem Modus, wenn [cw] data_mode leer ist.",
+   "es": "Menú 5.8 «Modos digitales»: modo del equipo en digital (por defecto el de la ficha del equipo: PKTUSB en Icom, USB en Yaesu), entrada de modulación, FT8 (decodificadores, reloj, frecuencias), hora del ordenador. La CW sigue este modo si [cw] data_mode está vacío."
+  },
+  {
    "date": "2026-12-18",
    "version": "0.449.0",
    "type": "nouveaute",

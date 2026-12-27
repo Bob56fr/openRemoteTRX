@@ -368,7 +368,8 @@ def test_second_pass_failing_stops_it_but_not_the_first(tmp_path, monkeypatch):
 def test_clock_needs_five_messages_and_turns_red_beyond_the_limit(tmp_path):
     svc, _, _, _ = _service(tmp_path)
     svc._clock_note([0.6, 0.7])
-    assert svc.clock_state() == {"offset_s": None, "level": "unknown", "max_s": 1.0}
+    assert svc.clock_state() == {"offset_s": None, "level": "unknown", "max_s": 1.0,
+                                 "system": {"synced": None, "offset_s": None, "tool": ""}}
     svc._clock_note([0.7, 0.8, 0.7])
     assert svc.clock_state()["level"] == "orange"
     for _ in range(4):

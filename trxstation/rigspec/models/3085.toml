@@ -20,6 +20,10 @@ presets = 3
 [squelch]
 source = "dcd"          # Hamlib get_dcd (CI-V « 15 01 »), à vérifier sur le poste ; abandonné seul au premier refus
 
+[digital]               # modes numériques (étape 591) : Icom : USB-D (DATA MOD sur USB) ; non essayé en FT8 sur ce modèle
+mode = "PKTUSB"
+verified = false
+
 # Réglages de menu utiles au distant (docs/bascule-distant-cahier-des-charges.md ; étape 438 : ex-rigtot.py). TOT
 # d'après le guide CI-V (IC-705 CI-V Reference Guide 2020-07-21, menu « 0043 Time-Out Timer », étape 402) ; PAS
 # ENCORE MESURÉ sur le poste (TP0 à faire).

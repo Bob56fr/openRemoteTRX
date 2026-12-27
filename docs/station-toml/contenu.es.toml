@@ -160,14 +160,14 @@ depuis = "0.446.0"
 [sections.digital]
 titre = "Modos digitales, ajustes comunes [digital]"
 intro = "<p>Ajustes compartidos por los modos digitales de la estación (hoy FT8; después SSTV, FT4 y otros). El modo del equipo en digital depende del modelo: en un Icom, el audio enviado por USB solo modula en modo de datos (PKTUSB); en un Yaesu, USB puede bastar.</p>"
-ou = "Menú 8.1."
+ou = "Menú 5.8 de la consola (Modos digitales) o menú 8.1."
 relu = "redemarrage"
 depuis = "0.449.0"
 
 [sections.ft8]
 titre = "FT8 [ft8]"
 intro = "<p>Modo FT8 en recepción: se añade un botón FT8 a los modos para los operadores; al elegirlo, la estación pone el equipo en el modo digital y, dentro de una banda de radioaficionado, en su frecuencia FT8; después decodifica cada intervalo de 15 s y envía los mensajes a todos los clientes (oyentes incluidos). Decodificación en dos pasadas: ft8_lib, incluido con la estación, en cada intervalo; después jt9 de WSJT-X, si está instalado en el ordenador de la estación, que encuentra casi el doble de mensajes en una banda concurrida. Durante el modo FT8, el PTT de fonía se rechaza. La transmisión FT8 llegará más tarde.</p>"
-ou = "Menú 8.1."
+ou = "Menú 5.8 de la consola (Modos digitales) o menú 8.1."
 relu = "redemarrage"
 depuis = "0.449.0"
 [sections.remote_console]
@@ -662,11 +662,11 @@ bornes = "[\"A\"]."
 depuis = "0.301.0"
 
 [reglages."cw.data_mode"]
-role = "Modo del equipo exigido para armar la CW (modo Hamlib). Si el equipo está en otro modo, el armado se rechaza y la página CW ofrece « Pasar a … »."
+role = "Modo del equipo exigido para armar la CW (modo Hamlib). Si el equipo está en otro modo, el armado se rechaza y la página CW ofrece « Pasar a … ». Vacío (desde la 0.450.0): el modo digital de la estación (<code>[digital] mode</code>, si no la ficha del equipo)."
 niveau = "courant"
-bornes = "Un modo de <code>[rig] tx_modes</code> (CW activa)."
+bornes = "Vacío, o un modo de <code>[rig] tx_modes</code> (CW activa)."
 securite = "La estación nunca cambia el modo por sí misma."
-exemple = "<code>data_mode = \"PKTUSB\"</code>"
+exemple = "<code>data_mode = \"\"</code> (modo digital de la estación); <code>data_mode = \"PKTUSB\"</code>"
 depuis = "0.301.0"
 
 [reglages."cw.tone_hz"]
@@ -1087,7 +1087,7 @@ bornes = "1 a 100."
 depuis = "0.446.0"
 
 [reglages."digital.mode"]
-role = "Modo en el que la estación pone el equipo cuando el operador elige un modo digital (FT8). Vacío: PKTUSB."
+role = "Modo en el que la estación pone el equipo cuando el operador elige un modo digital (FT8). Vacío: el modo aconsejado por la ficha del equipo (PKTUSB en los Icom, USB en los Yaesu; menú 5.8 de la consola)."
 niveau = "expert"
 bornes = "Nombre de un modo del equipo (letras y cifras); cuando [rig] tx_modes está relleno y FT8 está activo, uno de esos modos."
 exemple = "USB"

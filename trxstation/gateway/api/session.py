@@ -23,6 +23,7 @@ from collections.abc import Awaitable, Callable
 
 from ...scan import plan as scanplan
 from ... import __version__, squelchcal
+from ...config import cw_data_mode
 from ...errors import codes
 from ...errors.emit import by_machine
 from ...hostinfo import hamlib_version, host_details, shared_monitor
@@ -460,7 +461,7 @@ class ControlSession:
                    # étalonnage du squelch (étape 411) : repère et valeur « S5,4 » des clients ; None = repère estimé
                    "squelch_cal": squelchcal.effective(self.ctrl.config, spec),
                    # CW (étape 413) : mode du poste exigé (la page CW propose de l'y mettre) et variante du PTT
-                   "cw": ({"mode": self.cw.cfg.cw.data_mode, "variant": self.cw.cfg.cw.ptt_variant}
+                   "cw": ({"mode": cw_data_mode(self.cw.cfg), "variant": self.cw.cfg.cw.ptt_variant}
                           if self.cw is not None and self.cw.enabled and not self.listener else None),
                    # équipements à réveiller (étape 428) : opérateurs seulement, gardés par l'application
                    "wol": {"devices": self.wol.devices()} if self.wol is not None and not self.listener else None,

@@ -103,6 +103,15 @@ class Trace:
 
 
 @dataclass(frozen=True)
+class Digital:
+    """Modes numériques (étape 591, docs/ft8-cahier-des-charges.md § 10.1) : mode du poste conseillé pour FT8, SSTV,
+    CW de la station… quand `[digital] mode` de station.toml est vide. Une conséquence pour le son : le réglage
+    d'entrée de modulation de ce mode est celui de `[remote_settings]` dont `modes` contient ce mode."""
+    mode: str = "PKTUSB"         # PKTUSB sur les Icom ; USB possible sur un Yaesu (SSB MOD SOURCE sur REAR)
+    verified: bool = False       # mode essayé en FT8 sur un vrai poste de ce modèle
+
+
+@dataclass(frozen=True)
 class RigSpec:
     model: int = 0                       # 0 = fiche générique
     name: str = ""
@@ -113,6 +122,7 @@ class RigSpec:
     squelch: Squelch = field(default_factory=Squelch)
     transmit: Transmit = field(default_factory=Transmit)
     trace: Trace = field(default_factory=Trace)
+    digital: Digital = field(default_factory=Digital)
 
     def to_dict(self) -> dict:
         """Fiche envoyée aux clients (`hello.rig_spec`) : sans [trace], propre au traceur de la station."""
@@ -162,13 +172,15 @@ def parse(text: str, where: str = "fiche") -> RigSpec:
     if isinstance(raw_trace, dict):
         raw_trace = {k: tuple(v) if isinstance(v, list) else v for k, v in raw_trace.items()}
     trace = _section(Trace, raw_trace, f"{where} [trace]")
+    digital = _section(Digital, data.pop("digital", {}), f"{where} [digital]")
     data.pop("remote_settings", None)   # réglages de menu : lus et validés par trxstation/rigsettings, hors de la fiche
     data.pop("firmware", None)          # parties du micrologiciel (qualification, trxstation/rigsettings.firmware)
     data.pop("scan", None)              # segments de relais du scan : lus et validés par trxstation/scan/plan.py
     data.pop("express", None)           # installation express : lue et validée par trxstation/express (jamais envoyée)
     spec = _section(RigSpec, data, where)
     spec = RigSpec(model=spec.model, name=spec.name, receivers=spec.receivers, verified=spec.verified,
-                   timing=timing, filters=filters, squelch=squelch, transmit=transmit, trace=trace)
+                   timing=timing, filters=filters, squelch=squelch, transmit=transmit, trace=trace,
+                   digital=digital)
     problem = check(spec)
     if problem:
         raise RigSpecError(f"{where} : {problem}")
@@ -236,6 +248,8 @@ def check(spec: RigSpec) -> str | None:
             return f"[trace] : « {key} » attendu sous la forme « level NOM » ou « func NOM »"
     if set(tr.common) & set(tr.per_receiver):
         return "[trace] : une même clé à la fois dans common et per_receiver"
+    if not MODE_RE.fullmatch(spec.digital.mode):
+        return f"[digital] mode : nom de mode Hamlib attendu (« {spec.digital.mode} »)"
     if s.calibration:
         from ..squelchcal import problem as cal_problem
         if (bad := cal_problem(list(s.calibration))) is not None:

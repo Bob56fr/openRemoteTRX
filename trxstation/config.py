@@ -152,7 +152,8 @@ class Cw:
     désactivée par défaut, notice de station.toml (section [cw])."""
     enabled: bool = False               # désactivé par défaut (fonction « cw » non annoncée)
     modes: list[str] = field(default_factory=lambda: ["A"])   # A seulement dans le POC (C plus tard)
-    data_mode: str = "PKTUSB"           # mode du poste EXIGÉ pour le mode A (un mode de tx_modes) ; jamais changé par la station
+    data_mode: str = ""                 # mode du poste EXIGÉ pour le mode A (un mode de tx_modes) ; jamais changé par la station ;
+    # vide = mode numérique de la station ([digital] mode, sinon fiche du poste : étape 591)
     tone_hz: float = 700.0              # tonalité recréée (300 à 1200 Hz)
     edge_ms: float = 5.0                # fronts en cosinus surélevé (3 à 8 ms)
     delay_ms: float = 300.0             # rejeu (150 à 500 ms) ; valeur de départ si adaptive
@@ -307,18 +308,36 @@ SSTV_SOURCES = ("rig", "sdr", "both")
 
 @dataclass
 class Digital:
-    """Réglages communs aux modes numériques (docs/ft8-cahier-des-charges.md § 10.1, décision 12). Lot W1b : mode du
-    poste mis par la station quand l'opérateur choisit le mode FT8 ; vide = PKTUSB (la valeur tirée de la fiche
-    technique du poste viendra au lot W1b-2)."""
+    """Réglages communs aux modes numériques (docs/ft8-cahier-des-charges.md § 10.1, décision 12) : mode du poste mis
+    par la station quand l'opérateur choisit le mode FT8 ; vide = mode conseillé par la fiche technique du poste
+    (`trxstation/rigspec`, `[digital] mode` : PKTUSB sur les Icom, USB sur les Yaesu ; étape 591)."""
     mode: str = ""                    # mode du poste en numérique (PKTUSB sur un Icom, USB possible sur un Yaesu)
 
 
 DIGITAL_DEFAULT_MODE = "PKTUSB"
 
 
+def rig_digital_mode(model: int) -> str:
+    """Mode numérique conseillé par la fiche technique du modèle (PKTUSB si la fiche est illisible)."""
+    try:
+        from .rigspec import load
+        return load(int(model)).digital.mode
+    except Exception:                    # noqa: BLE001 : fiche livrée défectueuse = défaut sûr, signalé par les tests
+        return DIGITAL_DEFAULT_MODE
+
+
 def digital_mode(cfg: "Config") -> str:
-    """Mode du poste en numérique : `[digital] mode`, sinon PKTUSB."""
-    return (cfg.digital.mode or "").strip().upper() or DIGITAL_DEFAULT_MODE
+    """Mode du poste en numérique : `[digital] mode`, sinon celui de la fiche technique du poste."""
+    return _mode_name(cfg.digital.mode) or rig_digital_mode(cfg.rig.model)
+
+
+def cw_data_mode(cfg: "Config") -> str:
+    """Mode du poste exigé par la manipulation CW : `[cw] data_mode`, sinon le mode numérique de la station."""
+    return _mode_name(cfg.cw.data_mode) or digital_mode(cfg)
+
+
+def _mode_name(value: object) -> str:
+    return value.strip().upper() if isinstance(value, str) else ""
 
 
 FT8_DEFAULT_FREQUENCIES = [1_840_000, 3_573_000, 5_357_000, 7_074_000, 10_136_000, 14_074_000, 18_100_000,
@@ -842,7 +861,7 @@ def validate(cfg: Config) -> list[str]:
         p += _client_problems(client, cfg.clients)
     p += _access_problems(cfg.access)
     p += _swr_problems(cfg.swr)
-    p += _cw_problems(cfg.cw, cfg.rig)
+    p += _cw_problems(cfg.cw, cfg.rig, _safe_mode(cw_data_mode, cfg))
     p += _power_problems(cfg.power, cfg.rig)
     p += _netprobe_problems(cfg.netprobe)
     p += _breizh_problems(cfg.breizh, cfg)
@@ -853,7 +872,8 @@ def validate(cfg: Config) -> list[str]:
     p += _cattrace_problems(cfg.cattrace)
     p += _sqlvox_problems(cfg.sqlvox)
     p += _sstv_problems(cfg.sstv)
-    p += _digital_problems(cfg.digital, cfg.rig, used=cfg.ft8.enabled is True)
+    p += _digital_problems(cfg.digital, cfg.rig, used=cfg.ft8.enabled is True,
+                           resolved=_safe_mode(digital_mode, cfg))
     p += _ft8_problems(cfg.ft8)
     p += _remote_console_problems(cfg)
     p += _dashboard_problems(cfg)
@@ -1077,7 +1097,7 @@ def _swr_problems(s: Swr) -> list[str]:
     return p
 
 
-def _cw_problems(c: Cw, rig: Rig) -> list[str]:
+def _cw_problems(c: Cw, rig: Rig, resolved: str = "") -> list[str]:
     """[cw] (étape 413). Toute incohérence est bloquante ; data_mode n'est confronté à tx_modes que fonction en
     service (le défaut PKTUSB n'a pas à exister sur un poste où la CW est désactivée)."""
     p = []
@@ -1089,9 +1109,11 @@ def _cw_problems(c: Cw, rig: Rig) -> list[str]:
         p.append(_t("cw.choice", name="modes", choices='["A"]'))
     if c.ptt_variant not in ("hold", "hang"):
         p.append(_t("cw.choice", name="ptt_variant", choices="hold, hang"))
-    if not isinstance(c.data_mode, str) or not c.data_mode or \
-            (c.enabled is True and rig.tx_modes and c.data_mode not in rig.tx_modes):
+    if not isinstance(c.data_mode, str) or (c.data_mode.strip() and not re.fullmatch(r"[A-Za-z0-9]{1,12}",
+                                                                                     c.data_mode.strip())):
         p.append(_t("cw.data_mode", mode=str(c.data_mode)[:16], allowed=", ".join(rig.tx_modes) or "-"))
+    elif c.enabled is True and rig.tx_modes and (resolved or c.data_mode.strip().upper()) not in rig.tx_modes:
+        p.append(_t("cw.data_mode", mode=resolved or c.data_mode, allowed=", ".join(rig.tx_modes)))
     for name, low, high in (("tone_hz", 300, 1200), ("edge_ms", 3, 8), ("delay_ms", 150, 500),
                             ("delay_min_ms", 150, 500), ("delay_max_ms", 150, 500), ("lease_grace_ms", 20, 200),
                             ("max_keydown_ms", 100, 5000), ("seq_gap_ms", 500, 10000), ("idle_disarm_s", 2, 60),
@@ -1278,15 +1300,24 @@ def _sstv_problems(s: Sstv) -> list[str]:
     return p
 
 
-def _digital_problems(d: Digital, rig: Rig, used: bool = True) -> list[str]:
+def _safe_mode(fn, cfg: "Config") -> str:
+    """Mode résolu pour la validation ; "" si une section est mal typée (son erreur est signalée par ailleurs)."""
+    try:
+        return fn(cfg)
+    except Exception:                    # noqa: BLE001
+        return ""
+
+
+def _digital_problems(d: Digital, rig: Rig, used: bool = True, resolved: str = "") -> list[str]:
     """`used` : un mode numérique en service ([ft8] enabled) ; sinon le mode n'est pas confronté à tx_modes (le
-    défaut PKTUSB n'a pas à exister sur un poste qui ne fait pas de numérique), comme [cw] data_mode."""
+    mode de la fiche n'a pas à exister sur un poste qui ne fait pas de numérique), comme [cw] data_mode. `resolved` :
+    mode réellement mis (vide = celui de la fiche technique du poste, étape 591)."""
     p = []
     mode = d.mode
     if not isinstance(mode, str) or (mode.strip() and not re.fullmatch(r"[A-Za-z0-9]{1,12}", mode.strip())):
         p.append(_t("digital.mode", mode=str(mode)[:16], allowed=", ".join(rig.tx_modes) or "-"))
-    elif used and rig.tx_modes and (mode.strip().upper() or DIGITAL_DEFAULT_MODE) not in rig.tx_modes:
-        p.append(_t("digital.mode", mode=mode.strip().upper() or DIGITAL_DEFAULT_MODE,
+    elif used and rig.tx_modes and (resolved or mode.strip().upper() or DIGITAL_DEFAULT_MODE) not in rig.tx_modes:
+        p.append(_t("digital.mode", mode=resolved or mode.strip().upper() or DIGITAL_DEFAULT_MODE,
                     allowed=", ".join(rig.tx_modes)))
     return p
 
@@ -1699,6 +1730,28 @@ def _list(values: list[str]) -> str:
     return f"[{', '.join(_s(v) for v in values)}]"
 
 
+def _toml_value(value: object) -> str:
+    """Valeur TOML d'un réglage plat (booléen, nombre, texte ou liste de ceux-ci)."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, str):
+        return _s(value)
+    if isinstance(value, (list, tuple)):
+        return f"[{', '.join(_toml_value(v) for v in value)}]"
+    raise TypeError(f"valeur non plate : {value!r}")
+
+
+def _render_flat(name: str, section: object, comment: str) -> list[str]:
+    """Section plate écrite champ par champ (étape 591 : [cw], [sqlvox], [sstv], [digital] et [ft8] n'étaient pas
+    écrits : tout enregistrement par la console les effaçait)."""
+    lines = [f"[{name}]   # {comment}"]
+    for f in fields(section):
+        lines.append(f"{f.name} = {_toml_value(getattr(section, f.name))}")
+    return lines + [""]
+
+
 def _render_cluster(c: Cluster) -> list[str]:
     lines = [
         "[cluster]   # module Cluster DX : se règle avec openRemoteTRX Console (menu 5.1) ou python -m trxstation.cluster.setup",
@@ -1982,6 +2035,11 @@ def render_toml(cfg: Config) -> str:
         f"radae_rx_path = {_s(cfg.freedv.radae_rx_path)}",
         f"locator = {_s(cfg.freedv.locator)}   # locator de la station (JN18du) : distances de la liste « Activité FreeDV »",
         "",
+        *_render_flat("cw", cfg.cw, "manipulation CW depuis l'écran tactile de l'application (docs/exp-cw/cahier-des-charges.md)"),
+        *_render_flat("sqlvox", cfg.sqlvox, "banc du squelch vocal (docs/scan-cahier-des-charges.md § 26)"),
+        *_render_flat("sstv", cfg.sstv, "SSTV en réception (docs/sstv-cahier-des-charges.md)"),
+        *_render_flat("digital", cfg.digital, "modes numériques : mode du poste ; vide = fiche technique du poste (menu 5.8)"),
+        *_render_flat("ft8", cfg.ft8, "FT8 en réception (docs/ft8-cahier-des-charges.md ; menu 5.8)"),
         "[sdr]   # récepteur SDR en parallèle du TRX (réception seule) : module « sdr » de [modules] run",
         f"enabled = {str(cfg.sdr.enabled).lower()}",
         f"driver = {_s(cfg.sdr.driver)}   # sdrplay (API du fabricant, installée à la main) ou rtlsdr (clé RTL-SDR)",

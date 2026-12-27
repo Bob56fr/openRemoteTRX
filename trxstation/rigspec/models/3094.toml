@@ -20,6 +20,10 @@ source = "dcd"          # Hamlib get_dcd (CI-V « 15 01 »), à vérifier sur le
 # vrai IC-7300MK2 (export du 2026-11-28, Hamlib 5.0.0~git, mode PKTUSB)
 calibration = [0.3650, 0.4000, 0.4310, 0.4670, 0.5060, 0.5450, 0.5880, 0.6310, 0.6550, 0.7330]
 
+[digital]               # modes numériques (étape 591) : Icom : USB-D (DATA MOD sur USB) ; FT8 reçu sur minix-bzh (lots W1a, W1b, 2026-12-17 et 2026-12-27)
+mode = "PKTUSB"
+verified = true
+
 # Réglages de menu utiles au distant (docs/bascule-distant-cahier-des-charges.md ; étape 438 : ex-spectrum/menus.py et
 # rigtot.py). Manuel CI-V relevé et LU sur le poste le 2026-11-19 (TOT : lot TP0 du 2026-11-20, coupure seule du poste
 # à 180,0 s). Pas de menu Auto Power OFF sur ce poste (relevé de l'utilisateur, 2026-12-01).

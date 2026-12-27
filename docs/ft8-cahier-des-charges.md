@@ -22,6 +22,8 @@ du processeur au TRX : décisions 17 à 20, § 5.1 ; question Q10 (canaux du SDR
 v1.7 (étape 590, 2026-12-18) : Q10 répondue par le cahier des canaux (décision 10 de ce cahier-là) ; barre d'onglets
 de l'application (décision 21 : boutons FT8 et SSTV dans la rangée des modes, onglet du mode numérique à la place
 d'« Audio ») ; Q11 ouverte (PTT de phonie en SSTV), Q12 répondue ; lot W1b coupé en W1b-1 (FAIT, § 17) et W1b-2.
+v1.8 (étape 591, 2026-12-27) : essai réel du W1b-1 validé sur minix-bzh (DT médian 0,0 à 0,1 s, horloge +0,04 s :
+aucune correction de calage en réception) ; lot W1b-2 fait (§ 18).
 Maquette des écrans du smartphone : https://claude.ai/artifact/LdRkCppnSLQqpFdfncFzrm (privée ; écran 3 à corriger
 d'après le § 4.3).
 
@@ -350,7 +352,7 @@ suit la convention des fiches : `RigSpec` / `check`, `generic.toml`, chaque fich
 | `tx_enabled` | `false` | permet l'émission (W2) ; sans lui, réception seule |
 | `second_pass` | `"auto"` | `auto` (jt9 s'il est trouvé), `off` (ft8_lib seul) |
 | `ft8lib_path` | `"trx-ft8-decode"` | première passe (ft8_lib) ; nom seul = PATH puis à côté de la station (ajouté au lot W1b) |
-| `jt9_path` | `"jt9"` | nom seul = cherché dans le PATH (dossiers habituels de WSJT-X sous Windows : à faire) |
+| `jt9_path` | `"jt9"` | nom seul = cherché dans le PATH, puis sous Windows dans les dossiers habituels de WSJT-X (`C:\WSJT\wsjtx\bin`, Program Files ; lot W1b-2) |
 | `jt9_depth` | `0` | 0 = profondeur choisie par la station ; 1 à 3 = imposée |
 | `second_pass_budget_s` | `2.0` | durée visée de la seconde passe (1 à 10 s) |
 | `frequencies` | liste du § 9 | fréquences affichées des bandes FT8 (Hz) |
@@ -410,7 +412,7 @@ le modèle factice Hamlib (numéro 1).
 | W0 | ce cahier |
 | W1a | FAIT (étape 582, résultats § 16) : moteur de décodage seul : programme `ft8_lib` fabriqué (Debian, Pi, Windows), `jt9` facultatif, banc d'essai sur des enregistrements faits sur minix-bzh, mesures de sensibilité et de charge (Pi), `rx_latency_ms` |
 | W1b-1 | FAIT (étape 590, § 17) : moteur, `ft8_set`, `state.ft8`, `ft8_decodes`, `[digital] mode`, `[ft8]`, PTT de phonie refusé, protocole, notice |
-| W1b-2 | fiche technique (`[digital] mode` des fiches `rigspec`), `[cw] data_mode` vide = `[digital] mode`, menu « Modes numériques », synchronisation de l'heure du système (§ 8), guide ; essai réel sur minix-bzh (DT médian réel) |
+| W1b-2 | FAIT (étape 591, § 18) : fiche technique (`[digital] mode` des fiches `rigspec`), `[cw] data_mode` vide = mode numérique, menu 5.8 « Modes numériques », synchronisation de l'heure du système (§ 8), jt9 sous Windows, guide ; essai réel du W1b-1 sur minix-bzh VALIDÉ (2026-12-27) |
 | W1b (contenu d'origine) | mode FT8 en réception côté station : sources de son (§ 5.1, source `trx`), décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
 | W1c | onglet FT8 de l'application (réception), boutons FT8 et SSTV de la rangée des modes et onglet à la place d'« Audio » (décision 21), guide |
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application |
@@ -526,3 +528,33 @@ WSJT-X ; Debian / Pi : `sudo apt install wsjtx`, dont la station n'utilise que j
   pendant un créneau, pannes des deux passes, horloge, PTT de phonie refusé avec le faux rigctld, mode FT8 de bout en
   bout avec le modèle factice, session, protocole, textes en cinq langues, réglages, exemples du contrat).
 
+## 18. Lot W1b-2 (étape 591, station 0.450.0, 2026-12-27)
+
+- Essai réel du W1b-1 (minix-bzh, IC-7300MK2, 2026-12-27 vers 20 h 22 UTC, 20 m un soir de décembre) : 16 créneaux
+  sur 16 décodés, 122 messages de 39 indicatifs (5 à 10 par créneau), DT médian 0,0 à 0,1 s, horloge +0,04 s : le
+  retard annoncé par PortAudio suffit, aucune correction de calage en réception ; sortie `mode_left` en moins de 2 s ;
+  27,430 MHz : fréquence inchangée et PTT de phonie refusé (`ft8_on`), rien n'a émis.
+- Fiche technique : section `[digital]` (`mode`, `verified`) de chaque fiche `trxstation/rigspec/models/*.toml` et de
+  `generic.toml` : PKTUSB sur les Icom (IC-7300MK2 `verified = true`), USB sur les Yaesu FTDX10, FTDX101D, FTDX101MP
+  (SSB MOD SOURCE sur REAR, comme la phonie à distance ; À RELEVER en FT8 sur un vrai poste) ; envoyée dans
+  `hello.rig_spec.digital`. Conséquence sur un Yaesu en USB : le mode FT8 ne se quitte pas tout seul quand
+  l'opérateur repasse en phonie USB (même mode) ; il se quitte par l'onglet.
+- `config.digital_mode` : `[digital] mode`, sinon la fiche ; `config.cw_data_mode` : `[cw] data_mode` (défaut
+  désormais vide), sinon le mode numérique (décision 15) ; la CW refuse toujours un poste dans un autre mode
+  (`cw_mode`, test de panne avec le modèle factice) et ne change jamais le mode.
+- Horloge (§ 8) : `trxstation/timesync.py` lit la synchronisation du système (chronyc, sinon timedatectl ; w32tm
+  sous Windows : source « Local CMOS Clock » ou service arrêté = non synchronisé, sans écart), toutes les minutes,
+  dans un fil à part ; `state.ft8.clock.system` ; niveau orange au mieux quand le système se dit non synchronisé
+  (alerte seule ; le refus de l'émission, au W2, ne viendra que de l'écart MESURÉ).
+- SNR de la première passe : bruit estimé sur 300 Hz de part et d'autre du signal (et non plus sur toute la bande) ;
+  à l'essai réel, les messages au-dessus de 2,6 kHz (bord du filtre du poste) étaient notés -40 dB (butée) ; une
+  valeur non mesurable n'est plus envoyée (`db` null).
+- Menu 5.8 « Modes numériques » de la console (thème des fonctions, cinq langues, mode d'emploi) : mode du poste
+  (choix parmi PKTUSB / USB permis par `[rig] tx_modes`, « - » = fiche), entrée de modulation lue par la passerelle
+  (DATA MOD, SSB MOD SOURCE, DATA MOD SOURCE) avec un avertissement si elle n'est pas sur la valeur du distant,
+  FT8 en service, seconde passe, profondeur de jt9, écart maximal, fréquences ; heure du système.
+- CORRECTIF trouvé en route : `config.render_toml` n'écrivait ni [cw], ni [sqlvox], ni [sstv], ni [digital], ni
+  [ft8] : tout enregistrement par la console (comptes, réglages) effaçait ces sections (minix-bzh : `[ft8] enabled`
+  effacé par la création d'un compte au menu 4.3) ; rendu `_render_flat`, test de l'aller-retour de toute la
+  configuration.
+- Tests `tests/test_ft8_w1b2.py`.

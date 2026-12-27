@@ -30,6 +30,10 @@ query = "BY;"           # manuel FTDX10 CAT 2308-F : réponse « BY P1 P2; », P
 reply = 'BY([01])\d;'
 open_value = "1"
 
+[digital]               # modes numériques (étape 591) : Yaesu : USB avec SSB MOD SOURCE sur REAR (comme la phonie à distance) ; À RELEVER en FT8 sur un vrai poste
+mode = "USB"
+verified = false
+
 # Réglages de menu utiles au distant (docs/bascule-distant-cahier-des-charges.md, lot 2) : D'APRÈS le manuel CAT
 # (FTDX10 CAT 2308-F, table des menus EX), JAMAIS LUS sur un vrai poste : verified_read = false = lus et montrés
 # seulement, aucun avis ni refus tant que la qualification ne les a pas confirmés à l'afficheur ; dialecte en lecture

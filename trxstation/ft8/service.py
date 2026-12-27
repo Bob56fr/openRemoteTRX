@@ -25,6 +25,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from ..channels import ChannelRequest
+from .. import timesync
 from ..errors import codes
 from ..errors.emit import emit_event
 from . import decoders
@@ -40,6 +41,7 @@ FAILS_FOR_FAULT = 4              # créneaux ratés de suite : décodeur « en p
 RECENT_SLOTS = 4                 # créneaux renvoyés à un client qui arrive
 CLOCK_SLOTS, CLOCK_MIN = 4, 5
 CLOCK_ORANGE_S = 0.5
+SYNC_EVERY_S = 60.0             # relecture de la synchronisation de l'heure du système (§ 8)
 JT9_TIMEOUT_S = 12.5             # fini (ou arrêté) bien avant le créneau suivant (rendu 15 s plus tard)
 
 # Bandes radioamateur (toutes régions réunies : la station ne contrôle ni pays ni licence) ; sert seulement à
@@ -84,7 +86,8 @@ def same_mode(a: str | None, b: str | None) -> bool:
 class Ft8Service:
     def __init__(self, cfg, digital_mode: str, bus, link, ctrl, workdir: Path, *, enricher: Enricher | None = None,
                  clock: Callable[[], float] = time.time, monotonic: Callable[[], float] = time.monotonic,
-                 resolve: Callable[[str], str | None] = decoders.resolve_program):
+                 resolve: Callable[[str], str | None] = decoders.resolve_program,
+                 sync_reader: Callable[[], dict] = timesync.system_sync):
         self.cfg, self.digital_mode, self.bus, self.link, self.ctrl = cfg, digital_mode, bus, link, ctrl
         self.workdir = Path(workdir)
         self.enricher = enricher or Enricher()
@@ -107,6 +110,9 @@ class Ft8Service:
         self._entered = 0.0
         self.last_count = 0
         self.state_changed: Callable[[], None] | None = None
+        self.sync_reader = sync_reader
+        self.system = timesync.unknown()       # synchronisation de l'heure du système (§ 8, lot W1b-2)
+        self._sync_at: float | None = None
 
     # ------------------------------------------------------------------ abonnés (sessions des clients)
     def add_listener(self, fn: Callable[[dict], None]) -> None:
@@ -208,6 +214,7 @@ class Ft8Service:
                     await self.check_mode()
                 except Exception:                          # noqa: BLE001 : jamais la passerelle
                     emit_event(codes.ORT_3007, logger=log, trace=True, erreur="FT8 : suivi du mode du poste")
+                await self.refresh_sync()
                 try:
                     await asyncio.wait_for(stop.wait(), TICK_S)
                 except asyncio.TimeoutError:
@@ -363,11 +370,29 @@ class Ft8Service:
             return None
         return round(statistics.median(values), 2)
 
+    async def refresh_sync(self, force: bool = False) -> None:
+        """Synchronisation de l'heure du système, relue toutes les minutes (outil lancé dans un fil à part)."""
+        now = self.monotonic()
+        if not force and self._sync_at is not None and now - self._sync_at < SYNC_EVERY_S:
+            return
+        self._sync_at = now
+        try:
+            got = await asyncio.to_thread(self.sync_reader)
+        except Exception:                                  # noqa: BLE001 : lecture seule, jamais la passerelle
+            got = timesync.unknown()
+        if got != self.system:
+            self.system = dict(got)
+            self._changed()
+
     def clock_state(self) -> dict:
+        """Écart MESURÉ (DT médian) : vert, orange au-delà de 0,5 s, rouge au-delà de `clock_max_s` ; système qui se dit
+        NON synchronisé : orange au mieux (alerte seule, § 8)."""
         offset = self.clock_offset()
         level = "unknown" if offset is None else ("green" if abs(offset) <= CLOCK_ORANGE_S else
                                                   "orange" if abs(offset) <= self.cfg.clock_max_s else "red")
-        return {"offset_s": offset, "level": level, "max_s": self.cfg.clock_max_s}
+        if self.system.get("synced") is False and level in ("unknown", "green"):
+            level = "orange"
+        return {"offset_s": offset, "level": level, "max_s": self.cfg.clock_max_s, "system": dict(self.system)}
 
     # ------------------------------------------------------------------ état
     def snapshot(self) -> dict:

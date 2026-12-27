@@ -19,3 +19,7 @@ source = "estimate"
 query = ""
 reply = ""
 open_value = ""
+
+[digital]               # modes numériques (étape 591) : mode données du poste (Icom : PKTUSB) ; à relever sur chaque modèle
+mode = "PKTUSB"
+verified = false

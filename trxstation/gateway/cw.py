@@ -31,6 +31,7 @@ from collections import deque
 from collections.abc import Callable
 from pathlib import Path
 
+from ..config import cw_data_mode
 from ..cw.player import CwParams, CwPlayer
 from ..cw.protocol import parse_packet
 from ..cw.tone import to_pcm16
@@ -125,7 +126,7 @@ class CwKeyer:
         self._closing = ""
         self._phase, self.retakes = "tx", 0
         self._t0 = self._last_activity = self.clock()
-        self.info = {"carrier_hz": carrier, "tone_hz": tone, "delay_ms": delay, "mode": c.data_mode,
+        self.info = {"carrier_hz": carrier, "tone_hz": tone, "delay_ms": delay, "mode": cw_data_mode(self.cfg),
                      "wpm": params.get("wpm"), "interface": params.get("interface", ""), "net": params.get("net", "")}
         self._task = asyncio.get_running_loop().create_task(self._feed())
         log.info("CW armée par %s : porteuse %.4f MHz, rejeu %.0f ms", client_id, carrier / 1e6, delay)
@@ -141,8 +142,9 @@ class CwKeyer:
             mode, _ = await client.get_mode()
         except Exception as exc:                 # noqa: BLE001 : illisible = pas d'émission
             raise Refused("cat_error", f"mode illisible : {exc}") from exc
-        if mode != c.data_mode:
-            raise Refused("cw_mode", f"poste en {mode} : {c.data_mode} attendu (la station ne change jamais le mode)")
+        want = cw_data_mode(self.cfg)            # [cw] data_mode, sinon mode numérique de la station (étape 591)
+        if mode != want:
+            raise Refused("cw_mode", f"poste en {mode} : {want} attendu (la station ne change jamais le mode)")
         sign = carrier_sign(mode)
         if align:                                # caler la porteuse : QSY AVANT la prise seulement (refusé hors RX)
             freq, _, _ = await self.ctrl.read_transmit_plan()
@@ -157,7 +159,7 @@ class CwKeyer:
                     raise Refused("out_of_band", f"{hz / 1e6:.4f} MHz ({what})")
         await self.ctrl.key_without_audio(client_id)      # mêmes refus que toggle ; porte du micro fermée
         got_freq, got_mode, got_plan = self.ctrl.tx_reading
-        if got_freq != freq or got_plan != plan or (got_mode is not None and got_mode != c.data_mode):
+        if got_freq != freq or got_plan != plan or (got_mode is not None and got_mode != want):
             await self.ctrl.force_rx("cw_carrier_changed", by=client_id)
             raise Refused("cw_carrier_changed", "fréquence ou mode changés pendant l'armement")
         return carrier

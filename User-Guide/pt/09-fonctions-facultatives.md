@@ -10,6 +10,7 @@ uma função que exige outros ajustes é recusada, com a indicação do menu ond
 | **DX Cluster** | spots no espectro e marcadores nos botões de banda | menu 5.1 |
 | **FreeDV** RADE V1 (recepção) | voz digital FreeDV decodificada pela estação | decodificadores a compilar (`sudo bash compiler-freedv.sh` na pasta do pacote Debian), depois menu 5.5 (“FreeDV reception”, FreeDV em recepção); o locator da atividade FreeDV: `[freedv] locator` (menu 8.1) |
 | **SSTV** (recepção) | imagens SSTV decodificadas pela estação a partir do áudio do transceptor: seção “SSTV” da página (aba SSTV em tela grande); aberta, a imagem é desenhada ao vivo; fechada, a imagem em andamento é concluída e depois a escuta para; galeria da estação (100 imagens, “Manter”, “Salvar”, “Apagar”); uma imagem recebida durante a sua própria transmissão é descartada; aplicativo: aba “SSTV”, imagens completas salvas em Fotos (álbum “openRemoteTRX SSTV”), mesmo as recebidas quando o telefone não estava conectado (a partir da sua primeira conexão com a estação) | nada a ativar (somente recepção); vigilância permanente sem página aberta: `[sstv] rx_watch = true` (menu 8.1) |
+| **FT8** (recepção) | mensagens FT8 decodificadas pela estação a partir do áudio do transceptor, a cada 15 s, enviadas a todos os conectados (visitantes incluídos); ao escolher FT8, a estação coloca o transceptor no modo de dados (PKTUSB em um Icom, USB em um Yaesu, pela ficha do transceptor) e, em uma banda de radioamador, na sua frequência FT8; durante o modo FT8, o PTT de fonia é recusado; sair do modo de dados no transceptor sai do modo FT8. O botão FT8 do aplicativo chega no próximo lote; a transmissão FT8 virá depois | decodificador a compilar (`sudo bash compiler-ft8lib.sh` na pasta do pacote Debian), depois menu 5.8 “Modos digitais”; segunda passada opcional com o jt9 do WSJT-X (`sudo apt install wsjtx`, ou WSJT-X instalado no Windows) |
 | **SELCALL** | squelch por chamada de grupo em SSB | menu 5.5, depois a seção SELCALL da página |
 | **Medição de ROE** | curva de ROE da antena em uma banda, em FM, com potência reduzida | página web ou aplicativo; a estação transmite: somente nas bandas permitidas |
 | **Presença de grupo** | ver quais amigos equipados com openRemoteTRX estão em QSO, e juntar-se a eles; o aplicativo pode tocar quando um amigo chega (marcador “🔔 Chegadas” de um grupo) | menu 5.3 |
@@ -31,6 +32,14 @@ uma função que exige outros ajustes é recusada, com a indicação do menu ond
 > A linha “Portas USB” do cartão COMPUTER (painel, menu 1.3) diz se um barramento USB está sobrecarregado ou se
 > o SDR está lento; o detalhe e o que fazer estão no diagnóstico (menu 6.1). Uma porta azul (USB 3)
 > não acelera um SDR USB 2: ele divide os 480 Mbit/s da parte USB 2 do computador.
+
+> **FT8: a hora do computador da estação deve estar certa** com menos de um segundo de erro (acima disso,
+> os correspondentes deixam de decodificar você). A estação mede ela mesma o desvio a partir das mensagens recebidas
+> (“Relógio” verde, laranja acima de 0,5 s, vermelho acima de 1 s) e o menu 5.8 informa se o computador se diz
+> sincronizado. No Linux (Debian, Raspberry Pi OS), a sincronização já vem ativa; `timedatectl` deve dizer
+> “System clock synchronized: yes”. No Windows, o serviço de hora costuma ser frouxo demais: em um prompt de
+> comando como administrador, `w32tm /config /manualpeerlist:"pool.ntp.org" /syncfromflags:manual /update` e
+> depois `w32tm /resync`, ou uma ferramenta de sincronização frequente (Meinberg NTP, NetTime).
 
 > **Segurança.** Retransmitir a terceiros o que a estação recebe (visitantes, ouvintes da difusão)
 > é responsabilidade sua, sobretudo fora das bandas de radioamador; por padrão, visitantes e ouvintes só ouvem

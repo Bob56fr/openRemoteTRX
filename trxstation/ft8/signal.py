@@ -24,6 +24,7 @@ TONES = 8
 SIGNAL_S = 79 * SYMBOL_S                 # 12,64 s
 REF_BW_HZ = 2500.0                       # largeur de référence du SNR de WSJT-X
 NOISE_PERCENTILE = 30.0
+NOISE_WINDOW_HZ = 300.0                  # bruit estimé de chaque côté du signal (étape 591 : bord du filtre du poste)
 
 
 def slot_start(t: float) -> float:
@@ -121,9 +122,19 @@ def estimate_snr(x: np.ndarray, freq_hz: float, dt_s: float) -> float | None:
     if lo < 0 or hi > p.shape[1]:
         return None
     mean = p.mean(axis=0)                                # puissance moyenne de chaque case sur le créneau
-    noise_bin = float(np.percentile(mean[band_lo:band_hi], NOISE_PERCENTILE))
+    # Bruit LOCAL (étape 591) : cases voisines du signal, de part et d'autre, dans la bande utile. Sur toute la bande,
+    # le bruit était surestimé près du bord du filtre du poste (au-dessus de 2,6 kHz sur l'IC-7300MK2 en PKTUSB) :
+    # signal moins bruit négatif, SNR en butée à -40 dB (essai réel du 2026-12-27).
+    width = int(NOISE_WINDOW_HZ / TONE_HZ)
+    near = np.concatenate((mean[max(band_lo, lo - width):max(band_lo, lo)],
+                           mean[min(band_hi, hi):min(band_hi, hi + width)]))
+    if len(near) < width // 2:
+        near = mean[band_lo:band_hi]
+    noise_bin = float(np.percentile(near, NOISE_PERCENTILE))
     if noise_bin <= 0:
         return None
     signal = float(p[t0:t1 + 1, lo:hi].mean(axis=0).sum()) - noise_bin * (hi - lo)
     noise_ref = noise_bin / TONE_HZ * REF_BW_HZ
-    return round(10 * math.log10(max(signal, noise_ref * 1e-4) / noise_ref), 1)
+    if signal <= noise_ref * 1e-4:
+        return None                                      # SNR non mesurable : rien plutôt qu'une butée trompeuse
+    return round(10 * math.log10(signal / noise_ref), 1)

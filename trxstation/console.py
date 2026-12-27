@@ -79,7 +79,8 @@ MENU_THEMES = (
                                "rx_gain", "squelch_cal", "rig_settings")),
     ("3", "safety", ("temperature", "bands", "transmit", "local_operator", "alerts")),
     ("4", "access", ("pairing", "visitors", "operators", "certificate", "access_network", "remote_console")),
-    ("5", "features", ("cluster", "breizh", "friends", "swr_report", "features_switch", "diffusion", "logbook")),
+    ("5", "features", ("cluster", "breizh", "friends", "swr_report", "features_switch", "diffusion", "logbook",
+                       "digital_modes")),
     ("6", "troubleshooting", ("diagnostic", "journal", "report", "network", "monitoring", "analyzer",
                                      "screen_share")),
     ("7", "updates", ("update", "rollback", "install_zip", "changes")),
@@ -1023,6 +1024,121 @@ class Console:
             return
         rs.mode = wanted
         self._save_accounts(original, cfg, live=False)
+
+    def digital_modes(self) -> None:
+        """Modes numériques (menu 5.8, étape 591, docs/ft8-cahier-des-charges.md § 10.2) : mode du poste en numérique
+        (`[digital] mode`, vide = fiche technique du poste), rappel de l'entrée de modulation qui va avec (dernière
+        lecture publiée par la passerelle : AFFICHAGE seul, la console n'écrit jamais au poste), puis un sous-choix
+        par mode (FT8 aujourd'hui). Heure du système : lue ici, lecture seule. Pris au prochain démarrage."""
+        from . import config as cfgmod
+        from . import rigsettings, rigspec, timesync
+        from .ft8 import decoders
+        while True:
+            loaded = self._load_for_edit()
+            if loaded is None:
+                return
+            original, cfg = loaded
+            spec = rigspec.load(cfg.rig.model).digital
+            mode = cfgmod.digital_mode(cfg)
+            self.say(self.t("digital_modes.1"))
+            advice = (self.t("digital_modes.verified", mode=spec.mode) if spec.verified
+                      else self.t("digital_modes.unverified", mode=spec.mode))
+            origin = self.t("digital_modes.from_sheet") if not cfg.digital.mode.strip() else self.t("digital_modes.from_toml")
+            self.say(self.t("digital_modes.mode", mode=mode, origin=origin, advice=advice))
+            settings_menu = menu_number("rig_settings")
+            known = rigsettings.load(cfg.rig.model)
+            status = self._gateway_status()
+            summary = status.rig_settings if status is not None and isinstance(status.rig_settings, dict) else {}
+            read = {i.get("id"): i for i in summary.get("items") or [] if isinstance(i, dict)}
+            for st in known.settings:
+                if st.role != "modulation_source" or not st.modes or mode not in st.modes:
+                    continue
+                current = read.get(st.id, {}).get("current")
+                wanted = st.name_of(st.remote) if st.remote is not None else "-"
+                self.say(self.t("digital_modes.input", label=st.label, current=current or self.t("rig_settings.unread"),
+                                wanted=wanted))
+                if current and st.remote is not None and current != wanted:
+                    self.say(self.t("digital_modes.input_wrong", label=st.label, wanted=wanted, menu=settings_menu))
+            f = cfg.ft8
+            found1 = decoders.resolve_program(f.ft8lib_path)
+            found2 = decoders.resolve_program(f.jt9_path) if f.second_pass != "off" else None
+            on_off = self.t("digital_modes.on") if f.enabled else self.t("digital_modes.off")
+            self.say(self.t("digital_modes.ft8", state=on_off,
+                            first=found1 or self.t("digital_modes.missing"),
+                            second=self.t("digital_modes.second_off") if f.second_pass == "off"
+                            else (found2 or self.t("digital_modes.missing")),
+                            depth=f.jt9_depth or self.t("digital_modes.auto"), clock=f"{f.clock_max_s:g}",
+                            freqs=", ".join(f"{hz / 1e6:g}" for hz in f.frequencies)))
+            sync = timesync.system_sync()
+            tool = sync["tool"] or "-"
+            offset = "" if sync["offset_s"] is None else f" ({sync['offset_s']:+.3f} s)"
+            if sync["synced"] is True:
+                self.say(self.t("digital_modes.sync_yes", tool=tool, offset=offset))
+            elif sync["synced"] is False:
+                self.say(self.t("digital_modes.sync_no", tool=tool))
+            else:
+                self.say(self.t("digital_modes.sync_unknown"))
+            for line in (self.t("digital_modes.choice_1"), self.t("digital_modes.choice_2"),
+                         self.t("digital_modes.choice_3"), self.t("digital_modes.choice_4"),
+                         self.t("digital_modes.choice_5"), self.t("digital_modes.choice_6")):
+                self.say(line)
+            choice = self.ask(self.t("digital_modes.choose")).strip()
+            if not choice:
+                return
+            changed = False
+            if choice == "1":
+                options = [m for m in ("PKTUSB", "USB") if not cfg.rig.tx_modes or m in cfg.rig.tx_modes]
+                self.say(self.t("digital_modes.mode_options", sheet=spec.mode,
+                                options=", ".join(options) or "-"))
+                answer = self.ask(self.t("digital_modes.mode_ask")).strip().upper()
+                if answer == "-":
+                    cfg.digital.mode, changed = "", bool(cfg.digital.mode)
+                elif answer in options:
+                    cfg.digital.mode, changed = answer, answer != cfg.digital.mode
+                elif answer:
+                    self.say(self.t("digital_modes.mode_refused", options=", ".join(options) or "-"))
+            elif choice == "2":
+                wanted = self._ask_yes(self.t("digital_modes.ft8_ask"), f.enabled is True)
+                if wanted and not found1:
+                    self.say(self.t("digital_modes.ft8_missing"))
+                f.enabled, changed = wanted, wanted != f.enabled
+            elif choice == "3":
+                wanted = "off" if not self._ask_yes(self.t("digital_modes.second_ask"), f.second_pass != "off") else "auto"
+                f.second_pass, changed = wanted, wanted != f.second_pass
+            elif choice == "4":
+                wanted = self._ask_int(self.t("digital_modes.depth_ask"), f.jt9_depth, 0, 3)
+                f.jt9_depth, changed = wanted, wanted != f.jt9_depth
+            elif choice == "5":
+                answer = self.ask(self.t("digital_modes.clock_ask", current=f"{f.clock_max_s:g}")).strip().replace(",", ".")
+                try:
+                    value = round(float(answer), 2) if answer else f.clock_max_s
+                except ValueError:
+                    value = None
+                if value is None or not 0.2 <= value <= 1.0:
+                    self.say(self.t("digital_modes.clock_refused"))
+                else:
+                    f.clock_max_s, changed = value, value != f.clock_max_s
+            elif choice == "6":
+                answer = self.ask(self.t("digital_modes.freqs_ask")).strip()
+                if answer == "-":
+                    f.frequencies, changed = list(cfgmod.FT8_DEFAULT_FREQUENCIES), True
+                elif answer:
+                    try:
+                        values = sorted({int(round(float(v.replace(",", ".")) * 1e6))
+                                         for v in re.split(r"[;\s]+", answer) if v})
+                    except ValueError:
+                        values = []
+                    if not values or any(not 100_000 <= v <= 500_000_000 for v in values):
+                        self.say(self.t("digital_modes.freqs_refused"))
+                    else:
+                        f.frequencies, changed = values, values != list(f.frequencies)
+            else:
+                self.say(self.t("visitors.4"))
+                continue
+            if changed:
+                self._save_accounts(original, cfg, live=False)
+            else:
+                self.say(self.t("save_accounts.1"))
 
     def squelch_cal(self) -> None:
         """Étalonnage du squelch (étape 411, demande de l'utilisateur du 2026-11-28) : l'opérateur, devant son poste, met

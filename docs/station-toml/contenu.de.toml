@@ -160,14 +160,14 @@ depuis = "0.446.0"
 [sections.digital]
 titre = "Digitale Betriebsarten, gemeinsame Einstellungen [digital]"
 intro = "<p>Einstellungen, die die digitalen Betriebsarten der Station teilen (heute FT8; später SSTV, FT4 und andere). Die Betriebsart des Geräts für Digitalbetrieb hängt vom Modell ab: Bei einem Icom wird der über USB gesendete Ton nur im Datenmodus (PKTUSB) moduliert; bei einem Yaesu kann USB genügen.</p>"
-ou = "Menü 8.1."
+ou = "Menü 5.8 der Konsole (Digitale Betriebsarten) oder Menü 8.1."
 relu = "redemarrage"
 depuis = "0.449.0"
 
 [sections.ft8]
 titre = "FT8 [ft8]"
 intro = "<p>FT8-Modus, Empfang: Für Operatoren kommt eine Schaltfläche FT8 zu den Betriebsarten hinzu; wird sie gewählt, schaltet die Station das Gerät in die digitale Betriebsart und, innerhalb eines Amateurfunkbands, auf dessen FT8-Frequenz, dekodiert dann jeden 15-s-Zeitschlitz und sendet die Meldungen an alle Clients (Zuhörer eingeschlossen). Dekodierung in zwei Durchgängen: ft8_lib, mit der Station geliefert, in jedem Zeitschlitz; dann jt9 von WSJT-X, falls es auf dem Rechner der Station installiert ist, das auf einem belegten Band fast doppelt so viele Meldungen findet. Während des FT8-Modus wird die Sprach-PTT abgelehnt. Das Senden in FT8 kommt später.</p>"
-ou = "Menü 8.1."
+ou = "Menü 5.8 der Konsole (Digitale Betriebsarten) oder Menü 8.1."
 relu = "redemarrage"
 depuis = "0.449.0"
 [sections.remote_console]
@@ -662,11 +662,11 @@ bornes = "[\"A\"]."
 depuis = "0.301.0"
 
 [reglages."cw.data_mode"]
-role = "Für das Scharfschalten der CW verlangte Betriebsart (Hamlib-Betriebsart). Ist das Funkgerät in einer anderen Betriebsart, wird abgelehnt und die CW-Seite bietet « Auf … umschalten » an."
+role = "Für das Scharfschalten der CW verlangte Betriebsart (Hamlib-Betriebsart). Ist das Funkgerät in einer anderen Betriebsart, wird abgelehnt und die CW-Seite bietet « Auf … umschalten » an. Leer (seit 0.450.0): die digitale Betriebsart der Station (<code>[digital] mode</code>, sonst das Datenblatt des Transceivers)."
 niveau = "courant"
-bornes = "Eine Betriebsart aus <code>[rig] tx_modes</code> (CW aktiv)."
+bornes = "Leer oder eine Betriebsart aus <code>[rig] tx_modes</code> (CW aktiv)."
 securite = "Die Station ändert die Betriebsart nie von selbst."
-exemple = "<code>data_mode = \"PKTUSB\"</code>"
+exemple = "<code>data_mode = \"\"</code> (digitale Betriebsart der Station); <code>data_mode = \"PKTUSB\"</code>"
 depuis = "0.301.0"
 
 [reglages."cw.tone_hz"]
@@ -1087,7 +1087,7 @@ bornes = "1 bis 100."
 depuis = "0.446.0"
 
 [reglages."digital.mode"]
-role = "Betriebsart, in die die Station das Gerät schaltet, wenn der Operator eine digitale Betriebsart (FT8) wählt. Leer: PKTUSB."
+role = "Betriebsart, in die die Station das Gerät schaltet, wenn der Operator eine digitale Betriebsart (FT8) wählt. Leer: die vom Datenblatt des Transceivers empfohlene Betriebsart (PKTUSB bei Icom, USB bei Yaesu; Menü 5.8 der Konsole)."
 niveau = "expert"
 bornes = "Name einer Betriebsart des Geräts (Buchstaben und Ziffern); wenn [rig] tx_modes gefüllt und FT8 aktiv ist, eine dieser Betriebsarten."
 exemple = "USB"

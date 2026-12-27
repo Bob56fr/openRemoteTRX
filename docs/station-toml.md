@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.449.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.450.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -154,7 +154,7 @@ Se modifie : Menu 8.1. (au redémarrage).
 |---|---|---|---|
 | `enabled` | courant | `false` | true : la station propose la manipulation CW aux opérateurs de l'application Android (fonction « cw »). **Sécurité** : Armer la CW est une prise d'émission normale : mêmes refus et mêmes coupures que le PTT. (depuis 0.301.0) |
 | `modes` | expert | `["A"]` | Modes de manipulation proposés. Seul « A » existe : tonalité recréée par la station en mode données. Valeurs : ["A"]. (depuis 0.301.0) |
-| `data_mode` | courant | `"PKTUSB"` | Mode du poste exigé pour armer la CW (mode Hamlib). Si le poste est dans un autre mode, l'armement est refusé et la page CW propose « Passer en … ». Valeurs : Un mode de `[rig] tx_modes` (CW en service). **Sécurité** : La station ne change jamais le mode d'elle-même. Exemple : `data_mode = "PKTUSB"` (depuis 0.301.0) |
+| `data_mode` | courant | `""` | Mode du poste exigé pour armer la CW (mode Hamlib). Si le poste est dans un autre mode, l'armement est refusé et la page CW propose « Passer en … ». Vide (depuis la 0.450.0) : le mode numérique de la station (`[digital] mode`, sinon la fiche technique du poste). Valeurs : Vide, ou un mode de `[rig] tx_modes` (CW en service). **Sécurité** : La station ne change jamais le mode d'elle-même. Exemple : `data_mode = ""` (mode numérique de la station) ; `data_mode = "PKTUSB"` (depuis 0.301.0) |
 | `tone_hz` | courant | `700.0` | Fréquence de la tonalité recréée : la porteuse sort à la fréquence affichée plus cette valeur. Valeurs : 300 à 1200 Hz. (depuis 0.301.0) |
 | `edge_ms` | expert | `5.0` | Durée des fronts de la tonalité (cosinus surélevé) : évite les claquements de manipulation. Valeurs : 3 à 8 ms. (depuis 0.301.0) |
 | `delay_ms` | expert | `300.0` | Retard du rejeu : la station rejoue la manipulation avec ce retard pour absorber la gigue du réseau. Valeurs : 150 à 500 ms, entre `delay_min_ms` et `delay_max_ms`. (depuis 0.301.0) |
@@ -339,17 +339,17 @@ Se modifie : Menu 8.1. (au redémarrage).
 
 Réglages partagés par les modes numériques de la station (FT8 aujourd'hui ; SSTV, FT4 et d'autres ensuite). Le mode du poste en numérique dépend du modèle : sur un Icom, le son envoyé par l'USB n'entre en modulation qu'en mode données (PKTUSB) ; sur un Yaesu, l'USB peut suffire.
 
-Se modifie : Menu 8.1. (au redémarrage).
+Se modifie : Menu 5.8 de la console (Modes numériques), ou menu 8.1. (au redémarrage).
 
 | Clé | Niveau | Par défaut | À quoi il sert |
 |---|---|---|---|
-| `mode` | expert | `""` | Mode dans lequel la station met le poste quand l'opérateur choisit un mode numérique (FT8). Vide : PKTUSB. Valeurs : Nom d'un mode du poste (lettres et chiffres) ; quand [rig] tx_modes est rempli et que FT8 est en service, un de ces modes. Exemple : USB (depuis 0.449.0) |
+| `mode` | expert | `""` | Mode dans lequel la station met le poste quand l'opérateur choisit un mode numérique (FT8). Vide : le mode conseillé par la fiche technique du poste (PKTUSB sur les Icom, USB sur les Yaesu ; menu 5.8 de la console). Valeurs : Nom d'un mode du poste (lettres et chiffres) ; quand [rig] tx_modes est rempli et que FT8 est en service, un de ces modes. Exemple : USB (depuis 0.449.0) |
 
 ## FT8 [ft8]
 
 Mode FT8 en réception : un bouton FT8 s'ajoute aux modes chez les opérateurs ; en le choisissant, la station met le poste dans le mode numérique et, dans une bande radioamateur, sur sa fréquence FT8, puis décode chaque créneau de 15 s et envoie les messages à tous les clients (visiteurs compris). Décodage en deux temps : ft8_lib, livré avec la station, à chaque créneau ; puis jt9 de WSJT-X, s'il est installé sur l'ordinateur de la station, qui trouve presque deux fois plus de messages sur une bande chargée. Pendant le mode FT8, le PTT de phonie est refusé. L'émission FT8 viendra plus tard.
 
-Se modifie : Menu 8.1. (au redémarrage).
+Se modifie : Menu 5.8 de la console (Modes numériques), ou menu 8.1. (au redémarrage).
 
 | Clé | Niveau | Par défaut | À quoi il sert |
 |---|---|---|---|

@@ -221,7 +221,12 @@ data class RigSpecInfo(
     val timing: RigSpecTiming = RigSpecTiming(),
     val filters: RigSpecFilters = RigSpecFilters(),
     val squelch: RigSpecSquelch = RigSpecSquelch(),
+    /** Mode du poste conseillé en numérique (station 0.450.0+, FT8, SSTV, CW de la station) ; `[digital] mode` de station.toml l'emporte. */
+    val digital: RigSpecDigital = RigSpecDigital(),
 )
+
+@Serializable
+data class RigSpecDigital(val mode: String = "PKTUSB", val verified: Boolean = false)
 
 @Serializable
 data class RigSpecTiming(

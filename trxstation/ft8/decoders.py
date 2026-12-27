@@ -92,17 +92,35 @@ def bundled_dir() -> Path:
     return Path(sys.prefix).parent / "ft8"
 
 
-def resolve_program(path: str, bundled: Path | None = None) -> str | None:
-    """Chemin complet : nom seul = PATH puis programmes livrés ; None s'il est introuvable."""
+def wsjtx_dirs(env: dict | None = None) -> list[Path]:
+    """Dossiers habituels de WSJT-X sous Windows (installateur officiel : C:\\WSJT\\wsjtx\\bin ; variantes « improved »
+    et installation dans Program Files) : jt9 y est cherché quand il n'est pas dans le PATH (étape 591)."""
+    env = os.environ if env is None else env
+    out = [Path("C:/WSJT/wsjtx/bin"), Path("C:/WSJT/wsjtx-improved/bin")]
+    for var in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+        base = env.get(var)
+        if base:
+            out += [Path(base) / "wsjtx" / "bin", Path(base) / "WSJT-X" / "bin"]
+    return out
+
+
+def resolve_program(path: str, bundled: Path | None = None, *, platform: str = sys.platform,
+                    extra_dirs: list[Path] | None = None) -> str | None:
+    """Chemin complet : nom seul = PATH puis programmes livrés (puis, pour jt9 sous Windows, dossiers de WSJT-X) ;
+    None s'il est introuvable."""
     if Path(path).name == path:
         found = shutil.which(path)
         if found:
             return found
         folder = bundled if bundled is not None else bundled_dir()
-        names = (path, path + ".exe") if sys.platform == "win32" and not path.lower().endswith(".exe") else (path,)
-        for name in names:
-            if (folder / name).is_file():
-                return str(folder / name)
+        names = (path, path + ".exe") if platform == "win32" and not path.lower().endswith(".exe") else (path,)
+        folders = [folder]
+        if platform == "win32" and Path(path).stem.lower() == "jt9":
+            folders += wsjtx_dirs() if extra_dirs is None else extra_dirs
+        for where in folders:
+            for name in names:
+                if (where / name).is_file():
+                    return str(where / name)
         return None
     p = Path(path)
     return str(p) if p.is_file() else None

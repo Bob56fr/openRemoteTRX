@@ -10,6 +10,7 @@ a feature that needs other settings is refused, with the menu where to make them
 | **DX Cluster** | spots on the spectrum and badges on the band buttons | menu 5.1 |
 | **FreeDV** RADE V1 (reception) | FreeDV digital voice decoded by the station | decoders to compile (`sudo bash compiler-freedv.sh` in the Debian package folder), then menu 5.5 (“FreeDV reception”); the locator for FreeDV activity: `[freedv] locator` (menu 8.1) |
 | **SSTV** (reception) | SSTV pictures decoded by the station from the transceiver audio: “SSTV” section of the page (SSTV tab on large screens); open, the picture is drawn live; closed, the picture in progress is finished, then listening stops; station gallery (100 pictures, “Keep”, “Save”, “Delete”); a picture received during your own transmission is discarded; app: “SSTV” tab, complete pictures saved in Photos (album “openRemoteTRX SSTV”), even those received while the phone was not connected (from its first connection to the station) | nothing to enable (receive only); permanent watch without an open page: `[sstv] rx_watch = true` (menu 8.1) |
+| **FT8** (reception) | FT8 messages decoded by the station from the transceiver audio, every 15 s, sent to everyone connected (visitors included); when FT8 is chosen, the station puts the transceiver in the digital mode (PKTUSB on an Icom, USB on a Yaesu, from the transceiver sheet) and, in an amateur band, on its FT8 frequency; while in FT8 mode, the voice PTT is refused; leaving the digital mode on the transceiver leaves FT8 mode. The FT8 button of the app comes with the next batch; FT8 transmission will come after | decoder to compile (`sudo bash compiler-ft8lib.sh` in the folder of the Debian package), then menu 5.8 “Digital modes”; optional second pass with jt9 from WSJT-X (`sudo apt install wsjtx`, or WSJT-X installed on Windows) |
 | **SELCALL** | group-call squelch in SSB | menu 5.5, then the SELCALL section of the page |
 | **SWR measurement** | SWR curve of the antenna over a band, in FM, at reduced power | web page or application; the station transmits: allowed bands only |
 | **Group presence** | see which friends equipped with openRemoteTRX are in a QSO, and join them; the app can ring when a friend arrives ("🔔 Arrivals" chip of a group) | menu 5.3 |
@@ -31,6 +32,14 @@ a feature that needs other settings is refused, with the menu where to make them
 > The “USB ports” line of the COMPUTER card (dashboard, menu 1.3) tells you whether a USB bus is overloaded or whether
 > the SDR is slowed down; the details and what to do are in the diagnostic (menu 6.1). A blue socket (USB 3)
 > does not speed up a USB 2 SDR: it shares the 480 Mbit/s of the computer's USB 2 part.
+
+> **FT8: the clock of the station computer must be right** to better than one second (beyond that,
+> other stations no longer decode you). The station measures the offset itself from the received messages
+> (“Clock” green, orange beyond 0.5 s, red beyond 1 s) and menu 5.8 tells whether the computer says it is
+> synchronised. On Linux (Debian, Raspberry Pi OS), synchronisation is on by default; `timedatectl` must say
+> “System clock synchronized: yes”. On Windows, the time service is often too loose: in a command prompt run as
+> administrator, `w32tm /config /manualpeerlist:"pool.ntp.org" /syncfromflags:manual /update` then
+> `w32tm /resync`, or a frequent-synchronisation tool (Meinberg NTP, NetTime).
 
 > **Safety.** Retransmitting to third parties what the station receives (visitors, broadcast listeners)
 > makes you responsible, especially outside the amateur radio bands; by default, visitors and listeners hear

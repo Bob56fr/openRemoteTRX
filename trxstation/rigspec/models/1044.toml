@@ -34,3 +34,7 @@ freq_reply = 'F[AB](\d{9});'
 vfo_a = "main"          # Hamlib vise le MAIN avec VFOA (FA) et le SUB avec VFOB (FB)
 vfo_b = "sub"
 common = ["level SQL", "level NB"]   # SQ et NL : P1 fixé à 0, communs ; NB, NR, PA, RA, GT, AG, RG par récepteur
+
+[digital]               # modes numériques (étape 591) : Yaesu : USB avec SSB MOD SOURCE sur REAR (comme la phonie à distance) ; À RELEVER en FT8 sur un vrai poste
+mode = "USB"
+verified = false
