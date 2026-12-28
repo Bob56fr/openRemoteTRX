@@ -1,6 +1,7 @@
 # Modes numériques : étalonnage de la modulation et réglages du poste
 
-Cahier des charges v1.0 (étape 593, 2026-12-27, conversation FT8). Aucun code. Préalable COMMUN à l'émission FT8 (lot
+Cahier des charges v1.1 (étape 593, 2026-12-27 ; décisions QN1 à QN8 de l'utilisateur, étape 594, 2026-12-28 : § 12 ;
+conversation FT8). Aucun code. Préalable COMMUN à l'émission FT8 (lot
 W2 de `docs/ft8-cahier-des-charges.md`), à l'émission SSTV (lot SS2 de `docs/sstv-cahier-des-charges.md`) et aux modes
 numériques à venir (FreeDV en émission, modem de données). Les lots s'appellent « N… ».
 
@@ -32,11 +33,13 @@ Trois sujets :
 | Niveau du son émis | `[audio] tx_gain_db` | gain numérique de la station sur le son envoyé au poste |
 | Refus `rig_mod_mic` | bascule-distant § 7 | DATA MOD sur le micro du poste = émission refusée (déjà en place) |
 
-## 3. Principes (proposés, à confirmer : § 11)
+## 3. Principes (décidés : § 12)
 
-- **La station n'écrit JAMAIS le niveau qui fixe la puissance réelle** (USB MOD Level, MIC GAIN, puissance) : règle du
-  cahier de la bascule (§ 3.2, « réglage de qualification, pas de bascule »). L'étalonnage règle le niveau NUMÉRIQUE
-  de la station (son propre gain sur le son fabriqué) et RELÈVE les réglages du poste dont il dépend.
+- **La station n'écrit pas d'elle-même le niveau qui fixe la puissance réelle** (USB MOD Level, MIC GAIN, puissance) :
+  règle du cahier de la bascule (§ 3.2, « réglage de qualification, pas de bascule »). USB MOD Level est censé être
+  déjà bien réglé pour la phonie (BLU) ; ensuite on n'y touche plus. L'étalonnage règle le niveau NUMÉRIQUE de la
+  station (son propre gain sur le son fabriqué) et RELÈVE les réglages du poste dont il dépend. Seule exception
+  (QN1, § 12) : USB MOD Level mis à 50 % sur demande EXPRESSE de l'opérateur, en réception.
 - **L'étalonnage est une émission** : prise NORMALE de l'opérateur (mêmes refus que toggle, verrou mono-client,
   battements 500 ms / 2 s, TOT, opérateur sur place, bandes vérifiées, porte audio limitée à la tonalité fabriquée,
   micro du client FERMÉ, STOP, retour en réception sur toute coupure). Jamais lancé par la station d'elle-même.
@@ -44,8 +47,8 @@ Trois sujets :
   numérique ; jamais un étalonnage supposé.
 - **Aucune marque hors des fiches** : rôles et classes comme la bascule (§ 4.2 de son cahier), un nouveau rôle
   s'ajoute à la liste fermée.
-- Le TOS reste une ALERTE seule (décision du 2026-11-19, étape 272) ; l'ALC aussi pendant le trafic (§ 6.3), sauf
-  décision contraire de l'utilisateur (QN6).
+- Le TOS reste une ALERTE seule (décision du 2026-11-19, étape 272) ; l'ALC pendant le trafic : alerte, puis la
+  station baisse son PROPRE niveau (§ 6.3, QN6), jamais de coupure.
 
 ## 4. Profil « numérique » du poste (fiche technique)
 
@@ -55,17 +58,17 @@ ce que la station a le droit d'en faire.
 
 | Rôle | Exemple IC-7300MK2 (à relever) | Côté | Traitement proposé |
 |---|---|---|---|
-| `mod_level` | USB MOD Level (menu) ; Hamlib `USB_AF_INPUT` s'il existe | émission | RELEVÉ à l'étalonnage, CONTRÔLÉ avant chaque émission, jamais écrit |
+| `mod_level` | USB MOD Level (menu) ; Hamlib `USB_AF_INPUT` s'il existe | émission | RELEVÉ à l'étalonnage, CONTRÔLÉ avant chaque émission ; écrit seulement à 50 % sur demande expresse de l'opérateur (§ 5.3, QN1) |
 | `data_mod_source` | DATA MOD (déjà rôle `modulation_source`) | émission | déjà contrôlé (`rig_mod_mic`) |
 | `speech_comp` | COMP (Hamlib `U COMP`, niveau `COMP`) | émission | mis à OFF à l'entrée, contrôlé, remis à la sortie (sans effet en mode données sur certains postes : à relever) |
 | `tx_eq` | TBW, graves / aigus d'émission (menu) | émission | RELEVÉ et CONTRÔLÉ ; bascule seulement si qualifié en écriture |
 | `vox` | VOX | émission | déjà coupé à la connexion |
 | `power` | Hamlib `RFPOWER` | émission | RELEVÉ à l'étalonnage ; une puissance différente ne refuse pas (§ 6.2) |
 | `rx_nr` | NR (Hamlib `U NR`) | réception | OFF à l'entrée, remis à la sortie (le NR déforme les signaux faibles) |
-| `rx_nb` | NB (Hamlib `U NB`) | réception | OFF à l'entrée, remis à la sortie |
+| `rx_nb` | NB (Hamlib `U NB`) | réception | OFF à l'entrée, remis à la sortie, SAUF si la station le garde (`keep_nb`, parasite local proche : QN7) |
 | `rx_anf` | ANF / notch automatique | réception | OFF à l'entrée (il efface les porteuses FT8), remis à la sortie |
 | `rx_filter` | largeur du filtre du mode données | réception | 3 kHz au moins si le poste le permet (Icom : jamais de largeur explicite avec `set_mode`, piège connu) |
-| `agc` | AGC | réception | lu et montré ; pas de bascule (pratique variable) |
+| `agc` | AGC | réception | lu et montré ; pas de bascule (pratique variable ; QN7 : pas ajouté) |
 
 - Les rôles RÉCEPTION n'ont aucun effet sur la sécurité d'émission ; ils servent le décodage (FT8, SSTV) et passent
   par le mécanisme de la bascule (fichier d'origine, remise en état).
@@ -81,7 +84,8 @@ ce que la station a le droit d'en faire.
   `digital_uncalibrated` (texte : « Étalonnez d'abord le niveau d'émission numérique »).
 - **À refaire** quand la signature change (§ 5.4) : poste, carte son, mode numérique, `mod_level`, égaliseur, source
   de modulation… (refus `digital_recalibrate`, avec le réglage qui a changé et ses deux valeurs).
-- **Par bande** ou une fois pour toutes : QN3.
+- UNE fois pour le poste et le mode numérique, pas par bande (QN3) ; l'ALC surveillée à chaque émission (§ 6.3) ;
+  étalonnage par bande seulement si l'essai réel montre des écarts. Pas de date de péremption (QN8).
 
 ### 5.2 Où et par qui
 
@@ -96,22 +100,29 @@ ce que la station a le droit d'en faire.
 1. Refus d'abord : tous les refus d'une prise normale, plus `ft8_mode` (poste pas dans le mode numérique),
    `rig_mod_mic`.
 2. Réglages relevés (lecture « à coup sûr ») : signature et puissance d'origine.
-3. Puissance mise à 50 % de la puissance maximale du poste (QN2), relue ; illisible = l'opérateur la règle à la main
+3. Puissance mise à 50 % de la puissance maximale du poste (QN2, décidé), relue ; illisible = l'opérateur la règle à la main
    et confirme.
 4. Émission : tonalité 1 500 Hz (milieu de la bande FT8) fabriquée par la station, montée par paliers de 1 dB de
    -30 dBFS jusqu'au coude ou à -1 dBFS, 0,5 s par palier ; Po et ALC lues à chaque palier. Durée : 15 s au plus.
 5. Arrêt : relâchement du PTT, « T 0 » relu, puissance d'origine remise et relue (aussi après STOP ou une erreur).
 6. Calcul : coude = premier palier où la Po cesse de croître linéairement OU où l'ALC quitte son zéro ; niveau retenu
    = coude - 3 dB (marge pour les créneaux suivants ; QN4) ; jamais au-dessus de -1 dBFS.
-7. Conseil si le coude est hors de -24 … -6 dBFS : niveau du poste (`mod_level`) trop fort ou trop faible, valeur
-   conseillée (comme E4) ; l'étalonnage est quand même enregistré si le coude existe.
+7. Coude hors de -24 … -6 dBFS (ou absent) : la station PRÉVIENT l'opérateur que le niveau du poste (`mod_level`,
+   USB MOD Level) doit être réglé correctement (trop fort ou trop faible, valeur conseillée comme E4, menu du poste
+   tiré de la fiche). Si l'opérateur ne sait pas le faire, la station PROPOSE de le mettre à 50 % (QN1) :
+   - seulement sur un bouton exprès de l'opérateur (« Mettre USB MOD Level à 50 % »), jamais d'elle-même ;
+   - en RÉCEPTION seulement (PTT relu à 0 avant), écriture annoncée à « opérateur sur place », relue ; poste non
+     qualifié en écriture pour ce rôle = la marche à suivre au poste seulement ;
+   - valeur d'origine notée au journal (pas de remise automatique : c'est un réglage de l'opérateur) ;
+   - puis l'étalonnage est à REFAIRE (la signature a changé).
+   Coude existant mais hors plage : l'étalonnage est quand même enregistré, avec l'avis.
 8. Facultatif (station avec SDR, analyseur mode A) : essai deux tons au niveau retenu, IMD affichée ; pas obligatoire.
-9. Résultat montré (courbe Po / ALC par palier, niveau retenu, conseil) et enregistré.
+9. Résultat montré (courbe Po / ALC par palier, niveau retenu = coude - 3 dB (QN4, décidé), conseil) et enregistré.
 
 ### 5.4 Ce qui est enregistré
 
 `<state_dir>/etalonnage-numerique.json` (0644, écriture atomique) : par poste (numéro Hamlib, numéro de série masqué
-jamais publié), carte son d'émission, mode numérique et bande (si QN3), le niveau retenu (dBFS), le coude, la Po au
+jamais publié), carte son d'émission, mode numérique (pas de bande : QN3), le niveau retenu (dBFS), le coude, la Po au
 coude, la puissance pendant l'essai, la **signature** (valeur de chaque rôle émission contrôlé, telle que lue), la date
 et le compte. Lu par la passerelle ; montré par le menu 5.8. Effacé par le menu 5.8 (« Refaire l'étalonnage »).
 
@@ -129,8 +140,11 @@ illisible en cours de rampe, Po ou ALC incohérentes, puissance d'origine non re
   des rôles de la signature (`cache_timeout=0`, comme les coupures) et comparaison avec l'étalonnage.
 - Différent = refus `digital_settings_changed` (« {reglage} vaut {valeur} au lieu de {attendu} depuis l'étalonnage :
   remettez-le ou refaites l'étalonnage »), libellés de l'afficheur tirés de la fiche, jamais en dur.
-- Illisible = refus (`digital_settings_unknown`) : en cas de doute, ne pas émettre. Différence avec `rig_mod_mic`
-  (illisible = pas de refus) : ici l'émission numérique a un étalonnage à protéger (QN5).
+- Illisible = refus (`digital_settings_unknown`) : en cas de doute, ne pas émettre (QN5, décidé). Différence avec
+  `rig_mod_mic` (illisible = pas de refus) : ici l'émission numérique a un étalonnage à protéger. Le refus PROPOSE de
+  prévenir le développeur : bouton « Envoyer un rapport au développeur » qui fabrique le rapport de dépannage
+  (`docs/rapport-format.md`, masquage compris) avec le réglage illisible, la réponse brute de rigctld et la fiche du
+  poste, et ouvre le ticket GitHub prérempli (même chemin que le menu 7.4) ; rien n'est envoyé sans l'opérateur.
 - Charge de la CAT : en FT8, une lecture par reprise de créneau (toutes les 15 s au plus, pendant la pause de moins de
   2 s entre deux émissions), jamais pendant l'émission.
 
@@ -143,7 +157,7 @@ forte qu'à l'étalonnage : surveillez l'ALC »).
 ### 6.3 Pendant l'émission
 
 - ALC et Po lues pendant chaque émission (comme le TOS) ; ALC au-dessus de son zéro = ALERTE à celui qui émet.
-- Proposé (QN6) : sur deux créneaux de suite avec ALC, la station BAISSE son propre niveau de 1 dB au créneau suivant
+- Décidé (QN6) : sur deux créneaux de suite avec ALC, la station BAISSE son propre niveau de 1 dB au créneau suivant
   (jamais de hausse automatique), ligne au journal ; elle ne coupe pas l'émission en cours.
 
 ## 7. Réglages du poste à l'entrée et à la sortie du mode numérique (lot N1)
@@ -155,7 +169,11 @@ forte qu'à l'étalonnage : surveillez l'ALC »).
 - Sortie (mode de phonie choisi, `mode_left`, dernier opérateur déconnecté, extinction du poste, arrêt du PC,
   redémarrage après plantage) : remise en état comme la bascule (§ 8 de son cahier : valeur changée au poste
   entre-temps = laissée).
-- Réglage de la station (comme le menu 2.11) : jamais / demander / automatique ; défaut proposé « automatique » (QN7).
+- Réglage de la station (comme le menu 2.11) : jamais / demander / automatique ; défaut « automatique » (QN7, décidé).
+- NB : la station peut le GARDER tel quel (réglage `keep_nb`, menu 5.8, défaut : coupé à l'entrée) : un parasite
+  local proche (alimentation, ligne, voisin) rend le NB utile même en numérique (QN7). Gardé = ni écrit à l'entrée ni
+  remis à la sortie.
+- AGC : pas ajoutée à la bascule (QN7) ; lue et montrée.
 - Seulement les rôles qualifiés en écriture pour ce poste (`verified_write`) ; les autres sont lus et montrés.
 
 ## 8. Écrans
@@ -180,15 +198,15 @@ forte qu'à l'étalonnage : surveillez l'ALC »).
 
 | Lot | Contenu |
 |---|---|
-| N0 | ce cahier, réponses aux questions du § 11 |
-| N1 | `[digital_profile]` des fiches (IC-7300MK2 d'abord : relevé des menus, qualification en lecture puis écriture), bascule des rôles réception et `speech_comp` à l'entrée / sortie, menu 5.8 ; AUCUNE émission |
-| N2 | étalonnage (émission) : commande, rampe, enregistrement, tests de panne, écrans de l'application, menu 5.8 ; essai réel sur charge fictive |
-| N3 | contrôle avant chaque émission (signature relue sans cache), refus, alertes ALC ; branché dans W2 (FT8) et SS2 (SSTV) |
+| N0 | ce cahier, réponses aux questions du § 11 (FAIT, étapes 593-594, § 12) |
+| N1 | `[digital_profile]` des fiches (IC-7300MK2 d'abord : relevé des menus, qualification en lecture puis écriture), bascule des rôles réception et `speech_comp` à l'entrée / sortie, `keep_nb`, menu 5.8 ; AUCUNE émission |
+| N2 | étalonnage (émission) : commande, rampe, enregistrement, avis USB MOD Level et proposition des 50 %, tests de panne, écrans de l'application, menu 5.8 ; essai réel sur charge fictive |
+| N3 | contrôle avant chaque émission (signature relue sans cache), refus et rapport au développeur, alertes ALC et baisse de 1 dB ; branché dans W2 (FT8) et SS2 (SSTV) |
 | N4 | page web (avec W5), autres postes (FTDX10 `ascii_ex`, IC-705), analyseur mode A en complément |
 
 W2 (émission FT8) attend N3 ; SS2 attend au moins N3 (cahier SSTV § 12 bis).
 
-## 11. Questions à l'utilisateur
+## 11. Questions à l'utilisateur (posées à l'étape 593, réponses au § 12)
 
 - **QN1 : niveau réglé par la station.** Proposé : la station règle SON niveau numérique et ne touche jamais au
   niveau du poste (USB MOD Level), qu'elle relève et contrôle (§ 3). D'accord, ou faut-il qu'elle propose aussi
@@ -210,3 +228,19 @@ W2 (émission FT8) attend N3 ; SS2 attend au moins N3 (cahier SSTV § 12 bis).
   pratiques) ?
 - **QN8 : validité dans le temps.** Proposé : pas de date de péremption (la signature suffit). D'accord, ou refaire
   l'étalonnage tous les N mois ?
+
+## 12. Décisions de l'utilisateur (2026-12-28, étape 594)
+
+- **QN1** : USB MOD Level est censé être déjà bien réglé pour la phonie (BLU) ; ensuite on n'y touche plus. Si ce
+  niveau gêne l'étalonnage, la station PRÉVIENT l'opérateur qu'il faut le régler correctement ; s'il ne sait pas le
+  faire, elle PROPOSE de le mettre à 50 % (§ 5.3, point 7 : bouton exprès, en réception, puis étalonnage à refaire).
+- **QN2** : étalonnage à 50 % de la puissance maximale.
+- **QN3** : un seul étalonnage par poste et par mode numérique, pas par bande.
+- **QN4** : niveau retenu = coude - 3 dB.
+- **QN5** : réglage illisible avant une émission = REFUS, avec la proposition de prévenir le développeur par un
+  rapport de dépannage (§ 6.1).
+- **QN6** : ALC pendant le trafic : alerte, puis baisse de 1 dB du niveau de la station après deux créneaux de suite.
+- **QN7** : NR, ANF et COMP coupés à l'entrée, remis à la sortie, « automatique » par défaut ; le NB peut être
+  problématique en présence d'un parasite local proche : la station doit pouvoir le LAISSER (`keep_nb`, § 7). AGC non
+  ajoutée.
+- **QN8** : pas de date de péremption.
