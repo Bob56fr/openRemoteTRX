@@ -54,6 +54,7 @@ LISTENER_REFUSED = frozenset({
     "express",                      # installation express : opérateurs seulement (lot E3)
     "sstv",                         # réception SSTV et galerie : opérateurs seulement (lot SS1b)
     "ft8_set",                      # mode FT8 : change le mode et la fréquence du poste (lot W1b)
+    "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after",   # émission FT8 (lot W2) : opérateurs seulement
     "digital_calibrate",            # étalonnage numérique : une émission (lot N2)
     "digital_check",                # contrôle des réglages du poste avant une émission numérique (lot N3)
     "freedv_set",                   # mode FreeDV de la station : opérateurs seulement (le visiteur en voit l'état)

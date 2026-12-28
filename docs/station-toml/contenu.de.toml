@@ -166,7 +166,7 @@ depuis = "0.449.0"
 
 [sections.ft8]
 titre = "FT8 [ft8]"
-intro = "<p>FT8-Modus, Empfang: Für Operatoren kommt eine Schaltfläche FT8 zu den Betriebsarten hinzu; wird sie gewählt, schaltet die Station das Gerät in die digitale Betriebsart und, innerhalb eines Amateurfunkbands, auf dessen FT8-Frequenz, dekodiert dann jeden 15-s-Zeitschlitz und sendet die Meldungen an alle Clients (Zuhörer eingeschlossen). Dekodierung in zwei Durchgängen: ft8_lib, mit der Station geliefert, in jedem Zeitschlitz; dann jt9 von WSJT-X, falls es auf dem Rechner der Station installiert ist, das auf einem belegten Band fast doppelt so viele Meldungen findet. Während des FT8-Modus wird die Sprach-PTT abgelehnt. Das Senden in FT8 kommt später.</p>"
+intro = "<p>FT8-Modus, Empfang: Für Operatoren kommt eine Schaltfläche FT8 zu den Betriebsarten hinzu; wird sie gewählt, schaltet die Station das Gerät in die digitale Betriebsart und, innerhalb eines Amateurfunkbands, auf dessen FT8-Frequenz, dekodiert dann jeden 15-s-Zeitschlitz und sendet die Meldungen an alle Clients (Zuhörer eingeschlossen). Dekodierung in zwei Durchgängen: ft8_lib, mit der Station geliefert, in jedem Zeitschlitz; dann jt9 von WSJT-X, falls es auf dem Rechner der Station installiert ist, das auf einem belegten Band fast doppelt so viele Meldungen findet. Während des FT8-Modus wird die Sprach-PTT abgelehnt. Senden in FT8 (Lot W2): nur mit tx_enabled, ein Druck = eine Aussendung im gewählten Zeitfenster, mit dem Pegel der digitalen Kalibrierung.</p>"
 ou = "Menü 5.8 der Konsole (Digitale Betriebsarten) oder Menü 8.1."
 relu = "redemarrage"
 depuis = "0.449.0"
@@ -1110,7 +1110,7 @@ depuis = "0.453.0"
 [reglages."ft8.enabled"]
 role = "true: Die Station bietet den Operatoren den FT8-Modus an (Schaltfläche FT8)."
 niveau = "courant"
-securite = "Nur Empfang: Das Gerät sendet nicht in FT8; während des FT8-Modus wird die Sprach-PTT abgelehnt."
+securite = "Während des FT8-Modus wird die Sprach-PTT abgelehnt; das Senden in FT8 verlangt zusätzlich tx_enabled."
 depuis = "0.449.0"
 
 [reglages."ft8.ft8lib_path"]
@@ -1148,10 +1148,28 @@ bornes = "1 bis 40 Frequenzen, von 100 kHz bis 2 GHz."
 depuis = "0.449.0"
 
 [reglages."ft8.clock_max_s"]
-role = "Gemessene Uhrabweichung (Median des DT der empfangenen Meldungen), ab der die Uhr rot wird; das Senden in FT8 wird, wenn es kommt, darüber abgelehnt."
+role = "Gemessene Uhrabweichung (Median des DT der empfangenen Meldungen), ab der die Uhr rot wird; das Senden in FT8 wird darüber abgelehnt."
 niveau = "expert"
 bornes = "0,2 bis 1,0 s."
 depuis = "0.449.0"
+
+[reglages."ft8.tx_enabled"]
+role = "true: Operatoren können vom Reiter FT8 aus in FT8 senden (ein Druck = eine Aussendung im gewählten Zeitfenster)."
+niveau = "courant"
+securite = "Jede Aussendung ist eine normale Sendeübernahme (dieselben Ablehnungen wie beim PTT, Heartbeats, TOT, Operator vor Ort, Bänder auf dem Träger geprüft); Mikrofon des Clients geschlossen; ohne gültige digitale Kalibrierung abgelehnt (Menü 5.8 und Schaltfläche „Kalibrieren“ der App); false = nur Empfang."
+depuis = "0.461.0"
+
+[reglages."ft8.idle_disarm_s"]
+role = "FT8 wird nach dieser Zeit ohne Aussendung und ohne angeforderte Nachricht von selbst deaktiviert."
+niveau = "expert"
+bornes = "10 bis 600 s."
+depuis = "0.461.0"
+
+[reglages."ft8.tx_latency_ms"]
+role = "Wie viel früher der Ton im Zeitfenster beginnt, um die Latenz der Audioausgabe zum Transceiver auszugleichen (der Ton muss 0,5 s nach Beginn des Zeitfensters starten)."
+niveau = "expert"
+bornes = "0 bis 1 000 ms."
+depuis = "0.461.0"
 
 # ---------------------------------------------------------------- diffusion
 

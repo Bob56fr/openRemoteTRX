@@ -23,6 +23,8 @@ v1.7 (étape 590, 2026-12-18) : Q10 répondue par le cahier des canaux (décisio
 de l'application (décision 21 : boutons FT8 et SSTV dans la rangée des modes, onglet du mode numérique à la place
 d'« Audio ») ; Q11 répondue (étape 595 : pas de PTT de phonie en SSTV), Q12 répondue ; lot W1b coupé en W1b-1 (FAIT, § 17) et W1b-2.
 v1.9 (étape 592, 2026-12-27) : lot W1c fait (application 0.126.0 : boutons FT8 et SSTV, onglet FT8, § 19).
+v2.0 (étape 604, 2026-12-28) : lot W2a fait (station 0.461.0 : encodeur, émission manuelle, tests de panne, § 20) ;
+W2b = onglet de l'application.
 v1.8 (étape 591, 2026-12-27) : essai réel du W1b-1 validé sur minix-bzh (DT médian 0,0 à 0,1 s, horloge +0,04 s :
 aucune correction de calage en réception) ; lot W1b-2 fait (§ 18).
 Maquette des écrans du smartphone : https://claude.ai/artifact/LdRkCppnSLQqpFdfncFzrm (privée ; écran 3 à corriger
@@ -268,8 +270,9 @@ Préalable : étalonnage et contrôle avant chaque émission, `docs/numerique-et
 - Porte audio : seule la forme d'onde FT8 fabriquée par la station passe ; le micro du client reste FERMÉ du début à
   la fin de l'armement. Niveau réglé par `[ft8] tx_level_db` ; ALC lue si le poste la donne : ALC au-dessus de zéro
   = ALERTE seule (comme le TOS : jamais de coupure pour ce motif).
-- Fabrication du signal : encodeur de `ft8_lib` ou code Python (numpy) ; choix au lot W2, avec un test sur des
-  vecteurs de référence (messages connus et leurs 79 symboles).
+- Fabrication du signal : code Python (numpy), portage de l'encodeur de `ft8_lib` (MIT), choisi au lot W2 (§ 20) ;
+  test sur des vecteurs de référence de gen_ft8 (messages connus, octets et 79 symboles) et aller-retour dans le
+  décodeur.
 
 ### 6.3 Arrêter
 
@@ -420,7 +423,7 @@ le modèle factice Hamlib (numéro 1).
 | W1b-2 | FAIT (étape 591, § 18) : fiche technique (`[digital] mode` des fiches `rigspec`), `[cw] data_mode` vide = mode numérique, menu 5.8 « Modes numériques », synchronisation de l'heure du système (§ 8), jt9 sous Windows, guide ; essai réel du W1b-1 sur minix-bzh VALIDÉ (2026-12-27) |
 | W1b (contenu d'origine) | mode FT8 en réception côté station : sources de son (§ 5.1, source `trx`), décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
 | W1c | FAIT (étape 592) : onglet FT8 de l'application (réception), boutons FT8 et SSTV de la rangée des modes et onglet à la place d'« Audio » (décision 21), guide |
-| W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application |
+| W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application. W2a FAIT (étape 604, § 20 : station) ; W2b : onglet de l'application |
 | W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application |
 | W4 | FT4, PSK Reporter (au choix de l'opérateur), sources FT8 sur les canaux du SDR (veille, § 5.1 ; quand le module SDR aura ses canaux) |
 | W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 |
@@ -593,3 +596,43 @@ WSJT-X ; Debian / Pi : `sudo apt install wsjtx`, dont la station n'utilise que j
 - Pas encore : filtre « Nouveaux » et repères RX / TX sur le waterfall (W3, W2), page web (W5).
 - Tests : `logic/Ft8Test.kt` (exemples du contrat, fusion des passes, filtres, boutons, ordre des commandes, refus
   pendant une émission, sortie de SSTV), `ContractTest` (hello.ft8, hello.digital, state.ft8, ft8_decodes).
+
+## 20. Lot W2a (étape 604, station 0.461.0, 2026-12-28) : émission manuelle, côté station
+
+Fait sans aucune émission réelle (poste simulé seulement), pendant que l'utilisateur attendait l'essai de l'étape 603.
+
+- **Encodeur** (`trxstation/ft8/encode.py`) : portage en Python (numpy) de l'encodeur de ft8_lib (MIT, mention de la
+  licence en tête du fichier) : message -> 77 bits (messages standards i3 = 1 / 2 : indicatifs standards, CQ, CQ nnn /
+  CQ abcd, QRZ, DE, locator, report -30 à +49, RRR, RR73, 73 ; texte libre de 13 caractères) -> CRC-14 -> LDPC
+  (174, 91) -> 79 tons (Costas, Gray) -> forme d'onde GFSK (BT 2, rampes de 1/8 de symbole, crête 1,0). Pas
+  d'indicatif non standard (hachage `<...>`) ni de message de concours : refus. Choix : Python plutôt que le programme
+  `gen_ft8` (pas de programme de plus à livrer sous Windows, son fabriqué en mémoire, rien d'écrit sur le disque).
+- **Vérifié** : 17 messages comparés à gen_ft8 sur minix-bzh (octets ET 79 tons identiques, vecteurs dans
+  `tests/test_ft8_encode.py`) ; 4 signaux fabriqués par la station relus par trx-ft8-decode (CQ, report, texte libre,
+  CQ DX : tous décodés, DT +0,64 s comme gen_ft8 avec le même calage) ; test d'aller-retour sauté là où le décodeur
+  n'est pas installé.
+- **Émission** (`trxstation/gateway/ft8_tx.py`, `PttController.send_ft8_slot`) : `ft8_arm` n'émet rien (vérifications
+  et réservation) ; `ft8_send` = UNE émission au prochain créneau de la parité choisie ; chaque émission est une prise
+  NORMALE précédée des mêmes vérifications (mode FT8, poste dans son mode numérique, décodeur, horloge, indicatif,
+  fréquence audio, porteuse et haut du signal dans les bandes, TOT, `digital_check` de l'étalonnage) ; son au niveau
+  de l'étalonnage (`level_dbfs` + `trim_db`), 0,5 s après le début du créneau moins `tx_latency_ms` ; ALC suivie
+  (alerte puis -1 dB, jamais de coupure) ; micro du client fermé. Message standard toujours sous `[journal] callsign`
+  (l'émetteur d'un message standard doit être l'indicatif de la station : jamais un autre indicatif).
+- **Coupures** : battements suivis aussi entre les émissions, STOP, toute coupure du PTT (jamais de reprise), sortie du
+  mode FT8 ou du mode numérique (aussi PENDANT l'émission), QSY au poste, décodeur en panne, inactivité, vérification
+  refusée avant un créneau, trois créneaux sautés de suite (signal en retard), erreur.
+- **Réglages** : `[ft8] tx_enabled` (false), `idle_disarm_s` (60 s, 10 à 600), `tx_latency_ms` (0, 0 à 1 000) ; `[ft8]
+  tx_level_db` du § 10.3 n'existe pas : le niveau est celui de l'étalonnage (N3). `max_tx`, `retries`, `cq_max` :
+  lot W3. `reply_to` de `ft8_send` : lot W3 (l'application propose le texte de la réponse).
+- **Protocole** : `docs/protocole.md` § 33 ; ORT-5055 (émission FT8 arrêtée) ; textes des refus et coupures dans les
+  cinq langues.
+- **Tests de panne** (`tests/test_ft8_tx.py`, faux rigctld) : refus de l'armement sans aucun PTT (dont étalonnage
+  absent, horloge, indicatif, fréquence audio, mode, porteuse hors bande, TOT trop court, verrou), un appui = une
+  émission à la bonne parité et au bon moment, micro jamais ouvert, STOP au milieu d'une émission, battements perdus
+  entre deux émissions et pendant une émission, connexion fermée, mode quitté et QSY (aussi pendant l'émission),
+  horloge qui saute, signal en retard (créneaux sautés puis désarmé), inactivité, « Arrêter après ce créneau », PTT de
+  phonie toujours refusé.
+- **SUIVANT** : W2b (onglet FT8 de l'application : Armer, message ou réponse proposée, parité, STOP, « Arrêter après
+  ce créneau », alertes), puis essai sur charge fictive avec l'accord de l'utilisateur (signal contrôlé par
+  l'analyseur, mode A) ; `tx_latency_ms` à mesurer à cet essai (DT relevé par un autre décodeur).
+

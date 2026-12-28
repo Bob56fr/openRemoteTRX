@@ -10323,6 +10323,47 @@ ORT-5054:
     causes:
     - 'ALC acima do seu zero em duas janelas de transmissão seguidas'
     preconisation: 'Nada a fazer; a estação nunca sobe esse nível sozinha: calibre de novo para partir do nível medido.'
+ORT-5055:
+  gravite: avertissement
+  titre: 'Émission FT8 arrêtée'
+  message: 'Émission FT8 arrêtée et FT8 désarmé ({raison}).'
+  causes:
+  - 'Erreur inattendue pendant l''émission d''un créneau, ou émission plus longue que prévu'
+  - 'Reprise refusée au créneau suivant (mode, bandes, horloge, réglages du poste changés depuis l''étalonnage)'
+  preconisation: 'Vérifier le mode du poste, l''horloge de la station et l''étalonnage numérique, puis armer FT8 de nouveau ; si cela revient, envoyer un rapport de problème.'
+  action_auto: retour_rx
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5055/
+  depuis_version: 0.461.0
+  en:
+    titre: 'FT8 transmission stopped'
+    message: 'FT8 transmission stopped and FT8 disarmed ({raison}).'
+    causes:
+    - 'Unexpected error while transmitting a slot, or a transmission longer than planned'
+    - 'Next slot refused (mode, bands, clock, transceiver settings changed since the calibration)'
+    preconisation: 'Check the transceiver mode, the station clock and the digital calibration, then arm FT8 again; if it happens again, send a problem report.'
+  de:
+    titre: 'FT8-Aussendung beendet'
+    message: 'FT8-Aussendung beendet und FT8 deaktiviert ({raison}).'
+    causes:
+    - 'Unerwarteter Fehler beim Senden eines Zeitfensters oder Aussendung länger als vorgesehen'
+    - 'Nächstes Zeitfenster abgelehnt (Betriebsart, Bänder, Uhr, Einstellungen des Transceivers seit der Kalibrierung geändert)'
+    preconisation: 'Prüfen Sie die Betriebsart des Transceivers, die Uhr der Station und die digitale Kalibrierung und schalten Sie FT8 dann erneut scharf; tritt es wieder auf, senden Sie einen Problembericht.'
+  es:
+    titre: 'Transmisión FT8 detenida'
+    message: 'Transmisión FT8 detenida y FT8 desarmado ({raison}).'
+    causes:
+    - 'Error inesperado al transmitir una ventana, o transmisión más larga de lo previsto'
+    - 'Siguiente ventana rechazada (modo, bandas, reloj, ajustes del equipo cambiados desde la calibración)'
+    preconisation: 'Comprueba el modo del equipo, el reloj de la estación y la calibración digital, y vuelve a armar FT8; si se repite, envía un informe de problema.'
+  pt:
+    titre: 'Transmissão FT8 interrompida'
+    message: 'Transmissão FT8 interrompida e FT8 desarmado ({raison}).'
+    causes:
+    - 'Erro inesperado ao transmitir uma janela, ou transmissão mais longa que o previsto'
+    - 'Janela seguinte recusada (modo, bandas, relógio, ajustes do rádio alterados desde a calibração)'
+    preconisation: 'Verifique o modo do rádio, o relógio da estação e a calibração digital e arme o FT8 de novo; se voltar a acontecer, envie um relatório de problema.'
 ORT-5101:
   gravite: erreur
   titre: 'Émission refusée : défaut verrouillé'

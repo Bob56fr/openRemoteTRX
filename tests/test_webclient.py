@@ -65,7 +65,8 @@ def test_script_only_sends_commands_the_server_knows():
     page_later = {"scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
                   "scan_template_save", "scan_template_delete",
                   "ft8_set",          # FT8 : station faite (étape 590), page au lot W5 (docs/ft8-cahier-des-charges.md)
-                  "digital_calibrate", "digital_check"}   # étalonnage numérique et contrôle : station faite (étapes 598, 600), page au lot N4 (avec W5)
+                  "digital_calibrate", "digital_check",
+                  "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after"}   # étalonnage numérique et contrôle : station faite (étapes 598, 600), page au lot N4 (avec W5)
     assert sent == set(COMMANDS) - page_never - page_later, (sent ^ (set(COMMANDS) - page_never - page_later))    # ni inconnue, ni oubliée
 
 

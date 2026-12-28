@@ -442,6 +442,15 @@ class PttController:
             raise Refused("digital_cal_too_long", f"{bound_s:.1f} s pour un TOT de {self.limits.tot_s:.0f} s")
         return await self._send_sequence(client_id, sequence, bound_s, "digital_cal")
 
+    async def send_ft8_slot(self, client_id: str, sequence, bound_s: float) -> PttSnapshot:
+        """Émission FT8 d'UN créneau (docs/ft8-cahier-des-charges.md § 6.2, lot W2) : prise d'émission NORMALE par
+        `client_id` (mêmes refus que `toggle`, battements, TOT compté par prise, opérateur sur place, bandes), micro
+        du client FERMÉ, `sequence()` joue la forme d'onde fabriquée par la station puis retour en RX (« ft8_sent »).
+        Toute coupure l'interrompt net. Comme l'étalonnage, ce n'est pas le PTT de phonie (`voice_block`)."""
+        if bound_s + 1.0 > self.limits.tot_s:
+            raise Refused("ft8_too_long", f"{bound_s:.1f} s pour un TOT de {self.limits.tot_s:.0f} s")
+        return await self._send_sequence(client_id, sequence, bound_s, "ft8")
+
     async def _send_sequence(self, client_id: str, sequence, bound_s: float, kind: str) -> PttSnapshot:
         snap = await self._key(client_id, open_gate=False)
         epoch = self._epoch
@@ -458,22 +467,26 @@ class PttController:
     async def _end_selcall_call(self, task: asyncio.Task, epoch: int, client_id: str, bound_s: float,
                                 kind: str = "selcall") -> None:
         selcall = kind == "selcall"
-        reason = "selcall_sent" if selcall else "digital_cal_done"
+        reason = "selcall_sent" if selcall else "ft8_sent" if kind == "ft8" else "digital_cal_done"
         try:
             await asyncio.wait_for(asyncio.shield(task), bound_s)
         except asyncio.TimeoutError:
-            reason = "selcall_timeout" if selcall else "digital_cal_timeout"
+            reason = "selcall_timeout" if selcall else "ft8_timeout" if kind == "ft8" else "digital_cal_timeout"
             if selcall:
                 emit_event(codes.ORT_6804, logger=log, cause="appel plus long que prévu, coupure")
+            elif kind == "ft8":
+                emit_event(codes.ORT_5055, logger=log, raison="émission plus longue que prévu, coupure")
             else:
                 emit_event(codes.ORT_5050, logger=log, raison="tonalité plus longue que prévu, coupure")
         except asyncio.CancelledError:
             if not task.cancelled():
                 raise
         except Exception:
-            reason = "selcall_failed" if selcall else "digital_cal_failed"
+            reason = "selcall_failed" if selcall else "ft8_failed" if kind == "ft8" else "digital_cal_failed"
             if selcall:
                 emit_event(codes.ORT_6804, logger=log, trace=True, cause="erreur inattendue, coupure")
+            elif kind == "ft8":
+                emit_event(codes.ORT_5055, logger=log, trace=True, raison="erreur inattendue, coupure")
             else:
                 emit_event(codes.ORT_5050, logger=log, trace=True, raison="erreur inattendue, coupure")
         if self._epoch == epoch:                      # personne n'a coupé pendant l'appel : fin normale

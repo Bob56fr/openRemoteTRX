@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-28"
+version = "0.461.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "FT8, côté station : émission manuelle (un appui = une émission au créneau choisi), seulement avec [ft8] tx_enabled et un étalonnage numérique valable ; chaque émission est une prise normale, micro fermé. L'onglet de l'application viendra ensuite."
+en = "FT8, station side: manual transmission (one press = one transmission in the chosen slot), only with [ft8] tx_enabled and a valid digital calibration; each transmission is a normal take, microphone closed. The app tab comes next."
+de = "FT8 auf der Station: manuelles Senden (ein Druck = eine Aussendung im gewählten Zeitfenster), nur mit [ft8] tx_enabled und gültiger digitaler Kalibrierung; jede Aussendung ist eine normale Übernahme, Mikrofon geschlossen. Der Reiter der App folgt."
+es = "FT8, lado de la estación: transmisión manual (una pulsación = una transmisión en la ventana elegida), solo con [ft8] tx_enabled y una calibración digital válida; cada transmisión es una toma normal, micrófono cerrado. La pestaña de la aplicación vendrá después."
+[[change]]
+date = "2026-12-28"
 version = "0.460.0"
 type = "correctif"
 postes = ["*"]

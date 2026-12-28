@@ -963,7 +963,7 @@ FT8 dans ce lot (W2).
   (`[digital] mode`, sinon la fiche du poste) : le bouton SSTV de l'application y met le poste par une commande
   `set_mode` ORDINAIRE avant `sstv set` {`on`: true} (cahier FT8 § 19) ; même mode que `hello.ft8.mode`.
 - `hello.ft8` (opérateurs ; null sinon) : `mode` (mode numérique du poste, `[digital] mode`, PKTUSB par défaut),
-  `frequencies` (Hz, `[ft8] frequencies`), `tx` (false : émission au lot W2), `callsign_ok` (`[journal] callsign`
+  `frequencies` (Hz, `[ft8] frequencies`), `tx` (émission permise, § 33), `callsign_ok` (`[journal] callsign`
   rempli), `available` (décodeur ft8_lib trouvé). Fonction `ft8` dans `hello.features` : bouton FT8 de la rangée des
   modes (opérateurs seulement).
 - Commande `ft8_set` {`on`} : mode de la STATION (un seul pour tous les clients). En entrant : mode numérique, puis
@@ -984,7 +984,7 @@ FT8 dans ce lot (W2).
   du système, relue chaque minute, LECTURE seule : {`synced` (true, false, null = inconnu), `offset_s` (écart annoncé
   par chronyc, positif = en avance, sinon null), `tool` (`chronyc`, `timedatectl`, `w32tm`, "")})}, `count`
   (messages du dernier créneau), `source` (`trx`), `channel` (état de l'abonnement au canal, null hors du mode),
-  `counts` (créneaux vus, sautés pendant une émission ou faute de son, secondes passes abandonnées).
+  `counts` (créneaux vus, sautés pendant une émission ou faute de son, secondes passes abandonnées), `tx` (§ 33).
 - Message `ft8_decodes` (tous les clients, visiteurs compris ; les derniers créneaux sont renvoyés à un client qui
   arrive pendant le mode FT8) : `source`, `cycle` {`start_ms`, `parity`, `freq_hz` (fréquence affichée du poste)},
   `pass` (1 : liste du créneau par ft8_lib ; 2 : AJOUTS de la seconde passe par jt9, s'il est installé), `items`
@@ -1041,3 +1041,46 @@ Cahier : `docs/numerique-etalonnage-cahier-des-charges.md` § 5 (lot N2). Foncti
 - Exemples : `hello_digital_calibration`, `digital_calibrate_result`, `digital_calibration`, `digital_check_result`,
   `digital_check_refused` de [`tests/protocol/messages.json`](../tests/protocol/messages.json) ; commandes
   `digital_calibrate`, `digital_check` de `commands.json`.
+
+## 33. Émission FT8 manuelle (station 0.461.0+, fonction `ft8_tx`)
+
+Cahier : `docs/ft8-cahier-des-charges.md` § 6, § 7 et § 13 (lot W2). Station seulement (l'onglet de l'application
+viendra au lot W2b). OPÉRATEURS seulement ; `[ft8] tx_enabled` (false par défaut) ; refus `ft8_tx_off` sinon.
+
+- `hello.ft8.tx` : true quand la station permet l'émission FT8 ; fonction `ft8_tx` dans `hello.features`.
+- Commande `ft8_arm` {`tx_hz` (fréquence audio du ton 0, 200 à 2 900 Hz, 1 500 par défaut), `origin`} : N'ÉMET RIEN.
+  Vérifie et réserve le FT8 pour CE client. Refus : `ft8_tx_off`, `ft8_not_on` (mode FT8 pas choisi), `ft8_armed`
+  (déjà armé par un autre), `ft8_busy` (CW armée), `tx_active`, `ft8_engine`, `ft8_clock` (écart mesuré au-delà de
+  `[ft8] clock_max_s`), `ft8_callsign` (`[journal] callsign` vide ou non standard), `ft8_offset`, `ft8_too_long`
+  (TOT plus court qu'une émission), `ft8_mode` (poste pas dans son mode numérique ; la station ne le change jamais
+  d'elle-même), `cat_error`, `out_of_band` (porteuse, haut du signal ou fréquence affichée hors des bandes), puis le
+  contrôle de l'étalonnage (`digital_check`, § 32 : `digital_uncalibrated`, `digital_settings_changed`,
+  `digital_recalibrate`, `digital_settings_unknown`, avec `changed` et `calibration`). Accepté : `tx` (état, ci-dessous).
+- Commande `ft8_send` {`message` (texte, 40 caractères au plus avant normalisation), `parity` (0 : créneaux :00 / :30,
+  1 : :15 / :45 ; sinon le créneau qui suit)} : UNE émission au prochain créneau de cette parité ; remplace le message
+  en attente (jamais celui en cours d'émission). Refus `ft8_not_armed` (pas armé par ce client), `ft8_message`
+  (message impossible en FT8 : message standard dont l'émetteur n'est pas `[journal] callsign`, texte libre de plus de
+  13 caractères ou hors de « 0-9 A-Z espace + - . / ? », indicatif non standard). Accepté : `tx`.
+- Chaque émission est une prise d'émission NORMALE du client (mêmes refus que `toggle`, verrou mono-client, TOT compté
+  par prise, opérateur sur place), précédée des MÊMES vérifications que `ft8_arm` ; micro du client FERMÉ ; son de
+  12,64 s au niveau de l'étalonnage, 0,5 s après le début du créneau (moins `[ft8] tx_latency_ms`) ; PTT relâché à la
+  fin (motif `ft8_sent`). Son pas parti à +1 s du créneau : créneau SAUTÉ (message gardé pour le suivant de même
+  parité ; trois de suite : désarmé, `ft8_late`).
+- Le client envoie ses battements (`heartbeat`, 500 ms) pendant TOUT l'armement, aussi entre deux émissions :
+  absents 2 s = désarmé (`heartbeat`).
+- Commandes `ft8_stop` {} (désarmé tout de suite, émission en cours coupée net, motif `ft8_stop`) et `ft8_stop_after`
+  {} (l'émission en cours va à son terme, puis désarmé : `ft8_stop_after`). `stop` et toute coupure désarment aussi.
+- Désarmé de lui-même : `heartbeat`, `client_disconnected`, `stop` ou toute coupure du PTT (jamais de reprise après
+  elle), `ft8_off` / `ft8_mode_left` (mode FT8 quitté), `ft8_qsy` (fréquence changée au poste), `ft8_engine`,
+  `ft8_idle` (`[ft8] idle_disarm_s` sans activité), `ft8_retake_refused` (vérification refusée avant un créneau),
+  `ft8_late`, `ft8_failed`.
+- `state.ft8.tx` (null sans `[ft8] tx_enabled`) : {`armed`, `owner`, `tx_hz`, `next` ({`message`, `parity`} ou null),
+  `sending` ({`message`, `start_ms`} ou null), `stop_after`, `sent`, `skipped`, `level_dbfs` (niveau en service),
+  `reason` (dernier désarmement)}.
+- Messages au seul client armé : `ft8_tx_sent` {`message`, `start_ms`}, `ft8_tx_skipped` {`message`, `why`
+  (`late`, `late_key`)}, `ft8_tx_refused` {`reason`, `detail`, `changed`} (vérification refusée avant un créneau),
+  `ft8_tx_alert` {`alert` (texte dans la langue du client), `alc`, `trimmed`} (ALC : alerte seule, niveau baissé de
+  1 dB après deux créneaux de suite), `ft8_tx_state` {`armed`: false, `reason`}.
+- Exemples : `ft8_tx_status`, `ft8_arm_result`, `ft8_arm_refused`, `ft8_tx_sent`, `ft8_tx_skipped`,
+  `ft8_tx_refused`, `ft8_tx_alert`, `ft8_tx_state` de [`tests/protocol/messages.json`](../tests/protocol/messages.json) ;
+  commandes `ft8_arm`, `ft8_send`, `ft8_stop`, `ft8_stop_after` de `commands.json`.

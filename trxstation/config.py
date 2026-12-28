@@ -353,7 +353,8 @@ FT8_DEFAULT_FREQUENCIES = [1_840_000, 3_573_000, 5_357_000, 7_074_000, 10_136_00
 @dataclass
 class Ft8:
     """FT8 (docs/ft8-cahier-des-charges.md § 10.3). Lot W1b : mode FT8 en RÉCEPTION (poste mis dans le mode numérique
-    et sur la fréquence FT8 de la bande, décodage en deux temps, messages vers les clients). Aucune émission FT8."""
+    et sur la fréquence FT8 de la bande, décodage en deux temps, messages vers les clients). Lot W2 : émission
+    manuelle si `tx_enabled` (gateway/ft8_tx.py)."""
     enabled: bool = False             # offre le mode FT8 aux opérateurs (hello.features « ft8 »)
     ft8lib_path: str = "trx-ft8-decode"   # première passe (ft8_lib, livré avec la station)
     second_pass: str = "auto"         # auto : jt9 de WSJT-X s'il est installé ; off : ft8_lib seul
@@ -362,6 +363,11 @@ class Ft8:
     second_pass_budget_s: float = 2.0  # durée visée de la seconde passe (1 à 10 s)
     frequencies: list[int] = field(default_factory=lambda: list(FT8_DEFAULT_FREQUENCIES))   # Hz
     clock_max_s: float = 1.0          # écart d'horloge au-delà duquel l'émission sera refusée (0,2 à 1,0) ; rouge
+    # Émission (lot W2, cahier § 6) : false = réception seule. Un appui = UNE émission au créneau choisi, prise
+    # d'émission NORMALE à chaque créneau, niveau de l'étalonnage numérique (refus sans étalonnage valable).
+    tx_enabled: bool = False
+    idle_disarm_s: float = 60.0       # désarmement sans activité de l'opérateur ni émission (10 à 600 s)
+    tx_latency_ms: int = 0            # avance du début du son sur le créneau (latence de la sortie, 0 à 1000 ms)
 
 
 FT8_SECOND_PASS = ("auto", "off")
@@ -1336,6 +1342,12 @@ def _ft8_problems(f: Ft8) -> list[str]:
     p = []
     if not isinstance(f.enabled, bool):
         p.append(_t("bool", where="[ft8]", name="enabled"))
+    if not isinstance(f.tx_enabled, bool):
+        p.append(_t("bool", where="[ft8]", name="tx_enabled"))
+    if not _number(f.idle_disarm_s) or not 10 <= f.idle_disarm_s <= 600:
+        p.append(_t("number_between", where="[ft8]", name="idle_disarm_s", low=10, high=600))
+    if isinstance(f.tx_latency_ms, bool) or not isinstance(f.tx_latency_ms, int) or not 0 <= f.tx_latency_ms <= 1000:
+        p.append(_t("number_between", where="[ft8]", name="tx_latency_ms", low=0, high=1000))
     if f.second_pass not in FT8_SECOND_PASS:
         p.append(_t("ft8.choice", name="second_pass", choices=", ".join(FT8_SECOND_PASS)))
     for name in ("ft8lib_path", "jt9_path"):

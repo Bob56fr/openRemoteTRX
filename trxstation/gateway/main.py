@@ -112,6 +112,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
     pipeline.ft8 = _start_ft8(cfg, pipeline.channels, link, ctrl)        # [ft8] enabled = false : rien (lot W1b)
     # étalonnage du niveau d'émission numérique (lot N2) : émission NORMALE d'un opérateur, jamais lancée d'office
     pipeline.digital_cal = DigitalCalibration(ctrl, cfg, CalStore(Path(cfg.supervisor.state_dir) / CAL_FILE), tail)
+    pipeline.ft8_tx = _start_ft8_tx(cfg, pipeline.ft8, ctrl, pipeline.digital_cal, tail)   # [ft8] tx_enabled
     spectrum = SpectrumService(cfg.spectrum, link, ctrl, model=cfg.rig.model)   # [spectrum] source = "civ_port" ; sinon inactif
     access = AccessControl(cfg.clients, cfg.access)       # rôles, quotas, présence de l'opérateur (visiteurs)
     access.switch = ListenerSwitch(Path(cfg.supervisor.state_dir) / "listeners.json")   # commutateur de l'opérateur
@@ -385,6 +386,18 @@ def _start_ft8(cfg, channels, link, ctrl):
     else:
         log.info("FT8 disponible (réception, mode choisi par l'opérateur ; poste en %s)", cfgmod.digital_mode(cfg))
     return service
+
+
+def _start_ft8_tx(cfg, service, ctrl, digital_cal, tail):
+    """Émission FT8 manuelle (docs/ft8-cahier-des-charges.md § 6, lot W2) : seulement si le mode FT8 existe et que
+    `[ft8] tx_enabled` est vrai ; chaque émission est une prise d'émission NORMALE d'un opérateur, jamais d'office."""
+    if service is None or cfg.ft8.tx_enabled is not True:
+        return None
+    from .ft8_tx import Ft8Transmitter
+    tx = Ft8Transmitter(ctrl, cfg, service, digital_cal, tail)
+    service.tx = tx
+    log.info("émission FT8 permise (un appui = une émission, niveau de l'étalonnage numérique)")
+    return tx
 
 
 def _start_channels(pipeline, link, ctrl):

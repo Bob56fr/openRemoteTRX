@@ -166,7 +166,7 @@ depuis = "0.449.0"
 
 [sections.ft8]
 titre = "FT8 [ft8]"
-intro = "<p>Mode FT8 en réception : un bouton FT8 s'ajoute aux modes chez les opérateurs ; en le choisissant, la station met le poste dans le mode numérique et, dans une bande radioamateur, sur sa fréquence FT8, puis décode chaque créneau de 15 s et envoie les messages à tous les clients (visiteurs compris). Décodage en deux temps : ft8_lib, livré avec la station, à chaque créneau ; puis jt9 de WSJT-X, s'il est installé sur l'ordinateur de la station, qui trouve presque deux fois plus de messages sur une bande chargée. Pendant le mode FT8, le PTT de phonie est refusé. L'émission FT8 viendra plus tard.</p>"
+intro = "<p>Mode FT8 en réception : un bouton FT8 s'ajoute aux modes chez les opérateurs ; en le choisissant, la station met le poste dans le mode numérique et, dans une bande radioamateur, sur sa fréquence FT8, puis décode chaque créneau de 15 s et envoie les messages à tous les clients (visiteurs compris). Décodage en deux temps : ft8_lib, livré avec la station, à chaque créneau ; puis jt9 de WSJT-X, s'il est installé sur l'ordinateur de la station, qui trouve presque deux fois plus de messages sur une bande chargée. Pendant le mode FT8, le PTT de phonie est refusé. Émission FT8 (lot W2) : seulement avec tx_enabled, un appui = une émission au créneau choisi, au niveau de l'étalonnage numérique.</p>"
 ou = "Menu 5.8 de la console (Modes numériques), ou menu 8.1."
 relu = "redemarrage"
 depuis = "0.449.0"
@@ -1110,7 +1110,7 @@ depuis = "0.453.0"
 [reglages."ft8.enabled"]
 role = "true : la station offre le mode FT8 aux opérateurs (bouton FT8)."
 niveau = "courant"
-securite = "Réception seule : le poste n'émet pas en FT8 ; pendant le mode FT8, le PTT de phonie est refusé."
+securite = "Pendant le mode FT8, le PTT de phonie est refusé ; l'émission FT8 demande en plus tx_enabled."
 depuis = "0.449.0"
 
 [reglages."ft8.ft8lib_path"]
@@ -1148,10 +1148,28 @@ bornes = "1 à 40 fréquences, de 100 kHz à 2 GHz."
 depuis = "0.449.0"
 
 [reglages."ft8.clock_max_s"]
-role = "Écart d'horloge mesuré (médiane du DT des messages reçus) au-delà duquel l'horloge passe au rouge ; l'émission FT8, quand elle viendra, sera refusée au-delà."
+role = "Écart d'horloge mesuré (médiane du DT des messages reçus) au-delà duquel l'horloge passe au rouge ; l'émission FT8 est refusée au-delà."
 niveau = "expert"
 bornes = "0,2 à 1,0 s."
 depuis = "0.449.0"
+
+[reglages."ft8.tx_enabled"]
+role = "true : les opérateurs peuvent émettre en FT8 depuis l'onglet FT8 (un appui = une émission au créneau choisi)."
+niveau = "courant"
+securite = "Chaque émission est une prise d'émission normale (mêmes refus que le PTT, battements, TOT, opérateur sur place, bandes vérifiées sur la porteuse) ; micro du client fermé ; refusée sans étalonnage numérique valable (menu 5.8 et bouton « Étalonner » de l'application) ; false = réception seule."
+depuis = "0.461.0"
+
+[reglages."ft8.idle_disarm_s"]
+role = "FT8 désarmé de lui-même après ce temps sans émission ni message demandé."
+niveau = "expert"
+bornes = "10 à 600 s."
+depuis = "0.461.0"
+
+[reglages."ft8.tx_latency_ms"]
+role = "Avance du début du son sur le créneau, pour compenser la latence de la sortie son vers le poste (le son doit partir 0,5 s après le début du créneau)."
+niveau = "expert"
+bornes = "0 à 1 000 ms."
+depuis = "0.461.0"
 
 # ---------------------------------------------------------------- diffusion
 

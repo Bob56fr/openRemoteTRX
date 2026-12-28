@@ -141,8 +141,12 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "sstv",
             # mode FT8 de la station (docs/ft8-cahier-des-charges.md § 4, lot W1b) : OPÉRATEURS ; {on} ; en entrant, le
             # poste est mis dans le mode numérique et sur la fréquence FT8 de la bande (commandes ordinaires) ; PTT de
-            # phonie refusé tant que le mode dure (ft8_on) ; aucune émission FT8 dans ce lot
-            "ft8_set")
+            # phonie refusé tant que le mode dure (ft8_on)
+            "ft8_set",
+            # émission FT8 manuelle (cahier § 6, lot W2) : OPÉRATEURS ; ft8_arm {tx_hz} n'émet rien (vérifications,
+            # FT8 réservé) ; ft8_send {message, parity} = UNE émission au prochain créneau de cette parité, prise
+            # d'émission NORMALE à chaque créneau ; ft8_stop (tout de suite) ; ft8_stop_after (après l'émission en cours)
+            "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -181,6 +185,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "scan_exclude",              # fréquences sautées (0.350.0+, hello.scan_excludes, scan_exclude_*)
                      "sstv",                      # réception SSTV et galerie de la station (0.447.0+, lot SS1b)
                      "ft8",                       # mode FT8 en réception (0.449.0+, lot W1b) : bouton FT8, hello.ft8
+                     "ft8_tx",                    # émission FT8 manuelle (0.461.0+, lot W2) : ft8_arm, ft8_send, ft8_stop
                      "scan_template",             # modèles de scan nommés (0.351.0+, hello.scan_templates, scan_template_*)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 EXPRESS_ACTIONS = ("view", "ack")
@@ -276,7 +281,7 @@ def _cattrace_args(action: str, args: object) -> dict:
     return {}
 
 
-TX_ORIGIN_COMMANDS = ("toggle", "cw_arm", "selcall_send")   # commandes qui prennent l'émission : champ `origin`
+TX_ORIGIN_COMMANDS = ("toggle", "cw_arm", "selcall_send", "ft8_arm")   # commandes qui prennent l'émission : champ `origin`
 TX_ORIGINS = ("app", "auto", "web")                          # application, Android Auto, page web (station 0.411.0)
 
 
@@ -561,6 +566,23 @@ def parse_command(raw: str | bytes) -> Command:
         if unknown or not isinstance(data.get("on"), bool):
             raise ProtocolError("invalid_params", "ft8_set : on vaut true ou false, rien d'autre")
         params["on"] = data["on"]
+    elif name == "ft8_arm":
+        unknown = set(data) - {"cmd", "id", "tx_hz", "origin"}
+        if unknown:
+            raise ProtocolError("invalid_params", "champs inconnus : " + ", ".join(sorted(unknown))[:80])
+        if "tx_hz" in data:
+            params["tx_hz"] = _int(data["tx_hz"], "tx_hz", 200, 2900)
+    elif name == "ft8_send":
+        unknown = set(data) - {"cmd", "id", "message", "parity"}
+        message = data.get("message")
+        if unknown or not isinstance(message, str) or not 1 <= len(message) <= 40:
+            raise ProtocolError("invalid_params", "ft8_send : message (texte de 1 à 40 caractères), parity 0 ou 1")
+        params["message"] = message
+        if "parity" in data:
+            params["parity"] = _int(data["parity"], "parity", 0, 1)
+    elif name in ("ft8_stop", "ft8_stop_after"):
+        if set(data) - {"cmd", "id"}:
+            raise ProtocolError("invalid_params", f"{name} : sans paramètre")
     elif name == "sstv":
         unknown = set(data) - {"cmd", "id", "action", "args"}
         if unknown or data.get("action") not in SSTV_ACTIONS:

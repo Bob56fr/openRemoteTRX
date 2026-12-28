@@ -59,10 +59,10 @@ FORBIDDEN_LIMIT, FORBIDDEN_WINDOW_S = 20, 60.0
 # scan (coupleur et CAG remis et relus), puis s'exécutent normalement ; PTT : arrêt SANS émission (« scan_stopped »).
 SCAN_STOPPERS = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                            "spectrum_set", "selcall_send", "selcall_calibrate", "power_on", "power_off", "cw_arm",
-                           "swr_start", "rig_settings_apply", "digital_calibrate", "stop"})
+                           "swr_start", "rig_settings_apply", "digital_calibrate", "ft8_arm", "ft8_send", "stop"})
 SWR_BLOCKED = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                          "spectrum_set", "selcall_send", "selcall_calibrate", "local_release", "power_on", "power_off", "cw_arm",
-                         "digital_calibrate", "digital_check"})    # visiteur : au-delà, connexion fermée et alerte
+                         "digital_calibrate", "digital_check", "ft8_arm", "ft8_send"})    # visiteur : au-delà, connexion fermée et alerte
 
 
 def build_state(link: CatLink, ctrl: PttController, pipeline=None, spectrum=None, access=None,
@@ -202,6 +202,8 @@ class ControlSession:
         self._freedv_listener = lambda event: self.send({"type": "freedv_event", **event})
         self.freedv = getattr(pipeline, "freedv", None)   # FreedvService (freedv/service.py) ou None : [freedv] enabled = false
         self.ft8 = getattr(pipeline, "ft8", None)         # Ft8Service (ft8/service.py) ou None : [ft8] enabled = false
+        # émission FT8 (gateway/ft8_tx.py, lot W2) : opérateurs seulement, [ft8] tx_enabled
+        self.ft8_tx = None if role == LISTENER else getattr(pipeline, "ft8_tx", None)
         # étalonnage numérique (gateway/digital_cal.py, lot N2) : opérateurs seulement
         self.digital_cal = None if role == LISTENER else getattr(pipeline, "digital_cal", None)
         self._ft8_listener = lambda message: self.send(message)   # ft8_decodes : à tous, visiteurs compris (Q5)
@@ -538,6 +540,7 @@ class ControlSession:
                    "sstv": self.sstv is not None and not self.listener,
                    "freedv": self.freedv is not None,
                    "ft8": self.ft8 is not None and not self.listener,
+                   "ft8_tx": self.ft8_tx is not None and self.ft8_tx.enabled,
                    "sdr": self.sdr_call is not None and not self.listener,
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
                    "diffusion_sdr": (self.diffusion_call is not None and self.sdr_call is not None
@@ -728,6 +731,8 @@ class ControlSession:
             await asyncio.gather(self._state_task, return_exceptions=True)
         if self.cw is not None:
             self.cw.forget(self.client_id)                   # tonalité arrêtée net AVANT la coupure du PTT
+        if self.ft8_tx is not None:
+            self.ft8_tx.forget(self.client_id)               # FT8 désarmé : aucune émission suivante
         if not self.listener:
             own_tx = self._express_on and self._own_tx()
             await self.ctrl.disconnect_client(self.client_id)
@@ -852,6 +857,36 @@ class ControlSession:
             self._result(cmd.id, False, reason=exc.reason, detail=exc.detail)
             return
         self._result(cmd.id, True, ft8=self.ft8.snapshot())
+
+    def _ft8_send(self, message: dict) -> None:
+        """Messages de l'émission FT8 vers son propriétaire : alertes (Text) rendues dans SA langue."""
+        alert = message.get("alert")
+        if isinstance(alert, Text):
+            message = {**message, "alert": alert.render(self.lang)}
+        self.send(message)
+
+    async def _ft8_tx_command(self, cmd) -> None:
+        """Émission FT8 manuelle (docs/ft8-cahier-des-charges.md § 6, lot W2) : ft8_arm n'émet rien ; ft8_send = UNE
+        émission au prochain créneau, prise d'émission normale ; ft8_stop / ft8_stop_after arrêtent."""
+        tx = self.ft8_tx
+        if tx is None or not tx.enabled or self.ft8 is None:
+            self._result(cmd.id, False, reason="ft8_tx_off", detail="émission FT8 non permise par la station")
+            return
+        if cmd.name == "ft8_arm":
+            if self.cw is not None and getattr(self.cw, "owner", None):
+                self._result(cmd.id, False, reason="ft8_busy", detail="CW armée")
+                return
+            try:
+                status = await tx.arm(self.client_id, cmd.params, self._ft8_send)
+            except DigitalRefused as exc:
+                self._result(cmd.id, False, reason=exc.reason, detail=str(exc), changed=exc.changed,
+                             calibration=self.digital_cal.status() if self.digital_cal is not None else None)
+                return
+            self._result(cmd.id, True, tx=status)
+        elif cmd.name == "ft8_send":
+            self._result(cmd.id, True, tx=tx.send_message(self.client_id, cmd.params))
+        else:
+            self._result(cmd.id, True, tx=await tx.stop(self.client_id, after=cmd.name == "ft8_stop_after"))
 
     def _breizh_command(self, cmd) -> None:
         """Breizh Audio Box : réglages de la route du micro, jamais d'effet sur le PTT ; pris à la PROCHAINE émission."""
@@ -1544,6 +1579,8 @@ class ControlSession:
         try:
             if cmd.name == "heartbeat":
                 self.ctrl.heartbeat(self.client_id)             # silencieux : 2 par seconde en émission
+                if self.ft8_tx is not None:
+                    self.ft8_tx.heartbeat(self.client_id)       # FT8 armé : battements suivis aussi entre les émissions
             elif cmd.name == "get_state":
                 self._result(cmd.id, True, state=self._state())
             elif cmd.name == "toggle" and self.cw is not None and self.cw.owner == self.client_id:
@@ -1682,6 +1719,8 @@ class ControlSession:
                     await self._freedv_set(cmd)
             elif cmd.name == "ft8_set":
                 await self._ft8_set(cmd)
+            elif cmd.name.startswith("ft8_"):
+                await self._ft8_tx_command(cmd)
             elif cmd.name in ("power_on", "power_off"):
                 await self._power_command(cmd)
             elif cmd.name == "wol_wake":                 # opérateur seulement (liste blanche) ; n'agit pas sur le poste

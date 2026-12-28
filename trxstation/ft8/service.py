@@ -113,6 +113,7 @@ class Ft8Service:
         self.sync_reader = sync_reader
         self.system = timesync.unknown()       # synchronisation de l'heure du système (§ 8, lot W1b-2)
         self._sync_at: float | None = None
+        self.tx = None                         # Ft8Transmitter (gateway/ft8_tx.py) si [ft8] tx_enabled (lot W2)
 
     # ------------------------------------------------------------------ abonnés (sessions des clients)
     def add_listener(self, fn: Callable[[dict], None]) -> None:
@@ -403,8 +404,10 @@ class Ft8Service:
                 # début du créneau en cours (change toutes les 15 s : l'état n'est pas renvoyé plus souvent pour lui)
                 "cycle": {"start_ms": int(start * 1000), "parity": int(start // SLOT_S) % 2},
                 "clock": self.clock_state(), "count": self.last_count, "source": "trx",
-                "channel": self._sub.state if self._sub is not None else None, "counts": dict(self.counts)}
+                "channel": self._sub.state if self._sub is not None else None, "counts": dict(self.counts),
+                "tx": self.tx.status() if self.tx is not None else None}
 
     def hello(self) -> dict:
-        return {"mode": self.digital_mode, "frequencies": [int(f) for f in self.cfg.frequencies], "tx": False,
+        return {"mode": self.digital_mode, "frequencies": [int(f) for f in self.cfg.frequencies],
+                "tx": self.tx is not None and self.tx.enabled,
                 "callsign_ok": bool(self.enricher.callsign), "available": self.available()}

@@ -412,6 +412,28 @@ sealed class Command(val name: String) {
         override fun JsonObjectBuilder.params() { put("on", on) }
     }
 
+    /** FT8, lot W2 (docs/protocole.md § 33) : armer n'émet rien (vérifications à la station) ; `txHz` 200 à 2 900 Hz. */
+    data class Ft8Arm(val txHz: Int? = null, val origin: String? = null) : Command("ft8_arm") {
+        override fun JsonObjectBuilder.params() {
+            if (txHz != null) put("tx_hz", txHz)
+            if (origin != null) put("origin", origin)                 // statistiques d'usage seulement
+        }
+    }
+
+    /** UNE émission au prochain créneau de la parité voulue (0 : :00 / :30, 1 : :15 / :45 ; null : créneau suivant). */
+    data class Ft8Send(val message: String, val parity: Int? = null) : Command("ft8_send") {
+        override fun JsonObjectBuilder.params() {
+            put("message", message)
+            if (parity != null) put("parity", parity)
+        }
+    }
+
+    /** FT8 désarmé tout de suite (émission en cours coupée net). */
+    data object Ft8Stop : Command("ft8_stop")
+
+    /** L'émission en cours va à son terme, puis FT8 désarmé. */
+    data object Ft8StopAfter : Command("ft8_stop_after")
+
     data class ScanExcludeAdd(val hz: Long, val mode: String) : Command("scan_exclude_add") {
         override fun JsonObjectBuilder.params() { put("hz", hz); put("mode", mode) }
     }
@@ -440,6 +462,7 @@ sealed class Command(val name: String) {
             "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
             "scan_template_save", "scan_template_delete", "journal", "cattrace", "express",
             "sstv", "ft8_set", "digital_calibrate", "digital_check",
+            "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

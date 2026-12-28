@@ -166,7 +166,7 @@ depuis = "0.449.0"
 
 [sections.ft8]
 titre = "FT8 [ft8]"
-intro = "<p>FT8 mode, receive: an FT8 button joins the modes for operators; when it is chosen, the station puts the radio in the digital mode and, inside an amateur band, on its FT8 frequency, then decodes every 15 s slot and sends the messages to every client (listeners included). Two-pass decoding: ft8_lib, shipped with the station, on every slot; then WSJT-X's jt9, if it is installed on the station computer, which finds almost twice as many messages on a busy band. During FT8 mode, voice PTT is refused. FT8 transmission will come later.</p>"
+intro = "<p>FT8 mode, receive: an FT8 button joins the modes for operators; when it is chosen, the station puts the radio in the digital mode and, inside an amateur band, on its FT8 frequency, then decodes every 15 s slot and sends the messages to every client (listeners included). Two-pass decoding: ft8_lib, shipped with the station, on every slot; then WSJT-X's jt9, if it is installed on the station computer, which finds almost twice as many messages on a busy band. During FT8 mode, voice PTT is refused. FT8 transmission (lot W2): only with tx_enabled, one press = one transmission in the chosen slot, at the digital calibration level.</p>"
 ou = "Console menu 5.8 (Digital modes), or menu 8.1."
 relu = "redemarrage"
 depuis = "0.449.0"
@@ -1110,7 +1110,7 @@ depuis = "0.453.0"
 [reglages."ft8.enabled"]
 role = "true: the station offers FT8 mode to operators (FT8 button)."
 niveau = "courant"
-securite = "Receive only: the radio does not transmit FT8; during FT8 mode, voice PTT is refused."
+securite = "During FT8 mode, voice PTT is refused; FT8 transmission also needs tx_enabled."
 depuis = "0.449.0"
 
 [reglages."ft8.ft8lib_path"]
@@ -1148,10 +1148,28 @@ bornes = "1 to 40 frequencies, from 100 kHz to 2 GHz."
 depuis = "0.449.0"
 
 [reglages."ft8.clock_max_s"]
-role = "Measured clock offset (median DT of received messages) beyond which the clock turns red; FT8 transmission, when it comes, will be refused beyond it."
+role = "Measured clock offset (median DT of received messages) beyond which the clock turns red; FT8 transmission is refused beyond it."
 niveau = "expert"
 bornes = "0.2 to 1.0 s."
 depuis = "0.449.0"
+
+[reglages."ft8.tx_enabled"]
+role = "true: operators may transmit FT8 from the FT8 tab (one press = one transmission in the chosen slot)."
+niveau = "courant"
+securite = "Each transmission is a normal transmit take (same refusals as the PTT, heartbeats, TOT, local operator, bands checked on the carrier); client microphone closed; refused without a valid digital calibration (menu 5.8 and the app's \"Calibrate\" button); false = receive only."
+depuis = "0.461.0"
+
+[reglages."ft8.idle_disarm_s"]
+role = "FT8 disarmed by itself after this time without a transmission or a requested message."
+niveau = "expert"
+bornes = "10 to 600 s."
+depuis = "0.461.0"
+
+[reglages."ft8.tx_latency_ms"]
+role = "How early the audio starts before its time in the slot, to make up for the latency of the audio output to the transceiver (the audio must start 0.5 s after the slot begins)."
+niveau = "expert"
+bornes = "0 to 1,000 ms."
+depuis = "0.461.0"
 
 # ---------------------------------------------------------------- diffusion
 

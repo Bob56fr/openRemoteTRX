@@ -252,6 +252,10 @@ class ContractTest {
             "listeners_open" -> Command.ListenersOpen(p("on").boolean)
             "freedv_set" -> Command.FreedvSet(p("on").boolean)
             "ft8_set" -> Command.Ft8Set(p("on").boolean)
+            "ft8_arm" -> Command.Ft8Arm(e["tx_hz"]?.jsonPrimitive?.intOrNull, e["origin"]?.jsonPrimitive?.content)
+            "ft8_send" -> Command.Ft8Send(p("message").content, e["parity"]?.jsonPrimitive?.intOrNull)
+            "ft8_stop" -> Command.Ft8Stop
+            "ft8_stop_after" -> Command.Ft8StopAfter
             "breizh_set" -> Command.BreizhSet(e["return_gain_db"]?.jsonPrimitive?.double,
                                               e["bypass"]?.jsonPrimitive?.boolean)
             "breizh_reactivate" -> Command.BreizhReactivate

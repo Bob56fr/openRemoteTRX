@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.460.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.461.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -349,20 +349,23 @@ Se modifie : Menu 5.8 de la console (Modes numériques), ou menu 8.1. (au redém
 
 ## FT8 [ft8]
 
-Mode FT8 en réception : un bouton FT8 s'ajoute aux modes chez les opérateurs ; en le choisissant, la station met le poste dans le mode numérique et, dans une bande radioamateur, sur sa fréquence FT8, puis décode chaque créneau de 15 s et envoie les messages à tous les clients (visiteurs compris). Décodage en deux temps : ft8_lib, livré avec la station, à chaque créneau ; puis jt9 de WSJT-X, s'il est installé sur l'ordinateur de la station, qui trouve presque deux fois plus de messages sur une bande chargée. Pendant le mode FT8, le PTT de phonie est refusé. L'émission FT8 viendra plus tard.
+Mode FT8 en réception : un bouton FT8 s'ajoute aux modes chez les opérateurs ; en le choisissant, la station met le poste dans le mode numérique et, dans une bande radioamateur, sur sa fréquence FT8, puis décode chaque créneau de 15 s et envoie les messages à tous les clients (visiteurs compris). Décodage en deux temps : ft8_lib, livré avec la station, à chaque créneau ; puis jt9 de WSJT-X, s'il est installé sur l'ordinateur de la station, qui trouve presque deux fois plus de messages sur une bande chargée. Pendant le mode FT8, le PTT de phonie est refusé. Émission FT8 (lot W2) : seulement avec tx_enabled, un appui = une émission au créneau choisi, au niveau de l'étalonnage numérique.
 
 Se modifie : Menu 5.8 de la console (Modes numériques), ou menu 8.1. (au redémarrage).
 
 | Clé | Niveau | Par défaut | À quoi il sert |
 |---|---|---|---|
-| `enabled` | courant | `false` | true : la station offre le mode FT8 aux opérateurs (bouton FT8). **Sécurité** : Réception seule : le poste n'émet pas en FT8 ; pendant le mode FT8, le PTT de phonie est refusé. (depuis 0.449.0) |
+| `enabled` | courant | `false` | true : la station offre le mode FT8 aux opérateurs (bouton FT8). **Sécurité** : Pendant le mode FT8, le PTT de phonie est refusé ; l'émission FT8 demande en plus tx_enabled. (depuis 0.449.0) |
 | `ft8lib_path` | expert | `"trx-ft8-decode"` | Programme de la première passe (ft8_lib, installé par compiler-ft8lib.sh sous Debian et Raspberry Pi, livré sous Windows). Nom seul : cherché dans le PATH puis à côté de la station. (depuis 0.449.0) |
 | `second_pass` | expert | `"auto"` | auto : seconde passe par jt9 de WSJT-X quand il est trouvé ; off : ft8_lib seul (petite machine). Valeurs : auto ou off. (depuis 0.449.0) |
 | `jt9_path` | expert | `"jt9"` | Programme jt9 de WSJT-X pour la seconde passe (installé avec WSJT-X ; jamais livré par openRemoteTRX). Nom seul : cherché dans le PATH. (depuis 0.449.0) |
 | `jt9_depth` | expert | `0` | Profondeur de jt9 : 0 = choisie par la station pour tenir dans second_pass_budget_s ; 1 à 3 = imposée. Valeurs : 0 à 3. (depuis 0.449.0) |
 | `second_pass_budget_s` | expert | `2.0` | Durée visée de la seconde passe, en secondes : la station baisse la profondeur de jt9 dès qu'un créneau la dépasse. Valeurs : 1 à 10 s. (depuis 0.449.0) |
 | `frequencies` | expert | `[1840000, 3573000, 5357000, 7074000, 10136000, 14074000, 18100000, 21074000, 24915000, 28074000, 50313000, 144174000]` | Fréquences FT8 (Hz) des bandes : en choisissant FT8, le poste va sur celle de sa bande radioamateur ; hors des bandes radioamateur, la fréquence ne change pas. Valeurs : 1 à 40 fréquences, de 100 kHz à 2 GHz. (depuis 0.449.0) |
-| `clock_max_s` | expert | `1.0` | Écart d'horloge mesuré (médiane du DT des messages reçus) au-delà duquel l'horloge passe au rouge ; l'émission FT8, quand elle viendra, sera refusée au-delà. Valeurs : 0,2 à 1,0 s. (depuis 0.449.0) |
+| `clock_max_s` | expert | `1.0` | Écart d'horloge mesuré (médiane du DT des messages reçus) au-delà duquel l'horloge passe au rouge ; l'émission FT8 est refusée au-delà. Valeurs : 0,2 à 1,0 s. (depuis 0.449.0) |
+| `tx_enabled` | courant | `false` | true : les opérateurs peuvent émettre en FT8 depuis l'onglet FT8 (un appui = une émission au créneau choisi). **Sécurité** : Chaque émission est une prise d'émission normale (mêmes refus que le PTT, battements, TOT, opérateur sur place, bandes vérifiées sur la porteuse) ; micro du client fermé ; refusée sans étalonnage numérique valable (menu 5.8 et bouton « Étalonner » de l'application) ; false = réception seule. (depuis 0.461.0) |
+| `idle_disarm_s` | expert | `60.0` | FT8 désarmé de lui-même après ce temps sans émission ni message demandé. Valeurs : 10 à 600 s. (depuis 0.461.0) |
+| `tx_latency_ms` | expert | `0` | Avance du début du son sur le créneau, pour compenser la latence de la sortie son vers le poste (le son doit partir 0,5 s après le début du créneau). Valeurs : 0 à 1 000 ms. (depuis 0.461.0) |
 
 ## openRemoteTRX Console sur le réseau [remote_console]
 

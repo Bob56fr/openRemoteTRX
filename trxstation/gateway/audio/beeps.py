@@ -273,6 +273,18 @@ class TailPlayer:
         if not self._stopped:
             await self._play_frames(frames, drain=last)
 
+    async def play_samples(self, samples, level_dbfs: float) -> None:
+        """Signal fabriqué par la station (FT8, lot W2 : crête 1,0) au niveau `level_dbfs` (crête, comme `play_tone` :
+        même référence que l'étalonnage numérique) ; attend que la carte ait tout joué. Rien n'est écrit après `stop`."""
+        import numpy as np                                  # seulement quand un mode numérique émet
+
+        amp = 10 ** (min(level_dbfs + self.gain_db, -1.0) / 20)
+        pcm = (np.clip(np.asarray(samples, dtype=np.float64) * amp, -1.0, 1.0) * 32767).astype("<i2").tobytes()
+        pcm += bytes((-len(pcm)) % FRAME_BYTES)
+        frames = [pcm[i:i + FRAME_BYTES] for i in range(0, len(pcm), FRAME_BYTES)]
+        if not self._stopped:
+            await self._play_frames(frames)
+
     async def _play_frames(self, frames: list[bytes], marks: dict[int, int] | None = None,
                            on_mark: Callable[[int], None] = lambda k: None, *, drain: bool = True) -> None:
         clock = self._clock or asyncio.get_running_loop().time
