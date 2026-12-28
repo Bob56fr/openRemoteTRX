@@ -115,6 +115,7 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 | `net_export` | `part` (0 à 99 ; 0 = fabriquer un nouvel export) | OPÉRATEUR (station 0.109.0+) : export ANONYME des 30 derniers jours (zip : `rapport.html`, `donnees.json`), par morceaux ; réponse `name` (nom de fichier), `part`, `parts`, `size` (octets du zip), `data` (36 000 octets au plus, en base64) ; le client demande `part` = 1, 2… jusqu'à `parts` - 1 et assemble |
 | `friends` | `action` (une de `view`, `stats`, `pseudo`, `texts`, `shack_for`, `shack_cancel`, `shack_rules`, `create`, `invite`, `join`, `leave`, `delete`, `exclude`, `role`, `share`, `rename`, `qsy_mark`, `qsy_back`), `args` (objet, 1 500 octets au plus, vérifié par le module) | OPÉRATEUR (station 0.118.0+, fonction `friends`, § 16) : présence de groupe, relayée au module « presence » ; réponse `action`, `data` (résultat de l'action) ; refus : `reason` du module ou `friends_unavailable` |
 | `freedv_set` | `on` (booléen) | OPÉRATEUR (station 0.122.0+, fonction `freedv`, § 17) : mode FreeDV de la station en RÉCEPTION (voix décodée vers tous les clients, visiteurs compris) ; n'agit JAMAIS sur le poste ; refusé pendant toute émission (`freedv_tx`) ; réponse `freedv` (état comme `state.freedv`) ; refus : `freedv_unavailable`, `freedv_tx`, `freedv_missing` (décodeur introuvable), `freedv_storage_error` |
+| `digital_calibrate` | — | OPÉRATEUR (station 0.455.0+, fonction `digital_calibrate`, § 32) : étalonnage du niveau d'émission numérique ; UNE ÉMISSION de ce client (mêmes refus que `toggle`, battements, TOT), micro FERMÉ, tonalité de 1 500 Hz par paliers ; réponse `plan` ; progression et résultat en messages `digital_calibration` ; refus : `digital_cal_unavailable`, `digital_cal_busy`, `digital_cal_mode`, `digital_cal_too_long`, `tx_active`, `swr_busy` ; annuler = `stop` |
 | `ft8_set` | `on` (booléen) | OPÉRATEUR (station 0.449.0+, fonction `ft8`, § 31) : mode FT8 de la station ; en entrant, le poste est mis dans le mode numérique (`hello.ft8.mode`) et, dans une bande radioamateur, sur sa fréquence FT8, par les commandes ordinaires (mêmes refus qu'un changement de mode) ; réponse `ft8` (état comme `state.ft8`) ; refus : `ft8_unavailable`, `ft8_tx`, `ft8_busy`, `ft8_engine` |
 | `power_on` | `how` facultatif : `connect` (allumage à la connexion, défaut des clients) ou `button` | OPÉRATEUR (station 0.222.0+, fonction `power`, § 21) : allume le poste après vérification des ports série ; étapes envoyées par des messages `power_progress` ; réponse `result` (`on` ou `already_on`), `seconds`, `rig`, `power` ; refus : `reason`, `ort`, `step`, `detail` (§ 21) ; n'émet jamais |
 | `power_off` | `confirm` = `true` (exigé) | OPÉRATEUR (fonction `power`, § 21) : éteint le poste, refusé pendant toute émission et quand le poste est utilisé sur place ; réponse `power` |
@@ -994,3 +995,32 @@ FT8 dans ce lot (W2).
 - Un créneau n'est pas décodé pendant une émission du poste (et 1 s après) ni s'il manque plus de 10 % de son.
 - Exemples : `hello_ft8`, `state_ft8`, `ft8_decodes`, `ft8_set_result` de
   [`tests/protocol/messages.json`](../tests/protocol/messages.json) ; commande `ft8_set` de `commands.json`.
+
+## 32. Étalonnage du niveau d'émission numérique (station 0.455.0+, fonction `digital_calibrate`)
+
+Cahier : `docs/numerique-etalonnage-cahier-des-charges.md` § 5 (lot N2). Fonction `digital_calibrate` dans
+`hello.features` (opérateurs, station dont le poste a un mode numérique).
+
+- `hello.digital.calibration` : `{state, running, level_dbfs, knee_dbfs, date, advice, power_pct}` ; `state` = `none`
+  (à faire) ou `ok` (« recalibrate » viendra avec le contrôle avant chaque émission, lot N3) ; `running` = compte qui
+  étalonne en ce moment ou null ; `advice` = "" , `mod_level_high` (coude très tôt : niveau d'entrée du poste trop
+  fort) ou `mod_level_low` (trop faible). Une entrée par poste, carte son d'émission et mode numérique (pas par bande).
+- Commande `digital_calibrate` {} : refusée si le poste n'est pas dans le mode numérique (`digital_cal_mode`), pendant
+  une émission (`tx_active`), une mesure de TOS (`swr_busy`) ou un autre étalonnage (`digital_cal_busy`). Sinon :
+  puissance d'origine relue, puissance mise à 50 % et relue, PUIS prise d'émission NORMALE (tous les refus de
+  `toggle` : bandes, opérateur sur place, poste éteint…), micro du client FERMÉ, tonalité de 1 500 Hz de -30 à
+  -1 dBFS par paliers de 1 dB (0,5 s) ; arrêt au coude. Le client envoie ses battements pendant l'émission comme pour
+  `toggle` ; `stop` (ou toute coupure) l'arrête net. Retour en réception confirmé, puis puissance d'origine remise et
+  relue.
+- Pendant l'étalonnage, les AUTRES clients sont refusés à la prise (`digital_cal_busy`) ; STOP reste toujours permis.
+- Message `digital_calibration` (au seul client qui a lancé l'étalonnage) : `state` (`preparing`, `ramp`,
+  `restoring`, `done`, `cut`, `failed`), `power_pct`, `max_power_w`, `steps` [{`dbfs`, `po` (0 à 1), `alc` (0 à 1)}],
+  `step` (palier en cours) ; au dernier message : `reason` ("" si enregistré ; sinon `cut`, `cal_unreadable`,
+  `cal_no_power`, `cal_incoherent`, `cal_no_knee`, `cal_too_strong`, `cal_settings_unknown`, `cal_power_unknown`,
+  `cal_power_not_restored`, `digital_cal_failed`, `digital_cal_storage` ou un refus de prise), `detail`, `result`
+  ({`ok`, `reason`, `knee_dbfs`, `level_dbfs` (= coude - 3 dB), `po_knee`, `advice`} ou null après une coupure),
+  `mod_level` ({`label`, `raw`, `pct`} lu au poste, ou null), `mod_level_path` (où le régler au poste),
+  `mod_level_advised` (valeur conseillée si l'opérateur ne sait pas le régler : 50), `calibration` (nouvel état).
+- Le niveau du poste (USB MOD Level) n'est JAMAIS écrit par la station dans ce lot (avis seul, QN1).
+- Exemples : `hello_digital_calibration`, `digital_calibrate_result`, `digital_calibration` de
+  [`tests/protocol/messages.json`](../tests/protocol/messages.json) ; commande `digital_calibrate` de `commands.json`.

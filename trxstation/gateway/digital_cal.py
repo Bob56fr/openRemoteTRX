@@ -1,0 +1,320 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Étalonnage du niveau d'émission numérique (docs/numerique-etalonnage-cahier-des-charges.md § 5, lot N2).
+
+UNE émission NORMALE de l'opérateur qui l'a demandé (`PttController.send_station_tone` : mêmes refus que toggle,
+battements 500 ms / 2 s, TOT, opérateur sur place, bandes vérifiées, micro du client FERMÉ, STOP et toute coupure
+l'interrompent net). Jamais lancé par la station d'elle-même.
+
+Déroulé (§ 5.3) :
+1. refus d'abord : déjà en cours, poste pas dans son mode numérique, émission en cours, autre réservation ;
+2. réglages relevés (signature : niveau du poste `mod_level`, DATA MOD, compresseur, gain de la station, carte son) ;
+   un réglage connu de la fiche mais illisible = pas d'étalonnage (en cas de doute, ne pas émettre) ;
+3. puissance d'origine relue, puissance mise à 50 % (QN2) et relue ;
+4. tonalité de 1 500 Hz par paliers de 1 dB (`digitalcal.ramp`), Po et ALC lues à chaque palier ;
+5. retour en réception CONFIRMÉ, puissance d'origine remise et RELUE (aussi après STOP, coupure ou erreur) ;
+6. résultat (coude - 3 dB) enregistré SEULEMENT si la rampe est allée à son terme, que le poste est revenu en RX et que
+   la puissance d'origine est relue ; sinon rien n'est enregistré.
+
+La progression part vers le client qui a lancé l'étalonnage (messages « digital_calibration ») ; le niveau du poste
+(USB MOD Level) n'est JAMAIS écrit ici (QN1 : avis seul ; l'écriture à 50 % sur demande viendra avec sa qualification).
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from collections.abc import Callable
+
+from ..config import Config, digital_mode
+from ..digitalcal import ramp
+from ..digitalcal.store import CalStore, key_of
+from ..errors import codes
+from ..errors.emit import emit_event
+from ..rigsettings import digital as digital_profile
+from ..rigsettings import load as load_remote
+from .safety.ptt import Refused
+
+log = logging.getLogger(__name__)
+POWER_TOLERANCE = 0.03                   # puissance relue à ± 3 % de la valeur écrite
+END_WAIT_S = 10.0                        # retour en réception confirmé attendu au plus
+READ_MARGIN_S = 0.3                      # par palier : lectures de Po et d'ALC qui débordent du palier
+
+
+class CalAbort(Exception):
+    def __init__(self, reason: str, detail: str = "") -> None:
+        super().__init__(detail or reason)
+        self.reason, self.detail = reason, detail
+
+
+class DigitalCalibration:
+    def __init__(self, ctrl, cfg: Config, store: CalStore, tail, *, steps=ramp.STEPS_DBFS,
+                 dwell: float = ramp.DWELL_S, sleep=asyncio.sleep, clock: Callable[[], float] = time.monotonic) -> None:
+        self.ctrl, self.cfg, self.store, self.tail = ctrl, cfg, store, tail
+        self.steps, self.dwell = tuple(steps), float(dwell)
+        self.sleep, self.clock = sleep, clock
+        self.owner: str | None = None
+        self.task: asyncio.Task | None = None
+        self.last: dict = {}                       # dernier message de progression (reprise d'un écran)
+
+    # ------------------------------------------------------------------ état
+
+    @property
+    def available(self) -> bool:
+        return self.tail is not None and bool(digital_mode(self.cfg))
+
+    @property
+    def busy(self) -> bool:
+        return self.task is not None and not self.task.done()
+
+    def key(self) -> str:
+        return key_of(self.cfg.rig.model, self.cfg.audio.playback_device, digital_mode(self.cfg))
+
+    def status(self) -> dict:
+        """`hello.digital.calibration` (cahier § 9) : none / ok ; « recalibrate » viendra avec le contrôle du lot N3."""
+        entry = self.store.get(self.key())
+        running = self.owner if self.busy else None
+        if entry is None:
+            return {"state": "none", "running": running}
+        out = {k: entry.get(k) for k in ("level_dbfs", "knee_dbfs", "date", "advice", "power_pct")}
+        return {"state": "ok", "running": running, **out}
+
+    def bound_s(self) -> float:
+        return len(self.steps) * (self.dwell + READ_MARGIN_S) + 3.0
+
+    # ------------------------------------------------------------------ lancement
+
+    async def start(self, client_id: str, send: Callable[[dict], None]) -> dict:
+        """Refus (Refused) si impossible, rien n'est touché ; sinon l'étalonnage part en tâche de fond."""
+        if not self.available:
+            raise Refused("digital_cal_unavailable")
+        if self.busy:
+            raise Refused("digital_cal_busy", f"étalonnage en cours ({self.owner})")
+        if self.ctrl.snapshot().state != "RX":
+            raise Refused("tx_active", "étalonnage possible seulement en réception")
+        if self.ctrl.reserved_by is not None:
+            raise Refused("swr_busy")
+        if self.bound_s() + 1.0 > self.ctrl.limits.tot_s:
+            raise Refused("digital_cal_too_long", f"{self.bound_s():.0f} s pour un TOT de {self.ctrl.limits.tot_s:.0f} s")
+        wanted = digital_mode(self.cfg)
+        try:
+            mode, _ = await self.ctrl.link.client.get_mode()
+        except Exception as exc:                            # noqa: BLE001 : poste illisible = refus
+            raise Refused("cat_error", f"mode illisible : {exc}") from exc
+        if mode != wanted:
+            raise Refused("digital_cal_mode", f"{mode} au lieu de {wanted}")
+        self.owner = client_id
+        self.ctrl.reserve(client_id, "digital_cal_busy", "étalonnage numérique en cours")
+        self.last = {}
+        self.task = asyncio.get_running_loop().create_task(self._run(client_id, send))
+        return {"steps": len(self.steps), "dwell_s": self.dwell, "tone_hz": ramp.TONE_HZ, "power_pct": ramp.POWER_PCT,
+                "max_s": round(self.bound_s(), 1)}
+
+    # ------------------------------------------------------------------ lectures
+
+    async def _level(self, name: str) -> float | None:
+        try:
+            return float(await self.ctrl.link.client.get_level(name))
+        except Exception:                                   # noqa: BLE001 : illisible
+            return None
+
+    async def _raw_twice(self, command: str, parse) -> int | None:
+        """Deux lectures identiques, sinon None (comme gateway/rig_settings.py)."""
+        found = []
+        for _ in range(2):
+            try:
+                text = await self.ctrl.link.client.send_raw(command)
+            except Exception:                               # noqa: BLE001
+                return None
+            value = parse(text)
+            if value is None:
+                return None
+            found.append(value)
+        return found[0] if found[0] == found[1] else None
+
+    async def signature(self, mode: str | None) -> dict:
+        """Réglages d'émission dont dépend l'étalonnage (cahier § 5.4). CalAbort si un réglage CONNU est illisible."""
+        model = self.cfg.rig.model
+        sig: dict = {"tx_gain_db": self.cfg.audio.tx_gain_db, "device": self.cfg.audio.playback_device}
+        level = digital_profile.load_level(model)
+        command = digital_profile.level_read_command(model)
+        if level is not None and command is not None:
+            raw = await self._raw_twice(command, lambda text: digital_profile.parse_level_reply(model, text))
+            if raw is None:
+                raise CalAbort("cal_settings_unknown", level.label)
+            sig["mod_level"] = {"label": level.label, "raw": raw, "pct": level.percent(raw)}
+        known = load_remote(model)
+        for s in known.settings:
+            if s.role != "modulation_source" or not s.verified_read or not s.applies_to(mode):
+                continue
+            codec = known.codec
+
+            def parse(text: str, s=s, codec=codec) -> int | None:
+                value = codec.parse_read(known.address, s, text)
+                return value if value in s.values else None
+            value = await self._raw_twice(codec.read_command(known.address, s), parse)
+            if value is None:
+                raise CalAbort("cal_settings_unknown", s.label)
+            sig["data_mod"] = {"label": s.label, "value": value, "name": s.name_of(value)}
+        comp = [d for d in digital_profile.load(model) if d.role == "speech_comp" and d.verified_read]
+        if comp:
+            try:
+                sig["comp"] = bool(await self.ctrl.link.client.get_func(comp[0].func))
+            except Exception as exc:                        # noqa: BLE001
+                raise CalAbort("cal_settings_unknown", comp[0].func) from exc
+        return sig
+
+    # ------------------------------------------------------------------ déroulé
+
+    async def _run(self, client_id: str, send: Callable[[dict], None]) -> None:
+        ctrl, tail = self.ctrl, self.tail
+        samples: list[ramp.Sample] = []
+        saved_power: float | None = None
+        power_changed = False
+        finished = asyncio.Event()
+        ended = asyncio.Event()
+        reason, detail, result, sig = "", "", None, {}
+
+        def progress(state: str, **extra) -> None:
+            message = {"type": "digital_calibration", "state": state, "power_pct": ramp.POWER_PCT,
+                       "max_power_w": self.cfg.rig.max_power_w,
+                       "steps": [{"dbfs": s.dbfs, "po": s.po, "alc": s.alc} for s in samples], **extra}
+            self.last = message
+            try:
+                send(message)
+            except Exception:                               # noqa: BLE001 : client parti, l'étalonnage finit seul
+                pass
+
+        async def sequence() -> None:
+            loop = asyncio.get_running_loop()
+            tail.arm()
+            try:
+                for i, lvl in enumerate(self.steps):
+                    play = loop.create_task(tail.play_tone(ramp.TONE_HZ, lvl, self.dwell))
+                    try:
+                        await self.sleep(self.dwell * ramp.READ_AT)
+                        po, alc = await self._level("RFPOWER_METER"), await self._level("ALC")
+                        await play
+                    finally:
+                        if not play.done():
+                            play.cancel()
+                    samples.append(ramp.Sample(lvl, po, alc))
+                    progress("ramp", step=i)
+                    if ramp.stop_here(samples):
+                        break
+                finished.set()
+            finally:
+                ended.set()
+
+        try:
+            progress("preparing")
+            epoch = ctrl.epoch
+            mode, _ = await ctrl.link.client.get_mode()
+            sig = await self.signature(mode)
+            saved_power = await self._level("RFPOWER")
+            if saved_power is None:
+                raise CalAbort("cal_power_unknown")
+            target = ramp.POWER_PCT / 100
+            caps = ctrl.link.capabilities
+            if caps is not None and caps.level_ranges.get("RFPOWER"):
+                target = max(target, float(caps.level_ranges["RFPOWER"][0]))
+            if ctrl.epoch != epoch:
+                raise CalAbort("cut", ctrl.last_cut_request or "coupure")
+            power_changed = True
+            await ctrl.set_power_exact(round(target, 3))
+            now = await self._level("RFPOWER")
+            if now is None or abs(now - target) > POWER_TOLERANCE:
+                raise CalAbort("cal_power_unknown", f"puissance relue {now} au lieu de {target}")
+            emit_event(codes.ORT_4019, logger=log, compte=client_id,
+                       action=f"étalonnage numérique : émission d'une tonalité par paliers à {ramp.POWER_PCT} %")
+            await ctrl.send_station_tone(client_id, sequence, self.bound_s())
+            try:
+                await asyncio.wait_for(ended.wait(), self.bound_s() + 2.0)
+            except asyncio.TimeoutError:
+                pass
+            if not finished.is_set():
+                raise CalAbort("cut", ctrl.last_cut_request or "coupure")
+        except CalAbort as exc:
+            reason, detail = exc.reason, exc.detail
+        except Refused as exc:
+            reason, detail = exc.reason, str(exc)
+        except asyncio.CancelledError:
+            reason = "cut"
+            raise
+        except Exception as exc:                            # noqa: BLE001
+            emit_event(codes.ORT_5050, logger=log, trace=True, raison=f"erreur inattendue : {exc}")
+            reason, detail = "digital_cal_failed", str(exc)
+        finally:
+            await self._finish(client_id, samples, sig, saved_power, power_changed, reason, detail, progress,
+                               finished.is_set())
+
+    async def _rx_confirmed(self) -> bool:
+        deadline = self.clock() + END_WAIT_S
+        while self.clock() < deadline:
+            if self.ctrl.snapshot().state == "RX" and self.ctrl.rx_settled:
+                return True
+            await self.sleep(0.05)
+        return False
+
+    async def _finish(self, client_id, samples, sig, saved_power, power_changed, reason, detail, progress,
+                      finished) -> None:
+        ctrl = self.ctrl
+        restored = None
+        try:
+            if ctrl.snapshot().state != "RX":
+                await ctrl.force_rx("digital_cal_end", by=client_id)
+            rx = await self._rx_confirmed()
+            if not rx:
+                await ctrl.force_rx("digital_cal_end", by=client_id)
+                rx = await self._rx_confirmed()
+            if power_changed and saved_power is not None:
+                progress("restoring")
+                if rx:
+                    try:
+                        await ctrl.set_power_exact(round(saved_power, 3))
+                    except Exception as exc:                # noqa: BLE001
+                        detail = detail or str(exc)
+                    restored = await self._level("RFPOWER")
+                if restored is None or abs(restored - saved_power) > POWER_TOLERANCE:
+                    emit_event(codes.ORT_5051, logger=log, attendue=f"{round(saved_power * 100)} %",
+                               relue="?" if restored is None else f"{round(restored * 100)} %")
+                    if not reason:
+                        reason = "cal_power_not_restored"
+            elif not rx and not reason:
+                reason = "digital_cal_failed"
+        except Exception as exc:                            # noqa: BLE001
+            emit_event(codes.ORT_5050, logger=log, trace=True, raison=f"remise en état impossible : {exc}")
+            reason = reason or "digital_cal_failed"
+        finally:
+            ctrl.release_reservation(client_id)
+            self.owner = None
+        outcome = None
+        if not reason:
+            outcome = ramp.decide(samples, self.steps)
+            if outcome.ok:
+                entry = {"level_dbfs": outcome.level_dbfs, "knee_dbfs": outcome.knee_dbfs, "po_knee": outcome.po_knee,
+                         "advice": outcome.advice, "power_pct": ramp.POWER_PCT, "tone_hz": ramp.TONE_HZ,
+                         "signature": sig, "steps": [[s.dbfs, s.po, s.alc] for s in samples],
+                         "date": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "account": client_id}
+                try:
+                    self.store.save(self.key(), entry)
+                except OSError as exc:
+                    emit_event(codes.ORT_1008, logger=log, fonction="étalonnage numérique", erreur=str(exc),
+                               effet="étalonnage non enregistré")
+                    reason = "digital_cal_storage"
+            else:
+                reason = outcome.reason
+        if not reason:
+            emit_event(codes.ORT_5049, logger=log, niveau=outcome.level_dbfs, coude=outcome.knee_dbfs,
+                       avis=outcome.advice or "aucun")
+            state = "done"
+        else:
+            emit_event(codes.ORT_5050, logger=log, raison=f"{reason} {detail}".strip())
+            state = "cut" if reason == "cut" else "failed"
+        level = digital_profile.load_level(self.cfg.rig.model)
+        progress(state, reason=reason, detail=detail,
+                 result=outcome.to_dict() if outcome is not None else None,
+                 mod_level=sig.get("mod_level") if isinstance(sig, dict) else None,
+                 mod_level_path=level.path if level is not None else "",
+                 mod_level_advised=level.advised_pct if level is not None else None,
+                 calibration=self.status())

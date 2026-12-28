@@ -4,7 +4,8 @@
 jamais pour un modèle (docs/bascule-distant-cahier-des-charges.md § 4.1). Les numéros de menu et l'adresse du poste
 viennent de la fiche `rigspec/models/<n°>.toml` ; ce module fabrique les trames et décode les réponses, rien d'autre.
 
-Valeurs en BCD (convention CI-V : 10 s'écrit 0x10) ; une seule donnée par menu ici (valeurs de 0 à 99).
+Valeurs en BCD (convention CI-V : 10 s'écrit 0x10) ; une donnée par menu (0 à 99) pour les réglages à liste, deux
+pour un niveau lu seulement (0000-0255 : USB MOD Level, profil numérique, lot N2).
 Interface commune des dialectes : `read_command`, `parse_read`, `write_command`, `parse_write` (commandes rigctld
 fabriquées d'après une entrée de la fiche et une valeur de sa liste, jamais un texte venu d'un client)."""
 from __future__ import annotations
@@ -62,24 +63,40 @@ def _bytes(text: str) -> list[int]:
     return [int(h, 16) for h in _HEX.findall(text or "")]
 
 
-def raw_read_command(address: int, menu: bytes) -> str:
+def raw_read_command(address: int, menu: bytes, size: int = 1) -> str:
+    """Lecture d'un menu ; `size` = nombre d'octets BCD de la valeur (1, ou 2 pour un niveau 0000-0255 comme USB MOD
+    Level). Le nombre d'octets attendus DOIT être exact : un rigctld qui attend plus se bloque (piège du 2026-12-28)."""
+    if size not in (1, 2):
+        raise ValueError("une ou deux données BCD")
     frame = _frame(address, b"\x1a\x05" + menu)
-    return _w(frame, len(frame) + 1)                 # réponse = même trame plus une donnée
+    return _w(frame, len(frame) + size)              # réponse = même trame plus la donnée
 
 
-def parse_raw_reply(address: int, menu: bytes, text: str) -> int | None:
+def from_bcd_bytes(data: list[int] | bytes) -> int | None:
+    """Plusieurs octets BCD (« 01 28 » -> 128) ; None si un chiffre n'est pas décimal."""
+    value = 0
+    for byte in data:
+        two = from_bcd(byte)
+        if two is None:
+            return None
+        value = value * 100 + two
+    return value
+
+
+def parse_raw_reply(address: int, menu: bytes, text: str, size: int = 1) -> int | None:
     """Valeur lue dans la réponse de rigctld (octets « \\0xFE… ») : seulement la trame ADRESSÉE AU CONTRÔLEUR par le
     poste (l'écho de la demande vient d'abord) ; None si absente, mal formée ou deux réponses différentes."""
     data = _bytes(text)
     head = [0xFE, 0xFE, CONTROLLER, address, 0x1A, 0x05, *menu]
     n = len(head)
     found = None
-    for i in range(len(data) - n - 1):
-        if data[i:i + n] == head and data[i + n + 1] == 0xFD:
-            if found is not None and found != data[i + n]:
+    for i in range(len(data) - n - size):
+        if data[i:i + n] == head and data[i + n + size] == 0xFD:
+            value = data[i + n:i + n + size]
+            if found is not None and found != value:
                 return None
-            found = data[i + n]
-    return from_bcd(found) if found is not None else None
+            found = value
+    return from_bcd_bytes(found) if found is not None else None
 
 
 def read_command(address: int, setting) -> str:

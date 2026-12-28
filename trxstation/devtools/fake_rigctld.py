@@ -80,6 +80,7 @@ class FakeRigctld:
         self.civ_write_refused = False
         self.civ_write_ignored = False
         self.civ_writes: list[bytes] = []
+        self.civ_bad_counts: list[int] = []   # lectures « W » dont le nombre d'octets attendu était faux
         self._booting_until = 0.0
         self.port = 0
         self._server: asyncio.AbstractServer | None = None
@@ -276,8 +277,13 @@ class FakeRigctld:
                     return f"send_cmd_rx: {args[0]} {args[1]}\nReply: {shown} {args[1]}\nRPRT 0\n"
                 if frame not in self.civ_menus:
                     return "RPRT -5\n"
-                answer = bytes([0xFE, 0xFE, frame[3], frame[2]]) + frame[4:-1] + bytes([self.civ_menus[frame], 0xFD])
+                value = self.civ_menus[frame]          # un octet (int) ou plusieurs (bytes : USB MOD Level, deux octets BCD)
+                value = value if isinstance(value, bytes) else bytes([value])
+                answer = bytes([0xFE, 0xFE, frame[3], frame[2]]) + frame[4:-1] + value + b"\xFD"
                 data = (frame if self.civ_echo else b"") + answer
+                if int(args[1]) != len(data):          # un vrai rigctld attend ce nombre d'octets et se BLOQUE (2026-12-28)
+                    self.civ_bad_counts.append(int(args[1]))
+                    return "RPRT -5\n"
                 shown = "".join(f"\\0x{b:02X}" for b in data)
                 return f"send_cmd_rx: {args[0]} {args[1]}\nReply: {shown} {args[1]}\nRPRT 0\n"
             if key == "\\set_cache" and args:

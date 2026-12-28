@@ -62,6 +62,7 @@
     },
     "selcall_send": {"valid": [{"cmd": "selcall_send", "id": 37}, {"cmd": "selcall_send", "id": 38, "origin": "web"}], "invalid": [{"message": {"cmd": "selcall_send", "origin": "car"}, "code": "invalid_params"}]},
     "selcall_calibrate": {"valid": [{"cmd": "selcall_calibrate", "id": 39}], "invalid": []},
+    "digital_calibrate": {"valid": [{"cmd": "digital_calibrate", "id": 220}], "invalid": []},
     "listener_kick": {"valid": [{"cmd": "listener_kick", "id": 41, "account": "club1"}],
                       "invalid": [{"message": {"cmd": "listener_kick"}, "code": "invalid_params"},
                                   {"message": {"cmd": "listener_kick", "account": "club 1"}, "code": "invalid_params"}]},

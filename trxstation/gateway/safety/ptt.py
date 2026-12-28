@@ -25,6 +25,8 @@ Principes (voir CLAUDE.md, « Règles de sécurité d'émission ») :
     toute coupure l'interrompt), attente bornée à sa durée + 0,6 s, et seulement si le TOT la contient. Appel manuel
     (`send_selcall`) : prise d'émission NORMALE (mêmes vérifications que `toggle`), porte du micro gardée FERMÉE, la trame
     N fois, puis retour en RX ; battements, TOT et surveillance du poste restent actifs, toute coupure l'interrompt.
+  * Étalonnage numérique (`send_station_tone`, lot N2) : même chemin que l'appel SELCALL manuel (prise NORMALE, micro
+    du client FERMÉ, tonalité de la station, toute coupure l'interrompt), sans le blocage du PTT de phonie.
   * Le retour en RX est insistant : on réessaie jusqu'à confirmation par relecture.
     L'état n'affiche RX qu'une fois le retour confirmé. Si cela échoue au-delà du
     délai, un défaut `unkey_failed` est verrouillé, PENDANT une émission seulement (effacé seul après fault_clear_s de réception relue, étape 418), et le
@@ -155,6 +157,7 @@ class PttController:
         self.tail = tail                    # TailPlayer (bips de fin) ou None : aucun bip
         self._tail_task: asyncio.Task | None = None
         self._reserved_by: str | None = None  # mesure de TOS en cours : seul ce client peut prendre l'émission
+        self._reserved_why = ("swr_busy", "mesure de TOS en cours")
         self.last_cut_request = ""          # motif de la DERNIÈRE coupure demandée, même en réception (mesure de TOS)
         self.spec = rigspec.load(config.rig.model)   # fiche technique du poste (délais, filtres, squelch ; étape 393)
         self.local = LocalPresence(timing=self.spec.timing)   # poste utilisé sur place : PTT à distance refusé (local.py)
@@ -196,10 +199,12 @@ class PttController:
         """RX confirmé ET aucune coupure en cours : les réglages du poste sont de nouveau acceptés."""
         return self._state is PttState.RX and not self._cut_running()
 
-    def reserve(self, client_id: str) -> None:
-        """Mesure de TOS : entre deux points (RX), aucun AUTRE client ne peut prendre l'émission. Ne donne aucun droit
-        en plus à `client_id` (chaque point reste une prise normale) ; STOP et les coupures restent toujours possibles."""
+    def reserve(self, client_id: str, reason: str = "swr_busy", detail: str = "mesure de TOS en cours") -> None:
+        """Mesure de TOS, étalonnage numérique : entre deux étapes (RX), aucun AUTRE client ne peut prendre l'émission.
+        Ne donne aucun droit en plus à `client_id` (chaque prise reste une prise normale) ; STOP et les coupures restent
+        toujours possibles. `reason` : refus vu par les autres clients."""
         self._reserved_by = client_id
+        self._reserved_why = (reason, detail)
 
     def release_reservation(self, client_id: str) -> None:
         if self._reserved_by == client_id:
@@ -425,11 +430,24 @@ class PttController:
         if duration_s + 1.0 > self.limits.tot_s:
             raise Refused("selcall_too_long", f"{duration_s:.1f} s pour un TOT de {self.limits.tot_s:.0f} s")
         self._check_voice_block()
+        return await self._send_sequence(client_id, sequence, duration_s + 2.0, "selcall")
+
+    async def send_station_tone(self, client_id: str, sequence, bound_s: float) -> PttSnapshot:
+        """Étalonnage numérique (docs/numerique-etalonnage-cahier-des-charges.md § 5, lot N2) : prise d'émission
+        NORMALE par `client_id` (mêmes refus que `toggle`, battements, TOT, opérateur sur place, bandes), micro du client
+        FERMÉ, `sequence()` joue la tonalité fabriquée par la station puis retour en RX (« digital_cal_done »). Toute
+        coupure l'interrompt net. Le PTT de phonie bloqué en mode numérique (`voice_block`) ne la concerne pas : c'est
+        une émission du mode numérique lui-même, jamais du micro."""
+        if bound_s + 1.0 > self.limits.tot_s:
+            raise Refused("digital_cal_too_long", f"{bound_s:.1f} s pour un TOT de {self.limits.tot_s:.0f} s")
+        return await self._send_sequence(client_id, sequence, bound_s, "digital_cal")
+
+    async def _send_sequence(self, client_id: str, sequence, bound_s: float, kind: str) -> PttSnapshot:
         snap = await self._key(client_id, open_gate=False)
         epoch = self._epoch
         task = asyncio.get_running_loop().create_task(sequence())
         self._tail_task = task
-        self._spawn(self._end_selcall_call(task, epoch, client_id, duration_s + 2.0))
+        self._spawn(self._end_selcall_call(task, epoch, client_id, bound_s, kind))
         return snap
 
     async def key_without_audio(self, client_id: str) -> PttSnapshot:
@@ -437,19 +455,27 @@ class PttController:
         battements, TOT...), porte audio du client FERMÉE : porteuse de la mesure de TOS (swr/runner.py)."""
         return await self._key(client_id, open_gate=False)
 
-    async def _end_selcall_call(self, task: asyncio.Task, epoch: int, client_id: str, bound_s: float) -> None:
-        reason = "selcall_sent"
+    async def _end_selcall_call(self, task: asyncio.Task, epoch: int, client_id: str, bound_s: float,
+                                kind: str = "selcall") -> None:
+        selcall = kind == "selcall"
+        reason = "selcall_sent" if selcall else "digital_cal_done"
         try:
             await asyncio.wait_for(asyncio.shield(task), bound_s)
         except asyncio.TimeoutError:
-            reason = "selcall_timeout"
-            emit_event(codes.ORT_6804, logger=log, cause="appel plus long que prévu, coupure")
+            reason = "selcall_timeout" if selcall else "digital_cal_timeout"
+            if selcall:
+                emit_event(codes.ORT_6804, logger=log, cause="appel plus long que prévu, coupure")
+            else:
+                emit_event(codes.ORT_5050, logger=log, raison="tonalité plus longue que prévu, coupure")
         except asyncio.CancelledError:
             if not task.cancelled():
                 raise
         except Exception:
-            reason = "selcall_failed"
-            emit_event(codes.ORT_6804, logger=log, trace=True, cause="erreur inattendue, coupure")
+            reason = "selcall_failed" if selcall else "digital_cal_failed"
+            if selcall:
+                emit_event(codes.ORT_6804, logger=log, trace=True, cause="erreur inattendue, coupure")
+            else:
+                emit_event(codes.ORT_5050, logger=log, trace=True, raison="erreur inattendue, coupure")
         if self._epoch == epoch:                      # personne n'a coupé pendant l'appel : fin normale
             if self._tail_task is task:
                 self._tail_task = None
@@ -615,7 +641,7 @@ class PttController:
         if client_id not in self._clients:
             raise Refused("unknown_client")
         if self._reserved_by is not None and client_id != self._reserved_by:
-            raise Refused("swr_busy", f"mesure de TOS en cours ({self._reserved_by})")
+            raise Refused(self._reserved_why[0], f"{self._reserved_why[1]} ({self._reserved_by})")
         if self.config.safety.enforce_bands and not self.config.bands:
             raise Refused("tx_disabled", "aucune bande autorisée dans station.toml")
         if not self.link.state.connected:

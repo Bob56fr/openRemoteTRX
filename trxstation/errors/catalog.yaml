@@ -10072,6 +10072,129 @@ ORT-5048:
     - 'Largura do filtro do modo de dados reduzida no menu do transceptor'
     preconisation: 'Alargue o filtro do modo de dados no transceptor (3 kHz ou mais); a estação nunca muda sozinha a largura do filtro.'
 
+ORT-5049:
+  gravite: info
+  titre: 'Étalonnage numérique enregistré'
+  message: 'Étalonnage du niveau d''émission numérique enregistré : niveau {niveau} dBFS (coude à {coude} dBFS), avis : {avis}.'
+  causes:
+  - 'Étalonnage demandé par un opérateur et allé à son terme'
+  preconisation: 'Rien à faire ; si un avis est donné, régler le niveau d''entrée du poste (USB MOD Level) puis refaire l''étalonnage.'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5049/
+  depuis_version: 0.455.0
+  en:
+    titre: 'Digital calibration saved'
+    message: 'Digital transmit level calibration saved: level {niveau} dBFS (knee at {coude} dBFS), advice: {avis}.'
+    causes:
+    - 'Calibration requested by an operator and completed'
+    preconisation: 'Nothing to do; if advice is given, set the transceiver input level (USB MOD Level) then calibrate again.'
+  de:
+    titre: 'Kalibrierung für Datenmodus gespeichert'
+    message: 'Kalibrierung des Sendepegels im Datenmodus gespeichert: Pegel {niveau} dBFS (Knick bei {coude} dBFS), Hinweis: {avis}.'
+    causes:
+    - 'Von einem Operator angeforderte und abgeschlossene Kalibrierung'
+    preconisation: 'Nichts zu tun; bei einem Hinweis stellen Sie den Eingangspegel des Funkgeräts (USB MOD Level) ein und kalibrieren Sie erneut.'
+  es:
+    titre: 'Calibración digital guardada'
+    message: 'Calibración del nivel de transmisión digital guardada: nivel {niveau} dBFS (codo a {coude} dBFS), aviso: {avis}.'
+    causes:
+    - 'Calibración pedida por un operador y terminada'
+    preconisation: 'Nada que hacer; si hay un aviso, ajusta el nivel de entrada del equipo (USB MOD Level) y vuelve a calibrar.'
+  pt:
+    titre: 'Calibração digital gravada'
+    message: 'Calibração do nível de transmissão digital gravada: nível {niveau} dBFS (joelho em {coude} dBFS), aviso: {avis}.'
+    causes:
+    - 'Calibração pedida por um operador e concluída'
+    preconisation: 'Nada a fazer; se houver um aviso, ajuste o nível de entrada do transceptor (USB MOD Level) e calibre de novo.'
+ORT-5050:
+  gravite: avertissement
+  titre: 'Étalonnage numérique sans résultat'
+  message: 'Étalonnage du niveau d''émission numérique sans résultat ({raison}) : rien n''est enregistré.'
+  causes:
+  - 'Coupure pendant la rampe (STOP, TOT, battements perdus, opérateur sur place)'
+  - 'Puissance ou ALC illisible, puissance qui retombe, aucune puissance mesurée'
+  - 'Réglage du poste illisible (USB MOD Level, DATA MOD)'
+  preconisation: 'Vérifier le mode du poste, DATA MOD et USB MOD Level, puis refaire l''étalonnage sur charge fictive.'
+  action_auto: retour_rx
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5050/
+  depuis_version: 0.455.0
+  en:
+    titre: 'Digital calibration without result'
+    message: 'Digital transmit level calibration without result ({raison}): nothing is saved.'
+    causes:
+    - 'Cut during the ramp (STOP, TOT, lost heartbeats, operator at the rig)'
+    - 'Power or ALC unreadable, power falling back, no power measured'
+    - 'Transceiver setting unreadable (USB MOD Level, DATA MOD)'
+    preconisation: 'Check the transceiver mode, DATA MOD and USB MOD Level, then calibrate again on a dummy load.'
+  de:
+    titre: 'Kalibrierung für Datenmodus ohne Ergebnis'
+    message: 'Kalibrierung des Sendepegels im Datenmodus ohne Ergebnis ({raison}): nichts wird gespeichert.'
+    causes:
+    - 'Abbruch während der Rampe (STOP, TOT, verlorene Lebenszeichen, Operator am Funkgerät)'
+    - 'Leistung oder ALC unlesbar, Leistung fällt ab, keine Leistung gemessen'
+    - 'Einstellung des Funkgeräts unlesbar (USB MOD Level, DATA MOD)'
+    preconisation: 'Prüfen Sie den Modus des Funkgeräts, DATA MOD und USB MOD Level und kalibrieren Sie dann erneut an einer Dummy-Load.'
+  es:
+    titre: 'Calibración digital sin resultado'
+    message: 'Calibración del nivel de transmisión digital sin resultado ({raison}): no se guarda nada.'
+    causes:
+    - 'Corte durante la rampa (STOP, TOT, latidos perdidos, operador en el equipo)'
+    - 'Potencia o ALC ilegible, potencia que baja, ninguna potencia medida'
+    - 'Ajuste del equipo ilegible (USB MOD Level, DATA MOD)'
+    preconisation: 'Comprueba el modo del equipo, DATA MOD y USB MOD Level, y vuelve a calibrar con carga ficticia.'
+  pt:
+    titre: 'Calibração digital sem resultado'
+    message: 'Calibração do nível de transmissão digital sem resultado ({raison}): nada é gravado.'
+    causes:
+    - 'Corte durante a rampa (STOP, TOT, sinais de vida perdidos, operador no transceptor)'
+    - 'Potência ou ALC ilegível, potência que cai, nenhuma potência medida'
+    - 'Ajuste do transceptor ilegível (USB MOD Level, DATA MOD)'
+    preconisation: 'Verifique o modo do transceptor, DATA MOD e USB MOD Level, e calibre de novo com carga fantasma.'
+ORT-5051:
+  gravite: erreur
+  titre: 'Puissance non remise après l''étalonnage'
+  message: 'Puissance du poste non remise après l''étalonnage numérique : {relue} relue au lieu de {attendue}.'
+  causes:
+  - 'Poste qui ne répond plus ou refuse le réglage de la puissance'
+  - 'Retour en réception non confirmé : la puissance ne se change qu''en réception'
+  preconisation: 'Remettre la puissance à la main au poste (ou par le curseur de puissance), puis vérifier la liaison CAT.'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5051/
+  depuis_version: 0.455.0
+  en:
+    titre: 'Power not restored after calibration'
+    message: 'Transceiver power not restored after the digital calibration: {relue} read instead of {attendue}.'
+    causes:
+    - 'Transceiver no longer answering or refusing the power setting'
+    - 'Return to receive not confirmed: power is only changed in receive'
+    preconisation: 'Set the power back by hand on the transceiver (or with the power slider), then check the CAT link.'
+  de:
+    titre: 'Leistung nach der Kalibrierung nicht zurückgesetzt'
+    message: 'Leistung des Funkgeräts nach der Kalibrierung im Datenmodus nicht zurückgesetzt: {relue} gelesen statt {attendue}.'
+    causes:
+    - 'Funkgerät antwortet nicht mehr oder lehnt die Leistungseinstellung ab'
+    - 'Rückkehr auf Empfang nicht bestätigt: die Leistung wird nur auf Empfang geändert'
+    preconisation: 'Stellen Sie die Leistung von Hand am Funkgerät zurück (oder mit dem Leistungsregler) und prüfen Sie dann die CAT-Verbindung.'
+  es:
+    titre: 'Potencia no restablecida tras la calibración'
+    message: 'Potencia del equipo no restablecida tras la calibración digital: {relue} leída en lugar de {attendue}.'
+    causes:
+    - 'El equipo ya no responde o rechaza el ajuste de potencia'
+    - 'Vuelta a recepción no confirmada: la potencia solo se cambia en recepción'
+    preconisation: 'Vuelve a poner la potencia a mano en el equipo (o con el control de potencia) y comprueba el enlace CAT.'
+  pt:
+    titre: 'Potência não restabelecida após a calibração'
+    message: 'Potência do transceptor não restabelecida após a calibração digital: {relue} lida em vez de {attendue}.'
+    causes:
+    - 'O transceptor não responde mais ou recusa o ajuste de potência'
+    - 'Volta à recepção não confirmada: a potência só é mudada em recepção'
+    preconisation: 'Recoloque a potência à mão no transceptor (ou com o controle de potência) e verifique a ligação CAT.'
 ORT-5101:
   gravite: erreur
   titre: 'Émission refusée : défaut verrouillé'

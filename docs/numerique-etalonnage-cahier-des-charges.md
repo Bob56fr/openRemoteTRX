@@ -285,3 +285,36 @@ W2 (émission FT8) attend N3 ; SS2 attend au moins N3 (cahier SSTV § 12 bis).
   rigctld (relancé par le superviseur, ORT-8001, PTT resté à 0) : balayage arrêté, piège noté. Le rôle `mod_level`
   entrera dans la fiche au N2 (lecture seule ; deux octets BCD pour USB MOD
   Level : le dialecte `civ_menu` ne lit qu'un octet aujourd'hui, à étendre au N2).
+
+## 15. Lot N2a : étalonnage côté station (étape 598, station 0.455.0)
+
+Le lot N2 est livré en deux parties : N2a (station, protocole, console, tests de panne) puis N2b (écrans de
+l'application, écriture d'USB MOD Level à 50 % après sa qualification, essai réel sur charge fictive).
+
+- Calcul (`trxstation/digitalcal/ramp.py`) : 1 500 Hz, -30 à -1 dBFS par 1 dB, 0,5 s par palier, Po et ALC lues à
+  60 % du palier (la tonalité continue pendant la lecture). Coude = premier palier où l'ALC monte de 0,1 au moins
+  au-dessus de son départ, ou où la Po croît de moins de × 1,10 par dB (au-dessus de 5 % de la pleine échelle).
+  Niveau retenu = coude - 3 dB, jamais au-dessus de -1 dBFS. Pas d'enregistrement : mesure illisible
+  (`cal_unreadable`), Po qui retombe sous 70 % (`cal_incoherent`), Po maximale sous 2 % (`cal_no_power`), aucun coude
+  jusqu'à -1 dBFS (`cal_no_knee`, avis « trop faible »), ALC déjà active ou Po déjà au plateau au premier palier
+  (`cal_too_strong`, avis « trop fort »). Coude avant -24 ou après -6 dBFS : enregistré AVEC l'avis. Seuils à revoir
+  après l'essai réel.
+- Déroulé (`trxstation/gateway/digital_cal.py`) : refus d'abord (mode du poste, émission en cours, mesure de TOS,
+  autre étalonnage, durée bornée sous le TOT) ; réservation de l'émission pour l'opérateur (`ctrl.reserve`, refus
+  `digital_cal_busy` pour les autres) ; signature relue (USB MOD Level sur deux octets BCD, DATA MOD dans le mode
+  numérique, compresseur, gain et carte son de la station) : un réglage connu de la fiche mais illisible = rien
+  (`cal_settings_unknown`) ; puissance d'origine relue, 50 % écrite et relue ; prise d'émission NORMALE par
+  `PttController.send_station_tone` (même chemin que l'appel SELCALL manuel, sans le blocage du PTT de phonie) ;
+  retour en réception confirmé, puissance d'origine remise et relue (ORT-5051 sinon, rien n'est enregistré).
+- Fichier `<state_dir>/etalonnage-numerique.json` (`trxstation/digitalcal/store.py`), clé « modèle|carte|mode » ;
+  fichier abîmé = aucun étalonnage.
+- Fiche de l'IC-7300MK2 : `[digital_profile.mod_level]` (menu `00 82`, deux octets, 0-255 = 0-100 %, lecture prouvée
+  le 2026-12-28) ; la lecture entre dans la liste fermée des commandes brutes SEULEMENT si `verified_read` (un nombre
+  d'octets faux bloque rigctld) ; le faux rigctld refuse désormais un nombre d'octets faux.
+- Protocole : commande `digital_calibrate`, message `digital_calibration`, `hello.digital.calibration`, fonction
+  `digital_calibrate` (docs/protocole.md § 32) ; codes ORT-5049 (enregistré), ORT-5050 (sans résultat), ORT-5051
+  (puissance non remise) ; menu 5.8 : état, avis, choix 9 « effacer ».
+- Tests de panne (faux rigctld) : STOP, battements perdus, déconnexion, appui d'un autre client, tonalité bloquée,
+  Po illisible, puissance non remise, refus à la prise (hors bande), refus avant tout réglage.
+- Reste au N2b : bouton « Étalonner » et écran (autorisation, courbe, STOP, résultat) de l'application, écriture
+  d'USB MOD Level à 50 % (à qualifier sur le poste : lecture, écriture, relecture, remise), essai réel.

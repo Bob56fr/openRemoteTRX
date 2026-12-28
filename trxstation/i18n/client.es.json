@@ -342,5 +342,13 @@
   "refus.ft8_busy": "Otro modo de la estación está en uso (CW armada o FreeDV): salga de él primero.",
   "refus.ft8_on": "Modo FT8: opere desde la pestaña FT8 (PTT de fonía desactivado).",
   "refus.sstv_on": "Modo SSTV: PTT de fonía desactivado (la fonía solo en un modo de fonía).",
-  "refus.ft8_engine": "Decodificador FT8 no encontrado o averiado en la estación."
+  "refus.ft8_engine": "Decodificador FT8 no encontrado o averiado en la estación.",
+  "refus.digital_cal_unavailable": "Calibración digital no disponible en esta estación.",
+  "refus.digital_cal_busy": "Calibración digital en curso: STOP para detenerla.",
+  "refus.digital_cal_mode": "Calibración rechazada: pon primero el equipo en su modo digital (botón FT8 o SSTV).",
+  "refus.digital_cal_too_long": "Calibración más larga que el tiempo máximo de transmisión (TOT) de la estación.",
+  "coupure.digital_cal_done": "calibración digital terminada",
+  "coupure.digital_cal_end": "fin de la calibración digital",
+  "coupure.digital_cal_timeout": "calibración digital demasiado larga: cortada",
+  "coupure.digital_cal_failed": "calibración digital con error: cortada"
 }

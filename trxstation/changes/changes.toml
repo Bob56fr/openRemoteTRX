@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-28"
+version = "0.455.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Étalonnage du niveau d'émission numérique (FT8, SSTV) par la station : une tonalité par paliers à 50 % de la puissance, arrêtée au coude, puissance remise ensuite ; état et effacement au menu 5.8. Le bouton de l'application viendra avec la prochaine version."
+en = "Digital transmit level calibration (FT8, SSTV) by the station: a stepped tone at 50 % power, stopped at the knee, power restored afterwards; status and erase in menu 5.8. The app button comes with the next version."
+de = "Kalibrierung des Sendepegels im Datenmodus (FT8, SSTV) durch die Station: ein Ton in Stufen bei 50 % Leistung, am Knick beendet, danach wird die Leistung zurückgesetzt; Status und Löschen in Menü 5.8. Die Taste der App kommt mit der nächsten Version."
+es = "Calibración del nivel de transmisión digital (FT8, SSTV) por la estación: un tono por escalones al 50 % de potencia, detenido en el codo, potencia restablecida después; estado y borrado en el menú 5.8. El botón de la aplicación llegará con la próxima versión."
+[[change]]
+date = "2026-12-28"
 version = "0.454.0"
 type = "nouveaute"
 postes = ["*"]

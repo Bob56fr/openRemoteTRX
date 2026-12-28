@@ -1252,6 +1252,16 @@
   "digital_modes.narrow": "  Filtre plus étroit que 2800 Hz : élargissez-le au poste (3 kHz ou plus) ; la station ne change jamais la largeur du filtre.",
   "digital_modes.choice_7": "7 — Réglages de réception en numérique : automatiques ou jamais",
   "digital_modes.choice_8": "8 — Garder le NB en numérique (parasite local proche)",
+  "digital_modes.choice_9": "9 — Effacer l'étalonnage de l'émission numérique (à refaire)",
+  "digital_modes.cal_none": "  Émission numérique : étalonnage à faire (depuis l'application, onglet FT8 ou SSTV, sur charge fictive).",
+  "digital_modes.cal_ok": "  Émission numérique : étalonnée le {date} : niveau {level} dBFS (coude à {knee} dBFS, puissance {power} %).",
+  "digital_modes.cal_mod_level": "  {label} relevé à l'étalonnage : {pct} %.",
+  "digital_modes.cal_mod_level_high": "  Avis : coude atteint très tôt, {label} du poste trop fort. Réglez-le au poste ({path}) ; si vous ne savez pas le régler, mettez-le à {advised} %, puis refaites l'étalonnage.",
+  "digital_modes.cal_mod_level_low": "  Avis : coude atteint très tard, {label} du poste trop faible. Réglez-le au poste ({path}) ; si vous ne savez pas le régler, mettez-le à {advised} %, puis refaites l'étalonnage.",
+  "digital_modes.cal_nothing": "Aucun étalonnage à effacer pour ce poste.",
+  "digital_modes.cal_clear_ask": "Effacer l'étalonnage ? L'émission numérique devra être étalonnée de nouveau",
+  "digital_modes.cal_clear_failed": "Effacement impossible : {error}",
+  "digital_modes.cal_cleared": "Étalonnage effacé : à refaire depuis l'application.",
   "digital_modes.rx_ask": "Couper NR, NB, ANF et compresseur à l'entrée d'un mode numérique et les remettre à la sortie ?",
   "digital_modes.keep_nb_ask": "Garder le NB tel quel en numérique (utile avec un parasite local proche) ?"
 }

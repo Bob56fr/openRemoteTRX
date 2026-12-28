@@ -1252,6 +1252,16 @@
   "digital_modes.narrow": "  Filtro más estrecho que 2800 Hz: ensánchalo en el equipo (3 kHz o más); la estación nunca cambia el ancho del filtro.",
   "digital_modes.choice_7": "7 — Ajustes de recepción en digital: automáticos o nunca",
   "digital_modes.choice_8": "8 — Conservar el NB en digital (interferencia local cercana)",
+  "digital_modes.choice_9": "9 — Borrar la calibración de la transmisión digital (a rehacer)",
+  "digital_modes.cal_none": "  Transmisión digital: calibración pendiente (desde la aplicación, pestaña FT8 o SSTV, con carga ficticia).",
+  "digital_modes.cal_ok": "  Transmisión digital: calibrada el {date}: nivel {level} dBFS (codo a {knee} dBFS, potencia {power} %).",
+  "digital_modes.cal_mod_level": "  {label} leído en la calibración: {pct} %.",
+  "digital_modes.cal_mod_level_high": "  Aviso: codo alcanzado muy pronto, {label} del equipo demasiado alto. Ajústalo en el equipo ({path}); si no sabes hacerlo, ponlo a {advised} % y vuelve a calibrar.",
+  "digital_modes.cal_mod_level_low": "  Aviso: codo alcanzado muy tarde, {label} del equipo demasiado bajo. Ajústalo en el equipo ({path}); si no sabes hacerlo, ponlo a {advised} % y vuelve a calibrar.",
+  "digital_modes.cal_nothing": "No hay calibración que borrar para este equipo.",
+  "digital_modes.cal_clear_ask": "¿Borrar la calibración? Habrá que calibrar de nuevo la transmisión digital",
+  "digital_modes.cal_clear_failed": "No se puede borrar: {error}",
+  "digital_modes.cal_cleared": "Calibración borrada: vuelve a hacerla desde la aplicación.",
   "digital_modes.rx_ask": "¿Apagar NR, NB, ANF y compresor al entrar en un modo digital y restablecerlos al salir?",
   "digital_modes.keep_nb_ask": "¿Conservar el NB tal cual en digital (útil con una interferencia local cercana)?"
 }

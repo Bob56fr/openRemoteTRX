@@ -319,7 +319,7 @@ def test_menu_5_8_back_to_the_sheet_frequencies_and_refusals(tmp_path, monkeypat
     cfg.digital.mode = "USB"
     path.write_text(cfgmod.render_toml(cfg), encoding="utf-8")
     _patch(monkeypatch)
-    con, fake, out = make(tmp_path, answers=["1", "-", "o", "6", "7.074 14.074", "o", "5", "3", "1", "FM", "9", ""])
+    con, fake, out = make(tmp_path, answers=["1", "-", "o", "6", "7.074 14.074", "o", "5", "3", "1", "FM", "10", ""])
     con.digital_modes()
     cfg = cfgmod.load(path)
     assert cfg.digital.mode == "" and cfg.ft8.frequencies == [7_074_000, 14_074_000]

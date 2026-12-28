@@ -253,6 +253,11 @@ class TailPlayer:
         self.played.append("selcall_call")
         await self._play_frames(frames, {m: k + 1 for k, m in enumerate(marks)}, lambda k: progress(k, repeat))
 
+    def arm(self) -> None:
+        """Début d'une séquence de paliers (étalonnage numérique) : une coupure précédente ne la rend plus muette."""
+        self._stopped = False
+        self._tone_phase = 0.0
+
     async def play_tone(self, hz: float, level_dbfs: float, seconds: float, *, last: bool = False) -> None:
         """Palier du réglage automatique : ton continu (phase gardée d'un palier à l'autre, pas de clic) ; seul le
         dernier palier attend que la carte ait tout joué."""

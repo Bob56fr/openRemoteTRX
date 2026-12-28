@@ -58,6 +58,9 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "selcall_activate", "selcall_rearm", "selcall_deactivate", "selcall_options",
             "selcall_send",                  # appel manuel : ÉMISSION (prise normale, micro fermé, trame N fois) ; annuler = stop
             "selcall_calibrate",             # réglage automatique du niveau d'après l'ALC : ÉMISSION d'un ton par paliers ; annuler = stop
+            # étalonnage du niveau d'émission numérique (docs/numerique-etalonnage-cahier-des-charges.md § 5, lot N2) :
+            # OPÉRATEURS ; ÉMISSION NORMALE d'une tonalité par paliers (micro fermé) ; annuler = stop ; sans paramètre
+            "digital_calibrate",
             # visiteurs (docs/visiteurs-cahier-des-charges.md) : OPÉRATEURS seulement, n'agissent jamais sur le poste
             "listener_kick",                 # déconnecter un visiteur : account
             "listeners_reopen",              # rouvrir l'écoute après une surcharge (acceptée seulement au vert)
@@ -147,6 +150,7 @@ BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "
 OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "selcall",
                      "selcall_send",              # appel SELCALL manuel et trame de fin (0.62.0+) : le client n'offre le bouton que si annoncé
                      "selcall_calibrate",         # niveau de la trame et réglage automatique d'après l'ALC (0.64.0+)
+                     "digital_calibrate",         # étalonnage du niveau d'émission numérique (0.455.0+, lot N2)
                      "host",                      # santé de la machine (state.host) et synthèse host_info (0.83.0+)
                      "voice_profiles",            # profils d'égaliseur de l'opérateur rangés sur la station (0.86.0+)
                      "swr",                       # mesure de TOS de l'antenne (0.90.0+)

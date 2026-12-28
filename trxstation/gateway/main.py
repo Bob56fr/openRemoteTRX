@@ -52,6 +52,8 @@ from .power import PowerControl
 from .voice_profiles import VoiceProfileStore
 from ..swr.runner import SwrRunner
 from .cw import CwKeyer
+from .digital_cal import DigitalCalibration
+from ..digitalcal.store import FILE_NAME as CAL_FILE, CalStore
 from ..swr.store import SwrStore
 from .safety import PttController
 from .status import StatusPublisher
@@ -108,6 +110,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
     pipeline.freedv = _start_freedv(cfg, pipeline)                       # [freedv] enabled = false : rien
     pipeline.channels = _start_channels(pipeline, link, ctrl)            # bus de canaux (lot MC1) : réception seule
     pipeline.ft8 = _start_ft8(cfg, pipeline.channels, link, ctrl)        # [ft8] enabled = false : rien (lot W1b)
+    # étalonnage du niveau d'émission numérique (lot N2) : émission NORMALE d'un opérateur, jamais lancée d'office
+    pipeline.digital_cal = DigitalCalibration(ctrl, cfg, CalStore(Path(cfg.supervisor.state_dir) / CAL_FILE), tail)
     spectrum = SpectrumService(cfg.spectrum, link, ctrl, model=cfg.rig.model)   # [spectrum] source = "civ_port" ; sinon inactif
     access = AccessControl(cfg.clients, cfg.access)       # rôles, quotas, présence de l'opérateur (visiteurs)
     access.switch = ListenerSwitch(Path(cfg.supervisor.state_dir) / "listeners.json")   # commutateur de l'opérateur

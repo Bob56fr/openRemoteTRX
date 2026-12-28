@@ -141,6 +141,10 @@ sealed class Command(val name: String) {
     /** Réglage automatique du niveau de la trame d'après l'ALC : une ÉMISSION (ton par paliers) ; annuler = Stop. */
     data object SelcallCalibrate : Command("selcall_calibrate")
 
+    /** Étalonnage du niveau d'émission numérique (station 0.455.0+, `hello.features` « digital_calibrate ») : UNE
+     *  émission de la station (tonalité par paliers, micro fermé) ; battements pendant l'émission ; annuler = stop. */
+    data object DigitalCalibrate : Command("digital_calibrate")
+
     /** Visiteurs : déconnecter un visiteur (OPÉRATEUR seulement ; `account` = identifiant du compte visiteur). */
     data class ListenerKick(val account: String) : Command("listener_kick") {
         override fun JsonObjectBuilder.params() { put("account", account) }
@@ -431,7 +435,7 @@ sealed class Command(val name: String) {
             "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "sqlvox_sample", "host_shutdown", "rig_settings_apply",
             "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
             "scan_template_save", "scan_template_delete", "journal", "cattrace", "express",
-            "sstv", "ft8_set",
+            "sstv", "ft8_set", "digital_calibrate",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

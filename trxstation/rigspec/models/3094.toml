@@ -56,6 +56,18 @@ verified_read = true
 verified_write = true
 validated = "2026-12-28"
 
+# USB MOD Level (SET > Connectors > USB MOD Level) : menu 00 82, deux octets BCD 0000-0255 = 0-100 % ; lu 0128 le
+# 2026-12-28 et 50 % confirmé à l'afficheur par l'utilisateur (LAN MOD Level = 00 83, 0255 = 100 %). Lecture seule.
+[digital_profile.mod_level]
+menu = "00 82"
+size = 2
+full_scale = 255
+label = "USB MOD Level"
+path = "MENU > SET > Connectors > USB MOD Level"
+advised_pct = 50
+verified_read = true
+validated = "2026-12-28"
+
 # Réglages de menu utiles au distant (docs/bascule-distant-cahier-des-charges.md ; étape 438 : ex-spectrum/menus.py et
 # rigtot.py). Manuel CI-V relevé et LU sur le poste le 2026-11-19 (TOT : lot TP0 du 2026-11-20, coupure seule du poste
 # à 180,0 s). Pas de menu Auto Power OFF sur ce poste (relevé de l'utilisateur, 2026-12-01).

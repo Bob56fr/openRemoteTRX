@@ -237,6 +237,7 @@ class ContractTest {
                 e["send_on_tx_end"]?.jsonPrimitive?.boolean, e["tx_level_dbfs"]?.jsonPrimitive?.content?.toDouble())
             "selcall_send" -> e["origin"]?.jsonPrimitive?.content?.let { Command.SelcallSendFrom(it) } ?: Command.SelcallSend
             "selcall_calibrate" -> Command.SelcallCalibrate
+            "digital_calibrate" -> Command.DigitalCalibrate
             "listener_kick" -> Command.ListenerKick(p("account").content)
             "listeners_reopen" -> Command.ListenersReopen
             "host_info" -> Command.HostInfo

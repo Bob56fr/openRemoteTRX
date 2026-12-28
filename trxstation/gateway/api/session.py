@@ -58,9 +58,10 @@ FORBIDDEN_LIMIT, FORBIDDEN_WINDOW_S = 20, 60.0
 # scan (coupleur et CAG remis et relus), puis s'exécutent normalement ; PTT : arrêt SANS émission (« scan_stopped »).
 SCAN_STOPPERS = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                            "spectrum_set", "selcall_send", "selcall_calibrate", "power_on", "power_off", "cw_arm",
-                           "swr_start", "rig_settings_apply", "stop"})
+                           "swr_start", "rig_settings_apply", "digital_calibrate", "stop"})
 SWR_BLOCKED = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
-                         "spectrum_set", "selcall_send", "selcall_calibrate", "local_release", "power_on", "power_off", "cw_arm"})    # visiteur : au-delà, connexion fermée et alerte
+                         "spectrum_set", "selcall_send", "selcall_calibrate", "local_release", "power_on", "power_off", "cw_arm",
+                         "digital_calibrate"})    # visiteur : au-delà, connexion fermée et alerte
 
 
 def build_state(link: CatLink, ctrl: PttController, pipeline=None, spectrum=None, access=None,
@@ -200,6 +201,8 @@ class ControlSession:
         self._freedv_listener = lambda event: self.send({"type": "freedv_event", **event})
         self.freedv = getattr(pipeline, "freedv", None)   # FreedvService (freedv/service.py) ou None : [freedv] enabled = false
         self.ft8 = getattr(pipeline, "ft8", None)         # Ft8Service (ft8/service.py) ou None : [ft8] enabled = false
+        # étalonnage numérique (gateway/digital_cal.py, lot N2) : opérateurs seulement
+        self.digital_cal = None if role == LISTENER else getattr(pipeline, "digital_cal", None)
         self._ft8_listener = lambda message: self.send(message)   # ft8_decodes : à tous, visiteurs compris (Q5)
         self.breizh = None if role == LISTENER else getattr(pipeline, "route", None)   # TxRoute ou None
         receiver = getattr(pipeline, "selcall", None)
@@ -451,7 +454,7 @@ class ControlSession:
                    # FT8 (lot W1b) : mode numérique du poste, fréquences FT8 ; opérateurs seulement
                    "ft8": self.ft8.hello() if self.ft8 is not None and not self.listener else None,
                    # mode du poste en numérique (lot W1c) : bouton SSTV de l'application (commande de mode ORDINAIRE)
-                   "digital": {"mode": digital_mode(self.ctrl.config)} if not self.listener else None,
+                   "digital": self._digital_hello() if not self.listener else None,
                    # rediffusion d'un enregistrement (application) : accordée sur la station, durée bornée au TOT - 5 s
                    "replay": {"max_s": max(0, int(self.ctrl.limits.tot_s) - 5)} if self._replay_allowed() else None,
                    # openRemoteTRX Console sur le réseau (étape 233) : lien pour les opérateurs administrateurs seulement
@@ -516,6 +519,7 @@ class ControlSession:
                    "selcall": self.selcall is not None,
                    "selcall_send": self.selcall is not None and getattr(self.ctrl, "tail", None) is not None,
                    "selcall_calibrate": self.selcall is not None and getattr(self.ctrl, "tail", None) is not None,
+                   "digital_calibrate": self.digital_cal is not None and self.digital_cal.available,
                    "presence": self.access is not None,
                    "host": not self.listener,
                    "voice_profiles": self.voices is not None,
@@ -982,6 +986,27 @@ class ControlSession:
         emit_event(codes.ORT_4019, logger=log, compte=self.client_id, action="réglage automatique du niveau SELCALL demandé")
         snapshot = await self.ctrl.send_selcall(self.client_id, sequence, calibrate.duration_s())
         self._result(cmd.id, True, ptt=snapshot.to_dict())
+
+    def _digital_hello(self) -> dict:
+        """hello.digital : mode du poste en numérique (lot W1c) et état de l'étalonnage (lot N2, cahier § 9)."""
+        out: dict = {"mode": digital_mode(self.ctrl.config)}
+        if self.digital_cal is not None and self.digital_cal.available:
+            try:
+                out["calibration"] = self.digital_cal.status()
+            except Exception:                                # noqa: BLE001 : fichier illisible = pas d'étalonnage
+                out["calibration"] = {"state": "none", "running": None}
+        return out
+
+    async def _digital_calibrate(self, cmd) -> None:
+        """Étalonnage du niveau d'émission numérique (cahier § 5) : UNE émission NORMALE de CE client (mêmes refus que
+        toggle, micro fermé, toute coupure l'interrompt) ; progression en messages « digital_calibration » à CE client,
+        état final (hello.digital.calibration) aussi."""
+        if self.digital_cal is None or not self.digital_cal.available:
+            self._result(cmd.id, False, reason="digital_cal_unavailable")
+            return
+        plan = await self.digital_cal.start(self.client_id, self.send)      # Refused : refus comme toggle
+        emit_event(codes.ORT_4019, logger=log, compte=self.client_id, action="étalonnage numérique lancé")
+        self._result(cmd.id, True, plan=plan)
 
     def _selcall_command(self, cmd) -> None:
         """SELCALL : n'agit que sur le son reçu par les clients (squelch), jamais sur le poste ni sur l'émission."""
@@ -1586,6 +1611,8 @@ class ControlSession:
                 await self._selcall_send(cmd)
             elif cmd.name == "selcall_calibrate":
                 await self._selcall_calibrate(cmd)
+            elif cmd.name == "digital_calibrate":
+                await self._digital_calibrate(cmd)
             elif cmd.name.startswith("selcall_"):
                 self._selcall_command(cmd)
             elif cmd.name == "spectrum_watch":

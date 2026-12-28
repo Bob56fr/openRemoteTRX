@@ -1252,6 +1252,16 @@
   "digital_modes.narrow": "  Filtro mais estreito que 2800 Hz: alargue-o no transceptor (3 kHz ou mais); a estação nunca muda a largura do filtro.",
   "digital_modes.choice_7": "7 — Ajustes de recepção no digital: automáticos ou nunca",
   "digital_modes.choice_8": "8 — Manter o NB no digital (interferência local próxima)",
+  "digital_modes.choice_9": "9 — Apagar a calibração da transmissão digital (a refazer)",
+  "digital_modes.cal_none": "  Transmissão digital: calibração a fazer (pelo aplicativo, aba FT8 ou SSTV, com carga fantasma).",
+  "digital_modes.cal_ok": "  Transmissão digital: calibrada em {date}: nível {level} dBFS (joelho em {knee} dBFS, potência {power} %).",
+  "digital_modes.cal_mod_level": "  {label} lido na calibração: {pct} %.",
+  "digital_modes.cal_mod_level_high": "  Aviso: joelho atingido muito cedo, {label} do transceptor alto demais. Ajuste-o no transceptor ({path}); se você não souber, coloque-o em {advised} % e calibre de novo.",
+  "digital_modes.cal_mod_level_low": "  Aviso: joelho atingido muito tarde, {label} do transceptor baixo demais. Ajuste-o no transceptor ({path}); se você não souber, coloque-o em {advised} % e calibre de novo.",
+  "digital_modes.cal_nothing": "Nenhuma calibração a apagar para este transceptor.",
+  "digital_modes.cal_clear_ask": "Apagar a calibração? A transmissão digital terá de ser calibrada de novo",
+  "digital_modes.cal_clear_failed": "Não foi possível apagar: {error}",
+  "digital_modes.cal_cleared": "Calibração apagada: refaça-a pelo aplicativo.",
   "digital_modes.rx_ask": "Desligar NR, NB, ANF e compressor de voz ao entrar em um modo digital e restaurá-los ao sair?",
   "digital_modes.keep_nb_ask": "Manter o NB como está no digital (útil com uma interferência local próxima)?"
 }

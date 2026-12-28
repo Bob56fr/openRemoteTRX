@@ -342,5 +342,13 @@
   "refus.ft8_busy": "Ein anderer Modus der Station ist aktiv (CW scharf oder FreeDV): Verlassen Sie ihn zuerst.",
   "refus.ft8_on": "FT8-Modus: Betrieb über den FT8-Reiter (Sprach-PTT deaktiviert).",
   "refus.sstv_on": "SSTV-Modus: Sprach-PTT deaktiviert (Sprechfunk nur in einer Sprechfunk-Betriebsart).",
-  "refus.ft8_engine": "FT8-Decoder auf der Station nicht gefunden oder gestört."
+  "refus.ft8_engine": "FT8-Decoder auf der Station nicht gefunden oder gestört.",
+  "refus.digital_cal_unavailable": "Kalibrierung für Datenmodus auf dieser Station nicht verfügbar.",
+  "refus.digital_cal_busy": "Kalibrierung für Datenmodus läuft: STOP zum Beenden.",
+  "refus.digital_cal_mode": "Kalibrierung abgelehnt: Schalten Sie das Funkgerät zuerst in seinen Datenmodus (Taste FT8 oder SSTV).",
+  "refus.digital_cal_too_long": "Kalibrierung länger als die maximale Sendedauer (TOT) der Station.",
+  "coupure.digital_cal_done": "Kalibrierung für Datenmodus beendet",
+  "coupure.digital_cal_end": "Ende der Kalibrierung für Datenmodus",
+  "coupure.digital_cal_timeout": "Kalibrierung für Datenmodus zu lang: abgeschaltet",
+  "coupure.digital_cal_failed": "Kalibrierung für Datenmodus fehlerhaft: abgeschaltet"
 }

@@ -452,9 +452,24 @@ data class FreedvStatus(
     val sequences: List<FreedvSequence> = emptyList(),
 )
 
-/** `hello.digital` (station 0.451.0+) : mode du poste en numérique (`[digital] mode`, sinon fiche du poste). */
+/** `hello.digital` (station 0.451.0+) : mode du poste en numérique (`[digital] mode`, sinon fiche du poste) ;
+ *  `calibration` (station 0.455.0+) : état de l'étalonnage de l'émission numérique, null si la station ne l'offre pas. */
 @Serializable
-data class DigitalInfo(val mode: String = "")
+data class DigitalInfo(val mode: String = "", val calibration: DigitalCalibrationState? = null)
+
+/** État de l'étalonnage numérique (docs/protocole.md, `hello.digital.calibration`) : `state` = none / ok. */
+@Serializable
+data class DigitalCalibrationState(
+    val state: String = "none",
+    /** Compte qui étalonne en ce moment, sinon null. */
+    val running: String? = null,
+    @SerialName("level_dbfs") val levelDbfs: Double? = null,
+    @SerialName("knee_dbfs") val kneeDbfs: Double? = null,
+    val date: String? = null,
+    /** "" ; mod_level_high ; mod_level_low (niveau du poste à régler). */
+    val advice: String? = null,
+    @SerialName("power_pct") val powerPct: Int? = null,
+)
 
 /** `hello.ft8` (station 0.449.0+, opérateurs, docs/protocole.md § 31). */
 @Serializable

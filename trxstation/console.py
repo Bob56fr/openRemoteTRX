@@ -1096,10 +1096,12 @@ class Console:
                                 agc=seen.get("agc") or unknown))
                 if seen.get("narrow"):
                     self.say(self.t("digital_modes.narrow"))
+            cal_store, cal_key = self._digital_calibration(cfg, mode)
             for line in (self.t("digital_modes.choice_1"), self.t("digital_modes.choice_2"),
                          self.t("digital_modes.choice_3"), self.t("digital_modes.choice_4"),
                          self.t("digital_modes.choice_5"), self.t("digital_modes.choice_6"),
-                         self.t("digital_modes.choice_7"), self.t("digital_modes.choice_8")):
+                         self.t("digital_modes.choice_7"), self.t("digital_modes.choice_8"),
+                         self.t("digital_modes.choice_9")):
                 self.say(line)
             choice = self.ask(self.t("digital_modes.choose")).strip()
             if not choice:
@@ -1157,6 +1159,17 @@ class Console:
             elif choice == "8":
                 wanted = self._ask_yes(self.t("digital_modes.keep_nb_ask"), cfg.digital.keep_nb is True)
                 cfg.digital.keep_nb, changed = wanted, wanted != cfg.digital.keep_nb
+            elif choice == "9":
+                if cal_store.get(cal_key) is None:
+                    self.say(self.t("digital_modes.cal_nothing"))
+                elif self._ask_yes(self.t("digital_modes.cal_clear_ask"), False):
+                    try:
+                        cal_store.clear(cal_key)
+                    except OSError as exc:
+                        self.say(self.t("digital_modes.cal_clear_failed", error=exc))
+                    else:
+                        self.say(self.t("digital_modes.cal_cleared"))
+                continue
             else:
                 self.say(self.t("visitors.4"))
                 continue
@@ -1164,6 +1177,36 @@ class Console:
                 self._save_accounts(original, cfg, live=False)
             else:
                 self.say(self.t("save_accounts.1"))
+
+    def _digital_calibration(self, cfg, mode: str):
+        """Menu 5.8 : état de l'étalonnage numérique (lot N2) LU dans le dossier d'état de la station (lecture seule ;
+        seul le choix 9 l'efface). Renvoie (CalStore, clé) pour ce poste, cette carte son et ce mode."""
+        from .digitalcal.store import FILE_NAME, CalStore, key_of
+        from .rigsettings import digital as digital_profile
+        store = CalStore(Path(cfg.supervisor.state_dir) / FILE_NAME)
+        key = key_of(cfg.rig.model, cfg.audio.playback_device, mode)
+        entry = store.get(key)
+        if entry is None:
+            self.say(self.t("digital_modes.cal_none"))
+            return store, key
+        sig = entry.get("signature") if isinstance(entry.get("signature"), dict) else {}
+        level = sig.get("mod_level") if isinstance(sig.get("mod_level"), dict) else None
+        self.say(self.t("digital_modes.cal_ok", level=f"{entry['level_dbfs']:g}",
+                        knee=f"{entry.get('knee_dbfs', 0):g}", date=str(entry.get("date", "?"))[:16].replace("T", " "),
+                        power=entry.get("power_pct", "?")))
+        if level is not None:
+            self.say(self.t("digital_modes.cal_mod_level", label=level.get("label", "?"), pct=level.get("pct", "?")))
+        advice = entry.get("advice")
+        if advice in ("mod_level_high", "mod_level_low"):
+            profile = digital_profile.load_level(cfg.rig.model)
+            fields = {"label": profile.label if profile else (level or {}).get("label", "-"),
+                      "path": profile.path if profile and profile.path else "-",
+                      "advised": profile.advised_pct if profile else 50}
+            if advice == "mod_level_high":
+                self.say(self.t("digital_modes.cal_mod_level_high", **fields))
+            else:
+                self.say(self.t("digital_modes.cal_mod_level_low", **fields))
+        return store, key
 
     def squelch_cal(self) -> None:
         """Étalonnage du squelch (étape 411, demande de l'utilisateur du 2026-11-28) : l'opérateur, devant son poste, met

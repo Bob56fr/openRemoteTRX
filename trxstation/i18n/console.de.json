@@ -1252,6 +1252,16 @@
   "digital_modes.narrow": "  Filter schmaler als 2800 Hz: Verbreitern Sie es am Funkgerät (3 kHz oder mehr); die Station ändert die Filterbreite nie.",
   "digital_modes.choice_7": "7 — Empfangseinstellungen im Datenmodus: automatisch oder nie",
   "digital_modes.choice_8": "8 — NB im Datenmodus behalten (nahe lokale Störquelle)",
+  "digital_modes.choice_9": "9 — Kalibrierung des Sendens im Datenmodus löschen (neu durchzuführen)",
+  "digital_modes.cal_none": "  Senden im Datenmodus: Kalibrierung durchzuführen (in der App, Reiter FT8 oder SSTV, an einer Dummy-Load).",
+  "digital_modes.cal_ok": "  Senden im Datenmodus: kalibriert am {date}: Pegel {level} dBFS (Knick bei {knee} dBFS, Leistung {power} %).",
+  "digital_modes.cal_mod_level": "  {label} bei der Kalibrierung gelesen: {pct} %.",
+  "digital_modes.cal_mod_level_high": "  Hinweis: Knick sehr früh erreicht, {label} des Funkgeräts zu hoch. Stellen Sie ihn am Funkgerät ein ({path}); wenn Sie nicht wissen wie, setzen Sie ihn auf {advised} % und kalibrieren Sie dann erneut.",
+  "digital_modes.cal_mod_level_low": "  Hinweis: Knick sehr spät erreicht, {label} des Funkgeräts zu niedrig. Stellen Sie ihn am Funkgerät ein ({path}); wenn Sie nicht wissen wie, setzen Sie ihn auf {advised} % und kalibrieren Sie dann erneut.",
+  "digital_modes.cal_nothing": "Keine Kalibrierung für dieses Funkgerät zu löschen.",
+  "digital_modes.cal_clear_ask": "Kalibrierung löschen? Das Senden im Datenmodus muss dann neu kalibriert werden",
+  "digital_modes.cal_clear_failed": "Löschen nicht möglich: {error}",
+  "digital_modes.cal_cleared": "Kalibrierung gelöscht: in der App neu durchführen.",
   "digital_modes.rx_ask": "NR, NB, ANF und Sprachkompressor beim Wechsel in einen Datenmodus ausschalten und beim Verlassen wiederherstellen?",
   "digital_modes.keep_nb_ask": "NB im Datenmodus unverändert lassen (nützlich bei einer nahen lokalen Störquelle)?"
 }

@@ -245,6 +245,11 @@ def allowed_commands() -> set[str]:
             out.add(codec.read_command(known.address, s))
             if s.verified_write and codec.CAN_WRITE:
                 out.update(codec.write_command(known.address, s, value) for value in s.values)
+    from . import digital                           # niveaux du profil numérique (lot N2) : LECTURE prouvée seulement
+    for model in all_models():
+        command = digital.level_read_command(model)
+        if command is not None:
+            out.add(command)
     return out
 
 
@@ -260,6 +265,11 @@ def qualification_commands() -> set[str]:
             out.add(codec.read_command(known.address, s))
             if qualifiable_write(known, s):
                 out.update(codec.write_command(known.address, s, value) for value in s.values)
+    from . import digital                           # niveaux du profil numérique : les mêmes lectures que la passerelle
+    for model in all_models():
+        command = digital.level_read_command(model)
+        if command is not None:
+            out.add(command)
     return out
 
 
