@@ -619,6 +619,9 @@ data class NetEvent(val event: String, val raw: JsonObject) : ServerMessage
 /** Progression de MA mesure de TOS (station 0.90.0+) ; lue par logic/SwrUi. */
 data class SwrMessage(val raw: JsonObject) : ServerMessage
 
+/** Progression de l'étalonnage numérique (station 0.455.0+, docs/protocole.md § 32) ; lu par logic/DigitalCal.kt. */
+data class DigitalCalibrationMessage(val raw: JsonObject) : ServerMessage
+
 /** La station ferme la connexion (motif et texte) : afficher, et NE PAS se reconnecter tout seul. */
 data class Bye(val reason: String, val message: String) : ServerMessage
 
@@ -742,6 +745,7 @@ object ServerMessages {
                 "module" -> ModuleMessage(obj.text("module"), obj["data"] ?: JsonNull)
                 "bye" -> Bye(obj.text("reason"), obj.text("message"))
                 "swr" -> SwrMessage(obj)
+                "digital_calibration" -> DigitalCalibrationMessage(obj)
                 "cw_state", "cw_fault", "cw_stats" -> CwMessage(type, obj)
                 "breizh_event" -> BreizhEvent(obj.text("t"), obj.text("event"), obj.text("detail"))
                 "rig_notice" -> RigNotice(obj.text("event"), obj.text("detail"), obj.text("ort"))

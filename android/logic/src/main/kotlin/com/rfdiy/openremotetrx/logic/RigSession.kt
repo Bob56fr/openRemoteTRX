@@ -131,6 +131,13 @@ data class RigState(
     val ft8: Ft8View? = null,
     /** Boutons « FT8 » / « SSTV » de la rangée des modes (opérateurs, fonctions annoncées ; décision 21). */
     val digitalChips: List<String> = emptyList(),
+    /** Étalonnage de l'émission numérique (fonction « digital_calibrate », opérateurs, lot N2b) : état connu de la
+     *  station ; null = pas offert (station plus ancienne, visiteur). */
+    val digitalCalState: com.rfdiy.openremotetrx.protocol.DigitalCalibrationState? = null,
+    /** Étalonnage lancé par CE téléphone : progression et résultat ; null sinon. */
+    val digitalCal: DigitalCalProgress? = null,
+    /** Puissance maximale du poste (hello.max_power_w, 0 = inconnue) : watts de l'autorisation de l'étalonnage. */
+    val maxPowerW: Int = 0,
     /** FreeDV RADE V1 en réception (state.freedv, TOUS les comptes) ; null = station sans FreeDV. */
     val freedv: FreeDvView? = null,
     /** Dernier refus du mode FreeDV (montré dans sa fenêtre, là où l'on a cliqué) ; vide sinon. */
@@ -285,6 +292,8 @@ class RigSession(
     private var hostSections: List<HostSection>? = null
     private var voiceProfiles: List<VoiceProfile>? = null
     private var swr: SwrProgress? = null
+    private var digitalCal: DigitalCalProgress? = null                 // étalonnage numérique lancé par ce téléphone
+    private var digitalCalState: com.rfdiy.openremotetrx.protocol.DigitalCalibrationState? = null
     private var swrPlan: SwrPlanView? = null
     private var swrChoices: Pair<Double, Int>? = null
     private var swrLast: SwrResult? = null
@@ -525,6 +534,12 @@ class RigSession(
             is PowerProgress -> onPowerProgress(msg)
             is WolDevices -> if (wolDevices != null) wolDevices = msg.devices          // liste changée au menu 8.6
             is com.rfdiy.openremotetrx.protocol.CwMessage -> if (!listener) cw.onMessage(msg.type, msg.raw)
+            is com.rfdiy.openremotetrx.protocol.DigitalCalibrationMessage -> if (!listener) {
+                val p = DigitalCals.progress(msg.raw)
+                digitalCal = p
+                p.calibration?.let { digitalCalState = it }
+                if (p.finished) heartbeat.cancelGrace()
+            }
             is SwrMessage -> {
                 val p = SwrUi.progress(msg.raw)
                 swr = p
@@ -563,6 +578,7 @@ class RigSession(
         scanTemplates = msg.scanTemplates
         beeps = BeepSettings.parse(msg.beeps)
         selcall = SelcallStatus.parse(msg.selcall)
+        digitalCalState = if (!msg.listener && msg.offers("digital_calibrate")) msg.digital?.calibration else null
         memories = Radio.sortMemories(msg.memories)
         status = LinkStatus.CONNECTED
         // Langue (étape 576) : une station sans `lang_pt` a pris le français pour « pt » : l'anglais à la place
@@ -658,6 +674,15 @@ class RigSession(
                 log(Tr.t("cw.refused", "detail" to refusalOf(msg)), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
             }
             afterState(now)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "digital_calibrate") {                // étalonnage : la progression arrive par « digital_calibration »
+            if (!msg.ok) {
+                heartbeat.cancelGrace()
+                digitalCal = DigitalCalProgress("failed", reason = msg.reason, detail = msg.detail)
+                log(Tr.t("digitalcal.refused", "detail" to refusalOf(msg)), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
+            }
             publish(now)
             return
         }
@@ -1240,7 +1265,7 @@ class RigSession(
                 }
                 LinkVerdict.OK -> Unit
             }
-            if (!listener && heartbeat.shouldBeat(now, mine)) link.send(Command.Heartbeat.encode())
+            if (!listener && heartbeat.shouldBeat(now, mine || digitalCal?.running == true)) link.send(Command.Heartbeat.encode())   // étalonnage : battements de la demande à la fin
             if (netOffered) {                                     // sonde réseau : mesure seulement, jamais l'émission
                 net.ping(now, wall())?.let { (seq, t, w) -> link.send(Command.NetPing(seq, t, w).encode()) }
                 if (net.reportDue(now)) {
@@ -1950,6 +1975,32 @@ class RigSession(
         publish(now)
     }
 
+    // ---- étalonnage du niveau d'émission numérique (opérateur, lot N2b) : UNE émission de ce téléphone (battements comme
+    // pour le PTT) ; la station règle la puissance, émet la tonalité, mesure et remet tout ; annuler = stop
+    fun digitalCalibrate(now: Long) {
+        if (!connected || listener || hello?.offers("digital_calibrate") != true) return
+        val ptt = state?.ptt
+        when {
+            !protocolOk -> log(Tr.t("rigsession.protocol_unknown_tx"), LogLevel.WARN)
+            !arming.armed -> log(Tr.t("digitalcal.arm_first"), LogLevel.WARN)
+            ptt != null && ptt.state != "RX" -> log(Tr.t("digitalcal.tx_busy", "owner" to (ptt.owner ?: "?")), LogLevel.WARN)
+            digitalCal?.running == true -> Unit
+            else -> {
+                heartbeat.onToggleSent(now)
+                digitalCal = DigitalCalProgress("sending")
+                send(now, Command.DigitalCalibrate)
+            }
+        }
+        publish(now)
+    }
+
+    /** Résultat lu : l'écran revient à l'état de la station. */
+    fun digitalCalDismiss(now: Long) {
+        if (digitalCal?.running == true) return
+        digitalCal = null
+        publish(now)
+    }
+
     fun swrCancel(now: Long) {
         if (!connected || listener) return
         send(now, Command.SwrCancel)
@@ -2176,6 +2227,7 @@ class RigSession(
         hostSections = null
         voiceProfiles = null
         swr = null; swrPlan = null; swrChoices = null; swrLast = null
+        digitalCal = null; digitalCalState = null
         breizhEvents = emptyList()
         freedvNotice = ""
         freedvActivity = null; freedvActivityNotice = ""
@@ -2251,6 +2303,9 @@ class RigSession(
             sstv = if (listener) null else sstv.view(),
             ft8 = ft8.view(state?.ft8),
             digitalChips = if (connected && protocolOk) DigitalModes.chips(hello) else emptyList(),
+            digitalCalState = if (connected && protocolOk && !listener) digitalCalState else null,
+            digitalCal = if (connected && !listener) digitalCal else null,
+            maxPowerW = hello?.maxPowerW ?: 0,
             friends = if (friendsOffered && !listener) FriendsState(friendsData, friendsAt, friendsBackPoint != null,
                                                                     friendsStats, friendsInvite, friendsNotice) else null,
             freedv = if (hello?.offers("freedv") == true) FreeDvs.view(state?.freedv ?: hello?.freedv, wall() / 1000.0) else null,

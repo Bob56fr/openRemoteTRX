@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-28"
+version = "0.456.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Application 0.128.0 : bouton « Étalonner » dans les onglets FT8 et SSTV ; autorisation demandée (fréquence, puissance, charge fictive), courbe de la puissance et de l'ALC pendant l'essai, STOP toujours visible, résultat et avis sur le niveau d'entrée du poste."
+en = "App 0.128.0: “Calibrate” button in the FT8 and SSTV tabs; authorisation asked (frequency, power, dummy load), power and ALC curve during the test, STOP always visible, result and advice on the transceiver's input level."
+de = "App 0.128.0: Taste „Kalibrieren“ in den Registerkarten FT8 und SSTV; Freigabe wird abgefragt (Frequenz, Leistung, Dummy-Load), Kurve von Leistung und ALC während des Tests, STOP immer sichtbar, Ergebnis und Hinweis zum Eingangspegel des Funkgeräts."
+es = "Aplicación 0.128.0: botón «Calibrar» en las pestañas FT8 y SSTV; se pide autorización (frecuencia, potencia, carga ficticia), curva de potencia y ALC durante la prueba, STOP siempre visible, resultado y aviso sobre el nivel de entrada del equipo."
+[[change]]
+date = "2026-12-28"
 version = "0.455.0"
 type = "nouveaute"
 postes = ["*"]

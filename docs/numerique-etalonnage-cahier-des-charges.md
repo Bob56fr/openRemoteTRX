@@ -318,3 +318,20 @@ l'application, écriture d'USB MOD Level à 50 % après sa qualification, essai 
   Po illisible, puissance non remise, refus à la prise (hors bande), refus avant tout réglage.
 - Reste au N2b : bouton « Étalonner » et écran (autorisation, courbe, STOP, résultat) de l'application, écriture
   d'USB MOD Level à 50 % (à qualifier sur le poste : lecture, écriture, relecture, remise), essai réel.
+
+## 16. Lot N2b : écrans de l'application (étape 599, application 0.128.0)
+
+- Panneau en tête des onglets FT8 et SSTV (`android/app/.../DigitalCalPanel.kt`) : ligne d'état lue dans
+  `hello.digital.calibration` (« étalonnée le … », « à faire », « en cours par … ») ; bouton « Étalonner » actif
+  seulement connecté, opérateur, « Émission autorisée » mise, poste en réception, rien en cours.
+- Autorisation demandée à chaque fois : fréquence et mode, puissance pendant l'essai (50 %, en watts si la station
+  connaît la puissance maximale), durée (15 s environ, 30 s au plus), avertissement « charge fictive ou antenne
+  accordée » en rouge, rôle de STOP ; « Émettre » envoie `digital_calibrate`.
+- Pendant l'essai : texte de la phase, courbe des paliers (puissance en barres, ALC en points rouges), STOP rouge
+  pleine largeur (commande `stop` ordinaire). Battements envoyés de la demande jusqu'au message final
+  (`RigSession.digitalCalibrate`, `DigitalCalTest`), pas seulement pendant le délai de grâce du toggle.
+- Fin : niveau retenu et coude, ou raison (textes `digitalcal.reason_*`, sinon le refus de la station par
+  `Texts.refusal`), USB MOD Level relevé, avis « trop fort / trop faible » avec le chemin du menu du poste et 50 %
+  conseillé ; « Fermer » revient à la ligne d'état.
+- Reste : écriture d'USB MOD Level à 50 % (qualification au poste : lecture, écriture, relecture, remise, en
+  réception, confirmée à l'écran, avant `verified_write`), essai réel sur charge fictive.

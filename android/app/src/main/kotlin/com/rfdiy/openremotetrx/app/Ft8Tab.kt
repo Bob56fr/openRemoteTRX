@@ -52,6 +52,8 @@ internal fun RigScope.Ft8Tab() {
     var filter by rememberSaveable { mutableStateOf(Ft8Filter.ALL) }
     var waterfall by remember { mutableStateOf(prefs.getBoolean("ft8_wf", false)) }
 
+    DigitalCalPanel()                         // étalonnage de l'émission numérique (lot N2b)
+
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(Tr.t("ft8.title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

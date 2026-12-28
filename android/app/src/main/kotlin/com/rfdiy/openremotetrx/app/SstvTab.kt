@@ -44,6 +44,8 @@ internal fun RigScope.SstvTab() {
     val s = rig.sstv ?: return
     LaunchedEffect(connected) { if (connected) RigHub.sstvRefresh() }
 
+    DigitalCalPanel()                         // étalonnage de l'émission numérique (lot N2b)
+
     Panel {
         Text(Tr.t("sstv.title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Text(stateText(s), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)

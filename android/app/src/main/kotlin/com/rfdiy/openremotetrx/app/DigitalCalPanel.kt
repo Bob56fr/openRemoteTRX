@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 RF-DIY.COM
+package com.rfdiy.openremotetrx.app
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.rfdiy.openremotetrx.core.RigHub
+import com.rfdiy.openremotetrx.logic.DigitalCalProgress
+import com.rfdiy.openremotetrx.logic.DigitalCals
+import com.rfdiy.openremotetrx.logic.Radio
+import com.rfdiy.openremotetrx.logic.Tr
+
+private const val FIRST_DBFS = -30.0
+private const val LAST_DBFS = -1.0
+
+/**
+ * Étalonnage du niveau d'émission numérique (lot N2b ; docs/numerique-etalonnage-cahier-des-charges.md § 5.2, § 8),
+ * en tête des onglets FT8 et SSTV. Opérateurs seulement (absent pour un visiteur et en mode conduite, qui n'affiche pas
+ * ces onglets). « Étalonner » ouvre l'AUTORISATION (fréquence, mode, puissance, durée, charge fictive) ; pendant
+ * l'émission, la courbe Po / ALC se dessine palier par palier et STOP reste visible ; à la fin, résultat et avis.
+ */
+@Composable
+internal fun RigScope.DigitalCalPanel() {
+    val calState = rig.digitalCalState
+    val p = rig.digitalCal
+    if (calState == null && p == null) return
+    var asking by remember { mutableStateOf(false) }
+    val ptt = rig.state?.ptt?.state ?: "RX"
+
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(Tr.t("digitalcal.title"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                val status = DigitalCals.statusText(calState)
+                if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall,
+                                              color = if (calState?.state == "ok") Page.TEXTE_2 else Page.ALERTE)
+            }
+            if (p?.running != true) LightButton(onClick = { asking = true },
+                enabled = connected && rig.armed && ptt == "RX" && calState?.running == null) { Text(Tr.t("digitalcal.button")) }
+        }
+        if (!rig.armed && p?.running != true) Text(Tr.t("digitalcal.arm_first"), style = MaterialTheme.typography.bodySmall,
+                                                    color = Page.TEXTE_2)
+        if (p != null) Progress(p)
+    }
+
+    if (asking) AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(Tr.t("digitalcal.ask_title")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(Tr.t("digitalcal.ask_freq", "freq" to Radio.formatIcom(rig.state?.rig?.frequencyHz),
+                          "mode" to Radio.modeLabel(rig.state?.rig?.mode.orEmpty())))
+                Text(DigitalCals.powerText(50, rig.maxPowerW.toDouble()))
+                Text(Tr.t("digitalcal.ask_duration"))
+                Text(Tr.t("digitalcal.ask_load"), color = Page.ALERTE, fontWeight = FontWeight.Bold)
+                Text(Tr.t("digitalcal.ask_stop"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+            }
+        },
+        confirmButton = { TextButton(onClick = { asking = false; RigHub.digitalCalibrate() }) { Text(Tr.t("digitalcal.ask_go")) } },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(Tr.t("common.cancel")) } },
+    )
+}
+
+@Composable
+private fun Progress(p: DigitalCalProgress) {
+    Text(DigitalCals.stateText(p), style = MaterialTheme.typography.bodyMedium,
+         color = when {
+             p.running -> Page.TX
+             p.state == "done" -> Page.SUCCES
+             else -> Page.ALERTE
+         })
+    if (p.steps.isNotEmpty()) Chart(p)
+    if (p.running) {
+        // STOP toujours visible pendant l'émission : coupure immédiate par la station (commande stop)
+        Button(onClick = { RigHub.stop() }, colors = ButtonDefaults.buttonColors(containerColor = Page.TX),
+               modifier = Modifier.fillMaxWidth()) { Text(Tr.t("digitalcal.stop"), fontWeight = FontWeight.Bold) }
+        return
+    }
+    val mod = DigitalCals.modLevelText(p)
+    if (mod.isNotEmpty()) Text(mod, style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+    val advice = DigitalCals.adviceText(p)
+    if (advice.isNotEmpty()) Text(advice, style = MaterialTheme.typography.bodySmall, color = Page.ALERTE)
+    if (p.finished) LightButton(onClick = { RigHub.digitalCalDismiss() }) { Text(Tr.t("common.close")) }
+}
+
+/** Puissance (barres) et ALC (points) de chaque palier, de -30 à -1 dBFS. */
+@Composable
+private fun Chart(p: DigitalCalProgress) {
+    Canvas(Modifier.fillMaxWidth().height(110.dp)) {
+        val n = (LAST_DBFS - FIRST_DBFS + 1).toInt()
+        val w = size.width / n
+        drawRect(Page.LIGNE, Offset(0f, size.height - 1f), Size(size.width, 1f))
+        for (s in p.steps) {
+            val i = (s.dbfs - FIRST_DBFS).toInt().coerceIn(0, n - 1)
+            val po = (s.po ?: 0.0).coerceIn(0.0, 1.0).toFloat()
+            drawRect(Page.MESURE, Offset(i * w + 1f, size.height * (1 - po)), Size((w - 2f).coerceAtLeast(1f), size.height * po))
+            val alc = s.alc
+            if (alc != null && alc > 0) drawCircle(Page.TX, radius = 3.dp.toPx(),
+                center = Offset(i * w + w / 2, size.height * (1 - alc.coerceIn(0.0, 1.0).toFloat())))
+        }
+    }
+    Text(Tr.t("digitalcal.legend"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+}
