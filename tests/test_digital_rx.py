@@ -180,3 +180,49 @@ def test_a_corrupt_state_file_is_ignored(tmp_path):
     (tmp_path / FILE_NAME).write_text("{pas du json", encoding="utf-8")
     rx = DigitalRxSettings(1, "auto", False, None, None, tmp_path, active=lambda: False, operators=lambda: 0)
     assert rx.saved == {}
+
+
+# --------------------------------------------------------------------------- relevé du filtre et de l'AGC (lot N1, 2e partie)
+
+def test_filter_and_agc_are_read_on_entry_never_written(tmp_path):
+    async def scenario(fake):
+        async with station(fake) as (ctrl, link, gate):
+            fake.passband, fake.levels["AGC"] = 2400, 3
+            state = {"active": True, "operators": 1}
+            rx = _manager(link, ctrl, tmp_path, state, mode="never")          # aucune écriture permise
+            await rx.step()
+            assert rx.entered and rx.observed == {"filter_hz": 2400, "narrow": True, "agc": "SLOW",
+                                                  "mode": fake.mode}
+            assert rx.summary()["observed"]["narrow"] is True
+            assert fake.passband == 2400 and fake.levels["AGC"] == 3               # rien d'écrit
+            state["active"] = False
+            await rx.step()
+            assert not rx.entered and rx.observed == {}                            # sortie : relevé oublié
+            fake.passband = 3600
+            state["active"] = True
+            await rx.step()
+            assert rx.observed["filter_hz"] == 3600 and rx.observed["narrow"] is False
+    run(scenario)
+
+
+def test_narrow_filter_raises_ort_5048(tmp_path, monkeypatch):
+    from trxstation.gateway import digital_rx
+    seen = []
+    monkeypatch.setattr(digital_rx, "emit_event", lambda code, **kw: seen.append((code, kw)))
+
+    async def scenario(fake):
+        async with station(fake) as (ctrl, link, gate):
+            fake.passband = 1200
+            rx = _manager(link, ctrl, tmp_path, {"active": True, "operators": 1}, mode="never")
+            await rx.step()
+    run(scenario)
+    from trxstation.errors import codes
+    assert [kw["largeur"] for code, kw in seen if code == codes.ORT_5048] == [1200]
+
+
+def test_status_carries_the_digital_block(tmp_path):
+    from trxstation.status import GatewayStatus, read_status, write_status
+    path = tmp_path / "s.json"
+    block = {"mode": "auto", "observed": {"filter_hz": 3600, "narrow": False, "agc": "MEDIUM", "mode": "PKTUSB"}}
+    write_status(path, GatewayStatus(pid=1, seq=1, written_at=0.0, ptt={"state": "rx"}, rig={}, digital_rx=block))
+    assert read_status(path).digital_rx == block

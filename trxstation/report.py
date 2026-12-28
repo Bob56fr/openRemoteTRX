@@ -38,7 +38,9 @@ COMMANDS = {
                      ["cat", "/proc/device-tree/model"], ["vcgencmd", "get_throttled"],       # modèle et sous-tension du Pi
                      # Arborescence USB (étape 557, installation express) : quel port série et quelle carte son sont sur
                      # le même concentrateur (interne au poste ou non) ; chemins USB seulement, aucun numéro de série
-                     ["lsusb", "-t"], ["ls", "-l", "/dev/serial/by-path/"], ["ls", "-l", "/dev/snd/by-path/"]],
+                     ["lsusb", "-t"], ["ls", "-l", "/dev/serial/by-path/"], ["ls", "-l", "/dev/snd/by-path/"],
+                     # Réglages ALSA des cartes (lot N1 des modes numériques) : gain d'entrée et AGC de la puce
+                     ["cat", "/proc/asound/cards"], *(["amixer", "-c", str(n), "contents"] for n in range(4))],
     "hamlib.txt": [["rigctld", "--version"]],
     "python.txt": [["/opt/trx-remote/venv/bin/python", "-m", "pip", "freeze"]],
     "services.txt": [["systemctl", "status", "--no-pager", *UNITS]],

@@ -1248,6 +1248,8 @@
   "digital_modes.rx_never": "Empfangseinstellungen im Datenmodus: nie verändert (NR, NB, ANF und Sprachkompressor bleiben, wie der Operator sie eingestellt hat).",
   "digital_modes.rx_none": "Empfangseinstellungen im Datenmodus: für diesen Transceiver keine bekannt (Datenblatt ohne Datenprofil); nichts wird verändert.",
   "digital_modes.rx_keep_nb": "  NB bleibt unverändert (nahe lokale Störquelle).",
+  "digital_modes.observed": "Im Datenmodus (von der Station gelesen): Empfangsfilter {filter} Hz, AGC {agc}.",
+  "digital_modes.narrow": "  Filter schmaler als 2800 Hz: Verbreitern Sie es am Funkgerät (3 kHz oder mehr); die Station ändert die Filterbreite nie.",
   "digital_modes.choice_7": "7 — Empfangseinstellungen im Datenmodus: automatisch oder nie",
   "digital_modes.choice_8": "8 — NB im Datenmodus behalten (nahe lokale Störquelle)",
   "digital_modes.rx_ask": "NR, NB, ANF und Sprachkompressor beim Wechsel in einen Datenmodus ausschalten und beim Verlassen wiederherstellen?",

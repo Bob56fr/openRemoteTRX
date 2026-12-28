@@ -177,5 +177,11 @@
   "fix.journal_denied": "sudo usermod -aG systemd-journal {user}, then log out and log back in",
   "name.iw": "Wi-Fi tool (iw)",
   "network.iw_missing": "missing although this PC has Wi-Fi ({interfaces}): the troubleshooting report shows neither the Wi-Fi signal nor its power saving",
-  "fix.iw": "sudo apt install iw (or a station update, menu 7.1)"
+  "fix.iw": "sudo apt install iw (or a station update, menu 7.1)",
+  "name.card_mixer": "Rig sound card settings",
+  "audio.mixer_ok": "card {card}: input gain {gain} dB, no chip AGC active",
+  "audio.mixer_agc": "Sound chip AGC active (“{control}”): the received audio level changes by itself, bad for digital modes (FT8, SSTV)",
+  "audio.mixer_gain_max": "card input gain at maximum ({gain} dB, “{control}”): received audio may clip",
+  "fix.mixer_agc": "On the station computer: amixer -c {card} cset numid={numid} off then sudo alsactl store (to keep it after a restart)",
+  "fix.mixer_gain": "On the station computer: amixer -c {card} cset numid={numid} {value} (about {target} dB) then sudo alsactl store; not “amixer sset”, which also changes the output on some chips"
 }

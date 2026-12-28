@@ -1089,6 +1089,13 @@ class Console:
                 self.say(self.t("digital_modes.rx_auto", funcs=", ".join(kept) or "-"))
             if cfg.digital.keep_nb:
                 self.say(self.t("digital_modes.rx_keep_nb"))
+            seen = (getattr(status, "digital_rx", None) or {}).get("observed") if status is not None else None
+            if isinstance(seen, dict) and seen:            # relevé de la passerelle à l'entrée : lecture seule
+                unknown = self.t("rig_settings.unread")
+                self.say(self.t("digital_modes.observed", filter=seen.get("filter_hz") or unknown,
+                                agc=seen.get("agc") or unknown))
+                if seen.get("narrow"):
+                    self.say(self.t("digital_modes.narrow"))
             for line in (self.t("digital_modes.choice_1"), self.t("digital_modes.choice_2"),
                          self.t("digital_modes.choice_3"), self.t("digital_modes.choice_4"),
                          self.t("digital_modes.choice_5"), self.t("digital_modes.choice_6"),

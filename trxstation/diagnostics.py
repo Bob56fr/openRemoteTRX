@@ -421,6 +421,8 @@ def _check_audio(sysm: System, cfg: Config | None) -> list[Check]:
                 else:
                     out.append(Check(s, label, WARN, _t("audio.busy", name=name, card=card),
                                      desktop_audio_advice("linux") + "\n" + _t("fix.rerun")))
+    if cfg is not None:
+        out += check_mixer(sysm, cfg)
     code, _ = sysm.run(["pgrep", "-x", "pipewire"])
     if code == 0:
         specs = real_device_names(cfg.audio.capture_device, cfg.audio.playback_device) if cfg is not None else []
@@ -436,6 +438,36 @@ def _check_audio(sysm: System, cfg: Config | None) -> list[Check]:
                              desktop_audio_advice("linux")))
         else:
             out.append(Check(s, _t("name.pipewire"), INFO, _t("audio.pipewire_active"), _t("fix.pipewire")))
+    return out
+
+
+def check_mixer(sysm: System, cfg: Config) -> list[Check]:
+    """Réglages ALSA de la carte son de réception (`mixercheck`, lot N1 des modes numériques) : AGC de la puce en
+    service, gain d'entrée au maximum. Lecture seule ; aussi montré par trx-setup à la fin du choix des cartes."""
+    from . import mixercheck
+    if sysm.which("amixer") is None:
+        return []
+    code, listing = sysm.run(["arecord", "-l"])
+    card = mixercheck.card_index(cfg.audio.capture_device, listing) if code == 0 else None
+    if card is None:
+        return []
+    code, text = sysm.run(["amixer", "-c", str(card), "contents"])
+    if code != 0:
+        return []
+    s, name = _t("section.hardware"), _t("name.card_mixer")
+    out: list[Check] = []
+    findings = mixercheck.analyse(text)
+    agc = [f for f in findings if f.kind == "agc_on"]
+    for f in findings:
+        if f.kind == "agc_on":
+            out.append(Check(s, name, WARN, _t("audio.mixer_agc", control=f.name),
+                             _t("fix.mixer_agc", card=card, numid=f.numid)))
+        elif f.kind == "gain_max":
+            out.append(Check(s, name, WARN, _t("audio.mixer_gain_max", control=f.name, gain=mixercheck.fmt_db(f.gain_db)),
+                             _t("fix.mixer_gain", card=card, numid=f.numid, value=f.value,
+                                target=mixercheck.fmt_db(f.target_db))))
+        elif f.kind == "gain_ok" and not agc:
+            out.append(Check(s, name, OK, _t("audio.mixer_ok", card=card, gain=mixercheck.fmt_db(f.gain_db))))
     return out
 
 

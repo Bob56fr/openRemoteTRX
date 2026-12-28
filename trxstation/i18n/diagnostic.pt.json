@@ -177,5 +177,11 @@
   "fix.journal_denied": "sudo usermod -aG systemd-journal {user}, depois feche a sessão e entre de novo",
   "name.iw": "Ferramenta Wi-Fi (iw)",
   "network.iw_missing": "ausente, embora este PC tenha Wi-Fi ({interfaces}): o relatório de diagnóstico não informa nem o sinal nem a suspensão do Wi-Fi",
-  "fix.iw": "sudo apt install iw (ou uma atualização da estação, menu 7.1)"
+  "fix.iw": "sudo apt install iw (ou uma atualização da estação, menu 7.1)",
+  "name.card_mixer": "Ajustes da placa de som do transceptor",
+  "audio.mixer_ok": "placa {card}: ganho de entrada {gain} dB, sem AGC do chip ativo",
+  "audio.mixer_agc": "AGC do chip de som ativo (“{control}”): o nível do som recebido varia sozinho, ruim para os modos digitais (FT8, SSTV)",
+  "audio.mixer_gain_max": "ganho de entrada da placa no máximo ({gain} dB, “{control}”): som recebido possivelmente saturado",
+  "fix.mixer_agc": "No computador da estação: amixer -c {card} cset numid={numid} off e depois sudo alsactl store (para manter após reiniciar)",
+  "fix.mixer_gain": "No computador da estação: amixer -c {card} cset numid={numid} {value} (cerca de {target} dB) e depois sudo alsactl store; não “amixer sset”, que em alguns chips muda também a saída"
 }

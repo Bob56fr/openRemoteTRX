@@ -177,5 +177,11 @@
   "fix.journal_denied": "sudo usermod -aG systemd-journal {user}, dann abmelden und wieder anmelden",
   "name.iw": "WLAN-Werkzeug (iw)",
   "network.iw_missing": "fehlt, obwohl dieser PC WLAN hat ({interfaces}): der Fehlerbericht zeigt weder das WLAN-Signal noch den Energiesparmodus",
-  "fix.iw": "sudo apt install iw (oder ein Update der Station, Menü 7.1)"
+  "fix.iw": "sudo apt install iw (oder ein Update der Station, Menü 7.1)",
+  "name.card_mixer": "Einstellungen der Soundkarte des Funkgeräts",
+  "audio.mixer_ok": "Karte {card}: Eingangsverstärkung {gain} dB, keine AGC des Chips aktiv",
+  "audio.mixer_agc": "AGC des Soundchips aktiv („{control}“): Der Pegel des empfangenen Tons ändert sich von selbst, schlecht für die Datenmodi (FT8, SSTV)",
+  "audio.mixer_gain_max": "Eingangsverstärkung der Karte am Maximum ({gain} dB, „{control}“): empfangener Ton möglicherweise übersteuert",
+  "fix.mixer_agc": "Auf dem Computer der Station: amixer -c {card} cset numid={numid} off, dann sudo alsactl store (damit es nach einem Neustart bleibt)",
+  "fix.mixer_gain": "Auf dem Computer der Station: amixer -c {card} cset numid={numid} {value} (etwa {target} dB), dann sudo alsactl store; nicht „amixer sset“, das bei manchen Chips auch den Ausgang ändert"
 }

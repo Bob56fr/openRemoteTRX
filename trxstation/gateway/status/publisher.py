@@ -35,6 +35,7 @@ class StatusPublisher:
         self.power_status = None          # () -> dict : alimentation (PowerControl.snapshot), branchée par gateway/main
         self.rig_tot_status = None        # () -> dict : TOT du poste, dernière lecture (RigTotStore.snapshot)
         self.rig_settings_status = None   # () -> dict : réglages de menu du poste (RigSettingsManager.summary)
+        self.digital_rx_status = None     # () -> dict : réglages du mode numérique (DigitalRxSettings.summary)
         self._seq = 0
         self._stop = asyncio.Event()
         self._failures = 0                # écritures refusées de suite (journal limité : pas une ligne par refus)
@@ -51,13 +52,22 @@ class StatusPublisher:
                              breizh=self.pipeline.route.snapshot()
                              if getattr(self.pipeline, "route", None) is not None else {},
                              net=self._net(), selcall=self._selcall(), freedv=self._freedv(), power=self._power(),
-                             rig_tot=self._rig_tot(), rig_settings=self._rig_settings())
+                             rig_tot=self._rig_tot(), rig_settings=self._rig_settings(),
+                             digital_rx=self._digital_rx())
 
     def _rig_tot(self) -> dict:
         if self.rig_tot_status is None:
             return {}
         try:
             return self.rig_tot_status()
+        except Exception:                 # jamais d'obstacle à l'écriture de l'état (superviseur)
+            return {}
+
+    def _digital_rx(self) -> dict:
+        if self.digital_rx_status is None:
+            return {}
+        try:
+            return self.digital_rx_status()
         except Exception:                 # jamais d'obstacle à l'écriture de l'état (superviseur)
             return {}
 

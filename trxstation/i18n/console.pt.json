@@ -1248,6 +1248,8 @@
   "digital_modes.rx_never": "Ajustes de recepção no digital: nunca alterados (NR, NB, ANF e compressor de voz ficam como o operador os deixou).",
   "digital_modes.rx_none": "Ajustes de recepção no digital: nenhum conhecido para este rádio (ficha sem perfil digital); nada é alterado.",
   "digital_modes.rx_keep_nb": "  NB mantido como está (interferência local próxima).",
+  "digital_modes.observed": "No modo digital (lido pela estação): filtro de recepção {filter} Hz, AGC {agc}.",
+  "digital_modes.narrow": "  Filtro mais estreito que 2800 Hz: alargue-o no transceptor (3 kHz ou mais); a estação nunca muda a largura do filtro.",
   "digital_modes.choice_7": "7 — Ajustes de recepção no digital: automáticos ou nunca",
   "digital_modes.choice_8": "8 — Manter o NB no digital (interferência local próxima)",
   "digital_modes.rx_ask": "Desligar NR, NB, ANF e compressor de voz ao entrar em um modo digital e restaurá-los ao sair?",

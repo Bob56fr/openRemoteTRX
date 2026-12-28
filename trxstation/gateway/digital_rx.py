@@ -13,6 +13,10 @@ Mêmes règles que la bascule des réglages pour le distant (`gateway/rig_settin
   * réglage changé au poste entre-temps : laissé tel quel à la sortie ;
   * aucun effet sur l'émission : un échec ne refuse jamais l'entrée dans le mode numérique (avis au journal seul).
   * `[digital] keep_nb` : NB jamais touché (parasite local proche, décision QN7).
+
+Relevé à chaque entrée (lot N1, seconde partie), LECTURE seule, même sans profil : largeur du filtre de réception
+(`rx_filter` : avis ORT-5048 sous `NARROW_HZ` ; jamais écrite, piège Icom de `set_mode`, l'opérateur l'élargit au poste)
+et AGC (montrée, jamais touchée : QN7) ; publiés dans l'état de la passerelle (`digital_rx`, menu 5.8).
 """
 from __future__ import annotations
 
@@ -32,6 +36,8 @@ log = logging.getLogger(__name__)
 FILE_NAME = "reglages-numerique.json"
 TICK_S = 1.0                         # comparaison de l'état voulu (sans lecture du poste)
 RETRY_S = 10.0                       # échec (émission en cours, poste muet) : nouvel essai
+NARROW_HZ = 2800                     # filtre plus étroit = avis (FT8 sur 3 kHz de fenêtre)
+AGC_NAMES = {0: "OFF", 1: "SUPERFAST", 2: "FAST", 3: "SLOW", 4: "USER", 5: "MEDIUM", 6: "AUTO"}   # Hamlib enum agc_level_e
 REASONS = {"startup": "démarrage de la station", "last_operator": "départ du dernier opérateur",
            "mode_left": "mode numérique quitté", "station_stop": "arrêt de la station", "power_off": "extinction du poste"}
 
@@ -49,6 +55,7 @@ class DigitalRxSettings:
         self.entered = False
         self._clock = clock or (lambda: asyncio.get_running_loop().time())
         self._retry_at = 0.0
+        self.observed: dict = {}                            # dernier relevé à l'entrée : filtre, AGC (lecture seule)
 
     # ------------------------------------------------------------------ état
 
@@ -60,7 +67,7 @@ class DigitalRxSettings:
 
     def summary(self) -> dict:
         return {"mode": self.mode, "keep_nb": self.keep_nb, "entered": self.entered,
-                "roles": [s.role for s in self.targets()], "pending": sorted(self.saved)}
+                "roles": [s.role for s in self.targets()], "pending": sorted(self.saved), "observed": self.observed}
 
     def _load(self) -> dict[str, dict]:
         try:
@@ -128,16 +135,41 @@ class DigitalRxSettings:
             return False
         return True
 
+    async def observe(self) -> dict:
+        """Filtre et AGC relevés à l'entrée (lecture seule ; jamais d'exception). Avis ORT-5048 si le filtre est
+        plus étroit que `NARROW_HZ`."""
+        st = self.link.state
+        mode, width = st.mode, st.passband_hz
+        try:                                               # lu à l'instant : l'état suivi peut dater du mode d'avant
+            mode, width = await self.link.client.get_mode()
+        except Exception:                                  # noqa: BLE001
+            pass
+        width = width if isinstance(width, int) and not isinstance(width, bool) and width > 0 else None
+        agc = None
+        try:
+            raw = int(await self.link.client.get_level("AGC"))
+            agc = AGC_NAMES.get(raw, str(raw))
+        except Exception:                                  # noqa: BLE001 : AGC absente ou illisible
+            pass
+        self.observed = {"filter_hz": width, "narrow": width is not None and width < NARROW_HZ, "agc": agc,
+                         "mode": mode or ""}
+        if self.observed["narrow"]:
+            emit_event(codes.ORT_5048, logger=log, largeur=width, mode=mode or "?", minimum=NARROW_HZ)
+        log.info("Mode numérique : filtre de réception %s Hz, AGC %s", width or "?", agc or "?")
+        return self.observed
+
     # ------------------------------------------------------------------ entrée et sortie
 
     async def enter(self) -> bool:
         """Réglages mis à leur valeur numérique. True si l'essai est fini (rien à refaire), False pour réessayer
         (poste muet, émission en cours). Ne lève jamais."""
-        if not self.targets():
-            return True
         try:
             if not await self._rig_answers():
-                return False
+                return not self.targets()                  # rien à écrire : pas de nouvel essai pour le relevé
+            if not self.observed:
+                await self.observe()
+            if not self.targets():
+                return True
             done = []
             for s in self.targets():
                 if s.role in self.saved:
@@ -212,6 +244,7 @@ class DigitalRxSettings:
                 "last_operator" if self.entered else "startup")
             if await self.restore(reason):
                 self.entered = False
+                self.observed = {}
             else:
                 self._retry_at = now + RETRY_S
                 return

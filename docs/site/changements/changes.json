@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-28",
+   "version": "0.454.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Sous Linux, le diagnostic et trx-setup signalent l'AGC de la puce son et un gain d'entrée au maximum sur la carte du poste (son reçu saturé) ; en FT8 et en SSTV, le menu 5.8 montre le filtre et l'AGC du poste et prévient si le filtre est plus étroit que 2800 Hz.",
+   "en": "On Linux, the diagnostic and trx-setup report the sound chip AGC and an input gain at maximum on the rig's sound card (clipped received audio); in FT8 and SSTV, menu 5.8 shows the transceiver's filter and AGC and warns if the filter is narrower than 2800 Hz.",
+   "de": "Unter Linux melden die Diagnose und trx-setup die AGC des Soundchips und eine Eingangsverstärkung am Maximum auf der Soundkarte des Funkgeräts (übersteuerter Empfangston); in FT8 und SSTV zeigt Menü 5.8 Filter und AGC des Funkgeräts und warnt, wenn das Filter schmaler als 2800 Hz ist.",
+   "es": "En Linux, el diagnóstico y trx-setup avisan del AGC del chip de sonido y de una ganancia de entrada al máximo en la tarjeta del equipo (sonido recibido saturado); en FT8 y SSTV, el menú 5.8 muestra el filtro y el AGC del equipo y avisa si el filtro es más estrecho que 2800 Hz."
+  },
+  {
+   "date": "2026-12-28",
    "version": "0.453.0",
    "type": "nouveaute",
    "postes": [

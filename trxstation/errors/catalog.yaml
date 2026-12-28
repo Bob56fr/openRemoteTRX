@@ -10030,6 +10030,48 @@ ORT-5047:
     - Enlace CAT perturbado
     preconisation: Verifique esse ajuste no transceptor; se a falha se repetir, relate-a (relatório de diagnóstico, menu 6.3).
 
+ORT-5048:
+  gravite: avertissement
+  titre: 'Filtre de réception étroit en mode numérique'
+  message: 'Filtre de réception du poste à {largeur} Hz en mode numérique ({mode}) : plus étroit que {minimum} Hz, une partie des signaux (FT8 au bord de la fenêtre, SSTV) ne sera pas décodée.'
+  causes:
+  - 'Filtre étroit choisi au poste pour le mode données (FIL2, FIL3)'
+  - 'Largeur du filtre du mode données réduite dans le menu du poste'
+  preconisation: 'Élargir le filtre du mode données au poste (3 kHz ou plus) ; la station ne change jamais elle-même la largeur du filtre.'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5048/
+  depuis_version: 0.454.0
+  en:
+    titre: 'Narrow receive filter in digital mode'
+    message: 'Transceiver receive filter at {largeur} Hz in digital mode ({mode}): narrower than {minimum} Hz, part of the signals (FT8 at the edge of the window, SSTV) will not be decoded.'
+    causes:
+    - 'Narrow filter chosen on the transceiver for data mode (FIL2, FIL3)'
+    - 'Data mode filter width reduced in the transceiver menu'
+    preconisation: 'Widen the data mode filter on the transceiver (3 kHz or more); the station never changes the filter width itself.'
+  de:
+    titre: 'Schmales Empfangsfilter im Datenmodus'
+    message: 'Empfangsfilter des Funkgeräts auf {largeur} Hz im Datenmodus ({mode}): schmaler als {minimum} Hz, ein Teil der Signale (FT8 am Rand des Fensters, SSTV) wird nicht dekodiert.'
+    causes:
+    - 'Schmales Filter für den Datenmodus am Funkgerät gewählt (FIL2, FIL3)'
+    - 'Filterbreite des Datenmodus im Menü des Funkgeräts verringert'
+    preconisation: 'Verbreitern Sie das Filter des Datenmodus am Funkgerät (3 kHz oder mehr); die Station ändert die Filterbreite nie selbst.'
+  es:
+    titre: 'Filtro de recepción estrecho en modo digital'
+    message: 'Filtro de recepción del equipo a {largeur} Hz en modo digital ({mode}): más estrecho que {minimum} Hz, parte de las señales (FT8 en el borde de la ventana, SSTV) no se decodificará.'
+    causes:
+    - 'Filtro estrecho elegido en el equipo para el modo de datos (FIL2, FIL3)'
+    - 'Ancho del filtro del modo de datos reducido en el menú del equipo'
+    preconisation: 'Ensancha el filtro del modo de datos en el equipo (3 kHz o más); la estación nunca cambia por sí misma el ancho del filtro.'
+  pt:
+    titre: 'Filtro de recepção estreito no modo digital'
+    message: 'Filtro de recepção do transceptor em {largeur} Hz no modo digital ({mode}): mais estreito que {minimum} Hz, parte dos sinais (FT8 na borda da janela, SSTV) não será decodificada.'
+    causes:
+    - 'Filtro estreito escolhido no transceptor para o modo de dados (FIL2, FIL3)'
+    - 'Largura do filtro do modo de dados reduzida no menu do transceptor'
+    preconisation: 'Alargue o filtro do modo de dados no transceptor (3 kHz ou mais); a estação nunca muda sozinha a largura do filtro.'
+
 ORT-5101:
   gravite: erreur
   titre: 'Émission refusée : défaut verrouillé'

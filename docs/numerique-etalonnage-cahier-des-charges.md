@@ -261,3 +261,25 @@ W2 (émission FT8) attend N3 ; SS2 attend au moins N3 (cahier SSTV § 12 bis).
 - Rôles RESTANT au N1 : largeur du filtre (`rx_filter`, piège Icom de `set_mode`), AGC (lue et montrée), relevé des
   menus USB MOD Level et égaliseur (rôles émission, pour N2 / N3), contrôle de la carte son du poste sous Linux (gain
   d'entrée, AGC de la puce : `docs/pieges.md`, 2026-12-28).
+
+## 14. Lot N1, seconde partie (étape 597, station 0.454.0)
+
+- `rx_filter` : RELEVÉ seul, jamais écrit. La largeur du filtre est lue à l'instant de l'entrée (`get_mode`, pas l'état
+  suivi qui peut dater du mode d'avant) ; plus étroite que 2800 Hz = avis ORT-5048 (journal ; l'opérateur l'élargit au
+  poste). Pas d'écriture : sur un Icom, `set_mode` avec une largeur explicite est un piège connu (`docs/pieges.md`), et
+  le choix FIL1 / FIL2 / FIL3 appartient à l'opérateur. Une écriture viendra seulement avec un moyen sûr qualifié poste par
+  poste.
+- `agc` : lue (`l AGC`, noms de l'énumération Hamlib) et montrée ; jamais touchée (QN7).
+- Ces deux relevés se font à chaque entrée en numérique, même sans profil dans la fiche et avec `rx_settings = "never"` ;
+  publiés dans l'état de la passerelle (`digital_rx.observed`) et montrés au menu 5.8 ; les écrans de l'application
+  viendront avec le N2 (§ 8).
+- Carte son du poste sous Linux (`trxstation/mixercheck.py`, lecture seule d'`amixer -c N contents`) : AGC de la puce en
+  service, gain d'entrée au maximum avec un gain positif = avertissement avec la commande `amixer cset numid=…` (jamais
+  `sset`) et `sudo alsactl store` ; dans le diagnostic (menu 6.1, trx-check, `constats.json` du rapport), à la fin du
+  choix des cartes dans trx-setup, et en sortie brute dans `materiel.txt` du rapport (`docs/rapport-format.md`).
+- Relevé des menus de l'IC-7300MK2 (lecture seule, `1A 05`, 2026-12-28) : `00 82` = 0128 et `00 83` = 0255 (USB MOD
+  Level à 50 % et LAN MOD Level à 100 % ? à CONFIRMER sur l'écran du poste) ; `00 01` à `00 30` lus (réglages de
+  tonalité de réception et d'émission, TBW : correspondance À CONFIRMER sur l'écran). La lecture de `00 31` a bloqué
+  rigctld (relancé par le superviseur, ORT-8001, PTT resté à 0) : balayage arrêté, piège noté. Les rôles `mod_level`
+  et `tx_eq` entreront dans la fiche quand l'écran les aura confirmés (lecture seule ; deux octets BCD pour USB MOD
+  Level : le dialecte `civ_menu` ne lit qu'un octet aujourd'hui, à étendre au N2).

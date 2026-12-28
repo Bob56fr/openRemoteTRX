@@ -603,6 +603,21 @@ def ask_audio(cfg: Config) -> None:
     play = choose(_t("audio.playback"), [(d, lbl) for d, lbl in list_audio_devices("playback")],
                   current=cfg.audio.playback_device)
     cfg.audio.capture_device, cfg.audio.playback_device = cap, play
+    show_mixer_advice(cfg)
+
+
+def show_mixer_advice(cfg: Config) -> None:
+    """Linux : AGC de la puce son ou gain d'entrée au maximum sur la carte de réception choisie (lot N1 des modes
+    numériques ; mêmes constats et textes que le diagnostic, lecture seule). Jamais d'obstacle à l'assistant."""
+    if not sys.platform.startswith("linux"):
+        return
+    try:
+        from .diagnostics import WARN, System, check_mixer
+        for check in check_mixer(System(), cfg):
+            if check.status == WARN:
+                print(f"  ! {check.message}\n    -> {check.fix}")
+    except Exception:                                      # noqa: BLE001 : conseil seulement
+        pass
 
 
 def ask_accounts(cfg: Config) -> None:

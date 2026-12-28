@@ -177,5 +177,11 @@
   "fix.journal_denied": "sudo usermod -aG systemd-journal {user}, puis fermer la session et se reconnecter",
   "name.iw": "Outil Wi-Fi (iw)",
   "network.iw_missing": "absent alors que ce PC a le Wi-Fi ({interfaces}) : le rapport de dépannage ne dit ni le signal ni la mise en veille du Wi-Fi",
-  "fix.iw": "sudo apt install iw (ou une mise à jour de la station, menu 7.1)"
+  "fix.iw": "sudo apt install iw (ou une mise à jour de la station, menu 7.1)",
+  "name.card_mixer": "Réglages de la carte son du poste",
+  "audio.mixer_ok": "carte {card} : gain d'entrée {gain} dB, pas d'AGC de la puce en service",
+  "audio.mixer_agc": "AGC de la puce son en service (« {control} ») : le niveau du son reçu varie tout seul, mauvais pour les modes numériques (FT8, SSTV)",
+  "audio.mixer_gain_max": "gain d'entrée de la carte au maximum ({gain} dB, « {control} ») : son reçu saturé possible",
+  "fix.mixer_agc": "Sur l'ordinateur de la station : amixer -c {card} cset numid={numid} off puis sudo alsactl store (pour le garder au redémarrage)",
+  "fix.mixer_gain": "Sur l'ordinateur de la station : amixer -c {card} cset numid={numid} {value} (environ {target} dB) puis sudo alsactl store ; pas « amixer sset », qui change aussi la sortie sur certaines puces"
 }

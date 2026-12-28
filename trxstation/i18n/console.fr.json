@@ -1248,6 +1248,8 @@
   "digital_modes.rx_never": "Réglages de réception en numérique : jamais touchés (NR, NB, ANF et compresseur restent comme l'opérateur les a mis).",
   "digital_modes.rx_none": "Réglages de réception en numérique : aucun connu pour ce poste (fiche sans profil numérique) ; rien n'est touché.",
   "digital_modes.rx_keep_nb": "  NB gardé tel quel (parasite local proche).",
+  "digital_modes.observed": "En mode numérique (relevé de la station) : filtre de réception {filter} Hz, AGC {agc}.",
+  "digital_modes.narrow": "  Filtre plus étroit que 2800 Hz : élargissez-le au poste (3 kHz ou plus) ; la station ne change jamais la largeur du filtre.",
   "digital_modes.choice_7": "7 — Réglages de réception en numérique : automatiques ou jamais",
   "digital_modes.choice_8": "8 — Garder le NB en numérique (parasite local proche)",
   "digital_modes.rx_ask": "Couper NR, NB, ANF et compresseur à l'entrée d'un mode numérique et les remettre à la sortie ?",

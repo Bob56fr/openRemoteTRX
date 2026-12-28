@@ -183,6 +183,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         digital_rx = None
         if manager is not None:                     # réglages de réception en mode numérique (lot N1)
             digital_rx = _start_digital_rx(cfg, link, ctrl, pipeline, manager, power, tasks, stop)
+            publisher.digital_rx_status = digital_rx.summary              # console 5.8 : filtre, AGC, réglages
         if manager is not None:                     # scan de fréquences (docs/scan-cahier-des-charges.md), réception seule
             from ..scan.runner import ScanRunner
             manager.scan = scan = ScanRunner(ctrl, cfg, manager.memories, cfg.supervisor.state_dir,
@@ -306,8 +307,9 @@ def _start_cattrace(cfg: Config) -> CatTracer | None:
 
 def _start_digital_rx(cfg, link, ctrl, pipeline, manager, power, tasks, stop):
     """NR, NB, ANF, compresseur mis à leur valeur numérique quand un opérateur est en FT8 ou en SSTV, remis à la
-    sortie (docs/numerique-etalonnage-cahier-des-charges.md § 7, lot N1). Rien sans profil dans la fiche du poste ni
-    avec `[digital] rx_settings = "never"` (sauf une remise en attente d'un démarrage précédent)."""
+    sortie (docs/numerique-etalonnage-cahier-des-charges.md § 7, lot N1). Aucune écriture sans profil dans la fiche du
+    poste ni avec `[digital] rx_settings = "never"` (sauf une remise en attente d'un démarrage précédent) ; le filtre
+    et l'AGC sont relevés à chaque entrée dans tous les cas (lecture seule)."""
     from .digital_rx import DigitalRxSettings
 
     def active() -> bool:
@@ -318,8 +320,6 @@ def _start_digital_rx(cfg, link, ctrl, pipeline, manager, power, tasks, stop):
                            cfg.supervisor.state_dir, active=active,
                            operators=lambda: sum(1 for p in manager.peers.values()
                                                  if getattr(p, "role", "") != "listener"))
-    if not rx.targets() and not rx.saved:
-        return None
     previous = getattr(power, "before_off", None)
 
     async def before_off(_previous=previous):

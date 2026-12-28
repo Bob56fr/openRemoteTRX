@@ -1248,6 +1248,8 @@
   "digital_modes.rx_never": "Receive settings in digital: never touched (NR, NB, ANF and speech compressor stay as the operator set them).",
   "digital_modes.rx_none": "Receive settings in digital: none known for this transceiver (sheet without a digital profile); nothing is touched.",
   "digital_modes.rx_keep_nb": "  NB kept as it is (nearby local interference).",
+  "digital_modes.observed": "In digital mode (read by the station): receive filter {filter} Hz, AGC {agc}.",
+  "digital_modes.narrow": "  Filter narrower than 2800 Hz: widen it on the transceiver (3 kHz or more); the station never changes the filter width.",
   "digital_modes.choice_7": "7 — Receive settings in digital: automatic or never",
   "digital_modes.choice_8": "8 — Keep the NB in digital (nearby local interference)",
   "digital_modes.rx_ask": "Turn off NR, NB, ANF and speech compressor when entering a digital mode and put them back when leaving?",
