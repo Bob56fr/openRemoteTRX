@@ -199,7 +199,7 @@ forte qu'à l'étalonnage : surveillez l'ALC »).
 | Lot | Contenu |
 |---|---|
 | N0 | ce cahier, réponses aux questions du § 11 (FAIT, étapes 593-594, § 12) |
-| N1 | `[digital_profile]` des fiches (IC-7300MK2 d'abord : relevé des menus, qualification en lecture puis écriture), bascule des rôles réception et `speech_comp` à l'entrée / sortie, `keep_nb`, menu 5.8 ; AUCUNE émission |
+| N1 | contrôle de la carte son du poste sous Linux (gain d'entrée, AGC de la puce : piège du 2026-12-28, `docs/pieges.md`) ; `[digital_profile]` des fiches (IC-7300MK2 d'abord : relevé des menus, qualification en lecture puis écriture), bascule des rôles réception et `speech_comp` à l'entrée / sortie, `keep_nb`, menu 5.8 ; AUCUNE émission |
 | N2 | étalonnage (émission) : commande, rampe, enregistrement, avis USB MOD Level et proposition des 50 %, tests de panne, écrans de l'application, menu 5.8 ; essai réel sur charge fictive |
 | N3 | contrôle avant chaque émission (signature relue sans cache), refus et rapport au développeur, alertes ALC et baisse de 1 dB ; branché dans W2 (FT8) et SS2 (SSTV) |
 | N4 | page web (avec W5), autres postes (FTDX10 `ascii_ex`, IC-705), analyseur mode A en complément |
