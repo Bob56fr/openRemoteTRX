@@ -1256,6 +1256,7 @@
   "digital_modes.cal_none": "  Digital transmit: calibration to be done (from the app, FT8 or SSTV tab, on a dummy load).",
   "digital_modes.cal_ok": "  Digital transmit: calibrated on {date}: level {level} dBFS (knee at {knee} dBFS, power {power} %).",
   "digital_modes.cal_mod_level": "  {label} read during calibration: {pct} %.",
+  "digital_modes.cal_trimmed": "  ALC during traffic: the station lowered its level to {level} dBFS (calibrate again to start from the measured level).",
   "digital_modes.cal_mod_level_high": "  Advice: knee reached very early, transceiver {label} too high. Set it on the transceiver ({path}); if you do not know how, set it to {advised} %, then calibrate again.",
   "digital_modes.cal_mod_level_low": "  Advice: knee reached very late, transceiver {label} too low. Set it on the transceiver ({path}); if you do not know how, set it to {advised} %, then calibrate again.",
   "digital_modes.cal_nothing": "No calibration to erase for this transceiver.",

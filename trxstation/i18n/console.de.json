@@ -1256,6 +1256,7 @@
   "digital_modes.cal_none": "  Senden im Datenmodus: Kalibrierung durchzuführen (in der App, Reiter FT8 oder SSTV, an einer Dummy-Load).",
   "digital_modes.cal_ok": "  Senden im Datenmodus: kalibriert am {date}: Pegel {level} dBFS (Knick bei {knee} dBFS, Leistung {power} %).",
   "digital_modes.cal_mod_level": "  {label} bei der Kalibrierung gelesen: {pct} %.",
+  "digital_modes.cal_trimmed": "  ALC während des Funkbetriebs: die Station hat ihren Pegel auf {level} dBFS gesenkt (kalibrieren Sie erneut, um vom gemessenen Pegel auszugehen).",
   "digital_modes.cal_mod_level_high": "  Hinweis: Knick sehr früh erreicht, {label} des Funkgeräts zu hoch. Stellen Sie ihn am Funkgerät ein ({path}); wenn Sie nicht wissen wie, setzen Sie ihn auf {advised} % und kalibrieren Sie dann erneut.",
   "digital_modes.cal_mod_level_low": "  Hinweis: Knick sehr spät erreicht, {label} des Funkgeräts zu niedrig. Stellen Sie ihn am Funkgerät ein ({path}); wenn Sie nicht wissen wie, setzen Sie ihn auf {advised} % und kalibrieren Sie dann erneut.",
   "digital_modes.cal_nothing": "Keine Kalibrierung für dieses Funkgerät zu löschen.",

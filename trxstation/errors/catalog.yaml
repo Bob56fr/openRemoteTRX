@@ -10195,6 +10195,134 @@ ORT-5051:
     - 'O transceptor não responde mais ou recusa o ajuste de potência'
     - 'Volta à recepção não confirmada: a potência só é mudada em recepção'
     preconisation: 'Recoloque a potência à mão no transceptor (ou com o controle de potência) e verifique a ligação CAT.'
+ORT-5052:
+  gravite: avertissement
+  titre: 'Émission numérique refusée par le contrôle des réglages'
+  message: 'Émission numérique de {compte} refusée avant le PTT : {raison}.'
+  causes:
+  - 'Aucun étalonnage du niveau d''émission numérique pour ce poste, cette carte son et ce mode'
+  - 'Un réglage du poste a changé depuis l''étalonnage (USB MOD Level, DATA MOD, compresseur)'
+  - 'Un réglage de la station a changé (gain d''émission) : étalonnage à refaire'
+  - 'Réglage du poste illisible : en cas de doute, la station n''émet pas'
+  preconisation: 'Remettre le réglage du poste à sa valeur de l''étalonnage, ou refaire l''étalonnage sur charge fictive ; réglage illisible : envoyer un rapport de dépannage au développeur (menu 7.4).'
+  action_auto: refus
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5052/
+  depuis_version: 0.457.0
+  en:
+    titre: 'Digital transmission refused by the settings check'
+    message: 'Digital transmission by {compte} refused before PTT: {raison}.'
+    causes:
+    - 'No digital transmit level calibration for this transceiver, sound card and mode'
+    - 'A transceiver setting changed since the calibration (USB MOD Level, DATA MOD, compressor)'
+    - 'A station setting changed (transmit gain): calibration to be done again'
+    - 'Transceiver setting unreadable: when in doubt, the station does not transmit'
+    preconisation: 'Set the transceiver setting back to its calibration value, or calibrate again on a dummy load; unreadable setting: send a troubleshooting report to the developer (menu 7.4).'
+  de:
+    titre: 'Senden im Datenmodus durch die Prüfung der Einstellungen abgelehnt'
+    message: 'Senden im Datenmodus von {compte} vor der PTT abgelehnt: {raison}.'
+    causes:
+    - 'Keine Kalibrierung des Sendepegels im Datenmodus für dieses Funkgerät, diese Soundkarte und diesen Modus'
+    - 'Eine Einstellung des Funkgeräts hat sich seit der Kalibrierung geändert (USB MOD Level, DATA MOD, Kompressor)'
+    - 'Eine Einstellung der Station hat sich geändert (Sendeverstärkung): Kalibrierung erneut durchführen'
+    - 'Einstellung des Funkgeräts unlesbar: im Zweifel sendet die Station nicht'
+    preconisation: 'Setzen Sie die Einstellung des Funkgeräts auf ihren Wert bei der Kalibrierung zurück oder kalibrieren Sie erneut an einer Dummy-Load; unlesbare Einstellung: senden Sie dem Entwickler einen Fehlerbericht (Menü 7.4).'
+  es:
+    titre: 'Transmisión digital rechazada por el control de ajustes'
+    message: 'Transmisión digital de {compte} rechazada antes del PTT: {raison}.'
+    causes:
+    - 'Ninguna calibración del nivel de transmisión digital para este equipo, esta tarjeta de sonido y este modo'
+    - 'Un ajuste del equipo ha cambiado desde la calibración (USB MOD Level, DATA MOD, compresor)'
+    - 'Un ajuste de la estación ha cambiado (ganancia de transmisión): calibración a rehacer'
+    - 'Ajuste del equipo ilegible: en caso de duda, la estación no transmite'
+    preconisation: 'Vuelve a poner el ajuste del equipo en su valor de la calibración, o vuelve a calibrar con carga ficticia; ajuste ilegible: envía un informe de diagnóstico al desarrollador (menú 7.4).'
+  pt:
+    titre: 'Transmissão digital recusada pelo controle dos ajustes'
+    message: 'Transmissão digital de {compte} recusada antes do PTT: {raison}.'
+    causes:
+    - 'Nenhuma calibração do nível de transmissão digital para este transceptor, esta placa de som e este modo'
+    - 'Um ajuste do transceptor mudou desde a calibração (USB MOD Level, DATA MOD, compressor de voz)'
+    - 'Um ajuste da estação mudou (ganho de transmissão): calibração a refazer'
+    - 'Ajuste do transceptor ilegível: na dúvida, a estação não transmite'
+    preconisation: 'Recoloque o ajuste do transceptor no valor da calibração, ou calibre de novo com carga fantasma; ajuste ilegível: envie um relatório de diagnóstico ao desenvolvedor (menu 7.4).'
+ORT-5053:
+  gravite: avertissement
+  titre: 'ALC pendant une émission numérique'
+  message: 'ALC à {alc} pendant un créneau d''émission numérique (niveau {niveau} dBFS) : signal peut-être déformé.'
+  causes:
+  - 'Puissance réglée plus forte qu''à l''étalonnage, ou bande où l''émetteur a moins de marge'
+  - 'Niveau d''entrée du poste (USB MOD Level) changé à la main'
+  preconisation: 'Surveiller l''ALC ; après deux créneaux de suite, la station baisse elle-même son niveau de 1 dB ; sinon refaire l''étalonnage.'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5053/
+  depuis_version: 0.457.0
+  en:
+    titre: 'ALC during a digital transmission'
+    message: 'ALC at {alc} during a digital transmission slot (level {niveau} dBFS): the signal may be distorted.'
+    causes:
+    - 'Power set higher than during the calibration, or a band where the transmitter has less headroom'
+    - 'Transceiver input level (USB MOD Level) changed by hand'
+    preconisation: 'Watch the ALC; after two slots in a row, the station lowers its own level by 1 dB; otherwise calibrate again.'
+  de:
+    titre: 'ALC während einer Sendung im Datenmodus'
+    message: 'ALC bei {alc} während eines Sendezeitfensters im Datenmodus (Pegel {niveau} dBFS): das Signal ist möglicherweise verzerrt.'
+    causes:
+    - 'Leistung höher eingestellt als bei der Kalibrierung oder ein Band, auf dem der Sender weniger Reserve hat'
+    - 'Eingangspegel des Funkgeräts (USB MOD Level) von Hand geändert'
+    preconisation: 'Beobachten Sie die ALC; nach zwei Zeitfenstern in Folge senkt die Station ihren eigenen Pegel um 1 dB; sonst kalibrieren Sie erneut.'
+  es:
+    titre: 'ALC durante una transmisión digital'
+    message: 'ALC a {alc} durante una ventana de transmisión digital (nivel {niveau} dBFS): la señal puede estar deformada.'
+    causes:
+    - 'Potencia ajustada más alta que en la calibración, o banda donde el transmisor tiene menos margen'
+    - 'Nivel de entrada del equipo (USB MOD Level) cambiado a mano'
+    preconisation: 'Vigila el ALC; tras dos ventanas seguidas, la estación baja su propio nivel 1 dB; si no, vuelve a calibrar.'
+  pt:
+    titre: 'ALC durante uma transmissão digital'
+    message: 'ALC em {alc} durante uma janela de transmissão digital (nível {niveau} dBFS): o sinal pode estar deformado.'
+    causes:
+    - 'Potência ajustada mais alta que na calibração, ou banda em que o transmissor tem menos margem'
+    - 'Nível de entrada do transceptor (USB MOD Level) mudado à mão'
+    preconisation: 'Observe o ALC; após duas janelas seguidas, a estação baixa seu próprio nível em 1 dB; senão, calibre de novo.'
+ORT-5054:
+  gravite: info
+  titre: 'Niveau d''émission numérique baissé de 1 dB'
+  message: 'ALC sur deux créneaux de suite : niveau d''émission numérique de la station baissé de {avant} à {apres} dBFS.'
+  causes:
+  - 'ALC décollée de son zéro sur deux créneaux d''émission de suite'
+  preconisation: 'Rien à faire ; la station ne remonte jamais ce niveau d''elle-même : refaire l''étalonnage pour repartir du niveau mesuré.'
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5054/
+  depuis_version: 0.457.0
+  en:
+    titre: 'Digital transmit level lowered by 1 dB'
+    message: 'ALC on two slots in a row: station digital transmit level lowered from {avant} to {apres} dBFS.'
+    causes:
+    - 'ALC off its zero on two transmission slots in a row'
+    preconisation: 'Nothing to do; the station never raises this level by itself: calibrate again to start from the measured level.'
+  de:
+    titre: 'Sendepegel im Datenmodus um 1 dB gesenkt'
+    message: 'ALC in zwei Zeitfenstern in Folge: Sendepegel der Station im Datenmodus von {avant} auf {apres} dBFS gesenkt.'
+    causes:
+    - 'ALC in zwei Sendezeitfenstern in Folge über ihrem Nullpunkt'
+    preconisation: 'Nichts zu tun; die Station hebt diesen Pegel nie von selbst an: kalibrieren Sie erneut, um vom gemessenen Pegel auszugehen.'
+  es:
+    titre: 'Nivel de transmisión digital bajado 1 dB'
+    message: 'ALC en dos ventanas seguidas: nivel de transmisión digital de la estación bajado de {avant} a {apres} dBFS.'
+    causes:
+    - 'ALC por encima de su cero en dos ventanas de transmisión seguidas'
+    preconisation: 'Nada que hacer; la estación nunca sube este nivel por sí misma: vuelve a calibrar para partir del nivel medido.'
+  pt:
+    titre: 'Nível de transmissão digital baixado em 1 dB'
+    message: 'ALC em duas janelas seguidas: nível de transmissão digital da estação baixado de {avant} para {apres} dBFS.'
+    causes:
+    - 'ALC acima do seu zero em duas janelas de transmissão seguidas'
+    preconisation: 'Nada a fazer; a estação nunca sobe esse nível sozinha: calibre de novo para partir do nível medido.'
 ORT-5101:
   gravite: erreur
   titre: 'Émission refusée : défaut verrouillé'

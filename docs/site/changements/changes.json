@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-28",
+   "version": "0.457.0",
+   "type": "securite",
+   "postes": [
+    "*"
+   ],
+   "fr": "Avant chaque émission numérique, la station relit USB MOD Level, DATA MOD et le compresseur du poste : changés depuis l'étalonnage ou illisibles = refus. En trafic, alerte d'ALC, puis niveau baissé de 1 dB après deux créneaux (menu 5.8).",
+   "en": "Before each digital transmission, the station rereads the transceiver's USB MOD Level, DATA MOD and compressor: changed since the calibration or unreadable = refused. In traffic, ALC alert, then level lowered by 1 dB after two slots (menu 5.8).",
+   "de": "Vor jeder Sendung im Datenmodus liest die Station USB MOD Level, DATA MOD und Kompressor des Funkgeräts: seit der Kalibrierung geändert oder unlesbar = abgelehnt. Im Funkbetrieb ALC-Warnung, nach zwei Zeitfenstern Pegel um 1 dB gesenkt (Menü 5.8).",
+   "es": "Antes de cada transmisión digital, la estación vuelve a leer USB MOD Level, DATA MOD y el compresor del equipo: cambiados desde la calibración o ilegibles = rechazo. En tráfico, aviso de ALC y nivel bajado 1 dB tras dos ventanas (menú 5.8)."
+  },
+  {
+   "date": "2026-12-28",
    "version": "0.456.0",
    "type": "nouveaute",
    "postes": [

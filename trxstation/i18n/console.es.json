@@ -1256,6 +1256,7 @@
   "digital_modes.cal_none": "  Transmisión digital: calibración pendiente (desde la aplicación, pestaña FT8 o SSTV, con carga ficticia).",
   "digital_modes.cal_ok": "  Transmisión digital: calibrada el {date}: nivel {level} dBFS (codo a {knee} dBFS, potencia {power} %).",
   "digital_modes.cal_mod_level": "  {label} leído en la calibración: {pct} %.",
+  "digital_modes.cal_trimmed": "  ALC durante el tráfico: la estación bajó su nivel a {level} dBFS (vuelve a calibrar para partir del nivel medido).",
   "digital_modes.cal_mod_level_high": "  Aviso: codo alcanzado muy pronto, {label} del equipo demasiado alto. Ajústalo en el equipo ({path}); si no sabes hacerlo, ponlo a {advised} % y vuelve a calibrar.",
   "digital_modes.cal_mod_level_low": "  Aviso: codo alcanzado muy tarde, {label} del equipo demasiado bajo. Ajústalo en el equipo ({path}); si no sabes hacerlo, ponlo a {advised} % y vuelve a calibrar.",
   "digital_modes.cal_nothing": "No hay calibración que borrar para este equipo.",

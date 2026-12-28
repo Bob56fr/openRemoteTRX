@@ -18,6 +18,11 @@ Déroulé (§ 5.3) :
 
 La progression part vers le client qui a lancé l'étalonnage (messages « digital_calibration ») ; le niveau du poste
 (USB MOD Level) n'est JAMAIS écrit ici (QN1 : avis seul ; l'écriture à 50 % sur demande viendra avec sa qualification).
+
+Contrôle avant CHAQUE émission numérique (lot N3, cahier § 6) : `check` relit la signature (rigctld sans cache) et la
+compare à l'étalonnage ; pas d'étalonnage, réglage changé ou illisible = REFUS (en cas de doute, ne pas émettre, QN5) ;
+lecture seule, en réception seulement. `slot_end` suit l'ALC des créneaux : alerte, puis baisse de 1 dB du niveau de
+la station après deux créneaux de suite (QN6), enregistrée avec l'étalonnage.
 """
 from __future__ import annotations
 
@@ -27,10 +32,12 @@ import time
 from collections.abc import Callable
 
 from ..config import Config, digital_mode
+from ..digitalcal import check as digital_check
 from ..digitalcal import ramp
 from ..digitalcal.store import CalStore, key_of
 from ..errors import codes
 from ..errors.emit import emit_event
+from ..i18n.text import Text
 from ..rigsettings import digital as digital_profile
 from ..rigsettings import load as load_remote
 from .safety.ptt import Refused
@@ -47,6 +54,14 @@ class CalAbort(Exception):
         self.reason, self.detail = reason, detail
 
 
+class DigitalRefused(Refused):
+    """Refus du contrôle avant une émission numérique, avec les réglages qui diffèrent (cahier § 6.1)."""
+
+    def __init__(self, reason: str, detail: str = "", changed: list[dict] | None = None) -> None:
+        super().__init__(reason, detail)
+        self.changed = list(changed or [])
+
+
 class DigitalCalibration:
     def __init__(self, ctrl, cfg: Config, store: CalStore, tail, *, steps=ramp.STEPS_DBFS,
                  dwell: float = ramp.DWELL_S, sleep=asyncio.sleep, clock: Callable[[], float] = time.monotonic) -> None:
@@ -56,6 +71,8 @@ class DigitalCalibration:
         self.owner: str | None = None
         self.task: asyncio.Task | None = None
         self.last: dict = {}                       # dernier message de progression (reprise d'un écran)
+        self.last_check: dict = {}                 # dernier contrôle : {key, date, changed} (hello : « recalibrate »)
+        self.alc = digital_check.AlcWatch()
 
     # ------------------------------------------------------------------ état
 
@@ -71,13 +88,97 @@ class DigitalCalibration:
         return key_of(self.cfg.rig.model, self.cfg.audio.playback_device, digital_mode(self.cfg))
 
     def status(self) -> dict:
-        """`hello.digital.calibration` (cahier § 9) : none / ok ; « recalibrate » viendra avec le contrôle du lot N3."""
-        entry = self.store.get(self.key())
+        """`hello.digital.calibration` (cahier § 9) : none / ok / recalibrate (dernier contrôle en écart, lot N3)."""
+        key = self.key()
+        entry = self.store.get(key)
         running = self.owner if self.busy else None
         if entry is None:
             return {"state": "none", "running": running}
         out = {k: entry.get(k) for k in ("level_dbfs", "knee_dbfs", "date", "advice", "power_pct")}
+        out["trim_db"] = round(digital_check.level_of(entry) - float(entry["level_dbfs"]), 1)
+        last = self.last_check
+        if last.get("key") == key and last.get("date") == entry.get("date") and last.get("changed"):
+            return {"state": "recalibrate", "running": running, **out, "changed": last["changed"]}
         return {"state": "ok", "running": running, **out}
+
+    # ------------------------------------------------------------------ contrôle avant chaque émission (N3)
+
+    def _checked(self, key: str, entry: dict | None, changed: list[dict]) -> None:
+        self.last_check = {"key": key, "date": entry.get("date") if entry else None, "changed": changed}
+
+    async def check(self, client_id: str) -> dict:
+        """Contrôle avant une prise numérique (cahier § 6.1) : AVANT le PTT, en réception, lecture seule.
+        Refus (DigitalRefused) : pas d'étalonnage, réglage changé, réglage illisible. Sinon le niveau à employer,
+        l'écart de la station (baisses de 1 dB) et les alertes (puissance au-dessus de celle de l'étalonnage)."""
+        if not self.available:
+            raise Refused("digital_cal_unavailable")
+        if self.busy:
+            raise Refused("digital_cal_busy", f"étalonnage en cours ({self.owner})")
+        if self.ctrl.snapshot().state != "RX":
+            raise Refused("tx_active", "contrôle des réglages en réception seulement")
+        key = self.key()
+        entry = self.store.get(key)
+        if entry is None:
+            self._checked(key, None, [])
+            emit_event(codes.ORT_5052, logger=log, compte=client_id, raison="aucun étalonnage")
+            raise DigitalRefused("digital_uncalibrated", "étalonnez d'abord le niveau d'émission numérique")
+        if getattr(self.ctrl.link, "ptt_cache_ok", None) is False:
+            return self._unknown(client_id, key, entry, "cache de rigctld actif")
+        try:
+            mode, _ = await self.ctrl.link.client.get_mode()
+            sig = await self.signature(mode)
+        except CalAbort as exc:
+            return self._unknown(client_id, key, entry, exc.detail or exc.reason)
+        except Exception as exc:                            # noqa: BLE001 : poste illisible = refus
+            return self._unknown(client_id, key, entry, f"mode illisible : {exc}")
+        expected = entry.get("signature") if isinstance(entry.get("signature"), dict) else {}
+        changed = digital_check.compare(expected, sig)
+        self._checked(key, entry, changed)
+        if changed:
+            reason = digital_check.refusal_of(changed)
+            detail = digital_check.describe(changed)
+            emit_event(codes.ORT_5052, logger=log, compte=client_id, raison=detail)
+            raise DigitalRefused(reason, detail, changed)
+        power = await self._level("RFPOWER")
+        warnings = []
+        if digital_check.power_above(entry, power):
+            warnings.append(Text("station.digital_power_above", pct=str(entry.get("power_pct", 50))))
+        level = digital_check.level_of(entry)
+        return {"level_dbfs": level, "trim_db": round(level - float(entry["level_dbfs"]), 1),
+                "power_pct": None if power is None else round(power * 100), "warnings": warnings}
+
+    def _unknown(self, client_id: str, key: str, entry: dict, what: str) -> dict:
+        self._checked(key, entry, [])
+        emit_event(codes.ORT_5052, logger=log, compte=client_id, raison=f"réglage illisible : {what}")
+        raise DigitalRefused("digital_settings_unknown", what)
+
+    def slot_end(self) -> dict:
+        """Fin d'un créneau d'émission numérique (ALC lue par `self.alc.sample` pendant l'émission, § 6.3) :
+        {alert, trimmed, level_dbfs, alc}. Alerte seule ; deux créneaux de suite = niveau de la station baissé de
+        1 dB pour les suivants, enregistré (jamais de hausse automatique, jamais de coupure)."""
+        verdict = self.alc.end()
+        out: dict = {"alert": None, "trimmed": False, "level_dbfs": None, "alc": verdict.alc_max}
+        key = self.key()
+        entry = self.store.get(key)
+        if entry is None:
+            return out
+        level = digital_check.level_of(entry)
+        if verdict.alert:
+            emit_event(codes.ORT_5053, logger=log, alc=f"{verdict.alc_max:.2f}", niveau=f"{level:.0f}")
+            out["alert"] = Text("station.digital_alc", alc=f"{verdict.alc_max:.2f}")
+        if verdict.trim and level > digital_check.LEVEL_FLOOR:
+            new = max(digital_check.LEVEL_FLOOR, level - digital_check.TRIM_STEP_DB)
+            entry = {**entry, "trim_db": round(new - float(entry["level_dbfs"]), 1)}
+            try:
+                self.store.save(key, entry)
+            except OSError as exc:
+                emit_event(codes.ORT_1008, logger=log, fonction="étalonnage numérique", erreur=str(exc),
+                           effet="baisse du niveau non enregistrée")
+            emit_event(codes.ORT_5054, logger=log, avant=f"{level:.0f}", apres=f"{new:.0f}")
+            out["trimmed"], level = True, new
+            out["alert"] = Text("station.digital_trimmed", level=f"{new:.0f}")
+        out["level_dbfs"] = level
+        return out
 
     def bound_s(self) -> float:
         return len(self.steps) * (self.dwell + READ_MARGIN_S) + 3.0

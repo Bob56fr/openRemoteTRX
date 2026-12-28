@@ -238,6 +238,7 @@ class ContractTest {
             "selcall_send" -> e["origin"]?.jsonPrimitive?.content?.let { Command.SelcallSendFrom(it) } ?: Command.SelcallSend
             "selcall_calibrate" -> Command.SelcallCalibrate
             "digital_calibrate" -> Command.DigitalCalibrate
+            "digital_check" -> Command.DigitalCheck
             "listener_kick" -> Command.ListenerKick(p("account").content)
             "listeners_reopen" -> Command.ListenersReopen
             "host_info" -> Command.HostInfo

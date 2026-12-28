@@ -116,6 +116,7 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 | `friends` | `action` (une de `view`, `stats`, `pseudo`, `texts`, `shack_for`, `shack_cancel`, `shack_rules`, `create`, `invite`, `join`, `leave`, `delete`, `exclude`, `role`, `share`, `rename`, `qsy_mark`, `qsy_back`), `args` (objet, 1 500 octets au plus, vérifié par le module) | OPÉRATEUR (station 0.118.0+, fonction `friends`, § 16) : présence de groupe, relayée au module « presence » ; réponse `action`, `data` (résultat de l'action) ; refus : `reason` du module ou `friends_unavailable` |
 | `freedv_set` | `on` (booléen) | OPÉRATEUR (station 0.122.0+, fonction `freedv`, § 17) : mode FreeDV de la station en RÉCEPTION (voix décodée vers tous les clients, visiteurs compris) ; n'agit JAMAIS sur le poste ; refusé pendant toute émission (`freedv_tx`) ; réponse `freedv` (état comme `state.freedv`) ; refus : `freedv_unavailable`, `freedv_tx`, `freedv_missing` (décodeur introuvable), `freedv_storage_error` |
 | `digital_calibrate` | — | OPÉRATEUR (station 0.455.0+, fonction `digital_calibrate`, § 32) : étalonnage du niveau d'émission numérique ; UNE ÉMISSION de ce client (mêmes refus que `toggle`, battements, TOT), micro FERMÉ, tonalité de 1 500 Hz par paliers ; réponse `plan` ; progression et résultat en messages `digital_calibration` ; refus : `digital_cal_unavailable`, `digital_cal_busy`, `digital_cal_mode`, `digital_cal_too_long`, `tx_active`, `swr_busy` ; annuler = `stop` |
+| `digital_check` | — | OPÉRATEUR (station 0.457.0+, fonction `digital_check`, § 32) : contrôle des réglages du poste avant une émission numérique ; LECTURE SEULE, en réception ; refus `digital_uncalibrated`, `digital_settings_changed`, `digital_recalibrate`, `digital_settings_unknown` avec `changed` |
 | `ft8_set` | `on` (booléen) | OPÉRATEUR (station 0.449.0+, fonction `ft8`, § 31) : mode FT8 de la station ; en entrant, le poste est mis dans le mode numérique (`hello.ft8.mode`) et, dans une bande radioamateur, sur sa fréquence FT8, par les commandes ordinaires (mêmes refus qu'un changement de mode) ; réponse `ft8` (état comme `state.ft8`) ; refus : `ft8_unavailable`, `ft8_tx`, `ft8_busy`, `ft8_engine` |
 | `power_on` | `how` facultatif : `connect` (allumage à la connexion, défaut des clients) ou `button` | OPÉRATEUR (station 0.222.0+, fonction `power`, § 21) : allume le poste après vérification des ports série ; étapes envoyées par des messages `power_progress` ; réponse `result` (`on` ou `already_on`), `seconds`, `rig`, `power` ; refus : `reason`, `ort`, `step`, `detail` (§ 21) ; n'émet jamais |
 | `power_off` | `confirm` = `true` (exigé) | OPÉRATEUR (fonction `power`, § 21) : éteint le poste, refusé pendant toute émission et quand le poste est utilisé sur place ; réponse `power` |
@@ -1001,8 +1002,10 @@ FT8 dans ce lot (W2).
 Cahier : `docs/numerique-etalonnage-cahier-des-charges.md` § 5 (lot N2). Fonction `digital_calibrate` dans
 `hello.features` (opérateurs, station dont le poste a un mode numérique).
 
-- `hello.digital.calibration` : `{state, running, level_dbfs, knee_dbfs, date, advice, power_pct}` ; `state` = `none`
-  (à faire) ou `ok` (« recalibrate » viendra avec le contrôle avant chaque émission, lot N3) ; `running` = compte qui
+- `hello.digital.calibration` : `{state, running, level_dbfs, knee_dbfs, date, advice, power_pct, trim_db}` ; `state`
+  = `none` (à faire), `ok` ou `recalibrate` (0.457.0+ : le dernier contrôle `digital_check` a trouvé un réglage
+  différent ; champ `changed` comme ci-dessous) ; `trim_db` (0.457.0+) = baisses de la station pour l'ALC (0 ou
+  négatif) ; `running` = compte qui
   étalonne en ce moment ou null ; `advice` = "" , `mod_level_high` (coude très tôt : niveau d'entrée du poste trop
   fort) ou `mod_level_low` (trop faible). Une entrée par poste, carte son d'émission et mode numérique (pas par bande).
 - Commande `digital_calibrate` {} : refusée si le poste n'est pas dans le mode numérique (`digital_cal_mode`), pendant
@@ -1022,5 +1025,19 @@ Cahier : `docs/numerique-etalonnage-cahier-des-charges.md` § 5 (lot N2). Foncti
   `mod_level` ({`label`, `raw`, `pct`} lu au poste, ou null), `mod_level_path` (où le régler au poste),
   `mod_level_advised` (valeur conseillée si l'opérateur ne sait pas le régler : 50), `calibration` (nouvel état).
 - Le niveau du poste (USB MOD Level) n'est JAMAIS écrit par la station dans ce lot (avis seul, QN1).
-- Exemples : `hello_digital_calibration`, `digital_calibrate_result`, `digital_calibration` de
-  [`tests/protocol/messages.json`](../tests/protocol/messages.json) ; commande `digital_calibrate` de `commands.json`.
+- Commande `digital_check` {} (station 0.457.0+, fonction `digital_check`, lot N3, cahier § 6) : contrôle des réglages
+  avant une émission numérique, LECTURE SEULE (jamais de PTT), en réception seulement (`tx_active`), jamais pendant un
+  étalonnage (`digital_cal_busy`). La station relit la signature (rigctld sans cache) et la compare à l'étalonnage.
+  Refus : `digital_uncalibrated` (aucun étalonnage), `digital_settings_changed` (réglage du poste à remettre),
+  `digital_recalibrate` (réglage de la station changé, ou réglage apparu ou disparu de la fiche : étalonnage à refaire),
+  `digital_settings_unknown` (réglage illisible ou cache de rigctld actif : en cas de doute, ne pas émettre ; le client
+  propose d'envoyer un rapport au développeur). Le refus porte `changed` [{`role`, `label` (libellé de l'afficheur),
+  `value`, `expected`, `kind` (`rig` ou `station`)}] et `calibration` (nouvel état). Accepté : `level_dbfs` (niveau
+  en service = étalonnage + `trim_db`), `trim_db`, `power_pct` (puissance réglée, ou null), `warnings` (textes dans la
+  langue du client : puissance plus forte qu'à l'étalonnage) et `calibration`. Le MÊME contrôle est fait par la
+  station avant chaque prise numérique (émission FT8 W2, SSTV SS2) ; pendant ces émissions, l'ALC de chaque créneau
+  est suivie : alerte à celui qui émet, puis niveau de la station baissé de 1 dB après deux créneaux de suite
+  (jamais de hausse automatique, jamais de coupure ; ORT-5053, ORT-5054).
+- Exemples : `hello_digital_calibration`, `digital_calibrate_result`, `digital_calibration`, `digital_check_result`,
+  `digital_check_refused` de [`tests/protocol/messages.json`](../tests/protocol/messages.json) ; commandes
+  `digital_calibrate`, `digital_check` de `commands.json`.

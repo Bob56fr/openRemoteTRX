@@ -335,3 +335,24 @@ l'application, écriture d'USB MOD Level à 50 % après sa qualification, essai 
   conseillé ; « Fermer » revient à la ligne d'état.
 - Reste : écriture d'USB MOD Level à 50 % (qualification au poste : lecture, écriture, relecture, remise, en
   réception, confirmée à l'écran, avant `verified_write`), essai réel sur charge fictive.
+
+## 17. Lot N3a : contrôle avant chaque émission, côté station (étape 600, station 0.457.0)
+
+Le lot N3 est livré en deux parties : N3a (station, protocole, tests) puis N3b (application : état « à refaire »,
+réglages qui diffèrent, refus avec « Envoyer un rapport au développeur »).
+
+- `trxstation/digitalcal/check.py` (calcul pur) : `compare` (signature de l'étalonnage contre signature relue ;
+  USB MOD Level comparé sur la valeur brute, DATA MOD sur sa valeur, COMP, gain d'émission de la station à 0,05 dB
+  près) ; un réglage du poste différent = `digital_settings_changed` (à remettre au poste) ; un réglage de la station
+  différent, ou un réglage apparu ou disparu de la fiche, ou une signature abîmée = `digital_recalibrate` ; libellés
+  de l'afficheur tirés de la fiche, valeurs comme l'afficheur les montre.
+- `DigitalCalibration.check` : en réception seulement, jamais pendant un étalonnage, lecture seule (aucun PTT) ;
+  cache de rigctld actif (`ptt_cache_ok` faux) ou réglage illisible = `digital_settings_unknown` (QN5) ; aucun
+  étalonnage = `digital_uncalibrated` ; accepté : niveau en service, puissance relue, alerte si elle dépasse celle de
+  l'étalonnage de plus de 3 % (§ 6.2, alerte seule). Le dernier contrôle en écart met `hello.digital.calibration` en
+  `recalibrate` (avec `changed`) jusqu'au contrôle suivant ou à un nouvel étalonnage.
+- ALC (§ 6.3) : `AlcWatch` (ALC du créneau ≥ 0,1, comme le coude de la rampe) ; `slot_end` : alerte au créneau
+  (ORT-5053, texte `station.digital_alc`), baisse de 1 dB après deux créneaux de suite (ORT-5054, `trim_db` enregistré
+  avec l'étalonnage, jamais sous -30 dBFS, jamais de hausse ; un nouvel étalonnage repart du niveau mesuré).
+- Commande `digital_check` (docs/protocole.md § 32) pour l'application et les essais réels sans émission ; le même
+  contrôle sera appelé par la station avant chaque prise FT8 (W2) et SSTV (SS2), à chaque reprise de créneau.

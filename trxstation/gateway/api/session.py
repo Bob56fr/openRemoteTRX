@@ -35,6 +35,7 @@ from ..cat import Capabilities, CatConnectionError, CatLink, RigError
 from ..memories import MemoryStore, MemoryStoreError
 from ..voice_profiles import VoiceProfileError
 from ..safety import PttController, Refused
+from ..digital_cal import DigitalRefused
 from ...i18n.text import Text
 from .texts import clean_lang, client_text, errors_lang, localize, needs_localize
 from .access import LISTENER, LISTENER_COMMANDS, MESSAGES, OPERATOR
@@ -61,7 +62,7 @@ SCAN_STOPPERS = frozenset({"set_frequency", "set_mode", "set_function", "set_lev
                            "swr_start", "rig_settings_apply", "digital_calibrate", "stop"})
 SWR_BLOCKED = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                          "spectrum_set", "selcall_send", "selcall_calibrate", "local_release", "power_on", "power_off", "cw_arm",
-                         "digital_calibrate"})    # visiteur : au-delà, connexion fermée et alerte
+                         "digital_calibrate", "digital_check"})    # visiteur : au-delà, connexion fermée et alerte
 
 
 def build_state(link: CatLink, ctrl: PttController, pipeline=None, spectrum=None, access=None,
@@ -520,6 +521,7 @@ class ControlSession:
                    "selcall_send": self.selcall is not None and getattr(self.ctrl, "tail", None) is not None,
                    "selcall_calibrate": self.selcall is not None and getattr(self.ctrl, "tail", None) is not None,
                    "digital_calibrate": self.digital_cal is not None and self.digital_cal.available,
+                   "digital_check": self.digital_cal is not None and self.digital_cal.available,
                    "presence": self.access is not None,
                    "host": not self.listener,
                    "voice_profiles": self.voices is not None,
@@ -1007,6 +1009,21 @@ class ControlSession:
         plan = await self.digital_cal.start(self.client_id, self.send)      # Refused : refus comme toggle
         emit_event(codes.ORT_4019, logger=log, compte=self.client_id, action="étalonnage numérique lancé")
         self._result(cmd.id, True, plan=plan)
+
+    async def _digital_check(self, cmd) -> None:
+        """Contrôle des réglages avant une émission numérique (cahier § 6.1) : LECTURE SEULE, en réception. Refus avec
+        les réglages qui diffèrent (`changed`) ; accepté : niveau en service et alertes (`warnings`)."""
+        if self.digital_cal is None or not self.digital_cal.available:
+            self._result(cmd.id, False, reason="digital_cal_unavailable")
+            return
+        try:
+            out = await self.digital_cal.check(self.client_id)
+        except DigitalRefused as exc:
+            self._result(cmd.id, False, reason=exc.reason, detail=str(exc), changed=exc.changed,
+                         calibration=self.digital_cal.status())
+            return
+        warnings = [w.render(self.lang) if isinstance(w, Text) else str(w) for w in out.pop("warnings", [])]
+        self._result(cmd.id, True, **out, warnings=warnings, calibration=self.digital_cal.status())
 
     def _selcall_command(self, cmd) -> None:
         """SELCALL : n'agit que sur le son reçu par les clients (squelch), jamais sur le poste ni sur l'émission."""
@@ -1613,6 +1630,8 @@ class ControlSession:
                 await self._selcall_calibrate(cmd)
             elif cmd.name == "digital_calibrate":
                 await self._digital_calibrate(cmd)
+            elif cmd.name == "digital_check":
+                await self._digital_check(cmd)
             elif cmd.name.startswith("selcall_"):
                 self._selcall_command(cmd)
             elif cmd.name == "spectrum_watch":
