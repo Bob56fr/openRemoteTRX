@@ -177,6 +177,7 @@ def parse(text: str, where: str = "fiche") -> RigSpec:
     data.pop("firmware", None)          # parties du micrologiciel (qualification, trxstation/rigsettings.firmware)
     data.pop("scan", None)              # segments de relais du scan : lus et validés par trxstation/scan/plan.py
     data.pop("express", None)           # installation express : lue et validée par trxstation/express (jamais envoyée)
+    data.pop("digital_profile", None)   # profil numérique (lot N1) : lu et validé par trxstation/rigsettings/digital.py
     spec = _section(RigSpec, data, where)
     spec = RigSpec(model=spec.model, name=spec.name, receivers=spec.receivers, verified=spec.verified,
                    timing=timing, filters=filters, squelch=squelch, transmit=transmit, trace=trace,

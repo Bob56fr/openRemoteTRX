@@ -1093,6 +1093,20 @@ bornes = "A radio mode name (letters and digits); when [rig] tx_modes is set and
 exemple = "USB"
 depuis = "0.449.0"
 
+[reglages."digital.rx_settings"]
+role = "Receive settings of the transceiver when an operator enters FT8 or SSTV: auto = NR, NB, ANF (automatic notch) and speech compressor set to their digital value (off) from the transceiver's sheet, then put back as before when leaving the digital mode, when the last operator leaves and when the station stops; never = never touched (console menu 5.8)."
+niveau = "courant"
+bornes = "auto or never."
+securite = "Only in receive and only for settings whose writing has been proven on this model; a setting changed on the transceiver during the digital mode is left as it is on leaving. No effect on transmission."
+exemple = "never"
+depuis = "0.453.0"
+
+[reglages."digital.keep_nb"]
+role = "true: the NB (noise blanker) is never turned off when entering a digital mode, useful with nearby local interference (power supply, power line, neighbour)."
+niveau = "courant"
+exemple = "true"
+depuis = "0.453.0"
+
 [reglages."ft8.enabled"]
 role = "true: the station offers FT8 mode to operators (FT8 button)."
 niveau = "courant"

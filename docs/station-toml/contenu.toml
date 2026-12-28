@@ -1093,6 +1093,20 @@ bornes = "Nom d'un mode du poste (lettres et chiffres) ; quand [rig] tx_modes es
 exemple = "USB"
 depuis = "0.449.0"
 
+[reglages."digital.rx_settings"]
+role = "Réglages de réception du poste quand un opérateur entre en FT8 ou en SSTV : auto = NR, NB, ANF (notch automatique) et compresseur mis à leur valeur numérique (coupés) d'après la fiche du poste, puis remis comme avant à la sortie du mode numérique, au départ du dernier opérateur et à l'arrêt de la station ; never = jamais touchés (menu 5.8 de la console)."
+niveau = "courant"
+bornes = "auto ou never."
+securite = "Seulement en réception et pour les réglages dont l'écriture a été prouvée sur ce modèle ; un réglage changé sur le poste pendant le mode numérique est laissé tel quel à la sortie. Aucun effet sur l'émission."
+exemple = "never"
+depuis = "0.453.0"
+
+[reglages."digital.keep_nb"]
+role = "true : le NB (anti-parasites) n'est jamais coupé à l'entrée d'un mode numérique, utile avec un parasite local proche (alimentation, ligne, voisin)."
+niveau = "courant"
+exemple = "true"
+depuis = "0.453.0"
+
 [reglages."ft8.enabled"]
 role = "true : la station offre le mode FT8 aux opérateurs (bouton FT8)."
 niveau = "courant"

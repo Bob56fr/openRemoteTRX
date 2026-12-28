@@ -180,6 +180,9 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 tasks.append(asyncio.create_task(rig_settings.run(stop)))
             else:
                 rig_settings = None
+        digital_rx = None
+        if manager is not None:                     # réglages de réception en mode numérique (lot N1)
+            digital_rx = _start_digital_rx(cfg, link, ctrl, pipeline, manager, power, tasks, stop)
         if manager is not None:                     # scan de fréquences (docs/scan-cahier-des-charges.md), réception seule
             from ..scan.runner import ScanRunner
             manager.scan = scan = ScanRunner(ctrl, cfg, manager.memories, cfg.supervisor.state_dir,
@@ -254,6 +257,11 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
             await manager.scan.stop("station_stop")  # scan arrêté, coupleur et CAG remis avant de fermer
         if manager is not None:
             await manager.close_all()              # déconnecte les clients : coupe l'émission du propriétaire
+        if digital_rx is not None and digital_rx.saved:
+            try:                                   # NR, NB, ANF, COMP remis comme avant le mode numérique
+                await asyncio.wait_for(digital_rx.close(), 8)
+            except Exception:                      # noqa: BLE001 : remis au prochain démarrage (fichier gardé)
+                pass
         if rig_settings is not None and rig_settings.pending_restore:
             try:                                   # réglages du poste remis comme avant (arrêt, mise à jour, PC arrêté)
                 await asyncio.wait_for(rig_settings.restore("station_stop"), 8)
@@ -294,6 +302,34 @@ def _start_cattrace(cfg: Config) -> CatTracer | None:
                        max_file_kb=ct.max_file_kb, triggers=ct.triggers, commands=ct.commands, ort_codes=ct.ort_codes)
     add_sink(tracer.on_event)
     return tracer
+
+
+def _start_digital_rx(cfg, link, ctrl, pipeline, manager, power, tasks, stop):
+    """NR, NB, ANF, compresseur mis à leur valeur numérique quand un opérateur est en FT8 ou en SSTV, remis à la
+    sortie (docs/numerique-etalonnage-cahier-des-charges.md § 7, lot N1). Rien sans profil dans la fiche du poste ni
+    avec `[digital] rx_settings = "never"` (sauf une remise en attente d'un démarrage précédent)."""
+    from .digital_rx import DigitalRxSettings
+
+    def active() -> bool:
+        ft8, sstv = getattr(pipeline, "ft8", None), getattr(manager, "sstv", None)
+        return bool((ft8 is not None and ft8.on) or (sstv is not None and sstv.active()))
+
+    rx = DigitalRxSettings(cfg.rig.model, cfg.digital.rx_settings, cfg.digital.keep_nb, link, ctrl,
+                           cfg.supervisor.state_dir, active=active,
+                           operators=lambda: sum(1 for p in manager.peers.values()
+                                                 if getattr(p, "role", "") != "listener"))
+    if not rx.targets() and not rx.saved:
+        return None
+    previous = getattr(power, "before_off", None)
+
+    async def before_off(_previous=previous):
+        await rx.restore("power_off")
+        if _previous is not None:
+            return await _previous()
+        return True
+    power.before_off = before_off
+    tasks.append(asyncio.create_task(rx.run(stop)))
+    return rx
 
 
 def voice_block(ft8, sstv):

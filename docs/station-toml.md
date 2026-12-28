@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.452.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.453.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -344,6 +344,8 @@ Se modifie : Menu 5.8 de la console (Modes numériques), ou menu 8.1. (au redém
 | Clé | Niveau | Par défaut | À quoi il sert |
 |---|---|---|---|
 | `mode` | expert | `""` | Mode dans lequel la station met le poste quand l'opérateur choisit un mode numérique (FT8). Vide : le mode conseillé par la fiche technique du poste (PKTUSB sur les Icom, USB sur les Yaesu ; menu 5.8 de la console). Valeurs : Nom d'un mode du poste (lettres et chiffres) ; quand [rig] tx_modes est rempli et que FT8 est en service, un de ces modes. Exemple : USB (depuis 0.449.0) |
+| `rx_settings` | courant | `"auto"` | Réglages de réception du poste quand un opérateur entre en FT8 ou en SSTV : auto = NR, NB, ANF (notch automatique) et compresseur mis à leur valeur numérique (coupés) d'après la fiche du poste, puis remis comme avant à la sortie du mode numérique, au départ du dernier opérateur et à l'arrêt de la station ; never = jamais touchés (menu 5.8 de la console). Valeurs : auto ou never. **Sécurité** : Seulement en réception et pour les réglages dont l'écriture a été prouvée sur ce modèle ; un réglage changé sur le poste pendant le mode numérique est laissé tel quel à la sortie. Aucun effet sur l'émission. Exemple : never (depuis 0.453.0) |
+| `keep_nb` | courant | `false` | true : le NB (anti-parasites) n'est jamais coupé à l'entrée d'un mode numérique, utile avec un parasite local proche (alimentation, ligne, voisin). Exemple : true (depuis 0.453.0) |
 
 ## FT8 [ft8]
 

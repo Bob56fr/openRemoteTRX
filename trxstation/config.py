@@ -312,9 +312,15 @@ class Digital:
     par la station quand l'opérateur choisit le mode FT8 ; vide = mode conseillé par la fiche technique du poste
     (`trxstation/rigspec`, `[digital] mode` : PKTUSB sur les Icom, USB sur les Yaesu ; étape 591)."""
     mode: str = ""                    # mode du poste en numérique (PKTUSB sur un Icom, USB possible sur un Yaesu)
+    # Réglages de réception du poste à l'entrée d'un mode numérique (lot N1, cahier numerique-etalonnage § 7) :
+    # "auto" = NR, NB, ANF, compresseur mis à leur valeur numérique (profil de la fiche du poste) puis remis à la
+    # sortie ; "never" = jamais touchés.
+    rx_settings: str = "auto"
+    keep_nb: bool = False             # true = NB laissé tel quel (parasite local proche : décision QN7)
 
 
 DIGITAL_DEFAULT_MODE = "PKTUSB"
+DIGITAL_RX_SETTINGS = ("never", "auto")   # [digital] rx_settings (lot N1 ; « demander » viendra avec les écrans)
 
 
 def rig_digital_mode(model: int) -> str:
@@ -1319,6 +1325,10 @@ def _digital_problems(d: Digital, rig: Rig, used: bool = True, resolved: str = "
     elif used and rig.tx_modes and (resolved or mode.strip().upper() or DIGITAL_DEFAULT_MODE) not in rig.tx_modes:
         p.append(_t("digital.mode", mode=resolved or mode.strip().upper() or DIGITAL_DEFAULT_MODE,
                     allowed=", ".join(rig.tx_modes)))
+    if d.rx_settings not in DIGITAL_RX_SETTINGS:
+        p.append(_t("digital.rx_settings", value=str(d.rx_settings)[:16], choices=", ".join(DIGITAL_RX_SETTINGS)))
+    if not isinstance(d.keep_nb, bool):
+        p.append(_t("bool", where="[digital]", name="keep_nb"))
     return p
 
 

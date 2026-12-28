@@ -24,6 +24,38 @@ calibration = [0.3650, 0.4000, 0.4310, 0.4670, 0.5060, 0.5450, 0.5880, 0.6310, 0
 mode = "PKTUSB"
 verified = true
 
+# Profil « numérique » (docs/numerique-etalonnage-cahier-des-charges.md § 4 et § 7, lot N1, étape 596) : réglages mis
+# à leur valeur numérique quand un opérateur entre en FT8 ou en SSTV, remis à la sortie. ÉCRITURE PROUVÉE le
+# 2026-12-28 sur minix-bzh (Hamlib 5.0.0~git, PKTUSB, PTT relu à 0) : chaque fonction lue deux fois, écrite, relue,
+# remise, relue. COMP trouvé EN SERVICE en PKTUSB. Largeur du filtre (3,6 kHz en PKTUSB, FIL1) et AGC : lues seulement.
+[digital_profile.rx_nr]
+func = "NR"
+digital = false
+verified_read = true
+verified_write = true
+validated = "2026-12-28"
+
+[digital_profile.rx_nb]
+func = "NB"
+digital = false
+verified_read = true
+verified_write = true
+validated = "2026-12-28"
+
+[digital_profile.rx_anf]
+func = "ANF"
+digital = false
+verified_read = true
+verified_write = true
+validated = "2026-12-28"
+
+[digital_profile.speech_comp]
+func = "COMP"
+digital = false
+verified_read = true
+verified_write = true
+validated = "2026-12-28"
+
 # Réglages de menu utiles au distant (docs/bascule-distant-cahier-des-charges.md ; étape 438 : ex-spectrum/menus.py et
 # rigtot.py). Manuel CI-V relevé et LU sur le poste le 2026-11-19 (TOT : lot TP0 du 2026-11-20, coupure seule du poste
 # à 180,0 s). Pas de menu Auto Power OFF sur ce poste (relevé de l'utilisateur, 2026-12-01).

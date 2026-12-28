@@ -244,3 +244,20 @@ W2 (émission FT8) attend N3 ; SS2 attend au moins N3 (cahier SSTV § 12 bis).
   problématique en présence d'un parasite local proche : la station doit pouvoir le LAISSER (`keep_nb`, § 7). AGC non
   ajoutée.
 - **QN8** : pas de date de péremption.
+
+## 13. Lot N1, première partie (étape 596, station 0.453.0)
+
+- Fiche : `[digital_profile.<rôle>]` (`func`, `digital`, `verified_read`, `verified_write`, `validated`), rôles
+  `rx_nr`, `rx_nb`, `rx_anf`, `speech_comp` sur les fonctions Hamlib NR, NB, ANF, COMP (liste fermée, sous-ensemble des
+  écritures de la passerelle) ; lu par `trxstation/rigsettings/digital.py`, hors de la fiche envoyée aux clients.
+- IC-7300MK2 qualifié le 2026-12-28 (minix-bzh, PKTUSB, PTT relu à 0) : chaque fonction lue deux fois, écrite, relue,
+  remise. COMP était EN SERVICE en PKTUSB : le cas que la bascule corrige.
+- `gateway/digital_rx.py` : état voulu = un opérateur connecté ET (FT8 en service OU un opérateur en mode SSTV) ;
+  écritures par `PttController.set_function` (verrou de l'émission, RX confirmé ; refus = nouvel essai 10 s plus tard,
+  rien d'enregistré) ; remise à la sortie, au départ du dernier opérateur, avant l'extinction du poste, à l'arrêt et au
+  démarrage après un plantage (`reglages-numerique.json`) ; journal : ORT-5044 (remis), ORT-5045 (changé au poste,
+  laissé), ORT-5047 (écriture en échec).
+- `[digital] rx_settings` : `auto` (défaut) ou `never` ; « demander » viendra avec les écrans (N2). `[digital] keep_nb`.
+- Rôles RESTANT au N1 : largeur du filtre (`rx_filter`, piège Icom de `set_mode`), AGC (lue et montrée), relevé des
+  menus USB MOD Level et égaliseur (rôles émission, pour N2 / N3), contrôle de la carte son du poste sous Linux (gain
+  d'entrée, AGC de la puce : `docs/pieges.md`, 2026-12-28).

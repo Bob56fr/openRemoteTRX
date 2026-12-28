@@ -1093,6 +1093,20 @@ bornes = "Nombre de un modo del equipo (letras y cifras); cuando [rig] tx_modes 
 exemple = "USB"
 depuis = "0.449.0"
 
+[reglages."digital.rx_settings"]
+role = "Ajustes de recepción del equipo cuando un operador entra en FT8 o en SSTV: auto = NR, NB, ANF (notch automático) y compresor puestos en su valor digital (apagados) según la ficha del equipo, y restablecidos al salir del modo digital, al irse el último operador y al detener la estación; never = nunca se tocan (menú 5.8 de la consola)."
+niveau = "courant"
+bornes = "auto o never."
+securite = "Solo en recepción y solo para los ajustes cuya escritura se ha comprobado en este modelo; un ajuste cambiado en el equipo durante el modo digital se deja tal cual al salir. Sin efecto en la emisión."
+exemple = "never"
+depuis = "0.453.0"
+
+[reglages."digital.keep_nb"]
+role = "true: el NB (supresor de ruido impulsivo) nunca se apaga al entrar en un modo digital, útil con una interferencia local cercana (fuente de alimentación, línea eléctrica, vecino)."
+niveau = "courant"
+exemple = "true"
+depuis = "0.453.0"
+
 [reglages."ft8.enabled"]
 role = "true: la estación ofrece el modo FT8 a los operadores (botón FT8)."
 niveau = "courant"

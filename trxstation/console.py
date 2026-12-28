@@ -1078,9 +1078,21 @@ class Console:
                 self.say(self.t("digital_modes.sync_no", tool=tool))
             else:
                 self.say(self.t("digital_modes.sync_unknown"))
+            from .rigsettings import digital as digital_profile
+            roles = [s.func for s in digital_profile.load(cfg.rig.model) if s.writable]
+            if not roles:
+                self.say(self.t("digital_modes.rx_none"))
+            elif cfg.digital.rx_settings == "never":
+                self.say(self.t("digital_modes.rx_never"))
+            else:
+                kept = [r for r in roles if not (cfg.digital.keep_nb and r == "NB")]
+                self.say(self.t("digital_modes.rx_auto", funcs=", ".join(kept) or "-"))
+            if cfg.digital.keep_nb:
+                self.say(self.t("digital_modes.rx_keep_nb"))
             for line in (self.t("digital_modes.choice_1"), self.t("digital_modes.choice_2"),
                          self.t("digital_modes.choice_3"), self.t("digital_modes.choice_4"),
-                         self.t("digital_modes.choice_5"), self.t("digital_modes.choice_6")):
+                         self.t("digital_modes.choice_5"), self.t("digital_modes.choice_6"),
+                         self.t("digital_modes.choice_7"), self.t("digital_modes.choice_8")):
                 self.say(line)
             choice = self.ask(self.t("digital_modes.choose")).strip()
             if not choice:
@@ -1132,6 +1144,12 @@ class Console:
                         self.say(self.t("digital_modes.freqs_refused"))
                     else:
                         f.frequencies, changed = values, values != list(f.frequencies)
+            elif choice == "7":
+                wanted = "auto" if self._ask_yes(self.t("digital_modes.rx_ask"), cfg.digital.rx_settings == "auto") else "never"
+                cfg.digital.rx_settings, changed = wanted, wanted != cfg.digital.rx_settings
+            elif choice == "8":
+                wanted = self._ask_yes(self.t("digital_modes.keep_nb_ask"), cfg.digital.keep_nb is True)
+                cfg.digital.keep_nb, changed = wanted, wanted != cfg.digital.keep_nb
             else:
                 self.say(self.t("visitors.4"))
                 continue

@@ -1243,5 +1243,13 @@
   "digital_modes.clock_ask": "Desfase del reloj medido a partir del cual se rechazará la emisión FT8, de 0,2 a 1 s (Intro = {current}): ",
   "digital_modes.clock_refused": "Valor rechazado: de 0,2 a 1 s.",
   "digital_modes.freqs_ask": "Frecuencias FT8 en MHz separadas por espacios (p. ej. 7.074 14.074), «-» = lista de origen, Intro = no cambiar nada: ",
-  "digital_modes.freqs_refused": "Lista rechazada: frecuencias en MHz, de 0,1 a 500."
+  "digital_modes.freqs_refused": "Lista rechazada: frecuencias en MHz, de 0,1 a 500.",
+  "digital_modes.rx_auto": "Ajustes de recepción en digital: {funcs} apagados al entrar en un modo digital, restablecidos al salir.",
+  "digital_modes.rx_never": "Ajustes de recepción en digital: nunca se tocan (NR, NB, ANF y compresor quedan como el operador los dejó).",
+  "digital_modes.rx_none": "Ajustes de recepción en digital: ninguno conocido para este equipo (ficha sin perfil digital); no se toca nada.",
+  "digital_modes.rx_keep_nb": "  NB conservado tal cual (interferencia local cercana).",
+  "digital_modes.choice_7": "7 — Ajustes de recepción en digital: automáticos o nunca",
+  "digital_modes.choice_8": "8 — Conservar el NB en digital (interferencia local cercana)",
+  "digital_modes.rx_ask": "¿Apagar NR, NB, ANF y compresor al entrar en un modo digital y restablecerlos al salir?",
+  "digital_modes.keep_nb_ask": "¿Conservar el NB tal cual en digital (útil con una interferencia local cercana)?"
 }

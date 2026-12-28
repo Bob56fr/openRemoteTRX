@@ -176,6 +176,7 @@
   "cattrace.ort_codes": "[cattrace] ort_codes: höchstens 10 Codes in der Form ORT-1234",
   "stats.url": "[stats] url: https://-Adresse des Statistikdienstes erwartet (http:// nur zu 127.0.0.1)",
   "digital.mode": "[digital] mode '{mode}': Name einer Betriebsart des Geräts erwartet (Buchstaben und Ziffern), eine Betriebsart aus [rig] tx_modes, wenn diese Liste gefüllt ist (erlaubt: {allowed})",
+  "digital.rx_settings": "[digital] rx_settings '{value}': einer der Werte {choices}",
   "ft8.choice": "[ft8] {name}: Wert nicht erlaubt (Auswahl: {choices})",
   "ft8.path": "[ft8] {name}: Name oder Pfad eines Programms erwartet (höchstens 400 Zeichen)",
   "ft8.frequencies": "[ft8] frequencies: Liste von 1 bis 40 Frequenzen in Hz erwartet (ganze Zahlen zwischen 100000 und 2000000000)"

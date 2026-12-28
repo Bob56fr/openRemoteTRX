@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-28",
+   "version": "0.453.0",
+   "type": "nouveaute",
+   "postes": [
+    "3094"
+   ],
+   "fr": "En FT8 et en SSTV, la station coupe NR, NB, ANF et le compresseur du poste, puis les remet comme avant en sortant du mode numérique ; le NB peut être gardé (menu 5.8).",
+   "en": "In FT8 and SSTV, the station turns off the transceiver's NR, NB, ANF and speech compressor, then puts them back as before when leaving the digital mode; the NB can be kept (menu 5.8).",
+   "de": "In FT8 und SSTV schaltet die Station NR, NB, ANF und den Sprachkompressor des Transceivers aus und stellt sie beim Verlassen des Datenmodus wieder her; der NB kann behalten werden (Menü 5.8).",
+   "es": "En FT8 y en SSTV, la estación apaga el NR, el NB, el ANF y el compresor del equipo, y los restablece al salir del modo digital; el NB puede conservarse (menú 5.8)."
+  },
+  {
+   "date": "2026-12-28",
    "version": "0.452.0",
    "type": "securite",
    "postes": [

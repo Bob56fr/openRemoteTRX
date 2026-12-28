@@ -1091,6 +1091,20 @@ bornes = "Nome de um modo do rádio (letras e algarismos); quando [rig] tx_modes
 exemple = "USB"
 depuis = "0.449.0"
 
+[reglages."digital.rx_settings"]
+role = "Ajustes de recepção do rádio quando um operador entra em FT8 ou em SSTV: auto = NR, NB, ANF (notch automático) e compressor de voz colocados no valor digital (desligados) conforme a ficha do rádio, e restaurados ao sair do modo digital, quando o último operador sai e ao parar a estação; never = nunca alterados (menu 5.8 do console)."
+niveau = "courant"
+bornes = "auto ou never."
+securite = "Somente em recepção e somente para os ajustes cuja escrita foi comprovada neste modelo; um ajuste alterado no rádio durante o modo digital é deixado como está na saída. Nenhum efeito na transmissão."
+exemple = "never"
+depuis = "0.453.0"
+
+[reglages."digital.keep_nb"]
+role = "true: o NB (supressor de ruído) nunca é desligado ao entrar em um modo digital, útil com uma interferência local próxima (fonte de alimentação, linha elétrica, vizinho)."
+niveau = "courant"
+exemple = "true"
+depuis = "0.453.0"
+
 [reglages."ft8.enabled"]
 role = "true: a estação oferece o modo FT8 aos operadores (botão FT8)."
 niveau = "courant"

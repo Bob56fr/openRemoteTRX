@@ -1243,5 +1243,13 @@
   "digital_modes.clock_ask": "Écart d'horloge mesuré au-delà duquel l'émission FT8 sera refusée, de 0,2 à 1 s (Entrée = {current}) : ",
   "digital_modes.clock_refused": "Valeur refusée : de 0,2 à 1 s.",
   "digital_modes.freqs_ask": "Fréquences FT8 en MHz séparées par des espaces (ex. 7.074 14.074), « - » = liste d'origine, Entrée = ne rien changer : ",
-  "digital_modes.freqs_refused": "Liste refusée : des fréquences en MHz, de 0,1 à 500."
+  "digital_modes.freqs_refused": "Liste refusée : des fréquences en MHz, de 0,1 à 500.",
+  "digital_modes.rx_auto": "Réglages de réception en numérique : {funcs} coupés à l'entrée d'un mode numérique, remis comme avant à la sortie.",
+  "digital_modes.rx_never": "Réglages de réception en numérique : jamais touchés (NR, NB, ANF et compresseur restent comme l'opérateur les a mis).",
+  "digital_modes.rx_none": "Réglages de réception en numérique : aucun connu pour ce poste (fiche sans profil numérique) ; rien n'est touché.",
+  "digital_modes.rx_keep_nb": "  NB gardé tel quel (parasite local proche).",
+  "digital_modes.choice_7": "7 — Réglages de réception en numérique : automatiques ou jamais",
+  "digital_modes.choice_8": "8 — Garder le NB en numérique (parasite local proche)",
+  "digital_modes.rx_ask": "Couper NR, NB, ANF et compresseur à l'entrée d'un mode numérique et les remettre à la sortie ?",
+  "digital_modes.keep_nb_ask": "Garder le NB tel quel en numérique (utile avec un parasite local proche) ?"
 }

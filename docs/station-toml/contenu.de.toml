@@ -1093,6 +1093,20 @@ bornes = "Name einer Betriebsart des Geräts (Buchstaben und Ziffern); wenn [rig
 exemple = "USB"
 depuis = "0.449.0"
 
+[reglages."digital.rx_settings"]
+role = "Empfangseinstellungen des Transceivers, wenn ein Operator in FT8 oder SSTV wechselt: auto = NR, NB, ANF (automatisches Notch-Filter) und Sprachkompressor laut Datenblatt des Transceivers auf ihren Wert für den Datenmodus (aus) gesetzt und beim Verlassen des Datenmodus, beim Abmelden des letzten Operators und beim Anhalten der Station wiederhergestellt; never = nie verändert (Menü 5.8 der Konsole)."
+niveau = "courant"
+bornes = "auto oder never."
+securite = "Nur im Empfang und nur für Einstellungen, deren Schreiben an diesem Modell nachgewiesen ist; eine während des Datenmodus am Transceiver geänderte Einstellung bleibt beim Verlassen unverändert. Keine Wirkung auf das Senden."
+exemple = "never"
+depuis = "0.453.0"
+
+[reglages."digital.keep_nb"]
+role = "true: der NB (Störaustaster) wird beim Wechsel in einen Datenmodus nie ausgeschaltet, nützlich bei einer nahen lokalen Störquelle (Netzteil, Leitung, Nachbar)."
+niveau = "courant"
+exemple = "true"
+depuis = "0.453.0"
+
 [reglages."ft8.enabled"]
 role = "true: Die Station bietet den Operatoren den FT8-Modus an (Schaltfläche FT8)."
 niveau = "courant"

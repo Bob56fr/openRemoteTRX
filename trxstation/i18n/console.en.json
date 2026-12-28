@@ -1243,5 +1243,13 @@
   "digital_modes.clock_ask": "Measured clock offset beyond which FT8 transmission will be refused, 0.2 to 1 s (Enter = {current}): ",
   "digital_modes.clock_refused": "Value refused: 0.2 to 1 s.",
   "digital_modes.freqs_ask": "FT8 frequencies in MHz separated by spaces (e.g. 7.074 14.074), \"-\" = original list, Enter = no change: ",
-  "digital_modes.freqs_refused": "List refused: frequencies in MHz, from 0.1 to 500."
+  "digital_modes.freqs_refused": "List refused: frequencies in MHz, from 0.1 to 500.",
+  "digital_modes.rx_auto": "Receive settings in digital: {funcs} turned off when entering a digital mode, put back as before when leaving.",
+  "digital_modes.rx_never": "Receive settings in digital: never touched (NR, NB, ANF and speech compressor stay as the operator set them).",
+  "digital_modes.rx_none": "Receive settings in digital: none known for this transceiver (sheet without a digital profile); nothing is touched.",
+  "digital_modes.rx_keep_nb": "  NB kept as it is (nearby local interference).",
+  "digital_modes.choice_7": "7 — Receive settings in digital: automatic or never",
+  "digital_modes.choice_8": "8 — Keep the NB in digital (nearby local interference)",
+  "digital_modes.rx_ask": "Turn off NR, NB, ANF and speech compressor when entering a digital mode and put them back when leaving?",
+  "digital_modes.keep_nb_ask": "Keep the NB as it is in digital (useful with nearby local interference)?"
 }
