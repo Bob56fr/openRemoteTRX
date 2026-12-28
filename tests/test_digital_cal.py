@@ -120,12 +120,12 @@ def test_two_byte_menu_read_has_the_exact_byte_count_and_decodes_bcd():
 
 def test_ic7300mk2_usb_mod_level_is_read_only_and_in_the_closed_list():
     level = digital_profile.load_level(3094)
-    assert level.label == "USB MOD Level" and level.menu == "00 82" and level.size == 2 and level.full_scale == 255
+    assert level.label == "USB MOD Level" and level.menu == "00 81" and level.size == 2 and level.full_scale == 255
     assert level.verified_read and level.advised_pct == 50 and level.percent(128) == 50 and level.percent(256) is None
     command = digital_profile.level_read_command(3094)
     assert command in allowed_commands()
     assert digital_profile.level_read_command(1) is None
-    reply = "Reply: " + "".join(f"\\0x{b:02X}" for b in bytes.fromhex("FEFEE0B61A0500820256FD"))
+    reply = "Reply: " + "".join(f"\\0x{b:02X}" for b in bytes.fromhex("FEFEE0B61A0500810256FD"))
     assert digital_profile.parse_level_reply(3094, reply) is None         # 256 > 255 : hors échelle
 
 
@@ -376,7 +376,7 @@ def test_signature_reads_usb_mod_level_and_data_mod_or_refuses(tmp_path):
         async with station(fake, tail, limits=fast_limits(tot_s=30)) as (ctrl, gate):
             ctrl.config.rig.model = 3094
             cal = make(ctrl, tail, tmp_path)
-            read_82 = bytes.fromhex("FEFEB6E01A050082FD")
+            read_82 = bytes.fromhex("FEFEB6E01A050081FD")            # USB MOD Level : menu 00 81 (étape 602)
             read_85 = bytes.fromhex("FEFEB6E01A050085FD")
             with pytest.raises(Exception) as unknown:
                 await cal.signature("PKTUSB")                                     # menus muets : illisible
@@ -384,7 +384,7 @@ def test_signature_reads_usb_mod_level_and_data_mod_or_refuses(tmp_path):
             fake.civ_menus[read_82] = b"\x01\x28"
             fake.civ_menus[read_85] = 1
             sig = await cal.signature("PKTUSB")
-            assert sig["mod_level"] == {"label": "USB MOD Level", "raw": 128, "pct": 50}
+            assert sig["mod_level"] == {"label": "USB MOD Level", "raw": 128, "pct": 50, "menu": "00 81"}
             assert sig["data_mod"]["name"] == "USB" and sig["comp"] is False and fake.civ_bad_counts == []
             sig_usb = await cal.signature("USB")                                  # DATA MOD n'agit qu'en mode données
             assert "data_mod" not in sig_usb

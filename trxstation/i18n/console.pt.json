@@ -1256,6 +1256,7 @@
   "digital_modes.cal_none": "  Transmissão digital: calibração a fazer (pelo aplicativo, aba FT8 ou SSTV, com carga fantasma).",
   "digital_modes.cal_ok": "  Transmissão digital: calibrada em {date}: nível {level} dBFS (joelho em {knee} dBFS, potência {power} %).",
   "digital_modes.cal_mod_level": "  {label} lido na calibração: {pct} %.",
+  "digital_modes.cal_stale": "  Calibração a REFAZER: a ficha do transceptor agora lê {label} em outro menu (correção da estação); até lá, nenhuma transmissão digital.",
   "digital_modes.cal_trimmed": "  ALC durante o tráfego: a estação baixou seu nível para {level} dBFS (calibre de novo para partir do nível medido).",
   "digital_modes.cal_mod_level_high": "  Aviso: joelho atingido muito cedo, {label} do transceptor alto demais. Ajuste-o no transceptor ({path}); se você não souber, coloque-o em {advised} % e calibre de novo.",
   "digital_modes.cal_mod_level_low": "  Aviso: joelho atingido muito tarde, {label} do transceptor baixo demais. Ajuste-o no transceptor ({path}); se você não souber, coloque-o em {advised} % e calibre de novo.",

@@ -18,7 +18,7 @@ Rôle ÉMISSION relevé (signature de l'étalonnage, lot N2) : un NIVEAU de menu
 jamais écrit d'office (QN1) :
 
     [digital_profile.mod_level]
-    menu = "00 82"              # numéro du menu (dialecte et adresse : [remote_settings])
+    menu = "00 81"              # numéro du menu (dialecte et adresse : [remote_settings])
     size = 2                    # octets BCD de la valeur
     full_scale = 255            # valeur brute à 100 %
     label = "USB MOD Level"     # texte de l'afficheur, non traduit
@@ -121,7 +121,7 @@ def parse_level(role: str, entry: object, at: str) -> MenuLevel:
         raise DigitalProfileError(f"{at} : seulement {sorted(_LEVEL_KEYS)}")
     menu = entry.get("menu")
     if not isinstance(menu, str) or not menu.strip():
-        raise DigitalProfileError(f"{at}.menu : numéro du menu (« 00 82 »)")
+        raise DigitalProfileError(f"{at}.menu : numéro du menu (« 00 81 »)")
     size, full = entry.get("size", 1), entry.get("full_scale")
     if size not in (1, 2) or isinstance(size, bool):
         raise DigitalProfileError(f"{at}.size : 1 ou 2 octets")

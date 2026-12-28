@@ -351,7 +351,7 @@
   "refus.digital_recalibrate": "Eine Einstellung hat sich seit der Kalibrierung geändert: kalibrieren Sie den Sendepegel im Datenmodus erneut.",
   "refus.digital_settings_changed": "Eine Einstellung des Funkgeräts hat sich seit der Kalibrierung geändert: setzen Sie sie zurück oder kalibrieren Sie erneut.",
   "refus.digital_settings_unknown": "Einstellung des Funkgeräts unlesbar: im Zweifel sendet die Station nicht. Senden Sie dem Entwickler einen Bericht.",
-  "station.digital_power_above": "Leistung höher als bei der Kalibrierung ({pct} %): beobachten Sie die ALC.",
+  "station.digital_power_above": "Leistung auf {now} % eingestellt, höher als bei der Kalibrierung ({pct} %): beobachten Sie die ALC.",
   "station.digital_alc": "ALC bei {alc} in diesem Zeitfenster: das Signal ist möglicherweise verzerrt.",
   "station.digital_trimmed": "ALC in zwei Zeitfenstern in Folge: Pegel der Station auf {level} dBFS gesenkt.",
   "coupure.digital_cal_done": "Kalibrierung für Datenmodus beendet",

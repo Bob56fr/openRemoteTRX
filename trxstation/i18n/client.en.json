@@ -351,7 +351,7 @@
   "refus.digital_recalibrate": "A setting changed since the calibration: calibrate the digital transmit level again.",
   "refus.digital_settings_changed": "A transceiver setting changed since the calibration: set it back or calibrate again.",
   "refus.digital_settings_unknown": "Transceiver setting unreadable: when in doubt the station does not transmit. Send a report to the developer.",
-  "station.digital_power_above": "Power higher than during the calibration ({pct} %): watch the ALC.",
+  "station.digital_power_above": "Power set to {now} %, higher than during the calibration ({pct} %): watch the ALC.",
   "station.digital_alc": "ALC at {alc} during this slot: the signal may be distorted.",
   "station.digital_trimmed": "ALC on two slots in a row: station level lowered to {level} dBFS.",
   "coupure.digital_cal_done": "digital calibration finished",

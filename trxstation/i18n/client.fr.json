@@ -351,7 +351,7 @@
   "refus.digital_recalibrate": "Un réglage a changé depuis l'étalonnage : refaites l'étalonnage du niveau d'émission numérique.",
   "refus.digital_settings_changed": "Un réglage du poste a changé depuis l'étalonnage : remettez-le ou refaites l'étalonnage.",
   "refus.digital_settings_unknown": "Réglage du poste illisible : la station n'émet pas dans le doute. Envoyez un rapport au développeur.",
-  "station.digital_power_above": "Puissance plus forte qu'à l'étalonnage ({pct} %) : surveillez l'ALC.",
+  "station.digital_power_above": "Puissance réglée à {now} %, plus forte qu'à l'étalonnage ({pct} %) : surveillez l'ALC.",
   "station.digital_alc": "ALC à {alc} pendant ce créneau : signal peut-être déformé.",
   "station.digital_trimmed": "ALC sur deux créneaux de suite : niveau de la station baissé à {level} dBFS.",
   "coupure.digital_cal_done": "étalonnage numérique terminé",

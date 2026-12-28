@@ -54,6 +54,8 @@ data class DigitalCheckResult(
     val levelDbfs: Double? = null,
     val trimDb: Double? = null,
     val warnings: List<String> = emptyList(),
+    /** Heure du téléphone (ms) à la réponse : « vérifié à … » (un contrôle identique au précédent se voit). */
+    val atMs: Long = 0,
 ) {
     /** Réglage illisible : le téléphone propose d'envoyer un rapport au développeur (QN5). */
     val reportWanted: Boolean get() = reason == "digital_settings_unknown"
@@ -114,6 +116,13 @@ object DigitalCals {
         c.reason == "digital_uncalibrated" -> Tr.t("digitalcal.check_uncalibrated")
         c.reason == "digital_settings_unknown" -> Tr.t("digitalcal.check_unknown", "detail" to c.detail)
         else -> Texts.refusal(c.reason, c.detail)
+    }
+
+    /** « Vérifié à 20:15:03 » (heure locale du téléphone) ; vide avant la première réponse. */
+    fun checkedAtText(c: DigitalCheckResult?): String {
+        if (c == null || c.checking || c.atMs <= 0) return ""
+        val f = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT)   // i18n-ok : motif d'heure
+        return Tr.t("digitalcal.checked_at", "time" to f.format(java.util.Date(c.atMs)))
     }
 
     /** Description préremplie du rapport au développeur (réglage illisible) : réglage et réponse de la station. */

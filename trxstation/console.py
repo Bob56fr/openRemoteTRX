@@ -1196,7 +1196,10 @@ class Console:
                         power=entry.get("power_pct", "?")))
         if level is not None:
             self.say(self.t("digital_modes.cal_mod_level", label=level.get("label", "?"), pct=level.get("pct", "?")))
-        from .digitalcal.check import level_of
+        from .digitalcal.check import level_of, stale
+        profile_level = digital_profile.load_level(cfg.rig.model)
+        if profile_level is not None and profile_level.verified_read and stale(sig, profile_level.menu):
+            self.say(self.t("digital_modes.cal_stale", label=profile_level.label))   # fiche corrigée : à refaire
         if level_of(entry) < float(entry["level_dbfs"]):            # baisses de 1 dB dues à l'ALC (lot N3)
             self.say(self.t("digital_modes.cal_trimmed", level=f"{level_of(entry):g}"))
         advice = entry.get("advice")

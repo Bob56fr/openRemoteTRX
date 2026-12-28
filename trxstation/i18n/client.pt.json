@@ -351,7 +351,7 @@
   "refus.digital_recalibrate": "Um ajuste mudou desde a calibração: calibre de novo o nível de transmissão digital.",
   "refus.digital_settings_changed": "Um ajuste do transceptor mudou desde a calibração: recoloque-o ou calibre de novo.",
   "refus.digital_settings_unknown": "Ajuste do transceptor ilegível: na dúvida a estação não transmite. Envie um relatório ao desenvolvedor.",
-  "station.digital_power_above": "Potência mais alta que na calibração ({pct} %): observe o ALC.",
+  "station.digital_power_above": "Potência ajustada em {now} %, mais alta que na calibração ({pct} %): observe o ALC.",
   "station.digital_alc": "ALC em {alc} durante esta janela: o sinal pode estar deformado.",
   "station.digital_trimmed": "ALC em duas janelas seguidas: nível da estação baixado para {level} dBFS.",
   "coupure.digital_cal_done": "calibração digital concluída",

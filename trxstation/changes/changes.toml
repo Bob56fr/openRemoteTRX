@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-28"
+version = "0.459.0"
+type = "correctif"
+postes = ["3094"]
+fr = "IC-7300MK2 : USB MOD Level est lu au menu 00 81 (00 82 est ACC MOD Level, lu à tort jusqu'ici). L'étalonnage de l'émission numérique est à refaire. Application 0.130.0 : heure du dernier contrôle, puissance réglée dans l'alerte."
+en = "IC-7300MK2: USB MOD Level is read at menu 00 81 (00 82 is ACC MOD Level, wrongly read until now). The digital transmit calibration must be done again. App 0.130.0: time of the last check, power set shown in the alert."
+de = "IC-7300MK2: USB MOD Level wird in Menü 00 81 gelesen (00 82 ist ACC MOD Level, bisher fälschlich gelesen). Die Kalibrierung für Datenmodus muss erneut durchgeführt werden. App 0.130.0: Uhrzeit der letzten Prüfung, eingestellte Leistung in der Warnung."
+es = "IC-7300MK2: USB MOD Level se lee en el menú 00 81 (00 82 es ACC MOD Level, leído por error hasta ahora). Hay que rehacer la calibración de la transmisión digital. Aplicación 0.130.0: hora del último control, potencia ajustada en el aviso."
+[[change]]
+date = "2026-12-28"
 version = "0.458.0"
 type = "nouveaute"
 postes = ["*"]

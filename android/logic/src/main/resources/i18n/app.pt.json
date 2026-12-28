@@ -746,5 +746,6 @@
   "digitalcal.check_unknown": "Ajuste do transceptor ilegível ({detail}): na dúvida a estação não transmite.",
   "digitalcal.report_description": "Controle antes da transmissão digital: ajuste do transceptor ilegível ({detail}).",
   "digitalcal.check_again": "Verificar",
-  "digitalcal.report": "Enviar um relatório ao desenvolvedor"
+  "digitalcal.report": "Enviar um relatório ao desenvolvedor",
+  "digitalcal.checked_at": "Verificado às {time}."
 }

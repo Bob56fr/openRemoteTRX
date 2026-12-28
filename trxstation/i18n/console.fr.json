@@ -1256,6 +1256,7 @@
   "digital_modes.cal_none": "  Émission numérique : étalonnage à faire (depuis l'application, onglet FT8 ou SSTV, sur charge fictive).",
   "digital_modes.cal_ok": "  Émission numérique : étalonnée le {date} : niveau {level} dBFS (coude à {knee} dBFS, puissance {power} %).",
   "digital_modes.cal_mod_level": "  {label} relevé à l'étalonnage : {pct} %.",
+  "digital_modes.cal_stale": "  Étalonnage à REFAIRE : la fiche du poste lit désormais {label} à un autre menu (correction de la station) ; d'ici là, aucune émission numérique.",
   "digital_modes.cal_trimmed": "  ALC pendant le trafic : la station a baissé son niveau à {level} dBFS (refaire l'étalonnage pour repartir du niveau mesuré).",
   "digital_modes.cal_mod_level_high": "  Avis : coude atteint très tôt, {label} du poste trop fort. Réglez-le au poste ({path}) ; si vous ne savez pas le régler, mettez-le à {advised} %, puis refaites l'étalonnage.",
   "digital_modes.cal_mod_level_low": "  Avis : coude atteint très tard, {label} du poste trop faible. Réglez-le au poste ({path}) ; si vous ne savez pas le régler, mettez-le à {advised} %, puis refaites l'étalonnage.",

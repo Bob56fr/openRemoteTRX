@@ -367,3 +367,15 @@ réglages qui diffèrent, refus avec « Envoyer un rapport au développeur »).
 - Réglage illisible (`digital_settings_unknown`, QN5) : bouton « Envoyer un rapport au développeur » = « Signaler un
   problème » prérempli avec le réglage ; le texte complet est montré, rien ne part sans « Envoyer » ; la station le
   range et le joint au rapport de dépannage (menu 6.3), le ticket GitHub passe par le menu 7.4.
+
+## 19. Correction du menu USB MOD Level de l'IC-7300MK2 (étape 602, station 0.459.0)
+
+- Essai de l'étape 601 : « conformes » avec USB MOD Level à 83 %. Relevé avec des valeurs distinctes à l'afficheur :
+  USB MOD Level = `00 81` (60 % = 0155, 40 % = 0103), ACC MOD Level = `00 82` (30 % = 0077), LAN MOD Level = `00 83`
+  (90 % = 0230) ; `00 80` ne répond pas sur deux octets. Les §§ 13 à 15 qui citent `00 82` pour USB MOD Level sont
+  FAUX sur ce point ; l'étalonnage du 2026-12-28 avait relevé ACC MOD Level.
+- La signature garde le numéro du menu (`mod_level.menu`) ; un niveau lu à un autre menu qu'à l'étalonnage (fiche
+  corrigée, ou étalonnage antérieur à 0.459.0) = étalonnage à refaire (`digital_recalibrate`, `hello` en
+  `recalibrate` sans lecture du poste, menu 5.8).
+- Règle de qualification d'un menu (docs/pieges.md) : valeur distincte des voisins et de la valeur par défaut, puis une
+  seconde valeur ; valeurs des voisins notées dans la fiche.

@@ -101,6 +101,8 @@ private fun CheckLines(c: DigitalCheckResult, canCheck: Boolean, onReport: () ->
          color = if (c.ok || c.checking) Page.TEXTE_2 else Page.ALERTE)
     for (ch in c.changed) Text(DigitalCals.changedText(ch), style = MaterialTheme.typography.bodySmall, color = Page.ALERTE)
     for (w in c.warnings) Text(w, style = MaterialTheme.typography.bodySmall, color = Page.ALERTE)
+    val at = DigitalCals.checkedAtText(c)
+    if (at.isNotEmpty()) Text(at, style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!c.checking) LightButton(onClick = { RigHub.digitalCheck() }, enabled = canCheck) { Text(Tr.t("digitalcal.check_again")) }
         if (c.reportWanted) LightButton(onClick = onReport) { Text(Tr.t("digitalcal.report")) }

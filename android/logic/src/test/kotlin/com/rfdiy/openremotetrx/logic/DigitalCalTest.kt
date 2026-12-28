@@ -120,6 +120,9 @@ class DigitalCalTest {
         val c = s.snapshot.digitalCheck!!
         assertTrue(c.ok && !c.checking); assertEquals(-14.0, c.levelDbfs); assertEquals(1, c.warnings.size)
         assertTrue("-14" in DigitalCals.checkText(c))
+        val dated = c.copy(atMs = 1_797_590_100_000L)                                              // la réponse se voit
+        assertTrue(DigitalCals.checkedAtText(dated).isNotEmpty() && ":" in DigitalCals.checkedAtText(dated))
+        assertEquals("", DigitalCals.checkedAtText(DigitalCheckResult(checking = true)))
         s.digitalCheck(30)
         val refused = messages.getValue("digital_check_refused").jsonObject.toString().replace("\"id\":221", "\"id\":${link.idOf("digital_check")}")
         s.onMessage(40, refused)

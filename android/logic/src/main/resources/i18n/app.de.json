@@ -746,5 +746,6 @@
   "digitalcal.check_unknown": "Einstellung des Funkgeräts unlesbar ({detail}): im Zweifel sendet die Station nicht.",
   "digitalcal.report_description": "Prüfung vor dem Senden im Datenmodus: Einstellung des Funkgeräts unlesbar ({detail}).",
   "digitalcal.check_again": "Prüfen",
-  "digitalcal.report": "Bericht an den Entwickler senden"
+  "digitalcal.report": "Bericht an den Entwickler senden",
+  "digitalcal.checked_at": "Geprüft um {time}."
 }

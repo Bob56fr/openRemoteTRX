@@ -746,5 +746,6 @@
   "digitalcal.check_unknown": "Réglage du poste illisible ({detail}) : la station n'émet pas dans le doute.",
   "digitalcal.report_description": "Contrôle avant émission numérique : réglage du poste illisible ({detail}).",
   "digitalcal.check_again": "Vérifier",
-  "digitalcal.report": "Envoyer un rapport au développeur"
+  "digitalcal.report": "Envoyer un rapport au développeur",
+  "digitalcal.checked_at": "Vérifié à {time}."
 }

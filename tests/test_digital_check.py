@@ -18,10 +18,10 @@ from test_digital_cal import RampTail, make, run
 from test_safety import fast_limits
 from test_selcall_tx import station
 
-READ_82 = bytes.fromhex("FEFEB6E01A050082FD")      # USB MOD Level (IC-7300MK2, deux octets)
+READ_82 = bytes.fromhex("FEFEB6E01A050081FD")      # USB MOD Level (IC-7300MK2, menu 00 81, deux octets ; étape 602)
 READ_85 = bytes.fromhex("FEFEB6E01A050085FD")      # DATA MOD
 
-SIG = {"tx_gain_db": 0.0, "device": "x", "mod_level": {"label": "USB MOD Level", "raw": 128, "pct": 50},
+SIG = {"tx_gain_db": 0.0, "device": "x", "mod_level": {"label": "USB MOD Level", "raw": 128, "pct": 50, "menu": "00 81"},
        "data_mod": {"label": "DATA MOD", "value": 1, "name": "USB"}, "comp": False}
 
 
@@ -30,7 +30,7 @@ SIG = {"tx_gain_db": 0.0, "device": "x", "mod_level": {"label": "USB MOD Level",
 
 def test_same_signature_passes_and_each_difference_is_named_with_both_values():
     assert check.compare(SIG, dict(SIG)) == []
-    moved = {**SIG, "mod_level": {"label": "USB MOD Level", "raw": 153, "pct": 60}}
+    moved = {**SIG, "mod_level": {"label": "USB MOD Level", "raw": 153, "pct": 60, "menu": "00 81"}}
     changed = check.compare(SIG, moved)
     assert changed == [{"role": "mod_level", "label": "USB MOD Level", "value": "60 %", "expected": "50 %", "kind": "rig"}]
     assert check.refusal_of(changed) == "digital_settings_changed"
@@ -199,3 +199,33 @@ def test_two_slots_with_alc_lower_the_station_level_by_1_db_and_it_is_kept(tmp_p
             clean = cal.slot_end()
             assert clean["alert"] is None and clean["level_dbfs"] == -15.0         # jamais de hausse
     run(scenario)
+
+
+def test_a_level_read_at_another_menu_means_calibrate_again_even_with_the_same_value():
+    """Piège de l'étape 602 : la fiche corrigée (00 82 -> 00 81) rend l'ancienne référence sans valeur."""
+    old = {**SIG, "mod_level": {"label": "USB MOD Level", "raw": 128, "pct": 50}}          # avant la correction
+    changed = check.compare(old, SIG)
+    assert changed[0]["kind"] == "station" and check.refusal_of(changed) == "digital_recalibrate"
+    other = {**SIG, "mod_level": {**SIG["mod_level"], "menu": "00 82"}}
+    assert check.refusal_of(check.compare(other, SIG)) == "digital_recalibrate"
+    assert check.stale(old, "00 81") and check.stale(other, "00 81") and not check.stale(SIG, "00 81")
+    assert not check.stale({"tx_gain_db": 0.0}, "00 81") and not check.stale(old, None)
+
+
+def test_hello_says_recalibrate_for_a_calibration_read_at_the_old_menu(tmp_path):
+    async def scenario(fake):
+        tail = RampTail(fake)
+        async with station(fake, tail, limits=fast_limits(tot_s=30)) as (ctrl, gate):
+            _ic7300(fake, ctrl)
+            cal = make(ctrl, tail, tmp_path)
+            await _calibrated(cal)
+            entry = cal.store.get(cal.key())
+            entry["signature"]["mod_level"].pop("menu")                     # étalonnage de l'étape 598
+            cal.store.save(cal.key(), entry)
+            status = cal.status()
+            assert status["state"] == "recalibrate" and status["changed"][0]["kind"] == "station"
+            with pytest.raises(DigitalRefused) as old:
+                await cal.check("phone")
+            assert old.value.reason == "digital_recalibrate" and fake.ptt == 0
+    run(scenario)
+

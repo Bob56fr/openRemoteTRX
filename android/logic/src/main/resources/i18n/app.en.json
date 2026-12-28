@@ -746,5 +746,6 @@
   "digitalcal.check_unknown": "Transceiver setting unreadable ({detail}): when in doubt the station does not transmit.",
   "digitalcal.report_description": "Check before digital transmission: transceiver setting unreadable ({detail}).",
   "digitalcal.check_again": "Check",
-  "digitalcal.report": "Send a report to the developer"
+  "digitalcal.report": "Send a report to the developer",
+  "digitalcal.checked_at": "Checked at {time}."
 }

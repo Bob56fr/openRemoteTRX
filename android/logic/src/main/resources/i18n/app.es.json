@@ -746,5 +746,6 @@
   "digitalcal.check_unknown": "Ajuste del equipo ilegible ({detail}): en caso de duda la estación no transmite.",
   "digitalcal.report_description": "Control antes de la transmisión digital: ajuste del equipo ilegible ({detail}).",
   "digitalcal.check_again": "Comprobar",
-  "digitalcal.report": "Enviar un informe al desarrollador"
+  "digitalcal.report": "Enviar un informe al desarrollador",
+  "digitalcal.checked_at": "Comprobado a las {time}."
 }

@@ -682,7 +682,7 @@ class RigSession(
             return
         }
         if (entry.cmd == "digital_check") {                    // contrôle des réglages : résultat et nouvel état
-            digitalCheck = DigitalCals.check(msg.raw, msg.ok, msg.reason, msg.detail)
+            digitalCheck = DigitalCals.check(msg.raw, msg.ok, msg.reason, msg.detail).copy(atMs = wall())
             DigitalCals.state(msg.raw["calibration"] as? JsonObject)?.let { digitalCalState = it }
             publish(now)
             return

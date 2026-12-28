@@ -96,6 +96,13 @@ class DigitalCalibration:
             return {"state": "none", "running": running}
         out = {k: entry.get(k) for k in ("level_dbfs", "knee_dbfs", "date", "advice", "power_pct")}
         out["trim_db"] = round(digital_check.level_of(entry) - float(entry["level_dbfs"]), 1)
+        level = digital_profile.load_level(self.cfg.rig.model)
+        sig = entry.get("signature") if isinstance(entry.get("signature"), dict) else {}
+        if level is not None and level.verified_read and digital_check.stale(sig, level.menu):
+            old = sig.get("mod_level", {}).get("menu") or "?"
+            return {"state": "recalibrate", "running": running, **out,
+                    "changed": [{"role": "mod_level", "label": level.label, "value": f"menu {level.menu}",
+                                 "expected": f"menu {old}", "kind": "station"}]}
         last = self.last_check
         if last.get("key") == key and last.get("date") == entry.get("date") and last.get("changed"):
             return {"state": "recalibrate", "running": running, **out, "changed": last["changed"]}
@@ -142,7 +149,8 @@ class DigitalCalibration:
         power = await self._level("RFPOWER")
         warnings = []
         if digital_check.power_above(entry, power):
-            warnings.append(Text("station.digital_power_above", pct=str(entry.get("power_pct", 50))))
+            warnings.append(Text("station.digital_power_above", now=str(round(power * 100)),
+                                 pct=str(entry.get("power_pct", 50))))
         level = digital_check.level_of(entry)
         return {"level_dbfs": level, "trim_db": round(level - float(entry["level_dbfs"]), 1),
                 "power_pct": None if power is None else round(power * 100), "warnings": warnings}
@@ -243,7 +251,7 @@ class DigitalCalibration:
             raw = await self._raw_twice(command, lambda text: digital_profile.parse_level_reply(model, text))
             if raw is None:
                 raise CalAbort("cal_settings_unknown", level.label)
-            sig["mod_level"] = {"label": level.label, "raw": raw, "pct": level.percent(raw)}
+            sig["mod_level"] = {"label": level.label, "raw": raw, "pct": level.percent(raw), "menu": level.menu}
         known = load_remote(model)
         for s in known.settings:
             if s.role != "modulation_source" or not s.verified_read or not s.applies_to(mode):

@@ -56,10 +56,13 @@ verified_read = true
 verified_write = true
 validated = "2026-12-28"
 
-# USB MOD Level (SET > Connectors > USB MOD Level) : menu 00 82, deux octets BCD 0000-0255 = 0-100 % ; lu 0128 le
-# 2026-12-28 et 50 % confirmé à l'afficheur par l'utilisateur (LAN MOD Level = 00 83, 0255 = 100 %). Lecture seule.
+# USB MOD Level (SET > Connectors > USB MOD Level) : menu 00 81, deux octets BCD 0000-0255 = 0-100 %. QUALIFIÉ le
+# 2026-12-28 avec des valeurs DISTINCTES à l'afficheur (étape 602) : USB MOD 60 % = 0155 puis 40 % = 0103 en 00 81 ;
+# ACC MOD Level 30 % = 0077 en 00 82 ; LAN MOD Level 90 % = 0230 en 00 83. L'étape 597 avait pris 00 82 à tort (ACC MOD
+# et USB MOD tous deux à 50 % ce jour-là). 00 80 ne répond pas sur deux octets (rigctld bloqué, à ne pas relire).
+# Lecture seule.
 [digital_profile.mod_level]
-menu = "00 82"
+menu = "00 81"
 size = 2
 full_scale = 255
 label = "USB MOD Level"

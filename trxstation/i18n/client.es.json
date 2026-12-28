@@ -351,7 +351,7 @@
   "refus.digital_recalibrate": "Un ajuste ha cambiado desde la calibración: vuelve a calibrar el nivel de transmisión digital.",
   "refus.digital_settings_changed": "Un ajuste del equipo ha cambiado desde la calibración: vuelve a ponerlo o vuelve a calibrar.",
   "refus.digital_settings_unknown": "Ajuste del equipo ilegible: en caso de duda la estación no transmite. Envía un informe al desarrollador.",
-  "station.digital_power_above": "Potencia más alta que en la calibración ({pct} %): vigila el ALC.",
+  "station.digital_power_above": "Potencia ajustada al {now} %, más alta que en la calibración ({pct} %): vigila el ALC.",
   "station.digital_alc": "ALC a {alc} durante esta ventana: la señal puede estar deformada.",
   "station.digital_trimmed": "ALC en dos ventanas seguidas: nivel de la estación bajado a {level} dBFS.",
   "coupure.digital_cal_done": "calibración digital terminada",

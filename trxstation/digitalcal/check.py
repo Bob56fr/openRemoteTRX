@@ -48,9 +48,21 @@ def _label(role: str, *values) -> str:
     return {"comp": "COMP"}.get(role, role)
 
 
+def _other_menu(role: str, a, b) -> bool:
+    """Niveau lu à un AUTRE menu qu'à l'étalonnage (fiche du poste corrigée) : la référence ne vaut plus rien."""
+    return role == "mod_level" and isinstance(a, dict) and isinstance(b, dict) and a.get("menu") != b.get("menu")
+
+
+def stale(expected: dict, menu: str | None) -> bool:
+    """Étalonnage dont le niveau du poste a été lu à un autre menu que celui de la fiche actuelle (sans lecture du
+    poste : hello, menu 5.8). Fiche sans niveau = rien à dire ici (le contrôle le verra)."""
+    level = expected.get("mod_level") if isinstance(expected, dict) else None
+    return menu is not None and isinstance(level, dict) and level.get("menu") != menu
+
+
 def _same(role: str, a, b) -> bool:
     if role == "mod_level":
-        return a.get("raw") == b.get("raw")
+        return a.get("raw") == b.get("raw") and a.get("menu") == b.get("menu")
     if role == "data_mod":
         return a.get("value") == b.get("value")
     if role == "tx_gain_db":
@@ -73,7 +85,7 @@ def compare(expected: dict, current: dict) -> list[dict]:
                     continue
             except (AttributeError, TypeError, ValueError):
                 pass                                            # signature abîmée : différente
-        kind = "rig" if role in RIG_ROLES and has_e and has_c else "station"
+        kind = "rig" if role in RIG_ROLES and has_e and has_c and not _other_menu(role, e, c) else "station"
         changed.append({"role": role, "label": _label(role, c, e), "value": _shown(role, c) if has_c else "-",
                         "expected": _shown(role, e) if has_e else "-", "kind": kind})
     return changed
