@@ -278,8 +278,10 @@ W2 (émission FT8) attend N3 ; SS2 attend au moins N3 (cahier SSTV § 12 bis).
   `sset`) et `sudo alsactl store` ; dans le diagnostic (menu 6.1, trx-check, `constats.json` du rapport), à la fin du
   choix des cartes dans trx-setup, et en sortie brute dans `materiel.txt` du rapport (`docs/rapport-format.md`).
 - Relevé des menus de l'IC-7300MK2 (lecture seule, `1A 05`, 2026-12-28) : `00 82` = 0128 et `00 83` = 0255 (USB MOD
-  Level à 50 % et LAN MOD Level à 100 % ? à CONFIRMER sur l'écran du poste) ; `00 01` à `00 30` lus (réglages de
+  Level à 50 % et LAN MOD Level à 100 % : CONFIRMÉ sur l'écran du poste le 2026-12-28, 0000-0255 = 0-100 %) ; tonalité
+  d'émission (SSB TX Bass / Treble) SANS EFFET en PKTUSB / PKTLSB sur l'IC-7300MK2 (grisée à l'écran) : rôle `tx_eq`
+  inutile pour ce poste en numérique ; `00 01` à `00 30` lus (réglages de
   tonalité de réception et d'émission, TBW : correspondance À CONFIRMER sur l'écran). La lecture de `00 31` a bloqué
-  rigctld (relancé par le superviseur, ORT-8001, PTT resté à 0) : balayage arrêté, piège noté. Les rôles `mod_level`
-  et `tx_eq` entreront dans la fiche quand l'écran les aura confirmés (lecture seule ; deux octets BCD pour USB MOD
+  rigctld (relancé par le superviseur, ORT-8001, PTT resté à 0) : balayage arrêté, piège noté. Le rôle `mod_level`
+  entrera dans la fiche au N2 (lecture seule ; deux octets BCD pour USB MOD
   Level : le dialecte `civ_menu` ne lit qu'un octet aujourd'hui, à étendre au N2).
