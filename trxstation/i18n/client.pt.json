@@ -341,5 +341,6 @@
   "refus.ft8_tx": "Transmissão em andamento: escolha o modo FT8 depois de voltar à recepção.",
   "refus.ft8_busy": "Outro modo da estação está em uso (CW armada ou FreeDV): saia dele primeiro.",
   "refus.ft8_on": "Modo FT8: opere pela aba FT8 (PTT de fonia desativado).",
+  "refus.sstv_on": "Modo SSTV: PTT de fonia desativado (fonia somente em um modo de fonia).",
   "refus.ft8_engine": "Decodificador FT8 não encontrado ou com defeito na estação."
 }

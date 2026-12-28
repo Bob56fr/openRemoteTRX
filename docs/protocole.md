@@ -971,7 +971,7 @@ FT8 dans ce lot (W2).
 - Le mode FT8 est quitté de lui-même quand le poste n'est plus dans le mode numérique (autre mode choisi par un
   client, face avant) : `state.ft8.on` false, `reason` = `mode_left`. Un changement de fréquence ne le quitte pas.
 - Pendant le mode FT8, le PTT de PHONIE est refusé par la station, quelle que soit sa source (`toggle`,
-  `selcall_send`) : refus `ft8_on` ; `cw_arm` et `freedv_set` {on} : refus `ft8_busy` (modes de la station
+  `selcall_send`) : refus `ft8_on` (pendant le mode SSTV d'un opérateur, `sstv set` {on} : refus `sstv_on`, Q11, étape 595) ; `cw_arm` et `freedv_set` {on} : refus `ft8_busy` (modes de la station
   exclusifs). Une coupure (STOP, `toggle` pendant une émission) n'est jamais refusée.
 - `state.ft8` (TOUTES les connexions, visiteurs compris) : `on`, `reason` (dernière sortie : `operator`,
   `mode_left`), `mode`, `engine` (`ok`, `absent`, `panne`), `second_pass` {`state` (`on`, `off`, `absent`,

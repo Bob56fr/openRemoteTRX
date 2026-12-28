@@ -406,6 +406,47 @@ def test_voice_ptt_is_refused_in_ft8_mode_but_cuts_always_work():
     run(scenario)
 
 
+def test_voice_ptt_is_refused_in_sstv_mode_too():
+    """Q11 (décision de l'utilisateur, 2026-12-28) : la phonie seulement en mode phonie ; un opérateur en mode SSTV
+    bloque le PTT de phonie (`sstv_on`), la veille SSTV seule ne bloque rien ; une coupure n'est jamais refusée."""
+    from test_safety import run, station, until
+    from trxstation.gateway.main import voice_block
+    from trxstation.gateway.safety.ptt import Refused
+
+    class Sstv:
+        viewers = {"phone": None}
+        def active(self):
+            return bool(self.viewers)
+
+    class Ft8:
+        on = False
+
+    ft8, sstv = Ft8(), Sstv()
+    why = voice_block(ft8, sstv)
+    assert why() == "sstv_on"
+    ft8.on = True
+    assert why() == "ft8_on"
+    ft8.on = False
+    assert voice_block(None, None)() is None and voice_block(ft8, None)() is None
+
+    async def scenario(fake):
+        async with station(fake) as (ctrl, link, gate):
+            ctrl.voice_block = voice_block(None, sstv)
+            with pytest.raises(Refused) as err:
+                await ctrl.toggle("phone")
+            assert err.value.reason == "sstv_on" and not fake.ptt and ctrl.snapshot().state == "RX"
+            with pytest.raises(Refused) as err:
+                await ctrl.send_selcall("phone", lambda: asyncio.sleep(0), 0.5)
+            assert err.value.reason == "sstv_on" and not fake.ptt
+            await ctrl.force_rx("stop", by="phone")
+            sstv.viewers = {}                                 # opérateur sorti du mode SSTV : la phonie revient
+            await ctrl.toggle("phone")
+            await until(lambda: fake.ptt)
+            await ctrl.toggle("phone")
+            await until(lambda: not fake.ptt)
+    run(scenario)
+
+
 def test_ft8_mode_through_the_fake_rig():
     """Mode FT8 choisi avec le modèle factice Hamlib : mode numérique et fréquence par les commandes ordinaires."""
     from test_safety import run, station, until
@@ -482,7 +523,7 @@ def test_refusal_texts_exist_in_the_five_languages():
     folder = Path(__file__).resolve().parents[1] / "trxstation" / "i18n"
     for lang in ("fr", "en", "de", "es", "pt"):
         data = json.loads((folder / f"client.{lang}.json").read_text(encoding="utf-8"))
-        for code in ("ft8_unavailable", "ft8_tx", "ft8_busy", "ft8_on", "ft8_engine"):
+        for code in ("ft8_unavailable", "ft8_tx", "ft8_busy", "ft8_on", "ft8_engine", "sstv_on"):
             assert data.get(f"refus.{code}"), (lang, code)
 
 

@@ -2,6 +2,18 @@
  "schema": 1,
  "change": [
   {
+   "date": "2026-12-28",
+   "version": "0.452.0",
+   "type": "securite",
+   "postes": [
+    "*"
+   ],
+   "fr": "Mode SSTV : le PTT de phonie est refusé par la station et désactivé dans l'application 0.127.0, comme en FT8 ; la phonie seulement en mode phonie.",
+   "en": "SSTV mode: voice PTT is refused by the station and disabled in app 0.127.0, as in FT8; voice only in a voice mode.",
+   "de": "SSTV-Modus: Sprach-PTT wird von der Station abgelehnt und in der App 0.127.0 gesperrt, wie im FT8-Modus; Sprechfunk nur in einer Sprechfunk-Betriebsart.",
+   "es": "Modo SSTV: la estación rechaza el PTT de fonía y la aplicación 0.127.0 lo desactiva, como en FT8; la fonía solo en un modo de fonía."
+  },
+  {
    "date": "2026-12-27",
    "version": "0.451.0",
    "type": "nouveaute",

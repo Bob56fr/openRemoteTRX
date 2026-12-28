@@ -341,5 +341,6 @@
   "refus.ft8_tx": "Transmission in progress: choose FT8 mode once back on receive.",
   "refus.ft8_busy": "Another station mode is in use (CW armed or FreeDV): leave it first.",
   "refus.ft8_on": "FT8 mode: operate from the FT8 tab (voice PTT disabled).",
+  "refus.sstv_on": "SSTV mode: voice PTT disabled (voice only in a voice mode).",
   "refus.ft8_engine": "FT8 decoder missing or failing on the station."
 }

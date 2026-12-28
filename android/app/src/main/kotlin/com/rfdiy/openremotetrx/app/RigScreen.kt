@@ -254,7 +254,7 @@ fun RigScreen(ui: RigUi, modifier: Modifier, onDisconnect: () -> Unit) {
     val replay by com.rfdiy.openremotetrx.core.ReplayHub.ui.collectAsState()
     // Mode FT8 (décision 14) : PTT de phonie désactivé, la station le refuse aussi ; couper une émission reste possible
     val pttEnabled = connected && rig.protocolOk && ui.micAllowed && !listener &&
-        (mineTx || (ptt?.transmitting != true && rig.armed && rig.ft8?.on != true))
+        (mineTx || (ptt?.transmitting != true && rig.armed && rig.ft8?.on != true && !sstvTab(rig)))   // Q11 : pas de phonie en SSTV
     if (wide) {
         scope.TabletLayout(modifier, replay, driving, pttEnabled, voice, spatial, debounce, context)
         scope.RigDialogsHost()

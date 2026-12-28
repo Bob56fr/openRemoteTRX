@@ -147,6 +147,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         if manager is not None:
             manager.channels = pipeline.channels        # bus de canaux : usages de la passerelle (FT8, SSTV…)
             manager.sstv = _start_sstv(cfg, pipeline.channels, stop, tasks)   # opérateurs en mode SSTV (lot SS1b)
+            ctrl.voice_block = voice_block(pipeline.ft8, manager.sstv)       # Q11 : pas de phonie en SSTV non plus
         if manager is not None and cfg.sqlvox.bench:          # banc du SQLvox (lot SV1) : réception seule
             from ..sqlvox.bench import BenchStore, RxRing
             ring = RxRing(transmitting=lambda: ctrl.snapshot().state != "RX")
@@ -295,6 +296,19 @@ def _start_cattrace(cfg: Config) -> CatTracer | None:
     return tracer
 
 
+def voice_block(ft8, sstv):
+    """Refus du PTT de PHONIE pendant un mode numérique de la station (décision 14 du FT8 ; Q11, décision de
+    l'utilisateur du 2026-12-28 : la phonie seulement en mode phonie, jamais en mode numérique) : `ft8_on` en mode
+    FT8, `sstv_on` quand un opérateur est en mode SSTV (la veille seule, sans opérateur, ne bloque rien)."""
+    def why() -> str | None:
+        if ft8 is not None and ft8.on:
+            return "ft8_on"
+        if sstv is not None and sstv.active():
+            return "sstv_on"
+        return None
+    return why
+
+
 def _start_sstv(cfg, channels, stop, tasks):
     """Réception SSTV (docs/sstv-cahier-des-charges.md, lot SS1a) : usage du bus de canaux ; n'ouvre un canal qu'en
     veille (`[sstv] rx_watch`) ou quand un opérateur est en mode SSTV (lot SS1b). Réception seule."""
@@ -324,7 +338,7 @@ def _start_ft8(cfg, channels, link, ctrl):
     except Exception:                                    # noqa: BLE001 : numpy absent, dossier… : station sans FT8
         emit_event(codes.ORT_6501, logger=log, trace=True, module="FT8", detail="mode FT8 indisponible")
         return None
-    ctrl.voice_block = lambda: "ft8_on" if service.on else None   # décision 14 : pas de PTT de phonie en mode FT8
+    ctrl.voice_block = voice_block(service, None)   # décision 14 : pas de PTT de phonie en mode FT8
     if not service.available():
         emit_event(codes.ORT_6501, logger=log, module="FT8",
                    detail=f"décodeur {cfg.ft8.ft8lib_path} introuvable : le mode FT8 sera refusé (compiler-ft8lib.sh)")

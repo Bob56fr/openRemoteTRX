@@ -21,7 +21,7 @@ créneaux du SDR aveuglés pendant une émission, canal à retirer ou déplacer 
 du processeur au TRX : décisions 17 à 20, § 5.1 ; question Q10 (canaux du SDR pendant une analyse du signal).
 v1.7 (étape 590, 2026-12-18) : Q10 répondue par le cahier des canaux (décision 10 de ce cahier-là) ; barre d'onglets
 de l'application (décision 21 : boutons FT8 et SSTV dans la rangée des modes, onglet du mode numérique à la place
-d'« Audio ») ; Q11 ouverte (PTT de phonie en SSTV), Q12 répondue ; lot W1b coupé en W1b-1 (FAIT, § 17) et W1b-2.
+d'« Audio ») ; Q11 répondue (étape 595 : pas de PTT de phonie en SSTV), Q12 répondue ; lot W1b coupé en W1b-1 (FAIT, § 17) et W1b-2.
 v1.9 (étape 592, 2026-12-27) : lot W1c fait (application 0.126.0 : boutons FT8 et SSTV, onglet FT8, § 19).
 v1.8 (étape 591, 2026-12-27) : essai réel du W1b-1 validé sur minix-bzh (DT médian 0,0 à 0,1 s, horloge +0,04 s :
 aucune correction de calage en réception) ; lot W1b-2 fait (§ 18).
@@ -116,8 +116,10 @@ jusqu'à 8 onglets) :
     affiché par le mode seulement). Côté application : lot W1c, SSTV compris (une seule reprise de la barre).
     **Q12** (réponse de l'utilisateur) : le bouton SSTV lance les changements dans les réglages du poste ET dans
     l'interface de l'application (comme FT8 : mode numérique du poste) ; le détail des réglages de la SSTV suit son
-    cahier (`docs/sstv-cahier-des-charges.md`). **Q11** (ouverte) : PTT de phonie en mode SSTV, permis ou non ? À
-    décider à l'essai sur le smartphone (ergonomie réelle) ; en attendant, le refus `ft8_on` ne vaut que pour FT8.
+    cahier (`docs/sstv-cahier-des-charges.md`). **Q11** (réponse de l'utilisateur, 2026-12-28, après l'essai
+    sur le S25) : « je préfère ne pas mélanger les usages ; la phonie reste utilisable uniquement en mode phonie et pas
+    en mode numérique » : pendant le mode SSTV d'un opérateur, PTT de phonie refusé par la station (`sstv_on`, la veille
+    seule ne bloque rien) et désactivé dans l'application (étape 595, station 0.452.0, application 0.127.0).
 
 ## 3. Ce qui existe déjà et sert
 
