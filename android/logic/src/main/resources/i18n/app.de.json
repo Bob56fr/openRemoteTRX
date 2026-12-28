@@ -734,5 +734,17 @@
   "digitalcal.reason_cal_power_unknown": "Leistung des Funkgeräts unlesbar: nichts wird gespeichert.",
   "digitalcal.reason_cal_power_not_restored": "Ursprüngliche Leistung nicht zurückgesetzt: stellen Sie sie von Hand am Funkgerät zurück.",
   "digitalcal.reason_digital_cal_storage": "Kalibrierung auf der Station nicht gespeichert (Datei).",
-  "digitalcal.reason_digital_cal_failed": "Kalibrierung fehlerhaft: nichts wird gespeichert."
+  "digitalcal.reason_digital_cal_failed": "Kalibrierung fehlerhaft: nichts wird gespeichert.",
+  "digitalcal.status_recalibrate": "Kalibriert am {date}, aber eine Einstellung hat sich seitdem geändert: Senden im Datenmodus abgelehnt.",
+  "digitalcal.changed_line": "{label}: {value} statt {expected}",
+  "digitalcal.checking": "Einstellungen des Funkgeräts werden geprüft…",
+  "digitalcal.check_ok": "Einstellungen des Funkgeräts entsprechen der Kalibrierung (Pegel {level} dBFS).",
+  "digitalcal.check_ok_trim": "Einstellungen stimmen; Pegel wegen der ALC um {trim} dB gesenkt ({level} dBFS).",
+  "digitalcal.check_changed": "Einstellung des Funkgeräts seit der Kalibrierung geändert: setzen Sie sie zurück oder kalibrieren Sie erneut.",
+  "digitalcal.check_recalibrate": "Einstellung der Station geändert: kalibrieren Sie erneut.",
+  "digitalcal.check_uncalibrated": "Noch keine Kalibrierung: Senden im Datenmodus abgelehnt.",
+  "digitalcal.check_unknown": "Einstellung des Funkgeräts unlesbar ({detail}): im Zweifel sendet die Station nicht.",
+  "digitalcal.report_description": "Prüfung vor dem Senden im Datenmodus: Einstellung des Funkgeräts unlesbar ({detail}).",
+  "digitalcal.check_again": "Prüfen",
+  "digitalcal.report": "Bericht an den Entwickler senden"
 }

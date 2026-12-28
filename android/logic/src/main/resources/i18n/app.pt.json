@@ -734,5 +734,17 @@
   "digitalcal.reason_cal_power_unknown": "Potência do transceptor ilegível: nada é gravado.",
   "digitalcal.reason_cal_power_not_restored": "Potência original não restabelecida: recoloque-a à mão no transceptor.",
   "digitalcal.reason_digital_cal_storage": "Calibração não gravada na estação (arquivo).",
-  "digitalcal.reason_digital_cal_failed": "Calibração com erro: nada é gravado."
+  "digitalcal.reason_digital_cal_failed": "Calibração com erro: nada é gravado.",
+  "digitalcal.status_recalibrate": "Calibrada em {date}, mas um ajuste mudou desde então: transmissão digital recusada.",
+  "digitalcal.changed_line": "{label}: {value} em vez de {expected}",
+  "digitalcal.checking": "Verificando os ajustes do transceptor…",
+  "digitalcal.check_ok": "Ajustes do transceptor conformes à calibração (nível {level} dBFS).",
+  "digitalcal.check_ok_trim": "Ajustes conformes; nível baixado em {trim} dB por causa do ALC ({level} dBFS).",
+  "digitalcal.check_changed": "Ajuste do transceptor mudou desde a calibração: recoloque-o ou calibre de novo.",
+  "digitalcal.check_recalibrate": "Ajuste da estação mudou: calibre de novo.",
+  "digitalcal.check_uncalibrated": "Ainda sem calibração: transmissão digital recusada.",
+  "digitalcal.check_unknown": "Ajuste do transceptor ilegível ({detail}): na dúvida a estação não transmite.",
+  "digitalcal.report_description": "Controle antes da transmissão digital: ajuste do transceptor ilegível ({detail}).",
+  "digitalcal.check_again": "Verificar",
+  "digitalcal.report": "Enviar um relatório ao desenvolvedor"
 }

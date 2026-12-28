@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.rfdiy.openremotetrx.core.RigHub
 import com.rfdiy.openremotetrx.logic.DigitalCalProgress
 import com.rfdiy.openremotetrx.logic.DigitalCals
+import com.rfdiy.openremotetrx.logic.DigitalCheckResult
 import com.rfdiy.openremotetrx.logic.Radio
 import com.rfdiy.openremotetrx.logic.Tr
 
@@ -39,6 +41,9 @@ private const val LAST_DBFS = -1.0
  * en tête des onglets FT8 et SSTV. Opérateurs seulement (absent pour un visiteur et en mode conduite, qui n'affiche pas
  * ces onglets). « Étalonner » ouvre l'AUTORISATION (fréquence, mode, puissance, durée, charge fictive) ; pendant
  * l'émission, la courbe Po / ALC se dessine palier par palier et STOP reste visible ; à la fin, résultat et avis.
+ * Contrôle des réglages (lot N3b, § 6.1) : lancé à l'affichage du panneau (et par « Vérifier »), LECTURE seule à la
+ * station ; un réglage qui diffère est nommé avec ses deux valeurs ; illisible = « Envoyer un rapport au développeur »
+ * (le rapport complet est montré avant l'envoi, rien ne part sans l'opérateur).
  */
 @Composable
 internal fun RigScope.DigitalCalPanel() {
@@ -46,7 +51,12 @@ internal fun RigScope.DigitalCalPanel() {
     val p = rig.digitalCal
     if (calState == null && p == null) return
     var asking by remember { mutableStateOf(false) }
+    var reporting by remember { mutableStateOf(false) }
     val ptt = rig.state?.ptt?.state ?: "RX"
+    val check = rig.digitalCheck
+    val canCheck = connected && ptt == "RX" && p?.running != true && calState?.running == null && calState?.state != "none"
+    // contrôle à l'affichage, après un étalonnage et à chaque changement de mode du poste (lecture seule)
+    LaunchedEffect(connected, calState?.date, rig.state?.rig?.mode) { if (canCheck && check?.checking != true) RigHub.digitalCheck() }
 
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -61,8 +71,11 @@ internal fun RigScope.DigitalCalPanel() {
         }
         if (!rig.armed && p?.running != true) Text(Tr.t("digitalcal.arm_first"), style = MaterialTheme.typography.bodySmall,
                                                     color = Page.TEXTE_2)
+        if (check != null && p?.running != true) CheckLines(check, canCheck) { reporting = true }
         if (p != null) Progress(p)
     }
+
+    if (reporting && check != null) ProblemReportDialog(DigitalCals.reportDescription(check)) { reporting = false }
 
     if (asking) AlertDialog(
         onDismissRequest = { asking = false },
@@ -80,6 +93,18 @@ internal fun RigScope.DigitalCalPanel() {
         confirmButton = { TextButton(onClick = { asking = false; RigHub.digitalCalibrate() }) { Text(Tr.t("digitalcal.ask_go")) } },
         dismissButton = { TextButton(onClick = { asking = false }) { Text(Tr.t("common.cancel")) } },
     )
+}
+
+@Composable
+private fun CheckLines(c: DigitalCheckResult, canCheck: Boolean, onReport: () -> Unit) {
+    Text(DigitalCals.checkText(c), style = MaterialTheme.typography.bodySmall,
+         color = if (c.ok || c.checking) Page.TEXTE_2 else Page.ALERTE)
+    for (ch in c.changed) Text(DigitalCals.changedText(ch), style = MaterialTheme.typography.bodySmall, color = Page.ALERTE)
+    for (w in c.warnings) Text(w, style = MaterialTheme.typography.bodySmall, color = Page.ALERTE)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!c.checking) LightButton(onClick = { RigHub.digitalCheck() }, enabled = canCheck) { Text(Tr.t("digitalcal.check_again")) }
+        if (c.reportWanted) LightButton(onClick = onReport) { Text(Tr.t("digitalcal.report")) }
+    }
 }
 
 @Composable

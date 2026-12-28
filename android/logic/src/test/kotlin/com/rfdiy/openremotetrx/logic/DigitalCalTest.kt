@@ -32,7 +32,7 @@ class DigitalCalTest {
     private val progress = messages.getValue("digital_calibration").jsonArray.map { it.jsonObject }
     private val helloDigital = messages.getValue("hello_digital_calibration").jsonObject.getValue("digital").toString()
 
-    private fun session(features: String = "\"ft8\",\"digital_calibrate\"", listener: Boolean = false): Pair<RigSession, CalLink> {
+    private fun session(features: String = "\"ft8\",\"digital_calibrate\",\"digital_check\"", listener: Boolean = false): Pair<RigSession, CalLink> {
         val link = CalLink()
         val s = RigSession(link) { 0L }
         s.begin(0, 30); s.answered(0)
@@ -107,5 +107,42 @@ class DigitalCalTest {
         val (v, vLink) = session(listener = true)
         v.setArmed(0, true); v.digitalCalibrate(10)
         assertFalse("digital_calibrate" in vLink.cmds()); assertNull(v.snapshot.digitalCalState)
+    }
+
+    @Test
+    fun `controle des reglages - accepte, refuse avec les deux valeurs, etat a refaire`() {
+        val (s, link) = session()
+        s.digitalCheck(10)
+        assertEquals("digital_check", link.cmds().last())
+        assertTrue(s.snapshot.digitalCheck!!.checking)
+        val ok = messages.getValue("digital_check_result").jsonObject.toString().replace("\"id\":221", "\"id\":${link.idOf("digital_check")}")
+        s.onMessage(20, ok)
+        val c = s.snapshot.digitalCheck!!
+        assertTrue(c.ok && !c.checking); assertEquals(-14.0, c.levelDbfs); assertEquals(1, c.warnings.size)
+        assertTrue("-14" in DigitalCals.checkText(c))
+        s.digitalCheck(30)
+        val refused = messages.getValue("digital_check_refused").jsonObject.toString().replace("\"id\":221", "\"id\":${link.idOf("digital_check")}")
+        s.onMessage(40, refused)
+        val r = s.snapshot.digitalCheck!!
+        assertFalse(r.ok); assertEquals("digital_settings_changed", r.reason); assertFalse(r.reportWanted)
+        assertEquals("USB MOD Level", r.changed.single().label)
+        assertTrue("60 %" in DigitalCals.changedText(r.changed.single()) && "50 %" in DigitalCals.changedText(r.changed.single()))
+        assertEquals("recalibrate", s.snapshot.digitalCalState?.state)
+        assertTrue(DigitalCals.statusText(s.snapshot.digitalCalState).isNotEmpty())
+        val unknown = DigitalCheckResult(reason = "digital_settings_unknown", detail = "USB MOD Level")
+        assertTrue(unknown.reportWanted && "USB MOD Level" in DigitalCals.reportDescription(unknown))
+        for (reason in listOf("digital_settings_changed", "digital_recalibrate", "digital_uncalibrated", "digital_settings_unknown"))
+            assertFalse(DigitalCals.checkText(DigitalCheckResult(reason = reason)).startsWith("digitalcal."), reason)
+        assertTrue("1" in DigitalCals.checkText(DigitalCheckResult(ok = true, levelDbfs = -15.0, trimDb = -1.0)))
+    }
+
+    @Test
+    fun `controle absent d'une station ancienne et pour un visiteur`() {
+        val (old, oldLink) = session(features = "\"ft8\",\"digital_calibrate\"")
+        old.digitalCheck(10)
+        assertFalse("digital_check" in oldLink.cmds())
+        val (v, vLink) = session(listener = true)
+        v.digitalCheck(10)
+        assertFalse("digital_check" in vLink.cmds()); assertNull(v.snapshot.digitalCheck)
     }
 }

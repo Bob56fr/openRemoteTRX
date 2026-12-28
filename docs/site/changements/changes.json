@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-28",
+   "version": "0.458.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Application 0.129.0 : les onglets FT8 et SSTV contrôlent les réglages du poste à l'affichage et sur « Vérifier » ; un réglage changé est nommé avec ses deux valeurs ; illisible : « Envoyer un rapport au développeur ».",
+   "en": "App 0.129.0: the FT8 and SSTV tabs check the transceiver settings when shown and on “Check”; a changed setting is named with both values; unreadable: “Send a report to the developer”.",
+   "de": "App 0.129.0: die Registerkarten FT8 und SSTV prüfen die Einstellungen des Funkgeräts beim Anzeigen und mit „Prüfen“; eine geänderte Einstellung wird mit beiden Werten genannt; unlesbar: „Bericht an den Entwickler senden“.",
+   "es": "Aplicación 0.129.0: las pestañas FT8 y SSTV comprueban los ajustes del equipo al mostrarse y con «Comprobar»; un ajuste cambiado se nombra con sus dos valores; ilegible: «Enviar un informe al desarrollador»."
+  },
+  {
+   "date": "2026-12-28",
    "version": "0.457.0",
    "type": "securite",
    "postes": [

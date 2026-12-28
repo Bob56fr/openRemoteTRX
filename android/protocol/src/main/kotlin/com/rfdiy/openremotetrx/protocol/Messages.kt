@@ -457,7 +457,18 @@ data class FreedvStatus(
 @Serializable
 data class DigitalInfo(val mode: String = "", val calibration: DigitalCalibrationState? = null)
 
-/** État de l'étalonnage numérique (docs/protocole.md, `hello.digital.calibration`) : `state` = none / ok. */
+/** Réglage qui diffère de l'étalonnage (`changed` du contrôle `digital_check`, docs/protocole.md § 32) : libellé et
+ *  valeurs comme l'afficheur du poste les montre ; `kind` = rig (à remettre au poste) ou station (étalonnage à refaire). */
+@Serializable
+data class DigitalChanged(
+    val role: String = "",
+    val label: String = "",
+    val value: String = "",
+    val expected: String = "",
+    val kind: String = "",
+)
+
+/** État de l'étalonnage numérique (docs/protocole.md, `hello.digital.calibration`) : `state` = none / ok / recalibrate. */
 @Serializable
 data class DigitalCalibrationState(
     val state: String = "none",
@@ -469,6 +480,10 @@ data class DigitalCalibrationState(
     /** "" ; mod_level_high ; mod_level_low (niveau du poste à régler). */
     val advice: String? = null,
     @SerialName("power_pct") val powerPct: Int? = null,
+    /** Baisses de la station pour l'ALC (0 ou négatif, station 0.457.0+). */
+    @SerialName("trim_db") val trimDb: Double? = null,
+    /** state = recalibrate : réglages qui diffèrent au dernier contrôle. */
+    val changed: List<DigitalChanged> = emptyList(),
 )
 
 /** `hello.ft8` (station 0.449.0+, opérateurs, docs/protocole.md § 31). */

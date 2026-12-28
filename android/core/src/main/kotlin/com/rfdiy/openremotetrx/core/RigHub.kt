@@ -224,6 +224,7 @@ object RigHub {
     fun digitalCalibrate() { service?.onRig { session, now -> session.digitalCalibrate(now) } }
 
     fun digitalCalDismiss() { service?.onRig { session, now -> session.digitalCalDismiss(now) } }
+    fun digitalCheck() { service?.onRig { session, now -> session.digitalCheck(now) } }
 
     /** Manipulation CW (étape 413) : armement (prise d'émission normale), désarmement, palettes, réglages. */
     fun cwArm() { service?.cwArm() }

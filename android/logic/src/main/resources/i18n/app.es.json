@@ -734,5 +734,17 @@
   "digitalcal.reason_cal_power_unknown": "Potencia del equipo ilegible: no se guarda nada.",
   "digitalcal.reason_cal_power_not_restored": "Potencia original no restablecida: vuelve a ponerla a mano en el equipo.",
   "digitalcal.reason_digital_cal_storage": "Calibración no guardada en la estación (archivo).",
-  "digitalcal.reason_digital_cal_failed": "Calibración con error: no se guarda nada."
+  "digitalcal.reason_digital_cal_failed": "Calibración con error: no se guarda nada.",
+  "digitalcal.status_recalibrate": "Calibrada el {date}, pero un ajuste ha cambiado desde entonces: transmisión digital rechazada.",
+  "digitalcal.changed_line": "{label}: {value} en lugar de {expected}",
+  "digitalcal.checking": "Comprobando los ajustes del equipo…",
+  "digitalcal.check_ok": "Ajustes del equipo conformes a la calibración (nivel {level} dBFS).",
+  "digitalcal.check_ok_trim": "Ajustes conformes; nivel bajado {trim} dB por el ALC ({level} dBFS).",
+  "digitalcal.check_changed": "Ajuste del equipo cambiado desde la calibración: vuelve a ponerlo o vuelve a calibrar.",
+  "digitalcal.check_recalibrate": "Ajuste de la estación cambiado: vuelve a calibrar.",
+  "digitalcal.check_uncalibrated": "Todavía sin calibración: transmisión digital rechazada.",
+  "digitalcal.check_unknown": "Ajuste del equipo ilegible ({detail}): en caso de duda la estación no transmite.",
+  "digitalcal.report_description": "Control antes de la transmisión digital: ajuste del equipo ilegible ({detail}).",
+  "digitalcal.check_again": "Comprobar",
+  "digitalcal.report": "Enviar un informe al desarrollador"
 }

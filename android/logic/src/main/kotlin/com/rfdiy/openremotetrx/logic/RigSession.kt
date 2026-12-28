@@ -136,6 +136,8 @@ data class RigState(
     val digitalCalState: com.rfdiy.openremotetrx.protocol.DigitalCalibrationState? = null,
     /** Étalonnage lancé par CE téléphone : progression et résultat ; null sinon. */
     val digitalCal: DigitalCalProgress? = null,
+    /** Dernier contrôle des réglages avant émission (fonction « digital_check », lot N3b) ; null = pas encore fait. */
+    val digitalCheck: DigitalCheckResult? = null,
     /** Puissance maximale du poste (hello.max_power_w, 0 = inconnue) : watts de l'autorisation de l'étalonnage. */
     val maxPowerW: Int = 0,
     /** FreeDV RADE V1 en réception (state.freedv, TOUS les comptes) ; null = station sans FreeDV. */
@@ -294,6 +296,7 @@ class RigSession(
     private var swr: SwrProgress? = null
     private var digitalCal: DigitalCalProgress? = null                 // étalonnage numérique lancé par ce téléphone
     private var digitalCalState: com.rfdiy.openremotetrx.protocol.DigitalCalibrationState? = null
+    private var digitalCheck: DigitalCheckResult? = null                // dernier contrôle des réglages (lot N3b)
     private var swrPlan: SwrPlanView? = null
     private var swrChoices: Pair<Double, Int>? = null
     private var swrLast: SwrResult? = null
@@ -539,6 +542,7 @@ class RigSession(
                 digitalCal = p
                 p.calibration?.let { digitalCalState = it }
                 if (p.finished) heartbeat.cancelGrace()
+                if (p.state == "done") digitalCheck = null                // nouvel étalonnage : ancien contrôle caduc
             }
             is SwrMessage -> {
                 val p = SwrUi.progress(msg.raw)
@@ -674,6 +678,12 @@ class RigSession(
                 log(Tr.t("cw.refused", "detail" to refusalOf(msg)), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
             }
             afterState(now)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "digital_check") {                    // contrôle des réglages : résultat et nouvel état
+            digitalCheck = DigitalCals.check(msg.raw, msg.ok, msg.reason, msg.detail)
+            DigitalCals.state(msg.raw["calibration"] as? JsonObject)?.let { digitalCalState = it }
             publish(now)
             return
         }
@@ -1994,6 +2004,15 @@ class RigSession(
         publish(now)
     }
 
+    /** Contrôle des réglages du poste avant une émission numérique (lecture seule à la station, lot N3b). */
+    fun digitalCheck(now: Long) {
+        if (!connected || listener || hello?.offers("digital_check") != true) return
+        if (digitalCal?.running == true || digitalCheck?.checking == true) return
+        digitalCheck = DigitalCheckResult(checking = true)
+        send(now, Command.DigitalCheck)
+        publish(now)
+    }
+
     /** Résultat lu : l'écran revient à l'état de la station. */
     fun digitalCalDismiss(now: Long) {
         if (digitalCal?.running == true) return
@@ -2227,7 +2246,7 @@ class RigSession(
         hostSections = null
         voiceProfiles = null
         swr = null; swrPlan = null; swrChoices = null; swrLast = null
-        digitalCal = null; digitalCalState = null
+        digitalCal = null; digitalCalState = null; digitalCheck = null
         breizhEvents = emptyList()
         freedvNotice = ""
         freedvActivity = null; freedvActivityNotice = ""
@@ -2305,6 +2324,7 @@ class RigSession(
             digitalChips = if (connected && protocolOk) DigitalModes.chips(hello) else emptyList(),
             digitalCalState = if (connected && protocolOk && !listener) digitalCalState else null,
             digitalCal = if (connected && !listener) digitalCal else null,
+            digitalCheck = if (connected && !listener) digitalCheck else null,
             maxPowerW = hello?.maxPowerW ?: 0,
             friends = if (friendsOffered && !listener) FriendsState(friendsData, friendsAt, friendsBackPoint != null,
                                                                     friendsStats, friendsInvite, friendsNotice) else null,

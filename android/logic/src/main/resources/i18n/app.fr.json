@@ -734,5 +734,17 @@
   "digitalcal.reason_cal_power_unknown": "Puissance du poste illisible : rien n'est enregistré.",
   "digitalcal.reason_cal_power_not_restored": "Puissance d'origine non remise : remets-la à la main au poste.",
   "digitalcal.reason_digital_cal_storage": "Étalonnage non enregistré sur la station (fichier).",
-  "digitalcal.reason_digital_cal_failed": "Étalonnage en erreur : rien n'est enregistré."
+  "digitalcal.reason_digital_cal_failed": "Étalonnage en erreur : rien n'est enregistré.",
+  "digitalcal.status_recalibrate": "Étalonnée le {date}, mais un réglage a changé depuis : émission numérique refusée.",
+  "digitalcal.changed_line": "{label} : {value} au lieu de {expected}",
+  "digitalcal.checking": "Contrôle des réglages du poste…",
+  "digitalcal.check_ok": "Réglages du poste conformes à l'étalonnage (niveau {level} dBFS).",
+  "digitalcal.check_ok_trim": "Réglages conformes ; niveau baissé de {trim} dB pour l'ALC ({level} dBFS).",
+  "digitalcal.check_changed": "Réglage du poste changé depuis l'étalonnage : remets-le, ou refais l'étalonnage.",
+  "digitalcal.check_recalibrate": "Réglage de la station changé : refais l'étalonnage.",
+  "digitalcal.check_uncalibrated": "Pas encore d'étalonnage : émission numérique refusée.",
+  "digitalcal.check_unknown": "Réglage du poste illisible ({detail}) : la station n'émet pas dans le doute.",
+  "digitalcal.report_description": "Contrôle avant émission numérique : réglage du poste illisible ({detail}).",
+  "digitalcal.check_again": "Vérifier",
+  "digitalcal.report": "Envoyer un rapport au développeur"
 }

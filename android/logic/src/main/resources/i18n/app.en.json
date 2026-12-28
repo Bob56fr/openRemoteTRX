@@ -734,5 +734,17 @@
   "digitalcal.reason_cal_power_unknown": "Transceiver power unreadable: nothing is saved.",
   "digitalcal.reason_cal_power_not_restored": "Original power not restored: set it back by hand on the transceiver.",
   "digitalcal.reason_digital_cal_storage": "Calibration not saved on the station (file).",
-  "digitalcal.reason_digital_cal_failed": "Calibration failed: nothing is saved."
+  "digitalcal.reason_digital_cal_failed": "Calibration failed: nothing is saved.",
+  "digitalcal.status_recalibrate": "Calibrated on {date}, but a setting changed since: digital transmission refused.",
+  "digitalcal.changed_line": "{label}: {value} instead of {expected}",
+  "digitalcal.checking": "Checking the transceiver settings…",
+  "digitalcal.check_ok": "Transceiver settings match the calibration (level {level} dBFS).",
+  "digitalcal.check_ok_trim": "Settings match; level lowered by {trim} dB for the ALC ({level} dBFS).",
+  "digitalcal.check_changed": "Transceiver setting changed since the calibration: set it back, or calibrate again.",
+  "digitalcal.check_recalibrate": "Station setting changed: calibrate again.",
+  "digitalcal.check_uncalibrated": "No calibration yet: digital transmission refused.",
+  "digitalcal.check_unknown": "Transceiver setting unreadable ({detail}): when in doubt the station does not transmit.",
+  "digitalcal.report_description": "Check before digital transmission: transceiver setting unreadable ({detail}).",
+  "digitalcal.check_again": "Check",
+  "digitalcal.report": "Send a report to the developer"
 }

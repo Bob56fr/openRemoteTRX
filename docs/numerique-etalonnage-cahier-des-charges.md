@@ -356,3 +356,14 @@ réglages qui diffèrent, refus avec « Envoyer un rapport au développeur »).
   avec l'étalonnage, jamais sous -30 dBFS, jamais de hausse ; un nouvel étalonnage repart du niveau mesuré).
 - Commande `digital_check` (docs/protocole.md § 32) pour l'application et les essais réels sans émission ; le même
   contrôle sera appelé par la station avant chaque prise FT8 (W2) et SSTV (SS2), à chaque reprise de créneau.
+
+## 18. Lot N3b : contrôle dans l'application (étape 601, application 0.129.0)
+
+- Panneau d'étalonnage des onglets FT8 et SSTV : `digital_check` envoyé à l'affichage, après un étalonnage, à chaque
+  changement de mode du poste et sur « Vérifier » (poste en réception, rien en cours) ; lecture seule à la station.
+- Résultat : « réglages conformes (niveau … dBFS) », baisse de niveau pour l'ALC, alertes de la station (puissance
+  au-dessus de l'étalonnage), réglages qui diffèrent (« USB MOD Level : 60 % au lieu de 50 % ») ; l'état de la
+  station passe à « étalonnée le …, mais un réglage a changé ».
+- Réglage illisible (`digital_settings_unknown`, QN5) : bouton « Envoyer un rapport au développeur » = « Signaler un
+  problème » prérempli avec le réglage ; le texte complet est montré, rien ne part sans « Envoyer » ; la station le
+  range et le joint au rapport de dépannage (menu 6.3), le ticket GitHub passe par le menu 7.4.

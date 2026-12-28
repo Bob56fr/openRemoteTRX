@@ -36,9 +36,9 @@ import com.rfdiy.openremotetrx.logic.Tr
  * part sans « Envoyer ». La station range le rapport et le joint au rapport de dépannage (openRemoteTRX Console, menu 6.3).
  */
 @Composable
-fun ProblemReportDialog(onClose: () -> Unit) {
+fun ProblemReportDialog(initial: String = "", onClose: () -> Unit) {
     val report by RigHub.problemText.collectAsState()
-    var description by rememberSaveable { mutableStateOf("") }
+    var description by rememberSaveable { mutableStateOf(initial.take(ProblemReport.DESCRIPTION_MAX)) }
     val config = LocalConfiguration.current
     val device = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}"   // i18n-ok
     val screen = "${config.screenWidthDp}×${config.screenHeightDp} dp, " +

@@ -3,6 +3,7 @@
 package com.rfdiy.openremotetrx.logic
 
 import com.rfdiy.openremotetrx.protocol.DigitalCalibrationState
+import com.rfdiy.openremotetrx.protocol.DigitalChanged
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -43,6 +44,21 @@ data class DigitalCalProgress(
     }
 }
 
+/** Contrôle des réglages avant une émission numérique (`digital_check`, lot N3b) ; `checking` = demande envoyée. */
+data class DigitalCheckResult(
+    val checking: Boolean = false,
+    val ok: Boolean = false,
+    val reason: String = "",
+    val detail: String = "",
+    val changed: List<DigitalChanged> = emptyList(),
+    val levelDbfs: Double? = null,
+    val trimDb: Double? = null,
+    val warnings: List<String> = emptyList(),
+) {
+    /** Réglage illisible : le téléphone propose d'envoyer un rapport au développeur (QN5). */
+    val reportWanted: Boolean get() = reason == "digital_settings_unknown"
+}
+
 /**
  * Étalonnage du niveau d'émission numérique dans l'application (lot N2b ;
  * docs/numerique-etalonnage-cahier-des-charges.md § 5, § 8). La STATION fait tout (puissance, tonalité, mesures,
@@ -66,9 +82,43 @@ object DigitalCals {
             running = raw.str("running").ifEmpty { null },
             levelDbfs = raw.dbl("level_dbfs"), kneeDbfs = raw.dbl("knee_dbfs"),
             date = raw.str("date").ifEmpty { null }, advice = raw.str("advice"),
-            powerPct = raw.int("power_pct"),
+            powerPct = raw.int("power_pct"), trimDb = raw.dbl("trim_db"), changed = changed(raw["changed"]),
         )
     }
+
+    fun changed(e: kotlinx.serialization.json.JsonElement?): List<DigitalChanged> =
+        (e as? JsonArray).orEmpty().mapNotNull { item ->
+            val o = item as? JsonObject ?: return@mapNotNull null
+            DigitalChanged(o.str("role"), o.str("label"), o.str("value"), o.str("expected"), o.str("kind"))
+        }
+
+    /** Résultat de `digital_check` (réponse de la station, acceptée ou refusée). */
+    fun check(raw: JsonObject, ok: Boolean, reason: String, detail: String): DigitalCheckResult = DigitalCheckResult(
+        ok = ok, reason = reason, detail = detail, changed = changed(raw["changed"]),
+        levelDbfs = raw.dbl("level_dbfs"), trimDb = raw.dbl("trim_db"),
+        warnings = (raw["warnings"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
+    )
+
+    /** « USB MOD Level : 60 % au lieu de 50 % » (libellés et valeurs de l'afficheur du poste). */
+    fun changedText(c: DigitalChanged): String =
+        Tr.t("digitalcal.changed_line", "label" to c.label, "value" to c.value, "expected" to c.expected)
+
+    /** Ligne du contrôle sous l'état de l'étalonnage ; vide tant qu'aucun contrôle n'est revenu. */
+    fun checkText(c: DigitalCheckResult?): String = when {
+        c == null -> ""
+        c.checking -> Tr.t("digitalcal.checking")
+        c.ok && (c.trimDb ?: 0.0) < 0 -> Tr.t("digitalcal.check_ok_trim", "level" to db(c.levelDbfs), "trim" to db(-(c.trimDb ?: 0.0)))
+        c.ok -> Tr.t("digitalcal.check_ok", "level" to db(c.levelDbfs))
+        c.reason == "digital_settings_changed" -> Tr.t("digitalcal.check_changed")
+        c.reason == "digital_recalibrate" -> Tr.t("digitalcal.check_recalibrate")
+        c.reason == "digital_uncalibrated" -> Tr.t("digitalcal.check_uncalibrated")
+        c.reason == "digital_settings_unknown" -> Tr.t("digitalcal.check_unknown", "detail" to c.detail)
+        else -> Texts.refusal(c.reason, c.detail)
+    }
+
+    /** Description préremplie du rapport au développeur (réglage illisible) : réglage et réponse de la station. */
+    fun reportDescription(c: DigitalCheckResult): String =
+        Tr.t("digitalcal.report_description", "detail" to c.detail.ifEmpty { c.reason })
 
     fun progress(raw: JsonObject): DigitalCalProgress {
         val steps = (raw["steps"] as? JsonArray).orEmpty().mapNotNull { e ->
@@ -96,6 +146,7 @@ object DigitalCals {
     fun statusText(s: DigitalCalibrationState?): String = when {
         s == null -> ""
         s.running != null -> Tr.t("digitalcal.status_running", "account" to s.running)
+        s.state == "recalibrate" -> Tr.t("digitalcal.status_recalibrate", "date" to (s.date ?: "?").take(16).replace('T', ' '))
         s.state == "ok" -> Tr.t("digitalcal.status_ok", "date" to (s.date ?: "?").take(16).replace('T', ' '),
                                 "level" to db(s.levelDbfs))
         else -> Tr.t("digitalcal.status_none")
