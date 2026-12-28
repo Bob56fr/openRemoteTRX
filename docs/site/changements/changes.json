@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-28",
+   "version": "0.460.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Étalonnage de l'émission numérique : 0,4 s de stabilisation après la prise du PTT, et premier palier refait une fois s'il mesure déjà de l'ALC ou de la puissance (pointe au passage en émission prise pour un poste « trop fort »).",
+   "en": "Digital transmit calibration: 0.4 s settling after PTT, and the first step measured again once if it already shows ALC or power (a key-up spike taken for a transceiver “too strong”).",
+   "de": "Kalibrierung für Datenmodus: 0,4 s Beruhigung nach der PTT, und die erste Stufe wird einmal wiederholt, wenn sie schon ALC oder Leistung zeigt (eine Spitze beim Umschalten auf Senden galt als Funkgerät „zu stark“).",
+   "es": "Calibración de la transmisión digital: 0,4 s de estabilización tras el PTT, y el primer escalón se repite una vez si ya mide ALC o potencia (un pico al pasar a transmisión tomado por un equipo «demasiado fuerte»)."
+  },
+  {
+   "date": "2026-12-28",
    "version": "0.459.0",
    "type": "correctif",
    "postes": [

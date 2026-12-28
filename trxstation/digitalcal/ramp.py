@@ -28,6 +28,8 @@ MARGIN_DB = 3.0                          # QN4
 LEVEL_MAX = -1.0
 ADVICE_RANGE = (-24.0, -6.0)             # coude hors de cette plage : avis sur le niveau du poste (QN1)
 POWER_PCT = 50                           # QN2 : puissance pendant l'étalonnage
+SETTLE_S = 0.4                           # après la prise du PTT, avant le premier palier (poste stabilisé)
+FIRST_RETRIES = 1                        # premier palier douteux refait UNE fois (pointe au passage en émission)
 
 
 @dataclass(frozen=True)
@@ -92,6 +94,13 @@ def knee_index(samples: list[Sample]) -> int | None:
         if _alc_rose(samples, i) or _growth_stopped(samples, i):
             return i
     return None
+
+
+def first_suspect(sample: Sample) -> bool:
+    """Premier palier (-30 dBFS) qui mesure déjà de l'ALC ou une puissance nette : pointe au passage en émission
+    (relevé du 2026-12-28, IC-7300MK2 : Po 0,107 et ALC 0,575 à 0,3 s, 0 et 0 dix secondes plus tard). Refait une
+    fois avant de conclure « trop fort » ; un poste vraiment trop fort le redonne et l'étalonnage échoue."""
+    return (sample.alc is not None and sample.alc >= ALC_RISE) or (sample.po is not None and sample.po >= PO_FLOOR)
 
 
 def stop_here(samples: list[Sample]) -> bool:

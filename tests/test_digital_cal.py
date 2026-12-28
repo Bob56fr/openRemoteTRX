@@ -147,8 +147,8 @@ def test_a_level_without_proven_read_is_never_sent():
 class RampTail:
     """Joueur factice : chaque palier règle ce que le faux poste mesure (Po, ALC) d'après le niveau du son."""
 
-    def __init__(self, fake, knee=-8.0, *, hang=False, po=None):
-        self.fake, self.hang = fake, hang
+    def __init__(self, fake, knee=-8.0, *, hang=False, po=None, spikes=0):
+        self.fake, self.hang, self.spikes = fake, hang, spikes
         self.po = po or curve(knee)
         self.knee = knee
         self.levels, self.power_during, self.stopped, self.armed = [], [], 0, 0
@@ -168,6 +168,9 @@ class RampTail:
         self.power_during.append((self.fake.ptt, self.fake.levels["RFPOWER"]))
         self.fake.tx_power = self.po(level)
         self.fake.levels["ALC"] = 0.3 if level > self.knee else 0.0
+        if self.spikes > 0:                       # pointe au passage en émission (relevé du 2026-12-28)
+            self.spikes -= 1
+            self.fake.tx_power, self.fake.levels["ALC"] = 0.107, 0.575
         await asyncio.sleep(60 if self.hang else seconds)
 
     def stop(self):
@@ -419,3 +422,41 @@ def test_menu_5_8_shows_the_calibration_its_advice_and_erases_it(tmp_path, monke
     assert "MENU > SET > Connectors > USB MOD Level" in text and "mettez-le à 50 %" in text
     assert "Étalonnage effacé" in text and store.get(key) is None
     assert fake.admin_commands() == []
+
+
+def test_first_step_suspect_only_for_alc_or_clear_power():
+    assert ramp.first_suspect(S(-30, 0.107, 0.575)) and ramp.first_suspect(S(-30, 0.0, 0.2))
+    assert ramp.first_suspect(S(-30, 0.06, 0.0)) and not ramp.first_suspect(S(-30, 0.005, 0.0))
+    assert not ramp.first_suspect(S(-30, None, None))
+
+
+def test_a_spike_at_key_up_is_measured_again_and_the_calibration_is_recorded(tmp_path):
+    async def scenario(fake):
+        tail = RampTail(fake, knee=-8.0, spikes=1)
+        async with station(fake, tail, limits=fast_limits(tot_s=30)) as (ctrl, gate):
+            cal = make(ctrl, tail, tmp_path)
+            beat = asyncio.ensure_future(beating(ctrl, "phone"))
+            await cal.start("phone", lambda m: None)
+            await asyncio.wait_for(cal.task, 15)
+            beat.cancel()
+            assert tail.levels[:2] == [-20.0, -20.0]                         # premier palier refait une fois
+            entry = cal.store.get(cal.key())
+            assert entry is not None and entry["steps"][0][2] == 0.0 and entry["knee_dbfs"] == -7.0
+            assert fake.ptt == 0
+    run(scenario)
+
+
+def test_a_really_too_strong_rig_still_fails_after_the_single_retry(tmp_path):
+    async def scenario(fake):
+        tail = RampTail(fake, knee=-40.0)                                 # ALC dès le premier palier, à chaque fois
+        async with station(fake, tail, limits=fast_limits(tot_s=30)) as (ctrl, gate):
+            cal = make(ctrl, tail, tmp_path)
+            msgs = []
+            beat = asyncio.ensure_future(beating(ctrl, "phone"))
+            await cal.start("phone", msgs.append)
+            await asyncio.wait_for(cal.task, 15)
+            beat.cancel()
+            assert tail.levels == [-20.0, -20.0]                             # une seule reprise, puis arrêt
+            assert msgs[-1]["reason"] == "cal_too_strong" and cal.store.get(cal.key()) is None and fake.ptt == 0
+    run(scenario)
+

@@ -68,6 +68,7 @@ class DigitalCalibration:
         self.ctrl, self.cfg, self.store, self.tail = ctrl, cfg, store, tail
         self.steps, self.dwell = tuple(steps), float(dwell)
         self.sleep, self.clock = sleep, clock
+        self.settle = min(ramp.SETTLE_S, self.dwell)           # stabilisation avant le premier palier (bancs : court)
         self.owner: str | None = None
         self.task: asyncio.Task | None = None
         self.last: dict = {}                       # dernier message de progression (reprise d'un écran)
@@ -189,7 +190,7 @@ class DigitalCalibration:
         return out
 
     def bound_s(self) -> float:
-        return len(self.steps) * (self.dwell + READ_MARGIN_S) + 3.0
+        return (len(self.steps) + ramp.FIRST_RETRIES) * (self.dwell + READ_MARGIN_S) + self.settle + 3.0
 
     # ------------------------------------------------------------------ lancement
 
@@ -298,7 +299,11 @@ class DigitalCalibration:
             loop = asyncio.get_running_loop()
             tail.arm()
             try:
-                for i, lvl in enumerate(self.steps):
+                await self.sleep(self.settle)                       # poste stabilisé avant le premier palier
+                retries = ramp.FIRST_RETRIES
+                i = 0
+                while i < len(self.steps):
+                    lvl = self.steps[i]
                     play = loop.create_task(tail.play_tone(ramp.TONE_HZ, lvl, self.dwell))
                     try:
                         await self.sleep(self.dwell * ramp.READ_AT)
@@ -307,10 +312,15 @@ class DigitalCalibration:
                     finally:
                         if not play.done():
                             play.cancel()
-                    samples.append(ramp.Sample(lvl, po, alc))
+                    sample = ramp.Sample(lvl, po, alc)
+                    if i == 0 and retries > 0 and ramp.first_suspect(sample):
+                        retries -= 1                                # premier palier douteux : refait une fois
+                        continue
+                    samples.append(sample)
                     progress("ramp", step=i)
                     if ramp.stop_here(samples):
                         break
+                    i += 1
                 finished.set()
             finally:
                 ended.set()

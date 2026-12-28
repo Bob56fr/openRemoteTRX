@@ -379,3 +379,12 @@ réglages qui diffèrent, refus avec « Envoyer un rapport au développeur »).
   `recalibrate` sans lecture du poste, menu 5.8).
 - Règle de qualification d'un menu (docs/pieges.md) : valeur distincte des voisins et de la valeur par défaut, puis une
   seconde valeur ; valeurs des voisins notées dans la fiche.
+
+## 20. Premier palier de la rampe (étape 603, station 0.460.0)
+
+- Relevé du 2026-12-28 (IC-7300MK2, premier étalonnage après une installation) : au palier -30 dBFS, 0,3 s après
+  « T 1 », Po 0,107 et ALC 0,575 ; dix secondes plus tard, même palier : 0 et 0. Pointe au passage en émission prise
+  pour un poste « trop fort » (`cal_too_strong`, rien d'enregistré, retour en réception en 0,5 s).
+- Désormais : 0,4 s de stabilisation (`SETTLE_S`) entre la prise du PTT et le premier palier ; premier palier refait
+  UNE fois (`FIRST_RETRIES`) s'il mesure une ALC d'au moins 0,1 ou une puissance d'au moins 5 % (`first_suspect`) ;
+  un poste vraiment trop fort redonne la même mesure et échoue comme avant. Durée maximale (`bound_s`) ajustée.
