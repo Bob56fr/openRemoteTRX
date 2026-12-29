@@ -496,6 +496,35 @@ data class Ft8Hello(
     @SerialName("callsign_ok") val callsignOk: Boolean = false,
     /** Décodeur ft8_lib trouvé sur la station. */
     val available: Boolean = false,
+    /** Indicatif sous lequel la station émet en FT8 (station 0.462.0+) ; vide sans émission permise. */
+    val callsign: String = "",
+    /** Locator à 4 caractères des messages proposés (station 0.462.0+) ; vide si inconnu. */
+    val locator: String = "",
+)
+
+/** Message en attente de `state.ft8.tx` (station 0.461.0+, § 33). */
+@Serializable
+data class Ft8TxNext(val message: String = "", val parity: Int = 0)
+
+/** Émission en cours de `state.ft8.tx`. */
+@Serializable
+data class Ft8TxSending(val message: String = "", @SerialName("start_ms") val startMs: Long = 0)
+
+/** `state.ft8.tx` (station 0.461.0+, fonction `ft8_tx`, docs/protocole.md § 33) ; null sans `[ft8] tx_enabled`. */
+@Serializable
+data class Ft8TxStatus(
+    val armed: Boolean = false,
+    /** Client qui a armé (`hello.client_id` de sa connexion) ; null si désarmé. */
+    val owner: String? = null,
+    @SerialName("tx_hz") val txHz: Int = 1500,
+    val next: Ft8TxNext? = null,
+    val sending: Ft8TxSending? = null,
+    @SerialName("stop_after") val stopAfter: Boolean = false,
+    val sent: Int = 0,
+    val skipped: Int = 0,
+    @SerialName("level_dbfs") val levelDbfs: Double? = null,
+    /** Dernier désarmement (`ft8_idle`, `heartbeat`…) ; "" sinon. */
+    val reason: String = "",
 )
 
 @Serializable
@@ -532,6 +561,8 @@ data class Ft8Status(
     val count: Int = 0,
     val source: String = "",
     val channel: String? = null,
+    /** Émission FT8 (station 0.461.0+) ; null sans `[ft8] tx_enabled`. */
+    val tx: Ft8TxStatus? = null,
 )
 
 /** Sonde de qualité réseau (station 0.106.0+, docs/protocole.md § 15) : la liaison de CE téléphone. */
@@ -653,6 +684,10 @@ data class SstvRx(val event: String, val raw: JsonObject) : ServerMessage
 
 /** Messages FT8 d'un créneau (station 0.449.0+, docs/protocole.md § 31, tous les clients) : lu par logic/Ft8. */
 data class Ft8Decodes(val raw: JsonObject) : ServerMessage
+
+/** Messages de l'émission FT8 au seul client armé (station 0.461.0+, § 33) : `ft8_tx_sent`, `ft8_tx_skipped`,
+ *  `ft8_tx_refused`, `ft8_tx_alert`, `ft8_tx_state` ; lus par logic/Ft8. */
+data class Ft8TxMessage(val type: String, val raw: JsonObject) : ServerMessage
 
 /** Liste Wake-on-LAN changée sur la station (menu 8.6) : REMPLACE la liste reçue dans `hello.wol` (étape 428). */
 data class WolDevices(val devices: List<WolDevice>) : ServerMessage
@@ -777,6 +812,7 @@ object ServerMessages {
                 "scan" -> json.decodeFromJsonElement<ScanMessage>(JsonObject(obj - "type"))
                 "sstv_rx" -> SstvRx(obj.text("event"), obj)
                 "ft8_decodes" -> Ft8Decodes(obj)
+                "ft8_tx_sent", "ft8_tx_skipped", "ft8_tx_refused", "ft8_tx_alert", "ft8_tx_state" -> Ft8TxMessage(type, obj)
                 "wol_devices" -> WolDevices(json.decodeFromJsonElement<List<WolDevice>>(obj["devices"] ?: JsonArray(emptyList())))
                 else -> Unknown(type)
             }

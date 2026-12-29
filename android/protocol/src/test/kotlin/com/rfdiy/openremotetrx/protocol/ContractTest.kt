@@ -184,6 +184,15 @@ class ContractTest {
         val h = assertIs<Hello>(ServerMessages.decode(hwrap)).ft8!!
         assertEquals("PKTUSB", h.mode); assertEquals(listOf(7074000L, 14074000L, 21074000L), h.frequencies)
         assertTrue(h.available); assertTrue(h.callsignOk); assertEquals(false, h.tx)
+        assertEquals("", h.callsign); assertEquals("", h.locator)                                   // émission non permise
+        assertNull(f.tx)
+        val txWrap = "{\"type\":\"state\",\"ft8\":{\"on\":true,\"tx\":" + messages["ft8_tx_status"]!!.jsonObject["tx"].toString() + "}}"
+        val tx = assertIs<State>(ServerMessages.decode(txWrap)).ft8!!.tx!!
+        assertTrue(tx.armed); assertEquals("phone", tx.owner); assertEquals("CQ F4AAA JN18", tx.next!!.message)
+        assertEquals(1, tx.next!!.parity); assertNull(tx.sending); assertEquals(-15.0, tx.levelDbfs); assertEquals(2, tx.sent)
+        for (name in listOf("ft8_tx_sent", "ft8_tx_skipped", "ft8_tx_refused", "ft8_tx_alert", "ft8_tx_state")) {
+            assertEquals(name, assertIs<Ft8TxMessage>(ServerMessages.decode(messages[name].toString())).type)
+        }
         val hello = assertIs<Hello>(ServerMessages.decode(messages["hello"].toString()))
         assertNull(hello.ft8); assertEquals("PKTUSB", hello.digital!!.mode)
         val d = messages["ft8_decodes"]!!.jsonArray.map { assertIs<Ft8Decodes>(ServerMessages.decode(it.toString())) }

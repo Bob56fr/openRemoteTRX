@@ -165,4 +165,140 @@ class Ft8Test {
         s.ft8Enter(5)
         assertFalse(link.cmds().contains("ft8_set"))
     }
+
+    // ------------------------------------------------------------------ émission manuelle (lot W2b)
+    private fun row(msg: String, from: String, to: String = "", cq: Boolean = false, toMe: Boolean = false,
+                    db: Int? = -7, startMs: Long = 1797590115000L) =
+        Ft8Row(startMs, db, 0.1, 1200, msg, from, to, "", cq, toMe, "", null, 1)
+
+    @Test
+    fun `messages proposes - enchainement habituel, parite opposee, saisie verifiee`() {
+        val call = "F4AAA"; val grid = "JN18"
+        assertEquals("CQ F4AAA JN18", Ft8Msgs.cq(call, grid))
+        assertEquals("CQ F4AAA", Ft8Msgs.cq(call, ""))
+        val cq = row("CQ K1ABC FN42", "K1ABC", cq = true)
+        assertEquals("K1ABC F4AAA JN18", Ft8Msgs.reply(cq, call, grid))
+        assertEquals("K1ABC F4AAA -07", Ft8Msgs.reply(row("F4AAA K1ABC FN42", "K1ABC", "F4AAA", toMe = true), call, grid))
+        assertEquals("K1ABC F4AAA R+03", Ft8Msgs.reply(row("F4AAA K1ABC -12", "K1ABC", "F4AAA", toMe = true, db = 3), call, grid))
+        assertEquals("K1ABC F4AAA RR73", Ft8Msgs.reply(row("F4AAA K1ABC R-05", "K1ABC", "F4AAA", toMe = true), call, grid))
+        assertEquals("K1ABC F4AAA 73", Ft8Msgs.reply(row("F4AAA K1ABC RR73", "K1ABC", "F4AAA", toMe = true), call, grid))
+        assertNull(Ft8Msgs.reply(row("F4AAA K1ABC 73", "K1ABC", "F4AAA", toMe = true), call, grid))     // fin du QSO
+        assertNull(Ft8Msgs.reply(row("CQ F4AAA JN18", "F4AAA", cq = true), call, grid))                  // notre propre message
+        assertNull(Ft8Msgs.reply(cq, "", grid))                                                          // pas d'indicatif
+        assertEquals("-30", Ft8Msgs.report(-40)); assertEquals("+49", Ft8Msgs.report(60))
+        assertEquals(0, Ft8Msgs.replyParity(row("x", "K1ABC", startMs = 1797590115000L)))               // :15 -> :00 / :30
+        assertEquals(1, Ft8Msgs.replyParity(row("x", "K1ABC", startMs = 1797590100000L)))
+        assertEquals(1, Ft8Msgs.nextParity(1797590100000L + 3_000))
+        assertTrue(Ft8Msgs.freeOk("tnx bob 73")); assertFalse(Ft8Msgs.freeOk("PLUS DE TREIZE CAR"))
+        assertFalse(Ft8Msgs.freeOk("BONJOUR!")); assertTrue(Ft8Msgs.sendable("k1abc f4aaa rr73", call))
+        assertFalse(Ft8Msgs.sendable("", call)); assertFalse(Ft8Msgs.sendable("K1ABC F5XYZ RR73 EXTRA TEXT", call))
+    }
+
+    private val helloTx = helloFt8.replace("\"tx\":false", "\"tx\":true").replace("\"callsign\":\"\"", "\"callsign\":\"F4AAA\"")
+        .replace("\"locator\":\"\"", "\"locator\":\"JN18\"")
+
+    private fun txState(armed: Boolean, owner: String? = "phone", next: String? = null, sending: String? = null): String {
+        val tx = """{"armed":$armed,"owner":${owner?.let { "\"$it\"" } ?: "null"},"tx_hz":1500,""" +
+            """"next":${next?.let { "{\"message\":\"$it\",\"parity\":1}" } ?: "null"},""" +
+            """"sending":${sending?.let { "{\"message\":\"$it\",\"start_ms\":1797590115000}" } ?: "null"},""" +
+            """"stop_after":false,"sent":1,"skipped":0,"level_dbfs":-15.0,"reason":""}"""
+        val ft8 = stateFt8.replace("\"tx\":null", "\"tx\":$tx")
+        return """{"type":"state","ptt":{"state":"RX","owner":null},"rig":{"connected":true,"mode":"PKTUSB","frequency_hz":14074000},"ft8":$ft8}"""
+    }
+
+    private fun txSession(): Pair<RigSession, Ft8Link> {
+        val link = Ft8Link()
+        val s = RigSession(link) { 0L }
+        s.begin(0, 30); s.answered(0)
+        s.onMessage(0, """{"type":"hello","protocol":1,"client_id":"phone","role":"operator","version":"0.462.0",""" +
+            """"features":["ft8","ft8_tx","tx_origin"],"ft8":$helloTx,"digital":{"mode":"PKTUSB"}}""")
+        s.onMessage(0, txState(armed = false, owner = null))
+        return s to link
+    }
+
+    @Test
+    fun `armer FT8 - double securite, commande, refus montre, rien d'autre n'est envoye`() {
+        val (s, link) = txSession()
+        val tx = s.snapshot.ft8!!.tx!!
+        assertEquals("F4AAA", tx.callsign); assertEquals("JN18", tx.locator); assertFalse(tx.armed)
+        s.ft8Arm(10, 1500)
+        assertFalse("ft8_arm" in link.cmds())                                   // « Émission autorisée » pas mise
+        s.setArmed(20, true)
+        s.ft8Arm(30, 5000)
+        assertEquals("ft8_arm", link.cmds().last())
+        assertTrue(link.sent.last().contains("\"tx_hz\":2900") && link.sent.last().contains("\"origin\":\"app\""), link.sent.last())
+        assertTrue(s.snapshot.ft8!!.tx!!.arming)
+        s.onMessage(40, """{"type":"result","id":${link.idOf("ft8_arm")},"ok":false,"reason":"ft8_clock","detail":"x"}""")
+        assertFalse(s.snapshot.ft8!!.tx!!.arming)
+        assertTrue(s.snapshot.ft8!!.tx!!.notice.isNotEmpty() && s.snapshot.ft8!!.tx!!.noticeBad)
+        val before = link.sent.size
+        s.ft8Send(50, "CQ F4AAA JN18", 0)                                        // pas armé : rien
+        s.ft8StopAfter(50)
+        assertEquals(before, link.sent.size)
+    }
+
+    @Test
+    fun `FT8 arme par ce telephone - battements entre les emissions, un message, STOP, desarme par la station`() {
+        val (s, link) = txSession()
+        s.setArmed(5, true)
+        s.ft8Arm(10, 1500)
+        s.onMessage(20, """{"type":"result","id":${link.idOf("ft8_arm")},"ok":true}""")
+        for (t in 1_000L..8_000L step 1_000L) s.onMessage(t, txState(armed = true))          // la station parle
+        assertTrue(s.snapshot.ft8!!.tx!!.armed)
+        link.sent.clear()
+        s.tick(8_100, true)                                                       // grâce passée : armé = battements
+        assertTrue("heartbeat" in link.cmds())
+        s.ft8Send(8_200, "  cq f4aaa jn18 ", 1)
+        assertTrue(link.sent.last().contains("\"message\":\"CQ F4AAA JN18\"") && link.sent.last().contains("\"parity\":1"), link.sent.last())
+        s.onMessage(8_300, txState(armed = true, sending = "CQ F4AAA JN18"))
+        assertEquals("CQ F4AAA JN18", s.snapshot.ft8!!.tx!!.sending)
+        s.onMessage(8_400, """{"type":"ft8_tx_sent","message":"CQ F4AAA JN18","start_ms":1797590115000}""")
+        assertEquals(1, s.snapshot.ft8!!.tx!!.events.size)
+        s.ft8Stop(8_500)
+        assertEquals("ft8_stop", link.cmds().last())
+        s.onMessage(8_600, """{"type":"ft8_tx_state","armed":false,"reason":"ft8_stop"}""")
+        s.onMessage(8_700, txState(armed = false, owner = null))
+        assertFalse(s.snapshot.ft8!!.tx!!.armed)
+        assertTrue(s.snapshot.ft8!!.tx!!.notice.isNotEmpty() && !s.snapshot.ft8!!.tx!!.noticeBad)
+        link.sent.clear()
+        s.tick(9_000, true)
+        assertFalse("heartbeat" in link.cmds())                                   // désarmé : plus de battements
+    }
+
+    @Test
+    fun `FT8 arme par un autre - ni battements ni commandes, montre, Emission autorisee retiree = STOP`() {
+        val (s, link) = txSession()
+        for (t in 1_000L..8_000L step 1_000L) s.onMessage(t, txState(armed = true, owner = "tablette"))
+        assertEquals("tablette", s.snapshot.ft8!!.tx!!.otherOwner)
+        assertFalse(s.snapshot.ft8!!.tx!!.armed)
+        link.sent.clear()
+        s.tick(8_100, true)
+        assertFalse("heartbeat" in link.cmds())
+        s.setArmed(8_200, true)
+        s.ft8Send(8_300, "CQ F4AAA JN18", 0)
+        assertFalse("ft8_send" in link.cmds())
+        s.onMessage(8_400, txState(armed = true, owner = "phone"))                // armé par ce téléphone
+        s.setArmed(8_500, false)
+        assertEquals("ft8_stop", link.cmds().last())
+    }
+
+    @Test
+    fun `messages de la station - refus avant un creneau, alerte ALC, creneau saute`() {
+        val (s, _) = txSession()
+        s.onMessage(10, messages.getValue("ft8_tx_refused").toString())
+        assertTrue("60 %" in s.snapshot.ft8!!.tx!!.notice || s.snapshot.ft8!!.tx!!.notice.isNotEmpty())
+        s.onMessage(20, messages.getValue("ft8_tx_alert").toString())
+        assertTrue("ALC" in s.snapshot.ft8!!.tx!!.notice)
+        s.onMessage(30, messages.getValue("ft8_tx_skipped").toString())
+        assertEquals(3, s.snapshot.ft8!!.tx!!.events.size)
+        assertTrue(s.snapshot.ft8!!.tx!!.events.first().bad)
+    }
+
+    @Test
+    fun `visiteur ou station sans emission FT8 - pas de panneau d'emission`() {
+        val (s, _) = session()
+        assertNull(s.snapshot.ft8!!.tx)                                          // hello.ft8.tx = false
+        val (v, _) = session(listener = true, ft8On = true)
+        assertNull(v.snapshot.ft8!!.tx)
+    }
 }

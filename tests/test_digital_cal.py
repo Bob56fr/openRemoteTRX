@@ -118,10 +118,11 @@ def test_two_byte_menu_read_has_the_exact_byte_count_and_decodes_bcd():
         civ_menu.raw_read_command(0xB6, menu, 3)
 
 
-def test_ic7300mk2_usb_mod_level_is_read_only_and_in_the_closed_list():
+def test_ic7300mk2_usb_mod_level_is_qualified_and_in_the_closed_list():
     level = digital_profile.load_level(3094)
     assert level.label == "USB MOD Level" and level.menu == "00 81" and level.size == 2 and level.full_scale == 255
     assert level.verified_read and level.advised_pct == 50 and level.percent(128) == 50 and level.percent(256) is None
+    assert level.verified_write and level.percent(115) == 45            # qualifié à l'afficheur le 2026-12-29 (45 %, 50 %)
     command = digital_profile.level_read_command(3094)
     assert command in allowed_commands()
     assert digital_profile.level_read_command(1) is None
@@ -137,6 +138,9 @@ def test_a_level_without_proven_read_is_never_sent():
         digital_profile.parse_level("mod_level", {**entry, "verified_read": True}, "essai")   # sans date
     with pytest.raises(digital_profile.DigitalProfileError):
         digital_profile.parse_level("mod_level", {**entry, "size": 3}, "essai")
+    with pytest.raises(digital_profile.DigitalProfileError):
+        digital_profile.parse_level("mod_level", {**entry, "verified_write": True}, "essai")   # écriture sans lecture
+    assert not level.verified_write
     with pytest.raises(digital_profile.DigitalProfileError):
         digital_profile.parse({"mod_level": {**entry, "bytes": 2}}, "essai")
 

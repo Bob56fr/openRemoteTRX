@@ -245,6 +245,9 @@ interface SessionLink {
 const val TX_ORIGIN_APP = "app"
 const val TX_ORIGIN_AUTO = "auto"
 
+/** Commandes de l'émission FT8 (lot W2b) : réponses lues par Ft8TxClient. */
+private val FT8_TX_COMMANDS = setOf("ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after")
+
 /**
  * Session avec la station, reprise de la page (client.js, TrxClient) : messages, battements, micro, surveillance
  * de la liaison, reconnexion automatique, commandes en attente. Kotlin pur, piloté par des appels datés (`now` en
@@ -342,6 +345,7 @@ class RigSession(
     private var diffusionAnalysisOffered = false        // … et « analysis » (analyse du signal, lot AN3b)
     private val journal = JournalClient()               // journal de trafic (fonction « journal », opérateurs)
     private val ft8 = Ft8Client()                       // mode FT8 de la station (fonction « ft8 », lot W1c)
+    private val ft8Tx = Ft8TxClient()                   // émission FT8 manuelle (fonction « ft8_tx », lot W2b)
     private var sstvSawDigital = false                  // poste vu dans le mode numérique depuis le choix de SSTV
     private val sstv = SstvClient()                     // réception SSTV (fonction « sstv », opérateurs, lot SS1c)
     private var diffusionNotice = ""
@@ -531,6 +535,7 @@ class RigSession(
             is FreedvEvent -> onFreedvEvent(msg)
             is com.rfdiy.openremotetrx.protocol.SstvRx -> if (!listener) sstv.onRx(msg.raw, sstvSend(now))
             is com.rfdiy.openremotetrx.protocol.Ft8Decodes -> ft8.onDecodes(msg.raw)
+            is com.rfdiy.openremotetrx.protocol.Ft8TxMessage -> if (!listener) onFt8Tx(now, msg)
             is NetPing -> link.send(Command.NetPong(msg.seq, msg.t, now).encode())      // écho immédiat, sans file d'attente
             is NetPong -> net.pong(msg.seq, msg.t, now)
             is NetEvent -> onNetEvent(msg)
@@ -630,6 +635,7 @@ class RigSession(
         sstvSawDigital = false
         // Mode FT8 : état dans chaque state (visiteurs compris) ; derniers créneaux renvoyés par la station
         ft8.reset(protocolOk && msg.offers("ft8"))
+        ft8Tx.reset()
         // Allumage et extinction du poste : opérateurs seulement
         powerOffered = protocolOk && !msg.listener && msg.offers("power")
         powerRun = null; powerOffNotice = ""
@@ -734,6 +740,15 @@ class RigSession(
                 val pending = (msg.raw["pending"] as? JsonPrimitive)?.contentOrNull == "true"
                 log(Tr.t(if (pending) "rigsession.breizh_pending" else "rigsession.breizh_resumed"), LogLevel.INFO)
             }
+            publish(now)
+            return
+        }
+        if (entry.cmd in FT8_TX_COMMANDS) {                     // émission FT8 : refus montré dans l'onglet et le journal
+            ft8Tx.onResult(entry.cmd, msg.ok) { refusalOf(msg) }
+            if (!msg.ok) {
+                heartbeat.cancelGrace()
+                log(Tr.t("ft8.tx_refused_log", "detail" to refusalOf(msg)), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
+            } else if (entry.cmd == "ft8_arm") log(Tr.t("ft8.tx_armed_log"), LogLevel.INFO)
             publish(now)
             return
         }
@@ -1275,7 +1290,8 @@ class RigSession(
                 }
                 LinkVerdict.OK -> Unit
             }
-            if (!listener && heartbeat.shouldBeat(now, mine || digitalCal?.running == true)) link.send(Command.Heartbeat.encode())   // étalonnage : battements de la demande à la fin
+            if (!listener && heartbeat.shouldBeat(now, mine || digitalCal?.running == true ||
+                    ft8Tx.armedByMe(state?.ft8, hello?.clientId))) link.send(Command.Heartbeat.encode())   // étalonnage, FT8 armé : battements tout du long
             if (netOffered) {                                     // sonde réseau : mesure seulement, jamais l'émission
                 net.ping(now, wall())?.let { (seq, t, w) -> link.send(Command.NetPing(seq, t, w).encode()) }
                 if (net.reportDue(now)) {
@@ -1305,6 +1321,7 @@ class RigSession(
     fun setArmed(now: Long, on: Boolean) {
         if (on && connected && !listener) arming.arm() else arming.disarm()
         if (!arming.armed && cw.active) cwDisarm(now)            // « Émission autorisée » retirée : la CW armée se désarme
+        if (!arming.armed && ft8Tx.armedByMe(state?.ft8, hello?.clientId)) ft8Stop(now)   // de même pour FT8
         publish(now)
     }
 
@@ -1413,6 +1430,64 @@ class RigSession(
         if ((state?.ptt?.state ?: "RX") != "RX") { log(Texts.refusal("tx_active"), LogLevel.WARN); publish(now); return }
         if (sstv.isWanted) { sstv.setView(false, sstvSend(now)); sstvSawDigital = false }
         send(now, ft8.command(true), "true")
+        publish(now)
+    }
+
+    // ------------------------------------------------------------------ émission FT8 manuelle (lot W2b, § 33)
+    private fun ft8TxUsable(): Boolean =
+        connected && protocolOk && !listener && hello?.offers("ft8_tx") == true && hello?.ft8?.tx == true && state?.ft8?.on == true
+
+    /** « Armer FT8 » : N'ÉMET RIEN ; la station vérifie et réserve le FT8 pour ce téléphone. Battements dès la demande. */
+    fun ft8Arm(now: Long, txHz: Int) {
+        if (!ft8TxUsable()) return
+        if (!arming.armed) { log(Tr.t("ft8.tx_arm_first"), LogLevel.WARN); publish(now); return }   // même double sécurité que le PTT
+        val ptt = state?.ptt
+        if (ptt != null && ptt.state != "RX") { log(Tr.t("rigsession.tx_busy", "owner" to (ptt.owner ?: "?")), LogLevel.WARN); publish(now); return }
+        ft8Tx.armSent()
+        heartbeat.onToggleSent(now)
+        send(now, Command.Ft8Arm(txHz.coerceIn(200, 2900), TX_ORIGIN_APP.takeIf { hello?.offers("tx_origin") == true }))
+        publish(now)
+    }
+
+    /** UN message au prochain créneau de la parité [parity] (remplace le message en attente). */
+    fun ft8Send(now: Long, message: String, parity: Int) {
+        if (!ft8TxUsable() || !ft8Tx.armedByMe(state?.ft8, hello?.clientId)) return
+        val text = Ft8Msgs.normalize(message)
+        if (text.isEmpty()) return
+        ft8Tx.commandSent()
+        send(now, Command.Ft8Send(text, parity.coerceIn(0, 1)))
+        publish(now)
+    }
+
+    /** STOP du FT8 : émission en cours coupée net, désarmé. Envoyé même sans état connu (fail-safe). */
+    fun ft8Stop(now: Long) {
+        if (!connected || !protocolOk || listener || hello?.offers("ft8_tx") != true) return
+        if (state?.ft8?.tx?.armed != true && !ft8Tx.isArming) return
+        send(now, Command.Ft8Stop)
+        publish(now)
+    }
+
+    /** L'émission en cours va à son terme, puis désarmé. */
+    fun ft8StopAfter(now: Long) {
+        if (!ft8TxUsable() || !ft8Tx.armedByMe(state?.ft8, hello?.clientId)) return
+        send(now, Command.Ft8StopAfter)
+        publish(now)
+    }
+
+    private fun onFt8Tx(now: Long, msg: com.rfdiy.openremotetrx.protocol.Ft8TxMessage) {
+        ft8Tx.onMessage(msg.type, msg.raw) { reason, detail -> Texts.refusal(reason, detail) }
+        val armedFalse = (msg.raw["armed"] as? JsonPrimitive)?.contentOrNull == "false"
+        when {
+            msg.type == "ft8_tx_state" && armedFalse -> {
+                heartbeat.cancelGrace()
+                val why = (msg.raw["reason"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+                log(Tr.t("ft8.tx_disarmed", "reason" to Texts.cut(why)), LogLevel.INFO)
+            }
+            msg.type == "ft8_tx_refused" -> log(Tr.t("ft8.tx_refused_log", "detail" to
+                Texts.refusal((msg.raw["reason"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
+                    (msg.raw["detail"] as? JsonPrimitive)?.contentOrNull.orEmpty())), LogLevel.WARN)
+            msg.type == "ft8_tx_alert" -> log((msg.raw["alert"] as? JsonPrimitive)?.contentOrNull.orEmpty().take(300), LogLevel.WARN)
+        }
         publish(now)
     }
 
@@ -2320,7 +2395,7 @@ class RigSession(
                                                                           diffusionSdrOffered, diffusionAnalysisOffered) else null,
             journal = if (listener) null else journal.view(),
             sstv = if (listener) null else sstv.view(),
-            ft8 = ft8.view(state?.ft8),
+            ft8 = ft8.view(state?.ft8)?.copy(tx = ft8Tx.view(hello, state?.ft8)),
             digitalChips = if (connected && protocolOk) DigitalModes.chips(hello) else emptyList(),
             digitalCalState = if (connected && protocolOk && !listener) digitalCalState else null,
             digitalCal = if (connected && !listener) digitalCal else null,

@@ -410,4 +410,5 @@ class Ft8Service:
     def hello(self) -> dict:
         return {"mode": self.digital_mode, "frequencies": [int(f) for f in self.cfg.frequencies],
                 "tx": self.tx is not None and self.tx.enabled,
-                "callsign_ok": bool(self.enricher.callsign), "available": self.available()}
+                "callsign_ok": bool(self.enricher.callsign), "available": self.available(),
+                **(self.tx.identity() if self.tx is not None else {"callsign": "", "locator": ""})}

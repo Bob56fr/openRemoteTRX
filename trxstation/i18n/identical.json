@@ -72,7 +72,9 @@
     "NB {level}",
     "{date} {time} UTC · {freq} · {mode}",
     "SSTV",
-    "Photos"
+    "Photos",
+    ":00 / :30",
+    ":15 / :45"
   ],
   "de": [
     "{time} UTC",
@@ -124,7 +126,9 @@
     "NB {level}",
     "Antenne {a}",
     "{date} {time} UTC · {freq} · {mode}",
-    "SSTV"
+    "SSTV",
+    ":00 / :30",
+    ":15 / :45"
   ],
   "es": [
     "{time} UTC",
@@ -189,7 +193,9 @@
     "FIL {w}",
     "NB {level}",
     "{date} {time} UTC · {freq} · {mode}",
-    "SSTV"
+    "SSTV",
+    ":00 / :30",
+    ":15 / :45"
   ],
   "pt": [
     "{time} UTC",
@@ -263,6 +269,8 @@
     "≈ Cache",
     "♫ chorus",
     "{date} {time} UTC · {freq} · {mode}",
-    "SSTV"
+    "SSTV",
+    ":00 / :30",
+    ":15 / :45"
   ]
 }

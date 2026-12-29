@@ -423,7 +423,7 @@ le modèle factice Hamlib (numéro 1).
 | W1b-2 | FAIT (étape 591, § 18) : fiche technique (`[digital] mode` des fiches `rigspec`), `[cw] data_mode` vide = mode numérique, menu 5.8 « Modes numériques », synchronisation de l'heure du système (§ 8), jt9 sous Windows, guide ; essai réel du W1b-1 sur minix-bzh VALIDÉ (2026-12-27) |
 | W1b (contenu d'origine) | mode FT8 en réception côté station : sources de son (§ 5.1, source `trx`), décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
 | W1c | FAIT (étape 592) : onglet FT8 de l'application (réception), boutons FT8 et SSTV de la rangée des modes et onglet à la place d'« Audio » (décision 21), guide |
-| W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application. W2a FAIT (étape 604, § 20 : station) ; W2b : onglet de l'application |
+| W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application. W2a FAIT (étape 604, § 20 : station) ; W2b FAIT (étape 605, § 21 : onglet de l'application) ; reste l'essai réel sur charge fictive |
 | W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application |
 | W4 | FT4, PSK Reporter (au choix de l'opérateur), sources FT8 sur les canaux du SDR (veille, § 5.1 ; quand le module SDR aura ses canaux) |
 | W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 |
@@ -636,3 +636,24 @@ Fait sans aucune émission réelle (poste simulé seulement), pendant que l'util
   ce créneau », alertes), puis essai sur charge fictive avec l'accord de l'utilisateur (signal contrôlé par
   l'analyseur, mode A) ; `tx_latency_ms` à mesurer à cet essai (DT relevé par un autre décodeur).
 
+## 21. Lot W2b (étape 605, station 0.462.0, application 0.131.0, 2026-12-29) : onglet d'émission de l'application
+
+- `hello.ft8` gagne `callsign` (indicatif normalisé de `[journal] callsign`) et `locator` (4 caractères de
+  `[journal] locator`), vides sans `[ft8] tx_enabled` ou sans indicatif standard : l'application PROPOSE les messages,
+  la station revérifie tout message reçu (`ft8_send`).
+- Panneau « Émission FT8 » de l'onglet FT8 (opérateurs, `hello.ft8.tx` et fonction `ft8_tx`) :
+  - désarmé : fréquence audio d'émission (pas de 50 Hz, 200 à 2 900 Hz, gardée sur le téléphone) et « Armer FT8 »,
+    seulement avec « Émission autorisée » (même double sécurité que le PTT et la CW) et le poste en réception ;
+  - armé : bandeau « ÉMISSION EN COURS » pendant un créneau émis, message en attente et sa parité, choix de la parité
+    (:00 / :30, :15 / :45), « Appeler CQ » (`CQ <indicatif> <locator>`), « Répondre » au message touché dans la liste
+    (enchaînement habituel : CQ → locator → report → R-report → RR73 → 73, parité opposée à celle du message),
+    message saisi (standard contenant l'indicatif de la station, ou texte libre de 13 caractères), « Arrêter après ce
+    créneau », STOP (`ft8_stop`) ; compteurs, niveau, refus, alertes ALC et derniers événements (émis, sauté).
+  - Un message saisi ou proposé = UNE commande `ft8_send` (aucun enchaînement automatique avant W3).
+- Désarmement côté application : quitter l'onglet (autre onglet, mode conduite, sortie du mode FT8) et retirer
+  « Émission autorisée » envoient `ft8_stop` ; battements envoyés tant que `state.ft8.tx.owner` est ce téléphone, aussi
+  entre deux émissions ; armé par un autre opérateur : montré, aucune commande ni battement.
+- Tests : Kotlin (`Ft8Test`, contrat), station (`identity`).
+- IC-7300MK2 : écriture de USB MOD Level (`1A 05 00 81`, deux octets BCD) qualifiée le 2026-12-29 (45 % puis 50 % vus
+  à l'afficheur, acquittés FB et relus) : `verified_write` du niveau dans la fiche ; la station ne l'écrit toujours que
+  sur un bouton exprès (cahier numérique § 6.7, à faire).

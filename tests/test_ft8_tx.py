@@ -402,3 +402,18 @@ def test_status_matches_the_shared_example():
     tx = Ft8Transmitter(None, None, FakeService(), None, None)
     assert set(examples["ft8_tx_status"]["tx"]) == set(tx.status())
     assert set(examples["ft8_arm_result"]["tx"]) == set(tx.status())
+
+
+def test_identity_gives_the_callsign_and_grid_only_when_transmission_is_allowed():
+    """`hello.ft8.callsign` / `locator` : les messages proposés par l'application (lot W2b) ; la station revérifie
+    tout message reçu."""
+    from types import SimpleNamespace
+    cfg = SimpleNamespace(ft8=SimpleNamespace(tx_enabled=False), journal=SimpleNamespace(callsign="f4aaa", locator="jn18eu"))
+    tx = Ft8Transmitter(None, cfg, FakeService(), None, None)
+    assert tx.identity() == {"callsign": "", "locator": ""}              # émission non permise : rien
+    cfg.ft8.tx_enabled = True
+    assert tx.identity() == {"callsign": "F4AAA", "locator": "JN18"}
+    cfg.journal.locator = "ZZ99"
+    assert tx.identity() == {"callsign": "F4AAA", "locator": ""}         # locator impossible : CQ sans locator
+    cfg.journal.callsign = "PJ4/K1ABC"
+    assert tx.identity() == {"callsign": "", "locator": ""}              # indicatif non standard : pas d'émission

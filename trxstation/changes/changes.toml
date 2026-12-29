@@ -10,6 +10,15 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-12-29"
+version = "0.462.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "FT8 : émission manuelle depuis l'onglet FT8 de l'application 0.131.0 (Armer FT8, Appeler CQ, Répondre au message touché, texte libre, STOP, Arrêter après ce créneau), seulement avec [ft8] tx_enabled. IC-7300MK2 : écriture de USB MOD Level qualifiée."
+en = "FT8: manual transmission from the FT8 tab of app 0.131.0 (Arm FT8, Call CQ, Reply to the tapped message, free text, STOP, Stop after this slot), only with [ft8] tx_enabled. IC-7300MK2: writing USB MOD Level qualified."
+de = "FT8: manuelles Senden aus dem FT8-Reiter der App 0.131.0 (FT8 scharf schalten, CQ rufen, auf die angetippte Meldung antworten, freier Text, STOP, Nach diesem Zeitschlitz anhalten), nur mit [ft8] tx_enabled. IC-7300MK2: Schreiben von USB MOD Level qualifiziert."
+es = "FT8: emisión manual desde la pestaña FT8 de la aplicación 0.131.0 (Armar FT8, Llamar CQ, Responder al mensaje tocado, texto libre, STOP, Parar después de este intervalo), solo con [ft8] tx_enabled. IC-7300MK2: escritura de USB MOD Level cualificada."
+[[change]]
 date = "2026-12-28"
 version = "0.461.0"
 type = "nouveaute"

@@ -42,7 +42,7 @@ FUNCS = ("NR", "NB", "ANF", "COMP")
 _KEYS = {"func", "digital", "verified_read", "verified_write", "validated"}
 # Rôles NIVEAU (lot N2) : lus par un menu, jamais écrits ici
 LEVEL_ROLES = ("mod_level",)
-_LEVEL_KEYS = {"menu", "size", "full_scale", "label", "path", "advised_pct", "verified_read", "validated"}
+_LEVEL_KEYS = {"menu", "size", "full_scale", "label", "path", "advised_pct", "verified_read", "verified_write", "validated"}
 
 
 class DigitalProfileError(ValueError):
@@ -109,6 +109,7 @@ class MenuLevel:
     advised_pct: int = 50
     verified_read: bool = False
     validated: str = ""
+    verified_write: bool = False         # écriture prouvée à l'afficheur (aucune écriture d'elle-même : § 6.7 du cahier)
 
     def percent(self, raw: int | None) -> int | None:
         if raw is None or not 0 <= raw <= self.full_scale:
@@ -136,7 +137,10 @@ def parse_level(role: str, entry: object, at: str) -> MenuLevel:
     read, validated = entry.get("verified_read", False), entry.get("validated", "")
     if not isinstance(read, bool) or not isinstance(validated, str) or (read and not validated):
         raise DigitalProfileError(f"{at} : verified_read booléen, validated = date de la lecture prouvée")
-    return MenuLevel(role, menu.strip(), size, full, label, path, advised, read, validated)
+    write = entry.get("verified_write", False)
+    if not isinstance(write, bool) or (write and not read):
+        raise DigitalProfileError(f"{at}.verified_write : booléen, l'écriture après la lecture")
+    return MenuLevel(role, menu.strip(), size, full, label, path, advised, read, validated, write)
 
 
 @lru_cache(maxsize=None)

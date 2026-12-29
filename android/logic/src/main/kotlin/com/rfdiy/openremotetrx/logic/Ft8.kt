@@ -52,6 +52,8 @@ data class Ft8View(
     val notice: String,
     /** Entrée demandée par CE téléphone, réponse pas encore reçue : onglet déjà affiché. */
     val requested: Boolean = false,
+    /** Émission FT8 (lot W2b) ; null = pas offerte à ce téléphone. */
+    val tx: Ft8TxView? = null,
 )
 
 /**
@@ -229,4 +231,162 @@ object DigitalModes {
     fun rigMode(hello: Hello?): String =
         hello?.digital?.mode?.takeIf { it.isNotEmpty() } ?: hello?.ft8?.mode?.takeIf { it.isNotEmpty() }
             ?: hello?.cw?.mode?.takeIf { it.isNotEmpty() } ?: hello?.rigSpec?.digital?.mode.orEmpty()
+}
+
+/** Un événement de l'émission FT8 montré dans l'onglet (le plus récent en tête). */
+data class Ft8TxEvent(val text: String, val bad: Boolean)
+
+/** Ce que l'onglet montre de l'émission FT8 (lot W2b, docs/protocole.md § 33) ; null = émission non offerte. */
+data class Ft8TxView(
+    /** Indicatif et locator sous lesquels la station émet (`hello.ft8`) ; indicatif vide = armement impossible. */
+    val callsign: String,
+    val locator: String,
+    /** Armé par CE téléphone (`state.ft8.tx.owner` = `hello.client_id`). */
+    val armed: Boolean,
+    /** Armé par un autre opérateur : son identifiant ; "" sinon. */
+    val otherOwner: String,
+    /** « Armer FT8 » envoyé, réponse pas encore reçue. */
+    val arming: Boolean,
+    val txHz: Int,
+    /** Message en attente du prochain créneau de sa parité ; "" sinon. */
+    val next: String,
+    val nextParity: Int?,
+    /** Message en cours d'émission ; "" sinon. */
+    val sending: String,
+    val stopAfter: Boolean,
+    val sent: Int,
+    val skipped: Int,
+    val levelDbfs: Double?,
+    /** Dernier refus, désarmement ou alerte ; "" sinon. */
+    val notice: String,
+    val noticeBad: Boolean,
+    val events: List<Ft8TxEvent>,
+)
+
+/**
+ * Messages FT8 PROPOSÉS par l'application (lot W2b, émission manuelle : cahier FT8 § 7). La station revérifie tout
+ * message reçu (`ft8_send` : émetteur = son indicatif, message transmissible) ; ici, seulement l'aide à la saisie.
+ */
+object Ft8Msgs {
+    const val FREE_MAX = 13
+    private val GRID = Regex("^[A-R]{2}[0-9]{2}$")
+    private val REPORT = Regex("^[+-][0-9]{2}$")
+    private val R_REPORT = Regex("^R[+-][0-9]{2}$")
+    private val FREE = Regex("^[0-9A-Z +\\-./?]*$")
+
+    fun normalize(text: String): String = text.uppercase().trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+
+    /** Report FT8 d'après le SNR reçu : « -05 », « +03 » (borné à -30 … +49, comme l'encodeur de la station). */
+    fun report(db: Int?): String {
+        val v = (db ?: -10).coerceIn(-30, 49)
+        return (if (v < 0) "-" else "+") + kotlin.math.abs(v).toString().padStart(2, '0')                  // i18n-ok
+    }
+
+    fun cq(call: String, grid: String): String = normalize("CQ $call $grid")                                // i18n-ok
+
+    /** Parité de la RÉPONSE à un message reçu : l'autre moitié des créneaux. */
+    fun replyParity(r: Ft8Row): Int = (((r.startMs / Ft8s.SLOT_MS) % 2 + 1) % 2).toInt()
+
+    /** Parité du créneau qui suit l'instant [nowMs]. */
+    fun nextParity(nowMs: Long): Int = (((nowMs / Ft8s.SLOT_MS) + 1) % 2).toInt()
+
+    /**
+     * Réponse proposée à [r] (enchaînement habituel : CQ → locator → report → R-report → RR73 → 73) ; null s'il n'y a
+     * rien à répondre (73 reçu, message sans émetteur, ou c'est notre propre message).
+     */
+    fun reply(r: Ft8Row, call: String, grid: String): String? {
+        if (call.isEmpty()) return null
+        val their = r.from.uppercase()
+        if (their.isEmpty() || their == call) return null
+        if (!r.toMe) return normalize("$their $call $grid")                   // CQ ou trafic d'autres : appeler
+        val last = normalize(r.msg).split(" ").lastOrNull().orEmpty()
+        return when {
+            last == "73" -> null
+            last == "RR73" || last == "RRR" -> "$their $call 73"                                            // i18n-ok
+            R_REPORT.matches(last) -> "$their $call RR73"                                                   // i18n-ok
+            REPORT.matches(last) -> "$their $call R${report(r.db)}"                                         // i18n-ok
+            else -> "$their $call ${report(r.db)}"                         // locator ou rien : envoyer le report
+        }
+    }
+
+    /** Texte libre transmissible (13 caractères au plus, « 0-9 A-Z espace + - . / ? »). */
+    fun freeOk(text: String): Boolean = normalize(text).let { it.isNotEmpty() && it.length <= FREE_MAX && FREE.matches(it) }
+
+    /** Message saisi acceptable à l'envoi : un message standard de la station (commence par un indicatif, contient le
+     *  nôtre) ou un texte libre ; la station a toujours le dernier mot. */
+    fun sendable(text: String, call: String): Boolean {
+        val m = normalize(text)
+        if (m.isEmpty() || m.length > 40) return false
+        val words = m.split(" ")
+        return (call.isNotEmpty() && words.size in 2..4 && call in words) || freeOk(m)
+    }
+}
+
+/** Côté session : émission FT8 (commandes `ft8_*`, messages `ft8_tx_*`). Appelé par RigSession (même fil). */
+class Ft8TxClient {
+    private var arming = false
+    private var notice = ""
+    private var noticeBad = false
+    private val events = ArrayDeque<Ft8TxEvent>()
+
+    val isArming: Boolean get() = arming
+
+    fun reset() { arming = false; notice = ""; noticeBad = false; events.clear() }
+
+    fun armSent() { arming = true; notice = "" }
+
+    fun commandSent() { notice = "" }
+
+    /** Réponse à `ft8_arm`, `ft8_send`, `ft8_stop`, `ft8_stop_after`. */
+    fun onResult(cmd: String, ok: Boolean, refusal: () -> String) {
+        if (cmd == "ft8_arm") arming = false
+        if (!ok) { notice = refusal(); noticeBad = true }
+    }
+
+    private fun event(text: String, bad: Boolean) {
+        events.addFirst(Ft8TxEvent(text, bad))
+        while (events.size > 20) events.removeLast()
+    }
+
+    /** Message `ft8_tx_*` (au seul client armé). */
+    fun onMessage(type: String, raw: JsonObject, refusal: (String, String) -> String) {
+        fun s(k: String) = (raw[k] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull.orEmpty()
+        when (type) {
+            "ft8_tx_sent" -> {
+                val start = (raw["start_ms"] as? JsonPrimitive)?.longOrNull
+                event(Tr.t("ft8.tx_sent", "time" to (start?.let { Ft8s.utc(it) } ?: "?"), "message" to s("message").take(40)), false)
+            }
+            "ft8_tx_skipped" -> event(Tr.t("ft8.tx_skipped", "message" to s("message").take(40)), true)
+            "ft8_tx_refused" -> { notice = refusal(s("reason"), s("detail").take(300)); noticeBad = true; event(notice, true) }
+            "ft8_tx_alert" -> { notice = s("alert").take(300); noticeBad = true; event(notice, true) }
+            "ft8_tx_state" -> if ((raw["armed"] as? JsonPrimitive)?.booleanOrNull == false) {
+                arming = false
+                notice = Tr.t("ft8.tx_disarmed", "reason" to Texts.cut(s("reason")))
+                noticeBad = s("reason") !in setOf("ft8_stop", "ft8_stop_after", "ft8_off")
+            }
+        }
+    }
+
+    /** Armé par CE téléphone : battements à envoyer (aussi entre deux émissions). */
+    fun armedByMe(status: Ft8Status?, me: String?): Boolean {
+        val tx = status?.tx ?: return false
+        return tx.armed && me != null && tx.owner == me
+    }
+
+    fun view(hello: Hello?, status: Ft8Status?): Ft8TxView? {
+        val h = hello?.ft8 ?: return null
+        if (hello.listener || !h.tx || !hello.offers("ft8_tx")) return null
+        val tx = status?.tx
+        val mine = armedByMe(status, hello.clientId)
+        if (mine || tx?.armed == true) arming = false
+        return Ft8TxView(
+            callsign = h.callsign, locator = h.locator, armed = mine,
+            otherOwner = if (tx?.armed == true && !mine) tx.owner.orEmpty().ifEmpty { "?" } else "",
+            arming = arming, txHz = tx?.txHz ?: 1500,
+            next = if (mine) tx?.next?.message.orEmpty() else "", nextParity = if (mine) tx?.next?.parity else null,
+            sending = if (mine) tx?.sending?.message.orEmpty() else "", stopAfter = mine && tx?.stopAfter == true,
+            sent = if (mine) tx?.sent ?: 0 else 0, skipped = if (mine) tx?.skipped ?: 0 else 0,
+            levelDbfs = tx?.levelDbfs, notice = notice, noticeBad = noticeBad, events = events.toList(),
+        )
+    }
 }

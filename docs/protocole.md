@@ -964,7 +964,9 @@ FT8 dans ce lot (W2).
   `set_mode` ORDINAIRE avant `sstv set` {`on`: true} (cahier FT8 § 19) ; même mode que `hello.ft8.mode`.
 - `hello.ft8` (opérateurs ; null sinon) : `mode` (mode numérique du poste, `[digital] mode`, PKTUSB par défaut),
   `frequencies` (Hz, `[ft8] frequencies`), `tx` (émission permise, § 33), `callsign_ok` (`[journal] callsign`
-  rempli), `available` (décodeur ft8_lib trouvé). Fonction `ft8` dans `hello.features` : bouton FT8 de la rangée des
+  rempli), `available` (décodeur ft8_lib trouvé), `callsign` et `locator` (station 0.462.0+ : indicatif et locator
+  à 4 caractères sous lesquels la station émet en FT8, pour les messages proposés par l'application ; vides sans
+  émission FT8 permise, § 33, ou sans indicatif standard). Fonction `ft8` dans `hello.features` : bouton FT8 de la rangée des
   modes (opérateurs seulement).
 - Commande `ft8_set` {`on`} : mode de la STATION (un seul pour tous les clients). En entrant : mode numérique, puis
   fréquence FT8 de la bande si le poste est dans une bande radioamateur qui en a une dans la liste (hors des bandes
@@ -1044,8 +1046,10 @@ Cahier : `docs/numerique-etalonnage-cahier-des-charges.md` § 5 (lot N2). Foncti
 
 ## 33. Émission FT8 manuelle (station 0.461.0+, fonction `ft8_tx`)
 
-Cahier : `docs/ft8-cahier-des-charges.md` § 6, § 7 et § 13 (lot W2). Station seulement (l'onglet de l'application
-viendra au lot W2b). OPÉRATEURS seulement ; `[ft8] tx_enabled` (false par défaut) ; refus `ft8_tx_off` sinon.
+Cahier : `docs/ft8-cahier-des-charges.md` § 6, § 7 et § 13 (lot W2). Station (W2a, 0.461.0) et onglet FT8 de
+l'application (W2b, application 0.131.0 : messages proposés d'après `hello.ft8.callsign` / `locator`, § 31). OPÉRATEURS
+seulement ; `[ft8] tx_enabled` (false par défaut) ; refus `ft8_tx_off` sinon. L'application n'arme qu'avec
+« Émission autorisée » et désarme (`ft8_stop`) en quittant l'onglet ou en retirant « Émission autorisée ».
 
 - `hello.ft8.tx` : true quand la station permet l'émission FT8 ; fonction `ft8_tx` dans `hello.features`.
 - Commande `ft8_arm` {`tx_hz` (fréquence audio du ton 0, 200 à 2 900 Hz, 1 500 par défaut), `origin`} : N'ÉMET RIEN.

@@ -60,7 +60,9 @@ validated = "2026-12-28"
 # 2026-12-28 avec des valeurs DISTINCTES à l'afficheur (étape 602) : USB MOD 60 % = 0155 puis 40 % = 0103 en 00 81 ;
 # ACC MOD Level 30 % = 0077 en 00 82 ; LAN MOD Level 90 % = 0230 en 00 83. L'étape 597 avait pris 00 82 à tort (ACC MOD
 # et USB MOD tous deux à 50 % ce jour-là). 00 80 ne répond pas sur deux octets (rigctld bloqué, à ne pas relire).
-# Lecture seule.
+# ÉCRITURE QUALIFIÉE le 2026-12-29 (station 0.461.0, en réception, PTT relu à 0) : « 1A 05 00 81 01 15 » acquitté FB,
+# relu 0115, afficheur 45 % ; « 1A 05 00 81 01 28 » acquitté FB, relu 0128, afficheur 50 %. La station n'écrit ce
+# niveau que sur un bouton exprès de l'opérateur (« Mettre à 50 % », cahier numérique § 6.7), jamais d'elle-même.
 [digital_profile.mod_level]
 menu = "00 81"
 size = 2
@@ -69,7 +71,8 @@ label = "USB MOD Level"
 path = "MENU > SET > Connectors > USB MOD Level"
 advised_pct = 50
 verified_read = true
-validated = "2026-12-28"
+verified_write = true
+validated = "2026-12-29"
 
 # Réglages de menu utiles au distant (docs/bascule-distant-cahier-des-charges.md ; étape 438 : ex-spectrum/menus.py et
 # rigtot.py). Manuel CI-V relevé et LU sur le poste le 2026-11-19 (TOT : lot TP0 du 2026-11-20, coupure seule du poste

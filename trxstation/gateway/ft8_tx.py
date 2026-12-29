@@ -86,6 +86,18 @@ class Ft8Transmitter:
     def armed(self) -> bool:
         return self.owner is not None
 
+    def identity(self) -> dict:
+        """Indicatif et locator (4 caractères) sous lesquels la station émet : `hello.ft8` (opérateurs), pour que
+        l'application PROPOSE les messages ; la station revérifie tout message reçu (`ft8_send`). Vides sans
+        émission permise ou sans indicatif standard."""
+        call = encode.normalize(self.cfg.journal.callsign)
+        if not self.enabled or not encode.is_standard_call(call):
+            return {"callsign": "", "locator": ""}
+        grid = (self.cfg.journal.locator or "").strip().upper()[:4]
+        ok = len(grid) == 4 and grid[:2].isalpha() and "A" <= grid[0] <= "R" and "A" <= grid[1] <= "R" \
+            and grid[2:].isdigit()
+        return {"callsign": call, "locator": grid if ok else ""}
+
     def status(self) -> dict:
         q, s = self.queued, self.sending
         return {"armed": self.armed, "owner": self.owner, "tx_hz": self.tx_hz,

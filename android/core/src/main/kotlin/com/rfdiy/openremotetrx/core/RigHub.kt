@@ -291,6 +291,11 @@ object RigHub {
     // Réception SSTV (lot SS1c) : onglet affiché = mode SSTV ; galerie de la station
     /** Boutons « FT8 » / « SSTV » de la rangée des modes (lot W1c, décision 21) ; un mode du poste les quitte. */
     fun ft8Enter() { service?.onRig { session, now -> session.ft8Enter(now) } }
+    /** Émission FT8 manuelle (lot W2b) : armer (n'émet rien), un message par créneau, STOP, arrêt après ce créneau. */
+    fun ft8Arm(txHz: Int) { service?.onRig { session, now -> session.ft8Arm(now, txHz) } }
+    fun ft8Send(message: String, parity: Int) { service?.onRig { session, now -> session.ft8Send(now, message, parity) } }
+    fun ft8Stop() { service?.onRig { session, now -> session.ft8Stop(now) } }
+    fun ft8StopAfter() { service?.onRig { session, now -> session.ft8StopAfter(now) } }
     fun sstvEnter() { service?.onRig { session, now -> session.sstvEnter(now) } }
     fun sstvView(on: Boolean) { service?.onRig { session, now -> session.sstvView(now, on) } }
     fun sstvRefresh() { service?.onRig { session, now -> session.sstvRefresh(now) } }
