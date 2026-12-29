@@ -55,6 +55,7 @@ LISTENER_REFUSED = frozenset({
     "sstv",                         # réception SSTV et galerie : opérateurs seulement (lot SS1b)
     "ft8_set",                      # mode FT8 : change le mode et la fréquence du poste (lot W1b)
     "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after",   # émission FT8 (lot W2) : opérateurs seulement
+    "ft8_qso",                      # enchaînement d'un QSO FT8 (lot W3a) : opérateurs seulement
     "digital_calibrate",            # étalonnage numérique : une émission (lot N2)
     "digital_check",                # contrôle des réglages du poste avant une émission numérique (lot N3)
     "digital_mod_level_set",        # niveau du poste mis à 50 % (étape 609) : écrit un menu du poste

@@ -368,6 +368,10 @@ class Ft8:
     tx_enabled: bool = False
     idle_disarm_s: float = 60.0       # désarmement sans activité de l'opérateur ni émission (10 à 600 s)
     tx_latency_ms: int = 0            # avance du début du son sur le créneau (latence de la sortie, 0 à 1000 ms)
+    # Enchaînement d'UN QSO (lot W3a, cahier § 7) : jamais de CQ relancé ni de QSO suivant
+    cq_max: int = 4                   # appels CQ sans réponse, puis désarmement (1 à 10)
+    retries: int = 4                  # même message sans réponse attendue, puis arrêt (1 à 10)
+    max_tx: int = 12                  # émissions d'une séquence au plus (1 à 20, plafond de la station)
 
 
 FT8_SECOND_PASS = ("auto", "off")
@@ -1348,6 +1352,10 @@ def _ft8_problems(f: Ft8) -> list[str]:
         p.append(_t("number_between", where="[ft8]", name="idle_disarm_s", low=10, high=600))
     if isinstance(f.tx_latency_ms, bool) or not isinstance(f.tx_latency_ms, int) or not 0 <= f.tx_latency_ms <= 1000:
         p.append(_t("number_between", where="[ft8]", name="tx_latency_ms", low=0, high=1000))
+    for name, low, high in (("cq_max", 1, 10), ("retries", 1, 10), ("max_tx", 1, 20)):
+        v = getattr(f, name)
+        if isinstance(v, bool) or not isinstance(v, int) or not low <= v <= high:
+            p.append(_t("number_between", where="[ft8]", name=name, low=low, high=high))
     if f.second_pass not in FT8_SECOND_PASS:
         p.append(_t("ft8.choice", name="second_pass", choices=", ".join(FT8_SECOND_PASS)))
     for name in ("ft8lib_path", "jt9_path"):

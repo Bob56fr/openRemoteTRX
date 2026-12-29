@@ -149,7 +149,10 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             # émission FT8 manuelle (cahier § 6, lot W2) : OPÉRATEURS ; ft8_arm {tx_hz} n'émet rien (vérifications,
             # FT8 réservé) ; ft8_send {message, parity} = UNE émission au prochain créneau de cette parité, prise
             # d'émission NORMALE à chaque créneau ; ft8_stop (tout de suite) ; ft8_stop_after (après l'émission en cours)
-            "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after")
+            "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after",
+            # UN QSO enchaîné (cahier § 7, lot W3a) : OPÉRATEURS, FT8 armé ; {cq: "" | "DX"…, parity} ou
+            # {reply_to: {start_ms, msg}} (message décodé sur le poste) ; chaque émission reste une prise normale
+            "ft8_qso")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -190,6 +193,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "sstv",                      # réception SSTV et galerie de la station (0.447.0+, lot SS1b)
                      "ft8",                       # mode FT8 en réception (0.449.0+, lot W1b) : bouton FT8, hello.ft8
                      "ft8_tx",                    # émission FT8 manuelle (0.461.0+, lot W2) : ft8_arm, ft8_send, ft8_stop
+                     "ft8_qso",                   # enchaînement d'UN QSO FT8 (0.468.0+, lot W3a) : ft8_qso
                      "scan_template",             # modèles de scan nommés (0.351.0+, hello.scan_templates, scan_template_*)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 EXPRESS_ACTIONS = ("view", "ack")
@@ -584,6 +588,24 @@ def parse_command(raw: str | bytes) -> Command:
         params["message"] = message
         if "parity" in data:
             params["parity"] = _int(data["parity"], "parity", 0, 1)
+    elif name == "ft8_qso":
+        unknown = set(data) - {"cmd", "id", "cq", "parity", "reply_to"}
+        cq, reply = data.get("cq"), data.get("reply_to")
+        bad = unknown or (cq is None) == (reply is None)
+        if cq is not None and (not isinstance(cq, str) or len(cq) > 4):
+            bad = True
+        if reply is not None and (not isinstance(reply, dict) or set(reply) - {"start_ms", "msg"}
+                                  or not isinstance(reply.get("msg"), str) or not 1 <= len(reply["msg"]) <= 40
+                                  or isinstance(reply.get("start_ms"), bool) or not isinstance(reply.get("start_ms"), int)):
+            bad = True
+        if bad:
+            raise ProtocolError("invalid_params", "ft8_qso : cq (texte de 4 caractères au plus) ou reply_to {start_ms, msg}")
+        if cq is not None:
+            params["cq"] = cq
+            if "parity" in data:
+                params["parity"] = _int(data["parity"], "parity", 0, 1)
+        else:
+            params["reply_to"] = {"start_ms": reply["start_ms"], "msg": reply["msg"]}
     elif name in ("ft8_stop", "ft8_stop_after"):
         if set(data) - {"cmd", "id"}:
             raise ProtocolError("invalid_params", f"{name} : sans paramètre")

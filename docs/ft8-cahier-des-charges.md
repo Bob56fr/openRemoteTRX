@@ -424,7 +424,7 @@ le modèle factice Hamlib (numéro 1).
 | W1b (contenu d'origine) | mode FT8 en réception côté station : sources de son (§ 5.1, source `trx`), décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
 | W1c | FAIT (étape 592) : onglet FT8 de l'application (réception), boutons FT8 et SSTV de la rangée des modes et onglet à la place d'« Audio » (décision 21), guide |
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application. W2a FAIT (étape 604, § 20 : station) ; W2b FAIT (étape 605, § 21 : onglet de l'application) ; reste l'essai réel sur charge fictive |
-| W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application |
+| W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application. W3a FAIT (étape 611, § 22 : séquenceur de la station) ; SUIVANT W3b (application), W3c (« Nouveaux ») |
 | W4 | FT4, PSK Reporter (au choix de l'opérateur), sources FT8 sur les canaux du SDR (veille, § 5.1 ; quand le module SDR aura ses canaux) |
 | W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 |
 
@@ -657,3 +657,43 @@ Fait sans aucune émission réelle (poste simulé seulement), pendant que l'util
 - IC-7300MK2 : écriture de USB MOD Level (`1A 05 00 81`, deux octets BCD) qualifiée le 2026-12-29 (45 % puis 50 % vus
   à l'afficheur, acquittés FB et relus) : `verified_write` du niveau dans la fiche ; la station ne l'écrit toujours que
   sur un bouton exprès (cahier numérique § 6.7, à faire).
+
+## 22. Lot W3a (étape 611, station 0.468.0, 2026-12-29) : un QSO mené par la station
+
+Découpage du lot W3 (accord de l'utilisateur du 2026-12-29) : W3a = séquenceur côté station ; W3b = lancer un QSO,
+voir ses étapes et sa fiche dans l'application ; W3c = filtre « Nouveaux ». AUCUNE émission réelle à ce lot.
+
+- Logique pure : `trxstation/ft8/qso.py` (`Qso`), sans horloge ni réseau, testée seule (`tests/test_ft8_qso.py`).
+  - Départ CQ : `CQ [DX|POTA…] MOI LOCATOR`, répété au plus `cq_max` fois ; la PREMIÈRE station qui répond (message
+    à mon indicatif avec locator ou report) devient le correspondant, les autres sont gardées dans `others` (5
+    montrées), jamais prises.
+  - Départ réponse : message décodé de la source `trx` (décision 17 : jamais un décodage du SDR), retrouvé par son
+    créneau (`start_ms`) et son texte ; émission sur la parité opposée ; `LUI MOI LOCATOR`, ou directement la
+    suite si le message m'était adressé.
+  - Suite : locator reçu → report ; report reçu → `R-report` ; `R-report` reçu → `RR73` (dernier message) ;
+    `RRR` / `RR73` reçu → `73` (dernier) ; `73` reçu après l'échange des reports → fin. Report envoyé = SNR du
+    dernier décodage du correspondant, borné de -30 à +49, « -10 » s'il manque.
+  - Limites (`[ft8]` de station.toml, réglages experts) : `cq_max` (4, 1-10) CQ sans réponse, `retries` (4, 1-10)
+    fois le même message sans la réponse attendue, `max_tx` (12, 1-20, plafond `MAX_TX_CEILING`) émissions en tout ;
+    dépassement = fin (`ft8_no_answer`, `ft8_max_tx`) et désarmement.
+- Émetteur (`gateway/ft8_tx.py`) : commande `ft8_qso` (`{cq, parity?}` ou `{reply_to: {start_ms, msg}}`, protocole
+  § 33.1), seulement FT8 armé par CE client (refus `ft8_not_armed`, `ft8_qso_busy`, `ft8_callsign`,
+  `ft8_qso_unknown`, `ft8_qso_call`, `ft8_message`). Chaque créneau reste une prise d'émission NORMALE
+  (`send_ft8_slot` : tous les refus revérifiés, TOT, battements, opérateur sur place, contrôle de l'étalonnage).
+  - Calendrier : le décodage du créneau du correspondant arrive vers 14,0 s ; la vérification de la prise se fait
+    `PREPARE_S` avant notre créneau (gardée dans `_prepared`), le message est choisi une fois le créneau du
+    correspondant décodé, au plus tard à `START_S − latence − KEY_LEAD_S − DECIDE_MARGIN_S` (0,15 s) ; trop tard =
+    créneau sauté, jamais une émission décalée.
+  - Fin : `ft8_qso_done` (QSO complet), `ft8_no_answer`, `ft8_max_tx`, `ft8_qso_manual` (message manuel envoyé
+    pendant un QSO), STOP ou toute coupure (QSO arrêté net, `_prepared` effacé). Désarmé après chaque fin. Message
+    `ft8_qso` (`state` = `done` / `stopped`, `reason`, `qso`, `record`) au client ; ORT-4019 au journal de la
+    station au début et à la fin.
+- Journal : événement de bus `ft8_qso` (`active` true au début, false à la fin avec `reason` et `record`) ; le
+  module « journal » suspend son suivi des « QSO probables » pendant un QSO FT8 (pas de doublon) et enregistre la
+  fiche (origine `decoded`, mode `FT8`, fréquence porteuse = fréquence du poste + décalage audio, reports, locator,
+  heures de début et de fin), validée puis envoyée aux destinations réglées (Log4OM / Wavelog / Cloudlog).
+  Un QSO incomplet n'écrit rien.
+- Tests de panne (`tests/test_ft8_qso.py`) : correspondant simulé ; QSO complet en CQ et en réponse avec fiche ;
+  CQ sans réponse (`cq_max`) ; correspondant muet (`retries`) ; plafond `max_tx` ; STOP au milieu ; décodage du SDR
+  ignoré ; refus sans armement ou avec un autre QSO en cours.
+- Application (étape 611) : commande `Command.Ft8Qso` (contrat), boutons au lot W3b.

@@ -60,10 +60,11 @@ FORBIDDEN_LIMIT, FORBIDDEN_WINDOW_S = 20, 60.0
 SCAN_STOPPERS = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                            "spectrum_set", "selcall_send", "selcall_calibrate", "power_on", "power_off", "cw_arm",
                            "swr_start", "rig_settings_apply", "digital_calibrate", "digital_mod_level_set", "ft8_arm",
-                           "ft8_send", "stop"})
+                           "ft8_send", "ft8_qso", "stop"})
 SWR_BLOCKED = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                          "spectrum_set", "selcall_send", "selcall_calibrate", "local_release", "power_on", "power_off", "cw_arm",
-                         "digital_calibrate", "digital_check", "digital_mod_level_set", "ft8_arm", "ft8_send"})    # visiteur : au-delà, connexion fermée et alerte
+                         "digital_calibrate", "digital_check", "digital_mod_level_set", "ft8_arm", "ft8_send",
+                         "ft8_qso"})    # visiteur : au-delà, connexion fermée et alerte
 
 
 def build_state(link: CatLink, ctrl: PttController, pipeline=None, spectrum=None, access=None,
@@ -544,6 +545,7 @@ class ControlSession:
                    "freedv": self.freedv is not None,
                    "ft8": self.ft8 is not None and not self.listener,
                    "ft8_tx": self.ft8_tx is not None and self.ft8_tx.enabled,
+                   "ft8_qso": self.ft8_tx is not None and self.ft8_tx.enabled,
                    "sdr": self.sdr_call is not None and not self.listener,
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
                    "diffusion_sdr": (self.diffusion_call is not None and self.sdr_call is not None
@@ -888,6 +890,8 @@ class ControlSession:
             self._result(cmd.id, True, tx=status)
         elif cmd.name == "ft8_send":
             self._result(cmd.id, True, tx=tx.send_message(self.client_id, cmd.params))
+        elif cmd.name == "ft8_qso":
+            self._result(cmd.id, True, tx=tx.start_qso(self.client_id, cmd.params))
         else:
             self._result(cmd.id, True, tx=await tx.stop(self.client_id, after=cmd.name == "ft8_stop_after"))
 

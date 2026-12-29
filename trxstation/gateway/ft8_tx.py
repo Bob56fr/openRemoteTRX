@@ -20,6 +20,12 @@ SÉCURITÉ (règles d'émission de CLAUDE.md, cahier § 6 et § 13) :
 - sans activité pendant `[ft8] idle_disarm_s`, désarmement seul ; ALC au-dessus de zéro = alerte seule (puis baisse
   de 1 dB du niveau de la station, `DigitalCalibration.slot_end`), jamais une coupure pour ce motif.
 Ce module ne peut QUE demander une prise d'émission normale ou couper : aucun autre chemin vers le PTT.
+
+Enchaînement d'UN QSO (lot W3a, `ft8_qso`, `trxstation/ft8/qso.py`) : FT8 déjà armé ; le séquenceur choisit le message
+de chaque créneau d'après les messages décodés SUR LE POSTE (source `trx`) ; chaque émission reste une prise normale
+précédée des vérifications (faites PREPARE_S avant le créneau, pendant que le créneau du correspondant se décode,
+puis message choisi au dernier moment) ; limites `cq_max`, `retries`, `max_tx` ; fin du QSO = désarmement, JAMAIS de
+CQ relancé ni de QSO suivant ; fiche du QSO complet envoyée au module « journal » (événement `ft8_qso` du bus).
 """
 from __future__ import annotations
 
@@ -31,6 +37,7 @@ from collections.abc import Callable
 from ..errors import codes
 from ..errors.emit import emit_event
 from ..ft8 import encode
+from ..ft8 import qso as qsomod
 from .cw import carrier_sign
 from .safety import Refused
 
@@ -48,6 +55,8 @@ SIGNAL_WIDTH_HZ = 50             # 8 tons de 6,25 Hz : la porteuse et son haut d
 BOUND_MARGIN_S = 3.0
 QSY_CONFIRM_S = 0.3              # fréquence différente vue autant de temps de suite : QSY
 LATE_RUN_MAX = 3                 # créneaux sautés de suite (signal en retard) : FT8 désarmé
+MAX_TX_CEILING = 20              # plafond de la station pour [ft8] max_tx (cahier § 7)
+DECIDE_MARGIN_S = 0.15           # QSO : message choisi au plus tard autant avant la prise (décodage du créneau d'avant)
 
 
 class Ft8Transmitter:
@@ -76,6 +85,12 @@ class Ft8Transmitter:
         self._late_run = 0
         self._qsy_since: float | None = None
         self._cut_task: asyncio.Task | None = None
+        self.qso: qsomod.Qso | None = None       # QSO en cours (lot W3a) ; None : émission manuelle
+        self.last_qso: dict | None = None        # dernier QSO (vue), montré après la fin
+        self._prepared: dict | None = None       # vérifications faites pour un créneau : {start, level, epoch}
+        self.on_qso: Callable[[dict], None] = lambda data: None   # événement « ft8_qso » du bus (module journal)
+        if service is not None and hasattr(service, "add_listener"):
+            service.add_listener(self._on_decodes)
 
     # ------------------------------------------------------------------ état
     @property
@@ -104,7 +119,8 @@ class Ft8Transmitter:
                 "next": None if q is None else {"message": q["message"], "parity": q["parity"]},
                 "sending": None if s is None else {"message": s["message"], "start_ms": s["start_ms"]},
                 "stop_after": self.stop_after, "sent": self.sent, "skipped": self.skipped,
-                "level_dbfs": self._level_dbfs, "reason": self.last_reason}
+                "level_dbfs": self._level_dbfs, "reason": self.last_reason,
+                "qso": self.qso.view() if self.qso is not None else self.last_qso}
 
     def _changed(self) -> None:
         try:
@@ -178,6 +194,7 @@ class Ft8Transmitter:
         self.stop_after = False
         self.sent = self.skipped = self._late_run = 0
         self.last_reason, self.last_alert = "", None
+        self.qso, self.last_qso, self._prepared = None, None, None
         self._level_dbfs = level
         self._beat = self._activity = self.monotonic()
         self._qsy_since = None
@@ -207,6 +224,8 @@ class Ft8Transmitter:
             mine = encode.normalize(self.cfg.journal.callsign)
             if de != mine:
                 raise Refused("ft8_message", f"émetteur {de} : l'indicatif de la station ({mine}) est attendu")
+        if self.qso is not None:               # message choisi à la main : l'enchaînement s'arrête (rien n'est émis)
+            self._end_qso("ft8_qso_manual")
         replaced = self.queued is not None
         self.queued = {"message": message, "parity": parity, "tones": tones, "kind": kind}
         # chaque demande au journal : un appui de l'opérateur = UNE ligne (diagnostic de l'essai du 2026-12-29)
@@ -217,6 +236,159 @@ class Ft8Transmitter:
         self._activity = self.monotonic()
         self._changed()
         return self.status()
+
+    def start_qso(self, client_id: str, params: dict) -> dict:
+        """UN QSO (cahier § 7) : `{"cq": ""|"DX"|…}` ou `{"reply_to": {"start_ms", "msg"}}` (message décodé SUR LE
+        POSTE dans un créneau récent : la station le retrouve elle-même, jamais un texte du client). N'émet rien
+        par lui-même : le message part au prochain créneau, par le chemin normal."""
+        if not self.armed or client_id != self.owner:
+            raise Refused("ft8_not_armed", "armer FT8 d'abord")
+        if self.qso is not None:
+            raise Refused("ft8_qso_busy", f"QSO déjà en cours ({self.qso.their or 'CQ'})")
+        ident = self.identity()
+        mycall, mygrid = ident["callsign"], ident["locator"]
+        if not mycall:
+            raise Refused("ft8_callsign", "indicatif de la station vide ou non standard ([journal] callsign)")
+        f = self.cfg.ft8
+        limits = {"cq_max": f.cq_max, "retries": f.retries, "max_tx": min(f.max_tx, MAX_TX_CEILING)}
+        reply = params.get("reply_to")
+        if reply is not None:
+            found = self._find_decode(reply)
+            if found is None:
+                raise Refused("ft8_qso_unknown", "message introuvable dans les créneaux récents du poste")
+            item, cycle = found
+            if not item.get("from") or "<" in item["from"] or not encode.is_standard_call(item["from"]):
+                raise Refused("ft8_qso_call", f"indicatif du correspondant illisible ou non standard : {item.get('msg')}")
+            if qsomod.same_call(item["from"], mycall):
+                raise Refused("ft8_qso_call", "message de la station elle-même")
+            q = qsomod.Qso.reply(mycall, mygrid, item, int(cycle["parity"]), start_ms=int(cycle["start_ms"]), **limits)
+        else:
+            modifier = str(params.get("cq") or "").strip().upper()
+            if modifier and not (modifier.isalpha() and len(modifier) <= 4 or modifier.isdigit() and len(modifier) == 3):
+                raise Refused("ft8_message", f"CQ {modifier} impossible en FT8")
+            parity = params.get("parity")
+            if parity not in (0, 1):
+                parity = self._next_parity()
+            q = qsomod.Qso.cq(mycall, mygrid, parity, modifier=modifier, **limits)
+        try:
+            encode.tones(q.next)                # message de départ encodable (sinon : refus, rien n'est demandé)
+        except encode.MessageError as exc:
+            raise Refused("ft8_message", f"message impossible en FT8 : {q.next!r}") from exc
+        self.queued, self._prepared, self.stop_after = None, None, False
+        self.qso, self.last_qso = q, None
+        self._activity = self.monotonic()
+        self.on_qso({"active": True, "kind": q.kind, "call": q.their, "owner": client_id})
+        emit_event(codes.ORT_4019, logger=log, compte=client_id,
+                   action=(f"FT8 : QSO lancé ({'appel ' + q.next if q.kind == 'cq' else 'réponse à ' + q.their}), "
+                           f"créneaux {':00 / :30' if q.parity == 0 else ':15 / :45'}"))
+        self._changed()
+        return self.status()
+
+    def _find_decode(self, ref) -> tuple[dict, dict] | None:
+        if not isinstance(ref, dict):
+            return None
+        start_ms, msg = ref.get("start_ms"), ref.get("msg")
+        if isinstance(start_ms, bool) or not isinstance(start_ms, int) or not isinstance(msg, str):
+            return None
+        for message in reversed(list(getattr(self.service, "recent", []))):
+            cycle = message.get("cycle") or {}
+            if message.get("source") != "trx" or cycle.get("start_ms") != start_ms:
+                continue
+            for item in message.get("items") or []:
+                if item.get("msg") == msg:
+                    return item, cycle
+        return None
+
+    def _on_decodes(self, message: dict) -> None:
+        """Messages décodés sur le poste : le QSO en cours les lit (jamais ceux d'un SDR, décision 17)."""
+        q = self.qso
+        if q is None or not isinstance(message, dict) or message.get("source") != "trx" \
+                or message.get("type") != "ft8_decodes":
+            return
+        cycle = message.get("cycle") or {}
+        try:
+            changed = q.on_decodes(list(message.get("items") or []), int(cycle.get("parity")), int(cycle.get("start_ms")))
+        except (TypeError, ValueError):
+            return
+        if changed:
+            self._activity = self.monotonic()
+            self._changed()
+
+    async def _qso_tick(self, owner: str) -> None:
+        """QSO en cours, rien en attente : vérifications PREPARE_S avant notre créneau, puis message choisi quand le
+        créneau du correspondant est lu (ou au dernier moment)."""
+        q = self.qso
+        if q is None:
+            return
+        if q.done:
+            await self._qso_done()
+            return
+        start = self._next_start(q.parity)
+        if self.clock() < start - PREPARE_S:
+            return
+        p = self._prepared
+        if p is None or p["start"] != start or p["epoch"] != self.ctrl.epoch:
+            try:
+                _freq, level = await self._verify(owner, self.tx_hz)
+            except Refused as exc:
+                await self._refused(exc)
+                return
+            if self.qso is not q or not self.armed:
+                return
+            self._prepared = {"start": start, "level": level, "epoch": self.ctrl.epoch}
+        latency = self.cfg.ft8.tx_latency_ms / 1000
+        deadline = start + START_S - latency - KEY_LEAD_S - DECIDE_MARGIN_S
+        their_ms = int(round((start - self.slot_s) * 1000))
+        if their_ms not in q.decided and self.clock() < deadline:
+            return                                   # le créneau du correspondant n'est pas encore décodé
+        message = q.message_for_slot()
+        if not message:
+            await self._qso_done()
+            return
+        try:
+            tones = encode.tones(message)
+        except encode.MessageError:
+            q._finish("ft8_message")
+            await self._qso_done()
+            return
+        self.queued = {"message": message, "parity": q.parity, "tones": tones, "kind": encode.kind(message),
+                       "qso": True}
+        self._changed()
+
+    async def _qso_done(self) -> None:
+        """Fin du QSO : fiche au journal si complet, puis désarmé (jamais de CQ relancé ni de QSO suivant)."""
+        q = self.qso
+        if q is None:
+            return
+        reason = q.reason or qsomod.END_OK
+        self._end_qso(reason)
+        await self._disarm(reason, cut=False)
+
+    def _end_qso(self, reason: str) -> None:
+        q, self.qso = self.qso, None
+        if q is None:
+            return
+        q._finish(reason)
+        view = q.view()
+        self.last_qso = view
+        sign = 1
+        try:
+            sign = carrier_sign(getattr(self.service, "digital_mode", "PKTUSB") or "PKTUSB")
+        except Exception:                          # noqa: BLE001
+            pass
+        record = q.record((self.freq_hz or 0) + sign * self.tx_hz, self.owner) if self.freq_hz else None
+        if record is not None:
+            emit_event(codes.ORT_4019, logger=log, compte=self.owner or "?",
+                       action=(f"FT8 : QSO avec {record['call']} terminé, reports {record['rst_sent']} / "
+                               f"{record['rst_rcvd']}, fiche envoyée au journal"))
+        else:
+            log.info("FT8 : QSO arrêté (%s, %s)", reason, q.their or "CQ")
+        try:
+            self.on_qso({"active": False, "reason": reason, "record": record})
+        except Exception:                          # noqa: BLE001 : le journal ne gêne jamais l'émission
+            emit_event(codes.ORT_5055, logger=log, trace=True, raison="fiche du QSO non transmise au journal")
+        self._tell({"type": "ft8_qso", "state": "done" if reason == qsomod.END_OK else "stopped", "reason": reason,
+                    "qso": view, "record": record})
 
     async def stop(self, client_id: str, after: bool = False) -> dict:
         if not self.armed or client_id != self.owner:
@@ -296,6 +468,9 @@ class Ft8Transmitter:
                     await self._disarm(why, cut=self.ctrl.snapshot().state != "RX")
                     return
                 q = self.queued
+                if q is None and self.qso is not None and self.sending is None:
+                    await self._qso_tick(owner)
+                    q = self.queued
                 if q is not None:
                     start = self._next_start(q["parity"])
                     if self.clock() >= start - PREPARE_S:
@@ -310,11 +485,15 @@ class Ft8Transmitter:
 
     async def _slot(self, q: dict, start: float) -> None:
         owner = self.owner
-        try:
-            _freq, level = await self._verify(owner, self.tx_hz)
-        except Refused as exc:
-            await self._refused(exc)
-            return
+        p, self._prepared = self._prepared, None
+        if p is not None and p["start"] == start and p["epoch"] == self.ctrl.epoch and q.get("qso"):
+            level = p["level"]                       # vérifications faites PREPARE_S avant CE créneau (QSO)
+        else:
+            try:
+                _freq, level = await self._verify(owner, self.tx_hz)
+            except Refused as exc:
+                await self._refused(exc)
+                return
         if self.queued is not q or not self.armed:
             return                                 # message remplacé ou désarmé pendant les vérifications
         why = self._cut_elsewhere()
@@ -391,6 +570,8 @@ class Ft8Transmitter:
                 self._tell({"type": "ft8_tx_alert", "alert": verdict["alert"], "alc": verdict.get("alc"),
                             "trimmed": verdict.get("trimmed", False)})
             self._tell({"type": "ft8_tx_sent", "message": q["message"], "start_ms": int(start * 1000)})
+            if q.get("qso") and self.qso is not None:
+                self.qso.on_sent(q["message"], int(start * 1000))
         if self.stop_after:
             await self._disarm("ft8_stop_after", cut=False)
             return
@@ -437,6 +618,11 @@ class Ft8Transmitter:
             emit_event(codes.ORT_5055, logger=log, raison=f"{self._late_run} créneaux sautés de suite (machine chargée)")
             await self._disarm("ft8_late", cut=False)
             return
+        if q.get("qso"):                           # QSO : message rechoisi au prochain créneau (le correspondant a parlé)
+            log.info("FT8 : créneau sauté (%s), QSO : message rechoisi au suivant", why)
+            self._tell({"type": "ft8_tx_skipped", "message": q["message"], "why": why})
+            self._changed()
+            return
         log.info("FT8 : créneau sauté (%s), message %r gardé pour le suivant", why, q["message"])
         if self.queued is None:
             self.queued = q
@@ -462,8 +648,11 @@ class Ft8Transmitter:
         if not self.armed:
             return
         owner = self.owner
+        if self.qso is not None:
+            self._end_qso(reason)                  # coupure, STOP, battements… : QSO arrêté, fiche si complet
         self.owner = None
         self.queued = self.sending = None
+        self._prepared = None
         self.stop_after = False
         self.last_reason = reason
         task, self._task = self._task, None

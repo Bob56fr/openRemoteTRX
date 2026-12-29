@@ -173,6 +173,10 @@ class DigitalCalTest {
         assertEquals("none", s.snapshot.digitalCalState?.state)                         // étalonnage à refaire
         assertEquals("digital_check", link.cmds().last())                               // contrôle refait aussitôt
         assertTrue("45" in DigitalCals.modLevelSetText(r, "USB MOD Level") && "50" in DigitalCals.modLevelSetText(r, "USB MOD Level"))
+        assertTrue(r.recalibrate)                                                        // étalonnage effacé : le dire
+        assertTrue(Tr.t("digitalcal.mod_set_recal") in DigitalCals.modLevelSetText(r, "USB MOD Level"))
+        val kept = r.copy(recalibrate = false)                                           // étalonnage gardé : pas de conseil
+        assertFalse(Tr.t("digitalcal.mod_set_recal") in DigitalCals.modLevelSetText(kept, "USB MOD Level"))
         s.digitalModLevelSet(30)
         val refused = messages.getValue("digital_mod_level_set_refused").jsonObject.toString()
             .replace("\"id\":222", "\"id\":${link.idOf("digital_mod_level_set")}")

@@ -1171,6 +1171,24 @@ niveau = "expert"
 bornes = "0 a 1 000 ms."
 depuis = "0.461.0"
 
+[reglages."ft8.cq_max"]
+role = "Llamadas CQ sin respuesta lanzadas por «Llamar CQ» en un QSO automático; después FT8 se desarma (nunca se vuelve a lanzar CQ)."
+niveau = "expert"
+bornes = "1 a 10."
+depuis = "0.468.0"
+
+[reglages."ft8.retries"]
+role = "El mismo mensaje se repite como máximo estas veces sin la respuesta esperada; después el QSO se detiene."
+niveau = "expert"
+bornes = "1 a 10."
+depuis = "0.468.0"
+
+[reglages."ft8.max_tx"]
+role = "Transmisiones como máximo en un QSO automático (límite de la estación: 20); después el QSO se detiene."
+niveau = "expert"
+bornes = "1 a 20."
+depuis = "0.468.0"
+
 # ---------------------------------------------------------------- diffusion
 
 [reglages."diffusion.enabled"]

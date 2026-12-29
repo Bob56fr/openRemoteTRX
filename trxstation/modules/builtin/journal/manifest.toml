@@ -11,7 +11,7 @@ start = "auto"
 description = "Journal de trafic : QSO, brouillons des QSO probables, journal des émissions (lecture seule du poste)"
 
 [rights]
-events = ["ptt", "freq_mode"]     # lecture seule : début et fin des émissions, fréquence et mode
+events = ["ptt", "freq_mode", "ft8_qso"]     # lecture seule : début et fin des émissions, fréquence et mode ; QSO FT8 enchaînés (fiche, lot W3a)
 commands = []
 client_messages = true            # brouillons en attente, aux OPÉRATEURS seulement
 verify_tokens = false

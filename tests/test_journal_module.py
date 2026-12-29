@@ -151,6 +151,33 @@ def test_two_passes_on_the_same_frequency_open_a_probable_draft_and_log_every_tr
     assert bus.messages[-1]["drafts"][0]["id"] == d["id"]
 
 
+def test_an_ft8_qso_of_the_gateway_becomes_one_valid_decoded_qso_without_a_probable_draft(tmp_path):
+    svc, clock, bus = _service(tmp_path)
+    record = {"call": "EA3XYZ", "mode": "FT8", "freq_hz": 14075500, "rst_sent": "-12", "rst_rcvd": "-08",
+              "time_on_ms": int(T0 * 1000), "time_off_ms": int((T0 + 58) * 1000), "gridsquare": "JN11",
+              "operator": "phone"}
+
+    async def run():
+        await svc.on_event("freq_mode", {"freq": 14074000, "mode": "PKTUSB"})
+        await svc.on_event("ft8_qso", {"active": True, "kind": "cq", "call": "", "owner": "phone"})
+        for start, end in ((0, 13), (30, 43), (60, 73)):      # trois émissions du QSO
+            clock.t = T0 + start
+            await svc.on_event("ptt", {"active": True, "owner": "phone"})
+            clock.t = T0 + end
+            await svc.on_event("ptt", {"active": False, "owner": None, "reason": "ft8_sent"})
+        await svc.on_event("ft8_qso", {"active": False, "reason": "ft8_qso_done", "record": record})
+        await svc.on_event("ft8_qso", {"active": False, "reason": "ft8_no_answer", "record": None})   # incomplet : rien
+    asyncio.run(run())
+    assert call(svc, "list", {"activity": "ra", "status": "draft"})["qsos"] == []       # pas de doublon probable
+    valid = call(svc, "list", {"activity": "ra", "status": "valid"})["qsos"]
+    assert len(valid) == 1
+    q = valid[0]
+    assert q["origin"] == "decoded" and q["call"] == "EA3XYZ" and q["mode"] == "FT8" and q["rst_rcvd"] == "-08"
+    assert q["freq_hz"] == 14075500 and q["station_callsign"] == "F4XYZ" and q["operator"] == "phone"
+    assert svc.stores["ra"].conn.execute("SELECT COUNT(*) FROM tx_log").fetchone()[0] == 3   # émissions notées
+    assert svc.ft8_active is False
+
+
 def test_cb_transmissions_make_no_draft_unless_the_cb_activity_is_kept(tmp_path):
     for cb, expected in ((False, 0), (True, 1)):
         svc, clock, _ = _service(tmp_path / str(cb), cb=cb)

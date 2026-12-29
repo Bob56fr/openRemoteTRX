@@ -114,6 +114,7 @@ class JournalService:
         self._dest_status: dict[str, dict] = {}    # id -> dernier succès, dernière erreur (fichier destinations.json)
         self._send_task: asyncio.Task | None = None
         self._status_written = ""
+        self.ft8_active = False                    # QSO FT8 enchaîné en cours : pas de « QSO probable » (doublon)
 
     # ------------------------------------------------------------- réglages et bases
     def load_settings(self) -> probable.Thresholds:
@@ -340,6 +341,7 @@ class JournalService:
             self.bus.metrics = lambda: {"drafts": len(self._drafts)}
 
     async def load_state(self) -> None:
+        self.ft8_active = False                    # passerelle (re)connectée : aucun QSO FT8 en cours connu
         try:
             st = await self.bus.get_state()
         except Exception:
@@ -356,6 +358,8 @@ class JournalService:
                 self.freq = f
             if isinstance(m, str) and m:
                 self.mode = m[:16]
+        elif name == "ft8_qso":
+            await self.on_ft8_qso(data)
         elif name == "ptt":
             active = bool(data.get("active"))
             owner = data.get("owner") if isinstance(data.get("owner"), str) else None
@@ -365,9 +369,40 @@ class JournalService:
                 await self.tx_off(data.get("reason") if isinstance(data.get("reason"), str) else None)
             self.ptt = active
 
+    async def on_ft8_qso(self, data: dict) -> None:
+        """QSO FT8 enchaîné par la passerelle (lot W3a) : pendant le QSO, pas de brouillon probable ; à la fin, la
+        fiche d'un QSO complet devient un QSO VALIDÉ d'origine `decoded`, envoyé aux destinations."""
+        if data.get("active") is True:
+            self.ft8_active = True
+            return
+        self.ft8_active = False
+        record = data.get("record")
+        if not isinstance(record, dict) or not self.jc.enabled:
+            return
+        try:
+            freq = record.get("freq_hz")
+            if isinstance(freq, bool) or not isinstance(freq, int) or freq <= 0:
+                return
+            act = model.activity_of(freq)
+            s = self.stores.get(act) or self.stores.get("ra")
+            if s is None:
+                return
+            keep = ("call", "freq_hz", "mode", "rst_sent", "rst_rcvd", "time_on_ms", "time_off_ms", "gridsquare", "operator")
+            f = fieldsmod.clean({k: record[k] for k in keep if k in record}, s.activity)
+            who = str(record.get("operator") or "")[:64]
+            now_ms = int(self.clock() * 1000)
+            q = s.create("decoded", {**self.station_fields(s.activity), **f}, by=who, now_ms=now_ms)
+            q = s.validate(q["id"], q["revision"], by=who, now_ms=now_ms)
+            self.enqueue(s, q)
+            await self.notify(s.activity, q["id"])
+        except Exception:
+            emit_event(codes.ORT_6202, logger=log, trace=True, contexte="fiche d'un QSO FT8")
+
     async def tx_on(self, owner: str | None) -> None:
         now = self.clock()
         self._tx = {"start": now, "freq": self.freq, "mode": self.mode, "owner": owner}
+        if self.ft8_active:
+            return                                 # QSO FT8 enchaîné : fiche exacte à la fin, pas de brouillon
         if self.freq and self.mode and self.jc.enabled:
             await self.apply(self.tracker.tx_on(now, self.freq, self.mode))
 
@@ -385,6 +420,8 @@ class JournalService:
                 except Exception:
                     emit_event(codes.ORT_6202, logger=log, trace=True, contexte="journal des émissions")
         self._owner = tx["owner"]
+        if self.ft8_active:
+            return
         await self.apply(self.tracker.tx_off(now))
 
     async def tick(self) -> None:

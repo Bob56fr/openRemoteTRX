@@ -61,6 +61,15 @@ class ModuleBridge:
         self._sdr_window: tuple | None = None          # dernière fenêtre du SDR publiée (spots du Cluster sur le SDR)
         self._sdr_window_at = float("-inf")
 
+    def publish_ft8_qso(self, data: dict) -> None:
+        """QSO FT8 enchaîné (gateway/ft8_tx.py, lot W3a) : début, puis fin avec la fiche d'un QSO complet. Lecture
+        seule pour les modules (le journal l'enregistre) ; ne bloque jamais l'émission."""
+        try:
+            if self.bus is not None:
+                self.bus.publish("ft8_qso", data)
+        except Exception:                                  # noqa: BLE001 : sans modules, la station continue
+            emit_event(codes.ORT_6202, logger=log, trace=True, contexte="événement ft8_qso")
+
     # ------------------------------------------------------------- cycle de vie
     async def start(self) -> bool:
         """Démarre le bus si des modules sont demandés. Ne lève jamais."""

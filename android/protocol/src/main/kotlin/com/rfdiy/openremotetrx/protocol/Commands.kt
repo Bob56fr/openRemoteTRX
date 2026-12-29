@@ -438,6 +438,22 @@ sealed class Command(val name: String) {
     /** L'émission en cours va à son terme, puis FT8 désarmé. */
     data object Ft8StopAfter : Command("ft8_stop_after")
 
+    /** Un QSO FT8 complet mené par la station (lot W3) : appel CQ ou réponse à un message décodé. */
+    data class Ft8Qso(val cq: String? = null, val parity: Int? = null,
+                      val replyStartMs: Long? = null, val replyMsg: String? = null) : Command("ft8_qso") {
+        override fun JsonObjectBuilder.params() {
+            if (cq != null) {
+                put("cq", cq)
+                if (parity != null) put("parity", parity)
+            } else {
+                put("reply_to", buildJsonObject {
+                    put("start_ms", replyStartMs ?: 0L)
+                    put("msg", replyMsg ?: "")
+                })
+            }
+        }
+    }
+
     data class ScanExcludeAdd(val hz: Long, val mode: String) : Command("scan_exclude_add") {
         override fun JsonObjectBuilder.params() { put("hz", hz); put("mode", mode) }
     }
@@ -466,7 +482,7 @@ sealed class Command(val name: String) {
             "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
             "scan_template_save", "scan_template_delete", "journal", "cattrace", "express",
             "sstv", "ft8_set", "digital_calibrate", "digital_check", "digital_mod_level_set",
-            "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after",
+            "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after", "ft8_qso",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

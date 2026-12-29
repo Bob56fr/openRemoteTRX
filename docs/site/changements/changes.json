@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-29",
+   "version": "0.468.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "FT8 : la station sait mener seule un QSO complet (appel CQ ou réponse, reports, RR73 / 73), avec des limites (cq_max, retries, max_tx) et la fiche au journal ; boutons de l'application au prochain lot. Après « Mettre USB MOD Level à 50 % », « Refais l'étalonnage » n'apparaît que s'il a été effacé.",
+   "en": "FT8: the station can run a complete QSO on its own (CQ call or reply, reports, RR73 / 73), with limits (cq_max, retries, max_tx) and the log record; app buttons in the next batch. After “Set USB MOD Level to 50 %”, “Calibrate again” only shows when the calibration was cleared.",
+   "de": "FT8: Die Station kann ein vollständiges QSO selbst führen (CQ-Ruf oder Antwort, Rapporte, RR73 / 73), mit Grenzen (cq_max, retries, max_tx) und Eintrag im Logbuch; Tasten der App folgen. „Kalibrieren Sie erneut“ erscheint nur noch, wenn die Kalibrierung gelöscht wurde.",
+   "es": "FT8: la estación puede llevar sola un QSO completo (llamada CQ o respuesta, reportes, RR73 / 73), con límites (cq_max, retries, max_tx) y la ficha en el registro; botones de la aplicación en el próximo lote. «Vuelve a calibrar» solo aparece si la calibración se borró."
+  },
+  {
+   "date": "2026-12-29",
    "version": "0.467.0",
    "type": "correctif",
    "postes": [

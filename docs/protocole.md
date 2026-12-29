@@ -1096,3 +1096,33 @@ seulement ; `[ft8] tx_enabled` (false par défaut) ; refus `ft8_tx_off` sinon. L
 - Exemples : `ft8_tx_status`, `ft8_arm_result`, `ft8_arm_refused`, `ft8_tx_sent`, `ft8_tx_skipped`,
   `ft8_tx_refused`, `ft8_tx_alert`, `ft8_tx_state` de [`tests/protocol/messages.json`](../tests/protocol/messages.json) ;
   commandes `ft8_arm`, `ft8_send`, `ft8_stop`, `ft8_stop_after` de `commands.json`.
+
+### 33.1 Enchaînement d'UN QSO (station 0.468.0+, fonction `ft8_qso`, lot W3a)
+
+Cahier : `docs/ft8-cahier-des-charges.md` § 7, § 23. FT8 déjà armé par ce client.
+
+- Commande `ft8_qso` {`cq` (texte : "" pour « CQ », ou modificateur de 4 lettres au plus / 3 chiffres : `DX`,
+  `POTA`…), `parity` (facultatif)} ou {`reply_to`: {`start_ms` (début du créneau), `msg` (texte décodé)}} : UN QSO.
+  La station retrouve elle-même le message dans les derniers créneaux décodés SUR LE POSTE (source `trx` ; jamais un
+  message du SDR, jamais un texte du client) ; émission sur la parité opposée à celle du correspondant. N'émet rien
+  par elle-même : chaque émission reste celle du § 33 (prise normale, vérifications refaites). Refus `ft8_not_armed`,
+  `ft8_qso_busy` (QSO déjà en cours), `ft8_qso_unknown` (message introuvable), `ft8_qso_call` (indicatif du
+  correspondant illisible, haché ou non standard, ou celui de la station), `ft8_callsign`, `ft8_message`. Accepté : `tx`.
+- Déroulé : CQ (`CQ [DX] MOI LOC`) jusqu'à `[ft8] cq_max` fois ; la PREMIÈRE station qui répond (locator ou report
+  pour moi) devient le correspondant, les autres vont dans `qso.others` (montrées, jamais prises) ; réponse
+  (`LUI MOI LOC`) ; ensuite locator reçu -> report, report -> R-report, R-report -> `RR73` (dernier message),
+  `RRR` / `RR73` -> `73` (dernier message), `73` reçu après les reports -> fin. Même message au plus `[ft8] retries`
+  fois sans avancer, `[ft8] max_tx` émissions en tout (plafond 20). Fin = DÉSARMÉ : jamais de CQ relancé ni de QSO
+  suivant. Un `ft8_send` pendant le QSO l'arrête (`ft8_qso_manual`) et émet le message choisi.
+- Calage : vérifications de l'émission faites 2 s avant notre créneau, pendant que celui du correspondant se décode ;
+  message choisi quand ce créneau est décodé, au plus tard 0,15 s avant la prise. Un créneau sauté rechoisit le message.
+- `state.ft8.tx.qso` (null sans QSO) : {`kind` (`cq`, `reply`), `call`, `grid`, `rst_sent`, `rst_rcvd`, `next`,
+  `tx_count`, `cq_count`, `repeats`, `others`, `done`, `reason`, `complete`, `limits` {`cq_max`, `retries`,
+  `max_tx`}} ; après la fin, la vue du dernier QSO reste jusqu'au prochain armement.
+- Message `ft8_qso` au seul propriétaire, à la fin : {`state` (`done` : QSO complet ; `stopped`), `reason`
+  (`ft8_qso_done`, `ft8_no_answer`, `ft8_max_tx`, `ft8_qso_manual`, `ft8_stop`, `heartbeat`, toute coupure),
+  `qso`, `record`} ; `record` (QSO complet : reports échangés) = {`call`, `mode` FT8, `freq_hz` (porteuse : fréquence
+  affichée + fréquence audio), `rst_sent`, `rst_rcvd`, `time_on_ms`, `time_off_ms`, `gridsquare`, `operator`}, sinon
+  null ; la même fiche part au module « journal » (événement `ft8_qso` du bus) : QSO VALIDÉ d'origine `decoded`,
+  envoyé aux destinations du journal ; pendant le QSO, le journal ne fait pas de « QSO probable » (doublon).
+- Exemples : `ft8_qso_result`, `ft8_qso_done` de `messages.json` ; commande `ft8_qso` de `commands.json`.

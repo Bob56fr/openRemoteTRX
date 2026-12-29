@@ -68,6 +68,8 @@ data class ModLevelSetResult(
     val beforePct: Int? = null,
     val afterPct: Int? = null,
     val changed: Boolean = false,
+    /** Étalonnage effacé par l'écriture (`calibration.state == "none"`) : il faut le refaire (étape 611). */
+    val recalibrate: Boolean = false,
     val reason: String = "",
     val detail: String = "",
 )
@@ -232,7 +234,8 @@ object DigitalCals {
     fun modLevelSetText(r: ModLevelSetResult, label: String): String = when {
         r.sending -> Tr.t("digitalcal.mod_set_sending", "label" to label)
         r.ok && r.changed -> Tr.t("digitalcal.mod_set_done", "label" to label, "before" to (r.beforePct ?: "?"),
-                                  "after" to (r.afterPct ?: "?"))
+                                  "after" to (r.afterPct ?: "?")) +
+            (if (r.recalibrate) " " + Tr.t("digitalcal.mod_set_recal") else "")
         r.ok -> Tr.t("digitalcal.mod_set_same", "label" to label, "after" to (r.afterPct ?: "?"))
         else -> Texts.refusal(r.reason, r.detail)
     }
@@ -241,6 +244,8 @@ object DigitalCals {
     fun modLevelSet(raw: JsonObject, ok: Boolean, reason: String, detail: String): ModLevelSetResult =
         ModLevelSetResult(ok = ok, beforePct = raw.int("before_pct"), afterPct = raw.int("after_pct"),
                           changed = (raw["changed"] as? JsonPrimitive)?.booleanOrNull == true,
+                          recalibrate = ((raw["calibration"] as? JsonObject)?.get("state") as? JsonPrimitive)
+                              ?.contentOrNull == "none",
                           reason = reason, detail = detail)
 
     fun modLevelText(p: DigitalCalProgress): String =

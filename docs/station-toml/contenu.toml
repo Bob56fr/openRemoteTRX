@@ -1171,6 +1171,24 @@ niveau = "expert"
 bornes = "0 à 1 000 ms."
 depuis = "0.461.0"
 
+[reglages."ft8.cq_max"]
+role = "Appels CQ sans réponse lancés par « Appeler CQ » en enchaînement de QSO, puis FT8 désarmé (jamais de CQ relancé)."
+niveau = "expert"
+bornes = "1 à 10."
+depuis = "0.468.0"
+
+[reglages."ft8.retries"]
+role = "Même message répété au plus autant de fois sans la réponse attendue du correspondant, puis QSO arrêté."
+niveau = "expert"
+bornes = "1 à 10."
+depuis = "0.468.0"
+
+[reglages."ft8.max_tx"]
+role = "Émissions au plus dans un QSO enchaîné (plafond de la station : 20), puis QSO arrêté."
+niveau = "expert"
+bornes = "1 à 20."
+depuis = "0.468.0"
+
 # ---------------------------------------------------------------- diffusion
 
 [reglages."diffusion.enabled"]

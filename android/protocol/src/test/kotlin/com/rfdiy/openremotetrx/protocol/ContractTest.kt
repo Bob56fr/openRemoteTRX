@@ -266,6 +266,9 @@ class ContractTest {
             "ft8_send" -> Command.Ft8Send(p("message").content, e["parity"]?.jsonPrimitive?.intOrNull)
             "ft8_stop" -> Command.Ft8Stop
             "ft8_stop_after" -> Command.Ft8StopAfter
+            "ft8_qso" -> if (e["cq"] != null) Command.Ft8Qso(cq = p("cq").content, parity = e["parity"]?.jsonPrimitive?.intOrNull)
+                         else e["reply_to"]!!.jsonObject.let { r ->
+                             Command.Ft8Qso(replyStartMs = r["start_ms"]!!.jsonPrimitive.long, replyMsg = r["msg"]!!.jsonPrimitive.content) }
             "breizh_set" -> Command.BreizhSet(e["return_gain_db"]?.jsonPrimitive?.double,
                                               e["bypass"]?.jsonPrimitive?.boolean)
             "breizh_reactivate" -> Command.BreizhReactivate

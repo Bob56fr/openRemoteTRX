@@ -1171,6 +1171,24 @@ niveau = "expert"
 bornes = "0 bis 1 000 ms."
 depuis = "0.461.0"
 
+[reglages."ft8.cq_max"]
+role = "CQ-Rufe ohne Antwort durch „CQ rufen“ in einem automatischen QSO, danach wird FT8 deaktiviert (CQ wird nie erneut gestartet)."
+niveau = "expert"
+bornes = "1 bis 10."
+depuis = "0.468.0"
+
+[reglages."ft8.retries"]
+role = "Dieselbe Nachricht wird höchstens so oft ohne die erwartete Antwort wiederholt, danach endet das QSO."
+niveau = "expert"
+bornes = "1 bis 10."
+depuis = "0.468.0"
+
+[reglages."ft8.max_tx"]
+role = "Höchstzahl der Aussendungen in einem automatischen QSO (Obergrenze der Station: 20), danach endet das QSO."
+niveau = "expert"
+bornes = "1 bis 20."
+depuis = "0.468.0"
+
 # ---------------------------------------------------------------- diffusion
 
 [reglages."diffusion.enabled"]

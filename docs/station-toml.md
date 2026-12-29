@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.467.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.468.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -366,6 +366,9 @@ Se modifie : Menu 5.8 de la console (Modes numériques), ou menu 8.1. (au redém
 | `tx_enabled` | courant | `false` | true : les opérateurs peuvent émettre en FT8 depuis l'onglet FT8 (un appui = une émission au créneau choisi). **Sécurité** : Chaque émission est une prise d'émission normale (mêmes refus que le PTT, battements, TOT, opérateur sur place, bandes vérifiées sur la porteuse) ; micro du client fermé ; refusée sans étalonnage numérique valable (menu 5.8 et bouton « Étalonner » de l'application) ; false = réception seule. (depuis 0.461.0) |
 | `idle_disarm_s` | expert | `60.0` | FT8 désarmé de lui-même après ce temps sans émission ni message demandé. Valeurs : 10 à 600 s. (depuis 0.461.0) |
 | `tx_latency_ms` | expert | `0` | Avance du début du son sur le créneau, pour compenser la latence de la sortie son vers le poste (le son doit partir 0,5 s après le début du créneau). Valeurs : 0 à 1 000 ms. (depuis 0.461.0) |
+| `cq_max` | expert | `4` | Appels CQ sans réponse lancés par « Appeler CQ » en enchaînement de QSO, puis FT8 désarmé (jamais de CQ relancé). Valeurs : 1 à 10. (depuis 0.468.0) |
+| `retries` | expert | `4` | Même message répété au plus autant de fois sans la réponse attendue du correspondant, puis QSO arrêté. Valeurs : 1 à 10. (depuis 0.468.0) |
+| `max_tx` | expert | `12` | Émissions au plus dans un QSO enchaîné (plafond de la station : 20), puis QSO arrêté. Valeurs : 1 à 20. (depuis 0.468.0) |
 
 ## openRemoteTRX Console sur le réseau [remote_console]
 

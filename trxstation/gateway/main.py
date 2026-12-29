@@ -132,6 +132,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         tasks.append(asyncio.create_task(_watch_parent(parent_pid, stop)))
     manager = runner = rig_settings = None
     bridge = ModuleBridge(cfg, ctrl, link, clients=lambda: _client_sessions(manager))
+    if pipeline.ft8_tx is not None:
+        pipeline.ft8_tx.on_qso = bridge.publish_ft8_qso    # fiche d'un QSO FT8 complet vers le module journal (W3a)
     try:
         await ctrl.start()
         await spectrum.start()                     # n'ouvre le second port qu'en réception confirmée
