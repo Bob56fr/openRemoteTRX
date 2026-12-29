@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-29"
+version = "0.463.0"
+type = "correctif"
+postes = ["*"]
+fr = "FT8 : chaque message demandé par l'opérateur est noté au journal de la station (diagnostic d'une émission de trop au premier essai)."
+en = "FT8: each message requested by the operator is written to the station log (diagnosis of one transmission too many at the first test)."
+de = "FT8: jede vom Operator angeforderte Meldung wird im Protokoll der Station vermerkt (Diagnose einer Aussendung zu viel beim ersten Versuch)."
+es = "FT8: cada mensaje pedido por el operador queda anotado en el registro de la estación (diagnóstico de una emisión de más en la primera prueba)."
+[[change]]
+date = "2026-12-29"
 version = "0.462.0"
 type = "nouveaute"
 postes = ["*"]

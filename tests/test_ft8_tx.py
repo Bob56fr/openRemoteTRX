@@ -253,6 +253,9 @@ def test_stop_in_the_middle_of_a_transmission_cuts_and_never_retakes(tmp_path):
 def test_heartbeats_lost_between_slots_disarm_and_nothing_is_sent(tmp_path):
     async def test(fake, tail, ctrl, gate, tmp_path):
         tx, svc, cal = await _make(ctrl, fake, tail, tmp_path)
+        # milieu d'un créneau : la parité « suivant + 1 » tombe deux créneaux plus loin (3 s et plus), jamais dans
+        # le créneau en cours (son encore à l'heure dans ses premières 0,15 s : essai instable avant le 2026-12-29)
+        await until(lambda: 0.4 < time.time() % SLOT < 0.9, timeout=3)
         await tx.arm("phone", {}, lambda m: None)
         tx.send_message("phone", {"message": "CQ F4AAA JN18", "parity": tx._next_parity() ^ 1})
         # aucun battement : désarmé avant le créneau suivant (1 s), le message n'est jamais émis
@@ -417,3 +420,23 @@ def test_identity_gives_the_callsign_and_grid_only_when_transmission_is_allowed(
     assert tx.identity() == {"callsign": "F4AAA", "locator": ""}         # locator impossible : CQ sans locator
     cfg.journal.callsign = "PJ4/K1ABC"
     assert tx.identity() == {"callsign": "", "locator": ""}              # indicatif non standard : pas d'émission
+
+
+def test_a_second_press_during_a_transmission_gives_exactly_one_more(tmp_path):
+    """Essai réel du 2026-12-29 : deux appuis sur « Appeler CQ » (le second pendant l'émission) ont donné TROIS
+    émissions ; deux appuis = deux émissions, jamais plus."""
+    async def test(fake, tail, ctrl, gate, tmp_path):
+        tail.seconds = 1.6                                     # émission presque aussi longue que le créneau (12,64 / 15 s)
+        tx, svc, cal = await _make(ctrl, fake, tail, tmp_path)
+        beat = asyncio.ensure_future(_beat(ctrl, tx))
+        await tx.arm("phone", {"tx_hz": 1500}, lambda m: None)
+        tx.send_message("phone", {"message": "CQ F4AAA JN18", "parity": 0})
+        await until(lambda: tx.sending is not None, timeout=8)
+        await asyncio.sleep(0.3)
+        tx.send_message("phone", {"message": "CQ F4AAA JN18", "parity": 0})   # second appui pendant l'émission
+        await asyncio.sleep(6 * SLOT)
+        assert len(tail.played) == 2, [p["at"] % 60 for p in tail.played]
+        assert tx.sent == 2 and tx.queued is None and fake.ptt == 0
+        await tx.stop("phone")
+        beat.cancel()
+    scenario_with(test)(tmp_path)

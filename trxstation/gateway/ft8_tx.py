@@ -207,7 +207,12 @@ class Ft8Transmitter:
             mine = encode.normalize(self.cfg.journal.callsign)
             if de != mine:
                 raise Refused("ft8_message", f"émetteur {de} : l'indicatif de la station ({mine}) est attendu")
+        replaced = self.queued is not None
         self.queued = {"message": message, "parity": parity, "tones": tones, "kind": kind}
+        # chaque demande au journal : un appui de l'opérateur = UNE ligne (diagnostic de l'essai du 2026-12-29)
+        emit_event(codes.ORT_4019, logger=log, compte=client_id,
+                   action=f"FT8 : « {message} » demandé, créneaux {':00 / :30' if parity == 0 else ':15 / :45'}"
+                          + (" (remplace le message en attente)" if replaced else ""))
         self.stop_after = False
         self._activity = self.monotonic()
         self._changed()
