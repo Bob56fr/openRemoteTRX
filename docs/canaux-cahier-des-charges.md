@@ -397,4 +397,9 @@ motifs des canaux, vecteurs `ORS2`.
 - Réception seule : rien ne touche au PTT ni ne règle le centre du SDR.
 - Tests : `tests/test_channels_mc2.py` (faux `sdr-core` avec canaux de fond : son de 1 kHz jusqu'au bus, heure,
   suspension et reprise, refus, veille, bridage, jeton) ; `sdr-core` réel vérifié sur minix-bzh (fichier IQ).
+- Essai réel VALIDÉ le 2026-12-29 sur minix-bzh (RSP2pro E910, copie du module avec le vrai sdr-core 1.7, centre
+  6,1 MHz) : 4 canaux AM de 8 kHz (trois stations de radiodiffusion et une fréquence calme), 600 trames de 20 ms
+  chacun en 12 s, aucun trou, index continu ; arrivée - heure à l'antenne : 54 ms au moins, 82 ms en médiane, 431 ms
+  au plus (démarrage) ; suspension `hors_plage` puis reprise ; sdr-core à 52 % d'un cœur avec 4 canaux (une
+  chaîne `msresamp` par canal : c'est ce que le canaliseur par FFT de MC2b doit réduire).
 - SUIVANT : SSTV SS6 (`[sstv] rx_source`, `sdr_freq`), puis MC2b.
