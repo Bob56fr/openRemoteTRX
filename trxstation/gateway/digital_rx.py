@@ -44,7 +44,7 @@ REASONS = {"startup": "démarrage de la station", "last_operator": "départ du d
 
 class DigitalRxSettings:
     def __init__(self, model: int, mode: str, keep_nb: bool, link, ctrl, state_dir: str | Path, *,
-                 active: Callable[[], bool], operators: Callable[[], int], clock=None):
+                 active: Callable[[], bool], operators: Callable[[], int], clock=None, data_mode: str = ""):
         self.settings = profile.load(model)
         self.mode = mode if mode in ("never", "auto") else "never"
         self.keep_nb = keep_nb is True
@@ -56,6 +56,9 @@ class DigitalRxSettings:
         self._clock = clock or (lambda: asyncio.get_running_loop().time())
         self._retry_at = 0.0
         self.observed: dict = {}                            # dernier relevé à l'entrée : filtre, AGC (lecture seule)
+        # mode numérique CIBLE du poste (PKTUSB…) : un réglage `data_inactive` n'y est jamais basculé, même si l'état
+        # suivi montre encore le mode d'avant (COMP écrit à tort à l'entrée en FT8, essai du 2026-12-29)
+        self.data_mode = data_mode or ""
 
     # ------------------------------------------------------------------ état
 
@@ -63,7 +66,7 @@ class DigitalRxSettings:
         """Réglages que la station a le droit de mettre en numérique."""
         if self.mode != "auto":
             return ()
-        mode = getattr(getattr(self.link, "state", None), "mode", None)
+        mode = self.data_mode or getattr(getattr(self.link, "state", None), "mode", None)
         return tuple(s for s in self.settings if s.writable and not (self.keep_nb and s.role == "rx_nb")
                      and not s.inactive_in(mode))           # ignoré par le poste dans ce mode : jamais écrit
 

@@ -324,7 +324,7 @@ def _start_digital_rx(cfg, link, ctrl, pipeline, manager, power, tasks, stop):
         return bool((ft8 is not None and ft8.on) or (sstv is not None and sstv.active()))
 
     rx = DigitalRxSettings(cfg.rig.model, cfg.digital.rx_settings, cfg.digital.keep_nb, link, ctrl,
-                           cfg.supervisor.state_dir, active=active,
+                           cfg.supervisor.state_dir, active=active, data_mode=cfgmod.digital_mode(cfg),
                            operators=lambda: sum(1 for p in manager.peers.values()
                                                  if getattr(p, "role", "") != "listener"))
     previous = getattr(power, "before_off", None)

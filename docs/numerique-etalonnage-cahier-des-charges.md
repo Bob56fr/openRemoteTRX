@@ -399,3 +399,5 @@ réglages qui diffèrent, refus avec « Envoyer un rapport au développeur »).
   facultatif `data_inactive = true` d'un rôle de `[digital_profile]` : dans un mode PKT…, le réglage n'entre pas dans
   la signature de l'étalonnage et n'est jamais basculé ; un étalonnage enregistré avec lui reste valable. Mis pour
   `speech_comp` de la fiche 3094.
+- Étape 608 : la bascule d'entrée décide de `data_inactive` sur le mode numérique CIBLE (`[digital] mode`, sinon la
+  fiche), pas sur l'état suivi (encore le mode d'avant au premier tour : « COMP = OFF » écrit le 2026-12-29).

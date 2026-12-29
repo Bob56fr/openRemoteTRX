@@ -243,3 +243,27 @@ def test_settling_is_true_only_between_the_entry_request_and_the_switch(tmp_path
             never = _manager(link, ctrl, tmp_path, state, mode="never")
             assert not never.settling()                                    # rien à basculer : rien à attendre
     run(scenario)
+
+
+def test_a_setting_ignored_in_data_modes_is_never_switched_even_before_the_mode_change(tmp_path):
+    """Essai du 2026-12-29 : « COMP = OFF » écrit à l'entrée en FT8, l'état suivi montrant encore USB : la bascule
+    raisonne sur le mode numérique CIBLE (PKTUSB)."""
+    inactive = profile.parse({
+        "rx_nr": {"func": "NR", "digital": False, "verified_read": True, "verified_write": True, "validated": "2026-12-28"},
+        "speech_comp": {"func": "COMP", "digital": False, "verified_read": True, "verified_write": True,
+                        "validated": "2026-12-28", "data_inactive": True},
+    })
+
+    async def scenario(fake):
+        async with station(fake) as (ctrl, link, gate):
+            fake.funcs.update(NR=1, COMP=1)
+            fake.mode = "USB"                                              # pas encore passé en PKTUSB
+            state = {"active": True, "operators": 1}
+            rx = DigitalRxSettings(1, "auto", False, link, ctrl, tmp_path, active=lambda: state["active"],
+                                   operators=lambda: state["operators"], data_mode="PKTUSB")
+            rx.settings = inactive
+            rx.saved = rx._load()
+            assert [s.role for s in rx.targets()] == ["rx_nr"]
+            assert await rx.enter() is True
+            assert fake.funcs["NR"] == 0 and fake.funcs["COMP"] == 1 and "speech_comp" not in rx.saved
+    run(scenario)

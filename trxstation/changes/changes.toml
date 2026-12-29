@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-29"
+version = "0.465.0"
+type = "correctif"
+postes = ["3094"]
+fr = "IC-7300MK2 : COMP n'est plus du tout touché à l'entrée en FT8 ou SSTV, même quand le poste n'est pas encore passé en PKTUSB."
+en = "IC-7300MK2: COMP is no longer touched at all when entering FT8 or SSTV, even before the transceiver has switched to PKTUSB."
+de = "IC-7300MK2: COMP wird beim Wechsel zu FT8 oder SSTV gar nicht mehr verändert, auch bevor das Funkgerät auf PKTUSB umgeschaltet hat."
+es = "IC-7300MK2: COMP ya no se toca en absoluto al entrar en FT8 o SSTV, aunque el equipo aún no haya pasado a PKTUSB."
+[[change]]
+date = "2026-12-29"
 version = "0.464.0"
 type = "correctif"
 postes = ["3094"]
