@@ -540,6 +540,39 @@ data class Ft8TxStatus(
     @SerialName("level_dbfs") val levelDbfs: Double? = null,
     /** Dernier désarmement (`ft8_idle`, `heartbeat`…) ; "" sinon. */
     val reason: String = "",
+    /** QSO enchaîné en cours ou dernier QSO (station 0.468.0+, fonction `ft8_qso`, § 33.1) ; null sans QSO. */
+    val qso: Ft8QsoStatus? = null,
+)
+
+/** Limites d'un QSO enchaîné (`[ft8] cq_max`, `retries`, `max_tx`). */
+@Serializable
+data class Ft8QsoLimits(
+    @SerialName("cq_max") val cqMax: Int = 4,
+    val retries: Int = 4,
+    @SerialName("max_tx") val maxTx: Int = 12,
+)
+
+/** `state.ft8.tx.qso` et `qso` du message `ft8_qso` (docs/protocole.md § 33.1). */
+@Serializable
+data class Ft8QsoStatus(
+    /** `cq` (appel CQ) ou `reply` (réponse à un message décodé). */
+    val kind: String = "",
+    /** Indicatif du correspondant ; "" tant que personne n'a répondu au CQ. */
+    val call: String = "",
+    val grid: String = "",
+    @SerialName("rst_sent") val rstSent: String = "",
+    @SerialName("rst_rcvd") val rstRcvd: String = "",
+    /** Message du prochain créneau ; "" à la fin. */
+    val next: String = "",
+    @SerialName("tx_count") val txCount: Int = 0,
+    @SerialName("cq_count") val cqCount: Int = 0,
+    val repeats: Int = 0,
+    /** Autres stations qui ont répondu au CQ (montrées, jamais prises). */
+    val others: List<String> = emptyList(),
+    val done: Boolean = false,
+    val reason: String = "",
+    val complete: Boolean = false,
+    val limits: Ft8QsoLimits = Ft8QsoLimits(),
 )
 
 @Serializable
@@ -701,7 +734,7 @@ data class SstvRx(val event: String, val raw: JsonObject) : ServerMessage
 data class Ft8Decodes(val raw: JsonObject) : ServerMessage
 
 /** Messages de l'émission FT8 au seul client armé (station 0.461.0+, § 33) : `ft8_tx_sent`, `ft8_tx_skipped`,
- *  `ft8_tx_refused`, `ft8_tx_alert`, `ft8_tx_state` ; lus par logic/Ft8. */
+ *  `ft8_tx_refused`, `ft8_tx_alert`, `ft8_tx_state`, et `ft8_qso` (fin d'un QSO enchaîné, 0.468.0+) ; lus par logic/Ft8. */
 data class Ft8TxMessage(val type: String, val raw: JsonObject) : ServerMessage
 
 /** Liste Wake-on-LAN changée sur la station (menu 8.6) : REMPLACE la liste reçue dans `hello.wol` (étape 428). */
@@ -827,7 +860,7 @@ object ServerMessages {
                 "scan" -> json.decodeFromJsonElement<ScanMessage>(JsonObject(obj - "type"))
                 "sstv_rx" -> SstvRx(obj.text("event"), obj)
                 "ft8_decodes" -> Ft8Decodes(obj)
-                "ft8_tx_sent", "ft8_tx_skipped", "ft8_tx_refused", "ft8_tx_alert", "ft8_tx_state" -> Ft8TxMessage(type, obj)
+                "ft8_tx_sent", "ft8_tx_skipped", "ft8_tx_refused", "ft8_tx_alert", "ft8_tx_state", "ft8_qso" -> Ft8TxMessage(type, obj)
                 "wol_devices" -> WolDevices(json.decodeFromJsonElement<List<WolDevice>>(obj["devices"] ?: JsonArray(emptyList())))
                 else -> Unknown(type)
             }

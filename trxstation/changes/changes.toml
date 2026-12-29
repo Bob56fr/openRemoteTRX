@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-29"
+version = "0.469.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Application, onglet FT8 : boutons « QSO auto : appeler CQ » et « QSO auto avec … » (message touché) ; la station enchaîne le QSO, l'onglet montre chaque étape, puis la fiche envoyée au journal ; STOP à tout moment."
+en = "App, FT8 tab: “Auto QSO: call CQ” and “Auto QSO with …” (touched message) buttons; the station runs the QSO, the tab shows each step, then the record sent to the log; STOP at any time."
+de = "App, Reiter FT8: Tasten „Auto-QSO: CQ rufen“ und „Auto-QSO mit …“ (angetippte Nachricht); die Station führt das QSO, der Reiter zeigt jeden Schritt, dann den Eintrag im Logbuch; STOP jederzeit."
+es = "Aplicación, pestaña FT8: botones «QSO automático: llamar CQ» y «QSO automático con …» (mensaje tocado); la estación lleva el QSO, la pestaña muestra cada paso y luego la ficha enviada al log; STOP en cualquier momento."
+[[change]]
+date = "2026-12-29"
 version = "0.468.0"
 type = "nouveaute"
 postes = ["*"]

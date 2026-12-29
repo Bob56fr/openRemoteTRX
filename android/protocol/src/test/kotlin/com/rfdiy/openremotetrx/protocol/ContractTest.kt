@@ -190,6 +190,13 @@ class ContractTest {
         val tx = assertIs<State>(ServerMessages.decode(txWrap)).ft8!!.tx!!
         assertTrue(tx.armed); assertEquals("phone", tx.owner); assertEquals("CQ F4AAA JN18", tx.next!!.message)
         assertEquals(1, tx.next!!.parity); assertNull(tx.sending); assertEquals(-15.0, tx.levelDbfs); assertEquals(2, tx.sent)
+        val q = tx.qso!!                                                                             // QSO enchaîné (W3)
+        assertEquals("cq", q.kind); assertEquals("EA3XYZ", q.call); assertEquals("-12", q.rstSent)
+        assertEquals(listOf("DL1ABC"), q.others); assertEquals(12, q.limits.maxTx)
+        val qr = assertIs<Result>(ServerMessages.decode(messages["ft8_qso_result"].toString()))
+        assertTrue(qr.ok)
+        val done = assertIs<Ft8TxMessage>(ServerMessages.decode(messages["ft8_qso_done"].toString()))
+        assertEquals("ft8_qso", done.type)
         for (name in listOf("ft8_tx_sent", "ft8_tx_skipped", "ft8_tx_refused", "ft8_tx_alert", "ft8_tx_state")) {
             assertEquals(name, assertIs<Ft8TxMessage>(ServerMessages.decode(messages[name].toString())).type)
         }

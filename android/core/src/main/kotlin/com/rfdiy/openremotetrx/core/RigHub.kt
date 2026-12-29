@@ -297,6 +297,9 @@ object RigHub {
     fun ft8Send(message: String, parity: Int) { service?.onRig { session, now -> session.ft8Send(now, message, parity) } }
     fun ft8Stop() { service?.onRig { session, now -> session.ft8Stop(now) } }
     fun ft8StopAfter() { service?.onRig { session, now -> session.ft8StopAfter(now) } }
+    /** QSO enchaîné par la station (lot W3b) : appel CQ ou réponse à un message décodé. */
+    fun ft8QsoCq(parity: Int) { service?.onRig { session, now -> session.ft8QsoCq(now, parity) } }
+    fun ft8QsoReply(row: com.rfdiy.openremotetrx.logic.Ft8Row) { service?.onRig { session, now -> session.ft8QsoReply(now, row) } }
     fun sstvEnter() { service?.onRig { session, now -> session.sstvEnter(now) } }
     fun sstvView(on: Boolean) { service?.onRig { session, now -> session.sstvView(now, on) } }
     fun sstvRefresh() { service?.onRig { session, now -> session.sstvRefresh(now) } }

@@ -56,7 +56,8 @@ private const val SHOWN_MAX = 120                 // lignes dessinées au plus (
  * cours et les messages des derniers créneaux ; lecture seule pour un visiteur.
  * Émission manuelle (lot W2b, docs/protocole.md § 33) quand la station la permet : « Armer FT8 » n'émet rien ; chaque
  * appui sur Envoyer (CQ, réponse proposée, texte saisi) = UNE émission au prochain créneau de la parité choisie ; STOP
- * toujours visible pendant l'armement. Quitter l'onglet (autre onglet, mode conduite) DÉSARME, comme la CW.
+ * toujours visible pendant l'armement. QSO automatique (lot W3b, § 33.1) : « QSO auto » (CQ, ou réponse au message
+ * touché) = la station enchaîne les messages jusqu'au 73, note le QSO au journal puis désarme. Quitter l'onglet (autre onglet, mode conduite) DÉSARME, comme la CW.
  */
 @Composable
 internal fun RigScope.Ft8Tab() {
@@ -163,12 +164,30 @@ private fun RigScope.Ft8TxPanel(f: Ft8View, tx: Ft8TxView, now: Long, selected: 
             } else {
                 Text(Tr.t("ft8.tx_armed"), style = MaterialTheme.typography.bodySmall, color = Page.SUCCES)
             }
+            val qso = tx.qso
+            if (qso != null) {
+                // QSO enchaîné par la station (lot W3b) : étapes montrées ; seuls STOP et « Arrêter après ce créneau »
+                Column(Modifier.fillMaxWidth().border(1.dp, Page.MESURE, RoundedCornerShape(6.dp)).padding(8.dp),
+                       verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(qso.title, fontWeight = FontWeight.Bold)
+                    if (qso.reports.isNotEmpty()) Text(qso.reports, style = MaterialTheme.typography.bodySmall)
+                    if (qso.next.isNotEmpty()) Text(qso.next, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                    Text(qso.counts, style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                    if (qso.others.isNotEmpty()) Text(qso.others, style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                }
+            } else {
             if (tx.next.isNotEmpty()) Text(Tr.t("ft8.tx_next", "parity" to Tr.t("ft8.tx_parity_" + (tx.nextParity ?: 0)), "message" to tx.next),
                 fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 for (p in 0..1) CompactChip(Tr.t("ft8.tx_parity_$p"), onClick = { parity = p }, selected = parity == p)
                 CompactChip(Tr.t("ft8.tx_cq"), onClick = { send(Ft8Msgs.cq(tx.callsign, tx.locator), parity) })
+                if (tx.qsoOffered) CompactChip(Tr.t("ft8.qso_cq_button"), onClick = { RigHub.ft8QsoCq(parity); onSent() })
             }
+            if (tx.qsoOffered) selected?.let { r -> Ft8Msgs.qsoWith(r, tx.callsign, tx.locator)?.let { call ->
+                androidx.compose.material3.Button(onClick = { RigHub.ft8QsoReply(r); onSent() }, modifier = Modifier.fillMaxWidth()) {
+                    Text(Tr.t("ft8.qso_reply_button", "call" to call), fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+            } }
             selected?.let { r -> Ft8Msgs.reply(r, tx.callsign, tx.locator)?.let { reply ->
                 androidx.compose.material3.Button(onClick = { send(reply, Ft8Msgs.replyParity(r)) }, modifier = Modifier.fillMaxWidth()) {
                     Text(Tr.t("ft8.tx_reply", "message" to reply), fontFamily = FontFamily.Monospace, maxLines = 1)
@@ -182,6 +201,8 @@ private fun RigScope.Ft8TxPanel(f: Ft8View, tx: Ft8TxView, now: Long, selected: 
             if (text.isNotBlank() && !Ft8Msgs.sendable(text, tx.callsign))
                 Text(Tr.t("ft8.tx_bad_message"), style = MaterialTheme.typography.bodySmall, color = Page.ALERTE)
             Text(Tr.t("ft8.tx_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+            if (tx.qsoOffered) Text(Tr.t("ft8.qso_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (tx.stopAfter) Text(Tr.t("ft8.tx_stopping"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2, modifier = Modifier.weight(1f))
                 else LightButton(onClick = { RigHub.ft8StopAfter() }) { Text(Tr.t("ft8.tx_stop_after")) }
@@ -192,6 +213,9 @@ private fun RigScope.Ft8TxPanel(f: Ft8View, tx: Ft8TxView, now: Long, selected: 
                 }
             }
         }
+        if (tx.qsoEnd.isNotEmpty()) Text(tx.qsoEnd, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall,
+                                         color = if (tx.qsoEndBad) Page.ALERTE else Page.SUCCES)
+        if (tx.qsoRecord.isNotEmpty()) Text(tx.qsoRecord, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
         if (tx.notice.isNotEmpty()) Text(tx.notice, style = MaterialTheme.typography.bodySmall, color = if (tx.noticeBad) Page.ALERTE else Page.TEXTE_2)
         for (e in tx.events.take(5)) Text(e.text, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                                           color = if (e.bad) Page.ALERTE else Page.TEXTE_2, maxLines = 2)

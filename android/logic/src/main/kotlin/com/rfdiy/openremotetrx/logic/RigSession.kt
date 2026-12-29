@@ -251,7 +251,7 @@ const val TX_ORIGIN_APP = "app"
 const val TX_ORIGIN_AUTO = "auto"
 
 /** Commandes de l'émission FT8 (lot W2b) : réponses lues par Ft8TxClient. */
-private val FT8_TX_COMMANDS = setOf("ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after")
+private val FT8_TX_COMMANDS = setOf("ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after", "ft8_qso")
 
 /**
  * Session avec la station, reprise de la page (client.js, TrxClient) : messages, battements, micro, surveillance
@@ -1491,12 +1491,39 @@ class RigSession(
         publish(now)
     }
 
+    /**
+     * QSO enchaîné par la station (lot W3b, § 33.1) : appel CQ, sur la parité [parity]. N'émet rien de lui-même :
+     * chaque créneau reste une émission vérifiée par la station ; FT8 déjà armé par ce téléphone.
+     */
+    fun ft8QsoCq(now: Long, parity: Int) {
+        if (!ft8TxUsable() || hello?.offers("ft8_qso") != true || !ft8Tx.armedByMe(state?.ft8, hello?.clientId)) return
+        if (state?.ft8?.tx?.qso?.done == false) return                              // un QSO à la fois
+        ft8Tx.qsoSent()
+        send(now, Command.Ft8Qso(cq = "", parity = parity.coerceIn(0, 1)))
+        publish(now)
+    }
+
+    /** QSO enchaîné en réponse au message [r] (retrouvé par la station dans SES décodages, parité opposée). */
+    fun ft8QsoReply(now: Long, r: Ft8Row) {
+        if (!ft8TxUsable() || hello?.offers("ft8_qso") != true || !ft8Tx.armedByMe(state?.ft8, hello?.clientId)) return
+        if (state?.ft8?.tx?.qso?.done == false) return
+        val h = hello?.ft8 ?: return
+        if (Ft8Msgs.qsoWith(r, h.callsign, h.locator) == null) return
+        ft8Tx.qsoSent()
+        send(now, Command.Ft8Qso(replyStartMs = r.startMs, replyMsg = r.msg.take(40)))
+        publish(now)
+    }
+
     /** L'émission en cours va à son terme, puis désarmé. */
     fun ft8StopAfter(now: Long) {
         if (!ft8TxUsable() || !ft8Tx.armedByMe(state?.ft8, hello?.clientId)) return
         send(now, Command.Ft8StopAfter)
         publish(now)
     }
+
+    private fun snapshotQsoEnd(): String = ft8Tx.view(hello, state?.ft8)?.let { v ->
+        listOf(v.qsoEnd, v.qsoRecord).filter { it.isNotEmpty() }.joinToString(" — ")                       // i18n-ok
+    }.orEmpty()
 
     private fun onFt8Tx(now: Long, msg: com.rfdiy.openremotetrx.protocol.Ft8TxMessage) {
         ft8Tx.onMessage(msg.type, msg.raw) { reason, detail -> Texts.refusal(reason, detail) }
@@ -1511,6 +1538,7 @@ class RigSession(
                 Texts.refusal((msg.raw["reason"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
                     (msg.raw["detail"] as? JsonPrimitive)?.contentOrNull.orEmpty())), LogLevel.WARN)
             msg.type == "ft8_tx_alert" -> log((msg.raw["alert"] as? JsonPrimitive)?.contentOrNull.orEmpty().take(300), LogLevel.WARN)
+            msg.type == "ft8_qso" -> log(snapshotQsoEnd(), LogLevel.INFO)
         }
         publish(now)
     }

@@ -301,4 +301,68 @@ class Ft8Test {
         val (v, _) = session(listener = true, ft8On = true)
         assertNull(v.snapshot.ft8!!.tx)
     }
+
+    // ------------------------------------------------------------------ QSO enchaîné par la station (lot W3b)
+    private fun qsoSession(features: String = "\"ft8\",\"ft8_tx\",\"ft8_qso\",\"tx_origin\""): Pair<RigSession, Ft8Link> {
+        val link = Ft8Link()
+        val s = RigSession(link) { 0L }
+        s.begin(0, 30); s.answered(0)
+        s.onMessage(0, """{"type":"hello","protocol":1,"client_id":"phone","role":"operator","version":"0.468.0",""" +
+            """"features":[$features],"ft8":$helloTx,"digital":{"mode":"PKTUSB"}}""")
+        s.onMessage(0, txState(armed = false, owner = null))
+        s.setArmed(5, true)
+        s.ft8Arm(10, 1500)
+        s.onMessage(20, """{"type":"result","id":${link.idOf("ft8_arm")},"ok":true}""")
+        for (t in 1_000L..3_000L step 1_000L) s.onMessage(t, txState(armed = true))
+        return s to link
+    }
+
+    private fun qsoState(call: String, done: Boolean = false): String {
+        val q = """{"kind":"cq","call":"$call","grid":"JN11","rst_sent":"-12","rst_rcvd":"","next":"$call F4AAA -12",""" +
+            """"tx_count":2,"cq_count":1,"repeats":1,"others":["DL1ABC"],"done":$done,"reason":"","complete":false,""" +
+            """"limits":{"cq_max":4,"retries":4,"max_tx":12}}"""
+        return txState(armed = true).replace("\"reason\":\"\"}", "\"reason\":\"\",\"qso\":$q}")
+    }
+
+    @Test
+    fun `QSO auto - CQ, etapes montrees, un seul a la fois, fin et fiche au journal`() {
+        val (s, link) = qsoSession()
+        assertTrue(s.snapshot.ft8!!.tx!!.qsoOffered)
+        s.ft8QsoCq(3_100, 1)
+        assertEquals("ft8_qso", link.cmds().last())
+        assertTrue(link.sent.last().contains("\"cq\":\"\"") && link.sent.last().contains("\"parity\":1"), link.sent.last())
+        s.onMessage(3_200, qsoState("EA3XYZ"))
+        val q = s.snapshot.ft8!!.tx!!.qso!!
+        assertTrue("EA3XYZ" in q.title && "JN11" in q.title, q.title)
+        assertTrue("-12" in q.reports && "EA3XYZ F4AAA -12" in q.next && "12" in q.counts && "DL1ABC" in q.others)
+        val n = link.cmds().count { it == "ft8_qso" }
+        s.ft8QsoCq(3_300, 0)                                                     // QSO en cours : rien de plus
+        s.ft8QsoReply(3_300, row("CQ DL1ABC JO31", "DL1ABC", cq = true))
+        assertEquals(n, link.cmds().count { it == "ft8_qso" })
+        s.onMessage(3_400, messages.getValue("ft8_qso_done").toString())
+        s.onMessage(3_500, """{"type":"ft8_tx_state","armed":false,"reason":"ft8_qso_done"}""")
+        s.onMessage(3_600, txState(armed = false, owner = null))
+        val v = s.snapshot.ft8!!.tx!!
+        assertNull(v.qso); assertFalse(v.armed)
+        assertTrue("EA3XYZ" in v.qsoEnd && !v.qsoEndBad, v.qsoEnd)
+        assertTrue("14.0755" in v.qsoRecord && "-08" in v.qsoRecord, v.qsoRecord)
+    }
+
+    @Test
+    fun `QSO auto - reponse au message touche, arret sans reponse signale, station sans la fonction`() {
+        val (s, link) = qsoSession()
+        s.ft8QsoReply(3_100, row("CQ EA3XYZ JN11", "EA3XYZ", cq = true))
+        assertEquals("ft8_qso", link.cmds().last())
+        assertTrue(link.sent.last().contains("\"start_ms\":1797590115000") && link.sent.last().contains("\"msg\":\"CQ EA3XYZ JN11\""), link.sent.last())
+        s.onMessage(3_200, """{"type":"ft8_qso","state":"stopped","reason":"ft8_no_answer","qso":{"call":"EA3XYZ","done":true},"record":null}""")
+        val v = s.snapshot.ft8!!.tx!!
+        assertTrue(v.qsoEnd.isNotEmpty() && v.qsoEndBad); assertEquals("", v.qsoRecord)
+        val before = link.sent.size
+        s.ft8QsoReply(3_300, row("EA3XYZ F4AAA 73", "EA3XYZ", to = "F4AAA", toMe = true))   // 73 reçu : rien à répondre
+        assertEquals(before, link.sent.size)
+        val (old, oldLink) = qsoSession("\"ft8\",\"ft8_tx\",\"tx_origin\"")
+        assertFalse(old.snapshot.ft8!!.tx!!.qsoOffered)
+        old.ft8QsoCq(3_100, 0)
+        assertFalse("ft8_qso" in oldLink.cmds())
+    }
 }

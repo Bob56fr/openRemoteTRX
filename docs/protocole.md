@@ -1099,7 +1099,7 @@ seulement ; `[ft8] tx_enabled` (false par défaut) ; refus `ft8_tx_off` sinon. L
 
 ### 33.1 Enchaînement d'UN QSO (station 0.468.0+, fonction `ft8_qso`, lot W3a)
 
-Cahier : `docs/ft8-cahier-des-charges.md` § 7, § 23. FT8 déjà armé par ce client.
+Cahier : `docs/ft8-cahier-des-charges.md` § 7, § 22. FT8 déjà armé par ce client.
 
 - Commande `ft8_qso` {`cq` (texte : "" pour « CQ », ou modificateur de 4 lettres au plus / 3 chiffres : `DX`,
   `POTA`…), `parity` (facultatif)} ou {`reply_to`: {`start_ms` (début du créneau), `msg` (texte décodé)}} : UN QSO.

@@ -261,6 +261,28 @@ data class Ft8TxView(
     val notice: String,
     val noticeBad: Boolean,
     val events: List<Ft8TxEvent>,
+    /** QSO enchaîné offert par la station (`hello.features` : `ft8_qso`, 0.468.0+). */
+    val qsoOffered: Boolean = false,
+    /** QSO enchaîné en cours (lot W3b) ; null sinon. */
+    val qso: Ft8QsoView? = null,
+    /** Fin du dernier QSO enchaîné (terminé ou arrêté) et sa fiche ; "" sinon. */
+    val qsoEnd: String = "",
+    val qsoEndBad: Boolean = false,
+    val qsoRecord: String = "",
+)
+
+/** Ce que l'onglet montre d'un QSO enchaîné par la station (lot W3b, docs/protocole.md § 33.1). */
+data class Ft8QsoView(
+    /** « Appel CQ (1 sur 4)… » ou « QSO avec EA3XYZ (JN11) ». */
+    val title: String,
+    /** Reports échangés ; "" avant le premier. */
+    val reports: String,
+    /** Prochain message ; "" à la fin. */
+    val next: String,
+    /** Émissions faites et limites. */
+    val counts: String,
+    /** Autres stations qui ont répondu au CQ ; "" sinon. */
+    val others: String,
 )
 
 /**
@@ -309,6 +331,10 @@ object Ft8Msgs {
         }
     }
 
+    /** QSO enchaîné possible avec [r] : il y a une réponse à lui faire (même règle que la réponse manuelle). */
+    fun qsoWith(r: Ft8Row, call: String, grid: String): String? =
+        if (reply(r, call, grid) != null) r.from.uppercase() else null
+
     /** Texte libre transmissible (13 caractères au plus, « 0-9 A-Z espace + - . / ? »). */
     fun freeOk(text: String): Boolean = normalize(text).let { it.isNotEmpty() && it.length <= FREE_MAX && FREE.matches(it) }
 
@@ -328,10 +354,16 @@ class Ft8TxClient {
     private var notice = ""
     private var noticeBad = false
     private val events = ArrayDeque<Ft8TxEvent>()
+    private var qsoEnd = ""
+    private var qsoEndBad = false
+    private var qsoRecord = ""
 
     val isArming: Boolean get() = arming
 
-    fun reset() { arming = false; notice = ""; noticeBad = false; events.clear() }
+    fun reset() { arming = false; notice = ""; noticeBad = false; events.clear(); qsoEnd = ""; qsoEndBad = false; qsoRecord = "" }
+
+    /** `ft8_qso` envoyé : la fin du QSO précédent n'est plus montrée. */
+    fun qsoSent() { notice = ""; qsoEnd = ""; qsoEndBad = false; qsoRecord = "" }
 
     fun armSent() { arming = true; notice = "" }
 
@@ -359,6 +391,16 @@ class Ft8TxClient {
             "ft8_tx_skipped" -> event(Tr.t("ft8.tx_skipped", "message" to s("message").take(40)), true)
             "ft8_tx_refused" -> { notice = refusal(s("reason"), s("detail").take(300)); noticeBad = true; event(notice, true) }
             "ft8_tx_alert" -> { notice = s("alert").take(300); noticeBad = true; event(notice, true) }
+            "ft8_qso" -> {
+                val q = raw["qso"] as? JsonObject
+                val call = (q?.get("call") as? JsonPrimitive)?.contentOrNull.orEmpty().take(20)
+                val done = s("state") == "done"
+                qsoEnd = if (done) Tr.t("ft8.qso_done", "call" to call.ifEmpty { "?" })
+                         else Tr.t("ft8.qso_stopped", "reason" to Texts.cut(s("reason")))
+                qsoEndBad = !done && s("reason") !in setOf("ft8_stop", "ft8_stop_after", "ft8_qso_manual")
+                qsoRecord = (raw["record"] as? JsonObject)?.let { Ft8Qsos.recordText(it) }.orEmpty()
+                event(qsoEnd, qsoEndBad)
+            }
             "ft8_tx_state" -> if ((raw["armed"] as? JsonPrimitive)?.booleanOrNull == false) {
                 arming = false
                 notice = Tr.t("ft8.tx_disarmed", "reason" to Texts.cut(s("reason")))
@@ -387,6 +429,39 @@ class Ft8TxClient {
             sending = if (mine) tx?.sending?.message.orEmpty() else "", stopAfter = mine && tx?.stopAfter == true,
             sent = if (mine) tx?.sent ?: 0 else 0, skipped = if (mine) tx?.skipped ?: 0 else 0,
             levelDbfs = tx?.levelDbfs, notice = notice, noticeBad = noticeBad, events = events.toList(),
+            qsoOffered = hello.offers("ft8_qso"),
+            qso = if (mine) tx?.qso?.takeIf { !it.done }?.let { Ft8Qsos.view(it) } else null,
+            qsoEnd = qsoEnd, qsoEndBad = qsoEndBad, qsoRecord = qsoRecord,
         )
+    }
+}
+
+/** Textes d'un QSO enchaîné (lot W3b). */
+object Ft8Qsos {
+    fun view(q: com.rfdiy.openremotetrx.protocol.Ft8QsoStatus): Ft8QsoView {
+        val who = q.call.take(20) + (if (q.grid.isNotEmpty()) " (${q.grid.take(6)})" else "")              // i18n-ok
+        val title = if (q.call.isEmpty()) Tr.t("ft8.qso_title_cq", "count" to q.cqCount, "max" to q.limits.cqMax)
+                    else Tr.t("ft8.qso_title_with", "who" to who)
+        val reports = if (q.rstSent.isEmpty() && q.rstRcvd.isEmpty()) ""
+                      else Tr.t("ft8.qso_reports", "sent" to q.rstSent.ifEmpty { "…" }, "rcvd" to q.rstRcvd.ifEmpty { "…" })  // i18n-ok
+        return Ft8QsoView(
+            title = title, reports = reports,
+            next = if (q.next.isEmpty()) "" else Tr.t("ft8.qso_next", "message" to q.next.take(40)),
+            counts = Tr.t("ft8.qso_counts", "tx" to q.txCount, "max" to q.limits.maxTx, "repeats" to q.repeats,
+                          "retries" to q.limits.retries),
+            others = if (q.others.isEmpty()) "" else Tr.t("ft8.qso_others", "calls" to q.others.take(5).joinToString(", ") { it.take(20) }),
+        )
+    }
+
+    /** Fiche envoyée au journal par la station : « EA3XYZ, 14.0755 MHz, envoyé -12, reçu -08, 10:35–10:36 UTC ». */
+    fun recordText(r: JsonObject): String {
+        fun s(k: String) = (r[k] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull.orEmpty()
+        fun l(k: String) = (r[k] as? JsonPrimitive)?.longOrNull
+        val call = s("call").take(20)
+        if (call.isEmpty()) return ""
+        fun hm(ms: Long?) = ms?.let { Ft8s.utc(it).let { u -> u.substring(0, 2) + ":" + u.substring(2, 4) } } ?: "?"   // i18n-ok
+        return Tr.t("ft8.qso_record", "call" to call, "freq" to (l("freq_hz")?.let { Journals.mhz(it) } ?: "?"),
+                    "sent" to s("rst_sent").take(4), "rcvd" to s("rst_rcvd").take(4),
+                    "on" to hm(l("time_on_ms")), "off" to hm(l("time_off_ms")))
     }
 }

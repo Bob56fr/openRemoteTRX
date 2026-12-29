@@ -424,7 +424,7 @@ le modèle factice Hamlib (numéro 1).
 | W1b (contenu d'origine) | mode FT8 en réception côté station : sources de son (§ 5.1, source `trx`), décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
 | W1c | FAIT (étape 592) : onglet FT8 de l'application (réception), boutons FT8 et SSTV de la rangée des modes et onglet à la place d'« Audio » (décision 21), guide |
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application. W2a FAIT (étape 604, § 20 : station) ; W2b FAIT (étape 605, § 21 : onglet de l'application) ; reste l'essai réel sur charge fictive |
-| W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application. W3a FAIT (étape 611, § 22 : séquenceur de la station) ; SUIVANT W3b (application), W3c (« Nouveaux ») |
+| W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application. W3a FAIT (étape 611, § 22 : séquenceur de la station) ; W3b FAIT (étape 612, § 23 : application) ; SUIVANT essai réel, W3c (« Nouveaux ») |
 | W4 | FT4, PSK Reporter (au choix de l'opérateur), sources FT8 sur les canaux du SDR (veille, § 5.1 ; quand le module SDR aura ses canaux) |
 | W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 |
 
@@ -697,3 +697,23 @@ voir ses étapes et sa fiche dans l'application ; W3c = filtre « Nouveaux ». A
   CQ sans réponse (`cq_max`) ; correspondant muet (`retries`) ; plafond `max_tx` ; STOP au milieu ; décodage du SDR
   ignoré ; refus sans armement ou avec un autre QSO en cours.
 - Application (étape 611) : commande `Command.Ft8Qso` (contrat), boutons au lot W3b.
+
+## 23. Lot W3b (étape 612, station 0.469.0, application 0.135.0, 2026-12-29) : QSO automatique dans l'application
+
+- Onglet FT8, FT8 armé par ce téléphone, station avec la fonction `ft8_qso` : bouton « QSO auto : appeler CQ »
+  (parité choisie) à côté d'« Appeler CQ » ; message de la liste touché : « QSO auto avec <indicatif> » au-dessus
+  de la réponse manuelle (seulement s'il y a une réponse à faire : pas après un 73, pas notre propre message).
+  Commande `ft8_qso` (`{cq: "", parity}` ou `{reply_to: {start_ms, msg}}`) : la station retrouve le message dans
+  SES décodages, l'application ne fournit jamais le texte émis.
+- Pendant le QSO (`state.ft8.tx.qso`, `done` = false) : cadre avec l'appel CQ (« n sur cq_max ») ou le
+  correspondant (locator), reports envoyé / reçu, prochain message, émissions faites et limites, autres stations
+  qui ont répondu (non prises). Les commandes manuelles (CQ, réponse, texte libre) sont CACHÉES (un message manuel
+  arrêterait le QSO) ; restent « Arrêter après ce créneau » et STOP. Un second QSO n'est jamais envoyé tant que le
+  premier n'est pas fini (garde dans `RigSession`).
+- Fin (message `ft8_qso`) : « QSO terminé avec … : fiche envoyée au journal » (vert) et la fiche (indicatif,
+  fréquence porteuse, reports, heures UTC), ou « QSO arrêté : <motif> » (alerte sauf STOP / arrêt demandé / message
+  manuel) ; aussi dans le journal de l'application ; effacé au QSO suivant.
+- Station plus ancienne (sans `ft8_qso`) : aucun bouton, aucune commande.
+- Tests : `Ft8Test` (CQ, étapes, un seul QSO à la fois, fin et fiche ; réponse au message touché, arrêt sans
+  réponse, station sans la fonction), `ContractTest` (`state.ft8.tx.qso`, `ft8_qso_result`, `ft8_qso_done`).
+- Guide de l'opérateur, partie 9 (5 langues) : ligne « FT8 (QSO automatique) ».
