@@ -301,6 +301,10 @@ class Sstv:
     gallery_max: int = 100            # images gardées sur la station (10 à 1 000)
     discard_partial: bool = True      # jeter une image arrêtée avant partial_min_pct de sa hauteur
     partial_min_pct: int = 20         # 1 à 100
+    # Émission (lot SS2a, cahier § 6) : désactivée par défaut ; TOT réservé à chaque image = durée + marge,
+    # jamais au-delà de [safety] tot_ceiling_s
+    tx_enabled: bool = False
+    tot_margin_s: int = 5             # 4 à 15
 
 
 SSTV_SOURCES = ("rig", "sdr", "both")
@@ -1301,9 +1305,11 @@ def _sdr_problems(sd: Sdr, modules: Modules) -> list[str]:
 
 def _sstv_problems(s: Sstv) -> list[str]:
     p = []
-    for name in ("rx_watch", "discard_partial"):
+    for name in ("rx_watch", "discard_partial", "tx_enabled"):
         if not isinstance(getattr(s, name), bool):
             p.append(_t("bool", where="[sstv]", name=name))
+    if isinstance(s.tot_margin_s, bool) or not isinstance(s.tot_margin_s, int) or not 4 <= s.tot_margin_s <= 15:
+        p.append(_t("out_of_range", where="[sstv]", name="tot_margin_s"))
     if s.rx_source not in SSTV_SOURCES:
         p.append(_t("sstv.choice", name="rx_source", choices=", ".join(SSTV_SOURCES)))
     if isinstance(s.sdr_freq, bool) or not isinstance(s.sdr_freq, int) or not 100_000 <= s.sdr_freq <= 2_000_000_000:

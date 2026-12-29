@@ -198,6 +198,7 @@ class PeerManager:
         self.journal_call = None                # journal de trafic : (données) -> résultat du module journal
         self.cattrace = None                    # CatTracer (traceur CAT, lecture seule) : servi aux administrateurs
         self.sstv = None                        # SstvClients (sstv/clients.py, réception SSTV) : opérateurs seulement
+        self.sstv_tx = None                     # SstvTransmitter (gateway/sstv_tx.py) : émission SSTV (lot SS2a)
         self.diffusion_status = None            # () -> état résumé de la diffusion (state.diffusion), ou None
         self.sdr_audio = None                   # SdrAudio : son du module SDR (seconde piste des opérateurs), ou None
         self.sdr_arbiter = None                 # SdrArbiter : qui utilise le SDR, prise d'une diffusion (lot AN1)
@@ -276,6 +277,7 @@ class PeerManager:
                 session.journal_call = self.journal_call
                 session.cattrace = self.cattrace
                 session.sstv = self.sstv
+                session.sstv_tx = self.sstv_tx
                 session.diffusion_status = self.diffusion_status
                 session.on_sdr_view = self.on_sdr_view
                 session.sdr_audio_offered = peer.sdr_track is not None

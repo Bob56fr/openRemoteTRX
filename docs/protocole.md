@@ -924,7 +924,7 @@ l'émission par le `toggle` habituel.
 ## 30. Réception SSTV (station 0.447.0+, fonction `sstv`)
 
 Cahier : `docs/sstv-cahier-des-charges.md` § 5 et § 10 (lot SS1b). OPÉRATEURS seulement, jamais un visiteur.
-RÉCEPTION SEULE : rien n'agit sur le poste ni sur le PTT (l'émission SSTV viendra au lot SS2). Le décodeur tourne
+RÉCEPTION SEULE : rien n'agit sur le poste ni sur le PTT (émission : § 30.1). Le décodeur tourne
 SUR LA STATION, sur le son du poste à pleine qualité (bus de canaux), jamais sur le téléphone.
 
 - Commande `sstv` {`action`, `args`}, actions :
@@ -953,6 +953,46 @@ SUR LA STATION, sur le son du poste à pleine qualité (bus de canaux), jamais s
   complètes dans Photos, lot SS1c).
 - Refus : `sstv_unavailable` (fonction absente, visiteur), `sstv_image` (image inconnue ou illisible), `invalid`
   (morceau au-delà de `parts`).
+
+### 30.1 Émission SSTV (station 0.472.0+, fonction `sstv_tx`, lot SS2a)
+
+Cahier : `docs/sstv-cahier-des-charges.md` § 6 (lot SS2a). `[sstv] tx_enabled = true` sur la station (désactivé par
+défaut) ; OPÉRATEURS en mode SSTV seulement (`sstv` `set` {`on`: true}), jamais un visiteur, ni depuis Android Auto
+ni le mode conduite. Le son est fabriqué PAR LA STATION ; le micro du client reste fermé du début à la fin.
+
+- Réponse de `sstv` `set` {`on`: true} : champ `tx` en plus (fonction `sstv_tx`) = {`enabled`, `modes` [{`name`,
+  `label`, `seconds` (durée, en-tête VIS compris), `width`, `height`, `tot_s` (TOT réservé : durée + `[sstv]
+  tot_margin_s`, arrondi à la seconde du dessus), `allowed` (sous le plafond `[safety] tot_ceiling_s`),
+  `needs_ack` (au-delà du TOT de l'opérateur)}], `user_tot_s`, `ceiling_s`, `needed_s` (TOT réservé du plus long
+  mode permis, s'il dépasse le TOT de l'opérateur ; 0 sinon), `ack`, `image` (mode de l'image prête, ou null),
+  `sending` (null, ou {`owner`, `mode`, `label`, `seconds`, `tot_s`, `elapsed_s`}), `reason` (dernière fin)}. Le
+  même `tx` revient dans les résultats des commandes ci-dessous. Sortir du mode SSTV (`set` {`on`: false}) ou fermer
+  la connexion oublie l'autorisation et l'image, et coupe une image en cours (`sstv_off`).
+- `sstv_upload` {`mode`, `part` (0 à 11), `parts` (1 à 12), `data` (base64, 48 000 caractères au plus)} : l'image
+  PNG par morceaux, à la taille EXACTE du mode (320 × 240 pour Robot 36, 320 × 256 pour les autres) ; n'émet RIEN.
+  Réponse : `mode`, `received`, `parts`, `ready` ; au dernier morceau, image vérifiée (PNG seulement, taille lue
+  avant décompression) et gardée (la dernière seulement), `tx`. Refus `sstv_upload` (taille, format, morceau
+  illisible), `sstv_tx_mode` (mode non proposé à l'émission), `sstv_not_on`.
+- `sstv_tot_ack` : l'opérateur autorise le TOT réservé (fenêtre UNE fois au passage en mode SSTV, si `needed_s` > 0) ;
+  autorisation EN MÉMOIRE, pour cette connexion et ce passage en mode SSTV ; le réglage du TOT n'est jamais changé.
+- `sstv_send` {`mode`, `origin` (facultatif, comme `toggle`)} : UNE image, prise d'émission NORMALE (mêmes refus que
+  `toggle`, verrou mono-client, battements 500 ms / 2 s, opérateur sur place, porteuse et haut du signal, 1100 à
+  2300 Hz, dans les bandes), poste déjà dans son mode numérique (`hello.digital.mode`, sinon refus `sstv_mode` :
+  la station ne change jamais le mode), réglages conformes à l'étalonnage numérique (refus du § 32 :
+  `digital_uncalibrated`, `digital_changed`…). TOT réservé à cette prise (`tot_s` du mode). Refus `sstv_tx_off`,
+  `sstv_not_on`, `sstv_no_image` (pas d'image de ce mode), `sstv_tot_ack` (au-delà du TOT de l'opérateur sans
+  autorisation), `sstv_tot_ceiling` (au-delà du plafond), `sstv_busy` (image en cours, CW ou FT8 armés),
+  `sstv_tx_mode`. Accepté : `tx` (`sending` rempli).
+- `sstv_stop` : image coupée net, puis « T 0 » (`sstv_stop`). STOP, battement perdu, déconnexion, sortie du mode
+  SSTV, fréquence changée au poste (`sstv_qsy`), TOT, opérateur sur place, toute coupure : son coupé net.
+- Message `sstv_tx` (au seul propriétaire) : `start` {`mode`, `label`, `seconds`, `tot_s`} ; `progress` toutes les
+  2 s {`mode`, `elapsed_s`, `seconds`, `left_s`} ; `alert` {`alert`, `alc`, `trimmed`} (ALC au-dessus de zéro :
+  alerte seule, niveau de la station baissé de 1 dB après deux émissions, jamais une coupure) ; `end` {`status`
+  (`sent` : image finie, `cut`), `reason` (`sstv_sent`, `sstv_stop`, `sstv_off`, `sstv_qsy`, `sstv_timeout`,
+  `sstv_failed`, `heartbeat`, `tot`, `client_disconnected`, toute raison de coupure)}.
+- Exemples : `sstv_tx_status`, `sstv_upload_result`, `sstv_tx_start`, `sstv_tx_progress`, `sstv_tx_alert`,
+  `sstv_tx_end` de `messages.json` ; commandes `sstv_upload`, `sstv_tot_ack`, `sstv_send`, `sstv_stop` de
+  `commands.json`.
 
 ## 31. Mode FT8, réception (station 0.449.0+, fonction `ft8`)
 

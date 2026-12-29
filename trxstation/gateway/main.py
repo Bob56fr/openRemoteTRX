@@ -154,6 +154,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         if manager is not None:
             manager.channels = pipeline.channels        # bus de canaux : usages de la passerelle (FT8, SSTV…)
             manager.sstv = _start_sstv(cfg, pipeline.channels, stop, tasks)   # opérateurs en mode SSTV (lot SS1b)
+            manager.sstv_tx = _start_sstv_tx(cfg, ctrl, manager.sstv, pipeline.digital_cal, tail)   # [sstv] tx_enabled
             ctrl.voice_block = voice_block(pipeline.ft8, manager.sstv)       # Q11 : pas de phonie en SSTV non plus
         if manager is not None and cfg.sqlvox.bench:          # banc du SQLvox (lot SV1) : réception seule
             from ..sqlvox.bench import BenchStore, RxRing
@@ -393,6 +394,21 @@ def _start_ft8(cfg, channels, link, ctrl):
     else:
         log.info("FT8 disponible (réception, mode choisi par l'opérateur ; poste en %s)", cfgmod.digital_mode(cfg))
     return service
+
+
+def _start_sstv_tx(cfg, ctrl, clients, digital_cal, tail):
+    """Émission SSTV (docs/sstv-cahier-des-charges.md § 6, lot SS2a) : seulement avec la réception SSTV, la tonalité
+    de la station et `[sstv] tx_enabled` ; sinon None (aucune commande d'émission SSTV acceptée)."""
+    if clients is None or tail is None or not cfg.sstv.tx_enabled:
+        return None
+    try:
+        from .sstv_tx import SstvTransmitter
+        tx = SstvTransmitter(ctrl, cfg, clients, digital_cal, tail)
+    except Exception:                                    # noqa: BLE001 : numpy ou PIL absents : réception seule
+        emit_event(codes.ORT_6501, logger=log, trace=True, module="SSTV", detail="émission SSTV indisponible")
+        return None
+    log.info("émission SSTV permise (une image = une émission, TOT réservé par image)")
+    return tx
 
 
 def _start_ft8_tx(cfg, service, ctrl, digital_cal, tail):

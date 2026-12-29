@@ -60,11 +60,11 @@ FORBIDDEN_LIMIT, FORBIDDEN_WINDOW_S = 20, 60.0
 SCAN_STOPPERS = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                            "spectrum_set", "selcall_send", "selcall_calibrate", "power_on", "power_off", "cw_arm",
                            "swr_start", "rig_settings_apply", "digital_calibrate", "digital_mod_level_set", "ft8_arm",
-                           "ft8_send", "ft8_qso", "stop"})
+                           "ft8_send", "ft8_qso", "sstv_send", "stop"})
 SWR_BLOCKED = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                          "spectrum_set", "selcall_send", "selcall_calibrate", "local_release", "power_on", "power_off", "cw_arm",
                          "digital_calibrate", "digital_check", "digital_mod_level_set", "ft8_arm", "ft8_send",
-                         "ft8_qso"})    # visiteur : au-delà, connexion fermée et alerte
+                         "ft8_qso", "sstv_send", "sstv_upload", "sstv_tot_ack"})    # visiteur : au-delà, connexion fermée et alerte
 
 
 def build_state(link: CatLink, ctrl: PttController, pipeline=None, spectrum=None, access=None,
@@ -160,6 +160,7 @@ class ControlSession:
         self.diffusion_call: Callable[[dict], Awaitable] | None = None
         self.journal_call: Callable[[dict], Awaitable] | None = None     # module journal (opérateurs, lot J1)
         self.sstv = None         # SstvClients (sstv/clients.py) : réception SSTV, opérateurs seulement (lot SS1b)
+        self.sstv_tx = None      # SstvTransmitter (gateway/sstv_tx.py) : émission SSTV, [sstv] tx_enabled (lot SS2a)
         self.cattrace = None     # CatTracer (trxstation/cattrace, lecture seule) : opérateurs ; servi aux ADMINISTRATEURS
         self._express_on = False  # installation express pas finie (lot E3) : première émission et défis notés
         self.diffusion_status: Callable[[], dict | None] | None = None
@@ -546,6 +547,7 @@ class ControlSession:
                    "ft8": self.ft8 is not None and not self.listener,
                    "ft8_tx": self.ft8_tx is not None and self.ft8_tx.enabled,
                    "ft8_qso": self.ft8_tx is not None and self.ft8_tx.enabled,
+                   "sstv_tx": self.sstv_tx is not None and self.sstv_tx.enabled and not self.listener,
                    "sdr": self.sdr_call is not None and not self.listener,
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
                    "diffusion_sdr": (self.diffusion_call is not None and self.sdr_call is not None
@@ -713,6 +715,8 @@ class ControlSession:
             self.ft8.remove_listener(self._ft8_listener)          # le mode FT8 est celui de la STATION : il reste
         if self.wol is not None:
             self.wol.remove_listener(self._wol_listener)
+        if self.sstv_tx is not None and not self.listener:
+            self.sstv_tx.forget(self.client_id)          # autorisation du TOT oubliée ; image en cours coupée net
         if self.sstv is not None and not self.listener:
             self.sstv.leave(self.client_id)              # image en cours finie, puis arrêt sauf veille (décision 7)
         if self.scan is not None:
@@ -1231,7 +1235,42 @@ class ControlSession:
             emit_event(codes.ORT_3007, logger=log, trace=True, erreur=f"commande sstv de {self.client_id}")
             self._result(cmd.id, False, reason="sstv_unavailable")
             return
+        tx = getattr(self, "sstv_tx", None)
+        if tx is not None and cmd.params["action"] == "set":
+            if not cmd.params["args"].get("on"):
+                tx.forget(self.client_id)                # sortie du mode SSTV : autorisation du TOT perdue, image coupée
+            elif tx.enabled:
+                data["tx"] = tx.status(self.client_id)   # modes proposés, TOT réservé à autoriser (lot SS2a)
         self._result(cmd.id, True, **data)
+
+    async def _sstv_tx_command(self, cmd) -> None:
+        """Émission SSTV (docs/sstv-cahier-des-charges.md § 6, lot SS2a) : sstv_upload (image, n'émet rien),
+        sstv_tot_ack (TOT réservé autorisé pour ce passage en mode SSTV), sstv_send (UNE image, prise d'émission
+        normale), sstv_stop. Refused / DigitalRefused : refus habituels."""
+        tx = self.sstv_tx
+        if tx is None or not tx.enabled or self.listener:
+            self._result(cmd.id, False, reason="sstv_tx_off", detail="émission SSTV non permise par la station")
+            return
+        if cmd.name == "sstv_upload":
+            self._result(cmd.id, True, **tx.upload(self.client_id, cmd.params, self.send))
+        elif cmd.name == "sstv_tot_ack":
+            self._result(cmd.id, True, tx=tx.ack(self.client_id, self.send))
+        elif cmd.name == "sstv_send":
+            if self.cw is not None and getattr(self.cw, "owner", None):
+                self._result(cmd.id, False, reason="sstv_busy", detail="CW armée")
+                return
+            if self.ft8_tx is not None and self.ft8_tx.armed:
+                self._result(cmd.id, False, reason="sstv_busy", detail="FT8 armé")
+                return
+            try:
+                status = await tx.send(self.client_id, cmd.params, self.send)
+            except DigitalRefused as exc:
+                self._result(cmd.id, False, reason=exc.reason, detail=str(exc), changed=exc.changed,
+                             calibration=self.digital_cal.status() if self.digital_cal is not None else None)
+                return
+            self._result(cmd.id, True, tx=status)
+        else:
+            self._result(cmd.id, True, tx=await tx.stop(self.client_id))
 
     async def _cattrace(self, cmd: Command) -> None:
         """Traceur CAT (docs/trace-cat-cahier-des-charges.md, lot T2) : ADMINISTRATEURS ; LECTURE SEULE, n'agit
@@ -1741,6 +1780,8 @@ class ControlSession:
                 await self._ft8_set(cmd)
             elif cmd.name.startswith("ft8_"):
                 await self._ft8_tx_command(cmd)
+            elif cmd.name.startswith("sstv_"):           # émission SSTV (lot SS2a) : opérateurs en mode SSTV
+                await self._sstv_tx_command(cmd)
             elif cmd.name in ("power_on", "power_off"):
                 await self._power_command(cmd)
             elif cmd.name == "wol_wake":                 # opérateur seulement (liste blanche) ; n'agit pas sur le poste

@@ -301,6 +301,10 @@ class ContractTest {
             "cattrace" -> Command.Cattrace(p("action").content, e["args"]?.jsonObject)
             "express" -> Command.Express(p("action").content, e["item"]?.jsonPrimitive?.content)
             "sstv" -> Command.Sstv(p("action").content, e["args"]?.jsonObject)
+            "sstv_upload" -> Command.SstvUpload(p("mode").content, p("part").int, p("parts").int, p("data").content)
+            "sstv_tot_ack" -> Command.SstvTotAck
+            "sstv_send" -> Command.SstvSend(p("mode").content, e["origin"]?.jsonPrimitive?.content)
+            "sstv_stop" -> Command.SstvStop
             "power_on" -> Command.PowerOn(e["how"]?.jsonPrimitive?.content)
             "power_off" -> Command.PowerOff
             "set_lang" -> Command.SetLang(p("lang").content)

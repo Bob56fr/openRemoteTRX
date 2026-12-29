@@ -79,6 +79,7 @@ class Refused(Exception):
 class PttLimits:
     tot_s: float = 90.0
     warn_before_s: float = 10.0
+    tot_ceiling_s: float = 120.0       # plafond du TOT (station.toml) : jamais dépassé, même par un TOT réservé (SSTV)
     heartbeat_timeout_s: float = 2.0
     tick_s: float = 0.05               # cadence du chien de garde
     rig_poll_s: float = 1.0            # relecture du poste pendant l'émission
@@ -101,6 +102,7 @@ class PttLimits:
     def from_config(cls, cfg: Config) -> "PttLimits":
         s = cfg.safety
         return cls(tot_s=float(min(s.tot_s, s.tot_ceiling_s)), warn_before_s=float(s.warn_before_s),
+                   tot_ceiling_s=float(s.tot_ceiling_s),
                    heartbeat_timeout_s=s.heartbeat_timeout_ms / 1000)
 
 
@@ -148,6 +150,10 @@ class PttController:
         self._tx_carrier: int | None = None    # fréquence d'ÉMISSION vérifiée à la prise (statistiques : bande)
         self._cooldown_until = 0.0
         self._warning = False
+        # TOT RÉSERVÉ à UNE prise (image SSTV, docs/sstv-cahier-des-charges.md § 6.3) : jamais au-delà du plafond,
+        # effacé à toute coupure et à toute nouvelle prise ; le TOT de l'opérateur (limits.tot_s) n'est jamais changé.
+        self._take_tot_s: float | None = None
+        self._take_warn_s: float | None = None     # avertissement de cette prise : seulement si l'image n'est pas finie
         self._last_cut_reason = ""
         self._fault = ""
         self.alert: Callable[..., object] | None = None   # alerte ntfy (Notifier.alert de la passerelle, étape 418)
@@ -217,7 +223,7 @@ class PttController:
     def snapshot(self, event: str = "") -> PttSnapshot:
         remaining = None
         if self._state is PttState.TX:
-            remaining = max(0.0, self.limits.tot_s - (time.monotonic() - self._tx_started))
+            remaining = max(0.0, self._tot() - (time.monotonic() - self._tx_started))
         local_left = self.local.remaining()
         return PttSnapshot(self._state.value, self._owner, remaining, self._warning,
                            self._last_cut_reason, self._fault, event,
@@ -394,9 +400,15 @@ class PttController:
         if why:
             raise Refused(why, "mode numérique de la station en service : trafic par son onglet")
 
+    def _tot(self) -> float:
+        """TOT de la prise en cours : celui réservé à cette prise (SSTV), sinon celui de l'opérateur."""
+        t = self._take_tot_s
+        return min(t, self.limits.tot_ceiling_s) if t is not None else self.limits.tot_s
+
     async def force_rx(self, reason: str, by: str | None = None) -> None:
         """Coupure. Jamais refusée, idempotente, envoie toujours « PTT off »."""
         emit_event(codes.ORT_5031, logger=log, raison=reason, par=by or "interne", code_cause=by_machine(reason))
+        self._take_tot_s = self._take_warn_s = None    # un TOT réservé ne survit jamais à une coupure
         self.last_cut_request = reason
         self._epoch += 1               # annule toute prise d'émission en préparation
         self._stop_tail()              # un bip de fin en cours s'arrête net
@@ -414,7 +426,7 @@ class PttController:
         tail, kind = self.tail, "roger"
         try:
             if tail is not None and tail.wanted("selcall"):
-                left = self.limits.tot_s - (time.monotonic() - self._tx_started)
+                left = self._tot() - (time.monotonic() - self._tx_started)
                 if tail.max_wait("selcall") <= left:
                     kind = "selcall"
                 else:
@@ -451,8 +463,24 @@ class PttController:
             raise Refused("ft8_too_long", f"{bound_s:.1f} s pour un TOT de {self.limits.tot_s:.0f} s")
         return await self._send_sequence(client_id, sequence, bound_s, "ft8")
 
-    async def _send_sequence(self, client_id: str, sequence, bound_s: float, kind: str) -> PttSnapshot:
+    async def send_sstv_image(self, client_id: str, sequence, bound_s: float, tot_s: float) -> PttSnapshot:
+        """Image SSTV (docs/sstv-cahier-des-charges.md § 6.2, § 6.3, lot SS2) : prise d'émission NORMALE par
+        `client_id` (mêmes refus que `toggle`, battements, opérateur sur place, bandes), micro du client FERMÉ,
+        `sequence()` joue le son fabriqué par la station puis retour en RX (« sstv_sent »). TOT RÉSERVÉ à cette prise
+        (`tot_s` : durée de l'image + marge, autorisée par l'opérateur), JAMAIS au-delà du plafond de la station ;
+        effacé à la coupure. Toute coupure l'interrompt net. Ce n'est pas le PTT de phonie (`voice_block`)."""
+        if not 0 < tot_s <= self.limits.tot_ceiling_s:
+            raise Refused("sstv_tot_ceiling", f"{tot_s:.0f} s pour un plafond de {self.limits.tot_ceiling_s:.0f} s")
+        if bound_s + 1.0 > tot_s:
+            raise Refused("sstv_too_long", f"{bound_s:.1f} s pour un TOT réservé de {tot_s:.0f} s")
+        return await self._send_sequence(client_id, sequence, bound_s, "sstv", tot_s=tot_s)
+
+    async def _send_sequence(self, client_id: str, sequence, bound_s: float, kind: str,
+                             tot_s: float | None = None) -> PttSnapshot:
         snap = await self._key(client_id, open_gate=False)
+        if tot_s is not None:                         # aucun await depuis la prise : réservé dès le début de l'émission
+            self._take_tot_s = tot_s
+            self._take_warn_s = min(bound_s, max(0.0, tot_s - self.limits.warn_before_s))
         epoch = self._epoch
         task = asyncio.get_running_loop().create_task(sequence())
         self._tail_task = task
@@ -467,26 +495,29 @@ class PttController:
     async def _end_selcall_call(self, task: asyncio.Task, epoch: int, client_id: str, bound_s: float,
                                 kind: str = "selcall") -> None:
         selcall = kind == "selcall"
-        reason = "selcall_sent" if selcall else "ft8_sent" if kind == "ft8" else "digital_cal_done"
+        reason = "selcall_sent" if selcall else "ft8_sent" if kind == "ft8" else "sstv_sent" if kind == "sstv" \
+            else "digital_cal_done"
         try:
             await asyncio.wait_for(asyncio.shield(task), bound_s)
         except asyncio.TimeoutError:
-            reason = "selcall_timeout" if selcall else "ft8_timeout" if kind == "ft8" else "digital_cal_timeout"
+            reason = "selcall_timeout" if selcall else "ft8_timeout" if kind == "ft8" else "sstv_timeout" \
+                if kind == "sstv" else "digital_cal_timeout"
             if selcall:
                 emit_event(codes.ORT_6804, logger=log, cause="appel plus long que prévu, coupure")
-            elif kind == "ft8":
-                emit_event(codes.ORT_5055, logger=log, raison="émission plus longue que prévu, coupure")
+            elif kind in ("ft8", "sstv"):
+                emit_event(codes.ORT_5055 if kind == "ft8" else codes.ORT_5056, logger=log, raison="émission plus longue que prévu, coupure")
             else:
                 emit_event(codes.ORT_5050, logger=log, raison="tonalité plus longue que prévu, coupure")
         except asyncio.CancelledError:
             if not task.cancelled():
                 raise
         except Exception:
-            reason = "selcall_failed" if selcall else "ft8_failed" if kind == "ft8" else "digital_cal_failed"
+            reason = "selcall_failed" if selcall else "ft8_failed" if kind == "ft8" else "sstv_failed" \
+                if kind == "sstv" else "digital_cal_failed"
             if selcall:
                 emit_event(codes.ORT_6804, logger=log, trace=True, cause="erreur inattendue, coupure")
-            elif kind == "ft8":
-                emit_event(codes.ORT_5055, logger=log, trace=True, raison="erreur inattendue, coupure")
+            elif kind in ("ft8", "sstv"):
+                emit_event(codes.ORT_5055 if kind == "ft8" else codes.ORT_5056, logger=log, trace=True, raison="erreur inattendue, coupure")
             else:
                 emit_event(codes.ORT_5050, logger=log, trace=True, raison="erreur inattendue, coupure")
         if self._epoch == epoch:                      # personne n'a coupé pendant l'appel : fin normale
@@ -675,6 +706,7 @@ class PttController:
             raise Refused("power_busy", "allumage ou extinction du poste en cours")   # sans attendre le verrou (30 s)
         async with self._tx_lock:
             epoch = self._epoch
+            self._take_tot_s = self._take_warn_s = None    # toute nouvelle prise part du TOT de l'opérateur
             self._check_idle(client_id)
             if self.limits.require_ptt_readback and getattr(self.link, "ptt_cache_ok", None) is False:
                 # rigctld renverrait la valeur COMMANDÉE à la relecture : ni la prise ni la coupure ne se vérifieraient.
@@ -918,13 +950,16 @@ class PttController:
         while self._state is PttState.TX:
             now = time.monotonic()
             elapsed = now - self._tx_started
-            if elapsed >= lim.tot_s:
+            tot = self._tot()
+            if elapsed >= tot:
                 await self.force_rx("tot", by="chien de garde")
                 return
             if now - self._last_heartbeat > lim.heartbeat_timeout_s:
                 await self._end_with_tail("heartbeat", "link_lost", by="chien de garde")
                 return
-            if not self._warning and elapsed >= lim.tot_s - lim.warn_before_s:
+            warn_at = self._take_warn_s if self._take_tot_s is not None and self._take_warn_s is not None \
+                else tot - lim.warn_before_s
+            if not self._warning and elapsed >= warn_at:
                 self._warning = True
                 self._emit("tot_warning")
             # La relecture du poste tourne en tâche séparée : une liaison lente ne doit pas

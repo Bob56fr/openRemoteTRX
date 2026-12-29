@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 615 (station 0.472.0, application 0.138.0, SSTV lot SS2a, AUCUNE émission) : après installation, réception SSTV et FT8 inchangées ; `[sstv] tx_enabled` absent = pas d'émission SSTV (fonction `sstv_tx` absente). Essai d'émission sur charge fictive au lot SS2b (application).
+
 Étape 614 (station 0.471.0, application 0.137.0, AUCUNE émission) : FT8 en réception sur une bande active : dès le deuxième créneau, filtre « Nouveaux » visible ; un indicatif déjà au journal (QSO validé) n'y est pas ; un pays jamais contacté est marqué « Nouveau pays », un nouvel indicatif d'un pays déjà contacté « Nouvel indicatif » ; valider un QSO au journal (onglet Log) : l'indicatif quitte « Nouveaux » au créneau suivant.
 
 Étape 613 (station 0.470.0, application 0.136.0) : QSO auto puis STOP : « QSO arrêté par STOP » puis « FT8 désarmé », une fois chacun ; QSO auto sans réponse : « pas de réponse : QSO FT8 arrêté, FT8 désarmé » une seule fois.

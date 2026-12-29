@@ -10364,6 +10364,58 @@ ORT-5055:
     - 'Erro inesperado ao transmitir uma janela, ou transmissão mais longa que o previsto'
     - 'Janela seguinte recusada (modo, bandas, relógio, ajustes do rádio alterados desde a calibração)'
     preconisation: 'Verifique o modo do rádio, o relógio da estação e a calibração digital e arme o FT8 de novo; se voltar a acontecer, envie um relatório de problema.'
+ORT-5056:
+  gravite: avertissement
+  titre: 'Émission SSTV arrêtée'
+  message: 'Émission SSTV arrêtée ({raison}).'
+  causes:
+  - 'Erreur inattendue pendant l''émission d''une image, ou image plus longue que prévu'
+  - 'Image refusée avant la prise d''émission (mode, bandes, TOT réservé, réglages du poste changés depuis l''étalonnage)'
+  preconisation: 'Vérifier le mode du poste et l''étalonnage numérique, puis renvoyer l''image ; si cela revient, envoyer un rapport de problème.'
+  action_auto: retour_rx
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  codes_machine:
+  - sstv_tx_off
+  - sstv_not_on
+  - sstv_tx_mode
+  - sstv_upload
+  - sstv_no_image
+  - sstv_tot_ceiling
+  - sstv_tot_ack
+  - sstv_mode
+  - sstv_busy
+  - sstv_too_long
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-5056/
+  depuis_version: 0.472.0
+  en:
+    titre: 'SSTV transmission stopped'
+    message: 'SSTV transmission stopped ({raison}).'
+    causes:
+    - 'Unexpected error while transmitting an image, or an image longer than planned'
+    - 'Image refused before keying (mode, bands, reserved TOT, transceiver settings changed since the calibration)'
+    preconisation: 'Check the transceiver mode and the digital calibration, then send the image again; if it happens again, send a problem report.'
+  de:
+    titre: 'SSTV-Aussendung beendet'
+    message: 'SSTV-Aussendung beendet ({raison}).'
+    causes:
+    - 'Unerwarteter Fehler beim Senden eines Bildes oder Bild länger als vorgesehen'
+    - 'Bild vor dem Tasten abgelehnt (Betriebsart, Bänder, reservierter TOT, Einstellungen des Transceivers seit der Kalibrierung geändert)'
+    preconisation: 'Prüfen Sie die Betriebsart des Transceivers und die digitale Kalibrierung und senden Sie das Bild dann erneut; tritt es wieder auf, senden Sie einen Problembericht.'
+  es:
+    titre: 'Transmisión SSTV detenida'
+    message: 'Transmisión SSTV detenida ({raison}).'
+    causes:
+    - 'Error inesperado al transmitir una imagen, o imagen más larga de lo previsto'
+    - 'Imagen rechazada antes de la toma de emisión (modo, bandas, TOT reservado, ajustes del equipo cambiados desde la calibración)'
+    preconisation: 'Comprueba el modo del equipo y la calibración digital y vuelve a enviar la imagen; si se repite, envía un informe de problema.'
+  pt:
+    titre: 'Transmissão SSTV interrompida'
+    message: 'Transmissão SSTV interrompida ({raison}).'
+    causes:
+    - 'Erro inesperado ao transmitir uma imagem, ou imagem mais longa que o previsto'
+    - 'Imagem recusada antes da tomada de transmissão (modo, bandas, TOT reservado, ajustes do rádio alterados desde a calibração)'
+    preconisation: 'Verifique o modo do rádio e a calibração digital e envie a imagem de novo; se voltar a acontecer, envie um relatório de problema.'
 ORT-5101:
   gravite: erreur
   titre: 'Émission refusée : défaut verrouillé'

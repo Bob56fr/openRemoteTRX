@@ -152,7 +152,11 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after",
             # UN QSO enchaîné (cahier § 7, lot W3a) : OPÉRATEURS, FT8 armé ; {cq: "" | "DX"…, parity} ou
             # {reply_to: {start_ms, msg}} (message décodé sur le poste) ; chaque émission reste une prise normale
-            "ft8_qso")
+            "ft8_qso",
+            # émission SSTV (docs/sstv-cahier-des-charges.md § 6, lot SS2a) : OPÉRATEURS en mode SSTV ; sstv_upload
+            # {mode, part, parts, data} = image PNG par morceaux, n'émet rien ; sstv_tot_ack = TOT réservé autorisé
+            # pour ce passage en mode SSTV ; sstv_send {mode} = UNE image, prise d'émission NORMALE ; sstv_stop
+            "sstv_upload", "sstv_tot_ack", "sstv_send", "sstv_stop")
 # hello.features : fonctions toujours offertes ; la session ajoute memories, layouts, spectrum, beeps, bug_report
 # selon la station. Ajouter une fonction = un nouveau mot ici (ou dans la session), SANS changer PROTOCOL_VERSION.
 BASE_FEATURES = ("ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release",
@@ -194,6 +198,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "ft8",                       # mode FT8 en réception (0.449.0+, lot W1b) : bouton FT8, hello.ft8
                      "ft8_tx",                    # émission FT8 manuelle (0.461.0+, lot W2) : ft8_arm, ft8_send, ft8_stop
                      "ft8_qso",                   # enchaînement d'UN QSO FT8 (0.468.0+, lot W3a) : ft8_qso
+                     "sstv_tx",                   # émission SSTV (0.472.0+, lot SS2a) : sstv_upload, sstv_send, sstv_stop
                      "scan_template",             # modèles de scan nommés (0.351.0+, hello.scan_templates, scan_template_*)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 EXPRESS_ACTIONS = ("view", "ack")
@@ -289,7 +294,7 @@ def _cattrace_args(action: str, args: object) -> dict:
     return {}
 
 
-TX_ORIGIN_COMMANDS = ("toggle", "cw_arm", "selcall_send", "ft8_arm")   # commandes qui prennent l'émission : champ `origin`
+TX_ORIGIN_COMMANDS = ("toggle", "cw_arm", "selcall_send", "ft8_arm", "sstv_send")   # commandes qui prennent l'émission : champ `origin`
 TX_ORIGINS = ("app", "auto", "web")                          # application, Android Auto, page web (station 0.411.0)
 
 
@@ -606,9 +611,21 @@ def parse_command(raw: str | bytes) -> Command:
                 params["parity"] = _int(data["parity"], "parity", 0, 1)
         else:
             params["reply_to"] = {"start_ms": reply["start_ms"], "msg": reply["msg"]}
-    elif name in ("ft8_stop", "ft8_stop_after"):
+    elif name in ("ft8_stop", "ft8_stop_after", "sstv_tot_ack", "sstv_stop"):
         if set(data) - {"cmd", "id"}:
             raise ProtocolError("invalid_params", f"{name} : sans paramètre")
+    elif name == "sstv_send":
+        mode = data.get("mode")
+        if set(data) - {"cmd", "id", "mode", "origin"} or not isinstance(mode, str) or not 1 <= len(mode) <= 20:
+            raise ProtocolError("invalid_params", "sstv_send : mode (nom court du mode SSTV)")
+        params["mode"] = mode
+    elif name == "sstv_upload":
+        mode, chunk = data.get("mode"), data.get("data")
+        if set(data) - {"cmd", "id", "mode", "part", "parts", "data"} or not isinstance(mode, str) \
+                or not 1 <= len(mode) <= 20 or not isinstance(chunk, str) or not 1 <= len(chunk) <= 48_000:
+            raise ProtocolError("invalid_params", "sstv_upload : mode, part, parts, data (base64, 48 000 caractères au plus)")
+        params.update(mode=mode, part=_int(data.get("part"), "part", 0, 11), parts=_int(data.get("parts"), "parts", 1, 12),
+                      data=chunk)
     elif name == "sstv":
         unknown = set(data) - {"cmd", "id", "action", "args"}
         if unknown or data.get("action") not in SSTV_ACTIONS:

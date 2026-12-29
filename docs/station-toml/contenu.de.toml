@@ -1086,6 +1086,18 @@ niveau = "expert"
 bornes = "1 bis 100."
 depuis = "0.446.0"
 
+[reglages."sstv.tx_enabled"]
+role = "true: Operatoren in der Betriebsart SSTV können ein Bild aus dem Reiter SSTV senden (ein Bild = eine Aussendung)."
+niveau = "courant"
+securite = "Jedes Bild ist eine normale Sendeübernahme (gleiche Ablehnungen wie der PTT, Herzschläge, Operator vor Ort, Bänder über das ganze Signal geprüft); Mikrofon des Clients geschlossen; ohne gültige digitale Kalibrierung abgelehnt; TOT für das Bild reserviert, nie über [safety] tot_ceiling_s; false = nur Empfang."
+depuis = "0.472.0"
+
+[reglages."sstv.tot_margin_s"]
+role = "Zuschlag zur Dauer eines Bildes für seinen reservierten TOT (Martin M1: 115 s + 5 s = 120 s)."
+niveau = "expert"
+bornes = "4 bis 15 s; der reservierte TOT überschreitet nie [safety] tot_ceiling_s (Bild darüber abgelehnt)."
+depuis = "0.472.0"
+
 [reglages."digital.mode"]
 role = "Betriebsart, in die die Station das Gerät schaltet, wenn der Operator eine digitale Betriebsart (FT8) wählt. Leer: die vom Datenblatt des Transceivers empfohlene Betriebsart (PKTUSB bei Icom, USB bei Yaesu; Menü 5.8 der Konsole)."
 niveau = "expert"

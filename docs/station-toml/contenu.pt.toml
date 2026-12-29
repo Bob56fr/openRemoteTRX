@@ -1084,6 +1084,18 @@ niveau = "expert"
 bornes = "1 a 100."
 depuis = "0.446.0"
 
+[reglages."sstv.tx_enabled"]
+role = "true: os operadores no modo SSTV podem transmitir uma imagem pela aba SSTV (uma imagem = uma transmissão)."
+niveau = "courant"
+securite = "Cada imagem é uma tomada de transmissão normal (mesmas recusas do PTT, batimentos, operador no local, bandas verificadas em todo o sinal); microfone do cliente fechado; recusada sem calibração digital válida; TOT reservado à imagem, nunca acima de [safety] tot_ceiling_s; false = somente recepção."
+depuis = "0.472.0"
+
+[reglages."sstv.tot_margin_s"]
+role = "Margem somada à duração de uma imagem para o seu TOT reservado (Martin M1: 115 s + 5 s = 120 s)."
+niveau = "expert"
+bornes = "4 a 15 s; o TOT reservado nunca passa de [safety] tot_ceiling_s (imagem recusada acima disso)."
+depuis = "0.472.0"
+
 [reglages."digital.mode"]
 role = "Modo em que a estação coloca o transceptor quando o operador escolhe um modo digital (FT8). Vazio: o modo recomendado pela ficha do transceptor (PKTUSB nos Icom, USB nos Yaesu; menu 5.8 do console)."
 niveau = "expert"

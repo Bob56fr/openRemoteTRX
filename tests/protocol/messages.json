@@ -2,213 +2,2241 @@
   "_lisez_moi": "Exemples de messages envoyés par la station (docs/protocole.md). Les tests vérifient que la station produit EXACTEMENT ces champs (hello, capabilities, state, state.ptt, state.rig, mémoire, bips). Un client doit ignorer un champ ou un type inconnu.",
   "format": 1,
   "hello": {
-    "type": "hello", "protocol": 1, "client_id": "phone", "role": "operator", "pseudo": "Kriss F4ABC", "version": "0.52.0",
+    "type": "hello",
+    "protocol": 1,
+    "client_id": "phone",
+    "role": "operator",
+    "pseudo": "Kriss F4ABC",
+    "version": "0.52.0",
     "capabilities": {
-      "model": 3094, "model_name": "IC-7300MK2", "manufacturer": "Icom",
-      "modes": ["USB", "LSB", "CW", "AM", "FM", "PKTUSB", "PKTLSB"],
-      "can_set_frequency": true, "can_get_frequency": true, "can_set_mode": true, "can_get_mode": true,
-      "can_get_ptt": true, "has_s_meter": true,
-      "functions": ["NB", "NR", "COMP", "TUNER"], "levels": ["PREAMP", "AGC", "SQL", "STRENGTH", "SWR", "ALC"],
-      "complete": true, "filters": {"USB": [3000, 2400, 1800], "PKTUSB": [3000, 1200, 500]},
-      "preamps": [10, 20], "attenuators": [20], "level_ranges": {"NR": [0, 1, 0.0667]},
-      "can_get_split": true, "can_get_rptr_shift": false, "can_get_rptr_offs": false, "max_rit_hz": 500, "max_xit_hz": 9999,
-      "can_set_power": true, "can_get_power": true
+      "model": 3094,
+      "model_name": "IC-7300MK2",
+      "manufacturer": "Icom",
+      "modes": [
+        "USB",
+        "LSB",
+        "CW",
+        "AM",
+        "FM",
+        "PKTUSB",
+        "PKTLSB"
+      ],
+      "can_set_frequency": true,
+      "can_get_frequency": true,
+      "can_set_mode": true,
+      "can_get_mode": true,
+      "can_get_ptt": true,
+      "has_s_meter": true,
+      "functions": [
+        "NB",
+        "NR",
+        "COMP",
+        "TUNER"
+      ],
+      "levels": [
+        "PREAMP",
+        "AGC",
+        "SQL",
+        "STRENGTH",
+        "SWR",
+        "ALC"
+      ],
+      "complete": true,
+      "filters": {
+        "USB": [
+          3000,
+          2400,
+          1800
+        ],
+        "PKTUSB": [
+          3000,
+          1200,
+          500
+        ]
+      },
+      "preamps": [
+        10,
+        20
+      ],
+      "attenuators": [
+        20
+      ],
+      "level_ranges": {
+        "NR": [
+          0,
+          1,
+          0.0667
+        ]
+      },
+      "can_get_split": true,
+      "can_get_rptr_shift": false,
+      "can_get_rptr_offs": false,
+      "max_rit_hz": 500,
+      "max_xit_hz": 9999,
+      "can_set_power": true,
+      "can_get_power": true
     },
-    "tx_modes": ["PKTUSB", "PKTLSB"], "max_power_w": 100,
-    "memories": [{"id": "a1b2c3", "name": "FT8 20 m", "hz": 14074000, "mode": "PKTUSB", "favorite": true}],
+    "tx_modes": [
+      "PKTUSB",
+      "PKTLSB"
+    ],
+    "max_power_w": 100,
+    "memories": [
+      {
+        "id": "a1b2c3",
+        "name": "FT8 20 m",
+        "hz": 14074000,
+        "mode": "PKTUSB",
+        "favorite": true
+      }
+    ],
     "layouts": true,
-    "spectrum": {"source": "civ_port", "level_max": 160, "max_fps": 10},
-    "beeps": {"roger_enabled": false, "roger_tone": "1000", "roger_pattern": 1, "link_lost_enabled": false,
-              "roger_sequence": [[1000, 100]], "link_lost_sequence": [[1200, 120], [0, 40], [900, 120], [0, 40], [600, 120]],
-              "tones": ["600", "800", "1000", "1500", "2000", "2500", "duo"], "patterns": [1, 2, 3]},
-    "selcall": {"state": "standby", "code": "4721", "history": ["4721", "1234"], "filter_mode": "attenuate", "attenuation_db": 20,
-                "last_call": null, "send_on_tx_end": false, "sending": "", "tx_level_dbfs": -6.0, "calibration": ""},
-    "freedv": {"on": false, "engine": "arret", "sync": "search", "confirmed": false, "snr_db": null, "foff_hz": null,
-               "restarts": 0, "cause": null, "fault": null, "calls": [], "sequences": []},
+    "spectrum": {
+      "source": "civ_port",
+      "level_max": 160,
+      "max_fps": 10
+    },
+    "beeps": {
+      "roger_enabled": false,
+      "roger_tone": "1000",
+      "roger_pattern": 1,
+      "link_lost_enabled": false,
+      "roger_sequence": [
+        [
+          1000,
+          100
+        ]
+      ],
+      "link_lost_sequence": [
+        [
+          1200,
+          120
+        ],
+        [
+          0,
+          40
+        ],
+        [
+          900,
+          120
+        ],
+        [
+          0,
+          40
+        ],
+        [
+          600,
+          120
+        ]
+      ],
+      "tones": [
+        "600",
+        "800",
+        "1000",
+        "1500",
+        "2000",
+        "2500",
+        "duo"
+      ],
+      "patterns": [
+        1,
+        2,
+        3
+      ]
+    },
+    "selcall": {
+      "state": "standby",
+      "code": "4721",
+      "history": [
+        "4721",
+        "1234"
+      ],
+      "filter_mode": "attenuate",
+      "attenuation_db": 20,
+      "last_call": null,
+      "send_on_tx_end": false,
+      "sending": "",
+      "tx_level_dbfs": -6.0,
+      "calibration": ""
+    },
+    "freedv": {
+      "on": false,
+      "engine": "arret",
+      "sync": "search",
+      "confirmed": false,
+      "snr_db": null,
+      "foff_hz": null,
+      "restarts": 0,
+      "cause": null,
+      "fault": null,
+      "calls": [],
+      "sequences": []
+    },
     "ft8": null,
-    "digital": {"mode": "PKTUSB"},
+    "digital": {
+      "mode": "PKTUSB"
+    },
     "lang": "fr",
-    "features": ["ptt", "frequency", "mode", "squelch", "functions", "levels", "local_release", "i18n", "set_lang", "tx_origin",
-                 "memories", "layouts", "spectrum", "beeps", "bug_report", "selcall", "selcall_send", "selcall_calibrate", "host", "voice_profiles", "replay"],
-    "replay": {"max_s": 85},
+    "features": [
+      "ptt",
+      "frequency",
+      "mode",
+      "squelch",
+      "functions",
+      "levels",
+      "local_release",
+      "i18n",
+      "set_lang",
+      "tx_origin",
+      "memories",
+      "layouts",
+      "spectrum",
+      "beeps",
+      "bug_report",
+      "selcall",
+      "selcall_send",
+      "selcall_calibrate",
+      "host",
+      "voice_profiles",
+      "replay"
+    ],
+    "replay": {
+      "max_s": 85
+    },
     "remote_console": null,
-    "rig_spec": {"model": 3094, "name": "Icom IC-7300MK2", "receivers": 1, "verified": false, "timing": {"read_delay_s": 0.0, "tuner_delay_s": 2.0, "linked_changes": false}, "filters": {"kind": "presets", "presets": 3, "steps": {}, "quick": [], "mode_width": 0}, "squelch": {"source": "dcd", "query": "", "reply": "", "open_value": "", "calibration": []}, "transmit": {"side_query": "", "side_reply": "", "sub_value": "", "main_value": "", "main_freq_query": "", "sub_freq_query": "", "freq_reply": ""}, "digital": {"mode": "PKTUSB", "verified": true}},
-    "squelch_cal": {"points": [0.1176, 0.1608, 0.2039, 0.2471, 0.2902, 0.3333, 0.3765, 0.4196, 0.4706, 0.5373], "levels_db": [-48, -42, -36, -30, -24, -18, -12, -6, 0, 10], "source": "station"},
+    "rig_spec": {
+      "model": 3094,
+      "name": "Icom IC-7300MK2",
+      "receivers": 1,
+      "verified": false,
+      "timing": {
+        "read_delay_s": 0.0,
+        "tuner_delay_s": 2.0,
+        "linked_changes": false
+      },
+      "filters": {
+        "kind": "presets",
+        "presets": 3,
+        "steps": {},
+        "quick": [],
+        "mode_width": 0
+      },
+      "squelch": {
+        "source": "dcd",
+        "query": "",
+        "reply": "",
+        "open_value": "",
+        "calibration": []
+      },
+      "transmit": {
+        "side_query": "",
+        "side_reply": "",
+        "sub_value": "",
+        "main_value": "",
+        "main_freq_query": "",
+        "sub_freq_query": "",
+        "freq_reply": ""
+      },
+      "digital": {
+        "mode": "PKTUSB",
+        "verified": true
+      }
+    },
+    "squelch_cal": {
+      "points": [
+        0.1176,
+        0.1608,
+        0.2039,
+        0.2471,
+        0.2902,
+        0.3333,
+        0.3765,
+        0.4196,
+        0.4706,
+        0.5373
+      ],
+      "levels_db": [
+        -48,
+        -42,
+        -36,
+        -30,
+        -24,
+        -18,
+        -12,
+        -6,
+        0,
+        10
+      ],
+      "source": "station"
+    },
     "cw": null,
-    "wol": {"devices": [{"name": "minix", "mac": "AA:BB:CC:DD:EE:01", "ip": "192.168.1.19", "station": true, "ping": true, "wifi": false, "wol_armed": true},
-                        {"name": "tour-radio", "mac": "AA:BB:CC:DD:EE:02", "ip": "192.168.1.193", "station": false, "ping": false}]},
-    "scan_excludes": [{"hz": 27430000, "mode": "LSB"}],
-    "scan_templates": [{"name": "CB DX haut", "low_hz": 27500000, "high_hz": 27700000, "modes": ["USB", "LSB"], "acquire_s": 20, "present_s": 10, "resume": "resume", "silence": true}],
-    "scan_zones": [{"id": "dx", "range": "CB", "range_low_hz": 27150000, "range_high_hz": 27970000, "low_hz": 27400000, "high_hz": 27800000}],
-    "updates": {"station": {"version": "0.283.0", "page_url": "https://github.com/Bob56fr/openRemoteTRX/releases/tag/v0.283.0"}, "app": {"version": "0.91.0", "code": 98, "page_url": "https://github.com/Bob56fr/openRemoteTRX/releases/tag/v0.283.0"}}
+    "wol": {
+      "devices": [
+        {
+          "name": "minix",
+          "mac": "AA:BB:CC:DD:EE:01",
+          "ip": "192.168.1.19",
+          "station": true,
+          "ping": true,
+          "wifi": false,
+          "wol_armed": true
+        },
+        {
+          "name": "tour-radio",
+          "mac": "AA:BB:CC:DD:EE:02",
+          "ip": "192.168.1.193",
+          "station": false,
+          "ping": false
+        }
+      ]
+    },
+    "scan_excludes": [
+      {
+        "hz": 27430000,
+        "mode": "LSB"
+      }
+    ],
+    "scan_templates": [
+      {
+        "name": "CB DX haut",
+        "low_hz": 27500000,
+        "high_hz": 27700000,
+        "modes": [
+          "USB",
+          "LSB"
+        ],
+        "acquire_s": 20,
+        "present_s": 10,
+        "resume": "resume",
+        "silence": true
+      }
+    ],
+    "scan_zones": [
+      {
+        "id": "dx",
+        "range": "CB",
+        "range_low_hz": 27150000,
+        "range_high_hz": 27970000,
+        "low_hz": 27400000,
+        "high_hz": 27800000
+      }
+    ],
+    "updates": {
+      "station": {
+        "version": "0.283.0",
+        "page_url": "https://github.com/Bob56fr/openRemoteTRX/releases/tag/v0.283.0"
+      },
+      "app": {
+        "version": "0.91.0",
+        "code": 98,
+        "page_url": "https://github.com/Bob56fr/openRemoteTRX/releases/tag/v0.283.0"
+      }
+    }
   },
   "state": {
     "type": "state",
-    "ptt": {"state": "TX", "owner": "phone", "tot_remaining_s": 74.6, "tot_warning": false, "last_cut_reason": "toggle",
-            "fault": "", "local_remaining_s": null, "local_reason": "", "local_tx": false, "temp_alert": "", "temp_c": null},
-    "rig": {"connected": true, "frequency_hz": 14074000, "mode": "PKTUSB", "passband_hz": 3000, "strength_db": -54,
-            "functions": {"NR": false, "NB": true}, "levels": {"PREAMP": 10, "SWR": 1.1, "ALC": 0.3},
-            "split": false, "tx_frequency_hz": null, "offsets": {"RIT": 0, "XIT": 0}, "vfo": "VFOA", "power": "on", "dcd": false},
-    "audio": {"rx_db": -32, "tx_db": -18, "gate_open": true, "listeners": 1, "tx_underruns": 0, "tx_overruns": 0},
-    "clients": ["phone"],
-    "spectrum": {"state": "ok", "code": "", "message": "", "settings": {"span": 25000}},
-    "presence": {"operators": 1, "listeners": 2, "max_listeners": 5, "open": true, "suspended": null, "grace_remaining_s": null,
-                 "people": [{"pseudo": "Kriss F4ABC", "role": "operator", "since_s": 1520, "count": 1},
-                            {"pseudo": "Radio-club F6KXX", "role": "listener", "since_s": 600, "count": 2}],
-                 "connections": [{"id": "phone", "pseudo": "Kriss F4ABC", "role": "operator", "source": "192.0.2.10", "since_s": 1520},
-                                 {"id": "club1", "pseudo": "Radio-club F6KXX", "role": "listener", "source": "198.51.100.7", "since_s": 600},
-                                 {"id": "club2", "pseudo": "Radio-club F6KXX", "role": "listener", "source": "198.51.100.8", "since_s": 420}]},
-    "host": {"cpu_pct": 12, "mem_pct": 41, "disk_pct": 37, "temp_c": 46, "throttled": null, "load": 0.487, "level": "ok", "worst": "temp"}
+    "ptt": {
+      "state": "TX",
+      "owner": "phone",
+      "tot_remaining_s": 74.6,
+      "tot_warning": false,
+      "last_cut_reason": "toggle",
+      "fault": "",
+      "local_remaining_s": null,
+      "local_reason": "",
+      "local_tx": false,
+      "temp_alert": "",
+      "temp_c": null
+    },
+    "rig": {
+      "connected": true,
+      "frequency_hz": 14074000,
+      "mode": "PKTUSB",
+      "passband_hz": 3000,
+      "strength_db": -54,
+      "functions": {
+        "NR": false,
+        "NB": true
+      },
+      "levels": {
+        "PREAMP": 10,
+        "SWR": 1.1,
+        "ALC": 0.3
+      },
+      "split": false,
+      "tx_frequency_hz": null,
+      "offsets": {
+        "RIT": 0,
+        "XIT": 0
+      },
+      "vfo": "VFOA",
+      "power": "on",
+      "dcd": false
+    },
+    "audio": {
+      "rx_db": -32,
+      "tx_db": -18,
+      "gate_open": true,
+      "listeners": 1,
+      "tx_underruns": 0,
+      "tx_overruns": 0
+    },
+    "clients": [
+      "phone"
+    ],
+    "spectrum": {
+      "state": "ok",
+      "code": "",
+      "message": "",
+      "settings": {
+        "span": 25000
+      }
+    },
+    "presence": {
+      "operators": 1,
+      "listeners": 2,
+      "max_listeners": 5,
+      "open": true,
+      "suspended": null,
+      "grace_remaining_s": null,
+      "people": [
+        {
+          "pseudo": "Kriss F4ABC",
+          "role": "operator",
+          "since_s": 1520,
+          "count": 1
+        },
+        {
+          "pseudo": "Radio-club F6KXX",
+          "role": "listener",
+          "since_s": 600,
+          "count": 2
+        }
+      ],
+      "connections": [
+        {
+          "id": "phone",
+          "pseudo": "Kriss F4ABC",
+          "role": "operator",
+          "source": "192.0.2.10",
+          "since_s": 1520
+        },
+        {
+          "id": "club1",
+          "pseudo": "Radio-club F6KXX",
+          "role": "listener",
+          "source": "198.51.100.7",
+          "since_s": 600
+        },
+        {
+          "id": "club2",
+          "pseudo": "Radio-club F6KXX",
+          "role": "listener",
+          "source": "198.51.100.8",
+          "since_s": 420
+        }
+      ]
+    },
+    "host": {
+      "cpu_pct": 12,
+      "mem_pct": 41,
+      "disk_pct": 37,
+      "temp_c": 46,
+      "throttled": null,
+      "load": 0.487,
+      "level": "ok",
+      "worst": "temp"
+    }
   },
   "voice_profiles_result": {
     "_note": "réponse à voice_profiles, voice_profile_save et voice_profile_delete : profils du COMPTE, dans l'ordre d'enregistrement",
-    "type": "result", "id": 46, "ok": true,
-    "profiles": [{"name": "Mon DX", "settings": {"version": 1, "enabled": true, "highpassHz": 250, "lowpassHz": 2800,
-                  "bands": [{"hz": 100, "gainDb": -6, "q": 1.4, "shelf": true}, {"hz": 160, "gainDb": 0, "q": 1.4, "shelf": false}],
-                  "chorus": {"on": false, "type": "classic", "mix": 30, "rateHz": 0.8, "depthMs": 3},
-                  "reverb": {"on": true, "type": "hall", "mix": 20, "seconds": 0.5}, "mic": {"gainDb": 0, "gateOn": false, "gateDb": -50}}}]
+    "type": "result",
+    "id": 46,
+    "ok": true,
+    "profiles": [
+      {
+        "name": "Mon DX",
+        "settings": {
+          "version": 1,
+          "enabled": true,
+          "highpassHz": 250,
+          "lowpassHz": 2800,
+          "bands": [
+            {
+              "hz": 100,
+              "gainDb": -6,
+              "q": 1.4,
+              "shelf": true
+            },
+            {
+              "hz": 160,
+              "gainDb": 0,
+              "q": 1.4,
+              "shelf": false
+            }
+          ],
+          "chorus": {
+            "on": false,
+            "type": "classic",
+            "mix": 30,
+            "rateHz": 0.8,
+            "depthMs": 3
+          },
+          "reverb": {
+            "on": true,
+            "type": "hall",
+            "mix": 20,
+            "seconds": 0.5
+          },
+          "mic": {
+            "gainDb": 0,
+            "gateOn": false,
+            "gateDb": -50
+          }
+        }
+      }
+    ]
   },
   "host_info_result": {
     "_note": "réponse à host_info (opérateurs seulement) : rubriques de lignes déjà rédigées, affichées telles quelles",
-    "type": "result", "id": 44, "ok": true,
-    "sections": [{"title": "Machine", "rows": [["Système", "Debian GNU/Linux 13 (trixie) (noyau 6.12.48)"], ["Processeur", "Intel(R) N100 (4 cœurs)"]]},
-                 {"title": "Charge en ce moment", "rows": [["Processeur", "12 %"], ["Température du processeur", "46 °C"], ["État", "normal"]]}]
+    "type": "result",
+    "id": 44,
+    "ok": true,
+    "sections": [
+      {
+        "title": "Machine",
+        "rows": [
+          [
+            "Système",
+            "Debian GNU/Linux 13 (trixie) (noyau 6.12.48)"
+          ],
+          [
+            "Processeur",
+            "Intel(R) N100 (4 cœurs)"
+          ]
+        ]
+      },
+      {
+        "title": "Charge en ce moment",
+        "rows": [
+          [
+            "Processeur",
+            "12 %"
+          ],
+          [
+            "Température du processeur",
+            "46 °C"
+          ],
+          [
+            "État",
+            "normal"
+          ]
+        ]
+      }
+    ]
   },
   "state_listener": {
     "_note": "le même message vu par un VISITEUR : propriétaire de l'émission en pseudo, aucune liste d'identifiants, présence sans « connections »",
-    "ptt_owner": "Kriss F4ABC", "clients": [],
-    "presence": {"operators": 1, "listeners": 2, "max_listeners": 5, "grace_remaining_s": null,
-                 "suspended": {"reason": "processeur à 87 °C", "message": "Station surchargée (processeur à 87 °C) : écoute des visiteurs suspendue pour protéger la station. Réouverture automatique après 5 minutes de fonctionnement normal.",
-                               "since_s": 42, "locked": false, "reopen_in_s": 300},
-                 "people": [{"pseudo": "Kriss F4ABC", "role": "operator", "since_s": 1520, "count": 1},
-                            {"pseudo": "Radio-club F6KXX", "role": "listener", "since_s": 600, "count": 2}]}
+    "ptt_owner": "Kriss F4ABC",
+    "clients": [],
+    "presence": {
+      "operators": 1,
+      "listeners": 2,
+      "max_listeners": 5,
+      "grace_remaining_s": null,
+      "suspended": {
+        "reason": "processeur à 87 °C",
+        "message": "Station surchargée (processeur à 87 °C) : écoute des visiteurs suspendue pour protéger la station. Réouverture automatique après 5 minutes de fonctionnement normal.",
+        "since_s": 42,
+        "locked": false,
+        "reopen_in_s": 300
+      },
+      "people": [
+        {
+          "pseudo": "Kriss F4ABC",
+          "role": "operator",
+          "since_s": 1520,
+          "count": 1
+        },
+        {
+          "pseudo": "Radio-club F6KXX",
+          "role": "listener",
+          "since_s": 600,
+          "count": 2
+        }
+      ]
+    }
   },
   "result": [
-    {"type": "result", "id": 1, "ok": true, "ptt": {"state": "KEYING", "owner": "phone", "tot_remaining_s": null, "tot_warning": false,
-      "last_cut_reason": "", "fault": "", "event": "", "local_remaining_s": null, "local_reason": "", "local_tx": false, "local_present": false, "temp_alert": "", "temp_c": null}},
-    {"type": "result", "id": 1, "ok": false, "reason": "local_active", "detail": "poste utilisé sur place, encore 95 s"},
-    {"type": "result", "id": 4, "ok": false, "reason": "tx_active", "detail": "changement de fréquence, de mode ou de réglage refusé tant que le PTT n'est pas en RX confirmé", "ort": "ORT-5116"},
-    {"type": "result", "id": 5, "ok": false, "reason": "forbidden", "detail": "visiteur : réception seule, aucune commande"}
+    {
+      "type": "result",
+      "id": 1,
+      "ok": true,
+      "ptt": {
+        "state": "KEYING",
+        "owner": "phone",
+        "tot_remaining_s": null,
+        "tot_warning": false,
+        "last_cut_reason": "",
+        "fault": "",
+        "event": "",
+        "local_remaining_s": null,
+        "local_reason": "",
+        "local_tx": false,
+        "local_present": false,
+        "temp_alert": "",
+        "temp_c": null
+      }
+    },
+    {
+      "type": "result",
+      "id": 1,
+      "ok": false,
+      "reason": "local_active",
+      "detail": "poste utilisé sur place, encore 95 s"
+    },
+    {
+      "type": "result",
+      "id": 4,
+      "ok": false,
+      "reason": "tx_active",
+      "detail": "changement de fréquence, de mode ou de réglage refusé tant que le PTT n'est pas en RX confirmé",
+      "ort": "ORT-5116"
+    },
+    {
+      "type": "result",
+      "id": 5,
+      "ok": false,
+      "reason": "forbidden",
+      "detail": "visiteur : réception seule, aucune commande"
+    }
   ],
   "error": [
-    {"type": "error", "code": "unknown_command", "detail": "format_disk"},
-    {"type": "error", "code": "rate_limited"}
+    {
+      "type": "error",
+      "code": "unknown_command",
+      "detail": "format_disk"
+    },
+    {
+      "type": "error",
+      "code": "rate_limited"
+    }
   ],
-  "memories": {"type": "memories", "items": [{"id": "a1b2c3", "name": "FT8 20 m", "hz": 14074000, "mode": "PKTUSB", "favorite": true}]},
-  "beeps": {"type": "beeps", "settings": {"roger_enabled": true, "roger_tone": "1000", "roger_pattern": 2, "link_lost_enabled": false,
-            "roger_sequence": [[1000, 100], [0, 60], [1000, 100]], "link_lost_sequence": [[1200, 120], [0, 40], [900, 120], [0, 40], [600, 120]],
-            "tones": ["600", "800", "1000", "1500", "2000", "2500", "duo"], "patterns": [1, 2, 3]}},
-  "module": {"type": "module", "module": "cluster", "data": {"kind": "exemple"}},
-  "module_freedv_activity": {"type": "module", "module": "freedv_activity", "data": {"kind": "freedv_activity", "retain": "snapshot", "status": "ok", "message": "", "total": 61, "locator": true, "t": 1794338400, "freqs": [{"f": 7196000, "note": 28.0, "tx": [{"c": "DL2GRF", "km": 839, "on": true, "min": null, "m": "RADEV1"}, {"c": "DL2BHM", "km": 1012, "on": false, "min": 1, "m": "RADEV1"}], "rx": [{"c": "EI6IZ", "km": 837, "snr": 8, "m": "RADEV1"}]}, {"f": 14236000, "note": 1.6, "tx": [{"c": "KX3DM", "km": 5973, "on": true, "min": null, "m": "RADEV1"}], "rx": []}]}},
-  "bye": {"type": "bye", "reason": "operator_absent", "message": "L'opérateur n'est pas connecté à la station : l'écoute des visiteurs n'est possible qu'en sa présence."},
-  "offer_refused": {"_note": "corps de la réponse HTTP 403 ou 503 à POST /offer quand le mot de passe est juste mais l'accès refusé",
-                    "error": "listeners_full", "message": "Nombre maximal de visiteurs atteint."},
-  "selcall": {"type": "selcall", "status": {"state": "open", "code": "4721", "history": ["4721", "1234"], "filter_mode": "attenuate",
-              "attenuation_db": 20, "last_call": {"code": "4721", "delta_hz": -42.5, "snr_db": 11.3, "at": 1761753600.25},
-              "send_on_tx_end": true, "sending": "2/3", "tx_level_dbfs": -18.5, "calibration": ""}},
-  "state_breizh": {"_note": "champ « breizh » de state (opérateurs, station avec [breizh] enabled) ; absent sinon",
-                   "breizh": {"state": "ready", "route": "breizh", "bypass": false, "return_gain_db": 0.0, "rtt_ms": 3,
-                              "late": 0, "lost": 0, "peer": "Breizh 2.1.0", "reactivate_in_s": null}},
-  "state_diffusion": {"_note": "champ « diffusion » de state (OPÉRATEURS seulement, station avec le module « diffusion ») ; absent sinon ; jamais de mot de passe",
-                      "diffusion": {"enabled": true, "active": true, "accepted": true, "outside_bands": false, "codec": "opus", "problem": null,
-                                    "last_stop": null, "listen_page": "https://diffusion.example.org/ecoute/bob56fr",
-                                    "access": "prive", "voice": false, "phase": "en_direct", "listeners": 2,
-                                    "operator": "BOB", "remaining_s": 2520,
-                                    "stream_url": "https://diffusion.example.org/bob56fr-prive",
-                                    "listener_user": "auditeur", "meta_choice": ["pseudo"]}},
-  "state_diffusion_sdr": {"_note": "diffusion depuis le SDR (0.371.0+, fonction diffusion_sdr, docs/protocole.md § 20.1) : source et sdr_use (qui utilise le SDR)",
-                          "diffusion": {"enabled": true, "active": true, "accepted": true, "outside_bands": false, "codec": "opus", "problem": null,
-                                        "last_stop": null, "listen_page": "https://diffusion.example.org/ecoute/bob56fr",
-                                        "access": "public", "voice": false, "phase": "en_direct", "listeners": 1,
-                                        "operator": "BOB", "remaining_s": 3300, "stream_url": "https://diffusion.example.org/bob56fr",
-                                        "meta_choice": ["pseudo", "frequence_hz", "mode"], "silence": null, "source": "sdr",
-                                        "sdr_use": {"free": false, "owner": {"who": "BOB", "purpose": "diffusion", "since": 1797200000, "follow": true},
-                                                    "users": [{"who": "BOB", "what": "view"}]}}},
-  "sdr_busy_result": {"_note": "commande sdr d'un autre client pendant une diffusion depuis le SDR (lot AN1)",
-                      "type": "result", "id": 210, "ok": false, "reason": "sdr_busy", "who": "BOB", "what": "diffusion",
-                      "detail": "SDR utilisé par BOB : diffusion"},
-  "diffusion_reveal_result": {"_note": "réponse à diffusion « reveal » (ou « listener ») : seule réponse qui porte le mot de passe des auditeurs",
-                              "type": "result", "id": 145, "ok": true, "action": "reveal",
-                              "data": {"listener_user": "auditeur", "listener_password": "Abcdef234567"}},
-  "diffusion_refused_result": {"_note": "refus du module, préfixé par la passerelle (diffusion_busy, diffusion_confirm_required…) ; ort : ORT-6109",
-                               "type": "result", "id": 141, "ok": false, "reason": "diffusion_confirm_required",
-                               "detail": "avertissement à confirmer avant la première diffusion", "ort": "ORT-6109"},
-  "state_freedv": {"_note": "champ « freedv » de state (TOUTES les connexions, visiteurs compris ; station avec [freedv] enabled) ; absent sinon",
-    "freedv": {"on": true, "engine": "ecoute", "sync": "sync", "confirmed": true, "snr_db": 7.5, "foff_hz": 1.5, "restarts": 0, "cause": null, "fault": null,
-               "calls": [{"callsign": "W6GOK", "snr_db": 9, "t": 1794338361.6}],
-               "sequences": [{"start": 1794338352.0, "duration_s": 6.7, "note": 5, "detail": "SNR médian +12.2 dB, synchro 100 %, 0 perte(s) de synchro", "callsigns": ["W6GOK"]}]}},
-  "freedv_event": [{"type": "freedv_event", "kind": "callsign", "callsign": "W6GOK", "snr_db": 9, "t": 1794338361.6},
-                   {"type": "freedv_event", "kind": "sequence", "start": 1794338352.0, "duration_s": 6.7, "note": 5,
-                    "detail": "SNR médian +12.2 dB, synchro 100 %, 0 perte(s) de synchro", "callsigns": ["W6GOK"]},
-                   {"type": "freedv_event", "kind": "fault", "cause": "radae_rx gelé (plus aucune ligne d'état)"}],
-  "freedv_set_result": [{"type": "result", "id": 95, "ok": true, "freedv": {"on": true, "engine": "ecoute", "sync": "sync", "confirmed": true, "snr_db": 7.5, "foff_hz": 1.5, "restarts": 0, "cause": null, "fault": null,
-               "calls": [{"callsign": "W6GOK", "snr_db": 9, "t": 1794338361.6}],
-               "sequences": [{"start": 1794338352.0, "duration_s": 6.7, "note": 5, "detail": "SNR médian +12.2 dB, synchro 100 %, 0 perte(s) de synchro", "callsigns": ["W6GOK"]}]}},
-                        {"type": "result", "id": 96, "ok": false, "reason": "freedv_tx", "detail": "émission en cours : mode FreeDV changé après"},
-                        {"type": "result", "id": 97, "ok": false, "reason": "freedv_missing", "detail": "décodeur introuvable : freedv-ka9q ([freedv] de station.toml)"}],
-  "breizh_event": {"type": "breizh_event", "t": "2026-11-04T10:12:03Z", "event": "fallback",
-                   "detail": "Breizh ne répond plus depuis 100 ms : fin de l'émission en direct, gain -6 dB"},
-  "breizh_log_result": {"type": "result", "id": 63, "ok": true,
-                        "entries": [{"t": "2026-11-04T10:00:00Z", "event": "connected", "detail": "Breizh 2.1.0 joint (traitement annoncé : 5 ms)"},
-                                    {"t": "2026-11-04T10:12:03Z", "event": "fallback", "detail": "Breizh ne répond plus depuis 100 ms : fin de l'émission en direct, gain -6 dB"}]},
-  "state_net": {"type": "state", "net": {"level": "orange", "loss_pct": 3.3, "loss_pct_10": 0.0, "rtt_ms": 180, "rtt_mean_ms": 95.4, "jitter_ms": 12.1, "late": 0, "out_of_order": 0, "outage": false, "outage_s": null, "last_outage": {"ago_s": 75, "duration_s": 6, "diagnosis": "mobile_or_tunnel"}, "net_type": "4g", "thresholds": {"rtt_warn": 250, "rtt_alert": 600, "loss_warn": 2.0, "loss_alert": 10.0}, "vpn": [{"address": "192.168.27.2", "kind": "same_time", "agents": ["page Windows", "android 0.53.0"], "since_ms": 1762700000000, "period_ms": null}]}},
-  "net_ping": {"type": "net_ping", "seq": 12, "t": 845120},
-  "net_pong": {"type": "net_pong", "seq": 41, "t": 123456, "tr": 845155},
-  "net_event": [{"type": "net_event", "event": "outage", "outage": {"start_ms": 1762700000000, "end_ms": 1762700006000, "duration_ms": 6000, "diagnosis": "vpn_shared", "basis": ["backlog", "regular_pattern"], "agent": "android 0.53.0", "net_type": "4g", "kind": "in_session"}}, {"type": "net_event", "event": "vpn_shared", "warning": {"address": "192.168.27.2", "kind": "same_time", "agents": ["page Windows", "android 0.53.0"], "since_ms": 1762700000000, "period_ms": null}}],
-  "friends_changed": {"type": "module", "module": "presence", "data": {"kind": "friends_changed", "scope": "operators"}},
-  "friends_view_result": {"type": "result", "id": 90, "ok": true, "action": "view", "data": {"station": "755e36b15199ae1a0a69f261575f325f", "pseudo": "F4ABC", "registered": true, "problem": null, "last_sync": 1794000000, "texts": ["Mobile"], "me": {"code": "R", "since": 1793999700, "su": null, "once": 1794003600}, "groups": [{"g": "00112233445566778899aabbccddeeff", "name": "Amis", "role": "a", "status": "member", "share": {"level": "f", "text": null, "invisible": false, "hide_absence": false}, "members": [{"id": "1a6aec63d9b9c03f89a8471c85e8fa41", "pseudo": "F5XYZ", "code": "R", "age": 40, "sd": 1793999880, "lt": 1793999100, "lv": "f", "f": 14205000, "m": "USB", "updated": 40}, {"id": "eb755af2be6e5dd780af80b8fd946763", "pseudo": "F6ZZZ", "code": "O", "age": 900}]}]}},
-  "rig_notice": {"type": "rig_notice", "event": "vox_off", "ort": "ORT-5034", "detail": "Le VOX du poste était en marche à la connexion de phone : la station l'a coupé (un VOX en marche peut faire émettre le poste sans commande)."},
-  "sstv_rx": [{"type": "sstv_rx", "event": "start", "source": "rig", "mode": "martin1", "label": "Martin M1", "width": 320, "height": 256, "freq_hz": 14230000, "utc_ms": 1797590102000}, {"type": "sstv_rx", "event": "rows", "source": "rig", "mode": "martin1", "first": 12, "count": 1, "width": 320, "rgb": "AAAA"}, {"type": "sstv_rx", "event": "end", "source": "rig", "mode": "martin1", "label": "Martin M1", "status": "complete", "reason": "", "lines": 256, "height": 256, "freq_hz": 14230000, "utc_ms": 1797590102000, "image": "20261218-101502-martin1"}, {"type": "sstv_rx", "event": "end", "source": "rig", "mode": "robot36", "label": "Robot 36", "status": "discarded", "reason": "emission", "lines": 80, "height": 240, "freq_hz": 14230000, "utc_ms": 1797590302000, "image": null}],
-  "sstv_set_result": {"type": "result", "id": 200, "ok": true, "sstv": {"watch": false, "source": "rig", "viewers": 1, "channels": [{"source": "rig", "state": "actif"}], "decoding": [], "gallery": 3}},
-  "sstv_gallery_result": {"type": "result", "id": 201, "ok": true, "max": 100, "images": [{"id": "20261218-101502-martin1", "utc_ms": 1797590102000, "freq_hz": 14230000, "mode": "martin1", "label": "Martin M1", "source": "rig", "status": "complete", "lines": 256, "height": 256, "width": 320, "keep": false}]},
-  "sstv_image_result": {"type": "result", "id": 202, "ok": true, "image": "20261218-101502-martin1", "part": 1, "parts": 3, "size": 91234, "data": "iVBORw0KGgo="},
-  "express": {"_note": "installation express pas finie (lot E3) : à la connexion d'un OPÉRATEUR et à chaque changement ; jamais à un visiteur",
-              "type": "express", "category": "qualifie", "model": 3094, "name": "IC-7300MK2", "first_tx": true,
-              "challenges": {"stop": true, "close": false, "band": false},
-              "items": [{"id": "bands", "done": true}, {"id": "callsign", "done": false}, {"id": "rig_tot", "done": false}, {"id": "challenges", "done": false}, {"id": "alerts", "done": false}, {"id": "app", "done": false}, {"id": "remote", "done": false}],
-              "suggest": {"hz": 28500000, "mode": "PKTUSB"}, "outside_hz": 10000000, "bands": 14, "finished": false},
-  "state_power": {"_note": "champ « power » de state (OPÉRATEURS seulement, station avec [power] enabled et un poste qui le déclare) ; rig.power (on, off, null) part vers tous, visiteurs compris",
-                  "power": {"state": "off", "available": true, "by": "phone", "how": "stop_hold", "last": "off", "since": 1795000000.0}},
-  "power_progress": [{"type": "power_progress", "step": "ports", "status": "ok", "detail": ""},
-                     {"type": "power_progress", "step": "wait", "status": "running", "detail": "", "remaining_s": 22.0},
-                     {"type": "power_progress", "step": "done", "status": "ok", "detail": "7 074,00 kHz USB, en réception"},
-                     {"type": "power_progress", "step": "ports", "status": "error", "ort": "ORT-2809", "detail": "le poste est maintenant sur COM7 (station.toml dit COM6) : refaire le menu 2.5 d'openRemoteTRX Console sur la station"}],
-  "power_on_result": {"type": "result", "id": 150, "ok": true, "result": "on", "seconds": 9.4, "rig": "7 074,00 kHz USB, en réception",
-                      "power": {"state": "on", "available": true, "by": "phone", "how": "connect", "last": "on", "since": 1795000010.0}},
-  "power_refused_result": {"type": "result", "id": 150, "ok": false, "reason": "power_on_timeout", "ort": "ORT-2803", "step": "wait", "detail": "le poste ne s'est pas allumé en 30 s"},
-  "rig_settings": {"type": "rig_settings", "mode": "ask", "items": [{"id": "data_mod", "role": "modulation_source", "label": "DATA MOD", "current": "MIC", "current_class": "local_mic", "remote": "USB", "verified": true, "state": "to_change"}, {"id": "tot", "role": "rig_tot", "label": "Time-Out Timer (CI-V)", "current": "3 min", "current_class": "remote_ok", "remote": "3 min", "verified": true, "state": "ok"}], "pending_restore": false},
-  "rig_settings_apply_result": {"type": "result", "id": 180, "ok": true, "switched": ["data_mod"], "failed": []},
-  "scan": {"type": "scan", "active": true, "owner": "phone", "phase": "searching", "index": 12, "hz": 7122000, "name": null, "reason": null, "differences": [], "range": {"name": "40m", "low_hz": 7000000, "high_hz": 7200000}, "source": "range", "total": 190, "step_hz": 1000, "sideband": "LSB", "dwell_ms": 200, "hang_s": 5.0, "resume": "resume", "spectrum": false},
-  "scan_start_result": {"type": "result", "id": 191, "ok": true, "scan": {"range": {"name": "40m", "low_hz": 7000000, "high_hz": 7200000}, "source": "range", "total": 190, "step_hz": 1000, "sideband": "LSB", "dwell_ms": 200, "hang_s": 5.0, "resume": "stop", "spectrum": true}},
-  "scan_watching": {"type": "scan", "active": true, "owner": "phone", "phase": "watching", "index": null, "hz": null, "name": null, "reason": null, "differences": [], "range": {"name": "40m", "low_hz": 7000000, "high_hz": 7200000}, "source": "range", "total": 190, "step_hz": 1000, "sideband": null, "dwell_ms": 200, "hang_s": 5.0, "resume": "resume", "spectrum": true, "candidates": 0, "heard": [{"hz": 7122000, "mode": "LSB", "s_db": -12.0, "seen": 4, "stars": 2, "fresh": true}, {"hz": 7160500, "mode": "LSB", "s_db": null, "seen": 1, "stars": 0, "fresh": false}]},
-  "scan_stopped_refusal": {"type": "result", "id": 12, "ok": false, "reason": "scan_stopped", "detail": "Scan arrêté : appuyez de nouveau pour émettre."},
-  "wol_devices": {"type": "wol_devices", "devices": [{"name": "minix", "mac": "AA:BB:CC:DD:EE:01", "ip": "192.168.1.19", "station": true, "ping": true, "wifi": false, "wol_armed": false},
-                                                     {"name": "NAS", "mac": "AA:BB:CC:DD:EE:03", "ip": "", "station": false, "ping": null}]},
-  "wol_wake_result": {"type": "result", "id": 170, "ok": true, "name": "tour-radio", "sent": 2},
-  "sqlvox_sample_result": {"type": "result", "id": 173, "ok": true, "name": "20261207-201502-123-voice", "seconds": 10.0, "count": 12, "max": 200},
-  "sqlvox_sample_refused": {"type": "result", "id": 173, "ok": false, "reason": "sqlvox_bench_short"},
-  "wol_probe_result": {"type": "result", "id": 171, "ok": true, "states": {"AA:BB:CC:DD:EE:01": "on", "AA:BB:CC:DD:EE:02": "unknown", "AA:BB:CC:DD:EE:03": "off"}},
-  "host_shutdown_result": {"type": "result", "id": 172, "ok": true, "rig": "switched_off"},
-  "host_shutdown_refused": {"type": "result", "id": 172, "ok": false, "reason": "host_wol_unarmed", "ort": "ORT-8035", "detail": "Wake-on-LAN non armé sur la carte réseau de la station : elle ne pourrait pas être rallumée."},
-  "state_ft8": {"_note": "champ « ft8 » de state (TOUTES les connexions, visiteurs compris ; station avec [ft8] enabled) ; absent sinon", "ft8": {"on": true, "reason": "", "mode": "PKTUSB", "engine": "ok", "second_pass": {"state": "on", "depth": 1}, "cycle": {"start_ms": 1797590100000, "parity": 0}, "clock": {"offset_s": 0.1, "level": "green", "max_s": 1.0, "system": {"synced": true, "offset_s": 0.002, "tool": "chronyc"}}, "count": 3, "source": "trx", "channel": "actif", "counts": {"slots": 40, "skipped_tx": 0, "skipped_gap": 1, "pass2_abandoned": 0}, "tx": null}},
-  "hello_ft8": {"_note": "champ « ft8 » de hello (opérateurs, station avec [ft8] enabled ; null sinon)", "ft8": {"mode": "PKTUSB", "frequencies": [7074000, 14074000, 21074000], "tx": false, "callsign_ok": true, "available": true, "callsign": "", "locator": ""}},
-  "ft8_decodes": [{"type": "ft8_decodes", "source": "trx", "cycle": {"start_ms": 1797590100000, "parity": 0, "freq_hz": 14074000}, "pass": 1, "items": [{"db": -10, "dt": 0.1, "hz": 1200, "msg": "CQ K1ABC FN42", "calls": ["K1ABC"], "from": "K1ABC", "to": "", "grid": "FN42", "cq": "", "report": "", "to_me": false, "country": "United States", "km": 5165, "az": 289, "new": "country", "decoder": "ft8_lib", "pass": 1}, {"db": -5, "dt": 0.2, "hz": 800, "msg": "F4ABC EA3XYZ JN11", "calls": ["F4ABC", "EA3XYZ"], "from": "EA3XYZ", "to": "F4ABC", "grid": "JN11", "cq": null, "report": "", "to_me": true, "country": "Spain", "km": 700, "az": 164, "new": false, "decoder": "ft8_lib", "pass": 1}]}, {"type": "ft8_decodes", "source": "trx", "cycle": {"start_ms": 1797590100000, "parity": 0, "freq_hz": 14074000}, "pass": 2, "items": [{"db": -20, "dt": 0.0, "hz": 2000, "msg": "CQ DX JA1ZZZ PM95", "calls": ["JA1ZZZ"], "from": "JA1ZZZ", "to": "", "grid": "PM95", "cq": "DX", "report": "", "to_me": false, "country": "Japan", "km": 9750, "az": 33, "new": "call", "decoder": "jt9", "pass": 2}], "updates": [{"msg": "CQ K1ABC FN42", "db": -14}]}],
-  "ft8_set_result": {"type": "result", "id": 210, "ok": true, "ft8": {"on": true, "reason": "", "mode": "PKTUSB", "engine": "ok", "second_pass": {"state": "on", "depth": 1}, "cycle": {"start_ms": 1797590100000, "parity": 0}, "clock": {"offset_s": 0.1, "level": "green", "max_s": 1.0, "system": {"synced": true, "offset_s": 0.002, "tool": "chronyc"}}, "count": 3, "source": "trx", "channel": "actif", "counts": {"slots": 40, "skipped_tx": 0, "skipped_gap": 1, "pass2_abandoned": 0}, "tx": null}},
-  "ft8_tx_status": {"_note": "champ « tx » de state.ft8 et des résultats ft8_arm / ft8_send / ft8_stop (station 0.461.0+, fonction ft8_tx) ; null sans [ft8] tx_enabled", "tx": {"armed": true, "owner": "phone", "tx_hz": 1500, "next": {"message": "CQ F4AAA JN18", "parity": 1}, "sending": null, "stop_after": false, "sent": 2, "skipped": 0, "level_dbfs": -15.0, "reason": "", "qso": {"kind": "cq", "call": "EA3XYZ", "grid": "JN11", "rst_sent": "-12", "rst_rcvd": "", "next": "EA3XYZ F4AAA -12", "tx_count": 1, "cq_count": 1, "repeats": 0, "others": ["DL1ABC"], "done": false, "reason": "", "complete": false, "limits": {"cq_max": 4, "retries": 4, "max_tx": 12}}}},
-  "ft8_qso_result": {"_note": "QSO enchaîné lancé (station 0.468.0+, fonction ft8_qso) : rien n'est émis avant le prochain créneau", "type": "result", "id": 226, "ok": true, "tx": {"armed": true, "owner": "phone", "tx_hz": 1500, "next": null, "sending": null, "stop_after": false, "sent": 0, "skipped": 0, "level_dbfs": -15.0, "reason": "", "qso": {"kind": "cq", "call": "", "grid": "", "rst_sent": "", "rst_rcvd": "", "next": "CQ F4AAA JN18", "tx_count": 0, "cq_count": 0, "repeats": 0, "others": [], "done": false, "reason": "", "complete": false, "limits": {"cq_max": 4, "retries": 4, "max_tx": 12}}}},
-  "ft8_qso_done": {"_note": "fin du QSO enchaîné (au seul propriétaire) : state done (QSO complet, fiche envoyée au journal) ou stopped (reason : ft8_no_answer, ft8_max_tx, ft8_stop, heartbeat…) ; record null si incomplet", "type": "ft8_qso", "state": "done", "reason": "ft8_qso_done", "qso": {"kind": "cq", "call": "EA3XYZ", "grid": "JN11", "rst_sent": "-12", "rst_rcvd": "-08", "next": "", "tx_count": 3, "cq_count": 1, "repeats": 1, "others": [], "done": true, "reason": "ft8_qso_done", "complete": true, "limits": {"cq_max": 4, "retries": 4, "max_tx": 12}}, "record": {"call": "EA3XYZ", "mode": "FT8", "freq_hz": 14075500, "rst_sent": "-12", "rst_rcvd": "-08", "time_on_ms": 1797590115000, "time_off_ms": 1797590173000, "gridsquare": "JN11", "operator": "phone"}},
-  "ft8_arm_result": {"type": "result", "id": 223, "ok": true, "tx": {"armed": true, "owner": "phone", "tx_hz": 1500, "next": null, "sending": null, "stop_after": false, "sent": 0, "skipped": 0, "level_dbfs": -15.0, "reason": "", "qso": null}},
-  "ft8_arm_refused": {"type": "result", "id": 222, "ok": false, "reason": "ft8_clock", "detail": "ft8_clock : écart d'horloge 1.4 s (au plus 1 s)"},
-  "ft8_tx_sent": {"type": "ft8_tx_sent", "message": "CQ F4AAA JN18", "start_ms": 1797590115000},
-  "ft8_tx_skipped": {"type": "ft8_tx_skipped", "message": "CQ F4AAA JN18", "why": "late"},
-  "ft8_tx_refused": {"type": "ft8_tx_refused", "reason": "digital_settings_changed", "detail": "USB MOD Level vaut 60 % au lieu de 50 %", "changed": [{"role": "mod_level", "label": "USB MOD Level", "value": "60 %", "expected": "50 %", "kind": "rig"}]},
-  "ft8_tx_alert": {"type": "ft8_tx_alert", "alert": "ALC à 0.30 pendant ce créneau : signal peut-être déformé.", "alc": 0.3, "trimmed": false},
-  "ft8_tx_state": {"type": "ft8_tx_state", "armed": false, "reason": "ft8_idle"},
-  "hello_digital_calibration": {"_note": "champ « digital » de hello avec l'étalonnage (station 0.455.0+, fonction digital_calibrate)", "digital": {"mode": "PKTUSB", "calibration": {"state": "ok", "running": null, "level_dbfs": -16.0, "knee_dbfs": -13.0, "date": "2026-12-29T10:15:00+0100", "advice": "", "power_pct": 50, "trim_db": 0.0}, "mod_level": {"label": "USB MOD Level", "path": "MENU > SET > Connectors > USB MOD Level", "advised_pct": 50, "writable": true}}},
-  "digital_mod_level_set_result": {"_note": "niveau du poste mis à la valeur conseillée (station 0.466.0+, fonction digital_mod_level) ; étalonnage fait à un autre niveau effacé", "type": "result", "id": 222, "ok": true, "label": "USB MOD Level", "before_pct": 45, "after_pct": 50, "changed": true, "calibration": {"state": "none", "running": null}},
-  "digital_mod_level_set_refused": {"_note": "poste pas qualifié en écriture : la marche à suivre au poste (detail = chemin du menu)", "type": "result", "id": 222, "ok": false, "reason": "digital_mod_level_manual", "detail": "MENU > SET > Connectors > USB MOD Level"},
-  "digital_check_result": {"_note": "contrôle des réglages avant une émission numérique accepté (station 0.457.0+, fonction digital_check)", "type": "result", "id": 221, "ok": true, "level_dbfs": -14.0, "trim_db": 0.0, "power_pct": 100, "warnings": ["Puissance réglée à 100 %, plus forte qu'à l'étalonnage (50 %) : surveillez l'ALC."], "calibration": {"state": "ok", "running": null, "level_dbfs": -14.0, "knee_dbfs": -11.0, "date": "2026-12-28T18:11:43+0000", "advice": "", "power_pct": 50, "trim_db": 0.0}},
-  "digital_check_refused": {"_note": "refus du contrôle : réglage du poste changé depuis l'étalonnage ; kind = rig (à remettre au poste) ou station (étalonnage à refaire)", "type": "result", "id": 221, "ok": false, "reason": "digital_settings_changed", "detail": "USB MOD Level vaut 60 % au lieu de 50 %", "changed": [{"role": "mod_level", "label": "USB MOD Level", "value": "60 %", "expected": "50 %", "kind": "rig"}], "calibration": {"state": "recalibrate", "running": null, "level_dbfs": -14.0, "knee_dbfs": -11.0, "date": "2026-12-28T18:11:43+0000", "advice": "", "power_pct": 50, "trim_db": 0.0, "changed": [{"role": "mod_level", "label": "USB MOD Level", "value": "60 %", "expected": "50 %", "kind": "rig"}]}},
-  "digital_calibrate_result": {"type": "result", "id": 220, "ok": true, "plan": {"steps": 30, "dwell_s": 0.5, "tone_hz": 1500.0, "power_pct": 50, "max_s": 27.0}},
-  "digital_calibration": [{"type": "digital_calibration", "state": "ramp", "power_pct": 50, "max_power_w": 100, "steps": [{"dbfs": -30.0, "po": 0.03, "alc": 0.0}, {"dbfs": -29.0, "po": 0.04, "alc": 0.0}], "step": 1}, {"type": "digital_calibration", "state": "done", "power_pct": 50, "max_power_w": 100, "steps": [{"dbfs": -30.0, "po": 0.03, "alc": 0.0}], "reason": "", "detail": "", "result": {"ok": true, "reason": "", "knee_dbfs": -13.0, "level_dbfs": -16.0, "po_knee": 0.5, "advice": ""}, "mod_level": {"label": "USB MOD Level", "raw": 128, "pct": 50}, "mod_level_path": "MENU > SET > Connectors > USB MOD Level", "mod_level_advised": 50, "calibration": {"state": "ok", "running": null, "level_dbfs": -16.0, "knee_dbfs": -13.0, "date": "2026-12-29T10:15:00+0100", "advice": "", "power_pct": 50}}]
+  "memories": {
+    "type": "memories",
+    "items": [
+      {
+        "id": "a1b2c3",
+        "name": "FT8 20 m",
+        "hz": 14074000,
+        "mode": "PKTUSB",
+        "favorite": true
+      }
+    ]
+  },
+  "beeps": {
+    "type": "beeps",
+    "settings": {
+      "roger_enabled": true,
+      "roger_tone": "1000",
+      "roger_pattern": 2,
+      "link_lost_enabled": false,
+      "roger_sequence": [
+        [
+          1000,
+          100
+        ],
+        [
+          0,
+          60
+        ],
+        [
+          1000,
+          100
+        ]
+      ],
+      "link_lost_sequence": [
+        [
+          1200,
+          120
+        ],
+        [
+          0,
+          40
+        ],
+        [
+          900,
+          120
+        ],
+        [
+          0,
+          40
+        ],
+        [
+          600,
+          120
+        ]
+      ],
+      "tones": [
+        "600",
+        "800",
+        "1000",
+        "1500",
+        "2000",
+        "2500",
+        "duo"
+      ],
+      "patterns": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "module": {
+    "type": "module",
+    "module": "cluster",
+    "data": {
+      "kind": "exemple"
+    }
+  },
+  "module_freedv_activity": {
+    "type": "module",
+    "module": "freedv_activity",
+    "data": {
+      "kind": "freedv_activity",
+      "retain": "snapshot",
+      "status": "ok",
+      "message": "",
+      "total": 61,
+      "locator": true,
+      "t": 1794338400,
+      "freqs": [
+        {
+          "f": 7196000,
+          "note": 28.0,
+          "tx": [
+            {
+              "c": "DL2GRF",
+              "km": 839,
+              "on": true,
+              "min": null,
+              "m": "RADEV1"
+            },
+            {
+              "c": "DL2BHM",
+              "km": 1012,
+              "on": false,
+              "min": 1,
+              "m": "RADEV1"
+            }
+          ],
+          "rx": [
+            {
+              "c": "EI6IZ",
+              "km": 837,
+              "snr": 8,
+              "m": "RADEV1"
+            }
+          ]
+        },
+        {
+          "f": 14236000,
+          "note": 1.6,
+          "tx": [
+            {
+              "c": "KX3DM",
+              "km": 5973,
+              "on": true,
+              "min": null,
+              "m": "RADEV1"
+            }
+          ],
+          "rx": []
+        }
+      ]
+    }
+  },
+  "bye": {
+    "type": "bye",
+    "reason": "operator_absent",
+    "message": "L'opérateur n'est pas connecté à la station : l'écoute des visiteurs n'est possible qu'en sa présence."
+  },
+  "offer_refused": {
+    "_note": "corps de la réponse HTTP 403 ou 503 à POST /offer quand le mot de passe est juste mais l'accès refusé",
+    "error": "listeners_full",
+    "message": "Nombre maximal de visiteurs atteint."
+  },
+  "selcall": {
+    "type": "selcall",
+    "status": {
+      "state": "open",
+      "code": "4721",
+      "history": [
+        "4721",
+        "1234"
+      ],
+      "filter_mode": "attenuate",
+      "attenuation_db": 20,
+      "last_call": {
+        "code": "4721",
+        "delta_hz": -42.5,
+        "snr_db": 11.3,
+        "at": 1761753600.25
+      },
+      "send_on_tx_end": true,
+      "sending": "2/3",
+      "tx_level_dbfs": -18.5,
+      "calibration": ""
+    }
+  },
+  "state_breizh": {
+    "_note": "champ « breizh » de state (opérateurs, station avec [breizh] enabled) ; absent sinon",
+    "breizh": {
+      "state": "ready",
+      "route": "breizh",
+      "bypass": false,
+      "return_gain_db": 0.0,
+      "rtt_ms": 3,
+      "late": 0,
+      "lost": 0,
+      "peer": "Breizh 2.1.0",
+      "reactivate_in_s": null
+    }
+  },
+  "state_diffusion": {
+    "_note": "champ « diffusion » de state (OPÉRATEURS seulement, station avec le module « diffusion ») ; absent sinon ; jamais de mot de passe",
+    "diffusion": {
+      "enabled": true,
+      "active": true,
+      "accepted": true,
+      "outside_bands": false,
+      "codec": "opus",
+      "problem": null,
+      "last_stop": null,
+      "listen_page": "https://diffusion.example.org/ecoute/bob56fr",
+      "access": "prive",
+      "voice": false,
+      "phase": "en_direct",
+      "listeners": 2,
+      "operator": "BOB",
+      "remaining_s": 2520,
+      "stream_url": "https://diffusion.example.org/bob56fr-prive",
+      "listener_user": "auditeur",
+      "meta_choice": [
+        "pseudo"
+      ]
+    }
+  },
+  "state_diffusion_sdr": {
+    "_note": "diffusion depuis le SDR (0.371.0+, fonction diffusion_sdr, docs/protocole.md § 20.1) : source et sdr_use (qui utilise le SDR)",
+    "diffusion": {
+      "enabled": true,
+      "active": true,
+      "accepted": true,
+      "outside_bands": false,
+      "codec": "opus",
+      "problem": null,
+      "last_stop": null,
+      "listen_page": "https://diffusion.example.org/ecoute/bob56fr",
+      "access": "public",
+      "voice": false,
+      "phase": "en_direct",
+      "listeners": 1,
+      "operator": "BOB",
+      "remaining_s": 3300,
+      "stream_url": "https://diffusion.example.org/bob56fr",
+      "meta_choice": [
+        "pseudo",
+        "frequence_hz",
+        "mode"
+      ],
+      "silence": null,
+      "source": "sdr",
+      "sdr_use": {
+        "free": false,
+        "owner": {
+          "who": "BOB",
+          "purpose": "diffusion",
+          "since": 1797200000,
+          "follow": true
+        },
+        "users": [
+          {
+            "who": "BOB",
+            "what": "view"
+          }
+        ]
+      }
+    }
+  },
+  "sdr_busy_result": {
+    "_note": "commande sdr d'un autre client pendant une diffusion depuis le SDR (lot AN1)",
+    "type": "result",
+    "id": 210,
+    "ok": false,
+    "reason": "sdr_busy",
+    "who": "BOB",
+    "what": "diffusion",
+    "detail": "SDR utilisé par BOB : diffusion"
+  },
+  "diffusion_reveal_result": {
+    "_note": "réponse à diffusion « reveal » (ou « listener ») : seule réponse qui porte le mot de passe des auditeurs",
+    "type": "result",
+    "id": 145,
+    "ok": true,
+    "action": "reveal",
+    "data": {
+      "listener_user": "auditeur",
+      "listener_password": "Abcdef234567"
+    }
+  },
+  "diffusion_refused_result": {
+    "_note": "refus du module, préfixé par la passerelle (diffusion_busy, diffusion_confirm_required…) ; ort : ORT-6109",
+    "type": "result",
+    "id": 141,
+    "ok": false,
+    "reason": "diffusion_confirm_required",
+    "detail": "avertissement à confirmer avant la première diffusion",
+    "ort": "ORT-6109"
+  },
+  "state_freedv": {
+    "_note": "champ « freedv » de state (TOUTES les connexions, visiteurs compris ; station avec [freedv] enabled) ; absent sinon",
+    "freedv": {
+      "on": true,
+      "engine": "ecoute",
+      "sync": "sync",
+      "confirmed": true,
+      "snr_db": 7.5,
+      "foff_hz": 1.5,
+      "restarts": 0,
+      "cause": null,
+      "fault": null,
+      "calls": [
+        {
+          "callsign": "W6GOK",
+          "snr_db": 9,
+          "t": 1794338361.6
+        }
+      ],
+      "sequences": [
+        {
+          "start": 1794338352.0,
+          "duration_s": 6.7,
+          "note": 5,
+          "detail": "SNR médian +12.2 dB, synchro 100 %, 0 perte(s) de synchro",
+          "callsigns": [
+            "W6GOK"
+          ]
+        }
+      ]
+    }
+  },
+  "freedv_event": [
+    {
+      "type": "freedv_event",
+      "kind": "callsign",
+      "callsign": "W6GOK",
+      "snr_db": 9,
+      "t": 1794338361.6
+    },
+    {
+      "type": "freedv_event",
+      "kind": "sequence",
+      "start": 1794338352.0,
+      "duration_s": 6.7,
+      "note": 5,
+      "detail": "SNR médian +12.2 dB, synchro 100 %, 0 perte(s) de synchro",
+      "callsigns": [
+        "W6GOK"
+      ]
+    },
+    {
+      "type": "freedv_event",
+      "kind": "fault",
+      "cause": "radae_rx gelé (plus aucune ligne d'état)"
+    }
+  ],
+  "freedv_set_result": [
+    {
+      "type": "result",
+      "id": 95,
+      "ok": true,
+      "freedv": {
+        "on": true,
+        "engine": "ecoute",
+        "sync": "sync",
+        "confirmed": true,
+        "snr_db": 7.5,
+        "foff_hz": 1.5,
+        "restarts": 0,
+        "cause": null,
+        "fault": null,
+        "calls": [
+          {
+            "callsign": "W6GOK",
+            "snr_db": 9,
+            "t": 1794338361.6
+          }
+        ],
+        "sequences": [
+          {
+            "start": 1794338352.0,
+            "duration_s": 6.7,
+            "note": 5,
+            "detail": "SNR médian +12.2 dB, synchro 100 %, 0 perte(s) de synchro",
+            "callsigns": [
+              "W6GOK"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "result",
+      "id": 96,
+      "ok": false,
+      "reason": "freedv_tx",
+      "detail": "émission en cours : mode FreeDV changé après"
+    },
+    {
+      "type": "result",
+      "id": 97,
+      "ok": false,
+      "reason": "freedv_missing",
+      "detail": "décodeur introuvable : freedv-ka9q ([freedv] de station.toml)"
+    }
+  ],
+  "breizh_event": {
+    "type": "breizh_event",
+    "t": "2026-11-04T10:12:03Z",
+    "event": "fallback",
+    "detail": "Breizh ne répond plus depuis 100 ms : fin de l'émission en direct, gain -6 dB"
+  },
+  "breizh_log_result": {
+    "type": "result",
+    "id": 63,
+    "ok": true,
+    "entries": [
+      {
+        "t": "2026-11-04T10:00:00Z",
+        "event": "connected",
+        "detail": "Breizh 2.1.0 joint (traitement annoncé : 5 ms)"
+      },
+      {
+        "t": "2026-11-04T10:12:03Z",
+        "event": "fallback",
+        "detail": "Breizh ne répond plus depuis 100 ms : fin de l'émission en direct, gain -6 dB"
+      }
+    ]
+  },
+  "state_net": {
+    "type": "state",
+    "net": {
+      "level": "orange",
+      "loss_pct": 3.3,
+      "loss_pct_10": 0.0,
+      "rtt_ms": 180,
+      "rtt_mean_ms": 95.4,
+      "jitter_ms": 12.1,
+      "late": 0,
+      "out_of_order": 0,
+      "outage": false,
+      "outage_s": null,
+      "last_outage": {
+        "ago_s": 75,
+        "duration_s": 6,
+        "diagnosis": "mobile_or_tunnel"
+      },
+      "net_type": "4g",
+      "thresholds": {
+        "rtt_warn": 250,
+        "rtt_alert": 600,
+        "loss_warn": 2.0,
+        "loss_alert": 10.0
+      },
+      "vpn": [
+        {
+          "address": "192.168.27.2",
+          "kind": "same_time",
+          "agents": [
+            "page Windows",
+            "android 0.53.0"
+          ],
+          "since_ms": 1762700000000,
+          "period_ms": null
+        }
+      ]
+    }
+  },
+  "net_ping": {
+    "type": "net_ping",
+    "seq": 12,
+    "t": 845120
+  },
+  "net_pong": {
+    "type": "net_pong",
+    "seq": 41,
+    "t": 123456,
+    "tr": 845155
+  },
+  "net_event": [
+    {
+      "type": "net_event",
+      "event": "outage",
+      "outage": {
+        "start_ms": 1762700000000,
+        "end_ms": 1762700006000,
+        "duration_ms": 6000,
+        "diagnosis": "vpn_shared",
+        "basis": [
+          "backlog",
+          "regular_pattern"
+        ],
+        "agent": "android 0.53.0",
+        "net_type": "4g",
+        "kind": "in_session"
+      }
+    },
+    {
+      "type": "net_event",
+      "event": "vpn_shared",
+      "warning": {
+        "address": "192.168.27.2",
+        "kind": "same_time",
+        "agents": [
+          "page Windows",
+          "android 0.53.0"
+        ],
+        "since_ms": 1762700000000,
+        "period_ms": null
+      }
+    }
+  ],
+  "friends_changed": {
+    "type": "module",
+    "module": "presence",
+    "data": {
+      "kind": "friends_changed",
+      "scope": "operators"
+    }
+  },
+  "friends_view_result": {
+    "type": "result",
+    "id": 90,
+    "ok": true,
+    "action": "view",
+    "data": {
+      "station": "755e36b15199ae1a0a69f261575f325f",
+      "pseudo": "F4ABC",
+      "registered": true,
+      "problem": null,
+      "last_sync": 1794000000,
+      "texts": [
+        "Mobile"
+      ],
+      "me": {
+        "code": "R",
+        "since": 1793999700,
+        "su": null,
+        "once": 1794003600
+      },
+      "groups": [
+        {
+          "g": "00112233445566778899aabbccddeeff",
+          "name": "Amis",
+          "role": "a",
+          "status": "member",
+          "share": {
+            "level": "f",
+            "text": null,
+            "invisible": false,
+            "hide_absence": false
+          },
+          "members": [
+            {
+              "id": "1a6aec63d9b9c03f89a8471c85e8fa41",
+              "pseudo": "F5XYZ",
+              "code": "R",
+              "age": 40,
+              "sd": 1793999880,
+              "lt": 1793999100,
+              "lv": "f",
+              "f": 14205000,
+              "m": "USB",
+              "updated": 40
+            },
+            {
+              "id": "eb755af2be6e5dd780af80b8fd946763",
+              "pseudo": "F6ZZZ",
+              "code": "O",
+              "age": 900
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rig_notice": {
+    "type": "rig_notice",
+    "event": "vox_off",
+    "ort": "ORT-5034",
+    "detail": "Le VOX du poste était en marche à la connexion de phone : la station l'a coupé (un VOX en marche peut faire émettre le poste sans commande)."
+  },
+  "sstv_rx": [
+    {
+      "type": "sstv_rx",
+      "event": "start",
+      "source": "rig",
+      "mode": "martin1",
+      "label": "Martin M1",
+      "width": 320,
+      "height": 256,
+      "freq_hz": 14230000,
+      "utc_ms": 1797590102000
+    },
+    {
+      "type": "sstv_rx",
+      "event": "rows",
+      "source": "rig",
+      "mode": "martin1",
+      "first": 12,
+      "count": 1,
+      "width": 320,
+      "rgb": "AAAA"
+    },
+    {
+      "type": "sstv_rx",
+      "event": "end",
+      "source": "rig",
+      "mode": "martin1",
+      "label": "Martin M1",
+      "status": "complete",
+      "reason": "",
+      "lines": 256,
+      "height": 256,
+      "freq_hz": 14230000,
+      "utc_ms": 1797590102000,
+      "image": "20261218-101502-martin1"
+    },
+    {
+      "type": "sstv_rx",
+      "event": "end",
+      "source": "rig",
+      "mode": "robot36",
+      "label": "Robot 36",
+      "status": "discarded",
+      "reason": "emission",
+      "lines": 80,
+      "height": 240,
+      "freq_hz": 14230000,
+      "utc_ms": 1797590302000,
+      "image": null
+    }
+  ],
+  "sstv_set_result": {
+    "type": "result",
+    "id": 200,
+    "ok": true,
+    "sstv": {
+      "watch": false,
+      "source": "rig",
+      "viewers": 1,
+      "channels": [
+        {
+          "source": "rig",
+          "state": "actif"
+        }
+      ],
+      "decoding": [],
+      "gallery": 3
+    }
+  },
+  "sstv_gallery_result": {
+    "type": "result",
+    "id": 201,
+    "ok": true,
+    "max": 100,
+    "images": [
+      {
+        "id": "20261218-101502-martin1",
+        "utc_ms": 1797590102000,
+        "freq_hz": 14230000,
+        "mode": "martin1",
+        "label": "Martin M1",
+        "source": "rig",
+        "status": "complete",
+        "lines": 256,
+        "height": 256,
+        "width": 320,
+        "keep": false
+      }
+    ]
+  },
+  "sstv_image_result": {
+    "type": "result",
+    "id": 202,
+    "ok": true,
+    "image": "20261218-101502-martin1",
+    "part": 1,
+    "parts": 3,
+    "size": 91234,
+    "data": "iVBORw0KGgo="
+  },
+  "express": {
+    "_note": "installation express pas finie (lot E3) : à la connexion d'un OPÉRATEUR et à chaque changement ; jamais à un visiteur",
+    "type": "express",
+    "category": "qualifie",
+    "model": 3094,
+    "name": "IC-7300MK2",
+    "first_tx": true,
+    "challenges": {
+      "stop": true,
+      "close": false,
+      "band": false
+    },
+    "items": [
+      {
+        "id": "bands",
+        "done": true
+      },
+      {
+        "id": "callsign",
+        "done": false
+      },
+      {
+        "id": "rig_tot",
+        "done": false
+      },
+      {
+        "id": "challenges",
+        "done": false
+      },
+      {
+        "id": "alerts",
+        "done": false
+      },
+      {
+        "id": "app",
+        "done": false
+      },
+      {
+        "id": "remote",
+        "done": false
+      }
+    ],
+    "suggest": {
+      "hz": 28500000,
+      "mode": "PKTUSB"
+    },
+    "outside_hz": 10000000,
+    "bands": 14,
+    "finished": false
+  },
+  "state_power": {
+    "_note": "champ « power » de state (OPÉRATEURS seulement, station avec [power] enabled et un poste qui le déclare) ; rig.power (on, off, null) part vers tous, visiteurs compris",
+    "power": {
+      "state": "off",
+      "available": true,
+      "by": "phone",
+      "how": "stop_hold",
+      "last": "off",
+      "since": 1795000000.0
+    }
+  },
+  "power_progress": [
+    {
+      "type": "power_progress",
+      "step": "ports",
+      "status": "ok",
+      "detail": ""
+    },
+    {
+      "type": "power_progress",
+      "step": "wait",
+      "status": "running",
+      "detail": "",
+      "remaining_s": 22.0
+    },
+    {
+      "type": "power_progress",
+      "step": "done",
+      "status": "ok",
+      "detail": "7 074,00 kHz USB, en réception"
+    },
+    {
+      "type": "power_progress",
+      "step": "ports",
+      "status": "error",
+      "ort": "ORT-2809",
+      "detail": "le poste est maintenant sur COM7 (station.toml dit COM6) : refaire le menu 2.5 d'openRemoteTRX Console sur la station"
+    }
+  ],
+  "power_on_result": {
+    "type": "result",
+    "id": 150,
+    "ok": true,
+    "result": "on",
+    "seconds": 9.4,
+    "rig": "7 074,00 kHz USB, en réception",
+    "power": {
+      "state": "on",
+      "available": true,
+      "by": "phone",
+      "how": "connect",
+      "last": "on",
+      "since": 1795000010.0
+    }
+  },
+  "power_refused_result": {
+    "type": "result",
+    "id": 150,
+    "ok": false,
+    "reason": "power_on_timeout",
+    "ort": "ORT-2803",
+    "step": "wait",
+    "detail": "le poste ne s'est pas allumé en 30 s"
+  },
+  "rig_settings": {
+    "type": "rig_settings",
+    "mode": "ask",
+    "items": [
+      {
+        "id": "data_mod",
+        "role": "modulation_source",
+        "label": "DATA MOD",
+        "current": "MIC",
+        "current_class": "local_mic",
+        "remote": "USB",
+        "verified": true,
+        "state": "to_change"
+      },
+      {
+        "id": "tot",
+        "role": "rig_tot",
+        "label": "Time-Out Timer (CI-V)",
+        "current": "3 min",
+        "current_class": "remote_ok",
+        "remote": "3 min",
+        "verified": true,
+        "state": "ok"
+      }
+    ],
+    "pending_restore": false
+  },
+  "rig_settings_apply_result": {
+    "type": "result",
+    "id": 180,
+    "ok": true,
+    "switched": [
+      "data_mod"
+    ],
+    "failed": []
+  },
+  "scan": {
+    "type": "scan",
+    "active": true,
+    "owner": "phone",
+    "phase": "searching",
+    "index": 12,
+    "hz": 7122000,
+    "name": null,
+    "reason": null,
+    "differences": [],
+    "range": {
+      "name": "40m",
+      "low_hz": 7000000,
+      "high_hz": 7200000
+    },
+    "source": "range",
+    "total": 190,
+    "step_hz": 1000,
+    "sideband": "LSB",
+    "dwell_ms": 200,
+    "hang_s": 5.0,
+    "resume": "resume",
+    "spectrum": false
+  },
+  "scan_start_result": {
+    "type": "result",
+    "id": 191,
+    "ok": true,
+    "scan": {
+      "range": {
+        "name": "40m",
+        "low_hz": 7000000,
+        "high_hz": 7200000
+      },
+      "source": "range",
+      "total": 190,
+      "step_hz": 1000,
+      "sideband": "LSB",
+      "dwell_ms": 200,
+      "hang_s": 5.0,
+      "resume": "stop",
+      "spectrum": true
+    }
+  },
+  "scan_watching": {
+    "type": "scan",
+    "active": true,
+    "owner": "phone",
+    "phase": "watching",
+    "index": null,
+    "hz": null,
+    "name": null,
+    "reason": null,
+    "differences": [],
+    "range": {
+      "name": "40m",
+      "low_hz": 7000000,
+      "high_hz": 7200000
+    },
+    "source": "range",
+    "total": 190,
+    "step_hz": 1000,
+    "sideband": null,
+    "dwell_ms": 200,
+    "hang_s": 5.0,
+    "resume": "resume",
+    "spectrum": true,
+    "candidates": 0,
+    "heard": [
+      {
+        "hz": 7122000,
+        "mode": "LSB",
+        "s_db": -12.0,
+        "seen": 4,
+        "stars": 2,
+        "fresh": true
+      },
+      {
+        "hz": 7160500,
+        "mode": "LSB",
+        "s_db": null,
+        "seen": 1,
+        "stars": 0,
+        "fresh": false
+      }
+    ]
+  },
+  "scan_stopped_refusal": {
+    "type": "result",
+    "id": 12,
+    "ok": false,
+    "reason": "scan_stopped",
+    "detail": "Scan arrêté : appuyez de nouveau pour émettre."
+  },
+  "wol_devices": {
+    "type": "wol_devices",
+    "devices": [
+      {
+        "name": "minix",
+        "mac": "AA:BB:CC:DD:EE:01",
+        "ip": "192.168.1.19",
+        "station": true,
+        "ping": true,
+        "wifi": false,
+        "wol_armed": false
+      },
+      {
+        "name": "NAS",
+        "mac": "AA:BB:CC:DD:EE:03",
+        "ip": "",
+        "station": false,
+        "ping": null
+      }
+    ]
+  },
+  "wol_wake_result": {
+    "type": "result",
+    "id": 170,
+    "ok": true,
+    "name": "tour-radio",
+    "sent": 2
+  },
+  "sqlvox_sample_result": {
+    "type": "result",
+    "id": 173,
+    "ok": true,
+    "name": "20261207-201502-123-voice",
+    "seconds": 10.0,
+    "count": 12,
+    "max": 200
+  },
+  "sqlvox_sample_refused": {
+    "type": "result",
+    "id": 173,
+    "ok": false,
+    "reason": "sqlvox_bench_short"
+  },
+  "wol_probe_result": {
+    "type": "result",
+    "id": 171,
+    "ok": true,
+    "states": {
+      "AA:BB:CC:DD:EE:01": "on",
+      "AA:BB:CC:DD:EE:02": "unknown",
+      "AA:BB:CC:DD:EE:03": "off"
+    }
+  },
+  "host_shutdown_result": {
+    "type": "result",
+    "id": 172,
+    "ok": true,
+    "rig": "switched_off"
+  },
+  "host_shutdown_refused": {
+    "type": "result",
+    "id": 172,
+    "ok": false,
+    "reason": "host_wol_unarmed",
+    "ort": "ORT-8035",
+    "detail": "Wake-on-LAN non armé sur la carte réseau de la station : elle ne pourrait pas être rallumée."
+  },
+  "state_ft8": {
+    "_note": "champ « ft8 » de state (TOUTES les connexions, visiteurs compris ; station avec [ft8] enabled) ; absent sinon",
+    "ft8": {
+      "on": true,
+      "reason": "",
+      "mode": "PKTUSB",
+      "engine": "ok",
+      "second_pass": {
+        "state": "on",
+        "depth": 1
+      },
+      "cycle": {
+        "start_ms": 1797590100000,
+        "parity": 0
+      },
+      "clock": {
+        "offset_s": 0.1,
+        "level": "green",
+        "max_s": 1.0,
+        "system": {
+          "synced": true,
+          "offset_s": 0.002,
+          "tool": "chronyc"
+        }
+      },
+      "count": 3,
+      "source": "trx",
+      "channel": "actif",
+      "counts": {
+        "slots": 40,
+        "skipped_tx": 0,
+        "skipped_gap": 1,
+        "pass2_abandoned": 0
+      },
+      "tx": null
+    }
+  },
+  "hello_ft8": {
+    "_note": "champ « ft8 » de hello (opérateurs, station avec [ft8] enabled ; null sinon)",
+    "ft8": {
+      "mode": "PKTUSB",
+      "frequencies": [
+        7074000,
+        14074000,
+        21074000
+      ],
+      "tx": false,
+      "callsign_ok": true,
+      "available": true,
+      "callsign": "",
+      "locator": ""
+    }
+  },
+  "ft8_decodes": [
+    {
+      "type": "ft8_decodes",
+      "source": "trx",
+      "cycle": {
+        "start_ms": 1797590100000,
+        "parity": 0,
+        "freq_hz": 14074000
+      },
+      "pass": 1,
+      "items": [
+        {
+          "db": -10,
+          "dt": 0.1,
+          "hz": 1200,
+          "msg": "CQ K1ABC FN42",
+          "calls": [
+            "K1ABC"
+          ],
+          "from": "K1ABC",
+          "to": "",
+          "grid": "FN42",
+          "cq": "",
+          "report": "",
+          "to_me": false,
+          "country": "United States",
+          "km": 5165,
+          "az": 289,
+          "new": "country",
+          "decoder": "ft8_lib",
+          "pass": 1
+        },
+        {
+          "db": -5,
+          "dt": 0.2,
+          "hz": 800,
+          "msg": "F4ABC EA3XYZ JN11",
+          "calls": [
+            "F4ABC",
+            "EA3XYZ"
+          ],
+          "from": "EA3XYZ",
+          "to": "F4ABC",
+          "grid": "JN11",
+          "cq": null,
+          "report": "",
+          "to_me": true,
+          "country": "Spain",
+          "km": 700,
+          "az": 164,
+          "new": false,
+          "decoder": "ft8_lib",
+          "pass": 1
+        }
+      ]
+    },
+    {
+      "type": "ft8_decodes",
+      "source": "trx",
+      "cycle": {
+        "start_ms": 1797590100000,
+        "parity": 0,
+        "freq_hz": 14074000
+      },
+      "pass": 2,
+      "items": [
+        {
+          "db": -20,
+          "dt": 0.0,
+          "hz": 2000,
+          "msg": "CQ DX JA1ZZZ PM95",
+          "calls": [
+            "JA1ZZZ"
+          ],
+          "from": "JA1ZZZ",
+          "to": "",
+          "grid": "PM95",
+          "cq": "DX",
+          "report": "",
+          "to_me": false,
+          "country": "Japan",
+          "km": 9750,
+          "az": 33,
+          "new": "call",
+          "decoder": "jt9",
+          "pass": 2
+        }
+      ],
+      "updates": [
+        {
+          "msg": "CQ K1ABC FN42",
+          "db": -14
+        }
+      ]
+    }
+  ],
+  "ft8_set_result": {
+    "type": "result",
+    "id": 210,
+    "ok": true,
+    "ft8": {
+      "on": true,
+      "reason": "",
+      "mode": "PKTUSB",
+      "engine": "ok",
+      "second_pass": {
+        "state": "on",
+        "depth": 1
+      },
+      "cycle": {
+        "start_ms": 1797590100000,
+        "parity": 0
+      },
+      "clock": {
+        "offset_s": 0.1,
+        "level": "green",
+        "max_s": 1.0,
+        "system": {
+          "synced": true,
+          "offset_s": 0.002,
+          "tool": "chronyc"
+        }
+      },
+      "count": 3,
+      "source": "trx",
+      "channel": "actif",
+      "counts": {
+        "slots": 40,
+        "skipped_tx": 0,
+        "skipped_gap": 1,
+        "pass2_abandoned": 0
+      },
+      "tx": null
+    }
+  },
+  "ft8_tx_status": {
+    "_note": "champ « tx » de state.ft8 et des résultats ft8_arm / ft8_send / ft8_stop (station 0.461.0+, fonction ft8_tx) ; null sans [ft8] tx_enabled",
+    "tx": {
+      "armed": true,
+      "owner": "phone",
+      "tx_hz": 1500,
+      "next": {
+        "message": "CQ F4AAA JN18",
+        "parity": 1
+      },
+      "sending": null,
+      "stop_after": false,
+      "sent": 2,
+      "skipped": 0,
+      "level_dbfs": -15.0,
+      "reason": "",
+      "qso": {
+        "kind": "cq",
+        "call": "EA3XYZ",
+        "grid": "JN11",
+        "rst_sent": "-12",
+        "rst_rcvd": "",
+        "next": "EA3XYZ F4AAA -12",
+        "tx_count": 1,
+        "cq_count": 1,
+        "repeats": 0,
+        "others": [
+          "DL1ABC"
+        ],
+        "done": false,
+        "reason": "",
+        "complete": false,
+        "limits": {
+          "cq_max": 4,
+          "retries": 4,
+          "max_tx": 12
+        }
+      }
+    }
+  },
+  "ft8_qso_result": {
+    "_note": "QSO enchaîné lancé (station 0.468.0+, fonction ft8_qso) : rien n'est émis avant le prochain créneau",
+    "type": "result",
+    "id": 226,
+    "ok": true,
+    "tx": {
+      "armed": true,
+      "owner": "phone",
+      "tx_hz": 1500,
+      "next": null,
+      "sending": null,
+      "stop_after": false,
+      "sent": 0,
+      "skipped": 0,
+      "level_dbfs": -15.0,
+      "reason": "",
+      "qso": {
+        "kind": "cq",
+        "call": "",
+        "grid": "",
+        "rst_sent": "",
+        "rst_rcvd": "",
+        "next": "CQ F4AAA JN18",
+        "tx_count": 0,
+        "cq_count": 0,
+        "repeats": 0,
+        "others": [],
+        "done": false,
+        "reason": "",
+        "complete": false,
+        "limits": {
+          "cq_max": 4,
+          "retries": 4,
+          "max_tx": 12
+        }
+      }
+    }
+  },
+  "ft8_qso_done": {
+    "_note": "fin du QSO enchaîné (au seul propriétaire) : state done (QSO complet, fiche envoyée au journal) ou stopped (reason : ft8_no_answer, ft8_max_tx, ft8_stop, heartbeat…) ; record null si incomplet",
+    "type": "ft8_qso",
+    "state": "done",
+    "reason": "ft8_qso_done",
+    "qso": {
+      "kind": "cq",
+      "call": "EA3XYZ",
+      "grid": "JN11",
+      "rst_sent": "-12",
+      "rst_rcvd": "-08",
+      "next": "",
+      "tx_count": 3,
+      "cq_count": 1,
+      "repeats": 1,
+      "others": [],
+      "done": true,
+      "reason": "ft8_qso_done",
+      "complete": true,
+      "limits": {
+        "cq_max": 4,
+        "retries": 4,
+        "max_tx": 12
+      }
+    },
+    "record": {
+      "call": "EA3XYZ",
+      "mode": "FT8",
+      "freq_hz": 14075500,
+      "rst_sent": "-12",
+      "rst_rcvd": "-08",
+      "time_on_ms": 1797590115000,
+      "time_off_ms": 1797590173000,
+      "gridsquare": "JN11",
+      "operator": "phone"
+    }
+  },
+  "ft8_arm_result": {
+    "type": "result",
+    "id": 223,
+    "ok": true,
+    "tx": {
+      "armed": true,
+      "owner": "phone",
+      "tx_hz": 1500,
+      "next": null,
+      "sending": null,
+      "stop_after": false,
+      "sent": 0,
+      "skipped": 0,
+      "level_dbfs": -15.0,
+      "reason": "",
+      "qso": null
+    }
+  },
+  "ft8_arm_refused": {
+    "type": "result",
+    "id": 222,
+    "ok": false,
+    "reason": "ft8_clock",
+    "detail": "ft8_clock : écart d'horloge 1.4 s (au plus 1 s)"
+  },
+  "ft8_tx_sent": {
+    "type": "ft8_tx_sent",
+    "message": "CQ F4AAA JN18",
+    "start_ms": 1797590115000
+  },
+  "ft8_tx_skipped": {
+    "type": "ft8_tx_skipped",
+    "message": "CQ F4AAA JN18",
+    "why": "late"
+  },
+  "ft8_tx_refused": {
+    "type": "ft8_tx_refused",
+    "reason": "digital_settings_changed",
+    "detail": "USB MOD Level vaut 60 % au lieu de 50 %",
+    "changed": [
+      {
+        "role": "mod_level",
+        "label": "USB MOD Level",
+        "value": "60 %",
+        "expected": "50 %",
+        "kind": "rig"
+      }
+    ]
+  },
+  "ft8_tx_alert": {
+    "type": "ft8_tx_alert",
+    "alert": "ALC à 0.30 pendant ce créneau : signal peut-être déformé.",
+    "alc": 0.3,
+    "trimmed": false
+  },
+  "ft8_tx_state": {
+    "type": "ft8_tx_state",
+    "armed": false,
+    "reason": "ft8_idle"
+  },
+  "hello_digital_calibration": {
+    "_note": "champ « digital » de hello avec l'étalonnage (station 0.455.0+, fonction digital_calibrate)",
+    "digital": {
+      "mode": "PKTUSB",
+      "calibration": {
+        "state": "ok",
+        "running": null,
+        "level_dbfs": -16.0,
+        "knee_dbfs": -13.0,
+        "date": "2026-12-29T10:15:00+0100",
+        "advice": "",
+        "power_pct": 50,
+        "trim_db": 0.0
+      },
+      "mod_level": {
+        "label": "USB MOD Level",
+        "path": "MENU > SET > Connectors > USB MOD Level",
+        "advised_pct": 50,
+        "writable": true
+      }
+    }
+  },
+  "digital_mod_level_set_result": {
+    "_note": "niveau du poste mis à la valeur conseillée (station 0.466.0+, fonction digital_mod_level) ; étalonnage fait à un autre niveau effacé",
+    "type": "result",
+    "id": 222,
+    "ok": true,
+    "label": "USB MOD Level",
+    "before_pct": 45,
+    "after_pct": 50,
+    "changed": true,
+    "calibration": {
+      "state": "none",
+      "running": null
+    }
+  },
+  "digital_mod_level_set_refused": {
+    "_note": "poste pas qualifié en écriture : la marche à suivre au poste (detail = chemin du menu)",
+    "type": "result",
+    "id": 222,
+    "ok": false,
+    "reason": "digital_mod_level_manual",
+    "detail": "MENU > SET > Connectors > USB MOD Level"
+  },
+  "digital_check_result": {
+    "_note": "contrôle des réglages avant une émission numérique accepté (station 0.457.0+, fonction digital_check)",
+    "type": "result",
+    "id": 221,
+    "ok": true,
+    "level_dbfs": -14.0,
+    "trim_db": 0.0,
+    "power_pct": 100,
+    "warnings": [
+      "Puissance réglée à 100 %, plus forte qu'à l'étalonnage (50 %) : surveillez l'ALC."
+    ],
+    "calibration": {
+      "state": "ok",
+      "running": null,
+      "level_dbfs": -14.0,
+      "knee_dbfs": -11.0,
+      "date": "2026-12-28T18:11:43+0000",
+      "advice": "",
+      "power_pct": 50,
+      "trim_db": 0.0
+    }
+  },
+  "digital_check_refused": {
+    "_note": "refus du contrôle : réglage du poste changé depuis l'étalonnage ; kind = rig (à remettre au poste) ou station (étalonnage à refaire)",
+    "type": "result",
+    "id": 221,
+    "ok": false,
+    "reason": "digital_settings_changed",
+    "detail": "USB MOD Level vaut 60 % au lieu de 50 %",
+    "changed": [
+      {
+        "role": "mod_level",
+        "label": "USB MOD Level",
+        "value": "60 %",
+        "expected": "50 %",
+        "kind": "rig"
+      }
+    ],
+    "calibration": {
+      "state": "recalibrate",
+      "running": null,
+      "level_dbfs": -14.0,
+      "knee_dbfs": -11.0,
+      "date": "2026-12-28T18:11:43+0000",
+      "advice": "",
+      "power_pct": 50,
+      "trim_db": 0.0,
+      "changed": [
+        {
+          "role": "mod_level",
+          "label": "USB MOD Level",
+          "value": "60 %",
+          "expected": "50 %",
+          "kind": "rig"
+        }
+      ]
+    }
+  },
+  "digital_calibrate_result": {
+    "type": "result",
+    "id": 220,
+    "ok": true,
+    "plan": {
+      "steps": 30,
+      "dwell_s": 0.5,
+      "tone_hz": 1500.0,
+      "power_pct": 50,
+      "max_s": 27.0
+    }
+  },
+  "digital_calibration": [
+    {
+      "type": "digital_calibration",
+      "state": "ramp",
+      "power_pct": 50,
+      "max_power_w": 100,
+      "steps": [
+        {
+          "dbfs": -30.0,
+          "po": 0.03,
+          "alc": 0.0
+        },
+        {
+          "dbfs": -29.0,
+          "po": 0.04,
+          "alc": 0.0
+        }
+      ],
+      "step": 1
+    },
+    {
+      "type": "digital_calibration",
+      "state": "done",
+      "power_pct": 50,
+      "max_power_w": 100,
+      "steps": [
+        {
+          "dbfs": -30.0,
+          "po": 0.03,
+          "alc": 0.0
+        }
+      ],
+      "reason": "",
+      "detail": "",
+      "result": {
+        "ok": true,
+        "reason": "",
+        "knee_dbfs": -13.0,
+        "level_dbfs": -16.0,
+        "po_knee": 0.5,
+        "advice": ""
+      },
+      "mod_level": {
+        "label": "USB MOD Level",
+        "raw": 128,
+        "pct": 50
+      },
+      "mod_level_path": "MENU > SET > Connectors > USB MOD Level",
+      "mod_level_advised": 50,
+      "calibration": {
+        "state": "ok",
+        "running": null,
+        "level_dbfs": -16.0,
+        "knee_dbfs": -13.0,
+        "date": "2026-12-29T10:15:00+0100",
+        "advice": "",
+        "power_pct": 50
+      }
+    }
+  ],
+  "sstv_tx_status": {
+    "_note": "champ « tx » de la réponse de sstv set {on: true} et des résultats sstv_upload / sstv_tot_ack / sstv_send / sstv_stop (station 0.472.0+, fonction sstv_tx)",
+    "tx": {
+      "enabled": true,
+      "modes": [
+        {
+          "name": "robot36",
+          "label": "Robot 36",
+          "seconds": 36.9,
+          "width": 320,
+          "height": 240,
+          "tot_s": 42,
+          "allowed": true,
+          "needs_ack": false
+        },
+        {
+          "name": "martin1",
+          "label": "Martin M1",
+          "seconds": 114.9,
+          "width": 320,
+          "height": 256,
+          "tot_s": 120,
+          "allowed": true,
+          "needs_ack": true
+        }
+      ],
+      "user_tot_s": 90,
+      "ceiling_s": 120,
+      "needed_s": 120,
+      "ack": false,
+      "image": null,
+      "sending": null,
+      "reason": ""
+    }
+  },
+  "sstv_upload_result": {
+    "_note": "dernier morceau reçu : image vérifiée et gardée (n'émet rien)",
+    "type": "result",
+    "id": 241,
+    "ok": true,
+    "mode": "robot36",
+    "received": 2,
+    "parts": 2,
+    "ready": true,
+    "tx": {
+      "enabled": true,
+      "modes": [
+        {
+          "name": "robot36",
+          "label": "Robot 36",
+          "seconds": 36.9,
+          "width": 320,
+          "height": 240,
+          "tot_s": 42,
+          "allowed": true,
+          "needs_ack": false
+        },
+        {
+          "name": "martin1",
+          "label": "Martin M1",
+          "seconds": 114.9,
+          "width": 320,
+          "height": 256,
+          "tot_s": 120,
+          "allowed": true,
+          "needs_ack": true
+        }
+      ],
+      "user_tot_s": 90,
+      "ceiling_s": 120,
+      "needed_s": 120,
+      "ack": false,
+      "image": "robot36",
+      "sending": null,
+      "reason": ""
+    }
+  },
+  "sstv_tx_start": {
+    "_note": "au seul propriétaire : image partie (prise d'émission faite)",
+    "type": "sstv_tx",
+    "event": "start",
+    "mode": "martin1",
+    "label": "Martin M1",
+    "seconds": 114.9,
+    "tot_s": 120
+  },
+  "sstv_tx_progress": {
+    "type": "sstv_tx",
+    "event": "progress",
+    "mode": "martin1",
+    "elapsed_s": 40.2,
+    "seconds": 114.9,
+    "left_s": 74.7
+  },
+  "sstv_tx_alert": {
+    "type": "sstv_tx",
+    "event": "alert",
+    "alert": "ALC au-dessus de zéro : niveau baissé de 1 dB",
+    "alc": 0.12,
+    "trimmed": true
+  },
+  "sstv_tx_end": {
+    "_note": "status sent (image finie, sstv_sent) ou cut (reason : sstv_stop, sstv_off, sstv_qsy, heartbeat, tot, client_disconnected, toute coupure)",
+    "type": "sstv_tx",
+    "event": "end",
+    "status": "sent",
+    "reason": "sstv_sent"
+  }
 }

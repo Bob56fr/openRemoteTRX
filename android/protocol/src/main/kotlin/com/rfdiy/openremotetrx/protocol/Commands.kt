@@ -454,6 +454,25 @@ sealed class Command(val name: String) {
         }
     }
 
+    /** Un morceau (base64) de l'image PNG à émettre en SSTV (lot SS2a) ; n'émet rien. */
+    data class SstvUpload(val mode: String, val part: Int, val parts: Int, val data: String) : Command("sstv_upload") {
+        override fun JsonObjectBuilder.params() { put("mode", mode); put("part", part); put("parts", parts); put("data", data) }
+    }
+
+    /** L'opérateur autorise le TOT réservé aux images SSTV (pour ce passage en mode SSTV). */
+    data object SstvTotAck : Command("sstv_tot_ack")
+
+    /** UNE image SSTV : prise d'émission normale, TOT réservé à l'image. */
+    data class SstvSend(val mode: String, val origin: String? = null) : Command("sstv_send") {
+        override fun JsonObjectBuilder.params() {
+            put("mode", mode)
+            if (origin != null) put("origin", origin)
+        }
+    }
+
+    /** Image SSTV en cours coupée net. */
+    data object SstvStop : Command("sstv_stop")
+
     data class ScanExcludeAdd(val hz: Long, val mode: String) : Command("scan_exclude_add") {
         override fun JsonObjectBuilder.params() { put("hz", hz); put("mode", mode) }
     }
@@ -483,6 +502,7 @@ sealed class Command(val name: String) {
             "scan_template_save", "scan_template_delete", "journal", "cattrace", "express",
             "sstv", "ft8_set", "digital_calibrate", "digital_check", "digital_mod_level_set",
             "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after", "ft8_qso",
+            "sstv_upload", "sstv_tot_ack", "sstv_send", "sstv_stop",
         )
 
         /** Seules commandes qu'un compte VISITEUR envoie (la station refuserait le reste). */

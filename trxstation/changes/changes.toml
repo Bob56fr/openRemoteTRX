@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-29"
+version = "0.472.0"
+type = "securite"
+postes = ["*"]
+fr = "SSTV : émission d'une image par la station (désactivée par défaut, [sstv] tx_enabled) : une prise d'émission normale, micro fermé, TOT réservé à l'image sous le plafond de la station ; coupée par STOP, battement perdu ou sortie du mode SSTV."
+en = "SSTV: image transmission by the station (off by default, [sstv] tx_enabled): a normal transmit take, microphone closed, TOT reserved for the image below the station ceiling; cut by STOP, lost heartbeat or leaving SSTV mode."
+de = "SSTV: Aussendung eines Bildes durch die Station (standardmäßig aus, [sstv] tx_enabled): normale Sendeübernahme, Mikrofon geschlossen, TOT für das Bild unter der Obergrenze der Station; Abbruch durch STOP, verlorenen Herzschlag oder Verlassen von SSTV."
+es = "SSTV: transmisión de una imagen por la estación (desactivada por defecto, [sstv] tx_enabled): toma de emisión normal, micrófono cerrado, TOT reservado a la imagen bajo el techo de la estación; cortada por STOP, latido perdido o salida del modo SSTV."
+
+[[change]]
+date = "2026-12-29"
 version = "0.471.0"
 type = "nouveaute"
 postes = ["*"]

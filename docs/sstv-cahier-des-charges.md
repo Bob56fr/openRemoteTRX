@@ -247,7 +247,8 @@ restent provisoires pour l'émission (SS2) : `sstv_set` deviendra l'action `set`
 | SS1a | FAIT (étape 586, § 13) : moteur de réception sur la station : table des modes, encodeur (essais, banc), décodeur (VIS, synchronisation, pente, rattrapage d'un saut, couleurs), usage du bus sur `rig` (et `sdr` en attente du lot MC2), galerie de 100 images, image jetée pendant une émission et arrêtée trop tôt, veille, section `[sstv]`, banc `python -m trxstation.sstv.bench` |
 | SS1b | FAIT (étape 588, § 14) : protocole de la réception (commande `sstv`, message `sstv_rx`), rubrique « SSTV » de la page (aperçu en direct, galerie : voir, enregistrer, garder, effacer), onglet SSTV du modèle B ; essai réel sur 14,230 MHz |
 | SS1c | FAIT (étape 589, § 15) : application : onglet SSTV, aperçu, galerie, images complètes rangées dans Photos (album « openRemoteTRX SSTV »), récupération à la reconnexion de celles qui manquent |
-| SS2 | émission : encodeur, route de l'image, `sstv_set`, `sstv_tot_ack`, `sstv_send`, TOT réservé, refus, coupures, tests de panne ; essai sur charge fictive avec un second récepteur qui décode |
+| SS2a | FAIT (étape 615, § 16) : émission côté station : image reçue par morceaux, `sstv_tot_ack`, `sstv_send`, `sstv_stop`, TOT réservé, refus, coupures, tests de panne |
+| SS2b | émission depuis l'application (image choisie, envoi, autorisation du TOT, progression, STOP) ; essai sur charge fictive avec un second récepteur qui décode |
 | SS3 | gabarits sur la station : rubrique de la page, gabarits vierges |
 | SS4 | composition et émission dans l'application (photo, recadrage, gabarit, aperçu, envoi, progression) |
 | SS5 | zones de texte des gabarits, indicatif lu dans le journal de trafic |
@@ -327,3 +328,32 @@ sujet ait au moins décidé son contrôle avant émission (lot SS2).
   Photos, garder, effacer en deux appuis) ; masquable dans « Fonctionnalités mobiles » (affiché par défaut) ;
   tablette : section SSTV. Pas dans Android Auto ni le mode conduite (aucun onglet là-bas).
 - Tests : `SstvTest.kt` (exemples du contrat), `ContractTest` (`sstv_rx`).
+
+## 16. Lot SS2a FAIT (étape 615, station 0.472.0) : émission côté station
+
+- `trxstation/gateway/sstv_tx.py` (`SstvTransmitter`) : modes proposés à l'émission, TOT réservé (durée + `[sstv]
+  tot_margin_s`, 5 s par défaut, 4 à 15), image gardée par client (la dernière), autorisation du TOT gardée en
+  mémoire pour la connexion et ce passage en mode SSTV, contrôles avant la prise, suivi de l'image (progression,
+  ALC, fréquence), fin. Protocole : `docs/protocole.md` § 30.1.
+- `PttController.send_sstv_image` (`safety/ptt.py`) : UNE prise normale (chemin de `selcall_send` et du FT8 :
+  mêmes refus, verrou, battements, opérateur sur place, porte du micro FERMÉE) dont le TOT est remplacé, pour CETTE
+  prise seulement, par le TOT réservé ; refus si le TOT réservé dépasse `[safety] tot_ceiling_s` ou ne contient pas
+  la séquence ; le réglage du TOT de l'opérateur n'est jamais changé ; toute coupure remet le TOT normal. Bip de
+  10 s avant la fin seulement si l'image n'est pas finie à ce moment (une image qui tient dans son TOT ne bipe pas).
+  Code ORT-5056 « Émission SSTV arrêtée » à toute fin autre que l'image finie.
+- Contrôles avant la prise : mode SSTV de ce client, image du mode demandé, TOT réservé sous le plafond et
+  autorisé s'il dépasse le TOT de l'opérateur, poste dans son mode numérique (`[digital] mode`, jamais changé par
+  la station), bandes vérifiées aux deux bords du signal (1100 et 2300 Hz) et à la fréquence affichée, étalonnage
+  numérique valable (`digital_check`, § 12 bis) ; le son est fabriqué AVANT la prise (dans un fil à part).
+- Coupures (§ 6.4) : STOP / `sstv_stop`, battement perdu, connexion fermée, sortie du mode SSTV (`sstv_off`),
+  fréquence changée (`sstv_qsy`, ou l'opérateur sur place), TOT, image plus longue que prévu (`sstv_timeout`),
+  erreur du son (`sstv_failed`) ; une seule image à la fois (`sstv_busy`, CW ou FT8 armés compris).
+- ÉCARTS au cahier (à valider par l'utilisateur) : l'image monte par le canal de données en morceaux base64
+  (`sstv_upload`, comme la galerie de la réception), pas par une route HTTPS ; réglage `[sstv] tx_enabled` (et
+  non `enabled`, comme le FT8) ; pas de roger bip ni de trame SELCALL en fin d'image (retour en réception simple,
+  `sstv_sent`) ; `sstv_set` du § 10 = champ `tx` de la réponse de l'action `set` existante.
+- Tests de panne (§ 6.5) : `tests/test_sstv_tx.py` (refus sans émission, plafond, autorisation oubliée avec le mode,
+  image = une prise avec son TOT réservé et micro fermé, STOP, battement perdu, sortie du mode, connexion fermée,
+  changement de fréquence, seconde image refusée).
+- AUCUNE émission réelle à ce lot. SUIVANT SS2b (application), puis essai sur charge fictive avec un second
+  récepteur qui décode.

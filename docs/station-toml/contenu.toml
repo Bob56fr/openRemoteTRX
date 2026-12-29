@@ -1086,6 +1086,18 @@ niveau = "expert"
 bornes = "1 à 100."
 depuis = "0.446.0"
 
+[reglages."sstv.tx_enabled"]
+role = "true : les opérateurs en mode SSTV peuvent émettre une image depuis l'onglet SSTV (une image = une émission)."
+niveau = "courant"
+securite = "Chaque image est une prise d'émission normale (mêmes refus que le PTT, battements, opérateur sur place, bandes vérifiées sur tout le signal) ; micro du client fermé ; refusée sans étalonnage numérique valable ; TOT réservé à l'image, jamais au-delà de [safety] tot_ceiling_s ; false = réception seule."
+depuis = "0.472.0"
+
+[reglages."sstv.tot_margin_s"]
+role = "Marge ajoutée à la durée d'une image pour son TOT réservé (Martin M1 : 115 s + 5 s = 120 s)."
+niveau = "expert"
+bornes = "4 à 15 s ; le TOT réservé ne dépasse jamais [safety] tot_ceiling_s (image refusée au-delà)."
+depuis = "0.472.0"
+
 [reglages."digital.mode"]
 role = "Mode dans lequel la station met le poste quand l'opérateur choisit un mode numérique (FT8). Vide : le mode conseillé par la fiche technique du poste (PKTUSB sur les Icom, USB sur les Yaesu ; menu 5.8 de la console)."
 niveau = "expert"

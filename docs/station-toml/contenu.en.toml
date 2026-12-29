@@ -1086,6 +1086,18 @@ niveau = "expert"
 bornes = "1 to 100."
 depuis = "0.446.0"
 
+[reglages."sstv.tx_enabled"]
+role = "true: operators in SSTV mode can transmit an image from the SSTV tab (one image = one transmission)."
+niveau = "courant"
+securite = "Each image is a normal transmit take (same refusals as the PTT, heartbeats, operator on site, bands checked over the whole signal); client microphone closed; refused without a valid digital calibration; TOT reserved for the image, never above [safety] tot_ceiling_s; false = receive only."
+depuis = "0.472.0"
+
+[reglages."sstv.tot_margin_s"]
+role = "Margin added to the length of an image for its reserved TOT (Martin M1: 115 s + 5 s = 120 s)."
+niveau = "expert"
+bornes = "4 to 15 s; the reserved TOT never exceeds [safety] tot_ceiling_s (image refused beyond it)."
+depuis = "0.472.0"
+
 [reglages."digital.mode"]
 role = "Mode the station puts the radio in when the operator chooses a digital mode (FT8). Empty: the mode advised by the transceiver sheet (PKTUSB on Icom, USB on Yaesu; console menu 5.8)."
 niveau = "expert"
