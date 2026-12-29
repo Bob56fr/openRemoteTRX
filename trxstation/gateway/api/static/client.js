@@ -2877,6 +2877,38 @@
       return out;
     }
 
+    async sstvTemplate(template) {
+      /* Gabarit SSTV de la station (PNG avec transparence, lot SS3), réuni à partir de ses morceaux ; null si refusé. */
+      const chunks = [];
+      let parts = 1;
+      for (let part = 0; part < parts; part += 1) {
+        const res = await this.send("sstv", { action: "template", args: { template: template, part: part } });
+        if (!res || !res.ok || typeof res.data !== "string") return null;
+        parts = Math.max(1, Math.min(20, Number(res.parts) || 1));
+        chunks.push(decodeBase64(res.data));
+      }
+      const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+      let at = 0;
+      for (const c of chunks) { out.set(c, at); at += c.length; }
+      return out;
+    }
+
+    async sstvTemplateUpload(name, bytes, progress) {
+      /* Envoi d'un gabarit (PNG) par morceaux de 48 000 caractères base64, un à la fois et dans l'ordre (lot SS3) ;
+       * la station le vérifie au dernier morceau. Réponse du dernier morceau, ou le premier refus. */
+      const b64 = encodeBase64(bytes);
+      const parts = Math.ceil(b64.length / 48000);
+      if (parts < 1 || parts > 9) return { ok: false, reason: "sstv_template_size" };
+      let res = null;
+      for (let part = 0; part < parts; part += 1) {
+        res = await this.send("sstv", { action: "template_upload",
+                                        args: { name: name, part: part, parts: parts, data: b64.slice(part * 48000, (part + 1) * 48000) } });
+        if (!res || !res.ok) return res || { ok: false, reason: "sstv_unavailable" };
+        if (progress) progress(Math.round(100 * (part + 1) / parts));
+      }
+      return res;
+    }
+
     async cattrace(action, args) {
       /* Traceur CAT (fonction « cattrace », docs/protocole.md § 27) : ADMINISTRATEURS, lecture seule ; réponse
          { ok, action, data } ou { ok: false, reason, detail }. */

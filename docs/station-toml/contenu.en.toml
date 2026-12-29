@@ -1098,6 +1098,12 @@ niveau = "expert"
 bornes = "4 to 15 s; the reserved TOT never exceeds [safety] tot_ceiling_s (image refused beyond it)."
 depuis = "0.472.0"
 
+[reglages."sstv.templates_max"]
+role = "SSTV templates kept on the station (PNG with transparency laid over the photo before transmission, sent from the page's SSTV section)."
+niveau = "expert"
+bornes = "1 to 200; beyond that, uploading is refused (delete one first)."
+depuis = "0.475.0"
+
 [reglages."digital.mode"]
 role = "Mode the station puts the radio in when the operator chooses a digital mode (FT8). Empty: the mode advised by the transceiver sheet (PKTUSB on Icom, USB on Yaesu; console menu 5.8)."
 niveau = "expert"

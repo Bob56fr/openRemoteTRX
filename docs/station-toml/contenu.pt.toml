@@ -1096,6 +1096,12 @@ niveau = "expert"
 bornes = "4 a 15 s; o TOT reservado nunca passa de [safety] tot_ceiling_s (imagem recusada acima disso)."
 depuis = "0.472.0"
 
+[reglages."sstv.templates_max"]
+role = "Modelos SSTV guardados na estação (PNG com transparência colocado sobre a foto antes da transmissão, enviados pela seção SSTV da página)."
+niveau = "expert"
+bornes = "1 a 200; acima disso, o envio é recusado (exclua um antes)."
+depuis = "0.475.0"
+
 [reglages."digital.mode"]
 role = "Modo em que a estação coloca o transceptor quando o operador escolhe um modo digital (FT8). Vazio: o modo recomendado pela ficha do transceptor (PKTUSB nos Icom, USB nos Yaesu; menu 5.8 do console)."
 niveau = "expert"

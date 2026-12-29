@@ -1098,6 +1098,12 @@ niveau = "expert"
 bornes = "4 bis 15 s; der reservierte TOT überschreitet nie [safety] tot_ceiling_s (Bild darüber abgelehnt)."
 depuis = "0.472.0"
 
+[reglages."sstv.templates_max"]
+role = "Auf der Station gespeicherte SSTV-Vorlagen (PNG mit Transparenz, vor der Aussendung über das Foto gelegt, im Bereich SSTV der Seite gesendet)."
+niveau = "expert"
+bornes = "1 bis 200; darüber wird das Senden abgelehnt (zuerst eine löschen)."
+depuis = "0.475.0"
+
 [reglages."digital.mode"]
 role = "Betriebsart, in die die Station das Gerät schaltet, wenn der Operator eine digitale Betriebsart (FT8) wählt. Leer: die vom Datenblatt des Transceivers empfohlene Betriebsart (PKTUSB bei Icom, USB bei Yaesu; Menü 5.8 der Konsole)."
 niveau = "expert"

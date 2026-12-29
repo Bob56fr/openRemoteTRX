@@ -405,5 +405,14 @@
   "coupure.digital_cal_done": "digital calibration finished",
   "coupure.digital_cal_end": "end of the digital calibration",
   "coupure.digital_cal_timeout": "digital calibration too long: cut off",
-  "coupure.digital_cal_failed": "digital calibration failed: cut off"
+  "coupure.digital_cal_failed": "digital calibration failed: cut off",
+  "refus.sstv_template": "template unknown on the station",
+  "refus.sstv_template_name": "template name empty or invalid",
+  "refus.sstv_template_format": "template refused: PNG only",
+  "refus.sstv_template_size": "template refused: file too heavy (300 kB at most)",
+  "refus.sstv_template_dims": "template refused: exactly 320 × 256 or 320 × 240 pixels",
+  "refus.sstv_template_opaque": "template refused: no transparent area, the photo would be hidden",
+  "refus.sstv_template_full": "too many templates on the station: delete one",
+  "refus.sstv_template_owner": "only the account that sent this template, or an administrator, can change it",
+  "refus.sstv_template_upload": "template upload interrupted: start again"
 }

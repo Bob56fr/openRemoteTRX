@@ -48,9 +48,14 @@ MAX_SDR_MESSAGE_BYTES = 45_000
 # l'analyse JSON ; étape 617 : oublié à l'étape 615, le premier morceau d'une vraie photo était refusé « too_large »).
 SSTV_UPLOAD_PREFIX = '{"cmd":"sstv_upload"'
 MAX_SSTV_UPLOAD_MESSAGE_BYTES = 49_000
+# Et pour un morceau d'un gabarit SSTV (lot SS3) : seule l'action « template_upload » de `sstv` a droit à des
+# arguments plus longs (vérifié après l'analyse JSON, comme `sdr`).
+SSTV_PREFIX = '{"cmd":"sstv"'
+MAX_SSTV_ARGS_BYTES = 1_800
+MAX_SSTV_MESSAGE_BYTES = 49_000
 LARGE_MESSAGES = {LAYOUT_SAVE_PREFIX: MAX_LAYOUT_MESSAGE_BYTES, BUG_REPORT_PREFIX: MAX_BUG_MESSAGE_BYTES,
                   NET_BACKLOG_PREFIX: MAX_NET_BACKLOG_BYTES, SDR_PREFIX: MAX_SDR_MESSAGE_BYTES,
-                  SSTV_UPLOAD_PREFIX: MAX_SSTV_UPLOAD_MESSAGE_BYTES}
+                  SSTV_UPLOAD_PREFIX: MAX_SSTV_UPLOAD_MESSAGE_BYTES, SSTV_PREFIX: MAX_SSTV_MESSAGE_BYTES}
 MODE_RE = re.compile(r"^[A-Za-z0-9\-]{1,16}$")
 RIG_SETTING_ID_RE = re.compile(r"[a-z][a-z0-9_]{0,31}")   # même forme que trxstation/rigsettings.ID_RE
 COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_state",
@@ -207,7 +212,9 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "scan_template",             # modèles de scan nommés (0.351.0+, hello.scan_templates, scan_template_*)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 EXPRESS_ACTIONS = ("view", "ack")
-SSTV_ACTIONS = ("set", "gallery", "image", "keep", "delete")      # = sstv/clients.ACTIONS
+SSTV_ACTIONS = ("set", "gallery", "image", "keep", "delete",      # = sstv/clients.ACTIONS
+                "templates", "template", "template_upload", "template_rename", "template_delete")   # gabarits (lot SS3)
+SSTV_TEMPLATE_RE = re.compile(r"[0-9a-f]{12}")                     # = sstv/templates.ID_RE
 SSTV_IMAGE_RE = re.compile(r"[0-9]{8}-[0-9]{6}-[a-z0-9_]{1,16}(-[0-9]{1,4})?")   # identifiant de la galerie
 EXPRESS_ITEMS = ("bands", "compatible", "callsign", "rig_tot", "alerts", "app", "remote")   # = progress.ACKABLE
 FRIENDS_ACTIONS = ("view", "stats", "pseudo", "texts", "shack_for", "shack_cancel", "shack_rules", "create", "invite",
@@ -639,8 +646,12 @@ def parse_command(raw: str | bytes) -> Command:
         if not isinstance(args, dict):
             raise ProtocolError("invalid_params", "args : objet JSON")
         action, clean = data["action"], {}
+        if action != "template_upload" and len(json.dumps(args, ensure_ascii=False)) > MAX_SSTV_ARGS_BYTES:
+            raise ProtocolError("too_large", f"args : {MAX_SSTV_ARGS_BYTES} octets au plus")
         allowed = {"set": {"on"}, "gallery": set(), "image": {"image", "part"}, "keep": {"image", "keep"},
-                   "delete": {"image"}}[action]
+                   "delete": {"image"}, "templates": set(), "template": {"template", "part"},
+                   "template_upload": {"name", "part", "parts", "data"}, "template_rename": {"template", "name"},
+                   "template_delete": {"template"}}[action]
         if set(args) - allowed:
             raise ProtocolError("invalid_params", f"{action} : champs permis {', '.join(sorted(allowed)) or 'aucun'}")
         for key in ("on", "keep"):
@@ -653,7 +664,24 @@ def parse_command(raw: str | bytes) -> Command:
             if not isinstance(image_id, str) or not SSTV_IMAGE_RE.fullmatch(image_id):
                 raise ProtocolError("invalid_params", f"{action} : args.image = identifiant d'une image de la galerie")
             clean["image"] = image_id
-        if "part" in allowed:
+        if "template" in allowed:
+            tid = args.get("template")
+            if not isinstance(tid, str) or not SSTV_TEMPLATE_RE.fullmatch(tid):
+                raise ProtocolError("invalid_params", f"{action} : args.template = identifiant d'un gabarit")
+            clean["template"] = tid
+        if "name" in allowed:
+            tpl_name = args.get("name")
+            if not isinstance(tpl_name, str) or not 1 <= len(tpl_name) <= 40:
+                raise ProtocolError("invalid_params", f"{action} : args.name = texte de 1 à 40 caractères")
+            clean["name"] = tpl_name
+        if action == "template_upload":
+            clean["parts"] = _int(args.get("parts"), "parts", 1, 9)
+            clean["part"] = _int(args.get("part"), "part", 0, clean["parts"] - 1)
+            chunk = args.get("data")
+            if not isinstance(chunk, str) or not 1 <= len(chunk) <= 48_000:
+                raise ProtocolError("invalid_params", "template_upload : args.data = base64 de 48 000 caractères au plus")
+            clean["data"] = chunk
+        elif "part" in allowed:
             clean["part"] = _int(args.get("part", 0), "part", 0, 99)
         params["action"], params["args"] = action, clean
     elif name == "cw_arm":

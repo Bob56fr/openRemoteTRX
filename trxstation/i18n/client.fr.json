@@ -405,5 +405,14 @@
   "coupure.digital_cal_done": "étalonnage numérique terminé",
   "coupure.digital_cal_end": "fin de l'étalonnage numérique",
   "coupure.digital_cal_timeout": "étalonnage numérique trop long : coupé",
-  "coupure.digital_cal_failed": "étalonnage numérique en erreur : coupé"
+  "coupure.digital_cal_failed": "étalonnage numérique en erreur : coupé",
+  "refus.sstv_template": "gabarit inconnu sur la station",
+  "refus.sstv_template_name": "nom du gabarit vide ou invalide",
+  "refus.sstv_template_format": "gabarit refusé : PNG seulement",
+  "refus.sstv_template_size": "gabarit refusé : fichier trop lourd (300 ko au plus)",
+  "refus.sstv_template_dims": "gabarit refusé : 320 × 256 ou 320 × 240 points exactement",
+  "refus.sstv_template_opaque": "gabarit refusé : aucune zone transparente, la photo serait cachée",
+  "refus.sstv_template_full": "trop de gabarits sur la station : supprimez-en un",
+  "refus.sstv_template_owner": "seul le compte qui a envoyé ce gabarit, ou un administrateur, peut le changer",
+  "refus.sstv_template_upload": "envoi du gabarit interrompu : recommencez"
 }

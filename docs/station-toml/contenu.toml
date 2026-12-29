@@ -1098,6 +1098,12 @@ niveau = "expert"
 bornes = "4 à 15 s ; le TOT réservé ne dépasse jamais [safety] tot_ceiling_s (image refusée au-delà)."
 depuis = "0.472.0"
 
+[reglages."sstv.templates_max"]
+role = "Gabarits SSTV gardés sur la station (PNG avec transparence posés sur la photo avant l'émission, envoyés depuis la rubrique SSTV de la page)."
+niveau = "expert"
+bornes = "1 à 200 ; au-delà, l'envoi est refusé (en supprimer un d'abord)."
+depuis = "0.475.0"
+
 [reglages."digital.mode"]
 role = "Mode dans lequel la station met le poste quand l'opérateur choisit un mode numérique (FT8). Vide : le mode conseillé par la fiche technique du poste (PKTUSB sur les Icom, USB sur les Yaesu ; menu 5.8 de la console)."
 niveau = "expert"

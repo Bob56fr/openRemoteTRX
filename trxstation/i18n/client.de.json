@@ -405,5 +405,14 @@
   "coupure.digital_cal_done": "Kalibrierung für Datenmodus beendet",
   "coupure.digital_cal_end": "Ende der Kalibrierung für Datenmodus",
   "coupure.digital_cal_timeout": "Kalibrierung für Datenmodus zu lang: abgeschaltet",
-  "coupure.digital_cal_failed": "Kalibrierung für Datenmodus fehlerhaft: abgeschaltet"
+  "coupure.digital_cal_failed": "Kalibrierung für Datenmodus fehlerhaft: abgeschaltet",
+  "refus.sstv_template": "Vorlage auf der Station unbekannt",
+  "refus.sstv_template_name": "Name der Vorlage leer oder ungültig",
+  "refus.sstv_template_format": "Vorlage abgelehnt: nur PNG",
+  "refus.sstv_template_size": "Vorlage abgelehnt: Datei zu groß (höchstens 300 kB)",
+  "refus.sstv_template_dims": "Vorlage abgelehnt: genau 320 × 256 oder 320 × 240 Pixel",
+  "refus.sstv_template_opaque": "Vorlage abgelehnt: kein transparenter Bereich, das Foto wäre verdeckt",
+  "refus.sstv_template_full": "zu viele Vorlagen auf der Station: Löschen Sie eine",
+  "refus.sstv_template_owner": "nur das Konto, das diese Vorlage gesendet hat, oder ein Administrator kann sie ändern",
+  "refus.sstv_template_upload": "Übertragung der Vorlage unterbrochen: Beginnen Sie erneut"
 }

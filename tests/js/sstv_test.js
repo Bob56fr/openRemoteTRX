@@ -51,6 +51,33 @@ test("motifs de fin = ceux de la station (sstv/service.py, decoder.py)", () => {
   for (const r of sx.REASONS) assert.ok(service.includes(`"${r}"`) || decoder.includes(`"${r}"`), r);
 });
 
+test("gabarits (lot SS3) : texte, nom proposé, contrôle avant l'envoi = limites de la station", () => {
+  assert.equal(sx.templateText({ name: "Cadre", width: 320, height: 256, owner: "S25" }), "Cadre · 320 × 256 · S25");
+  assert.equal(sx.nameFromFile("mon cadre\u0000 F4AAA.png"), "mon cadre F4AAA");
+  assert.equal(sx.nameFromFile("x".repeat(60) + ".png").length, 40);
+  const magic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  assert.equal(sx.precheck(new Uint8Array(magic.concat([1, 2]))), null);
+  assert.equal(sx.precheck(new Uint8Array([0xff, 0xd8, 0xff])), "sstv.tpl_bad_png");
+  assert.equal(sx.precheck(new Uint8Array(0)), "sstv.tpl_bad_png");
+  assert.equal(sx.precheck(new Uint8Array(sx.TEMPLATE_MAX_BYTES + 1)), "sstv.tpl_too_big");
+  const py = fs.readFileSync(path.join(__dirname, "../../trxstation/sstv/templates.py"), "utf-8");
+  assert.ok(py.includes("MAX_BYTES = " + String(sx.TEMPLATE_MAX_BYTES).replace(/(\d)(?=(\d{3})+$)/g, "$1_")), "même limite que la station");
+  for (const [w, h] of sx.TEMPLATE_SIZES) assert.ok(py.includes(`(${w}, ${h})`), `${w} × ${h}`);
+});
+
+test("gabarit vierge : centre libre pour la photo, dessin sur un canevas", () => {
+  for (const [w, h] of sx.TEMPLATE_SIZES) {
+    const z = sx.blankZones(w, h);
+    assert.ok(z.free[2] > w / 2 && z.free[3] > h / 2, "la photo garde plus de la moitié de l'image");
+    assert.ok(z.top[1] + z.top[3] <= z.free[1] && z.free[1] + z.free[3] <= z.bottom[1]);
+    const calls = [];
+    const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (...a) => calls.push([k, a])), set: (t, k, v) => { t[k] = v; return true; } });
+    sx.drawBlank(ctx, w, h);
+    assert.equal(calls[0][0], "clearRect");                        // fond transparent
+    assert.equal(calls.filter((c) => c[0] === "fillText").length, 2);
+  }
+});
+
 for (const [name, fn] of tests) {
   try { fn(); passed += 1; } catch (e) { console.error("ÉCHEC :", name); throw e; }
 }

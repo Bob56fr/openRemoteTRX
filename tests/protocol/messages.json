@@ -2238,5 +2238,61 @@
     "event": "end",
     "status": "sent",
     "reason": "sstv_sent"
+  },
+  "sstv_templates_result": {
+    "_note": "réponse de sstv action templates (station 0.475.0+, lot SS3)",
+    "type": "result",
+    "id": 206,
+    "ok": true,
+    "templates": [
+      {
+        "id": "3f2a9c01b7de",
+        "name": "Cadre F4AAA",
+        "width": 320,
+        "height": 256,
+        "owner": "S25",
+        "created_ms": 1798560000000,
+        "size": 18234
+      },
+      {
+        "id": "9b0e44d2a1c3",
+        "name": "Robot club",
+        "width": 320,
+        "height": 240,
+        "owner": "PC",
+        "created_ms": 1798560000000,
+        "size": 18234
+      }
+    ],
+    "max": 50
+  },
+  "sstv_template_upload_result": {
+    "_note": "dernier morceau : gabarit vérifié, réécrit et rangé",
+    "type": "result",
+    "id": 208,
+    "ok": true,
+    "received": 2,
+    "parts": 2,
+    "ready": true,
+    "template": {
+      "id": "3f2a9c01b7de",
+      "name": "Cadre F4AAA",
+      "width": 320,
+      "height": 256,
+      "owner": "S25",
+      "created_ms": 1798560000000,
+      "size": 18234
+    },
+    "templates": [
+      {
+        "id": "3f2a9c01b7de",
+        "name": "Cadre F4AAA",
+        "width": 320,
+        "height": 256,
+        "owner": "S25",
+        "created_ms": 1798560000000,
+        "size": 18234
+      }
+    ]
   }
 }

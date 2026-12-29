@@ -364,7 +364,9 @@ def _start_sstv(cfg, channels, stop, tasks):
     from ..sstv.clients import SstvClients
     receiver = SstvReceiver(channels, cfg.sstv, gallery)
     tasks.append(asyncio.create_task(receiver.run(stop)))
-    return SstvClients(receiver)                        # lot SS1b : les sessions des opérateurs y passent
+    from ..sstv.templates import Templates
+    templates = Templates(Path(cfg.supervisor.state_dir) / "sstv" / "gabarits", cfg.sstv.templates_max)   # lot SS3
+    return SstvClients(receiver, templates)             # lot SS1b : les sessions des opérateurs y passent
 
 
 def _start_ft8(cfg, channels, link, ctrl):

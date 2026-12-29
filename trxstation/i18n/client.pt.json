@@ -405,5 +405,14 @@
   "coupure.digital_cal_done": "calibração digital concluída",
   "coupure.digital_cal_end": "fim da calibração digital",
   "coupure.digital_cal_timeout": "calibração digital longa demais: cortada",
-  "coupure.digital_cal_failed": "calibração digital com erro: cortada"
+  "coupure.digital_cal_failed": "calibração digital com erro: cortada",
+  "refus.sstv_template": "modelo desconhecido na estação",
+  "refus.sstv_template_name": "nome do modelo vazio ou inválido",
+  "refus.sstv_template_format": "modelo recusado: somente PNG",
+  "refus.sstv_template_size": "modelo recusado: arquivo pesado demais (no máximo 300 kB)",
+  "refus.sstv_template_dims": "modelo recusado: exatamente 320 × 256 ou 320 × 240 pixels",
+  "refus.sstv_template_opaque": "modelo recusado: nenhuma área transparente, a foto ficaria escondida",
+  "refus.sstv_template_full": "modelos demais na estação: exclua um",
+  "refus.sstv_template_owner": "só a conta que enviou este modelo, ou um administrador, pode alterá-lo",
+  "refus.sstv_template_upload": "envio do modelo interrompido: comece de novo"
 }

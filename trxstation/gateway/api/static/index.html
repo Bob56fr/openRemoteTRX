@@ -886,6 +886,28 @@
           <button id="sstv-view-close" class="chip" data-t="sstv.close">Fermer l'image</button>
         </div>
         <div id="sstv-gallery" class="sstv-gallery"></div>
+        <div class="row">
+          <span data-t="sstv.tpl_title">Gabarits de l'émission</span> <span id="sstv-tpl-count" class="note"></span>
+          <button id="sstv-tpl-refresh" class="chip" data-t="sstv.refresh">Actualiser</button>
+        </div>
+        <p class="note" data-t="sstv.tpl_intro">Un gabarit est un PNG avec transparence posé par-dessus la photo avant l'émission (cadre, indicatif, zones de texte), en 320 × 256 (Martin, Scottie, PD) ou 320 × 240 (Robot 36). Il est rangé sur la station et proposé dans l'application.</p>
+        <div class="row">
+          <input id="sstv-tpl-file" type="file" accept="image/png">
+          <input id="sstv-tpl-name" type="text" maxlength="40" autocomplete="off" placeholder="Nom du gabarit" data-t-placeholder="sstv.tpl_name">
+          <button id="sstv-tpl-send" class="chip" data-t="sstv.tpl_send">Envoyer à la station</button>
+        </div>
+        <div class="row">
+          <span class="note" data-t="sstv.tpl_blank">Gabarits vierges à compléter :</span>
+          <button id="sstv-tpl-blank-256" class="chip">320 × 256</button>
+          <button id="sstv-tpl-blank-240" class="chip">320 × 240</button>
+        </div>
+        <p id="sstv-tpl-note" class="note"></p>
+        <div id="sstv-tpl-view-box" class="sstv-live-box" hidden>
+          <canvas id="sstv-tpl-view" class="sstv-canvas sstv-tpl-canvas" width="320" height="256"></canvas>
+          <p id="sstv-tpl-view-text" class="note"></p>
+          <button id="sstv-tpl-view-close" class="chip" data-t="sstv.close">Fermer l'image</button>
+        </div>
+        <div id="sstv-tpl-list" class="sstv-gallery"></div>
       </div>
     </details>
 

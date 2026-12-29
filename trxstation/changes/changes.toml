@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-29"
+version = "0.475.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SSTV : gabarits rangés sur la station (PNG avec transparence en 320 × 256 ou 320 × 240) : envoyer, voir, renommer, supprimer depuis la rubrique SSTV de la page ; gabarits vierges à télécharger."
+en = "SSTV: templates stored on the station (PNG with transparency at 320 × 256 or 320 × 240): send, view, rename, delete from the page's SSTV section; blank templates to download."
+de = "SSTV: Vorlagen auf der Station gespeichert (PNG mit Transparenz in 320 × 256 oder 320 × 240): senden, ansehen, umbenennen, löschen im Bereich SSTV der Seite; leere Vorlagen zum Herunterladen."
+es = "SSTV: plantillas guardadas en la estación (PNG con transparencia en 320 × 256 o 320 × 240): enviar, ver, renombrar, eliminar desde la sección SSTV de la página; plantillas vacías para descargar."
+
+[[change]]
+date = "2026-12-29"
 version = "0.474.0"
 type = "correctif"
 postes = ["*"]

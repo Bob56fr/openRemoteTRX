@@ -25,7 +25,9 @@ log = logging.getLogger(__name__)
 
 IMAGE_CHUNK = 36_000                 # octets du PNG par morceau (base64 : 48 ko), comme net_export
 ROWS_BYTES = 15_000                  # RGB brut par message `rows` au plus (base64 : 20 ko)
-ACTIONS = ("set", "gallery", "image", "keep", "delete")
+ACTIONS = ("set", "gallery", "image", "keep", "delete",
+           "templates", "template", "template_upload", "template_rename", "template_delete")   # gabarits : lot SS3
+TEMPLATE_PARTS_MAX = 9               # morceaux d'un gabarit envoyé (48 000 caractères base64 chacun : 300 ko)
 
 
 class SstvError(Exception):
@@ -48,8 +50,10 @@ def entry_view(e: dict) -> dict:
 
 
 class SstvClients:
-    def __init__(self, receiver):
+    def __init__(self, receiver, templates=None):
         self.receiver = receiver
+        self.templates = templates                       # Templates (sstv/templates.py) : gabarits, lot SS3
+        self._uploads: dict[str, dict] = {}              # gabarit en cours d'envoi, par client
         self.viewers: dict[str, Callable[[dict], None]] = {}
         receiver.operator_active = self.active
         receiver.on_start = self._start
@@ -117,7 +121,10 @@ class SstvClients:
                     "utc_ms": _utc_ms(result.get("utc_ns")), "image": result.get("id")})
 
     # --- commandes -------------------------------------------------------------------------------------------
-    def command(self, client_id: str, send: Callable[[dict], None], action: str, args: dict) -> dict:
+    def command(self, client_id: str, send: Callable[[dict], None], action: str, args: dict,
+                admin: bool = False) -> dict:
+        if action.startswith("template"):
+            return self._template(client_id, action, args, admin)
         gallery = self.receiver.gallery
         if action == "set":
             if args.get("on"):
@@ -151,3 +158,63 @@ class SstvClients:
                 raise SstvError("sstv_image", "image inconnue")
             return {"image": ident, "deleted": True}
         raise SstvError("invalid", "action inconnue")
+
+    def forget(self, client_id: str) -> None:
+        """Connexion fermée : gabarit à moitié envoyé oublié."""
+        self._uploads.pop(client_id, None)
+
+    # --- gabarits (lot SS3, cahier § 8) ------------------------------------------------------------------------
+    def _template(self, client_id: str, action: str, args: dict, admin: bool) -> dict:
+        from .templates import TemplateError
+        t = self.templates
+        if t is None:
+            raise SstvError("sstv_unavailable", "gabarits indisponibles sur cette station")
+        try:
+            if action == "templates":
+                return {"templates": t.list(), "max": t.max_items}
+            if action == "template":
+                path = t.path(args.get("template"))
+                if path is None:
+                    raise SstvError("sstv_template", "gabarit inconnu")
+                try:
+                    blob = path.read_bytes()
+                except OSError:
+                    raise SstvError("sstv_template", "gabarit illisible sur la station") from None
+                part = args.get("part", 0)
+                parts = max(1, -(-len(blob) // IMAGE_CHUNK))
+                if part >= parts:
+                    raise SstvError("invalid", f"{parts} morceau(x) seulement")
+                return {"template": args["template"], "part": part, "parts": parts, "size": len(blob),
+                        "data": base64.b64encode(blob[part * IMAGE_CHUNK:(part + 1) * IMAGE_CHUNK]).decode("ascii")}
+            if action == "template_upload":
+                return self._upload(client_id, args)
+            if action == "template_rename":
+                return {"template": t.rename(args["template"], args["name"], client_id, admin), "templates": t.list()}
+            if action == "template_delete":
+                t.delete(args["template"], client_id, admin)
+                return {"template": args["template"], "deleted": True, "templates": t.list()}
+        except TemplateError as exc:
+            raise SstvError(exc.reason, exc.detail) from None
+        raise SstvError("invalid", "action inconnue")
+
+    def _upload(self, client_id: str, args: dict) -> dict:
+        """Un morceau du PNG (base64), un à la fois et dans l'ordre ; le dernier : gabarit vérifié et rangé."""
+        part, parts = args["part"], args["parts"]
+        cur = self._uploads.get(client_id)
+        if part == 0:
+            cur = self._uploads[client_id] = {"name": args["name"], "parts": parts, "data": []}
+        if cur is None or cur["parts"] != parts or len(cur["data"]) != part or cur["name"] != args["name"]:
+            self._uploads.pop(client_id, None)
+            raise SstvError("sstv_template_upload", f"morceau {part} inattendu : recommencez l'envoi")
+        cur["data"].append(args["data"])
+        if part + 1 < parts:
+            return {"received": part + 1, "parts": parts, "ready": False}
+        self._uploads.pop(client_id, None)
+        try:
+            blob = base64.b64decode("".join(cur["data"]), validate=True)
+        except (ValueError, TypeError):
+            raise SstvError("sstv_template_format", "morceaux illisibles") from None
+        entry = self.templates.add(cur["name"], blob, client_id)
+        emit_event(codes.ORT_4019, logger=log, compte=client_id,
+                   action=f"SSTV : gabarit « {entry['name']} » ({entry['width']} × {entry['height']}) ajouté")
+        return {"received": parts, "parts": parts, "ready": True, "template": entry, "templates": self.templates.list()}

@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.474.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.475.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -336,6 +336,7 @@ Se modifie : Menu 8.1. (au redémarrage).
 | `partial_min_pct` | expert | `20` | Hauteur reçue (en %) sous laquelle une image incomplète est jetée quand discard_partial vaut true. Valeurs : 1 à 100. (depuis 0.446.0) |
 | `tx_enabled` | courant | `false` | true : les opérateurs en mode SSTV peuvent émettre une image depuis l'onglet SSTV (une image = une émission). **Sécurité** : Chaque image est une prise d'émission normale (mêmes refus que le PTT, battements, opérateur sur place, bandes vérifiées sur tout le signal) ; micro du client fermé ; refusée sans étalonnage numérique valable ; TOT réservé à l'image, jamais au-delà de [safety] tot_ceiling_s ; false = réception seule. (depuis 0.472.0) |
 | `tot_margin_s` | expert | `5` | Marge ajoutée à la durée d'une image pour son TOT réservé (Martin M1 : 115 s + 5 s = 120 s). Valeurs : 4 à 15 s ; le TOT réservé ne dépasse jamais [safety] tot_ceiling_s (image refusée au-delà). (depuis 0.472.0) |
+| `templates_max` | expert | `50` | Gabarits SSTV gardés sur la station (PNG avec transparence posés sur la photo avant l'émission, envoyés depuis la rubrique SSTV de la page). Valeurs : 1 à 200 ; au-delà, l'envoi est refusé (en supprimer un d'abord). (depuis 0.475.0) |
 
 ## Modes numériques, réglages communs [digital]
 

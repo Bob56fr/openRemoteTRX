@@ -1043,3 +1043,4 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
 .sstv-row { align-items: center; flex-wrap: wrap; gap: 6px; }
 .sstv-entry { flex: 1 1 260px; }
 .sstv-entry.keep { font-weight: 600; }
+.sstv-tpl-canvas { background: repeating-conic-gradient(var(--texte-secondaire) 0 25%, var(--champ-bord) 0 50%) 0 0 / 16px 16px; }   /* transparence du gabarit visible (damier) */

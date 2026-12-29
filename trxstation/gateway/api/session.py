@@ -719,6 +719,9 @@ class ControlSession:
             self.sstv_tx.forget(self.client_id)          # autorisation du TOT oubliée ; image en cours coupée net
         if self.sstv is not None and not self.listener:
             self.sstv.leave(self.client_id)              # image en cours finie, puis arrêt sauf veille (décision 7)
+            forget = getattr(self.sstv, "forget", None)
+            if forget is not None:
+                forget(self.client_id)                   # gabarit à moitié envoyé oublié (lot SS3)
         if self.scan is not None:
             self.scan.remove_listener(self._scan_listener)
             if not self.listener and self.scan.owner == self.client_id:
@@ -1227,7 +1230,8 @@ class ControlSession:
             return
         from ...sstv.clients import SstvError
         try:
-            data = self.sstv.command(self.client_id, self.send, cmd.params["action"], cmd.params["args"])
+            data = self.sstv.command(self.client_id, self.send, cmd.params["action"], cmd.params["args"],
+                                     admin=cmd.params["action"].startswith("template") and self._cattrace_admin())   # gabarits (lot SS3)
         except SstvError as exc:
             self._result(cmd.id, False, reason=exc.reason, detail=exc.detail)
             return

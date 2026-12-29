@@ -1098,6 +1098,12 @@ niveau = "expert"
 bornes = "4 a 15 s; el TOT reservado nunca supera [safety] tot_ceiling_s (imagen rechazada por encima)."
 depuis = "0.472.0"
 
+[reglages."sstv.templates_max"]
+role = "Plantillas SSTV guardadas en la estación (PNG con transparencia colocado sobre la foto antes de la emisión, enviadas desde la sección SSTV de la página)."
+niveau = "expert"
+bornes = "1 a 200; por encima, el envío se rechaza (elimine una antes)."
+depuis = "0.475.0"
+
 [reglages."digital.mode"]
 role = "Modo en el que la estación pone el equipo cuando el operador elige un modo digital (FT8). Vacío: el modo aconsejado por la ficha del equipo (PKTUSB en los Icom, USB en los Yaesu; menú 5.8 de la consola)."
 niveau = "expert"

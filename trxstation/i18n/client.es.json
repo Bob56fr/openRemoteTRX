@@ -405,5 +405,14 @@
   "coupure.digital_cal_done": "calibración digital terminada",
   "coupure.digital_cal_end": "fin de la calibración digital",
   "coupure.digital_cal_timeout": "calibración digital demasiado larga: cortada",
-  "coupure.digital_cal_failed": "calibración digital con error: cortada"
+  "coupure.digital_cal_failed": "calibración digital con error: cortada",
+  "refus.sstv_template": "plantilla desconocida en la estación",
+  "refus.sstv_template_name": "nombre de la plantilla vacío o no válido",
+  "refus.sstv_template_format": "plantilla rechazada: solo PNG",
+  "refus.sstv_template_size": "plantilla rechazada: archivo demasiado pesado (300 kB como máximo)",
+  "refus.sstv_template_dims": "plantilla rechazada: exactamente 320 × 256 o 320 × 240 píxeles",
+  "refus.sstv_template_opaque": "plantilla rechazada: ninguna zona transparente, la foto quedaría oculta",
+  "refus.sstv_template_full": "demasiadas plantillas en la estación: elimine una",
+  "refus.sstv_template_owner": "solo la cuenta que envió esta plantilla, o un administrador, puede cambiarla",
+  "refus.sstv_template_upload": "envío de la plantilla interrumpido: vuelva a empezar"
 }

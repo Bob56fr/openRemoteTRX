@@ -305,6 +305,7 @@ class Sstv:
     # jamais au-delà de [safety] tot_ceiling_s
     tx_enabled: bool = False
     tot_margin_s: int = 5             # 4 à 15
+    templates_max: int = 50           # gabarits gardés sur la station (lot SS3, cahier § 8) : 1 à 200
 
 
 SSTV_SOURCES = ("rig", "sdr", "both")
@@ -1310,6 +1311,8 @@ def _sstv_problems(s: Sstv) -> list[str]:
             p.append(_t("bool", where="[sstv]", name=name))
     if isinstance(s.tot_margin_s, bool) or not isinstance(s.tot_margin_s, int) or not 4 <= s.tot_margin_s <= 15:
         p.append(_t("out_of_range", where="[sstv]", name="tot_margin_s"))
+    if isinstance(s.templates_max, bool) or not isinstance(s.templates_max, int) or not 1 <= s.templates_max <= 200:
+        p.append(_t("out_of_range", where="[sstv]", name="templates_max"))
     if s.rx_source not in SSTV_SOURCES:
         p.append(_t("sstv.choice", name="rx_source", choices=", ".join(SSTV_SOURCES)))
     if isinstance(s.sdr_freq, bool) or not isinstance(s.sdr_freq, int) or not 100_000 <= s.sdr_freq <= 2_000_000_000:

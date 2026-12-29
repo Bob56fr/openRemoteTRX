@@ -994,6 +994,28 @@ ni le mode conduite. Le son est fabriqué PAR LA STATION ; le micro du client re
   `sstv_tx_end` de `messages.json` ; commandes `sstv_upload`, `sstv_tot_ack`, `sstv_send`, `sstv_stop` de
   `commands.json`.
 
+### 30.2 Gabarits SSTV (station 0.475.0+, lot SS3)
+
+Cahier : `docs/sstv-cahier-des-charges.md` § 8, § 19. Actions de la commande `sstv` (fonction `sstv`), OPÉRATEURS
+seulement, sans entrer en mode SSTV ; rien n'agit sur le poste. Un gabarit = PNG avec transparence, 320 × 256 ou
+320 × 240, rangé sur la station (`state_dir/sstv/gabarits/`, `[sstv] templates_max`, 50 par défaut).
+
+- `templates` : `templates` [{`id` (12 chiffres hexadécimaux), `name`, `width`, `height`, `owner` (compte qui l'a
+  envoyé), `created_ms`, `size`}], `max`.
+- `template` {`template`, `part`} : le PNG par morceaux (36 000 octets, base64), comme `image` : `part`, `parts`,
+  `size`, `data`.
+- `template_upload` {`name` (1 à 40 caractères), `part`, `parts` (1 à 9), `data` (base64, 48 000 caractères au
+  plus)} : un morceau à la fois, dans l'ordre (`part` 0 recommence) ; seule action de `sstv` dont le message peut
+  dépasser 2 048 octets (49 000 au plus, reconnu au début `{"cmd":"sstv"`). Réponse `received`, `parts`, `ready` ;
+  au dernier morceau, PNG vérifié (300 ko au plus, dimensions lues avant le décodage, transparence exigée) puis
+  RÉÉCRIT par la station : `template`, `templates`. Refus `sstv_template_format`, `sstv_template_size`,
+  `sstv_template_dims`, `sstv_template_opaque`, `sstv_template_full`, `sstv_template_name`, `sstv_template_upload`
+  (morceau hors d'ordre, connexion fermée entre-temps).
+- `template_rename` {`template`, `name`}, `template_delete` {`template`} : le compte qui l'a envoyé, ou un
+  administrateur (`admin = true` dans `[[clients]]`), sinon refus `sstv_template_owner` ; `sstv_template` = inconnu.
+- Exemples : `sstv_templates_result`, `sstv_template_upload_result` de `messages.json` ; actions de l'entrée `sstv`
+  de `commands.json`.
+
 ## 31. Mode FT8, réception (station 0.449.0+, fonction `ft8`)
 
 Cahier : `docs/ft8-cahier-des-charges.md` § 4, § 5, § 8 et § 11 (lot W1b). Le décodage tourne SUR LA STATION, sur le

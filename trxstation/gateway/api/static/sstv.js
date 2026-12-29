@@ -3,7 +3,8 @@
 // Réception SSTV, lot SS1b (docs/sstv-cahier-des-charges.md § 5, § 10 ; docs/protocole.md § 30) : rubrique « SSTV »
 // de la page. Rubrique ouverte = mode SSTV de cet opérateur (la station décode et pousse les lignes) ; fermée ou
 // connexion perdue = sortie (l'image en cours est finie sur la station). Galerie de la station : voir, enregistrer,
-// garder, effacer. RÉCEPTION SEULE : rien ici n'agit sur le poste ni n'émet. Calculs purs testés sous Node
+// garder, effacer. Gabarits de l'émission (lot SS3) : envoyer, voir, renommer, supprimer, gabarits vierges.
+// Rien ici n'agit sur le poste ni n'émet. Calculs purs testés sous Node
 // (tests/js/sstv_test.js).
 (function (root) {
   "use strict";   // i18n-ok
@@ -83,6 +84,58 @@
     const waiting = ch.filter((c) => c.state !== "actif").map((c) => c.source);
     const base = st.watch ? I18N.t("sstv.state_watch") : I18N.t("sstv.state_listening");
     return waiting.length ? base + " " + I18N.t("sstv.state_waiting", { sources: waiting.join(", ") }) : base;
+  }
+
+  // ---- gabarits (lot SS3, cahier § 8) : rangés sur la station, posés sur la photo avant l'émission ----
+  // Limites = sstv/templates.MAX_BYTES et SIZES (tailles des modes d'émission ; test)
+  const TEMPLATE_MAX_BYTES = 300000;
+  const TEMPLATE_SIZES = [[320, 256], [320, 240]];
+
+  /* Ligne d'un gabarit de la liste. */
+  function templateText(t) {
+    const fields = { name: String((t && t.name) || "").slice(0, 40), width: Number(t && t.width) || 0,
+                     height: Number(t && t.height) || 0, owner: String((t && t.owner) || "?").slice(0, 40) };
+    return I18N.t("sstv.tpl_entry", fields);
+  }
+
+  /* Nom proposé d'après le nom du fichier (sans extension, 40 caractères au plus). */
+  function nameFromFile(file) {
+    return String(file || "").replace(/\.[^.]*$/, "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  }
+
+  /* Contrôle avant l'envoi (la station refait tout) : null si bon, sinon la clé du texte d'erreur. */
+  function precheck(bytes) {
+    if (!bytes || !bytes.length) return "sstv.tpl_bad_png";
+    if (bytes.length > TEMPLATE_MAX_BYTES) return "sstv.tpl_too_big";
+    const magic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    return magic.every((b, i) => bytes[i] === b) ? null : "sstv.tpl_bad_png";
+  }
+
+  /* Zones d'un gabarit vierge (points) : cadre, bandeau du haut (indicatif), bandeau du bas (report, date), centre
+   * laissé libre pour la photo. */
+  function blankZones(width, height) {
+    const m = Math.round(width / 40), band = Math.round(height / 7);
+    return { frame: m, top: [m, m, width - 2 * m, band], bottom: [m, height - m - band, width - 2 * m, band],
+             free: [m, m + band, width - 2 * m, height - 2 * m - 2 * band] };
+  }
+
+  /* Dessin d'un gabarit vierge sur un canevas (fond transparent). */
+  function drawBlank(ctx, width, height) {
+    const z = blankZones(width, height);
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = "rgba(20, 40, 90, 0.85)";   // i18n-ok (couleur)
+    ctx.fillRect(0, 0, width, z.frame); ctx.fillRect(0, height - z.frame, width, z.frame);
+    ctx.fillRect(0, 0, z.frame, height); ctx.fillRect(width - z.frame, 0, z.frame, height);
+    ctx.fillStyle = "rgba(20, 40, 90, 0.6)";   // i18n-ok (couleur)
+    ctx.fillRect.apply(ctx, z.top); ctx.fillRect.apply(ctx, z.bottom);
+    ctx.fillStyle = "#ffffff";   // i18n-ok (couleur)
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";   // i18n-ok
+    ctx.font = "bold " + Math.round(z.top[3] * 0.6) + "px sans-serif";   // i18n-ok
+    ctx.fillText(I18N.t("sstv.tpl_blank_call"), width / 2, z.top[1] + z.top[3] / 2);
+    ctx.font = Math.round(z.bottom[3] * 0.45) + "px sans-serif";   // i18n-ok
+    ctx.fillText(I18N.t("sstv.tpl_blank_info"), width / 2, z.bottom[1] + z.bottom[3] / 2);
+    ctx.setLineDash([6, 4]); ctx.strokeStyle = "rgba(255, 255, 255, 0.7)"; ctx.lineWidth = 1;   // i18n-ok
+    ctx.strokeRect(z.free[0] + 0.5, z.free[1] + 0.5, z.free[2] - 1, z.free[3] - 1);
   }
 
   // ---- affichage (navigateur) ----
@@ -203,8 +256,123 @@
       }
     }
 
+    // ---- gabarits ----
+    let templates = [], tplArmed = null, tplRenaming = null;
+
+    function refusal(res) {
+      const web = root.TrxWeb;
+      return web && web.reasonText && res ? web.reasonText(res.reason, res.detail, res.ort) : I18N.t("sstv.action_failed");
+    }
+
+    function tplNote(text, bad) {
+      const n = $("sstv-tpl-note");
+      n.textContent = text || "";
+      n.className = "note" + (bad ? " warn" : "");   // i18n-ok (classes CSS)
+    }
+
+    async function tplRefresh() {
+      if (!offered()) return;
+      const res = await client.sstv("templates").catch(() => null);
+      if (!res || !res.ok || !Array.isArray(res.templates)) { tplNote(refusal(res), true); return; }
+      templates = res.templates.slice(0, 200);
+      $("sstv-tpl-count").textContent = I18N.t("sstv.count", { count: templates.length, max: Number(res.max) || 0 });
+      tplRender();
+    }
+
+    async function tplShow(t) {
+      const bytes = await client.sstvTemplate(t.id).catch(() => null);
+      if (!bytes || typeof root.createImageBitmap !== "function") { tplNote(I18N.t("sstv.tpl_gone"), true); tplRefresh(); return; }
+      const bmp = await root.createImageBitmap(new Blob([bytes], { type: "image/png" }));   // i18n-ok
+      const canvas = $("sstv-tpl-view");
+      canvas.width = bmp.width; canvas.height = bmp.height;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, bmp.width, bmp.height);
+      ctx.drawImage(bmp, 0, 0);
+      $("sstv-tpl-view-text").textContent = templateText(t);
+      $("sstv-tpl-view-box").hidden = false;
+    }
+
+    async function tplAct(action, args) {
+      const res = await client.sstv(action, args).catch(() => null);
+      tplArmed = null; tplRenaming = null;
+      if (!res || !res.ok) tplNote(refusal(res), true);
+      else tplNote(I18N.t(action === "template_delete" ? "sstv.tpl_deleted" : "sstv.tpl_renamed"), false);
+      tplRefresh();
+    }
+
+    function tplRender() {
+      const box = $("sstv-tpl-list");
+      box.textContent = "";
+      if (!templates.length) { box.appendChild(el("p", "note", I18N.t("sstv.tpl_empty"))); return; }
+      for (const t of templates) {
+        const row = el("div", "row sstv-row");   // i18n-ok (classes CSS)
+        if (tplRenaming === t.id) {
+          const input = el("input", "");
+          input.type = "text"; input.maxLength = 40; input.value = t.name || "";   // i18n-ok
+          const ok = el("button", "chip", I18N.t("sstv.tpl_rename_ok"));
+          ok.addEventListener("click", () => tplAct("template_rename", { template: t.id, name: input.value.trim().slice(0, 40) }));
+          const cancel = el("button", "chip", I18N.t("sstv.tpl_cancel"));
+          cancel.addEventListener("click", () => { tplRenaming = null; tplRender(); });
+          row.append(input, ok, cancel);
+        } else {
+          row.appendChild(el("span", "sstv-entry", templateText(t)));
+          const view = el("button", "chip", I18N.t("sstv.view"));
+          view.addEventListener("click", () => tplShow(t));
+          const ren = el("button", "chip", I18N.t("sstv.tpl_rename"));
+          ren.addEventListener("click", () => { tplRenaming = t.id; tplRender(); });
+          const del = el("button", "chip", I18N.t(tplArmed === t.id ? "sstv.delete_confirm" : "sstv.delete"));
+          del.addEventListener("click", () => {
+            if (tplArmed === t.id) tplAct("template_delete", { template: t.id });
+            else { tplArmed = t.id; tplRender(); }                 // deux appuis : jamais d'effacement par mégarde
+          });
+          row.append(view, ren, del);
+        }
+        box.appendChild(row);
+      }
+    }
+
+    async function tplSend() {
+      const file = $("sstv-tpl-file").files && $("sstv-tpl-file").files[0];
+      if (!file) { tplNote(I18N.t("sstv.tpl_pick_first"), true); return; }
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const bad = precheck(bytes);
+      if (bad) { tplNote(I18N.t(bad), true); return; }
+      const name = $("sstv-tpl-name").value.trim().slice(0, 40) || nameFromFile(file.name) || I18N.t("sstv.tpl_default_name");
+      $("sstv-tpl-send").disabled = true;
+      const res = await client.sstvTemplateUpload(name, bytes, (pct) => tplNote(I18N.t("sstv.tpl_sending", { pct: pct }), false)).catch(() => null);
+      $("sstv-tpl-send").disabled = false;
+      if (!res || !res.ok) { tplNote(refusal(res), true); return; }
+      tplNote(I18N.t("sstv.tpl_added", { name: (res.template && res.template.name) || name }), false);
+      $("sstv-tpl-file").value = ""; $("sstv-tpl-name").value = "";
+      tplRefresh();
+    }
+
+    function blank(width, height) {
+      const canvas = doc.createElement("canvas");
+      canvas.width = width; canvas.height = height;
+      drawBlank(canvas.getContext("2d"), width, height);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const link = el("a", "");
+        link.href = URL.createObjectURL(blob);
+        link.download = I18N.t("sstv.tpl_blank_file", { width: width, height: height });
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      }, "image/png");   // i18n-ok
+    }
+
+    $("sstv-tpl-file").addEventListener("change", () => {
+      const f = $("sstv-tpl-file").files && $("sstv-tpl-file").files[0];
+      if (f && !$("sstv-tpl-name").value) $("sstv-tpl-name").value = nameFromFile(f.name);
+    });
+    $("sstv-tpl-send").addEventListener("click", () => tplSend());
+    $("sstv-tpl-refresh").addEventListener("click", () => tplRefresh());
+    $("sstv-tpl-blank-256").addEventListener("click", () => blank(320, 256));
+    $("sstv-tpl-blank-240").addEventListener("click", () => blank(320, 240));
+    $("sstv-tpl-view-close").addEventListener("click", () => { $("sstv-tpl-view-box").hidden = true; });
+
     const sec = $("sec-sstv");
-    sec.addEventListener("toggle", () => { setOn(sec.open && offered()); });
+    sec.addEventListener("toggle", () => { setOn(sec.open && offered()); if (sec.open && offered()) tplRefresh(); });
     $("sstv-refresh").addEventListener("click", () => refresh());
     $("sstv-view-close").addEventListener("click", () => { viewing = null; $("sstv-view-box").hidden = true; });
 
@@ -213,7 +381,7 @@
         on = false; live = null; armed = null;
         sec.hidden = !client.sstvOffered;
         $("sstv-live-box").hidden = true;
-        if (client.sstvOffered && sec.open) setOn(true);
+        if (client.sstvOffered && sec.open) { setOn(true); tplRefresh(); }
         return;
       }
       if (kind !== "rx" || !msg || !on) return;
@@ -225,7 +393,9 @@
   }
 
   const api = { rowsRgba: rowsRgba, fileName: fileName, entryText: entryText, endText: endText, stateText: stateText,
-                freqText: freqText, REASONS: REASONS, mount: mount };
+                freqText: freqText, REASONS: REASONS, mount: mount,
+                templateText: templateText, nameFromFile: nameFromFile, precheck: precheck, blankZones: blankZones,
+                drawBlank: drawBlank, TEMPLATE_MAX_BYTES: TEMPLATE_MAX_BYTES, TEMPLATE_SIZES: TEMPLATE_SIZES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.TrxSstv = api;
 })(typeof window !== "undefined" ? window : globalThis);

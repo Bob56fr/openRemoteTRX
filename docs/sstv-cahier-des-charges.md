@@ -249,7 +249,7 @@ restent provisoires pour l'émission (SS2) : `sstv_set` deviendra l'action `set`
 | SS1c | FAIT (étape 589, § 15) : application : onglet SSTV, aperçu, galerie, images complètes rangées dans Photos (album « openRemoteTRX SSTV »), récupération à la reconnexion de celles qui manquent |
 | SS2a | FAIT (étape 615, § 16) : émission côté station : image reçue par morceaux, `sstv_tot_ack`, `sstv_send`, `sstv_stop`, TOT réservé, refus, coupures, tests de panne |
 | SS2b | FAIT (étape 616, § 17) : émission depuis l'application (photo recadrée au centre, envoi, autorisation du TOT, progression, STOP) ; SUIVANT essai sur charge fictive avec un second récepteur qui décode |
-| SS3 | gabarits sur la station : rubrique de la page, gabarits vierges |
+| SS3 | FAIT (étape 618, § 19) : gabarits sur la station : rubrique de la page, gabarits vierges |
 | SS4 | composition et émission dans l'application (photo, recadrage, gabarit, aperçu, envoi, progression) |
 | SS5 | zones de texte des gabarits, indicatif lu dans le journal de trafic |
 | SS6 | réception par les canaux du SDR (`sdr`, `both`, `sdr_freq`) : après le lot MC2 du bus de canaux |
@@ -384,3 +384,22 @@ Premier essai réel (2026-12-29) : autorisation du TOT reçue, photo préparée,
 `id` et l'application attendait. `sstv_upload` entre dans les gros messages (`LARGE_MESSAGES`, 49 000 octets) ; une
 commande de l'émission SSTV sans réponse débloque l'onglet (envoi à refaire, « Émettre » de nouveau possible).
 Tests avec un morceau de taille réelle des deux côtés.
+
+## 19. Lot SS3 FAIT (étape 618, station 0.475.0) : gabarits sur la station
+
+- `trxstation/sstv/templates.py` (`Templates`) : dossier `state_dir/sstv/gabarits/`, `index.json` ; PNG de 300 ko
+  au plus, dimensions 320 × 256 ou 320 × 240 lues dans l'en-tête AVANT tout décodage, transparence exigée (refus
+  `sstv_template_opaque` : un gabarit opaque cacherait la photo), nom nettoyé (40 caractères), `[sstv]
+  templates_max` (50, 1 à 200) ; le PNG est RÉÉCRIT par la station (RGBA, sans métadonnées). Renommer ou supprimer :
+  le compte qui l'a envoyé, ou un administrateur (`admin = true`).
+- Protocole (`docs/protocole.md` § 30.2) : actions `templates`, `template`, `template_upload`, `template_rename`,
+  `template_delete` de la commande `sstv` ; ÉCART au § 10 : pas de route HTTPS, le PNG passe par le canal de
+  données en morceaux (comme la galerie et l'image à émettre) ; seule `template_upload` a droit aux gros messages.
+- Page : partie « Gabarits de l'émission » de la rubrique SSTV (liste, voir sur un damier qui montre la
+  transparence, envoyer, renommer, supprimer en deux appuis) et gabarits VIERGES fabriqués par la page (cadre,
+  bandeau du haut pour l'indicatif, bandeau du bas pour report, date, lieu, centre libre en pointillés), à compléter
+  dans un logiciel de dessin. Pas d'autre taille que celles des modes : le cas « autre taille mise à l'échelle avec
+  un avertissement » du § 8 n'est pas fait (refus net, plus simple et sans surprise).
+- Tests : `tests/test_sstv_templates.py` (contrôles, réécriture, droits, envoi dans l'ordre, relu après
+  redémarrage, protocole), `tests/js/sstv_test.js`.
+- SUIVANT SS4 : gabarit choisi dans l'application et posé sur la photo avant l'envoi.
