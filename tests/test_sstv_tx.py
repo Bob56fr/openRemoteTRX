@@ -249,6 +249,7 @@ def test_one_image_is_one_normal_take_with_its_reserved_tot(tmp_path):
             beat.cancel()
         end = [m for m in told if m.get("event") == "end"][0]
         assert end["status"] == "sent" and end["reason"] == "sstv_sent", told
+        await until(lambda: ctrl.snapshot().state == "RX", timeout=3)   # « end » peut précéder la fin de UNKEYING
         assert ctrl.snapshot().state == "RX" and not fake.ptt
         assert tail.played and tail.played[0]["ptt"] and tail.played[0]["level"] == -14.0
         assert all(open_ is False for open_, _ in gate)          # micro du client JAMAIS ouvert

@@ -838,5 +838,9 @@
   "sstvtab.tx_template_loading": "Loading the template…",
   "sstvtab.tx_template_none": "No {width} × {height} template on the station: they are sent from the page's SSTV section.",
   "sstvtab.tx_use": "Use this image",
-  "sstvtx.template_gone": "Template not found on the station (deleted meanwhile?)."
+  "sstvtx.template_gone": "Template not found on the station (deleted meanwhile?).",
+  "sstvtab.tx_zones": "Template texts filled in when sending: call sign, other station, report, UTC date and time, frequency, mode, locator.",
+  "sstvtab.tx_to": "Other station",
+  "sstvtab.tx_rst": "Report",
+  "sstvtab.tx_no_call": "Station call sign empty (callsign setting of the station's journal section): its zone will stay empty."
 }

@@ -2163,7 +2163,9 @@
       "ack": false,
       "image": null,
       "sending": null,
-      "reason": ""
+      "reason": "",
+      "callsign": "F4AAA",
+      "locator": "IN88gs"
     }
   },
   "sstv_upload_result": {
@@ -2205,7 +2207,9 @@
       "ack": false,
       "image": "robot36",
       "sending": null,
-      "reason": ""
+      "reason": "",
+      "callsign": "F4AAA",
+      "locator": "IN88gs"
     }
   },
   "sstv_tx_start": {
@@ -2240,7 +2244,7 @@
     "reason": "sstv_sent"
   },
   "sstv_templates_result": {
-    "_note": "réponse de sstv action templates (station 0.475.0+, lot SS3)",
+    "_note": "réponse de sstv action templates (station 0.475.0+, lot SS3 ; zones depuis 0.477.0, lot SS5)",
     "type": "result",
     "id": 206,
     "ok": true,
@@ -2252,7 +2256,33 @@
         "height": 256,
         "owner": "S25",
         "created_ms": 1798560000000,
-        "size": 18234
+        "size": 18234,
+        "zones": [
+          {
+            "x": 8,
+            "y": 6,
+            "w": 304,
+            "h": 36,
+            "text": "{CALL}",
+            "size": 26,
+            "color": "#ffffff",
+            "align": "center",
+            "bold": true,
+            "outline": true
+          },
+          {
+            "x": 8,
+            "y": 214,
+            "w": 304,
+            "h": 36,
+            "text": "{TO} {RST} {DATE} {TIME}",
+            "size": 18,
+            "color": "#ffffff",
+            "align": "center",
+            "bold": false,
+            "outline": true
+          }
+        ]
       },
       {
         "id": "9b0e44d2a1c3",
@@ -2261,7 +2291,8 @@
         "height": 240,
         "owner": "PC",
         "created_ms": 1798560000000,
-        "size": 18234
+        "size": 18234,
+        "zones": []
       }
     ],
     "max": 50
@@ -2281,7 +2312,8 @@
       "height": 256,
       "owner": "S25",
       "created_ms": 1798560000000,
-      "size": 18234
+      "size": 18234,
+      "zones": []
     },
     "templates": [
       {
@@ -2291,7 +2323,8 @@
         "height": 256,
         "owner": "S25",
         "created_ms": 1798560000000,
-        "size": 18234
+        "size": 18234,
+        "zones": []
       }
     ]
   }

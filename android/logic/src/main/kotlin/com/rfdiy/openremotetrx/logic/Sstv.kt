@@ -99,8 +99,10 @@ data class SstvImage(
     }
 }
 
-/** Un gabarit rangé sur la station (lot SS3/SS4, action `templates`) : PNG avec transparence posé sur la photo. */
-data class SstvTemplate(val id: String, val name: String, val width: Int, val height: Int, val owner: String) {
+/** Un gabarit rangé sur la station (lot SS3/SS4, action `templates`) : PNG avec transparence posé sur la photo, et ses
+ * zones de texte (lot SS5). */
+data class SstvTemplate(val id: String, val name: String, val width: Int, val height: Int, val owner: String,
+                        val zones: List<SstvZone> = emptyList()) {
     companion object {
         private val ID = Regex("[0-9a-f]{12}")
 
@@ -111,7 +113,7 @@ data class SstvTemplate(val id: String, val name: String, val width: Int, val he
             val id = s("id")?.takeIf { ID.matches(it) } ?: return null
             val w = i("width")?.takeIf { it in 1..1024 } ?: return null
             val h = i("height")?.takeIf { it in 1..1024 } ?: return null
-            return SstvTemplate(id, s("name").orEmpty().take(40), w, h, s("owner").orEmpty().take(40))
+            return SstvTemplate(id, s("name").orEmpty().take(40), w, h, s("owner").orEmpty().take(40), SstvZone.list(o["zones"], w, h))
         }
     }
 }

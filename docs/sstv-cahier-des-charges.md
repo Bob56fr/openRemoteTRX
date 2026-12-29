@@ -251,7 +251,7 @@ restent provisoires pour l'émission (SS2) : `sstv_set` deviendra l'action `set`
 | SS2b | FAIT (étape 616, § 17) : émission depuis l'application (photo recadrée au centre, envoi, autorisation du TOT, progression, STOP) ; SUIVANT essai sur charge fictive avec un second récepteur qui décode |
 | SS3 | FAIT (étape 618, § 19) : gabarits sur la station : rubrique de la page, gabarits vierges |
 | SS4 | FAIT (étape 619, § 20) : composition dans l'application (galerie ou appareil photo, cadrage au doigt, gabarit posé dessus, aperçu, envoi) |
-| SS5 | zones de texte des gabarits, indicatif lu dans le journal de trafic |
+| SS5 | FAIT (étape 620, § 21) : zones de texte des gabarits (page), remplies par l'application, correspondant lu dans le journal de trafic |
 | SS6 | réception par les canaux du SDR (`sdr`, `both`, `sdr_freq`) : après le lot MC2 du bus de canaux |
 
 Page web : composition et émission plus tard (décision 6 pour les images reçues ; même ordre que le FT8, décision 11
@@ -419,3 +419,25 @@ Tests avec un morceau de taille réelle des deux côtés.
 - Tests : `SstvTxTest` (cadrage, zoom borné, bords), `SstvTest` (liste, morceaux, cache, refus, rien sans la
   fonction), `tests/test_sstv_templates.py`.
 - SUIVANT SS5 (zones de texte des gabarits, indicatif lu dans le journal de trafic).
+
+## 21. Lot SS5 FAIT (étape 620, station 0.477.0, application 0.142.0) : zones de texte des gabarits
+
+- Station (`sstv/templates.py`, `clean_zones`) : 8 zones au plus par gabarit, rangées dans `index.json` ; zone =
+  rectangle dans l'image (8 points au moins), texte de 1 à 60 caractères, champs `{CALL}`, `{TO}`, `{RST}`, `{DATE}`,
+  `{TIME}`, `{FREQ}`, `{MODE}`, `{LOC}` (tout autre refusé : faute de frappe vue tout de suite), taille 8 à 64,
+  couleur `#rrggbb`, alignement, gras, contour ; mêmes droits que renommer. Action `template_zones` de `sstv`
+  (protocole § 30.2), refus `sstv_template_zones`. La station NE DESSINE RIEN.
+- `{CALL}` et `{LOC}` : `[journal] callsign` et `locator`, envoyés dans le champ `tx` de `sstv set` (`identity()`).
+- Page : bouton « Voir » d'un gabarit = aperçu avec ses zones (cadres pointillés, valeurs d'exemple), une ligne par
+  zone (texte, position, taille, couleur, alignement, gras, contour, retirer), « Ajouter une zone », « Zones types »
+  (indicatif dans le bandeau du haut, correspondant, report, date et heure dans celui du bas, comme les gabarits
+  vierges), « Enregistrer les zones ». Les gabarits vierges se téléchargent désormais SANS texte d'exemple (les
+  textes viennent des zones).
+- Application : zones dessinées sur la photo dans l'éditeur et dans l'image émise (`SstvZones` : remplissage,
+  taille réduite d'un point jusqu'à tenir, contour noir), À L'IDENTIQUE de la page (mêmes cas de test des deux
+  côtés) ; cases « Correspondant » (dernier QSO du journal, modifiable) et « Report » (595) seulement si une zone
+  les utilise ; avis si `{CALL}` est demandé et l'indicatif de la station vide. Date et heure prises à la minute
+  de la composition.
+- Rien ne change à l'émission (même chemin que les lots SS2b et SS4).
+- Tests : `tests/test_sstv_templates.py`, `tests/js/sstv_test.js`, `SstvZonesTest`.
+- SUIVANT SS6 (réception par les canaux du SDR, après MC2).

@@ -26,7 +26,8 @@ log = logging.getLogger(__name__)
 IMAGE_CHUNK = 36_000                 # octets du PNG par morceau (base64 : 48 ko), comme net_export
 ROWS_BYTES = 15_000                  # RGB brut par message `rows` au plus (base64 : 20 ko)
 ACTIONS = ("set", "gallery", "image", "keep", "delete",
-           "templates", "template", "template_upload", "template_rename", "template_delete")   # gabarits : lot SS3
+           "templates", "template", "template_upload", "template_rename", "template_delete",
+           "template_zones")   # gabarits : lot SS3
 TEMPLATE_PARTS_MAX = 9               # morceaux d'un gabarit envoyé (48 000 caractères base64 chacun : 300 ko)
 
 
@@ -190,6 +191,9 @@ class SstvClients:
                 return self._upload(client_id, args)
             if action == "template_rename":
                 return {"template": t.rename(args["template"], args["name"], client_id, admin), "templates": t.list()}
+            if action == "template_zones":                # lot SS5 : zones de texte
+                entry = t.set_zones(args["template"], args["zones"], client_id, admin)
+                return {"template": entry, "templates": t.list()}
             if action == "template_delete":
                 t.delete(args["template"], client_id, admin)
                 return {"template": args["template"], "deleted": True, "templates": t.list()}

@@ -1001,7 +1001,7 @@ seulement, sans entrer en mode SSTV ; rien n'agit sur le poste. Un gabarit = PNG
 320 × 240, rangé sur la station (`state_dir/sstv/gabarits/`, `[sstv] templates_max`, 50 par défaut).
 
 - `templates` : `templates` [{`id` (12 chiffres hexadécimaux), `name`, `width`, `height`, `owner` (compte qui l'a
-  envoyé), `created_ms`, `size`}], `max`.
+  envoyé), `created_ms`, `size`, `zones` (station 0.477.0+, lot SS5)}], `max`.
 - `template` {`template`, `part`} : le PNG par morceaux (36 000 octets, base64), comme `image` : `part`, `parts`,
   `size`, `data`.
 - `template_upload` {`name` (1 à 40 caractères), `part`, `parts` (1 à 9), `data` (base64, 48 000 caractères au
@@ -1013,6 +1013,16 @@ seulement, sans entrer en mode SSTV ; rien n'agit sur le poste. Un gabarit = PNG
   (morceau hors d'ordre, connexion fermée entre-temps).
 - `template_rename` {`template`, `name`}, `template_delete` {`template`} : le compte qui l'a envoyé, ou un
   administrateur (`admin = true` dans `[[clients]]`), sinon refus `sstv_template_owner` ; `sstv_template` = inconnu.
+- `template_zones` {`template`, `zones`} (station 0.477.0+, lot SS5, cahier SSTV § 21) : remplace les zones de texte du
+  gabarit (8 au plus ; message jusqu'à 6 000 octets d'arguments) ; mêmes droits que `template_rename`. Zone = {`x`,
+  `y`, `w`, `h` (points, dans l'image, 8 au moins), `text` (1 à 60 caractères ; champs `{CALL}`, `{TO}`, `{RST}`,
+  `{DATE}`, `{TIME}`, `{FREQ}`, `{MODE}`, `{LOC}`, tout autre refusé), `size` (8 à 64, 20 par défaut), `color`
+  (`#rrggbb`, blanc par défaut), `align` (`left`, `center` par défaut, `right`), `bold`, `outline` (true par
+  défaut)}. Réponse `template`, `templates` ; refus `sstv_template_zones` (`detail` dit quelle zone). La station ne
+  dessine rien : le client remplit les champs et dessine (texte réduit d'un point à la fois jusqu'à tenir dans la
+  largeur moins 4 points, jamais plus haut que la zone ; contour noir de max(2, taille / 6) points).
+- Réponse `tx` de `sstv` `set` (station 0.477.0+) : `callsign` (`[journal] callsign`, lettres, chiffres et « / ») et
+  `locator` (6 caractères au plus), pour `{CALL}` et `{LOC}`.
 - Exemples : `sstv_templates_result`, `sstv_template_upload_result` de `messages.json` ; actions de l'entrée `sstv`
   de `commands.json`.
 

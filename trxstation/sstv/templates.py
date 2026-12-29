@@ -9,6 +9,11 @@ date). Contrôles à l'envoi : PNG seulement, fichier de `MAX_BYTES` au plus, di
 (jamais de « bombe » de décompression), transparence exigée, nom nettoyé, `max_items` gabarits au plus. Le PNG est
 RÉÉCRIT par la station (RGBA, sans métadonnées) : rien de ce qu'a écrit l'expéditeur n'est gardé tel quel.
 Renommer ou supprimer : le compte qui l'a envoyé, ou un administrateur. Rien ici ne touche au poste ni au PTT.
+
+Zones de texte (lot SS5, cahier § 21) : rectangles du gabarit où l'application écrit un texte à l'envoi, avec des
+champs remplis à ce moment (`{CALL}` indicatif de la station, `{TO}` correspondant, `{RST}`, `{DATE}`, `{TIME}` en
+UTC, `{FREQ}` en MHz, `{MODE}`, `{LOC}` locator). La station ne fait que les ranger (vérifiées) ; c'est le téléphone
+qui dessine, comme la page dans son aperçu.
 """
 from __future__ import annotations
 
@@ -28,6 +33,13 @@ NAME_MAX = 40
 ID_RE = re.compile(r"[0-9a-f]{12}")
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 _CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+MAX_ZONES = 8
+ZONE_TEXT_MAX = 60
+FIELDS = ("CALL", "TO", "RST", "DATE", "TIME", "FREQ", "MODE", "LOC")
+_FIELD_RE = re.compile(r"\{([A-Za-z]*)\}")
+_COLOR_RE = re.compile(r"#[0-9a-fA-F]{6}")
+ALIGNS = ("left", "center", "right")
+ZONE_KEYS = {"x", "y", "w", "h", "text", "size", "color", "align", "bold", "outline"}
 
 
 class TemplateError(Exception):
@@ -44,6 +56,51 @@ def clean_name(name) -> str:
     if not text:
         raise TemplateError("sstv_template_name", "nom vide")
     return text
+
+
+def clean_zones(zones, width: int, height: int) -> list[dict]:
+    """Zones de texte d'un gabarit de width × height, vérifiées une à une ; refus `sstv_template_zones` sinon."""
+    def bad(detail: str):
+        return TemplateError("sstv_template_zones", detail)
+    if not isinstance(zones, list) or len(zones) > MAX_ZONES:
+        raise bad(f"{MAX_ZONES} zones au plus")
+    out = []
+    for i, z in enumerate(zones, 1):
+        if not isinstance(z, dict) or set(z) - ZONE_KEYS or not {"x", "y", "w", "h", "text"} <= set(z):
+            raise bad(f"zone {i} : champs {', '.join(sorted(ZONE_KEYS))}")
+
+        def num(key, low, high, default=None):
+            v = z.get(key, default)
+            if isinstance(v, bool) or not isinstance(v, int) or not low <= v <= high:
+                raise bad(f"zone {i} : {key} entre {low} et {high}")
+            return v
+        x, y = num("x", 0, width - 8), num("y", 0, height - 8)
+        w, h = num("w", 8, width - x), num("h", 8, height - y)
+        text = z["text"]
+        if not isinstance(text, str):
+            raise bad(f"zone {i} : texte attendu")
+        text = " ".join(_CONTROL.sub(" ", text).split())
+        if not 1 <= len(text) <= ZONE_TEXT_MAX:
+            raise bad(f"zone {i} : texte de 1 à {ZONE_TEXT_MAX} caractères")
+        unknown = [f for f in _FIELD_RE.findall(text) if f.upper() not in FIELDS]
+        if unknown:
+            raise bad(f"zone {i} : champ {{{unknown[0]}}} inconnu ({', '.join('{' + f + '}' for f in FIELDS)})")
+        text = _FIELD_RE.sub(lambda m: "{" + m.group(1).upper() + "}", text)
+        color = z.get("color", "#ffffff")
+        if not isinstance(color, str) or not _COLOR_RE.fullmatch(color):
+            raise bad(f"zone {i} : couleur #rrggbb")
+        align = z.get("align", "center")
+        if align not in ALIGNS:
+            raise bad(f"zone {i} : align = left, center ou right")
+        flags = {}
+        for key in ("bold", "outline"):
+            v = z.get(key, True)
+            if not isinstance(v, bool):
+                raise bad(f"zone {i} : {key} vaut true ou false")
+            flags[key] = v
+        out.append({"x": x, "y": y, "w": w, "h": h, "text": text, "size": num("size", 8, 64, 20),
+                    "color": color.lower(), "align": align, **flags})
+    return out
 
 
 def check_png(blob: bytes) -> bytes:
@@ -98,7 +155,8 @@ class Templates:
     @staticmethod
     def view(e: dict) -> dict:
         return {"id": e["id"], "name": e.get("name", ""), "width": e.get("width"), "height": e.get("height"),
-                "owner": e.get("owner", ""), "created_ms": e.get("created_ms"), "size": e.get("size")}
+                "owner": e.get("owner", ""), "created_ms": e.get("created_ms"), "size": e.get("size"),
+                "zones": e.get("zones", [])}
 
     def list(self) -> list[dict]:
         return [self.view(e) for e in self.entries]
@@ -138,6 +196,15 @@ class Templates:
             e = self._find(ident)
             self._allowed(e, by, admin)
             e["name"] = clean
+            self._save()
+            return self.view(e)
+
+    def set_zones(self, ident: str, zones, by: str, admin: bool = False) -> dict:
+        with self._lock:
+            e = self._find(ident)
+            self._allowed(e, by, admin)
+            clean = clean_zones(zones, int(e.get("width") or 320), int(e.get("height") or 256))
+            e["zones"] = clean
             self._save()
             return self.view(e)
 

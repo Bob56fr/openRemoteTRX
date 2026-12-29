@@ -414,5 +414,6 @@
   "refus.sstv_template_opaque": "plantilla rechazada: ninguna zona transparente, la foto quedaría oculta",
   "refus.sstv_template_full": "demasiadas plantillas en la estación: elimine una",
   "refus.sstv_template_owner": "solo la cuenta que envió esta plantilla, o un administrador, puede cambiarla",
-  "refus.sstv_template_upload": "envío de la plantilla interrumpido: vuelva a empezar"
+  "refus.sstv_template_upload": "envío de la plantilla interrumpido: vuelva a empezar",
+  "refus.sstv_template_zones": "zonas de texto rechazadas: {detail}"
 }

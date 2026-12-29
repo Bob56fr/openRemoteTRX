@@ -838,5 +838,9 @@
   "sstvtab.tx_template_loading": "Carregando o modelo…",
   "sstvtab.tx_template_none": "Nenhum modelo {width} × {height} na estação: eles são enviados pela seção SSTV da página.",
   "sstvtab.tx_use": "Usar esta imagem",
-  "sstvtx.template_gone": "Modelo não encontrado na estação (excluído nesse meio-tempo?)."
+  "sstvtx.template_gone": "Modelo não encontrado na estação (excluído nesse meio-tempo?).",
+  "sstvtab.tx_zones": "Textos do modelo preenchidos no envio: indicativo, correspondente, reporte, data e hora UTC, frequência, modo, locator.",
+  "sstvtab.tx_to": "Correspondente",
+  "sstvtab.tx_rst": "Reporte",
+  "sstvtab.tx_no_call": "Indicativo da estação vazio (ajuste callsign da seção journal da estação): a zona ficará vazia."
 }

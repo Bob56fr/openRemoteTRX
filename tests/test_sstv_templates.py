@@ -14,7 +14,7 @@ from PIL import Image
 
 from trxstation.gateway.api.protocol import ProtocolError, parse_command
 from trxstation.sstv.clients import SstvClients, SstvError
-from trxstation.sstv.templates import MAX_BYTES, TemplateError, Templates, check_png, clean_name
+from trxstation.sstv.templates import MAX_BYTES, TemplateError, Templates, check_png, clean_name, clean_zones
 
 
 def png(size=(320, 256), mode="RGBA", alpha=0, fmt="PNG", noise=False) -> bytes:
@@ -162,3 +162,68 @@ def test_templates_feature_is_offered_to_the_application():
     from trxstation.sstv.clients import SstvClients
     from types import SimpleNamespace
     assert SstvClients(SimpleNamespace()).templates is None                           # sans dossier de gabarits : fonction absente
+
+
+# --- zones de texte (lot SS5, cahier § 21) ---------------------------------------------------------------------
+def _zone(**kw):
+    z = {"x": 8, "y": 8, "w": 304, "h": 36, "text": "{CALL}"}
+    z.update(kw)
+    return z
+
+
+def test_zones_are_checked_and_cleaned() -> None:
+    out = clean_zones([_zone(text="  de {call}\n {rst} ", color="#FFAA00")], 320, 256)
+    assert out == [{"x": 8, "y": 8, "w": 304, "h": 36, "text": "de {CALL} {RST}", "size": 20, "color": "#ffaa00",
+                    "align": "center", "bold": True, "outline": True}]
+    assert clean_zones([], 320, 240) == []
+    for bad in ([_zone(w=400)], [_zone(x=-1)], [_zone(y=250, h=8)], [_zone(h=7)], [_zone(text="")],
+                [_zone(text="x" * 61)], [_zone(text="{NOM}")], [_zone(color="red")], [_zone(align="top")],
+                [_zone(bold=1)], [_zone(size=65)], [_zone(size=True)], [_zone(extra=1)], [{"x": 1}],
+                [_zone()] * 9, "pas une liste", [_zone(h=30, y=220)]):
+        with pytest.raises(TemplateError) as exc:
+            clean_zones(bad, 320, 240)
+        assert exc.value.reason == "sstv_template_zones", bad
+
+
+def test_zones_saved_by_owner_or_admin_and_kept_after_restart(tmp_path) -> None:
+    t = Templates(tmp_path)
+    e = t.add("Cadre", png(), "S25")
+    assert e["zones"] == []
+    with pytest.raises(TemplateError) as exc:
+        t.set_zones(e["id"], [_zone()], "PC")
+    assert exc.value.reason == "sstv_template_owner"
+    assert t.set_zones(e["id"], [_zone()], "PC", admin=True)["zones"][0]["text"] == "{CALL}"
+    assert t.set_zones(e["id"], [_zone(text="{TO} {RST}"), _zone(y=200, h=40)], "S25")["zones"][0]["text"] == "{TO} {RST}"
+    assert len(Templates(tmp_path).list()[0]["zones"]) == 2                 # relu après un redémarrage
+    with pytest.raises(TemplateError):
+        t.set_zones("000000000000", [], "S25")
+
+
+def test_zones_action_and_protocol(tmp_path) -> None:
+    c = _clients(tmp_path)
+    e = c.templates.add("Cadre", png((320, 240)), "S25")
+    res = c.command("S25", print, "template_zones", {"template": e["id"], "zones": [_zone(h=30)]})
+    assert res["template"]["zones"][0]["h"] == 30 and res["templates"][0]["zones"]
+    with pytest.raises(SstvError) as exc:
+        c.command("S25", print, "template_zones", {"template": e["id"], "zones": [_zone(h=300)]})
+    assert exc.value.reason == "sstv_template_zones"
+    zones = [_zone(text="{CALL} " + "é" * 53, color="#ffffff", align="left", bold=True, outline=True, size=24)] * 8
+    raw = json.dumps({"cmd": "sstv", "id": 1, "action": "template_zones", "args": {"template": e["id"], "zones": zones}},
+                     ensure_ascii=False, separators=(",", ":"))   # comme les clients : "cmd" d'abord, compact
+    assert len(raw.encode()) > 1_800                                        # 8 zones pleines passent
+    cmd = parse_command(raw)
+    assert len(cmd.params["args"]["zones"]) == 8
+    for bad in ({"template": e["id"]}, {"template": e["id"], "zones": {}}, {"template": e["id"], "zones": [1]},
+                {"template": e["id"], "zones": [_zone()] * 9}, {"template": "x", "zones": []}):
+        with pytest.raises(ProtocolError):
+            parse_command(json.dumps({"cmd": "sstv", "id": 1, "action": "template_zones", "args": bad}))
+
+
+def test_identity_for_the_zones() -> None:
+    from types import SimpleNamespace
+    from trxstation.gateway.sstv_tx import SstvTransmitter
+    tx = SstvTransmitter.__new__(SstvTransmitter)
+    tx.cfg = SimpleNamespace(journal=SimpleNamespace(callsign=" f4abc/p<script>", locator="in88gs12"))
+    assert tx.identity() == {"callsign": "F4ABC/PSCRIPT", "locator": "IN88gs"}
+    tx.cfg = SimpleNamespace()
+    assert tx.identity() == {"callsign": "", "locator": ""}

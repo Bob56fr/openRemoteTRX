@@ -838,5 +838,9 @@
   "sstvtab.tx_template_loading": "Chargement du gabarit…",
   "sstvtab.tx_template_none": "Aucun gabarit {width} × {height} sur la station : on les envoie depuis la rubrique SSTV de la page.",
   "sstvtab.tx_use": "Utiliser cette image",
-  "sstvtx.template_gone": "Gabarit introuvable sur la station (supprimé entre-temps ?)."
+  "sstvtx.template_gone": "Gabarit introuvable sur la station (supprimé entre-temps ?).",
+  "sstvtab.tx_zones": "Textes du gabarit remplis à l'envoi : indicatif, correspondant, report, date et heure UTC, fréquence, mode, locator.",
+  "sstvtab.tx_to": "Correspondant",
+  "sstvtab.tx_rst": "Report",
+  "sstvtab.tx_no_call": "Indicatif de la station vide (réglage callsign de la section journal de la station) : sa zone restera vide."
 }

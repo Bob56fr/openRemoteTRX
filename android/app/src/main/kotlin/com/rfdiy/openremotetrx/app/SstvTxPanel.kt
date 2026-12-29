@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -60,6 +61,8 @@ import com.rfdiy.openremotetrx.logic.SstvTemplate
 import com.rfdiy.openremotetrx.core.RigHub
 import com.rfdiy.openremotetrx.logic.SstvTxMode
 import com.rfdiy.openremotetrx.logic.SstvTxState
+import com.rfdiy.openremotetrx.logic.SstvZone
+import com.rfdiy.openremotetrx.logic.SstvZones
 import com.rfdiy.openremotetrx.logic.Tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -83,16 +86,54 @@ internal fun sstvLoad(context: Context, uri: Uri): Bitmap? = runCatching {
 }.getOrNull()
 
 /**
- * Image à émettre (cahier § 7) : zone [crop] de la photo réduite à la taille EXACTE du mode, gabarit [template] (PNG
- * avec transparence, même taille) posé par-dessus, en PNG (seul format accepté par la station) ; null en cas d'échec.
+ * Calque posé sur la photo (lots SS4, SS5) : gabarit [template] (PNG avec transparence) à la taille du mode, ses zones
+ * de texte dessinées dessus avec les [values] du moment, selon les règles de SstvZones (les mêmes que la page) ;
+ * null sans gabarit.
  */
-internal fun sstvCompose(photo: Bitmap, crop: IntArray, mode: SstvTxMode, template: ByteArray?): ByteArray? = runCatching {
+internal fun sstvOverlay(template: ByteArray?, zones: List<SstvZone>, values: Map<String, String>, width: Int, height: Int): Bitmap? = runCatching {
+    val t = template?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } ?: return null
+    val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(out)
+    canvas.drawBitmap(t, android.graphics.Rect(0, 0, t.width, t.height), android.graphics.Rect(0, 0, width, height),
+                      android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+    for (z in zones) {
+        val text = SstvZones.fill(z.text, values)
+        if (text.isEmpty()) continue
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = if (z.bold) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+            textAlign = when (z.align) { "left" -> android.graphics.Paint.Align.LEFT; "right" -> android.graphics.Paint.Align.RIGHT
+                                         else -> android.graphics.Paint.Align.CENTER }
+        }
+        val size = SstvZones.fitSize(z, text) { str, px -> paint.textSize = px.toFloat(); paint.measureText(str) }
+        paint.textSize = size.toFloat()
+        val (x, mid) = SstvZones.anchor(z)
+        val y = mid - (paint.descent() + paint.ascent()) / 2f          // texte centré sur le milieu de la zone
+        if (z.outline) {
+            val stroke = android.graphics.Paint(paint).apply {
+                style = android.graphics.Paint.Style.STROKE; strokeWidth = SstvZones.outlineWidth(size)
+                strokeJoin = android.graphics.Paint.Join.ROUND; color = android.graphics.Color.BLACK
+            }
+            canvas.drawText(text, x, y, stroke)
+        }
+        paint.style = android.graphics.Paint.Style.FILL
+        paint.color = z.color
+        canvas.drawText(text, x, y, paint)
+    }
+    out
+}.getOrNull()
+
+/**
+ * Image à émettre (cahier § 7) : zone [crop] de la photo réduite à la taille EXACTE du mode, calque [overlay]
+ * (gabarit et ses textes, même taille) posé par-dessus, en PNG (seul format accepté par la station) ; null en cas
+ * d'échec.
+ */
+internal fun sstvCompose(photo: Bitmap, crop: IntArray, mode: SstvTxMode, overlay: Bitmap?): ByteArray? = runCatching {
     val out = Bitmap.createBitmap(mode.width, mode.height, Bitmap.Config.ARGB_8888)
     val canvas = android.graphics.Canvas(out)
     val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
     canvas.drawBitmap(photo, android.graphics.Rect(crop[0], crop[1], crop[0] + crop[2], crop[1] + crop[3]),
                       android.graphics.Rect(0, 0, mode.width, mode.height), paint)
-    template?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }?.let { t ->
+    overlay?.let { t ->
         canvas.drawBitmap(t, android.graphics.Rect(0, 0, t.width, t.height), android.graphics.Rect(0, 0, mode.width, mode.height), paint)
     }
     ByteArrayOutputStream().use { o -> out.compress(Bitmap.CompressFormat.PNG, 100, o); o.toByteArray() }
@@ -109,9 +150,9 @@ private fun cameraUri(context: Context): Uri {
  * gabarit choisi est dessiné par-dessus, tel qu'il sera émis.
  */
 @Composable
-private fun CropEditor(photo: Bitmap, mode: SstvTxMode, crop: SstvCrop, template: ByteArray?, onCrop: (SstvCrop) -> Unit) {
+private fun CropEditor(photo: Bitmap, mode: SstvTxMode, crop: SstvCrop, overlay: Bitmap?, onCrop: (SstvCrop) -> Unit) {
     val img = remember(photo) { photo.asImageBitmap() }
-    val tpl = remember(template) { template?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
+    val tpl = remember(overlay) { overlay?.asImageBitmap() }
     val current by rememberUpdatedState(crop)
     val r = SstvCrops.rect(photo.width, photo.height, mode.width, mode.height, crop)
     androidx.compose.foundation.Canvas(
@@ -153,6 +194,16 @@ internal fun RigScope.SstvTxPanel(tx: SstvTxState, templates: List<SstvTemplate>
     val template = fitting.firstOrNull { it.id == tplId }
     val templatePng = template?.let { templatePngs[it.id] }
     LaunchedEffect(Unit) { RigHub.sstvTemplates() }
+    // Zones de texte (lot SS5) : correspondant pris dans le dernier QSO du journal (modifiable), report 595 par défaut
+    val lastCall = rig.journal?.recent?.firstOrNull()?.call.orEmpty()
+    var toCall by rememberSaveable(lastCall) { mutableStateOf(lastCall) }
+    var rst by rememberSaveable { mutableStateOf("595") }
+    val zones = template?.zones.orEmpty()
+    val minute = System.currentTimeMillis() / 60_000
+    val values = SstvZones.values(tx.callsign, toCall, rst, radio?.frequencyHz, mode?.label.orEmpty(), tx.locator, minute * 60_000)
+    val overlay = remember(templatePng, zones, values, mode?.name) {
+        if (mode == null) null else sstvOverlay(templatePng, zones, values, mode.width, mode.height)
+    }
 
     fun load(uri: Uri) {
         reading = true; readFailed = false
@@ -208,7 +259,7 @@ internal fun RigScope.SstvTxPanel(tx: SstvTxState, templates: List<SstvTemplate>
             }
             val p = photo
             if (p != null && mode != null) {
-                CropEditor(p, mode, crop, templatePng) { crop = it }
+                CropEditor(p, mode, crop, overlay) { crop = it }
                 Text(Tr.t("sstvtab.tx_crop_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
                 Text(Tr.t("sstvtab.tx_template"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -220,11 +271,22 @@ internal fun RigScope.SstvTxPanel(tx: SstvTxState, templates: List<SstvTemplate>
                     Text(Tr.t("sstvtab.tx_template_loading"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
                 if (fitting.isEmpty()) Text(Tr.t("sstvtab.tx_template_none", "width" to mode.width, "height" to mode.height),
                                             style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                if (zones.isNotEmpty()) {
+                    Text(Tr.t("sstvtab.tx_zones"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        if (SstvZones.uses(zones, "TO")) OutlinedTextField(toCall, { v -> toCall = v.uppercase().filter { it.isLetterOrDigit() || it == '/' }.take(16) },
+                            label = { Text(Tr.t("sstvtab.tx_to")) }, singleLine = true, enabled = !busy, modifier = Modifier.width(160.dp))
+                        if (SstvZones.uses(zones, "RST")) OutlinedTextField(rst, { v -> rst = v.filter { it.isLetterOrDigit() || it == '+' || it == '-' }.take(8) },
+                            label = { Text(Tr.t("sstvtab.tx_rst")) }, singleLine = true, enabled = !busy, modifier = Modifier.width(110.dp))
+                    }
+                    if (SstvZones.uses(zones, "CALL") && tx.callsign.isEmpty())
+                        Text(Tr.t("sstvtab.tx_no_call"), style = MaterialTheme.typography.bodySmall, color = Page.ALERTE)
+                }
                 LightButton(onClick = {
                     composing = true
                     val r = SstvCrops.rect(p.width, p.height, mode.width, mode.height, crop)
                     scope.launch {
-                        val png = withContext(Dispatchers.Default) { sstvCompose(p, r, mode, templatePng) }
+                        val png = withContext(Dispatchers.Default) { sstvCompose(p, r, mode, overlay) }
                         composing = false
                         if (png == null) readFailed = true else RigHub.sstvTxPrepare(mode, png)
                     }

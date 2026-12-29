@@ -81,6 +81,14 @@ class SstvTransmitter:
     def reserved_tot(self, mode) -> int:
         return int(math.ceil(mode.total_s + float(self.cfg.sstv.tot_margin_s)))
 
+    def identity(self) -> dict:
+        """Indicatif et locator de la station (`[journal]`) pour les zones de texte des gabarits (lot SS5)."""
+        import re
+        from ..journal.geo import normalize_locator
+        j = getattr(self.cfg, "journal", None)
+        call = re.sub(r"[^A-Z0-9/]", "", str(getattr(j, "callsign", "") or "").upper())[:16]
+        return {"callsign": call, "locator": normalize_locator(getattr(j, "locator", "") or "")[:6]}
+
     def status(self, client_id: str) -> dict:
         """Ce que l'onglet SSTV de ce client sait de l'émission (réponse de `set`, `sstv_tot_ack`, `sstv_upload`)."""
         lim = self.ctrl.limits
@@ -99,7 +107,7 @@ class SstvTransmitter:
                 "sending": None if s is None else {"owner": s["owner"], "mode": s["mode"], "label": s["label"],
                                                    "seconds": s["seconds"], "tot_s": s["tot_s"],
                                                    "elapsed_s": round(self.monotonic() - s["started"], 1)},
-                "reason": self.last_reason}
+                "reason": self.last_reason, **self.identity()}
 
     def _tell(self, client_id: str, message: dict) -> None:
         send = self._tells.get(client_id)

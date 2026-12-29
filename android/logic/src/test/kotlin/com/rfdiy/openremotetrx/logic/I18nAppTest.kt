@@ -74,6 +74,7 @@ class I18nAppTest {
         "Spatial.kt",
         "Spots.kt",
         "SstvTx.kt",
+        "SstvZones.kt",
         "Swr.kt",
         "SwrUi.kt",
         "Texts.kt",

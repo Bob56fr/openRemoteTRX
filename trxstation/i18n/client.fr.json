@@ -414,5 +414,6 @@
   "refus.sstv_template_opaque": "gabarit refusé : aucune zone transparente, la photo serait cachée",
   "refus.sstv_template_full": "trop de gabarits sur la station : supprimez-en un",
   "refus.sstv_template_owner": "seul le compte qui a envoyé ce gabarit, ou un administrateur, peut le changer",
-  "refus.sstv_template_upload": "envoi du gabarit interrompu : recommencez"
+  "refus.sstv_template_upload": "envoi du gabarit interrompu : recommencez",
+  "refus.sstv_template_zones": "zones de texte refusées : {detail}"
 }

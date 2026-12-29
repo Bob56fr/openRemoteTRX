@@ -78,6 +78,41 @@ test("gabarit vierge : centre libre pour la photo, dessin sur un canevas", () =>
   }
 });
 
+test("zones de texte : champs remplis, taille réduite pour tenir, zones types dans les règles de la station", () => {
+  const v = { CALL: "F4ABC", TO: "EA1XYZ", RST: "595", DATE: "2026-12-29" };
+  assert.equal(sx.fillZone("de {CALL} pour {TO} {RST}", v), "de F4ABC pour EA1XYZ 595");
+  assert.equal(sx.fillZone("{CALL}  {LOC} {NOM}", v), "F4ABC {NOM}");              // champ vide retiré, inconnu gardé
+  assert.equal(sx.fillZone("{TO}", { TO: "A\u0007" + "B".repeat(40) }).length, 20);
+  const z = { x: 8, y: 8, w: 104, h: 30, size: 24 };
+  const measure = (t, s) => t.length * s * 0.6;                                   // même règle que SstvZonesTest
+  assert.equal(sx.fitSize(z, "F4ABC", measure), 24);
+  assert.equal(sx.fitSize(z, "F4ABC/P EA1XYZ", measure), 11);
+  assert.equal(sx.fitSize(z, "x".repeat(60), measure), 8);
+  assert.equal(sx.fitSize({ x: 0, y: 0, w: 300, h: 12, size: 40 }, "A", measure), 12);
+  assert.deepEqual(sx.zoneAnchor({ x: 10, y: 20, w: 100, h: 30, align: "right" }), { x: 108, y: 35 });
+  assert.deepEqual(sx.zoneAnchor({ x: 10, y: 20, w: 100, h: 30, align: "left" }), { x: 12, y: 35 });
+  assert.deepEqual(sx.zoneAnchor({ x: 10, y: 20, w: 100, h: 30 }), { x: 60, y: 35 });
+  for (const [w, h] of sx.TEMPLATE_SIZES) {
+    for (const q of sx.standardZones(w, h)) {                                     // = clean_zones de la station
+      assert.ok(q.x >= 0 && q.y >= 0 && q.w >= 8 && q.h >= 8 && q.x + q.w <= w && q.y + q.h <= h);
+      assert.ok(q.size >= 8 && q.size <= 64 && /^#[0-9a-f]{6}$/.test(q.color) && q.text.length <= 60);
+    }
+  }
+  const py = fs.readFileSync(path.join(__dirname, "../../trxstation/sstv/templates.py"), "utf-8");
+  assert.ok(py.includes('FIELDS = ("' + sx.ZONE_FIELDS.join('", "') + '")'), "mêmes champs que la station");
+  assert.ok(py.includes("MAX_ZONES = " + sx.MAX_ZONES));
+  const calls = [];
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === "measureText" ? (s) => ({ width: s.length * 5 }) : (...a) => calls.push([k, a])),
+                              set: (t, k, val) => { t[k] = val; return true; } });
+  sx.drawZones(ctx, sx.standardZones(320, 256), v);
+  assert.deepEqual(calls.filter((c) => c[0] === "fillText").map((c) => c[1][0]), ["F4ABC", "EA1XYZ 595 2026-12-29"]);
+  assert.equal(calls.filter((c) => c[0] === "strokeText").length, 2);            // contour : lisible sur toute photo
+  const blank = [];
+  const bctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (...a) => blank.push(k)), set: (t, k, val) => { t[k] = val; return true; } });
+  sx.drawBlank(bctx, 320, 256, false);
+  assert.ok(!blank.includes("fillText"));                                         // vierge téléchargé : sans texte d'exemple
+});
+
 for (const [name, fn] of tests) {
   try { fn(); passed += 1; } catch (e) { console.error("ÉCHEC :", name); throw e; }
 }

@@ -838,5 +838,9 @@
   "sstvtab.tx_template_loading": "Vorlage wird geladen…",
   "sstvtab.tx_template_none": "Keine Vorlage {width} × {height} auf der Station: Sie werden im Bereich SSTV der Seite gesendet.",
   "sstvtab.tx_use": "Dieses Bild verwenden",
-  "sstvtx.template_gone": "Vorlage auf der Station nicht gefunden (inzwischen gelöscht?)."
+  "sstvtx.template_gone": "Vorlage auf der Station nicht gefunden (inzwischen gelöscht?).",
+  "sstvtab.tx_zones": "Texte der Vorlage, beim Senden ausgefüllt: Rufzeichen, Gegenstation, Rapport, Datum und Uhrzeit in UTC, Frequenz, Betriebsart, Locator.",
+  "sstvtab.tx_to": "Gegenstation",
+  "sstvtab.tx_rst": "Rapport",
+  "sstvtab.tx_no_call": "Rufzeichen der Station leer (Einstellung callsign im Abschnitt journal der Station): sein Feld bleibt leer."
 }

@@ -838,5 +838,9 @@
   "sstvtab.tx_template_loading": "Cargando la plantilla…",
   "sstvtab.tx_template_none": "Ninguna plantilla {width} × {height} en la estación: se envían desde la sección SSTV de la página.",
   "sstvtab.tx_use": "Usar esta imagen",
-  "sstvtx.template_gone": "Plantilla no encontrada en la estación (¿eliminada mientras tanto?)."
+  "sstvtx.template_gone": "Plantilla no encontrada en la estación (¿eliminada mientras tanto?).",
+  "sstvtab.tx_zones": "Textos de la plantilla rellenados al enviar: indicativo, corresponsal, reporte, fecha y hora UTC, frecuencia, modo, locator.",
+  "sstvtab.tx_to": "Corresponsal",
+  "sstvtab.tx_rst": "Reporte",
+  "sstvtab.tx_no_call": "Indicativo de la estación vacío (ajuste callsign de la sección journal de la estación): su zona quedará vacía."
 }

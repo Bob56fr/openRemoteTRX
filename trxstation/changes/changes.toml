@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-29"
+version = "0.477.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SSTV : zones de texte des gabarits, réglées depuis la page (indicatif, correspondant, report, date, heure, fréquence, mode, locator) et remplies par l'application à l'envoi ; correspondant pris dans le journal."
+en = "SSTV: template text zones, set from the page (call sign, other station, report, date, time, frequency, mode, locator) and filled in by the app when sending; other station taken from the log."
+de = "SSTV: Textfelder der Vorlagen, auf der Seite eingestellt (Rufzeichen, Gegenstation, Rapport, Datum, Uhrzeit, Frequenz, Betriebsart, Locator) und von der App beim Senden ausgefüllt; Gegenstation aus dem Logbuch."
+es = "SSTV: zonas de texto de las plantillas, ajustadas desde la página (indicativo, corresponsal, reporte, fecha, hora, frecuencia, modo, locator) y rellenadas por la aplicación al enviar; corresponsal tomado del libro de guardia."
+
+[[change]]
+date = "2026-12-29"
 version = "0.476.0"
 type = "nouveaute"
 postes = ["*"]

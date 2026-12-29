@@ -52,6 +52,7 @@ MAX_SSTV_UPLOAD_MESSAGE_BYTES = 49_000
 # arguments plus longs (vérifié après l'analyse JSON, comme `sdr`).
 SSTV_PREFIX = '{"cmd":"sstv"'
 MAX_SSTV_ARGS_BYTES = 1_800
+MAX_SSTV_ZONES_BYTES = 6_000          # template_zones : 8 zones de texte au plus (lot SS5)
 MAX_SSTV_MESSAGE_BYTES = 49_000
 LARGE_MESSAGES = {LAYOUT_SAVE_PREFIX: MAX_LAYOUT_MESSAGE_BYTES, BUG_REPORT_PREFIX: MAX_BUG_MESSAGE_BYTES,
                   NET_BACKLOG_PREFIX: MAX_NET_BACKLOG_BYTES, SDR_PREFIX: MAX_SDR_MESSAGE_BYTES,
@@ -214,7 +215,8 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 EXPRESS_ACTIONS = ("view", "ack")
 SSTV_ACTIONS = ("set", "gallery", "image", "keep", "delete",      # = sstv/clients.ACTIONS
-                "templates", "template", "template_upload", "template_rename", "template_delete")   # gabarits (lot SS3)
+                "templates", "template", "template_upload", "template_rename", "template_delete",   # gabarits (lot SS3)
+                "template_zones")                                                # zones de texte (lot SS5)
 SSTV_TEMPLATE_RE = re.compile(r"[0-9a-f]{12}")                     # = sstv/templates.ID_RE
 SSTV_IMAGE_RE = re.compile(r"[0-9]{8}-[0-9]{6}-[a-z0-9_]{1,16}(-[0-9]{1,4})?")   # identifiant de la galerie
 EXPRESS_ITEMS = ("bands", "compatible", "callsign", "rig_tot", "alerts", "app", "remote")   # = progress.ACKABLE
@@ -647,12 +649,13 @@ def parse_command(raw: str | bytes) -> Command:
         if not isinstance(args, dict):
             raise ProtocolError("invalid_params", "args : objet JSON")
         action, clean = data["action"], {}
-        if action != "template_upload" and len(json.dumps(args, ensure_ascii=False)) > MAX_SSTV_ARGS_BYTES:
-            raise ProtocolError("too_large", f"args : {MAX_SSTV_ARGS_BYTES} octets au plus")
+        limit = MAX_SSTV_ZONES_BYTES if action == "template_zones" else MAX_SSTV_ARGS_BYTES
+        if action != "template_upload" and len(json.dumps(args, ensure_ascii=False)) > limit:
+            raise ProtocolError("too_large", f"args : {limit} octets au plus")
         allowed = {"set": {"on"}, "gallery": set(), "image": {"image", "part"}, "keep": {"image", "keep"},
                    "delete": {"image"}, "templates": set(), "template": {"template", "part"},
                    "template_upload": {"name", "part", "parts", "data"}, "template_rename": {"template", "name"},
-                   "template_delete": {"template"}}[action]
+                   "template_delete": {"template"}, "template_zones": {"template", "zones"}}[action]
         if set(args) - allowed:
             raise ProtocolError("invalid_params", f"{action} : champs permis {', '.join(sorted(allowed)) or 'aucun'}")
         for key in ("on", "keep"):
@@ -684,6 +687,11 @@ def parse_command(raw: str | bytes) -> Command:
             clean["data"] = chunk
         elif "part" in allowed:
             clean["part"] = _int(args.get("part", 0), "part", 0, 99)
+        if action == "template_zones":                    # forme ici, contenu vérifié par sstv/templates.py
+            zones = args.get("zones")
+            if not isinstance(zones, list) or len(zones) > 8 or not all(isinstance(z, dict) for z in zones):
+                raise ProtocolError("invalid_params", "template_zones : args.zones = liste de 8 zones au plus")
+            clean["zones"] = zones
         params["action"], params["args"] = action, clean
     elif name == "cw_arm":
         unknown = set(data) - {"cmd", "id", "mode", "wpm", "tone_hz", "delay_ms", "align", "interface", "net", "origin"}

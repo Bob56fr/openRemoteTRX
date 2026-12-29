@@ -414,5 +414,6 @@
   "refus.sstv_template_opaque": "modelo recusado: nenhuma área transparente, a foto ficaria escondida",
   "refus.sstv_template_full": "modelos demais na estação: exclua um",
   "refus.sstv_template_owner": "só a conta que enviou este modelo, ou um administrador, pode alterá-lo",
-  "refus.sstv_template_upload": "envio do modelo interrompido: comece de novo"
+  "refus.sstv_template_upload": "envio do modelo interrompido: comece de novo",
+  "refus.sstv_template_zones": "zonas de texto recusadas: {detail}"
 }

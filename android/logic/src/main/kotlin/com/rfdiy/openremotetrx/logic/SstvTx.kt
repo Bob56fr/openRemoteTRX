@@ -140,6 +140,9 @@ data class SstvTxState(
     val noticeBad: Boolean,
     val endText: String,
     val endBad: Boolean,
+    /** Indicatif et locator de la station (`[journal]`), pour les zones `{CALL}` et `{LOC}` des gabarits (lot SS5). */
+    val callsign: String = "",
+    val locator: String = "",
 ) {
     val sending: Boolean get() = sendingLabel.isNotEmpty()
 
@@ -174,6 +177,8 @@ class SstvTxClient {
     private var noticeBad = false
     private var endText = ""
     private var endBad = false
+    private var callsign = ""
+    private var locator = ""
 
     val isOffered: Boolean get() = offered
     /** Battements à garder : `sstv_send` en route (l'image est fabriquée avant la prise) ou image de ce téléphone. */
@@ -189,6 +194,7 @@ class SstvTxClient {
     /** Sortie du mode SSTV ou nouvelle connexion : la station a tout oublié (autorisation, image) ; nous aussi. */
     fun left() {
         modes = emptyList(); userTotS = 0; ceilingS = 0; neededS = 0; ack = false; ready = null; asked = false
+        callsign = ""; locator = ""
         otherOwner = ""; upMode = null; upChunks = emptyList(); preview = null; previewMode = null
         starting = false; sendingLabel = ""; elapsedS = 0.0; seconds = 0.0; leftS = 0.0; notice = ""; noticeBad = false
     }
@@ -200,6 +206,8 @@ class SstvTxClient {
         fun i(k: String) = (tx[k] as? JsonPrimitive)?.intOrNull ?: 0
         modes = (tx["modes"] as? JsonArray)?.mapNotNull { SstvTxMode.of(it as? JsonObject) }?.take(16).orEmpty()
         userTotS = i("user_tot_s"); ceilingS = i("ceiling_s"); neededS = i("needed_s")
+        (tx["callsign"] as? JsonPrimitive)?.contentOrNull?.let { c -> callsign = c.uppercase().filter { it.isLetterOrDigit() || it == '/' }.take(16) }
+        (tx["locator"] as? JsonPrimitive)?.contentOrNull?.let { l -> locator = l.filter { it.isLetterOrDigit() }.take(6) }
         ack = (tx["ack"] as? JsonPrimitive)?.booleanOrNull == true
         ready = (tx["image"] as? JsonPrimitive)?.contentOrNull
         val s = tx["sending"] as? JsonObject
@@ -218,7 +226,7 @@ class SstvTxClient {
         val pct = if (upMode != null && upChunks.isNotEmpty()) (100 * sentParts / upChunks.size) else null
         return SstvTxState(usable, long, userTotS, ceilingS, neededS > 0 && !ack && !asked && long.isNotEmpty(), ackText, ack,
             ready, pct, preview, previewMode, starting, sendingLabel, elapsedS, seconds, leftS, otherOwner,
-            notice, noticeBad, endText, endBad)
+            notice, noticeBad, endText, endBad, callsign, locator)
     }
 
     private var sentParts = 0

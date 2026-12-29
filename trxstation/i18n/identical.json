@@ -76,7 +76,10 @@
     ":00 / :30",
     ":15 / :45",
     "{mode} · {seconds} s",
-    "{name} · {width} × {height} · {owner}"
+    "{name} · {width} × {height} · {owner}",
+    "x",
+    "y",
+    "Report"
   ],
   "de": [
     "{time} UTC",
@@ -132,7 +135,9 @@
     ":00 / :30",
     ":15 / :45",
     "{mode} · {seconds} s",
-    "{name} · {width} × {height} · {owner}"
+    "{name} · {width} × {height} · {owner}",
+    "x",
+    "y"
   ],
   "es": [
     "{time} UTC",
@@ -201,7 +206,9 @@
     ":00 / :30",
     ":15 / :45",
     "{mode} · {seconds} s",
-    "{name} · {width} × {height} · {owner}"
+    "{name} · {width} × {height} · {owner}",
+    "x",
+    "y"
   ],
   "pt": [
     "{time} UTC",
@@ -279,6 +286,8 @@
     ":00 / :30",
     ":15 / :45",
     "{mode} · {seconds} s",
-    "{name} · {width} × {height} · {owner}"
+    "{name} · {width} × {height} · {owner}",
+    "x",
+    "y"
   ]
 }

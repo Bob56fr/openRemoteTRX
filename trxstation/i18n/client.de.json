@@ -414,5 +414,6 @@
   "refus.sstv_template_opaque": "Vorlage abgelehnt: kein transparenter Bereich, das Foto wäre verdeckt",
   "refus.sstv_template_full": "zu viele Vorlagen auf der Station: Löschen Sie eine",
   "refus.sstv_template_owner": "nur das Konto, das diese Vorlage gesendet hat, oder ein Administrator kann sie ändern",
-  "refus.sstv_template_upload": "Übertragung der Vorlage unterbrochen: Beginnen Sie erneut"
+  "refus.sstv_template_upload": "Übertragung der Vorlage unterbrochen: Beginnen Sie erneut",
+  "refus.sstv_template_zones": "Textfelder abgelehnt: {detail}"
 }
