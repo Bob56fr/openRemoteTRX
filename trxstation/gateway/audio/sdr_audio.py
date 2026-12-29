@@ -12,6 +12,8 @@
   5 s tant qu'on écoute sans recevoir de son : module relancé entre-temps).
 - Analyse du signal (lot AN3b) : « ORSX », même jeton, puis un résultat JSON du moteur d'analyse ; remis tel quel
   à `on_analysis` (relais vers le module « diffusion » : gateway/audio/diffusion_out.py).
+- Canaux de fond (lot MC2a) : « ORSC », même jeton, puis une trame ORS2 (channels/frames.py) ; remise telle quelle
+  à `on_channel` (source `sdr` du bus de canaux : channels/sdr.py).
 Calculs purs ici (aucun accès à aiortc) : la piste WebRTC est dans gateway/api/webrtc.py (SdrTrack).
 """
 from __future__ import annotations
@@ -32,6 +34,8 @@ BLOCK = 960
 PACKET_BYTES = 4 + TOKEN_BYTES + 4 + 2 * BLOCK
 ANALYSIS_MAGIC = b"ORSX"
 ANALYSIS_MAX_BYTES = 60000
+CHANNEL_MAGIC = b"ORSC"
+CHANNEL_MAX_BYTES = 8192   # trame ORS2 de 20 ms en pcm16 : ~2 ko
 QUEUE_MAX = 8              # 160 ms au plus en attente par écoutant
 PREBUFFER = 2              # 40 ms d'avance après un manque
 FADE_S = 0.05
@@ -92,6 +96,8 @@ class SdrAudio:
         self._last_assert = -1e9
         self.on_analysis: Callable[[bytes], None] | None = None   # résultat d'analyse (JSON encodé) : relais
         self.analysis_packets = 0
+        self.on_channel: Callable[[bytes], None] | None = None    # trame ORS2 d'un canal de fond (lot MC2a)
+        self.channel_packets = 0
 
     # ------------------------------------------------------------- réception
     async def start(self) -> None:
@@ -108,6 +114,8 @@ class SdrAudio:
     def on_packet(self, data: bytes) -> bool:
         if data[:4] == ANALYSIS_MAGIC:
             return self._on_analysis_packet(data)
+        if data[:4] == CHANNEL_MAGIC:
+            return self._on_channel_packet(data)
         if (len(data) != PACKET_BYTES or data[:4] != MAGIC
                 or not hmac.compare_digest(data[4:4 + TOKEN_BYTES], self.token)):
             self.refused += 1
@@ -130,6 +138,19 @@ class SdrAudio:
                 self.on_analysis(data[4 + TOKEN_BYTES:])
             except Exception as exc:                  # le relais ne doit jamais casser la réception du son
                 log.debug("relais de l'analyse : %s", exc)
+        return True
+
+    def _on_channel_packet(self, data: bytes) -> bool:
+        if (len(data) > 4 + TOKEN_BYTES + CHANNEL_MAX_BYTES
+                or not hmac.compare_digest(data[4:4 + TOKEN_BYTES], self.token)):
+            self.refused += 1
+            return False
+        self.channel_packets += 1
+        if self.on_channel is not None:
+            try:
+                self.on_channel(data[4 + TOKEN_BYTES:])
+            except Exception as exc:                  # une trame fautive ne casse jamais la réception du son
+                log.debug("canal de fond du SDR : %s", exc)
         return True
 
     # ------------------------------------------------------------- écoutants

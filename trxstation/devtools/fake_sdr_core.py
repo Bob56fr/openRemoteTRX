@@ -9,6 +9,9 @@ absent (code 3), service (code 4), crash (sortie 1 après --crash-after secondes
 (CAL_* ci-dessous) dont le niveau suit le gain et l'entrée, effet de chaque commande 30 ms après elle.
 IQ du canal (sdr-core 1.3, lot AN3) : « iq 1 » envoie un signal BLU à deux tons (1 100 et 1 700 Hz, essai de la
 note 1 de l'annexe 9 d'UIT-R SM.1541) avec un peu d'intermodulation et du bruit ; FAKE_SDR_IQ_DB règle son niveau.
+Canaux de fond (sdr-core 1.7, lot MC2a) : « chan open ID HZ MODE BW AGC » / « chan close ID » ; trames de type 5 (un ton
+de 1 kHz, heure à l'antenne = horloge du système - 30 ms), événements « chan » ouvert / suspendu (hors_plage) / actif /
+ferme comme le vrai ; un canal hors de fs/2 x 0,95 autour du centre est suspendu.
 """
 from __future__ import annotations
 
@@ -18,7 +21,8 @@ import sys
 import threading
 import time
 
-from ..sdr.frames import AUDIO_BLOCK, DB_MIN, DB_STEP, IQ_RATE, TYPE_AUDIO, TYPE_IQ, encode_frame, encode_json, encode_line
+from ..sdr.frames import (AUDIO_BLOCK, CHAN_HEAD, DB_MIN, DB_STEP, IQ_RATE, TYPE_AUDIO, TYPE_CHAN, TYPE_IQ, encode_frame,
+                          encode_json, encode_line)
 
 # porteuse de référence de l'étalonnage : niveau = CAL_BASE - réduction du LNA - (gR - 40), entrée B : - CAL_ISOL
 CAL_BASE, CAL_ISOL, CAL_DELAY_S, CAL_FOFF = -20.0, 45.0, 0.030, 7.5
@@ -89,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
         out.write(encode_json({"t": "error", "code": "service", "detail": "service SDRplay injoignable"})); out.flush()
         return 4
     state = {"freq": a.freq, "lna": a.lna, "gr": a.gr, "rate": a.rate, "agc": a.agc, "stop": False, "audio": 0, "iq": 0,
-             "demod": None, "zoom": a.zoom, "zoom_off": a.zoom_off, "ant": a.ant, "nb": a.nb}
+             "demod": None, "zoom": a.zoom, "zoom_off": a.zoom_off, "ant": a.ant, "nb": a.nb, "chans": {}}
     t_start = time.monotonic()
     history = [(0.0, a.lna, a.gr, a.ant)]            # (instant d'effet, lna, gr, entrée)
     lock = threading.Lock()
@@ -164,6 +168,17 @@ def main(argv: list[str] | None = None) -> int:
                 state["zoom"], state["zoom_off"] = int(parts[1]), float(parts[2])
             elif parts[:1] == ["rate"] and len(parts) == 2:
                 state["rate"] = float(parts[1])
+            elif parts[:2] == ["chan", "open"] and len(parts) == 7:
+                cid = int(parts[2])
+                with lock:
+                    state["chans"][cid] = {"freq": float(parts[3]), "index": 0, "on": True, "resumed": False}
+                    out.write(encode_json({"t": "event", "name": "chan", "id": cid, "state": "ouvert",
+                                           "freq": float(parts[3])})); out.flush()
+            elif parts[:2] == ["chan", "close"] and len(parts) == 3:
+                with lock:
+                    if state["chans"].pop(int(parts[2]), None) is not None:
+                        out.write(encode_json({"t": "event", "name": "chan", "id": int(parts[2]), "state": "ferme"}))
+                        out.flush()
             elif parts[:1] == ["quit"]:
                 break
         state["stop"] = True
@@ -202,6 +217,29 @@ def main(argv: list[str] | None = None) -> int:
                 for _ in range(max(1, int(round(50 / max(1.0, state["rate"]))))):
                     out.write(encode_frame(TYPE_IQ, iq_block(n_iq, level, rng)))
                     n_iq += AUDIO_BLOCK
+            n_frames = max(1, int(round(50 / max(1.0, state["rate"]))))
+            with lock:
+                for cid, c in list(state["chans"].items()):
+                    inside = abs(c["freq"] - state["freq"]) <= a.fs / 2 * 0.95
+                    if inside != c["on"]:
+                        c["on"] = inside
+                        c["resumed"] = inside
+                        out.write(encode_json({"t": "event", "name": "chan", "id": cid,
+                                               "state": "actif" if inside else "suspendu",
+                                               "reason": "" if inside else "hors_plage", "freq": c["freq"]}))
+                    if not inside:
+                        continue
+                    import math
+                    import struct
+                    utc0 = time.time_ns() - 30_000_000 - n_frames * 20_000_000
+                    for k in range(n_frames):
+                        pcm = struct.pack("<960h", *(int(3277 * math.sin(2 * math.pi * 1000 * (c["index"] + i) / 48000))
+                                                     for i in range(960)))
+                        flags = 16 if c["resumed"] else 0
+                        c["resumed"] = False
+                        out.write(encode_frame(TYPE_CHAN, CHAN_HEAD.pack(cid, flags, c["index"],
+                                                                         utc0 + k * 20_000_000, c["freq"]) + pcm))
+                        c["index"] += 960
             if now - last_status >= 1.0:
                 last_status = now
                 out.write(encode_json({"t": "status", "fs": a.fs, "freq": state["freq"], "lna": state["lna"],
@@ -216,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
                                        if state["zoom"] > 1 else round(a.fs / a.fft, 1),
                                        "zfft": 8192 if state["zoom"] > 1 else 0,
                                        "nb": 0 if state["iq"] else state["nb"],
-                                       "nb_pct": 0.25 if state["nb"] and not state["iq"] else 0.0}))
+                                       "nb_pct": 0.25 if state["nb"] and not state["iq"] else 0.0, "chans": len(state["chans"])}))
             with lock:
                 out.flush()
             time.sleep(1.0 / max(1.0, state["rate"]))

@@ -23,6 +23,11 @@ sans usage depuis IDLE_S (60 s), sdr-core est arrêté (plus de flux demandé au
 l'état publié devient « idle » ; « use » on (ou « audio ») le relance aussitôt, l'état « starting » porte alors
 `waking: true` (la page dit que le réveil prend quelques secondes).
 Réglages choisis depuis la page gardés dans state_dir/sdr/last.json (jamais dans station.toml).
+CANAUX DE FOND (lot MC2a, docs/canaux-cahier-des-charges.md § 17) : de la passerelle seulement, action « channel »
+(op open / close / list) ; chaque canal ouvert est passé à sdr-core (« chan open ID HZ MODE BW AGC ») tant que le module
+n'est pas bridé (dès le niveau 1, canaux fermés dans sdr-core, état « suspendu » / « charge ») ; son de chaque canal
+(trames de type 5, heure à l'antenne) renvoyé en trames ORS2 (channels/frames.py) par UDP vers 127.0.0.1:[sdr]
+audio_port : magie « ORSC », jeton (16), trame. Un canal ouvert empêche la veille. Réception seule.
 
 À la main (essai, sans bus) :  python -m trxstation.sdr.service --config station.toml --once
 """
@@ -47,7 +52,7 @@ from ..errors.emit import emit_event
 from ..paths import default_config_path
 from ..status import replace_atomic
 from .devices import core_path
-from .frames import Audio, FrameError, FrameReader, Iq, Line
+from .frames import Audio, Chan, FrameError, FrameReader, Iq, Line
 from .load import LEVEL_TEXT, TOP, Ladder, sample_rate, waterfall_rate
 
 log = logging.getLogger("trx.sdr")
@@ -88,6 +93,12 @@ UPLOAD_TTL_S = 600                   # fichier envoyé par morceaux pour une ana
 REDO_MASKS = ("file", "station")     # analyse refaite : gabarits du fichier ou réglés sur la station ([diffusion])
 ANALYSIS_MAGIC = b"ORSX"         # résultat de l'analyse du signal vers la passerelle : magie, jeton (16), JSON (lot AN3b)
 ANALYSIS_MAX_BYTES = 60000       # un résultat plus gros est abandonné (jamais un datagramme coupé)
+CHANNEL_MAGIC = b"ORSC"          # trame ORS2 d'un canal de fond vers la passerelle : magie, jeton (16), trame (lot MC2a)
+CHAN_MODES = {"usb": "USB", "lsb": "LSB", "cw": "CW", "am": "AM", "nfm": "NFM"}
+CHAN_AGC = {"off": 0, "slow": 1, "on": 2}
+CHAN_BW = (100, 15000)
+CHAN_MAX = 32                    # = CHAN_MAX de sdr-core (borne de mémoire ; l'admission vient au lot MC2b)
+CHAN_ID_MAX = 1_000_000
 
 
 class SetRefused(ValueError):
@@ -308,6 +319,9 @@ class SdrService:
         self._audio_token = audio_token(audio_secret) if audio_secret else b""
         self._audio_sink = audio_sink          # essais : fonction(paquet) ; sinon UDP vers 127.0.0.1:audio_port
         self._udp = None
+        # canaux de fond (lot MC2a) : demandés par la passerelle ; `core` = ouvert dans sdr-core en ce moment
+        self.channels: dict[int, dict] = {}
+        self._chan_seq: dict[int, int] = {}
         # veille (étape 380) : dernier usage connu ; la station démarre sans client, 60 s de grâce
         self._last_use = clock()
         self._use_until = 0.0                  # « use » on reçu de la passerelle : valable jusqu'à
@@ -379,7 +393,8 @@ class SdrService:
                                                                 "ref_port": None if self._ref_rx is None else self._ref_rx.port,
                                                                 "ref_frames": 0 if self._reference is None else self._reference.frames},
                 "calibrated": self.calibrated_montages(),
-                "capture": self.capture_view()}
+                "capture": self.capture_view(),
+                "channels": self.channels_view()}
 
     async def publish_state(self) -> None:
         snap = self.snapshot()
@@ -440,6 +455,8 @@ class SdrService:
                 await self._write_core([f"audio {int(self.demodulating)}"])
                 await self.publish_state()
             return {"audio": self.audio_on}
+        if action == "channel":                # de la PASSERELLE seulement : canaux de fond (lot MC2a)
+            return await self._channel_action(data.get("args") or {})
         if action == "analyse":                # de la PASSERELLE seulement (absent des actions des clients)
             return await self._analysis_action(data.get("args") or {})
         if action == "capture":                # capture de l'analyse (lot AN4a), relayée par la passerelle
@@ -629,6 +646,100 @@ class SdrService:
         return v
 
     # ------------------------------------------------------------- veille
+    # ------------------------------------------------------------- canaux de fond (lot MC2a)
+    def channels_view(self) -> list[dict]:
+        out = []
+        for n, c in sorted(self.channels.items()):
+            state, reason = c["state"], c["reason"]
+            if self._applied > 0:
+                state, reason = "suspendu", "charge"
+            elif self.state.get("state") != "running":
+                state, reason = "suspendu", "source_absente"
+            out.append({"id": n, "freq_hz": c["freq_hz"], "mode": c["mode"], "bw_hz": c["bw_hz"], "agc": c["agc"],
+                        "state": state, "reason": reason, "frames": c["frames"]})
+        return out
+
+    async def _channel_action(self, args: dict) -> dict:
+        from ..modules.client import CallRefused
+        op = args.get("op")
+        if op == "list":
+            return {"channels": self.channels_view()}
+        n = args.get("id")
+        if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= CHAN_ID_MAX:
+            raise CallRefused("sdr_invalid", f"channel : id de 1 à {CHAN_ID_MAX}")
+        if op == "close":
+            if self.channels.pop(n, None) is not None:
+                self._chan_seq.pop(n, None)
+                await self._write_core([f"chan close {n}"])
+            return {"channels": self.channels_view()}
+        if op != "open":
+            raise CallRefused("sdr_invalid", "channel : op open, close ou list")
+        freq, mode, bw, agc = args.get("freq_hz"), args.get("mode"), args.get("bw_hz"), args.get("agc", "slow")
+        if isinstance(freq, bool) or not isinstance(freq, int) or not 0 < freq < 2_000_000_000:
+            raise CallRefused("sdr_invalid", "channel : freq_hz entier en Hz")
+        if mode not in CHAN_MODES:
+            raise CallRefused("sdr_invalid", "channel : mode " + ", ".join(CHAN_MODES))
+        if isinstance(bw, bool) or not isinstance(bw, int) or not CHAN_BW[0] <= bw <= CHAN_BW[1]:
+            raise CallRefused("sdr_invalid", f"channel : bw_hz de {CHAN_BW[0]} à {CHAN_BW[1]}")
+        if agc not in CHAN_AGC:
+            raise CallRefused("sdr_invalid", "channel : agc " + ", ".join(CHAN_AGC))
+        if n not in self.channels and len(self.channels) >= CHAN_MAX:
+            raise CallRefused("sdr_invalid", f"channel : {CHAN_MAX} canaux au plus")
+        self.channels[n] = {"freq_hz": freq, "mode": mode, "bw_hz": bw, "agc": agc,
+                            "state": "ouvert", "reason": "", "frames": 0}
+        self._chan_seq.pop(n, None)
+        self._wake.set()                               # sdr-core en veille : relancé
+        if self._applied == 0:
+            await self._write_core([self._chan_line(n)])
+        return {"channels": self.channels_view()}
+
+    def _chan_line(self, n: int) -> str:
+        c = self.channels[n]
+        return f"chan open {n} {c['freq_hz']} {CHAN_MODES[c['mode']]} {c['bw_hz']} {CHAN_AGC[c['agc']]}"
+
+    async def _chans_to_core(self, on: bool) -> None:
+        """Tous les canaux ouverts (on) ou fermés dans sdr-core : relance, bridage."""
+        await self._write_core([self._chan_line(n) if on else f"chan close {n}" for n in sorted(self.channels)])
+
+    def _on_chan_event(self, ev: dict) -> None:
+        c = self.channels.get(ev.get("id")) if isinstance(ev.get("id"), int) else None
+        if c is None:
+            return
+        state = ev.get("state")
+        if state in ("ouvert", "actif"):
+            c["state"], c["reason"] = "actif", ""
+        elif state == "suspendu":
+            c["state"], c["reason"] = "suspendu", str(ev.get("reason") or "")[:40]
+        elif state == "refuse":
+            c["state"], c["reason"] = "suspendu", "charge"     # sdr-core plein : le bus le dira (admission : MC2b)
+
+    def _send_chan(self, ch: Chan) -> None:
+        """20 ms d'un canal de fond vers la passerelle, en trame ORS2 ; perdue sans dommage si elle ne l'attend pas."""
+        c = self.channels.get(ch.id)
+        if c is None or not self._audio_token or self._applied > 0:
+            return
+        from ..channels import frames as ors2
+        c["frames"] += 1
+        seq = self._chan_seq[ch.id] = (self._chan_seq.get(ch.id, 0) + 1) & 0xFFFFFFFF
+        flags = ch.flags & (ors2.FLAG_GAP | ors2.FLAG_OVERLOAD | ors2.FLAG_CLIP | ors2.FLAG_RESUMED)
+        data = ors2.encode(ors2.Frame(channel=f"sdr:{ch.id}", seq=seq, sample_index=ch.index, utc_ns=ch.utc_ns,
+                                      rate=48000, format="pcm16", freq_hz=int(round(ch.freq_hz)) or None,
+                                      mode=c["mode"], bw_hz=c["bw_hz"], flags=flags, samples=ch.pcm))
+        self._send_packet(CHANNEL_MAGIC + self._audio_token + data)
+
+    def _send_packet(self, packet: bytes) -> None:
+        if self._audio_sink is not None:
+            self._audio_sink(packet)
+            return
+        try:
+            if self._udp is None:
+                import socket
+                self._udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                self._udp.setblocking(False)
+            self._udp.sendto(packet, ("127.0.0.1", self.sd.audio_port))
+        except OSError:
+            pass
+
     def note_use(self, on: bool) -> None:
         now = self.clock()
         self._last_use = now
@@ -639,7 +750,7 @@ class SdrService:
     def idle_due(self) -> bool:
         """Personne n'affiche ni n'écoute le SDR depuis IDLE_S : sdr-core peut s'arrêter."""
         now = self.clock()
-        if self.audio_on or now < self._use_until:
+        if self.audio_on or now < self._use_until or self.channels:
             self._last_use = now
             return False
         return now - self._last_use >= IDLE_S
@@ -680,6 +791,8 @@ class SdrService:
                 lines.append(f"rate {waterfall_rate(self.settings.rate, new)}")
             if self.audio_on and (old == 0) != (new == 0):
                 lines.append(f"audio {int(self.demodulating)}")
+            if self.channels and (old == 0) != (new == 0):
+                lines += [self._chan_line(n) if new == 0 else f"chan close {n}" for n in sorted(self.channels)]
             await self._write_core(lines)
         await self.publish_state()
 
@@ -782,6 +895,9 @@ class SdrService:
                     if isinstance(frame, Audio):
                         self._send_audio(frame.pcm)
                         continue
+                    if isinstance(frame, Chan):              # canal de fond (lot MC2a) : trame ORS2 vers la passerelle
+                        self._send_chan(frame)
+                        continue
                     if isinstance(frame, Iq):                # IQ du canal (analyse du signal, lot AN3) : à l'analyse seulement
                         if self.on_iq is not None:
                             self.on_iq(frame.data)
@@ -798,6 +914,8 @@ class SdrService:
                         self._waking = False
                         if self.demodulating:
                             await self._write_core(["audio 1"])     # cœur relancé pendant une écoute
+                        if self.channels and self._applied == 0:
+                            await self._chans_to_core(True)         # canaux de fond redemandés au cœur relancé
                         if self.analysis is not None:
                             self._capture_end("sdr")               # trou dans l'IQ : capture finie à cet instant
                             self._new_analyser()
@@ -820,6 +938,9 @@ class SdrService:
                             self._analyser.feed_status(overload=bool(on))
                         if self._rec is not None:
                             self._rec.note_status(bool(on), int(self.state.get("gaps") or 0))
+                    elif kind == "event" and frame.get("name") == "chan":
+                        self._on_chan_event(frame)
+                        dirty = True
                     elif kind == "event" and frame.get("name") == "squelch":
                         self.state["sql_open"] = int(bool(frame.get("open")))
                         dirty = True

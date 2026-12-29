@@ -20,6 +20,10 @@
 //   Fenêtre resserrée (1.4) : --decim D (2 à 32, SDRplay) = flux à --fs, convertisseur à fs × D ; avec --bw 300,
 //   les stations hors de la fenêtre sont coupées avant le convertisseur (diffusion avec analyse du signal).
 //   (trames de type 4, AVANT le filtre de canal : ±24 kHz), jamais l'IQ large bande.
+// Canaux de fond (1.7, lot MC2a du bus de canaux, docs/canaux-cahier-des-charges.md § 17) : « chan open ID HZ MODE BW
+//   AGC » / « chan close ID » démodulent d'autres fréquences de la bande en plus du canal écouté (FT8, SSTV en
+//   veille…) ; trames de type 5 : 960 échantillons int16 à 48 kHz, numéro du canal, index et heure UTC du premier
+//   échantillon À L'ANTENNE (retards de l'anneau et des filtres retranchés). Réception seule.
 // Mode d'essai sans matériel : --iq-file FICHIER (IQ int16 entrelacés, rejoué en boucle au rythme réel).
 // Compilation sans l'API SDRplay (essais) : -DSDR_NO_SDRPLAY.
 // Clés RTL-SDR (étape 197) : -DSDR_RTLSDR -lrtlsdr (librtlsdr d'osmocom, GPL-2.0+ : compatible AGPL, sans exception
@@ -44,12 +48,13 @@
 #include <rtl-sdr.h>
 #endif
 
-#define CORE_VERSION "1.6"
+#define CORE_VERSION "1.7"
 #define FRAME_MAGIC "ORS1"
 #define FRAME_LINE 1
 #define FRAME_JSON 2
 #define FRAME_AUDIO 3         // son démodulé : 960 échantillons int16 à 48 kHz (20 ms)
 #define FRAME_IQ 4            // IQ du canal (lot AN3) : 960 échantillons complexes float32 à 48 kHz (20 ms)
+#define FRAME_CHAN 5          // canal de fond (1.7) : en-tête CHAN_HEAD puis 960 échantillons int16 à 48 kHz
 #define AUDIO_RATE 48000
 #define AUDIO_BLOCK 960
 #define DB_MIN (-150.0f)      // dBFS de la valeur 0 d'une case
@@ -87,6 +92,34 @@ static int16_t *g_ring;                 // I,Q entrelacés
 static uint64_t g_head = 0, g_tail = 0; // écrit / lu (en échantillons complexes)
 static uint64_t g_samples = 0, g_drops = 0, g_gaps = 0;
 static int g_overload = 0;
+
+// heure des échantillons (1.7) : un bloc arrive APRÈS son dernier échantillon, jamais avant ; pour chaque bloc,
+// « heure d'arrivée - (index du bloc suivant) / fs » vaut l'origine vraie plus un retard variable : le minimum sur
+// deux fenêtres de 10 s donne l'origine (et suit la dérive lente de l'horloge du SDR). g_skew : échantillons perdus
+// (anneau plein, trou annoncé par le pilote) ajoutés à l'index pour que l'heure reste juste après un trou.
+#define UTC_WINDOW_S 10.0
+static double g_utc_min = 0, g_utc_prev = 0, g_utc_since = 0;   // origine en ns (double), début de la fenêtre
+static int g_utc_have = 0;
+static uint64_t g_skew = 0;
+static volatile uint64_t g_lost_events = 0;                     // trous (pour le drapeau « gap » des canaux)
+
+static double realtime_ns(void) { struct timespec t; clock_gettime(CLOCK_REALTIME, &t); return t.tv_sec * 1e9 + t.tv_nsec; }
+
+static void utc_note(uint64_t next_index) {
+    /* Appelé sous g_lock à chaque bloc rangé : candidat de l'origine. */
+    double now = realtime_ns(), cand = now - (double)(next_index + g_skew) * 1e9 / g_fs;
+    if (!g_utc_have) { g_utc_min = g_utc_prev = cand; g_utc_since = now; g_utc_have = 1; return; }
+    if (cand < g_utc_min) g_utc_min = cand;
+    if (now - g_utc_since > UTC_WINDOW_S * 1e9) { g_utc_prev = g_utc_min; g_utc_min = cand; g_utc_since = now; }
+}
+
+static double utc_origin(void) {
+    /* Origine (ns) : heure à l'antenne de l'échantillon d'index (virtuel) 0. */
+    pthread_mutex_lock(&g_lock);
+    double o = g_utc_min < g_utc_prev ? g_utc_min : g_utc_prev;
+    pthread_mutex_unlock(&g_lock);
+    return o;
+}
 
 // étalonnage (lot AN2) : demande de relevé (fil des commandes) et relevé en cours (fil principal)
 #define MEAS_NOISE_OFF 5000.0           // bruit mesuré 5 kHz au-dessus de la porteuse
@@ -138,7 +171,7 @@ static void fatal(int code, const char *kind, const char *detail) {
 static void ring_push(const int16_t *xi, const int16_t *xq, unsigned int n) {
     pthread_mutex_lock(&g_lock);
     if (g_head - g_tail + n > RING_SIZE) {      // traitement en retard : on jette ce bloc (compté)
-        g_drops += n;
+        g_drops += n; g_skew += n; g_lost_events++;
     } else {
         for (unsigned int i = 0; i < n; i++) {
             uint64_t k = (g_head + i) & (RING_SIZE - 1);
@@ -146,6 +179,7 @@ static void ring_push(const int16_t *xi, const int16_t *xq, unsigned int n) {
             g_ring[2 * k + 1] = xq ? xq[i] : 0;
         }
         g_head += n;
+        utc_note(g_head);
     }
     g_samples += n;
     pthread_cond_signal(&g_cond);
@@ -308,6 +342,202 @@ static void demod_feed(const float complex *raw, unsigned int n) {
     }
 }
 
+// ---------------------------------------------------------------- canaux de fond (1.7, lot MC2a)
+// Même chaîne que le canal écouté (NCO, rééchantillonnage vers 48 kHz, filtre de canal, démodulation), sans squelch ;
+// AGC au choix de l'usage : 0 arrêt (gain fixe), 1 lent (décodeurs : attaque 50 ms, retombée 3 s), 2 comme l'écoute.
+// CHAN_MAX borne la mémoire, pas l'usage : l'admission par la charge vient au lot MC2b (cahier § 10).
+#define CHAN_MAX 32
+#define CHAN_FIXED_GAIN 4.0f
+#define CHAN_RANGE 0.95                       // part de la bande où un canal reste propre (bords du filtre écartés)
+static const char *CHAN_STATES[] = { "actif", "suspendu" };
+typedef struct {
+    int used, want, dirty, id, ready, suspended, resumed;
+    double freq; int mode, bw, agc;
+    nco_crcf nco, shift, unshift; msresamp_crcf rs; firfilt_crcf lpf; freqdem fm;
+    double center_shift, delay_s;
+    float complex *x, *y, *z; unsigned int cap;
+    int16_t out[AUDIO_BLOCK]; unsigned int nout;
+    uint64_t index;                            // échantillons à 48 kHz déjà rendus depuis l'ouverture
+    double src0;                               // index virtuel (fs) du premier échantillon d'entrée de la chaîne
+    uint64_t in_count;                         // échantillons d'entrée traités depuis la construction
+    float dc, env;
+    int clip; uint64_t lost_seen;
+} chan_t;
+static chan_t g_chans[CHAN_MAX];
+static volatile int g_chan_count = 0;          // canaux demandés (lu par la boucle principale sans verrou)
+
+static void chan_event(const chan_t *c, const char *state, const char *reason) {
+    json_frame("{\"t\":\"event\",\"name\":\"chan\",\"id\":%d,\"state\":\"%s\",\"reason\":\"%s\",\"freq\":%.0f}",
+               c->id, state, reason, c->freq);
+}
+
+static void chan_free(chan_t *c) {
+    if (!c->ready) return;
+    nco_crcf_destroy(c->nco); nco_crcf_destroy(c->shift); nco_crcf_destroy(c->unshift); msresamp_crcf_destroy(c->rs);
+    firfilt_crcf_destroy(c->lpf); freqdem_destroy(c->fm);
+    c->ready = 0;
+}
+
+static int chan_in_range(double freq) { return fabs(freq - g_freq) <= g_fs / 2 * CHAN_RANGE; }
+
+static void chan_build(chan_t *c, uint64_t at) {
+    /* Fil principal : chaîne refaite (ouverture, réglage changé, centre du SDR déplacé). */
+    chan_free(c);
+    c->dirty = 0;
+    if (!chan_in_range(c->freq)) {
+        if (!c->suspended) { c->suspended = 1; chan_event(c, CHAN_STATES[1], "hors_plage"); }
+        return;
+    }
+    if (c->suspended) { c->suspended = 0; c->resumed = 1; chan_event(c, CHAN_STATES[0], ""); }
+    double tone = c->mode == M_CW ? CW_TONE_HZ : 0.0;
+    double off = c->freq - g_freq - tone;
+    c->nco = nco_crcf_create(LIQUID_NCO);
+    nco_crcf_set_frequency(c->nco, (float)(2.0 * M_PI * off / g_fs));
+    c->rs = msresamp_crcf_create((float)(AUDIO_RATE / g_fs), 60.0f);
+    double lo, hi;
+    switch (c->mode) {
+    case M_USB: lo = 100; hi = c->bw; break;            // décodeurs : bas du canal gardé (FT8 commence à 200 Hz)
+    case M_LSB: lo = -c->bw; hi = -100; break;
+    case M_CW:  lo = CW_TONE_HZ - c->bw / 2.0; hi = CW_TONE_HZ + c->bw / 2.0; break;
+    default:    lo = -c->bw / 2.0; hi = c->bw / 2.0; break;
+    }
+    c->center_shift = (lo + hi) / 2.0;
+    float fc = (float)((hi - lo) / 2.0 / AUDIO_RATE);
+    c->lpf = firfilt_crcf_create_kaiser(129, fc < 0.49f ? fc : 0.49f, 60.0f, 0.0f);
+    c->shift = nco_crcf_create(LIQUID_NCO);
+    nco_crcf_set_frequency(c->shift, (float)(2.0 * M_PI * c->center_shift / AUDIO_RATE));
+    c->unshift = nco_crcf_create(LIQUID_NCO);
+    nco_crcf_set_frequency(c->unshift, (float)(2.0 * M_PI * c->center_shift / AUDIO_RATE));
+    c->fm = freqdem_create((float)(c->bw / 2.0 / AUDIO_RATE));
+    // retard de la chaîne : rééchantillonneur (en échantillons de sortie) + filtre de canal (129 coefficients)
+    c->delay_s = (msresamp_crcf_get_delay(c->rs) + 64.0) / AUDIO_RATE;
+    pthread_mutex_lock(&g_lock);
+    // l'index de sortie continue (trou marqué « gap ») : le prochain échantillon rendu correspond à « at »
+    c->src0 = (double)(at + g_skew) - (double)c->index * g_fs / AUDIO_RATE;
+    pthread_mutex_unlock(&g_lock);
+    c->in_count = 0; c->nout = 0; c->dc = 0; c->env = 0;
+    c->ready = 1;
+}
+
+static void chan_emit(chan_t *c) {
+    /* 960 échantillons prêts : trame de type 5 (heure du PREMIER échantillon à l'antenne). */
+    double first_in = c->src0 + (double)(c->index) * g_fs / AUDIO_RATE;          // index virtuel d'entrée
+    double utc = utc_origin() + first_in * 1e9 / g_fs - c->delay_s * 1e9;
+    uint32_t flags = 0;
+    if (c->resumed) { flags |= 2u | 16u; c->resumed = 0; }                          // gap + resumed
+    if (g_lost_events != c->lost_seen) { flags |= 2u; c->lost_seen = g_lost_events; }
+    if (g_overload) flags |= 4u;
+    if (c->clip) { flags |= 8u; c->clip = 0; }
+    struct { uint32_t id, flags; uint64_t index; int64_t utc_ns; double freq; } __attribute__((packed)) h =
+        { (uint32_t)c->id, flags, c->index, (int64_t)utc, c->freq };
+    write_frame(FRAME_CHAN, &h, sizeof h, c->out, sizeof c->out);
+    c->index += AUDIO_BLOCK;
+    c->nout = 0;
+}
+
+static void chan_feed(chan_t *c, const float complex *raw, unsigned int n) {
+    if (!c->ready) return;
+    unsigned int need = n + 64;
+    if (c->cap < need) {
+        free(c->x); free(c->y); free(c->z);
+        c->x = malloc(sizeof(float complex) * need); c->y = malloc(sizeof(float complex) * need);
+        c->z = malloc(sizeof(float complex) * need); c->cap = need;
+    }
+    nco_crcf_mix_block_down(c->nco, (float complex *)raw, c->x, n);
+    unsigned int m = 0;
+    msresamp_crcf_execute(c->rs, c->x, n, c->y, &m);
+    c->in_count += n;
+    if (!m) return;
+    nco_crcf_mix_block_down(c->shift, c->y, c->z, m);
+    firfilt_crcf_execute_block(c->lpf, c->z, m, c->z);
+    nco_crcf_mix_block_up(c->unshift, c->z, c->y, m);
+    const float att = 1.0f - expf(-1.0f / ((c->agc == 1 ? 0.05f : 0.002f) * AUDIO_RATE));
+    const float rel = expf(-1.0f / ((c->agc == 1 ? 3.0f : 0.5f) * AUDIO_RATE));
+    for (unsigned int i = 0; i < m; i++) {
+        float s;
+        if (c->mode == M_NFM) {
+            freqdem_demodulate(c->fm, c->y[i], &s);
+            s *= 0.3f;
+        } else {
+            float mag = cabsf(c->y[i]), g = CHAN_FIXED_GAIN;
+            if (c->agc) {
+                if (mag > c->env) c->env += att * (mag - c->env);
+                else c->env *= rel;
+                g = AGC_PEAK / (c->env > AGC_FLOOR ? c->env : AGC_FLOOR);
+            }
+            if (c->mode == M_AM) {
+                float e = mag * g;
+                c->dc += 0.001f * (e - c->dc);
+                s = (e - c->dc) * 2.0f;
+            } else {
+                s = crealf(c->y[i]) * g;
+            }
+        }
+        if (s > 1.0f || s < -1.0f) { c->clip = 1; s = s > 1.0f ? 1.0f : -1.0f; }
+        c->out[c->nout++] = (int16_t)(s * 32000.0f);
+        if (c->nout == AUDIO_BLOCK) chan_emit(c);
+    }
+}
+
+static void chans_step(const float complex *raw, unsigned int n, uint64_t at) {
+    /* Fil principal, pour chaque bloc : ouvertures, fermetures et réglages en attente, puis démodulation. */
+    pthread_mutex_lock(&g_dlock);
+    for (int i = 0; i < CHAN_MAX; i++) {
+        chan_t *c = &g_chans[i];
+        if (c->used && !c->want) {             // fermeture demandée
+            chan_free(c);
+            free(c->x); free(c->y); free(c->z);
+            memset(c, 0, sizeof *c);
+            continue;
+        }
+        if (c->used && c->dirty) chan_build(c, at);
+    }
+    pthread_mutex_unlock(&g_dlock);
+    for (int i = 0; i < CHAN_MAX; i++) if (g_chans[i].used && g_chans[i].ready) chan_feed(&g_chans[i], raw, n);
+}
+
+static void chan_command(const char *line) {
+    /* Fil des commandes : « chan open ID HZ MODE BW AGC » ou « chan close ID ». */
+    int id, bw, agc; double hz; char mode[8];
+    pthread_mutex_lock(&g_dlock);
+    if (sscanf(line, "chan open %d %lf %7s %d %d", &id, &hz, mode, &bw, &agc) == 5) {
+        int m = mode_of(mode);
+        if (id < 1 || id > 1000000 || m < 0 || bw < 100 || bw > 15000 || agc < 0 || agc > 2 || hz < 1e3 || hz > 2e9) {
+            pthread_mutex_unlock(&g_dlock);
+            json_frame("{\"t\":\"event\",\"name\":\"chan\",\"id\":%d,\"state\":\"refuse\",\"reason\":\"mode\",\"freq\":%.0f}", id, hz);
+            return;
+        }
+        chan_t *c = NULL;
+        for (int i = 0; i < CHAN_MAX && !c; i++) if (g_chans[i].used && g_chans[i].id == id) c = &g_chans[i];
+        for (int i = 0; i < CHAN_MAX && !c; i++) if (!g_chans[i].used) { c = &g_chans[i]; memset(c, 0, sizeof *c); }
+        if (!c) {
+            pthread_mutex_unlock(&g_dlock);
+            json_frame("{\"t\":\"event\",\"name\":\"chan\",\"id\":%d,\"state\":\"refuse\",\"reason\":\"charge\",\"freq\":%.0f}", id, hz);
+            return;
+        }
+        int was = c->used;
+        c->used = 1; c->want = 1; c->id = id; c->freq = hz; c->mode = m; c->bw = bw; c->agc = agc; c->dirty = 1;
+        if (!was) { c->lost_seen = g_lost_events; g_chan_count++; }
+        pthread_mutex_unlock(&g_dlock);
+        if (!was) json_frame("{\"t\":\"event\",\"name\":\"chan\",\"id\":%d,\"state\":\"ouvert\",\"reason\":\"\",\"freq\":%.0f}", id, hz);
+        return;
+    }
+    if (sscanf(line, "chan close %d", &id) == 1) {
+        for (int i = 0; i < CHAN_MAX; i++)
+            if (g_chans[i].used && g_chans[i].id == id && g_chans[i].want) { g_chans[i].want = 0; g_chan_count--; }
+        pthread_mutex_unlock(&g_dlock);
+        json_frame("{\"t\":\"event\",\"name\":\"chan\",\"id\":%d,\"state\":\"ferme\",\"reason\":\"\",\"freq\":0}", id);
+        return;
+    }
+    pthread_mutex_unlock(&g_dlock);
+    json_frame("{\"t\":\"event\",\"name\":\"refused\",\"detail\":\"chan : open ID HZ MODE BW AGC, close ID\"}");
+}
+
+static void chans_retune(void) {
+    /* Centre du SDR déplacé (fil des commandes, sous g_dlock) : chaque canal se refait, ou se suspend hors bande. */
+    for (int i = 0; i < CHAN_MAX; i++) if (g_chans[i].used) g_chans[i].dirty = 1;
+}
+
 // ---------------------------------------------------------------- SDRplay
 #ifndef SDR_NO_SDRPLAY
 static sdrplay_api_DeviceT g_devs[8];
@@ -318,7 +548,14 @@ static int g_have_first = 0;
 
 static void stream_cb(short *xi, short *xq, sdrplay_api_StreamCbParamsT *p, unsigned int n, unsigned int reset, void *ctx) {
     (void)reset; (void)ctx;
-    if (g_have_first && p->firstSampleNum != g_next_first) g_gaps++;
+    if (g_have_first && p->firstSampleNum != g_next_first) {
+        g_gaps++;
+        unsigned int lost = p->firstSampleNum - g_next_first;          // modulo 2^32 : trou annoncé par l'API
+        pthread_mutex_lock(&g_lock);
+        if (lost < (unsigned int)g_fs) g_skew += lost;                 // au-delà d'une seconde : valeur douteuse
+        g_lost_events++;
+        pthread_mutex_unlock(&g_lock);
+    }
     g_next_first = p->firstSampleNum + n; g_have_first = 1;
     ring_push(xi, xq, n);
 }
@@ -758,6 +995,7 @@ static void *command_thread(void *arg) {
         if (sscanf(line, "freq %lf", &hz) == 1 && hz >= 1e3 && hz <= 2e9) {
             pthread_mutex_lock(&g_dlock);
             g_freq = hz; g_dirty = 1;                 // le canal écouté est repéré par rapport au centre
+            chans_retune();                           // canaux de fond aussi (1.7)
             pthread_mutex_unlock(&g_dlock);
             drv_set_freq(hz);
         } else if (sscanf(line, "demod %lf %7s %d", &hz, mode, &bw) == 3 && mode_of(mode) >= 0 && bw >= 100
@@ -794,6 +1032,8 @@ static void *command_thread(void *arg) {
             g_nb = on;
         } else if (sscanf(line, "rate %lf", &rate) == 1 && rate >= 1 && rate <= 25) {
             g_rate = rate;
+        } else if (!strncmp(line, "chan ", 5)) {
+            chan_command(line);
         } else if (!strncmp(line, "quit", 4)) {
             break;
         } else {
@@ -1020,13 +1260,20 @@ int main(int argc, char **argv) {
             }
             if (g_meas_req_ms > 0) meas_begin(N);
             if (M.left > 0) meas_block(N);
-            if (g_audio || g_iq || zoomed) {                  // son démodulé / IQ du canal / vrai zoom : TOUS les échantillons
+            const int chans = g_chan_count > 0;
+            if (g_audio || g_iq || zoomed || chans) {         // son démodulé / IQ du canal / vrai zoom / canaux : TOUS
                 for (int i = 0; i < N; i++) {
                     uint64_t k = (g_tail + i) & (RING_SIZE - 1);
                     raw[i] = (blanked && nbmask[i]) ? 0 : (g_ring[2 * k] + I * g_ring[2 * k + 1]) * (1.0f / 32768.0f);
                 }
                 if (g_audio || g_iq) demod_feed(raw, (unsigned int)N);
                 if (zoomed) zoom_feed(raw, (unsigned int)N);
+                if (chans) chans_step(raw, (unsigned int)N, g_tail);
+            } else {
+                pthread_mutex_lock(&g_dlock);                  // aucun canal : fermetures en attente faites quand même
+                for (int i = 0; i < CHAN_MAX; i++)
+                    if (g_chans[i].used && !g_chans[i].want) { chan_free(&g_chans[i]); free(g_chans[i].x); free(g_chans[i].y); free(g_chans[i].z); memset(&g_chans[i], 0, sizeof g_chans[i]); }
+                pthread_mutex_unlock(&g_dlock);
             }
             pthread_mutex_lock(&g_lock);
             g_tail += N;
@@ -1075,13 +1322,14 @@ int main(int argc, char **argv) {
                        "\"bins\":%d,\"agc\":%d,\"gr_now\":%d,\"gain_db\":%.1f,\"overload\":%d,\"samples\":%llu,"
                        "\"drops\":%llu,\"gaps\":%llu,\"audio\":%d,\"dfreq\":%.0f,\"mode\":\"%s\",\"dbw\":%d,"
                        "\"sql\":%.1f,\"sql_open\":%d,\"chan_db\":%.1f,\"noise_db\":%.1f,\"zoom\":%d,\"iq\":%d,"
-                       "\"res_hz\":%.1f,\"zfft\":%d,\"nb\":%d,\"nb_pct\":%.3f}",
+                       "\"res_hz\":%.1f,\"zfft\":%d,\"nb\":%d,\"nb_pct\":%.3f,\"chans\":%d}",
                        g_fs, g_freq, g_lna, g_gr, g_ant, g_rate, B, g_agc, g_gr_now, g_gain_db, g_overload,
                        (unsigned long long)g_samples, (unsigned long long)g_drops, (unsigned long long)g_gaps,
                        g_audio, g_dfreq, MODE_NAMES[g_mode], g_dbw, g_sql, g_sql_open,
                        (g_audio || g_iq) ? g_chan_db : -200.0, (g_audio || g_iq) ? g_noise_db : -200.0, g_zoom, g_iq,
                        Z.zoom ? g_fs / Z.dec / Z.n : g_fs / N, Z.zoom ? Z.n : N,    // finesse d'une case (Hz), taille de la FFT
-                       g_iq ? 0 : g_nb, NB.seen ? 100.0 * (double)NB.blanked / (double)NB.seen : 0.0);   // NB : part effacée
+                       g_iq ? 0 : g_nb, NB.seen ? 100.0 * (double)NB.blanked / (double)NB.seen : 0.0,   // NB : part effacée
+                       (int)g_chan_count);
             NB.blanked = NB.seen = 0;
         }
     }

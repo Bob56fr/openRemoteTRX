@@ -476,6 +476,7 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   i sur n : `c - s/2 + (i + 0,5) × s / n`. Station 0.250.0+ : `l` = niveau du canal ÉCOUTÉ (dBFS, après le filtre du
   mode), présent seulement pendant l'écoute du SDR ; la page en tire le S-SDR (≈ dBm = `l` - `gain_db` de l'état,
   S9 = -73 dBm, 6 dB par point S, plus le calage sur le TRX gardé dans le navigateur). Absent = « — ».
+- **Canaux de fond** (station 0.478.0+, lot MC2a, `docs/canaux-cahier-des-charges.md` § 17) : champ `channels` de `sdr_state` = liste `{id, freq_hz, mode, bw_hz, agc, state (ouvert, actif, suspendu), reason (hors_plage, charge, source_absente), frames}` ; ouverts par la PASSERELLE seule (action `channel` du module, op `open` / `close` / `list`, refusée à un client) ; sdr-core 1.7 : commandes `chan open ID HZ MODE BW AGC` / `chan close ID`, événement JSON `chan`, trame de type 5 = en-tête `<IIQqd` (id, drapeaux, index, heure à l'antenne en ns, fréquence) puis 960 int16 à 48 kHz ; renvoyée à la passerelle en UDP local : « ORSC », jeton (16 octets), trame `ORS2`.
 - **Trames de sdr-core** (interne à la station, `trxstation/sdr/frames.py`) : en-tête de 12 octets `ORS1`, type
   (uint32 petit-boutiste : 1 ligne, 2 JSON), longueur ; ligne = centre et largeur (float64), cases (uint16), niveau
   du canal écouté (uint16 : (dBFS + 200) × 10, 0 = pas d'écoute ; « réservé » à 0 avant la station 0.250.0), valeurs ; JSON = `started`, `status`, `event` (`overload`, `refused`), `error` (`absent`, `busy`,

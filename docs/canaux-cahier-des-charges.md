@@ -313,7 +313,7 @@ Ce qui l'empêche aujourd'hui d'être le moteur de ce contrat :
 |---|---|---|
 | MC0 | ce cahier | reprise du FT8 (W1b) et de la SSTV (SS0, SS1a) sur le canal `rig` |
 | MC1 | bus de canaux dans la passerelle : source `rig`, `subscribe`, `Frame` (§ 5.1), horodatage avec retard retranché, `tx` / `gap` / `resumed`, état des canaux ; octets d'`ORS2` et vecteurs d'essai ; tests (source factice, trous, émission, horloge) | FT8 W1b, SSTV SS1a |
-| MC2 | `sdr-core` 2 sur UNE source `tuned` (le SDRplay ou le RTL-SDR actuel) : N canaux, source / vue / canaux séparés, canaliseur par FFT multifil, `ORS2`, admission et bridage, refus de déplacement (§ 8.1), exclusivité restreinte (§ 9) ; page et application | FT8 W4, SSTV par le SDR |
+| MC2 | `sdr-core` 2 sur UNE source `tuned` (le SDRplay ou le RTL-SDR actuel) : N canaux, source / vue / canaux séparés, canaliseur par FFT multifil, `ORS2`, admission et bridage, refus de déplacement (§ 8.1), exclusivité restreinte (§ 9) ; page et application. Découpé en MC2a à MC2d (§ 17) | FT8 W4, SSTV par le SDR |
 | MC3 | plusieurs sources : `[[sdr]]`, un moteur par SDR, choix `auto` (§ 4.3) | toutes les bandes par plusieurs SDR |
 | MC4 | sources `direct` (large bande) : essai hors dépôt avec le matériel (moteur `sdr-core` ou tiers, Linux / Windows), puis intégration | toutes les bandes par un seul SDR |
 | MC5 | usages en processus séparés par `ORS2` (décodeurs tiers), si un usage le demande | |
@@ -357,3 +357,44 @@ motifs des canaux, vecteurs `ORS2`.
   (`rx_latency_ms` du cahier FT8) est déjà retranché dans `utc_ns`.
 - Reste à mesurer sur le vrai matériel : l'écart réel entre `utc_ns` et l'heure UTC (DT médian des messages FT8 au lot
   W1b, qui dira si le retard annoncé par PortAudio suffit ou s'il faut une correction réglable).
+
+## 17. Découpage de MC2 (étape 621, 2026-12-29 : « MC2 puis SS6 », utilisateur)
+
+| Sous-lot | Contenu | Débloque |
+|---|---|---|
+| MC2a | FAIT (étape 621, § 17.1) : canaux de fond dans `sdr-core` 1.7 (un démodulateur par canal, à côté de l'écoute), heure à l'antenne, trames de type 5, action `channel` du module, trames `ORS2` vers la passerelle, source `sdr` du bus | SSTV SS6 (réception par le SDR), FT8 par le SDR |
+| MC2b | canaliseur par FFT (overlap-save) partagé, plusieurs fils, sortie `iq32`, ADMISSION (refus `charge` d'après la charge mesurée) et bridage par canal | beaucoup de canaux à 8 MHz |
+| MC2c | refus de déplacer la vue d'une source `tuned` qui porte des canaux (§ 8.1), exclusivité restreinte de l'analyse (§ 9), recalage par une veille quand plus personne n'utilise le SDR (décision 11) | veille sûre en l'absence d'opérateur |
+| MC2d | page et application : canaux marqués sur le waterfall, liste des canaux et de leurs usages, refus et suspensions dits (5 langues) | |
+
+### 17.1 Lot MC2a FAIT (étape 621, station 0.478.0)
+
+- `sdr-core` 1.7 (`trxstation/sdr/core/sdr_core.c`) : commandes `chan open ID HZ MODE BW AGC` (mode USB / LSB / CW /
+  AM / NFM, largeur en Hz, AGC 0 hors service, 1 lente, 2 normale) et `chan close ID` ; 32 canaux au plus (borne de
+  mémoire, l'admission vient en MC2b) ; chaque canal = mélange, décimation (`msresamp`), filtre et démodulation à
+  48 kHz, gain fixe, sans rien changer à l'écoute ni au waterfall. Canal hors de la bande utile (centre ± fs/2 ×
+  0,95) : `suspendu` / `hors_plage`, repris (`actif`, drapeau `resumed`) quand le centre revient ; un `freq` réaccorde
+  tous les canaux. Événements `{"t":"event","name":"chan","id","state":ouvert|suspendu|actif|ferme|refuse,"reason",
+  "freq"}` ; champ `chans` de `status`.
+- Heure à l'antenne (§ 6) : origine de l'horloge des échantillons = minimum sur deux fenêtres de 10 s de
+  `heure du système - position / fs` au moment où chaque bloc arrive dans l'anneau (le SDR livre en retard, jamais
+  en avance) ; échantillons perdus (anneau plein, trous `firstSampleNum` du SDRplay) ajoutés à la position ; retard
+  du filtre et de la décimation retranché. Essai sur minix-bzh avec un fichier IQ : arrivée - heure à l'antenne de
+  25 à 115 ms, jamais négative ; `sample_index` continu après une reprise.
+- Trame de type 5 : en-tête `<IIQqd` (id, drapeaux gap 2 / overload 4 / clip 8 / resumed 16, index du premier
+  échantillon depuis l'ouverture, heure à l'antenne en ns, fréquence) puis 960 int16 à 48 kHz (`sdr/frames.py`,
+  `Chan`).
+- Module (`sdr/service.py`) : action `channel` (op `open` / `close` / `list`, de la PASSERELLE seulement : absente de
+  `SDR_ACTIONS` des clients) ; canaux redemandés à chaque relance de `sdr-core` ; fermés dans `sdr-core` dès le
+  bridage 1 (comme la démodulation : état `suspendu` / `charge`) ; un canal ouvert empêche la veille ; `channels`
+  dans l'état publié. Chaque trame de type 5 repart en trame `ORS2` (§ 5.3) en UDP vers 127.0.0.1:`[sdr]
+  audio_port` : « ORSC », jeton du son du SDR (16 octets), trame ; jeton faux = trame ignorée.
+- Passerelle : `SdrAudio` reçoit « ORSC » (`on_channel`) ; source `sdr` (`trxstation/channels/sdr.py`, type `tuned`,
+  bande lue dans l'état du module toutes les secondes avec des canaux, 5 s sans) : refus `mode` (dont `iq32`, MC2b)
+  et `largeur` (100 à 15 000 Hz) ; canal hors de la bande = `suspendu` / `hors_plage` ; module muet ou `sdr-core`
+  arrêté = `suspendu` / `source_absente` ; canal oublié par le module = redemandé ; saut de `sample_index` = trou.
+  Aucun usage ne la prend d'office (`source = "rig"` par défaut) : SS6 sera le premier.
+- Réception seule : rien ne touche au PTT ni ne règle le centre du SDR.
+- Tests : `tests/test_channels_mc2.py` (faux `sdr-core` avec canaux de fond : son de 1 kHz jusqu'au bus, heure,
+  suspension et reprise, refus, veille, bridage, jeton) ; `sdr-core` réel vérifié sur minix-bzh (fichier IQ).
+- SUIVANT : SSTV SS6 (`[sstv] rx_source`, `sdr_freq`), puis MC2b.

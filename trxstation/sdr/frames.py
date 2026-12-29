@@ -9,7 +9,10 @@ Chaque trame : en-tête de 12 octets « ORS1 », type (uint32 petit-boutiste), l
 - type 2, objet JSON (UTF-8) : « started », « status », « event », « error », « stopped » ;
 - type 3, son démodulé : 960 échantillons int16 (20 ms à 48 kHz), seulement après « audio 1 » ;
 - type 4, IQ du canal (sdr-core 1.3, lot AN3 de l'analyse du signal) : 960 échantillons complexes float32 (I, Q
-  entrelacés, petit-boutistes, pleine échelle = 1,0) à 48 kHz autour de la fréquence écoutée, seulement après « iq 1 ».
+  entrelacés, petit-boutistes, pleine échelle = 1,0) à 48 kHz autour de la fréquence écoutée, seulement après « iq 1 » ;
+- type 5, canal de fond (sdr-core 1.7, lot MC2a du bus de canaux) : numéro du canal (uint32), drapeaux (uint32, ceux
+  d'`ORS2` : gap, overload, clip, resumed), index du premier échantillon à 48 kHz depuis l'ouverture (uint64), heure
+  UTC de ce premier échantillon À L'ANTENNE (int64, ns), fréquence (float64, Hz), puis 960 échantillons int16.
 Calculs purs : aucun accès au matériel ni au réseau.
 """
 from __future__ import annotations
@@ -21,7 +24,8 @@ from dataclasses import dataclass
 MAGIC = b"ORS1"
 HEADER = struct.Struct("<4sII")
 LINE_HEAD = struct.Struct("<ddHH")
-TYPE_LINE, TYPE_JSON, TYPE_AUDIO, TYPE_IQ = 1, 2, 3, 4
+TYPE_LINE, TYPE_JSON, TYPE_AUDIO, TYPE_IQ, TYPE_CHAN = 1, 2, 3, 4, 5
+CHAN_HEAD = struct.Struct("<IIQqd")         # 32 octets
 IQ_RATE = 48000
 AUDIO_BLOCK = 960            # échantillons int16 à 48 kHz (20 ms) par trame de son
 MAX_PAYLOAD = 1 << 16          # une ligne de 16 384 cases + son en-tête tient largement
@@ -54,11 +58,21 @@ class Iq:
     data: bytes                # AUDIO_BLOCK échantillons complexes float32 (I, Q entrelacés), 48 kHz
 
 
+@dataclass(frozen=True)
+class Chan:
+    id: int
+    flags: int
+    index: int                 # premier échantillon (48 kHz) depuis l'ouverture du canal
+    utc_ns: int                # heure à l'antenne de ce premier échantillon
+    freq_hz: float
+    pcm: bytes                 # AUDIO_BLOCK échantillons int16 petit-boutistes, mono, 48 kHz
+
+
 def level_db(value: int) -> float:
     return DB_MIN + value * DB_STEP
 
 
-def parse_payload(kind: int, payload: bytes) -> Line | dict | Audio | Iq:
+def parse_payload(kind: int, payload: bytes) -> Line | dict | Audio | Iq | Chan:
     if kind == TYPE_LINE:
         if len(payload) < LINE_HEAD.size:
             raise FrameError("ligne trop courte")
@@ -75,6 +89,11 @@ def parse_payload(kind: int, payload: bytes) -> Line | dict | Audio | Iq:
         if len(payload) != 8 * AUDIO_BLOCK:
             raise FrameError(f"IQ de {len(payload)} octets (attendu {8 * AUDIO_BLOCK})")
         return Iq(bytes(payload))
+    if kind == TYPE_CHAN:
+        if len(payload) != CHAN_HEAD.size + 2 * AUDIO_BLOCK:
+            raise FrameError(f"canal de {len(payload)} octets (attendu {CHAN_HEAD.size + 2 * AUDIO_BLOCK})")
+        cid, flags, index, utc_ns, freq = CHAN_HEAD.unpack_from(payload)
+        return Chan(cid, flags, index, utc_ns, freq, bytes(payload[CHAN_HEAD.size:]))
     if kind == TYPE_JSON:
         try:
             obj = json.loads(payload.decode("utf-8"))
@@ -117,6 +136,10 @@ def encode_frame(kind: int, payload: bytes) -> bytes:
 def encode_line(center_hz: float, span_hz: float, values: bytes, chan_db: float | None = None) -> bytes:
     level = 0 if chan_db is None else max(1, min(65535, round((chan_db + 200.0) * 10)))
     return encode_frame(TYPE_LINE, LINE_HEAD.pack(center_hz, span_hz, len(values), level) + bytes(values))
+
+
+def encode_chan(cid: int, flags: int, index: int, utc_ns: int, freq_hz: float, pcm: bytes) -> bytes:
+    return encode_frame(TYPE_CHAN, CHAN_HEAD.pack(cid, flags, index, utc_ns, freq_hz) + bytes(pcm))
 
 
 def encode_json(obj: dict) -> bytes:

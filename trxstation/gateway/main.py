@@ -228,7 +228,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
             if cfg.sdr.enabled and bridge.has_client_commands("sdr"):             # module SDR (opérateurs)
                 manager.sdr_call = lambda data: bridge.call("sdr", data)
                 manager.on_sdr_view = bridge.on_sdr_view
-                manager.sdr_audio = await _start_sdr_audio(cfg, manager, ctrl, bridge, stop, tasks)
+                manager.sdr_audio = await _start_sdr_audio(cfg, manager, ctrl, bridge, stop, tasks, pipeline)
                 tasks += _start_sdr_governor(cfg, manager.sdr_audio, pipeline, bridge, stop)
                 from . import sdr_owner, sdr_use         # veille du SDR quand personne ne l'utilise (étape 379)
                 # arbitre du SDR (lot AN1) : qui l'utilise, prise exclusive d'une diffusion, suivi du TRX (lu)
@@ -662,7 +662,7 @@ def _station_ca(cfg) -> bytes | None:
         return None
 
 
-async def _start_sdr_audio(cfg, manager, ctrl, bridge, stop, tasks):
+async def _start_sdr_audio(cfg, manager, ctrl, bridge, stop, tasks, pipeline=None):
     """Son du module SDR (seconde piste des opérateurs) ; coupé pendant TOUTE émission. None si le port est pris."""
     from ..modules.keys import key_path, load_or_create_key, module_secret
     from ..sdr.service import audio_token
@@ -682,7 +682,31 @@ async def _start_sdr_audio(cfg, manager, ctrl, bridge, stop, tasks):
                    detail=f"port du son du SDR indisponible ({exc}) : waterfall seul")
         return None
     tasks.append(asyncio.create_task(run_ticks(audio, stop)))
+    _start_sdr_channels(getattr(pipeline, "channels", None), audio, bridge, stop, tasks)
     return audio
+
+
+def _start_sdr_channels(channels, audio, bridge, stop, tasks) -> None:
+    """Source `sdr` du bus de canaux (lot MC2a) : canaux de fond du SDR, trames ORS2 reçues avec son son. Réception
+    seule ; aucun usage ne la choisit encore d'office (`source="rig"` par défaut)."""
+    if channels is None:
+        return
+    from ..channels.frames import FrameError, decode
+    from ..channels.sdr import SdrSource
+
+    source = SdrSource(lambda data: bridge.call("sdr", data))
+    channels.add_source(source)
+
+    def on_channel(raw: bytes) -> None:
+        try:
+            frame = decode(raw)
+        except FrameError:
+            source.refused += 1
+            return
+        if frame is not None:
+            source.on_frame(frame)
+    audio.on_channel = on_channel
+    tasks.append(asyncio.create_task(source.run(stop)))
 
 
 _FALLBACK: list = []                        # page de secours gardée en vie tant que la passerelle tourne
