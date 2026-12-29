@@ -150,6 +150,7 @@ class Follower:
                  call: Callable[[dict], Awaitable]) -> None:
         self.arbiter, self.trx, self.call = arbiter, trx, call
         self.applied: dict | None = None
+        self.refused: dict | None = None
 
     async def tick(self) -> bool:
         """Un passage : vrai si de nouveaux réglages ont été envoyés au module."""
@@ -167,8 +168,11 @@ class Follower:
         try:
             await self.call({"action": "set", "args": wanted})
         except Exception as exc:                   # module absent ou réglage refusé : redit au prochain passage
-            log.info("SDR : réglage « suivre le TRX » non appliqué : %s", exc)
+            if wanted != self.refused:             # journalisé une fois par réglage refusé
+                log.info("SDR : réglage « suivre le TRX » non appliqué : %s", exc)
+            self.refused = wanted
             return False
+        self.refused = None
         self.applied = wanted
         return True
 

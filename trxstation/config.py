@@ -298,6 +298,7 @@ class Sstv:
     rx_watch: bool = False            # true : veille sans client (images décodées même sans opérateur en mode SSTV)
     rx_source: str = "rig"            # rig (son du poste), sdr (canal du SDR, lot MC2), both
     sdr_freq: int = 14_230_000        # fréquence (Hz) de la veille par le SDR ; LSB sous 10 MHz, USB au-dessus
+    sdr_retune: bool = False          # true : sans opérateur sur le SDR, la veille SSTV le recale sur sdr_freq (MC2c)
     gallery_max: int = 100            # images gardées sur la station (10 à 1 000)
     discard_partial: bool = True      # jeter une image arrêtée avant partial_min_pct de sa hauteur
     partial_min_pct: int = 20         # 1 à 100

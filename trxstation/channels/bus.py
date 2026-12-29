@@ -55,6 +55,7 @@ class ChannelRequest:
     out_rate: int = 12000
     out_format: str = "pcm16"         # pcm16 ou f32 (iq32 : sources SDR, lot MC2)
     agc: str = "slow"
+    retune: bool = False              # lot MC2c (décision 11) : une veille peut recaler une source `tuned` libre
 
     def check(self) -> None:
         """Erreur de programmation d'un usage (pas une entrée externe) : ValueError."""

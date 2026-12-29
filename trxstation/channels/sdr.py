@@ -48,6 +48,7 @@ class SdrSource:
         self._tasks: set[asyncio.Task] = set()
         self.frames = self.refused = 0
         self._pending = 0                                # canaux demandés depuis le dernier état lu (admission)
+        self._usage: dict[tuple, str] = {}
 
     # ------------------------------------------------------------------ bande couverte
     def window(self) -> tuple[int, int] | None:
@@ -84,13 +85,15 @@ class SdrSource:
         return ""
 
     def channel_key(self, req: B.ChannelRequest) -> tuple:
-        return (int(req.freq_hz), (req.mode or "").lower(), int(req.bw_hz), req.agc)
+        key = (int(req.freq_hz), (req.mode or "").lower(), int(req.bw_hz), req.agc, bool(req.retune))
+        self._usage[key] = req.usage                     # nom du premier usage : dit dans un refus de déplacement
+        return key
 
     def channel_id(self, key: tuple, number: int) -> str:
         return f"sdr:{number}"
 
     def open(self, channel: B.Channel) -> None:
-        freq, mode, bw, _agc = channel.key
+        freq, mode, bw, _agc, _retune = channel.key
         channel.set_tuning(freq, mode, bw)
         n = int(channel.id.split(":")[1])
         self._chans[n] = channel
@@ -108,10 +111,12 @@ class SdrSource:
 
     # ------------------------------------------------------------------ module
     async def _open(self, n: int, channel: B.Channel) -> None:
-        freq, mode, bw, agc = channel.key
+        freq, mode, bw, agc, retune = channel.key
+        usage = "".join(ch for ch in self._usage.get(channel.key, "").lower() if ch.isascii() and (ch.isalnum() or ch in "_:-"))[:32]
         try:
             await self._call({"action": "channel", "args": {"op": "open", "id": n, "freq_hz": freq, "mode": mode,
-                                                            "bw_hz": bw, "agc": agc}})
+                                                            "bw_hz": bw, "agc": agc, "usage": usage,
+                                                            "retune": retune}})
         except Exception as exc:                         # noqa: BLE001 : refus du module (charge) ou module absent
             if getattr(exc, "code", "") == "sdr_load" and self._chans.get(n) is channel:
                 channel.suspend(B.R_LOAD)                # redemandé à chaque état lu, repris quand la charge baisse
@@ -151,7 +156,8 @@ class SdrSource:
                 self._spawn(self._open(n, channel))    # module ou sdr-core relancé : canal redemandé
             elif info.get("state") == "suspendu":
                 reason = info.get("reason")
-                channel.suspend(B.R_RANGE if reason == "hors_plage" else B.R_LOAD if reason == "charge" else B.R_ABSENT)
+                channel.suspend({"hors_plage": B.R_RANGE, "charge": B.R_LOAD,
+                                 "source_reservee": B.R_RESERVED}.get(reason, B.R_ABSENT))
             else:
                 channel.resume()
 

@@ -415,5 +415,6 @@
   "refus.sstv_template_full": "too many templates on the station: delete one",
   "refus.sstv_template_owner": "only the account that sent this template, or an administrator, can change it",
   "refus.sstv_template_upload": "template upload interrupted: start again",
-  "refus.sstv_template_zones": "text zones refused: {detail}"
+  "refus.sstv_template_zones": "text zones refused: {detail}",
+  "refus.sdr_channels": "SDR move refused: channels in use would fall outside its band ({detail}). Remove them first (station settings) or keep them within the band."
 }

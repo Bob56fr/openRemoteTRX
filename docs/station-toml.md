@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.480.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.481.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -331,6 +331,7 @@ Se modifie : Menu 8.1. (au redémarrage).
 | `rx_watch` | expert | `false` | true : la station décode les images SSTV même quand aucun opérateur n'est en mode SSTV (veille) ; false : seulement pendant le mode SSTV d'un opérateur, l'image en cours étant finie s'il s'en va. **Sécurité** : Réception seule : rien n'est émis ni changé sur le poste. (depuis 0.446.0) |
 | `rx_source` | expert | `"rig"` | D'où viennent les images : rig (son du poste), sdr (canal de fond du récepteur SDR à sdr_freq, depuis 0.479.0 ; le centre du SDR doit couvrir cette fréquence) ou both (les deux, chaque image marquée de sa source). Valeurs : rig, sdr ou both. (depuis 0.446.0) |
 | `sdr_freq` | expert | `14230000` | Fréquence (Hz) écoutée par le SDR pour la SSTV quand rx_source vaut sdr ou both ; LSB sous 10 MHz, USB au-dessus. Valeurs : 100 kHz à 2 GHz. (depuis 0.446.0) |
+| `sdr_retune` | expert | `false` | true : quand aucun opérateur n'affiche ni n'écoute le SDR, la veille SSTV recale son centre pour que sdr_freq y entre (100 kHz au-dessus du centre) ; false : le centre ne bouge que par un opérateur (canal suspendu hors de la bande). **Sécurité** : Réception seule : seul le centre du SDR change, jamais le poste. (depuis 0.481.0) |
 | `gallery_max` | expert | `100` | Images gardées au plus dans la galerie de la station ; au-delà, la plus ancienne non marquée « garder » est effacée. Valeurs : 10 à 1 000. (depuis 0.446.0) |
 | `discard_partial` | expert | `true` | true : une image arrêtée avant partial_min_pct de sa hauteur (signal perdu, bruit) est jetée ; false : elle est gardée, marquée incomplète. (depuis 0.446.0) |
 | `partial_min_pct` | expert | `20` | Hauteur reçue (en %) sous laquelle une image incomplète est jetée quand discard_partial vaut true. Valeurs : 1 à 100. (depuis 0.446.0) |

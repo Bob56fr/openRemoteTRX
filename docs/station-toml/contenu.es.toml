@@ -1069,6 +1069,12 @@ niveau = "expert"
 bornes = "100 kHz a 2 GHz."
 depuis = "0.446.0"
 
+[reglages."sstv.sdr_retune"]
+role = "true: cuando ningún operador muestra ni escucha el SDR, la vigilancia SSTV recoloca su centro para que sdr_freq entre en él (100 kHz por encima del centro); false: solo un operador mueve el centro (canal suspendido fuera de la banda)."
+niveau = "expert"
+securite = "Solo recepción: solo cambia el centro del SDR, nunca el equipo."
+depuis = "0.481.0"
+
 [reglages."sstv.gallery_max"]
 role = "Número máximo de imágenes guardadas en la galería de la estación; por encima, se borra la más antigua no marcada «guardar»."
 niveau = "expert"

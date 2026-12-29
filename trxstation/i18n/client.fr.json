@@ -415,5 +415,6 @@
   "refus.sstv_template_full": "trop de gabarits sur la station : supprimez-en un",
   "refus.sstv_template_owner": "seul le compte qui a envoyé ce gabarit, ou un administrateur, peut le changer",
   "refus.sstv_template_upload": "envoi du gabarit interrompu : recommencez",
-  "refus.sstv_template_zones": "zones de texte refusées : {detail}"
+  "refus.sstv_template_zones": "zones de texte refusées : {detail}",
+  "refus.sdr_channels": "Déplacement du SDR refusé : des canaux en service sortiraient de sa bande ({detail}). Retirez-les d'abord (réglages de la station) ou gardez-les dans la bande."
 }

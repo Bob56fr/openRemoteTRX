@@ -415,5 +415,6 @@
   "refus.sstv_template_full": "zu viele Vorlagen auf der Station: Löschen Sie eine",
   "refus.sstv_template_owner": "nur das Konto, das diese Vorlage gesendet hat, oder ein Administrator kann sie ändern",
   "refus.sstv_template_upload": "Übertragung der Vorlage unterbrochen: Beginnen Sie erneut",
-  "refus.sstv_template_zones": "Textfelder abgelehnt: {detail}"
+  "refus.sstv_template_zones": "Textfelder abgelehnt: {detail}",
+  "refus.sdr_channels": "Verschieben des SDR abgelehnt: Kanäle in Betrieb lägen außerhalb seines Bereichs ({detail}). Entfernen Sie sie zuerst (Einstellungen der Station) oder lassen Sie sie im Bereich."
 }

@@ -449,6 +449,9 @@ Tests avec un morceau de taille réelle des deux côtés.
   sans rien changer à l'écoute du SDR ni à son waterfall. Images rangées avec `source = "sdr"` (« SDR » dans la page,
   nom de fichier `_SDR`), heure à l'antenne donnée par sdr-core.
 - Image chevauchant une émission du poste : jetée, comme sur le canal `rig` (drapeau `tx` du bus, décision 11).
+- Depuis l'étape 624 (lot MC2c) : `[sstv] sdr_retune = true` permet à la veille de recaler le centre du SDR (100 kHz
+  sous `sdr_freq`) quand personne ne l'utilise ; un opérateur ne peut plus déplacer le SDR au point de faire sortir
+  un canal SSTV actif (refus clair). Sans `sdr_retune`, ce qui suit reste vrai.
 - La station NE DÉPLACE PAS le centre du SDR (lot MC2c du cahier des canaux) : `sdr_freq` hors de la bande du SDR =
   canal `suspendu` / `hors_plage`, repris quand un opérateur y met le centre ; SDR en veille ou arrêté =
   `source_absente` (un canal ouvert empêche la veille : avec `rx_watch` et `sdr`, le SDR reste allumé) ; bridage =

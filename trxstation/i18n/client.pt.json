@@ -415,5 +415,6 @@
   "refus.sstv_template_full": "modelos demais na estação: exclua um",
   "refus.sstv_template_owner": "só a conta que enviou este modelo, ou um administrador, pode alterá-lo",
   "refus.sstv_template_upload": "envio do modelo interrompido: comece de novo",
-  "refus.sstv_template_zones": "zonas de texto recusadas: {detail}"
+  "refus.sstv_template_zones": "zonas de texto recusadas: {detail}",
+  "refus.sdr_channels": "Deslocamento do SDR recusado: canais em uso ficariam fora da sua faixa ({detail}). Retire-os primeiro (configurações da estação) ou mantenha-os dentro da faixa."
 }

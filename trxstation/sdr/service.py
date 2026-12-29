@@ -103,6 +103,12 @@ CHAN_MAX = 32                    # = CHAN_MAX de sdr-core (borne de mémoire)
 # où le module se bride lui-même) ; mesure de sdr-core 1.8 : environ 2,3 % d'un cœur par canal (i3-N300, 2 MHz)
 CHAN_COST_PCT = 3.0
 CHAN_ADMIT = 0.8
+CHAN_RANGE = 0.95                # = CHAN_RANGE de sdr-core : part de la bande où un canal reste propre
+# recalage par une veille (lot MC2c, décision 11) : seulement sans opérateur ni prise exclusive, au plus une fois par
+# RETUNE_EVERY_S ; centre mis RETUNE_OFFSET_HZ sous la fréquence du canal (hors de la raie du continu du SDR)
+RETUNE_EVERY_S = 10.0
+RETUNE_OFFSET_HZ = 100_000
+USAGE_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789_:-")
 CHAN_ID_MAX = 1_000_000
 
 
@@ -327,6 +333,9 @@ class SdrService:
         # canaux de fond (lot MC2a) : demandés par la passerelle ; `core` = ouvert dans sdr-core en ce moment
         self.channels: dict[int, dict] = {}
         self._chan_unmeasured = 0              # canaux ouverts depuis la dernière mesure du processeur (admission)
+        self._chans_in_core = False            # canaux ouverts dans sdr-core en ce moment (ni bridage ni réservation)
+        self._reserved_until = 0.0             # SDR pris par une diffusion ou un étalonnage (« use » reserved, MC2c)
+        self._last_retune = -1e9
         self._chan_seq: dict[int, int] = {}
         # veille (étape 380) : dernier usage connu ; la station démarre sans client, 60 s de grâce
         self._last_use = clock()
@@ -450,7 +459,11 @@ class SdrService:
             await self._apply_load()
             return {"load": self.level}
         if action == "use":                    # de la PASSERELLE seulement : rubrique affichée ou écoute (veille)
-            self.note_use(bool((data.get("args") or {}).get("on")))
+            args = data.get("args") or {}
+            self.note_use(bool(args.get("on")))
+            # SDR pris par la passerelle (diffusion, étalonnage : arbitre) : canaux de fond suspendus (lot MC2c, § 9)
+            self._reserved_until = self.clock() + USE_LEASE_S if args.get("reserved") is True else 0.0
+            await self._sync_chans()
             return {"idle": self.idle_due()}
         if action == "audio":                  # de la PASSERELLE seulement (un client ne peut pas l'envoyer)
             on = bool((data.get("args") or {}).get("on"))
@@ -468,37 +481,7 @@ class SdrService:
         if action == "capture":                # capture de l'analyse (lot AN4a), relayée par la passerelle
             return await self._capture_action(data.get("args") or {}, str(data.get("client") or ""))
         if action == "set":
-            try:
-                new = clean_settings(data.get("args") or {}, self.settings)
-            except SetRefused as exc:
-                raise CallRefused("sdr_invalid", str(exc)) from None
-            args = data.get("args") or {}
-            if args.get("fs") and args["fs"] not in fs_choices(self.sd):
-                raise CallRefused("sdr_invalid", "largeur permise : " + ", ".join(f"{r / 1e6:g} MHz" for r in fs_choices(self.sd))
-                                  + " (la plus grande se règle sur la station, menu 2.4)")
-            if args.get("ant") and self.sd.driver != "sdrplay":
-                raise CallRefused("sdr_invalid", "ce SDR n'a pas de choix d'antenne")
-            fs = applied_fs(self.sd, new, self._applied, self._narrow)
-            if "dfreq_hz" in args and listened(self.sd, new, fs) != new.dfreq_hz:
-                raise CallRefused("sdr_invalid", "fréquence écoutée hors de la largeur du SDR : déplacer le centre")
-            # fenêtre zoomée : recentrée sur l'écoute si le zoom change (sans décalage demandé) ou si l'écoute en sort
-            listen_off = listened(self.sd, new, fs) - new.center_hz
-            if "zoom" in args and "zoom_off" not in args:
-                new.zoom_off = listen_off
-            new.zoom_off = zoom_window(fs, new.zoom, new.zoom_off, None if "zoom_off" in args else listen_off)
-            old, self.settings = self.settings, new
-            if self.analysis is not None:
-                self._new_analyser()                   # fréquence ou mode changés : mesures repartent de zéro
-                if (listened(self.sd, old, applied_fs(self.sd, old, self._applied, self._narrow)), old.mode) \
-                        != (listened(self.sd, new, fs), new.mode):
-                    self._capture_end("reglage")       # capture coupée à cet instant (cahier § 11)
-            if (base_fs(self.sd, old), antenna(self.sd, old)) != (base_fs(self.sd, new), antenna(self.sd, new)):
-                await self._restart_core()             # largeur ou antenne : seulement au lancement de sdr-core
-            else:
-                await self._command_core(old, new)
-            self._save_settings()
-            await self.publish_state()
-            return self.snapshot()
+            return await self._set(data.get("args") or {}, check_channels=not self.reserved)
         if action == "calibrate":              # de la PASSERELLE seulement (prise « étalonnage » de l'arbitre)
             from . import calib
             try:
@@ -652,17 +635,59 @@ class SdrService:
         return v
 
     # ------------------------------------------------------------- veille
+    async def _set(self, args: dict, check_channels: bool) -> dict:
+        """Réglages du SDR (action « set ») ; `check_channels` : refus d'un déplacement qui ferait sortir des canaux de
+        fond EN SERVICE de la bande (opérateur, suivi du TRX ; jamais pendant une prise exclusive)."""
+        from ..modules.client import CallRefused
+        try:
+            new = clean_settings(args, self.settings)
+        except SetRefused as exc:
+            raise CallRefused("sdr_invalid", str(exc)) from None
+        if args.get("fs") and args["fs"] not in fs_choices(self.sd):
+            raise CallRefused("sdr_invalid", "largeur permise : " + ", ".join(f"{r / 1e6:g} MHz" for r in fs_choices(self.sd))
+                              + " (la plus grande se règle sur la station, menu 2.4)")
+        if args.get("ant") and self.sd.driver != "sdrplay":
+            raise CallRefused("sdr_invalid", "ce SDR n'a pas de choix d'antenne")
+        fs = applied_fs(self.sd, new, self._applied, self._narrow)
+        if check_channels:                             # lot MC2c (cahier des canaux § 8.1) : canaux en service gardés
+            out = self.channels_left_out(new.center_hz, fs)
+            if out:
+                raise CallRefused("sdr_channels", ", ".join(out))
+        if "dfreq_hz" in args and listened(self.sd, new, fs) != new.dfreq_hz:
+            raise CallRefused("sdr_invalid", "fréquence écoutée hors de la largeur du SDR : déplacer le centre")
+        # fenêtre zoomée : recentrée sur l'écoute si le zoom change (sans décalage demandé) ou si l'écoute en sort
+        listen_off = listened(self.sd, new, fs) - new.center_hz
+        if "zoom" in args and "zoom_off" not in args:
+            new.zoom_off = listen_off
+        new.zoom_off = zoom_window(fs, new.zoom, new.zoom_off, None if "zoom_off" in args else listen_off)
+        old, self.settings = self.settings, new
+        if self.analysis is not None:
+            self._new_analyser()                   # fréquence ou mode changés : mesures repartent de zéro
+            if (listened(self.sd, old, applied_fs(self.sd, old, self._applied, self._narrow)), old.mode) \
+                    != (listened(self.sd, new, fs), new.mode):
+                self._capture_end("reglage")       # capture coupée à cet instant (cahier § 11)
+        if (base_fs(self.sd, old), antenna(self.sd, old)) != (base_fs(self.sd, new), antenna(self.sd, new)):
+            await self._restart_core()             # largeur ou antenne : seulement au lancement de sdr-core
+        else:
+            await self._command_core(old, new)
+        self._save_settings()
+        await self.publish_state()
+        return self.snapshot()
+
     # ------------------------------------------------------------- canaux de fond (lot MC2a)
     def channels_view(self) -> list[dict]:
         out = []
         for n, c in sorted(self.channels.items()):
             state, reason = c["state"], c["reason"]
-            if self._applied > 0:
+            if self.reserved:
+                state, reason = "suspendu", "source_reservee"
+            elif self._applied > 0:
                 state, reason = "suspendu", "charge"
             elif self.state.get("state") != "running":
                 state, reason = "suspendu", "source_absente"
             out.append({"id": n, "freq_hz": c["freq_hz"], "mode": c["mode"], "bw_hz": c["bw_hz"], "agc": c["agc"],
-                        "state": state, "reason": reason, "frames": c["frames"]})
+                        "usage": c["usage"], "retune": c["retune"], "state": state, "reason": reason,
+                        "frames": c["frames"]})
         return out
 
     async def _channel_action(self, args: dict) -> dict:
@@ -676,7 +701,8 @@ class SdrService:
         if op == "close":
             if self.channels.pop(n, None) is not None:
                 self._chan_seq.pop(n, None)
-                await self._write_core([f"chan close {n}"])
+                if self._chans_in_core:
+                    await self._write_core([f"chan close {n}"])
             return {"channels": self.channels_view()}
         if op != "open":
             raise CallRefused("sdr_invalid", "channel : op open, close ou list")
@@ -689,6 +715,11 @@ class SdrService:
             raise CallRefused("sdr_invalid", f"channel : bw_hz de {CHAN_BW[0]} à {CHAN_BW[1]}")
         if agc not in CHAN_AGC:
             raise CallRefused("sdr_invalid", "channel : agc " + ", ".join(CHAN_AGC))
+        usage, retune = args.get("usage", ""), args.get("retune", False)
+        if not isinstance(usage, str) or len(usage) > 32 or not set(usage) <= USAGE_CHARS:
+            raise CallRefused("sdr_invalid", "channel : usage (32 caractères a-z 0-9 _ : - au plus)")
+        if not isinstance(retune, bool):
+            raise CallRefused("sdr_invalid", "channel : retune true ou false")
         if n not in self.channels and len(self.channels) >= CHAN_MAX:
             raise CallRefused("sdr_invalid", f"channel : {CHAN_MAX} canaux au plus")
         if n not in self.channels:
@@ -696,12 +727,14 @@ class SdrService:
             if refusal:
                 raise CallRefused("sdr_load", refusal)
             self._chan_unmeasured += 1
-        self.channels[n] = {"freq_hz": freq, "mode": mode, "bw_hz": bw, "agc": agc,
+        self.channels[n] = {"freq_hz": freq, "mode": mode, "bw_hz": bw, "agc": agc, "usage": usage, "retune": retune,
                             "state": "ouvert", "reason": "", "frames": 0}
         self._chan_seq.pop(n, None)
         self._wake.set()                               # sdr-core en veille : relancé
-        if self._applied == 0:
+        if self._chans_in_core:
             await self._write_core([self._chan_line(n)])
+        else:
+            await self._sync_chans()
         return {"channels": self.channels_view()}
 
     def admission(self) -> str:
@@ -717,9 +750,56 @@ class SdrService:
         c = self.channels[n]
         return f"chan open {n} {c['freq_hz']} {CHAN_MODES[c['mode']]} {c['bw_hz']} {CHAN_AGC[c['agc']]}"
 
-    async def _chans_to_core(self, on: bool) -> None:
-        """Tous les canaux ouverts (on) ou fermés dans sdr-core : relance, bridage."""
-        await self._write_core([self._chan_line(n) if on else f"chan close {n}" for n in sorted(self.channels)])
+    @property
+    def reserved(self) -> bool:
+        """Prise exclusive du SDR (lot MC2c, cahier des canaux § 9) : analyse du signal, étalonnage, ou SDR pris par
+        la passerelle (diffusion, étalonnage de l'arbitre). Les canaux de fond sont alors suspendus (`source_reservee`)
+        et le déplacement du centre n'est plus gardé."""
+        return self.analysis is not None or self.calibrating or self.clock() < self._reserved_until
+
+    def operator_present(self) -> bool:
+        """Un opérateur affiche ou écoute le SDR (bail « use » de la passerelle) : aucune veille ne le recale."""
+        return self.audio_on or self.clock() < self._use_until
+
+    def channels_left_out(self, center: int, fs: int) -> list[str]:
+        """Canaux de fond EN SERVICE qui sortiraient de la bande centre ± fs/2 × CHAN_RANGE : « usage x,xxx MHz »."""
+        out = []
+        for c in self.channels_view():
+            if c["state"] == "actif" and abs(c["freq_hz"] - center) > fs / 2 * CHAN_RANGE:
+                out.append(f"{c['usage'] or 'canal'} {c['freq_hz'] / 1e6:.3f} MHz")
+        return out
+
+    async def _sync_chans(self) -> None:
+        """Canaux de fond ouverts dans sdr-core si et seulement si sdr-core tourne, sans bridage ni prise exclusive."""
+        want = bool(self.channels) and self._applied == 0 and not self.reserved \
+            and self.proc is not None and self.state.get("state") == "running"
+        if want == self._chans_in_core:
+            return
+        lines = [self._chan_line(n) if want else f"chan close {n}" for n in sorted(self.channels)]
+        self._chans_in_core = want
+        await self._write_core(lines)
+
+    async def _veille_retune(self) -> None:
+        """Décision 11 : sans opérateur ni prise exclusive, le plus ancien canal qui le demande (`retune`) recale le
+        centre du SDR s'il est hors de sa bande ; les autres canaux qui n'y tiennent plus attendent (hors_plage)."""
+        if self.reserved or self.operator_present() or self._applied > 0 or self.state.get("state") != "running":
+            return
+        asked = sorted(n for n, c in self.channels.items() if c["retune"])
+        now = self.clock()
+        if not asked or now - self._last_retune < RETUNE_EVERY_S:
+            return
+        c = self.channels[asked[0]]
+        fs = applied_fs(self.sd, self.settings, self._applied, self._narrow)
+        if abs(c["freq_hz"] - self.settings.center_hz) <= fs / 2 * CHAN_RANGE:
+            return
+        half = fs / 2 * CHAN_RANGE
+        center = c["freq_hz"] - RETUNE_OFFSET_HZ if RETUNE_OFFSET_HZ + c["bw_hz"] < half else c["freq_hz"]
+        self._last_retune = now
+        log.info("SDR recalé par la veille %s sur %.3f MHz (personne ne l'utilise)", c["usage"] or "?", c["freq_hz"] / 1e6)
+        try:
+            await self._set({"center_hz": int(center), "dfreq_hz": int(c["freq_hz"])}, check_channels=False)
+        except Exception as exc:                       # noqa: BLE001 : réglage refusé (hors limites) : rien d'autre
+            log.info("recalage du SDR par la veille refusé : %s", exc)
 
     def _on_chan_event(self, ev: dict) -> None:
         c = self.channels.get(ev.get("id")) if isinstance(ev.get("id"), int) else None
@@ -736,7 +816,7 @@ class SdrService:
     def _send_chan(self, ch: Chan) -> None:
         """20 ms d'un canal de fond vers la passerelle, en trame ORS2 ; perdue sans dommage si elle ne l'attend pas."""
         c = self.channels.get(ch.id)
-        if c is None or not self._audio_token or self._applied > 0:
+        if c is None or not self._audio_token or not self._chans_in_core:
             return
         from ..channels import frames as ors2
         c["frames"] += 1
@@ -811,9 +891,8 @@ class SdrService:
                 lines.append(f"rate {waterfall_rate(self.settings.rate, new)}")
             if self.audio_on and (old == 0) != (new == 0):
                 lines.append(f"audio {int(self.demodulating)}")
-            if self.channels and (old == 0) != (new == 0):
-                lines += [self._chan_line(n) if new == 0 else f"chan close {n}" for n in sorted(self.channels)]
             await self._write_core(lines)
+            await self._sync_chans()
         await self.publish_state()
 
     async def _restart_core(self) -> None:
@@ -935,8 +1014,8 @@ class SdrService:
                         self._waking = False
                         if self.demodulating:
                             await self._write_core(["audio 1"])     # cœur relancé pendant une écoute
-                        if self.channels and self._applied == 0:
-                            await self._chans_to_core(True)         # canaux de fond redemandés au cœur relancé
+                        self._chans_in_core = False             # cœur relancé : aucun canal ouvert chez lui
+                        await self._sync_chans()                # canaux de fond redemandés (sauf bridage, réservation)
                         if self.analysis is not None:
                             self._capture_end("sdr")               # trou dans l'IQ : capture finie à cet instant
                             self._new_analyser()
@@ -949,6 +1028,8 @@ class SdrService:
                         self._on_status(frame)
                         if self._self_measure():
                             await self._apply_load()
+                        await self._sync_chans()                # prise exclusive commencée ou finie (lot MC2c)
+                        await self._veille_retune()
                     elif kind == "event" and frame.get("name") == "overload":
                         on = int(bool(frame.get("on")))
                         if on and not self.state["overload"]:

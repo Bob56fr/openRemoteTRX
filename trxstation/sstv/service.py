@@ -146,7 +146,8 @@ class SstvReceiver:
         if self.cfg.rx_source in ("sdr", "both"):
             mode = "lsb" if self.cfg.sdr_freq < 10_000_000 else "usb"
             out["sdr"] = ChannelRequest("sstv", category=category, source="sdr", freq_hz=self.cfg.sdr_freq,
-                                        mode=mode, bw_hz=3000, out_rate=RATE, out_format="f32", agc="slow")
+                                        mode=mode, bw_hz=3000, out_rate=RATE, out_format="f32", agc="slow",
+                                        retune=bool(getattr(self.cfg, "sdr_retune", False)))
         return out
 
     def _operator(self) -> bool:

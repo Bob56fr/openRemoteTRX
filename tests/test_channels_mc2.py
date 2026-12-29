@@ -142,8 +142,8 @@ def test_background_channel_from_the_fake_core_reaches_the_bus(tmp_path: Path):
         got = [sub.get_nowait() for _ in range(5)]
         source.update(svc.snapshot())
         snap_on = svc.snapshot()["channels"]
-        # centre déplacé loin : canal suspendu (hors_plage), puis repris
-        await svc.on_call({"action": "set", "args": {"center_hz": 14_200_000}})
+        # centre déplacé loin (sans la garde du lot MC2c, comme une prise exclusive) : canal suspendu, puis repris
+        await svc._set({"center_hz": 14_200_000}, check_channels=False)
         assert await _until(lambda: svc.channels[1]["state"] == "suspendu")
         source.update(svc.snapshot())
         suspended = (sub.state, sub.reason)
@@ -240,7 +240,7 @@ def test_sdr_source_reopens_forgotten_channels_and_follows_states():
         return opens, reopened, s1, s2, s3, s4
     opens, reopened, s1, s2, s3, s4 = asyncio.run(scenario())
     assert opens[0]["args"] == {"op": "open", "id": 1, "freq_hz": 7_125_000, "mode": "usb", "bw_hz": 2700,
-                                "agc": "slow"}
+                                "agc": "slow", "usage": "u", "retune": False}
     assert reopened == 2
     assert s1 == (B.SUSPENDED, B.R_RANGE) and s2 == B.ACTIVE
     assert s3 == (B.SUSPENDED, B.R_ABSENT) and s4 == B.ACTIVE
@@ -342,3 +342,92 @@ def test_sdr_source_refuses_or_waits_when_the_sdr_is_loaded():
     assert (first.state, first.reason) == (B.REFUSED, B.R_LOAD)
     assert waiting == (B.SUSPENDED, B.R_LOAD)
     assert after == B.ACTIVE and opens == 2
+
+
+# --------------------------------------------------------------------------- lot MC2c : vue gardée, exclusivité, recalage
+
+def _running(svc, center=7_100_000):
+    svc.state["state"] = "running"
+    svc.settings.center_hz = center
+    svc.settings.dfreq_hz = center
+
+
+def test_center_move_that_drops_channels_in_use_is_refused(tmp_path: Path):
+    svc = _svc(tmp_path, [])
+    _running(svc)
+
+    async def scenario():
+        await svc.on_call({"action": "channel", "args": {**_open(1)["args"], "usage": "sstv"}})
+        svc.channels[1]["state"] = "actif"
+        with pytest.raises(CallRefused) as refused:
+            await svc.on_call({"action": "set", "args": {"center_hz": 14_200_000, "dfreq_hz": 14_200_000}})
+        await svc.on_call({"action": "set", "args": {"center_hz": 7_300_000, "dfreq_hz": 7_300_000}})  # garde le canal
+        kept = svc.settings.center_hz
+        svc.channels[1]["state"] = "suspendu"                 # canal pas en service : rien à garder
+        await svc.on_call({"action": "set", "args": {"center_hz": 14_200_000, "dfreq_hz": 14_200_000}})
+        return refused.value, kept
+    refused, kept = asyncio.run(scenario())
+    assert refused.code == "sdr_channels" and str(refused) == "sstv 7.125 MHz"
+    assert kept == 7_300_000 and svc.settings.center_hz == 14_200_000
+
+
+def test_exclusive_take_suspends_the_channels_and_frees_the_view(tmp_path: Path):
+    svc = _svc(tmp_path, [])
+    _running(svc)
+
+    async def scenario():
+        await svc.on_call(_open(1))
+        svc.channels[1]["state"] = "actif"
+        await svc.on_call({"action": "use", "args": {"on": True, "reserved": True}})    # diffusion : SDR pris
+        view = svc.channels_view()[0]
+        await svc.on_call({"action": "set", "args": {"center_hz": 14_200_000, "dfreq_hz": 14_200_000}})  # admis
+        moved = svc.settings.center_hz
+        await svc.on_call({"action": "use", "args": {"on": False, "reserved": False}})
+        return view, moved, svc.channels_view()[0]
+    view, moved, after = asyncio.run(scenario())
+    assert (view["state"], view["reason"]) == ("suspendu", "source_reservee")
+    assert moved == 14_200_000 and after["reason"] != "source_reservee"
+
+
+def test_watch_retunes_a_free_sdr_only_when_asked_and_nobody_uses_it(tmp_path: Path):
+    svc = _svc(tmp_path, [])
+    _running(svc, center=7_100_000)
+    t = [1_000_000.0]
+    svc.clock = lambda: t[0]
+
+    async def scenario():
+        svc._use_until = 0
+        await svc.on_call({"action": "channel", "args": {**_open(1, freq=3_735_000, mode="lsb")["args"],
+                                                          "usage": "sstv", "retune": False}})
+        await svc._veille_retune()
+        untouched = svc.settings.center_hz                    # sans « retune » : jamais recalé
+        await svc.on_call({"action": "channel", "args": {**_open(2, freq=3_735_000, mode="lsb")["args"],
+                                                          "usage": "sstv", "retune": True}})
+        svc.note_use(True)                                    # un opérateur affiche le SDR : rien
+        await svc._veille_retune()
+        with_operator = svc.settings.center_hz
+        t[0] += 120                                           # bail « use » passé : plus personne
+        await svc._veille_retune()
+        return untouched, with_operator, svc.settings.center_hz, svc.settings.dfreq_hz
+    untouched, with_operator, center, dfreq = asyncio.run(scenario())
+    assert untouched == 7_100_000 and with_operator == 7_100_000
+    assert center == 3_635_000 and dfreq == 3_735_000
+
+
+def test_sdr_source_passes_usage_and_retune_and_maps_reserved():
+    calls = Calls(_snap())
+
+    async def scenario():
+        src = SdrSource(calls)
+        bus = ChannelBus()
+        bus.add_source(src)
+        src.update(_snap())
+        sub = bus.subscribe(ChannelRequest("sstv", source="sdr", freq_hz=7_125_000, mode="lsb", bw_hz=3000,
+                                           retune=True))
+        await asyncio.sleep(0)
+        src.update(_snap(channels=[{"id": 1, "state": "suspendu", "reason": "source_reservee"}]))
+        return calls.calls, (sub.state, sub.reason)
+    got, st = asyncio.run(scenario())
+    opened = [c["args"] for c in got if c["action"] == "channel"][0]
+    assert opened["usage"] == "sstv" and opened["retune"] is True
+    assert st == (B.SUSPENDED, B.R_RESERVED)

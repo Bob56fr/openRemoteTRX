@@ -98,10 +98,10 @@ def test_sdr_use_keeps_the_module_awake_while_held() -> None:
     held = [True]
     use = SdrUse(lambda: [], said.append, clock=lambda: 0.0, held=lambda: held[0])
     use.tick()
-    assert said[-1] == {"action": "use", "args": {"on": True}}
+    assert said[-1] == {"action": "use", "args": {"on": True, "reserved": True}}   # lot MC2c : canaux suspendus
     held[0] = False
     use.tick()
-    assert said[-1] == {"action": "use", "args": {"on": False}}
+    assert said[-1] == {"action": "use", "args": {"on": False, "reserved": False}}
 
 
 def _sdr_audio(tx, asked):

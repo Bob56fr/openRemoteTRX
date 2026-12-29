@@ -82,7 +82,8 @@ def test_image_received_by_the_sdr_channel_enters_the_gallery_marked_sdr(tmp_pat
             w.task.cancel()
         return opened, rx
     opened, rx = asyncio.run(scenario())
-    assert opened == [{"op": "open", "id": 1, "freq_hz": 14_230_000, "mode": "usb", "bw_hz": 3000, "agc": "slow"}]
+    assert opened == [{"op": "open", "id": 1, "freq_hz": 14_230_000, "mode": "usb", "bw_hz": 3000, "agc": "slow",
+                       "usage": "sstv", "retune": False}]
     assert len(rx.gallery.entries) == 1
     e = rx.gallery.entries[0]
     assert (e["mode"], e["status"], e["freq_hz"], e["source"]) == ("robot36", "complete", 14_230_000, "sdr")

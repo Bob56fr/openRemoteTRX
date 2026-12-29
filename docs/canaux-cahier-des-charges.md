@@ -364,7 +364,7 @@ motifs des canaux, vecteurs `ORS2`.
 |---|---|---|
 | MC2a | FAIT (étape 621, § 17.1) : canaux de fond dans `sdr-core` 1.7 (un démodulateur par canal, à côté de l'écoute), heure à l'antenne, trames de type 5, action `channel` du module, trames `ORS2` vers la passerelle, source `sdr` du bus | SSTV SS6 (réception par le SDR), FT8 par le SDR |
 | MC2b | FAIT en partie (étape 623, § 18) : canaliseur par FFT (overlap-save) partagé, ADMISSION (refus `charge` d'après la charge mesurée) ; restent plusieurs fils et la sortie `iq32` (MC2b-2, quand un usage les demandera) | beaucoup de canaux à 8 MHz |
-| MC2c | refus de déplacer la vue d'une source `tuned` qui porte des canaux (§ 8.1), exclusivité restreinte de l'analyse (§ 9), recalage par une veille quand plus personne n'utilise le SDR (décision 11) | veille sûre en l'absence d'opérateur |
+| MC2c | FAIT (étape 624, § 19) : refus de déplacer la vue d'une source `tuned` qui porte des canaux (§ 8.1), exclusivité restreinte de l'analyse (§ 9), recalage par une veille quand plus personne n'utilise le SDR (décision 11) | veille sûre en l'absence d'opérateur |
 | MC2d | page et application : canaux marqués sur le waterfall, liste des canaux et de leurs usages, refus et suspensions dits (5 langues) | |
 
 ### 17.1 Lot MC2a FAIT (étape 621, station 0.478.0)
@@ -443,4 +443,25 @@ motifs des canaux, vecteurs `ORS2`.
 - Restent pour MC2b-2, quand un usage les demandera : plusieurs fils de calcul et la sortie `iq32`.
 - Tests : `tests/test_channels_mc2.py` (admission du module et de la source). Le cœur est vérifié sur minix-bzh par
   un script hors dépôt (tons, heure, suspension, charge comparée à 1.7).
-- SUIVANT : MC2c (déplacement de la vue refusé, exclusivité de l'analyse, recalage par une veille), puis MC2d.
+- SUIVANT : MC2c (fait, § 19), puis MC2d.
+
+## 19. Lot MC2c FAIT (étape 624, station 0.481.0) : vue gardée, exclusivité, recalage par une veille
+
+- VUE GARDÉE (§ 8.1) : un `set` d'un client qui déplacerait le centre ou la largeur du SDR au point qu'un canal de
+  fond EN SERVICE (`actif`) sorte de la bande (95 % de fs / 2 de part et d'autre du centre) est refusé
+  `sdr_channels`, avec la liste des canaux (« sstv 3.735 MHz »). Le réglage qui ne déplace rien passe. Un canal déjà
+  suspendu ne retient pas la vue. Texte du refus dans les 5 langues (`refus.sdr_channels`).
+- EXCLUSIVITÉ (§ 9) : le SDR « réservé » = analyse du signal en cours, étalonnage, ou prise du SDR par l'arbitre
+  (diffusion depuis le SDR : `use` avec `reserved`, envoyé par `gateway/sdr_use.py`). Pendant la réservation, les
+  canaux de fond sont fermés dans sdr-core et montrés `suspendu` / `source_reservee` (bus : `R_RESERVED`) ; la vue
+  n'est plus gardée ; ils reprennent à la fin, sans action.
+- RECALAGE PAR UNE VEILLE (décision 11) : une demande peut porter `retune = true` (SSTV : `[sstv] sdr_retune`,
+  faux par défaut). Quand PERSONNE n'utilise le SDR (aucun son du SDR écouté, aucun client qui l'affiche depuis la
+  durée du bail `use`, pas de réservation, charge sous le seuil d'admission), le module recale le centre sur la plus
+  ancienne demande `retune` hors bande : centre = fréquence - 100 kHz (loin du pic du zéro), au plus toutes les 10 s.
+  Un opérateur présent n'est jamais déplacé.
+- Le module reçoit aussi un `usage` (texte court [a-z0-9_:-], 32 au plus) pour dire QUI tient un canal (refus,
+  liste). Un suiveur de la vue (`gateway/sdr_owner.py`) refusé note le refus une seule fois.
+- Tests : `tests/test_channels_mc2.py` (refus, réservation, recalage, source), `tests/test_sdr_owner.py`.
+- SUIVANT : MC2d (canaux montrés sur le waterfall de la page et de l'application) ; MC2b-2 quand un usage le
+  demandera.

@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-29"
+version = "0.481.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SDR : un déplacement du SDR qui ferait sortir un canal de veille en service (SSTV) est refusé avec un texte clair ; pendant une analyse ou une diffusion depuis le SDR, les canaux attendent ; [sstv] sdr_retune recale le SDR quand personne ne l'utilise."
+en = "SDR: moving the SDR so that a background channel in use (SSTV) would leave its band is refused with a clear text; during an analysis or a broadcast from the SDR, the channels wait; [sstv] sdr_retune moves the SDR back when nobody uses it."
+de = "SDR: Ein Verschieben des SDR, durch das ein aktiver Hintergrundkanal (SSTV) seinen Bereich verlassen würde, wird mit klarem Text abgelehnt; während einer Analyse oder Übertragung vom SDR warten die Kanäle; [sstv] sdr_retune stellt den SDR zurück, wenn ihn niemand nutzt."
+es = "SDR: se rechaza con un texto claro mover el SDR si un canal de fondo en uso (SSTV) saldría de su banda; durante un análisis o una difusión desde el SDR, los canales esperan; [sstv] sdr_retune recoloca el SDR cuando nadie lo usa."
+pt = "SDR: mover o SDR de modo que um canal de fundo em uso (SSTV) saia da faixa é recusado com um texto claro; durante uma análise ou transmissão a partir do SDR, os canais esperam; [sstv] sdr_retune recoloca o SDR quando ninguém o usa."
+
+[[change]]
+date = "2026-12-29"
 version = "0.480.0"
 type = "nouveaute"
 postes = ["*"]
