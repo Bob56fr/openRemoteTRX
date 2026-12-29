@@ -76,15 +76,32 @@ def _require_fresh_lock(root: Path) -> None:
         raise FileNotFoundError("requirements.lock absent ou périmé : python scripts/build_lock.py")
 
 
+# Copies des pages publiques PAR VERSION (docs/site/console/0.461.0/…, station-toml/…) : une par étape, pour GitHub
+# Pages ; seule celle de la version courante va dans le paquet (le 2026-12-29, les anciennes faisaient 280 Mo et le
+# paquet dépassait la limite de 300 Mo décompressés de la mise à jour : « paquet trop gros »).
+VERSIONED_SITE = {"console", "station-toml"}
+_VERSION_DIR = re.compile(r"^\d+\.\d+\.\d+$")
+
+
+def _old_site_copy(rel: Path, root: Path, current: list[str]) -> bool:
+    parts = rel.parts
+    if len(parts) < 5 or parts[:2] != ("docs", "site") or parts[2] not in VERSIONED_SITE or not _VERSION_DIR.match(parts[3]):
+        return False
+    if not current:
+        current.append(version(root) if (root / "pyproject.toml").is_file() else "")
+    return parts[3] != current[0]
+
+
 def _app_files(root: Path) -> list[tuple[str, Path]]:
     files = [("app/pyproject.toml", root / "pyproject.toml"), ("app/LICENSE", root / "LICENSE"),   # AGPL : le texte suit le code
              ("app/requirements.lock", root / "requirements.lock")]     # empreintes des modules (pip --require-hashes)
     # tests/ et les dossiers qu'ils lisent (debian/, systemd/, scripts/, config/), même disposition que le dépôt :
     # openRemoteTRX Console > menu expert lance toute la suite sur la station (python -m pytest app/tests).
+    current: list[str] = []
     for base in ("trxstation", "docs", "tests", "debian", "systemd", "scripts", "config"):
         for path in sorted((root / base).rglob("*")):
             rel = path.relative_to(root)
-            if (path.is_file() and not EXCLUDED_PARTS.intersection(rel.parts)
+            if (path.is_file() and not EXCLUDED_PARTS.intersection(rel.parts) and not _old_site_copy(rel, root, current)
                     and path.suffix not in EXCLUDED_SUFFIXES and path.name not in EXCLUDED_NAMES):
                 files.append((f"app/{rel.as_posix()}", path))
     return files

@@ -70,3 +70,26 @@ def test_signed_package_is_refused_without_hamlib_but_trial_zip_keeps_the_pinned
     assert not list(tmp_path.glob("*.zip"))
     assert b.main(["--sans-signature"], out_dir=tmp_path, find_hamlib=offline) == 0
     assert "ATTENTION" in capsys.readouterr().out
+
+
+def test_only_the_current_copy_of_the_versioned_public_pages_goes_in_the_package(tmp_path):
+    """Copies par version de docs/site (console, station-toml) : une par étape pour GitHub Pages ; seule la version
+    courante entre dans le paquet (le 2026-12-29, 0.462.0 refusé : « paquet trop gros une fois décompressé »)."""
+    bdz = _builder()
+    (tmp_path / "pyproject.toml").write_text('[project]\nversion = "1.2.3"\n', encoding="utf-8")
+    for rel in ("docs/site/console/index.html", "docs/site/console/1.2.3/index.html", "docs/site/console/1.2.2/en/index.html",
+                "docs/site/station-toml/1.0.0/index.html", "docs/site/station-toml/1.2.3/de/index.html",
+                "docs/site/erreurs/ORT-1001/index.html"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("x", encoding="utf-8")
+    names = {n for n, _ in bdz._app_files(tmp_path)}
+    assert {"app/docs/site/console/index.html", "app/docs/site/console/1.2.3/index.html",
+            "app/docs/site/station-toml/1.2.3/de/index.html", "app/docs/site/erreurs/ORT-1001/index.html"} <= names
+    assert not any("/1.2.2/" in n or "/1.0.0/" in n for n in names)
+
+
+def test_the_real_package_stays_well_under_the_update_size_limit():
+    from trxstation.update.apply import MAX_UNPACKED_BYTES
+    bdz = _builder()
+    total = sum(src.stat().st_size for _, src in bdz.manifest(ROOT))
+    assert total < MAX_UNPACKED_BYTES * 0.6, f"paquet de {total // 2**20} Mo décompressé : trop près de la limite"
