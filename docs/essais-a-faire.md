@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 616 (station 0.473.0, application 0.139.0, SSTV lots SS2a + SS2b, SUR CHARGE FICTIVE, puissance réduite, étalonnage numérique fait) : `[sstv] tx_enabled = true` (menu 8.1), passerelle relancée ; bouton SSTV : fenêtre du TOT une fois (Martin M1 au-delà de 90 s), « Non » = Robot 36 seul, « Autoriser les modes longs » ; photo choisie, aperçu, « prête sur la station » ; « Émission autorisée » puis « Émettre l'image » : bandeau, temps restant, image décodée par un second récepteur (ou la galerie d'une autre station), fin « Image … émise » ; STOP au milieu = coupure aussitôt ; sortie du mode SSTV pendant une image = coupure ; Wi-Fi coupé pendant une image = coupure en 2 s.
+
 Étape 615 (station 0.472.0, application 0.138.0, SSTV lot SS2a, AUCUNE émission) : après installation, réception SSTV et FT8 inchangées ; `[sstv] tx_enabled` absent = pas d'émission SSTV (fonction `sstv_tx` absente). Essai d'émission sur charge fictive au lot SS2b (application).
 
 Étape 614 (station 0.471.0, application 0.137.0, AUCUNE émission) : FT8 en réception sur une bande active : dès le deuxième créneau, filtre « Nouveaux » visible ; un indicatif déjà au journal (QSO validé) n'y est pas ; un pays jamais contacté est marqué « Nouveau pays », un nouvel indicatif d'un pays déjà contacté « Nouvel indicatif » ; valider un QSO au journal (onglet Log) : l'indicatif quitte « Nouveaux » au créneau suivant.

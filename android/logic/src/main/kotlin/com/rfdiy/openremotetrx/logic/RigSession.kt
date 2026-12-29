@@ -253,6 +253,9 @@ const val TX_ORIGIN_AUTO = "auto"
 /** Commandes de l'émission FT8 (lot W2b) : réponses lues par Ft8TxClient. */
 private val FT8_TX_COMMANDS = setOf("ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after", "ft8_qso")
 
+/** Commandes de l'émission SSTV (lot SS2b) : réponses lues par SstvTxClient. */
+private val SSTV_TX_COMMANDS = setOf("sstv_upload", "sstv_tot_ack", "sstv_send", "sstv_stop")
+
 /**
  * Session avec la station, reprise de la page (client.js, TrxClient) : messages, battements, micro, surveillance
  * de la liaison, reconnexion automatique, commandes en attente. Kotlin pur, piloté par des appels datés (`now` en
@@ -354,6 +357,7 @@ class RigSession(
     private val ft8Tx = Ft8TxClient()                   // émission FT8 manuelle (fonction « ft8_tx », lot W2b)
     private var sstvSawDigital = false                  // poste vu dans le mode numérique depuis le choix de SSTV
     private val sstv = SstvClient()                     // réception SSTV (fonction « sstv », opérateurs, lot SS1c)
+    private val sstvTx = SstvTxClient()                 // émission SSTV (fonction « sstv_tx », lot SS2b)
     private var diffusionNotice = ""
     private var diffusionNoticeBad = false
     private var diffusionUser: String? = null           // identifiants des auditeurs révélés à la demande
@@ -540,6 +544,7 @@ class RigSession(
             is com.rfdiy.openremotetrx.protocol.ScanMessage -> onScan(msg)
             is FreedvEvent -> onFreedvEvent(msg)
             is com.rfdiy.openremotetrx.protocol.SstvRx -> if (!listener) sstv.onRx(msg.raw, sstvSend(now))
+            is com.rfdiy.openremotetrx.protocol.SstvTxMessage -> if (!listener) onSstvTx(now, msg)
             is com.rfdiy.openremotetrx.protocol.Ft8Decodes -> ft8.onDecodes(msg.raw)
             is com.rfdiy.openremotetrx.protocol.Ft8TxMessage -> if (!listener) onFt8Tx(now, msg)
             is NetPing -> link.send(Command.NetPong(msg.seq, msg.t, now).encode())      // écho immédiat, sans file d'attente
@@ -639,6 +644,7 @@ class RigSession(
         // Réception SSTV : galerie relue (images manquantes vers Photos), mode SSTV redemandé si l'onglet est ouvert
         sstv.reset(protocolOk && !msg.listener && msg.offers("sstv")) { c, t -> send(now, c, t) }
         sstvSawDigital = false
+        sstvTx.reset(protocolOk && !msg.listener && msg.offers("sstv_tx"))
         // Mode FT8 : état dans chaque state (visiteurs compris) ; derniers créneaux renvoyés par la station
         ft8.reset(protocolOk && msg.offers("ft8"))
         ft8Tx.reset()
@@ -804,8 +810,18 @@ class RigSession(
             publish(now)
             return
         }
+        if (entry.cmd in SSTV_TX_COMMANDS) {                    // émission SSTV : refus montré dans l'onglet et le journal
+            sstvTx.onResult(entry.cmd, entry.tag, msg.ok, msg.raw, hello?.clientId, { refusalOf(msg) }, sstvSend(now))
+            if (!msg.ok) {
+                heartbeat.cancelGrace()
+                log(Tr.t("sstvtx.refused_log", "detail" to refusalOf(msg)), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
+            }
+            publish(now)
+            return
+        }
         if (entry.cmd == "sstv") {
             sstv.onResult(entry.tag, msg.ok, msg.raw, { refusalOf(msg) }, sstvSend(now))
+            if (entry.tag == "set" && msg.ok && sstv.isWanted) sstvTx.onStatus(msg.raw["tx"] as? JsonObject, hello?.clientId)
             publish(now)
             return
         }
@@ -1315,7 +1331,7 @@ class RigSession(
                 LinkVerdict.OK -> Unit
             }
             if (!listener && heartbeat.shouldBeat(now, mine || digitalCal?.running == true ||
-                    ft8Tx.armedByMe(state?.ft8, hello?.clientId))) link.send(Command.Heartbeat.encode())   // étalonnage, FT8 armé : battements tout du long
+                    ft8Tx.armedByMe(state?.ft8, hello?.clientId) || sstvTx.wantsBeats)) link.send(Command.Heartbeat.encode())   // étalonnage, FT8 armé : battements tout du long
             if (netOffered) {                                     // sonde réseau : mesure seulement, jamais l'émission
                 net.ping(now, wall())?.let { (seq, t, w) -> link.send(Command.NetPing(seq, t, w).encode()) }
                 if (net.reportDue(now)) {
@@ -1346,6 +1362,7 @@ class RigSession(
         if (on && connected && !listener) arming.arm() else arming.disarm()
         if (!arming.armed && cw.active) cwDisarm(now)            // « Émission autorisée » retirée : la CW armée se désarme
         if (!arming.armed && ft8Tx.armedByMe(state?.ft8, hello?.clientId)) ft8Stop(now)   // de même pour FT8
+        if (!arming.armed && sstvTx.isSending) sstvTxStop(now)                          // et pour une image SSTV
         publish(now)
     }
 
@@ -1445,14 +1462,14 @@ class RigSession(
 
     private fun leaveDigital(now: Long) {
         if (state?.ft8?.on == true && ft8.isOffered) send(now, ft8.command(false), "false")
-        if (sstv.isWanted) { sstv.setView(false, sstvSend(now)); sstvSawDigital = false }
+        if (sstv.isWanted) { sstvTx.left(); sstv.setView(false, sstvSend(now)); sstvSawDigital = false }
     }
 
     /** Bouton « FT8 » : mode FT8 de la station (la station met le poste dans le mode numérique et sur la fréquence). */
     fun ft8Enter(now: Long) {
         if (!connected || !protocolOk || listener || !ft8.isOffered || hello?.ft8 == null) return
         if ((state?.ptt?.state ?: "RX") != "RX") { log(Texts.refusal("tx_active"), LogLevel.WARN); publish(now); return }
-        if (sstv.isWanted) { sstv.setView(false, sstvSend(now)); sstvSawDigital = false }
+        if (sstv.isWanted) { sstvTx.left(); sstv.setView(false, sstvSend(now)); sstvSawDigital = false }
         send(now, ft8.command(true), "true")
         publish(now)
     }
@@ -1875,7 +1892,58 @@ class RigSession(
     // ------------------------------------------------------------------ réception SSTV (opérateurs, lot SS1c)
     private fun sstvSend(now: Long): (Command, String) -> Unit = { c, t -> if (connected && protocolOk) send(now, c, t) }
 
-    fun sstvView(now: Long, on: Boolean) { sstv.setView(on, sstvSend(now)); publish(now) }
+    fun sstvView(now: Long, on: Boolean) { if (!on) sstvTx.left(); sstv.setView(on, sstvSend(now)); publish(now) }
+
+    // ------------------------------------------------------------------ émission SSTV (lot SS2b, protocole § 30.1)
+    private fun sstvTxUsable(): Boolean =
+        connected && protocolOk && !listener && sstvTx.isOffered && sstv.isWanted && hello?.offers("sstv_tx") == true
+
+    /** Photo préparée (PNG à la taille du mode) : envoyée à la station, N'ÉMET RIEN. */
+    fun sstvTxPrepare(now: Long, mode: SstvTxMode, png: ByteArray) {
+        if (!sstvTxUsable()) return
+        sstvTx.prepare(mode, png, sstvSend(now))
+        publish(now)
+    }
+
+    /** « Autoriser » dans la fenêtre du TOT réservé (une fois au passage en mode SSTV). */
+    fun sstvTxAck(now: Long) {
+        if (!sstvTxUsable()) return
+        sstvTx.ackSent()
+        send(now, Command.SstvTotAck)
+        publish(now)
+    }
+
+    fun sstvTxDecline(now: Long) { sstvTx.declineAck(); publish(now) }
+    fun sstvTxAskAgain(now: Long) { sstvTx.askAgain(); publish(now) }
+
+    /** « Émettre l'image » : UNE prise d'émission normale, vérifiée par la station. Battements dès la demande. */
+    fun sstvTxSend(now: Long, mode: String) {
+        if (!sstvTxUsable() || sstvTx.isSending) return
+        if (!arming.armed) { log(Tr.t("sstvtx.arm_first"), LogLevel.WARN); publish(now); return }   // même double sécurité que le PTT
+        val ptt = state?.ptt
+        if (ptt != null && ptt.state != "RX") { log(Tr.t("rigsession.tx_busy", "owner" to (ptt.owner ?: "?")), LogLevel.WARN); publish(now); return }
+        sstvTx.sendSent()
+        heartbeat.onToggleSent(now)
+        send(now, Command.SstvSend(mode, TX_ORIGIN_APP.takeIf { hello?.offers("tx_origin") == true }))
+        publish(now)
+    }
+
+    /** STOP de l'image : coupée net. Envoyé même sans état connu (fail-safe). */
+    fun sstvTxStop(now: Long) {
+        if (!connected || !protocolOk || listener || hello?.offers("sstv_tx") != true) return
+        send(now, Command.SstvStop)
+        publish(now)
+    }
+
+    private fun onSstvTx(now: Long, msg: com.rfdiy.openremotetrx.protocol.SstvTxMessage) {
+        sstvTx.onMessage(msg.raw)
+        when (msg.event) {
+            "start" -> log(Tr.t("sstvtx.start_log", "mode" to (sstvTx.view()?.sendingLabel ?: "")), LogLevel.INFO)
+            "alert" -> log((msg.raw["alert"] as? JsonPrimitive)?.contentOrNull.orEmpty().take(300), LogLevel.WARN)
+            "end" -> log(sstvTx.lastEnd(), LogLevel.INFO)
+        }
+        publish(now)
+    }
     fun sstvRefresh(now: Long) { sstv.refresh(sstvSend(now)) }
     fun sstvOpen(now: Long, e: SstvImage) { sstv.open(e, sstvSend(now)); publish(now) }
     fun sstvSave(now: Long, e: SstvImage) { sstv.save(e, sstvSend(now)); publish(now) }
@@ -2457,7 +2525,7 @@ class RigSession(
                                                                           diffusionPassword, diffusionConfirm,
                                                                           diffusionSdrOffered, diffusionAnalysisOffered) else null,
             journal = if (listener) null else journal.view(),
-            sstv = if (listener) null else sstv.view(),
+            sstv = if (listener) null else sstv.view()?.copy(tx = if (sstv.isWanted) sstvTx.view() else null),
             ft8 = ft8.view(state?.ft8)?.copy(tx = ft8Tx.view(hello, state?.ft8)),
             digitalChips = if (connected && protocolOk) DigitalModes.chips(hello) else emptyList(),
             digitalCalState = if (connected && protocolOk && !listener) digitalCalState else null,

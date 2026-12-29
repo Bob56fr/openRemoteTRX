@@ -37,7 +37,7 @@ import com.rfdiy.openremotetrx.logic.Tr
  * choisi = sortie (l'image en cours est finie
  * sur la station). Les images complètes reçues arrivent dans Photos (album « openRemoteTRX SSTV »), y compris celles
  * reçues pendant l'absence du téléphone. Galerie de la station : voir, ranger dans Photos, garder, effacer.
- * Réception seule : rien ici n'émet ni ne change le poste.
+ * Émission (lot SS2b) : cadre « Émission SSTV » (SstvTxPanel.kt), si la station l'offre.
  */
 @Composable
 internal fun RigScope.SstvTab() {
@@ -62,6 +62,8 @@ internal fun RigScope.SstvTab() {
                                         color = if (s.noticeBad) Page.ALERTE else Page.SUCCES)
         Text(Tr.t("sstvtab.photos_note"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
     }
+
+    s.tx?.let { SstvTxPanel(it) }             // émission d'une image (lot SS2b), si la station l'offre
 
     s.shown?.let { (e, png) ->
         Panel {

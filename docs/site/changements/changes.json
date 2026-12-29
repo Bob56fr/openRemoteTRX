@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-29",
+   "version": "0.473.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "SSTV : émission d'une image depuis l'onglet SSTV de l'application (photo recadrée au format du mode, autorisation du TOT une fois, progression, STOP) ; désactivée par défaut sur la station ([sstv] tx_enabled).",
+   "en": "SSTV: image transmission from the app's SSTV tab (photo cropped to the mode's format, TOT authorised once, progress, STOP); off by default on the station ([sstv] tx_enabled).",
+   "de": "SSTV: Bild senden aus dem Reiter SSTV der App (Foto auf das Format der Betriebsart zugeschnitten, TOT einmal erlauben, Fortschritt, STOPP); auf der Station standardmäßig aus ([sstv] tx_enabled).",
+   "es": "SSTV: transmisión de una imagen desde la pestaña SSTV de la aplicación (foto recortada al formato del modo, TOT autorizado una vez, progreso, STOP); desactivada por defecto en la estación ([sstv] tx_enabled)."
+  },
+  {
+   "date": "2026-12-29",
    "version": "0.472.0",
    "type": "securite",
    "postes": [

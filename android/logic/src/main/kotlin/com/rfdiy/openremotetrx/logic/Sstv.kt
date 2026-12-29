@@ -124,6 +124,8 @@ data class SstvState(
     val noticeBad: Boolean,
     /** Mode SSTV choisi par l'opérateur (bouton SSTV) : onglet affiché ; `viewing` = confirmé par la station. */
     val wanted: Boolean = false,
+    /** Émission SSTV (lot SS2b) ; null = non offerte, ou mode SSTV pas encore confirmé. */
+    val tx: SstvTxState? = null,
 )
 
 /**

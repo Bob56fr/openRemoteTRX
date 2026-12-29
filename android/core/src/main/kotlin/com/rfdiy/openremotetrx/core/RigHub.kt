@@ -308,6 +308,13 @@ object RigHub {
     fun sstvClose() { service?.onRig { session, now -> session.sstvClose(now) } }
     fun sstvKeep(e: com.rfdiy.openremotetrx.logic.SstvImage) { service?.onRig { session, now -> session.sstvKeep(now, e) } }
     fun sstvDelete(e: com.rfdiy.openremotetrx.logic.SstvImage) { service?.onRig { session, now -> session.sstvDelete(now, e) } }
+    /** Émission SSTV (lot SS2b) : photo préparée envoyée à la station (n'émet rien), TOT autorisé, image émise, STOP. */
+    fun sstvTxPrepare(mode: com.rfdiy.openremotetrx.logic.SstvTxMode, png: ByteArray) { service?.onRig { session, now -> session.sstvTxPrepare(now, mode, png) } }
+    fun sstvTxAck() { service?.onRig { session, now -> session.sstvTxAck(now) } }
+    fun sstvTxDecline() { service?.onRig { session, now -> session.sstvTxDecline(now) } }
+    fun sstvTxAskAgain() { service?.onRig { session, now -> session.sstvTxAskAgain(now) } }
+    fun sstvTxSend(mode: String) { service?.onRig { session, now -> session.sstvTxSend(now, mode) } }
+    fun sstvTxStop() { service?.onRig { session, now -> session.sstvTxStop(now) } }
 
     fun journalSelect(activity: String) { service?.onRig { session, now -> session.journalSelect(now, activity) } }
     fun journalRefresh() { service?.onRig { session, now -> session.journalRefresh(now) } }

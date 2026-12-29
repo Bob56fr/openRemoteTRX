@@ -74,7 +74,8 @@
     "SSTV",
     "Photos",
     ":00 / :30",
-    ":15 / :45"
+    ":15 / :45",
+    "{mode} · {seconds} s"
   ],
   "de": [
     "{time} UTC",
@@ -128,7 +129,8 @@
     "{date} {time} UTC · {freq} · {mode}",
     "SSTV",
     ":00 / :30",
-    ":15 / :45"
+    ":15 / :45",
+    "{mode} · {seconds} s"
   ],
   "es": [
     "{time} UTC",
@@ -195,7 +197,8 @@
     "{date} {time} UTC · {freq} · {mode}",
     "SSTV",
     ":00 / :30",
-    ":15 / :45"
+    ":15 / :45",
+    "{mode} · {seconds} s"
   ],
   "pt": [
     "{time} UTC",
@@ -271,6 +274,7 @@
     "{date} {time} UTC · {freq} · {mode}",
     "SSTV",
     ":00 / :30",
-    ":15 / :45"
+    ":15 / :45",
+    "{mode} · {seconds} s"
   ]
 }

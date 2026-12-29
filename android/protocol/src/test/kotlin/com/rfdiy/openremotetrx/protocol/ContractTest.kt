@@ -118,6 +118,10 @@ class ContractTest {
         val scan = assertIs<ScanMessage>(ServerMessages.decode(messages["scan"].toString()))       // scan (étape 447)
         assertEquals("40m", scan.range?.name); assertEquals(7_122_000L, scan.hz); assertEquals("searching", scan.phase)
         val rx = messages["sstv_rx"]!!.jsonArray.map { assertIs<SstvRx>(ServerMessages.decode(it.toString())) }   // SSTV (SS1c)
+        for (k in listOf("sstv_tx_start", "sstv_tx_progress", "sstv_tx_alert", "sstv_tx_end")) {           // émission SSTV (SS2b)
+            val m = assertIs<SstvTxMessage>(ServerMessages.decode(messages[k].toString()))
+            assertEquals(k.removePrefix("sstv_tx_"), m.event)
+        }
         assertEquals(listOf("start", "rows", "end", "end"), rx.map { it.event })
         val changed = assertIs<WolDevices>(ServerMessages.decode(messages["wol_devices"].toString()))
         assertEquals("", changed.devices[1].ip); assertEquals("NAS", changed.devices[1].name)

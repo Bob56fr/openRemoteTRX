@@ -248,7 +248,7 @@ restent provisoires pour l'émission (SS2) : `sstv_set` deviendra l'action `set`
 | SS1b | FAIT (étape 588, § 14) : protocole de la réception (commande `sstv`, message `sstv_rx`), rubrique « SSTV » de la page (aperçu en direct, galerie : voir, enregistrer, garder, effacer), onglet SSTV du modèle B ; essai réel sur 14,230 MHz |
 | SS1c | FAIT (étape 589, § 15) : application : onglet SSTV, aperçu, galerie, images complètes rangées dans Photos (album « openRemoteTRX SSTV »), récupération à la reconnexion de celles qui manquent |
 | SS2a | FAIT (étape 615, § 16) : émission côté station : image reçue par morceaux, `sstv_tot_ack`, `sstv_send`, `sstv_stop`, TOT réservé, refus, coupures, tests de panne |
-| SS2b | émission depuis l'application (image choisie, envoi, autorisation du TOT, progression, STOP) ; essai sur charge fictive avec un second récepteur qui décode |
+| SS2b | FAIT (étape 616, § 17) : émission depuis l'application (photo recadrée au centre, envoi, autorisation du TOT, progression, STOP) ; SUIVANT essai sur charge fictive avec un second récepteur qui décode |
 | SS3 | gabarits sur la station : rubrique de la page, gabarits vierges |
 | SS4 | composition et émission dans l'application (photo, recadrage, gabarit, aperçu, envoi, progression) |
 | SS5 | zones de texte des gabarits, indicatif lu dans le journal de trafic |
@@ -357,3 +357,22 @@ sujet ait au moins décidé son contrôle avant émission (lot SS2).
   changement de fréquence, seconde image refusée).
 - AUCUNE émission réelle à ce lot. SUIVANT SS2b (application), puis essai sur charge fictive avec un second
   récepteur qui décode.
+
+## 17. Lot SS2b FAIT (étape 616, station 0.473.0, application 0.139.0) : émission depuis l'application
+
+- Logique (`android/logic/.../SstvTx.kt`, `SstvTxClient`) : champ `tx` de la réponse de l'action `set`, fenêtre du
+  TOT réservé UNE fois au passage en mode SSTV (décision 4 ; « Non » = seuls les modes qui tiennent dans le TOT de
+  l'opérateur ; « Autoriser les modes longs » la rouvre), photo envoyée par morceaux (`sstv_upload`, un à la fois,
+  remplacée si une autre photo est choisie), « Émettre l'image » (`sstv_send`, même double sécurité que le PTT :
+  « Émission autorisée » exigée, rien pendant une autre émission), battements de la demande à la fin de l'image (le
+  son est fabriqué avant la prise), message `sstv_tx` (bandeau, temps restant, alerte ALC, fin), STOP
+  (`sstv_stop`), « Émission autorisée » retirée = STOP ; sortie du mode SSTV = tout oublié, comme la station.
+- Écran (`app/.../SstvTxPanel.kt`, dans l'onglet SSTV) : mode choisi AVANT la photo (§ 7.2), photo du sélecteur
+  d'Android recadrée AU CENTRE au format du mode et réduite à sa taille exacte (PNG), aperçu à la taille réelle
+  (§ 7.5), rappels de l'indicatif et de la puissance (avis seuls). Écran tactile seulement : ni Android Auto ni
+  mode conduite (aucun onglet SSTV là-bas).
+- Reste du § 7 pour SS4 : appareil photo, recadrage au toucher (déplacer, agrandir), gabarit posé par-dessus
+  (SS3, SS5). Page web : plus tard (décision 6).
+- Tests : `SstvTxTest.kt` (fenêtre du TOT, envoi par morceaux sans émission, photo trop lourde ou refusée, double
+  sécurité, battements, progression, fin, coupure, sortie du mode, station sans émission), `ContractTest`
+  (`sstv_tx`). AUCUNE émission réelle à ce lot.

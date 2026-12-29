@@ -730,6 +730,10 @@ data class CwMessage(val type: String, val raw: JsonObject) : ServerMessage
 /** Réception SSTV (station 0.447.0+, docs/protocole.md § 30) : `event` start / rows / end ; lu par logic/Sstv. */
 data class SstvRx(val event: String, val raw: JsonObject) : ServerMessage
 
+/** Émission SSTV au seul propriétaire de l'image (station 0.472.0+, docs/protocole.md § 30.1) : `event` start /
+ *  progress / alert / end ; lu par logic/SstvTx. */
+data class SstvTxMessage(val event: String, val raw: JsonObject) : ServerMessage
+
 /** Messages FT8 d'un créneau (station 0.449.0+, docs/protocole.md § 31, tous les clients) : lu par logic/Ft8. */
 data class Ft8Decodes(val raw: JsonObject) : ServerMessage
 
@@ -859,6 +863,7 @@ object ServerMessages {
                     (obj["pending_restore"] as? JsonPrimitive)?.contentOrNull == "true")
                 "scan" -> json.decodeFromJsonElement<ScanMessage>(JsonObject(obj - "type"))
                 "sstv_rx" -> SstvRx(obj.text("event"), obj)
+                "sstv_tx" -> SstvTxMessage(obj.text("event"), obj)
                 "ft8_decodes" -> Ft8Decodes(obj)
                 "ft8_tx_sent", "ft8_tx_skipped", "ft8_tx_refused", "ft8_tx_alert", "ft8_tx_state", "ft8_qso" -> Ft8TxMessage(type, obj)
                 "wol_devices" -> WolDevices(json.decodeFromJsonElement<List<WolDevice>>(obj["devices"] ?: JsonArray(emptyList())))
