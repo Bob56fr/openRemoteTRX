@@ -2,7 +2,7 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
-Étape 607 (station 0.464.0) : entrer en FT8 depuis le S25 avec COMP en service au poste : plus de refus « COMP vaut ON » (ni au contrôle de l'onglet ni à l'armement) ; COMP n'est plus touché par la station (il reste ON à l'afficheur) ; « Vérifier » : conforme.
+Étape 607 (station 0.464.0) : COMP en service en USB (BLU), puis entrer en FT8 depuis le S25 : plus de refus « COMP vaut ON » (ni au contrôle de l'onglet ni à l'armement) ; « Vérifier » : conforme ; revenir en USB : COMP toujours en service. (Précision de l'utilisateur du 2026-12-29 : en mode DATA (PKT), l'IC-7300 coupe lui-même COMP et le rend inaccessible ; Hamlib lit pourtant la valeur gardée pour la BLU, d'où le faux refus.)
 
 Étape 606 (station 0.463.0) : VALIDÉ le 2026-12-29 (un appui à 12:28:51 = une ligne « demandé » et UNE émission au créneau de 12:29:00, puis rien ; désarmé seul après 60 s, `ft8_idle`) ; les trois émissions du premier essai restent inexpliquées, à surveiller au journal ; vu aussi : à l'entrée en FT8 (12:28:27), contrôle refusé « COMP vaut ON au lieu de OFF » juste avant que la station coupe COMP (à vérifier). Énoncé : refaire l'essai d'émission FT8 sur charge fictive : UN appui sur « Appeler CQ » = UNE ligne « demandé » au journal et UNE émission ; un second appui pendant l'émission = une seule de plus ; comparer le journal aux appuis.
 

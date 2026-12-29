@@ -49,8 +49,9 @@ verified_read = true
 verified_write = true
 validated = "2026-12-28"
 
-# COMP : le poste l'ignore lui-même en PKTUSB / PKTLSB / PKTFM (et sans doute PKTAM) (relevé de l'utilisateur,
-# 2026-12-29) : ni contrôlé avant une émission numérique ni basculé en mode données (faux refus « COMP vaut ON »).
+# COMP : en mode DATA (PKTUSB / PKTLSB / PKTFM, sans doute PKTAM) le poste le coupe lui-même et le rend inaccessible
+# (précision de l'utilisateur, 2026-12-29) ; Hamlib lit pourtant la valeur gardée pour la BLU (faux refus « COMP vaut
+# ON ») : ni contrôlé avant une émission numérique ni basculé en mode données.
 [digital_profile.speech_comp]
 func = "COMP"
 digital = false
