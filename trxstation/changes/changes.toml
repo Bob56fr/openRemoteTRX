@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-29"
+version = "0.467.0"
+type = "correctif"
+postes = ["3094"]
+fr = "IC-7300MK2 : après « Mettre USB MOD Level à 50 % », le contrôle est refait aussitôt ; l'écran ne reste plus sur « un réglage a changé »."
+en = "IC-7300MK2: after “Set USB MOD Level to 50 %”, the check is run again at once; the screen no longer stays on “a setting has changed”."
+de = "IC-7300MK2: nach „USB MOD Level auf 50 % setzen“ wird die Prüfung sofort wiederholt; die Anzeige bleibt nicht mehr bei „eine Einstellung wurde geändert“."
+es = "IC-7300MK2: tras «Poner USB MOD Level a 50 %», la comprobación se repite enseguida; la pantalla ya no se queda en «un ajuste ha cambiado»."
+[[change]]
+date = "2026-12-29"
 version = "0.466.0"
 type = "nouveaute"
 postes = ["3094"]

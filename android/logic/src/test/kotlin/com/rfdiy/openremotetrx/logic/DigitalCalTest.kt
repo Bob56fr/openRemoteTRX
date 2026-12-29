@@ -171,6 +171,7 @@ class DigitalCalTest {
         val r = s.snapshot.modLevelSet!!
         assertTrue(r.ok && r.changed); assertEquals(45, r.beforePct); assertEquals(50, r.afterPct)
         assertEquals("none", s.snapshot.digitalCalState?.state)                         // étalonnage à refaire
+        assertEquals("digital_check", link.cmds().last())                               // contrôle refait aussitôt
         assertTrue("45" in DigitalCals.modLevelSetText(r, "USB MOD Level") && "50" in DigitalCals.modLevelSetText(r, "USB MOD Level"))
         s.digitalModLevelSet(30)
         val refused = messages.getValue("digital_mod_level_set_refused").jsonObject.toString()

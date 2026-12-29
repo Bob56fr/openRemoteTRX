@@ -420,4 +420,5 @@ réglages qui diffèrent, refus avec « Envoyer un rapport au développeur »).
   est en cause (avis « trop fort / trop faible » de l'étalonnage, ou USB MOD Level différent au contrôle), grisé hors
   réception ; confirmation (« la station écrit…, aucune émission, étalonnage à refaire ») ; résultat (avant / après)
   ou refus. Page web : au lot N4 (avec W5).
-
+- Étape 610 (essai du 2026-12-29) : après une écriture, le dernier contrôle (fait à l'ancien niveau) est oublié par la
+  station et l'application refait aussitôt `digital_check` (sinon « un réglage a changé » restait affiché).

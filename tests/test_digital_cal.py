@@ -514,8 +514,12 @@ def test_mod_level_set_writes_50_percent_in_rx_reads_back_and_clears_the_old_cal
             assert again["changed"] is False and len(fake.civ_writes) == 1
             _calibrated(cal, 128)                                   # étalonné à 50 % : gardé
             fake.civ_menus[READ_81] = b"\x01\x15"
-            await cal.set_mod_level("phone")
-            assert cal.store.get(cal.key()) is not None
+            cal.last_check = {"key": cal.key(), "date": "2026-12-29T10:00:00",   # « Vérifier » fait à 45 %
+                              "changed": [{"role": "mod_level", "label": "USB MOD Level", "value": "45 %",
+                                           "expected": "50 %", "kind": "rig"}]}
+            assert cal.status()["state"] == "recalibrate"
+            kept = await cal.set_mod_level("phone")
+            assert cal.store.get(cal.key()) is not None and kept["calibration"]["state"] == "ok"   # essai du 2026-12-29
             assert fake.ptt_set_calls == keyed and fake.ptt == 0    # jamais d'émission
     run(scenario)
 

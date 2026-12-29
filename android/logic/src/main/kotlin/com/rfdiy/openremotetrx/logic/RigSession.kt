@@ -700,6 +700,11 @@ class RigSession(
                 digitalCheck = null; digitalCal = null                   // ancien contrôle et ancien avis caducs
                 val label = hello?.digital?.modLevel?.label.orEmpty()
                 log(DigitalCals.modLevelSetText(modLevelSet!!, label), LogLevel.INFO)
+                if (modLevelSet!!.changed) {                             // niveau changé : contrôle refait aussitôt
+                    publish(now)
+                    digitalCheck(now)
+                    return
+                }
             } else {
                 log(Tr.t("digitalcal.mod_set_refused", "detail" to refusalOf(msg)), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
             }

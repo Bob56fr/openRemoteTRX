@@ -354,6 +354,7 @@ class DigitalCalibration:
                     raise Refused("digital_mod_level_failed", level.label)
         changed = before != target
         if changed:
+            self.last_check = {}                            # contrôle fait avant l'écriture : caduc (essai du 2026-12-29)
             emit_event(codes.ORT_4019, logger=log, compte=client_id,
                        action=(f"{level.label} mis à {level.percent(target)} % (valeur d'origine "
                                f"{level.percent(before)} %, brute {before})"))
@@ -363,7 +364,6 @@ class DigitalCalibration:
             if entry is not None and (sig.get("mod_level") or {}).get("raw") != target:
                 try:
                     self.store.clear(key)                  # étalonné à un autre niveau : à refaire
-                    self.last_check = {}
                     emit_event(codes.ORT_4019, logger=log, compte=client_id,
                                action=f"étalonnage numérique effacé ({level.label} changé) : à refaire")
                 except OSError as exc:

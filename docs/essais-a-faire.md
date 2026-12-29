@@ -2,7 +2,9 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
-Étape 609 (station 0.466.0, application 0.132.0, AUCUNE émission) : au poste, mettre USB MOD Level à 45 % ; S25, onglet FT8 : « Vérifier » refuse « USB MOD Level : 45 % au lieu de 50 % » et le bouton « Mettre USB MOD Level à 50 % » apparaît ; le toucher, confirmer : « mis à 50 % (avant : 45 %) », l'afficheur du poste montre 50 %, le journal note la valeur d'origine, l'état passe à « Étalonnage à faire » ; refaire l'étalonnage sur charge fictive (accord) ; bouton grisé pendant une émission.
+Étape 610 (station 0.467.0, application 0.133.0, AUCUNE émission) : USB MOD Level à 45 % au poste, « Vérifier » (refus 45 % au lieu de 50 %), bouton, confirmer : « mis à 50 % (avant : 45 %) », puis aussitôt « conformes » et le bouton disparaît (étalonnage fait à 50 % gardé).
+
+Étape 609 (station 0.466.0, application 0.132.0, AUCUNE émission) : au poste, mettre USB MOD Level à 45 % ; S25, onglet FT8 : « Vérifier » refuse « USB MOD Level : 45 % au lieu de 50 % » et le bouton « Mettre USB MOD Level à 50 % » apparaît ; le toucher, confirmer : « mis à 50 % (avant : 45 %) », l'afficheur du poste montre 50 %, le journal note la valeur d'origine, état : « Étalonnage à faire » seulement si l'étalonnage avait été fait à un autre niveau, sinon « conforme » ; bouton grisé pendant une émission. ESSAI DU 2026-12-29 : écriture faite (journal : « mis à 50 % (valeur d'origine 45 %, brute 116) », afficheur à 50 %), mais l'écran restait sur « un réglage a changé » (contrôle fait à 45 % gardé) et le bouton visible : corrigé à l'étape 610.
 
 Étape 608 (station 0.465.0) : entrer plusieurs fois en FT8 depuis USB : le journal ne montre plus jamais « COMP = OFF » à l'entrée ni « COMP = ON » à la sortie (NB seul).
 
