@@ -20,7 +20,7 @@ import java.time.ZoneOffset
 import kotlin.math.abs
 
 /** Filtres de la liste FT8 (cahier FT8 § 12) ; « Nouveaux » arrive avec le lot W3. */
-enum class Ft8Filter(val key: String) { ALL("ft8.filter_all"), CQ("ft8.filter_cq"), ME("ft8.filter_me") }
+enum class Ft8Filter(val key: String) { ALL("ft8.filter_all"), CQ("ft8.filter_cq"), ME("ft8.filter_me"), NEW("ft8.filter_new") }
 
 /** Voyant de l'horloge : vert, orange, rouge, gris (inconnue). */
 enum class Ft8ClockLevel { OK, WARN, BAD, UNKNOWN }
@@ -29,6 +29,8 @@ enum class Ft8ClockLevel { OK, WARN, BAD, UNKNOWN }
 data class Ft8Row(
     val startMs: Long, val db: Int?, val dt: Double, val hz: Int, val msg: String, val from: String, val to: String,
     val grid: String, val cq: Boolean, val toMe: Boolean, val country: String, val km: Int?, val pass: Int,
+    /** « Nouveaux » d'après le journal de la station (lot W3c) : "country", "call", "" (déjà contacté), null (inconnu). */
+    val new: String? = null,
 )
 
 /** Ce que l'onglet FT8 affiche ; null dans RigState = station sans FT8. */
@@ -117,13 +119,26 @@ object Ft8s {
             "  " + Format.decimal(r.dt, 1).padStart(4) + "  " + r.hz.toString().padStart(4) + "  " + r.msg  // i18n-ok
 
     /** Seconde ligne : pays et distance ; vide si inconnus. */
-    fun whereText(r: Ft8Row): String = listOfNotNull(r.country.takeIf { it.isNotEmpty() },
-        r.km?.let { Tr.t("ft8.km", "km" to it) }).joinToString(" · ")                                       // i18n-ok
+    fun whereText(r: Ft8Row): String = listOfNotNull(newText(r).takeIf { it.isNotEmpty() },
+        r.country.takeIf { it.isNotEmpty() }, r.km?.let { Tr.t("ft8.km", "km" to it) }).joinToString(" · ")   // i18n-ok
+
+    /** « Nouveau pays » / « Nouvel indicatif » ; "" sinon. */
+    fun newText(r: Ft8Row): String = when (r.new) {
+        "country" -> Tr.t("ft8.new_country")
+        "call" -> Tr.t("ft8.new_call")
+        else -> ""
+    }
+
+    fun isNew(r: Ft8Row): Boolean = r.new == "country" || r.new == "call"
+
+    /** La station sait dire « Nouveaux » (journal lisible) : au moins un message porte l'information. */
+    fun newKnown(rows: List<Ft8Row>): Boolean = rows.any { it.new != null }
 
     fun filter(rows: List<Ft8Row>, f: Ft8Filter): List<Ft8Row> = when (f) {
         Ft8Filter.ALL -> rows
         Ft8Filter.CQ -> rows.filter { it.cq }
         Ft8Filter.ME -> rows.filter { it.toMe }
+        Ft8Filter.NEW -> rows.filter { isNew(it) }
     }
 
     /** Une entrée de `items` ; null si illisible (le reste du créneau est gardé). */
@@ -137,7 +152,15 @@ object Ft8s {
             s("from").orEmpty().take(16), s("to").orEmpty().take(16), s("grid").orEmpty().take(6),
             o["cq"] is JsonPrimitive && (o["cq"] as JsonPrimitive).isString,
             (o["to_me"] as? JsonPrimitive)?.booleanOrNull == true, s("country").orEmpty().take(40),
-            d("km")?.let { Math.round(it).toInt() }, (o["pass"] as? JsonPrimitive)?.intOrNull ?: pass)
+            d("km")?.let { Math.round(it).toInt() }, (o["pass"] as? JsonPrimitive)?.intOrNull ?: pass,
+            newOf(o["new"]))
+    }
+
+    private fun newOf(v: kotlinx.serialization.json.JsonElement?): String? {
+        val p = v as? JsonPrimitive ?: return null
+        if (p is kotlinx.serialization.json.JsonNull) return null
+        if (p.isString) return p.content.takeIf { it == "country" || it == "call" }
+        return if (p.booleanOrNull == false) "" else null
     }
 }
 

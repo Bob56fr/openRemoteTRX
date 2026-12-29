@@ -282,6 +282,7 @@ class Ft8Service:
         if self._fails or self.engine != "ok":
             self._fails, self.engine = 0, "ok"
             self._changed()
+        self.enricher.freq_hz = slot.freq_hz
         items = [self.enricher.item(d.message, db=d.snr_db, dt=d.dt_s, hz=d.freq_hz, decoder=d.decoder, pass_no=1)
                  for d in result.decodes]
         self._clock_note([d.dt_s for d in result.decodes])
@@ -290,6 +291,10 @@ class Ft8Service:
         self.recent.append(message)
         self._notify(message)
         self._changed()
+        try:                                               # « Nouveaux » (W3c) : journal relu APRÈS l'envoi, dans un fil
+            await asyncio.to_thread(self.enricher.refresh, slot.freq_hz)
+        except Exception:                                  # noqa: BLE001
+            emit_event(codes.ORT_3007, logger=log, trace=True, erreur="FT8 : relevé du journal")
         if self.second == "on":
             if self._pass2 is not None and not self._pass2.done():
                 self.counts["pass2_abandoned"] += 1        # la précédente n'a pas fini : pas de seconde passe ici

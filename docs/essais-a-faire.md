@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 614 (station 0.471.0, application 0.137.0, AUCUNE émission) : FT8 en réception sur une bande active : dès le deuxième créneau, filtre « Nouveaux » visible ; un indicatif déjà au journal (QSO validé) n'y est pas ; un pays jamais contacté est marqué « Nouveau pays », un nouvel indicatif d'un pays déjà contacté « Nouvel indicatif » ; valider un QSO au journal (onglet Log) : l'indicatif quitte « Nouveaux » au créneau suivant.
+
 Étape 613 (station 0.470.0, application 0.136.0) : QSO auto puis STOP : « QSO arrêté par STOP » puis « FT8 désarmé », une fois chacun ; QSO auto sans réponse : « pas de réponse : QSO FT8 arrêté, FT8 désarmé » une seule fois.
 
 Étape 612 (station 0.469.0, application 0.135.0, FT8 lots W3a + W3b ; VALIDÉ le 2026-12-29 sur charge fictive : 4 CQ de suite aux créneaux :15 / :45 puis arrêt « pas de réponse » et désarmé, STOP pendant un CQ = coupure aussitôt ; textes de fin en double corrigés à l'étape 613 ; reste l'essai sur antenne ; ÉMISSION seulement sur charge fictive, avec accord) : FT8 armé, « QSO auto : appeler CQ » : un CQ par créneau de la parité choisie, au plus 4, puis « QSO arrêté : pas de réponse » et désarmé ; cadre des étapes à jour (« 1 sur 4 »…) ; commandes manuelles cachées pendant le QSO ; STOP au milieu : coupure nette, « QSO arrêté » ; journal de la station : lignes ORT-4019 de début et de fin. Puis sur antenne avec un correspondant connu (accord) : QSO complet, fiche au journal (Log4OM), heure et reports justes ; mesurer `tx_latency_ms` d'après le DT relu.

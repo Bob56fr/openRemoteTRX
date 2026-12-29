@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-29",
+   "version": "0.471.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "FT8 : filtre « Nouveaux » de l'onglet FT8 de l'application ; messages marqués « Nouveau pays » ou « Nouvel indicatif » d'après les QSO validés du journal de trafic de la station.",
+   "en": "FT8: “New” filter in the app's FT8 tab; messages marked “New country” or “New call” from the validated QSOs of the station's traffic log.",
+   "de": "FT8: Filter „Neue“ im Reiter FT8 der App; Nachrichten markiert mit „Neues Land“ oder „Neues Rufzeichen“ nach den bestätigten QSOs im Logbuch der Station.",
+   "es": "FT8: filtro «Nuevos» en la pestaña FT8 de la aplicación; mensajes marcados «País nuevo» o «Indicativo nuevo» según los QSO validados del log de la estación."
+  },
+  {
+   "date": "2026-12-29",
    "version": "0.470.0",
    "type": "correctif",
    "postes": [

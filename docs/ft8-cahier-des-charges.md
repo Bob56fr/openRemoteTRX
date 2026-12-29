@@ -424,7 +424,7 @@ le modèle factice Hamlib (numéro 1).
 | W1b (contenu d'origine) | mode FT8 en réception côté station : sources de son (§ 5.1, source `trx`), décodage en deux temps (§ 5), `[digital]` et champ `[digital] mode` des fiches, `[cw] data_mode` vide par défaut = `[digital] mode` (décision 15, notice, tests de la CW), PTT de phonie refusé en mode FT8 (`ft8_on`, test de panne), `ft8_set`, poste mis dans le mode numérique et fréquence FT8 (décision 6), décodage en direct, horloge, `state.ft8`, `ft8_decodes`, menu « Modes numériques », notice ; essayé avec `tools/fake_client.py` |
 | W1c | FAIT (étape 592) : onglet FT8 de l'application (réception), boutons FT8 et SSTV de la rangée des modes et onglet à la place d'« Audio » (décision 21), guide |
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application. W2a FAIT (étape 604, § 20 : station) ; W2b FAIT (étape 605, § 21 : onglet de l'application) ; reste l'essai réel sur charge fictive |
-| W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application. W3a FAIT (étape 611, § 22 : séquenceur de la station) ; W3b FAIT (étape 612, § 23 : application) ; SUIVANT essai réel, W3c (« Nouveaux ») |
+| W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application. W3a FAIT (étape 611, § 22 : séquenceur de la station) ; W3b FAIT (étape 612, § 23 : application) ; W3c FAIT (étape 614, § 24 : « Nouveaux ») ; SUIVANT essai sur antenne |
 | W4 | FT4, PSK Reporter (au choix de l'opérateur), sources FT8 sur les canaux du SDR (veille, § 5.1 ; quand le module SDR aura ses canaux) |
 | W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 |
 
@@ -720,3 +720,22 @@ voir ses étapes et sa fiche dans l'application ; W3c = filtre « Nouveaux ». A
 - Étape 613 (essai du 2026-12-29) : fin dite UNE fois : « QSO arrêté par STOP », motif FT8 montré tel quel
   (« pas de réponse : QSO FT8 arrêté, FT8 désarmé »), désarmement qui suit la fin du QSO non répété ; plus de
   « FT8 désarmé : FT8 désarmé » (motifs `ft8_*` sans préfixe).
+
+## 24. Lot W3c (étape 614, station 0.471.0, application 0.137.0, 2026-12-29) : filtre « Nouveaux »
+
+- Station (`trxstation/ft8/worked.py`, `Worked`) : lecture SEULE (`mode=ro`) de la base du journal de l'activité de la
+  fréquence du créneau (`journal-ra.sqlite`, `journal-cb.sqlite` ; `journal.model.activity_of`), le module « journal »
+  restant le seul à écrire. Relue seulement quand le fichier (ou son `-wal`) a changé, dans un fil, APRÈS l'envoi
+  du créneau (hors du chemin du décodage et du choix du message d'un QSO) : la valeur sert dès le créneau suivant.
+  Comptés : les QSO VALIDÉS seulement (un brouillon « probable » n'est pas un contact confirmé), indicatif de base
+  (`journal.model.base_call` : F/EA8XYZ/P = EA8XYZ), pays par cty.dat sur l'indicatif entier.
+- Champ `new` de chaque message décodé (`ft8_decodes`) : `"country"` (pays jamais contacté), `"call"` (indicatif
+  jamais contacté), `false` (déjà contacté), null (inconnu : journal absent, base illisible = dernier relevé gardé,
+  message sans émetteur, notre indicatif, premier créneau après l'entrée en FT8). CB : indicatifs seulement.
+  Toute erreur de cette partie laisse `new` à null, jamais un décodage perdu.
+- « Nouveaux » sur toutes les bandes et tous les modes (pas « nouveau sur cette bande » : à décider plus tard s'il
+  le faut).
+- Application : filtre « Nouveaux » (montré seulement si un message porte l'information), « Nouveau pays » /
+  « Nouvel indicatif » en tête de la seconde ligne du message, en couleur.
+- Tests : `tests/test_ft8_new.py` (pays, indicatif, brouillons, journal absent puis créé puis changé, CB, base
+  illisible, enrichissement sans casse), `Ft8Test` (filtre, textes, station sans journal).

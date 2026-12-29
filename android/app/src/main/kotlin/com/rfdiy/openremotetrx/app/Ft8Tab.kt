@@ -108,9 +108,12 @@ internal fun RigScope.Ft8Tab() {
 
     Panel {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            for (choice in Ft8Filter.entries) CompactChip(Tr.t(choice.key), onClick = { filter = choice }, selected = filter == choice)
+            val newKnown = Ft8s.newKnown(f.rows)                 // « Nouveaux » : seulement si la station sait le dire (W3c)
+            for (choice in Ft8Filter.entries) if (choice != Ft8Filter.NEW || newKnown || filter == Ft8Filter.NEW)
+                CompactChip(Tr.t(choice.key), onClick = { filter = choice }, selected = filter == choice)
             if (!waterfall) CompactChip(Tr.t("ft8.waterfall"), onClick = { waterfall = true; prefs.edit().putBoolean("ft8_wf", true).apply() })
         }
+        if (filter == Ft8Filter.NEW) Text(Tr.t("ft8.new_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
         val rows = Ft8s.filter(f.rows, filter)
         if (rows.isEmpty()) {
             Text(Tr.t(if (f.rows.isEmpty()) "ft8.empty" else "ft8.empty_filter"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
@@ -236,7 +239,8 @@ private fun Ft8Line(r: Ft8Row, chosen: Boolean = false, onClick: (() -> Unit)? =
         Text(Ft8s.rowText(r), fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = color,
              fontWeight = if (r.toMe) FontWeight.Bold else null, maxLines = 1)
         val where = Ft8s.whereText(r)
-        if (where.isNotEmpty()) Text(where, fontSize = 11.sp, color = Page.TEXTE_2, maxLines = 1)
+        if (where.isNotEmpty()) Text(where, fontSize = 11.sp, color = if (Ft8s.isNew(r)) Page.MESURE else Page.TEXTE_2, maxLines = 1,
+                                     fontWeight = if (Ft8s.isNew(r)) FontWeight.Bold else null)
     }
 }
 

@@ -82,6 +82,13 @@ class Ft8Test {
         val line = Ft8s.rowText(cq)
         assertTrue(line.startsWith(Ft8s.utc(1797590100000L)) && line.endsWith("CQ K1ABC FN42") && "-10" in line && "1200" in line, line)
         assertTrue("5165 km" in Ft8s.whereText(cq))
+        // « Nouveaux » (lot W3c) : d'après le journal de la station
+        assertEquals("country", cq.new); assertTrue(Ft8s.isNew(cq))
+        assertTrue(Ft8s.whereText(cq).startsWith(Tr.t("ft8.new_country")))
+        assertEquals("", book.all.first { it.toMe }.new)                               // déjà contacté
+        assertEquals(listOf("CQ K1ABC FN42"), Ft8s.filter(book.all, Ft8Filter.NEW).map { it.msg })
+        assertTrue(Ft8s.newKnown(book.all))
+        assertFalse(Ft8s.newKnown(book.all.map { it.copy(new = null) }))             // station sans journal : pas de filtre
         assertEquals(Ft8ClockLevel.UNKNOWN, Ft8s.level(null))
         assertEquals(7, Ft8s.slotSecond(1797590107500L))
     }

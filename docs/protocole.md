@@ -994,7 +994,7 @@ FT8 dans ce lot (W2).
   [{`db` (SNR dans 2 500 Hz ; estimé par la station en passe 1), `dt` (s, convention de WSJT-X), `hz` (fréquence
   audio), `msg`, `calls`, `from` (émetteur), `to` (destinataire, "" pour un CQ), `grid`, `cq` (null : pas un appel
   général ; "" : CQ ; sinon son modificateur : DX, POTA…), `report`, `to_me` (contient `[journal] callsign`),
-  `country` (cty.dat), `km`, `az` (depuis `[journal] locator`), `new` (null : lot W3), `decoder`, `pass`}] ;
+  `country` (cty.dat), `km`, `az` (depuis `[journal] locator`), `new` (station 0.471.0+, lot W3c, d'après les QSO VALIDÉS du journal de trafic de l'activité de la fréquence : `"country"` pays jamais contacté, `"call"` indicatif jamais contacté, `false` déjà contacté, null inconnu : journal absent ou illisible, message sans émetteur, notre indicatif, premier créneau après l'entrée en FT8 ; CB : indicatifs seulement), `decoder`, `pass`}] ;
   en passe 2, `updates` [{`msg`, `db`}] : SNR de jt9 pour un message déjà listé.
 - Un créneau n'est pas décodé pendant une émission du poste (et 1 s après) ni s'il manque plus de 10 % de son.
 - Exemples : `hello_ft8`, `state_ft8`, `ft8_decodes`, `ft8_set_result` de

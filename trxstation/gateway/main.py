@@ -375,11 +375,14 @@ def _start_ft8(cfg, channels, link, ctrl):
     try:
         from ..cluster import cty as ctymod
         from ..ft8.messages import Enricher
+        from ..ft8.worked import Worked
         from ..ft8.service import Ft8Service
         table, _ = ctymod.load_or_empty(Path(cfg.supervisor.state_dir) / "cluster" / "cty.dat")
         service = Ft8Service(cfg.ft8, cfgmod.digital_mode(cfg), channels, link, ctrl,
                              Path(cfg.supervisor.state_dir) / "ft8",
-                             enricher=Enricher(cfg.journal.callsign, cfg.journal.locator, table if len(table) else None))
+                             enricher=Enricher(cfg.journal.callsign, cfg.journal.locator, table if len(table) else None,
+                                               worked=Worked(Path(cfg.supervisor.state_dir) / "journal",
+                                                             table if len(table) else None)))
     except Exception:                                    # noqa: BLE001 : numpy absent, dossier… : station sans FT8
         emit_event(codes.ORT_6501, logger=log, trace=True, module="FT8", detail="mode FT8 indisponible")
         return None

@@ -85,10 +85,17 @@ def base_call(call: str) -> str:
 class Enricher:
     """Ajoute à chaque message décodé ce que la station sait : `[journal] callsign` et `locator`, cty.dat."""
 
-    def __init__(self, callsign: str = "", locator: str = "", cty=None):
+    def __init__(self, callsign: str = "", locator: str = "", cty=None, worked=None):
         self.callsign = base_call(callsign.strip()) if callsign.strip() else ""
         self.locator = geo.normalize_locator(locator)
         self.cty = cty
+        self.worked = worked                    # ft8.worked.Worked : « Nouveaux » d'après le journal (lot W3c)
+        self.freq_hz: int | None = None         # fréquence du créneau décodé (activité du journal)
+
+    def refresh(self, freq_hz: int | None) -> None:
+        """Relit le journal s'il a changé (hors du chemin du décodage : dans un fil, après l'envoi du créneau)."""
+        if self.worked is not None:
+            self.worked.refresh(freq_hz)
 
     def _country(self, call: str) -> str | None:
         if not call or self.cty is None:
@@ -109,4 +116,12 @@ class Enricher:
         return {"db": None if db is None else int(round(db)), "dt": round(float(dt), 1), "hz": int(round(hz)),
                 "msg": message, "calls": list(p.calls), "from": p.sender, "to": p.to, "grid": p.grid,
                 "cq": p.cq, "report": p.report, "to_me": to_me, "country": self._country(p.sender),
-                "km": km, "az": az, "new": None, "decoder": decoder, "pass": pass_no}
+                "km": km, "az": az, "new": self._new(p.sender), "decoder": decoder, "pass": pass_no}
+
+    def _new(self, sender: str):
+        if self.worked is None or not sender:
+            return None
+        try:
+            return self.worked.new(sender, self._country(sender), self.freq_hz, self.callsign)
+        except Exception:                                  # noqa: BLE001 : « Nouveaux » n'empêche jamais un décodage
+            return None
