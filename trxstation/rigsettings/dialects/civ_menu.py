@@ -5,7 +5,8 @@ jamais pour un modèle (docs/bascule-distant-cahier-des-charges.md § 4.1). Les 
 viennent de la fiche `rigspec/models/<n°>.toml` ; ce module fabrique les trames et décode les réponses, rien d'autre.
 
 Valeurs en BCD (convention CI-V : 10 s'écrit 0x10) ; une donnée par menu (0 à 99) pour les réglages à liste, deux
-pour un niveau lu seulement (0000-0255 : USB MOD Level, profil numérique, lot N2).
+pour un niveau (0000-0255 : USB MOD Level, profil numérique, lot N2 ; écrit seulement à la valeur conseillée, sur
+demande de l'opérateur, `raw_write_command`).
 Interface commune des dialectes : `read_command`, `parse_read`, `write_command`, `parse_write` (commandes rigctld
 fabriquées d'après une entrée de la fiche et une valeur de sa liste, jamais un texte venu d'un client)."""
 from __future__ import annotations
@@ -99,6 +100,27 @@ def parse_raw_reply(address: int, menu: bytes, text: str, size: int = 1) -> int 
     return from_bcd_bytes(found) if found is not None else None
 
 
+def to_bcd_bytes(value: int, size: int) -> bytes:
+    """128 sur deux octets -> b"\\x01\\x28" ; ValueError hors de 0 … 10**(2*size) - 1."""
+    if size not in (1, 2) or isinstance(value, bool) or not isinstance(value, int) or not 0 <= value < 100 ** size:
+        raise ValueError("valeur BCD hors limites")
+    return bytes(to_bcd((value // 100 ** i) % 100) for i in reversed(range(size)))
+
+
+def raw_write_command(address: int, menu: bytes, value: int, size: int = 2) -> str:
+    """Écriture « 1A 05 <menu> <valeur BCD> » d'un niveau ; réponse attendue : écho + « FE FE E0 <poste> FB FD »."""
+    return _w(_frame(address, b"\x1a\x05" + menu + to_bcd_bytes(value, size)), 6)
+
+
+def parse_ack(address: int, text: str) -> bool | None:
+    """True = acquitté (FB), False = refusé (FA), None = pas de réponse du poste lisible."""
+    data = _bytes(text)
+    for i in range(len(data) - 5):
+        if data[i:i + 4] == [0xFE, 0xFE, CONTROLLER, address] and data[i + 5] == 0xFD and data[i + 4] in (OK, NG):
+            return data[i + 4] == OK
+    return None
+
+
 def read_command(address: int, setting) -> str:
     return raw_read_command(address, setting.menu)
 
@@ -116,8 +138,4 @@ def write_command(address: int, setting, value: int) -> str:
 
 def parse_write(address: int, setting, text: str) -> bool | None:
     """True = acquitté (FB), False = refusé (FA), None = pas de réponse du poste lisible."""
-    data = _bytes(text)
-    for i in range(len(data) - 5):
-        if data[i:i + 4] == [0xFE, 0xFE, CONTROLLER, address] and data[i + 5] == 0xFD and data[i + 4] in (OK, NG):
-            return data[i + 4] == OK
-    return None
+    return parse_ack(address, text)

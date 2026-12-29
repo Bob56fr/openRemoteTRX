@@ -57,6 +57,7 @@ LISTENER_REFUSED = frozenset({
     "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after",   # émission FT8 (lot W2) : opérateurs seulement
     "digital_calibrate",            # étalonnage numérique : une émission (lot N2)
     "digital_check",                # contrôle des réglages du poste avant une émission numérique (lot N3)
+    "digital_mod_level_set",        # niveau du poste mis à 50 % (étape 609) : écrit un menu du poste
     "freedv_set",                   # mode FreeDV de la station : opérateurs seulement (le visiteur en voit l'état)
     "power_on", "power_off",        # allumage et extinction du poste : opérateurs seulement (le visiteur voit « éteint »)
     "cw_arm", "cw_disarm",          # manipulation CW (étape 413) : opérateurs seulement

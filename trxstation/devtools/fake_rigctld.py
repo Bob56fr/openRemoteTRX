@@ -74,7 +74,8 @@ class FakeRigctld:
         # renvoie d'abord la demande (écho CI-V en marche), comme l'IC-7300MK2 relevé le 2026-11-20.
         self.civ_menus: dict[bytes, int] = {}
         self.civ_echo = True
-        # Écriture d'un menu (« 1A 05 <menu> <valeur> », gateway/rig_settings.py) : trame de lecture du même menu connue
+        # Écriture d'un menu (« 1A 05 <menu> <valeur> », gateway/rig_settings.py ; niveau sur deux octets si la valeur
+        # rangée en a deux, USB MOD Level, gateway/digital_cal.py) : trame de lecture du même menu connue
         # => valeur rangée dans `civ_menus` et acquittement FB ; `civ_write_refused` = refus FA ; `civ_write_ignored` =
         # acquitté mais rien ne change (relecture fausse) ; `civ_writes` = trames d'écriture reçues
         self.civ_write_refused = False
@@ -266,11 +267,17 @@ class FakeRigctld:
                 return f"send_cmd: {args[0]}\n{self._out('Reply', self.ascii[args[0]])}RPRT 0\n"
             if key == "W" and len(args) == 2:
                 frame = bytes(int(h, 16) for h in re.findall(r"\\0x([0-9A-Fa-f]{2})", args[0]))
-                read_frame = frame[:-2] + frame[-1:]
+                read_frame, written = frame[:-2] + frame[-1:], frame[-2]
+                stored = self.civ_menus.get(frame[:-3] + frame[-1:])
+                if frame not in self.civ_menus and isinstance(stored, bytes) and len(stored) == 2:
+                    read_frame, written = frame[:-3] + frame[-1:], frame[-3:-1]     # niveau sur deux octets BCD
                 if frame not in self.civ_menus and read_frame in self.civ_menus and frame[4:6] == b"\x1a\x05":
                     self.civ_writes.append(frame)
+                    if int(args[1]) != len(frame) + 6:        # écho + FE FE E0 <poste> FB FD : sinon rigctld bloqué
+                        self.civ_bad_counts.append(int(args[1]))
+                        return "RPRT -5\n"
                     if not self.civ_write_refused and not self.civ_write_ignored:
-                        self.civ_menus[read_frame] = frame[-2]
+                        self.civ_menus[read_frame] = written
                     code = 0xFA if self.civ_write_refused else 0xFB
                     data = (frame if self.civ_echo else b"") + bytes([0xFE, 0xFE, frame[3], frame[2], code, 0xFD])
                     shown = "".join(f"\\0x{b:02X}" for b in data)

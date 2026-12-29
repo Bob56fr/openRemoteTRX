@@ -370,6 +370,8 @@
   "refus.digital_cal_mode": "Étalonnage refusé : mettez d'abord le poste dans son mode numérique (bouton FT8 ou SSTV).",
   "refus.digital_cal_too_long": "Étalonnage plus long que la durée maximale d'émission (TOT) de la station.",
   "refus.digital_uncalibrated": "Étalonnez d'abord le niveau d'émission numérique (bouton « Étalonner », sur charge fictive).",
+  "refus.digital_mod_level_manual": "Ce poste n'est pas qualifié pour que la station écrive son niveau d'entrée : réglez-le au poste (menu indiqué).",
+  "refus.digital_mod_level_failed": "Niveau d'entrée du poste pas écrit comme prévu : vérifiez-le au poste.",
   "refus.digital_recalibrate": "Un réglage a changé depuis l'étalonnage : refaites l'étalonnage du niveau d'émission numérique.",
   "refus.digital_settings_changed": "Un réglage du poste a changé depuis l'étalonnage : remettez-le ou refaites l'étalonnage.",
   "refus.digital_settings_unknown": "Réglage du poste illisible : la station n'émet pas dans le doute. Envoyez un rapport au développeur.",

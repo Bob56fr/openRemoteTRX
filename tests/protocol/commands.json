@@ -64,6 +64,7 @@
     "selcall_calibrate": {"valid": [{"cmd": "selcall_calibrate", "id": 39}], "invalid": []},
     "digital_calibrate": {"valid": [{"cmd": "digital_calibrate", "id": 220}], "invalid": []},
     "digital_check": {"valid": [{"cmd": "digital_check", "id": 221}], "invalid": []},
+    "digital_mod_level_set": {"valid": [{"cmd": "digital_mod_level_set", "id": 222}], "invalid": []},
     "ft8_arm": {"valid": [{"cmd": "ft8_arm", "id": 222}, {"cmd": "ft8_arm", "id": 223, "tx_hz": 1500, "origin": "app"}],
                 "invalid": [{"message": {"cmd": "ft8_arm", "tx_hz": 150}, "code": "invalid_params"},
                             {"message": {"cmd": "ft8_arm", "tx_hz": 1500.5}, "code": "invalid_params"},

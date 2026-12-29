@@ -455,7 +455,22 @@ data class FreedvStatus(
 /** `hello.digital` (station 0.451.0+) : mode du poste en numérique (`[digital] mode`, sinon fiche du poste) ;
  *  `calibration` (station 0.455.0+) : état de l'étalonnage de l'émission numérique, null si la station ne l'offre pas. */
 @Serializable
-data class DigitalInfo(val mode: String = "", val calibration: DigitalCalibrationState? = null)
+data class DigitalInfo(
+    val mode: String = "",
+    val calibration: DigitalCalibrationState? = null,
+    /** Niveau d'entrée du poste (USB MOD Level, station 0.466.0+) ; null si la fiche ne le connaît pas. */
+    @SerialName("mod_level") val modLevel: DigitalModLevel? = null,
+)
+
+/** `hello.digital.mod_level` : menu du poste, chemin au poste, valeur conseillée ; `writable` = la station sait le
+ *  mettre à cette valeur (`digital_mod_level_set`, écriture prouvée à l'afficheur). */
+@Serializable
+data class DigitalModLevel(
+    val label: String = "",
+    val path: String = "",
+    @SerialName("advised_pct") val advisedPct: Int = 50,
+    val writable: Boolean = false,
+)
 
 /** Réglage qui diffère de l'étalonnage (`changed` du contrôle `digital_check`, docs/protocole.md § 32) : libellé et
  *  valeurs comme l'afficheur du poste les montre ; `kind` = rig (à remettre au poste) ou station (étalonnage à refaire). */

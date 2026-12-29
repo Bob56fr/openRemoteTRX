@@ -370,6 +370,8 @@
   "refus.digital_cal_mode": "Calibração recusada: coloque primeiro o transceptor no seu modo digital (botão FT8 ou SSTV).",
   "refus.digital_cal_too_long": "Calibração mais longa que o tempo máximo de transmissão (TOT) da estação.",
   "refus.digital_uncalibrated": "Calibre primeiro o nível de transmissão digital (botão “Calibrar”, com carga fantasma).",
+  "refus.digital_mod_level_manual": "A estação não está qualificada para escrever o nível de entrada deste rádio: ajuste-o no rádio (menu indicado).",
+  "refus.digital_mod_level_failed": "O nível de entrada do rádio não foi escrito como esperado: verifique-o no rádio.",
   "refus.digital_recalibrate": "Um ajuste mudou desde a calibração: calibre de novo o nível de transmissão digital.",
   "refus.digital_settings_changed": "Um ajuste do transceptor mudou desde a calibração: recoloque-o ou calibre de novo.",
   "refus.digital_settings_unknown": "Ajuste do transceptor ilegível: na dúvida a estação não transmite. Envie um relatório ao desenvolvedor.",

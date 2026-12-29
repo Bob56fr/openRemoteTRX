@@ -52,6 +52,7 @@ internal fun RigScope.DigitalCalPanel() {
     if (calState == null && p == null) return
     var asking by remember { mutableStateOf(false) }
     var reporting by remember { mutableStateOf(false) }
+    var askingMod by remember { mutableStateOf(false) }
     val ptt = rig.state?.ptt?.state ?: "RX"
     val check = rig.digitalCheck
     val canCheck = connected && ptt == "RX" && p?.running != true && calState?.running == null && calState?.state != "none"
@@ -73,7 +74,28 @@ internal fun RigScope.DigitalCalPanel() {
                                                     color = Page.TEXTE_2)
         if (check != null && p?.running != true) CheckLines(check, canCheck) { reporting = true }
         if (p != null) Progress(p)
+        // « Mettre USB MOD Level à 50 % » (étape 609) : seulement si le niveau est en cause, après confirmation
+        val mod = rig.digitalModLevel
+        val modSet = rig.modLevelSet
+        if (mod != null && p?.running != true &&
+            DigitalCals.offerModLevel(mod, rig.digitalModLevelOffered, calState, p, check)) {
+            LightButton(onClick = { askingMod = true },
+                        enabled = connected && ptt == "RX" && calState?.running == null && modSet?.sending != true) {
+                Text(DigitalCals.modLevelButton(mod))
+            }
+        }
+        if (mod != null && modSet != null) Text(DigitalCals.modLevelSetText(modSet, mod.label),
+            style = MaterialTheme.typography.bodySmall, color = if (modSet.ok || modSet.sending) Page.TEXTE_2 else Page.ALERTE)
     }
+
+    val askMod = rig.digitalModLevel
+    if (askingMod && askMod != null) AlertDialog(
+        onDismissRequest = { askingMod = false },
+        title = { Text(DigitalCals.modLevelButton(askMod)) },
+        text = { Text(DigitalCals.modLevelAsk(askMod)) },
+        confirmButton = { TextButton(onClick = { askingMod = false; RigHub.digitalModLevelSet() }) { Text(Tr.t("digitalcal.mod_set_go")) } },
+        dismissButton = { TextButton(onClick = { askingMod = false }) { Text(Tr.t("common.cancel")) } },
+    )
 
     if (reporting && check != null) ProblemReportDialog(DigitalCals.reportDescription(check)) { reporting = false }
 

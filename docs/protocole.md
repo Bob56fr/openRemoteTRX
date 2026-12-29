@@ -117,6 +117,7 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 | `freedv_set` | `on` (booléen) | OPÉRATEUR (station 0.122.0+, fonction `freedv`, § 17) : mode FreeDV de la station en RÉCEPTION (voix décodée vers tous les clients, visiteurs compris) ; n'agit JAMAIS sur le poste ; refusé pendant toute émission (`freedv_tx`) ; réponse `freedv` (état comme `state.freedv`) ; refus : `freedv_unavailable`, `freedv_tx`, `freedv_missing` (décodeur introuvable), `freedv_storage_error` |
 | `digital_calibrate` | — | OPÉRATEUR (station 0.455.0+, fonction `digital_calibrate`, § 32) : étalonnage du niveau d'émission numérique ; UNE ÉMISSION de ce client (mêmes refus que `toggle`, battements, TOT), micro FERMÉ, tonalité de 1 500 Hz par paliers ; réponse `plan` ; progression et résultat en messages `digital_calibration` ; refus : `digital_cal_unavailable`, `digital_cal_busy`, `digital_cal_mode`, `digital_cal_too_long`, `tx_active`, `swr_busy` ; annuler = `stop` |
 | `digital_check` | — | OPÉRATEUR (station 0.457.0+, fonction `digital_check`, § 32) : contrôle des réglages du poste avant une émission numérique ; LECTURE SEULE, en réception ; refus `digital_uncalibrated`, `digital_settings_changed`, `digital_recalibrate`, `digital_settings_unknown` avec `changed` |
+| `digital_mod_level_set` | — | OPÉRATEUR (station 0.466.0+, fonction `digital_mod_level`, § 32) : niveau d'entrée du poste (`hello.digital.mod_level`, USB MOD Level) mis à la valeur conseillée (50 %) sur un bouton EXPRÈS ; en réception seulement ; jamais d'émission ; réponse `label`, `before_pct`, `after_pct`, `changed`, `calibration` ; refus `digital_mod_level_manual` (poste pas qualifié en écriture, `detail` = chemin du menu), `digital_mod_level_failed`, `digital_cal_busy`, `tx_active`, `rig_off`, `cat_error` |
 | `ft8_set` | `on` (booléen) | OPÉRATEUR (station 0.449.0+, fonction `ft8`, § 31) : mode FT8 de la station ; en entrant, le poste est mis dans le mode numérique (`hello.ft8.mode`) et, dans une bande radioamateur, sur sa fréquence FT8, par les commandes ordinaires (mêmes refus qu'un changement de mode) ; réponse `ft8` (état comme `state.ft8`) ; refus : `ft8_unavailable`, `ft8_tx`, `ft8_busy`, `ft8_engine` |
 | `power_on` | `how` facultatif : `connect` (allumage à la connexion, défaut des clients) ou `button` | OPÉRATEUR (station 0.222.0+, fonction `power`, § 21) : allume le poste après vérification des ports série ; étapes envoyées par des messages `power_progress` ; réponse `result` (`on` ou `already_on`), `seconds`, `rig`, `power` ; refus : `reason`, `ort`, `step`, `detail` (§ 21) ; n'émet jamais |
 | `power_off` | `confirm` = `true` (exigé) | OPÉRATEUR (fonction `power`, § 21) : éteint le poste, refusé pendant toute émission et quand le poste est utilisé sur place ; réponse `power` |
@@ -1026,7 +1027,14 @@ Cahier : `docs/numerique-etalonnage-cahier-des-charges.md` § 5 (lot N2). Foncti
   ({`ok`, `reason`, `knee_dbfs`, `level_dbfs` (= coude - 3 dB), `po_knee`, `advice`} ou null après une coupure),
   `mod_level` ({`label`, `raw`, `pct`} lu au poste, ou null), `mod_level_path` (où le régler au poste),
   `mod_level_advised` (valeur conseillée si l'opérateur ne sait pas le régler : 50), `calibration` (nouvel état).
-- Le niveau du poste (USB MOD Level) n'est JAMAIS écrit par la station dans ce lot (avis seul, QN1).
+- Le niveau du poste (USB MOD Level) n'est JAMAIS écrit pendant l'étalonnage (avis seul, QN1).
+- `hello.digital.mod_level` (station 0.466.0+) : `{label, path, advised_pct, writable}` (niveau d'entrée du poste lu
+  par la station ; `writable` = écriture prouvée à l'afficheur) ou null. Commande `digital_mod_level_set` {} (fonction
+  `digital_mod_level`, étape 609, cahier § 5.3 point 7) : bouton EXPRÈS de l'opérateur (« Mettre USB MOD Level à
+  50 % »), en réception confirmée seulement (verrou de l'émission), à la SEULE valeur conseillée ; valeur d'origine
+  relue deux fois et notée au journal, écriture relue ; pas de remise automatique ; un étalonnage fait à un autre
+  niveau est EFFACÉ (`calibration.state` = `none` : à refaire). Exemples `digital_mod_level_set_result`,
+  `digital_mod_level_set_refused`.
 - Commande `digital_check` {} (station 0.457.0+, fonction `digital_check`, lot N3, cahier § 6) : contrôle des réglages
   avant une émission numérique, LECTURE SEULE (jamais de PTT), en réception seulement (`tx_active`), jamais pendant un
   étalonnage (`digital_cal_busy`). La station relit la signature (rigctld sans cache) et la compare à l'étalonnage.

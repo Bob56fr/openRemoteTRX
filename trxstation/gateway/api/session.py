@@ -59,10 +59,11 @@ FORBIDDEN_LIMIT, FORBIDDEN_WINDOW_S = 20, 60.0
 # scan (coupleur et CAG remis et relus), puis s'exécutent normalement ; PTT : arrêt SANS émission (« scan_stopped »).
 SCAN_STOPPERS = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                            "spectrum_set", "selcall_send", "selcall_calibrate", "power_on", "power_off", "cw_arm",
-                           "swr_start", "rig_settings_apply", "digital_calibrate", "ft8_arm", "ft8_send", "stop"})
+                           "swr_start", "rig_settings_apply", "digital_calibrate", "digital_mod_level_set", "ft8_arm",
+                           "ft8_send", "stop"})
 SWR_BLOCKED = frozenset({"set_frequency", "set_mode", "set_function", "set_level", "set_offset", "memory_recall",
                          "spectrum_set", "selcall_send", "selcall_calibrate", "local_release", "power_on", "power_off", "cw_arm",
-                         "digital_calibrate", "digital_check", "ft8_arm", "ft8_send"})    # visiteur : au-delà, connexion fermée et alerte
+                         "digital_calibrate", "digital_check", "digital_mod_level_set", "ft8_arm", "ft8_send"})    # visiteur : au-delà, connexion fermée et alerte
 
 
 def build_state(link: CatLink, ctrl: PttController, pipeline=None, spectrum=None, access=None,
@@ -524,6 +525,8 @@ class ControlSession:
                    "selcall_calibrate": self.selcall is not None and getattr(self.ctrl, "tail", None) is not None,
                    "digital_calibrate": self.digital_cal is not None and self.digital_cal.available,
                    "digital_check": self.digital_cal is not None and self.digital_cal.available,
+                   "digital_mod_level": (self.digital_cal is not None and self.digital_cal.available
+                                         and bool((self.digital_cal.mod_level_info() or {}).get("writable"))),
                    "presence": self.access is not None,
                    "host": not self.listener,
                    "voice_profiles": self.voices is not None,
@@ -1032,6 +1035,7 @@ class ControlSession:
                 out["calibration"] = self.digital_cal.status()
             except Exception:                                # noqa: BLE001 : fichier illisible = pas d'étalonnage
                 out["calibration"] = {"state": "none", "running": None}
+            out["mod_level"] = self.digital_cal.mod_level_info()
         return out
 
     async def _digital_calibrate(self, cmd) -> None:
@@ -1059,6 +1063,16 @@ class ControlSession:
             return
         warnings = [w.render(self.lang) if isinstance(w, Text) else str(w) for w in out.pop("warnings", [])]
         self._result(cmd.id, True, **out, warnings=warnings, calibration=self.digital_cal.status())
+
+    async def _digital_mod_level_set(self, cmd) -> None:
+        """« Mettre USB MOD Level à 50 % » (cahier numérique § 5.3, point 7) : bouton EXPRÈS de l'opérateur, en
+        réception ; Refused (refus comme les autres) sinon. Réponse : label, before_pct, after_pct, changed, calibration."""
+        if self.digital_cal is None or not self.digital_cal.available:
+            self._result(cmd.id, False, reason="digital_cal_unavailable")
+            return
+        emit_event(codes.ORT_4019, logger=log, compte=self.client_id, action="niveau du poste à la valeur conseillée demandé")
+        out = await self.digital_cal.set_mod_level(self.client_id)
+        self._result(cmd.id, True, **out)
 
     def _selcall_command(self, cmd) -> None:
         """SELCALL : n'agit que sur le son reçu par les clients (squelch), jamais sur le poste ni sur l'émission."""
@@ -1669,6 +1683,8 @@ class ControlSession:
                 await self._digital_calibrate(cmd)
             elif cmd.name == "digital_check":
                 await self._digital_check(cmd)
+            elif cmd.name == "digital_mod_level_set":
+                await self._digital_mod_level_set(cmd)
             elif cmd.name.startswith("selcall_"):
                 self._selcall_command(cmd)
             elif cmd.name == "spectrum_watch":

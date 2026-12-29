@@ -64,6 +64,9 @@ COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_sta
             # contrôle des réglages avant une émission numérique (cahier § 6, lot N3) : OPÉRATEURS ; LECTURE SEULE, en
             # réception ; sans paramètre ; refus avec `changed` (réglages qui diffèrent de l'étalonnage)
             "digital_check",
+            # niveau du poste (USB MOD Level) mis à la valeur conseillée, 50 % (cahier § 5.3, point 7, étape 609) :
+            # OPÉRATEURS ; bouton EXPRÈS, en réception ; poste qualifié en écriture seulement ; sans paramètre
+            "digital_mod_level_set",
             # visiteurs (docs/visiteurs-cahier-des-charges.md) : OPÉRATEURS seulement, n'agissent jamais sur le poste
             "listener_kick",                 # déconnecter un visiteur : account
             "listeners_reopen",              # rouvrir l'écoute après une surcharge (acceptée seulement au vert)
@@ -159,6 +162,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "selcall_calibrate",         # niveau de la trame et réglage automatique d'après l'ALC (0.64.0+)
                      "digital_calibrate",         # étalonnage du niveau d'émission numérique (0.455.0+, lot N2)
                      "digital_check",             # contrôle des réglages avant une émission numérique (0.457.0+, lot N3)
+                     "digital_mod_level",         # niveau du poste mis à 50 % sur demande (0.466.0+, digital_mod_level_set)
                      "host",                      # santé de la machine (state.host) et synthèse host_info (0.83.0+)
                      "voice_profiles",            # profils d'égaliseur de l'opérateur rangés sur la station (0.86.0+)
                      "swr",                       # mesure de TOS de l'antenne (0.90.0+)

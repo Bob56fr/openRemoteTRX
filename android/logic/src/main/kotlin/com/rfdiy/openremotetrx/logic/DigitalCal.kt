@@ -61,6 +61,17 @@ data class DigitalCheckResult(
     val reportWanted: Boolean get() = reason == "digital_settings_unknown"
 }
 
+/** « Mettre USB MOD Level à 50 % » (`digital_mod_level_set`, étape 609) ; `sending` = demande envoyée. */
+data class ModLevelSetResult(
+    val sending: Boolean = false,
+    val ok: Boolean = false,
+    val beforePct: Int? = null,
+    val afterPct: Int? = null,
+    val changed: Boolean = false,
+    val reason: String = "",
+    val detail: String = "",
+)
+
 /**
  * Étalonnage du niveau d'émission numérique dans l'application (lot N2b ;
  * docs/numerique-etalonnage-cahier-des-charges.md § 5, § 8). La STATION fait tout (puissance, tonalité, mesures,
@@ -201,6 +212,36 @@ object DigitalCals {
             else -> ""
         }
     }
+
+    /** Bouton « Mettre … à 50 % » offert : station qui sait l'écrire, et avis de l'étalonnage (trop fort / trop
+     *  faible) ou niveau du poste différent de celui de l'étalonnage au dernier contrôle. */
+    fun offerModLevel(info: com.rfdiy.openremotetrx.protocol.DigitalModLevel?, offered: Boolean,
+                      cal: DigitalCalibrationState?, p: DigitalCalProgress?, check: DigitalCheckResult?): Boolean {
+        if (info == null || !info.writable || !offered) return false
+        val advice = (p?.advice ?: "").ifEmpty { cal?.advice ?: "" }
+        return advice.startsWith("mod_level_") || check?.changed?.any { it.role == "mod_level" } == true ||
+            cal?.changed?.any { it.role == "mod_level" } == true
+    }
+
+    fun modLevelButton(info: com.rfdiy.openremotetrx.protocol.DigitalModLevel): String =
+        Tr.t("digitalcal.mod_set_button", "label" to info.label, "pct" to info.advisedPct)
+
+    fun modLevelAsk(info: com.rfdiy.openremotetrx.protocol.DigitalModLevel): String =
+        Tr.t("digitalcal.mod_set_ask", "label" to info.label, "pct" to info.advisedPct)
+
+    fun modLevelSetText(r: ModLevelSetResult, label: String): String = when {
+        r.sending -> Tr.t("digitalcal.mod_set_sending", "label" to label)
+        r.ok && r.changed -> Tr.t("digitalcal.mod_set_done", "label" to label, "before" to (r.beforePct ?: "?"),
+                                  "after" to (r.afterPct ?: "?"))
+        r.ok -> Tr.t("digitalcal.mod_set_same", "label" to label, "after" to (r.afterPct ?: "?"))
+        else -> Texts.refusal(r.reason, r.detail)
+    }
+
+    /** Réponse de la station à `digital_mod_level_set`. */
+    fun modLevelSet(raw: JsonObject, ok: Boolean, reason: String, detail: String): ModLevelSetResult =
+        ModLevelSetResult(ok = ok, beforePct = raw.int("before_pct"), afterPct = raw.int("after_pct"),
+                          changed = (raw["changed"] as? JsonPrimitive)?.booleanOrNull == true,
+                          reason = reason, detail = detail)
 
     fun modLevelText(p: DigitalCalProgress): String =
         if (p.modLevelPct == null) "" else Tr.t("digitalcal.mod_level", "label" to p.modLevelLabel, "pct" to p.modLevelPct)

@@ -370,6 +370,8 @@
   "refus.digital_cal_mode": "Calibración rechazada: pon primero el equipo en su modo digital (botón FT8 o SSTV).",
   "refus.digital_cal_too_long": "Calibración más larga que el tiempo máximo de transmisión (TOT) de la estación.",
   "refus.digital_uncalibrated": "Calibra primero el nivel de transmisión digital (botón «Calibrar», con carga ficticia).",
+  "refus.digital_mod_level_manual": "La estación no está cualificada para escribir el nivel de entrada de este equipo: ajústalo en el equipo (menú indicado).",
+  "refus.digital_mod_level_failed": "El nivel de entrada del equipo no se escribió como se esperaba: compruébalo en el equipo.",
   "refus.digital_recalibrate": "Un ajuste ha cambiado desde la calibración: vuelve a calibrar el nivel de transmisión digital.",
   "refus.digital_settings_changed": "Un ajuste del equipo ha cambiado desde la calibración: vuelve a ponerlo o vuelve a calibrar.",
   "refus.digital_settings_unknown": "Ajuste del equipo ilegible: en caso de duda la estación no transmite. Envía un informe al desarrollador.",

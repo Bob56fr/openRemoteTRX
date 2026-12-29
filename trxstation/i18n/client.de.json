@@ -370,6 +370,8 @@
   "refus.digital_cal_mode": "Kalibrierung abgelehnt: Schalten Sie das Funkgerät zuerst in seinen Datenmodus (Taste FT8 oder SSTV).",
   "refus.digital_cal_too_long": "Kalibrierung länger als die maximale Sendedauer (TOT) der Station.",
   "refus.digital_uncalibrated": "Kalibrieren Sie zuerst den Sendepegel im Datenmodus (Taste „Kalibrieren“, an einer Dummy-Load).",
+  "refus.digital_mod_level_manual": "Für dieses Gerät ist das Schreiben des Eingangspegels durch die Station nicht qualifiziert: Stellen Sie ihn am Gerät ein (angegebenes Menü).",
+  "refus.digital_mod_level_failed": "Der Eingangspegel des Geräts wurde nicht wie vorgesehen geschrieben: Prüfen Sie ihn am Gerät.",
   "refus.digital_recalibrate": "Eine Einstellung hat sich seit der Kalibrierung geändert: kalibrieren Sie den Sendepegel im Datenmodus erneut.",
   "refus.digital_settings_changed": "Eine Einstellung des Funkgeräts hat sich seit der Kalibrierung geändert: setzen Sie sie zurück oder kalibrieren Sie erneut.",
   "refus.digital_settings_unknown": "Einstellung des Funkgeräts unlesbar: im Zweifel sendet die Station nicht. Senden Sie dem Entwickler einen Bericht.",

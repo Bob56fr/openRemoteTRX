@@ -401,3 +401,23 @@ réglages qui diffèrent, refus avec « Envoyer un rapport au développeur »).
   `speech_comp` de la fiche 3094.
 - Étape 608 : la bascule d'entrée décide de `data_inactive` sur le mode numérique CIBLE (`[digital] mode`, sinon la
   fiche), pas sur l'état suivi (encore le mode d'avant au premier tour : « COMP = OFF » écrit le 2026-12-29).
+
+## 22. « Mettre USB MOD Level à 50 % » (étape 609, station 0.466.0, application 0.132.0)
+
+- Commande `digital_mod_level_set` (fonction `digital_mod_level`, opérateurs ; protocole § 32), `hello.digital.mod_level`
+  = `{label, path, advised_pct, writable}`.
+- Liste fermée : la SEULE écriture permise est la valeur conseillée (`advised_pct`, 50 % = brut 128 sur 255) du niveau
+  d'un poste dont l'écriture est prouvée à l'afficheur (`verified_write`, IC-7300MK2 qualifié le 2026-12-29) :
+  `digital.level_write_command`, trame `1A 05 <menu> <2 octets BCD>`, réponse attendue = écho + 6 octets (FB / FA).
+- Station (`DigitalCalibration.set_mod_level`) : refus `digital_mod_level_manual` (pas qualifié : marche à suivre au
+  poste, `detail` = chemin du menu), `digital_cal_busy`, `tx_active` / `rig_off` (verrou de l'émission,
+  `PttController.rig_setting`), `cat_error` (niveau illisible), `digital_mod_level_failed` (refusé par le poste ou
+  relu faux, ORT-5047) ; valeur d'origine relue DEUX fois et notée au journal (ORT-4019), pas de remise automatique ;
+  déjà à 50 % : rien écrit ; un étalonnage enregistré à un autre niveau est EFFACÉ (`state = none` : à refaire).
+- Opérateur sur place : ce menu n'est pas suivi par la détection de la présence (fréquence, mode, face avant lue par
+  Hamlib) : l'écriture ne peut pas passer pour une action locale.
+- Application : bouton « Mettre USB MOD Level à 50 % » dans le panneau d'étalonnage, offert seulement quand le niveau
+  est en cause (avis « trop fort / trop faible » de l'étalonnage, ou USB MOD Level différent au contrôle), grisé hors
+  réception ; confirmation (« la station écrit…, aucune émission, étalonnage à refaire ») ; résultat (avant / après)
+  ou refus. Page web : au lot N4 (avec W5).
+

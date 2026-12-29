@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 609 (station 0.466.0, application 0.132.0, AUCUNE émission) : au poste, mettre USB MOD Level à 45 % ; S25, onglet FT8 : « Vérifier » refuse « USB MOD Level : 45 % au lieu de 50 % » et le bouton « Mettre USB MOD Level à 50 % » apparaît ; le toucher, confirmer : « mis à 50 % (avant : 45 %) », l'afficheur du poste montre 50 %, le journal note la valeur d'origine, l'état passe à « Étalonnage à faire » ; refaire l'étalonnage sur charge fictive (accord) ; bouton grisé pendant une émission.
+
 Étape 608 (station 0.465.0) : entrer plusieurs fois en FT8 depuis USB : le journal ne montre plus jamais « COMP = OFF » à l'entrée ni « COMP = ON » à la sortie (NB seul).
 
 Étape 607 (station 0.464.0) : VALIDÉ le 2026-12-29 (journal : aucun refus, un appui = une émission ; « COMP = OFF » encore écrit à une entrée, corrigé à l'étape 608). Énoncé : COMP en service en USB (BLU), puis entrer en FT8 depuis le S25 : plus de refus « COMP vaut ON » (ni au contrôle de l'onglet ni à l'armement) ; « Vérifier » : conforme ; revenir en USB : COMP toujours en service. (Précision de l'utilisateur du 2026-12-29 : en mode DATA (PKT), l'IC-7300 coupe lui-même COMP et le rend inaccessible ; Hamlib lit pourtant la valeur gardée pour la BLU, d'où le faux refus.)

@@ -128,6 +128,11 @@ class MenuLevel:
             return None
         return round(raw * 100 / self.full_scale)
 
+    @property
+    def advised_raw(self) -> int:
+        """Valeur brute de `advised_pct` (50 % de 255 = 128, relevé à l'afficheur le 2026-12-29)."""
+        return (self.full_scale * self.advised_pct + 50) // 100
+
 
 def parse_level(role: str, entry: object, at: str) -> MenuLevel:
     if not isinstance(entry, dict) or set(entry) - _LEVEL_KEYS:
@@ -201,6 +206,30 @@ def level_read_command(model: int | None, role: str = "mod_level") -> str | None
     if menu is None:
         return None
     return civ_menu.raw_read_command(known.address, menu, level.size)
+
+
+def level_write_command(model: int | None, role: str = "mod_level") -> str | None:
+    """Commande rigctld d'écriture du niveau `role` à sa valeur CONSEILLÉE (`advised_pct`, 50 %), la seule écrite
+    (cahier numérique § 5.3, point 7, sur un bouton exprès de l'opérateur) ; None si l'écriture n'est pas prouvée à
+    l'afficheur (`verified_write`) : le poste n'a alors que la marche à suivre au poste."""
+    from . import load as load_remote
+    from .dialects import civ_menu
+    level = load_level(model, role)
+    known = load_remote(model)
+    if level is None or not (level.verified_read and level.verified_write) or known.dialect != "civ_menu":
+        return None
+    menu = civ_menu.parse_menu(level.menu)
+    if menu is None:
+        return None
+    return civ_menu.raw_write_command(known.address, menu, level.advised_raw, level.size)
+
+
+def parse_level_ack(model: int | None, text: str) -> bool | None:
+    """Réponse à `level_write_command` : True acquittée, False refusée, None illisible."""
+    from . import load as load_remote
+    from .dialects import civ_menu
+    known = load_remote(model)
+    return civ_menu.parse_ack(known.address, text) if known.dialect == "civ_menu" else None
 
 
 def parse_level_reply(model: int | None, text: str, role: str = "mod_level") -> int | None:

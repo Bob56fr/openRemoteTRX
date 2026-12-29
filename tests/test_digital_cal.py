@@ -464,3 +464,95 @@ def test_a_really_too_strong_rig_still_fails_after_the_single_retry(tmp_path):
             assert msgs[-1]["reason"] == "cal_too_strong" and cal.store.get(cal.key()) is None and fake.ptt == 0
     run(scenario)
 
+
+
+# ------------------------------------------------------------------ « Mettre USB MOD Level à 50 % » (étape 609)
+
+READ_81 = bytes.fromhex("FEFEB6E01A050081FD")                  # USB MOD Level de l'IC-7300MK2 (menu 00 81)
+
+
+def test_the_only_level_write_is_the_advised_value_of_a_qualified_rig():
+    command = digital_profile.level_write_command(3094)
+    frame = "".join(f"\\0x{b:02X}" for b in bytes.fromhex("FEFEB6E01A0500810128FD"))
+    assert command == f"W {frame} 17"                           # écho (11) + FE FE E0 B6 FB FD (6), relevé le 2026-12-29
+    assert command in allowed_commands() and digital_profile.load_level(3094).advised_raw == 128
+    assert digital_profile.level_write_command(1) is None
+    others = [c for c in allowed_commands() if c.startswith("W ") and "\\0x1A\\0x05\\0x00\\0x81\\0x" in c
+              and c.count("\\0x") > 9 and "\\0xB6" in c]
+    assert others == [command]                                  # aucune autre valeur écrivable
+    assert civ_menu.to_bcd_bytes(128, 2) == b"\x01\x28" and civ_menu.to_bcd_bytes(5, 1) == b"\x05"
+    with pytest.raises(ValueError):
+        civ_menu.to_bcd_bytes(10000, 2)
+    reply = "Reply: " + "".join(f"\\0x{b:02X}" for b in bytes.fromhex("FEFEB6E01A0500810128FD" "FEFEE0B6FBFD"))
+    assert digital_profile.parse_level_ack(3094, reply) is True
+    assert digital_profile.parse_level_ack(3094, reply.replace("\\0xFB", "\\0xFA")) is False
+    assert digital_profile.parse_level_ack(3094, "Reply: ") is None
+
+
+def _calibrated(cal, raw):
+    cal.store.save(cal.key(), {"level_dbfs": -12.0, "knee_dbfs": -9.0, "date": "2026-12-29T10:00:00",
+                               "signature": {"mod_level": {"label": "USB MOD Level", "raw": raw, "pct": 45,
+                                                           "menu": "00 81"}}})
+
+
+def test_mod_level_set_writes_50_percent_in_rx_reads_back_and_clears_the_old_calibration(tmp_path):
+    async def scenario(fake):
+        tail = RampTail(fake)
+        async with station(fake, tail, limits=fast_limits(tot_s=30)) as (ctrl, gate):
+            ctrl.config.rig.model = 3094
+            cal = make(ctrl, tail, tmp_path)
+            assert cal.mod_level_info() == {"label": "USB MOD Level", "path": digital_profile.load_level(3094).path,
+                                            "advised_pct": 50, "writable": True}
+            fake.civ_menus[READ_81] = b"\x01\x15"                 # 45 %
+            _calibrated(cal, 115)
+            keyed = fake.ptt_set_calls
+            out = await cal.set_mod_level("phone")
+            assert out["before_pct"] == 45 and out["after_pct"] == 50 and out["changed"] is True
+            assert fake.civ_menus[READ_81] == b"\x01\x28" and len(fake.civ_writes) == 1 and fake.civ_bad_counts == []
+            assert cal.store.get(cal.key()) is None and out["calibration"]["state"] == "none"   # à refaire
+            again = await cal.set_mod_level("phone")                # déjà à 50 % : rien écrit
+            assert again["changed"] is False and len(fake.civ_writes) == 1
+            _calibrated(cal, 128)                                   # étalonné à 50 % : gardé
+            fake.civ_menus[READ_81] = b"\x01\x15"
+            await cal.set_mod_level("phone")
+            assert cal.store.get(cal.key()) is not None
+            assert fake.ptt_set_calls == keyed and fake.ptt == 0    # jamais d'émission
+    run(scenario)
+
+
+def test_mod_level_set_refusals_never_write_during_a_transmission(tmp_path):
+    async def scenario(fake):
+        tail = RampTail(fake)
+        async with station(fake, tail, limits=fast_limits(tot_s=30)) as (ctrl, gate):
+            cal = make(ctrl, tail, tmp_path)
+            with pytest.raises(Refused) as manual:                  # modèle factice : pas de niveau écrivable
+                await cal.set_mod_level("phone")
+            assert manual.value.reason == "digital_mod_level_manual" and cal.mod_level_info() is None
+            ctrl.config.rig.model = 3094
+            with pytest.raises(Refused) as unreadable:              # menu muet : rien écrit
+                await cal.set_mod_level("phone")
+            assert unreadable.value.reason == "cat_error" and fake.civ_writes == []
+            fake.civ_menus[READ_81] = b"\x01\x15"
+            fake.mode = "USB"
+            beat = asyncio.ensure_future(beating(ctrl, "phone"))
+            try:
+                await ctrl.toggle("phone")
+                await until(lambda: ctrl.snapshot().state == "TX")
+                with pytest.raises(Refused) as tx:
+                    await cal.set_mod_level("phone")
+                assert tx.value.reason == "tx_active" and fake.civ_writes == []
+                await ctrl.toggle("phone")
+                await until(lambda: ctrl.snapshot().state == "RX")
+            finally:
+                beat.cancel()
+            fake.civ_write_refused = True
+            with pytest.raises(Refused) as refused:
+                await cal.set_mod_level("phone")
+            assert refused.value.reason == "digital_mod_level_failed" and fake.civ_menus[READ_81] == b"\x01\x15"
+            fake.civ_write_refused, fake.civ_write_ignored = False, True
+            with pytest.raises(Refused) as ignored:                 # acquitté mais relu faux
+                await cal.set_mod_level("phone")
+            assert ignored.value.reason == "digital_mod_level_failed"
+            fake.civ_write_ignored = False
+            assert (await cal.set_mod_level("phone"))["after_pct"] == 50
+    run(scenario)

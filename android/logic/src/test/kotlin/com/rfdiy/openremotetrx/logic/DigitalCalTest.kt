@@ -148,4 +148,47 @@ class DigitalCalTest {
         v.digitalCheck(10)
         assertFalse("digital_check" in vLink.cmds()); assertNull(v.snapshot.digitalCheck)
     }
+
+    @Test
+    fun `USB MOD Level a 50 pour cent - bouton expres, resultat, refus, jamais sans la fonction ni en emission`() {
+        val (s, link) = session(features = "\"ft8\",\"digital_calibrate\",\"digital_check\",\"digital_mod_level\"")
+        val info = s.snapshot.digitalModLevel!!
+        assertTrue(info.writable && s.snapshot.digitalModLevelOffered); assertEquals(50, info.advisedPct)
+        assertEquals("USB MOD Level", info.label)
+        assertTrue("50" in DigitalCals.modLevelButton(info) && "USB MOD Level" in DigitalCals.modLevelAsk(info))
+        // bouton offert seulement si le niveau est en cause (avis ou contrôle)
+        assertFalse(DigitalCals.offerModLevel(info, true, s.snapshot.digitalCalState, null, null))
+        assertTrue(DigitalCals.offerModLevel(info, true, null, DigitalCalProgress("done", advice = "mod_level_high"), null))
+        assertFalse(DigitalCals.offerModLevel(info.copy(writable = false), true, null, DigitalCalProgress("done", advice = "mod_level_high"), null))
+        assertFalse(DigitalCals.offerModLevel(info, false, null, DigitalCalProgress("done", advice = "mod_level_low"), null))
+        s.digitalModLevelSet(10)
+        assertEquals("digital_mod_level_set", link.cmds().last()); assertTrue(s.snapshot.modLevelSet!!.sending)
+        s.digitalModLevelSet(11)                                                         // déjà demandé : rien de plus
+        assertEquals(1, link.cmds().count { it == "digital_mod_level_set" })
+        val done = messages.getValue("digital_mod_level_set_result").jsonObject.toString()
+            .replace("\"id\":222", "\"id\":${link.idOf("digital_mod_level_set")}")
+        s.onMessage(20, done)
+        val r = s.snapshot.modLevelSet!!
+        assertTrue(r.ok && r.changed); assertEquals(45, r.beforePct); assertEquals(50, r.afterPct)
+        assertEquals("none", s.snapshot.digitalCalState?.state)                         // étalonnage à refaire
+        assertTrue("45" in DigitalCals.modLevelSetText(r, "USB MOD Level") && "50" in DigitalCals.modLevelSetText(r, "USB MOD Level"))
+        s.digitalModLevelSet(30)
+        val refused = messages.getValue("digital_mod_level_set_refused").jsonObject.toString()
+            .replace("\"id\":222", "\"id\":${link.idOf("digital_mod_level_set")}")
+        s.onMessage(40, refused)
+        val no = s.snapshot.modLevelSet!!
+        assertFalse(no.ok); assertEquals("digital_mod_level_manual", no.reason)
+        assertFalse(DigitalCals.modLevelSetText(no, "USB MOD Level").startsWith("refus."))
+        // émission en cours : rien n'est envoyé
+        s.onMessage(50, """{"type":"state","ptt":{"state":"TX","owner":"phone"},"rig":{"connected":true,"mode":"PKTUSB","frequency_hz":14074000}}""")
+        val before = link.cmds().count { it == "digital_mod_level_set" }
+        s.digitalModLevelSet(60)
+        assertEquals(before, link.cmds().count { it == "digital_mod_level_set" })
+        val (old, oldLink) = session()                                                   // station sans la fonction
+        old.digitalModLevelSet(10)
+        assertFalse("digital_mod_level_set" in oldLink.cmds()); assertFalse(old.snapshot.digitalModLevelOffered)
+        val (v, vLink) = session(features = "\"ft8\",\"digital_mod_level\"", listener = true)
+        v.digitalModLevelSet(10)
+        assertFalse("digital_mod_level_set" in vLink.cmds()); assertNull(v.snapshot.digitalModLevel)
+    }
 }

@@ -17,7 +17,13 @@ Déroulé (§ 5.3) :
    la puissance d'origine est relue ; sinon rien n'est enregistré.
 
 La progression part vers le client qui a lancé l'étalonnage (messages « digital_calibration ») ; le niveau du poste
-(USB MOD Level) n'est JAMAIS écrit ici (QN1 : avis seul ; l'écriture à 50 % sur demande viendra avec sa qualification).
+(USB MOD Level) n'est JAMAIS écrit pendant l'étalonnage.
+
+« Mettre USB MOD Level à 50 % » (`set_mod_level`, cahier § 5.3 point 7, étape 609) : SEULEMENT sur le bouton exprès d'un
+opérateur, en réception confirmée (verrou de l'émission, `PttController.rig_setting`), pour un poste dont l'écriture
+du menu est prouvée à l'afficheur (`verified_write`), à la SEULE valeur conseillée (liste fermée de `send_raw`) ;
+valeur d'origine relue (deux lectures identiques) et notée au journal, écriture relue ; pas de remise automatique
+(réglage de l'opérateur) ; l'étalonnage fait à un autre niveau est effacé (à refaire).
 
 Contrôle avant CHAQUE émission numérique (lot N3, cahier § 6) : `check` relit la signature (rigctld sans cache) et la
 compare à l'étalonnage ; pas d'étalonnage, réglage changé ou illisible = REFUS (en cas de doute, ne pas émettre, QN5) ;
@@ -297,6 +303,74 @@ class DigitalCalibration:
             except Exception as exc:                        # noqa: BLE001
                 raise CalAbort("cal_settings_unknown", comp[0].func) from exc
         return sig
+
+    # ------------------------------------------------------------------ niveau du poste à 50 % (§ 5.3, point 7)
+
+    def mod_level_info(self) -> dict | None:
+        """hello.digital.mod_level : {label, path, advised_pct, writable} ; None sans niveau lu prouvé dans la fiche."""
+        level = digital_profile.load_level(self.cfg.rig.model)
+        if level is None or not level.verified_read:
+            return None
+        return {"label": level.label, "path": level.path, "advised_pct": level.advised_pct,
+                "writable": digital_profile.level_write_command(self.cfg.rig.model) is not None}
+
+    async def set_mod_level(self, client_id: str) -> dict:
+        """Niveau du poste mis à la valeur conseillée (50 %) sur demande EXPRESSE de l'opérateur. Refused : pas de
+        niveau écrivable (`digital_mod_level_manual` : marche à suivre au poste), étalonnage en cours, émission en
+        cours, poste éteint ou muet, niveau illisible, écriture refusée ou relue fausse (`digital_mod_level_failed`)."""
+        model = self.cfg.rig.model
+        level = digital_profile.load_level(model)
+        read = digital_profile.level_read_command(model)
+        write = digital_profile.level_write_command(model)
+        if not self.available:
+            raise Refused("digital_cal_unavailable")
+        if level is None or read is None or write is None:
+            raise Refused("digital_mod_level_manual", level.path if level is not None else "")
+        if self.busy:
+            raise Refused("digital_cal_busy", f"étalonnage en cours ({self.owner})")
+        target = level.advised_raw
+
+        def parse(text: str) -> int | None:
+            return digital_profile.parse_level_reply(model, text)
+        async with self.ctrl.rig_setting():                 # verrou de l'émission ; Refused tx_active / rig_off
+            if self.busy:
+                raise Refused("digital_cal_busy", f"étalonnage en cours ({self.owner})")
+            before = await self._raw_twice(read, parse)
+            if before is None:
+                raise Refused("cat_error", f"{level.label} illisible")
+            if before != target:
+                try:
+                    reply = await self.ctrl.link.client.send_raw(write)
+                except Exception as exc:                    # noqa: BLE001 : délai, liaison
+                    emit_event(codes.ORT_5047, logger=log, reglage=level.label, detail=str(exc) or type(exc).__name__)
+                    raise Refused("digital_mod_level_failed", level.label) from exc
+                if digital_profile.parse_level_ack(model, reply) is False:
+                    emit_event(codes.ORT_5047, logger=log, reglage=level.label, detail="refusé par le poste")
+                    raise Refused("digital_mod_level_failed", level.label)
+                after = await self._raw_twice(read, parse)
+                if after != target:
+                    shown = f"{level.percent(after)} %" if after is not None else "illisible"
+                    emit_event(codes.ORT_5047, logger=log, reglage=level.label, detail=f"relu {shown}")
+                    raise Refused("digital_mod_level_failed", level.label)
+        changed = before != target
+        if changed:
+            emit_event(codes.ORT_4019, logger=log, compte=client_id,
+                       action=(f"{level.label} mis à {level.percent(target)} % (valeur d'origine "
+                               f"{level.percent(before)} %, brute {before})"))
+            key = self.key()
+            entry = self.store.get(key)
+            sig = entry.get("signature") if isinstance(entry, dict) and isinstance(entry.get("signature"), dict) else {}
+            if entry is not None and (sig.get("mod_level") or {}).get("raw") != target:
+                try:
+                    self.store.clear(key)                  # étalonné à un autre niveau : à refaire
+                    self.last_check = {}
+                    emit_event(codes.ORT_4019, logger=log, compte=client_id,
+                               action=f"étalonnage numérique effacé ({level.label} changé) : à refaire")
+                except OSError as exc:
+                    emit_event(codes.ORT_1008, logger=log, fonction="étalonnage numérique", erreur=str(exc),
+                               effet="ancien étalonnage pas effacé (refusé au contrôle : à refaire)")
+        return {"label": level.label, "before_pct": level.percent(before), "after_pct": level.percent(target),
+                "changed": changed, "calibration": self.status()}
 
     # ------------------------------------------------------------------ déroulé
 

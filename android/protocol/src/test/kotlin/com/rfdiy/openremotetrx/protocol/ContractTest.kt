@@ -248,6 +248,7 @@ class ContractTest {
             "selcall_calibrate" -> Command.SelcallCalibrate
             "digital_calibrate" -> Command.DigitalCalibrate
             "digital_check" -> Command.DigitalCheck
+            "digital_mod_level_set" -> Command.DigitalModLevelSet
             "listener_kick" -> Command.ListenerKick(p("account").content)
             "listeners_reopen" -> Command.ListenersReopen
             "host_info" -> Command.HostInfo

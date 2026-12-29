@@ -370,6 +370,8 @@
   "refus.digital_cal_mode": "Calibration refused: first put the transceiver in its digital mode (FT8 or SSTV button).",
   "refus.digital_cal_too_long": "Calibration longer than the station's maximum transmit time (TOT).",
   "refus.digital_uncalibrated": "First calibrate the digital transmit level (“Calibrate” button, on a dummy load).",
+  "refus.digital_mod_level_manual": "The station is not qualified to write this rig's input level: set it on the rig (menu shown).",
+  "refus.digital_mod_level_failed": "The rig's input level was not written as expected: check it on the rig.",
   "refus.digital_recalibrate": "A setting changed since the calibration: calibrate the digital transmit level again.",
   "refus.digital_settings_changed": "A transceiver setting changed since the calibration: set it back or calibrate again.",
   "refus.digital_settings_unknown": "Transceiver setting unreadable: when in doubt the station does not transmit. Send a report to the developer.",

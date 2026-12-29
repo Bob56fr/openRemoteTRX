@@ -138,6 +138,11 @@ data class RigState(
     val digitalCal: DigitalCalProgress? = null,
     /** Dernier contrôle des réglages avant émission (fonction « digital_check », lot N3b) ; null = pas encore fait. */
     val digitalCheck: DigitalCheckResult? = null,
+    /** Niveau d'entrée du poste (hello.digital.mod_level) et bouton « Mettre … à 50 % » offert par la station
+     *  (fonction « digital_mod_level », étape 609) ; dernier résultat de ce bouton. */
+    val digitalModLevel: com.rfdiy.openremotetrx.protocol.DigitalModLevel? = null,
+    val digitalModLevelOffered: Boolean = false,
+    val modLevelSet: ModLevelSetResult? = null,
     /** Puissance maximale du poste (hello.max_power_w, 0 = inconnue) : watts de l'autorisation de l'étalonnage. */
     val maxPowerW: Int = 0,
     /** FreeDV RADE V1 en réception (state.freedv, TOUS les comptes) ; null = station sans FreeDV. */
@@ -300,6 +305,7 @@ class RigSession(
     private var digitalCal: DigitalCalProgress? = null                 // étalonnage numérique lancé par ce téléphone
     private var digitalCalState: com.rfdiy.openremotetrx.protocol.DigitalCalibrationState? = null
     private var digitalCheck: DigitalCheckResult? = null                // dernier contrôle des réglages (lot N3b)
+    private var modLevelSet: ModLevelSetResult? = null                  // « Mettre USB MOD Level à 50 % » (étape 609)
     private var swrPlan: SwrPlanView? = null
     private var swrChoices: Pair<Double, Int>? = null
     private var swrLast: SwrResult? = null
@@ -684,6 +690,19 @@ class RigSession(
                 log(Tr.t("cw.refused", "detail" to refusalOf(msg)), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
             }
             afterState(now)
+            publish(now)
+            return
+        }
+        if (entry.cmd == "digital_mod_level_set") {            // niveau du poste à 50 % : résultat et nouvel état
+            modLevelSet = DigitalCals.modLevelSet(msg.raw, msg.ok, msg.reason, msg.detail)
+            DigitalCals.state(msg.raw["calibration"] as? JsonObject)?.let { digitalCalState = it }
+            if (msg.ok) {
+                digitalCheck = null; digitalCal = null                   // ancien contrôle et ancien avis caducs
+                val label = hello?.digital?.modLevel?.label.orEmpty()
+                log(DigitalCals.modLevelSetText(modLevelSet!!, label), LogLevel.INFO)
+            } else {
+                log(Tr.t("digitalcal.mod_set_refused", "detail" to refusalOf(msg)), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
+            }
             publish(now)
             return
         }
@@ -2088,6 +2107,17 @@ class RigSession(
         publish(now)
     }
 
+    /** « Mettre USB MOD Level à 50 % » (étape 609) : bouton EXPRÈS, après confirmation ; en réception seulement (la
+     *  station le revérifie sous le verrou de l'émission) ; jamais pendant un étalonnage. */
+    fun digitalModLevelSet(now: Long) {
+        if (!connected || listener || hello?.offers("digital_mod_level") != true) return
+        if (hello?.digital?.modLevel?.writable != true || (state?.ptt?.state ?: "RX") != "RX") return
+        if (digitalCal?.running == true || modLevelSet?.sending == true) return
+        modLevelSet = ModLevelSetResult(sending = true)
+        send(now, Command.DigitalModLevelSet)
+        publish(now)
+    }
+
     /** Résultat lu : l'écran revient à l'état de la station. */
     fun digitalCalDismiss(now: Long) {
         if (digitalCal?.running == true) return
@@ -2321,7 +2351,7 @@ class RigSession(
         hostSections = null
         voiceProfiles = null
         swr = null; swrPlan = null; swrChoices = null; swrLast = null
-        digitalCal = null; digitalCalState = null; digitalCheck = null
+        digitalCal = null; digitalCalState = null; digitalCheck = null; modLevelSet = null
         breizhEvents = emptyList()
         freedvNotice = ""
         freedvActivity = null; freedvActivityNotice = ""
@@ -2400,6 +2430,9 @@ class RigSession(
             digitalCalState = if (connected && protocolOk && !listener) digitalCalState else null,
             digitalCal = if (connected && !listener) digitalCal else null,
             digitalCheck = if (connected && !listener) digitalCheck else null,
+            digitalModLevel = if (connected && protocolOk && !listener) hello?.digital?.modLevel else null,
+            digitalModLevelOffered = connected && protocolOk && !listener && hello?.offers("digital_mod_level") == true,
+            modLevelSet = if (connected && !listener) modLevelSet else null,
             maxPowerW = hello?.maxPowerW ?: 0,
             friends = if (friendsOffered && !listener) FriendsState(friendsData, friendsAt, friendsBackPoint != null,
                                                                     friendsStats, friendsInvite, friendsNotice) else null,

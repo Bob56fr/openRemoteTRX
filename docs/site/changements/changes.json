@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-29",
+   "version": "0.466.0",
+   "type": "nouveaute",
+   "postes": [
+    "3094"
+   ],
+   "fr": "IC-7300MK2 : bouton « Mettre USB MOD Level à 50 % » dans l'étalonnage numérique de l'application, quand le niveau du poste est en cause ; en réception seulement, valeur d'origine notée au journal, étalonnage à refaire.",
+   "en": "IC-7300MK2: “Set USB MOD Level to 50 %” button in the app's digital calibration, when the transceiver level is at fault; while receiving only, original value logged, calibrate again afterwards.",
+   "de": "IC-7300MK2: Taste „USB MOD Level auf 50 % setzen“ in der Kalibrierung für Datenmodus der App, wenn der Pegel des Funkgeräts die Ursache ist; nur im Empfang, ursprünglicher Wert im Protokoll, danach erneut kalibrieren.",
+   "es": "IC-7300MK2: botón «Poner USB MOD Level a 50 %» en la calibración digital de la aplicación, cuando el nivel del equipo es la causa; solo en recepción, valor original anotado en el registro, volver a calibrar después."
+  },
+  {
+   "date": "2026-12-29",
    "version": "0.465.0",
    "type": "correctif",
    "postes": [

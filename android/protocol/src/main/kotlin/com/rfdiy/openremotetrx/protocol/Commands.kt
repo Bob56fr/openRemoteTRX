@@ -149,6 +149,10 @@ sealed class Command(val name: String) {
      *  réception ; refus avec `changed` (réglages qui diffèrent de l'étalonnage). */
     data object DigitalCheck : Command("digital_check")
 
+    /** Niveau d'entrée du poste mis à la valeur conseillée, 50 % (station 0.466.0+, « digital_mod_level ») : bouton
+     *  EXPRÈS de l'opérateur, en réception ; jamais d'émission ; l'étalonnage est ensuite à refaire. */
+    data object DigitalModLevelSet : Command("digital_mod_level_set")
+
     /** Visiteurs : déconnecter un visiteur (OPÉRATEUR seulement ; `account` = identifiant du compte visiteur). */
     data class ListenerKick(val account: String) : Command("listener_kick") {
         override fun JsonObjectBuilder.params() { put("account", account) }
@@ -461,7 +465,7 @@ sealed class Command(val name: String) {
             "set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "sqlvox_sample", "host_shutdown", "rig_settings_apply",
             "scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
             "scan_template_save", "scan_template_delete", "journal", "cattrace", "express",
-            "sstv", "ft8_set", "digital_calibrate", "digital_check",
+            "sstv", "ft8_set", "digital_calibrate", "digital_check", "digital_mod_level_set",
             "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after",
         )
 
