@@ -548,6 +548,8 @@ class ControlSession:
                    "ft8_tx": self.ft8_tx is not None and self.ft8_tx.enabled,
                    "ft8_qso": self.ft8_tx is not None and self.ft8_tx.enabled,
                    "sstv_tx": self.sstv_tx is not None and self.sstv_tx.enabled and not self.listener,
+                   "sstv_templates": self.sstv is not None and getattr(self.sstv, "templates", None) is not None
+                                     and not self.listener,               # gabarits SSTV (lot SS3)
                    "sdr": self.sdr_call is not None and not self.listener,
                    "sdr_audio": self.sdr_call is not None and not self.listener and self.sdr_audio_offered,
                    "diffusion_sdr": (self.diffusion_call is not None and self.sdr_call is not None

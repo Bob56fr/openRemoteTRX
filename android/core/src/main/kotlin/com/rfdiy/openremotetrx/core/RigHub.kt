@@ -315,6 +315,9 @@ object RigHub {
     fun sstvTxAskAgain() { service?.onRig { session, now -> session.sstvTxAskAgain(now) } }
     fun sstvTxSend(mode: String) { service?.onRig { session, now -> session.sstvTxSend(now, mode) } }
     fun sstvTxStop() { service?.onRig { session, now -> session.sstvTxStop(now) } }
+    /** Gabarits de la station (lot SS4) : liste, téléchargement d'un gabarit pour le poser sur la photo. */
+    fun sstvTemplates() { service?.onRig { session, now -> session.sstvTemplates(now) } }
+    fun sstvTemplateFetch(t: com.rfdiy.openremotetrx.logic.SstvTemplate) { service?.onRig { session, now -> session.sstvTemplateFetch(now, t) } }
 
     fun journalSelect(activity: String) { service?.onRig { session, now -> session.journalSelect(now, activity) } }
     fun journalRefresh() { service?.onRig { session, now -> session.journalRefresh(now) } }

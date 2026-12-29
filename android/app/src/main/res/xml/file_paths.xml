@@ -2,10 +2,11 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Copyright (C) 2026 RF-DIY.COM -->
 <!-- Fichiers partagés par FileProvider : fichiers de test SELCALL, images de TOS, export de la sonde réseau et rapports
-     de dépannage reçus par le monitoring, du cache. -->
+     de dépannage reçus par le monitoring, photo SSTV de l'appareil photo (lot SS4), du cache. -->
 <paths>
     <cache-path name="selcall" path="selcall/" />
     <cache-path name="swr" path="swr/" />
     <cache-path name="netprobe" path="netprobe/" />
     <cache-path name="monitoring" path="monitoring/" />
+    <cache-path name="sstv" path="sstv/" />
 </paths>

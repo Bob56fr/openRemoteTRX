@@ -50,6 +50,42 @@ object SstvTxs {
     }
 }
 
+/**
+ * Cadrage choisi au doigt (lot SS4, cahier § 7.3) : agrandissement (1 = la plus grande zone au format du mode, 8 au
+ * plus) et centre de la zone dans la photo (points de la photo). La zone reste toujours DANS la photo.
+ */
+data class SstvCrop(val zoom: Float = 1f, val cx: Float = Float.NaN, val cy: Float = Float.NaN)
+
+object SstvCrops {
+    const val ZOOM_MAX = 8f
+
+    /** Rectangle (gauche, haut, largeur, hauteur) de la photo gardé pour ce cadrage, au format dstW × dstH. */
+    fun rect(srcW: Int, srcH: Int, dstW: Int, dstH: Int, c: SstvCrop): IntArray {
+        val base = SstvTxs.centerCrop(srcW, srcH, dstW, dstH)
+        val z = c.zoom.coerceIn(1f, ZOOM_MAX)
+        val w = (base[2] / z).toInt().coerceIn(1, maxOf(1, srcW))
+        val h = (base[3] / z).toInt().coerceIn(1, maxOf(1, srcH))
+        val cx = if (c.cx.isNaN()) srcW / 2f else c.cx
+        val cy = if (c.cy.isNaN()) srcH / 2f else c.cy
+        val left = (cx - w / 2f).toInt().coerceIn(0, maxOf(0, srcW - w))
+        val top = (cy - h / 2f).toInt().coerceIn(0, maxOf(0, srcH - h))
+        return intArrayOf(left, top, w, h)
+    }
+
+    /**
+     * Geste sur l'éditeur : déplacement [panX], [panY] (points de l'écran), agrandissement [zoomBy], cadre affiché de
+     * [boxW] points de large. Le centre revient dans la photo (jamais de bord vide).
+     */
+    fun gesture(srcW: Int, srcH: Int, dstW: Int, dstH: Int, c: SstvCrop, panX: Float, panY: Float, zoomBy: Float, boxW: Float): SstvCrop {
+        val before = rect(srcW, srcH, dstW, dstH, c)
+        val k = if (boxW > 0f) before[2] / boxW else 0f              // points de la photo par point de l'écran
+        val moved = SstvCrop((c.zoom * zoomBy).coerceIn(1f, ZOOM_MAX),
+            before[0] + before[2] / 2f - panX * k, before[1] + before[3] / 2f - panY * k)
+        val r = rect(srcW, srcH, dstW, dstH, moved)
+        return moved.copy(cx = r[0] + r[2] / 2f, cy = r[1] + r[3] / 2f)
+    }
+}
+
 /** Un mode proposé à l'émission (champ `tx.modes` de la station). */
 data class SstvTxMode(
     val name: String, val label: String, val seconds: Double, val width: Int, val height: Int,

@@ -250,7 +250,7 @@ restent provisoires pour l'émission (SS2) : `sstv_set` deviendra l'action `set`
 | SS2a | FAIT (étape 615, § 16) : émission côté station : image reçue par morceaux, `sstv_tot_ack`, `sstv_send`, `sstv_stop`, TOT réservé, refus, coupures, tests de panne |
 | SS2b | FAIT (étape 616, § 17) : émission depuis l'application (photo recadrée au centre, envoi, autorisation du TOT, progression, STOP) ; SUIVANT essai sur charge fictive avec un second récepteur qui décode |
 | SS3 | FAIT (étape 618, § 19) : gabarits sur la station : rubrique de la page, gabarits vierges |
-| SS4 | composition et émission dans l'application (photo, recadrage, gabarit, aperçu, envoi, progression) |
+| SS4 | FAIT (étape 619, § 20) : composition dans l'application (galerie ou appareil photo, cadrage au doigt, gabarit posé dessus, aperçu, envoi) |
 | SS5 | zones de texte des gabarits, indicatif lu dans le journal de trafic |
 | SS6 | réception par les canaux du SDR (`sdr`, `both`, `sdr_freq`) : après le lot MC2 du bus de canaux |
 
@@ -403,3 +403,19 @@ Tests avec un morceau de taille réelle des deux côtés.
 - Tests : `tests/test_sstv_templates.py` (contrôles, réécriture, droits, envoi dans l'ordre, relu après
   redémarrage, protocole), `tests/js/sstv_test.js`.
 - SUIVANT SS4 : gabarit choisi dans l'application et posé sur la photo avant l'envoi.
+
+## 20. Lot SS4 FAIT (étape 619, station 0.476.0, application 0.141.0) : composition dans l'application
+
+- Photo : galerie (sélecteur de photos) ou appareil photo (`TakePicture`, fichier `cache/sstv/photo.jpg` partagé
+  par le FileProvider), réduite à 1 600 points au plus à la lecture.
+- Cadrage au doigt (`logic/SstvTx.kt`, `SstvCrop` / `SstvCrops`) : le cadre a les proportions du mode ; glisser
+  déplace la photo, pincer l'agrandit (×1 à ×8) ; le centre est toujours ramené dans la photo : jamais de bord vide.
+- Gabarit : la station annonce `hello.features « sstv_templates »` (0.476.0+) ; l'application lit la liste
+  (`templates`), ne propose que ceux à la taille du mode choisi, télécharge le PNG choisi par morceaux (`template`,
+  cache de 8 gabarits) et le pose sur la photo dans l'éditeur ; gabarit supprimé entre-temps = avis, liste relue.
+- « Utiliser cette image » : photo cadrée à la taille exacte du mode, gabarit dessiné par-dessus, PNG ; la suite est
+  celle du lot SS2b (aperçu à la taille réelle, envoi à la station, TOT, « Émettre l'image », STOP) : AUCUNE
+  nouvelle prise d'émission, aucune règle de sécurité changée.
+- Tests : `SstvTxTest` (cadrage, zoom borné, bords), `SstvTest` (liste, morceaux, cache, refus, rien sans la
+  fonction), `tests/test_sstv_templates.py`.
+- SUIVANT SS5 (zones de texte des gabarits, indicatif lu dans le journal de trafic).

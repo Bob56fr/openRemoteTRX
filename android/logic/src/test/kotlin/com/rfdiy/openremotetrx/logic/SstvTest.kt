@@ -112,4 +112,46 @@ class SstvTest {
         c.reset(false, s.send)
         assertNull(c.view())
     }
+
+    @Test
+    fun `gabarits lus puis telecharges par morceaux, cache de huit, rien sans la fonction`() {
+        val c = SstvClient(); val s = Sent()
+        c.reset(true, s.send)
+        c.loadTemplates(s.send)
+        assertTrue(s.list.none { it.second == "templates" })                    // station sans sstv_templates : rien
+        c.setTemplatesOffered(true)
+        c.loadTemplates(s.send)
+        assertEquals("templates", s.list.last().second)
+        c.onResult("templates", true, messages.getValue("sstv_templates_result").jsonObject, { "" }, s.send)
+        val t = c.view()!!.templates.first()
+        assertEquals("3f2a9c01b7de" to (320 to 256), t.id to (t.width to t.height))
+        assertNull(SstvTemplate.of(buildJsonObject { put("id", "../x"); put("width", 320); put("height", 256) }))
+        val b64 = Base64.getEncoder()
+        val png = ByteArray(50_000) { (it % 251).toByte() }
+        c.fetchTemplate(t, s.send)
+        assertEquals("template:0", s.list.last().second)
+        c.fetchTemplate(t, s.send)                                               // déjà en cours : pas deux fois
+        assertEquals(1, s.list.count { it.second == "template:0" })
+        c.onResult("template:0", true, result("parts" to 2, "data" to b64.encodeToString(png.copyOfRange(0, 36_000))), { "" }, s.send)
+        assertEquals("template:1", s.list.last().second)
+        assertEquals(1, (s.list.last().first.args!!["part"] as JsonPrimitive).content.toInt())
+        c.onResult("template:1", true, result("parts" to 2, "data" to b64.encodeToString(png.copyOfRange(36_000, 50_000))), { "" }, s.send)
+        assertContentEquals(png, c.view()!!.templatePngs[t.id])
+        val n = s.list.size
+        c.fetchTemplate(t, s.send)                                               // en cache : rien
+        assertEquals(n, s.list.size)
+        for (i in 0 until 9) {                                                    // cache limité à huit gabarits
+            val o = t.copy(id = "%012x".format(i + 1))
+            c.fetchTemplate(o, s.send)
+            c.onResult("template:0", true, result("parts" to 1, "data" to b64.encodeToString(byteArrayOf(i.toByte()))), { "" }, s.send)
+        }
+        assertEquals(8, c.view()!!.templatePngs.size)
+        assertTrue(t.id !in c.view()!!.templatePngs)
+        c.fetchTemplate(t, s.send)
+        c.onResult("template:0", false, result("reason" to "sstv_template"), { "" }, s.send)   // supprimé entre-temps
+        assertTrue(c.view()!!.noticeBad)
+        assertEquals("templates", s.list.last().second)                          // liste relue
+        c.reset(false, s.send)
+        assertNull(c.view())
+    }
 }

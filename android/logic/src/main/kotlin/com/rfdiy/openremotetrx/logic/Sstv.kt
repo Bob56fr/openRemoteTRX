@@ -99,6 +99,23 @@ data class SstvImage(
     }
 }
 
+/** Un gabarit rangé sur la station (lot SS3/SS4, action `templates`) : PNG avec transparence posé sur la photo. */
+data class SstvTemplate(val id: String, val name: String, val width: Int, val height: Int, val owner: String) {
+    companion object {
+        private val ID = Regex("[0-9a-f]{12}")
+
+        fun of(o: JsonObject?): SstvTemplate? {
+            o ?: return null
+            fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
+            fun i(k: String) = (o[k] as? JsonPrimitive)?.intOrNull
+            val id = s("id")?.takeIf { ID.matches(it) } ?: return null
+            val w = i("width")?.takeIf { it in 1..1024 } ?: return null
+            val h = i("height")?.takeIf { it in 1..1024 } ?: return null
+            return SstvTemplate(id, s("name").orEmpty().take(40), w, h, s("owner").orEmpty().take(40))
+        }
+    }
+}
+
 /** Image en cours de réception : points ARGB partagés (l'écran redessine quand `rev` change). */
 class SstvLive(val source: String, val mode: String, val label: String, val width: Int, val height: Int, val freqHz: Long?) {
     val pixels = IntArray(width * height) { 0xFF000000.toInt() }
@@ -124,6 +141,9 @@ data class SstvState(
     val noticeBad: Boolean,
     /** Mode SSTV choisi par l'opérateur (bouton SSTV) : onglet affiché ; `viewing` = confirmé par la station. */
     val wanted: Boolean = false,
+    /** Gabarits de la station (lot SS4) et PNG déjà téléchargés (par identifiant). */
+    val templates: List<SstvTemplate> = emptyList(),
+    val templatePngs: Map<String, ByteArray> = emptyMap(),
     /** Émission SSTV (lot SS2b) ; null = non offerte, ou mode SSTV pas encore confirmé. */
     val tx: SstvTxState? = null,
 )
@@ -152,6 +172,12 @@ class SstvClient {
     private var current: Pair<SstvImage, Boolean>? = null
     private val parts = mutableListOf<ByteArray>()
     private val queuedSave = mutableSetOf<String>()
+    // gabarits (lot SS4) : liste, téléchargement d'un gabarit à la fois, gardés en mémoire (8 au plus)
+    private var templatesOffered = false
+    private var templates: List<SstvTemplate> = emptyList()
+    private val templatePngs = LinkedHashMap<String, ByteArray>()
+    private var tplJob: String? = null
+    private val tplParts = mutableListOf<ByteArray>()
 
     var wantSave: (SstvImage) -> Boolean = { false }
     var onSave: ((SstvImage, ByteArray) -> Unit)? = null
@@ -164,6 +190,7 @@ class SstvClient {
         offered = offeredNow
         viewing = false; watch = false; waiting = emptyList(); noSource = false; live = null; lastEnd = ""; images = emptyList()
         shown = null; notice = ""; noticeBad = false; queue.clear(); current = null; parts.clear(); queuedSave.clear()
+        templates = emptyList(); templatePngs.clear(); tplJob = null; tplParts.clear()
         if (!offered) return
         send(Command.Sstv("gallery"), "gallery")                          // images reçues en mon absence : Photos
         if (wanted) send(Command.Sstv("set", args("on" to true)), "set")  // la station a oublié le mode SSTV
@@ -187,6 +214,20 @@ class SstvClient {
     }
 
     fun refresh(send: (Command, String) -> Unit) { if (offered) send(Command.Sstv("gallery"), "gallery") }
+
+    /** Gabarits proposés par la station (fonction `sstv_templates`, station 0.475.0+). */
+    fun setTemplatesOffered(on: Boolean) { templatesOffered = on }
+
+    fun loadTemplates(send: (Command, String) -> Unit) {
+        if (offered && templatesOffered) send(Command.Sstv("templates"), "templates")
+    }
+
+    /** Gabarit téléchargé par morceaux (un à la fois) ; déjà en mémoire : rien. */
+    fun fetchTemplate(t: SstvTemplate, send: (Command, String) -> Unit) {
+        if (!offered || !templatesOffered || templatePngs.containsKey(t.id) || tplJob != null) return
+        tplJob = t.id; tplParts.clear()
+        send(Command.Sstv("template", args("template" to t.id, "part" to 0)), "template:0")
+    }
 
     fun open(e: SstvImage, send: (Command, String) -> Unit) { enqueue(e, false, send) }
 
@@ -263,6 +304,7 @@ class SstvClient {
     }
 
     fun onResult(tag: String, ok: Boolean, raw: JsonObject, refusal: () -> String, send: (Command, String) -> Unit) {
+        if (tag.startsWith("template")) { onTemplateResult(tag, ok, raw, send); return }
         if (!ok) {
             if (tag.startsWith("image:")) { current = null; parts.clear(); notice = Tr.t("sstv.image_gone"); noticeBad = true; refresh(send); next(send); return }
             if (tag == "set") viewing = false
@@ -313,10 +355,34 @@ class SstvClient {
         }
     }
 
+    private fun onTemplateResult(tag: String, ok: Boolean, raw: JsonObject, send: (Command, String) -> Unit) {
+        if (tag == "templates") {
+            if (ok) templates = (raw["templates"] as? JsonArray)?.mapNotNull { SstvTemplate.of(it as? JsonObject) }?.take(200).orEmpty()
+            return
+        }
+        val id = tplJob ?: return
+        if (!ok) { tplJob = null; tplParts.clear(); notice = Tr.t("sstvtx.template_gone"); noticeBad = true; loadTemplates(send); return }
+        val bytes = try { Base64.getDecoder().decode((raw["data"] as? JsonPrimitive)?.contentOrNull ?: "") } catch (e: IllegalArgumentException) { ByteArray(0) }
+        tplParts.add(bytes)
+        val total = ((raw["parts"] as? JsonPrimitive)?.intOrNull ?: 1).coerceIn(1, 20)
+        val part = tag.removePrefix("template:").toIntOrNull() ?: 0
+        if (part + 1 < total) {
+            send(Command.Sstv("template", args("template" to id, "part" to part + 1)), "template:${part + 1}")
+            return
+        }
+        val png = ByteArray(tplParts.sumOf { it.size })
+        var at = 0
+        for (p in tplParts) { p.copyInto(png, at); at += p.size }
+        tplJob = null; tplParts.clear()
+        templatePngs[id] = png
+        while (templatePngs.size > 8) templatePngs.remove(templatePngs.keys.first())
+    }
+
     fun busy(): String? = current?.first?.id
 
     fun view(): SstvState? {
         if (!offered) return null
-        return SstvState(viewing, watch, waiting, noSource, live, liveRev, lastEnd, images, max, shown, busy(), notice, noticeBad, wanted)
+        return SstvState(viewing, watch, waiting, noSource, live, liveRev, lastEnd, images, max, shown, busy(), notice, noticeBad, wanted,
+                         templates, templatePngs.toMap())
     }
 }

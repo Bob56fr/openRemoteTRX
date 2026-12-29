@@ -63,7 +63,7 @@ internal fun RigScope.SstvTab() {
         Text(Tr.t("sstvtab.photos_note"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
     }
 
-    s.tx?.let { SstvTxPanel(it) }             // émission d'une image (lot SS2b), si la station l'offre
+    s.tx?.let { SstvTxPanel(it, s.templates, s.templatePngs) }             // émission d'une image (lot SS2b), si la station l'offre
 
     s.shown?.let { (e, png) ->
         Panel {

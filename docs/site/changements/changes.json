@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-29",
+   "version": "0.476.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "SSTV dans l'application : photo de la galerie ou de l'appareil photo, cadrée au doigt (glisser, pincer), gabarit de la station posé dessus, aperçu à la taille réelle avant l'envoi.",
+   "en": "SSTV in the app: photo from the gallery or the camera, framed by touch (drag, pinch), a station template laid over it, real-size preview before sending.",
+   "de": "SSTV in der App: Foto aus der Galerie oder der Kamera, mit dem Finger zugeschnitten (ziehen, spreizen), Vorlage der Station darüber, Vorschau in echter Größe vor dem Senden.",
+   "es": "SSTV en la aplicación: foto de la galería o de la cámara, encuadrada con el dedo (deslizar, pellizcar), plantilla de la estación encima, vista previa a tamaño real antes del envío."
+  },
+  {
+   "date": "2026-12-29",
    "version": "0.475.0",
    "type": "nouveaute",
    "postes": [

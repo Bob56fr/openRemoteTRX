@@ -153,3 +153,12 @@ def test_protocol_large_chunk_only_for_template_upload() -> None:
                 {"action": "template_delete", "args": {}}):
         with pytest.raises(ProtocolError):
             parse_command(json.dumps({"cmd": "sstv", "id": 5, **bad}))
+
+
+def test_templates_feature_is_offered_to_the_application():
+    """Lot SS4 : l'application ne demande les gabarits que si le hello porte `sstv_templates` (station 0.476.0+)."""
+    from trxstation.gateway.api.protocol import OPTIONAL_FEATURES
+    assert "sstv_templates" in OPTIONAL_FEATURES
+    from trxstation.sstv.clients import SstvClients
+    from types import SimpleNamespace
+    assert SstvClients(SimpleNamespace()).templates is None                           # sans dossier de gabarits : fonction absente

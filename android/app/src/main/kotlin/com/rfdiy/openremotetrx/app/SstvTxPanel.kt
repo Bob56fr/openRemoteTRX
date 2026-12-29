@@ -45,10 +45,21 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.rfdiy.openremotetrx.logic.SstvCrop
+import com.rfdiy.openremotetrx.logic.SstvCrops
+import com.rfdiy.openremotetrx.logic.SstvTemplate
 import com.rfdiy.openremotetrx.core.RigHub
 import com.rfdiy.openremotetrx.logic.SstvTxMode
 import com.rfdiy.openremotetrx.logic.SstvTxState
-import com.rfdiy.openremotetrx.logic.SstvTxs
 import com.rfdiy.openremotetrx.logic.Tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -56,15 +67,12 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import kotlin.math.roundToInt
 
-/** Plus grand côté décodé d'une photo avant recadrage : assez pour 320 pixels, sans charger 50 Mpx en mémoire. */
-private const val PHOTO_MAX = 1280
+/** Plus grand côté décodé d'une photo : assez pour agrandir ×4 une image de 320 pixels, sans 50 Mpx en mémoire. */
+private const val PHOTO_MAX = 1600
 
-/**
- * Photo du téléphone recadrée AU CENTRE au format du mode, réduite à sa taille exacte (320 × 256 ou 320 × 240), en
- * PNG (seul format accepté par la station). null si la photo est illisible.
- */
-internal fun sstvFit(context: Context, uri: Uri, mode: SstvTxMode): ByteArray? = runCatching {
-    val src = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+/** Photo du téléphone décodée (réduite à PHOTO_MAX), orientation de l'appareil photo appliquée ; null si illisible. */
+internal fun sstvLoad(context: Context, uri: Uri): Bitmap? = runCatching {
+    ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
         decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         val big = maxOf(info.size.width, info.size.height)
         if (big > PHOTO_MAX) {
@@ -72,40 +80,91 @@ internal fun sstvFit(context: Context, uri: Uri, mode: SstvTxMode): ByteArray? =
             decoder.setTargetSize((info.size.width * k).toInt().coerceAtLeast(1), (info.size.height * k).toInt().coerceAtLeast(1))
         }
     }
-    val r = SstvTxs.centerCrop(src.width, src.height, mode.width, mode.height)
-    val cropped = Bitmap.createBitmap(src, r[0], r[1], r[2], r[3])
-    val scaled = Bitmap.createScaledBitmap(cropped, mode.width, mode.height, true)
-    val rgb = if (scaled.config == Bitmap.Config.ARGB_8888) scaled else scaled.copy(Bitmap.Config.ARGB_8888, false)
-    ByteArrayOutputStream().use { out -> rgb.compress(Bitmap.CompressFormat.PNG, 100, out); out.toByteArray() }
 }.getOrNull()
 
 /**
- * Cadre « Émission SSTV » de l'onglet SSTV (lot SS2b ; docs/sstv-cahier-des-charges.md § 6, § 7, § 17). Fenêtre du
- * TOT réservé une fois au passage en mode SSTV ; mode choisi AVANT la photo (il fixe le cadre) ; photo de la galerie
- * recadrée au centre ; aperçu à la taille réelle ; « Émettre l'image » = une prise d'émission vérifiée par la
- * station ; progression et STOP pendant l'image. Écran tactile seulement (pas d'Android Auto ni de mode conduite).
+ * Image à émettre (cahier § 7) : zone [crop] de la photo réduite à la taille EXACTE du mode, gabarit [template] (PNG
+ * avec transparence, même taille) posé par-dessus, en PNG (seul format accepté par la station) ; null en cas d'échec.
+ */
+internal fun sstvCompose(photo: Bitmap, crop: IntArray, mode: SstvTxMode, template: ByteArray?): ByteArray? = runCatching {
+    val out = Bitmap.createBitmap(mode.width, mode.height, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(out)
+    val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+    canvas.drawBitmap(photo, android.graphics.Rect(crop[0], crop[1], crop[0] + crop[2], crop[1] + crop[3]),
+                      android.graphics.Rect(0, 0, mode.width, mode.height), paint)
+    template?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }?.let { t ->
+        canvas.drawBitmap(t, android.graphics.Rect(0, 0, t.width, t.height), android.graphics.Rect(0, 0, mode.width, mode.height), paint)
+    }
+    ByteArrayOutputStream().use { o -> out.compress(Bitmap.CompressFormat.PNG, 100, o); o.toByteArray() }
+}.getOrNull()
+
+/** Fichier de l'appareil photo (cache « sstv/ », partagé par FileProvider le temps de la prise de vue). */
+private fun cameraUri(context: Context): Uri {
+    val dir = java.io.File(context.cacheDir, "sstv").apply { mkdirs() }
+    return androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", java.io.File(dir, "photo.jpg"))
+}
+
+/**
+ * Éditeur de cadrage (cahier § 7.3) : la photo au format du mode, glisser pour déplacer, pincer pour agrandir ; le
+ * gabarit choisi est dessiné par-dessus, tel qu'il sera émis.
  */
 @Composable
-internal fun RigScope.SstvTxPanel(tx: SstvTxState) {
+private fun CropEditor(photo: Bitmap, mode: SstvTxMode, crop: SstvCrop, template: ByteArray?, onCrop: (SstvCrop) -> Unit) {
+    val img = remember(photo) { photo.asImageBitmap() }
+    val tpl = remember(template) { template?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
+    val current by rememberUpdatedState(crop)
+    val r = SstvCrops.rect(photo.width, photo.height, mode.width, mode.height, crop)
+    androidx.compose.foundation.Canvas(
+        Modifier.fillMaxWidth().widthIn(max = 640.dp).aspectRatio(mode.width.toFloat() / mode.height)
+            .clipToBounds().border(1.dp, Page.MESURE)
+            .pointerInput(photo, mode.name) {
+                detectTransformGestures { _, pan, zoom, _ ->
+                    onCrop(SstvCrops.gesture(photo.width, photo.height, mode.width, mode.height, current,
+                                             pan.x, pan.y, zoom, size.width.toFloat()))
+                }
+            }) {
+        val dst = IntSize(size.width.toInt(), size.height.toInt())
+        drawImage(img, srcOffset = IntOffset(r[0], r[1]), srcSize = IntSize(r[2], r[3]), dstSize = dst,
+                  filterQuality = FilterQuality.Medium)
+        if (tpl != null) drawImage(tpl, dstSize = dst, filterQuality = FilterQuality.None)
+    }
+}
+
+/**
+ * Cadre « Émission SSTV » de l'onglet SSTV (lots SS2b, SS4 ; docs/sstv-cahier-des-charges.md § 6, § 7, § 17, § 20).
+ * Fenêtre du TOT réservé une fois au passage en mode SSTV ; mode choisi AVANT la photo (il fixe le cadre) ; photo de
+ * la galerie ou de l'appareil photo, cadrée au doigt ; gabarit de la station posé par-dessus ; aperçu à la taille
+ * réelle ; « Émettre l'image » = une prise d'émission vérifiée par la station ; progression et STOP pendant
+ * l'image. Écran tactile seulement (pas d'Android Auto ni de mode conduite).
+ */
+@Composable
+internal fun RigScope.SstvTxPanel(tx: SstvTxState, templates: List<SstvTemplate>, templatePngs: Map<String, ByteArray>) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var modeName by rememberSaveable { mutableStateOf("") }
-    var photo by remember { mutableStateOf<Uri?>(null) }
+    var photo by remember { mutableStateOf<Bitmap?>(null) }
+    var crop by remember { mutableStateOf(SstvCrop()) }
+    var tplId by rememberSaveable { mutableStateOf("") }
     var reading by remember { mutableStateOf(false) }
     var readFailed by remember { mutableStateOf(false) }
+    var composing by remember { mutableStateOf(false) }
     val mode = tx.modes.firstOrNull { it.name == modeName } ?: tx.modes.firstOrNull()
+    val fitting = if (mode == null) emptyList() else templates.filter { it.width == mode.width && it.height == mode.height }
+    val template = fitting.firstOrNull { it.id == tplId }
+    val templatePng = template?.let { templatePngs[it.id] }
+    LaunchedEffect(Unit) { RigHub.sstvTemplates() }
 
-    fun fit(uri: Uri, m: SstvTxMode) {
+    fun load(uri: Uri) {
         reading = true; readFailed = false
         scope.launch {
-            val png = withContext(Dispatchers.Default) { sstvFit(context, uri, m) }
+            val bmp = withContext(Dispatchers.Default) { sstvLoad(context, uri) }
             reading = false
-            if (png == null) readFailed = true else RigHub.sstvTxPrepare(m, png)
+            if (bmp == null) readFailed = true else { photo = bmp; crop = SstvCrop() }
         }
     }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null && mode != null) { photo = uri; fit(uri, mode) }
-    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) load(uri) }
+    var shot by remember { mutableStateOf<Uri?>(null) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) shot?.let { load(it) } }
 
     if (tx.askAck) AlertDialog(
         onDismissRequest = { RigHub.sstvTxDecline() },
@@ -119,6 +178,7 @@ internal fun RigScope.SstvTxPanel(tx: SstvTxState) {
         Text(Tr.t("sstvtab.tx_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         if (tx.otherOwner.isNotEmpty()) Text(Tr.t("sstvtab.tx_other", "owner" to tx.otherOwner),
                                              style = MaterialTheme.typography.bodySmall, color = Page.ALERTE)
+        val busy = reading || composing || tx.uploadPct != null
         if (tx.sending || tx.starting) {
             Text(if (tx.sending) Tr.t("sstvtab.tx_sending", "mode" to tx.sendingLabel, "left" to tx.leftS.roundToInt())
                  else Tr.t("sstvtab.tx_starting"),
@@ -138,12 +198,37 @@ internal fun RigScope.SstvTxPanel(tx: SstvTxState) {
             Text(Tr.t("sstvtab.tx_mode"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 for (m in tx.modes) CompactChip(Tr.t("sstvtab.tx_mode_chip", "mode" to m.label, "seconds" to m.seconds.roundToInt()),
-                    selected = m.name == mode?.name, enabled = !reading && tx.uploadPct == null,
-                    onClick = { modeName = m.name; photo?.let { fit(it, m) } })
+                    selected = m.name == mode?.name, enabled = !busy, onClick = { modeName = m.name })
             }
-            LightButton(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                        enabled = connected && mode != null && !reading && tx.uploadPct == null) {
-                Text(Tr.t(if (photo == null) "sstvtab.tx_pick" else "sstvtab.tx_pick_other"))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                LightButton(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                            enabled = connected && mode != null && !busy) { Text(Tr.t("sstvtab.tx_pick")) }
+                LightButton(onClick = { runCatching { cameraUri(context) }.getOrNull()?.let { shot = it; camera.launch(it) } },
+                            enabled = connected && mode != null && !busy) { Text(Tr.t("sstvtab.tx_camera")) }
+            }
+            val p = photo
+            if (p != null && mode != null) {
+                CropEditor(p, mode, crop, templatePng) { crop = it }
+                Text(Tr.t("sstvtab.tx_crop_hint"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                Text(Tr.t("sstvtab.tx_template"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    CompactChip(Tr.t("sstvtab.tx_no_template"), selected = template == null, enabled = !busy, onClick = { tplId = "" })
+                    for (t in fitting) CompactChip(t.name.ifEmpty { t.id }, selected = t.id == template?.id, enabled = !busy,
+                        onClick = { tplId = t.id; if (templatePngs[t.id] == null) RigHub.sstvTemplateFetch(t) })
+                }
+                if (template != null && templatePng == null)
+                    Text(Tr.t("sstvtab.tx_template_loading"), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                if (fitting.isEmpty()) Text(Tr.t("sstvtab.tx_template_none", "width" to mode.width, "height" to mode.height),
+                                            style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
+                LightButton(onClick = {
+                    composing = true
+                    val r = SstvCrops.rect(p.width, p.height, mode.width, mode.height, crop)
+                    scope.launch {
+                        val png = withContext(Dispatchers.Default) { sstvCompose(p, r, mode, templatePng) }
+                        composing = false
+                        if (png == null) readFailed = true else RigHub.sstvTxPrepare(mode, png)
+                    }
+                }, enabled = connected && !busy && (template == null || templatePng != null)) { Text(Tr.t("sstvtab.tx_use")) }
             }
         }
         if (tx.longModes.isNotEmpty() && !tx.sending && !tx.starting)

@@ -209,6 +209,7 @@ OPTIONAL_FEATURES = ("memories", "layouts", "spectrum", "beeps", "bug_report", "
                      "ft8_tx",                    # émission FT8 manuelle (0.461.0+, lot W2) : ft8_arm, ft8_send, ft8_stop
                      "ft8_qso",                   # enchaînement d'UN QSO FT8 (0.468.0+, lot W3a) : ft8_qso
                      "sstv_tx",                   # émission SSTV (0.472.0+, lot SS2a) : sstv_upload, sstv_send, sstv_stop
+                     "sstv_templates",            # gabarits SSTV (0.476.0+, lot SS3/SS4) : actions template* de sstv
                      "scan_template",             # modèles de scan nommés (0.351.0+, hello.scan_templates, scan_template_*)
                      "power")                     # allumage et extinction du poste à distance (0.222.0+, [power] enabled)
 EXPRESS_ACTIONS = ("view", "ack")

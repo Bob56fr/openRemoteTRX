@@ -994,7 +994,7 @@ ni le mode conduite. Le son est fabriqué PAR LA STATION ; le micro du client re
   `sstv_tx_end` de `messages.json` ; commandes `sstv_upload`, `sstv_tot_ack`, `sstv_send`, `sstv_stop` de
   `commands.json`.
 
-### 30.2 Gabarits SSTV (station 0.475.0+, lot SS3)
+### 30.2 Gabarits SSTV (station 0.475.0+, lot SS3 ; `hello.features` « sstv_templates » depuis 0.476.0)
 
 Cahier : `docs/sstv-cahier-des-charges.md` § 8, § 19. Actions de la commande `sstv` (fonction `sstv`), OPÉRATEURS
 seulement, sans entrer en mode SSTV ; rien n'agit sur le poste. Un gabarit = PNG avec transparence, 320 × 256 ou

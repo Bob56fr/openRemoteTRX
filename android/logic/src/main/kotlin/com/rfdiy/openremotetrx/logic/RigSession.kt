@@ -645,6 +645,7 @@ class RigSession(
         sstv.reset(protocolOk && !msg.listener && msg.offers("sstv")) { c, t -> send(now, c, t) }
         sstvSawDigital = false
         sstvTx.reset(protocolOk && !msg.listener && msg.offers("sstv_tx"))
+        sstv.setTemplatesOffered(protocolOk && !msg.listener && msg.offers("sstv_templates"))   // gabarits (lot SS4)
         // Mode FT8 : état dans chaque state (visiteurs compris) ; derniers créneaux renvoyés par la station
         ft8.reset(protocolOk && msg.offers("ft8"))
         ft8Tx.reset()
@@ -1946,6 +1947,8 @@ class RigSession(
         publish(now)
     }
     fun sstvRefresh(now: Long) { sstv.refresh(sstvSend(now)) }
+    fun sstvTemplates(now: Long) { sstv.loadTemplates(sstvSend(now)) }
+    fun sstvTemplateFetch(now: Long, t: SstvTemplate) { sstv.fetchTemplate(t, sstvSend(now)); publish(now) }
     fun sstvOpen(now: Long, e: SstvImage) { sstv.open(e, sstvSend(now)); publish(now) }
     fun sstvSave(now: Long, e: SstvImage) { sstv.save(e, sstvSend(now)); publish(now) }
     fun sstvClose(now: Long) { sstv.closeShown(); publish(now) }

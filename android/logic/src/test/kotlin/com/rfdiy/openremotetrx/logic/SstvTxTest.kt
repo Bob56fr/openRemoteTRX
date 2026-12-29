@@ -193,4 +193,27 @@ class SstvTxTest {
         s2.sstvTxSend(40, "robot36")
         assertFalse("sstv_send" in link2.cmds())
     }
+
+    @Test
+    fun `cadrage au doigt, zoom borne, jamais de bord vide`() {
+        // photo 1600 x 1200 vers 320 x 256 : base 1500 x 1200 centrée
+        assertContentEquals(intArrayOf(50, 0, 1500, 1200), SstvCrops.rect(1600, 1200, 320, 256, SstvCrop()))
+        assertContentEquals(intArrayOf(425, 300, 750, 600), SstvCrops.rect(1600, 1200, 320, 256, SstvCrop(zoom = 2f)))
+        assertContentEquals(intArrayOf(0, 0, 750, 600), SstvCrops.rect(1600, 1200, 320, 256, SstvCrop(2f, 0f, 0f)))
+        assertContentEquals(intArrayOf(850, 600, 750, 600), SstvCrops.rect(1600, 1200, 320, 256, SstvCrop(2f, 1e6f, 1e6f)))
+        val r8 = SstvCrops.rect(1600, 1200, 320, 256, SstvCrop(zoom = 100f))       // borné à ZOOM_MAX
+        assertEquals(1500 / 8, r8[2])
+        val start = SstvCrop()
+        val z = SstvCrops.gesture(1600, 1200, 320, 256, start, 0f, 0f, 2f, 300f)
+        assertEquals(2f, z.zoom); assertEquals(800f, z.cx); assertEquals(600f, z.cy)
+        // doigt vers la droite de 30 points sur un cadre de 300 : la photo suit, le centre recule de 75 points de photo
+        val p = SstvCrops.gesture(1600, 1200, 320, 256, z, 30f, 0f, 1f, 300f)
+        assertEquals(725f, p.cx); assertEquals(600f, p.cy)
+        val far = SstvCrops.gesture(1600, 1200, 320, 256, z, -10_000f, -10_000f, 1f, 300f)
+        val r = SstvCrops.rect(1600, 1200, 320, 256, far)
+        assertEquals(1600, r[0] + r[2]); assertEquals(1200, r[1] + r[3])
+        assertEquals(1f, SstvCrops.gesture(1600, 1200, 320, 256, start, 0f, 0f, 0.1f, 300f).zoom)
+        val tiny = SstvCrops.rect(10, 10, 320, 256, SstvCrop(zoom = 8f))           // petite photo : au moins 1 point
+        assertTrue(tiny[2] >= 1 && tiny[3] >= 1)
+    }
 }
