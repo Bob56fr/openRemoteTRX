@@ -1058,7 +1058,7 @@ securite = "Receive only: nothing is transmitted or changed on the radio."
 depuis = "0.446.0"
 
 [reglages."sstv.rx_source"]
-role = "Where pictures come from: rig (sound of the radio), sdr (channel of the SDR receiver, once the station can open several) or both (each picture marked with its source)."
+role = "Where pictures come from: rig (sound of the radio), sdr (background channel of the SDR receiver at sdr_freq, since 0.479.0; the SDR centre must cover this frequency) or both (each picture marked with its source)."
 niveau = "expert"
 bornes = "rig, sdr or both."
 depuis = "0.446.0"

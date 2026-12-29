@@ -164,7 +164,7 @@ Forme : `{"cmd": "<nom>", "id": <entier facultatif>, ...}`. `id` est le **numér
 | `net_ping` | chaque seconde (`[netprobe] heartbeat_interval_s`) à chaque client, station 0.106.0+ avec la fonction `netprobe` | `seq`, `t` (horloge monotone de la station, ms) ; le client répond AUSSITÔT par la commande `net_pong` |
 | `net_pong` | réponse immédiate à la commande `net_ping` | `seq`, `t` (repris), `tr` (horloge monotone de la station) |
 | `net_event` | aux OPÉRATEURS : coupure close et diagnostiquée, profil VPN probablement partagé | `event` : `outage` (`outage` : `start_ms`, `end_ms` (heure Unix de la station), `duration_ms`, `diagnosis`, `basis`, `agent`, `net_type`, `kind` = `in_session` ou `disconnect`) ou `vpn_shared` (`warning` : `address`, `kind` = `same_time`, `alternate` ou `pattern`, `agents`, `since_ms`, `period_ms`) |
-| `sstv_rx` | aux OPÉRATEURS en mode SSTV (station 0.447.0+, § 30) | `event` : `start` (mode reconnu), `rows` (lignes de l'aperçu), `end` (fin de l'image) ; détail au § 30 |
+| `sstv_rx` | aux OPÉRATEURS en mode SSTV (station 0.447.0+, § 30) | `event` : `start` (mode reconnu), `rows` (lignes de l'aperçu), `end` (fin de l'image), `state` (état des canaux, 0.479.0+) ; détail au § 30 |
 | `freedv_event` | à TOUS les clients, visiteurs compris (station 0.122.0+, § 17) | `kind` : `callsign` (`callsign`, `snr_db` (entier ou `null`), `t` : heure Unix), `sequence` (fin d'une séquence de voix : `start`, `duration_s`, `note` de 1 à 5, `detail` (dans la langue du client), `callsigns`), `fault` (`cause` dans la langue du client : décodeurs abandonnés après leurs relances, son du poste remis) |
 | `module` | message d'un module (cluster DX…) | `module`, `data` (format propre au module : `docs/cluster-dx.md`) ; spots (`kind` « spots » : bande du poste ; « recent » : 30 derniers toutes bandes, depuis 0.56.0) seulement vue HF ouverte ; « sdr_spots » (0.156.0+) : même format que « spots », fenêtre du SDR, `scope` « sdr_view » = opérateurs qui affichent la rubrique SDR, rejoués à son ouverture |
 
@@ -932,7 +932,7 @@ SUR LA STATION, sur le son du poste à pleine qualité (bus de canaux), jamais s
   - `set` {`on` : true / false} : entrée et sortie du mode SSTV de CE client. Tant qu'au moins un opérateur est en
     mode SSTV, la station décode ; le dernier qui sort (ou dont la connexion se ferme) laisse finir l'image en cours,
     puis le décodage s'arrête, sauf veille `[sstv] rx_watch = true`. Réponse : `sstv` = `watch`, `source` (`rig`,
-    `sdr`, `both`), `viewers`, `channels` [{`source`, `state`}], `decoding` [{`source`, `mode`, `label`, `lines`,
+    `sdr`, `both`), `viewers`, `channels` [{`source`, `state` (`actif`, `en_attente`, `suspendu`), `reason` (`hors_plage` : `sdr_freq` hors de la bande du SDR, `source_absente` : SDR arrêté ou en veille, `charge`, ou vide), `freq_hz` (fréquence demandée au SDR, null pour `rig`)} (`reason` et `freq_hz` : 0.479.0+)], `decoding` [{`source`, `mode`, `label`, `lines`,
     `height`, `freq_hz`, `utc_ms`}] (image en cours), `gallery` (nombre d'images).
   - `gallery` : `images` (plus récente en tête) [{`id`, `utc_ms` (début de l'image, heure à l'antenne),
     `freq_hz` (ou null), `mode`, `label`, `source`, `status` (`complete`, `incomplete`), `lines`, `height`, `width`,
@@ -949,7 +949,9 @@ SUR LA STATION, sur le son du poste à pleine qualité (bus de canaux), jamais s
   - `end` : `source`, `mode`, `label`, `status` (`complete`, `incomplete`, `discarded`), `reason` (`signal_perdu`,
     `nouvelle_image`, `trou`, `emission` : image qui chevauche une émission du poste, `trop_courte` : arrêtée avant
     `[sstv] partial_min_pct` avec `discard_partial`), `lines`, `height`, `freq_hz`, `utc_ms`, `image` (identifiant
-    dans la galerie, null pour une image jetée).
+    dans la galerie, null pour une image jetée) ;
+  - `state` (0.479.0+, lot SS6) : `sstv` = même contenu que la réponse de `set`, envoyé quand l'état d'un canal déjà
+    ouvert change (SDR hors de sa bande, arrêté, station chargée, puis repris).
 - À la reconnexion, le client relit `gallery` et télécharge ce qui lui manque (l'application range les images
   complètes dans Photos, lot SS1c).
 - Refus : `sstv_unavailable` (fonction absente, visiteur), `sstv_image` (image inconnue ou illisible), `invalid`

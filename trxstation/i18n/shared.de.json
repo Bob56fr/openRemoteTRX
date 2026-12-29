@@ -993,5 +993,11 @@
   "sstv.keep": "Behalten",
   "sstv.unkeep": "Nicht mehr behalten",
   "sstv.delete": "Löschen",
-  "sstv.delete_confirm": "Löschen bestätigen"
+  "sstv.delete_confirm": "Löschen bestätigen",
+  "sstv.src_rig": "Funkgerät",
+  "sstv.src_sdr": "SDR",
+  "sstv.wait_hors_plage": "{source}: {freq} außerhalb des vom SDR empfangenen Bereichs (verschieben Sie die Mitte des SDR)",
+  "sstv.wait_source_absente": "{source}: Empfänger angehalten oder nicht erreichbar",
+  "sstv.wait_charge": "{source}: ausgesetzt, Station überlastet",
+  "sstv.wait_other": "{source}: auf der Station noch nicht verfügbar"
 }

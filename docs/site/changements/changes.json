@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-29",
+   "version": "0.479.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "SSTV : réception par le SDR ([sstv] rx_source = sdr ou both, sdr_freq), en plus ou à la place du poste ; la page et l'application disent pourquoi un canal attend (hors de la bande du SDR, SDR arrêté, station chargée).",
+   "en": "SSTV: reception through the SDR ([sstv] rx_source = sdr or both, sdr_freq), in addition to or instead of the radio; the page and the app say why a channel is waiting (outside the SDR band, SDR stopped, station overloaded).",
+   "de": "SSTV: Empfang über den SDR ([sstv] rx_source = sdr oder both, sdr_freq), zusätzlich zum Funkgerät oder statt seiner; Seite und App zeigen, warum ein Kanal wartet (außerhalb des SDR-Bereichs, SDR angehalten, Station überlastet).",
+   "es": "SSTV: recepción por el SDR ([sstv] rx_source = sdr o both, sdr_freq), además del equipo o en su lugar; la página y la aplicación dicen por qué espera un canal (fuera de la banda del SDR, SDR parado, estación sobrecargada)."
+  },
+  {
+   "date": "2026-12-29",
    "version": "0.478.0",
    "type": "nouveaute",
    "postes": [

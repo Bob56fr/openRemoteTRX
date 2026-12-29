@@ -76,12 +76,21 @@
     return I18N.t("sstv.end_discarded", { mode: label, reason: reason });
   }
 
-  /* État de la réception (réponse de « set »). */
+  const WAITS = ["hors_plage", "source_absente", "charge"];
+
+  /* Canal qui n'est pas actif (lot SS6) : sa source et pourquoi il attend (texte commun avec l'application). */
+  function waitText(c) {
+    const source = c.source === "sdr" ? I18N.t("sstv.src_sdr") : c.source === "rig" ? I18N.t("sstv.src_rig") : String(c.source || "");
+    const fields = { source: source, freq: freqText(c.freq_hz) };
+    return WAITS.includes(c.reason) ? I18N.t("sstv.wait_" + c.reason, fields) : I18N.t("sstv.wait_other", fields);
+  }
+
+  /* État de la réception (réponse de « set », message sstv_rx « state »). */
   function stateText(st) {
     if (!st) return "";
     const ch = Array.isArray(st.channels) ? st.channels : [];
     if (!ch.length) return I18N.t("sstv.state_none");
-    const waiting = ch.filter((c) => c.state !== "actif").map((c) => c.source);
+    const waiting = ch.filter((c) => c.state !== "actif").map(waitText);
     const base = st.watch ? I18N.t("sstv.state_watch") : I18N.t("sstv.state_listening");
     return waiting.length ? base + " " + I18N.t("sstv.state_waiting", { sources: waiting.join(", ") }) : base;
   }
@@ -558,11 +567,12 @@
       if (msg.event === "start") start(msg);
       else if (msg.event === "rows") rows(msg);
       else if (msg.event === "end") end(msg);
+      else if (msg.event === "state" && msg.sstv) $("sstv-state").textContent = stateText(msg.sstv);
     }
     return { update: update };
   }
 
-  const api = { rowsRgba: rowsRgba, fileName: fileName, entryText: entryText, endText: endText, stateText: stateText,
+  const api = { rowsRgba: rowsRgba, fileName: fileName, entryText: entryText, endText: endText, stateText: stateText, waitText: waitText,
                 freqText: freqText, REASONS: REASONS, mount: mount,
                 templateText: templateText, nameFromFile: nameFromFile, precheck: precheck, blankZones: blankZones,
                 drawBlank: drawBlank, TEMPLATE_MAX_BYTES: TEMPLATE_MAX_BYTES, TEMPLATE_SIZES: TEMPLATE_SIZES,

@@ -5,8 +5,9 @@
 - Quand recevoir (décision 7) : en veille (`[sstv] rx_watch = true`) ou tant qu'un opérateur est en mode SSTV
   (`operator_active`, branché au lot SS1b : `clients.SstvClients`). Quand ni l'un ni l'autre : l'image EN COURS est finie et rangée, puis
   l'abonnement est fermé.
-- Canaux (décision 10) : `rig` (son du poste), et / ou `sdr` à `sdr_freq` (en attente tant que le bus n'a pas de source
-  SDR : lot MC2). Un décodeur par canal.
+- Canaux (décision 10) : `rig` (son du poste), et / ou `sdr` à `sdr_freq` (source `sdr` du bus, lot MC2a ; lot SS6 :
+  canal suspendu tant que `sdr_freq` est hors de la bande du SDR, que le SDR est arrêté ou la station chargée). Un
+  décodeur par canal. Tout changement d'état d'un canal est poussé aux clients (`on_state`, lot SS6).
 - Fin d'une image (§ 5.2) : JETÉE si une trame `tx` arrive pendant son décodage (décision 11 : le décodeur repart de
   zéro après l'émission), ou si elle s'arrête avant `partial_min_pct` de sa hauteur avec `discard_partial` (décision
   9) ; un trou du flux (`gap`, `resumed`) la close comme incomplète ; sinon elle entre dans la galerie.
@@ -127,6 +128,8 @@ class SstvReceiver:
         self.on_start: Callable | None = None        # lot SS1b : mode reconnu, vers les clients
         self.on_rows: Callable | None = None         # lot SS1b : lignes vers les clients
         self.on_result: Callable | None = None       # lot SS1b : fin d'une image vers les clients
+        self.on_state: Callable | None = None        # lot SS6 : état d'un canal changé (SDR hors bande, arrêté…)
+        self._states: dict[str, tuple[str, str]] = {}
 
     def wanted(self) -> bool:
         try:
@@ -170,13 +173,21 @@ class SstvReceiver:
         for name, w in list(self.workers.items()):
             if w.task is not None and w.task.done():
                 del self.workers[name]
-        if not self.wanted():
-            return
-        for name, req in self.requests().items():
-            if name not in self.workers:
-                w = _Worker(self, name, req)
-                self.workers[name] = w
-                w.task = asyncio.get_running_loop().create_task(w.run())
+        if self.wanted():
+            for name, req in self.requests().items():
+                if name not in self.workers:
+                    w = _Worker(self, name, req)
+                    self.workers[name] = w
+                    w.task = asyncio.get_running_loop().create_task(w.run())
+        states = {name: (w.sub.state, w.sub.reason) for name, w in self.workers.items()}
+        changed = any(name in self._states and self._states[name] != st for name, st in states.items())
+        self._states = states                        # canal ouvert ou fermé : dit par la réponse de « set »
+        if changed:
+            if self.on_state is not None:
+                try:
+                    self.on_state()
+                except Exception:                    # noqa: BLE001
+                    emit_event(codes.ORT_3007, logger=log, trace=True, erreur="SSTV : envoi de l'état en erreur")
 
     def _start(self, worker: _Worker) -> None:
         if self.on_start is not None and worker.current is not None:
@@ -203,6 +214,7 @@ class SstvReceiver:
     def snapshot(self) -> dict:
         return {"wanted": self.wanted(), "watch": bool(self.cfg.rx_watch), "source": self.cfg.rx_source,
                 "channels": [{"source": name, "channel": w.sub.channel_id, "state": w.sub.state,
-                              "reason": w.sub.reason, "decoding": dict(w.current) if w.current else None}
+                              "reason": w.sub.reason, "freq_hz": w.sub.request.freq_hz,
+                              "decoding": dict(w.current) if w.current else None}
                              for name, w in self.workers.items()],
                 "last": list(self.last), "gallery": len(self.gallery.entries), "time": time.time()}

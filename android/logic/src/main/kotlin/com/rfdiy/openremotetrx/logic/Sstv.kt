@@ -57,6 +57,16 @@ object Sstvs {
     }
 
     /** Fin d'une image (message `sstv_rx` « end »), texte commun avec la page. */
+    private val WAITS = listOf("hors_plage", "source_absente", "charge")
+
+    /** Canal qui n'est pas actif (lot SS6) : sa source et pourquoi il attend (texte commun avec la page). */
+    fun waitText(w: SstvWait): String {
+        val source = when (w.source) { "sdr" -> Tr.t("sstv.src_sdr"); "rig" -> Tr.t("sstv.src_rig"); else -> w.source }
+        val freq = freqText(w.freqHz)
+        return if (w.reason in WAITS) Tr.t("sstv.wait_${w.reason}", "source" to source, "freq" to freq)
+        else Tr.t("sstv.wait_other", "source" to source, "freq" to freq)
+    }
+
     fun endText(status: String, label: String, reason: String): String {
         val r = if (reason in REASONS) Tr.t("sstv.reason_$reason") else ""
         return when (status) {
@@ -125,11 +135,14 @@ class SstvLive(val source: String, val mode: String, val label: String, val widt
         internal set
 }
 
+/** Canal de réception qui n'est pas actif (lot SS6) : source, motif du bus, fréquence demandée (SDR). */
+data class SstvWait(val source: String, val reason: String, val freqHz: Long?)
+
 /** Ce que l'onglet SSTV affiche ; null dans RigState = station sans SSTV, ou visiteur. */
 data class SstvState(
     val viewing: Boolean,
     val watch: Boolean,
-    val waiting: List<String>,
+    val waiting: List<SstvWait>,
     val noSource: Boolean,
     val live: SstvLive?,
     val liveRev: Int,
@@ -159,7 +172,7 @@ class SstvClient {
     private var wanted = false
     private var viewing = false
     private var watch = false
-    private var waiting: List<String> = emptyList()
+    private var waiting: List<SstvWait> = emptyList()
     private var noSource = false
     private var live: SstvLive? = null
     private var liveRev = 0
@@ -272,11 +285,23 @@ class SstvClient {
     }
 
     /** Message `sstv_rx` (début, lignes, fin d'une image). */
+    /** Canaux de la réception (réponse de « set » ou message `sstv_rx` « state », lot SS6). */
+    private fun channels(st: JsonObject?) {
+        val ch = (st?.get("channels") as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+        noSource = ch.isEmpty()
+        waiting = ch.filter { (it["state"] as? JsonPrimitive)?.contentOrNull != "actif" }.mapNotNull {
+            val src = (it["source"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
+            SstvWait(src, (it["reason"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
+                     (it["freq_hz"] as? JsonPrimitive)?.longOrNull)
+        }
+    }
+
     fun onRx(o: JsonObject, send: (Command, String) -> Unit) {
         if (!offered || !viewing) return
         fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull.orEmpty()
         fun i(k: String) = (o[k] as? JsonPrimitive)?.intOrNull
         when (s("event")) {
+            "state" -> channels(o["sstv"] as? JsonObject)
             "start" -> {
                 val w = i("width") ?: return
                 val h = i("height") ?: return
@@ -318,10 +343,7 @@ class SstvClient {
                 val st = raw["sstv"] as? JsonObject
                 viewing = wanted
                 watch = (st?.get("watch") as? JsonPrimitive)?.booleanOrNull ?: false
-                val ch = (st?.get("channels") as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
-                noSource = ch.isEmpty()
-                waiting = ch.filter { (it["state"] as? JsonPrimitive)?.contentOrNull != "actif" }
-                    .mapNotNull { (it["source"] as? JsonPrimitive)?.contentOrNull }
+                channels(st)
                 val d = (st?.get("decoding") as? JsonArray)?.firstOrNull() as? JsonObject
                 if (d != null && viewing) {
                     val lines = (d["lines"] as? JsonPrimitive)?.intOrNull ?: 0

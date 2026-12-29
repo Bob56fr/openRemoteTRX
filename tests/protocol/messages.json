@@ -1232,6 +1232,31 @@
       "freq_hz": 14230000,
       "utc_ms": 1797590302000,
       "image": null
+    },
+    {
+      "type": "sstv_rx",
+      "event": "state",
+      "sstv": {
+        "watch": false,
+        "source": "both",
+        "viewers": 1,
+        "channels": [
+          {
+            "source": "rig",
+            "state": "actif",
+            "reason": "",
+            "freq_hz": null
+          },
+          {
+            "source": "sdr",
+            "state": "suspendu",
+            "reason": "hors_plage",
+            "freq_hz": 14230000
+          }
+        ],
+        "decoding": [],
+        "gallery": 3
+      }
     }
   ],
   "sstv_set_result": {
@@ -1245,7 +1270,9 @@
       "channels": [
         {
           "source": "rig",
-          "state": "actif"
+          "state": "actif",
+          "reason": "",
+          "freq_hz": null
         }
       ],
       "decoding": [],

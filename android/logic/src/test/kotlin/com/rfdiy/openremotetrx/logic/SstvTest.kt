@@ -82,6 +82,11 @@ class SstvTest {
         c.onRx(JsonObject(rx[1] + ("rgb" to JsonPrimitive(red))), s.send)
         assertEquals(0xFFFF0000.toInt(), c.view()!!.live!!.pixels[12 * 320])
         assertEquals(13, c.view()!!.live!!.lines)
+        c.onRx(rx[4], s.send)                                                   // lot SS6 : canal du SDR hors de sa bande
+        assertEquals(listOf(SstvWait("sdr", "hors_plage", 14_230_000L)), c.view()!!.waiting)
+        assertEquals("SDR : 14,230 MHz hors de la bande reçue par le SDR (déplacer le centre du SDR)", Sstvs.waitText(c.view()!!.waiting[0]))
+        assertEquals("poste : pas encore disponible sur la station", Sstvs.waitText(SstvWait("rig", "", null)))
+        assertEquals("SDR : récepteur arrêté ou injoignable", Sstvs.waitText(SstvWait("sdr", "source_absente", null)))
         s.list.clear()
         c.onRx(rx[2], s.send)                                                   // fin : galerie relue
         assertNull(c.view()!!.live)

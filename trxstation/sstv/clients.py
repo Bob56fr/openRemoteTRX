@@ -60,6 +60,7 @@ class SstvClients:
         receiver.on_start = self._start
         receiver.on_rows = self._rows
         receiver.on_result = self._result
+        receiver.on_state = self._state
 
     # --- spectateurs -------------------------------------------------------------------------------------------
     def active(self) -> bool:
@@ -83,7 +84,8 @@ class SstvClients:
                                  "lines": cur.get("lines"), "height": cur.get("height"),
                                  "freq_hz": cur.get("freq_hz"), "utc_ms": _utc_ms(cur.get("utc_ns"))})
         return {"watch": snap["watch"], "source": snap["source"], "viewers": len(self.viewers),
-                "channels": [{"source": ch["source"], "state": ch["state"]} for ch in snap["channels"]],
+                "channels": [{"source": ch["source"], "state": ch["state"], "reason": ch.get("reason") or "",
+                              "freq_hz": ch.get("freq_hz")} for ch in snap["channels"]],
                 "decoding": decoding, "gallery": snap["gallery"]}
 
     def _push(self, message: dict) -> None:
@@ -112,6 +114,11 @@ class SstvClients:
             self._push({"type": "sstv_rx", "event": "rows", "source": source,
                         "mode": (current or {}).get("mode"), "first": int(rows.first) + i, "count": int(len(part)),
                         "width": width, "rgb": base64.b64encode(part.tobytes()).decode("ascii")})
+
+    def _state(self) -> None:
+        """État d'un canal changé (lot SS6) : même contenu que la réponse de « set »."""
+        if self.viewers:
+            self._push({"type": "sstv_rx", "event": "state", "sstv": self.status()})
 
     def _result(self, result: dict) -> None:
         mode = BY_NAME.get(result.get("mode", ""))

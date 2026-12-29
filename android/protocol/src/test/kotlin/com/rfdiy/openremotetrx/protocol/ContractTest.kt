@@ -122,7 +122,7 @@ class ContractTest {
             val m = assertIs<SstvTxMessage>(ServerMessages.decode(messages[k].toString()))
             assertEquals(k.removePrefix("sstv_tx_"), m.event)
         }
-        assertEquals(listOf("start", "rows", "end", "end"), rx.map { it.event })
+        assertEquals(listOf("start", "rows", "end", "end", "state"), rx.map { it.event })
         val changed = assertIs<WolDevices>(ServerMessages.decode(messages["wol_devices"].toString()))
         assertEquals("", changed.devices[1].ip); assertEquals("NAS", changed.devices[1].name)
         val r = assertIs<Result>(ServerMessages.decode(messages["wol_wake_result"].toString()))

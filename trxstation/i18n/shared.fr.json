@@ -993,5 +993,11 @@
   "sstv.keep": "Garder",
   "sstv.unkeep": "Ne plus garder",
   "sstv.delete": "Effacer",
-  "sstv.delete_confirm": "Confirmer l'effacement"
+  "sstv.delete_confirm": "Confirmer l'effacement",
+  "sstv.src_rig": "poste",
+  "sstv.src_sdr": "SDR",
+  "sstv.wait_hors_plage": "{source} : {freq} hors de la bande reçue par le SDR (déplacer le centre du SDR)",
+  "sstv.wait_source_absente": "{source} : récepteur arrêté ou injoignable",
+  "sstv.wait_charge": "{source} : suspendu, station trop chargée",
+  "sstv.wait_other": "{source} : pas encore disponible sur la station"
 }

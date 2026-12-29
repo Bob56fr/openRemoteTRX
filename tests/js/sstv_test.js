@@ -42,7 +42,13 @@ test("textes : galerie, fin d'image, état", () => {
   assert.equal(sx.endText(complete), "Martin M1 : image complète, rangée dans la galerie.");
   assert.equal(sx.endText(discarded), "Robot 36 : image jetée (le poste a émis pendant l'image).");
   assert.ok(sx.stateText(MESSAGES.sstv_set_result.sstv).includes("tant que cette rubrique est ouverte"));
-  assert.ok(sx.stateText({ watch: false, channels: [{ source: "sdr", state: "en_attente" }] }).includes("sdr"));
+  assert.ok(sx.stateText({ watch: false, channels: [{ source: "sdr", state: "en_attente" }] }).includes("SDR"));
+  // lot SS6 : pourquoi un canal attend (texte commun avec l'application, Sstvs.waitText)
+  assert.equal(sx.waitText({ source: "sdr", state: "suspendu", reason: "hors_plage", freq_hz: 14230000 }),
+               "SDR : 14,230 MHz hors de la bande reçue par le SDR (déplacer le centre du SDR)");
+  assert.equal(sx.waitText({ source: "sdr", state: "suspendu", reason: "source_absente" }), "SDR : récepteur arrêté ou injoignable");
+  assert.equal(sx.waitText({ source: "sdr", state: "suspendu", reason: "charge" }), "SDR : suspendu, station trop chargée");
+  assert.equal(sx.waitText({ source: "rig", state: "en_attente", reason: "" }), "poste : pas encore disponible sur la station");
 });
 
 test("motifs de fin = ceux de la station (sstv/service.py, decoder.py)", () => {

@@ -252,7 +252,7 @@ restent provisoires pour l'émission (SS2) : `sstv_set` deviendra l'action `set`
 | SS3 | FAIT (étape 618, § 19) : gabarits sur la station : rubrique de la page, gabarits vierges |
 | SS4 | FAIT (étape 619, § 20) : composition dans l'application (galerie ou appareil photo, cadrage au doigt, gabarit posé dessus, aperçu, envoi) |
 | SS5 | FAIT (étape 620, § 21) : zones de texte des gabarits (page), remplies par l'application, correspondant lu dans le journal de trafic |
-| SS6 | réception par les canaux du SDR (`sdr`, `both`, `sdr_freq`) : après le lot MC2 du bus de canaux |
+| SS6 | FAIT (étape 622, § 22) : réception par les canaux du SDR (`sdr`, `both`, `sdr_freq`), état des canaux dit aux clients |
 
 Page web : composition et émission plus tard (décision 6 pour les images reçues ; même ordre que le FT8, décision 11
 du cahier FT8).
@@ -441,3 +441,20 @@ Tests avec un morceau de taille réelle des deux côtés.
 - Rien ne change à l'émission (même chemin que les lots SS2b et SS4).
 - Tests : `tests/test_sstv_templates.py`, `tests/js/sstv_test.js`, `SstvZonesTest`.
 - SUIVANT SS6 (réception par les canaux du SDR, après MC2).
+
+## 22. Lot SS6 FAIT (étape 622, station 0.479.0, application 0.143.0) : réception par le SDR
+
+- La demande de canal `sdr` existait depuis SS1a (`requests()` : `sdr_freq`, LSB sous 10 MHz, USB au-dessus, 3 kHz,
+  AGC lente) ; elle trouve désormais la source `sdr` du bus (lot MC2a du cahier des canaux) : un canal de fond du SDR,
+  sans rien changer à l'écoute du SDR ni à son waterfall. Images rangées avec `source = "sdr"` (« SDR » dans la page,
+  nom de fichier `_SDR`), heure à l'antenne donnée par sdr-core.
+- Image chevauchant une émission du poste : jetée, comme sur le canal `rig` (drapeau `tx` du bus, décision 11).
+- La station NE DÉPLACE PAS le centre du SDR (lot MC2c du cahier des canaux) : `sdr_freq` hors de la bande du SDR =
+  canal `suspendu` / `hors_plage`, repris quand un opérateur y met le centre ; SDR en veille ou arrêté =
+  `source_absente` (un canal ouvert empêche la veille : avec `rx_watch` et `sdr`, le SDR reste allumé) ; bridage =
+  `charge` ; module SDR absent = `en_attente`.
+- Clients : `channels` porte `reason` et `freq_hz` ; tout changement d'état d'un canal déjà ouvert est poussé
+  (`sstv_rx` `state`, même contenu que la réponse de `set`) ; texte commun page / application (`sstv.wait_*`).
+- Tests : `tests/test_sstv_ss6.py` (Robot 36 décodé par le canal du SDR, états poussés), `tests/js/sstv_test.js`,
+  `SstvTest`.
+- SUIVANT : essai avec le vrai SDR (E910) sur une fréquence SSTV active ; recalage du centre par la veille (MC2c).

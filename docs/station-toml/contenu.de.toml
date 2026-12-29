@@ -1058,7 +1058,7 @@ securite = "Nur Empfang: Es wird nichts gesendet und am Funkgerät nichts geänd
 depuis = "0.446.0"
 
 [reglages."sstv.rx_source"]
-role = "Woher die Bilder kommen: rig (Ton des Funkgeräts), sdr (Kanal des SDR-Empfängers, sobald die Station mehrere öffnen kann) oder both (beides, jedes Bild mit seiner Quelle gekennzeichnet)."
+role = "Woher die Bilder kommen: rig (Ton des Funkgeräts), sdr (Hintergrundkanal des SDR-Empfängers auf sdr_freq, seit 0.479.0; die Mitte des SDR muss diese Frequenz abdecken) oder both (beides, jedes Bild mit seiner Quelle gekennzeichnet)."
 niveau = "expert"
 bornes = "rig, sdr oder both."
 depuis = "0.446.0"

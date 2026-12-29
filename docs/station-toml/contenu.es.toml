@@ -1058,7 +1058,7 @@ securite = "Solo recepción: no se transmite nada ni se cambia nada en el equipo
 depuis = "0.446.0"
 
 [reglages."sstv.rx_source"]
-role = "De dónde vienen las imágenes: rig (sonido del equipo), sdr (canal del receptor SDR, cuando la estación sepa abrir varios) o both (ambos, cada imagen marcada con su origen)."
+role = "De dónde vienen las imágenes: rig (sonido del equipo), sdr (canal de fondo del receptor SDR en sdr_freq, desde 0.479.0; el centro del SDR debe cubrir esa frecuencia) o both (ambos, cada imagen marcada con su origen)."
 niveau = "expert"
 bornes = "rig, sdr o both."
 depuis = "0.446.0"

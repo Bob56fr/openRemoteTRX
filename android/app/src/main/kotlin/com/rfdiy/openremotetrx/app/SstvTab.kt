@@ -94,7 +94,7 @@ private fun stateText(s: SstvState): String = when {
     !s.viewing -> Tr.t("sstvtab.connecting")
     s.noSource -> Tr.t("sstv.state_none")
     else -> (if (s.watch) Tr.t("sstv.state_watch") else Tr.t("sstvtab.listening")) +
-        (if (s.waiting.isNotEmpty()) " " + Tr.t("sstv.state_waiting", "sources" to s.waiting.joinToString(", ")) else "")   // i18n-ok
+        (if (s.waiting.isNotEmpty()) " " + Tr.t("sstv.state_waiting", "sources" to s.waiting.joinToString(", ") { Sstvs.waitText(it) }) else "")   // i18n-ok
 }
 
 @Composable
