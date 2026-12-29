@@ -829,5 +829,7 @@
   "sstvtab.tx_send": "Émettre l'image ({mode}, {seconds} s)",
   "sstvtab.tx_hint": "La photo est recadrée au centre, au format du mode. Ton indicatif doit figurer dans l'image ou être annoncé en phonie.",
   "sstvtab.tx_power": "Une image, c'est une porteuse pleine pendant jusqu'à deux minutes : réduis la puissance selon ton poste.",
-  "sstvtab.tx_tot_reserved": "TOT réservé à chaque image autorisé (ton TOT : {tot} s, plafond de la station : {ceiling} s)."
+  "sstvtab.tx_tot_reserved": "TOT réservé à chaque image autorisé (ton TOT : {tot} s, plafond de la station : {ceiling} s).",
+  "sstvtx.upload_no_response": "La station n'a pas répondu à l'envoi de la photo : choisis-la de nouveau.",
+  "sstvtx.send_no_response": "La station n'a pas répondu à « Émettre l'image »."
 }

@@ -44,8 +44,13 @@ MAX_NET_BACKLOG_BYTES = 60_000
 SDR_PREFIX = '{"cmd":"sdr"'
 MAX_SDR_UPLOAD_ARGS_BYTES = 44_000                           # 30 Kio en base64 (40 960) et les champs
 MAX_SDR_MESSAGE_BYTES = 45_000
+# Et pour un morceau de l'image SSTV à émettre (lot SS2a : `data` de 48 000 caractères base64 au plus, vérifié après
+# l'analyse JSON ; étape 617 : oublié à l'étape 615, le premier morceau d'une vraie photo était refusé « too_large »).
+SSTV_UPLOAD_PREFIX = '{"cmd":"sstv_upload"'
+MAX_SSTV_UPLOAD_MESSAGE_BYTES = 49_000
 LARGE_MESSAGES = {LAYOUT_SAVE_PREFIX: MAX_LAYOUT_MESSAGE_BYTES, BUG_REPORT_PREFIX: MAX_BUG_MESSAGE_BYTES,
-                  NET_BACKLOG_PREFIX: MAX_NET_BACKLOG_BYTES, SDR_PREFIX: MAX_SDR_MESSAGE_BYTES}
+                  NET_BACKLOG_PREFIX: MAX_NET_BACKLOG_BYTES, SDR_PREFIX: MAX_SDR_MESSAGE_BYTES,
+                  SSTV_UPLOAD_PREFIX: MAX_SSTV_UPLOAD_MESSAGE_BYTES}
 MODE_RE = re.compile(r"^[A-Za-z0-9\-]{1,16}$")
 RIG_SETTING_ID_RE = re.compile(r"[a-z][a-z0-9_]{0,31}")   # même forme que trxstation/rigsettings.ID_RE
 COMMANDS = ("toggle", "stop", "heartbeat", "set_frequency", "set_mode", "get_state",

@@ -1349,6 +1349,7 @@ class RigSession(
             for ((id, entry) in expired) {
                 pending.remove(id)
                 if (entry.cmd != "get_state") log(Tr.t("rigsession.no_response", "cmd" to entry.cmd), LogLevel.WARN)
+                if (entry.cmd in SSTV_TX_COMMANDS) sstvTx.onTimeout(entry.cmd)   // envoi ou émission débloqués, montré
                 if (entry.cmd == "power_on") powerRun = powerRun?.copy(status = "error",
                     error = Tr.t("rigsession.power_on_no_response"))
             }

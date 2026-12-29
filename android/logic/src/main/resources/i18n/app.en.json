@@ -829,5 +829,7 @@
   "sstvtab.tx_send": "Transmit the image ({mode}, {seconds} s)",
   "sstvtab.tx_hint": "The photo is cropped at the centre to the mode's format. Your call sign must appear in the image or be announced by voice.",
   "sstvtab.tx_power": "An image is a full carrier for up to two minutes: reduce the power to suit your rig.",
-  "sstvtab.tx_tot_reserved": "TOT reserved for each image allowed (your TOT: {tot} s, station ceiling: {ceiling} s)."
+  "sstvtab.tx_tot_reserved": "TOT reserved for each image allowed (your TOT: {tot} s, station ceiling: {ceiling} s).",
+  "sstvtx.upload_no_response": "The station did not answer the photo upload: choose it again.",
+  "sstvtx.send_no_response": "The station did not answer “Transmit the image”."
 }

@@ -109,6 +109,19 @@ class SstvTxTest {
     }
 
     @Test
+    fun `morceau de taille reelle - commence par cmd (limite des gros messages de la station), sans reponse = debloque`() {
+        val (s, link) = entered()
+        val robot = s.snapshot.sstv!!.tx!!.modes.first()
+        s.sstvTxPrepare(100, robot, ByteArray(SstvTxs.PNG_MAX) { (it % 251).toByte() })
+        val first = link.last("sstv_upload")
+        assertTrue(first.startsWith("{\"cmd\":\"sstv_upload\""), first.take(40))      // préfixe reconnu par la station
+        assertTrue(first.toByteArray().size in 48_000..49_000, "${first.toByteArray().size}")
+        for (t in 1_000L..5_000L step 1_000L) s.onMessage(t, state)
+        s.tick(5_200, true)                                                            // 5 s sans réponse
+        assertNull(s.snapshot.sstv!!.tx!!.uploadPct); assertTrue(s.snapshot.sstv!!.tx!!.noticeBad)
+    }
+
+    @Test
     fun `photo trop lourde ou refusee - montree, rien d'envoye ensuite`() {
         val (s, link) = entered()
         val robot = s.snapshot.sstv!!.tx!!.modes.first()

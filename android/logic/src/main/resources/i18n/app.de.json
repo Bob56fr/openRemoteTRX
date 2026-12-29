@@ -829,5 +829,7 @@
   "sstvtab.tx_send": "Bild senden ({mode}, {seconds} s)",
   "sstvtab.tx_hint": "Das Foto wird mittig auf das Format der Betriebsart zugeschnitten. Ihr Rufzeichen muss im Bild stehen oder in Sprechfunk genannt werden.",
   "sstvtab.tx_power": "Ein Bild bedeutet bis zu zwei Minuten volle Trägerleistung: Verringern Sie die Leistung passend zu Ihrem Funkgerät.",
-  "sstvtab.tx_tot_reserved": "Für jedes Bild reservierter TOT erlaubt (Ihr TOT: {tot} s, Obergrenze der Station: {ceiling} s)."
+  "sstvtab.tx_tot_reserved": "Für jedes Bild reservierter TOT erlaubt (Ihr TOT: {tot} s, Obergrenze der Station: {ceiling} s).",
+  "sstvtx.upload_no_response": "Die Station hat auf die Übertragung des Fotos nicht geantwortet: Wählen Sie es erneut.",
+  "sstvtx.send_no_response": "Die Station hat auf „Bild senden“ nicht geantwortet."
 }

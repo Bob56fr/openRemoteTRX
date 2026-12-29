@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import io
+import json
 import time
 
 import numpy as np
@@ -331,3 +332,19 @@ def test_second_image_refused_while_one_is_sent(tmp_path):
             beat.cancel()
         await until(lambda: tx.sending is None, timeout=5)
     scenario_with(test)(tmp_path)
+
+
+def test_a_full_size_upload_chunk_passes_the_message_size_limit() -> None:
+    """Étape 617 : un morceau de 48 000 caractères (vraie photo) passe la limite des messages ; plus gros = refusé ;
+    seule `sstv_upload` en profite."""
+    from trxstation.gateway.api.protocol import MAX_MESSAGE_BYTES, ProtocolError, parse_command
+    data = "A" * 48_000
+    raw = json.dumps({"cmd": "sstv_upload", "id": 7, "mode": "martin1", "part": 11, "parts": 12, "data": data},
+                     separators=(",", ":"))
+    assert len(raw) > MAX_MESSAGE_BYTES
+    cmd = parse_command(raw)
+    assert cmd.name == "sstv_upload" and len(cmd.params["data"]) == 48_000
+    with pytest.raises(ProtocolError, match="too_large"):
+        parse_command(raw.replace('"data":"', '"data":"' + "A" * 2_000))
+    with pytest.raises(ProtocolError, match="too_large"):
+        parse_command(json.dumps({"cmd": "sstv_send", "id": 8, "mode": "martin1", "pad": data}, separators=(",", ":")))

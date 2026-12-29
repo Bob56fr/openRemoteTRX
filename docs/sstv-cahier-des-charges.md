@@ -376,3 +376,11 @@ sujet ait au moins décidé son contrôle avant émission (lot SS2).
 - Tests : `SstvTxTest.kt` (fenêtre du TOT, envoi par morceaux sans émission, photo trop lourde ou refusée, double
   sécurité, battements, progression, fin, coupure, sortie du mode, station sans émission), `ContractTest`
   (`sstv_tx`). AUCUNE émission réelle à ce lot.
+
+## 18. Correctif de l'étape 617 (station 0.474.0, application 0.140.0)
+
+Premier essai réel (2026-12-29) : autorisation du TOT reçue, photo préparée, mais envoi bloqué à 0 % : le morceau
+(48 000 caractères) dépassait la limite de 2 048 octets des messages, la station répondait `error too_large` sans
+`id` et l'application attendait. `sstv_upload` entre dans les gros messages (`LARGE_MESSAGES`, 49 000 octets) ; une
+commande de l'émission SSTV sans réponse débloque l'onglet (envoi à refaire, « Émettre » de nouveau possible).
+Tests avec un morceau de taille réelle des deux côtés.

@@ -245,6 +245,14 @@ class SstvTxClient {
         }
     }
 
+    /** Commande restée sans réponse : envoi abandonné (la photo peut être choisie de nouveau), « Émettre » débloqué. */
+    fun onTimeout(cmd: String) {
+        when (cmd) {
+            "sstv_upload" -> { upMode = null; upChunks = emptyList(); notice = Tr.t("sstvtx.upload_no_response"); noticeBad = true }
+            "sstv_send" -> { if (sendingLabel.isEmpty()) starting = false; notice = Tr.t("sstvtx.send_no_response"); noticeBad = true }
+        }
+    }
+
     /** Message `sstv_tx` (au seul propriétaire de l'image). */
     fun onMessage(raw: JsonObject) {
         fun s(k: String) = (raw[k] as? JsonPrimitive)?.contentOrNull.orEmpty()

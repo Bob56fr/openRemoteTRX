@@ -11,6 +11,16 @@
 
 [[change]]
 date = "2026-12-29"
+version = "0.474.0"
+type = "correctif"
+postes = ["*"]
+fr = "SSTV : l'envoi d'une vraie photo à la station restait bloqué à 0 % (morceau refusé comme message trop long) ; une commande sans réponse débloque désormais l'onglet."
+en = "SSTV: sending a real photo to the station stayed stuck at 0 % (chunk refused as a too-long message); a command left unanswered now unblocks the tab."
+de = "SSTV: Die Übertragung eines echten Fotos an die Station blieb bei 0 % stehen (Teil als zu lange Nachricht abgelehnt); ein unbeantworteter Befehl gibt den Reiter jetzt wieder frei."
+es = "SSTV: el envío de una foto real a la estación se quedaba en 0 % (trozo rechazado por mensaje demasiado largo); una orden sin respuesta desbloquea ahora la pestaña."
+
+[[change]]
+date = "2026-12-29"
 version = "0.473.0"
 type = "nouveaute"
 postes = ["*"]

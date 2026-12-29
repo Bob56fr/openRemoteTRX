@@ -829,5 +829,7 @@
   "sstvtab.tx_send": "Transmitir a imagem ({mode}, {seconds} s)",
   "sstvtab.tx_hint": "A foto é recortada no centro, no formato do modo. O seu indicativo deve aparecer na imagem ou ser anunciado em fonia.",
   "sstvtab.tx_power": "Uma imagem é uma portadora plena por até dois minutos: reduza a potência conforme o seu rádio.",
-  "sstvtab.tx_tot_reserved": "TOT reservado a cada imagem autorizado (o seu TOT: {tot} s, teto da estação: {ceiling} s)."
+  "sstvtab.tx_tot_reserved": "TOT reservado a cada imagem autorizado (o seu TOT: {tot} s, teto da estação: {ceiling} s).",
+  "sstvtx.upload_no_response": "A estação não respondeu ao envio da foto: escolha-a de novo.",
+  "sstvtx.send_no_response": "A estação não respondeu a «Transmitir a imagem»."
 }
