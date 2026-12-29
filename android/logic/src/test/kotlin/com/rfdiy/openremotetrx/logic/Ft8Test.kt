@@ -357,6 +357,13 @@ class Ft8Test {
         s.onMessage(3_200, """{"type":"ft8_qso","state":"stopped","reason":"ft8_no_answer","qso":{"call":"EA3XYZ","done":true},"record":null}""")
         val v = s.snapshot.ft8!!.tx!!
         assertTrue(v.qsoEnd.isNotEmpty() && v.qsoEndBad); assertEquals("", v.qsoRecord)
+        s.onMessage(3_250, """{"type":"ft8_tx_state","armed":false,"reason":"ft8_no_answer"}""")
+        assertEquals("", s.snapshot.ft8!!.tx!!.notice)                         // fin du QSO déjà montrée : pas répétée
+        s.onMessage(3_260, """{"type":"ft8_qso","state":"stopped","reason":"ft8_stop","qso":{"call":"","done":true},"record":null}""")
+        s.onMessage(3_270, """{"type":"ft8_tx_state","armed":false,"reason":"ft8_stop"}""")
+        val st = s.snapshot.ft8!!.tx!!
+        assertEquals(Tr.t("ft8.qso_stopped_stop"), st.qsoEnd); assertFalse(st.qsoEndBad)
+        assertEquals(Texts.cut("ft8_stop"), st.notice)                           // « FT8 désarmé », une seule fois
         val before = link.sent.size
         s.ft8QsoReply(3_300, row("EA3XYZ F4AAA 73", "EA3XYZ", to = "F4AAA", toMe = true))   // 73 reçu : rien à répondre
         assertEquals(before, link.sent.size)

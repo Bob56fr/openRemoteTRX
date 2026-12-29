@@ -732,6 +732,7 @@
   "ft8.qso_others": "Rufen ebenfalls (nicht übernommen): {calls}",
   "ft8.qso_done": "QSO mit {call} beendet: Eintrag ins Logbuch übertragen",
   "ft8.qso_stopped": "QSO abgebrochen: {reason}",
+  "ft8.qso_stopped_stop": "QSO durch STOP abgebrochen",
   "ft8.qso_record": "Eintrag: {call}, {freq} MHz, gesendet {sent}, empfangen {rcvd}, {on}–{off} UTC",
   "ft8.qso_hint": "Auto-QSO: Die Station sendet die Nachrichten nacheinander bis zum 73, trägt das QSO ins Logbuch ein und wird dann deaktiviert; STOP jederzeit.",
   "rigsession.ft8_on": "FT8-Modus: Meldungen von der Station dekodiert.",

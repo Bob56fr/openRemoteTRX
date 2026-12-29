@@ -11,6 +11,15 @@
 
 [[change]]
 date = "2026-12-29"
+version = "0.470.0"
+type = "correctif"
+postes = ["*"]
+fr = "Application, onglet FT8 : fin d'un QSO automatique dite une seule fois (« QSO arrêté par STOP », « pas de réponse… ») ; plus de « FT8 désarmé : FT8 désarmé »."
+en = "App, FT8 tab: end of an automatic QSO shown only once (“QSO stopped by STOP”, “no answer…”); no more “FT8 disarmed: FT8 disarmed”."
+de = "App, Reiter FT8: Ende eines automatischen QSO nur einmal angezeigt („QSO durch STOP abgebrochen“, „keine Antwort…“); kein doppeltes „FT8 deaktiviert“ mehr."
+es = "Aplicación, pestaña FT8: el fin de un QSO automático se muestra una sola vez («QSO detenido con STOP», «sin respuesta…»); ya no aparece «FT8 desarmado» repetido."
+[[change]]
+date = "2026-12-29"
 version = "0.469.0"
 type = "nouveaute"
 postes = ["*"]

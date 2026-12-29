@@ -732,6 +732,7 @@
   "ft8.qso_others": "Also calling (not taken): {calls}",
   "ft8.qso_done": "QSO completed with {call}: record sent to the log",
   "ft8.qso_stopped": "QSO stopped: {reason}",
+  "ft8.qso_stopped_stop": "QSO stopped by STOP",
   "ft8.qso_record": "Record: {call}, {freq} MHz, sent {sent}, received {rcvd}, {on}–{off} UTC",
   "ft8.qso_hint": "Auto QSO: the station sends the messages one after another up to the 73, logs the QSO, then disarms; STOP at any time.",
   "rigsession.ft8_on": "FT8 mode: messages decoded by the station.",

@@ -717,3 +717,6 @@ voir ses étapes et sa fiche dans l'application ; W3c = filtre « Nouveaux ». A
 - Tests : `Ft8Test` (CQ, étapes, un seul QSO à la fois, fin et fiche ; réponse au message touché, arrêt sans
   réponse, station sans la fonction), `ContractTest` (`state.ft8.tx.qso`, `ft8_qso_result`, `ft8_qso_done`).
 - Guide de l'opérateur, partie 9 (5 langues) : ligne « FT8 (QSO automatique) ».
+- Étape 613 (essai du 2026-12-29) : fin dite UNE fois : « QSO arrêté par STOP », motif FT8 montré tel quel
+  (« pas de réponse : QSO FT8 arrêté, FT8 désarmé »), désarmement qui suit la fin du QSO non répété ; plus de
+  « FT8 désarmé : FT8 désarmé » (motifs `ft8_*` sans préfixe).

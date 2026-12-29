@@ -732,6 +732,7 @@
   "ft8.qso_others": "Appellent aussi (non pris) : {calls}",
   "ft8.qso_done": "QSO terminé avec {call} : fiche envoyée au journal",
   "ft8.qso_stopped": "QSO arrêté : {reason}",
+  "ft8.qso_stopped_stop": "QSO arrêté par STOP",
   "ft8.qso_record": "Fiche : {call}, {freq} MHz, envoyé {sent}, reçu {rcvd}, {on}–{off} UTC",
   "ft8.qso_hint": "QSO auto : la station enchaîne les messages jusqu'au 73, note le QSO au journal puis désarme ; STOP à tout moment.",
   "rigsession.ft8_on": "Mode FT8 : messages décodés par la station.",

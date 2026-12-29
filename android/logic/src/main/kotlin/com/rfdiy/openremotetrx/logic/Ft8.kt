@@ -357,13 +357,18 @@ class Ft8TxClient {
     private var qsoEnd = ""
     private var qsoEndBad = false
     private var qsoRecord = ""
+    private var qsoReason = ""
 
     val isArming: Boolean get() = arming
 
-    fun reset() { arming = false; notice = ""; noticeBad = false; events.clear(); qsoEnd = ""; qsoEndBad = false; qsoRecord = "" }
+    fun reset() { arming = false; notice = ""; noticeBad = false; events.clear(); qsoEnd = ""; qsoEndBad = false; qsoRecord = ""; qsoReason = "" }
 
     /** `ft8_qso` envoyé : la fin du QSO précédent n'est plus montrée. */
-    fun qsoSent() { notice = ""; qsoEnd = ""; qsoEndBad = false; qsoRecord = "" }
+    fun qsoSent() { notice = ""; qsoEnd = ""; qsoEndBad = false; qsoRecord = ""; qsoReason = "" }
+
+    /** Texte d'un désarmement : les motifs FT8 disent déjà « FT8 désarmé » (pas de « FT8 désarmé : FT8 désarmé »). */
+    private fun disarmText(reason: String): String =
+        if (reason.startsWith("ft8_")) Texts.cut(reason) else Tr.t("ft8.tx_disarmed", "reason" to Texts.cut(reason))
 
     fun armSent() { arming = true; notice = "" }
 
@@ -395,15 +400,22 @@ class Ft8TxClient {
                 val q = raw["qso"] as? JsonObject
                 val call = (q?.get("call") as? JsonPrimitive)?.contentOrNull.orEmpty().take(20)
                 val done = s("state") == "done"
-                qsoEnd = if (done) Tr.t("ft8.qso_done", "call" to call.ifEmpty { "?" })
-                         else Tr.t("ft8.qso_stopped", "reason" to Texts.cut(s("reason")))
+                val why = s("reason")
+                qsoReason = why
+                qsoEnd = when {
+                    done -> Tr.t("ft8.qso_done", "call" to call.ifEmpty { "?" })
+                    why == "ft8_stop" -> Tr.t("ft8.qso_stopped_stop")
+                    why.startsWith("ft8_") -> Texts.cut(why)          // « pas de réponse : QSO FT8 arrêté… »
+                    else -> Tr.t("ft8.qso_stopped", "reason" to Texts.cut(why))
+                }
                 qsoEndBad = !done && s("reason") !in setOf("ft8_stop", "ft8_stop_after", "ft8_qso_manual")
                 qsoRecord = (raw["record"] as? JsonObject)?.let { Ft8Qsos.recordText(it) }.orEmpty()
                 event(qsoEnd, qsoEndBad)
             }
             "ft8_tx_state" -> if ((raw["armed"] as? JsonPrimitive)?.booleanOrNull == false) {
                 arming = false
-                notice = Tr.t("ft8.tx_disarmed", "reason" to Texts.cut(s("reason")))
+                // désarmement qui suit la fin d'un QSO déjà montrée : pas répété
+                notice = if (qsoEnd.isNotEmpty() && s("reason") == qsoReason && qsoReason != "ft8_stop") "" else disarmText(s("reason"))
                 noticeBad = s("reason") !in setOf("ft8_stop", "ft8_stop_after", "ft8_off")
             }
         }

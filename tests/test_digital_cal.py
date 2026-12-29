@@ -329,7 +329,9 @@ def test_refused_at_keying_restores_the_power_and_never_transmits(tmp_path):
             await cal.start("phone", msgs.append)
             await asyncio.wait_for(cal.task, 15)
             assert tail.levels == [] and fake.ptt_set_calls == keyed_before
-            assert msgs[-1]["state"] == "failed" and msgs[-1]["reason"] == "out_of_band"
+            # fréquence changée « au poste » : selon la charge, le relevé la voit d'abord comme une action de
+            # l'opérateur sur place (local_active) ou la prise la refuse hors bandes ; les deux refusent sans émettre
+            assert msgs[-1]["state"] == "failed" and msgs[-1]["reason"] in ("out_of_band", "local_active")
             assert fake.levels["RFPOWER"] == 1.0 and cal.store.get(cal.key()) is None
     run(scenario)
 

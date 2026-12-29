@@ -732,6 +732,7 @@
   "ft8.qso_others": "Também chamando (não atendidos): {calls}",
   "ft8.qso_done": "QSO concluído com {call}: registro enviado ao log",
   "ft8.qso_stopped": "QSO interrompido: {reason}",
+  "ft8.qso_stopped_stop": "QSO interrompido pelo STOP",
   "ft8.qso_record": "Registro: {call}, {freq} MHz, enviado {sent}, recebido {rcvd}, {on}–{off} UTC",
   "ft8.qso_hint": "QSO automático: a estação encadeia as mensagens até o 73, anota o QSO no log e depois desarma; STOP a qualquer momento.",
   "rigsession.ft8_on": "Modo FT8: mensagens decodificadas pela estação.",
