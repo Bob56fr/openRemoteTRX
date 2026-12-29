@@ -97,7 +97,12 @@ CHANNEL_MAGIC = b"ORSC"          # trame ORS2 d'un canal de fond vers la passere
 CHAN_MODES = {"usb": "USB", "lsb": "LSB", "cw": "CW", "am": "AM", "nfm": "NFM"}
 CHAN_AGC = {"off": 0, "slow": 1, "on": 2}
 CHAN_BW = (100, 15000)
-CHAN_MAX = 32                    # = CHAN_MAX de sdr-core (borne de mémoire ; l'admission vient au lot MC2b)
+CHAN_MAX = 32                    # = CHAN_MAX de sdr-core (borne de mémoire)
+# admission (lot MC2b, cahier des canaux § 18) : canal NOUVEAU refusé si la charge mesurée du module, plus CHAN_COST_PCT
+# par canal ouvert depuis la dernière mesure et pour celui-ci, dépasse CHAN_ADMIT de [sdr] max_cpu_pct (sous le seuil
+# où le module se bride lui-même) ; mesure de sdr-core 1.8 : environ 2,3 % d'un cœur par canal (i3-N300, 2 MHz)
+CHAN_COST_PCT = 3.0
+CHAN_ADMIT = 0.8
 CHAN_ID_MAX = 1_000_000
 
 
@@ -321,6 +326,7 @@ class SdrService:
         self._udp = None
         # canaux de fond (lot MC2a) : demandés par la passerelle ; `core` = ouvert dans sdr-core en ce moment
         self.channels: dict[int, dict] = {}
+        self._chan_unmeasured = 0              # canaux ouverts depuis la dernière mesure du processeur (admission)
         self._chan_seq: dict[int, int] = {}
         # veille (étape 380) : dernier usage connu ; la station démarre sans client, 60 s de grâce
         self._last_use = clock()
@@ -685,6 +691,11 @@ class SdrService:
             raise CallRefused("sdr_invalid", "channel : agc " + ", ".join(CHAN_AGC))
         if n not in self.channels and len(self.channels) >= CHAN_MAX:
             raise CallRefused("sdr_invalid", f"channel : {CHAN_MAX} canaux au plus")
+        if n not in self.channels:
+            refusal = self.admission()
+            if refusal:
+                raise CallRefused("sdr_load", refusal)
+            self._chan_unmeasured += 1
         self.channels[n] = {"freq_hz": freq, "mode": mode, "bw_hz": bw, "agc": agc,
                             "state": "ouvert", "reason": "", "frames": 0}
         self._chan_seq.pop(n, None)
@@ -692,6 +703,15 @@ class SdrService:
         if self._applied == 0:
             await self._write_core([self._chan_line(n)])
         return {"channels": self.channels_view()}
+
+    def admission(self) -> str:
+        """Vide si un canal de plus tient sous CHAN_ADMIT x [sdr] max_cpu_pct, sinon la raison du refus."""
+        cpu = self.state.get("cpu_total")
+        if not isinstance(cpu, (int, float)) or isinstance(cpu, bool):
+            return ""                                  # pas encore mesuré : admis (le bridage veille de toute façon)
+        need = cpu + CHAN_COST_PCT * (self._chan_unmeasured + 1)
+        limit = CHAN_ADMIT * self.sd.max_cpu_pct
+        return "" if need <= limit else f"processeur à {cpu:.0f} %, un canal de plus dépasserait {limit:.0f} %"
 
     def _chan_line(self, n: int) -> str:
         c = self.channels[n]
@@ -812,6 +832,7 @@ class SdrService:
         mems = [m for m in (proc_rss_mb(os.getpid()), proc_rss_mb(self.proc.pid) if self.proc else None) if m is not None]
         mem = round(sum(mems), 1) if mems else None
         self.state["cpu_total"], self.state["mem_mb"] = cpu, mem
+        self._chan_unmeasured = 0
         over = ""
         if cpu is not None and cpu > self.sd.max_cpu_pct:
             over = f"processeur à {cpu:.0f} % (plafond {self.sd.max_cpu_pct} %)"

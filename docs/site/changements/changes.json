@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-29",
+   "version": "0.480.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "SDR : canaux de fond calculés ensemble (sdr-core 1.8) : 16 canaux à 60 % d'un cœur au lieu de 100 % ; un canal de plus est refusé quand le SDR approche de son plafond de processeur.",
+   "en": "SDR: background channels computed together (sdr-core 1.8): 16 channels at 60% of one core instead of 100%; one more channel is refused when the SDR nears its processor limit.",
+   "de": "SDR: Hintergrundkanäle gemeinsam berechnet (sdr-core 1.8): 16 Kanäle bei 60 % eines Kerns statt 100 %; ein weiterer Kanal wird abgelehnt, wenn sich der SDR seiner Prozessorgrenze nähert.",
+   "es": "SDR: canales de fondo calculados juntos (sdr-core 1.8): 16 canales al 60 % de un núcleo en lugar del 100 %; se rechaza un canal más cuando el SDR se acerca a su límite de procesador."
+  },
+  {
+   "date": "2026-12-29",
    "version": "0.479.0",
    "type": "nouveaute",
    "postes": [

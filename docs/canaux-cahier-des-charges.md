@@ -363,7 +363,7 @@ motifs des canaux, vecteurs `ORS2`.
 | Sous-lot | Contenu | Débloque |
 |---|---|---|
 | MC2a | FAIT (étape 621, § 17.1) : canaux de fond dans `sdr-core` 1.7 (un démodulateur par canal, à côté de l'écoute), heure à l'antenne, trames de type 5, action `channel` du module, trames `ORS2` vers la passerelle, source `sdr` du bus | SSTV SS6 (réception par le SDR), FT8 par le SDR |
-| MC2b | canaliseur par FFT (overlap-save) partagé, plusieurs fils, sortie `iq32`, ADMISSION (refus `charge` d'après la charge mesurée) et bridage par canal | beaucoup de canaux à 8 MHz |
+| MC2b | FAIT en partie (étape 623, § 18) : canaliseur par FFT (overlap-save) partagé, ADMISSION (refus `charge` d'après la charge mesurée) ; restent plusieurs fils et la sortie `iq32` (MC2b-2, quand un usage les demandera) | beaucoup de canaux à 8 MHz |
 | MC2c | refus de déplacer la vue d'une source `tuned` qui porte des canaux (§ 8.1), exclusivité restreinte de l'analyse (§ 9), recalage par une veille quand plus personne n'utilise le SDR (décision 11) | veille sûre en l'absence d'opérateur |
 | MC2d | page et application : canaux marqués sur le waterfall, liste des canaux et de leurs usages, refus et suspensions dits (5 langues) | |
 
@@ -403,3 +403,44 @@ motifs des canaux, vecteurs `ORS2`.
   au plus (démarrage) ; suspension `hors_plage` puis reprise ; sdr-core à 52 % d'un cœur avec 4 canaux (une
   chaîne `msresamp` par canal : c'est ce que le canaliseur par FFT de MC2b doit réduire).
 - SUIVANT : SSTV SS6 (`[sstv] rx_source`, `sdr_freq`), puis MC2b.
+
+## 18. Lot MC2b FAIT en partie (étape 623, station 0.480.0) : canaliseur partagé, admission
+
+- `sdr-core` 1.8 : CANALISEUR PARTAGÉ par FFT, en overlap-save. UNE FFT de N points pour tous les canaux, avec un
+  recouvrement d'un quart (S = 3 N / 4).
+  - Tailles : D = plus grande puissance de 2 avec fs / D >= 48 kHz ; N = puissance de 2 avec une case <= 500 Hz et
+    M = N / D >= 128. À 2 MHz : D = 32, N = 4096, M = 128, canal à 62,5 kHz.
+  - Chaque canal prend les M cases autour de sa fréquence. Il les pondère par un filtre plat jusqu'à 0,34 fois la
+    cadence du canal, en cosinus surélevé jusqu'à 0,48, avec une phase linéaire de d = (N - S) / 2 échantillons. Il
+    fait ensuite une FFT inverse de M points.
+  - Le reste de la fréquence (moins d'une demi-case) est corrigé par un NCO à fs / D. La suite ne change pas :
+    rééchantillonnage vers 48 kHz, filtre de canal, AGC, démodulation, trames de type 5.
+  - La phase de chaque bloc est calculée sur des entiers (k0 × position mod N) : aucune dérive.
+  - Le retard d est compté dans l'heure à l'antenne. Le canaliseur est libéré quand il n'y a plus aucun canal.
+- Mesures sur minix-bzh (i3-N300, fichier IQ à 2 MHz, 16 tons connus, en % d'un cœur) :
+
+  | Canaux | 1.7 | 1.8 |
+  |---|---|---|
+  | aucun | 11 % | 11 % |
+  | 1 | 27 % | 25 % |
+  | 4 | 53 % | 35 % |
+  | 16 | 101 % | 60 % |
+
+  - La partie partagée coûte environ 15 %, puis environ 2,3 % par canal. Le filtre de canal à 48 kHz pèse le plus :
+    il ne peut pas passer dans les cases sans un N bien plus grand.
+  - Ton de chaque canal juste à moins de 10 Hz. Rapport signal / bruit de 124 dB sur le fichier, index continu.
+  - Arrivée moins heure à l'antenne : 27 ms en médiane (0,9 s au plus, au démarrage seulement). Suspension
+    `hors_plage` puis reprise avec `resumed`.
+  - Un essai à recouvrement de moitié (N = 8192) coûtait 68 % à 16 canaux.
+- ADMISSION (module, `sdr/service.py`) :
+  - Un canal NOUVEAU est refusé (`sdr_load`) si la charge mesurée du module (`cpu_total`), plus 3 % par canal
+    ouvert depuis la dernière mesure et pour celui-ci, dépasse 80 % de `[sdr] max_cpu_pct`. Ce seuil reste sous
+    celui où le module se bride lui-même.
+  - Un canal déjà ouvert n'est jamais refusé.
+  - La source `sdr` applique la même règle avant de demander : refus `charge` au `subscribe`.
+  - Un refus du module (mesure plus récente) met le canal en `suspendu` / `charge`. Il est redemandé à chaque état
+    lu, puis repris quand la charge baisse.
+- Restent pour MC2b-2, quand un usage les demandera : plusieurs fils de calcul et la sortie `iq32`.
+- Tests : `tests/test_channels_mc2.py` (admission du module et de la source). Le cœur est vérifié sur minix-bzh par
+  un script hors dépôt (tons, heure, suspension, charge comparée à 1.7).
+- SUIVANT : MC2c (déplacement de la vue refusé, exclusivité de l'analyse, recalage par une veille), puis MC2d.

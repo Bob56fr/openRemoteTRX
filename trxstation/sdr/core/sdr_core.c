@@ -20,7 +20,8 @@
 //   Fenêtre resserrée (1.4) : --decim D (2 à 32, SDRplay) = flux à --fs, convertisseur à fs × D ; avec --bw 300,
 //   les stations hors de la fenêtre sont coupées avant le convertisseur (diffusion avec analyse du signal).
 //   (trames de type 4, AVANT le filtre de canal : ±24 kHz), jamais l'IQ large bande.
-// Canaux de fond (1.7, lot MC2a du bus de canaux, docs/canaux-cahier-des-charges.md § 17) : « chan open ID HZ MODE BW
+// Canaux de fond (1.7, lot MC2a du bus de canaux, docs/canaux-cahier-des-charges.md § 17 ; 1.8 : canaliseur partagé
+//   par FFT, lot MC2b, § 18) : « chan open ID HZ MODE BW
 //   AGC » / « chan close ID » démodulent d'autres fréquences de la bande en plus du canal écouté (FT8, SSTV en
 //   veille…) ; trames de type 5 : 960 échantillons int16 à 48 kHz, numéro du canal, index et heure UTC du premier
 //   échantillon À L'ANTENNE (retards de l'anneau et des filtres retranchés). Réception seule.
@@ -48,7 +49,7 @@
 #include <rtl-sdr.h>
 #endif
 
-#define CORE_VERSION "1.7"
+#define CORE_VERSION "1.8"
 #define FRAME_MAGIC "ORS1"
 #define FRAME_LINE 1
 #define FRAME_JSON 2
@@ -342,29 +343,77 @@ static void demod_feed(const float complex *raw, unsigned int n) {
     }
 }
 
-// ---------------------------------------------------------------- canaux de fond (1.7, lot MC2a)
-// Même chaîne que le canal écouté (NCO, rééchantillonnage vers 48 kHz, filtre de canal, démodulation), sans squelch ;
-// AGC au choix de l'usage : 0 arrêt (gain fixe), 1 lent (décodeurs : attaque 50 ms, retombée 3 s), 2 comme l'écoute.
-// CHAN_MAX borne la mémoire, pas l'usage : l'admission par la charge vient au lot MC2b (cahier § 10).
+// ---------------------------------------------------------------- canaux de fond (1.7 lot MC2a, 1.8 lot MC2b)
+// 1.8 : CANALISEUR PARTAGÉ par FFT (overlap-save, cahier des canaux § 18) : UNE FFT de N points (recouvrement de
+// quart) sur la bande du SDR pour tous les canaux ; chaque canal prend M = N / D cases autour de sa fréquence,
+// les pondère (filtre passe-bas à phase linéaire, retard d échantillons), fait une FFT inverse de M points : son
+// signal à fs / D (≈ 62,5 kHz), recalé de la fraction de case restante, puis ramené à 48 kHz et démodulé comme
+// avant (filtre de canal, AGC au choix : 0 arrêt, 1 lente, 2 comme l'écoute). Le coût par canal ne dépend plus de fs.
+// CHAN_MAX borne la mémoire ; l'admission par la charge est faite par le module (cahier § 18).
 #define CHAN_MAX 32
 #define CHAN_FIXED_GAIN 4.0f
 #define CHAN_RANGE 0.95                       // part de la bande où un canal reste propre (bords du filtre écartés)
+#define FZ_LOW_MIN 48000.0                    // cadence du canal après le canaliseur : la plus basse >= 48 kHz
+#define FZ_BIN_HZ 500.0                       // largeur d'une case de la grande FFT, au plus
 static const char *CHAN_STATES[] = { "actif", "suspendu" };
 typedef struct {
-    int used, want, dirty, id, ready, suspended, resumed;
+    int used, want, dirty, id, ready, suspended, resumed, started;
     double freq; int mode, bw, agc;
-    nco_crcf nco, shift, unshift; msresamp_crcf rs; firfilt_crcf lpf; freqdem fm;
+    long k0;                                   // case de la grande FFT la plus proche de la fréquence (signée)
+    float complex *hd, *bins, *low;            // M pondérations (retard compris), M cases, M échantillons
+    fftplan iplan;
+    nco_crcf resid, shift, unshift; msresamp_crcf rs; firfilt_crcf lpf; freqdem fm;
     double center_shift, delay_s;
-    float complex *x, *y, *z; unsigned int cap;
+    float complex *y, *z; unsigned int cap;
     int16_t out[AUDIO_BLOCK]; unsigned int nout;
     uint64_t index;                            // échantillons à 48 kHz déjà rendus depuis l'ouverture
     double src0;                               // index virtuel (fs) du premier échantillon d'entrée de la chaîne
-    uint64_t in_count;                         // échantillons d'entrée traités depuis la construction
     float dc, env;
     int clip; uint64_t lost_seen;
 } chan_t;
 static chan_t g_chans[CHAN_MAX];
 static volatile int g_chan_count = 0;          // canaux demandés (lu par la boucle principale sans verrou)
+
+static struct {                                // canaliseur partagé (fil principal seulement)
+    int ready; unsigned int N, S, D, M, d, fill;
+    double fs, low;                            // cadence d'entrée, cadence d'un canal (fs / D)
+    float complex *buf, *spec; fftplan plan;
+    float *h;                                  // filtre en fréquence sur les M cases (ordre de la FFT : 0, 1 … -1)
+    uint64_t pos0;                             // index (anneau, sans g_skew) de buf[0]
+    uint64_t blocks;
+} FZ;
+
+static void fz_free(void) {
+    if (!FZ.ready) return;
+    fft_destroy_plan(FZ.plan); free(FZ.buf); free(FZ.spec); free(FZ.h);
+    memset(&FZ, 0, sizeof FZ);
+}
+
+static void fz_build(uint64_t at) {
+    /* Tailles d'après fs : D puissance de 2 la plus grande avec fs / D >= 48 kHz, N puissance de 2 avec une case
+       <= 500 Hz et M = N / D >= 128 ; recouvrement d'un quart (S = 3 N / 4), retard d = (N - S) / 2 (le noyau du
+       filtre, environ 14 D échantillons, tient dans N - S). */
+    fz_free();
+    unsigned int D = 1;
+    while (g_fs / (2.0 * D) >= FZ_LOW_MIN) D *= 2;
+    unsigned int N = 1024;
+    while (g_fs / N > FZ_BIN_HZ || N / D < 128) N *= 2;
+    FZ.N = N; FZ.S = N / 4 * 3; FZ.D = D; FZ.M = N / D; FZ.d = (N - FZ.S) / 2;
+    FZ.fs = g_fs; FZ.low = g_fs / D;
+    FZ.buf = calloc(N, sizeof(float complex)); FZ.spec = malloc(sizeof(float complex) * N);
+    FZ.plan = fft_create_plan(N, FZ.buf, FZ.spec, LIQUID_FFT_FORWARD, 0);
+    // filtre : plat jusqu'à 0,34 × cadence du canal, cosinus surélevé jusqu'à 0,48 (≈ 21 et 30 kHz à 62,5 kHz)
+    FZ.h = malloc(sizeof(float) * FZ.M);
+    for (unsigned int r = 0; r < FZ.M; r++) {
+        double rel = (r < FZ.M / 2 ? (double)r : (double)r - FZ.M) / FZ.M;      // en part de la cadence du canal
+        double a = fabs(rel), lo = 0.34, hi = 0.48;
+        FZ.h[r] = a <= lo ? 1.0f : a >= hi ? 0.0f : (float)(0.5 + 0.5 * cos(M_PI * (a - lo) / (hi - lo)));
+    }
+    FZ.fill = N - FZ.S;                        // la première moitié = zéros (passé inconnu)
+    FZ.pos0 = at - (N - FZ.S);
+    FZ.blocks = 0;
+    FZ.ready = 1;
+}
 
 static void chan_event(const chan_t *c, const char *state, const char *reason) {
     json_frame("{\"t\":\"event\",\"name\":\"chan\",\"id\":%d,\"state\":\"%s\",\"reason\":\"%s\",\"freq\":%.0f}",
@@ -373,15 +422,23 @@ static void chan_event(const chan_t *c, const char *state, const char *reason) {
 
 static void chan_free(chan_t *c) {
     if (!c->ready) return;
-    nco_crcf_destroy(c->nco); nco_crcf_destroy(c->shift); nco_crcf_destroy(c->unshift); msresamp_crcf_destroy(c->rs);
-    firfilt_crcf_destroy(c->lpf); freqdem_destroy(c->fm);
+    fft_destroy_plan(c->iplan); free(c->hd); free(c->bins); free(c->low);
+    nco_crcf_destroy(c->resid); nco_crcf_destroy(c->shift); nco_crcf_destroy(c->unshift);
+    msresamp_crcf_destroy(c->rs); firfilt_crcf_destroy(c->lpf); freqdem_destroy(c->fm);
     c->ready = 0;
+}
+
+static void chan_release(chan_t *c) {
+    chan_free(c);
+    free(c->y); free(c->z);
+    memset(c, 0, sizeof *c);
 }
 
 static int chan_in_range(double freq) { return fabs(freq - g_freq) <= g_fs / 2 * CHAN_RANGE; }
 
-static void chan_build(chan_t *c, uint64_t at) {
-    /* Fil principal : chaîne refaite (ouverture, réglage changé, centre du SDR déplacé). */
+static void chan_build(chan_t *c) {
+    /* Fil principal : chaîne refaite (ouverture, réglage changé, centre du SDR déplacé) ; elle démarre au
+       prochain bloc du canaliseur (started = 0). */
     chan_free(c);
     c->dirty = 0;
     if (!chan_in_range(c->freq)) {
@@ -391,9 +448,22 @@ static void chan_build(chan_t *c, uint64_t at) {
     if (c->suspended) { c->suspended = 0; c->resumed = 1; chan_event(c, CHAN_STATES[0], ""); }
     double tone = c->mode == M_CW ? CW_TONE_HZ : 0.0;
     double off = c->freq - g_freq - tone;
-    c->nco = nco_crcf_create(LIQUID_NCO);
-    nco_crcf_set_frequency(c->nco, (float)(2.0 * M_PI * off / g_fs));
-    c->rs = msresamp_crcf_create((float)(AUDIO_RATE / g_fs), 60.0f);
+    const unsigned int N = FZ.N, M = FZ.M;
+    c->k0 = lround(off * N / FZ.fs);
+    double resid = off - (double)c->k0 * FZ.fs / N;            // reste (moins d'une demi-case) : NCO à fs / D
+    c->hd = malloc(sizeof(float complex) * M); c->bins = malloc(sizeof(float complex) * M);
+    c->low = malloc(sizeof(float complex) * M);
+    for (unsigned int r = 0; r < M; r++) {
+        long rel = r < M / 2 ? (long)r : (long)r - (long)M;
+        long k = c->k0 + rel;
+        // retard d (échantillons à fs) : facteur exp(-j 2π k d / N), calculé sur des entiers (k d mod N)
+        long kd = ((k % (long)N) + (long)N) % (long)N * (long)FZ.d % (long)N;
+        c->hd[r] = FZ.h[r] * cexpf(-I * (float)(2.0 * M_PI * (double)kd / N)) / (float)N;
+    }
+    c->iplan = fft_create_plan(M, c->bins, c->low, LIQUID_FFT_BACKWARD, 0);
+    c->resid = nco_crcf_create(LIQUID_NCO);
+    nco_crcf_set_frequency(c->resid, (float)(2.0 * M_PI * resid / FZ.low));
+    c->rs = msresamp_crcf_create((float)(AUDIO_RATE / FZ.low), 60.0f);
     double lo, hi;
     switch (c->mode) {
     case M_USB: lo = 100; hi = c->bw; break;            // décodeurs : bas du canal gardé (FT8 commence à 200 Hz)
@@ -409,13 +479,10 @@ static void chan_build(chan_t *c, uint64_t at) {
     c->unshift = nco_crcf_create(LIQUID_NCO);
     nco_crcf_set_frequency(c->unshift, (float)(2.0 * M_PI * c->center_shift / AUDIO_RATE));
     c->fm = freqdem_create((float)(c->bw / 2.0 / AUDIO_RATE));
-    // retard de la chaîne : rééchantillonneur (en échantillons de sortie) + filtre de canal (129 coefficients)
+    // retard après le canaliseur : rééchantillonneur (sortie) + filtre de canal (129 coefficients) ; le retard d du
+    // canaliseur est compté dans src0 (chan_block)
     c->delay_s = (msresamp_crcf_get_delay(c->rs) + 64.0) / AUDIO_RATE;
-    pthread_mutex_lock(&g_lock);
-    // l'index de sortie continue (trou marqué « gap ») : le prochain échantillon rendu correspond à « at »
-    c->src0 = (double)(at + g_skew) - (double)c->index * g_fs / AUDIO_RATE;
-    pthread_mutex_unlock(&g_lock);
-    c->in_count = 0; c->nout = 0; c->dc = 0; c->env = 0;
+    c->nout = 0; c->dc = 0; c->env = 0; c->started = 0;
     c->ready = 1;
 }
 
@@ -435,18 +502,35 @@ static void chan_emit(chan_t *c) {
     c->nout = 0;
 }
 
-static void chan_feed(chan_t *c, const float complex *raw, unsigned int n) {
-    if (!c->ready) return;
-    unsigned int need = n + 64;
-    if (c->cap < need) {
-        free(c->x); free(c->y); free(c->z);
-        c->x = malloc(sizeof(float complex) * need); c->y = malloc(sizeof(float complex) * need);
-        c->z = malloc(sizeof(float complex) * need); c->cap = need;
+static void chan_block(chan_t *c) {
+    /* Un bloc du canaliseur (spectre FZ.spec) : S / D échantillons à fs / D, puis 48 kHz et démodulation. */
+    const unsigned int N = FZ.N, M = FZ.M, keep = FZ.S / FZ.D, skip = M - keep;
+    if (!c->started) {
+        // premier échantillon gardé = buf[N - S], retardé de d : index d'entrée pos0 + N - S - d
+        pthread_mutex_lock(&g_lock);
+        c->src0 = (double)((int64_t)(FZ.pos0 + (N - FZ.S)) - (int64_t)FZ.d + (int64_t)g_skew) - (double)c->index * g_fs / AUDIO_RATE;
+        pthread_mutex_unlock(&g_lock);
+        c->started = 1;
     }
-    nco_crcf_mix_block_down(c->nco, (float complex *)raw, c->x, n);
+    for (unsigned int r = 0; r < M; r++) {
+        long k = c->k0 + (r < M / 2 ? (long)r : (long)r - (long)M);
+        k = ((k % (long)N) + (long)N) % (long)N;
+        c->bins[r] = FZ.spec[k] * c->hd[r];
+    }
+    fft_execute(c->iplan);
+    // décalage de k0 cases : phase exp(-j 2π k0 pos / N) du début du bloc (pos = blocks × S, entiers)
+    long ph = ((c->k0 % (long)N) + (long)N) % (long)N * (long)((FZ.blocks * FZ.S) % N) % (long)N;
+    float complex rot = cexpf(-I * (float)(2.0 * M_PI * (double)ph / N));
+    float complex *x = c->low + skip;
+    for (unsigned int i = 0; i < keep; i++) x[i] *= rot;
+    nco_crcf_mix_block_down(c->resid, x, x, keep);
+    unsigned int need = keep * 2 + 64;
+    if (c->cap < need) {
+        free(c->y); free(c->z);
+        c->y = malloc(sizeof(float complex) * need); c->z = malloc(sizeof(float complex) * need); c->cap = need;
+    }
     unsigned int m = 0;
-    msresamp_crcf_execute(c->rs, c->x, n, c->y, &m);
-    c->in_count += n;
+    msresamp_crcf_execute(c->rs, x, keep, c->y, &m);
     if (!m) return;
     nco_crcf_mix_block_down(c->shift, c->y, c->z, m);
     firfilt_crcf_execute_block(c->lpf, c->z, m, c->z);
@@ -480,20 +564,42 @@ static void chan_feed(chan_t *c, const float complex *raw, unsigned int n) {
 }
 
 static void chans_step(const float complex *raw, unsigned int n, uint64_t at) {
-    /* Fil principal, pour chaque bloc : ouvertures, fermetures et réglages en attente, puis démodulation. */
+    /* Fil principal, pour chaque bloc lu : ouvertures, fermetures et réglages en attente, puis canaliseur. */
+    if (!FZ.ready || FZ.fs != g_fs) fz_build(at);
     pthread_mutex_lock(&g_dlock);
     for (int i = 0; i < CHAN_MAX; i++) {
         chan_t *c = &g_chans[i];
-        if (c->used && !c->want) {             // fermeture demandée
-            chan_free(c);
-            free(c->x); free(c->y); free(c->z);
-            memset(c, 0, sizeof *c);
-            continue;
-        }
-        if (c->used && c->dirty) chan_build(c, at);
+        if (c->used && !c->want) { chan_release(c); continue; }       // fermeture demandée
+        if (c->used && c->dirty) chan_build(c);
     }
     pthread_mutex_unlock(&g_dlock);
-    for (int i = 0; i < CHAN_MAX; i++) if (g_chans[i].used && g_chans[i].ready) chan_feed(&g_chans[i], raw, n);
+    unsigned int done = 0;
+    while (done < n) {
+        unsigned int take = FZ.N - FZ.fill;
+        if (take > n - done) take = n - done;
+        memcpy(FZ.buf + FZ.fill, raw + done, sizeof(float complex) * take);
+        FZ.fill += take; done += take;
+        if (FZ.fill < FZ.N) break;
+        fft_execute(FZ.plan);                                            // buf -> spec (buf intact)
+        for (int i = 0; i < CHAN_MAX; i++) if (g_chans[i].used && g_chans[i].ready) chan_block(&g_chans[i]);
+        memmove(FZ.buf, FZ.buf + FZ.S, sizeof(float complex) * (FZ.N - FZ.S));
+        FZ.fill = FZ.N - FZ.S;
+        FZ.pos0 += FZ.S;
+        FZ.blocks++;
+    }
+}
+
+static int g_chan_slots(void) {
+    for (int i = 0; i < CHAN_MAX; i++) if (g_chans[i].used) return 1;
+    return 0;
+}
+
+static void chans_idle(void) {
+    /* Aucun canal : fermetures en attente faites, canaliseur libéré. */
+    pthread_mutex_lock(&g_dlock);
+    for (int i = 0; i < CHAN_MAX; i++) if (g_chans[i].used && !g_chans[i].want) chan_release(&g_chans[i]);
+    pthread_mutex_unlock(&g_dlock);
+    fz_free();
 }
 
 static void chan_command(const char *line) {
@@ -1269,12 +1375,8 @@ int main(int argc, char **argv) {
                 if (g_audio || g_iq) demod_feed(raw, (unsigned int)N);
                 if (zoomed) zoom_feed(raw, (unsigned int)N);
                 if (chans) chans_step(raw, (unsigned int)N, g_tail);
-            } else {
-                pthread_mutex_lock(&g_dlock);                  // aucun canal : fermetures en attente faites quand même
-                for (int i = 0; i < CHAN_MAX; i++)
-                    if (g_chans[i].used && !g_chans[i].want) { chan_free(&g_chans[i]); free(g_chans[i].x); free(g_chans[i].y); free(g_chans[i].z); memset(&g_chans[i], 0, sizeof g_chans[i]); }
-                pthread_mutex_unlock(&g_dlock);
             }
+            if (!chans && (FZ.ready || g_chan_slots())) chans_idle();   // aucun canal : fermetures faites, canaliseur libéré
             pthread_mutex_lock(&g_lock);
             g_tail += N;
             pthread_mutex_unlock(&g_lock);

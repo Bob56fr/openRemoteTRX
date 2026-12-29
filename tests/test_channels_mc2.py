@@ -282,3 +282,63 @@ def test_gateway_relays_channel_packets_only_with_the_token():
     assert not audio.on_packet(CHANNEL_MAGIC + TOKEN + bytes(9000))
     audio.on_channel = lambda raw: 1 / 0                    # relais en erreur : la réception continue
     assert audio.on_packet(CHANNEL_MAGIC + TOKEN + data)
+
+
+# --------------------------------------------------------------------------- admission (lot MC2b)
+
+def test_module_refuses_a_new_channel_above_the_load_limit(tmp_path: Path):
+    svc = _svc(tmp_path, [])                                  # max_cpu_pct = 150 : limite d'admission 120 %
+
+    async def scenario():
+        svc.state["cpu_total"] = 110.0
+        await svc.on_call(_open(1))                           # 110 + 3 = 113 : admis
+        await svc.on_call(_open(2))                           # 110 + 6 = 116 : admis (le premier pas encore mesuré)
+        with pytest.raises(CallRefused) as refused:
+            await svc.on_call(_open(3))                       # 110 + 9 = 119... puis 122 : refusé
+            await svc.on_call(_open(4))
+        await svc.on_call(_open(1, freq=7_130_000))           # canal déjà ouvert : réglage changé, jamais refusé
+        svc.state["cpu_total"] = 40.0
+        svc._chan_unmeasured = 0                              # nouvelle mesure
+        await svc.on_call(_open(5))
+        return refused.value
+    refused = asyncio.run(scenario())
+    assert refused.code == "sdr_load" and "120 %" in str(refused)
+    assert sorted(svc.channels) == [1, 2, 3, 5] and svc.channels[1]["freq_hz"] == 7_130_000
+
+
+class Refusing(Calls):
+    def __init__(self, snap):
+        super().__init__(snap)
+        self.refuse = True
+
+    async def __call__(self, data):
+        self.calls.append(data)
+        if data["action"] == "channel" and data["args"]["op"] == "open" and self.refuse:
+            raise CallRefused("sdr_load", "processeur")
+        return self.snap if data["action"] == "state" else {"channels": []}
+
+
+def test_sdr_source_refuses_or_waits_when_the_sdr_is_loaded():
+    async def scenario():
+        calls = Refusing(_snap(cpu_total=119.0, max_cpu_pct=150))
+        src = SdrSource(calls)
+        bus = ChannelBus()
+        bus.add_source(src)
+        src.update(calls.snap)
+        req = ChannelRequest("u", source="sdr", freq_hz=7_125_000, mode="usb", bw_hz=2700)
+        first = bus.subscribe(req)                            # 119 + 3 > 120 : refusé tout de suite
+        calls.snap["cpu_total"] = 100.0
+        src.update(calls.snap)
+        sub = bus.subscribe(req)                              # admis ici, refusé par le module (mesure plus récente)
+        await asyncio.sleep(0)
+        waiting = (sub.state, sub.reason)
+        calls.refuse = False
+        src.update(calls.snap)                                # redemandé à chaque état lu
+        await asyncio.sleep(0)
+        calls.snap["channels"] = [{"id": 1, "state": "actif", "reason": ""}]
+        src.update(calls.snap)
+        return first, waiting, sub.state, len([c for c in calls.calls if c["action"] == "channel"])
+    first, waiting, after, opens = asyncio.run(scenario())
+    assert (first.state, first.reason) == (B.REFUSED, B.R_LOAD)
+    assert waiting == (B.SUSPENDED, B.R_LOAD)
+    assert after == B.ACTIVE and opens == 2

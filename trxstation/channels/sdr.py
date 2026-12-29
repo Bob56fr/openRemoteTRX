@@ -33,6 +33,7 @@ BW_MIN, BW_MAX = 100, 15000
 RANGE = 0.95                     # part de la bande où un canal reste propre (= CHAN_RANGE de sdr-core)
 POLL_S, POLL_IDLE_S = 1.0, 5.0
 RATE = 48000
+CHAN_COST_PCT, CHAN_ADMIT = 3.0, 0.8   # = sdr/service.py (admission, lot MC2b) : refus `charge` avant de demander
 
 
 class SdrSource:
@@ -46,6 +47,7 @@ class SdrSource:
         self._next: dict[int, int] = {}                  # sample_index attendu de la prochaine trame
         self._tasks: set[asyncio.Task] = set()
         self.frames = self.refused = 0
+        self._pending = 0                                # canaux demandés depuis le dernier état lu (admission)
 
     # ------------------------------------------------------------------ bande couverte
     def window(self) -> tuple[int, int] | None:
@@ -75,6 +77,10 @@ class SdrSource:
             return B.R_WIDTH
         if req.freq_hz is None:
             return B.R_RANGE
+        cpu, cap = self.state.get("cpu_total"), self.state.get("max_cpu_pct")
+        if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (cpu, cap)) \
+                and cpu + CHAN_COST_PCT * (1 + self._pending) > CHAN_ADMIT * cap:
+            return B.R_LOAD                              # même règle que le module (admission, lot MC2b)
         return ""
 
     def channel_key(self, req: B.ChannelRequest) -> tuple:
@@ -89,6 +95,7 @@ class SdrSource:
         n = int(channel.id.split(":")[1])
         self._chans[n] = channel
         self._next.pop(n, None)
+        self._pending += 1
         if not self.covers(freq):
             channel.suspend(B.R_RANGE if self.window() else B.R_ABSENT)
         self._spawn(self._open(n, channel))
@@ -102,7 +109,14 @@ class SdrSource:
     # ------------------------------------------------------------------ module
     async def _open(self, n: int, channel: B.Channel) -> None:
         freq, mode, bw, agc = channel.key
-        await self._send({"op": "open", "id": n, "freq_hz": freq, "mode": mode, "bw_hz": bw, "agc": agc})
+        try:
+            await self._call({"action": "channel", "args": {"op": "open", "id": n, "freq_hz": freq, "mode": mode,
+                                                            "bw_hz": bw, "agc": agc}})
+        except Exception as exc:                         # noqa: BLE001 : refus du module (charge) ou module absent
+            if getattr(exc, "code", "") == "sdr_load" and self._chans.get(n) is channel:
+                channel.suspend(B.R_LOAD)                # redemandé à chaque état lu, repris quand la charge baisse
+            else:
+                log.info("canal du SDR (open) : %s", exc)
 
     async def _send(self, args: dict) -> dict | None:
         try:
@@ -123,6 +137,7 @@ class SdrSource:
     def update(self, snap: dict | None) -> None:
         """État du module relu : bande, canaux suspendus ou repris, canaux oubliés redemandés."""
         self.state = snap if isinstance(snap, dict) else {}
+        self._pending = 0
         self.ok = self.state.get("state") == "running"
         known = {}
         for c in self.state.get("channels") or []:
@@ -135,7 +150,8 @@ class SdrSource:
             elif info is None:
                 self._spawn(self._open(n, channel))    # module ou sdr-core relancé : canal redemandé
             elif info.get("state") == "suspendu":
-                channel.suspend(B.R_RANGE if info.get("reason") == "hors_plage" else B.R_ABSENT)
+                reason = info.get("reason")
+                channel.suspend(B.R_RANGE if reason == "hors_plage" else B.R_LOAD if reason == "charge" else B.R_ABSENT)
             else:
                 channel.resume()
 
