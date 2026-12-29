@@ -388,3 +388,14 @@ réglages qui diffèrent, refus avec « Envoyer un rapport au développeur »).
 - Désormais : 0,4 s de stabilisation (`SETTLE_S`) entre la prise du PTT et le premier palier ; premier palier refait
   UNE fois (`FIRST_RETRIES`) s'il mesure une ALC d'au moins 0,1 ou une puissance d'au moins 5 % (`first_suspect`) ;
   un poste vraiment trop fort redonne la même mesure et échoue comme avant. Durée maximale (`bound_s`) ajustée.
+
+## 21. Réglage ignoré par le poste en mode données, attente de la bascule (étape 607, station 0.464.0)
+
+- Essai du 2026-12-29 : à l'entrée en FT8, contrôle refusé « COMP vaut ON au lieu de OFF », lu juste AVANT que la
+  bascule d'entrée (§ 7, un tour par seconde) coupe COMP. Le contrôle (`digital_check`, `ft8_arm`, chaque créneau)
+  attend désormais que la bascule soit faite (`DigitalRxSettings.settling`, 5 s au plus), puis lit le poste tel quel
+  (réglage resté faux = refus).
+- Relevé de l'utilisateur : l'IC-7300MK2 ignore lui-même COMP en PKTUSB, PKTLSB, PKTFM (sans doute PKTAM). Champ
+  facultatif `data_inactive = true` d'un rôle de `[digital_profile]` : dans un mode PKT…, le réglage n'entre pas dans
+  la signature de l'étalonnage et n'est jamais basculé ; un étalonnage enregistré avec lui reste valable. Mis pour
+  `speech_comp` de la fiche 3094.

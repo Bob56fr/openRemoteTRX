@@ -63,7 +63,18 @@ class DigitalRxSettings:
         """Réglages que la station a le droit de mettre en numérique."""
         if self.mode != "auto":
             return ()
-        return tuple(s for s in self.settings if s.writable and not (self.keep_nb and s.role == "rx_nb"))
+        mode = getattr(getattr(self.link, "state", None), "mode", None)
+        return tuple(s for s in self.settings if s.writable and not (self.keep_nb and s.role == "rx_nb")
+                     and not s.inactive_in(mode))           # ignoré par le poste dans ce mode : jamais écrit
+
+    def settling(self) -> bool:
+        """Entrée du mode numérique demandée mais réglages pas encore mis (le contrôle avant émission l'attend)."""
+        if self.entered or not self.targets():
+            return False
+        try:
+            return bool(self.active()) and self.operators() > 0
+        except Exception:                                  # noqa: BLE001
+            return False
 
     def summary(self) -> dict:
         return {"mode": self.mode, "keep_nb": self.keep_nb, "entered": self.entered,

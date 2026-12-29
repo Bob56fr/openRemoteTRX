@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-29",
+   "version": "0.464.0",
+   "type": "correctif",
+   "postes": [
+    "3094"
+   ],
+   "fr": "IC-7300MK2 : le compresseur (COMP), ignoré par le poste en PKTUSB, PKTLSB et PKTFM, n'est plus contrôlé avant une émission numérique ni coupé à l'entrée en FT8 ou SSTV (faux refus « COMP vaut ON »).",
+   "en": "IC-7300MK2: the speech compressor (COMP), ignored by the transceiver in PKTUSB, PKTLSB and PKTFM, is no longer checked before a digital transmission nor turned off when entering FT8 or SSTV (false refusal “COMP is ON”).",
+   "de": "IC-7300MK2: der Sprachkompressor (COMP), den das Funkgerät in PKTUSB, PKTLSB und PKTFM ignoriert, wird vor einer digitalen Aussendung nicht mehr geprüft und beim Wechsel zu FT8 oder SSTV nicht mehr ausgeschaltet (falsche Ablehnung „COMP ist ON“).",
+   "es": "IC-7300MK2: el compresor de voz (COMP), ignorado por el equipo en PKTUSB, PKTLSB y PKTFM, ya no se comprueba antes de una emisión digital ni se apaga al entrar en FT8 o SSTV (falso rechazo «COMP está en ON»)."
+  },
+  {
+   "date": "2026-12-29",
    "version": "0.463.0",
    "type": "correctif",
    "postes": [

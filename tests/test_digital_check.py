@@ -79,6 +79,7 @@ def test_alc_alert_each_slot_and_1_db_lower_after_two_slots_in_a_row():
 
 def _ic7300(fake, ctrl):
     ctrl.config.rig.model = 3094
+    fake.mode = "PKTUSB"                                   # mode numérique du poste (COMP ignoré : data_inactive)
     fake.civ_menus[READ_82] = b"\x01\x28"
     fake.civ_menus[READ_85] = 1
 
@@ -229,3 +230,57 @@ def test_hello_says_recalibrate_for_a_calibration_read_at_the_old_menu(tmp_path)
             assert old.value.reason == "digital_recalibrate" and fake.ptt == 0
     run(scenario)
 
+
+
+def test_the_check_waits_for_the_digital_settings_switch_at_entry(tmp_path):
+    """Essai réel du 2026-12-29 : à l'entrée en FT8, contrôle refusé sur un réglage lu juste AVANT la bascule de la
+    station ; le contrôle attend désormais la bascule (5 s au plus), puis lit le poste tel quel (fail-safe)."""
+    async def scenario(fake):
+        tail = RampTail(fake)
+        async with station(fake, tail, limits=fast_limits(tot_s=30)) as (ctrl, gate):
+            _ic7300(fake, ctrl)
+            cal = make(ctrl, tail, tmp_path)
+            await _calibrated(cal)
+            fake.civ_menus[READ_82] = b"\x01\x53"                              # pas encore bon pendant la bascule
+            settling = [True]
+            cal.rx_settling = lambda: settling[0]
+
+            async def switch():
+                await asyncio.sleep(0.4)
+                fake.civ_menus[READ_82] = b"\x01\x28"
+                settling[0] = False
+            task = asyncio.ensure_future(switch())
+            out = await cal.check("phone")                                    # attendu, puis conforme
+            assert out["level_dbfs"] == -14.0
+            await task
+            fake.civ_menus[READ_82] = b"\x01\x53"                              # bascule jamais finie : lu tel quel
+            settling[0] = True
+            cal.sleep = lambda s: asyncio.sleep(min(s, 0.01))
+            with pytest.raises(DigitalRefused) as still:
+                await cal.check("phone")
+            assert still.value.reason == "digital_settings_changed" and fake.ptt == 0
+    run(scenario)
+
+
+def test_comp_ignored_by_the_rig_in_data_modes_is_neither_checked_nor_switched(tmp_path):
+    """IC-7300MK2 : COMP inactif en PKTUSB / PKTLSB / PKTFM (relevé de l'utilisateur, 2026-12-29) : `data_inactive`
+    de la fiche ; un étalonnage d'avant (COMP dans sa signature) reste valable."""
+    from trxstation.rigsettings import digital as digital_profile
+    comp = next(d for d in digital_profile.load(3094) if d.role == "speech_comp")
+    assert comp.data_inactive and comp.inactive_in("PKTUSB") and comp.inactive_in("pktfm") and not comp.inactive_in("USB")
+
+    async def scenario(fake):
+        tail = RampTail(fake)
+        async with station(fake, tail, limits=fast_limits(tot_s=30)) as (ctrl, gate):
+            _ic7300(fake, ctrl)
+            cal = make(ctrl, tail, tmp_path)
+            fake.mode = "PKTUSB"
+            fake.funcs["COMP"] = 0
+            sig = await cal.signature("PKTUSB")
+            assert "comp" not in sig
+            cal.store.save(cal.key(), {"level_dbfs": -14.0, "knee_dbfs": -11.0, "power_pct": 50,
+                                       "signature": {**sig, "comp": False},          # étalonnage d'avant
+                                       "date": "2026-12-28T18:11:43+0000", "account": "phone"})
+            fake.funcs["COMP"] = 1                                             # COMP mis à la main : sans effet
+            assert (await cal.check("phone"))["level_dbfs"] == -14.0
+    run(scenario)

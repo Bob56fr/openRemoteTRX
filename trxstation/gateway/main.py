@@ -189,6 +189,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         if manager is not None:                     # réglages de réception en mode numérique (lot N1)
             digital_rx = _start_digital_rx(cfg, link, ctrl, pipeline, manager, power, tasks, stop)
             publisher.digital_rx_status = digital_rx.summary              # console 5.8 : filtre, AGC, réglages
+            if getattr(pipeline, "digital_cal", None) is not None:
+                pipeline.digital_cal.rx_settling = digital_rx.settling     # contrôle : attend la bascule d'entrée
         if manager is not None:                     # scan de fréquences (docs/scan-cahier-des-charges.md), réception seule
             from ..scan.runner import ScanRunner
             manager.scan = scan = ScanRunner(ctrl, cfg, manager.memories, cfg.supervisor.state_dir,

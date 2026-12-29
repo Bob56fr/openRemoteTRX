@@ -49,12 +49,15 @@ verified_read = true
 verified_write = true
 validated = "2026-12-28"
 
+# COMP : le poste l'ignore lui-même en PKTUSB / PKTLSB / PKTFM (et sans doute PKTAM) (relevé de l'utilisateur,
+# 2026-12-29) : ni contrôlé avant une émission numérique ni basculé en mode données (faux refus « COMP vaut ON »).
 [digital_profile.speech_comp]
 func = "COMP"
 digital = false
 verified_read = true
 verified_write = true
 validated = "2026-12-28"
+data_inactive = true
 
 # USB MOD Level (SET > Connectors > USB MOD Level) : menu 00 81, deux octets BCD 0000-0255 = 0-100 %. QUALIFIÉ le
 # 2026-12-28 avec des valeurs DISTINCTES à l'afficheur (étape 602) : USB MOD 60 % = 0155 puis 40 % = 0103 en 00 81 ;

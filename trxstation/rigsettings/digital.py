@@ -13,6 +13,8 @@ Forme d'une entrée (une table par RÔLE, liste fermée `ROLES`) :
     verified_read = true        # lecture prouvée sur un vrai poste
     verified_write = true       # écriture prouvée (écrite, relue, remise) : seule condition pour que la station écrive
     validated = "2026-12-28"    # date de la qualification
+    data_inactive = true        # facultatif : le poste ignore lui-même ce réglage dans ses modes données (PKT…) :
+                                # ni contrôlé avant une émission numérique, ni basculé à l'entrée
 
 Rôle ÉMISSION relevé (signature de l'étalonnage, lot N2) : un NIVEAU de menu lu par le dialecte de `[remote_settings]`,
 jamais écrit d'office (QN1) :
@@ -39,7 +41,8 @@ from . import MODELS
 ROLES = ("rx_nr", "rx_nb", "rx_anf", "speech_comp")
 # Fonctions qu'un profil peut nommer : sous-ensemble de WRITABLE_FUNCS de gateway/cat/client.py (test)
 FUNCS = ("NR", "NB", "ANF", "COMP")
-_KEYS = {"func", "digital", "verified_read", "verified_write", "validated"}
+_KEYS = {"func", "digital", "verified_read", "verified_write", "validated", "data_inactive"}
+DATA_MODE_PREFIX = "PKT"          # modes « données » de Hamlib : PKTUSB, PKTLSB, PKTFM, PKTAM
 # Rôles NIVEAU (lot N2) : lus par un menu, jamais écrits ici
 LEVEL_ROLES = ("mod_level",)
 _LEVEL_KEYS = {"menu", "size", "full_scale", "label", "path", "advised_pct", "verified_read", "verified_write", "validated"}
@@ -57,10 +60,16 @@ class DigitalSetting:
     verified_read: bool = False
     verified_write: bool = False
     validated: str = ""
+    # Le poste ignore lui-même ce réglage dans ses modes données (PKT…) : ni contrôlé avant une émission numérique, ni
+    # basculé à l'entrée (donnée de la fiche du poste ; premier cas : un compresseur inactif en PKTUSB / PKTFM)
+    data_inactive: bool = False
 
     @property
     def writable(self) -> bool:
         return self.verified_read and self.verified_write
+
+    def inactive_in(self, mode: str | None) -> bool:
+        return self.data_inactive and isinstance(mode, str) and mode.upper().startswith(DATA_MODE_PREFIX)
 
 
 def parse(data: object, where: str = "fiche") -> tuple[DigitalSetting, ...]:
@@ -91,7 +100,10 @@ def parse(data: object, where: str = "fiche") -> tuple[DigitalSetting, ...]:
         validated = entry.get("validated", "")
         if not isinstance(validated, str) or (write and not validated):
             raise DigitalProfileError(f"{at}.validated : date de la qualification (exigée avec verified_write)")
-        out.append(DigitalSetting(role, func, digital, read, write, validated))
+        inactive = entry.get("data_inactive", False)
+        if not isinstance(inactive, bool):
+            raise DigitalProfileError(f"{at}.data_inactive : true ou false")
+        out.append(DigitalSetting(role, func, digital, read, write, validated, inactive))
     if len({s.func for s in out}) != len(out):
         raise DigitalProfileError(f"{where} [digital_profile] : deux rôles sur la même fonction")
     return tuple(out)

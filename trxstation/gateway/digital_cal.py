@@ -45,6 +45,7 @@ from .safety.ptt import Refused
 log = logging.getLogger(__name__)
 POWER_TOLERANCE = 0.03                   # puissance relue à ± 3 % de la valeur écrite
 END_WAIT_S = 10.0                        # retour en réception confirmé attendu au plus
+RX_SETTLE_WAIT_S = 5.0                   # contrôle : attente de la bascule des réglages à l'entrée du mode numérique
 READ_MARGIN_S = 0.3                      # par palier : lectures de Po et d'ALC qui débordent du palier
 
 
@@ -74,6 +75,9 @@ class DigitalCalibration:
         self.last: dict = {}                       # dernier message de progression (reprise d'un écran)
         self.last_check: dict = {}                 # dernier contrôle : {key, date, changed} (hello : « recalibrate »)
         self.alc = digital_check.AlcWatch()
+        # Bascule des réglages du poste à l'entrée du mode numérique (gateway/digital_rx.py) pas encore finie : le
+        # contrôle l'attend (faux refus « COMP vaut ON au lieu de OFF » du 2026-12-29, lu juste avant la bascule)
+        self.rx_settling: Callable[[], bool] = lambda: False
 
     # ------------------------------------------------------------------ état
 
@@ -124,6 +128,7 @@ class DigitalCalibration:
             raise Refused("digital_cal_busy", f"étalonnage en cours ({self.owner})")
         if self.ctrl.snapshot().state != "RX":
             raise Refused("tx_active", "contrôle des réglages en réception seulement")
+        await self._wait_rx_settings()
         key = self.key()
         entry = self.store.get(key)
         if entry is None:
@@ -140,6 +145,8 @@ class DigitalCalibration:
         except Exception as exc:                            # noqa: BLE001 : poste illisible = refus
             return self._unknown(client_id, key, entry, f"mode illisible : {exc}")
         expected = entry.get("signature") if isinstance(entry.get("signature"), dict) else {}
+        if "comp" in expected and "comp" not in sig and self._comp_inactive(mode):
+            expected = {k: v for k, v in expected.items() if k != "comp"}   # étalonnage d'avant : COMP n'y compte plus
         changed = digital_check.compare(expected, sig)
         self._checked(key, entry, changed)
         if changed:
@@ -155,6 +162,22 @@ class DigitalCalibration:
         level = digital_check.level_of(entry)
         return {"level_dbfs": level, "trim_db": round(level - float(entry["level_dbfs"]), 1),
                 "power_pct": None if power is None else round(power * 100), "warnings": warnings}
+
+    def _comp_inactive(self, mode: str | None) -> bool:
+        return any(d.role == "speech_comp" and d.inactive_in(mode) for d in digital_profile.load(self.cfg.rig.model))
+
+    async def _wait_rx_settings(self) -> None:
+        """Attend (RX_SETTLE_WAIT_S au plus) que la station ait fini de mettre les réglages du poste à leur valeur
+        numérique ; au-delà, le contrôle lit le poste tel quel (un réglage resté faux = refus : fail-safe)."""
+        end = self.clock() + RX_SETTLE_WAIT_S
+        while self._settling() and self.clock() < end:
+            await self.sleep(0.1)
+
+    def _settling(self) -> bool:
+        try:
+            return bool(self.rx_settling())
+        except Exception:                                   # noqa: BLE001 : jamais une gêne pour le contrôle
+            return False
 
     def _unknown(self, client_id: str, key: str, entry: dict, what: str) -> dict:
         self._checked(key, entry, [])
@@ -266,7 +289,8 @@ class DigitalCalibration:
             if value is None:
                 raise CalAbort("cal_settings_unknown", s.label)
             sig["data_mod"] = {"label": s.label, "value": value, "name": s.name_of(value)}
-        comp = [d for d in digital_profile.load(model) if d.role == "speech_comp" and d.verified_read]
+        comp = [d for d in digital_profile.load(model) if d.role == "speech_comp" and d.verified_read
+                and not d.inactive_in(mode)]                # ignoré par le poste dans ce mode : hors signature
         if comp:
             try:
                 sig["comp"] = bool(await self.ctrl.link.client.get_func(comp[0].func))

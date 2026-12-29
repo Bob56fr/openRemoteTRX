@@ -226,3 +226,20 @@ def test_status_carries_the_digital_block(tmp_path):
     block = {"mode": "auto", "observed": {"filter_hz": 3600, "narrow": False, "agc": "MEDIUM", "mode": "PKTUSB"}}
     write_status(path, GatewayStatus(pid=1, seq=1, written_at=0.0, ptt={"state": "rx"}, rig={}, digital_rx=block))
     assert read_status(path).digital_rx == block
+
+
+def test_settling_is_true_only_between_the_entry_request_and_the_switch(tmp_path):
+    """Le contrôle avant émission attend la bascule d'entrée (faux refus « COMP vaut ON » du 2026-12-29)."""
+    async def scenario(fake):
+        async with station(fake) as (ctrl, link, gate):
+            fake.funcs.update(NR=1, NB=1, ANF=1, COMP=1)
+            state = {"active": False, "operators": 1}
+            rx = _manager(link, ctrl, tmp_path, state)
+            assert not rx.settling()                                       # pas en mode numérique
+            state["active"] = True
+            assert rx.settling()                                           # demandé, pas encore basculé
+            await rx.step()
+            assert rx.entered and not rx.settling() and fake.funcs["NR"] == 0
+            never = _manager(link, ctrl, tmp_path, state, mode="never")
+            assert not never.settling()                                    # rien à basculer : rien à attendre
+    run(scenario)

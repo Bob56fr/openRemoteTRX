@@ -392,7 +392,7 @@ def test_signature_reads_usb_mod_level_and_data_mod_or_refuses(tmp_path):
             fake.civ_menus[read_85] = 1
             sig = await cal.signature("PKTUSB")
             assert sig["mod_level"] == {"label": "USB MOD Level", "raw": 128, "pct": 50, "menu": "00 81"}
-            assert sig["data_mod"]["name"] == "USB" and sig["comp"] is False and fake.civ_bad_counts == []
+            assert sig["data_mod"]["name"] == "USB" and "comp" not in sig and fake.civ_bad_counts == []   # COMP ignoré en PKT
             sig_usb = await cal.signature("USB")                                  # DATA MOD n'agit qu'en mode données
             assert "data_mod" not in sig_usb
     run(scenario)
