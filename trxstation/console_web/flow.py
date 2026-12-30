@@ -31,14 +31,27 @@ class Flow:
         self.proc: asyncio.subprocess.Process | None = None
         self.done = False
         self.asking: dict | None = None             # question en attente de réponse
+        self.cmd = False                            # une commande lancée par le menu tourne (run ... end)
         self.tasks: list[asyncio.Task] = []
 
     @property
     def alive(self) -> bool:
         return not self.done
 
+    @property
+    def state(self) -> str:
+        """Où en est le menu (modèle B de la page, étape 650) : « done » fini, « home » en attente à SA liste de
+        choix (rien en cours : peut être fermé sans question), « asking » une autre question attend, « running » le
+        menu travaille (commande, calcul)."""
+        if self.done:
+            return "done"
+        if self.asking is not None:
+            return "home" if self.asking.get("home") is True and not self.cmd else "asking"
+        return "running"
+
     def summary(self) -> dict:
-        return {"key": self.key, "label": self.label, "done": self.done, "events": self.events}
+        return {"key": self.key, "label": self.label, "done": self.done, "events": self.events, "state": self.state,
+                "cmd": self.cmd}
 
     async def start(self) -> None:
         cmd = [self.python, "-m", "trxstation.console_web.worker", "--config", str(self.config), "--key", self.key]
@@ -72,6 +85,10 @@ class Flow:
                     continue
                 if event["type"] == "form":
                     self.asking = event
+                elif event["type"] == "run":
+                    self.cmd = True
+                elif event["type"] == "end":
+                    self.cmd = False
                 elif event["type"] in ("sudo", "sudo_ok", "sudo_bad"):
                     self.on_event(event)            # traité par le serveur, jamais rejoué
                     continue
@@ -84,6 +101,7 @@ class Flow:
             if not any(e.get("type") == "done" for e in self.events[-3:]):
                 self.record({"type": "done", "code": self.proc.returncode})
             self.asking = None
+            self.cmd = False
 
     async def _errors(self) -> None:
         """Erreurs du worker (avertissements Python, plantage) : montrées comme une sortie, jamais perdues."""

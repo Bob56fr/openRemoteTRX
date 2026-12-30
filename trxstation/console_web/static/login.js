@@ -30,7 +30,7 @@
       const r = await fetch("/api/login", { method: "POST", credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: $("id").value.trim(), password: $("password").value }) });
-      if (r.ok) { location.replace("/"); return; }
+      if (r.ok) { location.replace(location.pathname === "/b/" ? "/b/" : "/"); return; }   // page B en bêta (étape 650)
       const data = await r.json().catch(() => ({}));
       error.textContent = r.status === 429 ? text("web.login.blocked", { minutes: data.blocked_min || 15 })
         : text("web.login.bad");

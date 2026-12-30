@@ -425,6 +425,29 @@ def classify(prompt: str, said: list[tuple[int, str]], hint: dict | None) -> dic
     return form
 
 
+# Liste de choix PROPRE au menu (son « sous-menu », modèle B de la page, étape 650) : une question à choix qui offre
+# une sortie (« Entrée = retour », « q) Retour ») et revient après chaque action. La première ainsi posée fait
+# référence ; une suivante est la même liste si au moins la moitié de ses valeurs sont communes (choix ajoutés selon
+# l'état). Un menu qui attend à cette liste n'a rien en cours : la page peut le fermer pour en ouvrir un autre.
+EXIT_VALUES = frozenset({"", "q", "r"})
+
+
+def mark_home(form: dict, memo: dict) -> None:
+    """Pose `home: True` sur la question qui est la liste de choix du menu ; `memo` garde la liste de référence."""
+    if form.get("kind") != "choice" or form.get("tool") or not form.get("choices"):
+        return
+    values = [str(c[0]) for c in form["choices"]]
+    ref = memo.get("values")
+    if ref is None:
+        exits = [p for p in form.get("extra") or [] if p and p[0] in EXIT_VALUES]
+        if not exits and not any(v in EXIT_VALUES for v in values):
+            return
+    elif len(set(values) & set(ref)) * 2 < max(len(values), len(ref)):
+        return
+    memo["values"] = values
+    form["home"] = True
+
+
 def find_item(con: Console, key: str):
     if key == "0":
         return con.language
@@ -448,6 +471,7 @@ def main(argv: list[str] | None = None) -> int:
     inbox = Inbox(io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8"), runner)
     runner.inbox = inbox
     said: list[tuple[int, str]] = []
+    home: dict = {}                                   # liste de choix du menu (mark_home)
     con: Console
 
     def say(text: str) -> None:
@@ -463,6 +487,7 @@ def main(argv: list[str] | None = None) -> int:
     def ask(prompt: str) -> str:
         hint, con.hint = con.hint, None
         form = classify(ANSI.sub("", prompt), said, hint)
+        mark_home(form, home)
         said.clear()
         con.t.used.clear()
         channel.send(form)

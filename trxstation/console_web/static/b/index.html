@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 RF-DIY.COM -->
+<!-- Console web « modèle B » en bêta (étape 650, docs/console-web-b-cahier-des-charges.md) : arbre des menus à
+     gauche, menu ouvert dans la zone centrale. Mêmes menus, mêmes textes et mêmes API que la page actuelle (/). -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>openRemoteTRX Console</title>
+<link rel="stylesheet" href="/static/b/app.css">
+</head>
+<body>
+<header class="top">
+  <button type="button" class="burger" id="burger">☰</button>
+  <div class="brand"><b id="title">openRemoteTRX Console</b><small id="sub"></small></div>
+  <div class="pills" id="pills"></div>
+  <div class="vfo"><span id="freq">--.---.--</span><small id="meta"></small></div>
+  <nav class="toplinks" id="toplinks">
+    <a id="webapp" target="_blank" rel="noopener" hidden></a>
+    <a id="dashboard" target="_blank" rel="noopener" hidden></a>
+    <a id="depanneur" target="_blank" rel="noopener noreferrer" hidden></a>
+    <button type="button" class="linkbtn warn" id="consoleoff" hidden></button>
+    <a id="discussions" href="https://github.com/Bob56fr/openRemoteTRX/discussions" target="_blank" rel="noopener"></a>
+    <a id="discord" href="https://discord.gg/Sqfst2p5s7" target="_blank" rel="noopener"></a>
+    <a id="oldpage" href="/"></a>
+  </nav>
+  <div class="seg" id="levels" role="group"></div>
+  <div class="seg flags" id="langs" role="group"></div>
+  <button type="button" class="linkbtn" id="logout" hidden></button>
+</header>
+
+<div class="app">
+  <aside class="side" id="side">
+    <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" autocomplete="off"><kbd>/</kbd></label>
+    <div class="recent" id="recent"></div>
+    <nav class="tree" id="tree"></nav>
+  </aside>
+  <main class="work" id="work" aria-live="polite"></main>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="veil" id="veil" hidden><div class="dialog" id="dialog" role="alertdialog" aria-modal="true"></div></div>
+
+<script src="/static/b/menu.js"></script>
+<script src="/static/b/app.js"></script>
+</body>
+</html>

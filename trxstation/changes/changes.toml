@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.506.0"
+type = "correctif"
+postes = ["*"]
+fr = "Site rf-diy.com : les pages intégrées (console, guide, codes d'erreur, postes, station.toml, journaux Android) prennent leur vraie hauteur et le lien ?code= ouvre de nouveau le bon code d'erreur, une fois les blocs recollés."
+en = "rf-diy.com site: embedded pages (console, guide, error codes, rigs, station.toml, Android logs) get their real height and the ?code= link opens the right error code again, once the blocks are pasted again."
+de = "Website rf-diy.com: Die eingebetteten Seiten (Konsole, Anleitung, Fehlercodes, Funkgeräte, station.toml, Android-Protokolle) erhalten ihre richtige Höhe, und der Link ?code= öffnet wieder den richtigen Fehlercode, sobald die Blöcke neu eingefügt sind."
+es = "Sitio rf-diy.com: las páginas integradas (consola, guía, códigos de error, equipos, station.toml, registros de Android) toman su altura real y el enlace ?code= vuelve a abrir el código de error correcto, una vez pegados de nuevo los bloques."
+pt = "Site rf-diy.com: as páginas integradas (console, guia, códigos de erro, equipamentos, station.toml, registros do Android) ganham sua altura real e o link ?code= volta a abrir o código de erro certo, depois que os blocos forem colados de novo."
+
+[[change]]
+date = "2026-12-30"
 version = "0.505.0"
 type = "nouveaute"
 postes = ["*"]

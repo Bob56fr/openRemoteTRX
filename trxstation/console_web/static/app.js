@@ -132,6 +132,7 @@
     // Liens de la communauté (demande de l'utilisateur, étape 414) : toujours montrés, adresses fixes dans index.html
     $("#discussions").textContent = ui("web.discussions");
     $("#discord").textContent = ui("web.discord");
+    $("#beta").textContent = ui("web.b.try");             // nouvelle page « modèle B » en bêta (étape 650)
     const pills = $("#pills");
     pills.replaceChildren();
     const pill = (cls, text) => { const p = el("span", "pill " + cls); p.append(el("span", "dot"), document.createTextNode(text)); pills.append(p); };

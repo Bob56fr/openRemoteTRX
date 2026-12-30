@@ -18,14 +18,14 @@
 (function () {
   var base = "https://bob56fr.github.io/openRemoteTRX/erreurs/";
   var frame = document.getElementById("trx-erreurs-doc");
-  var m = /[?&]code=([A-Za-z]{3}-\d{4})(?:&|$)/.exec(window.location.search);
-  if (m) frame.src = base + m[1].toUpperCase() + "/";
+  var code = new URLSearchParams(window.location.search).get("code");    // sans esperluette : WordPress la casse
+  if (code) { if (/^[A-Za-z]{3}-\d{4}$/.test(code)) frame.src = base + code.toUpperCase() + "/"; }
   window.addEventListener("message", function (event) {
     if (event.origin !== "https://bob56fr.github.io" || event.source !== frame.contentWindow) return;
     var data = event.data;
     if (!data || data.type !== "trx-doc-height") return;
     var height = Number(data.height);
-    if (isFinite(height) && height >= 200 && height <= 60000) frame.style.height = Math.ceil(height) + "px";
+    if (isFinite(height)) { if (height >= 200) { if (height <= 60000) frame.style.height = Math.ceil(height) + "px"; } }
   });
 })();
 </script>

@@ -58,7 +58,12 @@ GLOBAL_FAIL_LIMIT = 30             # échecs toutes adresses confondues en 15 mi
 STATIC_FILES = {"app.js": "application/javascript", "app.css": "text/css", "login.js": "application/javascript",
                 "vendor/xterm.js": "application/javascript", "vendor/xterm.css": "text/css",
                 "vendor/addon-fit.js": "application/javascript", "flow.js": "application/javascript",
-                "dash.js": "application/javascript", "mon.js": "application/javascript"}
+                "dash.js": "application/javascript", "mon.js": "application/javascript",
+                # page « modèle B » en bêta à /b/ (étape 650, docs/console-web-b-cahier-des-charges.md)
+                "b/app.js": "application/javascript", "b/menu.js": "application/javascript", "b/app.css": "text/css"}
+# Menus dont une commande en cours ne s'interrompt pas depuis la page B (mise à jour, retour arrière, paquet zip,
+# installation de l'assistant : coupés, ils laisseraient la station dans un état incertain ; cahier B § 4.2, Q1).
+NO_STOP_METHODS = frozenset({"update", "rollback", "install_zip", "assistant"})
 THEME_ICONS = {"station": "📡", "hardware": "📻", "safety": "🚨", "access": "🔑", "features": "✨",
                "troubleshooting": "🔧", "updates": "🔄", "expert": "🔬"}
 THEME_COLORS = {"station": "#2fd3c0", "hardware": "#5aa9ff", "safety": "#ff6b5e", "access": "#ffb340",
@@ -114,9 +119,12 @@ class WebConsole:
     def app(self) -> web.Application:
         app = web.Application(middlewares=[self.guard])
         app.router.add_get("/", self.index)
+        app.router.add_get("/b", self.index_b_slash)
+        app.router.add_get("/b/", self.index_b)
         app.router.add_get("/static/{name:.+}", self.static)
         app.router.add_get("/api/state", self.state)
         app.router.add_post("/api/open", self.open_menu)
+        app.router.add_post("/api/switch", self.switch_menu)
         app.router.add_post("/api/level", self.set_level)
         app.router.add_post("/api/lang", self.set_lang)
         app.router.add_get("/api/dashboard", self.dashboard)
@@ -287,6 +295,19 @@ class WebConsole:
             return web.Response(status=403, content_type="text/html", text=EXPIRED_PAGE)
         return web.FileResponse(STATIC / "index.html", headers={"Content-Type": "text/html; charset=utf-8"})
 
+    async def index_b_slash(self, request: web.Request) -> web.StreamResponse:
+        raise web.HTTPFound("/b/")
+
+    async def index_b(self, request: web.Request) -> web.StreamResponse:
+        """Page « modèle B » en bêta (étape 650) : même session que la page actuelle (cookie posé par le jeton de `/`
+        en local, connexion en réseau), mêmes API ; sans session, comme `/`."""
+        if self.network:
+            page = "b/index.html" if self.has_session(request) else "login.html"
+            return web.FileResponse(STATIC / page, headers={"Content-Type": "text/html; charset=utf-8"})
+        if not self.has_session(request):
+            return web.Response(status=403, content_type="text/html", text=EXPIRED_PAGE)
+        return web.FileResponse(STATIC / "b" / "index.html", headers={"Content-Type": "text/html; charset=utf-8"})
+
     async def static(self, request: web.Request) -> web.StreamResponse:
         name = request.match_info["name"]
         if name not in STATIC_FILES:                      # liste fermée : rien d'autre n'est servi
@@ -312,6 +333,7 @@ class WebConsole:
                                          "terminal" if method in TERMINAL_MENUS else
                                          "monitoring" if method == MONITORING else "form"),
                                 "level": menu_level(method), "visible": con.visible(method),
+                                "nostop": method in NO_STOP_METHODS,
                                 "role": help_.get("role", ""), "when": help_.get("quand", ""),
                                 "changes": help_.get("modifie", ""), "admin": bool(help_.get("admin"))})
             themes.append({"number": number, "id": theme_id, "title": t(f"theme.{theme_id}"),
@@ -453,6 +475,49 @@ class WebConsole:
         self.touch()
         await self.start_flow(key)
         return web.json_response({"ok": True, "mode": "form"})
+
+    def no_stop(self, flow) -> bool:
+        """Commande en cours d'un menu qui ne s'interrompt pas (NO_STOP_METHODS) : la page B n'offre pas « Arrêter »."""
+        methods = {f"{n}.{i}": m for n, _, ms in MENU_THEMES for i, m in enumerate(ms, 1)}
+        return methods.get(flow.key) in NO_STOP_METHODS and bool(getattr(flow, "cmd", False))
+
+    async def switch_menu(self, request: web.Request) -> web.StreamResponse:
+        """Ouvrir un menu depuis la page B (étape 650, cahier B § 4.2) : le menu ouvert est fermé d'un bloc s'il est
+        fini ou attend à SA liste de choix (état relu ici même : jamais de course avec une réponse en route) ; sinon
+        refus 409 avec son état, et la page demande ; `force` (confirmé par l'opérateur) l'arrête, sauf commande en
+        cours d'un menu qui ne s'interrompt pas. Toujours UN SEUL menu à la fois."""
+        if not self.has_session(request) or not self.same_origin(request):
+            raise web.HTTPForbidden()
+        try:
+            data = await request.json()
+            key, force = str(data.get("key", "")), data.get("force") is True
+        except (ValueError, AttributeError):
+            raise web.HTTPBadRequest()
+        methods = {"0": "language"} | {f"{n}.{i}": m for n, _, ms in MENU_THEMES for i, m in enumerate(ms, 1)}
+        if key not in methods:
+            raise web.HTTPBadRequest()
+        if methods[key] in (DASHBOARD, MONITORING):       # pages en lecture seule : jamais en conflit avec un menu
+            self.touch()
+            return web.json_response({"ok": True, "mode": methods[key]})
+        flow, left = self.flow, None
+        if flow is not None and flow.alive:
+            if flow.key == key:
+                return web.json_response({"ok": True, "mode": "form", "same": True})
+            state = getattr(flow, "state", "running")
+            if state != "home":
+                nostop = self.no_stop(flow)
+                if not force or nostop:
+                    return web.json_response({"ok": False, "busy": "flow", "key": flow.key, "state": state,
+                                              "nostop": nostop}, status=409)
+            if self.terminal is not None and self.terminal.alive and not self.idle:
+                return web.json_response({"ok": False, "busy": True}, status=409)
+            flow.stop()
+            left = flow.key
+        elif self.terminal is not None and self.terminal.alive and not self.idle:
+            return web.json_response({"ok": False, "busy": True}, status=409)
+        self.touch()
+        await self.start_flow(key)
+        return web.json_response({"ok": True, "mode": "form", "left": left})
 
     # ------------------------------------------------------------------ tableau de bord natif (étape 238)
 
@@ -623,7 +688,16 @@ class WebConsole:
     async def start_flow(self, key: str) -> None:
         con = self.console_factory(self.config)
         label = con.t("menu.language") if key == "0" else next(lbl for k, lbl, _ in con.items if k == key)
-        self.flow = self.flow_factory(key, label, self.config, self.on_flow_event, network=self.network)
+        mine: list = []
+
+        def on_event(event: dict) -> None:
+            # un menu fermé pour en ouvrir un autre (page B) finit après coup : ses derniers messages ne vont plus
+            # aux pages, qui montrent déjà le nouveau
+            if mine and self.flow is mine[0]:
+                self.on_flow_event(event)
+
+        self.flow = self.flow_factory(key, label, self.config, on_event, network=self.network)
+        mine.append(self.flow)
         self.broadcast({"type": "flow_start", "flow": self.flow.summary()})
         await self.flow.start()
 
@@ -823,7 +897,13 @@ UI_KEYS = ("web.title", "web.search", "web.expand", "web.collapse", "web.languag
            "web.dash.log", "web.edit.save", "web.edit.cancel", "web.edit.hint", "web.webapp", "web.webapp_open", "web.dashboard",
            "web.dashboard_open", "web.discussions", "web.discord", "web.depanneur", "web.depanneur_open",
            "web.mon.title", "web.mon.open", "web.mon.hint", "web.mon.empty", "web.mon.col.station", "web.mon.col.state",
-           "web.mon.col.age", "web.mon.col.worst", "web.mon.col.assist", "web.mon.col.report")
+           "web.mon.col.age", "web.mon.col.worst", "web.mon.col.assist", "web.mon.col.report",
+           "web.config.download", "web.squelch.download", "web.b.ask_text", "web.b.ask_title", "web.b.back_old",
+           "web.b.beta", "web.b.burger", "web.b.guides", "web.b.hello", "web.b.help", "web.b.home", "web.b.leave",
+           "web.b.leave_open", "web.b.left", "web.b.let_finish", "web.b.menus", "web.b.none", "web.b.nostop_text",
+           "web.b.old_page_only", "web.b.pick", "web.b.quit", "web.b.recent", "web.b.reopen", "web.b.run_text",
+           "web.b.run_title", "web.b.search", "web.b.stay", "web.b.stop", "web.b.stop_open", "web.b.submenu",
+           "web.b.try")
 
 UI_START = ("\nConsole web de la station : {url}\n"
             "  Adresse à usage unique, à ouvrir sur CETTE machine (navigateur ouvert tout seul s'il y en a un).\n"

@@ -21,7 +21,7 @@
     var data = event.data;
     if (!data || data.type !== "trx-doc-height") return;
     var height = Number(data.height);
-    if (isFinite(height) && height >= 200 && height <= 60000) frame.style.height = Math.ceil(height) + "px";
+    if (isFinite(height)) { if (height >= 200) { if (height <= 60000) frame.style.height = Math.ceil(height) + "px"; } }
   });
 })();
 </script>
