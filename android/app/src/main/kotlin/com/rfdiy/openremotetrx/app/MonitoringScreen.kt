@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,6 +87,7 @@ fun MonitoringScreen(rig: RigState, onClose: () -> Unit) {
                 if (m.loaded && links.isEmpty()) {
                     Text(Tr.t("monitoringscreen.no_link"), color = Page.TEXTE_2)
                 }
+                if (m.board.isNotEmpty()) Board(m.board)          // étape 645 : stations suivies, la plus en difficulté d'abord
                 for (l in links) LinkCard(l) { action -> onAction(action, l) { dialog = it } }
                 Text(Tr.t("monitoringscreen.privacy_note"), style = MaterialTheme.typography.bodySmall,
                      color = Page.TEXTE_2)
@@ -140,6 +142,28 @@ private val LABELS: Map<String, String> get() = mapOf(
     "profile" to Tr.t("monitoringscreen.action_profile"), "pause" to Tr.t("monitoringscreen.action_pause"),
     "resume" to Tr.t("monitoringscreen.action_resume"), "end" to Tr.t("common.finish"), "events" to Tr.t("monitoringscreen.action_events"),
 )
+
+/** Tableau des stations suivies, adapté au téléphone : une case par station (pseudo et liaison, puis les quatre
+ *  autres colonnes nommées), barre de couleur à gauche comme les cartes. */
+@Composable
+private fun Board(rows: List<Monitoring.BoardRow>) {
+    val heads = Monitoring.boardHeads()
+    Text(Tr.t("moboard.title"), fontWeight = FontWeight.SemiBold)
+    for (r in rows) {
+        val bar = when (r.level) { "bad" -> Page.TX; "warn" -> Page.ALERTE; "ok" -> Page.SUCCES; else -> Page.LIGNE }
+        Row(Modifier.fillMaxWidth().background(Page.CHAMP)) {
+            Column(Modifier.width(4.dp).background(bar)) { Text("") }
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp).weight(1f)) {
+                Text(r.cells[0] + " · " + r.cells[1], fontWeight = FontWeight.SemiBold,
+                     color = if (r.level == "idle") Page.TEXTE_2 else Color.Unspecified)
+                for (i in 2..5) {
+                    Text(Tr.t("monitoringscreen.board_cell", "label" to heads[i], "value" to r.cells[i]), style = MaterialTheme.typography.bodySmall,
+                         color = if (i == 3 && r.level == "bad") Page.TX else Page.TEXTE_2)
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun LinkCard(l: Monitoring.Link, onAction: (String) -> Unit) {

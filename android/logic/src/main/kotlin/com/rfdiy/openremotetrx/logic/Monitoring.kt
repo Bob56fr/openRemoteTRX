@@ -63,7 +63,11 @@ object Monitoring {
     data class UiView(
         val status: String, val pseudo: String, val links: List<Link>, val code: String?, val joined: Link?,
         val events: List<String>?, val notice: String, val loaded: Boolean,
+        val board: List<BoardRow> = emptyList(),
     )
+
+    /** Une ligne du tableau des stations suivies (étape 645) : couleur (bad / warn / ok / idle) et six cases. */
+    data class BoardRow(val peer: String, val pseudo: String, val level: String, val cells: List<String>)
 
     fun ui(state: MonitoringState?): UiView? {
         state ?: return null
@@ -73,7 +77,7 @@ object Monitoring {
                  fingerprint = j.str("fingerprint").orEmpty(), requestText = null, reports = 0)
         }
         return UiView(status(state.data), state.data?.str("pseudo").orEmpty(), links(state.data), state.code, joined,
-                      state.events?.second?.map(::eventLine), state.notice, state.data != null)
+                      state.events?.second?.map(::eventLine), state.notice, state.data != null, board(state.data))
     }
 
     /** Profil d'envoi sous forme simple (l'écran le passe tel quel à la station). */
@@ -184,6 +188,66 @@ object Monitoring {
     }
 
     fun links(view: JsonObject?): List<Link> = (view?.get("links") as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::link) }
+
+    // ---- tableau des stations suivies (étape 645 ; même calcul que monitoring.js `board` et trxstation/monlink/board.py) :
+    // une ligne par station AIDÉE, la plus en difficulté d'abord, puis par pseudo.
+    private val BOARD_LEVELS = listOf("bad", "warn", "ok", "idle")
+    private val SEVERITIES = listOf("info", "avertissement", "erreur", "critique")
+    private val SEVERITY_LEVEL = mapOf("critique" to "bad", "erreur" to "bad", "avertissement" to "warn", "info" to "ok")
+    private val REPORT_LEVEL = mapOf("failed" to "warn", "expired" to "warn", "refused" to "warn")
+    private val JOBS = listOf("requested", "accepted", "receiving", "done", "refused", "failed", "expired")
+
+    fun boardLevel(link: JsonObject): String {
+        if (link.flag("silent")) return "bad"
+        if (link.str("state") != "active" || link.flag("paused")) return "idle"
+        var lv = link.obj("worst")?.let { SEVERITY_LEVEL[it.str("gravite")] ?: "ok" } ?: "ok"
+        val job = link.obj("report_job")?.str("state")
+        if (lv == "ok" && job != null) lv = REPORT_LEVEL[job] ?: lv
+        return lv
+    }
+
+    private fun reportText(link: JsonObject): String {
+        val job = link.obj("report_job")
+        val state = job?.str("state")
+        if (job != null && state in JOBS) {
+            return Tr.t("moboard.job_$state", "min" to maxOf(0, job.num("age_s") ?: 0) / 60, "got" to (job.num("got") ?: 0),
+                        "total" to (job.num("total")?.toString() ?: "?"))
+        }
+        val reports = link.num("reports") ?: 0
+        return if (reports > 0) Tr.t("monitoring.reports_received", "reports" to reports) else Tr.t("moboard.report_none")
+    }
+
+    fun board(view: JsonObject?): List<BoardRow> {
+        val rows = mutableListOf<Triple<BoardRow, Int, String>>()
+        for (el in (view?.get("links") as? JsonArray).orEmpty()) {
+            val link = el as? JsonObject ?: continue
+            if (link.str("role") != "receiver") continue
+            val pseudo = link.str("pseudo")?.ifEmpty { null } ?: "?"
+            val age = (link["last_rx_age"] as? JsonPrimitive)?.longOrNull
+            val w = link.obj("worst")
+            val state = STATES[if (link.str("state") == "confirm") "confirm" else if (link.flag("paused")) "paused" else "active"] ?: "?"
+            val ageText = when {
+                age == null -> Tr.t("monitoring.no_news")
+                link.flag("silent") -> Tr.t("moboard.silent", "min" to maxOf(0, age) / 60)
+                else -> Tr.t("monitoring.last_news", "min" to maxOf(0, age) / 60)
+            }
+            val worst = if (w == null) Tr.t("moboard.worst_none") else {
+                val g = w.str("gravite")
+                Tr.t("moboard.worst", "code" to (w.str("code") ?: "?"),
+                     "gravite" to (if (g in SEVERITIES) Tr.t("moboard.gravite_$g") else (g ?: "?")),
+                     "hours" to maxOf(0, w.num("age_s") ?: 0) / 3600, "titre" to (w.str("titre") ?: "")).trim()
+            }
+            val left = link.num("assist_left_s") ?: 0
+            val assist = if (left > 0) Tr.t("monitoring.assist_left", "min" to maxOf(1, left / 60)) else Tr.t("moboard.assist_none")
+            val row = BoardRow(link.str("peer").orEmpty(), pseudo, boardLevel(link), listOf(pseudo, state, ageText, worst, assist, reportText(link)))
+            rows += Triple(row, if (w == null) -1 else SEVERITIES.indexOf(w.str("gravite")), pseudo.lowercase())
+        }
+        return rows.sortedWith(compareBy<Triple<BoardRow, Int, String>> { BOARD_LEVELS.indexOf(it.first.level) }
+            .thenByDescending { it.second }.thenBy { it.third }).map { it.first }
+    }
+
+    /** Titres des six cases, relus à l'affichage. */
+    fun boardHeads(): List<String> = listOf("station", "state", "age", "worst", "assist", "report").map { Tr.t("moboard.col_$it") }
 
     /** Texte d'une demande reçue (station aidée), comme la page. */
     fun requestText(pseudo: String, request: JsonObject): String =

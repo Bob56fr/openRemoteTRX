@@ -526,5 +526,18 @@ celui qui aide plusieurs stations une vue d'ensemble, une ligne par station.
 - Données : la vue `view` du module (champs `worst` et `assist_left_s` de l'étape 643, `docs/protocole.md` § 19),
   relue toutes les 15 s comme avant ; aucune nouvelle commande. Lecture seule.
 - Textes `moboard.*` dans les cinq catalogues de la page ; tests `tests/js/monitoring_test.js`.
-- Reste : l'application (même tableau, progression du rapport).
+- Application : faite à l'étape 645 (§ 20).
+
+## 20. Tableau des stations suivies dans l'application (étape 645, station 0.501.0, application 0.150.0, 2026-12-30)
+
+- Écran « Monitoring » (Réglages) : en tête, « Stations suivies (la plus en difficulté d'abord) », une case par
+  station adaptée au téléphone : pseudo et liaison, puis nouvelles, le plus grave (24 h), assistance et rapport, barre
+  de couleur à gauche (rouge, orange, vert, gris) ; les cartes et leurs boutons suivent, inchangés. Le suivi du rapport
+  demandé y est donc visible aussi.
+- Calcul : `Monitoring.board` (`android/logic`, Kotlin pur, compile pour Lite), identique à `TrxMonitoring.board` de la
+  page et à `monlink/board.py` ; textes `moboard.*` passés des catalogues de la page aux catalogues PARTAGÉS
+  (`trxstation/i18n/shared.<langue>.json`, mêmes clés pour la page et l'application) ; séparateur de case
+  `monitoringscreen.board_cell` (application). Aucune nouvelle commande.
+- Tests : `MonitoringTest` (même ordre, mêmes couleurs, mêmes textes que `tests/js/monitoring_test.js`).
+- Le lot 2 de « l'aidant de plusieurs stations » est fini (console, console web, page, application).
 

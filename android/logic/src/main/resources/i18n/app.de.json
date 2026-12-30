@@ -349,6 +349,7 @@
   "friendsviews.touch_to_close": "Zum Schließen tippen",
   "monitoringscreen.privacy_note": "Die unterstützte Station sendet, was IHR Operator gewählt hat, immer maskiert und über das Relais verschlüsselt. Die helfende Station kann nur lesen und anfragen; nichts steuert das Funkgerät.",
   "monitoringscreen.last_events": "Letzte Ereignisse",
+  "monitoringscreen.board_cell": "{label}: {value}",
   "monitoringscreen.report_subject": "OpenRemoteTRX-Fehlerbericht",
   "monitoringscreen.report_chooser": "Bericht öffnen oder senden",
   "netviews.title": "Verbindung zur Station",

@@ -349,6 +349,7 @@
   "friendsviews.touch_to_close": "Toque para fechar",
   "monitoringscreen.privacy_note": "A estação ajudada envia o que o SEU operador escolheu, sempre mascarado e criptografado pelo relay. A estação que ajuda só pode ler e pedir; nada controla o transceptor.",
   "monitoringscreen.last_events": "Últimos eventos",
+  "monitoringscreen.board_cell": "{label}: {value}",
   "monitoringscreen.report_subject": "Relatório de diagnóstico OpenRemoteTRX",
   "monitoringscreen.report_chooser": "Abrir ou enviar o relatório",
   "netviews.title": "Enlace com a estação",

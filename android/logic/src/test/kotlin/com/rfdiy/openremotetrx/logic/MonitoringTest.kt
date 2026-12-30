@@ -113,4 +113,32 @@ class MonitoringTest {
         assertEquals("rapport-F4XYZ.zip", report!!.first)
         assertContentEquals(data, report!!.second)
     }
+
+    @Test
+    fun `tableau des stations suivies - meme ordre et memes couleurs que la page et la console`() {
+        val view = obj("""{"links": [
+            {"peer": "a", "pseudo": "Alpha", "role": "receiver", "state": "active", "last_rx_age": 120},
+            {"peer": "b", "pseudo": "Bravo", "role": "receiver", "state": "active", "last_rx_age": 120,
+             "worst": {"code": "ORT-1", "gravite": "avertissement", "titre": "", "age_s": 10}},
+            {"peer": "c", "pseudo": "Charlie", "role": "receiver", "state": "active", "last_rx_age": 4000, "silent": true},
+            {"peer": "d", "pseudo": "Delta", "role": "receiver", "state": "active", "last_rx_age": 120, "assist_left_s": 600,
+             "worst": {"code": "ORT-1203", "gravite": "critique", "titre": "CAT muet", "age_s": 7300}},
+            {"peer": "e", "pseudo": "Echo", "role": "receiver", "state": "confirm", "last_rx_age": null},
+            {"peer": "f", "pseudo": "Fox", "role": "receiver", "state": "active", "last_rx_age": 120,
+             "report_job": {"state": "receiving", "age_s": 60, "got": 2, "total": 5}},
+            {"peer": "g", "pseudo": "Golf", "role": "receiver", "state": "active", "last_rx_age": 120,
+             "report_job": {"state": "failed", "age_s": 60}},
+            {"peer": "x", "pseudo": "Aidé", "role": "emitter", "state": "active"}]}""")
+        val rows = Monitoring.board(view)
+        assertEquals(listOf("Delta", "Charlie", "Bravo", "Golf", "Alpha", "Fox", "Echo"), rows.map { it.pseudo })
+        assertEquals(listOf("bad", "bad", "warn", "warn", "ok", "ok", "idle"), rows.map { it.level })
+        assertEquals(listOf("Delta", "active", "dernières nouvelles il y a 2 min", "ORT-1203 (CRITIQUE, il y a 2 h) CAT muet",
+                            "assistance encore 10 min", "aucun rapport"), rows[0].cells)
+        assertEquals("SANS NOUVELLES depuis 66 min", rows[1].cells[2])
+        assertEquals("en réception : 2/5 morceaux", rows[5].cells[5])
+        assertEquals("aucune nouvelle encore", rows[6].cells[2])
+        assertEquals(listOf("Station", "Liaison", "Nouvelles", "Le plus grave (24 h)", "Assistance", "Rapport"), Monitoring.boardHeads())
+        assertTrue(Monitoring.board(null).isEmpty())
+        assertTrue("board" in page && "moboard.worst" in page)          // la page fait le même calcul
+    }
 }

@@ -349,6 +349,7 @@
   "friendsviews.touch_to_close": "Tap to close",
   "monitoringscreen.privacy_note": "The helped station sends what ITS operator chose, always masked and encrypted through the relay. The helping station can only read and ask; nothing controls the transceiver.",
   "monitoringscreen.last_events": "Latest events",
+  "monitoringscreen.board_cell": "{label}: {value}",
   "monitoringscreen.report_subject": "OpenRemoteTRX troubleshooting report",
   "monitoringscreen.report_chooser": "Open or send the report",
   "netviews.title": "Link with the station",

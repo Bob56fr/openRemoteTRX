@@ -349,6 +349,7 @@
   "friendsviews.touch_to_close": "Toca para cerrar",
   "monitoringscreen.privacy_note": "La estación ayudada envía lo que SU operador ha elegido, siempre enmascarado y cifrado a través del relé. La estación que ayuda solo puede leer y pedir; nada controla el equipo.",
   "monitoringscreen.last_events": "Últimos eventos",
+  "monitoringscreen.board_cell": "{label}: {value}",
   "monitoringscreen.report_subject": "Informe de diagnóstico OpenRemoteTRX",
   "monitoringscreen.report_chooser": "Abrir o enviar el informe",
   "netviews.title": "Enlace con la estación",

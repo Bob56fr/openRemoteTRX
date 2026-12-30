@@ -349,6 +349,7 @@
   "friendsviews.touch_to_close": "Toucher pour fermer",
   "monitoringscreen.privacy_note": "La station aidée envoie ce que SON opérateur a choisi, toujours masqué et chiffré par le relais. La station qui aide ne peut que lire et demander ; rien ne commande le poste.",
   "monitoringscreen.last_events": "Derniers événements",
+  "monitoringscreen.board_cell": "{label} : {value}",
   "monitoringscreen.report_subject": "Rapport de dépannage OpenRemoteTRX",
   "monitoringscreen.report_chooser": "Ouvrir ou envoyer le rapport",
   "netviews.title": "Liaison avec la station",

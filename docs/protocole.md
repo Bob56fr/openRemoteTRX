@@ -526,7 +526,8 @@ que lire et DEMANDER. Annoncée dans `hello.features` (`monitoring`) seulement p
   message à 64 ko).
 - **Page web** (`monitoring.js`, rubrique « Monitoring ») : liaisons et dernières nouvelles, aider (code), être aidé
   (code, empreinte, profil), demandes et réponses, pause, fin, rapport téléchargé ; depuis la station 0.500.0, tableau
-  des stations suivies en tête (`TrxMonitoring.board`, même calcul que `monlink/board.py`).
+  des stations suivies en tête (`TrxMonitoring.board`, même calcul que `monlink/board.py`) ; application 0.150.0 :
+  `Monitoring.board`, même calcul.
 - **Application** : à venir (le contrat Android connaît déjà la commande).
 
 ## 20. Diffusion en direct (station 0.189.0+, fonction `diffusion`)
