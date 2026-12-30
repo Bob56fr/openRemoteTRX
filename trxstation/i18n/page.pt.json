@@ -1220,5 +1220,10 @@
   "sstv.zone_bold": "negrito",
   "sstv.zone_outline": "contorno",
   "sstv.zone_remove": "Remover",
+  "sstvtx.page_arm_first": "Marque primeiro “Transmissão permitida”: transmitir uma imagem é uma transmissão.",
+  "sstvtx.page_hidden": "Página oculta durante a transmissão SSTV: imagem interrompida por segurança.",
+  "sstvtx.page_crop_hint": "Arraste a foto com o mouse para movê-la, roda ou controle deslizante para ampliá-la: o quadro mostra a imagem como será transmitida.",
+  "sstvtx.page_zoom": "Ampliação",
+  "sstvtx.page_mode_switch": "Mudar para {mode}",
   "digitalcal.page_arm_first": "Marque primeiro “Transmissão permitida” para calibrar."
 }

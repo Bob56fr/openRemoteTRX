@@ -35,6 +35,8 @@
   const BAND_STABLE_MS = 1500;          // fréquence stable avant d'être mémorisée pour sa bande
   const HEARTBEAT_GRACE_MS = 3000;       // heartbeats dès la demande de prise d'émission
   const DCAL = root.TrxDigitalCal || (typeof require === "function" ? require("./digitalcal.js") : null);   // lot N4a
+  const SSTVTX = root.TrxSstvTx || (typeof require === "function" ? require("./sstvtx.js") : null);   // lot SS7
+  const SSTV_SEND_TIMEOUT_MS = 20000;   // sstv_send : la station fabrique le son de l'image AVANT la prise
   const FT8_TX_MESSAGES = ["ft8_tx_sent", "ft8_tx_skipped", "ft8_tx_refused", "ft8_tx_alert", "ft8_tx_state", "ft8_qso"];
   const LINK_ALERT_REPEAT_MS = 3000;     // son « liaison perdue » répété tant que la reconnexion dure
   const TX_SILENCE_MS = 1500;            // pendant SON émission, plus rien de la station depuis ce délai : alerte tout de suite
@@ -576,6 +578,14 @@
   function decodeBase64(text) {
     if (typeof atob === "function") return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
     return new Uint8Array(Buffer.from(text, "base64"));                // Node (tests)
+  }
+
+  /* Mode du poste en numérique (Ft8.rigMode de l'application) : `hello.digital`, sinon celui de FT8, de la CW, de la
+   * fiche du poste ; "" inconnu. */
+  function digitalModeOf(hello) {
+    const pick = (o) => (o && typeof o === "object" && typeof o.mode === "string" && /^[A-Z0-9-]{1,12}$/.test(o.mode) ? o.mode : "");
+    if (!hello || typeof hello !== "object") return "";
+    return pick(hello.digital) || pick(hello.ft8) || pick(hello.cw) || pick(hello.rig_spec && hello.rig_spec.digital) || "";
   }
 
   function encodeBase64(bytes) {
@@ -1197,6 +1207,7 @@
       this.pending = new Map(); this.nextId = 1;
       this.hbUntil = 0; this.lastPing = 0; this.lastStats = 0; this.timer = null;
       this._wasActive = false;
+      this.sstvTx = new SSTVTX.TxState(); this.sstvTxOffered = false; this.sstvOn = false; this.digitalMode = "";   // émission SSTV (lot SS7)
       this.wakeLock = null; this.keepAwake = true; this._wakeLogged = false; this._wakeWarned = false;
       this.memories = [];
       this.pendingHz = null; this.pendingSince = 0; this._nudgeTimer = null;
@@ -1379,6 +1390,7 @@
       this.connected = false; this.closed = true; this.armed = false; this._wasActive = false; this._txSilenceAlerted = false;
       this.ft8Arming = false;
       this.digitalCal = null; this.digitalCheckResult = null; this.modLevelSetResult = null; this.digitalCalState = null;
+      this.sstvTx.left(); this.sstvOn = false;                          // la station oublie le mode SSTV et l'image avec la connexion
       this.state = null; this.hello = null; this.memories = []; this._spectrumKey = undefined;
       this.ui.connected(false); this.ui.armed(false); this.ui.memories([]);
       if (!silent) {                                                    // déconnexion voulue : jamais de reconnexion automatique, mot de passe oublié
@@ -1613,6 +1625,10 @@
         this.cattraceOffered = !!(Array.isArray(msg.features) && msg.features.includes("cattrace") && msg.role !== "listener");
         if (this.ui.cattrace) this.ui.cattrace("reset");                 // traceur CAT : administrateurs (lot T2)
         this.sstvOffered = !!(Array.isArray(msg.features) && msg.features.includes("sstv") && msg.role !== "listener");
+        this.sstvTxOffered = this.sstvOffered && msg.features.includes("sstv_tx");   // émission SSTV (lot SS7, § 30.1)
+        this.sstvOn = false;
+        this.sstvTx.reset(this.sstvTxOffered);
+        this._sstvTxRender("reset");
         if (this.ui.sstv) this.ui.sstv("reset");                         // réception SSTV : opérateurs (lot SS1b)
         // Mode FT8 (lot W5a) : bouton des OPÉRATEURS ; liste et état pour tous (visiteurs : lecture seule)
         this.ft8Offered = !!(Array.isArray(msg.features) && msg.features.includes("ft8") && msg.role !== "listener"
@@ -1626,6 +1642,7 @@
         // Étalonnage de l'émission numérique (lot N4a, § 32) : opérateurs ; contrôle et niveau du poste si annoncés
         const op = Array.isArray(msg.features) && msg.role !== "listener";
         const dig = msg.digital && typeof msg.digital === "object" ? msg.digital : {};
+        this.digitalMode = digitalModeOf(msg);
         this.digitalCalOffered = op && msg.features.includes("digital_calibrate");
         this.digitalCheckOffered = op && msg.features.includes("digital_check");
         this.modLevelOffered = op && msg.features.includes("digital_mod_level");
@@ -1689,6 +1706,8 @@
       } else if (FT8_TX_MESSAGES.includes(msg.type)) {                  // émission FT8 de cette page (lot W5b, § 33)
         if (msg.type === "ft8_tx_state" && msg.armed === false) { this.ft8Arming = false; this.hbUntil = 0; }
         if (this.ui.ft8) { try { this.ui.ft8("tx", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
+      } else if (msg.type === "sstv_tx") {                              // émission SSTV de cette page (lot SS7, § 30.1)
+        this._onSstvTx(msg);
       } else if (msg.type === "sstv_rx") {                              // réception SSTV : début, lignes, fin d'une image
         if (this.ui.sstv) { try { this.ui.sstv("rx", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
       } else if (msg.type === "rig_settings") {                         // réglages de menu du poste (opérateurs)
@@ -1861,11 +1880,11 @@
     _mineTx() { const p = this._ptt(); return !!p && p.owner === this.clientId && p.state === "TX"; }
 
     _afterState() {
-      if (this.micTrack) this.micTrack.enabled = this._mineTx() && !this.ft8TxActive();   // micro ouvert seulement en TX confirmé, jamais en FT8
+      if (this.micTrack) this.micTrack.enabled = this._mineTx() && !this.ft8TxActive() && !this.sstvTx.isSending;   // micro ouvert seulement en TX confirmé, jamais en FT8 ni en SSTV
       if (this.voice) { try { this.voice.setTx(this._mineTx()); } catch (e) { /* affichage seulement */ } }   // traîne coupée au retour en RX
       const active = this._mineActive();
-      const ft8Cut = /^ft8_/.test(String((this._ptt() || {}).last_cut_reason || ""));
-      if (this._wasActive && !active && !ft8Cut && !this.ft8TxActive()) {   // fin d'émission (un créneau FT8 se dit dans sa rubrique) i18n-ok
+      const ft8Cut = /^(ft8|sstv)_/.test(String((this._ptt() || {}).last_cut_reason || ""));   // FT8, SSTV : dit dans leur rubrique
+      if (this._wasActive && !active && !ft8Cut && !this.ft8TxActive() && !this.sstvTx.isSending) {   // fin d'émission (un créneau FT8 se dit dans sa rubrique) i18n-ok
         const p = this._ptt();
         const why = cutText(p && p.last_cut_reason);
         this.ui.log(why ? I18N.t("client.back_to_rx_why", { why: why }) : I18N.t("client.back_to_rx"), "",
@@ -2143,7 +2162,7 @@
         this.ui.log(I18N.t("rigsession.tx_silence"), "bad");                  // délai TX_SILENCE_MS (1,5 s) écrit dans le texte
         this._linkAlert("lost");
       }
-      if (this._mineActive() || now < this.hbUntil || this.ft8TxActive() || DCAL.running(this.digitalCal)) this._sendRaw({ cmd: "heartbeat" });   // FT8 armé, étalonnage : tout du long
+      if (this._mineActive() || now < this.hbUntil || this.ft8TxActive() || DCAL.running(this.digitalCal) || this.sstvTx.wantsBeats) this._sendRaw({ cmd: "heartbeat" });   // FT8 armé, étalonnage, image SSTV : tout du long
       this._netTick(now);
       if (now - this.lastPing >= PING_EVERY_MS) {
         this.lastPing = now;
@@ -2167,6 +2186,7 @@
       this.ui.armed(this.armed);
       if (!this.armed && this.ft8TxActive()) this.ft8Stop().catch(() => {});   // « Émission autorisée » retirée : FT8 désarmé
       if (!this.armed && DCAL.running(this.digitalCal)) this.stop().catch(() => {});   // étalonnage arrêté aussi
+      if (!this.armed && this.sstvTx.isSending) this.sstvTxStop().catch(() => {});   // image SSTV arrêtée aussi
     }
 
     async pressPtt() {
@@ -3055,8 +3075,123 @@
 
     async sstv(action, args) {
       /* Réception SSTV (fonction « sstv », docs/protocole.md § 30) : OPÉRATEURS ; set {on}, gallery, keep, delete.
-       * Réception seule : rien n'agit sur le poste. */
-      return this.send("sstv", { action: action, args: args || {} });
+       * Réception seule : rien n'agit sur le poste. `set` lit aussi l'émission SSTV (champ `tx`, § 30.1) : sortir du
+       * mode SSTV coupe une image en cours (STOP d'abord) et oublie l'autorisation du TOT et l'image. */
+      const a = args || {};
+      if (action === "set" && a.on !== true) {
+        if (this.sstvTx.isSending) await this.sstvTxStop().catch(() => {});
+        this.sstvOn = false; this.sstvTx.left(); this._sstvTxRender();
+      }
+      const res = await this.send("sstv", { action: action, args: a });
+      if (action === "set" && a.on === true) {
+        this.sstvTx.left();
+        this.sstvOn = !!(res && res.ok);
+        if (this.sstvOn) this.sstvTx.onStatus(res.tx, this.clientId);
+        this._sstvTxRender();
+      }
+      return res;
+    }
+
+    // ---- émission SSTV (lot SS7, docs/protocole.md § 30.1) : mêmes commandes et mêmes gardes que l'application.
+    // Envoyer la photo n'émet rien ; « Émettre l'image » est UNE prise d'émission normale vérifiée par la station.
+
+    _sstvTxRender(kind) { if (this.ui.sstvTx) { try { this.ui.sstvTx(kind || "render"); } catch (e) { /* affichage seulement */ } } }
+
+    sstvTxView() { return this.sstvTx.view(); }
+
+    digitalRigMode() { return this.digitalMode || ""; }
+
+    sstvTxClearReason() { this.sstvTx.reason = ""; this._sstvTxRender(); }
+
+    _sstvTxUsable() { return !!this.connected && !!this.sstvTxOffered && !!this.sstvOn && this.sstvTx.offered; }
+
+    _sstvRefused(res) {
+      this.ui.log(I18N.t("sstvtx.refused_log", { detail: reasonText(res && res.reason, res && res.detail, res && res.ort) }), "warn",
+                  helpLink("refus." + ((res && res.reason) || "")));
+    }
+
+    async sstvTxPrepare(mode, bytes) {
+      /* Image composée (PNG à la taille du mode) : envoyée à la station par morceaux, un à la fois. N'ÉMET RIEN. */
+      if (!this._sstvTxUsable() || this.sstvTx.isSending || !(bytes instanceof Uint8Array)) return null;
+      const parts = this.sstvTx.prepare(mode, bytes, encodeBase64(bytes));
+      this._sstvTxRender();
+      if (!parts) return null;
+      const token = this.sstvTx.upToken;
+      let res = null;
+      for (let part = 0; part < parts.length; part += 1) {
+        if (this.sstvTx.upToken !== token || this.sstvTx.upMode !== mode) return null;   // photo remplacée, mode SSTV quitté
+        try { res = await this.send("sstv_upload", { mode: mode, part: part, parts: parts.length, data: parts[part] }); }
+        catch (e) { if (this.sstvTx.upToken === token) this.sstvTx.onTimeout("sstv_upload"); this._sstvTxRender(); return null; }
+        if (this.sstvTx.upToken !== token) return null;
+        this.sstvTx.onResult("sstv_upload", part, res, this.clientId, (r) => reasonText(r && r.reason, r && r.detail, r && r.ort));
+        if (!res || !res.ok) this._sstvRefused(res);
+        this._sstvTxRender();
+        if (!res || !res.ok || res.ready === true) return res;
+      }
+      return res;
+    }
+
+    async sstvTxAck() {
+      /* « Autoriser » dans la fenêtre du TOT réservé (une fois au passage en mode SSTV) ; le réglage du TOT ne change pas. */
+      if (!this._sstvTxUsable()) return null;
+      this.sstvTx.ackSent();
+      this._sstvTxRender();
+      let res;
+      try { res = await this.send("sstv_tot_ack"); } catch (e) { res = { ok: false, reason: "timeout" }; }
+      this.sstvTx.onResult("sstv_tot_ack", 0, res, this.clientId, (r) => reasonText(r && r.reason, r && r.detail, r && r.ort));
+      if (!res || !res.ok) this._sstvRefused(res);
+      this._sstvTxRender();
+      return res;
+    }
+
+    sstvTxDecline() { this.sstvTx.declineAck(); this._sstvTxRender(); }
+    sstvTxAskAgain() { this.sstvTx.askAgain(); this._sstvTxRender(); }
+
+    async sstvTxSend(mode) {
+      // « Émettre l'image » : « Émission autorisée » exigée (même double sécurité que le PTT), réception d'abord ;
+      // battements dès la demande et toute l'image. Sans réponse : STOP (dans le doute, pas d'émission).
+      if (!this._sstvTxUsable() || this.sstvTx.isSending) return null;
+      if (!this.armed) { this.ui.log(I18N.t("sstvtx.page_arm_first"), "warn"); return null; }
+      const p = this._ptt();
+      if (p && p.state !== "RX") { this.ui.log(I18N.t("rigsession.tx_busy", { owner: p.owner || "?" }), "warn"); return null; }
+      this.sstvTx.sendSent();
+      this.hbUntil = this.env.now() + SSTV_SEND_TIMEOUT_MS;
+      this._sstvTxRender();
+      let res = null;
+      try { res = await this.send("sstv_send", { mode: String(mode), origin: "web" }, SSTV_SEND_TIMEOUT_MS); }   // origin : statistiques
+      catch (e) {
+        this.sstvTx.onTimeout("sstv_send");
+        this.hbUntil = 0;
+        if (this.connected) this.send("sstv_stop").catch(() => {});
+        this._sstvTxRender();
+        return null;
+      }
+      this.sstvTx.onResult("sstv_send", 0, res, this.clientId, (r) => reasonText(r && r.reason, r && r.detail, r && r.ort));
+      if (!res || !res.ok) { this.hbUntil = 0; this._sstvRefused(res); }
+      this._sstvTxRender();
+      return res;
+    }
+
+    async sstvTxStop() {
+      /* STOP de l'image : son coupé net, retour en réception. Envoyé même sans état connu (fail-safe). */
+      if (!this.connected || !this.sstvTxOffered) return null;
+      this.hbUntil = 0;
+      let res;
+      try { res = await this.send("sstv_stop"); } catch (e) { return null; }
+      if (res && res.ok) this.sstvTx.onStatus(res.tx, this.clientId);
+      this._sstvTxRender();
+      return res;
+    }
+
+    _onSstvTx(msg) {
+      this.sstvTx.onMessage(msg, (c) => cutText(c));
+      if (msg.event === "start") this.ui.log(I18N.t("sstvtx.start_log", { mode: this.sstvTx.sendingLabel }), "");
+      else if (msg.event === "alert" && typeof msg.alert === "string") this.ui.log(msg.alert.slice(0, 300), "warn");
+      else if (msg.event === "end") {
+        this.hbUntil = 0;
+        if (this.sstvTx.endText) this.ui.log(this.sstvTx.endText, this.sstvTx.endBad ? "warn" : "");
+      }
+      this._sstvTxRender();
     }
 
     async sstvImage(image) {
@@ -3282,6 +3417,10 @@
       if (hidden && this.ft8TxActive()) {
         this.ui.log(I18N.t("ft8.page_hidden"), "warn");
         this.ft8Stop().catch(() => {});
+      }
+      if (hidden && this.sstvTx.isSending) {
+        this.ui.log(I18N.t("sstvtx.page_hidden"), "warn");
+        this.sstvTxStop().catch(() => {});
       }
       const wasHidden = !!this._pageHidden;
       this._pageHidden = !!hidden;

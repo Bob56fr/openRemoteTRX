@@ -253,6 +253,7 @@ restent provisoires pour l'émission (SS2) : `sstv_set` deviendra l'action `set`
 | SS4 | FAIT (étape 619, § 20) : composition dans l'application (galerie ou appareil photo, cadrage au doigt, gabarit posé dessus, aperçu, envoi) |
 | SS5 | FAIT (étape 620, § 21) : zones de texte des gabarits (page), remplies par l'application, correspondant lu dans le journal de trafic |
 | SS6 | FAIT (étape 622, § 22) : réception par les canaux du SDR (`sdr`, `both`, `sdr_freq`), état des canaux dit aux clients |
+| SS7 | FAIT (étape 637, § 24) : émission SSTV dans la page (composition à la souris, gabarit et zones, envoi, autorisation du TOT, STOP), panneau d'étalonnage dans la rubrique SSTV |
 
 Page web : composition et émission plus tard (décision 6 pour les images reçues ; même ordre que le FT8, décision 11
 du cahier FT8).
@@ -472,4 +473,50 @@ Tests avec un morceau de taille réelle des deux côtés.
 - Textes communs `sstv.state_active`, `sstv.active_rig`, `sstv.active_sdr` (5 langues) ; `sstv.js activeText`,
   `Sstvs.activeText`, `SstvState.active` ; aucun changement du protocole (champ `channels` de l'étape 622).
 - Tests : `tests/js/sstv_test.js`, `SstvTest`.
+
+## 24. Lot SS7 FAIT (étape 637, station 0.494.0, 2026-12-30) : émission SSTV dans la page
+
+« Oui, lance l'émission SSTV dans la page » (utilisateur, 2026-12-30). AUCUNE émission réelle à ce lot ; rien ne
+change côté station : la page envoie les MÊMES commandes que l'application (protocole § 30.1), avec les mêmes gardes.
+
+- Cadre « Émission SSTV » (`#sstv-tx`, construit par `sstvtx.js`) dans la rubrique SSTV de la page (et l'onglet SSTV
+  du modèle B, marqué désormais « émet », jamais détachable) ; opérateurs, fonction `sstv_tx`, rubrique ouverte
+  (mode SSTV de la station).
+  - Fenêtre du TOT réservé (dans le cadre, pas une boîte du navigateur) UNE fois au passage en mode SSTV, comme
+    l'application ; « Non, modes courts seulement », « Autoriser les modes longs » la rouvre.
+  - Mode choisi d'abord (il fixe le cadre) ; « Choisir une photo » (fichier du PC, réduit à 1 600 points au plus) ;
+    éditeur à la taille du mode : glisser à la souris pour déplacer, molette ou curseur « Agrandissement » (×1 à ×8),
+    la zone reste toujours dans la photo (mêmes règles que `SstvCrops`) ; gabarit de la station à la taille du mode
+    posé dessus, zones de texte remplies (indicatif et locator de la station, correspondant et report saisis, date,
+    heure UTC, fréquence du poste, mode) avec les règles de `sstv.js drawZones`.
+  - « Utiliser cette image » : PNG à la taille EXACTE du mode, envoyé par morceaux (`sstv_upload`, 48 000 caractères,
+    un à la fois, 12 au plus ; trop lourde = refusée avant l'envoi) ; aperçu à la taille réelle (pixels nets) ;
+    progression ; n'émet RIEN.
+  - « Émettre l'image (mode, durée) » : actif quand l'image de ce mode est prête sur la station et qu'aucun autre
+    opérateur n'émet une image ; « Émission autorisée » exigée et poste en réception, sinon rien n'est envoyé ;
+    `sstv_send` avec `origin` = `web` ; « Préparation du son par la station… » puis bandeau rouge « ÉMISSION SSTV :
+    mode, reste N s », barre de progression, STOP rouge ; fin (« Image … émise » ou « coupée : raison ») et alertes
+    ALC dites dans le cadre et le journal de la page.
+  - Refus `sstv_mode` (poste hors de son mode numérique) : bouton « Passer en PKTUSB » (mode de `hello.digital`,
+    sinon FT8, CW ou fiche du poste) = commande `set_mode` ORDINAIRE de l'opérateur ; la page ne change jamais le mode
+    d'elle-même.
+- Gardes de la liaison (`client.js`) : battements de la demande (`sstv_send` attend jusqu'à 20 s : la station fabrique
+  le son avant la prise) jusqu'à la fin de l'image ; micro du navigateur jamais ouvert pendant l'image ; STOP
+  (`sstv_stop`) quand « Émission autorisée » est décochée, quand la page est masquée, quand la rubrique se ferme (STOP
+  envoyé AVANT la sortie du mode SSTV), et quand `sstv_send` reste sans réponse (dans le doute) ; sortie du mode SSTV
+  et nouvelle connexion : autorisation et image oubliées, comme la station.
+- Étalonnage de l'émission numérique : le panneau « Émission numérique » (lot N4a, § 23 du cahier numérique) est
+  désormais montré dans la rubrique SSTV ouverte (un seul panneau, déplacé entre les rubriques FT8 et SSTV).
+- Textes : ceux de l'émission SSTV de l'application passés au tronc commun (`shared.*.json`, mêmes clés
+  `sstvtab.tx_*`, `sstvtx.*`) ; propres à la page : `sstvtx.page_arm_first`, `page_hidden`, `page_crop_hint`,
+  `page_zoom`, `page_mode_switch` (5 langues).
+- Tests : `tests/js/sstvtx_test.js` (morceaux, modes, cadrage au centre et à la souris, valeurs des zones, état avec
+  les exemples du contrat, panneau monté sur un faux document : fenêtre du TOT, photo, envoi, Émettre, STOP,
+  « Passer en … », image d'un autre opérateur, fonction absente), `tests/js/client_test.js` (tests de panne : case et
+  réception exigées, battements de la demande à la fin, micro fermé, case décochée, page masquée, rubrique fermée =
+  STOP avant la sortie, sans réponse = STOP, refus du mode, morceaux un à la fois, refus et absence de réponse à
+  l'envoi, visiteur) ; `test_script_only_sends_commands_the_server_knows` : les quatre commandes de l'émission SSTV
+  ne sont plus « plus tard ».
+- Pas encore : essai dans un vrai navigateur, puis sur charge fictive avec l'accord de l'utilisateur ; décodage par
+  un second récepteur.
 

@@ -1220,5 +1220,10 @@
   "sstv.zone_bold": "fett",
   "sstv.zone_outline": "Kontur",
   "sstv.zone_remove": "Entfernen",
+  "sstvtx.page_arm_first": "Haken Sie zuerst „Senden erlaubt“ an: ein Bild zu senden ist eine Aussendung.",
+  "sstvtx.page_hidden": "Seite während der SSTV-Aussendung ausgeblendet: Bild aus Sicherheitsgründen gestoppt.",
+  "sstvtx.page_crop_hint": "Ziehen Sie das Foto mit der Maus, um es zu verschieben, Mausrad oder Regler zum Vergrößern: der Rahmen zeigt das Bild so, wie es gesendet wird.",
+  "sstvtx.page_zoom": "Vergrößerung",
+  "sstvtx.page_mode_switch": "Auf {mode} umschalten",
   "digitalcal.page_arm_first": "Haken Sie zuerst „Senden erlaubt“ an, um zu kalibrieren."
 }

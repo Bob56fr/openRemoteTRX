@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-30",
+   "version": "0.494.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page : émission SSTV dans la rubrique SSTV, comme dans l'application : photo du PC cadrée à la souris, gabarit et zones de texte, envoi à la station, autorisation du TOT, « Émettre l'image », STOP ; étalonnage aussi dans cette rubrique.",
+   "en": "Page: SSTV transmission in the SSTV section, as in the app: photo from the PC framed with the mouse, template and text zones, sent to the station, TOT authorisation, “Transmit the image”, STOP; calibration also in this section.",
+   "de": "Seite: SSTV-Aussendung im Bereich SSTV wie in der App: Foto vom PC mit der Maus zugeschnitten, Vorlage und Textfelder, an die Station übertragen, TOT-Freigabe, „Bild senden“, STOPP; Kalibrierung auch dort.",
+   "es": "Página: emisión SSTV en la sección SSTV, como en la aplicación: foto del PC encuadrada con el ratón, plantilla y zonas de texto, envío a la estación, autorización del TOT, «Transmitir la imagen», STOP; calibración también aquí."
+  },
+  {
+   "date": "2026-12-30",
    "version": "0.493.0",
    "type": "nouveaute",
    "postes": [

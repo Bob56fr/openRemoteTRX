@@ -1220,5 +1220,10 @@
   "sstv.zone_bold": "bold",
   "sstv.zone_outline": "outline",
   "sstv.zone_remove": "Remove",
+  "sstvtx.page_arm_first": "Tick \"Transmit allowed\" first: sending a picture is a transmission.",
+  "sstvtx.page_hidden": "Page hidden during the SSTV transmission: picture stopped for safety.",
+  "sstvtx.page_crop_hint": "Drag the photo with the mouse to move it, use the wheel or the slider to enlarge it: the frame shows the picture as it will be sent.",
+  "sstvtx.page_zoom": "Zoom",
+  "sstvtx.page_mode_switch": "Switch to {mode}",
   "digitalcal.page_arm_first": "Tick \"Transmit allowed\" first to calibrate."
 }

@@ -1220,5 +1220,10 @@
   "sstv.zone_bold": "negrita",
   "sstv.zone_outline": "contorno",
   "sstv.zone_remove": "Quitar",
+  "sstvtx.page_arm_first": "Marca primero « Transmisión permitida »: emitir una imagen es una emisión.",
+  "sstvtx.page_hidden": "Página oculta durante la emisión SSTV: imagen detenida por seguridad.",
+  "sstvtx.page_crop_hint": "Arrastra la foto con el ratón para moverla, rueda o cursor para ampliarla: el marco muestra la imagen tal como se emitirá.",
+  "sstvtx.page_zoom": "Ampliación",
+  "sstvtx.page_mode_switch": "Pasar a {mode}",
   "digitalcal.page_arm_first": "Marca primero « Transmisión permitida » para calibrar."
 }

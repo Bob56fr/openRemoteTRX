@@ -996,6 +996,9 @@ ni le mode conduite. Le son est fabriqué PAR LA STATION ; le micro du client re
   alerte seule, niveau de la station baissé de 1 dB après deux émissions, jamais une coupure) ; `end` {`status`
   (`sent` : image finie, `cut`), `reason` (`sstv_sent`, `sstv_stop`, `sstv_off`, `sstv_qsy`, `sstv_timeout`,
   `sstv_failed`, `heartbeat`, `tot`, `client_disconnected`, toute raison de coupure)}.
+- Page 0.494.0+ (lot SS7, `sstvtx.js` et `client.js`) : mêmes commandes ; « Émission autorisée » exigée pour
+  `sstv_send` (`origin` = `web`, réponse attendue 20 s au plus) ; `sstv_stop` envoyé quand la page est masquée, la
+  case décochée, la rubrique fermée (avant `set` {`on`: false}) ou `sstv_send` sans réponse.
 - Exemples : `sstv_tx_status`, `sstv_upload_result`, `sstv_tx_start`, `sstv_tx_progress`, `sstv_tx_alert`,
   `sstv_tx_end` de `messages.json` ; commandes `sstv_upload`, `sstv_tot_ack`, `sstv_send`, `sstv_stop` de
   `commands.json`.

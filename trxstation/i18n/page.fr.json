@@ -1220,5 +1220,10 @@
   "sstv.zone_bold": "gras",
   "sstv.zone_outline": "contour",
   "sstv.zone_remove": "Retirer",
+  "sstvtx.page_arm_first": "Coche d'abord « Émission autorisée » : émettre une image, c'est une émission.",
+  "sstvtx.page_hidden": "Page masquée pendant l'émission SSTV : image arrêtée par sécurité.",
+  "sstvtx.page_crop_hint": "Glisse la photo à la souris pour la déplacer, molette ou curseur pour l'agrandir : le cadre montre l'image telle qu'elle sera émise.",
+  "sstvtx.page_zoom": "Agrandissement",
+  "sstvtx.page_mode_switch": "Passer en {mode}",
   "digitalcal.page_arm_first": "Coche d'abord « Émission autorisée » pour étalonner."
 }

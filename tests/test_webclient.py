@@ -64,9 +64,9 @@ def test_script_only_sends_commands_the_server_knows():
     page_never = {"set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown"}   # wol_wake : application seule (étape 428)
     # scan de fréquences : station faite (étape 447), écrans de la page au lot SC5 (docs/scan-cahier-des-charges.md)
     page_later = {"scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
-                  "scan_template_save", "scan_template_delete",
-                  "sstv_upload", "sstv_tot_ack", "sstv_send", "sstv_stop"}   # émission SSTV : station faite (SS2a), page plus tard
-    # FT8 (lots W5a-W5b, étapes 634-635) et étalonnage numérique (lot N4a, étape 636) : envoyés par la page
+                  "scan_template_save", "scan_template_delete"}
+    # FT8 (lots W5a-W5b, étapes 634-635), étalonnage numérique (lot N4a, étape 636) et émission SSTV (lot SS7,
+    # étape 637) : envoyés par la page
     assert sent == set(COMMANDS) - page_never - page_later, (sent ^ (set(COMMANDS) - page_never - page_later))    # ni inconnue, ni oubliée
 
 
@@ -191,6 +191,15 @@ def test_digital_calibration_panel_of_the_page():
     if not node:
         return
     done = subprocess.run([node, str(ROOT / "tests" / "js" / "digitalcal_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_sstv_transmit_panel_of_the_page():
+    """sstvtx.js (émission SSTV dans la page, lot SS7) : exemples du contrat, cadrage, morceaux, panneau."""
+    node = shutil.which("node")
+    if not node:
+        return
+    done = subprocess.run([node, str(ROOT / "tests" / "js" / "sstvtx_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert done.returncode == 0, done.stdout + done.stderr
 
 

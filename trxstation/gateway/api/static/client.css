@@ -1117,3 +1117,22 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
 .ft8-qso-end.bad { color: var(--alerte); }
 .ft8-events { list-style: none; margin: 0; padding: 0; font-family: ui-monospace, Consolas, monospace; font-size: .8rem; }
 
+
+/* Émission SSTV dans la page (sstvtx.js, lot SS7) */
+.sstv-tx { border: 1px solid var(--ligne); border-radius: .5rem; padding: .5rem; margin: .4rem 0; display: flex; flex-direction: column; gap: .35rem; }
+.sstv-tx p { margin: 0; }
+.sstvtx-title { font-weight: 700; }
+.sstvtx-chips { flex-wrap: wrap; gap: .3rem; }
+.sstvtx-banner { background: var(--tx); color: var(--texte-sur-tx); font-weight: 700; border-radius: .4rem; padding: .25rem .5rem; }
+.sstvtx-bar { height: .45rem; border-radius: .25rem; background: var(--ligne); overflow: hidden; }
+.sstvtx-bar-fill { height: 100%; width: 0; background: var(--tx); }
+.sstvtx-stop { min-height: 2.8rem; background: var(--stop-fond); border: 1px solid var(--tx); color: var(--tx); font-size: 1.1rem; font-weight: 800; letter-spacing: .1em; border-radius: .6rem; }
+.sstvtx-ack { border: 1px solid var(--tx-bord); border-radius: .4rem; padding: .45rem; display: flex; flex-direction: column; gap: .3rem; background: var(--tx-fond); }
+.sstvtx-ack-title { font-weight: 700; }
+.sstvtx-edit, .sstvtx-preview-box { display: flex; flex-direction: column; gap: .3rem; align-items: flex-start; }
+.sstvtx-editor { width: 100%; max-width: 640px; border: 1px solid var(--ligne); cursor: grab; touch-action: none; }
+.sstvtx-zoom { align-items: center; gap: .5rem; }
+.sstvtx-preview { image-rendering: pixelated; border: 1px solid var(--ligne); }
+.sstvtx-send { background: var(--tx); color: var(--texte-sur-tx); font-weight: 700; border: 1px solid var(--tx-actif-bord); border-radius: .4rem; padding: .35rem 1rem; }
+.sstvtx-send:disabled { opacity: .5; }
+.sstvtx-end { font-weight: 700; }

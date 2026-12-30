@@ -892,6 +892,154 @@ test("étalonnage (page) : case décochée, page masquée, sans réponse : STOP 
   assert.equal(w.client.digitalCal, null);
 });
 
+async function sstvWorld(role) {
+  const w = makeWorld();
+  const ex = require(path.join(__dirname, "../protocol/messages.json"));
+  await w.client.connect({ clientId: "phone", password: "x", useMic: true });
+  w.hello({ features: ["ptt", "sstv", "sstv_tx"], role: role || "operator", digital: { mode: "PKTUSB" } });
+  w.state({}, { mode: "PKTUSB" });
+  w.ex = ex;
+  w.beats = () => w.sentCommands("heartbeat").length;
+  if ((role || "operator") === "operator") {
+    const on = w.client.sstv("set", { on: true });
+    replyTo(w, "sstv", true, { sstv: {}, tx: Object.assign({}, ex.sstv_tx_status.tx, { ack: true }) });
+    await on;
+  }
+  return w;
+}
+
+async function sstvSending(w) {
+  if (w.client.sstvTx.isSending) {                                          // image précédente coupée par la station
+    w.dc().onmessage({ data: JSON.stringify({ type: "sstv_tx", event: "end", status: "cut", reason: "sstv_stop" }) });
+    w.state({}, { mode: "PKTUSB" });
+  }
+  w.client.setArmed(true);
+  const p = w.client.sstvTxSend("robot36");
+  replyTo(w, "sstv_send", true, { tx: Object.assign({}, w.ex.sstv_tx_status.tx,
+    { sending: { owner: "phone", mode: "robot36", label: "Robot 36", seconds: 36.9 } }) });
+  await p;
+  w.dc().onmessage({ data: JSON.stringify(w.ex.sstv_tx_start) });
+  w.state({ state: "TX", owner: "phone" }, { mode: "PKTUSB" });
+}
+
+test("SSTV (page) : émettre exige « Émission autorisée » et la réception ; battements de la demande à la fin de l'image ; micro fermé", async () => {
+  const w = await sstvWorld();
+  assert.equal(w.client.sstvTxOffered, true);
+  assert.equal(w.client.digitalRigMode(), "PKTUSB");
+  assert.deepEqual(w.client.sstvTxView().modes.map((m) => m.name), ["robot36", "martin1"]);
+  assert.equal(await w.client.sstvTxSend("robot36"), null);
+  assert.equal(w.sentCommands("sstv_send").length, 0);
+  assert.ok(w.ui.logs.some(([t]) => /Émission autorisée/.test(t)));
+  w.client.setArmed(true);
+  w.state({ state: "TX", owner: "car" }, { mode: "PKTUSB" });
+  assert.equal(await w.client.sstvTxSend("robot36"), null);               // autre client en émission
+  w.state({}, { mode: "PKTUSB" });
+  const p = w.client.sstvTxSend("robot36");
+  assert.equal(w.sentCommands("sstv_send").length, 1);
+  assert.equal(w.sentCommands("sstv_send")[0].origin, "web");
+  assert.equal(await w.client.sstvTxSend("robot36"), null);               // une image à la fois
+  w.env.advance(400); w.env.tick();
+  const b0 = w.beats();
+  assert.ok(b0 >= 1);                                                      // son fabriqué par la station : battements déjà
+  replyTo(w, "sstv_send", true, { tx: Object.assign({}, w.ex.sstv_tx_status.tx,
+    { sending: { owner: "phone", mode: "robot36", label: "Robot 36", seconds: 36.9 } }) });
+  await p;
+  w.dc().onmessage({ data: JSON.stringify(w.ex.sstv_tx_start) });
+  w.state({ state: "TX", owner: "phone" }, { mode: "PKTUSB" });
+  assert.equal(w.mic.enabled, false);                                      // micro jamais ouvert pendant l'image
+  assert.ok(w.ui.logs.some(([t]) => /image Robot 36 partie/.test(t)));
+  w.env.advance(400); w.state({ state: "TX", owner: "phone" }, { mode: "PKTUSB" }); w.env.tick();
+  w.env.advance(4000); w.state({ state: "TX", owner: "phone" }, { mode: "PKTUSB" }); w.env.tick();
+  const b1 = w.beats();
+  assert.ok(b1 > b0);
+  w.dc().onmessage({ data: JSON.stringify(w.ex.sstv_tx_end) });
+  w.state({}, { mode: "PKTUSB" });
+  assert.ok(w.ui.logs.some(([t]) => /Image Robot 36 émise/.test(t)));
+  w.env.advance(4000); w.state({}, { mode: "PKTUSB" }); w.env.tick();
+  assert.equal(w.beats(), b1);                                             // image finie : plus de battements
+});
+
+test("SSTV (page) : case décochée, page masquée, rubrique fermée, sans réponse : STOP ; refus du mode montré", async () => {
+  const w = await sstvWorld();
+  await sstvSending(w);
+  w.client.setArmed(false);
+  assert.equal(w.sentCommands("sstv_stop").length, 1);
+  await sstvSending(w);
+  w.client.onVisibility(true);
+  assert.equal(w.sentCommands("sstv_stop").length, 2);
+  assert.ok(w.ui.logs.some(([t]) => /Page masquée pendant l'émission SSTV/.test(t)));
+  w.client.onVisibility(false);
+  await sstvSending(w);
+  const off = w.client.sstv("set", { on: false });                        // rubrique fermée : STOP AVANT la sortie du mode
+  assert.equal(w.sentCommands("sstv_stop").length, 3);
+  assert.equal(w.sentCommands("sstv").filter((c) => c.args && c.args.on === false).length, 0);
+  replyTo(w, "sstv_stop", true, {});
+  await new Promise((ok) => setImmediate(ok));
+  replyTo(w, "sstv", true, {});
+  await off;
+  assert.equal(w.client.sstvTxView(), null);                               // autorisation et image oubliées
+  assert.equal(await w.client.sstvTxSend("robot36"), null);               // hors du mode SSTV : rien n'est envoyé
+  // de retour dans le mode SSTV : sans réponse à « Émettre l'image », STOP par précaution
+  const on = w.client.sstv("set", { on: true });
+  replyTo(w, "sstv", true, { sstv: {}, tx: w.ex.sstv_tx_status.tx });
+  await on;
+  w.state({}, { mode: "PKTUSB" });
+  const lost = w.client.sstvTxSend("robot36");
+  w.env.fireTimeouts();
+  assert.equal(await lost, null);
+  assert.equal(w.sentCommands("sstv_stop").length, 4);
+  assert.equal(w.client.sstvTx.isSending, false);
+  assert.ok(/pas répondu/.test(w.client.sstvTxView().notice));
+  // refus du mode du poste : montré, bouton « Passer en … » proposé
+  const refused = w.client.sstvTxSend("robot36");
+  replyTo(w, "sstv_send", false, { reason: "sstv_mode", detail: "USB" });
+  await refused;
+  assert.equal(w.client.sstvTxView().modeRefused, true);
+  assert.ok(w.ui.logs.some(([t]) => /Émission SSTV refusée/.test(t)));
+  w.env.advance(4000); w.state({}, { mode: "PKTUSB" }); w.env.tick();
+  const b = w.beats();
+  w.env.advance(400); w.state({}, { mode: "PKTUSB" }); w.env.tick();
+  assert.equal(w.beats(), b);                                              // refus : plus de battements
+});
+
+test("SSTV (page) : photo envoyée morceau par morceau, un à la fois ; refus ou sans réponse = envoi abandonné ; visiteur sans émission", async () => {
+  const w = await sstvWorld();
+  const bytes = new Uint8Array(40000).fill(7);                             // 53 336 caractères base64 : deux morceaux
+  const up = w.client.sstvTxPrepare("robot36", bytes);
+  assert.equal(w.sentCommands("sstv_upload").length, 1);
+  const first = w.sentCommands("sstv_upload")[0];
+  assert.deepEqual([first.mode, first.part, first.parts, first.data.length], ["robot36", 0, 2, 48000]);
+  assert.equal(Object.keys(first)[0], "cmd");                              // gros message : `cmd` écrit en premier
+  replyTo(w, "sstv_upload", true, { mode: "robot36", received: 1, parts: 2, ready: false, tx: w.ex.sstv_tx_status.tx });
+  await new Promise((ok) => setImmediate(ok));
+  assert.equal(w.sentCommands("sstv_upload").length, 2);
+  assert.equal(w.client.sstvTxView().uploadPct, 50);
+  replyTo(w, "sstv_upload", true, w.ex.sstv_upload_result);
+  await up;
+  assert.equal(w.client.sstvTxView().ready, "robot36");
+  assert.equal(w.sentCommands("sstv_send").length, 0);                    // envoyer la photo n'émet rien
+  const bad = w.client.sstvTxPrepare("robot36", bytes);
+  replyTo(w, "sstv_upload", false, { reason: "sstv_upload", detail: "PNG" });
+  await bad;
+  assert.equal(w.sentCommands("sstv_upload").length, 3);
+  assert.equal(w.client.sstvTxView().uploadPct, null);
+  const lost = w.client.sstvTxPrepare("robot36", bytes);
+  w.env.fireTimeouts();
+  await lost;
+  assert.equal(w.sentCommands("sstv_upload").length, 4);
+  assert.ok(/pas répondu à l'envoi/.test(w.client.sstvTxView().notice));
+  // autorisation du TOT : une commande, sans émission
+  const ack = w.client.sstvTxAck();
+  replyTo(w, "sstv_tot_ack", true, { tx: Object.assign({}, w.ex.sstv_tx_status.tx, { ack: true }) });
+  await ack;
+  assert.equal(w.client.sstvTxView().ack, true);
+  // visiteur : pas d'émission SSTV
+  const v = await sstvWorld("listener");
+  assert.equal(v.client.sstvTxOffered, false);
+  assert.equal(await v.client.sstvTxSend("robot36"), null);
+  assert.equal(await v.client.sstvTxPrepare("robot36", bytes), null);
+});
+
 test("contrôle et niveau du poste (page) : lecture seule, un à la fois ; écriture en réception seulement, contrôle refait", async () => {
   const w = await calWorld();
   const c1 = w.client.digitalCheck();

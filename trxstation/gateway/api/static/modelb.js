@@ -96,7 +96,7 @@
     { key: "diffusion", section: "sec-diffusion", label: "modelb.tab_diffusion" },
     { key: "freedv", section: "sec-freedv", label: "modelb.tab_freedv" },
     { key: "selcall", section: "sec-selcall", label: "modelb.tab_selcall", emits: true },
-    { key: "sstv", section: "sec-sstv", label: "modelb.tab_sstv" },     // lot SS1b : réception seule pour l'instant
+    { key: "sstv", section: "sec-sstv", label: "modelb.tab_sstv", emits: true },   // lot SS7 : émission d'images
     { key: "ft8", section: "sec-ft8", label: "modelb.tab_ft8", emits: true },   // F6 (lots W5a-W5b) : réception et émission
   ];
   // Colonne de droite (étape 535) : onglets au lieu d'accordéons. Mémoires, Amis, Monitoring = rubriques existantes

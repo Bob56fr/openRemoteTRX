@@ -891,6 +891,8 @@
       <div class="body">
         <p class="note" data-t="sstv.intro">Images SSTV décodées par la station sur le son du poste. Rubrique ouverte : la station écoute et l'image se dessine ici ; rubrique fermée : l'image en cours est finie, puis l'écoute s'arrête (sauf veille réglée sur la station). Réception seule : rien n'est envoyé au poste.</p>
         <p id="sstv-state" class="note"></p>
+        <div id="sstv-dcal-host"></div>
+        <div id="sstv-tx" class="sstv-tx" hidden></div>
         <div id="sstv-live-box" class="sstv-live-box" hidden>
           <canvas id="sstv-live" class="sstv-canvas" width="320" height="256"></canvas>
           <p id="sstv-live-text" class="note"></p>
@@ -1360,6 +1362,7 @@
 <script src="cattrace.js"></script>
 <script src="ft8.js"></script>
 <script src="sstv.js"></script>
+<script src="sstvtx.js"></script>
 <script src="monitoring.js"></script>
 <script src="diffusion.js"></script>
 <script src="sdr.js"></script>

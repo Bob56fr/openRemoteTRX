@@ -2633,6 +2633,7 @@
       friends(view) { frRender(view); },                                       // présence de groupe : vue relue
       journal(event, data) { jrEvent(event, data); },                         // journal de trafic : info, brouillons, annuaire
       sstv(kind, msg) { if (sstvx) sstvx.update(kind, msg); },               // réception SSTV (sstv.js, lot SS1b)
+      sstvTx(kind) { if (sstvtxx) { if (kind === "reset") sstvtxx.reset(); else sstvtxx.render(); } if (dcalx) dcalx.render(); },   // émission SSTV (sstvtx.js, lot SS7)
       digitalCal() { if (dcalx) dcalx.render(); },                     // étalonnage de l'émission numérique (lot N4a)
       ft8(kind, msg) { if (dcalx) dcalx.render(); if (ft8x) { if (kind === "decodes") ft8x.decodes(msg); else if (kind === "tx") ft8x.tx(msg); else if (kind === "reset") ft8x.reset(); else ft8x.state(); } },   // FT8 (ft8.js, lots W5a-W5b)
       cattrace(kind) { if (ctx) ctx.update(kind); },                           // traceur CAT (cattrace.js) : administrateurs
@@ -2818,7 +2819,10 @@
     const client = new TrxClient(browserEnv(), ui);
     clientReady = true;
     const dcalx = root.TrxDigitalCal ? root.TrxDigitalCal.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client, {
-      visible: () => { const sec = $("sec-ft8"); return !!sec && !sec.hidden && !!sec.open && !document.hidden; },
+      visible: () => {                                                 // rubrique FT8 ou SSTV ouverte qui le contient (lot SS7)
+        const node = $("digitalcal"), sec = node && node.closest ? node.closest("details") : null;
+        return !!sec && !sec.hidden && !!sec.open && !document.hidden;
+      },
       report: (text) => {                                             // réglage illisible : « Signaler un problème » prérempli, relu avant l'envoi
         const sec = $("sec-bug");
         $("bug-text").value = text;
@@ -2827,6 +2831,19 @@
     }) : null;                                                         // étalonnage de l'émission numérique (lot N4a)
     const ft8x = root.TrxFt8 ? root.TrxFt8.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client, store) : null;   // mode FT8 (lots W5a-W5b)
     const sstvx = root.TrxSstv ? root.TrxSstv.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // réception SSTV (lot SS1b)
+    const sstvtxx = root.TrxSstvTx ? root.TrxSstvTx.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // émission SSTV (lot SS7)
+    // Étalonnage de l'émission numérique : UN panneau, montré dans la rubrique FT8 ou SSTV ouverte (lot SS7)
+    function dcalPlace(sstv) {
+      const node = $("digitalcal"), host = $("sstv-dcal-host"), before = $("ft8-tx");
+      if (!node) return;
+      if (sstv && host && client.sstvTxOffered) host.appendChild(node);
+      else if (before && before.parentNode) before.parentNode.insertBefore(node, before);
+      if (dcalx) dcalx.render();
+    }
+    if ($("sec-sstv") && $("sec-ft8")) {
+      $("sec-sstv").addEventListener("toggle", () => { if ($("sec-sstv").open) dcalPlace(true); else if ($("sec-ft8").open) dcalPlace(false); });
+      $("sec-ft8").addEventListener("toggle", () => { if ($("sec-ft8").open) dcalPlace(false); else if ($("sec-sstv").open) dcalPlace(true); });
+    }
     const ctx = root.TrxCattrace ? root.TrxCattrace.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // traceur CAT (lot T2)
 
     // ---- SELCALL (selcall.js) : squelch numérique de la station ; panneau seulement si la station l'offre
