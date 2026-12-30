@@ -202,7 +202,7 @@ forte qu'à l'étalonnage : surveillez l'ALC »).
 | N1 | contrôle de la carte son du poste sous Linux (gain d'entrée, AGC de la puce : piège du 2026-12-28, `docs/pieges.md`) ; `[digital_profile]` des fiches (IC-7300MK2 d'abord : relevé des menus, qualification en lecture puis écriture), bascule des rôles réception et `speech_comp` à l'entrée / sortie, `keep_nb`, menu 5.8 ; AUCUNE émission |
 | N2 | étalonnage (émission) : commande, rampe, enregistrement, avis USB MOD Level et proposition des 50 %, tests de panne, écrans de l'application, menu 5.8 ; essai réel sur charge fictive |
 | N3 | contrôle avant chaque émission (signature relue sans cache), refus et rapport au développeur, alertes ALC et baisse de 1 dB ; branché dans W2 (FT8) et SS2 (SSTV) |
-| N4 | page web (avec W5), autres postes (FTDX10 `ascii_ex`, IC-705), analyseur mode A en complément |
+| N4 | page web (avec W5), autres postes (FTDX10 `ascii_ex`, IC-705), analyseur mode A en complément ; découpé (§ 23) : N4a page web FAIT (étape 636), N4b autres postes et analyseur |
 
 W2 (émission FT8) attend N3 ; SS2 attend au moins N3 (cahier SSTV § 12 bis).
 
@@ -422,3 +422,45 @@ réglages qui diffèrent, refus avec « Envoyer un rapport au développeur »).
   ou refus. Page web : au lot N4 (avec W5).
 - Étape 610 (essai du 2026-12-29) : après une écriture, le dernier contrôle (fait à l'ancien niveau) est oublié par la
   station et l'application refait aussitôt `digital_check` (sinon « un réglage a changé » restait affiché).
+
+## 23. Lot N4a (étape 636, station 0.493.0, 2026-12-30) : étalonnage, contrôle et niveau du poste dans la page
+
+« Oui, lance le lot N4 » (utilisateur, 2026-12-30). N4 découpé : N4a = page web (ce lot) ; N4b = autres postes
+(FTDX10 `ascii_ex`, IC-705, qui demandent leurs relevés sur le poste) et analyseur mode A en complément. AUCUNE
+émission réelle à ce lot ; rien ne change côté station : la page envoie les MÊMES commandes que l'application
+(protocole § 32).
+
+- Panneau « Émission numérique » (`#digitalcal`, construit par `digitalcal.js`) en tête de la rubrique FT8 (et donc
+  dans l'onglet FT8 du modèle B ; la page n'émet pas encore en SSTV) : opérateurs, fonction `digital_calibrate`.
+  - Ligne d'état (`hello.digital.calibration`, puis `calibration` des messages et des réponses).
+  - « Étalonner » : actif seulement avec « Émission autorisée » cochée et le poste en réception ; autorisation
+    demandée à chaque fois (fréquence et mode, puissance pendant l'essai en watts si la station connaît la puissance
+    maximale, durée, avertissement « charge fictive ou antenne accordée » en rouge, rôle de STOP) ; « Émettre »
+    envoie `digital_calibrate`.
+  - Pendant l'essai : phase, courbe des paliers (puissance en barres, ALC en points rouges), STOP rouge pleine largeur
+    (commande `stop` ordinaire) ; fin : niveau et coude, ou raison ; USB MOD Level relevé, avis « trop fort / trop
+    faible » ; « Fermer ».
+  - Contrôle `digital_check` (lecture seule) à l'affichage de la rubrique, après un étalonnage et à chaque changement
+    de mode du poste, et sur « Vérifier » ; réglages qui diffèrent, alertes, « Vérifié à … » ; réglage illisible :
+    « Envoyer un rapport au développeur » remplit « Signaler un problème » de la page (rapport relu, rien ne part
+    sans « Envoyer à la station »).
+  - « Mettre USB MOD Level à 50 % » : offert seulement quand le niveau est en cause et que l'écriture est prouvée
+    (`hello.digital.mod_level.writable`), en réception, après confirmation ; résultat (avant / après), contrôle refait
+    aussitôt.
+- Logique pure (`digitalcal.js`, testée sous Node avec les exemples du contrat) : copie de `DigitalCals` de
+  l'application.
+- Liaison (`client.js`) : `digitalCalibrate`, `digitalCheck` (un à la fois), `digitalModLevelSet`,
+  `digitalCalDismiss` ; battements de la demande jusqu'au dernier message `digital_calibration` (aussi au-delà du
+  délai de grâce) ; STOP quand la case « Émission autorisée » est décochée, quand la page est masquée (aussi avant
+  l'émission, pendant la préparation) et quand la demande reste sans réponse (dans le doute).
+- Textes : ceux de l'étalonnage de l'application passés au tronc commun (`shared.*.json`, mêmes clés) ;
+  `digitalcal.page_arm_first` propre à la page (5 langues).
+- Tests : `tests/js/digitalcal_test.js` (exemples du contrat, textes, bouton du niveau, panneau monté sur un faux
+  document : contrôle seulement rubrique affichée et une fois, autorisation, Émettre, STOP, résultat, niveau du
+  poste, rapport, poste en émission, station sans la fonction), `tests/js/client_test.js` (tests de panne : case et
+  poste en réception exigés, battements tout l'essai puis plus rien, un seul étalonnage, page masquée, case décochée,
+  sans réponse = STOP, refus, contrôle un à la fois, écriture refusée pendant une émission, visiteur) ;
+  `test_script_only_sends_commands_the_server_knows` lit désormais aussi les commandes à chiffre (`ft8_*`).
+- Pas encore : panneau dans la rubrique SSTV de la page (avec l'émission SSTV de la page) ; essai réel sur charge
+  fictive avec l'accord de l'utilisateur.
+

@@ -1219,5 +1219,6 @@
   "sstv.zone_align_right": "rechts",
   "sstv.zone_bold": "fett",
   "sstv.zone_outline": "Kontur",
-  "sstv.zone_remove": "Entfernen"
+  "sstv.zone_remove": "Entfernen",
+  "digitalcal.page_arm_first": "Haken Sie zuerst „Senden erlaubt“ an, um zu kalibrieren."
 }

@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.493.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page : étalonnage de l'émission numérique dans la rubrique FT8 (Étalonner avec autorisation, courbe puissance / ALC, STOP), contrôle des réglages du poste et « Mettre USB MOD Level à 50 % », comme dans l'application."
+en = "Page: digital transmit calibration in the FT8 section (Calibrate with authorisation, power / ALC curve, STOP), check of the transceiver's settings and “Set USB MOD Level to 50 %”, as in the app."
+de = "Seite: Kalibrierung des Sendens im Datenmodus im Bereich FT8 (Kalibrieren mit Freigabe, Kurve Leistung / ALC, STOP), Prüfung der Einstellungen des Funkgeräts und „USB MOD Level auf 50 % setzen“, wie in der App."
+es = "Página: calibración de la transmisión digital en la sección FT8 (Calibrar con autorización, curva potencia / ALC, STOP), control de los ajustes del equipo y «Poner USB MOD Level al 50 %», como en la aplicación."
+pt = "Página: calibração da transmissão digital na seção FT8 (Calibrar com autorização, curva potência / ALC, STOP), verificação dos ajustes do transceptor e “Colocar USB MOD Level em 50 %”, como no aplicativo."
+
+[[change]]
+date = "2026-12-30"
 version = "0.492.0"
 type = "nouveaute"
 postes = ["*"]

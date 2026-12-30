@@ -54,8 +54,9 @@ def test_every_dom_id_used_by_the_script_exists_in_the_page():
 
 
 def test_script_only_sends_commands_the_server_knows():
-    sent = (set(re.findall(r'send\("([a-z_]+)"', JS)) | set(re.findall(r'_rigSetting\("([a-z_]+)"', JS))
-            | set(re.findall(r'cmd: "([a-z_]+)"', JS)) | set(re.findall(r'_selcallCommand\("([a-z_]+)"', JS)))
+    # [a-z0-9_] : les commandes `ft8_*` portent un chiffre (lots W5a-W5b : envoyées par la page)
+    sent = (set(re.findall(r'send\("([a-z0-9_]+)"', JS)) | set(re.findall(r'_rigSetting\("([a-z0-9_]+)"', JS))
+            | set(re.findall(r'cmd: "([a-z0-9_]+)"', JS)) | set(re.findall(r'_selcallCommand\("([a-z0-9_]+)"', JS)))
     # set_lang : la page change de langue HORS connexion (elle se recharge et annonce sa langue par /offer) ; seule
     # l'application change de langue pendant une connexion
     # cw_arm / cw_disarm : la manipulation CW se fait SEULEMENT depuis l'application Android (étape 413, décision
@@ -64,9 +65,8 @@ def test_script_only_sends_commands_the_server_knows():
     # scan de fréquences : station faite (étape 447), écrans de la page au lot SC5 (docs/scan-cahier-des-charges.md)
     page_later = {"scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
                   "scan_template_save", "scan_template_delete",
-                  "ft8_set",          # FT8 : station faite (étape 590), page au lot W5 (docs/ft8-cahier-des-charges.md)
-                  "digital_calibrate", "digital_check", "digital_mod_level_set",
-                  "ft8_arm", "ft8_send", "ft8_stop", "ft8_stop_after", "ft8_qso", "sstv_upload", "sstv_tot_ack", "sstv_send", "sstv_stop"}   # étalonnage numérique et contrôle : station faite (étapes 598, 600), page au lot N4 (avec W5)
+                  "sstv_upload", "sstv_tot_ack", "sstv_send", "sstv_stop"}   # émission SSTV : station faite (SS2a), page plus tard
+    # FT8 (lots W5a-W5b, étapes 634-635) et étalonnage numérique (lot N4a, étape 636) : envoyés par la page
     assert sent == set(COMMANDS) - page_never - page_later, (sent ^ (set(COMMANDS) - page_never - page_later))    # ni inconnue, ni oubliée
 
 
@@ -182,6 +182,15 @@ def test_ft8_section_of_the_page_reads_the_station_messages():
     if not node:
         return
     done = subprocess.run([node, str(ROOT / "tests" / "js" / "ft8_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_digital_calibration_panel_of_the_page():
+    """digitalcal.js (étalonnage de l'émission numérique dans la page, lot N4a) : exemples du contrat, textes, panneau."""
+    node = shutil.which("node")
+    if not node:
+        return
+    done = subprocess.run([node, str(ROOT / "tests" / "js" / "digitalcal_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert done.returncode == 0, done.stdout + done.stderr
 
 

@@ -1128,6 +1128,8 @@ Cahier : `docs/numerique-etalonnage-cahier-des-charges.md` § 5 (lot N2). Foncti
   station avant chaque prise numérique (émission FT8 W2, SSTV SS2) ; pendant ces émissions, l'ALC de chaque créneau
   est suivie : alerte à celui qui émet, puis niveau de la station baissé de 1 dB après deux créneaux de suite
   (jamais de hausse automatique, jamais de coupure ; ORT-5053, ORT-5054).
+- Page 0.493.0+ (lot N4a, `digitalcal.js` et `client.js`) : mêmes commandes ; « Émission autorisée » exigée pour
+  `digital_calibrate` ; `stop` envoyé quand la page est masquée ou la case décochée pendant l'étalonnage.
 - Exemples : `hello_digital_calibration`, `digital_calibrate_result`, `digital_calibration`, `digital_check_result`,
   `digital_check_refused` de [`tests/protocol/messages.json`](../tests/protocol/messages.json) ; commandes
   `digital_calibrate`, `digital_check` de `commands.json`.

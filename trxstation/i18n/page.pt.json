@@ -1219,5 +1219,6 @@
   "sstv.zone_align_right": "à direita",
   "sstv.zone_bold": "negrito",
   "sstv.zone_outline": "contorno",
-  "sstv.zone_remove": "Remover"
+  "sstv.zone_remove": "Remover",
+  "digitalcal.page_arm_first": "Marque primeiro “Transmissão permitida” para calibrar."
 }

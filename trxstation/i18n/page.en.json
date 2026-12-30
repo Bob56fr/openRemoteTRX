@@ -1219,5 +1219,6 @@
   "sstv.zone_align_right": "right",
   "sstv.zone_bold": "bold",
   "sstv.zone_outline": "outline",
-  "sstv.zone_remove": "Remove"
+  "sstv.zone_remove": "Remove",
+  "digitalcal.page_arm_first": "Tick \"Transmit allowed\" first to calibrate."
 }

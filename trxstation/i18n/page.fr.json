@@ -1219,5 +1219,6 @@
   "sstv.zone_align_right": "à droite",
   "sstv.zone_bold": "gras",
   "sstv.zone_outline": "contour",
-  "sstv.zone_remove": "Retirer"
+  "sstv.zone_remove": "Retirer",
+  "digitalcal.page_arm_first": "Coche d'abord « Émission autorisée » pour étalonner."
 }

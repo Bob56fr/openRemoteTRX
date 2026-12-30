@@ -821,6 +821,100 @@ test("FT8 (page) : message, QSO, arrêts seulement armé par cette page ; un QSO
   assert.equal(!!v.client.ft8TxOffered, false);
 });
 
+// ---- étalonnage de l'émission numérique dans la page (lot N4a, docs/protocole.md § 32) : tests de panne côté page
+async function calWorld(role) {
+  const w = makeWorld();
+  const ex = require(path.join(__dirname, "../protocol/messages.json"));
+  await w.client.connect({ clientId: "phone", password: "x", useMic: true });
+  w.hello({ features: ["ptt", "digital_calibrate", "digital_check", "digital_mod_level"], role: role || "operator",
+            digital: ex.hello_digital_calibration.digital });
+  w.state({}, { mode: "PKTUSB" });
+  w.ex = ex;
+  w.beats = () => w.sentCommands("heartbeat").length;
+  return w;
+}
+
+test("étalonnage (page) : « Émission autorisée » et poste en réception exigés ; battements de la demande au dernier message", async () => {
+  const w = await calWorld();
+  assert.equal(w.client.digitalCalState.state, "ok");
+  assert.equal(await w.client.digitalCalibrate(), null);
+  assert.equal(w.sentCommands("digital_calibrate").length, 0);
+  assert.ok(w.ui.logs.some(([t]) => /Émission autorisée/.test(t)));
+  w.client.setArmed(true);
+  w.state({ state: "TX", owner: "car" }, { mode: "PKTUSB" });
+  assert.equal(await w.client.digitalCalibrate(), null);              // autre client en émission
+  w.state({}, { mode: "PKTUSB" });
+  const pending = w.client.digitalCalibrate();
+  assert.equal(w.sentCommands("digital_calibrate").length, 1);
+  assert.equal(w.client.digitalCal.state, "sending");
+  replyTo(w, "digital_calibrate", true, { plan: { steps: 30 } });
+  await pending;
+  w.dc().onmessage({ data: JSON.stringify(w.ex.digital_calibration[0]) });   // préparation, rampe : battements tout du long
+  w.env.advance(400); w.env.tick();
+  w.env.advance(4000); w.state({}, { mode: "PKTUSB" }); w.env.tick();   // au-delà du délai de grâce : toujours
+  const b = w.beats();
+  assert.ok(b >= 2);
+  assert.equal(await w.client.digitalCalibrate(), null);              // pas deux étalonnages à la fois
+  w.dc().onmessage({ data: JSON.stringify(w.ex.digital_calibration[1]) });
+  assert.equal(w.client.digitalCal.state, "done");
+  w.env.advance(400); w.env.tick();
+  assert.equal(w.beats(), b);                                           // fini : plus de battements
+});
+
+test("étalonnage (page) : case décochée, page masquée, sans réponse : STOP ; refus montré", async () => {
+  const w = await calWorld();
+  w.client.setArmed(true);
+  const pending = w.client.digitalCalibrate();
+  replyTo(w, "digital_calibrate", true, {});
+  await pending;
+  w.dc().onmessage({ data: JSON.stringify(w.ex.digital_calibration[0]) });
+  w.client.onVisibility(true);
+  assert.equal(w.sentCommands("stop").length, 1);                      // pas encore en émission : arrêté quand même
+  w.client.onVisibility(false);
+  w.client.setArmed(false);
+  assert.equal(w.sentCommands("stop").length, 2);
+  w.dc().onmessage({ data: JSON.stringify({ type: "digital_calibration", state: "cut", reason: "cut", steps: [] }) });
+  assert.ok(w.ui.logs.some(([t]) => /interrompu/.test(t)));
+  // sans réponse à la demande : STOP par précaution
+  w.client.setArmed(true);
+  const lost = w.client.digitalCalibrate();
+  w.env.fireTimeouts();
+  assert.equal((await lost).ok, false);
+  assert.equal(w.sentCommands("stop").length, 3);
+  assert.equal(w.client.digitalCal.state, "failed");
+  // refus de la station
+  const refused = w.client.digitalCalibrate();
+  replyTo(w, "digital_calibrate", false, { reason: "digital_cal_mode", detail: "PKTUSB" });
+  await refused;
+  assert.equal(w.client.digitalCal.reason, "digital_cal_mode");
+  assert.ok(w.ui.logs.some(([t]) => /Étalonnage refusé/.test(t)));
+  w.client.digitalCalDismiss();
+  assert.equal(w.client.digitalCal, null);
+});
+
+test("contrôle et niveau du poste (page) : lecture seule, un à la fois ; écriture en réception seulement, contrôle refait", async () => {
+  const w = await calWorld();
+  const c1 = w.client.digitalCheck();
+  assert.equal(await w.client.digitalCheck(), null);                   // un contrôle à la fois
+  replyTo(w, "digital_check", false, w.ex.digital_check_refused);
+  await c1;
+  assert.equal(w.client.digitalCheckResult.reason, "digital_settings_changed");
+  assert.equal(w.client.digitalCalState.state, "recalibrate");
+  w.state({ state: "TX", owner: "car" }, { mode: "PKTUSB" });
+  assert.equal(await w.client.digitalModLevelSet(), null);             // pas pendant une émission
+  w.state({}, { mode: "PKTUSB" });
+  const set = w.client.digitalModLevelSet();
+  replyTo(w, "digital_mod_level_set", true, w.ex.digital_mod_level_set_result);
+  await set;
+  assert.equal(w.client.digitalCalState.state, "none");                // étalonnage à refaire
+  assert.equal(w.sentCommands("digital_check").length, 2);             // niveau changé : contrôle refait aussitôt
+  assert.ok(w.ui.logs.some(([t]) => /45/.test(t)));
+  const v = await calWorld("listener");                                 // visiteur : rien d'offert
+  assert.equal(v.client.digitalCalOffered, false);
+  assert.equal(await v.client.digitalCalibrate(), null);
+  assert.equal(await v.client.digitalCheck(), null);
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of tests) {

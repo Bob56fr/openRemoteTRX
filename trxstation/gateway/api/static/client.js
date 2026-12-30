@@ -34,6 +34,7 @@
   const MAX_RECONNECT_WINDOW_S = 300;
   const BAND_STABLE_MS = 1500;          // fréquence stable avant d'être mémorisée pour sa bande
   const HEARTBEAT_GRACE_MS = 3000;       // heartbeats dès la demande de prise d'émission
+  const DCAL = root.TrxDigitalCal || (typeof require === "function" ? require("./digitalcal.js") : null);   // lot N4a
   const FT8_TX_MESSAGES = ["ft8_tx_sent", "ft8_tx_skipped", "ft8_tx_refused", "ft8_tx_alert", "ft8_tx_state", "ft8_qso"];
   const LINK_ALERT_REPEAT_MS = 3000;     // son « liaison perdue » répété tant que la reconnexion dure
   const TX_SILENCE_MS = 1500;            // pendant SON émission, plus rien de la station depuis ce délai : alerte tout de suite
@@ -1377,6 +1378,7 @@
       const wasConnected = this.connected;
       this.connected = false; this.closed = true; this.armed = false; this._wasActive = false; this._txSilenceAlerted = false;
       this.ft8Arming = false;
+      this.digitalCal = null; this.digitalCheckResult = null; this.modLevelSetResult = null; this.digitalCalState = null;
       this.state = null; this.hello = null; this.memories = []; this._spectrumKey = undefined;
       this.ui.connected(false); this.ui.armed(false); this.ui.memories([]);
       if (!silent) {                                                    // déconnexion voulue : jamais de reconnexion automatique, mot de passe oublié
@@ -1621,6 +1623,16 @@
         this.ft8QsoOffered = this.ft8TxOffered && msg.features.includes("ft8_qso");
         this.ft8Arming = false;
         if (this.ui.ft8) { try { this.ui.ft8("reset"); } catch (e) { /* affichage seulement */ } }
+        // Étalonnage de l'émission numérique (lot N4a, § 32) : opérateurs ; contrôle et niveau du poste si annoncés
+        const op = Array.isArray(msg.features) && msg.role !== "listener";
+        const dig = msg.digital && typeof msg.digital === "object" ? msg.digital : {};
+        this.digitalCalOffered = op && msg.features.includes("digital_calibrate");
+        this.digitalCheckOffered = op && msg.features.includes("digital_check");
+        this.modLevelOffered = op && msg.features.includes("digital_mod_level");
+        this.digitalCalState = this.digitalCalOffered ? DCAL.calState(dig.calibration) : null;
+        this.digitalModLevel = this.digitalCalOffered && dig.mod_level && typeof dig.mod_level === "object" ? dig.mod_level : null;
+        this.digitalCal = null; this.digitalCheckResult = null; this.modLevelSetResult = null;
+        this._digitalRender();
         this._monitoringStart(msg);
         this.diffusionOffered = !!(Array.isArray(msg.features) && msg.features.includes("diffusion")
                                    && msg.role !== "listener");
@@ -1664,6 +1676,16 @@
         if (this.ui.express) { try { this.ui.express(this.express); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
       } else if (msg.type === "ft8_decodes") {                          // messages FT8 décodés par la station (lot W5a)
         if (this.ui.ft8) { try { this.ui.ft8("decodes", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
+      } else if (msg.type === "digital_calibration") {                  // étalonnage lancé par cette page (lot N4a)
+        if (this.digitalCalOffered) {
+          const prog = DCAL.progress(msg);
+          this.digitalCal = prog;
+          if (prog.calibration) this.digitalCalState = prog.calibration;
+          if (DCAL.finished(prog)) this.hbUntil = 0;
+          if (prog.state === "done") this.digitalCheckResult = null;   // nouvel étalonnage : ancien contrôle caduc
+          if (DCAL.finished(prog) && prog.state !== "done") this.ui.log(DCAL.stateText(prog, (c, d) => this.refusalText(c, d)), "warn");
+          this._digitalRender();
+        }
       } else if (FT8_TX_MESSAGES.includes(msg.type)) {                  // émission FT8 de cette page (lot W5b, § 33)
         if (msg.type === "ft8_tx_state" && msg.armed === false) { this.ft8Arming = false; this.hbUntil = 0; }
         if (this.ui.ft8) { try { this.ui.ft8("tx", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
@@ -2121,7 +2143,7 @@
         this.ui.log(I18N.t("rigsession.tx_silence"), "bad");                  // délai TX_SILENCE_MS (1,5 s) écrit dans le texte
         this._linkAlert("lost");
       }
-      if (this._mineActive() || now < this.hbUntil || this.ft8TxActive()) this._sendRaw({ cmd: "heartbeat" });   // FT8 armé : tout du long
+      if (this._mineActive() || now < this.hbUntil || this.ft8TxActive() || DCAL.running(this.digitalCal)) this._sendRaw({ cmd: "heartbeat" });   // FT8 armé, étalonnage : tout du long
       this._netTick(now);
       if (now - this.lastPing >= PING_EVERY_MS) {
         this.lastPing = now;
@@ -2144,6 +2166,7 @@
       this.armed = !!value && this.connected;
       this.ui.armed(this.armed);
       if (!this.armed && this.ft8TxActive()) this.ft8Stop().catch(() => {});   // « Émission autorisée » retirée : FT8 désarmé
+      if (!this.armed && DCAL.running(this.digitalCal)) this.stop().catch(() => {});   // étalonnage arrêté aussi
     }
 
     async pressPtt() {
@@ -2888,6 +2911,74 @@
 
     cutText(code) { return cutText(code); }
 
+    // ---- étalonnage de l'émission numérique (lot N4a, docs/protocole.md § 32) : mêmes commandes et gardes que
+    // l'application. L'étalonnage est UNE émission de cette page (la station règle, émet, mesure et remet tout).
+
+    _digitalRender() { if (this.ui.digitalCal) { try { this.ui.digitalCal(); } catch (e) { /* affichage seulement */ } } }
+
+    async digitalCalibrate() {
+      if (!this.connected || !this.digitalCalOffered || DCAL.running(this.digitalCal)) return null;
+      const p = this._ptt();
+      if (!this.armed) { this.ui.log(I18N.t("digitalcal.page_arm_first"), "warn"); return null; }
+      if (p && p.state !== "RX") { this.ui.log(I18N.t("digitalcal.tx_busy", { owner: p.owner || "?" }), "warn"); return null; }
+      this.hbUntil = this.env.now() + HEARTBEAT_GRACE_MS;            // battements dès la demande, puis tout l'essai
+      this.digitalCal = DCAL.progress({ state: "sending" });
+      this._digitalRender();
+      let res;
+      try { res = await this.send("digital_calibrate"); } catch (e) { res = { ok: false, reason: "timeout" }; this.stop().catch(() => {}); }   // sans réponse : STOP
+      if (!res || !res.ok) {
+        this.hbUntil = 0;
+        this.digitalCal = DCAL.progress({ state: "failed", reason: (res && res.reason) || "", detail: (res && res.detail) || "" });
+        this.ui.log(I18N.t("digitalcal.refused", { detail: reasonText(res && res.reason, res && res.detail, res && res.ort) }), "warn");
+      }
+      this._digitalRender();
+      return res;
+    }
+
+    async digitalCheck() {
+      /* Contrôle des réglages du poste avant une émission numérique : LECTURE SEULE à la station. */
+      if (!this.connected || !this.digitalCheckOffered || DCAL.running(this.digitalCal)) return null;
+      if (this.digitalCheckResult && this.digitalCheckResult.checking) return null;
+      this.digitalCheckResult = { checking: true, ok: false, reason: "", detail: "", changed: [], warnings: [], atMs: 0 };
+      this._digitalRender();
+      let res;
+      try { res = await this.send("digital_check"); } catch (e) { res = { ok: false, reason: "timeout" }; }
+      this.digitalCheckResult = DCAL.check(res, this.env.epoch ? this.env.epoch() : Date.now());
+      const cal = DCAL.calState(res && res.calibration);
+      if (cal) this.digitalCalState = cal;
+      this._digitalRender();
+      return res;
+    }
+
+    async digitalModLevelSet() {
+      /* « Mettre USB MOD Level à 50 % » : bouton EXPRÈS après confirmation ; en réception seulement (la station le
+         revérifie sous le verrou de l'émission) ; jamais pendant un étalonnage. */
+      if (!this.connected || !this.modLevelOffered || !this.digitalModLevel || this.digitalModLevel.writable !== true) return null;
+      const p = this._ptt();
+      if ((p && p.state !== "RX") || DCAL.running(this.digitalCal)) return null;
+      if (this.modLevelSetResult && this.modLevelSetResult.sending) return null;
+      this.modLevelSetResult = { sending: true };
+      this._digitalRender();
+      let res;
+      try { res = await this.send("digital_mod_level_set"); } catch (e) { res = { ok: false, reason: "timeout" }; }
+      this.modLevelSetResult = DCAL.modLevelSet(res);
+      const cal = DCAL.calState(res && res.calibration);
+      if (cal) this.digitalCalState = cal;
+      const label = this.digitalModLevel.label || "";
+      if (res && res.ok) {
+        this.digitalCheckResult = null; this.digitalCal = null;        // ancien contrôle et ancien avis caducs
+        this.ui.log(DCAL.modLevelSetText(this.modLevelSetResult, label, (c, d) => this.refusalText(c, d)), "");
+        this._digitalRender();
+        if (this.modLevelSetResult.changed) this.digitalCheck().catch(() => {});   // niveau changé : contrôle refait aussitôt
+      } else {
+        this.ui.log(I18N.t("digitalcal.mod_set_refused", { detail: reasonText(res && res.reason, res && res.detail, res && res.ort) }), "warn");
+        this._digitalRender();
+      }
+      return res;
+    }
+
+    digitalCalDismiss() { if (!DCAL.running(this.digitalCal)) { this.digitalCal = null; this._digitalRender(); } }
+
     // ---- émission FT8 (lot W5b, docs/protocole.md § 33) : mêmes commandes et mêmes gardes que l'application.
     // Rien n'émet ici : chaque créneau est une prise d'émission NORMALE décidée et vérifiée par la station.
 
@@ -3181,6 +3272,10 @@
 
     onVisibility(hidden) {               // un navigateur en arrière-plan ralentit ses minuteries : on coupe avant
       if (hidden && this._mineActive()) {
+        this.ui.log(I18N.t("client.page_hidden_tx"), "warn");
+        this.stop().catch(() => {});
+      }
+      if (hidden && DCAL.running(this.digitalCal) && !this._mineActive()) {   // étalonnage pas encore en émission : arrêté aussi
         this.ui.log(I18N.t("client.page_hidden_tx"), "warn");
         this.stop().catch(() => {});
       }

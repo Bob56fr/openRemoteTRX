@@ -1080,6 +1080,24 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
 .ft8-row.me { background: var(--alerte-fond); }
 .ft8-row.me .ft8-msg { color: var(--alerte-texte); }
 .ft8-row.new .ft8-where { color: var(--favori); }
+/* étalonnage de l'émission numérique (lot N4a) */
+.dcal { border: 1px solid var(--ligne); border-radius: .5rem; padding: .5rem; margin: .4rem 0; display: flex; flex-direction: column; gap: .35rem; }
+.dcal p { margin: 0; }
+.dcal-head { display: flex; align-items: center; gap: .6rem; }
+.dcal-left { flex: 1; }
+.dcal-ask { border: 1px solid var(--tx-bord); border-radius: .4rem; padding: .45rem; display: flex; flex-direction: column; gap: .3rem; background: var(--tx-fond); }
+.dcal-load { color: var(--tx); font-weight: 700; }
+.dcal-go { background: var(--tx); color: var(--texte-sur-tx); font-weight: 700; border: 1px solid var(--tx-actif-bord); border-radius: .4rem; padding: .3rem .9rem; }
+.dcal-lines { margin: 0; padding-left: 1.1rem; }
+.dcal-state { font-weight: 700; }
+.dcal-state.run { color: var(--tx); }
+.dcal-state.ok { color: var(--succes); }
+.dcal-state.bad { color: var(--alerte); }
+.dcal-chart { position: relative; height: 110px; border-bottom: 1px solid var(--ligne); }
+.dcal-bar { position: absolute; bottom: 0; height: 100%; }
+.dcal-po { position: absolute; bottom: 0; left: 1px; right: 1px; background: var(--mesure); }
+.dcal-alc { position: absolute; left: 50%; width: 6px; height: 6px; margin: 0 0 -3px -3px; border-radius: 50%; background: var(--tx); }
+.dcal-stop { width: 100%; min-height: 2.8rem; background: var(--tx); color: var(--texte-sur-tx); font-size: 1.1rem; font-weight: 800; letter-spacing: .1em; border: 1px solid var(--tx-actif-bord); border-radius: .6rem; }
 /* émission FT8 de la page (lot W5b) */
 .ft8-row.pick { cursor: pointer; }
 .ft8-row.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
