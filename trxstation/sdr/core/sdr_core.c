@@ -21,7 +21,8 @@
 //   les stations hors de la fenêtre sont coupées avant le convertisseur (diffusion avec analyse du signal).
 //   (trames de type 4, AVANT le filtre de canal : ±24 kHz), jamais l'IQ large bande.
 // Canaux de fond (1.7, lot MC2a du bus de canaux, docs/canaux-cahier-des-charges.md § 17 ; 1.8 : canaliseur partagé
-//   par FFT, lot MC2b, § 18) : « chan open ID HZ MODE BW
+//   par FFT, lot MC2b, § 18 ; 1.9 : plusieurs fils de calcul pour la partie propre à chaque canal, lot MC2b-2,
+//   § 21, --chan-threads, arrêtés par défaut : sans gain sur un i3-N300) : « chan open ID HZ MODE BW
 //   AGC » / « chan close ID » démodulent d'autres fréquences de la bande en plus du canal écouté (FT8, SSTV en
 //   veille…) ; trames de type 5 : 960 échantillons int16 à 48 kHz, numéro du canal, index et heure UTC du premier
 //   échantillon À L'ANTENNE (retards de l'anneau et des filtres retranchés). Réception seule.
@@ -49,7 +50,7 @@
 #include <rtl-sdr.h>
 #endif
 
-#define CORE_VERSION "1.8"
+#define CORE_VERSION "1.9"
 #define FRAME_MAGIC "ORS1"
 #define FRAME_LINE 1
 #define FRAME_JSON 2
@@ -383,9 +384,20 @@ static struct {                                // canaliseur partagé (fil princ
     uint64_t blocks;
 } FZ;
 
+// 1.9 : spectres de plusieurs blocs gardés pour un seul tour des fils de calcul (environ 12 ms de signal).
+#define FZ_BATCH_MAX 16
+#define FZ_BATCH_S 0.012
+static struct {
+    int cap, n;
+    float complex *spec[FZ_BATCH_MAX];
+    uint64_t blocks[FZ_BATCH_MAX], pos0[FZ_BATCH_MAX];
+} FB;
+
 static void fz_free(void) {
     if (!FZ.ready) return;
     fft_destroy_plan(FZ.plan); free(FZ.buf); free(FZ.spec); free(FZ.h);
+    for (int j = 0; j < FB.cap; j++) free(FB.spec[j]);
+    memset(&FB, 0, sizeof FB);
     memset(&FZ, 0, sizeof FZ);
 }
 
@@ -412,6 +424,10 @@ static void fz_build(uint64_t at) {
     FZ.fill = N - FZ.S;                        // la première moitié = zéros (passé inconnu)
     FZ.pos0 = at - (N - FZ.S);
     FZ.blocks = 0;
+    int cap = (int)floor(FZ_BATCH_S * g_fs / FZ.S);
+    FB.cap = cap < 1 ? 1 : cap > FZ_BATCH_MAX ? FZ_BATCH_MAX : cap;
+    for (int j = 0; j < FB.cap; j++) FB.spec[j] = malloc(sizeof(float complex) * N);
+    FB.n = 0;
     FZ.ready = 1;
 }
 
@@ -502,24 +518,25 @@ static void chan_emit(chan_t *c) {
     c->nout = 0;
 }
 
-static void chan_block(chan_t *c) {
-    /* Un bloc du canaliseur (spectre FZ.spec) : S / D échantillons à fs / D, puis 48 kHz et démodulation. */
+static void chan_block(chan_t *c, const float complex *spec, uint64_t blocks, uint64_t pos0) {
+    /* Un bloc du canaliseur (spectre `spec`, numéro `blocks`, début `pos0`) : S / D échantillons à fs / D, puis
+       48 kHz et démodulation. */
     const unsigned int N = FZ.N, M = FZ.M, keep = FZ.S / FZ.D, skip = M - keep;
     if (!c->started) {
         // premier échantillon gardé = buf[N - S], retardé de d : index d'entrée pos0 + N - S - d
         pthread_mutex_lock(&g_lock);
-        c->src0 = (double)((int64_t)(FZ.pos0 + (N - FZ.S)) - (int64_t)FZ.d + (int64_t)g_skew) - (double)c->index * g_fs / AUDIO_RATE;
+        c->src0 = (double)((int64_t)(pos0 + (N - FZ.S)) - (int64_t)FZ.d + (int64_t)g_skew) - (double)c->index * g_fs / AUDIO_RATE;
         pthread_mutex_unlock(&g_lock);
         c->started = 1;
     }
     for (unsigned int r = 0; r < M; r++) {
         long k = c->k0 + (r < M / 2 ? (long)r : (long)r - (long)M);
         k = ((k % (long)N) + (long)N) % (long)N;
-        c->bins[r] = FZ.spec[k] * c->hd[r];
+        c->bins[r] = spec[k] * c->hd[r];
     }
     fft_execute(c->iplan);
     // décalage de k0 cases : phase exp(-j 2π k0 pos / N) du début du bloc (pos = blocks × S, entiers)
-    long ph = ((c->k0 % (long)N) + (long)N) % (long)N * (long)((FZ.blocks * FZ.S) % N) % (long)N;
+    long ph = ((c->k0 % (long)N) + (long)N) % (long)N * (long)((blocks * FZ.S) % N) % (long)N;
     float complex rot = cexpf(-I * (float)(2.0 * M_PI * (double)ph / N));
     float complex *x = c->low + skip;
     for (unsigned int i = 0; i < keep; i++) x[i] *= rot;
@@ -563,6 +580,117 @@ static void chan_block(chan_t *c) {
     }
 }
 
+// 1.9 (lot MC2b-2, cahier des canaux § 21) : la partie propre à chaque canal (chan_block) est répartie entre le
+// fil principal et des fils de calcul. Chaque bloc du canaliseur est un « tour » : le fil principal fait la grande
+// FFT, publie la liste des canaux, en traite lui-même et attend que TOUS soient faits avant le bloc suivant (ordre
+// des trames gardé dans chaque canal ; le spectre FZ.spec n'est que lu pendant le tour). Un canal n'est jamais
+// traité par deux fils à la fois. Moins de deux canaux : rien n'est réparti.
+// Répartir COÛTE : sur un i3-N300, 16 canaux = 53 % d'un cœur dans le fil principal seul, 94 % répartis sur 5 fils
+// (cahier § 21) ; réparti, sdr-core dépasserait vite [sdr] max_cpu_pct et le module se briderait. Par défaut
+// (--chan-threads 1) : JAMAIS de répartition, comme 1.8. --chan-threads 0 : la répartition se met en marche quand
+// le fil principal approche de la saturation (SPREAD_ON de son cœur, mesuré chaque seconde) et s'arrête quand toute
+// la charge de sdr-core redescend sous SPREAD_OFF ; --chan-threads N (2 à 5) : toujours, avec N - 1 fils de calcul.
+// Ces deux réglages servent aux mesures (Raspberry Pi) : le module ne les passe pas.
+#define CHAN_THREADS_MAX 4
+#define SPREAD_ON 0.85
+#define SPREAD_OFF 0.60
+static int g_chan_threads = 1;                 // --chan-threads : 1 = fil principal seul (défaut), 0 = selon la charge
+static int g_spread = 0;                       // répartition en marche (fil principal seulement)
+static struct {
+    int n, started; pthread_t th[CHAN_THREADS_MAX];
+    pthread_mutex_t m; pthread_cond_t go, done;
+    uint64_t gen; int next, left, count; int list[CHAN_MAX];
+} CP = { .m = PTHREAD_MUTEX_INITIALIZER, .go = PTHREAD_COND_INITIALIZER, .done = PTHREAD_COND_INITIALIZER };
+
+static void chan_block(chan_t *c, const float complex *spec, uint64_t blocks, uint64_t pos0);
+
+static void chan_batch(chan_t *c) {
+    /* Les blocs gardés, dans l'ordre, pour UN canal (un seul fil à la fois). */
+    for (int j = 0; j < FB.n; j++) chan_block(c, FB.spec[j], FB.blocks[j], FB.pos0[j]);
+}
+
+static void cp_drain(void) {
+    /* CP.m tenu : prend des canaux du tour en cours jusqu'à épuisement. */
+    while (CP.next < CP.count) {
+        int i = CP.list[CP.next++];
+        pthread_mutex_unlock(&CP.m);
+        chan_batch(&g_chans[i]);
+        pthread_mutex_lock(&CP.m);
+        if (--CP.left == 0) pthread_cond_signal(&CP.done);
+    }
+}
+
+static void *chan_worker(void *arg) {
+    (void)arg;
+    uint64_t seen = 0;
+    pthread_mutex_lock(&CP.m);
+    for (;;) {
+        while (CP.gen == seen) pthread_cond_wait(&CP.go, &CP.m);
+        seen = CP.gen;
+        cp_drain();
+    }
+    return NULL;
+}
+
+static int cp_threads_wanted(void) {
+    if (g_chan_threads > 0) return g_chan_threads - 1 < CHAN_THREADS_MAX ? g_chan_threads - 1 : CHAN_THREADS_MAX;
+    long cores = 1;
+#ifdef _SC_NPROCESSORS_ONLN
+    cores = sysconf(_SC_NPROCESSORS_ONLN);
+#endif
+    long n = cores - 1;                         // un cœur laissé au reste de la station
+    return n < 0 ? 0 : n > CHAN_THREADS_MAX ? CHAN_THREADS_MAX : (int)n;
+}
+
+static void cp_start(void) {
+    CP.started = 1;
+    int want = cp_threads_wanted();
+    for (int i = 0; i < want; i++) {
+        if (pthread_create(&CP.th[CP.n], NULL, chan_worker, NULL) != 0) break;
+        CP.n++;
+    }
+}
+
+static void chans_run_batch(void) {
+    /* Un tour : chaque canal prêt traite les blocs gardés du canaliseur ; canaux répartis entre les fils. */
+    int list[CHAN_MAX], count = 0;
+    for (int i = 0; i < CHAN_MAX; i++) if (g_chans[i].used && g_chans[i].ready) list[count++] = i;
+    if (count < 2 || CP.n == 0) {
+        for (int k = 0; k < count; k++) chan_batch(&g_chans[list[k]]);
+        FB.n = 0;
+        return;
+    }
+    pthread_mutex_lock(&CP.m);
+    memcpy(CP.list, list, sizeof(int) * count);
+    CP.count = count; CP.next = 0; CP.left = count; CP.gen++;
+    pthread_cond_broadcast(&CP.go);
+    cp_drain();                                  // le fil principal en prend sa part
+    while (CP.left > 0) pthread_cond_wait(&CP.done, &CP.m);
+    pthread_mutex_unlock(&CP.m);
+    FB.n = 0;
+}
+
+static int chans_batch_want(void) {
+    /* Blocs gardés avant un tour : un seul sans répartition (comme 1.8), environ 12 ms avec. */
+    if (g_chan_count < 2 || !(g_spread || g_chan_threads > 1) || g_chan_threads == 1) return 1;
+    if (!CP.started) cp_start();
+    return CP.n > 0 ? FB.cap : 1;
+}
+
+static double cpu_s(clockid_t id) { struct timespec t; clock_gettime(id, &t); return t.tv_sec + t.tv_nsec / 1e9; }
+
+static void spread_update(double dt) {
+    /* Chaque seconde (fil principal) : part du cœur prise par le fil principal et par tout sdr-core. */
+    static double main0 = -1, all0 = -1;
+    double m = cpu_s(CLOCK_THREAD_CPUTIME_ID), a = cpu_s(CLOCK_PROCESS_CPUTIME_ID);
+    if (main0 >= 0 && dt > 0 && g_chan_threads == 0) {
+        double main_load = (m - main0) / dt, all_load = (a - all0) / dt;
+        if (!g_spread && main_load >= SPREAD_ON && g_chan_count >= 2) g_spread = 1;
+        else if (g_spread && (all_load < SPREAD_OFF || g_chan_count < 2)) g_spread = 0;
+    }
+    main0 = m; all0 = a;
+}
+
 static void chans_step(const float complex *raw, unsigned int n, uint64_t at) {
     /* Fil principal, pour chaque bloc lu : ouvertures, fermetures et réglages en attente, puis canaliseur. */
     if (!FZ.ready || FZ.fs != g_fs) fz_build(at);
@@ -581,7 +709,9 @@ static void chans_step(const float complex *raw, unsigned int n, uint64_t at) {
         FZ.fill += take; done += take;
         if (FZ.fill < FZ.N) break;
         fft_execute(FZ.plan);                                            // buf -> spec (buf intact)
-        for (int i = 0; i < CHAN_MAX; i++) if (g_chans[i].used && g_chans[i].ready) chan_block(&g_chans[i]);
+        memcpy(FB.spec[FB.n], FZ.spec, sizeof(float complex) * FZ.N);
+        FB.blocks[FB.n] = FZ.blocks; FB.pos0[FB.n] = FZ.pos0; FB.n++;
+        if (FB.n >= chans_batch_want() || FB.n >= FB.cap) chans_run_batch();
         memmove(FZ.buf, FZ.buf + FZ.S, sizeof(float complex) * (FZ.N - FZ.S));
         FZ.fill = FZ.N - FZ.S;
         FZ.pos0 += FZ.S;
@@ -1232,6 +1362,7 @@ static int parse_args(int argc, char **argv, int *list) {
         else if (!strcmp(a, "--freq")) g_freq = atof(v);
         else if (!strcmp(a, "--bw")) g_bw = atoi(v);
         else if (!strcmp(a, "--decim")) g_decim = atoi(v);
+        else if (!strcmp(a, "--chan-threads")) g_chan_threads = atoi(v);
         else if (!strcmp(a, "--lna")) g_lna = atoi(v);
         else if (!strcmp(a, "--gr")) g_gr = atoi(v);
         else if (!strcmp(a, "--ant")) g_ant = v[0];
@@ -1260,7 +1391,7 @@ static int parse_args(int argc, char **argv, int *list) {
         || !is_pow2(g_fft) || g_fft < 512 || g_fft > 16384 || !is_pow2(g_bins) || g_bins < 128 || g_bins > g_fft
         || g_rate < 1 || g_rate > 25 || (g_ant != 'A' && g_ant != 'B') || (g_agc != 0 && g_agc != 1)
         || g_mode < 0 || g_dbw < 100 || g_dbw > 15000 || g_sql < 0 || g_sql > 40 || fabs(g_dfreq - g_freq) > g_fs / 2
-        || !zoom_ok(g_zoom) || fabs(g_zoom_off) > g_fs / 2 || g_nb < 0 || g_nb > 3
+        || g_chan_threads < 0 || g_chan_threads > CHAN_THREADS_MAX + 1 || !zoom_ok(g_zoom) || fabs(g_zoom_off) > g_fs / 2 || g_nb < 0 || g_nb > 3
         || (g_decim != 1 && g_decim != 2 && g_decim != 4 && g_decim != 8 && g_decim != 16 && g_decim != 32)
         || (g_decim > 1 && (g_driver != 0 || g_fs * g_decim < 2e6 || g_fs * g_decim > 10e6))) {
         fprintf(stderr, "réglage hors limites\n");
@@ -1419,19 +1550,20 @@ int main(int argc, char **argv) {
         }
         double t = now_s();
         if (t - last_status >= 1.0) {
+            spread_update(t - last_status);
             last_status = t;
             json_frame("{\"t\":\"status\",\"fs\":%.0f,\"freq\":%.0f,\"lna\":%d,\"gr\":%d,\"ant\":\"%c\",\"rate\":%.1f,"
                        "\"bins\":%d,\"agc\":%d,\"gr_now\":%d,\"gain_db\":%.1f,\"overload\":%d,\"samples\":%llu,"
                        "\"drops\":%llu,\"gaps\":%llu,\"audio\":%d,\"dfreq\":%.0f,\"mode\":\"%s\",\"dbw\":%d,"
                        "\"sql\":%.1f,\"sql_open\":%d,\"chan_db\":%.1f,\"noise_db\":%.1f,\"zoom\":%d,\"iq\":%d,"
-                       "\"res_hz\":%.1f,\"zfft\":%d,\"nb\":%d,\"nb_pct\":%.3f,\"chans\":%d}",
+                       "\"res_hz\":%.1f,\"zfft\":%d,\"nb\":%d,\"nb_pct\":%.3f,\"chans\":%d,\"chan_threads\":%d}",
                        g_fs, g_freq, g_lna, g_gr, g_ant, g_rate, B, g_agc, g_gr_now, g_gain_db, g_overload,
                        (unsigned long long)g_samples, (unsigned long long)g_drops, (unsigned long long)g_gaps,
                        g_audio, g_dfreq, MODE_NAMES[g_mode], g_dbw, g_sql, g_sql_open,
                        (g_audio || g_iq) ? g_chan_db : -200.0, (g_audio || g_iq) ? g_noise_db : -200.0, g_zoom, g_iq,
                        Z.zoom ? g_fs / Z.dec / Z.n : g_fs / N, Z.zoom ? Z.n : N,    // finesse d'une case (Hz), taille de la FFT
                        g_iq ? 0 : g_nb, NB.seen ? 100.0 * (double)NB.blanked / (double)NB.seen : 0.0,   // NB : part effacée
-                       (int)g_chan_count);
+                       (int)g_chan_count, chans_batch_want() > 1 ? CP.n + 1 : 1);
             NB.blanked = NB.seen = 0;
         }
     }

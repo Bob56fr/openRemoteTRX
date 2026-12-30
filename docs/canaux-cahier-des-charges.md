@@ -363,7 +363,7 @@ motifs des canaux, vecteurs `ORS2`.
 | Sous-lot | Contenu | Débloque |
 |---|---|---|
 | MC2a | FAIT (étape 621, § 17.1) : canaux de fond dans `sdr-core` 1.7 (un démodulateur par canal, à côté de l'écoute), heure à l'antenne, trames de type 5, action `channel` du module, trames `ORS2` vers la passerelle, source `sdr` du bus | SSTV SS6 (réception par le SDR), FT8 par le SDR |
-| MC2b | FAIT en partie (étape 623, § 18) : canaliseur par FFT (overlap-save) partagé, ADMISSION (refus `charge` d'après la charge mesurée) ; restent plusieurs fils et la sortie `iq32` (MC2b-2, quand un usage les demandera) | beaucoup de canaux à 8 MHz |
+| MC2b | FAIT en partie (étape 623, § 18) : canaliseur par FFT (overlap-save) partagé, ADMISSION (refus `charge` d'après la charge mesurée) ; MC2b-2a (plusieurs fils) FAIT à l'étape 646 (§ 21), arrêté par défaut faute de gain ; reste la sortie `iq32` (MC2b-2b, quand un usage la demandera) | beaucoup de canaux à 8 MHz |
 | MC2c | FAIT (étape 624, § 19) : refus de déplacer la vue d'une source `tuned` qui porte des canaux (§ 8.1), exclusivité restreinte de l'analyse (§ 9), recalage par une veille quand plus personne n'utilise le SDR (décision 11) | veille sûre en l'absence d'opérateur |
 | MC2d | FAIT pour la page (étape 627, § 20) : canaux marqués sur le waterfall, liste des canaux et de leurs usages, refus et suspensions dits (5 langues) ; application : avec le waterfall du SDR (lot S1c du cahier du SDR) | |
 
@@ -480,4 +480,36 @@ motifs des canaux, vecteurs `ORS2`.
   aussi « SDR réservé » (0.144.0, `sstv.wait_source_reservee`, commun avec la page). Les canaux sur le waterfall
   de l'application viendront avec S1c.
 - Tests : `tests/js/sdr_test.js` (repères, ligne, nom de l'usage), `SstvTest`.
-- SUIVANT : MC2b-2 quand un usage le demandera ; MC3 (`[[sdr]]`).
+- SUIVANT : MC2b-2 (plusieurs fils fait à l'étape 646, § 21 ; `iq32` quand un usage la demandera) ; MC3 (`[[sdr]]`).
+
+## 21. Lot MC2b-2a FAIT (étape 646, station 0.502.0, 2026-12-30) : plusieurs fils de calcul, arrêtés par défaut
+
+Choix de l'utilisateur (2026-12-30) : MC2b-2. Partie « plusieurs fils » faite ; la sortie `iq32` attend un usage.
+
+- `sdr-core` 1.9 : la partie propre à chaque canal (cases du canaliseur, FFT inverse, rééchantillonnage, filtre,
+  démodulation) peut être répartie entre le fil principal et 1 à 4 fils de calcul. Les spectres d'environ 12 ms de
+  signal sont gardés pour un seul « tour » (à 2 MHz : 7 blocs) ; chaque canal traite ses blocs dans l'ordre, par un
+  seul fil à la fois ; le fil principal attend la fin du tour. Sans répartition, rien ne change (un bloc à la fois,
+  comme 1.8). Champ `chan_threads` de l'état (fils qui travaillent).
+- MESURES sur minix-bzh (i3-N300, 8 cœurs, fichier IQ à 2 MHz, 32 tons, % d'un cœur pour sdr-core) :
+
+  | Canaux | fil principal seul | réparti sur 5 fils |
+  |---|---|---|
+  | 4 | 38 % | 41 % |
+  | 16 | 53 % | 94 % |
+  | 32 | 90 % | 168 % |
+
+  - Même travail, environ 75 % de temps processeur en plus une fois réparti, que les blocs soient regroupés ou non
+    (essai d'un tour par bloc : 96 % et 161 %) : ce n'est pas l'attente entre fils, mais le coût de plusieurs cœurs
+    actifs (fréquence plus basse, caches partagés). Ton juste, aucun trou, retard médian 26 à 33 ms dans tous les cas.
+  - Un seul cœur tient déjà les 32 canaux (CHAN_MAX) à 90 %. Réparti, sdr-core passerait le plafond du module
+    (`[sdr] max_cpu_pct`, 150 %) : le module se briderait et fermerait les canaux.
+- DÉCISION : répartition ARRÊTÉE par défaut (`--chan-threads 1`, comportement de 1.8) ; le module ne passe aucun
+  réglage. Restent deux options de MESURE : `--chan-threads 0` (répartition seulement quand le fil principal dépasse
+  85 % de son cœur, arrêt quand tout sdr-core redescend sous 60 %) et `--chan-threads N` (toujours, N - 1 fils).
+  À mesurer sur un Raspberry Pi avant toute mise en service (et alors revoir le plafond et l'admission du module).
+- Tests : `tests/test_sdr.py` (vrai sdr-core : quatre canaux, fil seul et trois fils, ton de 1 kHz, index continu,
+  `chan_threads`), passés sur minix-bzh (sautés sans liquid-dsp, comme les autres essais du vrai sdr-core) ; banc de
+  mesure hors dépôt.
+- Reste MC2b-2b : sortie `iq32` (IQ complexe float32 d'un canal), quand un usage la demandera.
+

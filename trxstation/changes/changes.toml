@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.502.0"
+type = "correctif"
+postes = ["*"]
+fr = "Module SDR : sdr-core 1.9, répartition des canaux de fond sur plusieurs cœurs préparée mais arrêtée (sans gain mesuré) ; rien ne change en service."
+en = "SDR module: sdr-core 1.9, spreading background channels over several cores prepared but off (no measured gain); nothing changes in use."
+de = "SDR-Modul: sdr-core 1.9, Verteilung der Hintergrundkanäle auf mehrere Kerne vorbereitet, aber ausgeschaltet (kein gemessener Gewinn); im Betrieb ändert sich nichts."
+es = "Módulo SDR: sdr-core 1.9, reparto de los canales de fondo en varios núcleos preparado pero apagado (sin ganancia medida); nada cambia en servicio."
+pt = "Módulo SDR: sdr-core 1.9, divisão dos canais de fundo entre vários núcleos preparada mas desligada (sem ganho medido); nada muda em serviço."
+
+[[change]]
+date = "2026-12-30"
 version = "0.501.0"
 type = "nouveaute"
 postes = ["*"]

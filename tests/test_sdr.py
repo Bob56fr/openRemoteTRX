@@ -944,3 +944,57 @@ def test_state_is_written_for_the_dashboard_without_any_bus(tmp_path: Path) -> N
     blocked = tmp_path / "file"
     blocked.write_text("x")
     SdrService(sd, blocked, None).write_status({"state": "running"})        # dossier impossible : aucune exception
+
+
+@pytest.mark.skipif(shutil.which("gcc") is None or sys.platform == "win32", reason="gcc et liquid-dsp absents")
+@pytest.mark.parametrize("threads", ["1", "3"])
+def test_real_core_channels_are_the_same_split_between_threads_or_not(tmp_path: Path, threads: str) -> None:
+    """sdr-core 1.9 (lot MC2b-2, cahier des canaux § 21) : quatre canaux USB sur quatre porteuses ; dans le fil
+    principal seul (défaut) ou répartis entre trois fils (--chan-threads 3), chaque canal rend son ton de 1 kHz,
+    sans trou d'index, et l'état dit combien de fils travaillent."""
+    exe = tmp_path / "sdr-core"
+    build = subprocess.run(["gcc", "-O2", "-DSDR_NO_SDRPLAY", "-o", str(exe),
+                            str(ROOT / "trxstation" / "sdr" / "core" / "sdr_core.c"), "-lliquid", "-lm", "-lpthread"],
+                           capture_output=True, text=True)
+    if build.returncode != 0:
+        pytest.skip("liquid-dsp absent : " + build.stderr[-200:])
+    import math
+    import struct
+    import time
+    fs, n, center = 2_000_000, 400_000, 7_100_000
+    carriers = [center - 600_000 + i * 400_000 for i in range(4)]
+    ws = [2 * math.pi * (f - center) / fs for f in carriers]
+    iq = bytearray()
+    for i in range(n):
+        re = sum(math.cos(w * i) for w in ws) * 1500
+        im = sum(math.sin(w * i) for w in ws) * 1500
+        iq += struct.pack("<hh", int(re), int(im))
+    (tmp_path / "t.iq").write_bytes(bytes(iq))
+    proc = subprocess.Popen([str(exe), "--iq-file", str(tmp_path / "t.iq"), "--fs", str(fs), "--freq", str(center),
+                             "--chan-threads", threads], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL)
+    import threading
+    got = bytearray()
+    def read() -> None:
+        for chunk in iter(lambda: proc.stdout.read1(65536), b""):
+            got.extend(chunk)
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()                                         # lu en continu : un tube plein bloquerait sdr-core
+    proc.stdin.write("".join(f"chan open {k + 1} {f - 1000} USB 2700 0\n" for k, f in enumerate(carriers)).encode())
+    proc.stdin.flush()
+    time.sleep(3)
+    proc.stdin.write(b"quit\n")
+    proc.stdin.close()
+    proc.wait(timeout=10)
+    reader.join(timeout=5)
+    out = frames.FrameReader().feed(bytes(got))
+    chans = [f for f in out if isinstance(f, frames.Chan)]
+    status = [f for f in out if isinstance(f, dict) and f.get("t") == "status"]
+    for cid in (1, 2, 3, 4):
+        mine = [c for c in chans if c.id == cid]
+        assert len(mine) >= 50, cid
+        assert all(b.index == a.index + 960 for a, b in zip(mine, mine[1:])), cid
+        pcm = struct.unpack(f"<{960 * 20}h", b"".join(c.pcm for c in mine[-20:]))
+        crossings = sum(1 for a, b in zip(pcm, pcm[1:]) if a < 0 <= b)
+        assert abs(crossings / (960 * 20 / 48_000) - 1000) < 15, (cid, crossings)
+    assert status and status[-1]["chan_threads"] == int(threads)
