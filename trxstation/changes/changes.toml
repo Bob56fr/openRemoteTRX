@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.508.0"
+type = "correctif"
+postes = ["*"]
+fr = "Console dans le navigateur : la nouvelle page en bêta (/b/) s'ouvre enfin sur une station installée (elle manquait dans le paquet de la 0.507.0)."
+en = "Console in the browser: the new beta page (/b/) now opens on an installed station (it was missing from the 0.507.0 package)."
+de = "Konsole im Browser: Die neue Beta-Seite (/b/) öffnet sich jetzt auf einer installierten Station (sie fehlte im Paket 0.507.0)."
+es = "Consola en el navegador: la nueva página en beta (/b/) se abre por fin en una estación instalada (faltaba en el paquete 0.507.0)."
+pt = "Console no navegador: a nova página em beta (/b/) agora abre numa estação instalada (faltava no pacote 0.507.0)."
+
+[[change]]
+date = "2026-12-30"
 version = "0.507.0"
 type = "nouveaute"
 postes = ["*"]
