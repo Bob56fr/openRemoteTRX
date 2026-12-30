@@ -346,5 +346,14 @@
   "label.rig_settings": "Ajustes do rádio",
   "rig_settings.mic": "microfone do transceptor como fonte de modulação ({setting}): transmissão recusada",
   "rig_settings.switched": "ajustado para uso remoto ({n}), restaurado no final",
-  "rig_settings.pending": "a restaurar (a estação tenta de novo)"
+  "rig_settings.pending": "a restaurar (a estação tenta de novo)",
+  "label.scan": "Varredura",
+  "scan.progress": "{range} · {freq} · {phase} ({owner})",
+  "scan.phase_preparing": "preparação",
+  "scan.phase_searching": "busca",
+  "scan.phase_acquiring": "aquisição do waterfall",
+  "scan.phase_identifying": "análise do sinal",
+  "scan.phase_listening": "sinal",
+  "scan.phase_pause": "espera",
+  "scan.phase_watching": "banda calma, vigiando o waterfall"
 }

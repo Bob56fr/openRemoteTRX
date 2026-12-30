@@ -94,6 +94,8 @@ class ScanRunner:
         self.path = Path(state_dir) / FILE_NAME
         self.clock, self.sleep, self.wall = clock, sleep, wall
         self.spec = planmod.spec_for(cfg.rig.model)
+        # plages fixes + plages de la station (`[scan] ranges`, lot SC6a)
+        self.ranges = planmod.usage_ranges(getattr(getattr(cfg, "scan", None), "ranges", ()))
         self.task: asyncio.Task | None = None
         self.owner: str | None = None
         self.origin: dict | None = self._load()       # réglages d'origine (fichier) ; None = rien à remettre
@@ -121,7 +123,8 @@ class ScanRunner:
     def status(self) -> dict:
         """Fichier d'état (trx-monitor) : scan en cours, propriétaire, plage, canal."""
         s = self._state
-        return {k: s.get(k) for k in ("active", "owner", "range", "phase", "hz", "index", "total", "reason")}
+        return {k: s.get(k) for k in ("active", "owner", "range", "phase", "hz", "index", "total", "reason", "source",
+                                      "spectrum", "candidates")}
 
     def add_listener(self, callback: Callable[[dict], None]) -> None:
         self._listeners.append(callback)
@@ -223,9 +226,9 @@ class ScanRunner:
             mode, passband = await client.get_mode()
             try:
                 if params.get("low_hz") is not None:        # plage choisie (modèle de scan) : dans UNE bande
-                    rng = planmod.custom_range(params["low_hz"], params["high_hz"], self.spec)
+                    rng = planmod.custom_range(params["low_hz"], params["high_hz"], self.spec, self.ranges)
                 else:
-                    rng = planmod.apply_zone(planmod.scan_range(freq, self.spec), params.get("zone"))
+                    rng = planmod.apply_zone(planmod.scan_range(freq, self.spec, self.ranges), params.get("zone"))
                 source = params.get("source", "memories")
                 if source == "memories":
                     items = planmod.memory_channels(self.memories.list() if self.memories else [], rng,

@@ -346,5 +346,14 @@
   "label.rig_settings": "Rig settings",
   "rig_settings.mic": "transceiver microphone is the modulation source ({setting}): transmission refused",
   "rig_settings.switched": "set up for remote use ({n}), restored at the end",
-  "rig_settings.pending": "still to restore (the station tries again)"
+  "rig_settings.pending": "still to restore (the station tries again)",
+  "label.scan": "Scan",
+  "scan.progress": "{range} · {freq} · {phase} ({owner})",
+  "scan.phase_preparing": "preparing",
+  "scan.phase_searching": "searching",
+  "scan.phase_acquiring": "waterfall acquisition",
+  "scan.phase_identifying": "analysing the signal",
+  "scan.phase_listening": "signal",
+  "scan.phase_pause": "waiting",
+  "scan.phase_watching": "quiet band, watching the waterfall"
 }

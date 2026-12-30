@@ -297,6 +297,34 @@ class Sqlvox:
 
 
 @dataclass
+class Scan:
+    """Scan de fréquences (docs/scan-cahier-des-charges.md § 4 et § 28, lot SC6a) : plages d'usage AJOUTÉES par
+    l'opérateur de la station aux plages fixes (bandes amateur, CB, 1600-2000, 2000-5000, 6125-6846 kHz). Réception
+    seule ; réglage de la station seulement (jamais depuis un client). La plus petite plage qui contient la fréquence
+    du poste l'emporte, coupée aux segments de relais du poste."""
+    ranges: list[str] = field(default_factory=list)   # « Nom: bas-haut » en kHz, ex. "Marine: 2170-2194" ; 20 au plus
+
+
+SCAN_RANGES_MAX = 20
+SCAN_RANGE_KHZ = (100.0, 470_000.0)    # bornes permises d'une plage (kHz)
+SCAN_RANGE_MIN_KHZ = 10.0              # deux canaux de 5 kHz au moins
+_SCAN_RANGE_RE = re.compile(r"^\s*([^:]{1,24}?)\s*:\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*$")
+
+
+def scan_range_parts(text: object) -> tuple[str, float, float] | None:
+    """« Marine: 2170-2194 » -> ("Marine", 2170.0, 2194.0) ; None si la forme ou les bornes ne vont pas."""
+    if not isinstance(text, str):
+        return None
+    m = _SCAN_RANGE_RE.match(text)
+    if m is None:
+        return None
+    name, low, high = m.group(1).strip(), float(m.group(2)), float(m.group(3))
+    if not name or not SCAN_RANGE_KHZ[0] <= low < high <= SCAN_RANGE_KHZ[1] or high - low < SCAN_RANGE_MIN_KHZ:
+        return None
+    return name, low, high
+
+
+@dataclass
 class Sstv:
     """SSTV (docs/sstv-cahier-des-charges.md). Lot SS1a : réception sur la station (images rangées dans
     state_dir/sstv/galerie/). Réception seule : rien ne touche au poste ni à l'émission."""
@@ -824,6 +852,7 @@ class Config:
     journal: Journal = field(default_factory=Journal)
     cattrace: Cattrace = field(default_factory=Cattrace)
     sqlvox: Sqlvox = field(default_factory=Sqlvox)
+    scan: Scan = field(default_factory=Scan)
     sstv: Sstv = field(default_factory=Sstv)
     digital: Digital = field(default_factory=Digital)
     ft8: Ft8 = field(default_factory=Ft8)
@@ -898,6 +927,7 @@ def validate(cfg: Config) -> list[str]:
     p += _journal_problems(cfg.journal, cfg.modules)
     p += _cattrace_problems(cfg.cattrace)
     p += _sqlvox_problems(cfg.sqlvox)
+    p += _scan_problems(cfg.scan)
     p += _sstv_problems(cfg.sstv)
     p += _digital_problems(cfg.digital, cfg.rig, used=cfg.ft8.enabled is True,
                            resolved=_safe_mode(digital_mode, cfg))
@@ -1399,6 +1429,19 @@ def _sqlvox_problems(sv: Sqlvox) -> list[str]:
     return p
 
 
+def _scan_problems(sc: Scan) -> list[str]:
+    if not isinstance(sc.ranges, list) or len(sc.ranges) > SCAN_RANGES_MAX:
+        return [_t("out_of_range", where="[scan]", name="ranges")]
+    p, names = [], set()
+    for entry in sc.ranges:
+        parts = scan_range_parts(entry)
+        if parts is None or parts[0].lower() in names:          # forme, bornes, ou nom déjà pris
+            p.append(_t("out_of_range", where="[scan]", name=f"ranges « {str(entry)[:40]} »"))
+        else:
+            names.add(parts[0].lower())
+    return p
+
+
 def _cattrace_problems(ct: Cattrace) -> list[str]:
     p = []
     if not isinstance(ct.enabled, bool):
@@ -1692,7 +1735,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
     problems: list[str] = []
     top_known = {"schema_version", "config_revision", "rig", "audio", "tools", "network",
                  "safety", "supervisor", "modules", "update", "stats", "spectrum", "cluster", "selcall", "access", "swr", "cw", "power", "breizh",
-                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "sqlvox", "sstv", "digital", "ft8", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
+                 "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "sqlvox", "scan", "sstv", "digital", "ft8", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
                  "clients"}
     for key in sorted(set(d) - top_known):
         problems.append(_t("unknown_root_key", key=key))
@@ -1724,6 +1767,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
             journal=_build(Journal, d.get("journal", {}), "journal", problems),
             cattrace=_build(Cattrace, d.get("cattrace", {}), "cattrace", problems),
             sqlvox=_build(Sqlvox, d.get("sqlvox", {}), "sqlvox", problems),
+            scan=_build(Scan, d.get("scan", {}), "scan", problems),
             sstv=_build(Sstv, d.get("sstv", {}), "sstv", problems),
             digital=_build(Digital, d.get("digital", {}), "digital", problems),
             ft8=_build(Ft8, d.get("ft8", {}), "ft8", problems),
@@ -2085,6 +2129,7 @@ def render_toml(cfg: Config) -> str:
         "",
         *_render_flat("cw", cfg.cw, "manipulation CW depuis l'écran tactile de l'application (docs/exp-cw/cahier-des-charges.md)"),
         *_render_flat("sqlvox", cfg.sqlvox, "banc du squelch vocal (docs/scan-cahier-des-charges.md § 26)"),
+        *_render_flat("scan", cfg.scan, "plages du scan ajoutées aux plages fixes : \"Nom: bas-haut\" en kHz (menu 5.9)"),
         *_render_flat("sstv", cfg.sstv, "SSTV en réception (docs/sstv-cahier-des-charges.md)"),
         *_render_flat("digital", cfg.digital, "modes numériques : mode du poste ; vide = fiche technique du poste (menu 5.8)"),
         *_render_flat("ft8", cfg.ft8, "FT8 en réception (docs/ft8-cahier-des-charges.md ; menu 5.8)"),

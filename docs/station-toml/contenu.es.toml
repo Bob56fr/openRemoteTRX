@@ -149,6 +149,13 @@ ou = "Menú 8.1."
 relu = "redemarrage"
 depuis = "0.368.0"
 
+[sections.scan]
+titre = "Escaneo de frecuencias, rangos de la estación [scan]"
+intro = "<p>El escaneo de frecuencias (lanzado desde la página o la aplicación, solo recepción) recorre el <strong>rango de uso</strong> más pequeño que contiene la frecuencia del equipo, cortado a los segmentos de relés del equipo: bandas de radioaficionado, CB (27150-27970 kHz), 1600-2000, 2000-5000 y 6125-6846 kHz. Esta sección AÑADE rangos propios de la estación (banda marina, aviación, radiodifusión…). El menú 5.9 de la consola los muestra y los cambia; las frecuencias omitidas y las plantillas de escaneo, guardadas por la estación, se gestionan desde la página o la aplicación.</p>"
+ou = "Menú 5.9 (o 8.1)."
+relu = "redemarrage"
+depuis = "0.497.0"
+
 [sections.sstv]
 titre = "SSTV, imágenes recibidas [sstv]"
 intro = "<p>La propia estación recibe las imágenes SSTV: reconoce el modo de cada imagen (código VIS), la decodifica y la guarda en su galería (carpeta de estado, subcarpeta <code>sstv/galerie</code>), con fecha, frecuencia y modo. Sin vigilancia, solo decodifica mientras un operador está en modo SSTV; con <code>rx_watch = true</code> también decodifica en su ausencia, y el operador encuentra las imágenes al volver. Una imagen recibida durante una transmisión de la estación se descarta. Solo recepción: el equipo no se toca; la transmisión SSTV llegará más adelante.</p>"
@@ -1067,6 +1074,14 @@ role = "Número máximo de fragmentos guardados (alrededor de 1 MB cada uno); po
 niveau = "expert"
 bornes = "10 a 2000."
 depuis = "0.368.0"
+
+[reglages."scan.ranges"]
+role = "Rangos añadidos a los rangos fijos del escaneo, cada uno con la forma «Nombre: bajo-alto» en kHz; gana el rango más pequeño que contiene la frecuencia del equipo, cortado a los segmentos de relés del equipo."
+niveau = "expert"
+bornes = "20 rangos como máximo; nombre de 24 caracteres como máximo, sin «:», nunca dos veces el mismo; 100 a 470000 kHz, 10 kHz como mínimo."
+securite = "Solo recepción: un rango nunca permite transmitir (bandas de transmisión: [bands])."
+exemple = "<code>ranges = [\"Marina: 2170-2194\", \"Aviación HF: 8815-9040\"]</code>."
+depuis = "0.497.0"
 
 [reglages."sstv.rx_watch"]
 role = "true: la estación decodifica las imágenes SSTV aunque ningún operador esté en modo SSTV (vigilancia); false: solo durante el modo SSTV de un operador, terminando la imagen en curso si se va."

@@ -282,6 +282,13 @@
      "quand": "Wenn der Empfangston auf allen Endgeräten zu leise oder zu laut ist, zum\nBeispiel bei einem Funkgerät mit nicht einstellbarem USB-Ausgang (Yaesu\nFTDX10). Mit gestarteter Station und Signal auf der Antenne messen.",
      "role": "Stellt die Verstärkung des Empfangstons ein, den die Station an alle\nEndgeräte schickt (Telefone, Seite, Besucher, Übertragung), sowie den\nBegrenzer des Empfangstons (Spitzen bei -1 dBFS, standardmäßig an). Das Menü\nzeigt den gerade empfangenen Pegel und schlägt eine Verstärkung für -20 dBFS\nvor. Mit dem Begrenzer übersteuert eine hohe Verstärkung nicht; ihn\nauszuschalten dient nur der Fehlersuche. Die Lautstärke jedes Telefons wird\nin der Seite oder der App eingestellt."
     },
+    "scan": {
+     "admin": true,
+     "expert": "Der kleinste Bereich, der die Frequenz des Transceivers enthält, gilt,\nbegrenzt auf die Relaissegmente des Transceivers: Der Suchlauf wechselt nie\ndas Band. Nur Empfang: Ein Suchlaufbereich erlaubt nie das Senden\n(Sendebänder: Menü 3.2). Einzelheiten: docs/scan-cahier-des-charges.md.",
+     "modifie": "Abschnitt [scan] (ranges) der station.toml, auf demselben geprüften Weg wie\nMenü 8.1 (Unterschiede angezeigt, Bestätigung, alte Version aufbewahrt),\nübernommen beim Neustart (angeboten). Übersprungene Frequenzen und Vorlagen,\nvon der Station gespeichert, werden nur angezeigt: Sie verwalten sie auf der\nSeite (Bereich Speicher) oder in der App (Reiter Speicher).",
+     "quand": "Um einen Bereich zu durchsuchen, der nicht in der festen Liste steht\n(Seefunk, Flugfunk, Rundfunk); um zu sehen, ob ein Suchlauf läuft und wer\nihn gestartet hat.",
+     "role": "Zeigt den Frequenzsuchlauf der Station: laufender Suchlauf (Bereich,\nFrequenz, Phase, Operator, der ihn gestartet hat), feste Bereiche des\nSuchlaufs (Amateurfunkbänder, CB, 1600-2000, 2000-5000, 6125-6846 kHz), von\nder Station hinzugefügte Bereiche, Anzahl und Liste der übersprungenen\nFrequenzen und der Suchlaufvorlagen. Auswahl: 1 einen Bereich der Station\nhinzufügen („Name: unten-oben“ in kHz, zum Beispiel Seefunk: 2170-2194,\nmindestens 10 kHz), 2 einen entfernen. Der Suchlauf selbst wird auf der\nSeite oder in der App gestartet; die Konsole startet ihn nie."
+    },
     "screen_share": {
      "admin": false,
      "expert": "",
@@ -670,6 +677,13 @@
      "modifie": "The station configuration (station.toml: rx_gain_db and rx_limiter in the\n[audio] section), with administrator rights; the previous version is kept\n(station.toml.bak). Nothing is written if you give up. The station is\nrestarted on request to take the change.",
      "quand": "When received audio is too weak or too loud on every terminal, for instance\nwith a transceiver whose USB output cannot be adjusted (Yaesu FTDX10).\nMeasure with the station started and signal on the antenna.",
      "role": "Sets the receive audio gain the station sends to every terminal (phones,\npage, visitors, broadcast) and the receive limiter (peaks capped at -1 dBFS,\non by default). The menu shows the level received right now and suggests a\ngain to reach -20 dBFS. With the limiter, a high gain does not clip; turning\nit off is only useful for troubleshooting. The volume of each phone is set\nin the page or the app."
+    },
+    "scan": {
+     "admin": true,
+     "expert": "The smallest range containing the rig frequency wins, cut to the rig's relay\nsegments: the scan never changes band. Receive only: a scan range never\nallows transmitting (transmit bands: menu 3.2). Details:\ndocs/scan-cahier-des-charges.md.",
+     "modifie": "Section [scan] (ranges) of station.toml, through the same checked path as\nmenu 8.1 (differences shown, confirmation, old version kept), taken at\nrestart (offered). Skipped frequencies and templates, kept by the station,\nare only shown: they are managed from the page (Memories section) or the app\n(Memories tab).",
+     "quand": "To scan a range that is not in the fixed list (marine band, aviation,\nbroadcast); to see whether a scan is running and who started it.",
+     "role": "Shows the station's frequency scan: scan running (range, frequency, phase,\noperator who started it), the scan's fixed ranges (amateur bands, CB,\n1600-2000, 2000-5000, 6125-6846 kHz), ranges added by the station, number\nand list of skipped frequencies and scan templates. Choices: 1 add a station\nrange (“Name: low-high” in kHz, for example Marine: 2170-2194, 10 kHz at\nleast), 2 remove one. The scan itself is started from the page or the app;\nthe console never starts it."
     },
     "screen_share": {
      "admin": false,
@@ -1060,6 +1074,13 @@
      "quand": "Cuando el audio recibido es demasiado débil o fuerte en todos los\nterminales, por ejemplo con un equipo cuya salida USB no se puede ajustar\n(Yaesu FTDX10). Medir con la estación arrancada y señal en la antena.",
      "role": "Ajusta la ganancia del audio recibido que la estación envía a todos los\nterminales (teléfonos, página, visitantes, difusión) y el limitador del\naudio recibido (picos limitados a -1 dBFS, activo por defecto). El menú\nmuestra el nivel recibido en este momento y propone una ganancia para llegar\na -20 dBFS. Con el limitador, una ganancia alta no satura; apagarlo solo\nsirve para un diagnóstico. El volumen de cada teléfono se ajusta en la\npágina o la aplicación."
     },
+    "scan": {
+     "admin": true,
+     "expert": "Gana el rango más pequeño que contiene la frecuencia del equipo, cortado a\nlos segmentos de relés del equipo: el escaneo nunca cambia de banda. Solo\nrecepción: un rango del escaneo nunca permite transmitir (bandas de\ntransmisión: menú 3.2). Detalle: docs/scan-cahier-des-charges.md.",
+     "modifie": "Sección [scan] (ranges) de station.toml, por el mismo camino verificado que\nel menú 8.1 (diferencias mostradas, confirmación, versión anterior\nguardada), tomada al reiniciar (propuesto). Las frecuencias omitidas y las\nplantillas, guardadas por la estación, solo se muestran: se gestionan desde\nla página (sección Memorias) o la aplicación (pestaña Memorias).",
+     "quand": "Para escanear un rango que no está en la lista fija (banda marina, aviación,\nradiodifusión); para ver si hay un escaneo en curso y quién lo lanzó.",
+     "role": "Muestra el escaneo de frecuencias de la estación: escaneo en curso (rango,\nfrecuencia, fase, operador que lo lanzó), rangos fijos del escaneo (bandas\nde radioaficionado, CB, 1600-2000, 2000-5000, 6125-6846 kHz), rangos\nañadidos por la estación, número y lista de las frecuencias omitidas y de\nlas plantillas de escaneo. Opciones: 1 añadir un rango de la estación\n(«Nombre: bajo-alto» en kHz, por ejemplo Marina: 2170-2194, 10 kHz como\nmínimo), 2 quitar uno. El escaneo se lanza desde la página o la aplicación;\nla consola nunca lo lanza."
+    },
     "screen_share": {
      "admin": false,
      "expert": "",
@@ -1449,6 +1470,13 @@
      "quand": "Quand le son reçu est trop faible ou trop fort sur tous les terminaux, par\nexemple avec un poste dont la sortie USB n'est pas réglable (Yaesu FTDX10).\nMesurer avec la station démarrée et du signal sur l'antenne.",
      "role": "Règle le gain du son reçu envoyé par la station à tous les terminaux\n(téléphones, page, visiteurs, diffusion) et le limiteur du son reçu (crêtes\nplafonnées à -1 dBFS, en service par défaut). Le menu montre le niveau reçu\nen ce moment et propose un gain pour viser -20 dBFS. Avec le limiteur, un\ngain fort ne sature pas ; le couper ne sert qu'au diagnostic. Le volume\npropre à chaque téléphone se règle dans la page ou l'application."
     },
+    "scan": {
+     "admin": true,
+     "expert": "La plus petite plage qui contient la fréquence du poste l'emporte, coupée\naux segments de relais du poste : le scan ne change jamais de bande.\nRéception seule : une plage du scan ne permet jamais d'émettre (bandes\nd'émission : menu 3.2). Détail : docs/scan-cahier-des-charges.md.",
+     "modifie": "Section [scan] (ranges) de station.toml, par le même chemin vérifié que le\nmenu 8.1 (différences montrées, confirmation, ancienne version gardée),\nprise au redémarrage (proposé). Les fréquences sautées et les modèles,\ngardés par la station, ne sont que montrés : ils se gèrent depuis la page\n(rubrique Mémoires) ou l'application (onglet Mémoires).",
+     "quand": "Pour scanner une plage qui n'est pas dans la liste fixe (bande marine,\naviation, radiodiffusion) ; pour voir si un scan tourne et qui l'a lancé.",
+     "role": "Montre le scan de fréquences de la station : scan en cours (plage,\nfréquence, phase, opérateur qui l'a lancé), plages fixes du scan (bandes\namateur, CB, 1600-2000, 2000-5000, 6125-6846 kHz), plages ajoutées par la\nstation, nombre et liste des fréquences sautées et des modèles de scan.\nChoix : 1 ajouter une plage de la station (« Nom: bas-haut » en kHz, par\nexemple Marine: 2170-2194, 10 kHz au moins), 2 en retirer une. Le scan\nlui-même se lance depuis la page ou l'application ; la console ne le lance\njamais."
+    },
     "screen_share": {
      "admin": false,
      "expert": "",
@@ -1837,6 +1865,13 @@
      "modifie": "A configuração da estação (station.toml: rx_gain_db e rx_limiter da seção\n[audio]), com direitos de administração; a versão anterior é guardada\n(station.toml.bak). Nada é gravado se você desistir. A estação é reiniciada\nse você pedir, para aplicar a mudança.",
      "quand": "Quando o áudio recebido está fraco ou forte demais em todos os terminais,\npor exemplo com um transceptor cuja saída USB não é ajustável (Yaesu\nFTDX10). Meça com a estação iniciada e sinal na antena.",
      "role": "Ajusta o ganho do áudio recebido enviado pela estação a todos os terminais\n(celulares, página, visitantes, difusão) e o limitador do áudio recebido\n(picos limitados a -1 dBFS, ativo por padrão). O menu mostra o nível\nrecebido no momento e sugere um ganho para chegar a -20 dBFS. Com o\nlimitador, um ganho alto não satura; desligá-lo só serve para diagnóstico. O\nvolume de cada celular se ajusta na página ou no aplicativo."
+    },
+    "scan": {
+     "admin": true,
+     "expert": "Vale a menor faixa que contém a frequência do rádio, cortada aos segmentos\nde relés do rádio: a varredura nunca muda de banda. Só recepção: uma faixa\nda varredura nunca permite transmitir (bandas de transmissão: menu 3.2).\nDetalhes: docs/scan-cahier-des-charges.md.",
+     "modifie": "Seção [scan] (ranges) do station.toml, pelo mesmo caminho verificado do menu\n8.1 (diferenças mostradas, confirmação, versão anterior guardada), aplicada\nao reiniciar (proposto). As frequências puladas e os modelos, guardados pela\nestação, só são mostrados: são gerenciados pela página (seção Memórias) ou\npelo aplicativo (aba Memórias).",
+     "quand": "Para varrer uma faixa que não está na lista fixa (banda marítima, aviação,\nradiodifusão); para ver se uma varredura está em andamento e quem a iniciou.",
+     "role": "Mostra a varredura de frequências da estação: varredura em andamento (faixa,\nfrequência, fase, operador que a iniciou), faixas fixas da varredura (bandas\nde radioamador, PX, 1600-2000, 2000-5000, 6125-6846 kHz), faixas adicionadas\npela estação, número e lista das frequências puladas e dos modelos de\nvarredura. Opções: 1 adicionar uma faixa da estação (“Nome: baixo-alto” em\nkHz, por exemplo Marítima: 2170-2194, no mínimo 10 kHz), 2 remover uma. A\nvarredura em si é iniciada pela página ou pelo aplicativo; o console nunca a\ninicia."
     },
     "screen_share": {
      "admin": false,

@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.496.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.497.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -322,6 +322,16 @@ Se modifie : Menu 8.1. (au redémarrage).
 |---|---|---|---|
 | `bench` | expert | `false` | true : boutons « Voix » / « Pas voix » chez les opérateurs (page et application), extraits gardés sur la station. false : rien. **Sécurité** : Réception seule : rien n'est émis ni changé sur le poste ; l'anneau du son reçu est vidé pendant une émission. (depuis 0.368.0) |
 | `bench_max` | expert | `200` | Nombre d'extraits gardés au plus (environ 1 Mo chacun) ; au-delà, un appui est refusé (rien n'est effacé d'office). Valeurs : 10 à 2 000. (depuis 0.368.0) |
+
+## Scan de fréquences, plages de la station [scan]
+
+Le scan de fréquences (lancé depuis la page ou l'application, réception seule) balaie la plus petite **plage d'usage** qui contient la fréquence du poste, coupée aux segments de relais du poste : bandes amateur, CB (27150-27970 kHz), 1600-2000, 2000-5000 et 6125-6846 kHz. Cette section AJOUTE des plages propres à la station (bande marine, aviation, radiodiffusion…). Le menu 5.9 de la console les montre et les change ; les fréquences sautées et les modèles de scan, gardés par la station, se gèrent depuis la page ou l'application.
+
+Se modifie : Menu 5.9 (ou 8.1). (au redémarrage).
+
+| Clé | Niveau | Par défaut | À quoi il sert |
+|---|---|---|---|
+| `ranges` | expert | `[]` | Plages ajoutées aux plages fixes du scan, chacune sous la forme « Nom: bas-haut » en kHz ; la plus petite plage qui contient la fréquence du poste l'emporte, coupée aux segments de relais du poste. Valeurs : 20 plages au plus ; nom de 24 caractères au plus, sans « : », pas deux fois le même ; 100 à 470000 kHz, 10 kHz au moins. **Sécurité** : Réception seule : une plage ne permet jamais d'émettre (bandes d'émission : [bands]). Exemple : `ranges = ["Marine: 2170-2194", "Aviation HF: 8815-9040"]`. (depuis 0.497.0) |
 
 ## SSTV, images reçues [sstv]
 

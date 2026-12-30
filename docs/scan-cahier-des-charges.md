@@ -240,7 +240,7 @@ segment de relais.
 | SC3 | FAIT (étape 449, station 0.334.0, application 0.102.0 ; SC3b étape 451, station 0.336.0, application 0.103.0 : pas de 5 kHz / 1 kHz, mode reconnu par zoom, maintien sur le waterfall, § 17) : scan guidé par le waterfall (`scan/detect.py`, spectre FIXE sur la plage par Hamlib, remis à l'arrêt ; bande calme = aucun QSY ; spectre muet = retour au pas) |
 | SC4 | Application |
 | SC5 | FAIT (étape 639, station 0.496.0, § 27) : page web |
-| SC6 | TRX Console, trx-monitor, tableau de bord, guide en 4 langues |
+| SC6 | SC6a FAIT (étape 641, station 0.497.0, § 28) : `[scan] ranges`, état sur le bus et trx-monitor, menu 5.9 de la console, guide ; SC6b : tableau de bord 8450 |
 | SC7 | Scan par le SDR |
 | SC8 | FI 12 kHz (si SC0-6 est concluant) ; Android Auto |
 
@@ -481,4 +481,24 @@ changement de la station.
   paramètres, vue sur les exemples du contrat, montage, visiteur sans bouton), test de `client_test.js` (listes du
   hello, refus, silence, liste gardée puis effacée, saut puis passer, visiteur : rien ne part) ; le test des commandes
   de la page lit aussi les commandes `scan_*` (plus aucune « à venir »).
+
+## 28. Console, trx-monitor et plages de la station (lot SC6a, étape 641, station 0.497.0, 2026-12-30)
+
+- PLAGES DE LA STATION : `[scan] ranges` de station.toml (réglage de la station seulement, jamais depuis un client),
+  « Nom: bas-haut » en kHz, 20 au plus, nom de 24 caractères au plus sans « : » et pas deux fois le même, 100 à
+  470000 kHz, 10 kHz au moins (`config.scan_range_parts`, refus bloquant au chargement). Elles s'AJOUTENT aux plages
+  fixes (§ 4) avec le genre `station` (pas de 1 kHz, aucun découpage en portions de phonie) ; la plus petite plage
+  qui contient la fréquence du poste l'emporte toujours, coupée aux segments de relais du poste ; un modèle (plage
+  De / À) doit tenir dans l'une d'elles. Prises au démarrage de la passerelle (`plan.usage_ranges`). Réception
+  seule : une plage du scan ne permet jamais d'émettre.
+- BUS D'ÉTAT : champ `scan` du fichier d'état (`ScanRunner.status` : `active`, `owner`, `range`, `phase`, `hz`,
+  `index`, `total`, `reason`, `source`, `spectrum`, `candidates`) ; absent d'une passerelle d'avant = `{}`.
+- TRX-MONITOR : ligne « Scan » pendant un scan (plage, fréquence, phase, opérateur), 5 langues.
+- CONSOLE, MENU 5.9 « Scan de fréquences » (niveau normal) : scan en cours (lu sur le bus), plages fixes, plages de
+  la station, fréquences sautées et modèles (fichiers de la passerelle, LECTURE seule : ils appartiennent au compte de
+  la passerelle et se gèrent depuis la page ou l'application) ; choix 1 ajouter une plage, 2 en retirer une, par le
+  chemin vérifié du menu 8.1. La console ne lance jamais de scan.
+- Reste (SC6b) : ligne du scan sur le tableau de bord 8450.
+- Tests : `tests/test_scan_sc6.py` (forme et refus des plages, écriture et relecture de station.toml, plus petite
+  plage, segments du poste, bus d'état, ligne de trx-monitor, menu 5.9 : affichage, ajout, refus, retrait).
 

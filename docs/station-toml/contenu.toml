@@ -149,6 +149,13 @@ ou = "Menu 8.1."
 relu = "redemarrage"
 depuis = "0.368.0"
 
+[sections.scan]
+titre = "Scan de fréquences, plages de la station [scan]"
+intro = "<p>Le scan de fréquences (lancé depuis la page ou l'application, réception seule) balaie la plus petite <strong>plage d'usage</strong> qui contient la fréquence du poste, coupée aux segments de relais du poste : bandes amateur, CB (27150-27970 kHz), 1600-2000, 2000-5000 et 6125-6846 kHz. Cette section AJOUTE des plages propres à la station (bande marine, aviation, radiodiffusion…). Le menu 5.9 de la console les montre et les change ; les fréquences sautées et les modèles de scan, gardés par la station, se gèrent depuis la page ou l'application.</p>"
+ou = "Menu 5.9 (ou 8.1)."
+relu = "redemarrage"
+depuis = "0.497.0"
+
 [sections.sstv]
 titre = "SSTV, images reçues [sstv]"
 intro = "<p>Réception des images SSTV par la station elle-même : elle reconnaît le mode de chaque image (code VIS), la décode et la range dans sa galerie (dossier d'état, sous-dossier <code>sstv/galerie</code>), date, fréquence et mode compris. Sans veille, elle ne décode que lorsqu'un opérateur est en mode SSTV ; avec <code>rx_watch = true</code>, elle décode aussi en son absence et l'opérateur retrouve les images en revenant. Une image reçue pendant une émission de la station est jetée. Réception seule : le poste n'est pas touché ; l'émission SSTV viendra plus tard.</p>"
@@ -1067,6 +1074,14 @@ role = "Nombre d'extraits gardés au plus (environ 1 Mo chacun) ; au-delà, un a
 niveau = "expert"
 bornes = "10 à 2 000."
 depuis = "0.368.0"
+
+[reglages."scan.ranges"]
+role = "Plages ajoutées aux plages fixes du scan, chacune sous la forme « Nom: bas-haut » en kHz ; la plus petite plage qui contient la fréquence du poste l'emporte, coupée aux segments de relais du poste."
+niveau = "expert"
+bornes = "20 plages au plus ; nom de 24 caractères au plus, sans « : », pas deux fois le même ; 100 à 470000 kHz, 10 kHz au moins."
+securite = "Réception seule : une plage ne permet jamais d'émettre (bandes d'émission : [bands])."
+exemple = "<code>ranges = [\"Marine: 2170-2194\", \"Aviation HF: 8815-9040\"]</code>."
+depuis = "0.497.0"
 
 [reglages."sstv.rx_watch"]
 role = "true : la station décode les images SSTV même quand aucun opérateur n'est en mode SSTV (veille) ; false : seulement pendant le mode SSTV d'un opérateur, l'image en cours étant finie s'il s'en va."

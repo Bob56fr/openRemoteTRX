@@ -80,7 +80,7 @@ MENU_THEMES = (
     ("3", "safety", ("temperature", "bands", "transmit", "local_operator", "alerts")),
     ("4", "access", ("pairing", "visitors", "operators", "certificate", "access_network", "remote_console")),
     ("5", "features", ("cluster", "breizh", "friends", "swr_report", "features_switch", "diffusion", "logbook",
-                       "digital_modes")),
+                       "digital_modes", "scan")),
     ("6", "troubleshooting", ("diagnostic", "journal", "report", "network", "monitoring", "analyzer",
                                      "screen_share")),
     ("7", "updates", ("update", "rollback", "install_zip", "changes")),
@@ -352,6 +352,24 @@ def config_state_dir(config: Path) -> Path:
         return Path(cfg.supervisor.state_dir)
     except (cfgmod.ConfigError, OSError):
         return default_state_dir()
+
+
+def _scan_lists(state_dir: Path) -> tuple[list[dict], list[str]]:
+    """Menu 5.9 : fréquences sautées et noms des modèles de scan, LUS dans le dossier d'état de la station (gardés par
+    la passerelle, scan/runner.py et scan/templates.py) ; fichier absent ou illisible = liste vide."""
+    def read(name: str) -> list:
+        try:
+            data = json.loads((state_dir / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        items = data.get("items") if isinstance(data, dict) else None
+        return items if isinstance(items, list) else []
+    excludes = sorted(({"hz": e["hz"], "mode": str(e["mode"])[:16]} for e in read("scan-sauts.json")
+                       if isinstance(e, dict) and isinstance(e.get("hz"), int) and not isinstance(e.get("hz"), bool)
+                       and isinstance(e.get("mode"), str)), key=lambda e: e["hz"])
+    names = sorted((str(t["name"])[:40] for t in read("scan-modeles.json") if isinstance(t, dict) and isinstance(t.get("name"), str)),
+                   key=str.casefold)
+    return excludes, names
 
 
 def _terminal_countdown(title: str, text: str, cancel: str, seconds: int, *, color: bool = True,
@@ -1177,6 +1195,85 @@ class Console:
                 self._save_accounts(original, cfg, live=False)
             else:
                 self.say(self.t("save_accounts.1"))
+
+    def scan(self) -> None:
+        """Scan de fréquences (menu 5.9, lot SC6a, docs/scan-cahier-des-charges.md § 28) : scan en cours (lu sur le bus
+        d'état), plages d'usage (fixes et ajoutées par la station, `[scan] ranges`), fréquences sautées et modèles
+        (gardés par la passerelle : LECTURE seule ici, ils se gèrent depuis la page ou l'application). Seules les
+        plages de la station se changent ici, prises au prochain démarrage. Le scan est piloté par la station,
+        réception seule : la console ne lance jamais de scan."""
+        from . import config as cfgmod
+        from .scan import plan as scanplan
+        while True:
+            loaded = self._load_for_edit()
+            if loaded is None:
+                return
+            original, cfg = loaded
+            self.say(self.t("scan_menu.1"))
+            status = self._gateway_status()
+            run = getattr(status, "scan", None) if status is not None else None
+            if isinstance(run, dict) and run.get("active") is True:
+                rng = run.get("range") if isinstance(run.get("range"), dict) else {}
+                hz = run.get("hz")
+                self.say(self.t("scan_menu.running", range=str(rng.get("name") or "?")[:24], owner=str(run.get("owner") or "?")[:24],
+                                freq=f"{hz / 1000:.1f}" if isinstance(hz, int) and not isinstance(hz, bool) else "-",
+                                phase=str(run.get("phase") or "?")))
+            else:
+                self.say(self.t("scan_menu.idle"))
+            self.say(self.t("scan_menu.fixed"))
+            for r in scanplan.USAGE_RANGES:
+                self.say(self.t("scan_menu.range_line", name=f"{r.name:<16}", low=f"{r.low_hz / 1000:g}", high=f"{r.high_hz / 1000:g}"))
+            ranges = list(cfg.scan.ranges)
+            if ranges:
+                self.say(self.t("scan_menu.station"))
+                for i, entry in enumerate(ranges, 1):
+                    parts = cfgmod.scan_range_parts(entry)
+                    self.say(self.t("scan_menu.station_line", n=i, name=f"{parts[0]:<16}", low=f"{parts[1]:g}", high=f"{parts[2]:g}")
+                             if parts else self.t("scan_menu.station_bad", n=i, entry=entry))
+            else:
+                self.say(self.t("scan_menu.station_none"))
+            state_dir = Path(cfg.supervisor.state_dir)
+            excludes, templates = _scan_lists(state_dir)
+            self.say(self.t("scan_menu.excludes", n=len(excludes)))
+            for e in excludes[:30]:
+                self.say(self.t("scan_menu.exclude_line", freq=f"{e['hz'] / 1000:.1f}", mode=e["mode"]))
+            self.say(self.t("scan_menu.templates", n=len(templates)))
+            for name in templates[:50]:
+                self.say(f"  {name}")
+            self.say(self.t("scan_menu.lists_where"))
+            for line in (self.t("scan_menu.choice_1"), self.t("scan_menu.choice_2")):
+                self.say(line)
+            choice = self.ask(self.t("scan_menu.choose")).strip()
+            if not choice:
+                return
+            changed = False
+            if choice == "1":
+                if len(ranges) >= cfgmod.SCAN_RANGES_MAX:
+                    self.say(self.t("scan_menu.too_many", n=cfgmod.SCAN_RANGES_MAX))
+                    continue
+                answer = self.ask(self.t("scan_menu.add_ask")).strip()
+                if not answer:
+                    continue
+                parts = cfgmod.scan_range_parts(answer)
+                taken = {p[0].lower() for p in (cfgmod.scan_range_parts(e) for e in ranges) if p}
+                if parts is None or parts[0].lower() in taken:
+                    self.say(self.t("scan_menu.add_refused"))
+                    continue
+                cfg.scan.ranges = ranges + [f"{parts[0]}: {parts[1]:g}-{parts[2]:g}"]
+                changed = True
+            elif choice == "2":
+                if not ranges:
+                    self.say(self.t("scan_menu.station_none"))
+                    continue
+                n = self._ask_int(self.t("scan_menu.remove_ask"), 0, 0, len(ranges))
+                if n:
+                    cfg.scan.ranges = ranges[:n - 1] + ranges[n:]
+                    changed = True
+            else:
+                self.say(self.t("visitors.4"))
+                continue
+            if changed:
+                self._save_accounts(original, cfg, live=False)
 
     def _digital_calibration(self, cfg, mode: str):
         """Menu 5.8 : état de l'étalonnage numérique (lot N2) LU dans le dossier d'état de la station (lecture seule ;

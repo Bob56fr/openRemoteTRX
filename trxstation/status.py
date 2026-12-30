@@ -75,6 +75,7 @@ class GatewayStatus:
     rig_tot: dict = field(default_factory=dict)   # TOT du poste (rigsettings/tot.py) : state on/off/unknown, minutes, reason, at
     rig_settings: dict = field(default_factory=dict)   # réglages de menu du poste (gateway/rig_settings.py summary)
     digital_rx: dict = field(default_factory=dict)     # mode numérique (gateway/digital_rx.py summary) : filtre, AGC
+    scan: dict = field(default_factory=dict)           # scan de fréquences (scan/runner.py status, lot SC6a)
 
 
 def write_status(path: str | Path, status: GatewayStatus) -> None:
@@ -111,6 +112,7 @@ def read_status(path: str | Path, *, sleep: Callable[[float], None] = time.sleep
         selcall, freedv = data.get("selcall", {}), data.get("freedv", {})
         power, rig_tot = data.get("power", {}), data.get("rig_tot", {})
         rig_settings, digital_rx = data.get("rig_settings", {}), data.get("digital_rx", {})
+        scan = data.get("scan", {})
         return GatewayStatus(pid=pid, seq=seq, written_at=float(data.get("written_at", 0.0)),
                              ptt=ptt, rig=rig, clients=[str(c) for c in clients],
                              audio=audio if isinstance(audio, dict) else {},
@@ -124,7 +126,8 @@ def read_status(path: str | Path, *, sleep: Callable[[float], None] = time.sleep
                              power=power if isinstance(power, dict) else {},
                              rig_tot=rig_tot if isinstance(rig_tot, dict) else {},
                              rig_settings=rig_settings if isinstance(rig_settings, dict) else {},
-                             digital_rx=digital_rx if isinstance(digital_rx, dict) else {})
+                             digital_rx=digital_rx if isinstance(digital_rx, dict) else {},
+                             scan=scan if isinstance(scan, dict) else {})
     except (OSError, ValueError, KeyError, TypeError):
         return None
 

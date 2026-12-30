@@ -346,5 +346,14 @@
   "label.rig_settings": "Geräteeinstellungen",
   "rig_settings.mic": "Mikrofon des Funkgeräts ist die Modulationsquelle ({setting}): Senden abgelehnt",
   "rig_settings.switched": "für den Fernbetrieb eingestellt ({n}), am Ende wiederhergestellt",
-  "rig_settings.pending": "noch wiederherzustellen (die Station versucht es erneut)"
+  "rig_settings.pending": "noch wiederherzustellen (die Station versucht es erneut)",
+  "label.scan": "Suchlauf",
+  "scan.progress": "{range} · {freq} · {phase} ({owner})",
+  "scan.phase_preparing": "Vorbereitung",
+  "scan.phase_searching": "Suche",
+  "scan.phase_acquiring": "Erfassung des Wasserfalls",
+  "scan.phase_identifying": "Signal wird analysiert",
+  "scan.phase_listening": "Signal",
+  "scan.phase_pause": "Warten",
+  "scan.phase_watching": "ruhiges Band, Wasserfall wird beobachtet"
 }

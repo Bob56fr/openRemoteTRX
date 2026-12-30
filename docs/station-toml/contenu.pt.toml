@@ -149,6 +149,13 @@ ou = "Menu 8.1."
 relu = "redemarrage"
 depuis = "0.368.0"
 
+[sections.scan]
+titre = "Varredura de frequências, faixas da estação [scan]"
+intro = "<p>A varredura de frequências (iniciada pela página ou pelo aplicativo, só recepção) percorre a menor <strong>faixa de uso</strong> que contém a frequência do rádio, cortada aos segmentos de relés do rádio: bandas de radioamador, PX (27150-27970 kHz), 1600-2000, 2000-5000 e 6125-6846 kHz. Esta seção ADICIONA faixas próprias da estação (banda marítima, aviação, radiodifusão…). O menu 5.9 do console as mostra e as altera; as frequências puladas e os modelos de varredura, guardados pela estação, são gerenciados pela página ou pelo aplicativo.</p>"
+ou = "Menu 5.9 (ou 8.1)."
+relu = "redemarrage"
+depuis = "0.497.0"
+
 [sections.sstv]
 titre = "SSTV, imagens recebidas [sstv]"
 intro = "<p>A própria estação recebe as imagens SSTV: reconhece o modo de cada imagem (código VIS), decodifica-a e guarda-a na sua galeria (pasta de estado, subpasta <code>sstv/galerie</code>), com data, frequência e modo. Sem vigília, só decodifica enquanto um operador está no modo SSTV; com <code>rx_watch = true</code> também decodifica na sua ausência, e o operador encontra as imagens ao voltar. Uma imagem recebida durante uma transmissão da estação é descartada. Somente recepção: o rádio não é tocado; a transmissão SSTV virá depois.</p>"
@@ -1065,6 +1072,14 @@ role = "Número máximo de trechos guardados (cerca de 1 MB cada); acima disso, 
 niveau = "expert"
 bornes = "10 a 2 000."
 depuis = "0.368.0"
+
+[reglages."scan.ranges"]
+role = "Faixas adicionadas às faixas fixas da varredura, cada uma na forma “Nome: baixo-alto” em kHz; vale a menor faixa que contém a frequência do rádio, cortada aos segmentos de relés do rádio."
+niveau = "expert"
+bornes = "No máximo 20 faixas; nome com no máximo 24 caracteres, sem “:”, nunca duas vezes o mesmo; 100 a 470000 kHz, no mínimo 10 kHz."
+securite = "Só recepção: uma faixa nunca permite transmitir (bandas de transmissão: [bands])."
+exemple = "<code>ranges = [\"Marítima: 2170-2194\", \"Aviação HF: 8815-9040\"]</code>."
+depuis = "0.497.0"
 
 [reglages."sstv.rx_watch"]
 role = "true: a estação decodifica as imagens SSTV mesmo quando nenhum operador está no modo SSTV (vigília); false: só durante o modo SSTV de um operador, terminando a imagem em curso se ele sair."

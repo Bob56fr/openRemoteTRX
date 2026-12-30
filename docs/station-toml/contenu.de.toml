@@ -149,6 +149,13 @@ ou = "Menü 8.1."
 relu = "redemarrage"
 depuis = "0.368.0"
 
+[sections.scan]
+titre = "Frequenzsuchlauf, Bereiche der Station [scan]"
+intro = "<p>Der Frequenzsuchlauf (gestartet auf der Seite oder in der App, nur Empfang) durchsucht den kleinsten <strong>Nutzungsbereich</strong>, der die Frequenz des Transceivers enthält, begrenzt auf die Relaissegmente des Transceivers: Amateurfunkbänder, CB (27150-27970 kHz), 1600-2000, 2000-5000 und 6125-6846 kHz. Dieser Abschnitt FÜGT eigene Bereiche der Station hinzu (Seefunk, Flugfunk, Rundfunk…). Menü 5.9 der Konsole zeigt und ändert sie; übersprungene Frequenzen und Suchlaufvorlagen, von der Station gespeichert, verwalten Sie auf der Seite oder in der App.</p>"
+ou = "Menü 5.9 (oder 8.1)."
+relu = "redemarrage"
+depuis = "0.497.0"
+
 [sections.sstv]
 titre = "SSTV, empfangene Bilder [sstv]"
 intro = "<p>Die Station empfängt SSTV-Bilder selbst: Sie erkennt die Betriebsart jedes Bildes (VIS-Code), dekodiert es und legt es in ihrer Galerie ab (Statusordner, Unterordner <code>sstv/galerie</code>), mit Datum, Frequenz und Betriebsart. Ohne Überwachung dekodiert sie nur, solange ein Operator im SSTV-Modus ist; mit <code>rx_watch = true</code> dekodiert sie auch in seiner Abwesenheit, und der Operator findet die Bilder bei seiner Rückkehr. Ein während einer Sendung der Station empfangenes Bild wird verworfen. Nur Empfang: Das Funkgerät wird nicht berührt; das Senden in SSTV folgt später.</p>"
@@ -1067,6 +1074,14 @@ role = "Höchstzahl gespeicherter Ausschnitte (je etwa 1 MB); darüber hinaus wi
 niveau = "expert"
 bornes = "10 bis 2 000."
 depuis = "0.368.0"
+
+[reglages."scan.ranges"]
+role = "Bereiche, die zu den festen Bereichen des Suchlaufs hinzukommen, jeweils in der Form „Name: unten-oben“ in kHz; der kleinste Bereich, der die Frequenz des Transceivers enthält, gilt, begrenzt auf die Relaissegmente des Transceivers."
+niveau = "expert"
+bornes = "Höchstens 20 Bereiche; Name höchstens 24 Zeichen, ohne „:“, nie zweimal derselbe; 100 bis 470000 kHz, mindestens 10 kHz."
+securite = "Nur Empfang: Ein Bereich erlaubt nie das Senden (Sendebänder: [bands])."
+exemple = "<code>ranges = [\"Seefunk: 2170-2194\", \"Flugfunk KW: 8815-9040\"]</code>."
+depuis = "0.497.0"
 
 [reglages."sstv.rx_watch"]
 role = "true: Die Station dekodiert SSTV-Bilder auch, wenn kein Operator im SSTV-Modus ist (Überwachung); false: nur während des SSTV-Modus eines Operators, wobei das laufende Bild beendet wird, wenn er geht."

@@ -153,6 +153,22 @@ def _rig_settings_row(summary: dict, t: Translator) -> Row | None:
     return None
 
 
+SCAN_PHASES = ("preparing", "searching", "acquiring", "identifying", "listening", "pause", "watching")
+
+
+def _scan_row(scan: dict, t) -> Row | None:
+    """Scan de fréquences en cours (réception seule, piloté par la station) : plage, fréquence, phase, opérateur."""
+    if not isinstance(scan, dict) or scan.get("active") is not True:
+        return None
+    rng = scan.get("range") if isinstance(scan.get("range"), dict) else {}
+    phase = scan.get("phase")
+    phase_text = t(f"scan.phase_{phase}") if phase in SCAN_PHASES else str(phase or "?")
+    hz = scan.get("hz")
+    freq = format_frequency(hz) if isinstance(hz, int) and not isinstance(hz, bool) else "--"
+    return Row(t("label.scan"), t("scan.progress", range=str(rng.get("name") or "?")[:24], freq=freq, phase=phase_text,
+                                  owner=str(scan.get("owner") or "?")[:24]), "info")
+
+
 def _power_row(rig: dict, power: dict, t: Translator) -> Row | None:
     """Alimentation du poste (fonction « power ») : « éteint par X depuis HH:MM », éteint hors de la station, ou
     allumage / extinction en cours ; None quand le poste est allumé (ou ne dit rien)."""
@@ -197,6 +213,9 @@ def _radio_panel(snap: Snapshot, t: Translator | None = None) -> Panel:
         step_text = t(f"swr.{step}") if step in ("preparing", "calibrating", "measuring", "restoring") else str(step)
         rows.append(Row(t("label.swr"), t("swr.progress", step=step_text, done=swr.get("done", 0),
                                           total=swr.get("total", 0), owner=swr.get("owner") or "?"), "warn"))
+    scan_row = _scan_row(getattr(status, "scan", None) or {}, t)   # scan de fréquences en cours (lot SC6a)
+    if scan_row is not None:
+        rows.append(scan_row)
     if state == "TX" and ptt.get("tot_remaining_s") is not None:
         rows.append(Row("TOT", t("tot.remaining", seconds=f"{ptt['tot_remaining_s']:.0f}"),
                         "warn" if ptt.get("tot_warning") else "info"))

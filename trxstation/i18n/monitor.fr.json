@@ -346,5 +346,14 @@
   "label.rig_settings": "Réglages du poste",
   "rig_settings.mic": "micro du poste source de la modulation ({setting}) : émission refusée",
   "rig_settings.switched": "réglé pour le distant ({n}), remis comme avant à la fin",
-  "rig_settings.pending": "à remettre comme avant (la station réessaie)"
+  "rig_settings.pending": "à remettre comme avant (la station réessaie)",
+  "label.scan": "Scan",
+  "scan.progress": "{range} · {freq} · {phase} ({owner})",
+  "scan.phase_preparing": "préparation",
+  "scan.phase_searching": "recherche",
+  "scan.phase_acquiring": "acquisition du waterfall",
+  "scan.phase_identifying": "analyse du signal",
+  "scan.phase_listening": "signal",
+  "scan.phase_pause": "attente",
+  "scan.phase_watching": "bande calme, veille du waterfall"
 }

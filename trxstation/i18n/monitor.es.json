@@ -346,5 +346,14 @@
   "label.rig_settings": "Ajustes del equipo",
   "rig_settings.mic": "el micrófono del equipo es la fuente de modulación ({setting}): transmisión rechazada",
   "rig_settings.switched": "ajustado para el uso remoto ({n}), restablecido al final",
-  "rig_settings.pending": "por restablecer (la estación lo vuelve a intentar)"
+  "rig_settings.pending": "por restablecer (la estación lo vuelve a intentar)",
+  "label.scan": "Escaneo",
+  "scan.progress": "{range} · {freq} · {phase} ({owner})",
+  "scan.phase_preparing": "preparación",
+  "scan.phase_searching": "búsqueda",
+  "scan.phase_acquiring": "adquisición del waterfall",
+  "scan.phase_identifying": "análisis de la señal",
+  "scan.phase_listening": "señal",
+  "scan.phase_pause": "espera",
+  "scan.phase_watching": "banda tranquila, vigilando el waterfall"
 }

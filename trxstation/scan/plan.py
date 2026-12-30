@@ -55,6 +55,18 @@ USAGE_RANGES: tuple[Range, ...] = (
     _r("2000-5000 kHz", "other", 2000, 5000), _r("1600-2000 kHz", "other", 1600, 2000),
 )
 
+def usage_ranges(extra: object = ()) -> tuple[Range, ...]:
+    """Plages fixes + plages ajoutées par la station (`[scan] ranges` de station.toml, lot SC6a, « Nom: bas-haut » en
+    kHz, déjà validées par la configuration ; une entrée illisible est ignorée ici)."""
+    from ..config import scan_range_parts
+    added = []
+    for entry in extra if isinstance(extra, (list, tuple)) else ():
+        parts = scan_range_parts(entry)
+        if parts is not None:
+            added.append(_r(parts[0], "station", parts[1], parts[2]))
+    return USAGE_RANGES + tuple(added)
+
+
 # Zones d'une plage (demande de l'utilisateur du 2026-12-02 : « Zone DX » du 27 MHz) : identifiant -> (plage, bas,
 # haut en kHz). Annoncées aux clients dans `hello.scan_zones` (bouton proposé quand le poste est dans la plage) ;
 # `scan_start` `zone` restreint la plage du scan, mémoires comprises.
@@ -76,12 +88,12 @@ def zones() -> list[dict]:
 MIN_CUSTOM_HZ = 5_000
 
 
-def custom_range(low_hz: int, high_hz: int, spec: ScanSpec) -> Range:
+def custom_range(low_hz: int, high_hz: int, spec: ScanSpec, ranges: tuple[Range, ...] | None = None) -> Range:
     """Plage choisie par l'opérateur (modèle de scan) : toujours DANS une seule plage d'usage et un seul segment de
     relais du poste (jamais de changement de bande) ; ScanPlanError « scan_range » sinon."""
     if high_hz - low_hz < MIN_CUSTOM_HZ:
         raise ScanPlanError("scan_range", f"plage de {MIN_CUSTOM_HZ // 1000} kHz au moins")
-    rng = scan_range(low_hz, spec)
+    rng = scan_range(low_hz, spec, USAGE_RANGES if ranges is None else ranges)
     if not rng.contains(high_hz):
         raise ScanPlanError("scan_range", f"{low_hz / 1e6:.4f}–{high_hz / 1e6:.4f} MHz : à cheval sur deux plages "
                                           f"(ou deux segments du poste)")

@@ -36,6 +36,7 @@ class StatusPublisher:
         self.rig_tot_status = None        # () -> dict : TOT du poste, dernière lecture (RigTotStore.snapshot)
         self.rig_settings_status = None   # () -> dict : réglages de menu du poste (RigSettingsManager.summary)
         self.digital_rx_status = None     # () -> dict : réglages du mode numérique (DigitalRxSettings.summary)
+        self.scan_status = None           # () -> dict : scan de fréquences (ScanRunner.status, lot SC6a)
         self._seq = 0
         self._stop = asyncio.Event()
         self._failures = 0                # écritures refusées de suite (journal limité : pas une ligne par refus)
@@ -53,13 +54,21 @@ class StatusPublisher:
                              if getattr(self.pipeline, "route", None) is not None else {},
                              net=self._net(), selcall=self._selcall(), freedv=self._freedv(), power=self._power(),
                              rig_tot=self._rig_tot(), rig_settings=self._rig_settings(),
-                             digital_rx=self._digital_rx())
+                             digital_rx=self._digital_rx(), scan=self._scan())
 
     def _rig_tot(self) -> dict:
         if self.rig_tot_status is None:
             return {}
         try:
             return self.rig_tot_status()
+        except Exception:                 # jamais d'obstacle à l'écriture de l'état (superviseur)
+            return {}
+
+    def _scan(self) -> dict:
+        if self.scan_status is None:
+            return {}
+        try:
+            return self.scan_status()
         except Exception:                 # jamais d'obstacle à l'écriture de l'état (superviseur)
             return {}
 
