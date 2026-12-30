@@ -278,6 +278,18 @@ class _Lines(io.BytesIO):
         return super().readline(*args)
 
 
+def test_windows_hamlib_4_7_2_log_gives_every_client_command():
+    """Essai sous Windows (étape 647) : vrai rigctld Hamlib 4.7.2 pour Windows (« -vvvvv -Z »), poste factice
+    (modèle 1), dix commandes de la passerelle cinq fois ; journal filtré par diag.Pump. Même format que Hamlib 5.0.0 :
+    chaque commande du client est un bloc, avec son code de retour ; aucune trame (le poste factice n'en échange pas)."""
+    lines = (DATA / "rigctld472-windows-dummy.log").read_text(encoding="utf-8").splitlines()
+    blocks = parse(lines)
+    funcs = ["get_freq", "set_freq", "get_freq", "get_mode", "set_mode", "get_ptt", "set_ptt", "get_level", "get_vfo",
+             "get_split_vfo"] * 5
+    assert [b["func"] for b in blocks if b["source"] == "client"] == funcs
+    assert all(b["rprt"] == 0 and b["frames"] == [] for b in blocks)
+
+
 def test_pump_keeps_useful_lines_rotates_and_stops_writing_after_the_deadline(tmp_path):
     raw = "\n".join(lines_of("ic7300")).encode() + b"\n"
     path = tmp_path / "b.log"
@@ -290,6 +302,28 @@ def test_pump_keeps_useful_lines_rotates_and_stops_writing_after_the_deadline(tm
     pump = diag.Pump(_Lines(raw), late, until=0.0, grace_s=0.0).start()
     pump.join(10)
     assert pump.lines == len(lines_of("ic7300")) and (not late.exists() or late.stat().st_size == 0)
+
+
+def test_pump_keeps_writing_when_windows_refuses_the_rotation(tmp_path, monkeypatch):
+    """Essai sous Windows (étape 647, Hamlib 4.7.2) : renommer rigctld-b.log pendant que la passerelle le lit est
+    refusé (WinError 32). La pompe garde le même fichier, réessaie au lot suivant et n'arrête jamais d'écrire."""
+    real = diag.os.replace
+    refused = {"n": 0}
+
+    def replace(src, dst):
+        if refused["n"] < 2:
+            refused["n"] += 1
+            raise PermissionError(32, "fichier utilisé par un autre processus")
+        return real(src, dst)
+    monkeypatch.setattr(diag.os, "replace", replace)
+    raw = "\n".join(lines_of("ic7300")).encode() + b"\n"
+    path = tmp_path / "b.log"
+    pump = diag.Pump(_Lines(raw), path, until=1e12, max_bytes=2000).start()
+    pump.join(10)
+    assert pump.rotate_failed == refused["n"] >= 1
+    old = tmp_path / "b.log.1"
+    kept = path.read_text(encoding="utf-8").splitlines() + (old.read_text(encoding="utf-8").splitlines() if old.exists() else [])
+    assert kept and [l for l in lines_of("ic7300") if keep(l)][-1] in kept            # écrit jusqu'au bout
 
 
 def test_pump_survives_an_unwritable_destination(tmp_path):

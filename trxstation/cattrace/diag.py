@@ -158,6 +158,7 @@ class Pump:
         self._ready = threading.Event()
         self._closed = threading.Event()
         self.lines = self.kept = self.dropped = self.errors = 0
+        self.rotate_failed = 0                    # renommages refusés (Windows : fichier ouvert ailleurs)
         self._reader = threading.Thread(target=self._read, name="cattrace-diag-read", daemon=True)
         self._writer = threading.Thread(target=self._write, name="cattrace-diag-write", daemon=True)
 
@@ -222,7 +223,13 @@ class Pump:
             out.flush()
             if out.tell() > self.max_bytes:          # fichier trop gros : renommé, un neuf repart à zéro
                 out.close()
-                os.replace(self.path, self.path.with_name(self.path.name + ".1"))
+                try:
+                    os.replace(self.path, self.path.with_name(self.path.name + ".1"))
+                except OSError:
+                    # Windows refuse de renommer un fichier ouvert ailleurs (la passerelle le lit à cet instant) :
+                    # on continue dans le même fichier, renommé au lot suivant (essai sous Windows, étape 647).
+                    self.errors += 1
+                    self.rotate_failed += 1
                 out = open(self.path, "ab")          # noqa: SIM115
         except OSError:
             self.errors += 1

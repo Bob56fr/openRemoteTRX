@@ -173,6 +173,23 @@ une entrée par ligne), écrit hors de la boucle de la passerelle.
   commande d'un client (le journal ne dit pas de quel fil vient une ligne) ; un Hamlib qui n'écrit pas les octets
   est signalé (« no_bytes ») ; journaux d'essai : `tests/data/cattrace/` (vrai rigctld 5.0.0, faux poste).
 
+## 10. Essai sous Windows (étape 647, station 0.503.0, 2026-12-30)
+
+- Sur la tour radio (Windows 11), dans un dossier d'état à part, sans toucher à la station d'essai du FTDX10 : VRAI
+  rigctld Hamlib 4.7.2 pour Windows (64 bits), poste factice (modèle 1), port libre ; mode diagnostic lancé par
+  `diag.start_logged` comme le superviseur Windows (groupe de processus à part, sans fenêtre, sortie standard dans un
+  journal), arrêt par CTRL_BREAK ; dix commandes de la passerelle cinq fois.
+- RÉSULTAT : le journal de Hamlib 4.7.2 a le même format que celui de 5.0.0 ; la pompe filtre (154 lignes gardées,
+  aucune erreur) ; la couche B donne les 50 commandes du client, chacune avec son code de retour ; « no_bytes » comme
+  prévu (le poste factice n'échange aucun octet ; les trames d'un vrai poste restent à voir). Journal gardé dans
+  `tests/data/cattrace/rigctld472-windows-dummy.log` (chemin de rigctld rendu générique).
+- DÉFAUT TROUVÉ ET CORRIGÉ : Windows refuse de renommer `rigctld-b.log` en `.1` (rotation à 20 Mo) pendant que la
+  passerelle le lit (WinError 32). La pompe avait déjà fermé son fichier et ne le rouvrait plus : le journal du mode
+  diagnostic s'arrêtait sans bruit. Désormais : même fichier rouvert, renommage réessayé au lot suivant
+  (`Pump.rotate_failed`).
+- Tests : `tests/test_cattrace_layerb.py` (journal de Hamlib 4.7.2, renommage refusé).
+- Reste : un vrai poste sous Windows (trames, « no_bytes » ou non selon la version de Hamlib), essai de l'étape 498.
+
 ## Annexe A. FTDX101D : ce que dit la notice CAT (Yaesu « FTDX101D CAT Operation Reference Manual » 1904-A)
 
 Relevé des 101 commandes de la notice. Une commande est de deux lettres, paramètres de longueur fixe, fin « ; ».

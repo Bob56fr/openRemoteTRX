@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-30",
+   "version": "0.503.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Traceur CAT sous Windows : le journal du mode diagnostic ne s'arrête plus quand Windows refuse sa rotation (fichier lu à cet instant).",
+   "en": "CAT tracer on Windows: the diagnostic mode log no longer stops when Windows refuses its rotation (file being read at that moment).",
+   "de": "CAT-Tracer unter Windows: das Protokoll des Diagnosemodus bricht nicht mehr ab, wenn Windows seine Rotation verweigert (Datei wird gerade gelesen).",
+   "es": "Trazador CAT en Windows: el registro del modo diagnóstico ya no se detiene cuando Windows rechaza su rotación (archivo leído en ese momento)."
+  },
+  {
+   "date": "2026-12-30",
    "version": "0.502.0",
    "type": "correctif",
    "postes": [

@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 647 (station 0.503.0, réception) : traceur CAT sur une station Windows avec un vrai poste : mode diagnostic 5 min depuis la rubrique « Traceur CAT », vue « Couche B » (commandes, trames ou « no_bytes » selon Hamlib).
+
 Étape 646 (station 0.502.0, réception seule) : après installation, `sdr-core --version` = 1.9 (recompilé par install.sh), canaux de fond (SSTV par le SDR) comme avant ; rien d'autre ne change.
 
 Étape 645 (station 0.501.0, application 0.150.0, sans émission) : application, Réglages > « Monitoring » d'une station qui aide : « Stations suivies » en tête, couleurs, suivi d'un rapport demandé ; page : tableau de l'étape 644 toujours en 5 langues.

@@ -1,0 +1,154 @@
+2026-12-30T19:24:52.714097+0100: rigctld.c(538) Startup: C:\Hamlib\bin\rigctld.exe -m 1 -T 127.0.0.1 -t 4639 -vvvvv -Z
+2026-12-30T19:24:52.714136+0100: rigctld Hamlib 4.7.2 2026-06-21T13:07:37Z SHA=40f63488f 64-bit
+2026-12-30T19:24:54.134452+0100: Connection opened from 127.0.0.1:57116
+2026-12-30T19:24:54.134631+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.158296+0100: rigctl_parse.c(2228):rigctl_get_freq entered
+2026-12-30T19:24:54.190171+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.190265+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.190484+0100: rigctl_parse.c(2204):rigctl_set_freq entered
+2026-12-30T19:24:54.222695+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.222779+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.222985+0100: rigctl_parse.c(2228):rigctl_get_freq entered
+2026-12-30T19:24:54.223062+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.223106+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.223132+0100: rigctl_parse.c(2371):rigctl_get_mode entered
+2026-12-30T19:24:54.255432+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.255517+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.255737+0100: rigctl_parse.c(2343):rigctl_set_mode entered
+2026-12-30T19:24:54.287677+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.287763+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.287955+0100: rigctl_parse.c(2724):rigctl_get_ptt entered
+2026-12-30T19:24:54.319864+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.319953+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.320165+0100: rigctl_parse.c(2666):rigctl_set_ptt entered
+2026-12-30T19:24:54.385297+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.385380+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.385580+0100: rigctl_parse.c(3502):rigctl_get_level entered
+2026-12-30T19:24:54.385622+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.385673+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.385829+0100: rigctl_parse.c(2455):rigctl_get_vfo entered
+2026-12-30T19:24:54.418239+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.418321+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.418568+0100: rigctl_parse.c(3214):rigctl_get_split_vfo entered
+2026-12-30T19:24:54.418683+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.418747+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.418782+0100: rigctl_parse.c(2228):rigctl_get_freq entered
+2026-12-30T19:24:54.418886+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.418926+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.419021+0100: rigctl_parse.c(2204):rigctl_set_freq entered
+2026-12-30T19:24:54.450979+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.451065+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.451300+0100: rigctl_parse.c(2228):rigctl_get_freq entered
+2026-12-30T19:24:54.451361+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.451383+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.451450+0100: rigctl_parse.c(2371):rigctl_get_mode entered
+2026-12-30T19:24:54.451487+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.451504+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.451660+0100: rigctl_parse.c(2343):rigctl_set_mode entered
+2026-12-30T19:24:54.483252+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.483347+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.483541+0100: rigctl_parse.c(2724):rigctl_get_ptt entered
+2026-12-30T19:24:54.483587+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.483653+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.483690+0100: rigctl_parse.c(2666):rigctl_set_ptt entered
+2026-12-30T19:24:54.533254+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.533385+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.533553+0100: rigctl_parse.c(3502):rigctl_get_level entered
+2026-12-30T19:24:54.533637+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.533703+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.533737+0100: rigctl_parse.c(2455):rigctl_get_vfo entered
+2026-12-30T19:24:54.565663+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.565743+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.565981+0100: rigctl_parse.c(3214):rigctl_get_split_vfo entered
+2026-12-30T19:24:54.566012+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.566045+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.566191+0100: rigctl_parse.c(2228):rigctl_get_freq entered
+2026-12-30T19:24:54.566252+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.566274+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.566323+0100: rigctl_parse.c(2204):rigctl_set_freq entered
+2026-12-30T19:24:54.598264+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.598343+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.598604+0100: rigctl_parse.c(2228):rigctl_get_freq entered
+2026-12-30T19:24:54.598720+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.598781+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.598852+0100: rigctl_parse.c(2371):rigctl_get_mode entered
+2026-12-30T19:24:54.598891+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.598915+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.599054+0100: rigctl_parse.c(2343):rigctl_set_mode entered
+2026-12-30T19:24:54.630799+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.630889+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.631057+0100: rigctl_parse.c(2724):rigctl_get_ptt entered
+2026-12-30T19:24:54.631087+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.631115+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.631152+0100: rigctl_parse.c(2666):rigctl_set_ptt entered
+2026-12-30T19:24:54.680730+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.680815+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.681057+0100: rigctl_parse.c(3502):rigctl_get_level entered
+2026-12-30T19:24:54.681096+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.681124+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.681182+0100: rigctl_parse.c(2455):rigctl_get_vfo entered
+2026-12-30T19:24:54.713221+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.713305+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.713567+0100: rigctl_parse.c(3214):rigctl_get_split_vfo entered
+2026-12-30T19:24:54.713615+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.713653+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.713782+0100: rigctl_parse.c(2228):rigctl_get_freq entered
+2026-12-30T19:24:54.713841+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.713864+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.714029+0100: rigctl_parse.c(2204):rigctl_set_freq entered
+2026-12-30T19:24:54.745315+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.745394+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.745581+0100: rigctl_parse.c(2228):rigctl_get_freq entered
+2026-12-30T19:24:54.745655+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.745700+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.745723+0100: rigctl_parse.c(2371):rigctl_get_mode entered
+2026-12-30T19:24:54.745768+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.745793+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.745936+0100: rigctl_parse.c(2343):rigctl_set_mode entered
+2026-12-30T19:24:54.777765+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.777846+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.778029+0100: rigctl_parse.c(2724):rigctl_get_ptt entered
+2026-12-30T19:24:54.778060+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.778105+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.778224+0100: rigctl_parse.c(2666):rigctl_set_ptt entered
+2026-12-30T19:24:54.843237+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.843321+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.843510+0100: rigctl_parse.c(3502):rigctl_get_level entered
+2026-12-30T19:24:54.843572+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.843613+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.843691+0100: rigctl_parse.c(2455):rigctl_get_vfo entered
+2026-12-30T19:24:54.875635+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.875718+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.875925+0100: rigctl_parse.c(3214):rigctl_get_split_vfo entered
+2026-12-30T19:24:54.875959+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.876006+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.876080+0100: rigctl_parse.c(2228):rigctl_get_freq entered
+2026-12-30T19:24:54.876156+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.876201+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.876264+0100: rigctl_parse.c(2204):rigctl_set_freq entered
+2026-12-30T19:24:54.907883+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.907968+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.908212+0100: rigctl_parse.c(2228):rigctl_get_freq entered
+2026-12-30T19:24:54.908335+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.908400+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.908524+0100: rigctl_parse.c(2371):rigctl_get_mode entered
+2026-12-30T19:24:54.908611+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.908675+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.908717+0100: rigctl_parse.c(2343):rigctl_set_mode entered
+2026-12-30T19:24:54.940719+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.940801+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.940917+0100: rigctl_parse.c(2724):rigctl_get_ptt entered
+2026-12-30T19:24:54.940942+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.940968+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.941082+0100: rigctl_parse.c(2666):rigctl_set_ptt entered
+2026-12-30T19:24:54.990679+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.990769+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.991027+0100: rigctl_parse.c(3502):rigctl_get_level entered
+2026-12-30T19:24:54.991069+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:54.991113+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:54.991229+0100: rigctl_parse.c(2455):rigctl_get_vfo entered
+2026-12-30T19:24:55.023155+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:55.023237+0100: rigctl_parse: called, interactive=1
+2026-12-30T19:24:55.023461+0100: rigctl_parse.c(3214):rigctl_get_split_vfo entered
+2026-12-30T19:24:55.023485+0100: rigctl_parse: return#3 RPRT 0
+2026-12-30T19:24:55.023520+0100: rigctl_parse: called, interactive=1
