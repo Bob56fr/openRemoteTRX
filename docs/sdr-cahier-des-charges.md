@@ -651,3 +651,33 @@ thermique mal antiparasité).
   coup : lâchée en 500 µs ; +3 % d'un cœur.
 - Limites : rien contre un bruit continu (souffle, ronflement : ce serait un NR) ; un seuil bas peut abîmer un signal
   très fort, d'où trois crans.
+
+## 19. Lot S1c découpé ; S1c-1 FAIT (étape 629, station 0.486.0, application 0.146.0) : waterfall du SDR dans l'application
+
+« Oui, lance le lot S1c » (utilisateur, 2026-12-30). Découpage :
+
+| Sous-lot | Contenu |
+|---|---|
+| S1c-1 | FAIT : waterfall du SDR dans l'application (téléphone, tablette), réglages simples, canaux de fond, refus dits |
+| S1c-2 | son du SDR dans l'application : seconde piste WebRTC (`listen`), volume et balance TRX / SDR, coupure pendant l'émission (faite par la station) |
+| S1c-3 | trx-monitor et openRemoteTRX Console : état du module, charge, canaux |
+
+- Application : onglet Spectre, bouton « Waterfall du SDR » (opérateurs, fonction `sdr` de `hello.features` ; rien
+  pour un visiteur ni pour une station sans SDR). Ouvert : `sdr` `watch` on (redemandé à la reconnexion), fermé :
+  off ; lignes `sdr_line` par un flux à part (`RigHub.sdrLine`, jusqu'à 15 lignes par seconde sans redessiner tout
+  l'écran), état `sdr_state` dans `RigState.sdr` (`logic/Sdr.kt`, `app/SdrScopeView.kt`).
+- Affichage : courbe et waterfall (plancher = 20e centile, dynamique 30 à 70 dB gardée sur le téléphone), graduations,
+  fréquence écoutée (jaune), fréquence du poste (rouge), canaux de fond (bandes, lot MC2d des canaux) ; ligne d'état
+  (numéro de série, centre, largeur, charge), ligne des canaux, refus d'un réglage (fermé par sa croix).
+- Réglages (`sdr` `set`, mêmes règles que la page) : toucher le waterfall = le SDR écoute cette fréquence arrondie au
+  kHz (le centre suit si elle sort de la fenêtre) ; « TRX → SDR » ; mode (USB, LSB, AM, NFM, CW) ; zoom ×1 à ×64.
+  « SDR → TRX » = commande de fréquence ORDINAIRE de l'opérateur (refusée pendant l'émission, comme la page) : aucun
+  réglage du SDR n'agit sur le poste.
+- Correction commune : un refus dont le texte porte `{detail}` (`sdr_channels`, `sstv_busy`…) est rempli par le
+  détail envoyé par la station, dans la page (`reasonText`) comme dans l'application (`Texts.refusal`) ; il s'affichait
+  « {detail} » tel quel.
+- Pas encore : son du SDR (S1c-2), spots du Cluster sur le waterfall du SDR, palettes, largeur et antenne, déplacement
+  de la fenêtre zoomée (◄ ►), NB ; tablette : même vue dans l'onglet Spectre.
+- Tests : `SdrTest` (lignes, canaux, réglages, session : vue, lignes hors publication, refus, visiteur),
+  `tests/js/client_test.js` (refus avec détail).
+

@@ -98,6 +98,9 @@ test("fonctions pures", () => {
   assert.match(web.reasonText("code_inconnu", "x"), /code_inconnu/);
   // étape 215 : code du catalogue joint par la station, affiché entre crochets ; tout autre texte ignoré
   assert.match(web.reasonText("out_of_band", "", "ORT-5107"), /hors des bandes.* \[ORT-5107\]$/);
+  // étape 629 : {detail} d'un refus rempli par le détail de la station (sdr_channels, sstv_busy…)
+  assert.match(web.reasonText("sdr_channels", "sstv 14.230 MHz"), /\(sstv 14\.230 MHz\)/);
+  assert.doesNotMatch(web.reasonText("sdr_channels", "sstv 14.230 MHz"), /\{detail\}/);
   assert.doesNotMatch(web.reasonText("out_of_band", "", "<b>ORT</b>"), /</);
   assert.doesNotMatch(web.reasonText("out_of_band"), /ORT-/);
   // lot D3 (étape 573) : refus, coupure, échec de connexion -> conclusion du dépanneur (depanneur.js, fabriqué)

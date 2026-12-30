@@ -113,6 +113,12 @@ internal fun RigScope.SpectreTab(mini: Boolean = true, hf: Boolean = true) {
             if (mini) MiniDisplay(rig, shownHz, mineTx)
             // Spectre HF du poste (second port CI-V) ; plein écran : tourner le téléphone
             if (hf && HfScope.configured(hello)) Panel { HfScopeView(ui, canSet, onTune = { go(it) }, onClose = null) }
+            // Waterfall du SDR de la station (lot S1c-1 ; opérateurs, fonction « sdr ») : abonné seulement pendant l'affichage
+            if (rig.sdr != null) Panel {
+                var showSdr by rememberSaveable { mutableStateOf(false) }
+                if (showSdr) SdrScopeView(ui, canSet, onTune = { go(it) }, onClose = { showSdr = false })
+                else OutlinedButton(onClick = { showSdr = true }, enabled = connected) { Text(Tr.t("sdrview.open")) }
+            }
             // Spectre du son reçu (calculé sur le téléphone, seulement pendant l'affichage)
             Panel {
                 if (showWaterfall) AudioWaterfallView(onClose = { showWaterfall = false })

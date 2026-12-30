@@ -138,9 +138,10 @@
 
   // `ort` : code du catalogue d'erreurs joint par la station à ses refus (étape 215), affiché entre crochets ; la page
   // publique du code se trouve en cherchant ce code sur le site des codes d'erreur du projet.
-  function refusalOnly(code) {
-    /* Texte connu d'un code de refus, sinon null. */
-    return typeof code === "string" && code && I18N.has("refus." + code) ? I18N.t("refus." + code) : null;
+  function refusalOnly(code, detail) {
+    /* Texte connu d'un code de refus, sinon null ; {detail} rempli par le détail de la station (étape 629). */
+    const fields = typeof detail === "string" && detail ? { detail: detail } : undefined;
+    return typeof code === "string" && code && I18N.has("refus." + code) ? I18N.t("refus." + code, fields) : null;
   }
 
   // Dépanneur (lot D3, étape 573) : refus (« refus.<code> »), coupure (« coupure.<code> ») ou échec de connexion
@@ -156,7 +157,7 @@
   }
 
   function reasonText(code, detail, ort) {
-    const text = refusalOnly(code) !== null ? refusalOnly(code)
+    const text = refusalOnly(code, detail) !== null ? refusalOnly(code, detail)
       : I18N.t(detail ? "refus._inconnu_detail" : "refus._inconnu", { code: code, detail: detail });
     return typeof ort === "string" && /^ORT-\d{4}$/.test(ort) ? text + " [" + ort + "]" : text;
   }

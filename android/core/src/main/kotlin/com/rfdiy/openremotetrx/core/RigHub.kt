@@ -83,6 +83,31 @@ object RigHub {
         service?.onRig { session, t -> session.watchSpectrum(t, now) }
     }
 
+    // Waterfall du SDR (lot S1c-1) : lignes à part, comme le spectre HF, pour ne pas redessiner tout l'écran.
+    private val _sdrLine = MutableStateFlow<com.rfdiy.openremotetrx.logic.SdrLine?>(null)
+    val sdrLine: StateFlow<com.rfdiy.openremotetrx.logic.SdrLine?> = _sdrLine.asStateFlow()
+
+    internal fun offerSdrLine(line: com.rfdiy.openremotetrx.logic.SdrLine) { _sdrLine.value = line }
+
+    /** Vue du waterfall du SDR ouverte ou fermée (une seule vue à la fois dans l'application). */
+    fun watchSdr(on: Boolean) {
+        if (!on) _sdrLine.value = null
+        service?.onRig { session, t -> session.sdrWatch(t, on) }
+    }
+
+    /** Refus d'un réglage du SDR lu : effacé. */
+    fun sdrClearNotice() { service?.onRig { session, now -> session.sdrClearNotice(now) } }
+
+    /** Réglage du SDR (`set`) ; n'agit jamais sur le poste. */
+    private fun sdrSet(args: kotlinx.serialization.json.JsonObject) { service?.onRig { session, now -> session.sdrSet(now, args) } }
+
+    /** Le SDR écoute `hz` (le centre suit si elle sort de la fenêtre, comme la page). */
+    fun sdrTune(hz: Long, centerHz: Long?, spanHz: Long?) = sdrSet(com.rfdiy.openremotetrx.logic.Sdrs.tuneArgs(hz, centerHz, spanHz))
+
+    fun sdrSet(name: String, value: Int) = sdrSet(kotlinx.serialization.json.JsonObject(mapOf(name to JsonPrimitive(value))))
+
+    fun sdrSet(name: String, value: String) = sdrSet(kotlinx.serialization.json.JsonObject(mapOf(name to JsonPrimitive(value))))
+
     /** Réglage du spectre DU POSTE (mode, span, ref, speed) ; refusé par la station hors réception. */
     fun spectrumSet(name: String, value: String) = spectrumSet(name, JsonPrimitive(value))
 

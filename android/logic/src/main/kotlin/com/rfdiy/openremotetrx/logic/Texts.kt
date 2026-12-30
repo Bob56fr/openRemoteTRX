@@ -30,7 +30,8 @@ object Texts {
 
     /** Refus d'une commande : texte connu, sinon le détail donné par la station, sinon le code. */
     fun refusal(reason: String, detail: String = ""): String =
-        (if (reason.isNotEmpty() && !reason.startsWith("_")) Tr.find("refus.$reason") else null)
+        (if (reason.isNotEmpty() && !reason.startsWith("_"))                   // {detail} rempli par la station (étape 629)
+            (if (detail.isNotBlank()) Tr.find("refus.$reason", "detail" to detail) else Tr.find("refus.$reason")) else null)
             ?: detail.ifBlank { Tr.t("refus._inconnu", "code" to reason) }
 
     /** Texte d'un refus suivi du code du catalogue (« … [ORT-5116] ») ; tout autre texte que ORT-NNNN est ignoré. */

@@ -470,6 +470,7 @@ visiteur ne reçoit ni la commande ni les messages (lot S1b : accès des visiteu
   48 kHz. Envoi sans attente, erreur ignorée : la chaîne d'émission n'attend jamais le module. Paquet d'un autre
   jeton ou mal formé : ignoré et compté. Le résultat de l'analyse gagne `ref` (`docs/protocole-diffusion.md`
   § 3.3).
+- Application 0.146.0+ (lot S1c-1) : waterfall du SDR (`watch`, `set`, lignes et état ci-dessous), mêmes règles que la page. Un refus dont le texte porte `{detail}` est rempli par le `detail` de la réponse (page et application, station 0.486.0+).
 - **Ligne** `{"type": "module", "module": "sdr", "data": {"kind": "sdr_line", "scope": "sdr_view", "c": centre Hz,
   "s": largeur Hz, "d": "<base64>", "t": ms, "l": dBFS}}` : `d` = une valeur par case (uint8), de la fréquence la plus basse à la
   plus haute ; niveau en dBFS = -150 + 0,5 × valeur (0 = -150 dBFS, 255 = -22,5 dBFS). Fréquence d'une case

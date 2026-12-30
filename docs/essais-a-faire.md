@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 629 (station 0.486.0, application 0.146.0, AUCUNE émission, SDR 170502E910 seulement) : application, onglet Spectre, « Waterfall du SDR » : waterfall et courbe à la cadence de la page, graduations justes, trait jaune = fréquence écoutée, trait rouge = poste ; toucher : trait jaune déplacé (le poste ne bouge pas) ; « TRX → SDR » ; « SDR → TRX » (refusé pendant l'émission) ; mode ; zoom ; bande verte « SSTV » à 14,230 MHz ; déplacement refusé avec le texte complet (plus de « {detail} »), fermé par la croix ; page : même refus avec le détail ; fermeture de la vue = SDR en veille après 60 s.
+
 Étape 628 (station 0.485.0, application 0.145.0, AUCUNE émission) : rubrique SSTV de la page et onglet SSTV de l'application, `rx_source = "both"`, `sdr_freq` 14 230 kHz : ligne d'état « … Réception active : poste, sur sa fréquence, SDR sur 14,230 MHz. » ; SDR hors de la bande : le SDR passe dans « En attente : … ».
 
 Étape 627 (station 0.484.0, application 0.144.0, AUCUNE émission, SDR 170502E910 seulement) : canal SSTV du SDR actif sur 14 230 kHz : rubrique SDR ouverte : bande verte « SSTV » sur le waterfall à 14,230-14,233 MHz, qui suit le zoom et le déplacement de la vue ; ligne « Canaux de fond : SSTV 14.230 MHz USB en service » ; canal en attente (centre déplacé pendant une diffusion, ou hors de la bande) = bande en tirets et motif dit ; application : onglet SSTV pendant une diffusion depuis le SDR = « SDR réservé ».

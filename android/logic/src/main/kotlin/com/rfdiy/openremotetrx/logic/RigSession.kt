@@ -127,6 +127,8 @@ data class RigState(
     val journal: JournalState? = null,
     /** Réception SSTV (fonction « sstv », opérateurs, lot SS1c) ; null = pas offerte par la station, ou visiteur. */
     val sstv: SstvState? = null,
+    /** Module SDR (fonction « sdr », opérateurs, lot S1c-1 du cahier du SDR) ; null = pas offert, ou visiteur. */
+    val sdr: SdrStatus? = null,
     /** Mode FT8 de la station (fonction « ft8 », lot W1c, TOUS les comptes) ; null = pas offert par la station. */
     val ft8: Ft8View? = null,
     /** Boutons « FT8 » / « SSTV » de la rangée des modes (opérateurs, fonctions annoncées ; décision 21). */
@@ -277,6 +279,8 @@ class RigSession(
     var onNetExport: ((String, ByteArray) -> Unit)? = null
     /** Rapport de dépannage reçu d'une station suivie (monitoring), recollé : à partager par l'écran. */
     var onMonitoringReport: ((String, ByteArray) -> Unit)? = null
+    /** Ligne du waterfall du SDR (lot S1c-1) : flux à part, jamais par `publish` (jusqu'à 15 lignes par seconde). */
+    var onSdrLine: ((SdrLine) -> Unit)? = null
     var snapshot = RigState()
         private set
     var onChange: ((RigState) -> Unit)? = null
@@ -295,6 +299,9 @@ class RigSession(
     private var bands = BandMemory(bandSpots)
     private var memories: List<Memory> = emptyList()
     private var spectrumWanted = false
+    private var sdrOffered = false
+    private var sdrWanted = false                       // vue du waterfall du SDR ouverte dans l'application
+    private var sdrStatus: SdrStatus? = null
     private val spotBook = SpotBook()
     private var clusterHealth: String? = null
     private var clusterStatus: JsonObject? = null
@@ -570,6 +577,13 @@ class RigSession(
                 log(Tr.t("rigsession.bye", "reason" to msg.message.ifBlank { msg.reason }), LogLevel.BAD)
             }
             is ModuleMessage -> {                                       // spots et santé du cluster ; autres modules : ignorés ici
+                if (msg.module == "sdr") {                                  // waterfall du SDR (lot S1c-1)
+                    val d = msg.data as? JsonObject
+                    if (d != null && sdrOffered && !listener) {
+                        Sdrs.parseLine(d)?.let { line -> if (sdrWanted) onSdrLine?.invoke(line); return }   // sans publish
+                        Sdrs.parseState(d, sdrStatus)?.let { sdrStatus = it }
+                    }
+                }
                 spotBook.apply(msg.data, wall())
                 com.rfdiy.openremotetrx.protocol.FreedvActivity.of(msg.data)?.let { freedvActivity = it }   // toutes les 10 s
                 Spots.recentOf(msg.data, wall())?.let { recentSpots = it }
@@ -606,6 +620,10 @@ class RigSession(
         if (msg.offers("set_lang") && msg.lang.isNotEmpty() && msg.lang != wantedLang) send(now, Command.SetLang(wantedLang))
         // La station oublie l'abonnement avec la connexion : on le redemande si la vue du spectre est ouverte.
         if (spectrumWanted && msg.spectrum != null && msg.protocol == Protocol.VERSION) send(now, Command.SpectrumWatch(true))
+        // Waterfall du SDR (lot S1c-1) : opérateurs, fonction « sdr » ; abonnement redemandé si la vue est ouverte
+        sdrOffered = msg.protocol == Protocol.VERSION && !msg.listener && msg.offers("sdr")
+        sdrStatus = if (sdrOffered) SdrStatus(watching = sdrWanted) else null
+        if (sdrOffered && sdrWanted) send(now, Command.Sdr("watch", JsonObject(mapOf("on" to JsonPrimitive(true)))), "watch")
         // Profils d'égaliseur de ce compte (opérateur) : relus à chaque connexion
         voiceProfiles = null
         if (msg.protocol == Protocol.VERSION && !msg.listener && msg.offers("voice_profiles")) send(now, Command.VoiceProfiles)
@@ -798,6 +816,16 @@ class RigSession(
                 freedvNotice = refusalOf(msg)
                 log(Tr.t("rigsession.freedv_refused", "detail" to freedvNotice), LogLevel.WARN)
             }
+            publish(now)
+            return
+        }
+        if (entry.cmd == "sdr") {                                     // réglage du SDR (lot S1c-1)
+            sdrStatus?.let { cur ->
+                sdrStatus = if (!msg.ok) cur.copy(notice = refusalOf(msg))
+                else if (entry.tag == "set") Sdrs.stateOfResult(msg.raw)?.let { Sdrs.parseState(it, cur.copy(notice = "")) } ?: cur.copy(notice = "")
+                else cur
+            }
+            if (!msg.ok) log(refusalOf(msg), LogLevel.WARN, Depanneur.link("refus." + msg.reason))
             publish(now)
             return
         }
@@ -1593,6 +1621,22 @@ class RigSession(
         spotBook.clear()                                             // la station rejoue les spots à l'ouverture (page : idem)
         if (connected && protocolOk && hello?.spectrum != null) send(now, Command.SpectrumWatch(on))
         publish(now)
+    }
+
+    /** Vue du waterfall du SDR ouverte ou fermée (lot S1c-1) : la station n'envoie les lignes qu'aux opérateurs qui regardent. */
+    fun sdrWatch(now: Long, on: Boolean) {
+        sdrWanted = on
+        sdrStatus = sdrStatus?.copy(watching = on, notice = if (on) sdrStatus?.notice.orEmpty() else "")
+        if (connected && sdrOffered) send(now, Command.Sdr("watch", JsonObject(mapOf("on" to JsonPrimitive(on)))), "watch")
+        publish(now)
+    }
+
+    fun sdrClearNotice(now: Long) { sdrStatus = sdrStatus?.copy(notice = ""); publish(now) }
+
+    /** Réglage du SDR (`set` : centre, fréquence écoutée, mode, zoom…) ; n'agit JAMAIS sur le poste. */
+    fun sdrSet(now: Long, args: JsonObject) {
+        if (!connected || !sdrOffered || args.isEmpty()) return
+        send(now, Command.Sdr("set", args), "set")
     }
 
     /** Réglage du spectre du poste : `mode`, `span`, `ref`, `speed`, `filter` (refusé hors réception, comme la page). */
@@ -2530,6 +2574,7 @@ class RigSession(
                                                                           diffusionSdrOffered, diffusionAnalysisOffered) else null,
             journal = if (listener) null else journal.view(),
             sstv = if (listener) null else sstv.view()?.copy(tx = if (sstv.isWanted) sstvTx.view() else null),
+            sdr = if (connected && sdrOffered && !listener) sdrStatus else null,
             ft8 = ft8.view(state?.ft8)?.copy(tx = ft8Tx.view(hello, state?.ft8)),
             digitalChips = if (connected && protocolOk) DigitalModes.chips(hello) else emptyList(),
             digitalCalState = if (connected && protocolOk && !listener) digitalCalState else null,

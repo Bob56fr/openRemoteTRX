@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.486.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Application : waterfall du SDR dans l'onglet Spectre (toucher : le SDR écoute ; SDR → TRX, TRX → SDR, mode, zoom, canaux de fond). Page et application : un refus cite enfin son détail au lieu de « {detail} »."
+en = "App: SDR waterfall in the Spectrum tab (touch: the SDR listens; SDR → TRX, TRX → SDR, mode, zoom, background channels). Page and app: a refusal now gives its detail instead of “{detail}”."
+de = "App: Wasserfall des SDR im Reiter Spektrum (Tippen: der SDR hört; SDR → TRX, TRX → SDR, Betriebsart, Zoom, Hintergrundkanäle). Seite und App: Eine Ablehnung nennt jetzt ihr Detail statt „{detail}“."
+es = "Aplicación: waterfall del SDR en la pestaña Espectro (tocar: el SDR escucha; SDR → TRX, TRX → SDR, modo, zoom, canales de fondo). Página y aplicación: un rechazo muestra su detalle en lugar de «{detail}»."
+pt = "Aplicativo: waterfall do SDR na aba Espectro (tocar: o SDR escuta; SDR → TRX, TRX → SDR, modo, zoom, canais de fundo). Página e aplicativo: uma recusa mostra o seu detalhe em vez de “{detail}”."
+
+[[change]]
+date = "2026-12-30"
 version = "0.485.0"
 type = "nouveaute"
 postes = ["*"]
