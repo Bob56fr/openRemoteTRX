@@ -83,3 +83,18 @@ def test_pc_levels():
     assert s["pc"]["cpu"]["level"] == "crit" and s["pc"]["temp"]["level"] == "warn"
     assert s["pc"]["alerts"] == {"text": "2", "level": "crit"}
     assert s["pc"]["level"] == "crit" and s["pc"]["internet"]["text"] == "—"
+
+
+def test_scan_in_progress_heads_the_rig_line_and_is_hidden_during_tx():
+    """Lot SC6b : scan de fréquences en cours en tête de la ligne du poste (les trois affichages la reprennent)."""
+    def with_scan(scan, **over):
+        v = vitals(**over)
+        v["scan"] = scan
+        return v
+    s = view.build_state(with_scan({"range": "CB", "phase": "searching", "owner": "PC", "hz": 27455000}), INFO, CFG)
+    assert s["rig"]["detail_text"].startswith("SCAN CB · recherche · PC · ") and s["scan"] == "SCAN CB · recherche · PC"
+    s = view.build_state(with_scan({"range": None, "phase": "bizarre", "owner": None, "hz": None}), INFO, CFG)
+    assert s["rig"]["detail_text"].startswith("SCAN ? · bizarre")
+    assert view.build_state(vitals(), INFO, CFG)["scan"] is None
+    tx = view.build_state(with_scan({"range": "CB", "phase": "searching"}, ptt={"tx": True, "owner": "PC"}), INFO, CFG)
+    assert tx["scan"] is None and "SCAN" not in tx["rig"]["detail_text"]

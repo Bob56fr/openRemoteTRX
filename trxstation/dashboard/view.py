@@ -41,6 +41,7 @@ def vitals_template() -> dict:
         "operators": [],              # [{"id": "tablette", "name": "BOB", "tx": False}] : comptes opérateurs connectés
         "visitors": 0,
         "services": [],               # [{"name": "Passerelle", "level": "ok", "text": "OK"}]
+        "scan": None,                 # {"range", "phase", "owner", "hz"} : scan de fréquences en cours (lot SC6b)
         "sdr": None,                  # {"present", "model", "state", "freq_hz", "mode", "rate", "load_pct", "seen_ago_s"}
         "host": {"cpu": None, "mem": None, "disk": None, "temp": None, "uptime_s": None, "os": None},
         "internet": {"up": None, "ms": None},
@@ -210,6 +211,19 @@ def terminals(v: dict, accounts: list[dict]) -> list[dict]:
     return out
 
 
+SCAN_PHASES = {"preparing": "préparation", "searching": "recherche", "acquiring": "acquisition du waterfall",
+               "identifying": "analyse du signal", "listening": "signal", "pause": "attente",
+               "watching": "bande calme"}
+
+
+def scan_text(s: dict | None) -> str | None:
+    """« SCAN CB · recherche · PC » pendant un scan de fréquences (réception seule, piloté par la station)."""
+    if not isinstance(s, dict):
+        return None
+    phase = SCAN_PHASES.get(s.get("phase"), str(s.get("phase") or "?"))
+    return " · ".join(x for x in (f"SCAN {s.get('range') or '?'}", phase, s.get("owner")) if x)
+
+
 def sdr_view(s: dict | None) -> dict | None:
     if s is None:
         return None
@@ -285,6 +299,9 @@ def build_state(v: dict, history_info: dict, cfg: dict) -> dict:
                 bits.append(f"filtre {fmt_num(r['passband_hz'] / 1000)} kHz")
             if band_of(freq_hz):
                 bits.append(band_of(freq_hz))
+            scan = scan_text(v.get("scan"))
+            if scan:
+                bits.insert(0, scan)                    # scan en cours : en tête de la ligne du poste (lot SC6b)
             detail = " · ".join(bits)
     else:
         last = fmt_freq(r["last_freq_hz"] or r["freq_hz"])
@@ -325,6 +342,7 @@ def build_state(v: dict, history_info: dict, cfg: dict) -> dict:
         "terminals": terminals(v, cfg.get("accounts") or []),
         "pc": {"title": title, "level": pc_level, **cur, "services": v["services"]},
         "sdr": sdr_view(v["sdr"]),
+        "scan": scan_text(v.get("scan")) if known and mode != "tx" else None,
         "foot_left": foot_left, "foot_right": " · ".join(x for x in right if x),
     }
 

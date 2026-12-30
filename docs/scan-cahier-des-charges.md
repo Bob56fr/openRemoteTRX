@@ -240,7 +240,7 @@ segment de relais.
 | SC3 | FAIT (étape 449, station 0.334.0, application 0.102.0 ; SC3b étape 451, station 0.336.0, application 0.103.0 : pas de 5 kHz / 1 kHz, mode reconnu par zoom, maintien sur le waterfall, § 17) : scan guidé par le waterfall (`scan/detect.py`, spectre FIXE sur la plage par Hamlib, remis à l'arrêt ; bande calme = aucun QSY ; spectre muet = retour au pas) |
 | SC4 | Application |
 | SC5 | FAIT (étape 639, station 0.496.0, § 27) : page web |
-| SC6 | SC6a FAIT (étape 641, station 0.497.0, § 28) : `[scan] ranges`, état sur le bus et trx-monitor, menu 5.9 de la console, guide ; SC6b : tableau de bord 8450 |
+| SC6 | SC6a FAIT (étape 641, station 0.497.0, § 28) : `[scan] ranges`, état sur le bus et trx-monitor, menu 5.9 de la console, guide ; SC6b FAIT (étape 642, station 0.498.0, § 29) : tableau de bord 8450 |
 | SC7 | Scan par le SDR |
 | SC8 | FI 12 kHz (si SC0-6 est concluant) ; Android Auto |
 
@@ -498,7 +498,16 @@ changement de la station.
   la station, fréquences sautées et modèles (fichiers de la passerelle, LECTURE seule : ils appartiennent au compte de
   la passerelle et se gèrent depuis la page ou l'application) ; choix 1 ajouter une plage, 2 en retirer une, par le
   chemin vérifié du menu 8.1. La console ne lance jamais de scan.
-- Reste (SC6b) : ligne du scan sur le tableau de bord 8450.
+- SC6b : ligne du scan sur le tableau de bord 8450 (étape 642, § 29).
 - Tests : `tests/test_scan_sc6.py` (forme et refus des plages, écriture et relecture de station.toml, plus petite
   plage, segments du poste, bus d'état, ligne de trx-monitor, menu 5.9 : affichage, ajout, refus, retrait).
+
+## 29. Tableau de bord 8450 (lot SC6b, étape 642, station 0.498.0, 2026-12-30)
+
+- `dashboard/station.py` lit le champ `scan` du fichier d'état (lot SC6a) : plage, phase, opérateur, fréquence,
+  seulement pendant un scan en cours.
+- `dashboard/view.py` : « SCAN CB · recherche · PC » en tête de la ligne du poste (filtre, bande) en réception ;
+  rien pendant une émission ni quand l'état du poste est inconnu ; champ `scan` de l'état du tableau. La page du
+  tableau, l'écran USB et l'écran simplifié reprennent cette ligne telle quelle. Lecture seule.
+- Tests : `test_dashboard_station.py`, `test_dashboard_view.py`. Le lot SC6 est fini.
 

@@ -94,6 +94,17 @@ def read_station_toml(station_toml: Path) -> tuple[float | None, list[dict] | No
     return (float(tot) if isinstance(tot, (int, float)) else None), accounts
 
 
+def _scan_of(scan) -> dict | None:
+    """Scan de fréquences en cours d'après le fichier d'état de la passerelle (champ `scan`, lot SC6a) ; None sinon."""
+    if not isinstance(scan, dict) or scan.get("active") is not True:
+        return None
+    rng = scan.get("range") if isinstance(scan.get("range"), dict) else {}
+    hz = scan.get("hz")
+    return {"range": str(rng.get("name") or "")[:24] or None, "phase": scan.get("phase") if isinstance(scan.get("phase"), str) else None,
+            "owner": str(scan.get("owner"))[:24] if scan.get("owner") else None,
+            "hz": hz if isinstance(hz, int) and not isinstance(hz, bool) else None}
+
+
 async def unit_state(unit: str) -> str | None:
     """« active », « failed », « inactive »… ; None si systemctl est absent (poste de développement)."""
     if shutil.which("systemctl") is None:
@@ -378,6 +389,7 @@ class StationReader:
                     "warn_s": None if tot is None else max(0.0, tot - TOT_WARNING_S),
                     "owner": owner, "local": local, "heartbeat_s": None},
             "operators": operators, "visitors": visitors or 0,
+            "scan": _scan_of(st.get("scan")),
         }
 
     def _sdr(self) -> dict | None:

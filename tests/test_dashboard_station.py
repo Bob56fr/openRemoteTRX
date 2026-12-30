@@ -154,3 +154,20 @@ def test_accounts_from_station_toml(tmp_path):
     r = reader(tmp_path, Mono())
     assert r.accounts == [{"id": "S25", "pseudo": None}, {"id": "tablette", "pseudo": "BOB"}]
     assert "SECRET" not in json.dumps(r.accounts)
+
+
+def test_scan_state_of_the_gateway(tmp_path):
+    """Lot SC6b : champ `scan` du fichier d'état (lot SC6a) ; rien hors d'un scan en cours."""
+    mono = Mono()
+    r = reader(tmp_path, mono)
+    st = status()
+    st["scan"] = {"active": True, "owner": "PC", "range": {"name": "CB"}, "phase": "listening", "hz": 27455000}
+    write(tmp_path, st)
+    assert r.read()["scan"] == {"range": "CB", "phase": "listening", "owner": "PC", "hz": 27455000}
+    st["scan"] = {"active": False, "reason": "user"}
+    st["seq"] = 2
+    write(tmp_path, st)
+    assert r.read()["scan"] is None
+    st.pop("scan")
+    write(tmp_path, st)
+    assert r.read()["scan"] is None

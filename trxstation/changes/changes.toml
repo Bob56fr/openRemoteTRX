@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.498.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Tableau de bord 8450 : pendant un scan de fréquences, « SCAN CB · recherche · PC » en tête de la ligne du poste."
+en = "Dashboard 8450: during a frequency scan, “SCAN CB · recherche · PC” at the start of the rig line (dashboard texts are in French)."
+de = "Dashboard 8450: während eines Frequenzsuchlaufs steht „SCAN CB · recherche · PC“ am Anfang der Zeile des Transceivers (Texte des Dashboards auf Französisch)."
+es = "Panel 8450: durante un escaneo de frecuencias, «SCAN CB · recherche · PC» al principio de la línea del equipo (textos del panel en francés)."
+pt = "Painel 8450: durante uma varredura de frequências, “SCAN CB · recherche · PC” no início da linha do rádio (textos do painel em francês)."
+
+[[change]]
+date = "2026-12-30"
 version = "0.497.0"
 type = "nouveaute"
 postes = ["*"]
