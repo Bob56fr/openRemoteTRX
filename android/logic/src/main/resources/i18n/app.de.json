@@ -699,5 +699,11 @@
   "digitalcal.arm_first": "Schalten Sie zuerst „Senden erlaubt“ ein, um zu kalibrieren.",
   "sstvtx.arm_first": "Schalten Sie zuerst „Senden erlaubt“ ein: Ein Bild zu senden ist eine Aussendung.",
   "sstvtab.tx_camera": "Foto aufnehmen",
-  "sstvtab.tx_crop_hint": "Ziehen Sie, um das Foto zu verschieben, und spreizen Sie zwei Finger, um es zu vergrößern: Der Rahmen zeigt das Bild so, wie es gesendet wird."
+  "sstvtab.tx_crop_hint": "Ziehen Sie, um das Foto zu verschieben, und spreizen Sie zwei Finger, um es zu vergrößern: Der Rahmen zeigt das Bild so, wie es gesendet wird.",
+  "texts.loss_safe_mode": "Station in Sicherheitsabschaltung",
+  "car.safe_lockout": "STATION IN SICHERHEITSABSCHALTUNG",
+  "safelockout.title": "STATION IN SICHERHEITSABSCHALTUNG",
+  "safelockout.text": "Der Supervisor hat die Station in die Sicherheitsabschaltung versetzt: Das Funkgerät ist auf Empfang und der Fernzugang ist gesperrt. Auf der Station: Menü 1.4 „Station wieder in Betrieb nehmen“, sobald die Ursache gefunden ist.",
+  "safelockout.retry": "Automatischer neuer Versuch: noch {s} s",
+  "safelockout.note": "Von hier aus ist kein Befehl möglich: Das Senden bleibt gesperrt, bis die Station wieder in Betrieb genommen wird."
 }

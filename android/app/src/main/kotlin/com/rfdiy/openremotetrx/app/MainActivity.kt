@@ -47,6 +47,7 @@ import com.rfdiy.openremotetrx.core.AccountStore
 import com.rfdiy.openremotetrx.core.AppLang
 import com.rfdiy.openremotetrx.core.RigHub
 import com.rfdiy.openremotetrx.logic.LinkStatus
+import com.rfdiy.openremotetrx.logic.SafeLockout
 
 /**
  * Police plus petite que celle de Material (environ 85 %), proche de la page web : il faut placer beaucoup
@@ -237,7 +238,10 @@ class MainActivity : ComponentActivity() {
             val password = store.password(account)
             if (password != null && RigHub.ui.value.rig.status == LinkStatus.DISCONNECTED) connectTo(account, password)
         }
-        if (ui.rig.status == LinkStatus.DISCONNECTED) {
+        val lockout = SafeLockout.view(ui.rig)
+        if (lockout != null) {
+            SafeLockoutScreen(lockout, modifier, onClose = { RigHub.disconnect(this) })   // étape 649
+        } else if (ui.rig.status == LinkStatus.DISCONNECTED) {
             key(launchKey) {
                 StationScreen(store, ui, modifier, typedPassword, { typedPassword = it }, connectTo)
             }

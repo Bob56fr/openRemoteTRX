@@ -81,14 +81,15 @@ class StationHttp(private val baseUrl: String, fingerprint: String) {
         }.toString()
         val (status, text) = request("POST", "/offer", body)
         // 403 / 503 avec {error, message} : accès refusé alors que le mot de passe est juste (visiteurs, station 0.71.0+)
-        val said = try {
-            (Json.parseToJsonElement(text).jsonObject["message"] as? JsonPrimitive)?.contentOrNull?.take(200) ?: ""
-        } catch (e: Exception) { "" }
+        val reply = try { Json.parseToJsonElement(text).jsonObject } catch (e: Exception) { null }
+        val error = (reply?.get("error") as? JsonPrimitive)?.contentOrNull ?: ""
+        // station mise en sécurité (page de secours du superviseur, ORT-8008) : message entier, cause comprise (0.504.0+)
+        val said = (reply?.get("message") as? JsonPrimitive)?.contentOrNull?.take(if (error == "safe_mode") 600 else 200) ?: ""
         when (status) {
             200 -> Unit
             401 -> throw AttemptException("auth")
             403 -> throw AttemptException("refused", said)
-            503 -> throw AttemptException("busy", said)
+            503 -> throw AttemptException(if (error == "safe_mode") "safe_mode" else "busy", said)
             else -> throw AttemptException("http", "HTTP $status")
         }
         val obj = try { Json.parseToJsonElement(text).jsonObject } catch (e: Exception) { throw AttemptException("http", Tr.t("stationhttp.unreadable_reply")) }

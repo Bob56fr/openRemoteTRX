@@ -192,6 +192,9 @@ data class RigState(
     val stopHold: StopHoldChoices = StopHoldChoices(false, ""),
     val powerOffNotice: String = "",
     val powerCarTitle: String? = null,
+    /** Station mise en sécurité (étape 649) : texte du dernier refus `safe_mode` de `/offer` (vide = texte de
+     *  l'application), null sinon ; effacé à la liaison, à une connexion demandée et à la déconnexion voulue. */
+    val safeLockout: String? = null,
     /** Manipulation CW (étape 413) : état montré par l'onglet CW ; `offered` faux = onglet absent. */
     val cw: CwUi = CwUi(),
 ) {
@@ -403,6 +406,7 @@ class RigSession(
     private var reconnect: ReconnectPolicy? = null
     private var lastReconnectAlert = 0L
     private var lastAttemptError = ""
+    private var safeLockout: String? = null
     private val heartbeat = HeartbeatPolicy()
     private var bye: Bye? = null                     // « bye » reçu : la fermeture qui suit ne relance pas de reconnexion
     private var lastForbiddenLog = Long.MIN_VALUE / 2
@@ -437,6 +441,7 @@ class RigSession(
         // jamais une reconnexion automatique (elle passe par tick, pas par begin) ; décidé au premier « state »
         powerOnConnect = true
         reconnect = null
+        safeLockout = null
         this.windowS = windowS.coerceIn(0, ReconnectPolicy.MAX_WINDOW_S)
         status = LinkStatus.CONNECTING
         attemptActive = true
@@ -457,7 +462,8 @@ class RigSession(
         helloDeadline = null
         link.setMicOpen(false)
         link.close()
-        val text = Texts.loss(code) + if (detail.isNotBlank()) " ($detail)" else ""
+        if (code == "safe_mode") safeLockout = detail
+        val text = Texts.loss(code) + if (detail.isNotBlank() && code != "safe_mode") " ($detail)" else ""
         val r = reconnect
         if (r != null) {
             lastAttemptError = text
@@ -510,6 +516,7 @@ class RigSession(
         val was = status != LinkStatus.DISCONNECTED
         teardown()
         reconnect = null
+        safeLockout = null
         net.forget()
         netOffered = false
         status = LinkStatus.DISCONNECTED
@@ -615,6 +622,7 @@ class RigSession(
         selcall = SelcallStatus.parse(msg.selcall)
         digitalCalState = if (!msg.listener && msg.offers("digital_calibrate")) msg.digital?.calibration else null
         memories = Radio.sortMemories(msg.memories)
+        safeLockout = null
         status = LinkStatus.CONNECTED
         // Langue (étape 576) : une station sans `lang_pt` a pris le français pour « pt » : l'anglais à la place
         val wantedLang = Tr.forStation(Tr.stationLang, msg.features)
@@ -2631,6 +2639,7 @@ class RigSession(
             stopHold = Power.stopHold(hello, state?.rig?.power),
             powerOffNotice = powerOffNotice,
             powerCarTitle = if (connected) Power.carTitle(state?.rig?.power, powerRun) else null,
+            safeLockout = if (connected) null else safeLockout,
             cw = if (listener) CwUi() else cw.ui,
         )
         if (next != snapshot) {

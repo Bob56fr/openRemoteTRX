@@ -107,6 +107,10 @@ object Car {
     ): CarScreen {
         val name = station ?: "openRemoteTRX" // i18n-ok
         val ptt = rig.ptt
+        SafeLockout.carTitle(rig)?.let { title ->       // station mise en sécurité (étape 649) : titre seul, aucune commande
+            return CarScreen(title, name, playing = false, connecting = rig.status != LinkStatus.DISCONNECTED,
+                             connected = false, buttons = listOf(LOCK_UNKNOWN), error = title)
+        }
         when (rig.status) {
             LinkStatus.DISCONNECTED -> return CarScreen(
                 Tr.t("car.disconnected"), if (notice.isNotEmpty()) notice else Tr.t("car.choose_station"),

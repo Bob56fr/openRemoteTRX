@@ -699,5 +699,11 @@
   "digitalcal.arm_first": "Turn on “Transmit allowed” first to calibrate.",
   "sstvtx.arm_first": "First turn on “Transmit allowed”: sending an image is a transmission.",
   "sstvtab.tx_camera": "Take a photo",
-  "sstvtab.tx_crop_hint": "Drag to move the photo, pinch to enlarge it: the frame shows the image as it will be transmitted."
+  "sstvtab.tx_crop_hint": "Drag to move the photo, pinch to enlarge it: the frame shows the image as it will be transmitted.",
+  "texts.loss_safe_mode": "Station in safety lockout",
+  "car.safe_lockout": "STATION IN SAFETY LOCKOUT",
+  "safelockout.title": "STATION IN SAFETY LOCKOUT",
+  "safelockout.text": "The supervisor put the station in safety lockout: the radio is receiving and remote access is cut off. On the station, menu 1.4 “Reactivate the station” once the cause is found.",
+  "safelockout.retry": "Automatic retry: {s} s left",
+  "safelockout.note": "No command is possible from here: transmission stays cut off until the station is reactivated."
 }

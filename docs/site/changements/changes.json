@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-30",
+   "version": "0.505.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Application 0.151.0 : une station mise en sécurité s'affiche sur un écran rouge plein écran (texte de la station, code ORT-8008, nouvel essai automatique) et Android Auto affiche « STATION MISE EN SÉCURITÉ ».",
+   "en": "App 0.151.0: a station in safety lockout is shown on a full-screen red screen (station text, code ORT-8008, automatic retry) and Android Auto shows “STATION IN SAFETY LOCKOUT”.",
+   "de": "App 0.151.0: Eine Station in Sicherheitsabschaltung wird auf einem roten Vollbild angezeigt (Text der Station, Code ORT-8008, automatischer neuer Versuch), und Android Auto zeigt „STATION IN SICHERHEITSABSCHALTUNG“.",
+   "es": "Aplicación 0.151.0: una estación en bloqueo de seguridad se muestra en una pantalla roja completa (texto de la estación, código ORT-8008, nuevo intento automático) y Android Auto muestra «ESTACIÓN EN BLOQUEO DE SEGURIDAD»."
+  },
+  {
+   "date": "2026-12-30",
    "version": "0.504.0",
    "type": "nouveaute",
    "postes": [

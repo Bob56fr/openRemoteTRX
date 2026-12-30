@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 649 (application 0.151.0, sans émission) : station mise en sécurité (menu 8.7) : connexion depuis l'application avec un compte opérateur = écran rouge avec la cause ; avec un visiteur = écran rouge sans la cause ; Android Auto = titre « STATION MISE EN SÉCURITÉ » ; réactiver (menu 1.4) pendant la reconnexion : liaison reprise seule, écran rouge disparu.
+
 Étape 648 (station 0.504.0, sans émission) : sur minix-bzh, mise en sécurité forcée (menu 8.7), puis connexion depuis la page et depuis l'application avec un compte opérateur : le message cite la cause et l'heure ; avec un compte visiteur : état et code seulement ; réactiver ensuite (menu 1.4).
 
 Étape 647 (station 0.503.0, réception) : traceur CAT sur une station Windows avec un vrai poste : mode diagnostic 5 min depuis la rubrique « Traceur CAT », vue « Couche B » (commandes, trames ou « no_bytes » selon Hamlib).

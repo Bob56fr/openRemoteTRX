@@ -699,5 +699,11 @@
   "digitalcal.arm_first": "Activa primero «Transmisión permitida» para calibrar.",
   "sstvtx.arm_first": "Activa primero «Transmisión permitida»: enviar una imagen es una emisión.",
   "sstvtab.tx_camera": "Hacer una foto",
-  "sstvtab.tx_crop_hint": "Desliza para mover la foto, pellizca para ampliarla: el marco muestra la imagen tal como se transmitirá."
+  "sstvtab.tx_crop_hint": "Desliza para mover la foto, pellizca para ampliarla: el marco muestra la imagen tal como se transmitirá.",
+  "texts.loss_safe_mode": "Estación en bloqueo de seguridad",
+  "car.safe_lockout": "ESTACIÓN EN BLOQUEO DE SEGURIDAD",
+  "safelockout.title": "ESTACIÓN EN BLOQUEO DE SEGURIDAD",
+  "safelockout.text": "El supervisor ha puesto la estación en bloqueo de seguridad: el equipo está en recepción y el acceso remoto está cortado. En la estación, menú 1.4 «Reactivar la estación» una vez encontrada la causa.",
+  "safelockout.retry": "Nuevo intento automático: quedan {s} s",
+  "safelockout.note": "Desde aquí no es posible ninguna orden: la emisión sigue cortada hasta reactivar la estación."
 }

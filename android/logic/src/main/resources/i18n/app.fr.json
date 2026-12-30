@@ -699,5 +699,11 @@
   "digitalcal.arm_first": "Active d'abord « Émission autorisée » pour étalonner.",
   "sstvtx.arm_first": "Active d'abord « Émission autorisée » : émettre une image, c'est une émission.",
   "sstvtab.tx_camera": "Prendre une photo",
-  "sstvtab.tx_crop_hint": "Glisse pour déplacer la photo, pince pour l'agrandir : le cadre montre l'image telle qu'elle sera émise."
+  "sstvtab.tx_crop_hint": "Glisse pour déplacer la photo, pince pour l'agrandir : le cadre montre l'image telle qu'elle sera émise.",
+  "texts.loss_safe_mode": "Station mise en sécurité",
+  "car.safe_lockout": "STATION MISE EN SÉCURITÉ",
+  "safelockout.title": "STATION MISE EN SÉCURITÉ",
+  "safelockout.text": "Le superviseur a mis la station en sécurité : le poste est en réception et l'accès à distance est coupé. Sur la station, menu 1.4 « Réactiver la station » une fois la cause trouvée.",
+  "safelockout.retry": "Nouvel essai automatique : encore {s} s",
+  "safelockout.note": "Aucune commande n'est possible d'ici : l'émission reste coupée jusqu'à la réactivation sur la station."
 }
