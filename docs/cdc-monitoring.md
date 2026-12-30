@@ -490,3 +490,29 @@ Acceptation de la V1 (R1 à R4) : une station Debian et une station Windows, der
 appairées par code ; panne provoquée chez l'émetteur (poste éteint, rigctld tué) vue chez le receveur avec son code
 ORT en moins de 2 min en mode assistance ; instantané reçu et lisible ; arrêt de liaison effectif des deux côtés ;
 aucune perturbation de la passerelle (tests de panne existants verts avec le module tué ou saturé).
+
+## 18. Aidant de plusieurs stations, lot 2 : tableau des stations suivies (étape 643, station 0.499.0, 2026-12-30)
+
+Remarques de l'utilisateur du 2026-11-30 (lot 1 = étape 420 : menu 6.5 par rôle, suivi du rapport). Le lot 2 donne à
+celui qui aide plusieurs stations une vue d'ensemble, une ligne par station.
+
+- Moteur (`monlink/engine.py`, `view()`), pour chaque station suivie (liaison `receiver`) : `worst` = événement le
+  plus grave reçu pendant les 24 dernières heures (code, gravité, titre, âge ; à gravité égale le plus récent ; 200
+  événements relus au plus) et `assist_left_s` = assistance encore accordée par la station aidée. La réponse
+  d'assistance est gardée à part (`assist_answer`) : une réponse à une demande de rapport ne l'efface plus. Tout
+  arrive dans `monlink/status.json`, déjà lu par la console. Aucun changement de protocole.
+- Calcul du tableau : `monlink/board.py` (pur, sans réseau). Niveau de chaque ligne : rouge = station muette ou code
+  `erreur` / `critique`, orange = `avertissement` ou rapport à redemander (refusé, incomplet, expiré), gris =
+  empreinte à comparer ou pause, vert sinon. Ordre : la station la plus en difficulté d'abord, puis par pseudo.
+- Menu 6.5, côté « j'aide » (version texte) : sous la ligne de situation, « Stations suivies » puis une ligne par
+  station : repère (`!!`, ` !`, `ok`, ` -`), pseudo, liaison, âge des nouvelles (ou « SANS NOUVELLES »), le plus grave
+  en 24 h, assistance, rapport. Côté « je suis aidé » inchangé. Textes en 5 langues (`monitoring.board.*`,
+  `monitoring.gravite.*`).
+- Console web : la tuile 6.5 ouvre d'abord une page dédiée en lecture seule (`mon.js`, route `/api/monitoring`,
+  session exigée, rafraîchie toutes les 5 s, mêmes textes que la version texte : `Console.monitoring_board`), avec la
+  ligne de situation et le tableau en couleurs ; « Ouvrir le menu » lance le menu 6.5 lui-même (inviter, assistance,
+  rapport…). Rien ne commande une station depuis cette page.
+- Tests : `tests/test_monlink_board.py` (calculs, ordre, menu 6.5 de bout en bout avec deux stations, page de la
+  console web).
+- Reste : rubrique « Monitoring » de la page de pilotage et application (progression du rapport), sur demande.
+

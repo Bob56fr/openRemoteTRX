@@ -308,11 +308,15 @@
   }
 
   // ---------------------------------------------------------------- ouvrir un menu
-  async function openMenu(key, inTerminal) {
+  async function openMenu(key, inTerminal, direct) {
     hideHelp(true);
     const item = state && state.themes.flatMap((th) => th.items).find((it) => it.key === key);
     if (item && item.mode === "dashboard" && !inTerminal) {    // 1.3 : tableau de bord dessiné par la page
       window.TRXDash.open(key + "  " + item.label);
+      return;
+    }
+    if (item && item.mode === "monitoring" && !inTerminal && !direct) {   // 6.5 : stations suivies, puis le menu
+      window.TRXMon.open(key, key + "  " + item.label);
       return;
     }
     if (window.TRXFlow.busy()) { window.TRXFlow.show(); toast(ui("web.flow.busy")); return; }
@@ -437,6 +441,7 @@
     const item = state && state.themes.flatMap((th) => th.items).find((it) => it.mode === "dashboard");
     if (item) openMenu(item.key, true);
   });
+  window.TRXMon.init(ui, (key) => openMenu(key, false, true));
   $("#term-tab").addEventListener("click", () => { showTerm(true); if (term) term.focus(); });
   document.addEventListener("click", (e) => {
     // clic dans la page, hors du panneau du menu : le panneau se range (le menu continue, onglet en bas à droite)

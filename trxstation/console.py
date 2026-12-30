@@ -4292,14 +4292,62 @@ class Console:
             left = next_in - max(0, int(time.time() - float(status.get("updated") or time.time())))
             lines.append(self.t("monitoring.next", s=max(5, left)))
         shown = [l for l in links if side is None or l.get("role") == self.MON_SIDE[side]]
+        if side == "helper" and shown:                    # lot 2 (étape 643) : tableau, une ligne par station suivie
+            lines.append(self.t("monitoring.board.head"))
+            for cells in self.monitoring_board(status):
+                lines.append(self.t("monitoring.board.row", **cells))
+            shown = []
         for link in shown:
             lines.append(self.t("monitoring.summary.link", pseudo=link.get("pseudo") or "?",
                                 role=self.label(self.MON_ROLES, link.get("role"), "?"),
                                 state=self.label(self.MON_STATES, link.get("state"), "?"),
                                 extra=self._mon_extra(link)))
-        if not shown:
+        if not shown and not (side == "helper" and any(l.get("role") == "receiver" for l in links)):
             lines.append(self.t(f"monitoring.summary.none.{side or 'helper'}"))
         return "\n".join(lines)
+
+    MON_MARKS = {"bad": "!!", "warn": " !", "ok": "ok", "idle": " -"}
+    MON_GRAVITES = ("info", "avertissement", "erreur", "critique")
+
+    def monitoring_board(self, status: dict | None) -> list[dict]:
+        """Tableau des stations suivies (monitoring lot 2, étape 643 ; `monlink.board`) en textes traduits, une
+        entrée par station, la plus en difficulté d'abord : `level`, `mark`, `pseudo`, `state`, `age`, `worst`,
+        `assist`, `report`. Sert à la version texte du menu 6.5 et à la page dédiée de la console web."""
+        from .monlink.board import board
+        out = []
+        for row in board(status):
+            if row["state"] == "confirm":
+                state = self.t("monitoring.state.confirm")
+            else:
+                state = self.t("monitoring.state.paused" if row["paused"] else "monitoring.state.active")
+            age = row["age_s"]
+            if age is None:
+                age_text = self.t("monitoring.board.age_never")
+            elif row["silent"]:
+                age_text = self.t("monitoring.board.silent", minutes=age // 60)
+            else:
+                age_text = self.t("monitoring.board.age", minutes=age // 60)
+            worst = row["worst"]
+            if worst:
+                gravite = worst.get("gravite")
+                g = self.t(f"monitoring.gravite.{gravite}") if gravite in self.MON_GRAVITES else str(gravite)
+                worst_text = self.t("monitoring.board.worst", code=worst.get("code", "?"), gravite=g,
+                                    titre=worst.get("titre") or "", hours=int(worst.get("age_s") or 0) // 3600)
+            else:
+                worst_text = self.t("monitoring.board.worst_none")
+            assist = (self.t("monitoring.board.assist", minutes=max(1, row["assist_left_s"] // 60))
+                      if row["assist_left_s"] else self.t("monitoring.board.assist_none"))
+            job = row["report"]
+            if job and job.get("state") in self.MON_JOBS:
+                report = self.t(f"monitoring.job.{job['state']}", m=int(job.get("age_s") or 0) // 60,
+                                got=job.get("got", 0), total=job.get("total", "?")).lstrip(", ")
+            elif row["reports"]:
+                report = self.t("monitoring.extra.reports", n=row["reports"]).lstrip(", ")
+            else:
+                report = self.t("monitoring.board.report_none")
+            out.append({"level": row["level"], "mark": self.MON_MARKS[row["level"]], "pseudo": row["pseudo"],
+                        "state": state, "age": age_text, "worst": worst_text, "assist": assist, "report": report})
+        return out
 
     def _mon_extra(self, link: dict) -> str:
         extra = ""

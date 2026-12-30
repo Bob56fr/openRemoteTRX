@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.499.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Monitoring, menu 6.5 côté « j'aide » : tableau des stations suivies, une ligne par station (liaison, nouvelles, code le plus grave en 24 h, assistance, rapport) ; dans la console web, la tuile 6.5 ouvre ce tableau."
+en = "Monitoring, menu 6.5 on the “I help” side: table of followed stations, one line each (link, news, worst code in 24 h, assistance, report); in the web console, tile 6.5 opens this table."
+de = "Monitoring, Menü 6.5 auf der Seite „ich helfe“: Tabelle der betreuten Stationen, eine Zeile pro Station (Verbindung, Neuigkeiten, schwerster Code in 24 h, Unterstützung, Bericht); in der Web-Konsole öffnet die Kachel 6.5 diese Tabelle."
+es = "Monitorización, menú 6.5 en el lado «ayudo»: tabla de las estaciones seguidas, una línea por estación (enlace, noticias, código más grave en 24 h, asistencia, informe); en la consola web, la casilla 6.5 abre esta tabla."
+pt = "Monitoramento, menu 6.5 no lado «eu ajudo»: tabela das estações acompanhadas, uma linha por estação (ligação, notícias, código mais grave em 24 h, assistência, relatório); no console web, o bloco 6.5 abre esta tabela."
+
+[[change]]
+date = "2026-12-30"
 version = "0.498.0"
 type = "nouveaute"
 postes = ["*"]

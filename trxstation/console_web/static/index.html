@@ -78,10 +78,20 @@
   <section class="dash-log"><h3 id="dash-log-title"></h3><ol id="dash-log-lines"></ol></section>
 </section>
 
+<section class="dash mon" id="mon" aria-label="Monitoring" hidden>
+  <header><h2 id="mon-title"></h2>
+    <button type="button" class="btn" id="mon-open"></button>
+    <button type="button" class="btn" id="mon-close"></button></header>
+  <p class="mon-situation" id="mon-situation"></p>
+  <div class="mon-body" id="mon-body"></div>
+  <p class="mon-hint" id="mon-hint"></p>
+</section>
+
 <script src="/static/vendor/xterm.js"></script>
 <script src="/static/vendor/addon-fit.js"></script>
 <script src="/static/flow.js"></script>
 <script src="/static/dash.js"></script>
+<script src="/static/mon.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

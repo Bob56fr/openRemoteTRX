@@ -29,7 +29,7 @@ from ..logsetup import ASSIST_FLAG
 from ..presence import pow as pw
 from ..presence.codec import b64d, b64e
 from ..presence.wire import clean_pseudo
-from . import collect, envelope as env, invite as inv, pairing, profiles as pr, snapshot
+from . import board, collect, envelope as env, invite as inv, pairing, profiles as pr, snapshot
 from .redact import Redactor
 from .relay import RelayRefused, RelayUnavailable
 
@@ -72,6 +72,14 @@ class ActionRefused(Exception):
     def __init__(self, reason: str, message: str = "") -> None:
         super().__init__(message or reason)
         self.reason = reason
+
+
+def _assist_left(answer: object, now: float) -> int:
+    """Station qui AIDE : secondes d'assistance encore accordées par la station aidée (0 = aucune en cours)."""
+    if not isinstance(answer, dict) or not answer.get("accepted") or answer.get("snapshot") is True:
+        return 0
+    until = answer.get("until")
+    return max(0, int(until - now)) if isinstance(until, (int, float)) else 0
 
 
 def _label(link: dict, peer: str) -> str:
@@ -559,6 +567,8 @@ class Engine:
             link["events"] = int(link.get("events", 0)) + len(events)
         elif kind == "an":
             link["answer"] = {**content, "at": int(now)}
+            if content.get("snapshot") is not True:      # assistance : gardée à part (une réponse de rapport suit)
+                link["assist_answer"] = link["answer"]
             if content.get("snapshot") is True:
                 job = link.get("report_job") or {"at": int(now)}
                 if job.get("state") != "receiving":           # les morceaux peuvent arriver dans le même relevé
@@ -742,7 +752,9 @@ class Engine:
                 item.update(paused=bool(l.get("paused")), profile=l.get("profile"), events=int(l.get("events", 0)),
                             last_hb=l.get("last_hb"), last_st=l.get("last_st"), answer=l.get("answer"),
                             reports=len(l.get("reports", [])), silent=bool(l.get("silent_since")),
-                            report_job=report_job_state(l.get("report_job"), now))
+                            report_job=report_job_state(l.get("report_job"), now),
+                            worst=board.worst_event(self.store.recent(peer, ("ev",), board.WORST_DEPTH), now),
+                            assist_left_s=_assist_left(l.get("assist_answer") or l.get("answer"), now))
             links.append(item)
         next_at = getattr(self, "next_at", None)
         return {"id": self.me, "pseudo": self.store.data["pseudo"], "registered": self.store.data["registered"],

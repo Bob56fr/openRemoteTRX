@@ -58,7 +58,7 @@ GLOBAL_FAIL_LIMIT = 30             # échecs toutes adresses confondues en 15 mi
 STATIC_FILES = {"app.js": "application/javascript", "app.css": "text/css", "login.js": "application/javascript",
                 "vendor/xterm.js": "application/javascript", "vendor/xterm.css": "text/css",
                 "vendor/addon-fit.js": "application/javascript", "flow.js": "application/javascript",
-                "dash.js": "application/javascript"}
+                "dash.js": "application/javascript", "mon.js": "application/javascript"}
 THEME_ICONS = {"station": "📡", "hardware": "📻", "safety": "🚨", "access": "🔑", "features": "✨",
                "troubleshooting": "🔧", "updates": "🔄", "expert": "🔬"}
 THEME_COLORS = {"station": "#2fd3c0", "hardware": "#5aa9ff", "safety": "#ff6b5e", "access": "#ffb340",
@@ -68,6 +68,7 @@ THEME_COLORS = {"station": "#2fd3c0", "hardware": "#5aa9ff", "safety": "#ff6b5e"
 # est dessiné par la page elle-même (DASHBOARD) ; station.toml (8.1) se modifie dans un champ de la page.
 TERMINAL_MENUS: frozenset[str] = frozenset()
 DASHBOARD = "monitor"
+MONITORING = "monitoring"                        # 6.5 : tableau des stations suivies dessiné par la page (étape 643)
 MAX_EDIT = 512 * 1024                            # station.toml modifiée dans la page : taille maximale
 DASH_LOG = 100                                   # lignes du journal du tableau de bord envoyées à la page
 # style-src 'unsafe-inline' : xterm.js pose ses propres styles (grille du terminal) ; AUCUN script en ligne permis.
@@ -119,6 +120,7 @@ class WebConsole:
         app.router.add_post("/api/level", self.set_level)
         app.router.add_post("/api/lang", self.set_lang)
         app.router.add_get("/api/dashboard", self.dashboard)
+        app.router.add_get("/api/monitoring", self.monitoring)
         app.router.add_post("/api/stop_tx", self.stop_tx)
         app.router.add_get("/api/report/{name}", self.report_download)
         app.router.add_get("/api/config/{name}", self.config_download)
@@ -307,7 +309,8 @@ class WebConsole:
                 help_ = texts.get(method, {})
                 entries.append({"key": key, "label": label, "short": label.split(" (", 1)[0],
                                 "mode": ("dashboard" if method == DASHBOARD else
-                                         "terminal" if method in TERMINAL_MENUS else "form"),
+                                         "terminal" if method in TERMINAL_MENUS else
+                                         "monitoring" if method == MONITORING else "form"),
                                 "level": menu_level(method), "visible": con.visible(method),
                                 "role": help_.get("role", ""), "when": help_.get("quand", ""),
                                 "changes": help_.get("modifie", ""), "admin": bool(help_.get("admin"))})
@@ -504,6 +507,35 @@ class WebConsole:
         if not self.has_session(request):
             raise web.HTTPForbidden()
         return web.json_response(await asyncio.to_thread(self.dash_snapshot, request.query.get("net") == "1"))
+
+    def monitoring_snapshot(self) -> dict:
+        """Tableau des stations suivies (menu 6.5, monitoring lot 2, étape 643) : lu dans `monlink/status.json`
+        (écrit par le module « monlink »), textes calculés par la console comme la version texte du menu. Lecture
+        seule : aucune action d'ici, les actions passent par le menu lui-même."""
+        from ..console import config_state_dir
+        con = self.console_factory(self.config)
+        try:
+            status = json.loads((config_state_dir(self.config) / "monlink" / "status.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            status = None
+        if not isinstance(status, dict) or not status.get("enabled"):
+            text = con.t("monitoring.off", menu=menu_number("features_switch"), start=menu_number("start"))
+            return {"ok": False, "message": text.strip()}
+        links = status.get("links") if isinstance(status.get("links"), list) else []
+        nobody = con.t("monitoring.situation.nobody")
+
+        def names(role: str) -> str:
+            return ", ".join(str(l.get("pseudo") or "?") for l in links if isinstance(l, dict) and l.get("role") == role) or nobody
+        return {"ok": True, "pseudo": status.get("pseudo") or con.t("monitoring.summary.no_pseudo"),
+                "problem": status.get("problem") or "",
+                "situation": con.t("monitoring.situation", helping=names("receiver"), helped_by=names("emitter")).strip(),
+                "rows": con.monitoring_board(status)}
+
+    async def monitoring(self, request: web.Request) -> web.StreamResponse:
+        """Lecture seule, rafraîchie par la page ; ne prolonge pas la session (comme le tableau de bord)."""
+        if not self.has_session(request):
+            raise web.HTTPForbidden()
+        return web.json_response(await asyncio.to_thread(self.monitoring_snapshot))
 
     async def report_download(self, request: web.Request) -> web.StreamResponse:
         """Rapport de dépannage du menu 6.3 téléchargé depuis la page (étape 359) : session exigée, NOM au format du
@@ -789,7 +821,9 @@ UI_KEYS = ("web.title", "web.search", "web.expand", "web.collapse", "web.languag
            "web.flow.sudo_bad", "web.flow.input", "web.flow.done", "web.flow.running", "web.flow.terminal", "web.max",
            "web.flow.busy", "web.flow.tab", "web.version", "web.update_open", "web.dash.stop", "web.dash.close", "web.dash.stale", "web.report.download",
            "web.dash.log", "web.edit.save", "web.edit.cancel", "web.edit.hint", "web.webapp", "web.webapp_open", "web.dashboard",
-           "web.dashboard_open", "web.discussions", "web.discord", "web.depanneur", "web.depanneur_open")
+           "web.dashboard_open", "web.discussions", "web.discord", "web.depanneur", "web.depanneur_open",
+           "web.mon.title", "web.mon.open", "web.mon.hint", "web.mon.empty", "web.mon.col.station", "web.mon.col.state",
+           "web.mon.col.age", "web.mon.col.worst", "web.mon.col.assist", "web.mon.col.report")
 
 UI_START = ("\nConsole web de la station : {url}\n"
             "  Adresse à usage unique, à ouvrir sur CETTE machine (navigateur ouvert tout seul s'il y en a un).\n"
