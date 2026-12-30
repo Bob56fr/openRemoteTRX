@@ -1225,5 +1225,6 @@
   "sstvtx.page_crop_hint": "Glisse la photo à la souris pour la déplacer, molette ou curseur pour l'agrandir : le cadre montre l'image telle qu'elle sera émise.",
   "sstvtx.page_zoom": "Agrandissement",
   "sstvtx.page_mode_switch": "Passer en {mode}",
-  "digitalcal.page_arm_first": "Coche d'abord « Émission autorisée » pour étalonner."
+  "digitalcal.page_arm_first": "Coche d'abord « Émission autorisée » pour étalonner.",
+  "scan.page_heard_hint": "Clic sur une ligne = arrêter le scan et aller sur cette fréquence ; « Exclure » = ne plus la présenter. ★ = revient souvent ; en gris : plus vue au dernier passage."
 }

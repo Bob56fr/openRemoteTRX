@@ -2510,3 +2510,70 @@ test("réglages du poste pour le distant : vue, fenêtre une fois par connexion,
   assert.deepEqual(seen, []);
   assert.equal((await visitor.client.rigSettingsApply(["data_mod"])).reason, "rig_settings_unavailable");
 });
+
+test("scan de fréquences (lot SC5) : listes du hello, bandeau pour tous, commandes des opérateurs, refus, silence", async () => {
+  const ex = require(path.join(__dirname, "../protocol/messages.json"));
+  const w = makeWorld();
+  const renders = [];
+  w.ui.scan = (k) => renders.push(k);
+  await w.client.connect({ clientId: "phone", password: "x", useMic: false });
+  w.hello({ features: ["ptt", "scan", "scan_spectrum", "scan_zone", "scan_exclude", "scan_template"], role: "operator",
+            scan_excludes: ex.hello.scan_excludes, scan_templates: ex.hello.scan_templates, scan_zones: ex.hello.scan_zones });
+  w.state({}, {});
+  assert.ok(w.client.scanOffered && w.client.scanFeatures().spectrum && w.client.scanFeatures().template);
+  assert.deepEqual(w.client.scanExcludes, ex.hello.scan_excludes);
+  assert.equal(w.client.scanTemplates[0].name, "CB DX haut");
+  assert.equal(renders.at(-1), "reset");
+  // lancement : paramètres tels quels ; refus = avis « Scan refusé »
+  let p = w.client.scanStart({ source: "memories", dwell_ms: 1000 }, false);
+  assert.equal(w.sentCommands("scan_start")[0].source, "memories");
+  replyTo(w, "scan_start", false, { reason: "scan_tuner" });
+  await p;
+  assert.ok(w.client.scanNotice.startsWith("Scan refusé"));
+  p = w.client.scanStart({ source: "memories" }, true);
+  replyTo(w, "scan_start", true, ex.scan_start_result);
+  await p;
+  assert.equal(w.client.scanNotice, "");
+  // message `scan` : silence pendant la recherche, stations entendues gardées après l'arrêt, effacées au scan suivant
+  w.dc().onmessage({ data: JSON.stringify(ex.scan) });
+  assert.equal(w.client.scanMuted(), true);
+  w.dc().onmessage({ data: JSON.stringify(ex.scan_watching) });
+  assert.equal(w.client.scanMuted(), false);
+  assert.equal(w.client.scanHeard.length, 2);
+  w.dc().onmessage({ data: JSON.stringify({ type: "scan", active: false, owner: "phone", phase: "stopped", reason: "user", differences: [], heard: [] }) });
+  assert.equal(w.client.scanHeard.length, 2);
+  w.dc().onmessage({ data: JSON.stringify(Object.assign({}, ex.scan, { phase: "preparing", excludes: [] })) });
+  assert.equal(w.client.scanHeard.length, 0);
+  assert.deepEqual(w.client.scanExcludes, []);
+  // sauter pendant la présentation : ajout puis passer
+  p = w.client.scanExclude(7122000.4, "LSB", true);
+  assert.deepEqual([w.sentCommands("scan_exclude_add")[0].hz, w.sentCommands("scan_exclude_add")[0].mode], [7122000, "LSB"]);
+  replyTo(w, "scan_exclude_add", true, { excludes: [{ hz: 7122000, mode: "LSB" }] });
+  await new Promise((ok) => setImmediate(ok));
+  assert.equal(w.sentCommands("scan_skip").length, 1);
+  replyTo(w, "scan_skip", true);
+  await p;
+  assert.equal(w.client.scanExcludes.length, 1);
+  p = w.client.scanTemplateSave({ name: "  " }, false);
+  assert.equal((await p).ok, false);                                            // nom vide : rien ne part
+  assert.equal(w.sentCommands("scan_template_save").length, 0);
+  // station entendue pendant l'émission : QSY refusé par la page
+  w.state({ state: "TX", owner: "phone" }, {});
+  assert.equal((await w.client.qsy(7122000, "LSB")).reason, "tx_active");
+  // déconnexion : tout oublié
+  w.client.disconnect(true);
+  assert.ok(!w.client.scanOffered && w.client.scanMsg === null && !w.client.scanMuted());
+
+  // visiteur : bandeau (et silence) mais aucune commande
+  const v = makeWorld();
+  await v.client.connect({ clientId: "ecoute", password: "x", useMic: false });
+  v.hello({ features: ["ptt", "scan", "scan_exclude"], role: "listener", client_id: "ecoute" });
+  v.dc().onmessage({ data: JSON.stringify(ex.scan) });
+  assert.ok(!v.client.scanOffered && v.client.scanMsg && v.client.scanMuted());
+  for (const call of [() => v.client.scanStart({}), () => v.client.scanStop(), () => v.client.scanSkip(), () => v.client.scanReturn(),
+                      () => v.client.scanExclude(7122000, "LSB"), () => v.client.scanUnexclude(7122000, "LSB"),
+                      () => v.client.scanTemplateSave({ name: "x" }), () => v.client.scanTemplateDelete("x")]) {
+    assert.equal((await call()).ok, false);
+  }
+  assert.equal(v.dc().sent.filter((m) => /^scan/.test(m.cmd)).length, 0);
+});

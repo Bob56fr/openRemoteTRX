@@ -56,17 +56,15 @@ def test_every_dom_id_used_by_the_script_exists_in_the_page():
 def test_script_only_sends_commands_the_server_knows():
     # [a-z0-9_] : les commandes `ft8_*` portent un chiffre (lots W5a-W5b : envoyées par la page)
     sent = (set(re.findall(r'send\("([a-z0-9_]+)"', JS)) | set(re.findall(r'_rigSetting\("([a-z0-9_]+)"', JS))
-            | set(re.findall(r'cmd: "([a-z0-9_]+)"', JS)) | set(re.findall(r'_selcallCommand\("([a-z0-9_]+)"', JS)))
+            | set(re.findall(r'cmd: "([a-z0-9_]+)"', JS)) | set(re.findall(r'_selcallCommand\("([a-z0-9_]+)"', JS)) | set(re.findall(r'_scanAsk\("([a-z0-9_]+)"', JS)))
     # set_lang : la page change de langue HORS connexion (elle se recharge et annonce sa langue par /offer) ; seule
     # l'application change de langue pendant une connexion
     # cw_arm / cw_disarm : la manipulation CW se fait SEULEMENT depuis l'application Android (étape 413, décision
     # de l'utilisateur du 2026-11-26), jamais depuis la page
     page_never = {"set_lang", "cw_arm", "cw_disarm", "wol_wake", "wol_probe", "host_shutdown"}   # wol_wake : application seule (étape 428)
-    # scan de fréquences : station faite (étape 447), écrans de la page au lot SC5 (docs/scan-cahier-des-charges.md)
-    page_later = {"scan_start", "scan_stop", "scan_skip", "scan_return", "scan_exclude_add", "scan_exclude_remove",
-                  "scan_template_save", "scan_template_delete"}
-    # FT8 (lots W5a-W5b, étapes 634-635), étalonnage numérique (lot N4a, étape 636) et émission SSTV (lot SS7,
-    # étape 637) : envoyés par la page
+    page_later: set[str] = set()
+    # FT8 (lots W5a-W5b, étapes 634-635), étalonnage numérique (lot N4a, étape 636), émission SSTV (lot SS7,
+    # étape 637) et scan de fréquences (lot SC5, étape 639) : envoyés par la page
     assert sent == set(COMMANDS) - page_never - page_later, (sent ^ (set(COMMANDS) - page_never - page_later))    # ni inconnue, ni oubliée
 
 
@@ -200,6 +198,15 @@ def test_sstv_transmit_panel_of_the_page():
     if not node:
         return
     done = subprocess.run([node, str(ROOT / "tests" / "js" / "sstvtx_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_scan_of_the_page():
+    """Scan de fréquences dans la page (scan.js, lot SC5) : mêmes règles que l'application, exemples du contrat."""
+    node = shutil.which("node")
+    if not node:
+        return
+    done = subprocess.run([node, str(ROOT / "tests" / "js" / "scan_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert done.returncode == 0, done.stdout + done.stderr
 
 

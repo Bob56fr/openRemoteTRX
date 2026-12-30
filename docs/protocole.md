@@ -802,6 +802,7 @@ mais aucune commande. RÉCEPTION SEULE : la station ne prend jamais l'émission 
   `low_hz` / `high_hz` (plage DANS une seule plage d'usage et un seul segment de relais, 5 kHz au moins, sinon refus
   `scan_range`) et `modes` (stations d'un autre mode jamais présentées).
 - Silence pendant la recherche : fait par le CLIENT (son coupé tant que `phase` = `searching`), bandeau toujours visible.
+  Page (étape 639, station 0.496.0, lot SC5) : `scan.js`, mêmes règles et mêmes commandes que l'application.
 - Pendant le scan, la station coupe le coupleur et passe le CAG en FAST ; valeurs d'origine écrites sur son disque
   AVANT d'écrire, remises et relues à tout arrêt (et au démarrage après un plantage).
 - Arrêts : `scan_stop`, STOP, toute coupure, `toggle` de N'IMPORTE QUEL opérateur (réponse `scan_stopped` : AUCUNE

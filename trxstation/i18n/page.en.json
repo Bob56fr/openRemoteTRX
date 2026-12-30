@@ -1225,5 +1225,6 @@
   "sstvtx.page_crop_hint": "Drag the photo with the mouse to move it, use the wheel or the slider to enlarge it: the frame shows the picture as it will be sent.",
   "sstvtx.page_zoom": "Zoom",
   "sstvtx.page_mode_switch": "Switch to {mode}",
-  "digitalcal.page_arm_first": "Tick \"Transmit allowed\" first to calibrate."
+  "digitalcal.page_arm_first": "Tick \"Transmit allowed\" first to calibrate.",
+  "scan.page_heard_hint": "Click a line = stop the scan and go to that frequency; “Exclude” = never present it again. ★ = comes back often; grey: not seen in the last pass."
 }

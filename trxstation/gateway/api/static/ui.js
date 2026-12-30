@@ -727,12 +727,14 @@
       if (outputIsRig) {
         audio.muted = true;
         ui.log(I18N.t("ui.output_is_rig", { device: label }), "bad");
-      } else { audio.muted = $("mute").checked; }
+      } else { audio.muted = muteNow(); }
       sdrMirrorOutput();                                                             // le son du SDR suit (jamais vers le poste)
     }
     if (!audio.setSinkId) $("out-label").hidden = true;
 
     // ---- sons d'alerte de la liaison : produits ici (Web Audio, aucun fichier), sur la même sortie que le son reçu
+    let scanMute = false;                                                            // silence pendant la recherche du scan (lot SC5)
+    function muteNow() { return $("mute").checked || outputIsRig || scanMute; }
     let outputIsRig = false, alertLevel = store.get("trx.alerts", "normal");
     function alertContext() {
       const Context = window.AudioContext || window.webkitAudioContext;
@@ -2633,6 +2635,11 @@
       friends(view) { frRender(view); },                                       // présence de groupe : vue relue
       journal(event, data) { jrEvent(event, data); },                         // journal de trafic : info, brouillons, annuaire
       sstv(kind, msg) { if (sstvx) sstvx.update(kind, msg); },               // réception SSTV (sstv.js, lot SS1b)
+      scan(kind) {                                                                      // scan de fréquences (scan.js, lot SC5)
+        if (scanx) { if (kind === "reset") scanx.reset(); else scanx.render(); }
+        const m = !!(client && client.scanMuted && client.scanMuted());
+        if (m !== scanMute) { scanMute = m; audio.muted = muteNow(); }               // le son du SDR n'est pas touché
+      },
       sstvTx(kind) { if (sstvtxx) { if (kind === "reset") sstvtxx.reset(); else sstvtxx.render(); } if (dcalx) dcalx.render(); },   // émission SSTV (sstvtx.js, lot SS7)
       digitalCal() { if (dcalx) dcalx.render(); },                     // étalonnage de l'émission numérique (lot N4a)
       ft8(kind, msg) { if (dcalx) dcalx.render(); if (ft8x) { if (kind === "decodes") ft8x.decodes(msg); else if (kind === "tx") ft8x.tx(msg); else if (kind === "reset") ft8x.reset(); else ft8x.state(); } },   // FT8 (ft8.js, lots W5a-W5b)
@@ -2831,6 +2838,7 @@
     }) : null;                                                         // étalonnage de l'émission numérique (lot N4a)
     const ft8x = root.TrxFt8 ? root.TrxFt8.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client, store) : null;   // mode FT8 (lots W5a-W5b)
     const sstvx = root.TrxSstv ? root.TrxSstv.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // réception SSTV (lot SS1b)
+    const scanx = root.TrxScan ? root.TrxScan.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client, store) : null;   // scan (lot SC5)
     const sstvtxx = root.TrxSstvTx ? root.TrxSstvTx.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // émission SSTV (lot SS7)
     // Étalonnage de l'émission numérique : UN panneau, montré dans la rubrique FT8 ou SSTV ouverte (lot SS7)
     function dcalPlace(sstv) {
@@ -5757,7 +5765,7 @@
     $("connect").addEventListener("click", async () => {
       const clientId = $("client-id").value.trim(), password = $("password").value;
       if (!clientId || !password) { ui.log(I18N.t("ui.login_missing"), "warn"); return; }
-      audio.muted = $("mute").checked; sdrMirrorOutput();
+      audio.muted = muteNow(); sdrMirrorOutput();
       if (alertLevel !== "off") alertContext();          // le navigateur n'autorise le son qu'après un geste : on le prépare ici  // i18n-ok
       try {
         store.set("trx.mic", $("mic-select").value);
@@ -6298,7 +6306,7 @@
       try { const res = await client.deleteMemory(id); if (res.ok) closeForm(); } catch (err) { fail(err); }
     });
 
-    $("mute").addEventListener("change", (ev) => { audio.muted = ev.target.checked || outputIsRig; sdrMirrorOutput(); });
+    $("mute").addEventListener("change", () => { audio.muted = muteNow(); sdrMirrorOutput(); });
     $("out-select").addEventListener("change", () => { store.set("trx.out", $("out-select").value); applyOutput(); });
     $("mic-select").addEventListener("change", () => { store.set("trx.mic", $("mic-select").value); ui.log(I18N.t("ui.mic_next_connection"), ""); });
     $("volume").addEventListener("input", () => trxVolume());                        // balance TRX / SDR comprise

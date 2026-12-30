@@ -1225,5 +1225,6 @@
   "sstvtx.page_crop_hint": "Ziehen Sie das Foto mit der Maus, um es zu verschieben, Mausrad oder Regler zum Vergrößern: der Rahmen zeigt das Bild so, wie es gesendet wird.",
   "sstvtx.page_zoom": "Vergrößerung",
   "sstvtx.page_mode_switch": "Auf {mode} umschalten",
-  "digitalcal.page_arm_first": "Haken Sie zuerst „Senden erlaubt“ an, um zu kalibrieren."
+  "digitalcal.page_arm_first": "Haken Sie zuerst „Senden erlaubt“ an, um zu kalibrieren.",
+  "scan.page_heard_hint": "Klick auf eine Zeile = Suchlauf beenden und auf diese Frequenz gehen; „Ausschließen“ = nicht mehr anbieten. ★ = kommt oft vor; grau: beim letzten Durchgang nicht mehr gesehen."
 }

@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-30",
+   "version": "0.496.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page : scan de fréquences comme dans l'application. Bandeau pour tous (Passer, Rester, Exclure, Retour), partie « Scan » de la rubrique Mémoires : lancement avec modèles, zone et plage, fréquences sautées, stations entendues (clic = QSY), silence pendant la recherche.",
+   "en": "Page: frequency scan as in the app. Banner for everyone (Skip, Stay, Exclude, Back), “Scan” part of the Memories section: start with templates, zone and range, skipped frequencies, heard stations (click = QSY), silence while searching.",
+   "de": "Seite: Frequenzsuchlauf wie in der App. Banner für alle (Weiter, Bleiben, Ausschließen, Zurück), Teil „Suchlauf“ im Bereich Speicher: Start mit Vorlagen, Zone und Bereich, übersprungene Frequenzen, gehörte Stationen (Klick = QSY), Stille während der Suche.",
+   "es": "Página: escaneo de frecuencias como en la aplicación. Banner para todos (Saltar, Quedarse, Excluir, Volver), parte «Escaneo» de la sección Memorias: inicio con plantillas, zona y rango, frecuencias omitidas, estaciones oídas (clic = QSY), silencio durante la búsqueda."
+  },
+  {
+   "date": "2026-12-30",
    "version": "0.495.0",
    "type": "correctif",
    "postes": [

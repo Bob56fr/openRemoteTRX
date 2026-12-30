@@ -304,6 +304,7 @@
     <div id="rc-dock" class="rc-dock listener-hide" hidden><a id="rc-open-dock" class="chip" href="#" target="_blank" rel="noopener" data-t="index.rc_open_short">Ouvrir la console</a></div>
     <div id="mode-hint" class="alert warn" hidden></div>
     <div id="fault" class="alert" hidden></div>
+    <div id="scan-banner" class="scan-banner" hidden></div>
   </header>
 
   <!-- Partie basse : défile -->
@@ -389,6 +390,7 @@
     <details id="sec-memories" class="listener-off" open>
       <summary><span data-t="memoriestab.memories">Mémoires</span> <span id="mem-count" class="dim"></span></summary>
       <div class="body"><div id="blk-memories" class="memblock">
+        <div id="scan-box" class="scan-box" hidden></div>
         <button id="mem-add-current" disabled data-t="index.mem_add_current">＋ Mémoriser la fréquence actuelle</button>
         <div id="mem-form" class="memform" hidden>
           <label><span data-t="index.mem_name_label">Nom</span> <input id="mem-name" maxlength="40" placeholder="ex. Réseau 40 m" autocomplete="off" data-t-placeholder="index.mem_name_hint"></label>
@@ -1346,6 +1348,7 @@
 <script src="digitalcal.js"></script>
 <script src="sstv.js"></script>
 <script src="sstvtx.js"></script>
+<script src="scan.js"></script>
 <script src="client.js"></script>
 <script src="waterfall.js"></script>
 <script src="peakhold.js"></script>

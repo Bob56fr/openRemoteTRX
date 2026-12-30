@@ -1225,5 +1225,6 @@
   "sstvtx.page_crop_hint": "Arrastra la foto con el ratón para moverla, rueda o cursor para ampliarla: el marco muestra la imagen tal como se emitirá.",
   "sstvtx.page_zoom": "Ampliación",
   "sstvtx.page_mode_switch": "Pasar a {mode}",
-  "digitalcal.page_arm_first": "Marca primero « Transmisión permitida » para calibrar."
+  "digitalcal.page_arm_first": "Marca primero « Transmisión permitida » para calibrar.",
+  "scan.page_heard_hint": "Clic en una línea = detener el escaneo e ir a esa frecuencia; «Excluir» = no volver a presentarla. ★ = vuelve a menudo; en gris: no vista en la última pasada."
 }

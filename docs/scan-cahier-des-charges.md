@@ -239,7 +239,7 @@ segment de relais.
 | SC2 | Squelch vocal (processus enfant, banc, seuils, Passer / Ignorer) |
 | SC3 | FAIT (étape 449, station 0.334.0, application 0.102.0 ; SC3b étape 451, station 0.336.0, application 0.103.0 : pas de 5 kHz / 1 kHz, mode reconnu par zoom, maintien sur le waterfall, § 17) : scan guidé par le waterfall (`scan/detect.py`, spectre FIXE sur la plage par Hamlib, remis à l'arrêt ; bande calme = aucun QSY ; spectre muet = retour au pas) |
 | SC4 | Application |
-| SC5 | Page web |
+| SC5 | FAIT (étape 639, station 0.496.0, § 27) : page web |
 | SC6 | TRX Console, trx-monitor, tableau de bord, guide en 4 langues |
 | SC7 | Scan par le SDR |
 | SC8 | FI 12 kHz (si SC0-6 est concluant) ; Android Auto |
@@ -455,3 +455,30 @@ Lots (étape 497) :
 | SV1 | FAIT (étape 497, station 0.368.0, application 0.116.0) : banc étiqueté par l'opérateur. `[sqlvox] bench = true` : boutons « Voix » / « Pas voix » sous le squelch (opérateurs) ; un appui garde les 10 dernières secondes REÇUES (WAV 48 kHz + JSON) dans `state_dir/sqlvox-banc/` ; anneau vidé pendant l'émission ; protocole § 28 |
 | SV2 | Banc : Silero VAD, WebRTC VAD et méthode maison (enveloppe, rythme syllabique 3 à 8 Hz) sur les extraits, sur la tour radio ; taux de voix manquées et de fausses ouvertures ; charge sur minix-bzh (et un Pi 4) ; choix du détecteur |
 | SV3 | Détecteur en processus enfant (lancé quand un client choisit SQLvox), porte par client avec retard de 0,3 s et maintien, appui sur « SQL » = « SQLvox », curseur = sensibilité ; page puis application ; même détecteur pour le scan (SC2) et Android Auto |
+
+## 27. Scan dans la page (lot SC5, étape 639, station 0.496.0, 2026-12-30)
+
+Parité avec l'application (`logic/Scan.kt`, `ScanViews.kt`, onglet Mémoires) ; aucune commande nouvelle, aucun
+changement de la station.
+
+- `scan.js` (`TrxScan`) : mêmes règles que `Scan.kt` (vue du message `scan`, bandeau, silence pendant la recherche,
+  présentation, lignes des stations entendues, S-mètre, zones, modèles, plage De / À de 5 kHz au moins, sauts à 1 kHz
+  près et du même mode) et mêmes paramètres de `scan_start` que `RigSession.scanStart` (toute la bande seulement
+  guidée par le waterfall du poste ; plage et modes seulement avec `scan_template` ; zone seulement sur sa plage).
+- BANDEAU sous l'en-tête, pour TOUS (visiteurs compris, sans aucun bouton) : « SCAN 40m · 7.122.00 · recherche… » ou
+  « SCAN de … » ; opérateurs : « Exclure » (station présentée : saut puis « Passer »), « Passer », « Arrêter » /
+  « Rester » ; après l'arrêt, le motif et les réglages pas remis, « Retour » (celui qui l'a lancé) et ✕ ; avertissement
+  de bande latérale ; refus du lancement (« Scan refusé : … »).
+- Partie « Scan » en tête de la rubrique Mémoires (opérateurs) : bouton SCAN (grisé pendant une émission ou un scan),
+  fenêtre des choix sur place (modèles, source, favorites, plage, modes, acquisition, présentation, pas, zone, écoute
+  par canal, après un signal, attente, silence ; « Mettre à jour », « Enregistrer sous… », « Supprimer » avec
+  confirmation), choix gardés dans le navigateur (`trx.scan.choice`) ; « Sautées (n) » ouvre la liste des fréquences
+  sautées (✕ = retirer) ; stations entendues avec leur âge : clic = QSY ordinaire (refusé pendant l'émission, la
+  station arrête le scan d'abord), « Exclure » = ne plus la présenter, en gris celles plus vues au dernier passage.
+- Son : `client.scanMuted()` coupe le son du poste pendant la recherche, comme l'application (`RigService`), visiteurs
+  compris ; le son du SDR n'est pas touché ; la case « Muet » et la sortie vers le poste gardent leur effet.
+- Script chargé avant `client.js` (lu au chargement, piège de l'étape 638). Tests : `tests/js/scan_test.js` (règles,
+  paramètres, vue sur les exemples du contrat, montage, visiteur sans bouton), test de `client_test.js` (listes du
+  hello, refus, silence, liste gardée puis effacée, saut puis passer, visiteur : rien ne part) ; le test des commandes
+  de la page lit aussi les commandes `scan_*` (plus aucune « à venir »).
+

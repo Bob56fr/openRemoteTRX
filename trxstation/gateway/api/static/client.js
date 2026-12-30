@@ -36,6 +36,7 @@
   const HEARTBEAT_GRACE_MS = 3000;       // heartbeats dès la demande de prise d'émission
   const DCAL = root.TrxDigitalCal || (typeof require === "function" ? require("./digitalcal.js") : null);   // lot N4a
   const SSTVTX = root.TrxSstvTx || (typeof require === "function" ? require("./sstvtx.js") : null);   // lot SS7
+  const SCAN = root.TrxScan || (typeof require === "function" ? require("./scan.js") : null);   // scan de fréquences (lot SC5)
   const SSTV_SEND_TIMEOUT_MS = 20000;   // sstv_send : la station fabrique le son de l'image AVANT la prise
   const FT8_TX_MESSAGES = ["ft8_tx_sent", "ft8_tx_skipped", "ft8_tx_refused", "ft8_tx_alert", "ft8_tx_state", "ft8_qso"];
   const LINK_ALERT_REPEAT_MS = 3000;     // son « liaison perdue » répété tant que la reconnexion dure
@@ -1208,6 +1209,7 @@
       this.hbUntil = 0; this.lastPing = 0; this.lastStats = 0; this.timer = null;
       this._wasActive = false;
       this.sstvTx = new SSTVTX.TxState(); this.sstvTxOffered = false; this.sstvOn = false; this.digitalMode = "";   // émission SSTV (lot SS7)
+      this._scanReset();                                                 // scan de fréquences (lot SC5, § 25)
       this.wakeLock = null; this.keepAwake = true; this._wakeLogged = false; this._wakeWarned = false;
       this.memories = [];
       this.pendingHz = null; this.pendingSince = 0; this._nudgeTimer = null;
@@ -1391,6 +1393,7 @@
       this.ft8Arming = false;
       this.digitalCal = null; this.digitalCheckResult = null; this.modLevelSetResult = null; this.digitalCalState = null;
       this.sstvTx.left(); this.sstvOn = false;                          // la station oublie le mode SSTV et l'image avec la connexion
+      this._scanReset(); this._scanRender();                            // scan : bandeau effacé, état relu à la connexion
       this.state = null; this.hello = null; this.memories = []; this._spectrumKey = undefined;
       this.ui.connected(false); this.ui.armed(false); this.ui.memories([]);
       if (!silent) {                                                    // déconnexion voulue : jamais de reconnexion automatique, mot de passe oublié
@@ -1620,6 +1623,7 @@
         this._netStart(msg);
         this._friendsStart(msg);
         this._journalStart(msg);
+        this._scanStart(msg);
         this.express = null;                                             // installation express : message « express » à suivre
         if (this.ui.express) this.ui.express(null);
         this.cattraceOffered = !!(Array.isArray(msg.features) && msg.features.includes("cattrace") && msg.role !== "listener");
@@ -1706,6 +1710,8 @@
       } else if (FT8_TX_MESSAGES.includes(msg.type)) {                  // émission FT8 de cette page (lot W5b, § 33)
         if (msg.type === "ft8_tx_state" && msg.armed === false) { this.ft8Arming = false; this.hbUntil = 0; }
         if (this.ui.ft8) { try { this.ui.ft8("tx", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
+      } else if (msg.type === "scan") {                                 // scan de fréquences : bandeau pour tous (lot SC5, § 25)
+        this._onScan(msg);
       } else if (msg.type === "sstv_tx") {                              // émission SSTV de cette page (lot SS7, § 30.1)
         this._onSstvTx(msg);
       } else if (msg.type === "sstv_rx") {                              // réception SSTV : début, lignes, fin d'une image
@@ -1784,6 +1790,110 @@
         if (name === "cluster" && typeof data.health === "string" && this.ui.clusterHealth) this.ui.clusterHealth(data.health);
         if (typeof data.text === "string" && data.text) this.ui.log("[" + name + "] " + data.text.slice(0, 200), "");
       } catch (e) { /* affichage seulement */ }
+    }
+
+    // ---- scan de fréquences (lot SC5, docs/protocole.md § 25) : piloté par la STATION, réception seule ; mêmes règles
+    // que l'application (RigSession.scanStart et suivantes). Les visiteurs voient le bandeau, sans aucune commande.
+
+    _scanReset() {
+      this.scanOffered = false; this.scanFeats = { spectrum: false, zone: false, exclude: false, template: false };
+      this.scanMsg = null; this.scanNotice = ""; this.scanSilence = true;
+      this.scanZones = []; this.scanExcludes = []; this.scanTemplates = [];
+      this.scanHeard = []; this.scanHeardSince = null;
+    }
+
+    _scanStart(msg) {
+      this._scanReset();
+      const f = Array.isArray(msg.features) ? msg.features : [];
+      this.scanOffered = f.includes("scan") && msg.role !== "listener";
+      const on = (name) => this.scanOffered && f.includes(name);
+      this.scanFeats = { spectrum: on("scan_spectrum"), zone: on("scan_zone"), exclude: on("scan_exclude"), template: on("scan_template") };
+      const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
+      if (this.scanOffered) {
+        this.scanZones = list(msg.scan_zones); this.scanExcludes = list(msg.scan_excludes); this.scanTemplates = this._scanSorted(msg.scan_templates);
+      }
+      this._scanRender("reset");
+    }
+
+    _scanSorted(v) {
+      return (Array.isArray(v) ? v.filter((t) => t && typeof t.name === "string") : [])
+        .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    }
+
+    _onScan(msg) {
+      this.scanMsg = msg;
+      if (Array.isArray(msg.excludes)) this.scanExcludes = msg.excludes.filter((x) => x && typeof x === "object");
+      if (Array.isArray(msg.templates)) this.scanTemplates = this._scanSorted(msg.templates);
+      if (msg.active && msg.phase === "preparing") { this.scanHeard = []; this.scanHeardSince = null; }   // nouveau scan
+      if (Array.isArray(msg.heard) && msg.heard.length) {              // liste gardée après l'arrêt ou un QSY
+        this.scanHeard = msg.heard.filter((h) => h && Number.isFinite(h.hz));
+        if (this.scanHeardSince === null) this.scanHeardSince = this.env.now();
+      }
+      this._scanRender("scan");
+    }
+
+    _scanRender(kind) {
+      if (this.ui.scan) { try { this.ui.scan(kind || ""); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
+    }
+
+    scanFeatures() { return this.scanFeats; }
+
+    // Son de réception coupé pendant la recherche du scan (« Silence pendant la recherche » : choix de cette page au
+    // lancement, vrai sinon), visiteurs compris, comme l'application (RigService.applyMute).
+    scanMuted() {
+      if (!SCAN || !this.connected) return false;
+      const v = SCAN.view(this.scanMsg, this.clientId, this.scanSilence, (c) => this.refusalText(c, ""));
+      return !!(v && v.active && v.mute);
+    }
+
+    async scanStart(params, silence) {
+      if (!this.connected || !this.scanOffered || this.isListener()) return { ok: false, reason: "scan_unavailable" };
+      this.scanSilence = silence !== false;
+      this.scanNotice = "";
+      return this._scanAsk("scan_start", params);
+    }
+
+    async _scanAsk(cmd, params) {
+      let res;
+      try { res = await this.send(cmd, params || {}); } catch (e) { res = { ok: false, reason: "no_reply", detail: e.message }; }
+      if (cmd === "scan_start" || cmd === "scan_return") {
+        this.scanNotice = res.ok ? "" : I18N.t("scan.refused", { detail: this.refusalText(res.reason, res.detail) });
+        if (!res.ok) this.ui.log(this.scanNotice, "warn");
+      } else if (!res.ok) {
+        this.ui.log(this.refusalText(res.reason, res.detail), "warn");
+      }
+      if (res.ok && Array.isArray(res.excludes)) this.scanExcludes = res.excludes.filter((x) => x && typeof x === "object");
+      if (res.ok && Array.isArray(res.templates)) this.scanTemplates = this._scanSorted(res.templates);
+      this._scanRender("result");
+      return res;
+    }
+
+    scanStop() { return this.connected && this.scanOffered ? this._scanAsk("scan_stop") : Promise.resolve({ ok: false }); }
+    scanSkip() { return this.connected && this.scanOffered ? this._scanAsk("scan_skip") : Promise.resolve({ ok: false }); }
+    scanReturn() { return this.connected && this.scanOffered ? this._scanAsk("scan_return") : Promise.resolve({ ok: false }); }
+
+    /* Ne plus présenter cette station (liste de la station) ; pendant sa présentation, passer aussi à la suivante. */
+    async scanExclude(hz, mode, skip) {
+      if (!this.connected || this.isListener() || !this.scanFeats.exclude || !Number.isFinite(hz) || !mode) return { ok: false };
+      const res = await this._scanAsk("scan_exclude_add", { hz: Math.round(hz), mode: mode });
+      if (res.ok && skip) return this._scanAsk("scan_skip");
+      return res;
+    }
+
+    scanUnexclude(hz, mode) {
+      if (!this.connected || this.isListener() || !this.scanFeats.exclude) return Promise.resolve({ ok: false });
+      return this._scanAsk("scan_exclude_remove", { hz: Math.round(hz), mode: mode });
+    }
+
+    scanTemplateSave(template, replace) {
+      if (!this.connected || this.isListener() || !this.scanFeats.template || !template || !String(template.name || "").trim())
+        return Promise.resolve({ ok: false });
+      return this._scanAsk("scan_template_save", Object.assign({}, template, { replace: !!replace }));
+    }
+
+    scanTemplateDelete(name) {
+      if (!this.connected || this.isListener() || !this.scanFeats.template) return Promise.resolve({ ok: false });
+      return this._scanAsk("scan_template_delete", { name: String(name || "") });
     }
 
     async qsy(hz, mode) {
