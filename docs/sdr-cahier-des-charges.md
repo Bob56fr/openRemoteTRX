@@ -659,7 +659,7 @@ thermique mal antiparasité).
 | Sous-lot | Contenu |
 |---|---|
 | S1c-1 | FAIT : waterfall du SDR dans l'application (téléphone, tablette), réglages simples, canaux de fond, refus dits |
-| S1c-2 | son du SDR dans l'application : seconde piste WebRTC (`listen`), volume et balance TRX / SDR, coupure pendant l'émission (faite par la station) |
+| S1c-2 | FAIT (étape 630, § 19.1) : son du SDR dans l'application : seconde piste WebRTC (`listen`), balance TRX / SDR, coupure pendant l'émission (faite par la station) |
 | S1c-3 | trx-monitor et openRemoteTRX Console : état du module, charge, canaux |
 
 - Application : onglet Spectre, bouton « Waterfall du SDR » (opérateurs, fonction `sdr` de `hello.features` ; rien
@@ -680,4 +680,21 @@ thermique mal antiparasité).
   de la fenêtre zoomée (◄ ►), NB ; tablette : même vue dans l'onglet Spectre.
 - Tests : `SdrTest` (lignes, canaux, réglages, session : vue, lignes hors publication, refus, visiteur),
   `tests/js/client_test.js` (refus avec détail).
+
+### 19.1 S1c-2 FAIT (étape 630, station 0.487.0, application 0.147.0) : son du SDR dans l'application
+
+- `RtcLink` : l'offre porte TOUJOURS une seconde réception audio après celle du poste, comme la page (station
+  0.142.0+ ; une station sans `sdr_audio` n'y met rien). La piste reçue sur ce transceiver (reconnu par son `mid`) est
+  le son du SDR : son propre volume, sourdine commune, atténuée de 20 dB pendant l'armement CW comme le son du poste.
+- Écoute : bouton « Écouter le SDR » / « Couper le son du SDR » de la vue du SDR (fonction `sdr_audio` de
+  `hello.features`) ; `sdr` `listen` ; l'état « écoute » n'est affiché qu'après la réponse de la station (`on`) ;
+  redemandée à la reconnexion ; refus (`sdr_audio_unavailable`…) dit dans la vue. L'écoute CONTINUE quand la vue est
+  fermée (bouton « Couper le son du SDR » à côté de « Waterfall du SDR » dans l'onglet Spectre).
+- Balance TRX / SDR (-100 TRX seul … +100 SDR seul, `Sdrs.balanceGains` = `sdr.js balanceGains`) gardée sur le
+  téléphone ; avec la spatialisation ST, seul le son du SDR suit la balance (le son du poste passe par `SpatialHub`).
+- Coupure pendant TOUTE émission : faite par la passerelle (fondu de 50 ms, reprise 0,5 s après le retour en
+  réception), rien à faire dans l'application. Son bridé par la station (niveau 1 ou plus) : remarque dans la vue.
+- Pas encore : séparation gauche / droite (TRX à gauche, SDR à droite) et squelch « priorité TRX » ; Android Auto
+  garde le son du poste seul.
+- Tests : `SdrTest` (balance, écoute confirmée par la station, refus, station sans son du SDR).
 

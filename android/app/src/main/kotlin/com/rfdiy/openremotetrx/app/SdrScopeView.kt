@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -51,6 +52,7 @@ import com.rfdiy.openremotetrx.logic.Palette
 import com.rfdiy.openremotetrx.logic.SdrLine
 import com.rfdiy.openremotetrx.logic.Sdrs
 import com.rfdiy.openremotetrx.logic.Tr
+import kotlin.math.roundToInt
 
 private const val SDR_ROWS = 150                  // lignes d'historique
 
@@ -87,7 +89,7 @@ private class SdrBuffer {
  * (rouge), canaux de fond (bandes, lot MC2d). Toucher = le SDR écoute cette fréquence (le centre suit si elle sort de
  * la fenêtre). « SDR -> TRX » envoie la fréquence écoutée au poste par la commande ordinaire de l'opérateur (refusée
  * pendant l'émission) ; aucun réglage du SDR n'agit sur le poste. Abonnement aux lignes tant que la vue est ouverte.
- * Le son du SDR viendra au lot S1c-2.
+ * Son du SDR : lot S1c-2 (écoute, balance).
  */
 @Composable
 fun SdrScopeView(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, onClose: () -> Unit) {
@@ -100,6 +102,8 @@ fun SdrScopeView(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, onClose: ()
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("ui", Context.MODE_PRIVATE) }
     var range by remember { mutableIntStateOf(prefs.getInt("sdr_range", Sdrs.DEFAULT_RANGE_DB).takeIf { it in HfScope.RANGES_DB } ?: Sdrs.DEFAULT_RANGE_DB) }
+    var balance by remember { mutableIntStateOf(prefs.getInt("sdr_balance", 0).coerceIn(-100, 100)) }
+    LaunchedEffect(Unit) { RigHub.sdrBalance(balance) }
     val buffer = remember { SdrBuffer() }
     var drawn by remember { mutableIntStateOf(0) }
     LaunchedEffect(line) { line?.let { buffer.push(it, range); drawn++ } }
@@ -190,6 +194,19 @@ fun SdrScopeView(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, onClose: ()
             Text("×" + (st?.zoom ?: 1), style = MaterialTheme.typography.labelLarge, modifier = Modifier.align(Alignment.CenterVertically))   // i18n-ok
             CompactChip("ZOOM +", onClick = { Sdrs.zoomStep(st?.zoom ?: 1, 1)?.let { RigHub.sdrSet("zoom", it) } }, enabled = running && (st?.zoom ?: 1) < 64)   // i18n-ok
             CompactChip(HfScope.rangeLabel(range), onClick = { range = HfScope.nextRange(range); prefs.edit().putInt("sdr_range", range).apply() })
+        }
+        // Son du SDR (lot S1c-2) : écoute et balance TRX / SDR gardée sur le téléphone ; coupé par la station pendant
+        // toute émission ; l'écoute continue quand cette vue est fermée (bouton de l'onglet Spectre).
+        if (st?.audioOffered == true) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CompactChip(Sdrs.listenLabel(st), selected = st.listening, onClick = { RigHub.sdrListen(!st.listening) })
+                Text("TRX", style = MaterialTheme.typography.labelMedium)   // i18n-ok
+                Slider(value = balance.toFloat(), onValueChange = { balance = it.roundToInt(); RigHub.sdrBalance(balance) },
+                       onValueChangeFinished = { prefs.edit().putInt("sdr_balance", balance).apply() },
+                       valueRange = -100f..100f, modifier = Modifier.weight(1f))
+                Text("SDR", style = MaterialTheme.typography.labelMedium)   // i18n-ok
+            }
+            Sdrs.audioNote(st).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Page.ALERTE) }
         }
         Text(Sdrs.stateText(st), style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2)
         Sdrs.channelsText(st).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }

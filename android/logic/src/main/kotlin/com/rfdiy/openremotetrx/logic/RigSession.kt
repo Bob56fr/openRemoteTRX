@@ -301,6 +301,7 @@ class RigSession(
     private var spectrumWanted = false
     private var sdrOffered = false
     private var sdrWanted = false                       // vue du waterfall du SDR ouverte dans l'application
+    private var sdrListenWanted = false                 // son du SDR demandé par l'opérateur (lot S1c-2)
     private var sdrStatus: SdrStatus? = null
     private val spotBook = SpotBook()
     private var clusterHealth: String? = null
@@ -622,8 +623,10 @@ class RigSession(
         if (spectrumWanted && msg.spectrum != null && msg.protocol == Protocol.VERSION) send(now, Command.SpectrumWatch(true))
         // Waterfall du SDR (lot S1c-1) : opérateurs, fonction « sdr » ; abonnement redemandé si la vue est ouverte
         sdrOffered = msg.protocol == Protocol.VERSION && !msg.listener && msg.offers("sdr")
-        sdrStatus = if (sdrOffered) SdrStatus(watching = sdrWanted) else null
+        val sdrAudio = sdrOffered && msg.offers("sdr_audio")
+        sdrStatus = if (sdrOffered) SdrStatus(watching = sdrWanted, audioOffered = sdrAudio) else null
         if (sdrOffered && sdrWanted) send(now, Command.Sdr("watch", JsonObject(mapOf("on" to JsonPrimitive(true)))), "watch")
+        if (sdrAudio && sdrListenWanted) send(now, Command.Sdr("listen", JsonObject(mapOf("on" to JsonPrimitive(true)))), "listen")
         // Profils d'égaliseur de ce compte (opérateur) : relus à chaque connexion
         voiceProfiles = null
         if (msg.protocol == Protocol.VERSION && !msg.listener && msg.offers("voice_profiles")) send(now, Command.VoiceProfiles)
@@ -821,7 +824,12 @@ class RigSession(
         }
         if (entry.cmd == "sdr") {                                     // réglage du SDR (lot S1c-1)
             sdrStatus?.let { cur ->
-                sdrStatus = if (!msg.ok) cur.copy(notice = refusalOf(msg))
+                sdrStatus = if (entry.tag == "listen") {                  // écoute : état confirmé par la station
+                    val on = msg.ok && (msg.raw["on"] as? JsonPrimitive)?.contentOrNull == "true"
+                    if (!msg.ok) sdrListenWanted = false
+                    cur.copy(listening = on, notice = if (msg.ok) cur.notice else refusalOf(msg))
+                }
+                else if (!msg.ok) cur.copy(notice = refusalOf(msg))
                 else if (entry.tag == "set") Sdrs.stateOfResult(msg.raw)?.let { Sdrs.parseState(it, cur.copy(notice = "")) } ?: cur.copy(notice = "")
                 else cur
             }
@@ -1628,6 +1636,16 @@ class RigSession(
         sdrWanted = on
         sdrStatus = sdrStatus?.copy(watching = on, notice = if (on) sdrStatus?.notice.orEmpty() else "")
         if (connected && sdrOffered) send(now, Command.Sdr("watch", JsonObject(mapOf("on" to JsonPrimitive(on)))), "watch")
+        publish(now)
+    }
+
+    /** Son du SDR (seconde piste de la connexion) ; la station le coupe pendant toute émission (lot S1c-2). */
+    fun sdrListen(now: Long, on: Boolean) {
+        sdrListenWanted = on
+        val st = sdrStatus ?: return
+        if (!connected || !st.audioOffered) return
+        if (!on) sdrStatus = st.copy(listening = false)
+        send(now, Command.Sdr("listen", JsonObject(mapOf("on" to JsonPrimitive(on)))), "listen")
         publish(now)
     }
 

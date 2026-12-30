@@ -117,7 +117,10 @@ internal fun RigScope.SpectreTab(mini: Boolean = true, hf: Boolean = true) {
             if (rig.sdr != null) Panel {
                 var showSdr by rememberSaveable { mutableStateOf(false) }
                 if (showSdr) SdrScopeView(ui, canSet, onTune = { go(it) }, onClose = { showSdr = false })
-                else OutlinedButton(onClick = { showSdr = true }, enabled = connected) { Text(Tr.t("sdrview.open")) }
+                else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { showSdr = true }, enabled = connected) { Text(Tr.t("sdrview.open")) }
+                    if (rig.sdr?.listening == true) OutlinedButton(onClick = { RigHub.sdrListen(false) }) { Text(Tr.t("sdrview.listen_off")) }   // écoute en cours, vue fermée
+                }
             }
             // Spectre du son reçu (calculé sur le téléphone, seulement pendant l'affichage)
             Panel {

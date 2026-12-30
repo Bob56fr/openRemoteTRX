@@ -5,6 +5,7 @@ package com.rfdiy.openremotetrx.logic
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
@@ -53,6 +54,11 @@ data class SdrStatus(
     val watching: Boolean = false,
     /** Dernier refus d'un réglage (texte dans la langue de l'opérateur), vide sinon. */
     val notice: String = "",
+    /** Son du SDR offert par la station (fonction « sdr_audio ») et écoute confirmée par la station (lot S1c-2). */
+    val audioOffered: Boolean = false,
+    val listening: Boolean = false,
+    /** Le module démodule (`audio` de l'état : faux au bridage de niveau 1 ou plus). */
+    val demodulating: Boolean = true,
 ) {
     /** Fenêtre montrée par le waterfall (zoom compris), ou null. */
     val viewCenterHz: Long? get() = centerHz?.let { it + if (zoom > 1) zoomOffHz else 0 }
@@ -94,6 +100,8 @@ object Sdrs {
             zoomOffHz = long(d, "zoom_off") ?: 0,
             cpu = (d["cpu_total"] as? JsonPrimitive)?.doubleOrNull ?: (d["cpu"] as? JsonPrimitive)?.doubleOrNull,
             channels = channels, watching = previous?.watching ?: false, notice = previous?.notice.orEmpty(),
+            audioOffered = previous?.audioOffered ?: false, listening = previous?.listening ?: false,
+            demodulating = (d["audio"] as? JsonPrimitive)?.booleanOrNull ?: true,
         )
     }
 
@@ -176,6 +184,23 @@ object Sdrs {
 
     fun colorT(v: Int, floor: Double, rangeDb: Int): Float =
         ((levelDb(v) - (floor - 3)) / (if (rangeDb > 0) rangeDb else DEFAULT_RANGE_DB)).toFloat().coerceIn(0f, 1f)
+
+    /** Balance TRX / SDR (-100 = TRX seul, +100 = SDR seul) -> facteurs de volume (TRX, SDR), comme la page. */
+    fun balanceGains(balance: Int): Pair<Double, Double> {
+        val v = balance.coerceIn(-100, 100) / 100.0
+        return Pair(if (v > 0) 1 - v else 1.0, if (v < 0) 1 + v else 1.0)
+    }
+
+    /** Texte de l'écoute du SDR (bouton), vide si la station n'offre pas le son. */
+    fun listenLabel(s: SdrStatus?): String = when {
+        s == null || !s.audioOffered -> ""
+        s.listening -> Tr.t("sdrview.listen_off")
+        else -> Tr.t("sdrview.listen_on")
+    }
+
+    /** Remarque sur le son : bridé par la station (niveau 1 ou plus), sinon vide. */
+    fun audioNote(s: SdrStatus?): String =
+        if (s != null && s.listening && s.state == "running" && !s.demodulating) Tr.t("sdrview.audio_held") else ""
 
     /** Réponse d'un réglage accepté : l'état renvoyé (`data`) ; null sinon. */
     fun stateOfResult(raw: JsonObject): JsonObject? =

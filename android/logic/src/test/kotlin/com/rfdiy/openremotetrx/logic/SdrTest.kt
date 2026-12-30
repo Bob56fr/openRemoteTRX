@@ -127,6 +127,38 @@ class SdrTest {
     }
 
     @Test
+    fun `son du SDR - balance comme la page, ecoute confirmee par la station`() {
+        assertEquals(Pair(1.0, 1.0), Sdrs.balanceGains(0))                                  // sdr.js balanceGains
+        assertEquals(Pair(0.5, 1.0), Sdrs.balanceGains(50))
+        assertEquals(Pair(1.0, 0.0), Sdrs.balanceGains(-100))
+        assertEquals(Pair(0.0, 1.0), Sdrs.balanceGains(500))                                 // borné
+        val (plain, plainLink) = session("\"ptt\",\"sdr\"")                                  // station sans son du SDR
+        assertFalse(plain.snapshot.sdr!!.audioOffered)
+        assertEquals("", Sdrs.listenLabel(plain.snapshot.sdr))
+        plain.sdrListen(1, true)
+        assertFalse(plainLink.sent.any { it.contains("\"listen\"") })
+        val (s, link) = session("\"ptt\",\"sdr\",\"sdr_audio\"")
+        assertEquals("Écouter le SDR", Sdrs.listenLabel(s.snapshot.sdr))
+        s.sdrListen(2, true)
+        assertTrue(link.sent.last().contains("\"action\":\"listen\"") && link.sent.last().contains("\"on\":true"))
+        assertFalse(s.snapshot.sdr!!.listening)                                              // pas avant la réponse
+        s.onMessage(3, """{"type":"result","id":${link.idOfLast()},"ok":true,"action":"listen","on":true}""")
+        assertTrue(s.snapshot.sdr!!.listening)
+        assertEquals("Couper le son du SDR", Sdrs.listenLabel(s.snapshot.sdr))
+        s.onMessage(4, """{"type":"module","module":"sdr","data":$state}""")                 // état : écoute gardée
+        assertTrue(s.snapshot.sdr!!.listening)
+        s.onMessage(5, """{"type":"module","module":"sdr","data":${state.replace("\"cpu_total\":40.5", "\"cpu_total\":40.5,\"audio\":false")}}""")
+        assertTrue(Sdrs.audioNote(s.snapshot.sdr).isNotEmpty())                             // bridé : son suspendu
+        s.sdrListen(6, false)
+        assertFalse(s.snapshot.sdr!!.listening)
+        assertTrue(link.sent.last().contains("\"on\":false"))
+        s.sdrListen(7, true)
+        s.onMessage(8, """{"type":"result","id":${link.idOfLast()},"ok":false,"reason":"sdr_audio_unavailable"}""")
+        assertFalse(s.snapshot.sdr!!.listening)
+        assertTrue(s.snapshot.sdr!!.notice.isNotEmpty())
+    }
+
+    @Test
     fun `etat - textes`() {
         assertEquals("En attente du SDR…", Sdrs.stateText(null))
         val st = Sdrs.parseState(obj(state), null)!!

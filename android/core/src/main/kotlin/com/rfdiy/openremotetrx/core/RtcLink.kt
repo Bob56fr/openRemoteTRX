@@ -60,6 +60,12 @@ class RtcLink(
     private var micSource: AudioSource? = null
     private var micTrack: AudioTrack? = null
     private var remoteTrack: AudioTrack? = null
+    // Son du SDR (lot S1c-2) : seconde réception audio de l'offre, toujours demandée comme la page ; la station n'y met
+    // le son que sur `sdr listen` et le coupe pendant toute émission.
+    private var sdrTransceiver: RtpTransceiver? = null
+    private var sdrTrack: AudioTrack? = null
+    private var trxGain = 1.0                        // balance TRX / SDR (Sdrs.balanceGains), gardée d'une connexion à l'autre
+    private var sdrGain = 1.0
     private var sink: AudioTrackSink? = null                       // waterfall audio : gardée d'une connexion à l'autre
     private var stereo: AudioTrackSink? = null                     // spatialisation (SpatialHub) : idem
     private var muted = false
@@ -120,8 +126,16 @@ class RtcLink(
             override fun onRenegotiationNeeded() {}
             override fun onTrack(t: RtpTransceiver?) {
                 val track = t?.receiver?.track() as? AudioTrack ?: return
+                val mid = runCatching { t.mid }.getOrNull()
                 post {
                     if (gen != generation) return@post
+                    val sdrMid = sdrTransceiver?.let { runCatching { it.mid }.getOrNull() }
+                    if (mid != null && mid == sdrMid) {                  // son du SDR : sa propre piste, son volume
+                        sdrTrack = track
+                        track.setEnabled(!muted)
+                        runCatching { track.setVolume(sdrVolume()) }
+                        return@post
+                    }
                     remoteTrack = track
                     track.setEnabled(!muted)
                     sink?.let { track.addSink(it) }
@@ -151,6 +165,14 @@ class RtcLink(
                 RtpTransceiver.RtpTransceiverInit(RtpTransceiver.RtpTransceiverDirection.RECV_ONLY),
             )
         }
+
+        // Seconde réception audio : le son du SDR (station 0.142.0+, fonction « sdr_audio ») ; sans effet ailleurs
+        sdrTransceiver = runCatching {
+            peer.addTransceiver(
+                MediaStreamTrack.MediaType.MEDIA_TYPE_AUDIO,
+                RtpTransceiver.RtpTransceiverInit(RtpTransceiver.RtpTransceiverDirection.RECV_ONLY),
+            )
+        }.getOrNull()
 
         val channel = peer.createDataChannel("control", DataChannel.Init())
             ?: throw fail("client_error", Tr.t("rtclink.no_control_channel"))
@@ -237,13 +259,24 @@ class RtcLink(
         }
     }
 
-    private fun rxVolume(): Double = if (ducked) DUCK_VOLUME else 1.0
+    private fun rxVolume(): Double = (if (ducked) DUCK_VOLUME else 1.0) * trxGain
+
+    private fun sdrVolume(): Double = (if (ducked) DUCK_VOLUME else 1.0) * sdrGain
+
+    /** Balance TRX / SDR (lot S1c-2) : facteurs de volume des deux pistes (1 = plein). */
+    fun setMix(trx: Double, sdr: Double) {
+        trxGain = trx.coerceIn(0.0, 1.0)
+        sdrGain = sdr.coerceIn(0.0, 1.0)
+        remoteTrack?.let { t -> if (stereo == null) runCatching { t.setVolume(rxVolume()) } }
+        sdrTrack?.let { t -> runCatching { t.setVolume(sdrVolume()) } }
+    }
 
     /** CW armée (cahier CW § 6) : son reçu atténué de 20 dB, jamais coupé ; le retour local reste à part. */
     fun setDucked(value: Boolean) {
         ducked = value
         SpatialHub.setDucked(value)
         remoteTrack?.let { t -> if (stereo == null) runCatching { t.setVolume(rxVolume()) } }
+        sdrTrack?.let { t -> runCatching { t.setVolume(sdrVolume()) } }
     }
 
     /** Sourdine de la réception (le volume se règle par les touches « média » du téléphone). */
@@ -251,6 +284,7 @@ class RtcLink(
         muted = value
         SpatialHub.setMuted(value)
         remoteTrack?.setEnabled(!value)
+        sdrTrack?.let { runCatching { it.setEnabled(!value) } }
     }
 
     /** Prise du son reçu (waterfall audio) ; null = débranchée. */
@@ -281,6 +315,8 @@ class RtcLink(
         micSource?.let { s -> runCatching { s.dispose() } }
         micSource = null
         remoteTrack = null
+        sdrTrack = null
+        sdrTransceiver = null
     }
 
     fun release() {

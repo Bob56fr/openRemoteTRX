@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.487.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Application : son du SDR (bouton « Écouter le SDR » de la vue du SDR, balance TRX / SDR gardée sur le téléphone) ; coupé par la station pendant toute émission ; l'écoute continue vue fermée."
+en = "App: SDR audio (“Listen to the SDR” button in the SDR view, TRX / SDR balance kept on the phone); muted by the station during any transmission; listening goes on with the view closed."
+de = "App: Ton des SDR (Schaltfläche „SDR hören“ in der SDR-Ansicht, Balance TRX / SDR auf dem Telefon gespeichert); von der Station während jeder Sendung stummgeschaltet; das Hören geht bei geschlossener Ansicht weiter."
+es = "Aplicación: sonido del SDR (botón «Escuchar el SDR» de la vista del SDR, balance TRX / SDR guardado en el teléfono); silenciado por la estación durante cualquier transmisión; la escucha sigue con la vista cerrada."
+pt = "Aplicativo: som do SDR (botão “Ouvir o SDR” na vista do SDR, balanço TRX / SDR guardado no telefone); silenciado pela estação durante qualquer transmissão; a escuta continua com a vista fechada."
+
+[[change]]
+date = "2026-12-30"
 version = "0.486.0"
 type = "nouveaute"
 postes = ["*"]

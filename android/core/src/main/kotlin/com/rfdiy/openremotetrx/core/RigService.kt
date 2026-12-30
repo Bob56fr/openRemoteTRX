@@ -271,6 +271,12 @@ class RigService : Service() {
         executor.execute { rtc.setAudioSink(sink?.sink) }
     }
 
+    /** Balance TRX / SDR (-100 = TRX seul, +100 = SDR seul ; lot S1c-2). */
+    internal fun setSdrBalance(balance: Int) {
+        val g = com.rfdiy.openremotetrx.logic.Sdrs.balanceGains(balance)
+        executor.execute { rtc.setMix(g.first, g.second) }
+    }
+
     internal fun setMuted(on: Boolean) {
         executor.execute {
             userMuted = on

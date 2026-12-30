@@ -95,6 +95,12 @@ object RigHub {
         service?.onRig { session, t -> session.sdrWatch(t, on) }
     }
 
+    /** Écouter le son du SDR (seconde piste ; la station le coupe pendant toute émission). */
+    fun sdrListen(on: Boolean) { service?.onRig { session, now -> session.sdrListen(now, on) } }
+
+    /** Balance TRX / SDR du téléphone (-100 TRX seul … +100 SDR seul). */
+    fun sdrBalance(balance: Int) { service?.setSdrBalance(balance) }
+
     /** Refus d'un réglage du SDR lu : effacé. */
     fun sdrClearNotice() { service?.onRig { session, now -> session.sdrClearNotice(now) } }
 

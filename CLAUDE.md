@@ -94,7 +94,7 @@ openRemoteTRX/
 
 La passerelle est le composant critique : validée seule avant tout Kotlin. Outils de test : `tools/fake_client.py` (joue le smartphone via aiortc), `tools/audio_loopback.py` (latence aller-retour), tests pytest des scénarios de panne, test du superviseur (`kill -STOP` de la passerelle pendant un TX). Le protocole (messages CAT/PTT, descripteur de capacités, format du bus d'état) est figé et documenté côté Pi avant l'étape Android.
 
-## État actuel (station 0.486.0, application 0.146.0, Autotest 0.12.0, étape 629)
+## État actuel (station 0.487.0, application 0.147.0, Autotest 0.12.0, étape 630)
 
 Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-detaille.md` ; historique de toutes les étapes : `docs/historique.md`. Les LIRE avant de toucher à un sujet. Ici, la carte.
 
@@ -146,7 +146,7 @@ Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (d
 - VALISE DE QUALIFICATION : V0, G1 à G3 faits ; SUIVANT G4 (note en direct, brouillon de fiche).
 - ENREGISTREMENT HIFI : cahier v2, décisions prises ; lot H1 sur demande.
 - OPÉRATEUR PRÉSENT ET MISE EN SÉCURITÉ VISIBLE : lot 1 fait ; lot 2 (page de secours détaillée) et lot 3 (application) à faire.
-- MODULE SDR : S0 à S1b-2 et confort faits, vrai zoom ×64 (étape 542), NB (étape 544) ; S1c-1 fait (étape 629 : waterfall dans l'application) ; SUIVANT S1c-2 (son dans l'application), S1c-3 (trx-monitor, console), S1b-3 (visiteurs), S0 sous Windows.
+- MODULE SDR : S0 à S1b-2 et confort faits, vrai zoom ×64 (étape 542), NB (étape 544) ; S1c-1 et S1c-2 faits (étapes 629-630 : waterfall et son dans l'application) ; SUIVANT S1c-3 (trx-monitor, console), S1b-3 (visiteurs), S0 sous Windows.
 - GUIDE DE L'OPÉRATEUR : 4 langues faites ; relecture DE / ES, validation du FTDX10, fiches d'autres postes.
 - COMMUNAUTÉ : formulaires faits ; à faire avec l'utilisateur : étiquettes, Discussions, Discord, webhook.
 - MONITORING INTER-STATIONS : M1 et R1 à R5 faits ; essais réels regroupés.
