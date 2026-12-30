@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.504.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Station mise en sécurité : un compte opérateur qui tente de se connecter voit aussi la cause relevée par le superviseur et l'heure de la mise en sécurité ; les visiteurs et les autres voient seulement l'état et le code."
+en = "Station in safety lockout: an operator account trying to connect also sees the cause recorded by the supervisor and the time of the lockout; listeners and others only see the state and the code."
+de = "Station in Sicherheitsabschaltung: Ein Bedienerkonto, das sich verbinden möchte, sieht auch die vom Supervisor festgestellte Ursache und den Zeitpunkt der Abschaltung; Zuhörer und andere sehen nur den Zustand und den Code."
+es = "Estación en bloqueo de seguridad: una cuenta de operador que intenta conectarse ve también la causa registrada por el supervisor y la hora del bloqueo; los oyentes y los demás solo ven el estado y el código."
+pt = "Estação em bloqueio de segurança: uma conta de operador que tenta se conectar também vê a causa registrada pelo supervisor e a hora do bloqueio; ouvintes e outros veem apenas o estado e o código."
+
+[[change]]
+date = "2026-12-30"
 version = "0.503.0"
 type = "correctif"
 postes = ["*"]

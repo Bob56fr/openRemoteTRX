@@ -216,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         # Fail-safe (cahier du Microsoft Store § 4.1) : sans garde de fin, aucune station ; rien n'a été lancé.
         sup.actions.notifier.alert(codes.ORT_8026, raison=str(exc))
         return 5
-    fallback = FallbackPages(cfg, args.config, store.safe_mode)   # pages de secours (étape 405)
+    fallback = FallbackPages(cfg, args.config, store.safe_mode, since=store.safe_mode_since)   # pages de secours (étape 405)
     fallback.start()
     from .antisleep import AntiSleep
     antisleep = AntiSleep(cfg.supervisor.state_dir)             # pas de veille tant que la station tourne (étape 421)

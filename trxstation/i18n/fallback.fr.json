@@ -5,6 +5,7 @@
   "safe_mode.title": "Station mise en sécurité",
   "safe_mode.text": "Le superviseur a mis cette station en sécurité après des pannes répétées : le poste est en réception et l'accès à distance est coupé. La page de pilotage n'est donc pas servie.",
   "safe_mode.what": "Sur la station, dans openRemoteTRX Console : cherchez la cause ({m_diagnostic}, {m_journal}), puis {m_clear_safe_mode}.",
+  "safe_mode.cause": "Cause relevée par le superviseur : {reason} (depuis le {since}).",
   "console_off.title": "Console Web désactivée",
   "console_off.text": "openRemoteTRX Console n'est pas ouverte sur le réseau pour cette station.",
   "console_off.what": "Pour l'ouvrir : sur la station, dans openRemoteTRX Console, {m_remote_console} (compte opérateur administrateur).",

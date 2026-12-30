@@ -1349,7 +1349,7 @@
           throw Object.assign(new Error(I18N.t("client.err_network")), { code: "network", detail: String(netErr && netErr.message || netErr) });
         }
         if (res.status === 401) throw Object.assign(new Error(I18N.t("client.err_auth")), { code: "auth" });
-        const said = res.body && typeof res.body.message === "string" ? res.body.message.slice(0, 200) : "";   // refus d'accès (visiteurs)
+        const said = res.body && typeof res.body.message === "string" ? res.body.message.slice(0, 600) : "";   // refus d'accès (visiteurs), mise en sécurité détaillée (étape 648)
         if (res.status === 403) throw Object.assign(new Error(said || I18N.t("client.err_refused")), { code: "refused", detail: said });
         if (res.status === 503) throw Object.assign(new Error(said || I18N.t("client.err_busy")), { code: "busy", detail: said });
         if (res.status !== 200) throw Object.assign(new Error(I18N.t("client.err_http", { status: res.status })), { code: "http", detail: "HTTP " + res.status });

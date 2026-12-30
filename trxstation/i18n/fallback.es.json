@@ -5,6 +5,7 @@
   "safe_mode.title": "Estación en bloqueo de seguridad",
   "safe_mode.text": "El supervisor ha puesto esta estación en bloqueo de seguridad tras fallos repetidos: el equipo está en recepción y el acceso remoto está cortado. Por eso la página de control no se muestra.",
   "safe_mode.what": "En la estación, en openRemoteTRX Console: busca la causa ({m_diagnostic}, {m_journal}) y luego {m_clear_safe_mode}.",
+  "safe_mode.cause": "Causa registrada por el supervisor: {reason} (desde el {since}).",
   "console_off.title": "Consola web desactivada",
   "console_off.text": "openRemoteTRX Console no está abierta en la red para esta estación.",
   "console_off.what": "Para abrirla: en la estación, en openRemoteTRX Console, {m_remote_console} (cuenta de operador administrador).",

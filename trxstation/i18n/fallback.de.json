@@ -5,6 +5,7 @@
   "safe_mode.title": "Station in Sicherheitsabschaltung",
   "safe_mode.text": "Der Supervisor hat diese Station nach wiederholten Störungen in die Sicherheitsabschaltung versetzt: Das Funkgerät ist auf Empfang und der Fernzugang ist gesperrt. Die Bedienseite wird daher nicht angezeigt.",
   "safe_mode.what": "Auf der Station, in openRemoteTRX Console: Suchen Sie die Ursache ({m_diagnostic}, {m_journal}), dann {m_clear_safe_mode}.",
+  "safe_mode.cause": "Vom Supervisor festgestellte Ursache: {reason} (seit {since}).",
   "console_off.title": "Web-Konsole deaktiviert",
   "console_off.text": "openRemoteTRX Console ist für diese Station nicht im Netzwerk geöffnet.",
   "console_off.what": "Zum Öffnen: auf der Station, in openRemoteTRX Console, {m_remote_console} (Bedienerkonto mit Administratorrechten).",

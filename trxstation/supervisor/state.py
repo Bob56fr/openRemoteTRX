@@ -44,6 +44,13 @@ class StateStore:
         except OSError:
             return "mise en sécurité (fichier illisible)"   # dans le doute, la station reste mise en sécurité
 
+    def safe_mode_since(self) -> float | None:
+        """Heure de la mise en sécurité (fichier écrit à ce moment-là) ; None sans mise en sécurité (étape 648)."""
+        try:
+            return (self.dir / "safe_mode").stat().st_mtime
+        except OSError:
+            return None
+
     def set_safe_mode(self, reason: str) -> None:
         self._atomic_write("safe_mode", reason or "raison inconnue")
 

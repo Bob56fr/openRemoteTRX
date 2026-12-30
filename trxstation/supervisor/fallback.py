@@ -28,16 +28,43 @@ WATCH_S = 0.25
 
 class FallbackPages:
     def __init__(self, cfg: cfgmod.Config, config_path: str | Path | None, safe_mode: Callable[[], str | None], *,
-                 clock: Callable[[], float] = time.monotonic, factory=FallbackServer):
+                 clock: Callable[[], float] = time.monotonic, factory=FallbackServer,
+                 since: Callable[[], float | None] = lambda: None):
         self.cfg, self.config_path, self._safe_mode = cfg, Path(config_path) if config_path else None, safe_mode
+        self._since = since
+        # Comptes qui voient la cause détaillée (étape 648) : opérateurs actifs, non expirés ; même registre et même
+        # freinage des essais que la passerelle (scrypt dans le fil du client, jamais dans celui du superviseur).
+        from ..gateway.api.auth import ClientRegistry
+        self._registry = ClientRegistry(self._operators(cfg))
         self._clock, self._factory = clock, factory
         self._lock = threading.Lock()
         self._servers: dict[str, FallbackServer] = {}
         self._next_try: dict[str, float] = {}
         self._mtime: float | None = None
         self._console_enabled = cfg.remote_console.enabled is True
-        self._stop = threading.Event()
-        self._thread: threading.Thread | None = None
+        self._console_enabled = cfg.remote_console.enabled is True
+
+    @staticmethod
+    def _operators(cfg: cfgmod.Config) -> list:
+        from datetime import date
+        today = date.today()
+        return [c for c in cfg.clients if c.enabled and c.role == "operator" and not c.expired(today)]
+
+    def insider(self, data: dict, source: str) -> dict | None:
+        """Corps de `/offer` avec un compte opérateur valable : cause et heure de la mise en sécurité ; sinon None."""
+        client_id, secret = data.get("client_id"), data.get("password", data.get("token"))
+        if not isinstance(client_id, str) or not isinstance(secret, str) or not self._registry:
+            return None
+        if not self._registry.verify(client_id, secret, source):
+            return None
+        reason = self._safe_mode()
+        if reason is None:
+            return None
+        try:
+            since = self._since()
+        except Exception:                                 # noqa: BLE001
+            since = None
+        return {"reason": reason, "since": since}
 
     # ------------------------------------------------------------------ ce qui doit être servi
 
@@ -57,6 +84,7 @@ class FallbackPages:
         except (cfgmod.ConfigError, OSError):
             return
         self._console_enabled = cfg.remote_console.enabled is True
+        self._registry.update(self._operators(cfg))
 
     def wanted(self) -> dict[str, tuple[str, int]]:
         """{genre: (adresse, port)} des pages à servir maintenant."""
@@ -92,7 +120,8 @@ class FallbackPages:
                     if kind in self._servers or now < self._next_try.get(kind, 0.0):
                         continue
                     tls = bool(n.tls_cert and n.tls_key)
-                    server = self._factory(kind, host, port, n.tls_cert if tls else "", n.tls_key if tls else "")
+                    extra = {"insider": self.insider} if kind == "safe_mode" else {}
+                    server = self._factory(kind, host, port, n.tls_cert if tls else "", n.tls_key if tls else "", **extra)
                     if server.start():
                         self._servers[kind] = server
                     else:

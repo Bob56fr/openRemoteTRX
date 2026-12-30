@@ -5,6 +5,7 @@
   "safe_mode.title": "Station in safety lockout",
   "safe_mode.text": "The supervisor put this station in safety lockout after repeated failures: the radio is receiving and remote access is cut off. The control page is therefore not served.",
   "safe_mode.what": "On the station, in openRemoteTRX Console: look for the cause ({m_diagnostic}, {m_journal}), then {m_clear_safe_mode}.",
+  "safe_mode.cause": "Cause recorded by the supervisor: {reason} (since {since}).",
   "console_off.title": "Web console disabled",
   "console_off.text": "openRemoteTRX Console is not open on the network for this station.",
   "console_off.what": "To open it: on the station, in openRemoteTRX Console, {m_remote_console} (administrator operator account).",

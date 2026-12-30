@@ -22,6 +22,7 @@ import os
 import socket
 import ssl
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import depanneur_link, https_redirect
@@ -113,10 +114,24 @@ a{{color:var(--accent)}}
 """
 
 
-def json_body(kind: str, lang: str) -> dict[str, str]:
-    """Réponse JSON (application, `/offer` de la page, `/safe-mode.json`) : même forme qu'un refus d'accès."""
+REASON_MAX = 120                 # motif montré (le fichier safe_mode garde tout ; menu 1.4 le relit en entier)
+
+
+def json_body(kind: str, lang: str, detail: dict | None = None) -> dict:
+    """Réponse JSON (application, `/offer` de la page, `/safe-mode.json`) : même forme qu'un refus d'accès.
+    `detail` (lot 2 de « l'opérateur présent », étape 648) : cause relevée par le superviseur et heure de la mise en
+    sécurité, SEULEMENT pour un compte opérateur valable (`POST /offer` avec identifiant et mot de passe)."""
     t = texts(kind, lang)
-    return {"error": kind, "code": CODES[kind], "message": f'{t["title"]} : {t["text"]} {t["what"]}'}
+    out: dict = {"error": kind, "code": CODES[kind], "message": f'{t["title"]} : {t["text"]} {t["what"]}'}
+    if detail and kind == "safe_mode":
+        since = detail.get("since")
+        when = time.strftime("%Y-%m-%d %H:%M", time.localtime(since)) if isinstance(since, (int, float)) else "?"
+        reason = str(detail.get("reason") or "?")[:REASON_MAX]
+        out["detail"] = {"reason": reason, "since": since if isinstance(since, (int, float)) else None}
+        # cause JUSTE après le titre : l'application garde les 200 premiers caractères du message
+        out["message"] = (f'{t["title"]} : {_t(lang, "safe_mode.cause", reason=reason, since=when)} {t["text"]} '
+                          f'{t["what"]}')
+    return out
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -127,12 +142,12 @@ class _Handler(BaseHTTPRequestHandler):
     def log_message(self, *_args) -> None:          # pas de ligne par requête dans le journal
         return
 
-    def _answer(self, head_only: bool = False) -> None:
+    def _answer(self, head_only: bool = False, detail: dict | None = None) -> None:
         kind = self.server.kind                     # type: ignore[attr-defined]
         lang = pick_lang(self.headers.get("Accept-Language"))
         path = self.path.split("?", 1)[0]
         if self.command != "GET" or path in JSON_PATHS:
-            body = json.dumps(json_body(kind, lang), ensure_ascii=False).encode("utf-8")
+            body = json.dumps(json_body(kind, lang, detail), ensure_ascii=False).encode("utf-8")
             ctype = "application/json; charset=utf-8"
         else:
             body = render(kind, lang).encode("utf-8")
@@ -155,9 +170,27 @@ class _Handler(BaseHTTPRequestHandler):
     def do_HEAD(self) -> None: self._answer(head_only=True)
     def do_POST(self) -> None:
         length = self.headers.get("Content-Length", "0")
+        raw = b""
         if length.isdigit() and int(length) <= 65536:
-            self.rfile.read(int(length))            # corps lu (et ignoré) : la réponse arrive proprement
-        self._answer()
+            raw = self.rfile.read(int(length))      # corps lu : la réponse arrive proprement
+        self._answer(detail=self._insider(raw))
+
+    def _insider(self, raw: bytes) -> dict | None:
+        """Compte opérateur valable dans le corps (`client_id`, `password`, comme `/offer`) : cause détaillée.
+        Vérifié par le même registre que la passerelle (freinage des essais compris) ; sinon rien de plus."""
+        insider = getattr(self.server, "insider", None)
+        if insider is None or self.server.kind != "safe_mode" or not raw:    # type: ignore[attr-defined]
+            return None
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return None
+        if not isinstance(data, dict):
+            return None
+        try:
+            return insider(data, str(self.client_address[0]))
+        except Exception:                             # noqa: BLE001 : la page de secours répond toujours
+            return None
 
     def handle(self) -> None:
         try:
@@ -177,8 +210,8 @@ class _Server(ThreadingHTTPServer):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         super().server_bind()
 
-    def __init__(self, address, kind: str, context: ssl.SSLContext | None):
-        self.kind, self.context = kind, context
+    def __init__(self, address, kind: str, context: ssl.SSLContext | None, insider=None):
+        self.kind, self.context, self.insider = kind, context, insider
         self.slots = threading.BoundedSemaphore(MAX_CONNECTIONS)
         if ":" in address[0]:
             self.address_family = socket.AF_INET6
@@ -215,10 +248,11 @@ class FallbackServer:
     """Page de secours sur une adresse et un port. `start()` rend False si le port est pris (le vrai service tourne,
     ou autre chose) : jamais d'exception, jamais d'attente."""
 
-    def __init__(self, kind: str, host: str, port: int, cert: str = "", key: str = ""):
+    def __init__(self, kind: str, host: str, port: int, cert: str = "", key: str = "", *, insider=None):
         if kind not in KINDS:
             raise ValueError(kind)
         self.kind, self.host, self.port, self.cert, self.key = kind, host or "127.0.0.1", port, cert, key
+        self.insider = insider                       # (corps JSON, adresse) -> détail ou None (étape 648)
         self._server: _Server | None = None
         self._thread: threading.Thread | None = None
 
@@ -235,7 +269,7 @@ class FallbackServer:
                 context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
                 context.minimum_version = ssl.TLSVersion.TLSv1_2
                 context.load_cert_chain(self.cert, self.key or None)
-            server = _Server((self.host, self.port), self.kind, context)
+            server = _Server((self.host, self.port), self.kind, context, self.insider)
         except (OSError, ssl.SSLError, ValueError):
             return False
         self._server = server

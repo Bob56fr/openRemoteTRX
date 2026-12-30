@@ -105,8 +105,9 @@ class FakeServer:
     made: list["FakeServer"] = []
     busy: set[int] = set()
 
-    def __init__(self, kind, host, port, cert="", key=""):
+    def __init__(self, kind, host, port, cert="", key="", *, insider=None):
         self.kind, self.host, self.port, self.cert, self.running = kind, host, port, cert, False
+        self.insider = insider
         FakeServer.made.append(self)
 
     def start(self):
@@ -197,3 +198,70 @@ def test_clear_safe_mode_waits_for_the_port_to_be_released():
     _wait_fallback_released(cfg, timeout_s=3.0)
     assert not port_answers("127.0.0.1", cfg.network.gateway_port)
     assert json_body("no_account", "fr")["code"] == "ORT-9710"
+
+
+def post(port: int, body: dict, lang: str = "fr") -> tuple[int, dict]:
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    try:
+        conn.request("POST", "/offer", body=json.dumps(body).encode("utf-8"),
+                     headers={"Accept-Language": lang, "Content-Type": "application/json"})
+        r = conn.getresponse()
+        return r.status, json.loads(r.read().decode("utf-8"))
+    finally:
+        conn.close()
+
+
+def detailed_pages(tmp_path):
+    from trxstation.passwords import hash_password
+    cfg, path = network_config(tmp_path)
+    secret = hash_password("mot-de-passe-1")
+    cfg.clients = [cfgmod.ClientAuth(id="op", password_hash=secret),
+                   cfgmod.ClientAuth(id="visiteur", password_hash=secret, role="listener"),
+                   cfgmod.ClientAuth(id="coupe", password_hash=secret, enabled=False),
+                   cfgmod.ClientAuth(id="ancien", password_hash=secret, expires="2020-01-01")]
+    return FallbackPages(cfg, None, lambda: "passerelle relancée 5 fois en 10 min", factory=FakeServer,
+                         since=lambda: 1_700_000_000.0)
+
+
+def test_only_a_valid_operator_account_gets_the_detailed_cause_of_the_lockout(tmp_path):
+    """Lot 2 de « l'opérateur présent » (étape 648) : cause et heure aux seuls opérateurs ; état et code aux autres."""
+    pages = detailed_pages(tmp_path)
+    port = free_port()
+    server = FallbackServer("safe_mode", "127.0.0.1", port, insider=pages.insider)
+    assert server.start()
+    try:
+        status, data = post(port, {"client_id": "op", "password": "mot-de-passe-1", "sdp": "x", "type": "offer"})
+        assert status == 503 and data["code"] == "ORT-8008"
+        assert data["detail"] == {"reason": "passerelle relancée 5 fois en 10 min", "since": 1_700_000_000.0}
+        assert "Cause relevée par le superviseur : passerelle relancée 5 fois" in data["message"]
+        assert "menu 1.4" in data["message"]
+        assert data["message"].index("Cause relevée") < 200                      # visible dans l'application
+        status, data = post(port, {"client_id": "op", "password": "mot-de-passe-1"}, lang="de")
+        assert "Vom Supervisor festgestellte Ursache" in data["message"]
+        for body in ({"client_id": "op", "password": "faux"}, {"client_id": "visiteur", "password": "mot-de-passe-1"},
+                     {"client_id": "coupe", "password": "mot-de-passe-1"},
+                     {"client_id": "ancien", "password": "mot-de-passe-1"}, {"client_id": "op"}, {}, [1, 2]):
+            status, data = post(port, body)
+            assert status == 503 and data["code"] == "ORT-8008" and "detail" not in data, body
+            assert "passerelle relancée" not in data["message"]
+        status, _, body = request(port, path="/safe-mode.json")
+        assert "detail" not in json.loads(body) and "passerelle relancée" not in request(port)[2]
+    finally:
+        server.stop()
+
+
+def test_the_detailed_cause_follows_the_attempt_brake_and_is_only_wired_to_the_lockout_page(tmp_path):
+    pages = detailed_pages(tmp_path)
+    for _ in range(5):
+        assert pages.insider({"client_id": "op", "password": "faux"}, "192.0.2.7") is None
+    assert pages.insider({"client_id": "op", "password": "mot-de-passe-1"}, "192.0.2.7") is None   # freinée
+    assert pages.insider({"client_id": "op", "password": "mot-de-passe-1"}, "192.0.2.8")["reason"]
+    assert pages.insider({"client_id": 3, "password": None}, "192.0.2.9") is None
+    long = json_body("safe_mode", "en", {"reason": "x" * 500, "since": "?"})
+    assert long["detail"] == {"reason": "x" * 120, "since": None} and "(since ?)" in long["message"]
+    assert json_body("console_off", "fr", {"reason": "x", "since": 1.0}).get("detail") is None
+    FakeServer.made.clear()
+    pages.cfg.remote_console.enabled = False
+    pages.sync()
+    by_kind = {s.kind: s for s in FakeServer.made}
+    assert by_kind["safe_mode"].insider == pages.insider and by_kind["console_off"].insider is None
