@@ -1046,3 +1046,8 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
 .sstv-zone { gap: 6px; flex-wrap: wrap; align-items: center; }
 .sstv-zone-num { width: 4.5em; }
 .sstv-tpl-canvas { background: repeating-conic-gradient(var(--texte-secondaire) 0 25%, var(--champ-bord) 0 50%) 0 0 / 16px 16px; }   /* transparence du gabarit visible (damier) */
+
+/* refus d'un réglage du SDR dans la rubrique (étapes 625-626) : texte et croix de fermeture */
+.sdr-refused:not([hidden]) { display: flex; align-items: flex-start; gap: .5rem; }
+.sdr-refused > span { flex: 1; }
+.sdr-refused-x { background: none; border: 0; color: inherit; font-size: 1.1rem; line-height: 1; padding: 0 .2rem; cursor: pointer; }

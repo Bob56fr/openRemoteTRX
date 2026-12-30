@@ -2,7 +2,9 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
-Étape 625 (station 0.482.0, page web, AUCUNE émission) : canal SSTV du SDR actif, rubrique SDR ouverte, centre ou fréquence du SDR hors de la bande du canal (saisie puis OK, puis « QSY TRX -> SDR ») : texte du refus en encadré orange dans la rubrique SDR, disparu après 20 s ou au réglage suivant accepté ; « QSY TRX -> SDR » refusé = pas de « fait » au journal.
+Étape 626 (station 0.483.0, page web, AUCUNE émission) : rubrique SDR : bandeau d'un refus fermé par sa croix ; fréquence et centre du SDR tapés au clavier puis Entrée = même effet que OK.
+
+Étape 625 (station 0.482.0, page web, AUCUNE émission) : canal SSTV du SDR actif, rubrique SDR ouverte, centre ou fréquence du SDR hors de la bande du canal (saisie puis OK, puis « QSY TRX -> SDR ») : texte du refus en encadré orange dans la rubrique SDR, disparu après 20 s ou au réglage suivant accepté ; « QSY TRX -> SDR » refusé = pas de « fait » au journal. VALIDÉ le 2026-12-30 (refus visible dans la rubrique SDR ; croix et touche Entrée demandées : étape 626).
 
 Étape 624 (station 0.481.0, bus de canaux lot MC2c, AUCUNE émission, SDR 170502E910 seulement) : avec le canal SSTV du SDR actif (essai de l'étape 622), déplacer le centre du SDR loin de `sdr_freq` depuis la page : refus clair qui cite « sstv 3.735 MHz » ; un réglage qui garde la fréquence passe ; puis `[sstv] sdr_retune = true` (menu 8.1), page et application fermées, centre du SDR mis ailleurs avant de fermer : en 10 à 20 s le centre revient 100 kHz sous `sdr_freq` et le canal redevient actif ; diffusion depuis le SDR : canal « SDR réservé » puis repris. VALIDÉ en partie le 2026-12-30 (`sdr_freq` 14 230 kHz, `sdr_retune = true` : SDR recalé 3 s après la relance, centre 14,13 MHz, canal actif, aucun trou ; refus vu, mais seulement au journal de la page : corrigé à l'étape 625) ; restent le message dans la rubrique (étape 625) et la diffusion.
 

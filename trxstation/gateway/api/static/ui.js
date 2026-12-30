@@ -4161,7 +4161,7 @@
       /* Refus d'un réglage du SDR (ex. sdr_channels, lot MC2c) : dit DANS la rubrique, pas seulement au journal. */
       const box = $("sdr-refused");
       if (sdrRefusedTimer) { clearTimeout(sdrRefusedTimer); sdrRefusedTimer = null; }
-      box.textContent = text || "";
+      $("sdr-refused-text").textContent = text || "";
       box.hidden = !text;
       if (text) sdrRefusedTimer = setTimeout(() => { box.hidden = true; sdrRefusedTimer = null; }, 20000);
     }
@@ -4199,6 +4199,10 @@
       };
       $("sdr-center-set").addEventListener("click", sdrCenterSet);
       $("sdr-dfreq-set").addEventListener("click", sdrDfreqSet);
+      // touche Entrée = OK (retour de l'utilisateur, étape 626)
+      $("sdr-center").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); sdrCenterSet(); } });  // i18n-ok (touche)
+      $("sdr-dfreq").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); sdrDfreqSet(); } });    // i18n-ok (touche)
+      $("sdr-refused-close").addEventListener("click", () => sdrRefused(""));      // bandeau du refus fermé une fois lu
       // modèle B (étapes 538, 541) : toucher ou clic (ou Entrée) sur une fréquence du SDR = pavé de saisie, comme celle du
       // poste (le double toucher d'une tablette n'arrive pas toujours en double clic) ; boutons à appuis successifs
       const sdrbEntry = (id, title, apply) => {

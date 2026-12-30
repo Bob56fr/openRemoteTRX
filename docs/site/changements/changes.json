@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-30",
+   "version": "0.483.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page, rubrique SDR : le bandeau d'un refus se ferme par sa croix ; la touche Entrée valide la fréquence et le centre saisis au clavier, comme OK.",
+   "en": "Page, SDR section: the refusal banner closes with its cross; the Enter key confirms the frequency and centre typed on the keyboard, like OK.",
+   "de": "Seite, Bereich SDR: Das Hinweisband einer Ablehnung schließt sich über sein Kreuz; die Eingabetaste bestätigt die eingetippte Frequenz und Mitte wie OK.",
+   "es": "Página, sección SDR: el aviso de un rechazo se cierra con su cruz; la tecla Intro valida la frecuencia y el centro escritos con el teclado, como OK."
+  },
+  {
+   "date": "2026-12-30",
    "version": "0.482.0",
    "type": "correctif",
    "postes": [
