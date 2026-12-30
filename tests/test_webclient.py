@@ -176,6 +176,32 @@ def test_sstv_section_of_the_page_reads_the_station_messages():
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+def test_ft8_section_of_the_page_reads_the_station_messages():
+    """ft8.js (mode FT8 de la page, lot W5a) : créneaux (passe 1 / passe 2), filtres, horloge, lignes comme WSJT-X."""
+    node = shutil.which("node")
+    if not node:
+        return
+    done = subprocess.run([node, str(ROOT / "tests" / "js" / "ft8_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_ft8_page_reads_the_decodes_example_of_the_contract():
+    """Le message `ft8_decodes` de tests/protocol (contrat) entre dans le carnet de la page (mêmes champs)."""
+    import json
+    node = shutil.which("node")
+    if not node:
+        return
+    msgs = json.loads((ROOT / "tests" / "protocol" / "messages.json").read_text(encoding="utf-8"))
+    sample = msgs["ft8_decodes"][0]
+    assert sample is not None
+    script = ("const f = require(process.argv[1]); const b = new f.Book(); const ok = b.add(JSON.parse(process.argv[2]));"
+              "process.stdout.write(JSON.stringify({ok: ok, n: b.rows.length}));")
+    done = subprocess.run([node, "-e", script, str(ROOT / "trxstation" / "gateway" / "api" / "static" / "ft8.js"), json.dumps(sample)],
+                          capture_output=True, text=True, encoding="utf-8", timeout=60)
+    out = json.loads(done.stdout)
+    assert out["ok"] and out["n"] == len(sample["items"])
+
+
 def test_journal_logic_of_the_page_matches_the_station_vectors():
     """journal.js (journal de trafic, lot J5) : indicatifs, locators, modes et reports comme la station
     (journal_vectors.json) et l'application ; fiche annuaire, suggestions, export ADIF réuni."""

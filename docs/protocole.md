@@ -1034,6 +1034,8 @@ seulement, sans entrer en mode SSTV ; rien n'agit sur le poste. Un gabarit = PNG
 
 ## 31. Mode FT8, réception (station 0.449.0+, fonction `ft8`)
 
+Page 0.491.0+ (lot W5a, `ft8.js`) : mêmes messages et commande que l'application (rien de nouveau dans le protocole).
+
 Cahier : `docs/ft8-cahier-des-charges.md` § 4, § 5, § 8 et § 11 (lot W1b). Le décodage tourne SUR LA STATION, sur le
 son du poste à pleine qualité (canal `rig` du bus de canaux) ; le téléphone ne reçoit que du texte. Aucune émission
 FT8 dans ce lot (W2).

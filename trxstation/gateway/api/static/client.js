@@ -1610,6 +1610,11 @@
         if (this.ui.cattrace) this.ui.cattrace("reset");                 // traceur CAT : administrateurs (lot T2)
         this.sstvOffered = !!(Array.isArray(msg.features) && msg.features.includes("sstv") && msg.role !== "listener");
         if (this.ui.sstv) this.ui.sstv("reset");                         // réception SSTV : opérateurs (lot SS1b)
+        // Mode FT8 (lot W5a) : bouton des OPÉRATEURS ; liste et état pour tous (visiteurs : lecture seule)
+        this.ft8Offered = !!(Array.isArray(msg.features) && msg.features.includes("ft8") && msg.role !== "listener"
+                             && msg.ft8 && typeof msg.ft8 === "object");
+        this.ft8Hello = this.ft8Offered ? msg.ft8 : null;
+        if (this.ui.ft8) { try { this.ui.ft8("reset"); } catch (e) { /* affichage seulement */ } }
         this._monitoringStart(msg);
         this.diffusionOffered = !!(Array.isArray(msg.features) && msg.features.includes("diffusion")
                                    && msg.role !== "listener");
@@ -1651,6 +1656,8 @@
       } else if (msg.type === "express") {                              // installation express : première émission, liste de fin
         this.express = msg.finished ? null : msg;
         if (this.ui.express) { try { this.ui.express(this.express); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
+      } else if (msg.type === "ft8_decodes") {                          // messages FT8 décodés par la station (lot W5a)
+        if (this.ui.ft8) { try { this.ui.ft8("decodes", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
       } else if (msg.type === "sstv_rx") {                              // réception SSTV : début, lignes, fin d'une image
         if (this.ui.sstv) { try { this.ui.sstv("rx", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
       } else if (msg.type === "rig_settings") {                         // réglages de menu du poste (opérateurs)
@@ -1840,6 +1847,7 @@
       this._trackBand(now, rig, active);
       this._powerAfterState(rig);
       this.ui.state(this.view());
+      if (this.ui.ft8) { try { this.ui.ft8("state"); } catch (e) { /* affichage seulement */ } }
     }
 
     // ---- allumage et extinction du poste (fonction « power », lot P2)
@@ -2853,6 +2861,18 @@
       /* Journal de trafic (fonction « journal », docs/protocole.md § 26, lot J5) : relayé au module « journal », qui
          n'agit jamais sur le poste ; réponse { ok, action, data } ou { ok: false, reason, detail }. */
       return this.send("journal", { action: action, args: args || {} });
+    }
+
+    async ft8Set(on) {
+      /* Mode FT8 de la STATION (fonction « ft8 », docs/protocole.md § 31) : en entrant, la station met le poste dans le
+         mode numérique et sur la fréquence FT8 de la bande ; en sortant, poste inchangé. Opérateurs seulement. */
+      if (!this.connected || !this.ft8Offered) return { ok: false, reason: "ft8_unavailable" };
+      return this.send("ft8_set", { on: !!on });
+    }
+
+    refusalText(code, detail) {
+      /* Texte d'un refus de la station (catalogue client.*), code inconnu compris. */
+      return typeof code === "string" && code ? reasonText(code, detail) : I18N.t("refus._inconnu", { code: "?" });
     }
 
     async sstv(action, args) {

@@ -380,6 +380,8 @@
         <div id="blk-modeset">
           <div class="dim" data-t="index.mode_title">Mode</div>
           <div id="mode-buttons" class="bands modes"></div>
+          <div id="digital-buttons" class="bands modes" hidden></div>
+          <p id="ft8-notice" class="note warn-text" hidden></p>
         </div>
       </div>
     </details>
@@ -871,6 +873,17 @@
         <ol id="fdv-seqs" class="fdv-list"></ol>
       </div>
     </details>
+    <details id="sec-ft8" hidden>
+      <summary><span data-t="ft8.title">FT8</span> <span id="ft8-head" class="note"></span></summary>
+      <div class="body">
+        <div class="ft8-top"><span id="ft8-clock" class="ft8-clock unknown"></span> <span id="ft8-system" class="note"></span></div>
+        <div class="ft8-slot-line"><div class="ft8-slot-track"><div id="ft8-slot-bar" class="ft8-slot-bar"></div></div> <span id="ft8-slot" class="note"></span></div>
+        <p id="ft8-notes" class="note"></p>
+        <div id="ft8-filters" class="bands"></div>
+        <p id="ft8-new-hint" class="note" data-t="ft8.new_hint" hidden>Nouveaux : indicatif ou pays jamais contacté d'après le journal de trafic de la station.</p>
+        <ol id="ft8-list" class="ft8-list"></ol>
+      </div>
+    </details>
     <details id="sec-sstv" class="listener-hide" hidden>
       <summary><span data-t="sstv.title">SSTV</span> <span id="sstv-count" class="note"></span></summary>
       <div class="body">
@@ -1342,6 +1355,7 @@
 <script src="express.js"></script>
 <script src="cattrace-panel.js"></script>
 <script src="cattrace.js"></script>
+<script src="ft8.js"></script>
 <script src="sstv.js"></script>
 <script src="monitoring.js"></script>
 <script src="diffusion.js"></script>

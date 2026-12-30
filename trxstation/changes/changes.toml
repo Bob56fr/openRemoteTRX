@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.491.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page : mode FT8 en réception (bouton « FT8 » sous les modes, rubrique FT8 et onglet FT8 du grand écran : horloge, créneau de 15 s, messages, filtres Tous / CQ / Pour moi / Nouveaux) ; l'émission FT8 reste dans l'application pour l'instant."
+en = "Page: FT8 mode, receive (“FT8” button under the modes, FT8 section and FT8 tab of the large screen: clock, 15 s slot, messages, All / CQ / For me / New filters); FT8 transmission stays in the app for now."
+de = "Seite: FT8-Modus im Empfang (Schaltfläche „FT8“ unter den Betriebsarten, Bereich FT8 und Reiter FT8 des großen Bildschirms: Uhr, 15-s-Zeitfenster, Meldungen, Filter Alle / CQ / Für mich / Neu); das Senden in FT8 bleibt vorerst in der App."
+es = "Página: modo FT8 en recepción (botón «FT8» bajo los modos, sección FT8 y pestaña FT8 de la pantalla grande: reloj, intervalo de 15 s, mensajes, filtros Todos / CQ / Para mí / Nuevos); la transmisión FT8 sigue en la aplicación por ahora."
+pt = "Página: modo FT8 em recepção (botão “FT8” sob os modos, seção FT8 e aba FT8 da tela grande: relógio, intervalo de 15 s, mensagens, filtros Todos / CQ / Para mim / Novos); a transmissão FT8 continua no aplicativo por enquanto."
+
+[[change]]
+date = "2026-12-30"
 version = "0.490.0"
 type = "nouveaute"
 postes = ["*"]

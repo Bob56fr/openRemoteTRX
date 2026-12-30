@@ -426,7 +426,7 @@ le modèle factice Hamlib (numéro 1).
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application. W2a FAIT (étape 604, § 20 : station) ; W2b FAIT (étape 605, § 21 : onglet de l'application) ; reste l'essai réel sur charge fictive |
 | W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application. W3a FAIT (étape 611, § 22 : séquenceur de la station) ; W3b FAIT (étape 612, § 23 : application) ; W3c FAIT (étape 614, § 24 : « Nouveaux ») ; SUIVANT essai sur antenne |
 | W4 | FT4, PSK Reporter (au choix de l'opérateur), sources FT8 sur les canaux du SDR (veille, § 5.1 ; quand le module SDR aura ses canaux) |
-| W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 |
+| W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 ; découpé (§ 25) : W5a réception FAIT (étape 634), W5b émission et QSO auto |
 
 Essais réels : W1b sur minix-bzh (IC-7300MK2, 20 m), W2 et W3 sur charge fictive PUIS sur antenne avec un
 correspondant connu, signal contrôlé par l'analyseur (mode A).
@@ -739,3 +739,26 @@ voir ses étapes et sa fiche dans l'application ; W3c = filtre « Nouveaux ». A
   « Nouvel indicatif » en tête de la seconde ligne du message, en couleur.
 - Tests : `tests/test_ft8_new.py` (pays, indicatif, brouillons, journal absent puis créé puis changé, CB, base
   illisible, enrichissement sans casse), `Ft8Test` (filtre, textes, station sans journal).
+
+## 25. Lot W5a (étape 634, station 0.491.0, 2026-12-30) : FT8 dans la page, réception
+
+« On fera ce test plus tard, on avance » (utilisateur, 2026-12-30). W5 découpé : W5a = réception (ce lot), W5b =
+émission manuelle et QSO automatique dans la page (mêmes commandes que l'application, tests de panne de la page).
+
+- `ft8.js` (nouveau, servi par la station) : même logique que `logic/Ft8.kt` (créneaux : passe 1 remplace, passe 2
+  ajoute et met à jour les SNR ; 400 messages gardés, 150 montrés ; filtres Tous / CQ / Pour moi / Nouveaux, ce
+  dernier seulement si la station sait le dire ; ligne « 142315  -10   0,1  1200  CQ K1ABC FN42 » ; nouveau, pays,
+  distance) ; tests `tests/js/ft8_test.js` et lecture de l'exemple `ft8_decodes` du contrat.
+- Bouton « FT8 » sous la rangée des modes (`#digital-buttons`, décision 21) : opérateurs seulement (fonction `ft8`,
+  `hello.ft8`) ; un appui = `ft8_set` {on} (la station met le poste dans le mode numérique et sur la fréquence FT8
+  de la bande) ; allumé d'après `state.ft8.on`, jamais d'après une supposition ; refus dit sous les modes. Un mode
+  de phonie choisi pendant le mode FT8 : `ft8_set` {off} PUIS le mode (pas de faux « le poste a quitté le mode »).
+- Rubrique « FT8 » (`#sec-ft8`), ouverte d'elle-même à l'entrée en FT8 ; onglet F6 « FT8 » de l'écran
+  multifonction du modèle B. En-tête : fréquence, mode, heure UTC ; voyant de l'horloge (`state.ft8.clock`), heure
+  de l'ordinateur de la station, barre du créneau de 15 s (heure du navigateur), moteur absent ou en panne,
+  seconde passe, « Réception seule dans la page pour l'instant ». Visiteurs : liste et état seulement (la station
+  envoie `state.ft8` et `ft8_decodes` à tous).
+- Textes de la réception FT8 passés du catalogue de l'application au tronc commun (`shared.*.json`, mêmes clés :
+  rien de recopié) ; textes propres à la page dans `page.*.json`.
+- Pas encore (W5b) : émission, QSO auto, étalonnage (N4), waterfall audio de la page.
+

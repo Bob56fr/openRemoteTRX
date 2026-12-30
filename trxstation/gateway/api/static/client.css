@@ -1061,3 +1061,22 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
   padding: 0 .25rem; border-radius: .2rem; background: var(--fond-panneau); color: var(--succes); white-space: nowrap; }
 .chan-band.u-ft8 .chan-tag { color: var(--accent); }
 .chan-band:not(.on) .chan-tag { color: var(--texte-secondaire); }
+
+/* mode FT8 de la page (lot W5a) : horloge, créneau de 15 s, liste des messages */
+.ft8-top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ft8-clock { font-weight: 700; font-size: .85rem; padding: .05rem .5rem; border-radius: .35rem; color: var(--contour);
+  background: var(--texte-secondaire); }
+.ft8-clock.ok { background: var(--succes); }
+.ft8-clock.warn { background: var(--alerte); }
+.ft8-clock.bad { background: var(--erreur); }
+.ft8-slot-line { display: flex; align-items: center; gap: .5rem; margin: .35rem 0; }
+.ft8-slot-track { flex: 1; height: 6px; border-radius: 3px; background: var(--ligne); overflow: hidden; }
+.ft8-slot-bar { height: 100%; width: 0; background: var(--mesure); }
+.ft8-list { list-style: none; margin: .4rem 0 0; padding: 0; max-height: 26rem; overflow-y: auto; }
+.ft8-row { display: flex; flex-direction: column; padding: .2rem .3rem; border-bottom: 1px solid var(--ligne); }
+.ft8-msg { font-family: ui-monospace, Consolas, monospace; white-space: pre; font-size: .85rem; }
+.ft8-row.cq .ft8-msg { color: var(--succes); }
+.ft8-row.me { background: var(--alerte-fond); }
+.ft8-row.me .ft8-msg { color: var(--alerte-texte); }
+.ft8-row.new .ft8-where { color: var(--favori); }
+
