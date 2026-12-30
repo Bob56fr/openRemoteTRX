@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-30",
+   "version": "0.484.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page, rubrique SDR : les canaux de fond (SSTV…) sont marqués sur le waterfall et listés avec leur état ; application : l'onglet SSTV dit quand le SDR est réservé par une analyse, une diffusion ou un étalonnage.",
+   "en": "Page, SDR section: background channels (SSTV…) are marked on the waterfall and listed with their state; app: the SSTV tab says when the SDR is reserved by an analysis, a broadcast or a calibration.",
+   "de": "Seite, Bereich SDR: Hintergrundkanäle (SSTV…) werden im Wasserfall markiert und mit ihrem Zustand aufgelistet; App: Der Reiter SSTV meldet, wenn der SDR durch eine Analyse, Übertragung oder Kalibrierung belegt ist.",
+   "es": "Página, sección SDR: los canales de fondo (SSTV…) se marcan en el waterfall y se listan con su estado; aplicación: la pestaña SSTV indica cuándo el SDR está reservado por un análisis, una difusión o una calibración."
+  },
+  {
+   "date": "2026-12-30",
    "version": "0.483.0",
    "type": "correctif",
    "postes": [

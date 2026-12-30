@@ -9,6 +9,27 @@ const sdr = require(path.join(__dirname, "../../trxstation/gateway/api/static/sd
 const tests = [];
 function test(name, fn) { tests.push([name, fn]); }
 
+test("canaux de fond (MC2d) : repères sur la fenêtre montrée et ligne de la rubrique", () => {
+  const st = { state: "running", channels: [
+    { id: 1, freq_hz: 14230000, mode: "usb", bw_hz: 3000, usage: "sstv", state: "actif", reason: "" },
+    { id: 2, freq_hz: 3735000, mode: "lsb", bw_hz: 3000, usage: "sstv", state: "suspendu", reason: "hors_plage" },
+    { id: 3, freq_hz: 14074000, mode: "usb", bw_hz: 3000, usage: "ft8", state: "suspendu", reason: "source_reservee" }] };
+  const marks = sdr.channelMarks(st, 14130000, 2000000);
+  assert.equal(marks.length, 2);                                          // 3,735 MHz hors de la fenêtre
+  assert.equal(marks[0].label, "SSTV"); assert.equal(marks[0].active, true);
+  assert.ok(Math.abs(marks[0].left - 55) < 1e-9);                        // 14,230 MHz = 50 % + 100 kHz / 2 MHz
+  assert.ok(Math.abs(marks[0].width - 0.15) < 1e-9);
+  assert.equal(marks[1].usage, "ft8"); assert.equal(marks[1].active, false);
+  const lsb = sdr.channelMarks(st, 3700000, 2000000)[0];
+  assert.ok(Math.abs(lsb.left - (3732000 - 2700000) / 2000000 * 100) < 1e-9);   // LSB : sous la fréquence
+  assert.deepEqual(sdr.channelMarks(st, 14130000, 0), []);
+  assert.equal(sdr.channelsText({ state: "running" }), "");              // station ancienne : rien de plus
+  assert.equal(sdr.channelsText({ channels: [] }), "");
+  assert.ok(sdr.channelsText(st).length > 0);
+  assert.equal(sdr.chanLabel({ usage: "listen:bob" }), "LISTEN");
+  assert.equal(sdr.chanLabel({}), "?");
+});
+
 test("ligne base64 -> cases, niveaux comme la station (frames.py)", () => {
   const v = sdr.decodeLine(Buffer.from([0, 128, 255]).toString("base64"));
   assert.deepEqual(Array.from(v), [0, 128, 255]);

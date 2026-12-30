@@ -999,5 +999,6 @@
   "sstv.wait_hors_plage": "{source} : {freq} hors de la bande reçue par le SDR (déplacer le centre du SDR)",
   "sstv.wait_source_absente": "{source} : récepteur arrêté ou injoignable",
   "sstv.wait_charge": "{source} : suspendu, station trop chargée",
+  "sstv.wait_source_reservee": "{source} : SDR réservé par une analyse, une diffusion ou un étalonnage, reprise ensuite",
   "sstv.wait_other": "{source} : pas encore disponible sur la station"
 }

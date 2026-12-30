@@ -87,6 +87,8 @@ class SstvTest {
         assertEquals("SDR : 14,230 MHz hors de la bande reçue par le SDR (déplacer le centre du SDR)", Sstvs.waitText(c.view()!!.waiting[0]))
         assertEquals("poste : pas encore disponible sur la station", Sstvs.waitText(SstvWait("rig", "", null)))
         assertEquals("SDR : récepteur arrêté ou injoignable", Sstvs.waitText(SstvWait("sdr", "source_absente", null)))
+        assertEquals("SDR : SDR réservé par une analyse, une diffusion ou un étalonnage, reprise ensuite",
+            Sstvs.waitText(SstvWait("sdr", "source_reservee", null)))   // lot MC2d
         s.list.clear()
         c.onRx(rx[2], s.send)                                                   // fin : galerie relue
         assertNull(c.view()!!.live)

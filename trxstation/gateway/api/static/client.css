@@ -1051,3 +1051,13 @@ body:has(#app[data-model="b"]) #stophold-dialog .kp-panel { max-width: 34rem; bo
 .sdr-refused:not([hidden]) { display: flex; align-items: flex-start; gap: .5rem; }
 .sdr-refused > span { flex: 1; }
 .sdr-refused-x { background: none; border: 0; color: inherit; font-size: 1.1rem; line-height: 1; padding: 0 .2rem; cursor: pointer; }
+
+/* canaux de fond du SDR sur le waterfall (lot MC2d) : couleur par usage, pleine en service, tirets en attente */
+.chan-band { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--succes); border-right: 1px solid var(--succes);
+  background: color-mix(in srgb, var(--succes) 14%, transparent); }
+.chan-band.u-ft8 { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.chan-band:not(.on) { border-color: var(--texte-secondaire); border-left-style: dashed; border-right-style: dashed; background: none; }
+.chan-tag { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font-size: .68rem; line-height: 1.2;
+  padding: 0 .25rem; border-radius: .2rem; background: var(--fond-panneau); color: var(--succes); white-space: nowrap; }
+.chan-band.u-ft8 .chan-tag { color: var(--accent); }
+.chan-band:not(.on) .chan-tag { color: var(--texte-secondaire); }

@@ -286,6 +286,46 @@
     return I18N.t("sdr.state_other", { state: String(st.state || I18N.t("sdr.state_stopped")) });
   }
 
+  // Canaux de fond du SDR (lot MC2d, docs/canaux-cahier-des-charges.md § 20) : champ channels de l'état du module.
+  const CHAN_WHY = ["hors_plage", "charge", "source_reservee"];
+  function chanList(st) {
+    return st && Array.isArray(st.channels) ? st.channels.filter((c) => c && typeof c === "object" && Number.isFinite(c.freq_hz)) : [];
+  }
+  function chanLabel(c) {
+    /* Nom court de l'usage (« sstv » -> SSTV, « listen:bob » -> LISTEN) : un nom de mode, pas une phrase. */
+    const u = String((c && c.usage) || "").split(":")[0].replace(/[^a-z0-9_-]/gi, "");   // i18n-ok
+    return u ? u.toUpperCase() : "?";   // i18n-ok
+  }
+  function chanText(c) {
+    const head = chanLabel(c) + " " + formatMHz(c.freq_hz, 3) + " MHz " + String(c.mode || "").toUpperCase();   // i18n-ok
+    if (c.state === "actif") return I18N.t("sdr.chan_active", { chan: head.trim() });
+    if (c.state === "suspendu") {
+      const why = CHAN_WHY.includes(c.reason) ? I18N.t("sdr.chan_why_" + c.reason) : I18N.t("sdr.chan_why_other");
+      return I18N.t("sdr.chan_waiting", { chan: head.trim(), why: why });
+    }
+    return I18N.t("sdr.chan_opening", { chan: head.trim() });
+  }
+  function channelsText(st) {
+    /* Ligne « Canaux de fond : … » de la rubrique, vide sans canal (client ancien ou aucun usage). */
+    const list = chanList(st);
+    return list.length ? I18N.t("sdr.chan_title", { list: list.map(chanText).join(" · ") }) : "";
+  }
+  function channelMarks(st, center, span) {
+    /* Repères sur le waterfall montré (centre et largeur de la ligne) : bande passante du canal en % de la largeur.
+       USB / bande latérale haute au-dessus de la fréquence, LSB en dessous, le reste centré. */
+    if (!Number.isFinite(center) || !(span > 0)) return [];
+    const low = center - span / 2, out = [];
+    for (const c of chanList(st)) {
+      const bw = Number.isFinite(c.bw_hz) && c.bw_hz > 0 ? c.bw_hz : 3000;
+      const mode = String(c.mode || "").toLowerCase();
+      const lo = mode === "usb" ? c.freq_hz : mode === "lsb" ? c.freq_hz - bw : c.freq_hz - bw / 2;
+      if (lo + bw < low || lo > low + span) continue;                       // hors de la fenêtre montrée
+      out.push({ left: ((lo - low) / span) * 100, width: (bw / span) * 100, label: chanLabel(c),
+                 usage: chanLabel(c).toLowerCase(), active: c.state === "actif", title: chanText(c) });
+    }
+    return out;
+  }
+
   // Bridage du module (station 0.144.0+, trxstation/sdr/load.py) : niveau appliqué et sa cause, ou vide.
   function loadText(st) {
     if (!st || !(st.load > 0)) return "";
@@ -393,6 +433,6 @@
   const api = { DB_MIN, DB_STEP, LIMITS, BOOLS, LNA_MAX, RANGES, DEFAULT_VIEW, decodeLine, levelDb, floorDb, colorIndex,
                 binFreq, freqAt, ticks, tickDigits, formatMHz, parseMHz, checkSettings, stateText, viewWindow, badgeText, lineFreq, mixSegments, mixShown, MIX_SEGMENTS, sdrStrengthDb, meterSmooth, calRefusal, calOffset, CAL_MIN_SAMPLES, nextRange, get CODE_TEXTS() { return codeTexts(); }, rfFromLna,
                 lnaFromRf, ifFromGr, grFromIf, gainText, MODES, WIDTHS, ZOOMS, zoomStep, panArgs, zoomLabel, resLabel, nbLabel, snapKHz,
-                PALETTES, paletteLut, nextPalette, paletteName, rateLabel, spotListen, markerLeft, widthLabel, listenText, volumeOf, tuneArgs, loadText, balanceGains, get SPLITS() { return splits(); }, splitPans };
+                PALETTES, paletteLut, nextPalette, paletteName, rateLabel, spotListen, markerLeft, widthLabel, listenText, volumeOf, tuneArgs, loadText, channelsText, channelMarks, chanLabel, balanceGains, get SPLITS() { return splits(); }, splitPans };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxSdr = api; }
 })(typeof window !== "undefined" ? window : globalThis);

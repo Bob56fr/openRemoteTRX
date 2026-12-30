@@ -999,5 +999,6 @@
   "sstv.wait_hors_plage": "{source}: {freq} außerhalb des vom SDR empfangenen Bereichs (verschieben Sie die Mitte des SDR)",
   "sstv.wait_source_absente": "{source}: Empfänger angehalten oder nicht erreichbar",
   "sstv.wait_charge": "{source}: ausgesetzt, Station überlastet",
+  "sstv.wait_source_reservee": "{source}: SDR durch eine Analyse, eine Übertragung oder eine Kalibrierung belegt, danach geht es weiter",
   "sstv.wait_other": "{source}: auf der Station noch nicht verfügbar"
 }

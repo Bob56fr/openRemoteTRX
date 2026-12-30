@@ -57,7 +57,7 @@ object Sstvs {
     }
 
     /** Fin d'une image (message `sstv_rx` « end »), texte commun avec la page. */
-    private val WAITS = listOf("hors_plage", "source_absente", "charge")
+    private val WAITS = listOf("hors_plage", "source_absente", "charge", "source_reservee")
 
     /** Canal qui n'est pas actif (lot SS6) : sa source et pourquoi il attend (texte commun avec la page). */
     fun waitText(w: SstvWait): String {

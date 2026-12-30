@@ -365,7 +365,7 @@ motifs des canaux, vecteurs `ORS2`.
 | MC2a | FAIT (étape 621, § 17.1) : canaux de fond dans `sdr-core` 1.7 (un démodulateur par canal, à côté de l'écoute), heure à l'antenne, trames de type 5, action `channel` du module, trames `ORS2` vers la passerelle, source `sdr` du bus | SSTV SS6 (réception par le SDR), FT8 par le SDR |
 | MC2b | FAIT en partie (étape 623, § 18) : canaliseur par FFT (overlap-save) partagé, ADMISSION (refus `charge` d'après la charge mesurée) ; restent plusieurs fils et la sortie `iq32` (MC2b-2, quand un usage les demandera) | beaucoup de canaux à 8 MHz |
 | MC2c | FAIT (étape 624, § 19) : refus de déplacer la vue d'une source `tuned` qui porte des canaux (§ 8.1), exclusivité restreinte de l'analyse (§ 9), recalage par une veille quand plus personne n'utilise le SDR (décision 11) | veille sûre en l'absence d'opérateur |
-| MC2d | page et application : canaux marqués sur le waterfall, liste des canaux et de leurs usages, refus et suspensions dits (5 langues) | |
+| MC2d | FAIT pour la page (étape 627, § 20) : canaux marqués sur le waterfall, liste des canaux et de leurs usages, refus et suspensions dits (5 langues) ; application : avec le waterfall du SDR (lot S1c du cahier du SDR) | |
 
 ### 17.1 Lot MC2a FAIT (étape 621, station 0.478.0)
 
@@ -463,5 +463,21 @@ motifs des canaux, vecteurs `ORS2`.
 - Le module reçoit aussi un `usage` (texte court [a-z0-9_:-], 32 au plus) pour dire QUI tient un canal (refus,
   liste). Un suiveur de la vue (`gateway/sdr_owner.py`) refusé note le refus une seule fois.
 - Tests : `tests/test_channels_mc2.py` (refus, réservation, recalage, source), `tests/test_sdr_owner.py`.
-- SUIVANT : MC2d (canaux montrés sur le waterfall de la page et de l'application) ; MC2b-2 quand un usage le
-  demandera.
+- SUIVANT : MC2d (fait pour la page, § 20) ; MC2b-2 quand un usage le demandera.
+
+## 20. Lot MC2d FAIT pour la page (étapes 625-627, station 0.484.0, application 0.144.0)
+
+- Rubrique SDR de la page : ligne « Canaux de fond : SSTV 14.230 MHz USB en service · … » (`sdr.js channelsText`),
+  d'après le champ `channels` de l'état du module (usage, fréquence, mode, état, motif) ; rien de plus pour une
+  station sans canal.
+- Waterfall : chaque canal dans la fenêtre MONTRÉE (zoom compris) est une bande à sa largeur (USB au-dessus de la
+  fréquence, LSB en dessous, le reste centré), avec le nom de l'usage ; pleine en service, en tirets en attente ;
+  couleur par usage (SSTV vert, FT8 couleur d'accent) (`sdr.js channelMarks`, calque `#sdr-chan-layer`).
+- Motifs d'attente dits : hors de la bande du SDR, station trop chargée, SDR réservé (analyse, diffusion,
+  étalonnage), pas encore disponible ; refus d'un réglage dit dans la rubrique (étapes 625-626 : encadré avec une
+  croix, touche Entrée).
+- Application : elle n'a pas encore de waterfall du SDR (lot S1c du cahier du SDR) ; l'onglet SSTV dit maintenant
+  aussi « SDR réservé » (0.144.0, `sstv.wait_source_reservee`, commun avec la page). Les canaux sur le waterfall
+  de l'application viendront avec S1c.
+- Tests : `tests/js/sdr_test.js` (repères, ligne, nom de l'usage), `SstvTest`.
+- SUIVANT : MC2b-2 quand un usage le demandera ; MC3 (`[[sdr]]`).

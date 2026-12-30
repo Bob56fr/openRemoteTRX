@@ -76,7 +76,7 @@
     return I18N.t("sstv.end_discarded", { mode: label, reason: reason });
   }
 
-  const WAITS = ["hors_plage", "source_absente", "charge"];
+  const WAITS = ["hors_plage", "source_absente", "charge", "source_reservee"];
 
   /* Canal qui n'est pas actif (lot SS6) : sa source et pourquoi il attend (texte commun avec l'application). */
   function waitText(c) {

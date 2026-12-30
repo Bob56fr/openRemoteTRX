@@ -3554,7 +3554,7 @@
     // Lignes reçues seulement rubrique ouverte (« watch ») ; réglages du SDR relayés au module ; QSY du TRX = commande
     // habituelle de fréquence (refusée pendant l'émission). Le SDR n'agit jamais sur le poste.
     const sdrx = root.TrxSdr || null;
-    let sdrView = { range: sdrx ? sdrx.DEFAULT_VIEW.range : 50, floor: null }, sdrPicked = null, sdrLast = null;
+    let sdrView = { range: sdrx ? sdrx.DEFAULT_VIEW.range : 50, floor: null }, sdrPicked = null, sdrLast = null, sdrChansDrawn = { c: null, s: null };
     const sdrSpotBook = sp ? new sp.SpotBook() : null;                            // spots du Cluster DX dans la fenêtre du SDR
     let sdrSpotsOn = true, sdrSpotsDrawn = { c: null, s: null, at: 0, version: -1 };
     try { sdrSpotsOn = store.get("trx.sdr.spots", "1") !== "0"; } catch (e) { sdrSpotsOn = true; }
@@ -3576,6 +3576,10 @@
       const loadLine = state && state.state !== "suspended" ? sdrx.loadText(state) : "";
       $("sdr-load").hidden = !loadLine;
       $("sdr-load").textContent = loadLine;
+      const chanLine = state && state.state === "running" ? sdrx.channelsText(state) : "";   // canaux de fond (MC2d)
+      $("sdr-chans").hidden = !chanLine;
+      $("sdr-chans").textContent = chanLine;
+      sdrDrawChannels(state);
       $("sdr-badge").textContent = state && state.state === "running" ? sdrx.badgeText(state)
         : state && state.state === "error" ? I18N.t("ui.sdr_fault") : "";
       if (state && state.state) {
@@ -4095,6 +4099,22 @@
       sdrLast = { c: data.c, s: data.s };
       // étiquettes refaites quand la fenêtre change, et toutes les 10 s (les spots pâlissent avec l'âge)
       if (sdrSpotsDrawn.c !== data.c || sdrSpotsDrawn.s !== data.s || Date.now() - sdrSpotsDrawn.at > 10000) sdrDrawSpots();
+      if (sdrChansDrawn.c !== data.c || sdrChansDrawn.s !== data.s) sdrDrawChannels(client.sdrState);
+    }
+    function sdrDrawChannels(state) {
+      /* Canaux de fond du SDR (lot MC2d) : bande de chaque canal sur le waterfall, pleine en service, en tirets en
+         attente ; refaite quand la fenêtre montrée ou l'état du module change. */
+      const layer = $("sdr-chan-layer");
+      layer.textContent = "";
+      sdrChansDrawn = { c: sdrLast ? sdrLast.c : null, s: sdrLast ? sdrLast.s : null };
+      if (!sdrLast || !state || state.state !== "running") return;
+      for (const m of sdrx.channelMarks(state, sdrLast.c, sdrLast.s)) {
+        const band = el("div", "chan-band u-" + m.usage + (m.active ? " on" : ""));   // i18n-ok (classe CSS)
+        band.style.left = m.left.toFixed(2) + "%";
+        band.style.width = Math.max(m.width, 0.3).toFixed(2) + "%";
+        band.appendChild(el("span", "chan-tag", m.label));
+        layer.appendChild(band);
+      }
     }
     function sdrResize(cv, n, rows) {          // nouvelle taille : l'historique déjà dessiné est gardé (même largeur)
       let keep = null;

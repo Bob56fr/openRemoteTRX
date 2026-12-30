@@ -999,5 +999,6 @@
   "sstv.wait_hors_plage": "{source}: {freq} outside the band received by the SDR (move the SDR centre)",
   "sstv.wait_source_absente": "{source}: receiver stopped or unreachable",
   "sstv.wait_charge": "{source}: suspended, station overloaded",
+  "sstv.wait_source_reservee": "{source}: SDR reserved by an analysis, a broadcast or a calibration, resumes afterwards",
   "sstv.wait_other": "{source}: not yet available on the station"
 }
