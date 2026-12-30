@@ -201,6 +201,7 @@ class PeerManager:
         self.sstv_tx = None                     # SstvTransmitter (gateway/sstv_tx.py) : émission SSTV (lot SS2a)
         self.diffusion_status = None            # () -> état résumé de la diffusion (state.diffusion), ou None
         self.sdr_audio = None                   # SdrAudio : son du module SDR (seconde piste des opérateurs), ou None
+        self.visitor_sdr = None                 # VisitorSdr : son du SDR mêlé pour les visiteurs (lot S1b-3), ou None
         self.sdr_arbiter = None                 # SdrArbiter : qui utilise le SDR, prise d'une diffusion (lot AN1)
         self.on_sdr_view = None                 # (session, ouverte) -> None : état du SDR rejoué (ModuleBridge.on_sdr_view)
         self.on_operator_activity = None        # () -> None : ModuleBridge.operator_activity
@@ -397,7 +398,7 @@ class PeerManager:
 
     def _listener_mix(self) -> ListenerMix:
         tap = getattr(self.pipeline, "tx_tap", None) or TxTap()        # banc d'essai sans copie : son du poste seul
-        return ListenerMix(tap, self.listener_muted)
+        return ListenerMix(tap, self.listener_muted, sdr=self.visitor_sdr)
 
     def listener_ids(self) -> list[str]:
         return [cid for cid, peer in self.peers.items() if peer.role == LISTENER]
@@ -422,6 +423,8 @@ class PeerManager:
             peer.tx_task.cancel()
         if peer.rx_track is not None:
             peer.rx_track.stop()
+        if peer.role == LISTENER and self.visitor_sdr is not None and not self.listener_ids():
+            self.visitor_sdr.idle()                             # plus de visiteur : le SDR ne démodule plus pour eux
         if peer.sdr_track is not None:
             peer.sdr_track.stop()
             self._sdr_listeners_changed()

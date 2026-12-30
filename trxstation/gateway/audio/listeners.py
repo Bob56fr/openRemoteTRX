@@ -98,8 +98,9 @@ def crossfade(a: bytes, b: bytes) -> bytes:
 
 class ListenerMix:
     def __init__(self, tap: TxTap, muted: Callable[[], bool] | None = None,
-                 clock: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], float] = time.monotonic, sdr=None):
         self.tap, self.muted, self.clock = tap, muted, clock
+        self.sdr = sdr                                  # VisitorSdr (lot S1b-3) : son du SDR mêlé, commun à tous
         self._queue = tap.subscribe()
         self._last_tx = float("-inf")
         self._tx_mode = False
@@ -114,10 +115,14 @@ class ListenerMix:
     def next(self, rx: bytes) -> bytes:
         """Trame à envoyer au visiteur pour cette trame reçue du poste. Le silence hors bandes ne touche que le son
         du poste : la voix de l'opérateur n'est émise que dans une bande autorisée."""
-        if len(rx) != FRAME_BYTES:
-            rx = (rx + SILENCE)[:FRAME_BYTES]
-        if self.muted is not None and self.muted():
-            rx = SILENCE
+        muted = self.muted is not None and self.muted()
+        if self.sdr is not None:                        # mêlé une fois pour tous les visiteurs (visitor_sdr.py)
+            rx = self.sdr.mix(rx, muted)
+        else:
+            if len(rx) != FRAME_BYTES:
+                rx = (rx + SILENCE)[:FRAME_BYTES]
+            if muted:
+                rx = SILENCE
         now = self.clock()
         tx = self._queue.popleft() if self._queue else None
         if tx is not None:

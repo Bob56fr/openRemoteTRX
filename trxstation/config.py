@@ -118,6 +118,10 @@ class Access:
     operator_grace_s: int = 60          # après la perte du dernier opérateur : attente avant de déconnecter les visiteurs
     listeners_outside_bands: bool = False  # false : silence pour les visiteurs quand la réception sort des [[bands]]
     listener_spectrum_fps: int = 5      # spectre HF des visiteurs : images par seconde au plus (l'opérateur garde max_fps)
+    # Son du SDR pour les visiteurs (lot S1b-3, cahier du SDR § 13.3) : UN mélange fait par la station, commun à tous ;
+    # seulement quand la fréquence écoutée par le SDR est dans les [[bands]] (listeners_outside_bands n'y joue pas)
+    listeners_sdr: bool = False         # false (défaut) : les visiteurs n'entendent que le poste
+    listeners_sdr_balance: int = 0      # -100 = poste seul … 0 = les deux à plein … +100 = SDR seul
     # Surcharge (gateway/api/overload.py) : au-delà pendant 10 s, visiteurs déconnectés ; retour sous les seuils 5 min
     overload_temp_c: int = 70           # température du processeur (°C) ; 70 : décision de l'utilisateur (2026-11-11)
     overload_cpu_pct: int = 90          # charge de tous les cœurs (%)
@@ -1075,12 +1079,12 @@ def _client_problems(client: ClientAuth, clients: list[ClientAuth]) -> list[str]
 def _access_problems(a: Access) -> list[str]:
     p = []
     for name, low, high in (("max_listeners", 0, 20), ("max_operators", 1, 8), ("operator_grace_s", 0, 600),
-                            ("listener_spectrum_fps", 1, 20), ("overload_temp_c", 50, 105), ("overload_cpu_pct", 50, 100),
+                            ("listener_spectrum_fps", 1, 20), ("listeners_sdr_balance", -100, 100), ("overload_temp_c", 50, 105), ("overload_cpu_pct", 50, 100),
                             ("overload_lag_ms", 20, 2000), ("overload_mem_pct", 1, 50)):
         value = getattr(a, name)
         if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
             p.append(_t("int_between", where="[access]", name=name, low=low, high=high))
-    for name in ("listeners_need_operator", "listeners_outside_bands"):
+    for name in ("listeners_need_operator", "listeners_outside_bands", "listeners_sdr"):
         if not isinstance(getattr(a, name), bool):
             p.append(_t("bool", where="[access]", name=name))
     return p
@@ -1956,6 +1960,8 @@ def render_toml(cfg: Config) -> str:
         f"operator_grace_s = {ac.operator_grace_s}   # opérateur perdu : attente avant de déconnecter les visiteurs (0 à 600 s)",
         f"listeners_outside_bands = {str(ac.listeners_outside_bands).lower()}   # false : silence pour les visiteurs hors [[bands]]",
         f"listener_spectrum_fps = {ac.listener_spectrum_fps}   # spectre HF des visiteurs : images par seconde au plus (1 à 20)",
+        f"listeners_sdr = {str(ac.listeners_sdr).lower()}   # true : son du SDR mêlé pour les visiteurs (SDR dans les [[bands]] seulement)",
+        f"listeners_sdr_balance = {ac.listeners_sdr_balance}   # -100 = poste seul, 0 = les deux, +100 = SDR seul",
         "# Surcharge : au-delà pendant 10 s, visiteurs déconnectés ; réouverture après 5 min nettement en dessous",
         f"overload_temp_c = {ac.overload_temp_c}   # température du processeur (°C)",
         f"overload_cpu_pct = {ac.overload_cpu_pct}   # charge de tous les cœurs (%)",

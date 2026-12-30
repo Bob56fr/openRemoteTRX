@@ -569,6 +569,18 @@ role = "Taxa máxima do espectro HF enviado aos visitantes (quadros por segundo)
 niveau = "expert"
 bornes = "1 a 20."
 
+[reglages."access.listeners_sdr"]
+role = "Som do SDR misturado para os visitantes (uma só mistura feita pela estação, comum a todos); só quando o SDR está ligado e a frequência que ele escuta está dentro das <code>[[bands]]</code> da estação. false (padrão): só o som do transceptor."
+niveau = "courant"
+securite = "Nunca durante uma transmissão (os visitantes ouvem então a voz do operador); <code>listeners_outside_bands</code> não se aplica ao SDR: fora das faixas da estação, nada de SDR."
+depuis = "0.489.0"
+
+[reglages."access.listeners_sdr_balance"]
+role = "Balanço transceptor / SDR do som dos visitantes quando <code>listeners_sdr = true</code>."
+niveau = "courant"
+bornes = "-100 (só o transceptor) a 100 (só o SDR); 0 = os dois no máximo."
+depuis = "0.489.0"
+
 [reglages."access.overload_temp_c"]
 role = "Proteção da estação: temperatura do processador acima da qual (durante 10 s) os visitantes são desconectados."
 niveau = "expert"

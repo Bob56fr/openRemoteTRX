@@ -58,6 +58,7 @@ class ModuleBridge:
         self._last_connected: bool | None = None
         self._retained: dict[str, list[dict]] = {}
         self._last_activity = float("-inf")
+        self.sdr_last: dict | None = None             # dernier état publié par le module SDR
         self._sdr_window: tuple | None = None          # dernière fenêtre du SDR publiée (spots du Cluster sur le SDR)
         self._sdr_window_at = float("-inf")
 
@@ -200,6 +201,7 @@ class ModuleBridge:
         """
         payload = {"type": "module", "module": module, "data": message}
         if module == "sdr" and message.get("kind") == "sdr_state":
+            self.sdr_last = message                  # dernier état du SDR (son du SDR des visiteurs, lot S1b-3)
             self._publish_sdr_window(message)
         retain = message.get("retain")
         key = f"{module}/{message.get('kind', '')}"     # un fil retenu par sorte de message (spots, recent…)

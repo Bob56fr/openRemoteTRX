@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.488.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.489.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -126,6 +126,8 @@ Se modifie : Menu 4.2. (relu sans redémarrer).
 | `operator_grace_s` | expert | `60` | Après la perte du dernier opérateur, attente avant de déconnecter les visiteurs. Valeurs : 0 à 600 s. |
 | `listeners_outside_bands` | courant | `false` | false : silence pour les visiteurs quand la réception sort des bandes de la station. |
 | `listener_spectrum_fps` | expert | `5` | Cadence maximale du spectre HF envoyé aux visiteurs (images par seconde) ; l'opérateur garde la sienne. Valeurs : 1 à 20. |
+| `listeners_sdr` | courant | `false` | Son du SDR mêlé pour les visiteurs (un seul mélange fait par la station, commun à tous) ; seulement quand le SDR est en marche et que la fréquence qu'il écoute est dans les `[[bands]]` de la station. false (défaut) : son du poste seul. **Sécurité** : Jamais pendant une émission (les visiteurs entendent alors la voix de l'opérateur) ; `listeners_outside_bands` ne s'applique pas au SDR : hors des bandes de la station, pas de SDR. (depuis 0.489.0) |
+| `listeners_sdr_balance` | courant | `0` | Balance poste / SDR du son des visiteurs quand `listeners_sdr = true`. Valeurs : -100 (poste seul) à 100 (SDR seul) ; 0 = les deux à plein. (depuis 0.489.0) |
 | `overload_temp_c` | expert | `70` | Protection de la station : température du processeur au-delà de laquelle (pendant 10 s) les visiteurs sont déconnectés. Valeurs : 50 à 105 °C. |
 | `overload_cpu_pct` | expert | `90` | Même protection : charge du processeur (tous cœurs) en %. Valeurs : 50 à 100 %. |
 | `overload_lag_ms` | expert | `100` | Même protection : retard de la boucle de la station, en millisecondes. Valeurs : 20 à 2000 ms. |

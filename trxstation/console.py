@@ -2923,6 +2923,8 @@ class Console:
                  self.t("visitors_summary.6") + (self.t("visitors_summary.7", operator_grace_s=a.operator_grace_s)
                                                 if a.listeners_need_operator else self.t("visitors_summary.8")),
                  self.t("visitors_summary.9") + (self.t("visitors_summary.10") if a.listeners_outside_bands else self.t("visitors_summary.11")),
+                 self.t("visitors_summary.21") + (self.t("visitors_summary.22", balance=a.listeners_sdr_balance)
+                                                  if a.listeners_sdr else self.t("visitors_summary.23")),
                  self.t("visitors_summary.12") + (", ".join(self._account_label(c) for c in listeners) or self.t("visitors_summary.13"))]
         presence = self._presence()
         if isinstance(presence.get("open"), bool):        # commutateur de l'opérateur (page, application)
@@ -2988,7 +2990,7 @@ class Console:
     def _visitor_settings(self, cfg) -> bool:
         a = cfg.access
         before = (a.max_listeners, a.listeners_need_operator, a.operator_grace_s, a.listeners_outside_bands,
-                  a.listener_spectrum_fps)
+                  a.listener_spectrum_fps, a.listeners_sdr, a.listeners_sdr_balance)
         a.max_listeners = self._ask_int(self.t("visitor_settings.1"), a.max_listeners, 0, 20)
         a.listeners_need_operator = self._ask_yes(self.t("visitor_settings.2"),
                                                   a.listeners_need_operator)
@@ -2997,8 +2999,12 @@ class Console:
         a.listeners_outside_bands = self._ask_yes(self.t("visitor_settings.4"), a.listeners_outside_bands)
         a.listener_spectrum_fps = self._ask_int(self.t("visitor_settings.5"),
                                                 a.listener_spectrum_fps, 1, 20)
+        if cfg.sdr.enabled or a.listeners_sdr:          # son du SDR des visiteurs (lot S1b-3) : station avec un SDR
+            a.listeners_sdr = self._ask_yes(self.t("visitor_settings.6"), a.listeners_sdr)
+            if a.listeners_sdr:
+                a.listeners_sdr_balance = self._ask_int(self.t("visitor_settings.7"), a.listeners_sdr_balance, -100, 100)
         return before != (a.max_listeners, a.listeners_need_operator, a.operator_grace_s, a.listeners_outside_bands,
-                          a.listener_spectrum_fps)
+                          a.listener_spectrum_fps, a.listeners_sdr, a.listeners_sdr_balance)
 
     def _ask_pseudo(self, cfg, current: str = "", login: str = "") -> str | None:
         """Pseudo montré aux autres connectés ; None = abandon. `login` : identifiant du compte en création (pas

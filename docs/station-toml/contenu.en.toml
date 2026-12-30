@@ -570,6 +570,18 @@ role = "Maximum rate of the HF spectrum sent to visitors (frames per second); th
 niveau = "expert"
 bornes = "1 to 20."
 
+[reglages."access.listeners_sdr"]
+role = "SDR audio mixed for visitors (one mix made by the station, common to all); only while the SDR is running and the frequency it listens to is inside the station's <code>[[bands]]</code>. false (default): transceiver audio only."
+niveau = "courant"
+securite = "Never during a transmission (visitors then hear the operator's voice); <code>listeners_outside_bands</code> does not apply to the SDR: outside the station's bands, no SDR."
+depuis = "0.489.0"
+
+[reglages."access.listeners_sdr_balance"]
+role = "Transceiver / SDR balance of the visitors' audio when <code>listeners_sdr = true</code>."
+niveau = "courant"
+bornes = "-100 (transceiver only) to 100 (SDR only); 0 = both at full level."
+depuis = "0.489.0"
+
 [reglages."access.overload_temp_c"]
 role = "Station protection: processor temperature beyond which (for 10 s) visitors are disconnected."
 niveau = "expert"

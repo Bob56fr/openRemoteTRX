@@ -229,6 +229,10 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 manager.sdr_call = lambda data: bridge.call("sdr", data)
                 manager.on_sdr_view = bridge.on_sdr_view
                 manager.sdr_audio = await _start_sdr_audio(cfg, manager, ctrl, bridge, stop, tasks, pipeline)
+                if manager.sdr_audio is not None and access is not None:     # son du SDR des visiteurs (S1b-3)
+                    from .audio.visitor_sdr import VisitorSdr
+                    manager.visitor_sdr = VisitorSdr(manager.sdr_audio, lambda: access.settings, cfg.tx_allowed,
+                                                     lambda: bridge.sdr_last)
                 tasks += _start_sdr_governor(cfg, manager.sdr_audio, pipeline, bridge, stop)
                 from . import sdr_owner, sdr_use         # veille du SDR quand personne ne l'utilise (étape 379)
                 # arbitre du SDR (lot AN1) : qui l'utilise, prise exclusive d'une diffusion, suivi du TRX (lu)

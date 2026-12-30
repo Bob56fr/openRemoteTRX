@@ -570,6 +570,18 @@ role = "Höchste Bildrate des HF-Spektrums für Besucher (Bilder pro Sekunde); d
 niveau = "expert"
 bornes = "1 bis 20."
 
+[reglages."access.listeners_sdr"]
+role = "Ton des SDR für die Besucher gemischt (eine einzige Mischung der Station, für alle gleich); nur wenn der SDR läuft und die gehörte Frequenz in den <code>[[bands]]</code> der Station liegt. false (Standard): nur der Ton des Funkgeräts."
+niveau = "courant"
+securite = "Nie während einer Sendung (die Besucher hören dann die Stimme des Operators); <code>listeners_outside_bands</code> gilt nicht für den SDR: außerhalb der Bänder der Station kein SDR."
+depuis = "0.489.0"
+
+[reglages."access.listeners_sdr_balance"]
+role = "Balance Funkgerät / SDR des Besuchertons, wenn <code>listeners_sdr = true</code>."
+niveau = "courant"
+bornes = "-100 (nur Funkgerät) bis 100 (nur SDR); 0 = beide voll."
+depuis = "0.489.0"
+
 [reglages."access.overload_temp_c"]
 role = "Schutz der Station: Prozessortemperatur, oberhalb der (10 s lang) die Besucher getrennt werden."
 niveau = "expert"

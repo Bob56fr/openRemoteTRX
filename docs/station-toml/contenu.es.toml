@@ -570,6 +570,18 @@ role = "Cadencia máxima del espectro HF enviado a los visitantes (imágenes por
 niveau = "expert"
 bornes = "1 a 20."
 
+[reglages."access.listeners_sdr"]
+role = "Sonido del SDR mezclado para los visitantes (una sola mezcla hecha por la estación, común a todos); solo cuando el SDR está en marcha y la frecuencia que escucha está dentro de las <code>[[bands]]</code> de la estación. false (por defecto): solo el sonido del equipo."
+niveau = "courant"
+securite = "Nunca durante una transmisión (los visitantes oyen entonces la voz del operador); <code>listeners_outside_bands</code> no se aplica al SDR: fuera de las bandas de la estación, no hay SDR."
+depuis = "0.489.0"
+
+[reglages."access.listeners_sdr_balance"]
+role = "Balance equipo / SDR del sonido de los visitantes cuando <code>listeners_sdr = true</code>."
+niveau = "courant"
+bornes = "-100 (solo el equipo) a 100 (solo el SDR); 0 = los dos a pleno."
+depuis = "0.489.0"
+
 [reglages."access.overload_temp_c"]
 role = "Protección de la estación: temperatura del procesador por encima de la cual (durante 10 s) se desconecta a los visitantes."
 niveau = "expert"

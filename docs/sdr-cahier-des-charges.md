@@ -712,3 +712,27 @@ thermique mal antiparasité).
 - Tests : `test_monitor.py` (canaux, analyse, ligne grisée module muet, anglais, liste longue), `test_console.py`
   (menu SDR, état réel jamais lu : `TRX_REMOTE_HOME` du test).
 
+## 20. S1b-3 FAIT (étape 632, station 0.489.0) : son du SDR pour les visiteurs
+
+« Oui, lance le lot S1b-3 » (utilisateur, 2026-12-30). Précisions de ce lot par rapport au § 13.3 :
+
+- UN mélange fait par la station (`gateway/audio/visitor_sdr.py`, `VisitorSdr`), commun à tous les visiteurs :
+  chaque trame du poste n'est mêlée qu'une fois (cache des 12 dernières, reconnues par l'objet reçu du poste) ;
+  les visiteurs suivants reçoivent la même trame ; un visiteur un peu en retard ne fait pas avancer le SDR.
+- Fermé par défaut : `[access] listeners_sdr = false` ; balance `listeners_sdr_balance` (-100 poste seul … 0 les
+  deux … +100 SDR seul, formule de `sdr.js balanceGains`) ; réglés au menu des visiteurs d'openRemoteTRX Console
+  (questions posées seulement si la station a un SDR) ; relus sans redémarrer, comme tout `[access]`.
+- « Bandes enregistrables » (§ 10) : pour ce lot, les `[[bands]]` de la station, et rien d'autre. Le SDR n'est mêlé
+  que si la fréquence qu'il écoute (`dfreq` du dernier `sdr_state`) y est ; `listeners_outside_bands` NE s'applique
+  PAS au SDR (bandes marines et correspondances privées jamais mêlées, même si l'opérateur a ouvert le poste hors
+  bandes aux visiteurs) ; fréquence inconnue = pas de SDR. Radiodiffusion : plus tard, sur demande.
+- Seulement quand le SDR est en marche (`state = running`) : les visiteurs ne le réveillent pas de sa veille ; tant
+  qu'ils l'écoutent, le module démodule pour eux (`SdrAudio.set_extra("visiteurs")`), ce qui le garde éveillé ;
+  dernier visiteur parti : rendu.
+- Pendant toute émission : SDR coupé (fondu de 50 ms, reprise 0,5 s après, `sdr_audio.py`) ; les visiteurs
+  entendent la voix de l'opérateur (`listeners.py`), jamais le SDR par-dessus. Poste hors bandes : seule la part du
+  poste est coupée.
+- Pas encore : « priorité TRX » (SDR atténué quand le poste reçoit quelque chose), indication dans la page des
+  visiteurs et des opérateurs (« les visiteurs entendent le SDR »), séparation gauche / droite pour les visiteurs.
+- Tests : `tests/test_visitor_sdr.py` (balance, mélange unique, fermé par défaut, hors bandes, SDR arrêté, émission,
+  voix, validation de `[access]`).

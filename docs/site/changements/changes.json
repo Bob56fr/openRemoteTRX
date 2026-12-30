@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-30",
+   "version": "0.489.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Visiteurs : son du SDR mêlé au son du poste (un seul mélange pour tous, balance réglable), fermé par défaut, ouvert au menu des visiteurs de la console ; seulement quand le SDR écoute dans les bandes de la station, jamais pendant une émission.",
+   "en": "Visitors: SDR audio mixed with the transceiver audio (one mix for all, adjustable balance), off by default, opened in the console's visitors menu; only while the SDR listens inside the station's bands, never during a transmission.",
+   "de": "Besucher: Ton des SDR mit dem Ton des Funkgeräts gemischt (eine Mischung für alle, Balance einstellbar), standardmäßig aus, im Besuchermenü der Konsole einzuschalten; nur wenn der SDR innerhalb der Bänder der Station hört, nie während einer Sendung.",
+   "es": "Visitantes: sonido del SDR mezclado con el del equipo (una sola mezcla para todos, balance ajustable), cerrado por defecto, se abre en el menú de visitantes de la consola; solo cuando el SDR escucha dentro de las bandas de la estación, nunca durante una transmisión."
+  },
+  {
+   "date": "2026-12-30",
    "version": "0.488.0",
    "type": "nouveaute",
    "postes": [
