@@ -461,3 +461,15 @@ Tests avec un morceau de taille réelle des deux côtés.
 - Tests : `tests/test_sstv_ss6.py` (Robot 36 décodé par le canal du SDR, états poussés), `tests/js/sstv_test.js`,
   `SstvTest`.
 - SUIVANT : essai avec le vrai SDR (E910) sur une fréquence SSTV active ; recalage du centre par la veille (MC2c).
+
+## 23. Réception active dite (étape 628, station 0.485.0, application 0.145.0)
+
+- Demande de l'utilisateur (2026-12-30) : « voir dans l'onglet SSTV sur quelle fréquence la réception de fond est
+  active » ; la ligne d'état ne disait que « La station écoute (veille permanente réglée sur la station). ».
+- La ligne d'état de la rubrique SSTV (page) et de l'onglet SSTV (application) ajoute « Réception active : poste, sur
+  sa fréquence, SDR sur 14,230 MHz. » : le canal du poste suit la fréquence du poste (déjà affichée), celui du SDR une
+  fréquence fixe (`sdr_freq`) ; les canaux en attente restent dits après (« En attente : … »).
+- Textes communs `sstv.state_active`, `sstv.active_rig`, `sstv.active_sdr` (5 langues) ; `sstv.js activeText`,
+  `Sstvs.activeText`, `SstvState.active` ; aucun changement du protocole (champ `channels` de l'étape 622).
+- Tests : `tests/js/sstv_test.js`, `SstvTest`.
+

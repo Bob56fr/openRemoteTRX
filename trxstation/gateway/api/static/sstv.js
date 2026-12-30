@@ -85,14 +85,24 @@
     return WAITS.includes(c.reason) ? I18N.t("sstv.wait_" + c.reason, fields) : I18N.t("sstv.wait_other", fields);
   }
 
+  /* Canal actif : sur quoi la station écoute (étape 628 : le poste suit sa propre fréquence, le SDR une fréquence fixe). */
+  function activeText(c) {
+    if (c.source === "sdr" && Number.isFinite(c.freq_hz)) return I18N.t("sstv.active_sdr", { freq: freqText(c.freq_hz) });
+    if (c.source === "rig") return I18N.t("sstv.active_rig");
+    return c.source === "sdr" ? I18N.t("sstv.src_sdr") : String(c.source || "");
+  }
+
   /* État de la réception (réponse de « set », message sstv_rx « state »). */
   function stateText(st) {
     if (!st) return "";
     const ch = Array.isArray(st.channels) ? st.channels : [];
     if (!ch.length) return I18N.t("sstv.state_none");
+    const active = ch.filter((c) => c.state === "actif").map(activeText);
     const waiting = ch.filter((c) => c.state !== "actif").map(waitText);
-    const base = st.watch ? I18N.t("sstv.state_watch") : I18N.t("sstv.state_listening");
-    return waiting.length ? base + " " + I18N.t("sstv.state_waiting", { sources: waiting.join(", ") }) : base;
+    let text = st.watch ? I18N.t("sstv.state_watch") : I18N.t("sstv.state_listening");
+    if (active.length) text += " " + I18N.t("sstv.state_active", { list: active.join(", ") });
+    if (waiting.length) text += " " + I18N.t("sstv.state_waiting", { sources: waiting.join(", ") });
+    return text;
   }
 
   // ---- gabarits (lot SS3, cahier § 8) : rangés sur la station, posés sur la photo avant l'émission ----
@@ -572,7 +582,7 @@
     return { update: update };
   }
 
-  const api = { rowsRgba: rowsRgba, fileName: fileName, entryText: entryText, endText: endText, stateText: stateText, waitText: waitText,
+  const api = { rowsRgba: rowsRgba, fileName: fileName, entryText: entryText, endText: endText, stateText: stateText, waitText: waitText, activeText: activeText,
                 freqText: freqText, REASONS: REASONS, mount: mount,
                 templateText: templateText, nameFromFile: nameFromFile, precheck: precheck, blankZones: blankZones,
                 drawBlank: drawBlank, TEMPLATE_MAX_BYTES: TEMPLATE_MAX_BYTES, TEMPLATE_SIZES: TEMPLATE_SIZES,

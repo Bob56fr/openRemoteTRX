@@ -43,6 +43,10 @@ test("textes : galerie, fin d'image, état", () => {
   assert.equal(sx.endText(discarded), "Robot 36 : image jetée (le poste a émis pendant l'image).");
   assert.ok(sx.stateText(MESSAGES.sstv_set_result.sstv).includes("tant que cette rubrique est ouverte"));
   assert.ok(sx.stateText({ watch: false, channels: [{ source: "sdr", state: "en_attente" }] }).includes("SDR"));
+  const both = sx.stateText({ watch: true, channels: [{ source: "rig", state: "actif", freq_hz: null },
+                                                      { source: "sdr", state: "actif", freq_hz: 14230000 }] });
+  assert.ok(both.includes("Réception active : poste, sur sa fréquence, SDR sur 14,230 MHz."), both);   // étape 628
+  assert.equal(sx.activeText({ source: "sdr", freq_hz: 3735000 }), "SDR sur 3,735 MHz");
   // lot SS6 : pourquoi un canal attend (texte commun avec l'application, Sstvs.waitText)
   assert.equal(sx.waitText({ source: "sdr", state: "suspendu", reason: "hors_plage", freq_hz: 14230000 }),
                "SDR : 14,230 MHz hors de la bande reçue par le SDR (déplacer le centre du SDR)");

@@ -67,6 +67,14 @@ object Sstvs {
         else Tr.t("sstv.wait_other", "source" to source, "freq" to freq)
     }
 
+    /** Canal actif (étape 628, texte commun avec la page) : le poste suit sa fréquence, le SDR une fréquence fixe. */
+    fun activeText(w: SstvWait): String = when {
+        w.source == "sdr" && w.freqHz != null -> Tr.t("sstv.active_sdr", "freq" to freqText(w.freqHz))
+        w.source == "rig" -> Tr.t("sstv.active_rig")
+        w.source == "sdr" -> Tr.t("sstv.src_sdr")
+        else -> w.source
+    }
+
     fun endText(status: String, label: String, reason: String): String {
         val r = if (reason in REASONS) Tr.t("sstv.reason_$reason") else ""
         return when (status) {
@@ -161,6 +169,8 @@ data class SstvState(
     val templatePngs: Map<String, ByteArray> = emptyMap(),
     /** Émission SSTV (lot SS2b) ; null = non offerte, ou mode SSTV pas encore confirmé. */
     val tx: SstvTxState? = null,
+    /** Canaux actifs (étape 628) : source et fréquence (SDR) ; `reason` vide. */
+    val active: List<SstvWait> = emptyList(),
 )
 
 /**
@@ -173,6 +183,7 @@ class SstvClient {
     private var viewing = false
     private var watch = false
     private var waiting: List<SstvWait> = emptyList()
+    private var active: List<SstvWait> = emptyList()
     private var noSource = false
     private var live: SstvLive? = null
     private var liveRev = 0
@@ -203,7 +214,7 @@ class SstvClient {
 
     fun reset(offeredNow: Boolean, send: (Command, String) -> Unit) {
         offered = offeredNow
-        viewing = false; watch = false; waiting = emptyList(); noSource = false; live = null; lastEnd = ""; images = emptyList()
+        viewing = false; watch = false; waiting = emptyList(); active = emptyList(); noSource = false; live = null; lastEnd = ""; images = emptyList()
         shown = null; notice = ""; noticeBad = false; queue.clear(); current = null; parts.clear(); queuedSave.clear()
         templates = emptyList(); templatePngs.clear(); tplJob = null; tplParts.clear()
         if (!offered) return
@@ -289,11 +300,14 @@ class SstvClient {
     private fun channels(st: JsonObject?) {
         val ch = (st?.get("channels") as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
         noSource = ch.isEmpty()
-        waiting = ch.filter { (it["state"] as? JsonPrimitive)?.contentOrNull != "actif" }.mapNotNull {
-            val src = (it["source"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
-            SstvWait(src, (it["reason"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
-                     (it["freq_hz"] as? JsonPrimitive)?.longOrNull)
+        fun entry(it: JsonObject): SstvWait? {
+            val src = (it["source"] as? JsonPrimitive)?.contentOrNull ?: return null
+            return SstvWait(src, (it["reason"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
+                            (it["freq_hz"] as? JsonPrimitive)?.longOrNull)
         }
+        val isActive = { it: JsonObject -> (it["state"] as? JsonPrimitive)?.contentOrNull == "actif" }
+        waiting = ch.filterNot(isActive).mapNotNull(::entry)
+        active = ch.filter(isActive).mapNotNull(::entry)
     }
 
     fun onRx(o: JsonObject, send: (Command, String) -> Unit) {
@@ -407,6 +421,6 @@ class SstvClient {
     fun view(): SstvState? {
         if (!offered) return null
         return SstvState(viewing, watch, waiting, noSource, live, liveRev, lastEnd, images, max, shown, busy(), notice, noticeBad, wanted,
-                         templates, templatePngs.toMap())
+                         templates, templatePngs.toMap(), active = active)
     }
 }

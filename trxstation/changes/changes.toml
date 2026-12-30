@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.485.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SSTV, page et application : la ligne d'état dit sur quoi la station écoute (« Réception active : poste, sur sa fréquence, SDR sur 14,230 MHz »)."
+en = "SSTV, page and app: the status line says what the station listens to (“Active reception: radio, on its own frequency, SDR on 14.230 MHz”)."
+de = "SSTV, Seite und App: Die Statuszeile zeigt, worauf die Station hört („Aktiver Empfang: Funkgerät, auf seiner Frequenz, SDR auf 14,230 MHz“)."
+es = "SSTV, página y aplicación: la línea de estado indica qué escucha la estación («Recepción activa: equipo, en su frecuencia, SDR en 14,230 MHz»)."
+pt = "SSTV, página e aplicativo: a linha de estado diz o que a estação escuta (“Recepção ativa: rádio, na sua própria frequência, SDR em 14,230 MHz”)."
+
+[[change]]
+date = "2026-12-30"
 version = "0.484.0"
 type = "nouveaute"
 postes = ["*"]
