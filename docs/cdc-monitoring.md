@@ -514,5 +514,17 @@ celui qui aide plusieurs stations une vue d'ensemble, une ligne par station.
   rapport…). Rien ne commande une station depuis cette page.
 - Tests : `tests/test_monlink_board.py` (calculs, ordre, menu 6.5 de bout en bout avec deux stations, page de la
   console web).
-- Reste : rubrique « Monitoring » de la page de pilotage et application (progression du rapport), sur demande.
+- Page de pilotage : faite à l'étape 644 (§ 19) ; reste l'application.
+
+## 19. Tableau des stations suivies dans la page de pilotage (étape 644, station 0.500.0, 2026-12-30)
+
+- Rubrique « Monitoring » de la page (opérateurs seulement, comme avant) : en tête de la liste, le tableau « Stations
+  suivies » dès qu'il y a une liaison `receiver` : station, liaison, nouvelles, le plus grave (24 h), assistance,
+  rapport ; même ordre et mêmes couleurs que la console (`TrxMonitoring.board` dans `monitoring.js`, calcul identique
+  à `monlink/board.py`) ; les cartes de chaque liaison et leurs boutons suivent, inchangés. La page montre désormais
+  aussi le suivi du rapport demandé (demandé, accepté, réception N/M, reçu, refusé, à redemander).
+- Données : la vue `view` du module (champs `worst` et `assist_left_s` de l'étape 643, `docs/protocole.md` § 19),
+  relue toutes les 15 s comme avant ; aucune nouvelle commande. Lecture seule.
+- Textes `moboard.*` dans les cinq catalogues de la page ; tests `tests/js/monitoring_test.js`.
+- Reste : l'application (même tableau, progression du rapport).
 

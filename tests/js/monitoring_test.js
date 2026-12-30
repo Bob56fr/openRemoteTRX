@@ -47,6 +47,28 @@ test("carte d'une liaison : textes du menu 6.5, couleur « à voir » si l'opér
   assert.ok(mx.extra({ state: "active", request: { snapshot: true } }).includes("DEMANDE DE RAPPORT en attente"));
 });
 
+test("tableau des stations suivies (étape 644) : même ordre et mêmes couleurs que la console", () => {
+  const l = (pseudo, more) => Object.assign({ peer: pseudo, pseudo, role: "receiver", state: "active", last_rx_age: 120 }, more);
+  const rows = mx.board({ links: [
+    l("Alpha"),
+    l("Bravo", { worst: { code: "ORT-1", gravite: "avertissement", titre: "", age_s: 10 } }),
+    l("Charlie", { silent: true, last_rx_age: 4000 }),
+    l("Delta", { worst: { code: "ORT-1203", gravite: "critique", titre: "CAT muet", age_s: 7300 }, assist_left_s: 600 }),
+    l("Echo", { state: "confirm", last_rx_age: null }),
+    l("Fox", { report_job: { state: "receiving", age_s: 60, got: 2, total: 5 } }),
+    l("Golf", { report_job: { state: "failed", age_s: 60 } }),
+    { peer: "x", pseudo: "Aidé", role: "emitter", state: "active" }] });
+  assert.deepEqual(rows.map((r) => r.pseudo), ["Delta", "Charlie", "Bravo", "Golf", "Alpha", "Fox", "Echo"]);
+  assert.deepEqual(rows.map((r) => r.level), ["bad", "bad", "warn", "warn", "ok", "ok", "idle"]);
+  assert.deepEqual(rows[0].cells, ["Delta", "active", "dernières nouvelles il y a 2 min",
+                                   "ORT-1203 (CRITIQUE, il y a 2 h) CAT muet", "assistance encore 10 min", "aucun rapport"]);
+  assert.equal(rows[1].cells[2], "SANS NOUVELLES depuis 66 min");
+  assert.equal(rows[5].cells[5], "en réception : 2/5 morceaux");
+  assert.equal(rows[6].cells[2], "aucune nouvelle encore");
+  assert.deepEqual(mx.boardHeads(), ["Station", "Liaison", "Nouvelles", "Le plus grave (24 h)", "Assistance", "Rapport"]);
+  assert.deepEqual(mx.board(null), []);
+});
+
 test("dernières nouvelles et événements d'une station suivie", () => {
   const lines = mx.stationLines({ last_hb: { v: "0.164.0", gateway: "ok", safe: null },
                                   last_st: { system: { cpu: 7, mem: 30, disk: 20, temp: null }, rig: { cat: true, tx: "RX", clients: 1 } } });

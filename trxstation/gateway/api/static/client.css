@@ -59,6 +59,16 @@ button, input, select, textarea { font: inherit; }
 .mo-card { border-left: 4px solid var(--ligne); padding: 4px 8px; margin: 6px 0; background: var(--fond-champ); }
 .mo-card.mo-ok { border-left-color: var(--succes); } .mo-card.mo-warn { border-left-color: var(--alerte); }
 .mo-card.mo-dim { opacity: .75; } .mo-title { font-weight: 600; margin: 2px 0; }
+.mo-board { overflow-x: auto; margin: 6px 0 10px; }
+.mo-table { width: 100%; border-collapse: collapse; font-size: .9em; }
+.mo-table th { text-align: left; font-weight: 600; opacity: .8; padding: 3px 6px; border-bottom: 1px solid var(--ligne); }
+.mo-table td { padding: 4px 6px; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+.mo-table td:first-child { font-weight: 600; border-left: 4px solid var(--ligne); }
+.mo-table tr.mo-bad td:first-child { border-left-color: var(--erreur); }
+.mo-table tr.mo-bad td:nth-child(4) { color: var(--erreur); font-weight: 600; }
+.mo-table tr.mo-warn td:first-child { border-left-color: var(--alerte); }
+.mo-table tr.mo-ok td:first-child { border-left-color: var(--succes); }
+.mo-table tr.mo-idle { opacity: .7; }
 .mo-fp { font-size: 1.8em; font-weight: 700; letter-spacing: .12em; text-align: center; margin: 8px 0; }
 .badge.ok { background: var(--succes); color: var(--succes-sur); } .badge.busy { background: var(--alerte); color: var(--alerte-sur); } .badge.bad { background: var(--erreur); color: var(--texte-sur-erreur); }
 .freq { font-size: min(4.2rem, 17vw); line-height: 1.05; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: .02em; padding: .1rem 0 .25rem; color: var(--frequence); }

@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.500.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page, rubrique « Monitoring » : tableau des stations suivies en tête (nouvelles, code le plus grave en 24 h, assistance, suivi du rapport demandé)."
+en = "Page, “Monitoring” section: table of followed stations at the top (news, worst code in 24 h, assistance, progress of the requested report)."
+de = "Seite, Rubrik „Monitoring“: Tabelle der betreuten Stationen oben (Neuigkeiten, schwerster Code in 24 h, Unterstützung, Fortschritt des angeforderten Berichts)."
+es = "Página, sección «Monitorización»: tabla de las estaciones seguidas arriba (noticias, código más grave en 24 h, asistencia, progreso del informe pedido)."
+pt = "Página, seção “Monitoramento”: tabela das estações acompanhadas no topo (notícias, código mais grave em 24 h, assistência, progresso do relatório pedido)."
+
+[[change]]
+date = "2026-12-30"
 version = "0.499.0"
 type = "nouveaute"
 postes = ["*"]

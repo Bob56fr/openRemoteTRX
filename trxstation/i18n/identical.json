@@ -2,6 +2,7 @@
   "_note": "Textes des clients qui s'écrivent PAREIL qu'en français dans une langue (mots identiques, noms propres) : seuls permis par les tests tests/test_i18n_page.py et I18nAppTest.",
   "en": [
     "{time} UTC",
+    "Assistance",
     "Audio",
     "Breizh Audio Box",
     "Centre (MHz)",

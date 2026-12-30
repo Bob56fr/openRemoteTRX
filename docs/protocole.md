@@ -513,7 +513,9 @@ que lire et DEMANDER. Annoncée dans `hello.features` (`monitoring`) seulement p
 - `{"cmd":"monitoring","id":N,"action":…,"args":{…}}` (args : objet de 1 500 octets au plus, vérifié par le module) ;
   réponse `{"type":"result","id":N,"ok":true,"action":…,"data":…}` ou refus du module (`reason` = son motif, `ort`).
 - Actions (les mêmes que le menu 6.5 d'openRemoteTRX Console) : `view` (vue : pseudo, identifiant, liaisons, voir
-  `monlink.engine.Engine.view`), `pseudo` {pseudo}, `invite` -> {code, expires}, `join` {code} -> {peer, pseudo,
+  `monlink.engine.Engine.view` ; depuis la station 0.499.0, chaque liaison `receiver` porte aussi `worst` = événement le
+  plus grave des 24 dernières heures {code, gravite, titre, age_s} ou null, et `assist_left_s` = assistance encore
+  accordée, 0 sinon ; champs absents d'une station plus ancienne), `pseudo` {pseudo}, `invite` -> {code, expires}, `join` {code} -> {peer, pseudo,
   fingerprint}, `confirm` {peer, profile?} (profil obligatoire pour la station aidée : `"essentiel"`,
   `"diagnostic"` ou objet {system, rig, freq_mode, events_min, period_s}), `profile` {peer, profile}, `pause` {peer,
   paused}, `end` {peer, purge?}, `request_assist` {peer, duration_s}, `request_report` {peer}, `answer` {peer, accept},
@@ -523,7 +525,8 @@ que lire et DEMANDER. Annoncée dans `hello.features` (`monitoring`) seulement p
   size, parts, part, data} (dernier rapport reçu par morceaux de 30 ko en base64url : le canal de données limite un
   message à 64 ko).
 - **Page web** (`monitoring.js`, rubrique « Monitoring ») : liaisons et dernières nouvelles, aider (code), être aidé
-  (code, empreinte, profil), demandes et réponses, pause, fin, rapport téléchargé.
+  (code, empreinte, profil), demandes et réponses, pause, fin, rapport téléchargé ; depuis la station 0.500.0, tableau
+  des stations suivies en tête (`TrxMonitoring.board`, même calcul que `monlink/board.py`).
 - **Application** : à venir (le contrat Android connaît déjà la commande).
 
 ## 20. Diffusion en direct (station 0.189.0+, fonction `diffusion`)

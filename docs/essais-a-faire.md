@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 644 (station 0.500.0, sans émission) : page de pilotage, rubrique « Monitoring » d'une station qui aide : tableau « Stations suivies » en tête, couleurs, suivi d'un rapport demandé.
+
 Étape 643 (station 0.499.0, sans émission) : monitoring entre deux vraies stations (ou deux consoles) : menu 6.5 côté « j'aide » : tableau « Stations suivies » (code le plus grave des 24 h, assistance, rapport) ; console web : tuile 6.5 = tableau en couleurs rafraîchi, « Ouvrir le menu » lance le menu.
 
 Étape 642 (station 0.498.0, réception seule) : tableau de bord 8450 (page et écran USB) pendant un scan lancé depuis la page : « SCAN CB · recherche · PC » en tête de la ligne du poste, disparu à l'arrêt.

@@ -5201,8 +5201,26 @@
       const waiting = links.filter((l) => mx.level(l) === "warn").length;
       $("mo-badge").textContent = links.length ? " " + links.length + (waiting ? " · " + I18N.t("ui.mo_to_see", { n: waiting }) : "") : "";
       if (view && !links.length) box.appendChild(el("p", "note", I18N.t("monitoringscreen.no_link")));
+      const rows = mx.board(view);                       // étape 644 : tableau des stations suivies, en tête
+      if (rows.length) box.appendChild(moBoard(rows));
       for (const l of links) box.appendChild(moCard(mx.linkView(l)));
       if (!moTimer) moTimer = setInterval(() => { if (moOffered() && $("sec-monitoring").open) client.monitoringRefresh().catch(() => {}); }, MO_REFRESH_MS);
+    }
+
+    function moBoard(rows) {
+      const wrap = el("div", "mo-board");
+      wrap.appendChild(el("p", "mo-title", I18N.t("moboard.title")));
+      const table = el("table", "mo-table");
+      const head = el("tr");
+      for (const h of mx.boardHeads()) head.appendChild(el("th", "", h));
+      table.appendChild(head);
+      for (const r of rows) {
+        const tr = el("tr", "mo-" + r.level);           // i18n-ok (classe CSS)
+        for (const c of r.cells) tr.appendChild(el("td", "", c));
+        table.appendChild(tr);
+      }
+      wrap.appendChild(table);
+      return wrap;
     }
 
     function moCard(v) {

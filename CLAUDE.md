@@ -94,7 +94,7 @@ openRemoteTRX/
 
 La passerelle est le composant critique : validée seule avant tout Kotlin. Outils de test : `tools/fake_client.py` (joue le smartphone via aiortc), `tools/audio_loopback.py` (latence aller-retour), tests pytest des scénarios de panne, test du superviseur (`kill -STOP` de la passerelle pendant un TX). Le protocole (messages CAT/PTT, descripteur de capacités, format du bus d'état) est figé et documenté côté Pi avant l'étape Android.
 
-## État actuel (station 0.499.0, application 0.149.0, Autotest 0.12.0, étape 643)
+## État actuel (station 0.500.0, application 0.149.0, Autotest 0.12.0, étape 644)
 
 Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-detaille.md` ; historique de toutes les étapes : `docs/historique.md`. Les LIRE avant de toucher à un sujet. Ici, la carte.
 
@@ -123,7 +123,7 @@ Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (d
 - DÉPANNEUR INTERACTIF : `docs/depanneur-cahier-des-charges.md` ; D1, lien de la console, D2 (étape 572 : EN / DE / ES) D3a (étape 573 : liens de la page, de la page de secours et du menu 6.1, table `[station]` de l'arbre) D3b (étape 574 : application 0.121.0) et D4 côté station (étape 575 : `constats.json` du rapport) faits ; SUIVANT lecture de `constats.json` par l'analyseur (autre dépôt), bloc WordPress à coller, relecture DE / ES.
 - SCAN DE FRÉQUENCES : `docs/scan-cahier-des-charges.md` ; SC0 à SC3l, zones, stations entendues, sauts, modèles faits ; SC2 = SQLvox (§ 26) : SV1 fait (étape 497, banc « Voix » / « Pas voix ») ; SC5 fait (étape 639 : scan dans la page) ; SC6a et SC6b faits (étapes 641-642 : `[scan] ranges`, trx-monitor, menu 5.9, tableau de bord) ; SUIVANT essais, extraits à enregistrer (utilisateur), SV2 (banc, charge), SV3, SC6.
 - RÉGLAGES DU POSTE POUR LE DISTANT : `docs/bascule-distant-cahier-des-charges.md` ; lots 1 à 6 faits, IC-7300MK2 qualifié ; SUIVANT essais réels de la bascule, puis FTDX10 (`ascii_ex` en écriture) et les autres Icom ; source du spectre à rendre indépendante du second port (Yaesu).
-- MONITORING, AIDANT DE PLUSIEURS STATIONS : lots 1 et 2 faits (étape 643 : tableau des stations suivies, menu 6.5 et console web) ; SUIVANT essais réels, puis page de pilotage et application.
+- MONITORING, AIDANT DE PLUSIEURS STATIONS : lots 1 et 2 faits (étapes 643-644 : tableau des stations suivies, menu 6.5, console web, page) ; SUIVANT essais réels, application.
 - MANIPULATION CW : adoptée ; restent essai en 4G, tablette, guide.
 - INTERFACE ADAPTÉE AU POSTE (fiches `rigspec`) : lots 1 à 4 faits ; SUIVANT mesures dans l'Autotest, waterfall du mode B, points du FTDX101.
 - OPENREMOTETRX LITE : dépôt à part ; SUIVANT 30 min écran éteint, casque Bluetooth, émissions sur charge fictive.

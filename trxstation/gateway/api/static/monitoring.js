@@ -156,8 +156,62 @@
     return out;
   }
 
+  // ---- tableau des stations suivies (étape 644 ; même calcul que trxstation/monlink/board.py et le menu 6.5) :
+  // une ligne par station AIDÉE, la plus en difficulté d'abord (rouge, orange, vert, gris), puis par pseudo.
+  const BOARD_LEVELS = ["bad", "warn", "ok", "idle"];
+  const SEVERITY_LEVEL = { critique: "bad", erreur: "bad", avertissement: "warn", info: "ok" };
+  const REPORT_LEVEL = { failed: "warn", expired: "warn", refused: "warn" };
+  const JOBS = ["requested", "accepted", "receiving", "done", "refused", "failed", "expired"];
+
+  function boardLevel(link) {
+    if (link.silent) return "bad";
+    if (link.state !== "active" || link.paused) return "idle";
+    const w = link.worst && typeof link.worst === "object" ? link.worst : null;
+    let lv = w ? (SEVERITY_LEVEL[w.gravite] || "ok") : "ok";
+    const job = link.report_job && typeof link.report_job === "object" ? link.report_job : null;
+    if (lv === "ok" && job && REPORT_LEVEL[job.state]) lv = REPORT_LEVEL[job.state];
+    return lv;
+  }
+
+  function reportText(link) {
+    const job = link.report_job && typeof link.report_job === "object" ? link.report_job : null;
+    if (job && JOBS.includes(job.state)) {
+      return I18N.t("moboard.job_" + job.state, { min: minutes(job.age_s), got: job.got || 0, total: job.total || "?" });
+    }
+    if (link.reports) return I18N.t("monitoring.reports_received", { reports: link.reports });
+    return I18N.t("moboard.report_none");
+  }
+
+  function board(view) {
+    const links = view && Array.isArray(view.links) ? view.links : [];
+    const rows = [];
+    for (const link of links) {
+      if (!link || link.role !== "receiver") continue;
+      const lv = boardLevel(link);
+      const age = typeof link.last_rx_age === "number" ? link.last_rx_age : null;
+      const w = link.worst && typeof link.worst === "object" ? link.worst : null;
+      const state = link.state === "confirm" ? states().confirm : (link.paused ? states().paused : states().active);
+      const ageText = age === null ? I18N.t("monitoring.no_news")
+        : link.silent ? I18N.t("moboard.silent", { min: minutes(age) }) : I18N.t("monitoring.last_news", { min: minutes(age) });
+      const worst = w ? I18N.t("moboard.worst", { code: w.code || "?",
+                                                   gravite: SEVERITIES.includes(w.gravite) ? I18N.t("moboard.gravite_" + w.gravite) : String(w.gravite || "?"),
+                                                   hours: Math.floor((Number(w.age_s) || 0) / 3600), titre: w.titre || "" }).trim()
+        : I18N.t("moboard.worst_none");
+      const assist = link.assist_left_s ? I18N.t("monitoring.assist_left", { min: Math.max(1, minutes(link.assist_left_s)) })
+        : I18N.t("moboard.assist_none");
+      rows.push({ peer: link.peer, pseudo: link.pseudo || "?", level: lv, rank: w ? SEVERITIES.indexOf(w.gravite) : -1,
+                  cells: [link.pseudo || "?", state, ageText, worst, assist, reportText(link)] });
+    }
+    rows.sort((a, b) => BOARD_LEVELS.indexOf(a.level) - BOARD_LEVELS.indexOf(b.level) || b.rank - a.rank ||
+                        a.pseudo.toLowerCase().localeCompare(b.pseudo.toLowerCase()));
+    return rows;
+  }
+  function boardHeads() {
+    return ["station", "state", "age", "worst", "assist", "report"].map((c) => I18N.t("moboard.col_" + c));
+  }
+
   const api = { get ROLES() { return roles(); }, get STATES() { return states(); }, SEVERITIES, HOURS,
                 get PROFILES() { return profiles(); }, normalizeCode, profile, extra, level, actions, linkView,
-                stationLines, eventLine, status, decodeB64url, joinParts };
+                stationLines, eventLine, status, decodeB64url, joinParts, board, boardLevel, boardHeads };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxMonitoring = api; }
 })(typeof window !== "undefined" ? window : globalThis);
