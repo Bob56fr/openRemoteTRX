@@ -94,7 +94,7 @@ openRemoteTRX/
 
 La passerelle est le composant critique : validée seule avant tout Kotlin. Outils de test : `tools/fake_client.py` (joue le smartphone via aiortc), `tools/audio_loopback.py` (latence aller-retour), tests pytest des scénarios de panne, test du superviseur (`kill -STOP` de la passerelle pendant un TX). Le protocole (messages CAT/PTT, descripteur de capacités, format du bus d'état) est figé et documenté côté Pi avant l'étape Android.
 
-## État actuel (station 0.496.0, application 0.149.0, Autotest 0.12.0, étape 639)
+## État actuel (station 0.496.0, application 0.149.0, Autotest 0.12.0, étape 640)
 
 Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-detaille.md` ; historique de toutes les étapes : `docs/historique.md`. Les LIRE avant de toucher à un sujet. Ici, la carte.
 
@@ -150,6 +150,7 @@ Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (d
 - GUIDE DE L'OPÉRATEUR : 4 langues faites ; relecture DE / ES, validation du FTDX10, fiches d'autres postes.
 - COMMUNAUTÉ : formulaires faits ; à faire avec l'utilisateur : étiquettes, Discussions, Discord, webhook.
 - MONITORING INTER-STATIONS : M1 et R1 à R5 faits ; essais réels regroupés.
+- CONSOLE WEB MODÈLE B (arbre des menus, menu au centre, mêmes menus et textes) : cahier `docs/console-web-b-cahier-des-charges.md` et maquette (étape 640) ; bêta à `/b/` du même serveur, étapes sur `main` ; SUIVANT B1, réponses Q1 à Q3.
 - TRX CONSOLE EN 4 LANGUES : L1 à L3 faits ; restent quelques textes relayés, retrait des anciens numéros 10 à 24.
 - FREEDV : réception et activité faites ; SUIVANT F2 (émission).
 - PRÉSENCE DE GROUPE et SONDE RÉSEAU : terminées ; alerte « un ami arrive » de l'application faite (étape 554) ; essais réels.

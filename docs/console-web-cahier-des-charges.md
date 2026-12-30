@@ -1,5 +1,7 @@
 # TRX Console dans le navigateur : cahier des charges (v1, à valider)
 
+> Suite (2026-12-30, étape 640) : nouvelle disposition de la page, « modèle B », dans `docs/console-web-b-cahier-des-charges.md` ; ce cahier reste la référence pour la sécurité et les formulaires.
+
 Demande de l'utilisateur (2026-11-17) : après la console texte et l'écran plein (étapes 219 à 227), une **belle page
 web avec « effet wahou »**, même si le menu texte suffit. Lot 0 et arborescence : carte des réglages
 (https://claude.ai/artifact/X6WmL9HUCrbcqbWyoNcGZi). Maquette visuelle de cette page : voir la conversation (artefact

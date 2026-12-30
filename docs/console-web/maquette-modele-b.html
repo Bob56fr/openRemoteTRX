@@ -1,0 +1,543 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 RF-DIY.COM -->
+<!-- MAQUETTE de la console web « modèle B » (arbre des menus à gauche, menu dans la zone centrale). Page autonome,
+     rien n'est envoyé à une station : les menus 1.1, 1.3, 3.3, 4.2 et 4.3 sont simulés, les autres montrent leur aide. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette · openRemoteTRX Console (modèle B)</title>
+<style>
+:root{
+  --bg:#eef2f4; --panel:#fff; --panel2:#f2f5f7; --ink:#14202a; --muted:#5a6b78; --line:#d5dee4;
+  --accent:#0b8f84; --amber:#c47a00; --red:#e5484d; --green:#16a34a;
+  --vfo-bg:#0d1a1f; --vfo-ink:#53f3d8; --term-bg:#0b1115;
+  --f-display:"Segoe UI Semibold","Ubuntu","Cantarell","Noto Sans",system-ui,sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI","Ubuntu","Noto Sans",sans-serif;
+  --f-mono:"Cascadia Mono","DejaVu Sans Mono","Ubuntu Mono",Consolas,ui-monospace,monospace;
+  --top:64px; --dock:40px;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#081014; --panel:#0f1a20; --panel2:#132129; --ink:#e3eef0; --muted:#8aa1ab; --line:#1f323c;
+  --accent:#2fd3c0; --amber:#ffb340; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);overflow:hidden}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* ---------- bandeau du haut ---------- */
+.top{position:fixed;inset:0 0 auto 0;height:var(--top);z-index:20;display:flex;align-items:center;gap:18px;padding:0 16px;
+  background:var(--vfo-bg);color:#e6f6f2;box-shadow:0 8px 24px -16px rgba(0,0,0,.7)}
+.burger{display:none;background:none;border:0;font-size:22px;cursor:pointer;color:#e6f6f2}
+.brand{display:grid;line-height:1.15}
+.brand b{font:700 1.08rem var(--f-display);letter-spacing:.03em}
+.brand small{color:#9cc2bb;font-size:12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:600 11px var(--f-display);
+  letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+.pill.tx{background:#e5484d;border-color:#e5484d}.pill.tx i{background:#fff;box-shadow:none}
+.pill.safe{background:#e5484d;border-color:#e5484d;cursor:pointer}.pill.safe i{background:#fff}
+.pill.upd{color:#ffb340;border-color:#ffb34088;cursor:pointer}.pill.upd i{background:#ffb340;box-shadow:none}
+.vfo{font:600 1.35rem var(--f-mono);color:var(--vfo-ink);text-shadow:0 0 12px rgba(83,243,216,.45);white-space:nowrap}
+.vfo small{font:12px var(--f-body);color:#9cc2bb;margin-left:8px;text-shadow:none}
+.toplinks{display:flex;gap:14px;margin-left:auto;font-size:13px}
+.toplinks a{color:#7fe0d0;text-decoration:none;border-bottom:1px dotted currentColor;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.18);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:4px 9px;font-size:12px;cursor:pointer;color:#cfe6df}
+.seg button.on{background:var(--vfo-ink);color:#04201b;font-weight:700}
+
+/* ---------- mise en page ---------- */
+.app{position:fixed;top:var(--top);bottom:var(--dock);left:0;right:0;display:grid;grid-template-columns:330px 1fr}
+.side{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.work{overflow:auto;min-width:0;padding:22px clamp(16px,3vw,40px) 40px}
+
+/* ---------- arbre des menus ---------- */
+.search{margin:12px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--panel2)}
+.search input{flex:1;border:0;background:none;outline:none;font:inherit;color:inherit;min-width:0}
+.search kbd{font:11px var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.recent{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.recent button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:1px 9px;font-size:12px;cursor:pointer}
+.recent button b{font:600 11px var(--f-mono);color:var(--accent);margin-right:4px}
+.recent span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;width:100%}
+.tree{overflow:auto;flex:1;padding:0 6px 16px}
+.th{margin:2px 0}
+.th>button{width:100%;display:flex;align-items:center;gap:9px;padding:7px 8px;border:0;background:none;cursor:pointer;border-radius:8px;text-align:left}
+.th>button:hover{background:var(--panel2)}
+.th .ico{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--c) 18%,transparent);flex:none}
+.th .tn{font:700 12px var(--f-mono);color:var(--c)}
+.th .tt{flex:1;font-weight:600;font-size:14px}
+.th .cnt{font-size:11px;color:var(--muted)}
+.th .car{color:var(--muted);transition:transform .15s}
+.th.open .car{transform:rotate(90deg)}
+.th ul{list-style:none;margin:0 0 4px;padding:0 0 0 22px;display:none;border-left:2px solid color-mix(in srgb,var(--c) 35%,transparent);margin-left:22px}
+.th.open ul{display:block}
+.it{width:100%;display:flex;align-items:baseline;gap:8px;border:0;background:none;padding:5px 8px;border-radius:7px;cursor:pointer;text-align:left;font-size:13.5px}
+.it:hover{background:var(--panel2)}
+.it .k{font:600 12px var(--f-mono);color:var(--muted);min-width:2.6em}
+.it .l{flex:1}
+.it .lvl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.it.on{background:color-mix(in srgb,var(--c) 16%,transparent);font-weight:600}
+.it.on .k{color:var(--c)}
+.it.run .l::after{content:" ●";color:var(--accent)}
+.it.ask .l::after{content:" ●";color:var(--amber);animation:blink 1.2s infinite}
+.it.other{opacity:.6}
+.it.hit{outline:2px solid var(--accent);outline-offset:-2px}
+.it.alarm,.th.alarm>button .tt{color:var(--red);animation:blink 1.2s infinite}
+mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;border-radius:3px}
+@keyframes blink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.it.alarm,.th.alarm>button .tt,.it.ask .l::after{animation:none}}
+
+/* ---------- accueil ---------- */
+.hello h1{font:700 1.5rem var(--f-display);margin:0 0 4px}
+.hello p.lead{color:var(--muted);margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px 16px}
+.card h3{margin:0;display:flex;gap:8px;align-items:center;font:600 1rem var(--f-display)}
+.card h3 small{font:700 12px var(--f-mono);color:var(--c)}
+.card p{margin:4px 0 10px;color:var(--muted);font-size:13px}
+.card a{display:block;color:inherit;text-decoration:none;font-size:13.5px;padding:3px 0;cursor:pointer}
+.card a b{font:600 12px var(--f-mono);color:var(--c);margin-right:6px}
+.card a:hover{color:var(--accent)}
+
+/* ---------- menu ouvert ---------- */
+.crumb{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.crumb a{color:inherit;cursor:pointer;text-decoration:none}.crumb a:hover{color:var(--accent)}
+.mhead{display:flex;align-items:center;gap:14px;margin:4px 0 12px;flex-wrap:wrap}
+.mhead h1{margin:0;font:700 1.4rem var(--f-display);flex:1;min-width:240px}
+.mhead h1 b{font-family:var(--f-mono);color:var(--c);margin-right:10px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 13px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.07em;border-radius:5px;padding:1px 7px;background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber);font-weight:700}
+details.help{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+details.help summary{cursor:pointer;padding:9px 14px;font-weight:600;color:var(--muted);list-style:none;display:flex;gap:8px;align-items:center}
+details.help summary::before{content:"ⓘ";color:var(--accent);font-size:1.1em}
+details.help[open] summary{border-bottom:1px solid var(--line)}
+.helpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 22px;padding:10px 16px 14px;font-size:13.5px}
+.helpgrid h4{margin:6px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.helpgrid p{margin:0}
+.subbar{position:sticky;top:-22px;z-index:3;background:var(--bg);padding:8px 0 10px;margin-bottom:6px}
+.subbar .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.subs{display:flex;flex-wrap:wrap;gap:8px}
+.sub{display:flex;gap:8px;align-items:baseline;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left;font-size:13.5px;max-width:360px}
+.sub b{font:700 12px var(--f-mono);color:var(--c)}
+.sub:hover{border-color:var(--c)}
+.sub.on{background:var(--c);border-color:var(--c);color:#fff}.sub.on b{color:#fff}
+.sub:disabled{opacity:.45;cursor:not-allowed}
+.hist{margin:6px 0 10px}
+.hist details{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:6px;font-size:13.5px}
+.hist summary{cursor:pointer;padding:6px 12px;color:var(--muted)}
+.hist summary b{font-family:var(--f-mono);color:var(--c);margin-right:6px}
+.hist .body{padding:4px 12px 10px;display:grid;gap:6px}
+.action{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:10px}
+.action>h3{margin:0;font:600 1rem var(--f-display);display:flex;gap:8px}
+.action>h3 b{font-family:var(--f-mono);color:var(--c)}
+.msg{white-space:pre-wrap;padding:8px 12px;border-radius:10px;background:var(--panel2);border-left:4px solid color-mix(in srgb,var(--muted) 50%,transparent)}
+.msg.ok{border-left-color:var(--green);background:color-mix(in srgb,var(--green) 13%,transparent);font-weight:600}
+.msg.ok::before{content:"✔ ";color:var(--green)}
+.msg.warn{border-left-color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent)}
+.me{justify-self:end;background:var(--accent);color:#fff;padding:4px 12px;border-radius:12px 12px 2px 12px;font-size:13.5px}
+.q{display:grid;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.q p{margin:0;font-weight:600;font-size:1.02rem}
+.q p::before{content:"?";display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--accent);color:#fff;font-size:.85em;margin-right:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1;min-width:180px;max-width:360px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:inherit;font:inherit}
+.row input[type=number]{max-width:130px}
+.row .bounds{font-size:12px;color:var(--muted)}
+.out{background:var(--term-bg);color:#cfe6df;font:13px/1.55 var(--f-mono);border-radius:10px;padding:10px 12px;white-space:pre-wrap;max-height:260px;overflow:auto}
+.out .okl{color:#4ade80}
+.qr{font:9px/1 var(--f-mono);background:#fff;color:#000;padding:10px;border-radius:8px;justify-self:start;white-space:pre}
+.done{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:14px}
+.note{margin-top:16px;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px}
+
+/* ---------- tableau de bord (1.3) ---------- */
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tile b{font:600 1.2rem var(--f-mono)}
+.tile.good b{color:var(--green)}
+
+/* ---------- terminal en bas ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--term-bg);color:#cfe6df;border-top:1px solid #1d2e34;height:var(--dock);transition:height .25s}
+.dock.open{height:42vh}
+.dock header{height:var(--dock);display:flex;align-items:center;gap:12px;padding:0 14px;cursor:pointer;font-size:13px}
+.dock header b{color:var(--vfo-ink)}
+.dock header span{color:#7d9aa3}
+.dock pre{margin:0;padding:4px 16px 16px;font:13px/1.45 var(--f-mono);overflow:auto;height:calc(100% - var(--dock))}
+
+/* ---------- fenêtre de confirmation, avis, panneau de la maquette ---------- */
+.veil{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.dialog{background:var(--panel);border-radius:14px;max-width:480px;width:100%;padding:18px 20px;display:grid;gap:12px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.dialog h3{margin:0;font:600 1.1rem var(--f-display)}
+.dialog p{margin:0;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(var(--dock) + 16px);transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;font-size:14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.maq{position:fixed;right:14px;bottom:calc(var(--dock) + 12px);z-index:25;background:#fff3cd;color:#5c4400;border:1px solid #e6c65c;border-radius:10px;padding:8px 10px;font-size:12px;display:grid;gap:6px;max-width:250px}
+.maq b{letter-spacing:.06em}
+.maq label{display:flex;gap:6px;align-items:center;cursor:pointer}
+
+/* ---------- téléphone ---------- */
+@media (max-width:900px){
+  .burger{display:block}.toplinks,.vfo small{display:none}.vfo{font-size:1.05rem}.top .seg{display:none}
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;top:var(--top);bottom:var(--dock);left:0;width:min(340px,88vw);z-index:18;transform:translateX(-102%);transition:transform .22s;box-shadow:20px 0 50px -20px rgba(0,0,0,.6)}
+  .side.show{transform:none}
+  .maq{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="burger" id="burger" aria-label="Menus">☰</button>
+  <div class="brand"><b>openRemoteTRX Console</b><small>station 0.495.0 · maquette du modèle B</small></div>
+  <div class="pills" id="pills"></div>
+  <div class="vfo" id="vfo">14.205.00<small>USB · S7 · 13,8 V</small></div>
+  <nav class="toplinks">
+    <a href="#" onclick="return false">Application web ↗</a>
+    <a href="#" onclick="return false">Tableau de bord 8450 ↗</a>
+    <a href="#" onclick="return false">Dépanneur ↗</a>
+  </nav>
+  <div class="seg" id="levels"></div>
+  <div class="seg" id="langs"><button class="on">FR</button><button>EN</button><button>DE</button><button>ES</button><button>PT</button></div>
+</header>
+
+<div class="app">
+  <aside class="side" id="side">
+    <label class="search"><span>🔎</span><input id="q" type="search" placeholder="Chercher un menu, ou taper son numéro" autocomplete="off"><kbd>/</kbd></label>
+    <div class="recent" id="recent"></div>
+    <nav class="tree" id="tree"></nav>
+  </aside>
+  <main class="work" id="work"></main>
+</div>
+
+<section class="dock" id="dock">
+  <header id="dockhead"><b>▸ Terminal</b><span>openRemoteTRX Console en mode texte, la même qu'en SSH (clic pour ouvrir)</span></header>
+  <pre id="termtext"></pre>
+</section>
+
+<div class="maq">
+  <b>MAQUETTE</b>
+  <span>Rien n'est envoyé à la station. Simulés : 1.1, 1.3, 3.3, 4.2, 4.3.</span>
+  <label><input type="checkbox" id="s-safe"> Station mise en sécurité</label>
+  <label><input type="checkbox" id="s-tx"> Émission en cours</label>
+  <label><input type="checkbox" id="s-upd" checked> Mise à jour publiée</label>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div class="veil" id="veil" hidden><div class="dialog" id="dialog"></div></div>
+
+<script>
+"use strict";
+const DATA = {"themes": [{"n": "1", "id": "station", "title": "Station openRemoteTRX", "desc": "démarrer, arrêter, tableau de bord, mise en sécurité", "items": [{"k": "1.1", "m": "start", "label": "Démarrer ou redémarrer la station", "lvl": "basic", "role": "Démarre (ou redémarre) la station : rigctld, passerelle, superviseur.", "when": "Après la configuration, après une modification, ou si la page web ne répond plus.", "changes": "L'état des services. Le poste est toujours remis en réception au démarrage.", "admin": true}, {"k": "1.2", "m": "stop", "label": "Arrêter la station", "lvl": "basic", "role": "Arrête la station.", "when": "Avant de brancher ou débrancher le poste ou l'interface audio, ou pour utiliser un autre logiciel sur le poste.", "changes": "L'état des services. Le poste reste en réception.", "admin": true}, {"k": "1.3", "m": "monitor", "label": "Tableau de bord (fréquence, émission, services)", "lvl": "basic", "role": "Tableau de bord en direct, dans le terminal : fréquence, mode, émission ou réception, récepteur SDR s'il est en service, clients connectés, services, ordinateur (dont la ligne « Démarrage et veille » : veille possible, démarrage automatique, adresse de la station, réseau Windows « Public », horloge ; détail au menu 6.1), audio, réseau (bouton « Détail »), services en ligne (relais, diffusion, alertes ntfy) si une de ces fonctions est en service, journal. Il s'ouvre dans un nouvel onglet ou une nouvelle fenêtre (Windows Terminal, GNOME Terminal, tmux, screen) : openRemoteTRX Console reste ouverte à côté ; en SSH sans tmux, il s'ouvre dans le même terminal.", "when": "Pour surveiller la station sur place, ou pendant un essai.", "changes": "Rien, sauf une touche : STOP TX force la réception. Le tableau de bord ne peut jamais faire émettre. Dans le navigateur, le même tableau de bord est dessiné par la page, avec le même bouton STOP TX.", "admin": false}, {"k": "1.4", "m": "clear_safe_mode", "label": "Réactiver la station (mise en sécurité)", "lvl": "basic", "role": "Réactive la station après une mise en sécurité. Le superviseur met la station en sécurité après des pannes répétées : arrêtée sans danger (poste en réception, accès coupé), elle attend une intervention.", "when": "Seulement après avoir trouvé et corrigé la cause (menus 6.1 et 6.2). Tant que la station est mise en sécurité, un cadre rouge le rappelle en tête de la console, avec la cause (pastille rouge « MISE EN SÉCURITÉ » dans la console web : un clic ouvre ce menu).", "changes": "Efface la mise en sécurité mémorisée et redémarre la station.", "admin": true}, {"k": "1.5", "m": "shutdown_host", "label": "Arrêter l'ordinateur de la station", "lvl": "normal", "role": "Éteint l'ordinateur de la station (PC ou Raspberry Pi), pas seulement la station : les terminaux connectés sont prévenus, la station est arrêtée proprement (poste en réception), le TRX est éteint aussi si tu le demandes (seulement quand l'allumage à distance est en service, menu 2.8), une alerte ntfy part (ORT-8032), puis le système s'arrête sans attendre les programmes du bureau.", "when": "Avant une longue absence ou un orage, quand plus personne n'aura besoin de la station. Ensuite, plus aucun remote ni console : le rallumage n'est pas possible depuis la console, il se fait sur place (bouton) ou par un autre appareil (Wake-on-LAN, prise connectée avec le rallumage au retour du courant réglé dans le BIOS ; Raspberry Pi : couper puis remettre l'alimentation). Pour seulement relancer la machine, prends plutôt le menu 1.6.", "changes": "Rien dans la configuration. Refusé pendant une émission (station ou micro du poste). Confirmation, droits d'administration, puis un décompte rouge de 5 s qui permet d'annuler (une touche dans le terminal ; plein écran avec un bouton ANNULER dans la console web, téléphone compris) ; l'arrêt ne part qu'à la fin du décompte. Les autres programmes de l'ordinateur s'arrêtent aussi.", "admin": true}, {"k": "1.6", "m": "reboot_host", "label": "Redémarrer l'ordinateur de la station", "lvl": "normal", "role": "Redémarre l'ordinateur de la station : terminaux prévenus, station arrêtée proprement (poste en réception), alerte ntfy (ORT-8033), puis l'ordinateur repart et la station redémarre seule en quelques minutes.", "when": "À distance, quand l'ordinateur rame, après une mise à jour du système, ou quand le menu 1.5 serait trop définitif. Le TRX reste allumé.", "changes": "Rien dans la configuration. Refusé pendant une émission. Confirmation, droits d'administration, puis le même décompte rouge de 5 s annulable que le menu 1.5. Sous Windows, la station ne repart qu'à l'ouverture de la session : sans connexion automatique de Windows, il faut ouvrir la session sur place.", "admin": true}, {"k": "1.7", "m": "stats_sent", "label": "Statistiques envoyées (ce qui part chaque jour, temps d'émission compté)", "lvl": "normal", "role": "Explique les statistiques d'usage que la station envoie une fois par jour au service du projet (pays, poste, version, système, temps d'émission par type de client et par bande ; jamais d'indicatif, d'adresse, de nom de machine ni de fréquence) et montre le numéro de la station (pour demander l'effacement), le temps d'émission compté, la date de la dernière trame et du prochain envoi, et la dernière trame en entier.", "when": "Pour savoir ce que la station envoie, ou pour connaître son temps d'émission total.", "changes": "Rien (lecture seule).", "admin": false}]}, {"n": "2", "id": "hardware", "title": "Poste et matériel", "desc": "assistant de configuration, essai du poste, profils de poste, récepteur SDR", "items": [{"k": "2.1", "m": "assistant", "label": "Assistant de configuration complète (poste, son, réseau, comptes)", "lvl": "basic", "role": "Assistant de configuration : poste, ports, PTT, cartes son, bandes autorisées, accès réseau, comptes. Écrit station.toml.", "when": "Au premier déploiement, ou pour tout reprendre (changement de poste, d'interface audio, de PC).", "changes": "station.toml (seulement si tu vas au bout). La station est arrêtée pendant l'assistant puis redémarrée à la demande.", "admin": true}, {"k": "2.2", "m": "hwtest", "label": "Essai du poste (CAT, audio, PTT)", "lvl": "basic", "role": "Essai guidé du vrai poste. Choix 1 : réception seule (CAT, son reçu, accord, largeurs de filtre, écran du spectre). Choix 2 : la même chose puis l'émission.", "when": "Après l'assistant, après un changement de câble ou d'interface audio, ou pour qualifier un nouveau poste.", "changes": "Rien dans la configuration. Le choix 2 fait émettre le poste : charge fictive, puissance réduite, confirmation (taper EMETTRE) à chaque étape. La station est arrêtée pendant l'essai.", "admin": true}, {"k": "2.3", "m": "profiles", "label": "Profils de poste (plusieurs TRX : enregistrer, charger, supprimer)", "lvl": "normal", "role": "Profils de poste, pour qui pilote plusieurs TRX tour à tour : enregistrer la configuration du poste en service sous un nom (« IC-7300 maison »), la recharger plus tard, ou supprimer un profil. Le profil en service est signalé dans la liste.", "when": "Après avoir configuré et essayé un poste (menus 2.1 et 2.2) : enregistre-le. Pour changer de poste : branche-le, charge son profil, la station redémarre avec lui.", "changes": "Charger un profil ne change que les réglages du POSTE dans station.toml (modèle, ports, PTT, cartes son, spectre), par le même chemin vérifié que le menu 8.1 (différences montrées, confirmation, ancienne version gardée). Comptes, réseau, bandes autorisées et sécurités ne bougent jamais. Refusé pendant une émission.", "admin": true}, {"k": "2.4", "m": "sdr", "label": "Récepteur SDR (rechercher les SDR sur l'USB, choisir celui de la station, réglages)", "lvl": "normal", "role": "Prépare le récepteur SDR de la station (réception seule, à côté du TRX). On y recherche les SDR branchés sur tous les ports USB, hubs compris (SDRplay, clés RTL-SDR), sans en ouvrir aucun : type, numéro de série, emplacement (port, hub) et état (libre, pris par un programme, pris par le pilote TV du noyau, SDR de cette station). On choisit le SDR de la station par son numéro de série (jamais par son port), puis la largeur (2, 6 ou 8 MHz), l'antenne (A ou B), les plafonds de processeur et de mémoire du module, et on le met en service. Une clé RTL-SDR dont le numéro d'usine est en double peut recevoir un nouveau numéro de série (une seule clé branchée, mémoire de la clé sauvegardée avant, puis la débrancher et la rebrancher). Le menu montre aussi l'état du SDR en ce moment, comme trx-monitor : fréquence écoutée, écoute, analyse du signal, canaux de fond, charge.", "when": "À l'arrivée d'un SDR ; quand un SDR change de port ou qu'un second SDR est branché (vérifier que la station garde le bon) ; si le SDR consomme trop sur un petit PC (largeur, plafonds).", "changes": "La section [sdr] de station.toml (et « sdr » dans [modules] run à la mise en service), par le même chemin vérifié que le menu 8.1 ; redémarrage de la station proposé. La recherche ne modifie rien et n'ouvre aucun SDR.", "admin": true}, {"k": "2.5", "m": "rig", "label": "Poste et liaison CAT (modèle, port, débit, PTT, test de liaison)", "lvl": "normal", "role": "Change le poste et sa liaison : modèle Hamlib (avec les réglages conseillés d'un poste connu), port série du CAT, débit, méthode PTT, puis un test de liaison en lecture seule (aucune émission). La station est arrêtée pendant les questions : le port série doit être libre. Les mêmes questions que la partie correspondante de l'assistant complet (menu 2.1), et seulement elles : Entrée garde chaque réglage actuel, le reste de la configuration n'est pas touché. Relève aussi l'identité USB du port, vérifiée avant chaque allumage à distance (menu 2.8).", "when": "Nouveau poste, port série changé (autre câble, autre port USB), débit modifié dans les menus du poste, test de liaison en échec.", "changes": "La configuration de la station (station.toml), avec les droits d'administration ; l'ancienne version est gardée (station.toml.bak). Rien n'est écrit si tu abandonnes. La station est redémarrée sur ta demande pour prendre le changement.", "admin": true}, {"k": "2.6", "m": "sound", "label": "Cartes son (son reçu du poste, voix vers le poste)", "lvl": "normal", "role": "Choisit les cartes son : celle qui reçoit le son du poste et celle qui envoie la voix vers le poste. La station est arrêtée pendant les questions : une carte occupée n'apparaît pas dans la liste. Les mêmes questions que la partie correspondante de l'assistant complet (menu 2.1), et seulement elles : Entrée garde chaque réglage actuel, le reste de la configuration n'est pas touché.", "when": "Pas de son reçu, voix qui ne part pas, carte son changée ou rebranchée sur une autre prise.", "changes": "La configuration de la station (station.toml), avec les droits d'administration ; l'ancienne version est gardée (station.toml.bak). Rien n'est écrit si tu abandonnes. La station est redémarrée sur ta demande pour prendre le changement.", "admin": true}, {"k": "2.7", "m": "hf_spectrum", "label": "Spectre HF par le second port CI-V (Icom)", "lvl": "normal", "role": "Active ou coupe le spectre HF (waterfall du poste) par le second port série d'un Icom réglé en CI-V. Le port est vérifié station arrêtée ; il faut confirmer en tapant OUI que les réglages USB SEND / USB Keying du poste sont faits, car un second port mal réglé peut mettre le poste en émission. Les mêmes questions que la partie correspondante de l'assistant complet (menu 2.1), et seulement elles : Entrée garde chaque réglage actuel, le reste de la configuration n'est pas touché.", "when": "Après avoir réglé le second port CI-V du poste, ou pour couper le spectre. Sans objet pour les postes qui ne sont pas des Icom.", "changes": "La configuration de la station (station.toml), avec les droits d'administration ; l'ancienne version est gardée (station.toml.bak). Rien n'est écrit si tu abandonnes. La station est redémarrée sur ta demande pour prendre le changement.", "admin": true}, {"k": "2.8", "m": "remote_power", "label": "Allumage et extinction du poste à distance", "lvl": "normal", "role": "Met en service (ou hors service) l'allumage et l'extinction du poste à distance : un opérateur qui se connecte allume le poste s'il est éteint, et STOP maintenu 3 s dans la page ou l'application permet de l'éteindre (avec confirmation). Hors service par défaut. La mise en service est refusée si Hamlib ne déclare pas la fonction pour ton poste ; elle propose d'abord un essai (station arrêtée le temps de l'essai, poste éteint puis rallumé, aucune émission) et relève l'identité USB du port du poste, vérifiée avant chaque allumage. Options : extinction automatique après un délai sans aucune connexion, alertes ntfy à chaque allumage ou extinction.", "when": "Pour une station distante qu'il faut pouvoir rallumer sans aller au shack, avec un poste qui garde son USB alimenté une fois éteint (Yaesu FTDX10 par le port USB). Refaire la mise en service après avoir changé le poste de port USB.", "changes": "La configuration de la station (station.toml : section [power] et identité USB des ports dans [rig]), avec les droits d'administration ; l'ancienne version est gardée (station.toml.bak). Rien n'est écrit si tu abandonnes. La station est redémarrée sur ta demande pour prendre le changement.", "admin": true}, {"k": "2.9", "m": "rx_gain", "label": "Gain audio de réception", "lvl": "normal", "role": "Règle le gain du son reçu envoyé par la station à tous les terminaux (téléphones, page, visiteurs, diffusion) et le limiteur du son reçu (crêtes plafonnées à -1 dBFS, en service par défaut). Le menu montre le niveau reçu en ce moment et propose un gain pour viser -20 dBFS. Avec le limiteur, un gain fort ne sature pas ; le couper ne sert qu'au diagnostic. Le volume propre à chaque téléphone se règle dans la page ou l'application.", "when": "Quand le son reçu est trop faible ou trop fort sur tous les terminaux, par exemple avec un poste dont la sortie USB n'est pas réglable (Yaesu FTDX10). Mesurer avec la station démarrée et du signal sur l'antenne.", "changes": "La configuration de la station (station.toml : rx_gain_db et rx_limiter de la section [audio]), avec les droits d'administration ; l'ancienne version est gardée (station.toml.bak). Rien n'est écrit si tu abandonnes. La station est redémarrée sur ta demande pour prendre le changement.", "admin": true}, {"k": "2.10", "m": "squelch_cal", "label": "Étalonner le squelch (repère de la page et de l'application)", "lvl": "normal", "role": "Étalonne le squelch pour que le repère orange au-dessus du S-mètre (page et application) et la valeur affichée (« S5,4 ») suivent l'écran du poste, dans tous les modes. Devant le poste, tu mets le squelch sur 1, 2… 9 puis 9+10 ; à chaque fois la console lit le réglage SQL publié par la station (lecture seule : rien n'est écrit au poste, aucune émission). Choix 2 : export zip à joindre à un ticket GitHub (étalonnage, mode et état du squelch à chaque point, capacités déclarées par Hamlib, réglages du moment, fiche technique, versions ; ni numéro de série ni adresse) pour qu'une prochaine version connaisse la table de ce modèle. Choix 3 : effacer.", "when": "Quand le repère du squelch ne correspond pas à l'écran du poste. Station démarrée, poste allumé.", "changes": "La configuration de la station (station.toml, section [squelch_cal]), avec les droits d'administration ; l'ancienne version est gardée. Relu sans redémarrer : pris à la prochaine connexion de la page et de l'application. L'export est écrit sur le Bureau (bouton de téléchargement dans la console web).", "admin": true}, {"k": "2.11", "m": "rig_settings", "label": "Réglages du poste pour le distant (jamais, demander, automatique)", "lvl": "expert", "role": "Choisit ce que fait la station à la connexion d'un opérateur avec les réglages du menu du poste utiles au distant (source de la modulation, coupleur, TOT du poste), pour TOUTE la station : 1 ne jamais y toucher (lecture et avis seulement), 2 demander à l'opérateur (fenêtre « Régler le poste pour le distant » de la page et de l'application), 3 régler automatiquement puis remettre le poste comme avant à la fin (choix par défaut). Montre aussi les réglages connus de ton poste, leur dernière lecture et s'ils peuvent être changés par la station (écriture qualifiée). Seuls les réglages qualifiés sont jamais écrits ; quel que soit le choix, l'émission est refusée si le poste prend sa modulation sur son propre micro.", "when": "Pour décider si la station peut changer les réglages du poste, ou pour voir ce qu'elle a lu.", "changes": "La configuration de la station (station.toml, section [rig_settings]), avec les droits d'administration ; l'ancienne version est gardée. Pris au prochain démarrage de la station.", "admin": true}]}, {"n": "3", "id": "safety", "title": "Sécurité d'émission et alertes", "desc": "seuils de température du poste", "items": [{"k": "3.1", "m": "temperature", "label": "Seuils de température du poste (avertissement, coupure)", "lvl": "expert", "role": "Seuils de température du poste : premier seuil (avertissement dans la page et notification), second seuil (émission à distance coupée et refusée jusqu'au retour sous le premier seuil). 40 et 50 °C par défaut.", "when": "Si ton poste chauffe en usage normal (modes numériques en continu, par exemple) ou pour plus de prudence.", "changes": "Les clés rig_temp_warn_c et rig_temp_cut_c de station.toml, par le même chemin vérifié que le menu 8.1.", "admin": true}, {"k": "3.2", "m": "bands", "label": "Bandes autorisées en émission", "lvl": "normal", "role": "Décide qui empêche d'émettre hors de tes bandes : la station (liste des bandes autorisées, points de départ région 1 IARU à vérifier selon ta licence) ou le poste lui-même. Liste vide = réception seule. Les mêmes questions que la partie correspondante de l'assistant complet (menu 2.1), et seulement elles : Entrée garde chaque réglage actuel, le reste de la configuration n'est pas touché.", "when": "À la mise en service, après un changement de licence, ou si la station refuse une émission dans une bande permise.", "changes": "La configuration de la station (station.toml), avec les droits d'administration ; l'ancienne version est gardée (station.toml.bak). Rien n'est écrit si tu abandonnes. La station est redémarrée sur ta demande pour prendre le changement.", "admin": true}, {"k": "3.3", "m": "transmit", "label": "Puissance maximale et durée maximale d'une émission (TOT)", "lvl": "normal", "role": "Règle la puissance maximale du poste (la page l'affiche en watts) et la durée maximale d'une émission (TOT, 90 s par défaut, bip 10 s avant la coupure, plafond de la station). Le superviseur coupe de toute façon au-delà du TOT absolu. Les mêmes questions que la partie correspondante de l'assistant complet (menu 2.1), et seulement elles : Entrée garde chaque réglage actuel, le reste de la configuration n'est pas touché.", "when": "À la mise en service, ou pour raccourcir ou allonger la durée d'une émission.", "changes": "La configuration de la station (station.toml), avec les droits d'administration ; l'ancienne version est gardée (station.toml.bak). Rien n'est écrit si tu abandonnes. La station est redémarrée sur ta demande pour prendre le changement.", "admin": true}, {"k": "3.4", "m": "local_operator", "label": "Opérateur sur place (émission au micro du poste, TOT absolu)", "lvl": "normal", "role": "Règle ce que fait la station quand quelqu'un émet au micro du poste, devant lui. Station partagée (défaut) : cette émission n'est coupée que par le TOT absolu du superviseur (135 s par défaut), ou après la durée tolérée (300 s par défaut) quand la présence de l'opérateur est prouvée (il a touché le poste juste avant). Sinon, toute émission locale est coupée aussitôt. L'émission à distance reste bloquée pendant une émission locale puis 2 minutes.", "when": "À la mise en service, si un opérateur se sert du poste sur place, ou si la station est mise en sécurité après des émissions au micro du poste.", "changes": "La section [supervisor] de station.toml (allow_local_tx, tot_abs_s, local_tx_max_s), par le chemin vérifié du menu 8.1 ; la station redémarre sur ta demande.", "admin": true}, {"k": "3.5", "m": "alerts", "label": "Alertes sur le téléphone (ntfy : adresse, langue, essai)", "lvl": "normal", "role": "Règle les alertes sur le téléphone par ntfy : l'adresse (un sujet long et secret : qui le connaît lit les alertes ; l'écran ne la montre jamais en entier), la langue (français, anglais, allemand, espagnol ou portugais ; le journal reste en français), le message « Station en service » (toutes les N heures, sans sonnerie), et envoie une alerte d'essai (code ORT-8025) pour vérifier que tout arrive.", "when": "À la mise en service (guide, partie 6), après un changement de téléphone ou d'abonnement ntfy, ou quand aucune alerte n'arrive.", "changes": "La section [supervisor] de station.toml (notify_url, notify_lang, alive_every_h), par le chemin vérifié du menu 8.1 ; l'essai n'écrit rien.", "admin": true}]}, {"n": "4", "id": "access", "title": "Accès et comptes", "desc": "appairer un téléphone, visiteurs, comptes opérateurs, certificat", "items": [{"k": "4.1", "m": "pairing", "label": "Appairer un téléphone (application Android : adresse, empreinte, QR code)", "lvl": "basic", "role": "Affiche ce qu'il faut pour appairer l'application Android avec cette station : l'adresse à saisir, les comptes autorisés, l'empreinte du certificat (SHA-256, sur deux lignes), puis un QR code à scanner avec l'application (« Scanner le QR code de la station ») : il remplit l'adresse, l'identifiant et l'empreinte. S'il y a plusieurs adresses ou plusieurs comptes, la console demande lesquels mettre dans le QR code (Entrée = choix proposé). Ni le QR code ni l'écran ne contiennent de mot de passe : la station ne les connaît pas en clair, il se saisit dans l'application.", "when": "Au moment d'ajouter la station dans l'application Android, et après avoir refait le certificat (menu 4.4).", "changes": "Rien : lecture seule.", "admin": false}, {"k": "4.2", "m": "visitors", "label": "Visiteurs en réception seule (comptes, nombre maximal, connectés)", "lvl": "normal", "role": "Gère les visiteurs en réception seule : des comptes qui écoutent la station et voient l'écran de l'opérateur, sans aucune commande vers le poste (ni fréquence, ni mode, ni émission, ni STOP). On y règle le nombre maximal de visiteurs (0 = écoute fermée sur la station ; sinon, c'est l'opérateur qui ouvre ou ferme l'écoute depuis sa page ou l'application, commutateur « Écoute des visiteurs », fermé par défaut), le commutateur « opérateur requis » (visiteurs admis seulement si un opérateur est connecté, et déconnectés après une attente réglable, 60 s par défaut, s'il perd la liaison), l'écoute hors des bandes de la station (coupée par défaut : silence) et la cadence du spectre HF des visiteurs (5 images par seconde par défaut). On y crée, modifie (pseudo, mot de passe, activé, date de fin) et supprime les comptes visiteurs, on déconnecte un visiteur connecté, et on rouvre l'écoute suspendue par une surcharge. Si la station a un SDR, on peut aussi faire entendre le son du SDR aux visiteurs (un seul mélange pour tous, balance poste / SDR, priorité TRX au choix : SDR baissé de 12 dB quand le squelch du poste est ouvert) : fermé par défaut, seulement quand le SDR écoute dans les bandes de la station, jamais pendant une émission.", "when": "Avant une démonstration en radio-club, une formation ou l'écoute partagée d'un QSO ; pour retirer l'accès à un visiteur (désactiver ou supprimer son compte).", "changes": "Les comptes et la section [access] de station.toml, par le même chemin vérifié que le menu 8.1 (différences montrées, confirmation, ancienne version gardée ; le fichier est réécrit dans sa forme standard). La station les relit d'elle-même en quelques secondes, sans redémarrer : un compte désactivé, expiré ou supprimé est déconnecté aussitôt. « Déconnecter » ne touche pas à station.toml.", "admin": true}, {"k": "4.3", "m": "operators", "label": "Comptes opérateurs (un par appareil : ajouter, mot de passe, désactiver, supprimer)", "lvl": "basic", "role": "Gère les comptes opérateurs, ceux qui commandent le poste et émettent. La règle : un compte par appareil (PC, téléphone, tablette), nommé d'après l'appareil (PC, S25…). Un même compte ouvert sur un second appareil ferme la connexion du premier, et coupe son émission. On y ajoute un compte (mot de passe saisi ou généré, puis QR code d'appairage de ce compte pour l'application Android), on change un mot de passe, on désactive ou réactive un compte, on choisit son pseudo (montré aux autres connectés) et on le supprime. Les comptes connectés sont signalés.", "when": "À l'arrivée d'un nouvel appareil (téléphone, tablette, second PC) ; après la perte ou le vol d'un téléphone (désactiver son compte) ; pour changer un mot de passe.", "changes": "Les comptes [[clients]] de station.toml, par le même chemin vérifié que le menu 8.1 (différences montrées, confirmation, ancienne version gardée ; le fichier est réécrit dans sa forme standard). La station les relit d'elle-même en quelques secondes, sans redémarrer : la connexion d'un compte désactivé, supprimé ou dont le mot de passe a changé est fermée aussitôt (son émission est coupée).", "admin": true}, {"k": "4.4", "m": "certificate", "label": "Certificat HTTPS de la station", "lvl": "normal", "role": "Montre le certificat HTTPS de la station (noms et adresses, échéance, origine) et le refait signé par l'autorité de la station. Une fois cette autorité installée sur un appareil (PC, téléphone), le navigateur n'affiche plus d'avertissement et peut retenir le mot de passe (Chrome refuse de l'enregistrer sur un certificat non reconnu). Le lien de téléchargement de l'autorité est affiché ; la page le propose aussi.", "when": "Une fois, pour ne plus voir l'avertissement du navigateur et retrouver le mot de passe enregistré ; pour ajouter un nom ou une adresse (VPN, nom local) au certificat.", "changes": "Les fichiers du dossier tls de la station (autorité créée au besoin, certificat de la passerelle refait) et [network] tls_cert / tls_key si besoin. L'empreinte change : l'application Android doit être appairée de nouveau (menu 4.1). La station doit redémarrer pour l'utiliser (proposé).", "admin": true}, {"k": "4.5", "m": "access_network", "label": "Accès réseau (adresse d'écoute, HTTPS, certificat)", "lvl": "normal", "role": "Choisit d'où l'on se connecte à la station : cette machine seulement, ou le réseau local et le VPN en HTTPS avec un certificat signé par l'autorité de la station. Un nouveau certificat impose de refaire l'appairage de l'application (menu 4.1). Les mêmes questions que la partie correspondante de l'assistant complet (menu 2.1), et seulement elles : Entrée garde chaque réglage actuel, le reste de la configuration n'est pas touché.", "when": "À la mise en service, après un changement d'adresse du PC, ou pour ouvrir la station au téléphone.", "changes": "La configuration de la station (station.toml), avec les droits d'administration ; l'ancienne version est gardée (station.toml.bak). Rien n'est écrit si tu abandonnes. La station est redémarrée sur ta demande pour prendre le changement.", "admin": true}, {"k": "4.6", "m": "remote_console", "label": "Activer la Console Web sur le LAN et/ou le VPN", "lvl": "normal", "role": "Met openRemoteTRX Console sur le réseau : les mêmes menus dans le navigateur de n'importe quel PC, tablette ou téléphone du réseau local ou du VPN, sans SSH ni raccourci, à l'adresse https://<station>:8444/. On s'y connecte avec un compte opérateur marqué administrateur (choisis ici) ; la session se ferme après 30 minutes sans action ; le mot de passe sudo de la station reste demandé une fois par session. 5 échecs bloquent l'adresse 15 minutes et chaque connexion envoie une alerte ntfy. Jamais joignable depuis Internet. Un administrateur connecté à la page de pilotage y trouve aussi le lien.", "when": "Pour administrer la station depuis un autre appareil, sans connaître SSH. Une installation neuve sur le réseau l'a déjà en service (assistant 2.1, premier compte opérateur administrateur) : ce menu sert à l'arrêter ou à choisir d'autres comptes. Tant qu'elle est désactivée, son adresse affiche une page « Console Web désactivée » qui renvoie à ce menu (sur le réseau, avec un certificat), et l'en-tête de la console dit « activée mais ne répond pas » si elle est activée sans répondre.", "changes": "La configuration de la station (station.toml : [remote_console] et la marque admin des comptes), avec les droits d'administration ; l'ancienne version est gardée. Sous Debian, le service trx-console-web@compte est mis en marche ou arrêté ; sous Windows, la station est redémarrée.", "admin": true}]}, {"n": "5", "id": "features", "title": "Fonctions", "desc": "Cluster DX, Breizh Audio Box, présence de groupe, mesure de TOS", "items": [{"k": "5.1", "m": "cluster", "label": "Cluster DX (spots suivis, sources, test)", "lvl": "normal", "role": "Réglages du Cluster DX : spots suivis, sources (RBN, serveurs telnet, web), filtres, essai des sources.", "when": "Pour afficher les spots sur le spectre et les pastilles des boutons de bande dans la page.", "changes": "La section Cluster de station.toml ; redémarrage proposé ensuite.", "admin": true}, {"k": "5.2", "m": "breizh", "label": "Breizh Audio Box (clé d'appairage, adresse, essai de la liaison, journal)", "lvl": "normal", "role": "Relie la station à Breizh Audio Box, le traitement de la voix qui tourne sur un PC du même réseau local : la voix de l'opérateur passe par Breizh avant d'aller au poste. On y crée la clé d'appairage (montrée une seule fois, à recopier dans l'onglet « OpenRemoteTRX » des réglages de Breizh avec l'adresse de la station et le port), on règle l'adresse IP et le port UDP du PC de Breizh, on active ou désactive le passage par Breizh, on fait un essai de la liaison sans son et on lit le journal (connexions, replis, refus). L'état de la liaison en ce moment (prêt, émission par Breizh, repli, refus, aller-retour) s'affiche en tête.", "when": "À la mise en place de Breizh, après une réinstallation de Breizh (nouvelle clé), quand la page ou l'application signalent un repli, ou pour vérifier la liaison avant une émission.", "changes": "La clé : fichier breizh.key à côté de station.toml (jamais dedans), avec les droits de la configuration. L'adresse, le port et l'activation : section [breizh] de station.toml, par le même chemin vérifié que le menu 8.1 (différences montrées, confirmation, ancienne version gardée) ; la station les prend au redémarrage (proposé). L'essai et le journal ne modifient rien.", "admin": true}, {"k": "5.3", "m": "friends", "label": "Présence de groupe (pseudo, groupes d'amis, invitations, partage)", "lvl": "normal", "role": "Gère la présence de groupe : le pseudo de la station, les groupes d'amis (créer, inviter par un lien et un QR code, rejoindre avec une invitation reçue, quitter, supprimer), et ce que la station partage dans chaque groupe (fréquence et mode, « On Air » seulement, ou un court texte ; invisible). On y voit aussi qui, dans chaque groupe, est en QSO, en réception, au shack, absent ou hors ligne.", "when": "Pour mettre en place la présence avec des amis équipés d'openRemoteTRX, ou quand la page et l'application ne sont pas à portée de main.", "changes": "Les réglages de présence de la station, rangés à part dans le dossier d'état (pas dans station.toml) ; la création, l'invitation, l'adhésion et le départ passent par le relais de présence. Rien ne touche au poste : un QSY vers un ami se fait depuis la page ou l'application.", "admin": true}, {"k": "5.4", "m": "swr_report", "label": "Dernière mesure de TOS de l'antenne (lecture seule)", "lvl": "normal", "role": "Affiche la dernière mesure de TOS de l'antenne rangée sur la station : date, puissance, mode, plage, et le TOS de chaque point avec une petite barre (« ÉLEVÉ » au-dessus de 2), le meilleur point et les réglages du poste qui n'auraient pas été remis. Lecture seule : la console ne lance jamais de mesure (un outil ne peut que couper une émission) ; la mesure se lance depuis la page ou l'application.", "when": "Pour retrouver une mesure faite à distance, la comparer avec une nouvelle, ou vérifier qu'un réglage du poste a bien été remis après une mesure interrompue.", "changes": "Rien.", "admin": false}, {"k": "5.5", "m": "features_switch", "label": "Fonctions en service (interrupteurs)", "lvl": "normal", "role": "Met en service ou arrête chaque fonction de la station d'un numéro : Cluster DX, FreeDV, activité FreeDV, SELCALL, présence de groupe, monitoring, SDR, Breizh Audio Box, sonde réseau, mesure de TOS, diffusion en direct. L'interrupteur règle à la fois la fonction et le lancement de son module. Une fonction qui demande d'autres réglages est refusée avec le menu où les faire.", "when": "Pour essayer ou retirer une fonction sans éditer station.toml.", "changes": "Les sections des fonctions (enabled) et [modules] run de station.toml, par le chemin vérifié du menu 8.1 ; la station redémarre sur ta demande.", "admin": true}, {"k": "5.6", "m": "diffusion", "label": "Diffusion en direct (auditeurs sur Internet)", "lvl": "normal", "role": "Fait entendre le son du TRX à quelques auditeurs sur Internet, sans compte sur la station : ils écoutent sur la page d'un serveur de diffusion et ne joignent jamais la station. On y voit l'état (en direct ou non, canal, auditeurs, temps restant, qui l'a lancée), on lance une diffusion (canal privé par défaut, avec identifiant et mot de passe, ou public ; durée, 1 heure par défaut ; ta voix pendant tes émissions, non par défaut) et on l'arrête. On y lit ou on change le mot de passe des auditeurs (« En générer un » : ceux qui écoutent ne sont pas coupés), on règle le serveur (adresse, nom de la station, codec, diffusion hors des bandes autorisées : non par défaut, silence pour les auditeurs) et on enregistre ses secrets (mot de passe source et clé, jamais affichés). Un avertissement est à confirmer au tout premier lancement.", "when": "Pour faire écouter le poste à des amis ou à un club, le temps d'une soirée ou d'un concours ; à la mise en place, avec ce que t'a donné l'administrateur du serveur.", "changes": "[diffusion] de station.toml (serveur, station, codec, hors bandes) par le chemin vérifié du menu 8.1, et le fichier diffusion.key (0600, lisible seulement par le service). Rien ne touche au poste : le module « diffusion » n'a aucun droit sur lui ; ce qui est diffusé est de ta responsabilité.", "admin": true}, {"k": "5.7", "m": "logbook", "label": "Journal de trafic : indicatif, journal CB, annuaires et envois", "lvl": "normal", "role": "Règle le journal de trafic sans éditer station.toml : indicatif et locator de la station, journal CB (activé ou non : les QSO faits hors des bandes radioamateur, 11 m compris, vont dans un journal à part, jamais mélangés au journal radioamateur ; désactivé, « Marquer QSO » et la saisie y sont refusés) avec l'identifiant CB, et comptes des annuaires d'indicatifs : HamQTH (gratuit) et QRZ.com (fiche complète avec un abonnement XML). Pendant la saisie d'un QSO, la station y cherche le nom, le QTH, le locator, le pays et la gestion des QSL du correspondant, garde les fiches en cache sur la station et pré-remplit les champs vides de la fiche du QSO. Un compte est essayé avant d'être enregistré ; on peut aussi essayer les comptes enregistrés ou en effacer un. Les mots de passe ne sont jamais affichés. Destinations (choix 7) : chaque QSO validé part tout seul vers vos logiciels de log : Log4OM ou tout logiciel qui reçoit l'ADIF par UDP sur un PC (adresse IP et port ; la console affiche le réglage à faire dans Log4OM), Wavelog ou Cloudlog (adresse du site et clé d'API lecture + écriture, vérifiée tout de suite, profil de station choisi dans la liste). Si une destination ne répond pas (PC éteint, Internet coupé), le QSO attend sur la station et repart tout seul. Chaque fiche montre son état (à jour, QSO en attente, dernière erreur) et se teste (un QSO à l'indicatif TEST, à supprimer ensuite), se modifie (Entrée garde chaque valeur), se désactive ou se supprime. Le journal CB ne part jamais vers Wavelog ni Cloudlog.", "when": "À la mise en service du journal de trafic, après un changement de mot de passe chez HamQTH ou QRZ.com, ou quand l'application signale « identifiants refusés ».", "changes": "Indicatif, locator et journal CB : section [journal] de station.toml (callsign, locator, cb, cb_callsign), par le même chemin vérifié que le menu 8.1 (différences montrées, confirmation, ancienne version gardée), pris au redémarrage (proposé). Comptes : fichier journal.key, à côté de station.toml (mêmes droits, jamais lisible par tous les comptes), relu par le module « journal » dans la minute. L'ordre des annuaires et la durée du cache se règlent dans [journal] (lookup, lookup_cache_days). Rien ne touche au poste. Destinations : champ destinations de journal.key (clés comprises, jamais affichées), relu dans la minute ; file d'envoi dans la base du journal, état dans journal/destinations.json du dossier d'état.", "admin": true}, {"k": "5.8", "m": "digital_modes", "label": "Modes numériques : mode du poste, FT8 (décodeur, horloge, fréquences)", "lvl": "normal", "role": "Règle les modes numériques de la station sans éditer station.toml. En tête, ce qui est en service : le mode du poste en numérique (celui que la station met quand un opérateur choisit FT8 : PKTUSB sur un Icom, USB possible sur un Yaesu ; par défaut celui de la fiche technique du poste, marqué « conseillé »), l'entrée de modulation de ce mode lue sur le poste (DATA MOD de l'IC-7300MK2, SSB MOD SOURCE ou DATA MOD SOURCE du FTDX10) avec un avertissement si elle ne prend pas le son de la station, l'état du FT8 (décodeur ft8_lib et jt9 trouvés ou non, profondeur, écart d'horloge, fréquences) et la synchronisation de l'heure de l'ordinateur de la station. Choix : 1 mode du poste (ou « - » pour revenir à la fiche), 2 FT8 en service, 3 seconde passe par jt9, 4 profondeur de jt9 (0 = choisie par la station), 5 écart d'horloge au-delà duquel l'émission FT8 sera refusée, 6 fréquences FT8 des bandes (en MHz, « - » = liste d'origine). 7 réglages de réception en numérique (automatiques : NR, NB, ANF et compresseur coupés à l'entrée d'un mode numérique, remis comme avant à la sortie ; ou jamais), 8 garder le NB (parasite local proche). Après une entrée en numérique, la console montre aussi le filtre de réception et l'AGC relevés sur le poste (jamais changés), avec un avis si le filtre est plus étroit que 2800 Hz. Elle montre l'étalonnage de l'émission numérique (niveau retenu, coude, puissance pendant l'essai, USB MOD Level relevé, avis s'il faut régler le niveau d'entrée du poste) ; choix 9 : l'effacer (à refaire depuis l'application). Avant chaque émission numérique, la station relit les réglages d'émission du poste et refuse d'émettre s'ils diffèrent de l'étalonnage ; si l'ALC monte sur deux créneaux de suite, elle baisse son propre niveau de 1 dB et le menu l'indique.", "when": "À la mise en service du FT8 ; quand la page ou l'application signale « décodeur introuvable » ou une horloge orange ou rouge ; après un changement de poste.", "changes": "Sections [digital] (mode, rx_settings, keep_nb) et [ft8] (enabled, second_pass, jt9_depth, clock_max_s, frequencies) de station.toml, par le même chemin vérifié que le menu 8.1 (différences montrées, confirmation, ancienne version gardée), pris au redémarrage (proposé). Rien n'est écrit au poste : l'entrée de modulation se règle sur le poste ou par le menu 2.11.", "admin": true}]}, {"n": "6", "id": "troubleshooting", "title": "Dépannage et assistance", "desc": "diagnostic, journal, rapport et son analyse, qualité du réseau, aide entre stations", "items": [{"k": "6.1", "m": "diagnostic", "label": "Diagnostic complet", "lvl": "basic", "role": "Contrôle complet de la station, en lecture seule : système, logiciels, configuration, matériel (ports série, cartes son), services, spectre HF, Cluster DX, accès réseau et mises à jour. En fin de bilan, trois lignes « Modes de la station » : Breizh Audio Box (activé ou non, état de la liaison), écoute des visiteurs (ouverte ou fermée, nombre maximal) et comptes visiteurs (pseudo, désactivé, expiré), sans aucun secret. La dernière ligne donne le lien du dépanneur, ouvert sur le premier problème trouvé quand il en a une explication.", "when": "Après l'installation, après chaque changement, et en premier réflexe dès que quelque chose ne va pas.", "changes": "Rien. Aucune commande au poste, aucune émission.", "admin": false}, {"k": "6.2", "m": "journal", "label": "Journal de la station", "lvl": "normal", "role": "Affiche les 80 dernières lignes du journal des services de la station.", "when": "Quand le diagnostic signale un service en échec, ou pour comprendre une coupure d'émission.", "changes": "Rien.", "admin": true}, {"k": "6.3", "m": "report", "label": "Rapport de dépannage (zip sur le Bureau)", "lvl": "basic", "role": "Crée un rapport de dépannage (fichier zip sur le Bureau) : diagnostic, journaux, configuration sans aucun mot de passe, versions, matériel détecté, rapports envoyés depuis la page, identifiant de la station. Dans la console web, un bouton « Télécharger le rapport » le récupère sur l'appareil qui affiche la page (PC, tablette, téléphone). Numéros de série et adresses masqués. Depuis 0.438.0, il contient aussi constats.json : les constats de l'ordinateur par identifiant, avec leur fiche du dépanneur.", "when": "Pour demander de l'aide : joins ce zip à ta demande. Après une installation express d'un poste pas encore qualifié, c'est aussi le rapport à envoyer dans un ticket GitHub pour le faire qualifier : le menu demande alors s'il est déjà envoyé (OUI arrête le rappel de chaque semaine).", "changes": "Rien (un fichier est créé sur le Bureau).", "admin": false}, {"k": "6.4", "m": "network", "label": "Qualité du réseau (liaisons, coupures, statistiques, export, effacement)", "lvl": "normal", "role": "Montre la qualité des liaisons entre la station et les téléphones ou navigateurs connectés : pour chacun, l'état (bonne, moyenne, faible, coupure), le type de réseau, la perte et le temps aller-retour ; l'état des sondes de la station vers la box et vers Internet ; la dernière coupure avec son tronçon probable ; et l'avertissement « profil VPN probablement partagé » quand deux appareils semblent utiliser le même profil VPN. On y lit la synthèse des 24 dernières heures ou des 30 derniers jours (coupures, durée, tronçons, heures les plus touchées, par réseau), on crée un export anonyme sur le Bureau pour l'équipe de développement, et on peut tout effacer.", "when": "Quand la liaison coupe souvent (en voiture, en 4G, à travers un VPN), pour savoir si c'est le téléphone, le réseau mobile, le tunnel, la box ou la station ; avant de demander de l'aide (export).", "changes": "Rien, sauf « Tout effacer » (confirmation en tapant EFFACER) : l'historique réseau de la station (coupures, statistiques, appareils vus). Les seuils de l'indicateur choisis dans la page ou l'application sont gardés. L'export est un fichier zip sur le Bureau.", "admin": true}, {"k": "6.5", "m": "monitoring", "label": "Monitoring entre stations (aider un opérateur en difficulté, ou être aidé)", "lvl": "normal", "role": "Aider un opérateur en difficulté, ou être aidé, sans VPN ni port ouvert. À l'entrée, tu choisis ton rôle : « j'aide » ou « je suis aidé » (déduit tout seul si tes liaisons n'ont qu'un rôle ; choix 9 pour changer de côté) ; seul le menu de ce rôle est montré, avec en tête qui tu aides et qui t'aide. Celui qui aide crée un code de 10 caractères et le dicte ; l'opérateur aidé le tape ; les deux comparent 6 chiffres de vive voix. L'opérateur aidé choisit ce qu'il envoie (essentiel, ou diagnostic avec l'état du poste ; fréquence et mode seulement s'il le veut). On y voit les dernières nouvelles et les derniers codes d'erreur de chaque station suivie, on demande ou on accepte le mode assistance (nouvelles toutes les 30 secondes, pour une durée choisie), on met en pause et on termine une liaison. Celui qui aide peut aussi demander le rapport de dépannage (celui du menu 6.3, entièrement masqué) ; l'opérateur aidé l'accepte ou l'envoie de lui-même, et celui qui aide le copie sur son Bureau. La progression du rapport s'affiche sur la ligne de la station (demandé, accepté, réception N/M morceaux, reçu, refusé) ; une seule demande à la fois, abandonnée sans nouvelles au bout de 30 minutes. Les nouvelles arrivent au rythme du relais (le prochain relevé est affiché). Celui qui aide reçoit une alerte sur son téléphone (ntfy de sa station) quand une station suivie ne donne plus de nouvelles, quand elle revient, ou quand elle signale un événement critique.", "when": "Quand un opérateur a besoin d'aide pour sa station, ou quand tu en demandes : au téléphone avec la personne qui aide, menu ouvert des deux côtés.", "changes": "Les liaisons, le pseudo et ce qui est envoyé, rangés à part dans le dossier d'état (pas dans station.toml) ; tout passe chiffré par le relais. Rien ne touche au poste : la station qui aide ne peut que lire et DEMANDER, jamais commander ; l'opérateur aidé peut tout arrêter à tout moment.", "admin": true}, {"k": "6.6", "m": "analyzer", "label": "Analyser un rapport de dépannage (page web, dans ton navigateur)", "lvl": "basic", "role": "Donne le lien de l'analyseur des rapports de dépannage : une page du site rf-diy.com où l'on dépose le zip du menu 6.3 (ou celui reçu d'un ami par le monitoring, menu 6.5 choix 10). L'analyse se fait dans ton navigateur : le rapport n'est envoyé nulle part.", "when": "Après le menu 6.3, pour voir les problèmes trouvés avant de demander de l'aide, ou quand tu aides quelqu'un qui t'a envoyé son rapport.", "changes": "Rien : le menu affiche seulement le lien et la marche à suivre.", "admin": false}, {"k": "6.7", "m": "screen_share", "label": "Écran partagé (être aidé ou aider à distance, lecture seule)", "lvl": "basic", "role": "Écran partagé, en lecture seule, par le relais de rf-diy.com (chiffré de bout en bout). Choix 1 (Debian et Raspberry Pi) : la console donne un code de 10 caractères à dicter à la personne qui t'aide, puis se relance ; tout ce qui s'affiche est vu par elle en direct. Choix 2 (partout, Windows compris) : tu tapes le code dicté par un ami et tu vois sa console. Celui qui regarde ne peut rien taper : l'ami tape lui-même ce qu'on lui dit (au téléphone par exemple). Ctrl+] arrête le partage (la console continue) ; quitter la console arrête tout ; 2 heures au plus. Aussi en ligne de commande : trx-console --partage et trx-console --voir CODE.", "when": "Quand un ami n'arrive pas à installer ou régler sa station : il partage son écran, tu le guides de vive voix en voyant ce qu'il voit. Fonctionne avant même que station.toml existe. Dans la console texte seulement (terminal ou SSH), pas dans la console web ; la fenêtre de celui qui regarde doit être au moins aussi grande que celle de l'ami (le titre de la fenêtre le signale).", "changes": "Rien sur la station : la console est seulement relancée sous un pseudo-terminal le temps du partage, et son écran envoyé au relais, qui l'efface au bout de 10 minutes ou à la fin du partage.", "admin": false}]}, {"n": "7", "id": "updates", "title": "Mises à jour", "desc": "nouvelle version, version précédente, paquet zip", "items": [{"k": "7.1", "m": "update", "label": "Mise à jour d'openRemoteTRX", "lvl": "basic", "role": "Mise à jour par Internet : présente la nouvelle version, propose de voir la nature des changements (notes de CHAQUE version publiée depuis la tienne, la plus récente d'abord, par pages : Entrée = suite, q = arrêter là), puis l'installe après vérification de sa signature. À jour : propose une nouvelle recherche immédiate sur GitHub.", "when": "Quand un cadre « NOUVELLE VERSION … DISPONIBLE » apparaît en haut de la console (jaune dans un terminal) et que le menu 7.1 est marqué « <== NOUVELLE VERSION ». La recherche a lieu 2 minutes après le démarrage de la station puis toutes les 24 h.", "changes": "Installe la nouvelle version à côté de l'ancienne (gardée pour le menu 7.2). station.toml et les certificats sont conservés. Refusé tant que le poste émet. Si le poste ne répond pas (câble USB débranché, poste éteint), la console l'explique et propose de continuer : en tapant OUI, la mise à jour arrête elle-même la station (jamais si une émission a été vue). Il faut taper le numéro de version pour confirmer. Sous Windows, le menu ne fait que l'annoncer : la mise à jour se fait en lançant installer.cmd du nouveau paquet.", "admin": true}, {"k": "7.2", "m": "rollback", "label": "Revenir à la version précédente", "lvl": "normal", "role": "Revient à la version précédente, gardée lors de la dernière mise à jour, sans Internet.", "when": "Si la nouvelle version pose problème.", "changes": "La version active. La configuration est conservée.", "admin": true}, {"k": "7.3", "m": "install_zip", "label": "Installer une version depuis un fichier zip (Bureau, Téléchargements)", "lvl": "normal", "role": "Installe une version à partir d'un fichier trx-remote-debian-X.Y.Z.zip déposé sur le Bureau, dans Téléchargements ou dans le dossier personnel.", "when": "Station sans Internet, version d'essai, ou retour à une version précise.", "changes": "Comme le menu 7.1 : nouvelle version à côté de l'ancienne, configuration conservée. Un paquet non signé demande de taper OUI puis le numéro de version.", "admin": true}, {"k": "7.4", "m": "changes", "label": "Changements pour mon poste (correctifs et nouveautés, date et version)", "lvl": "basic", "role": "Montre en tableau les derniers changements d'openRemoteTRX (correctifs, nouveautés, sécurité) qui touchent TON modèle de poste, avec la date et la version qui les apporte ; au choix, aussi ceux qui valent pour tous les postes. 50 lignes au plus ; ★ = propre à ton poste ou à sa marque. Les changements des versions publiées mais pas encore installées (liste téléchargée avec la recherche de mise à jour) sont marqués [à venir], et le menu 7.1 les montre avant d'installer. Choix 2 : les tickets GitHub (ouverts et fermés) de ton poste, d'après l'étiquette posée par la liste « Modèle de TRX » des formulaires, avec leur adresse.", "when": "Pour savoir ce qui a changé pour ton poste au fil des versions, avant ou après une mise à jour.", "changes": "Rien (lecture seule).", "admin": false}]}, {"n": "8", "id": "expert", "title": "Expert et préférences", "desc": "station.toml, tests automatiques, qualification, indicateur", "items": [{"k": "8.1", "m": "edit_config", "label": "Modifier la configuration (station.toml)", "lvl": "expert", "role": "Modifie station.toml sur une copie : dans l'éditeur nano au terminal (Bloc-notes sous Windows), dans un champ de la page dans le navigateur.", "when": "Pour un réglage précis sans relancer tout l'assistant.", "changes": "station.toml, seulement si la copie est valide : elle est vérifiée, les différences sont montrées, une confirmation est demandée et l'ancienne version est gardée à côté. Une configuration invalide n'est jamais écrite.", "admin": true}, {"k": "8.2", "m": "expert", "label": "Menu expert (tests automatiques du logiciel)", "lvl": "expert", "role": "Menu expert : lance toute la suite de tests automatiques du logiciel sur la station.", "when": "Pour aider au débogage, ou vérifier qu'une installation est saine.", "changes": "Rien. Les tests utilisent un poste simulé : aucune commande au vrai poste, aucune émission. La station est arrêtée pendant les tests (7 à 10 minutes sur un PC récent, 30 minutes ou plus sur un petit PC) puis relancée à la demande.", "admin": true}, {"k": "8.3", "m": "qualif", "label": "Qualification d'un poste (expert : poste jamais essayé)", "lvl": "expert", "role": "Qualification d'un poste avec trx-qualif, pour un expert qui veut aller le plus loin possible avec un poste jamais essayé mais connu de Hamlib. Choix 1 : cahier de test et incohérences de Hamlib, sans toucher au poste. Choix 2 : exploration sans émission (tout ce que Hamlib déclare est lu et comparé aux réponses du poste). Choix 3 : la même chose en lecture seule. Choix 4 : qualification sans émission. Choix 5 : qualification complète. Choix 6 : valise de qualification sur place (relevés du poste avant / après, exploration, qualification, essais de sécurité chronométrés, rapport zip pour Claude). Choix 7 : réglages de menu du poste (source de la modulation, coupleur, TOT) lus, écrits puis remis, chacun confirmé à l'écran du poste, sans émission, avec les versions du micrologiciel : c'est ce qui permet ensuite à la station de régler le poste pour le distant (menu 2.11).", "when": "Avant d'utiliser un nouveau modèle de poste, ou pour préparer un rapport aux développeurs de Hamlib.", "changes": "Rien dans la configuration. Les choix 2 et 4 changent la fréquence et quelques réglages de réception du poste, puis les remettent ; le mode n'est jamais changé par l'exploration. Seul le choix 5 fait émettre (charge fictive, confirmation EMETTRE à chaque étape). La station est arrêtée pendant l'essai.", "admin": true}, {"k": "8.4", "m": "indicator", "label": "Indicateur de la station (barre du haut sous Debian, près de l'horloge sous Windows)", "lvl": "normal", "role": "Active ou désactive l'indicateur de la barre du haut (bureau GNOME) : un voyant à gauche du son (vert réception, rouge émission, orange alerte, gris station arrêtée, violet station mise en sécurité), la fréquence ou le compte à rebours d'émission, et au clic l'état complet : émission, fréquence et filtre, clients web connectés, liaison avec le poste, opérateur sur place, dernière coupure, température, alimentation, spectre HF, Cluster DX, mise à jour disponible, version et identifiant. Sous Windows, ce menu lance l'indicateur près de l'horloge (mêmes couleurs, lecture seule) et choisit s'il démarre à chaque ouverture de session.", "when": "Une fois, après l'installation (puis une déconnexion et reconnexion), pour garder un œil sur la station en permanence.", "changes": "Seulement l'affichage de ton bureau. L'indicateur ne fait que LIRE l'état publié par la station : il ne peut rien commander.", "admin": false}, {"k": "8.5", "m": "config_download", "label": "Télécharger station.toml (copie de sauvegarde)", "lvl": "normal", "role": "Fait une copie de sauvegarde de station.toml (tous les réglages de la station) sur le Bureau ; dans la console web, un bouton la télécharge sur ton appareil. La copie contient les empreintes des mots de passe et l'adresse des alertes ntfy : garde-la pour toi.", "when": "Avant une grosse modification, avant de réinstaller la station, ou pour garder une copie des réglages ailleurs que sur la station.", "changes": "Rien : la configuration n'est pas changée ; une copie datée est écrite sur le Bureau du compte de la console.", "admin": false}, {"k": "8.6", "m": "wake_on_lan", "label": "Réveiller un équipement du réseau (Wake-on-LAN)", "lvl": "normal", "role": "Réveille un équipement du réseau local par Wake-on-LAN (NAS, PC du shack, autre station) : liste avec nom, MAC et adresse ; à l'entrée, présence vérifiée par ping (présent, éteint ou absent, état inconnu) ; ajout par une recherche sur le réseau local (nom, adresse, MAC) ou à la main, avec un essai du ping ; suppression ; après un réveil, la console attend la réponse de l'équipement (2 min au plus). Rien n'est envoyé au poste. La liste (station comprise) est envoyée aux opérateurs connectés : l'application la garde pour réveiller la station éteinte depuis son écran de connexion.", "when": "Pour allumer à distance un équipement relié par câble au même réseau que la station, dont le Wake-on-LAN est activé (BIOS et carte réseau ; sous Windows, démarrage rapide désactivé). Un équipement éteint n'apparaît pas à la recherche : l'ajouter pendant qu'il est allumé.", "changes": "La liste des équipements (wol.json, à côté de station.toml), avec les droits d'administration. La configuration de la station n'est pas changée.", "admin": true}, {"k": "8.7", "m": "special", "label": "Fonctions spéciales (essais volontaires)", "lvl": "expert", "role": "Force une mise en sécurité de la station pour un essai volontaire : le superviseur en marche fait exactement ce qu'il fait après des pannes répétées (poste remis en réception, passerelle arrêtée, page de secours sur la page et l'application, alerte ORT-8008 au téléphone). Le mot OUI est demandé. Réactivation ensuite par le menu 1.4.", "when": "Pour vérifier une fois que la mise en sécurité marche (alerte reçue, page de secours, réactivation) sans attendre une vraie panne ; la station doit être démarrée.", "changes": "Le fichier de mise en sécurité du dossier d'état (safe_mode), avec les droits d'administration. La configuration de la station n'est pas changée.", "admin": true}]}], "sub": {"operators.3": "\n  1) Ajouter un compte (pour un nouvel appareil)\n  2) Changer le mot de passe d'un compte\n  3) Désactiver ou réactiver un compte\n  4) Pseudo d'un compte (montré aux autres connectés)\n  5) Supprimer un compte\n  6) QR code d'appairage d'un compte (menu 4.1)\nChoix (Entrée = retour) : ", "visitors.3": "\n  1) Réglages (nombre maximal, opérateur requis, attente, hors bandes)\n  2) Créer un compte visiteur\n  3) Modifier un compte visiteur (pseudo, mot de passe, activé, expiration)\n  4) Supprimer un compte visiteur\n  5) Déconnecter un visiteur connecté\n  6) Rouvrir l'écoute suspendue par une surcharge de la station\nChoix (Entrée = retour) : "}};
+const ICONS = {station:"📡",hardware:"📻",safety:"🚨",access:"🔑",features:"✨",troubleshooting:"🔧",updates:"🔄",expert:"🔬"};
+const COLORS = {station:"#2fd3c0",hardware:"#5aa9ff",safety:"#ff6b5e",access:"#ffb340",features:"#c084fc",troubleshooting:"#4ade80",updates:"#38bdf8",expert:"#94a3b8"};
+const LEVELS = [["basic","Basic"],["normal","Normal"],["expert","Expert"]];
+const RANK = {basic:0,normal:1,expert:2};
+const $ = (s) => document.querySelector(s);
+function el(tag, cls, text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function btn(text, cls, fn){const b=el("button","btn "+(cls||""),text);b.type="button";b.onclick=fn;return b;}
+const short = (l) => l.split(" (")[0];
+const ITEMS = {}; DATA.themes.forEach(t => t.items.forEach(it => { it.theme = t; ITEMS[it.k] = it; }));
+
+let level = "normal", openThemes = new Set(), recent = ["4.3","1.3","6.1"], query = "";
+let session = null;     // menu ouvert : {key, state: "choice" | "asking" | "running" | "done", hist: [], cur: action}
+const sim = {safe:false, tx:false, upd:true};
+
+// ------------------------------------------------------------------ bandeau
+function pills(){
+  const p=$("#pills");p.replaceChildren();
+  const add=(cls,text,fn)=>{const s=el("span","pill "+cls);s.append(el("i"),document.createTextNode(text));if(fn){s.onclick=fn;s.title="Ouvrir le menu";}p.append(s);};
+  add("","En marche");
+  add(sim.tx?"tx":"",sim.tx?"Émission":"Réception");
+  if(sim.safe) add("safe","Station mise en sécurité",()=>openMenu("1.4"));
+  if(sim.upd) add("upd","Version 0.496.0 publiée",()=>openMenu("7.1"));
+}
+function levels(){
+  const s=$("#levels");s.replaceChildren();
+  for(const [id,name] of LEVELS){const b=el("button",id===level?"on":"",name);b.title="Niveau d'affichage des menus";b.onclick=()=>{level=id;levels();tree();if(!session)home();};s.append(b);}
+}
+$("#langs").onclick=(e)=>{if(e.target.tagName==="BUTTON"&&!e.target.classList.contains("on"))toast("Maquette en français seulement : la vraie page garde les 5 langues.");};
+
+// ------------------------------------------------------------------ arbre
+function visible(it){return RANK[it.lvl]<=RANK[level];}
+function matches(it){
+  if(!query)return true;
+  if(/^\d(\.\d{0,2})?$/.test(query))return it.k===query||it.k.startsWith(query+".")||(query.endsWith(".")&&it.k.startsWith(query));
+  const q=query.toLowerCase();return (it.label+" "+it.role).toLowerCase().includes(q);
+}
+function hl(text){
+  if(!query||/^\d/.test(query))return document.createTextNode(text);
+  const i=text.toLowerCase().indexOf(query.toLowerCase());
+  if(i<0)return document.createTextNode(text);
+  const f=document.createDocumentFragment();f.append(text.slice(0,i));f.append(el("mark","",text.slice(i,i+query.length)));f.append(text.slice(i+query.length));return f;
+}
+function tree(){
+  const t=$("#tree");t.replaceChildren();
+  for(const th of DATA.themes){
+    const shown=th.items.filter(it=>matches(it)&&(visible(it)||query));
+    if(query&&!shown.length)continue;
+    const box=el("div","th"+(openThemes.has(th.n)||query?" open":""));box.style.setProperty("--c",COLORS[th.id]);
+    const head=el("button");head.title=th.desc;
+    head.append(el("span","ico",ICONS[th.id]),el("span","tn",th.n),el("span","tt",th.title),el("span","cnt",String(th.items.filter(visible).length)),el("span","car","▸"));
+    head.onclick=()=>{openThemes.has(th.n)?openThemes.delete(th.n):openThemes.add(th.n);tree();};
+    const ul=el("ul");
+    for(const it of shown){
+      const li=el("li"),b=el("button","it");b.dataset.k=it.k;
+      b.append(el("span","k",it.k));const l=el("span","l");l.append(hl(short(it.label)));b.append(l);
+      if(!visible(it))b.classList.add("other"),b.append(el("span","lvl",it.lvl));
+      if(session&&session.key===it.k){b.classList.add("on");if(session.state==="running")b.classList.add("run");if(session.state==="asking")b.classList.add("ask");}
+      if(sim.safe&&it.k==="1.4"){b.classList.add("alarm");box.classList.add("alarm");}
+      b.title=it.label;b.onclick=()=>openMenu(it.k);
+      li.append(b);ul.append(li);
+    }
+    box.append(head,ul);t.append(box);
+  }
+  if(query&&!t.children.length)t.append(el("p","note","Aucun menu ne correspond."));
+  const r=$("#recent");r.replaceChildren(el("span","","Récents"));
+  for(const k of recent){const b=el("button");b.append(el("b","",k),document.createTextNode(short(ITEMS[k].label)));b.onclick=()=>openMenu(k);r.append(b);}
+}
+$("#q").oninput=(e)=>{query=e.target.value.trim();tree();};
+$("#q").onkeydown=(e)=>{
+  if(e.key!=="Enter")return;
+  if(ITEMS[query]){openMenu(query);e.target.value="";query="";tree();return;}
+  const first=$("#tree .it");if(first){openMenu(first.dataset.k);e.target.value="";query="";tree();}
+};
+document.addEventListener("keydown",(e)=>{if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();$("#q").focus();}});
+
+// ------------------------------------------------------------------ accueil
+function home(){
+  session=null;tree();
+  const w=$("#work");w.replaceChildren();
+  const h=el("div","hello");
+  h.append(el("h1","","Bonjour"),el("p","lead","Choisis un menu à gauche (ou tape son numéro, par exemple 4.3, puis Entrée). Les numéros sont les mêmes que dans la console texte."));
+  const cards=el("div","cards");
+  for(const th of DATA.themes){
+    const c=el("article","card");c.style.setProperty("--c",COLORS[th.id]);
+    const h3=el("h3");h3.append(ICONS[th.id]+" ",el("small","",th.n),document.createTextNode(th.title));
+    c.append(h3,el("p","",th.desc));
+    for(const it of th.items.filter(visible)){const a=el("a");a.append(el("b","",it.k),document.createTextNode(short(it.label)));a.onclick=()=>openMenu(it.k);c.append(a);}
+    cards.append(c);
+  }
+  h.append(cards);w.append(h);w.scrollTop=0;
+}
+
+// ------------------------------------------------------------------ changer de menu
+function openMenu(key){
+  $("#side").classList.remove("show");
+  if(session&&session.key===key){render();return;}
+  if(session&&(session.state==="asking"||session.state==="running")){
+    const cur=ITEMS[session.key],next=ITEMS[key];
+    const running=session.state==="running";
+    dialog(running?`Une commande du menu ${cur.k} est en cours`:`Quitter le menu ${cur.k} ?`,
+      running?`« ${short(cur.label)} » n'a pas fini. L'arrêter pour ouvrir ${next.k} « ${short(next.label)} » ?`
+             :`Une question attend sa réponse. Rien n'a encore été enregistré : quitter abandonne seulement l'action en cours.`,
+      [[running?"Laisser finir":"Rester dans "+cur.k,"",null],[running?"Arrêter et ouvrir "+next.k:"Quitter et ouvrir "+next.k,running?"danger":"primary",()=>start(key)]]);
+    return;
+  }
+  if(session&&session.state==="choice")toast(`Menu ${session.key} quitté : il attendait à sa liste de choix.`);
+  start(key);
+}
+function start(key){
+  stopTimers();
+  const it=ITEMS[key];
+  recent=[key,...recent.filter(k=>k!==key)].slice(0,4);
+  openThemes.add(it.theme.n);
+  session={key,state:"choice",hist:[],cur:null,sub:null,script:SCRIPTS[key]||null};
+  if(session.script&&session.script.begin)session.script.begin(session);
+  render();
+}
+function quit(){
+  if(session&&(session.state==="asking"||session.state==="running")){
+    dialog(`Quitter le menu ${session.key} ?`,"L'action en cours sera abandonnée.",[["Rester","",null],["Quitter","primary",home]]);return;}
+  home();
+}
+
+// ------------------------------------------------------------------ menu ouvert
+function render(){
+  tree();
+  const s=session,it=ITEMS[s.key],th=it.theme,w=$("#work");
+  w.replaceChildren();w.style.setProperty("--c",COLORS[th.id]);
+  const crumb=el("div","crumb");const a=el("a","","Accueil");a.onclick=quit;
+  crumb.append(a," › ",ICONS[th.id]+" "+th.n+" "+th.title," › ",it.k);
+  const head=el("div","mhead");const h1=el("h1");h1.append(el("b","",it.k),document.createTextNode(short(it.label)));
+  head.append(h1);if(it.admin)head.append(el("span","tag","Administrateur"));
+  head.append(btn("Ouvrir dans le terminal","",()=>{openDock(true);toast(`Le terminal tape « ${it.k} » pour toi (comme aujourd'hui).`);}),btn("Quitter le menu","",quit));
+  w.append(crumb,head);
+  // aide de la touche h, repliable (ouverte à la première visite d'un menu)
+  const help=el("details","help");help.open=s.helpOpen!==false;help.ontoggle=()=>{s.helpOpen=help.open;};
+  help.append(el("summary","","À quoi sert ce menu"));
+  const g=el("div","helpgrid");
+  for(const [t,v] of [["Rôle",it.role],["Quand",it.when],["Ce que ça modifie",it.changes]])if(v){const d=el("div");d.append(el("h4","",t),el("p","",v));g.append(d);}
+  if(!g.children.length)g.append(el("p","",it.label));
+  help.append(g);w.append(help);
+  if(s.key==="1.3"){dashboard(w);return;}
+  if(!s.script){
+    w.append(el("div","note",`Dans la vraie page, le menu ${it.k} se déroule ici avec ses textes et ses questions d'aujourd'hui. La maquette ne simule que les menus 1.1, 1.3, 3.3, 4.2 et 4.3.`));return;}
+  // barre du sous-menu : la liste « 1) … 2) … » reconnue, gardée en haut, jamais répétée dans le fil
+  if(s.sub){
+    const bar=el("div","subbar");bar.append(el("div","lbl","Sous-menu"));
+    const subs=el("div","subs");
+    for(const [v,label] of s.sub){
+      const b=el("button","sub"+(s.cur&&s.cur.choice===v?" on":""));b.type="button";b.append(el("b","",v),document.createTextNode(label));
+      b.disabled=s.state==="running";
+      b.onclick=()=>pickSub(v,label);subs.append(b);
+    }
+    bar.append(subs);w.append(bar);
+  }
+  if(s.hist.length){
+    const h=el("div","hist");
+    for(const past of s.hist){const d=el("details");const sm=el("summary");sm.append(el("b","",past.title),document.createTextNode(past.result));d.append(sm);const body=el("div","body");past.nodes.forEach(n=>body.append(n.cloneNode(true)));d.append(body);h.append(d);}
+    w.append(h);
+  }
+  if(s.cur){w.append(s.cur.box);}
+  else if(s.sub){w.append(el("div","note","Choisis une action dans le sous-menu ci-dessus. Tu peux aussi ouvrir un autre menu à gauche : celui-ci attend à sa liste de choix, il se ferme sans rien demander."));}
+  if(s.state==="done"){const d=el("div","done");d.append("Menu terminé.",btn("Rouvrir "+it.k,"",()=>start(s.key)),btn("Accueil","",home));w.append(d);}
+}
+function pickSub(v,label){
+  const s=session;
+  if(s.state==="asking"){dialog("Abandonner l'action en cours ?","La question en cours sera abandonnée, rien n'a été enregistré.",[["Continuer","",null],["Abandonner","primary",()=>{s.cur=null;s.state="choice";pickSub(v,label);}]]);return;}
+  if(s.cur)archive();
+  s.helpOpen=false;
+  newAction(v,label);
+  s.script.sub(s,v,label);
+}
+// une action = un cadre ; finie, elle passe repliée dans l'historique
+function newAction(choice,title){
+  const box=el("section","action");const h=el("h3");h.append(el("b","",choice),document.createTextNode(title));box.append(h);
+  session.cur={choice,title,box,nodes:[],result:""};
+}
+function archive(){
+  const c=session.cur;if(!c)return;
+  session.hist.unshift({title:c.choice,result:" "+c.title+(c.result?" · "+c.result:""),nodes:c.nodes});
+  session.hist=session.hist.slice(0,5);session.cur=null;
+}
+function say(text,cls){const m=el("div","msg "+(cls||""),text);session.cur.box.append(m);session.cur.nodes.push(m);return m;}
+function me(text){const m=el("div","me",text);session.cur.box.append(m);session.cur.nodes.push(m);}
+function finish(result){session.cur.result=result;session.state=session.sub?"choice":"done";render();}
+function ask(spec){
+  // spec : {prompt, kind: text|int|yesno|password|choice, ...} -> promesse de la réponse
+  session.state="asking";render();
+  return new Promise((resolve)=>{
+    const q=el("div","q");q.append(el("p","",spec.prompt));const row=el("div","row");
+    const done=(value,label)=>{q.remove();me(label||value||"(Entrée)");session.state="running";render();resolve(value);};
+    if(spec.kind==="yesno"){row.append(btn("Oui",spec.def!==false?"primary":"",()=>done("o","Oui")),btn("Non",spec.def===false?"primary":"",()=>done("n","Non")));}
+    else if(spec.kind==="choice"){for(const [v,l] of spec.choices)row.append(btn(v+"  "+l,"",()=>done(v,l)));}
+    else{
+      const i=el("input");i.type=spec.kind==="int"?"number":spec.kind==="password"?"password":"text";
+      if(spec.kind==="int"){i.min=spec.low;i.max=spec.high;i.value=spec.cur;}
+      if(spec.placeholder)i.placeholder=spec.placeholder;
+      i.onkeydown=(e)=>{if(e.key==="Enter")done(i.value,spec.kind==="password"?"••••••":i.value);};
+      row.append(i,btn("Valider","primary",()=>done(i.value,spec.kind==="password"?"••••••":i.value)));
+      if(spec.kind==="int"){row.append(btn("Garder "+spec.cur,"",()=>done("",String(spec.cur))),el("span","bounds",`de ${spec.low} à ${spec.high}`));}
+      setTimeout(()=>i.focus(),0);
+    }
+    for(const [v,l,cls] of spec.extra||[])row.append(btn(l,cls||"",()=>done(v,l)));
+    q.append(row);session.cur.box.append(q);
+  });
+}
+let timers=[];
+function stopTimers(){timers.forEach(clearTimeout);timers=[];}
+function stream(lines,ms){
+  session.state="running";render();
+  const o=el("div","out");session.cur.box.append(o);session.cur.nodes.push(o);
+  return new Promise(res=>{lines.forEach((l,i)=>timers.push(setTimeout(()=>{const s=el("div",l.startsWith("[OK]")?"okl":"",l);o.append(s);o.scrollTop=o.scrollHeight;if(i===lines.length-1)res();},ms*(i+1))));});
+}
+function parseSub(text){return text.split("\n").map(l=>l.match(/^\s+(\d)\)\s+(.*)$/)).filter(Boolean).map(m=>[m[1],m[2]]);}
+const pause=(ms)=>new Promise(r=>timers.push(setTimeout(r,ms)));
+
+// ------------------------------------------------------------------ menus simulés
+const ACCOUNTS=[["1","PC"],["2","S25"],["3","tablette"]];
+const SCRIPTS={
+  "4.3":{
+    begin(s){s.sub=parseSub(DATA.sub["operators.3"]);},
+    async sub(s,v,label){
+      if(v==="1"){
+        say("Donne au compte le nom de l'appareil : PC, S25, tablette, portable…");
+        const id=await ask({prompt:"Identifiant du nouveau compte",kind:"text",placeholder:"ex. S25",extra:[["","Annuler"]]});
+        if(!id){say("Abandon : rien n'a changé.","warn");finish("abandon");return;}
+        const pw=await ask({prompt:"Mot de passe",kind:"password",extra:[["","Générer un mot de passe fort","primary"],["-","Abandonner"]]});
+        if(pw==="-"){say("Abandon : rien n'a changé.","warn");finish("abandon");return;}
+        say("Mot de passe : "+(pw||"vF7q-2kPz-Rm9x")+"\nNote-le maintenant : la station ne le garde pas en clair.");
+        await stream(["station.toml : [[clients]] « "+id+" » ajouté","Différences vérifiées, ancienne version gardée","[OK] station.toml enregistré, relu par la station"],350);
+        say("Compte « "+id+" » ajouté.","ok");
+        const qr=await ask({prompt:"Afficher le QR code d'appairage du compte "+id+" pour l'application Android",kind:"yesno"});
+        if(qr==="o"){const q=el("div","qr","█▀▀▀▀▀█ ▄▀▄ █▀▀▀▀▀█\n█ ███ █ ▀█▀ █ ███ █\n█ ▀▀▀ █ █▄▀ █ ▀▀▀ █\n▀▀▀▀▀▀▀ ▀ ▀ ▀▀▀▀▀▀▀\n▀▄█▀▄▀▀▄▀█▄▀ ▄▀█▄▀\n█▀▀▀▀▀█ ▄█▀▄ ▀▄██▀\n█ ███ █ ▀▄█▀█▄▀▄▀█\n▀▀▀▀▀▀▀ ▀▀ ▀ ▀▀▀ ▀");session.cur.box.append(q);session.cur.nodes.push(q);}
+        finish("« "+id+" » ajouté");
+      } else {
+        const who=await ask({prompt:"Quel compte ?",kind:"choice",choices:ACCOUNTS,extra:[["","Retour"]]});
+        if(!who){finish("retour");return;}
+        const name=ACCOUNTS.find(a=>a[0]===who)[1];
+        if(v==="5"){
+          say("Le compte "+name+" est connecté : sa connexion sera fermée dès l'enregistrement (et son émission coupée s'il émet).","warn");
+          const w=await ask({prompt:"Supprimer définitivement le compte "+name,kind:"yesno",def:false});
+          if(w!=="o"){say("Abandon : rien n'a changé.","warn");finish("abandon");return;}
+        }
+        await stream(["[OK] station.toml enregistré, relu par la station"],400);
+        say(label+" : fait pour « "+name+" » (simulation).","ok");finish(name);
+      }
+    }
+  },
+  "4.2":{
+    begin(s){s.sub=parseSub(DATA.sub["visitors.3"]);},
+    async sub(s,v,label){
+      say("(Maquette) Le choix « "+v+") "+label+" » se déroulerait ici, avec les questions du menu 4.2 d'aujourd'hui.");
+      const ok=await ask({prompt:"Continuer la simulation",kind:"yesno"});
+      if(ok==="o"){await stream(["[OK] fait"],300);say("Terminé (simulation).","ok");}
+      finish(ok==="o"?"fait":"abandon");
+    }
+  },
+  "1.1":{
+    begin(s){newAction("1.1","Démarrer ou redémarrer la station");run11();}
+  },
+  "3.3":{
+    begin(s){newAction("3.3","Puissance maximale et durée maximale d'une émission (TOT)");run33();}
+  }
+};
+async function run11(){
+  const r=await ask({prompt:"La station est en marche. La redémarrer",kind:"yesno"});
+  if(r!=="o"){say("Rien n'a changé.","warn");finish("abandon");return;}
+  await stream(["$ systemctl --user restart trx-remote.target","arrêt de trx-gateway…","arrêt de trx-supervisor…","démarrage de rigctld (127.0.0.1:4532)…","démarrage de trx-supervisor…","démarrage de trx-gateway…","[OK] trx-remote.target actif  (code 0)"],650);
+  say("Station démarrée. Diagnostic conseillé dans quelques secondes (menu 6.1).","ok");
+  finish("redémarrée");
+}
+async function run33(){
+  say("Réglages actuels : TOT 90 s (plafond de la station 120 s), puissance maximale 50 W.");
+  const tot=await ask({prompt:"Durée maximale d'une émission (TOT), en secondes",kind:"int",low:10,high:120,cur:90});
+  const pw=await ask({prompt:"Puissance maximale, en watts",kind:"int",low:1,high:100,cur:50});
+  const t=tot||"90",p=pw||"50";
+  say("[safety]\n  tot_s = 90  →  "+t+"\n  max_power_w = 50  →  "+p);
+  const ok=await ask({prompt:"Enregistrer ces changements dans station.toml",kind:"yesno"});
+  if(ok!=="o"){say("Abandon : rien n'a changé.","warn");finish("abandon");return;}
+  await stream(["[OK] station.toml enregistré (ancienne version gardée)"],400);
+  say("Enregistré. La station relit le réglage d'elle-même.","ok");finish("enregistré");
+}
+function dashboard(w){
+  const d=el("div","dash");
+  for(const [l,v,c] of [["Fréquence","14.205.00 USB"],["S-mètre","S7"],["Émission",sim.tx?"TX":"RX",sim.tx?"":"good"],["Passerelle","active","good"],["Superviseur","actif","good"],["rigctld","actif","good"],["Clients","S25 (opérateur)"],["Température CPU","48 °C"],["Mémoire","1,2 / 8 Go"],["Disque","34 %"]]){
+    const t=el("div","tile "+(c||""));t.append(el("small","",l),el("b","",v));d.append(t);}
+  w.append(d,el("div","note","Le tableau de bord (1.3) s'affiche dans la zone centrale ; « STOP TX » reste en tête comme aujourd'hui."));
+  w.prepend(Object.assign(btn("■ STOP TX (retour en réception)","danger",()=>toast("Ordre de retour en réception (T 0) envoyé (simulation).")),{style:"float:right"}));
+}
+
+// ------------------------------------------------------------------ terminal, dialogue, avis
+function openDock(on){$("#dock").classList.toggle("open",on);$("#dockhead b").textContent=(on?"▾":"▸")+" Terminal";}
+$("#dockhead").onclick=()=>openDock(!$("#dock").classList.contains("open"));
+$("#termtext").textContent="openRemoteTRX Console 0.495.0  ·  station en marche\n\n"+DATA.themes.map(t=>"  "+t.n+") "+t.title).join("\n")+"\n  0) Langue et niveau\n\nChoix (q = quitter) : ";
+function dialog(title,text,buttons){
+  const d=$("#dialog");d.replaceChildren(el("h3","",title),el("p","",text));
+  const row=el("div","row");row.style.justifyContent="flex-end";
+  for(const [l,cls,fn] of buttons)row.append(btn(l,cls,()=>{$("#veil").hidden=true;if(fn)fn();}));
+  d.append(row);$("#veil").hidden=false;row.lastChild.focus();
+}
+$("#veil").onclick=(e)=>{if(e.target.id==="veil")$("#veil").hidden=true;};
+let toastT=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4000);}
+$("#burger").onclick=()=>$("#side").classList.toggle("show");
+for(const [id,key] of [["s-safe","safe"],["s-tx","tx"],["s-upd","upd"]])$("#"+id).onchange=(e)=>{sim[key]=e.target.checked;pills();tree();if(session&&session.key==="1.3")render();};
+
+openThemes.add("1");openThemes.add("4");
+pills();levels();home();
+</script>
+</body>
+</html>
