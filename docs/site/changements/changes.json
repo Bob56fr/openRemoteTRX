@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-30",
+   "version": "0.507.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Console dans le navigateur : nouvelle page en bêta (lien « Essayer la nouvelle page (bêta) ») : menus en arbre à gauche, menu au centre, sous-menu en boutons, passage d'un menu à l'autre sans rien fermer. Mêmes menus et textes ; la page actuelle ne change pas.",
+   "en": "Console in the browser: new page in beta (link “Try the new page (beta)”): menu tree on the left, menu in the middle, submenu as buttons, switching menus without closing anything. Same menus and texts; the current page does not change.",
+   "de": "Konsole im Browser: neue Seite als Beta (Link „Neue Seite ausprobieren (Beta)“): Menübaum links, Menü in der Mitte, Untermenü als Schaltflächen, Menüwechsel ohne etwas zu schließen. Gleiche Menüs und Texte; die bisherige Seite bleibt unverändert.",
+   "es": "Consola en el navegador: nueva página en beta (enlace «Probar la nueva página (beta)»): menús en árbol a la izquierda, menú en el centro, submenú en botones, cambio de menú sin cerrar nada. Mismos menús y textos; la página actual no cambia."
+  },
+  {
+   "date": "2026-12-30",
    "version": "0.506.0",
    "type": "correctif",
    "postes": [

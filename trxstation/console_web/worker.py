@@ -427,8 +427,9 @@ def classify(prompt: str, said: list[tuple[int, str]], hint: dict | None) -> dic
 
 # Liste de choix PROPRE au menu (son « sous-menu », modèle B de la page, étape 650) : une question à choix qui offre
 # une sortie (« Entrée = retour », « q) Retour ») et revient après chaque action. La première ainsi posée fait
-# référence ; une suivante est la même liste si au moins la moitié de ses valeurs sont communes (choix ajoutés selon
-# l'état). Un menu qui attend à cette liste n'a rien en cours : la page peut le fermer pour en ouvrir un autre.
+# référence ; une suivante est la même liste si elle a la même invite et au moins la moitié de ses choix (valeur ET
+# libellé) en commun (choix ajoutés selon l'état) ; « Quel compte ? 1) PC 2) S25 » n'en est jamais une. Un menu qui
+# attend à cette liste n'a rien en cours : la page peut le fermer pour en ouvrir un autre.
 EXIT_VALUES = frozenset({"", "q", "r"})
 
 
@@ -437,14 +438,16 @@ def mark_home(form: dict, memo: dict) -> None:
     if form.get("kind") != "choice" or form.get("tool") or not form.get("choices"):
         return
     values = [str(c[0]) for c in form["choices"]]
+    pairs = {(str(c[0]), str(c[1]).strip()) for c in form["choices"]}
+    prompt = str(form.get("prompt", "")).strip()
     ref = memo.get("values")
     if ref is None:
         exits = [p for p in form.get("extra") or [] if p and p[0] in EXIT_VALUES]
         if not exits and not any(v in EXIT_VALUES for v in values):
             return
-    elif len(set(values) & set(ref)) * 2 < max(len(values), len(ref)):
+    elif prompt != memo.get("prompt") or len(pairs & memo["pairs"]) * 2 < max(len(pairs), len(memo["pairs"])):
         return
-    memo["values"] = values
+    memo.update(values=values, pairs=pairs, prompt=prompt)
     form["home"] = True
 
 

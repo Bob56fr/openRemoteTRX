@@ -120,14 +120,20 @@ def form(choices, extra=(), **kw):
 def test_mark_home_takes_the_first_choice_list_that_offers_a_way_out():
     memo: dict = {}
     first = form([("1", "Ajouter"), ("2", "Supprimer")], [("", "retour")])
+    first["prompt"] = "Choix (Entrée = retour) :"
     worker.mark_home(first, memo)
     assert first["home"] is True and memo["values"] == ["1", "2"]
-    again = form([("1", "Ajouter"), ("2", "Supprimer"), ("3", "Pseudo")], [("", "retour")])   # choix ajouté selon l'état
+    again = form([("1", "Ajouter"), ("2", "Supprimer"), ("3", "Pseudo")], [("", "retour")],   # choix ajouté selon l'état
+                 prompt="Choix (Entrée = retour) :")
     worker.mark_home(again, memo)
     assert again["home"] is True
-    inner = form([("1", "PC"), ("2", "S25"), ("3", "tablette"), ("4", "portable")])        # « Quel compte ? »
+    inner = form([("1", "PC"), ("2", "S25"), ("3", "tablette"), ("4", "portable")], [("", "retour")],
+                 prompt="Quel compte ? (Entrée = retour) :")                       # même numéros, autre question
     worker.mark_home(inner, memo)
     assert "home" not in inner
+    same_prompt = form([("1", "PC"), ("2", "S25"), ("3", "tablette")], prompt="Choix (Entrée = retour) :")
+    worker.mark_home(same_prompt, memo)                                            # mêmes numéros, autres libellés
+    assert "home" not in same_prompt
 
 
 def test_mark_home_never_marks_a_list_without_exit_a_tool_question_or_another_kind():

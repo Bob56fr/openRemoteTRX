@@ -113,8 +113,10 @@
     }
     $("#meta").textContent = meta.join(" · ");
     links();
-    const top = document.querySelector(".top");
-    document.documentElement.style.setProperty("--top-h", top.offsetHeight + "px");
+    requestAnimationFrame(topHeight);
+  }
+  function topHeight() {                              // bandeau sur plusieurs lignes : l'arbre et le menu dessous
+    document.documentElement.style.setProperty("--top-h", document.querySelector(".top").offsetHeight + "px");
   }
   function fmtFreq(hz) {
     const s = String(Math.round(hz / 10)).padStart(6, "0");
@@ -376,7 +378,10 @@
     if (!r.ok || !answer) return;
     remember(key);
     open.add(it.theme.number);
-    if (answer.left) { delete menuState[answer.left]; toast(ui("web.b.left", { key: answer.left })); }
+    if (answer.left) {
+      delete menuState[answer.left];
+      if (!force) toast(ui("web.b.left", { key: answer.left }));   // fermé sans question : il attendait à sa liste
+    }
     if (answer.mode === "dashboard" || answer.mode === "monitoring") {
       view = { kind: "page", key, mode: answer.mode };
       menuView(key);
@@ -517,10 +522,7 @@
     try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch (e) { /* page rechargée */ }
     location.reload();
   });
-  addEventListener("resize", () => {
-    const top = document.querySelector(".top");
-    document.documentElement.style.setProperty("--top-h", top.offsetHeight + "px");
-  });
+  addEventListener("resize", topHeight);
 
   refresh().then(() => {
     if (view.kind === "home") home();

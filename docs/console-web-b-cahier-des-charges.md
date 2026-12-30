@@ -177,7 +177,7 @@ Chaque lot : tests Python (`tests/test_console_web*.py` : route, garde, `home`, 
 Node de la page (`tests/js/`), vérification dans un vrai Chromium, entrée de `changes.toml`, suite complète sur la
 tour radio.
 
-## 8. Questions ouvertes
+## 8. Questions (répondues le 2026-12-30)
 
 - **Q1** : menus dont une commande en cours ne doit pas être interrompue par un changement de menu (§ 4.2).
   Proposé : 7.1, 7.2, 7.3 et les parties d'installation de 2.1 (une mise à jour coupée laisse la station dans un état
@@ -186,3 +186,14 @@ tour radio.
 - **Q2** : combien de temps l'ancienne page reste à `/a/` après la bascule (proposé : jusqu'à la release publique
   suivante).
 - **Q3** : le waterfall décoratif du bandeau : le garder (réduit) ou le retirer.
+
+Réponses de l'utilisateur (« Oui pour tes propositions ») : **Q1** oui : 2.1, 7.1, 7.2 et 7.3 ne sont jamais arrêtés pendant une commande depuis la page B (`NO_STOP_METHODS`, refus 409 `nostop` même confirmé ; la page n'offre que « Laisser finir ») ; le bouton « Arrêter le menu » de l'ancienne page reste tel quel. **Q2** : l'ancienne page reste à `/a/` jusqu'à la release publique qui suit la bascule. **Q3** : waterfall retiré, comme dans la maquette.
+
+## 9. Lot B1 fait (étape 651, station 0.507.0)
+
+- Worker : `mark_home(form, memo)` : la première question à choix (hors outil) qui offre une sortie (`Entrée = …`, ou un choix `q` / `r`) devient la liste de référence ; une suivante qui partage au moins la moitié de ses valeurs est marquée aussi.
+- `Flow.state` (`done`, `home` = question `home` sans commande en cours, `asking`, `running`) et `Flow.cmd` (entre `run` et `end`), dans `summary()`.
+- `/api/switch {key, force}` (session + même origine) : ouvre si aucun menu ; même menu = `same` ; menu à `home` ou fini = arrêté puis nouveau menu (`left`) ; sinon 409 `{busy: "flow", key, state, nostop}` ; `force` arrête, sauf `nostop` ; 1.3 et 6.5 = `mode` seulement (renvoi à l'ancienne page en B1) ; console du terminal occupée = 409 comme `/api/open`.
+- Les messages d'un menu fermé pour un autre ne vont plus aux pages (rappel lié au menu dans `start_flow`).
+- Page : la réponse à la liste du menu ouvre un nouveau cadre (l'ancien passe à l'historique) ; les boutons du sous-menu sont grisés tant qu'une autre question ou une commande est en cours (pas d'abandon depuis la barre : répondre ou « Quitter le menu ») ; « Quitter le menu » à la liste = réponse de sortie du menu (il se termine normalement).
+- Restent pour B2 : 1.3 et 6.5 dans la page B, terminal en bas et « Ouvrir dans le terminal », téléphone (niveau et langues cachés sous 900 px), essai dans un vrai Chromium du parcours complet.

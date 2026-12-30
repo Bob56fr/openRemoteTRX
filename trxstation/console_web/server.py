@@ -498,7 +498,7 @@ class WebConsole:
             raise web.HTTPBadRequest()
         if methods[key] in (DASHBOARD, MONITORING):       # pages en lecture seule : jamais en conflit avec un menu
             self.touch()
-            return web.json_response({"ok": True, "mode": methods[key]})
+            return web.json_response({"ok": True, "mode": "dashboard" if methods[key] == DASHBOARD else "monitoring"})
         flow, left = self.flow, None
         if flow is not None and flow.alive:
             if flow.key == key:
