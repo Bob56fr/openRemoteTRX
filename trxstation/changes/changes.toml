@@ -10,6 +10,17 @@
 # Toute étape qui change ce que voit l'opérateur ou ce que fait un poste AJOUTE son entrée ici (tests/test_changes.py).
 
 [[change]]
+date = "2026-12-30"
+version = "0.482.0"
+type = "correctif"
+postes = ["*"]
+fr = "Page, rubrique SDR : un réglage refusé par la station (par exemple un déplacement qui ferait sortir un canal SSTV de la bande) est dit dans la rubrique elle-même ; « QSY TRX -> SDR » ne dit plus « fait » quand il est refusé."
+en = "Page, SDR section: a setting refused by the station (for example a move that would push an SSTV channel out of the band) is shown in the section itself; “QSY TRX -> SDR” no longer says “done” when refused."
+de = "Seite, Bereich SDR: Eine von der Station abgelehnte Einstellung (zum Beispiel eine Verschiebung, durch die ein SSTV-Kanal den Bereich verlassen würde) wird im Bereich selbst angezeigt; „QSY TRX -> SDR“ meldet bei Ablehnung nicht mehr „erledigt“."
+es = "Página, sección SDR: un ajuste rechazado por la estación (por ejemplo, un desplazamiento que sacaría un canal SSTV de la banda) se muestra en la propia sección; «QSY TRX -> SDR» ya no dice «hecho» cuando se rechaza."
+pt = "Página, seção SDR: um ajuste recusado pela estação (por exemplo, um deslocamento que tiraria um canal SSTV da faixa) é mostrado na própria seção; “QSY TRX -> SDR” não diz mais “feito” quando recusado."
+
+[[change]]
 date = "2026-12-29"
 version = "0.481.0"
 type = "nouveaute"

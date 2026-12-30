@@ -4156,11 +4156,30 @@
       if (Number.isFinite(st.center) && st.fs > 0) return sdrx.tuneArgs(hz, st.center, st.fs);
       return sdrx.tuneArgs(hz, sdrLast ? sdrLast.c : st.center, sdrLast ? sdrLast.s : 0);
     }
+    let sdrRefusedTimer = null;
+    function sdrRefused(text) {
+      /* Refus d'un réglage du SDR (ex. sdr_channels, lot MC2c) : dit DANS la rubrique, pas seulement au journal. */
+      const box = $("sdr-refused");
+      if (sdrRefusedTimer) { clearTimeout(sdrRefusedTimer); sdrRefusedTimer = null; }
+      box.textContent = text || "";
+      box.hidden = !text;
+      if (text) sdrRefusedTimer = setTimeout(() => { box.hidden = true; sdrRefusedTimer = null; }, 20000);
+    }
     async function sdrSend(args) {
+      /* Réglage du SDR ; renvoie la réponse (null si non envoyé). */
       try {
         const res = await client.sdrSet(args);
-        if (!res.ok) ui.log(web.reasonText(res.reason, res.detail, res.ort), "warn");
-      } catch (e) { ui.log(I18N.t("ui.sdr_not_sent"), "warn"); }
+        if (!res.ok) {
+          const text = web.reasonText(res.reason, res.detail, res.ort);
+          ui.log(text, "warn");
+          sdrRefused(text);
+        } else sdrRefused("");
+        return res;
+      } catch (e) {
+        ui.log(I18N.t("ui.sdr_not_sent"), "warn");
+        sdrRefused(I18N.t("ui.sdr_not_sent"));
+        return null;
+      }
     }
     if (sdrx) {
       $("sec-sdr").addEventListener("toggle", () => {
@@ -4318,8 +4337,9 @@
         const rig = (client.state && client.state.rig) || {};
         const hz = rig.frequency_hz;
         if (!Number.isFinite(hz)) { ui.log(I18N.t("ui.sdr_qsy_rev_unknown"), "warn"); return; }
-        sdrSend(sdrTune(hz));
-        ui.log(I18N.t("ui.sdr_qsy_rev_done", { mhz: sdrx.formatMHz(hz, 4) }), "");
+        sdrSend(sdrTune(hz)).then((res) => {                             // « fait » seulement si la station l'a accepté
+          if (res && res.ok) ui.log(I18N.t("ui.sdr_qsy_rev_done", { mhz: sdrx.formatMHz(hz, 4) }), "");
+        });
       });
     }
 
