@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.490.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "SDR : option « Priorité TRX » (page, application, visiteurs) : le son du SDR baisse de 12 dB tant que le squelch du poste est ouvert ; sans effet si la station ne lit pas le squelch du poste."
+en = "SDR: “TRX priority” option (page, app, visitors): the SDR audio drops by 12 dB while the transceiver's squelch is open; no effect if the station does not read the transceiver's squelch."
+de = "SDR: Option „TRX-Vorrang“ (Seite, App, Besucher): der Ton des SDR wird um 12 dB abgesenkt, solange der Squelch des Funkgeräts offen ist; ohne Wirkung, wenn die Station den Squelch des Funkgeräts nicht liest."
+es = "SDR: opción «Prioridad TRX» (página, aplicación, visitantes): el sonido del SDR baja 12 dB mientras el squelch del equipo está abierto; sin efecto si la estación no lee el squelch del equipo."
+pt = "SDR: opção “Prioridade TRX” (página, aplicativo, visitantes): o som do SDR baixa 12 dB enquanto o squelch do transceptor estiver aberto; sem efeito se a estação não lê o squelch do transceptor."
+
+[[change]]
+date = "2026-12-30"
 version = "0.489.0"
 type = "nouveaute"
 postes = ["*"]

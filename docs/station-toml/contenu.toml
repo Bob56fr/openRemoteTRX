@@ -565,6 +565,11 @@ bornes = "0 à 600 s."
 role = "false : silence pour les visiteurs quand la réception sort des bandes de la station."
 niveau = "courant"
 
+[reglages."access.listeners_sdr_priority"]
+role = "true : pour les visiteurs, son du SDR baissé de 12 dB tant que le squelch du poste est ouvert (lu sur le poste : <code>state.rig.dcd</code>) ; sans effet si la station ne lit pas le squelch du poste."
+niveau = "courant"
+depuis = "0.490.0"
+
 [reglages."access.listener_spectrum_fps"]
 role = "Cadence maximale du spectre HF envoyé aux visiteurs (images par seconde) ; l'opérateur garde la sienne."
 niveau = "expert"

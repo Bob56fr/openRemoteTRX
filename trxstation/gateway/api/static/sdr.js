@@ -339,6 +339,17 @@
     return { trx: v > 0 ? 1 - v : 1, sdr: v < 0 ? 1 + v : 1 };
   }
 
+  // Priorité TRX (lot S1b-4, cahier du SDR § 21) : son du SDR baissé de 12 dB tant que le squelch du POSTE est ouvert
+  // (state.rig.dcd lu sur le poste) ; squelch non lu (null) = sans effet. Même facteur dans l'application et pour
+  // les visiteurs (gateway/audio/visitor_sdr.py).
+  const PRIORITY_GAIN = 0.25;
+  function priorityFactor(on, squelchOpen) { return on && squelchOpen === true ? PRIORITY_GAIN : 1; }
+  function priorityText(on, squelchOpen) {
+    if (!on) return "";
+    if (squelchOpen === true) return I18N.t("sdr.prio_on");
+    return squelchOpen === false ? "" : I18N.t("sdr.prio_no_dcd");
+  }
+
   // Séparation gauche / droite : 0 = mélange (mono), 1 = TRX à gauche et SDR à droite, 2 = l'inverse.
   // Rend la position stéréo (-1 gauche, +1 droite) de chaque source.
   function splits() { return [0, 1, 2].map((n) => [n, I18N.t("sdr.split_" + n)]); }
@@ -433,6 +444,6 @@
   const api = { DB_MIN, DB_STEP, LIMITS, BOOLS, LNA_MAX, RANGES, DEFAULT_VIEW, decodeLine, levelDb, floorDb, colorIndex,
                 binFreq, freqAt, ticks, tickDigits, formatMHz, parseMHz, checkSettings, stateText, viewWindow, badgeText, lineFreq, mixSegments, mixShown, MIX_SEGMENTS, sdrStrengthDb, meterSmooth, calRefusal, calOffset, CAL_MIN_SAMPLES, nextRange, get CODE_TEXTS() { return codeTexts(); }, rfFromLna,
                 lnaFromRf, ifFromGr, grFromIf, gainText, MODES, WIDTHS, ZOOMS, zoomStep, panArgs, zoomLabel, resLabel, nbLabel, snapKHz,
-                PALETTES, paletteLut, nextPalette, paletteName, rateLabel, spotListen, markerLeft, widthLabel, listenText, volumeOf, tuneArgs, loadText, channelsText, channelMarks, chanLabel, balanceGains, get SPLITS() { return splits(); }, splitPans };
+                PALETTES, paletteLut, nextPalette, paletteName, rateLabel, spotListen, markerLeft, widthLabel, listenText, volumeOf, tuneArgs, loadText, channelsText, channelMarks, chanLabel, balanceGains, priorityFactor, priorityText, PRIORITY_GAIN, get SPLITS() { return splits(); }, splitPans };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { root.TrxSdr = api; }
 })(typeof window !== "undefined" ? window : globalThis);

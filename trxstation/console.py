@@ -2924,6 +2924,7 @@ class Console:
                                                 if a.listeners_need_operator else self.t("visitors_summary.8")),
                  self.t("visitors_summary.9") + (self.t("visitors_summary.10") if a.listeners_outside_bands else self.t("visitors_summary.11")),
                  self.t("visitors_summary.21") + (self.t("visitors_summary.22", balance=a.listeners_sdr_balance)
+                                                  + (self.t("visitors_summary.24") if a.listeners_sdr_priority else "")
                                                   if a.listeners_sdr else self.t("visitors_summary.23")),
                  self.t("visitors_summary.12") + (", ".join(self._account_label(c) for c in listeners) or self.t("visitors_summary.13"))]
         presence = self._presence()
@@ -2990,7 +2991,7 @@ class Console:
     def _visitor_settings(self, cfg) -> bool:
         a = cfg.access
         before = (a.max_listeners, a.listeners_need_operator, a.operator_grace_s, a.listeners_outside_bands,
-                  a.listener_spectrum_fps, a.listeners_sdr, a.listeners_sdr_balance)
+                  a.listener_spectrum_fps, a.listeners_sdr, a.listeners_sdr_balance, a.listeners_sdr_priority)
         a.max_listeners = self._ask_int(self.t("visitor_settings.1"), a.max_listeners, 0, 20)
         a.listeners_need_operator = self._ask_yes(self.t("visitor_settings.2"),
                                                   a.listeners_need_operator)
@@ -3003,8 +3004,9 @@ class Console:
             a.listeners_sdr = self._ask_yes(self.t("visitor_settings.6"), a.listeners_sdr)
             if a.listeners_sdr:
                 a.listeners_sdr_balance = self._ask_int(self.t("visitor_settings.7"), a.listeners_sdr_balance, -100, 100)
+                a.listeners_sdr_priority = self._ask_yes(self.t("visitor_settings.8"), a.listeners_sdr_priority)
         return before != (a.max_listeners, a.listeners_need_operator, a.operator_grace_s, a.listeners_outside_bands,
-                          a.listener_spectrum_fps, a.listeners_sdr, a.listeners_sdr_balance)
+                          a.listener_spectrum_fps, a.listeners_sdr, a.listeners_sdr_balance, a.listeners_sdr_priority)
 
     def _ask_pseudo(self, cfg, current: str = "", login: str = "") -> str | None:
         """Pseudo montré aux autres connectés ; None = abandon. `login` : identifiant du compte en création (pas

@@ -736,3 +736,23 @@ thermique mal antiparasité).
   visiteurs et des opérateurs (« les visiteurs entendent le SDR »), séparation gauche / droite pour les visiteurs.
 - Tests : `tests/test_visitor_sdr.py` (balance, mélange unique, fermé par défaut, hors bandes, SDR arrêté, émission,
   voix, validation de `[access]`).
+
+## 21. S1b-4 FAIT (étape 633, station 0.490.0, application 0.148.0) : priorité TRX
+
+« Paquet 489 installé… passe à la suite » (utilisateur, 2026-12-30). Option « priorité TRX » du § 13.3 :
+
+- Le son du SDR baisse de 12 dB (facteur 0,25 : `sdr.js PRIORITY_GAIN`, `Sdrs.PRIORITY_GAIN`, `visitor_sdr.py`) tant
+  que le squelch du POSTE est ouvert, puis remonte ; le son du poste ne change pas.
+- Squelch du poste = `state.rig.dcd`, lu sur le poste par `\get_dcd` quand sa fiche le permet (IC-7300MK2 :
+  `source = "dcd"`). Non lu (`null`, poste sans lecture du squelch, ou en émission) : SANS EFFET, dit sous la
+  balance (« Priorité TRX sans effet : la station ne lit pas le squelch du poste »). Rien n'est estimé sur le
+  S-mètre ; la détection d'activité sur le son du poste (§ 13.3) reste à faire si un poste sans `dcd` le demande.
+- Squelch du poste réglé à 0 (toujours ouvert) : le SDR reste baissé tant que la priorité est cochée.
+- Page : case « Priorité TRX » à côté de « Oreilles » (gardée dans le navigateur, `trx.sdr.prio`), remarque sous la
+  balance pendant l'écoute du SDR. Application : bouton « Priorité TRX » sous la balance de la vue du SDR (gardé sur
+  le téléphone), appliqué par `RigService` à chaque état reçu, vue fermée comprise.
+- Visiteurs : `[access] listeners_sdr_priority` (false par défaut), question du menu des visiteurs de la console
+  après la balance.
+- Atténuation chez le client sur l'état reçu (§ 13.3), sauf pour les visiteurs (mélange de la station).
+- Tests : `tests/js/sdr_test.js`, `SdrTest`, `tests/test_visitor_sdr.py`.
+

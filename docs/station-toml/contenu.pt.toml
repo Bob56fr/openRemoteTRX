@@ -564,6 +564,11 @@ bornes = "0 a 600 s."
 role = "false: silêncio para os visitantes quando a recepção sai das bandas da estação."
 niveau = "courant"
 
+[reglages."access.listeners_sdr_priority"]
+role = "true: para os visitantes, som do SDR baixado 12 dB enquanto o squelch do transceptor estiver aberto (lido no transceptor: <code>state.rig.dcd</code>); sem efeito se a estação não lê o squelch do transceptor."
+niveau = "courant"
+depuis = "0.490.0"
+
 [reglages."access.listener_spectrum_fps"]
 role = "Taxa máxima do espectro HF enviado aos visitantes (quadros por segundo); o operador mantém a sua."
 niveau = "expert"

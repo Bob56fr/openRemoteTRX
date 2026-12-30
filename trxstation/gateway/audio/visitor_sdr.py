@@ -13,6 +13,8 @@
 - Pendant TOUTE émission : son du SDR coupé (sdr_audio.py) ; les visiteurs entendent la voix de l'opérateur
   (listeners.py), jamais le SDR par-dessus.
 - Le silence hors bandes du poste (`listener_muted`) ne coupe que la part du poste.
+- Priorité TRX (lot S1b-4, `listeners_sdr_priority`) : SDR baissé de 12 dB (PRIORITY_GAIN, = sdr.js) tant que le
+  squelch du POSTE est ouvert (`state.rig.dcd`) ; squelch non lu = sans effet.
 Calculs purs ici : aucune dépendance à aiortc.
 """
 from __future__ import annotations
@@ -23,6 +25,7 @@ from collections.abc import Callable
 from .pcm import FRAME_BYTES, silence, to_bytes, to_samples
 
 SILENCE = silence()
+PRIORITY_GAIN = 0.25           # -12 dB (= sdr.js PRIORITY_GAIN, Sdrs.PRIORITY_GAIN)
 CACHE = 12                      # trames déjà mêlées gardées (240 ms : écart toléré entre deux visiteurs)
 EXTRA_NAME = "visiteurs"        # consommateur du son du SDR (SdrAudio.set_extra)
 
@@ -44,11 +47,12 @@ def mix(rx: bytes, sdr: bytes, g_rx: float, g_sdr: float) -> bytes:
 
 class VisitorSdr:
     def __init__(self, audio, settings: Callable[[], object], in_bands: Callable[[int], bool],
-                 sdr_state: Callable[[], dict | None]) -> None:
+                 sdr_state: Callable[[], dict | None], squelch_open: Callable[[], bool | None] | None = None) -> None:
         self.audio = audio                    # SdrAudio
         self.settings = settings              # () -> Access (relu sans redémarrer)
         self.in_bands = in_bands              # (Hz) -> bool : dans les [[bands]] de la station
         self.sdr_state = sdr_state            # () -> dernier état publié par le module SDR, ou None
+        self.squelch_open = squelch_open      # () -> squelch du poste ouvert (dcd), None = non lu
         self._sub = audio.subscribe()
         self._sub.gain = 0.0                  # fermé au départ : fondu d'entrée à l'ouverture, jamais un bloc plein
         self._cache: deque = deque(maxlen=CACHE)    # (trame du poste, coupée hors bandes, trame mêlée)
@@ -90,11 +94,20 @@ class VisitorSdr:
         if sdr == SILENCE:                     # rien à mêler (fermé, émission, manque) ; fondu de sortie mêlé
             out = base
         else:
-            g_rx, g_sdr = balance_gains(getattr(self.settings(), "listeners_sdr_balance", 0))
+            a = self.settings()
+            g_rx, g_sdr = balance_gains(getattr(a, "listeners_sdr_balance", 0))
+            if getattr(a, "listeners_sdr_priority", False) and self._squelch() is True:
+                g_sdr *= PRIORITY_GAIN
             out = mix(base, sdr, g_rx, g_sdr)
             self.frames += 1
         self._cache.append((rx, muted, out))
         return out
+
+    def _squelch(self) -> bool | None:
+        try:
+            return self.squelch_open() if self.squelch_open is not None else None
+        except Exception:
+            return None
 
     def idle(self) -> None:
         """Plus aucun visiteur : le SDR n'a plus à démoduler pour eux."""

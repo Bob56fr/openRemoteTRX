@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 633 (station 0.490.0, application 0.148.0, sans émission) : SDR écouté, squelch du poste réglé pour se fermer sur le bruit ; page : case « Priorité TRX » cochée = quand un signal ouvre le squelch du poste, le SDR baisse nettement (remarque « Squelch du poste ouvert… ») puis remonte ; application, vue du SDR : bouton « Priorité TRX », même chose, et vue fermée ; visiteur avec `listeners_sdr_priority` (menu des visiteurs) : même chose dans son son.
+
 Étape 632 (station 0.489.0, sans émission sauf le dernier point, sur charge fictive) : console, menu des visiteurs, choix 1 : « Faire entendre aussi le SDR aux visiteurs » = oui, balance 0 ; résumé du menu = « Son du SDR pour les visiteurs : mêlé… » ; un visiteur (second navigateur) entend poste + SDR quand le SDR écoute dans une bande de la station (14,230 MHz), plus le SDR quand on l'envoie hors des bandes (par exemple 10 MHz) ; balance -100 / +100 (relue sans redémarrer) ; SDR en veille : le visiteur n'entend que le poste ; émission sur charge fictive : le visiteur entend la voix, pas le SDR.
 
 Étape 631 (station 0.488.0, sans émission) : trx-monitor (menu 1.3), rubrique SDR : ligne « Canaux de fond » = « SSTV 14.230 MHz USB en service » avec la veille SSTV sur le SDR ; pendant une analyse du signal (diffusion avec analyse), ligne « Analyse du signal » et canal « en attente (SDR réservé…) » ; console, menu 2.4 : « En ce moment (comme dans trx-monitor) » avec les mêmes lignes ; SDR arrêté plus d'un jour : rien.

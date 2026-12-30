@@ -105,6 +105,18 @@ test("fréquence écoutée saisie : centre déplacé seulement hors de la fenêt
   assert.deepStrictEqual(sdr.tuneArgs(7000000, undefined, 0), { center_hz: 7000000, dfreq_hz: 7000000 });
 });
 
+test("priorité TRX (S1b-4) : SDR baissé de 12 dB quand le squelch du poste est ouvert, sans effet s'il n'est pas lu", () => {
+  assert.strictEqual(sdr.PRIORITY_GAIN, 0.25);
+  assert.strictEqual(sdr.priorityFactor(true, true), 0.25);
+  assert.strictEqual(sdr.priorityFactor(true, false), 1);
+  assert.strictEqual(sdr.priorityFactor(true, null), 1);                 // squelch non lu : rien de deviné
+  assert.strictEqual(sdr.priorityFactor(false, true), 1);
+  assert.strictEqual(sdr.priorityText(false, true), "");
+  assert.strictEqual(sdr.priorityText(true, false), "");
+  assert.ok(sdr.priorityText(true, true).includes("12 dB"));
+  assert.ok(sdr.priorityText(true, null).includes("sans effet"));
+});
+
 test("bridage, balance et séparation gauche / droite", () => {
   assert.strictEqual(sdr.loadText({ load: 0 }), "");
   assert.ok(sdr.loadText({ load: 2, load_reason: "station chargée : processeur à 95 %" }).includes("waterfall ralenti"));

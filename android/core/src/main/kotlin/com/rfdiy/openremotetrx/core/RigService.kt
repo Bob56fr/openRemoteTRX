@@ -271,10 +271,22 @@ class RigService : Service() {
         executor.execute { rtc.setAudioSink(sink?.sink) }
     }
 
-    /** Balance TRX / SDR (-100 = TRX seul, +100 = SDR seul ; lot S1c-2). */
+    /** Balance TRX / SDR (-100 = TRX seul, +100 = SDR seul ; lot S1c-2) et priorité TRX (lot S1b-4). */
+    private var sdrBalanceValue = 0
+    private var sdrPriority = false
+    private var sdrSquelchOpen: Boolean? = null
+
     internal fun setSdrBalance(balance: Int) {
-        val g = com.rfdiy.openremotetrx.logic.Sdrs.balanceGains(balance)
-        executor.execute { rtc.setMix(g.first, g.second) }
+        executor.execute { sdrBalanceValue = balance; applySdrMix() }
+    }
+
+    internal fun setSdrPriority(on: Boolean) {
+        executor.execute { sdrPriority = on; applySdrMix() }
+    }
+
+    private fun applySdrMix() {
+        val g = com.rfdiy.openremotetrx.logic.Sdrs.balanceGains(sdrBalanceValue)
+        rtc.setMix(g.first, g.second * com.rfdiy.openremotetrx.logic.Sdrs.priorityFactor(sdrPriority, sdrSquelchOpen))
     }
 
     internal fun setMuted(on: Boolean) {
@@ -393,6 +405,8 @@ class RigService : Service() {
 
     private fun onState(state: RigState) {
         RigHub.publish { it.copy(rig = state) }
+        val dcd = state.state?.rig?.dcd                         // squelch du poste : priorité TRX du son du SDR
+        if (dcd != sdrSquelchOpen) { sdrSquelchOpen = dcd; if (sdrPriority) applySdrMix() }
         val mute = state.scan?.let { it.active && it.mute } == true
         if (mute != scanMuted) { scanMuted = mute; applyMute() }      // silence pendant la recherche du scan
         // Liste Wake-on-LAN (étape 428) : gardée dans le téléphone à chaque liste reçue (hello, wol_devices), pour

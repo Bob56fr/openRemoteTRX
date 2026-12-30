@@ -191,6 +191,18 @@ object Sdrs {
         return Pair(if (v > 0) 1 - v else 1.0, if (v < 0) 1 + v else 1.0)
     }
 
+    /** Priorité TRX (lot S1b-4) : son du SDR baissé de 12 dB tant que le squelch du POSTE est ouvert (= sdr.js). */
+    const val PRIORITY_GAIN = 0.25
+
+    fun priorityFactor(on: Boolean, squelchOpen: Boolean?): Double = if (on && squelchOpen == true) PRIORITY_GAIN else 1.0
+
+    /** Remarque sous la balance : SDR baissé, ou priorité sans effet (squelch du poste non lu) ; vide sinon. */
+    fun priorityText(on: Boolean, squelchOpen: Boolean?): String = when {
+        !on || squelchOpen == false -> ""
+        squelchOpen == true -> Tr.t("sdr.prio_on")
+        else -> Tr.t("sdr.prio_no_dcd")
+    }
+
     /** Texte de l'écoute du SDR (bouton), vide si la station n'offre pas le son. */
     fun listenLabel(s: SdrStatus?): String = when {
         s == null || !s.audioOffered -> ""

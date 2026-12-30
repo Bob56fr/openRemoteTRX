@@ -565,6 +565,11 @@ bornes = "0 bis 600 s."
 role = "false: Stille für die Besucher, wenn der Empfang die Bänder der Station verlässt."
 niveau = "courant"
 
+[reglages."access.listeners_sdr_priority"]
+role = "true: für die Besucher wird der Ton des SDR um 12 dB abgesenkt, solange der Squelch des Funkgeräts offen ist (vom Funkgerät gelesen: <code>state.rig.dcd</code>); ohne Wirkung, wenn die Station den Squelch des Funkgeräts nicht liest."
+niveau = "courant"
+depuis = "0.490.0"
+
 [reglages."access.listener_spectrum_fps"]
 role = "Höchste Bildrate des HF-Spektrums für Besucher (Bilder pro Sekunde); der Operator behält seine eigene."
 niveau = "expert"

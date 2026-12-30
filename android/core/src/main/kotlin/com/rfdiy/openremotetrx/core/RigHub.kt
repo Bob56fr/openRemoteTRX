@@ -100,6 +100,7 @@ object RigHub {
 
     /** Balance TRX / SDR du téléphone (-100 TRX seul … +100 SDR seul). */
     fun sdrBalance(balance: Int) { service?.setSdrBalance(balance) }
+    fun sdrPriority(on: Boolean) { service?.setSdrPriority(on) }
 
     /** Refus d'un réglage du SDR lu : effacé. */
     fun sdrClearNotice() { service?.onRig { session, now -> session.sdrClearNotice(now) } }

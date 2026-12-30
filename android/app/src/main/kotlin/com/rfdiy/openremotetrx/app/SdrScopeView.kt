@@ -26,6 +26,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -104,6 +105,8 @@ fun SdrScopeView(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, onClose: ()
     var range by remember { mutableIntStateOf(prefs.getInt("sdr_range", Sdrs.DEFAULT_RANGE_DB).takeIf { it in HfScope.RANGES_DB } ?: Sdrs.DEFAULT_RANGE_DB) }
     var balance by remember { mutableIntStateOf(prefs.getInt("sdr_balance", 0).coerceIn(-100, 100)) }
     LaunchedEffect(Unit) { RigHub.sdrBalance(balance) }
+    var priority by remember { mutableStateOf(prefs.getBoolean("sdr_priority", false)) }   // priorité TRX (lot S1b-4)
+    LaunchedEffect(Unit) { RigHub.sdrPriority(priority) }
     val buffer = remember { SdrBuffer() }
     var drawn by remember { mutableIntStateOf(0) }
     LaunchedEffect(line) { line?.let { buffer.push(it, range); drawn++ } }
@@ -205,6 +208,15 @@ fun SdrScopeView(ui: RigUi, canSet: Boolean, onTune: (Long) -> Unit, onClose: ()
                        onValueChangeFinished = { prefs.edit().putInt("sdr_balance", balance).apply() },
                        valueRange = -100f..100f, modifier = Modifier.weight(1f))
                 Text("SDR", style = MaterialTheme.typography.labelMedium)   // i18n-ok
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CompactChip(Tr.t("sdr.prio_label"), selected = priority, onClick = {
+                    priority = !priority
+                    prefs.edit().putBoolean("sdr_priority", priority).apply()
+                    RigHub.sdrPriority(priority)
+                })
+                val note = if (st.listening) Sdrs.priorityText(priority, ui.rig.state?.rig?.dcd) else ""
+                if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall, color = Page.TEXTE_2, modifier = Modifier.weight(1f))
             }
             Sdrs.audioNote(st).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Page.ALERTE) }
         }

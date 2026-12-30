@@ -454,8 +454,10 @@
               <input id="sdr-bal" type="range" min="-100" max="100" step="5" value="0"></label>
             <label title="Au casque : chaque source sur une oreille (exclusif avec la spatialisation ST)" data-t-title="index.sdr_split_label_title"><span data-t="index.sdr_split_label">Oreilles</span>
               <select id="sdr-split"></select></label>
+            <label title="Le son du SDR baisse de 12 dB tant que le squelch du poste est ouvert (gardé sur cet appareil)" data-t-title="sdr.prio_title"><input id="sdr-prio" type="checkbox"> <span data-t="sdr.prio_label">Priorité TRX</span></label>
           </div>
           <p id="sdr-listen-info" class="note"></p>
+          <p id="sdr-prio-note" class="note" hidden></p>
           <div class="sdr-line sdr-cal">
             <button id="sdr-cal" class="chip" title="Le SDR écoute la fréquence du TRX (« QSY TRX → SDR ») sur un signal stable : le S-SDR est aligné sur le S-mètre du poste (gardé dans ce navigateur)" data-t="index.sdr_cal" data-t-title="index.sdr_cal_title">Caler le S-SDR sur le TRX</button>
             <button id="sdr-cal-clear" class="chip" hidden data-t="index.sdr_cal_clear">Effacer le calage</button>

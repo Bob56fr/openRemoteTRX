@@ -127,6 +127,19 @@ class SdrTest {
     }
 
     @Test
+    fun `priorite TRX - SDR baisse de 12 dB quand le squelch du poste est ouvert, comme la page`() {
+        assertEquals(0.25, Sdrs.PRIORITY_GAIN, 0.0)                                            // sdr.js PRIORITY_GAIN
+        assertEquals(0.25, Sdrs.priorityFactor(true, true), 0.0)
+        assertEquals(1.0, Sdrs.priorityFactor(true, false), 0.0)
+        assertEquals(1.0, Sdrs.priorityFactor(true, null), 0.0)                                // squelch non lu : rien
+        assertEquals(1.0, Sdrs.priorityFactor(false, true), 0.0)
+        assertEquals("", Sdrs.priorityText(false, true))
+        assertEquals("", Sdrs.priorityText(true, false))
+        assertTrue(Sdrs.priorityText(true, true).contains("12 dB"))
+        assertTrue(Sdrs.priorityText(true, null).contains("sans effet"))
+    }
+
+    @Test
     fun `son du SDR - balance comme la page, ecoute confirmee par la station`() {
         assertEquals(Pair(1.0, 1.0), Sdrs.balanceGains(0))                                  // sdr.js balanceGains
         assertEquals(Pair(0.5, 1.0), Sdrs.balanceGains(50))

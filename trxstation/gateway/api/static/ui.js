@@ -2758,6 +2758,7 @@
         // sinon ESTIMÉ comme l'application (réglé à 0, ou S-mètre au-dessus du repère) et montré en vert plus pâle.
         const sqlEstimated = v.squelchOpen === null && v.squelch !== null && (v.squelchMark === null || v.sFraction >= v.squelchMark);
         $("blk-sql").className = "sql listener-off" + (v.squelchOpen === true ? " sql-open" : sqlEstimated ? " sql-open sql-est" : "");   // i18n-ok (classes CSS)
+        if (v.squelchOpen !== sdrSqlOpen) { sdrSqlOpen = v.squelchOpen; sdrVolume(); sdrPrioRender(); }   // priorité TRX
         if (v.squelch !== null && performance.now() - squelchTouched > 1500) {          // pas de saut pendant que le doigt règle
           squelch.value = String(Math.round(v.squelch * 100));
           $("squelch-text").textContent = squelchLabel(Math.round(v.squelch * 100));
@@ -3650,7 +3651,15 @@
       return v * v;
     }
     function trxLevel() { return trxMuted ? 0 : Math.max(0, Math.min(1, parseFloat($("volume").value) * sdrBalance().trx * masterLevel())); }
-    function sdrLevel() { return (sdrx ? sdrx.volumeOf($("sdr-vol").value) * sdrBalance().sdr : 1) * masterLevel(); }
+    let sdrPrio = false, sdrSqlOpen = null;              // priorité TRX (lot S1b-4) : case gardée, squelch lu sur le poste
+    try { sdrPrio = store.get("trx.sdr.prio", "0") === "1"; } catch (e) { sdrPrio = false; }
+    function sdrPrioFactor() { return sdrx && client.sdrListening ? sdrx.priorityFactor(sdrPrio, sdrSqlOpen) : 1; }
+    function sdrPrioRender() {
+      const text = sdrx && client.sdrListening ? sdrx.priorityText(sdrPrio, sdrSqlOpen) : "";
+      $("sdr-prio-note").textContent = text;
+      $("sdr-prio-note").hidden = !text;
+    }
+    function sdrLevel() { return (sdrx ? sdrx.volumeOf($("sdr-vol").value) * sdrBalance().sdr * sdrPrioFactor() : 1) * masterLevel(); }
     function masterApply() {
       $("mvol-text").textContent = Math.round(Number($("mvol").value) || 0) + " %";
       trxVolume(); sdrVolume();
@@ -4037,6 +4046,7 @@
       }
       $("sdr-sql-val").textContent = Number($("sdr-sql").value) ? $("sdr-sql").value + " dB" : I18N.t("stationtab.squelch_open");
       $("sdr-listen-info").textContent = sdrx.listenText(state, listening);
+      sdrPrioRender();
       const left = state && sdrLast ? sdrx.markerLeft(state.dfreq, sdrLast.c, sdrLast.s) : null;
       $("sdr-marker").hidden = left === null;
       if (left !== null) $("sdr-marker").style.left = left + "%";
@@ -4337,6 +4347,12 @@
       $("sdr-bal").addEventListener("input", () => {
         try { store.set("trx.sdr.balance", $("sdr-bal").value); } catch (e) { /* sans stockage */ }
         trxVolume(); sdrVolume();
+      });
+      $("sdr-prio").checked = sdrPrio;
+      $("sdr-prio").addEventListener("change", () => {
+        sdrPrio = $("sdr-prio").checked;
+        try { store.set("trx.sdr.prio", sdrPrio ? "1" : "0"); } catch (e) { /* sans stockage */ }
+        sdrVolume(); sdrPrioRender();
       });
       $("sdr-bal").addEventListener("dblclick", () => { $("sdr-bal").value = "0"; trxVolume(); sdrVolume(); });
       $("sdr-split").addEventListener("change", () => {

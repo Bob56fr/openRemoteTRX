@@ -122,6 +122,7 @@ class Access:
     # seulement quand la fréquence écoutée par le SDR est dans les [[bands]] (listeners_outside_bands n'y joue pas)
     listeners_sdr: bool = False         # false (défaut) : les visiteurs n'entendent que le poste
     listeners_sdr_balance: int = 0      # -100 = poste seul … 0 = les deux à plein … +100 = SDR seul
+    listeners_sdr_priority: bool = False   # true : SDR baissé de 12 dB tant que le squelch du POSTE est ouvert (dcd)
     # Surcharge (gateway/api/overload.py) : au-delà pendant 10 s, visiteurs déconnectés ; retour sous les seuils 5 min
     overload_temp_c: int = 70           # température du processeur (°C) ; 70 : décision de l'utilisateur (2026-11-11)
     overload_cpu_pct: int = 90          # charge de tous les cœurs (%)
@@ -1084,7 +1085,7 @@ def _access_problems(a: Access) -> list[str]:
         value = getattr(a, name)
         if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
             p.append(_t("int_between", where="[access]", name=name, low=low, high=high))
-    for name in ("listeners_need_operator", "listeners_outside_bands", "listeners_sdr"):
+    for name in ("listeners_need_operator", "listeners_outside_bands", "listeners_sdr", "listeners_sdr_priority"):
         if not isinstance(getattr(a, name), bool):
             p.append(_t("bool", where="[access]", name=name))
     return p
@@ -1962,6 +1963,7 @@ def render_toml(cfg: Config) -> str:
         f"listener_spectrum_fps = {ac.listener_spectrum_fps}   # spectre HF des visiteurs : images par seconde au plus (1 à 20)",
         f"listeners_sdr = {str(ac.listeners_sdr).lower()}   # true : son du SDR mêlé pour les visiteurs (SDR dans les [[bands]] seulement)",
         f"listeners_sdr_balance = {ac.listeners_sdr_balance}   # -100 = poste seul, 0 = les deux, +100 = SDR seul",
+        f"listeners_sdr_priority = {str(ac.listeners_sdr_priority).lower()}   # true : SDR baissé de 12 dB quand le squelch du poste est ouvert",
         "# Surcharge : au-delà pendant 10 s, visiteurs déconnectés ; réouverture après 5 min nettement en dessous",
         f"overload_temp_c = {ac.overload_temp_c}   # température du processeur (°C)",
         f"overload_cpu_pct = {ac.overload_cpu_pct}   # charge de tous les cœurs (%)",

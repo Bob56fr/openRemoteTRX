@@ -565,6 +565,11 @@ bornes = "0 a 600 s."
 role = "false: silencio para los visitantes cuando la recepción sale de las bandas de la estación."
 niveau = "courant"
 
+[reglages."access.listeners_sdr_priority"]
+role = "true: para los visitantes, sonido del SDR bajado 12 dB mientras el squelch del equipo está abierto (leído en el equipo: <code>state.rig.dcd</code>); sin efecto si la estación no lee el squelch del equipo."
+niveau = "courant"
+depuis = "0.490.0"
+
 [reglages."access.listener_spectrum_fps"]
 role = "Cadencia máxima del espectro HF enviado a los visitantes (imágenes por segundo); el operador conserva la suya."
 niveau = "expert"

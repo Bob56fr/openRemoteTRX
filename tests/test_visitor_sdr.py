@@ -168,3 +168,32 @@ def test_access_validation_and_rendering():
     cfg.access.listeners_sdr = True
     text = cfgmod.render_toml(cfg)
     assert "listeners_sdr = true" in text and "listeners_sdr_balance = -40" in text
+
+
+def test_trx_priority_lowers_the_sdr_while_the_rig_squelch_is_open():
+    """Lot S1b-4 (étape 633) : `listeners_sdr_priority` = SDR baissé de 12 dB quand le squelch du POSTE est ouvert."""
+    vs, audio, access, *_ = setup()
+    squelch = {"open": None}
+    vs.squelch_open = lambda: squelch["open"]
+
+    def step(v, a):                                 # un bloc du SDR par trame du poste
+        feed(a, 1000, 1)
+        return first(v.mix(frame(200), False))
+    feed(audio, 1000, 12)
+    for _ in range(4):
+        out = vs.mix(frame(200), False)
+    assert first(out) == 1200
+    squelch["open"] = True                          # priorité pas demandée : rien ne change
+    assert step(vs, audio) == 1200
+    access.listeners_sdr_priority = True
+    assert step(vs, audio) == 200 + 250
+    squelch["open"] = None                          # squelch non lu : sans effet
+    assert step(vs, audio) == 1200
+    squelch["open"] = False
+    assert step(vs, audio) == 1200
+    vs.squelch_open = lambda: 1 / 0                 # lecture en panne : sans effet
+    assert step(vs, audio) == 1200
+    assert cfgmod.Access().listeners_sdr_priority is False
+    cfg = cfgmod.Config()
+    cfg.access.listeners_sdr_priority = "oui"
+    assert any("listeners_sdr_priority" in p for p in cfgmod.validate(cfg))
