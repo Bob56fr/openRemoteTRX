@@ -11,6 +11,7 @@ des panneaux (radio, audio…) et les niveaux (ok, warn, bad, info, dim) ne se t
 """
 from __future__ import annotations
 
+import re
 import time
 from collections import deque
 from collections.abc import Callable, Iterable
@@ -471,9 +472,52 @@ def _sdr_panel(snap: Snapshot, t: Translator | None = None, now: float | None = 
         rows.append(Row(t("label.sdr_overload"), t("sdr.overload_none", n=count), "warn" if count and not stale else dim))
     rows.append(Row(t("label.sdr_listen"), t("sdr.listen_on") if sd.get("audio") else t("sdr.listen_off"),
                     "info" if sd.get("audio") and not stale else "dim"))
+    analysis = sd.get("analysis")
+    if isinstance(analysis, dict):                               # analyse du signal : le SDR lui est réservé
+        rows.append(Row(t("label.sdr_analysis"), t("sdr.analysis_paused") if analysis.get("paused")
+                        else t("sdr.analysis_on", mode=str(analysis.get("mode") or "B")[:2]), "warn" if not stale else "dim"))
+    chans = sdr_channels(sd, t)
+    if chans:
+        levels = {level for _, level in chans}
+        level = "dim" if stale else "warn" if "warn" in levels else "info" if "info" in levels else "ok"
+        rows.append(Row(t("label.sdr_channels"), " · ".join(text for text, _ in chans), level))
     rows.append(Row(t("label.sdr_load"), t("sdr.load", cpu=_num(sd.get("cpu_total"), "{:.0f}"),
                                             mem=_num(sd.get("mem_mb"), "{:.0f}")), dim))
     return Panel("sdr", t("panel.sdr"), tuple(rows))
+
+
+SDR_CHAN_WHY = {"hors_plage": "sdr.chan_why_hors_plage", "charge": "sdr.chan_why_charge",
+                "source_reservee": "sdr.chan_why_source_reservee", "source_absente": "sdr.chan_why_source_absente"}
+SDR_CHAN_MAX = 8              # au-delà : « … et n autres » (le module en ouvre bien moins)
+
+
+def sdr_channels(sd: dict, t: Translator | None = None) -> list[tuple[str, str]]:
+    """Canaux de fond du SDR (bus de canaux, `channels` de status.json, étape 631) : une ligne par canal, usage,
+    fréquence, mode et état (en service, en attente et pourquoi, en cours d'ouverture), avec son niveau. Mêmes mots
+    que la ligne de la page et de l'application (« Canaux de fond »). Liste vide sans canal."""
+    t = translator(t)
+    chans = sd.get("channels") if isinstance(sd, dict) else None
+    if not isinstance(chans, list):
+        return []
+    out: list[tuple[str, str]] = []
+    good = [c for c in chans if isinstance(c, dict)]
+    for c in good[:SDR_CHAN_MAX]:
+        usage = re.sub(r"[^a-z0-9_-]", "", str(c.get("usage") or "").split(":")[0], flags=re.I).upper() or "?"
+        f = c.get("freq_hz")
+        mhz = f"{f / 1e6:.3f}" if isinstance(f, (int, float)) and not isinstance(f, bool) else "--"
+        head = f"{usage} {mhz} MHz {str(c.get('mode') or '').upper()[:6]}".strip()
+        state = c.get("state")
+        if state == "actif":
+            out.append((t("sdr.chan_active", chan=head), "ok"))
+        elif state == "suspendu":
+            reason = c.get("reason")
+            why = t(SDR_CHAN_WHY.get(reason if isinstance(reason, str) else "", "sdr.chan_why_other"))
+            out.append((t("sdr.chan_waiting", chan=head, why=why), "warn"))
+        else:
+            out.append((t("sdr.chan_opening", chan=head), "info"))
+    if len(good) > SDR_CHAN_MAX:
+        out.append((t("sdr.chan_more", n=len(good) - SDR_CHAN_MAX), "dim"))
+    return out
 
 
 CPU_WARN, CPU_BAD = 75.0, 90.0           # mêmes seuils que la synthèse du matériel (hostinfo.LIMITS)

@@ -2451,6 +2451,9 @@ class Console:
             mhz = sd.sample_rate_hz // 1_000_000
             self.say(self.t("sdr.2", state=state, serial=sd.serial or "—", driver=sd.driver, mhz=mhz, ant=sd.antenna,
                             cpu=sd.max_cpu_pct, mem=sd.max_mem_mb))
+            live = self.sdr_live()
+            if live:
+                self.say(live)
             choice = self.ask(self.t("sdr.3")).strip()
             if not choice:
                 return
@@ -3519,6 +3522,24 @@ class Console:
     MON_HOURS = {"1": 1, "2": 2, "3": 4, "4": 24}
 
     # ---- diffusion en direct (docs/diffusion-cahier-des-charges.md § 12.3, lot D3) : menu 5.6
+    def sdr_live(self, status: dict | None = None) -> str:
+        """État du module SDR en ce moment (étape 631, S1c-3) : les lignes de la rubrique SDR de trx-monitor (état,
+        fréquence écoutée, écoute, analyse, canaux de fond, charge), lues dans `state_dir/sdr/status.json` ; texte
+        vide si le module n'a jamais tourné ou s'est tu depuis plus d'un jour. Lecture seule."""
+        from .monitor.model import Snapshot, _sdr_panel
+        if status is None:
+            try:
+                status = json.loads((config_state_dir(self.config) / "sdr" / "status.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return ""
+        if not isinstance(status, dict):
+            return ""
+        panel = _sdr_panel(Snapshot(status=None, gateway_fresh=True, stale_s=None, safe_mode=None, sdr=status),
+                           Translator(self.t.lang, "monitor"))
+        if panel is None:
+            return ""
+        return "\n".join([self.t("sdr.live")] + [f"  {r.label} : {r.text}" for r in panel.rows])
+
     def diffusion(self) -> None:
         """Diffusion en direct : état, lancer / arrêter, identifiants des auditeurs, réglages du serveur et secrets.
         Lancer et arrêter passent par le module « diffusion » (demande déposée, comme la page) ; le module n'a AUCUN

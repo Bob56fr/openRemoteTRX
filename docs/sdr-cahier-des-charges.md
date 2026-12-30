@@ -660,7 +660,7 @@ thermique mal antiparasité).
 |---|---|
 | S1c-1 | FAIT : waterfall du SDR dans l'application (téléphone, tablette), réglages simples, canaux de fond, refus dits |
 | S1c-2 | FAIT (étape 630, § 19.1) : son du SDR dans l'application : seconde piste WebRTC (`listen`), balance TRX / SDR, coupure pendant l'émission (faite par la station) |
-| S1c-3 | trx-monitor et openRemoteTRX Console : état du module, charge, canaux |
+| S1c-3 | FAIT (étape 631, § 19.2) : trx-monitor et openRemoteTRX Console : état du module, charge, canaux |
 
 - Application : onglet Spectre, bouton « Waterfall du SDR » (opérateurs, fonction `sdr` de `hello.features` ; rien
   pour un visiteur ni pour une station sans SDR). Ouvert : `sdr` `watch` on (redemandé à la reconnexion), fermé :
@@ -697,4 +697,18 @@ thermique mal antiparasité).
 - Pas encore : séparation gauche / droite (TRX à gauche, SDR à droite) et squelch « priorité TRX » ; Android Auto
   garde le son du poste seul.
 - Tests : `SdrTest` (balance, écoute confirmée par la station, refus, station sans son du SDR).
+
+### 19.2 S1c-3 FAIT (étape 631, station 0.488.0) : trx-monitor et openRemoteTRX Console
+
+- trx-monitor, rubrique « SDR » (lue dans `state_dir/sdr/status.json`, rien de nouveau publié par le module) : ligne
+  **Canaux de fond** (un canal par élément : usage, fréquence, mode, « en service », « en attente (motif) » ou « en
+  cours d'ouverture » ; mêmes mots que la page et l'application ; motif « SDR arrêté ou en veille » en plus pour
+  `source_absente` ; huit canaux au plus, puis « … et n autres » ; jaune si un canal attend) et ligne **Analyse du
+  signal** quand une analyse réserve le SDR (« en cours (mode A / B) », « en pause »). État, écoute et charge du
+  module y étaient déjà (étape 346). `model.sdr_channels`.
+- openRemoteTRX Console, menu 2.4 « Récepteur SDR » : sous les réglages, « En ce moment (comme dans trx-monitor) » et
+  les mêmes lignes (`Console.sdr_live`, traducteur `monitor` de la langue de la console) ; rien si le module n'a
+  jamais tourné ou s'est tu depuis plus d'un jour. Lecture seule.
+- Tests : `test_monitor.py` (canaux, analyse, ligne grisée module muet, anglais, liste longue), `test_console.py`
+  (menu SDR, état réel jamais lu : `TRX_REMOTE_HOME` du test).
 

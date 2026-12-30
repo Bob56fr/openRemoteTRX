@@ -93,6 +93,7 @@ def test_every_key_used_by_the_monitor_exists_in_french():
                   model.RX_ADVICE_LABELS):
         used |= {key for key, _ in table.values()}
     used |= set(model.CUT_REASONS.values()) | set(model.NET_TYPES.values()) | set(model.NET_DIAGNOSES.values())
+    used |= set(model.SDR_CHAN_WHY.values())
     used |= {f"swr.{s}" for s in ("preparing", "calibrating", "measuring", "restoring")}
     assert used and used <= set(fr), used - set(fr)
     # Les clés réellement lues pendant un affichage complet existent aussi.

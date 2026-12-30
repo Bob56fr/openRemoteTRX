@@ -526,6 +526,7 @@
   "sdr.off": "fuera de servicio",
   "sdr.2": "Módulo SDR: {state}\n  SDR de la estación (número de serie): {serial} ({driver})\n  Ancho: {mhz} MHz   Antena: {ant}   Límites del módulo: {cpu} % de un núcleo, {mem} MB",
   "sdr.3": "1 = buscar SDR (todos los puertos USB y hubs, ningún SDR abierto)\n2 = elegir el SDR de la estación\n3 = ancho (MHz)\n4 = antena (A o B)\n5 = límites del módulo (procesador, memoria)\n6 = poner en / fuera de servicio\n7 = nuevo número de serie de una llave RTL-SDR (números de fábrica duplicados)\nIntro = volver: ",
+  "sdr.live": "En este momento (como en trx-monitor):",
   "sdr.4": "Ningún SDR reconocido (opción 1 para el detalle).",
   "sdr.5": "Número del SDR de esta estación (Intro = sin cambios): ",
   "sdr.6": "Una llave RTL-SDR solo tiene una entrada de antena: nada que elegir.",

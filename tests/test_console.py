@@ -464,8 +464,35 @@ def test_setup_wizard_switches_an_existing_station_to_its_authority(tmp_path):
     assert certificate_hosts(tls / "station-cert.pem") == ["192.168.1.10", "10.8.0.1", "station"]
 
 
-def test_sdr_menu_chooses_a_free_sdrplay_by_serial_and_refuses_held_or_duplicated_ones(tmp_path):
+def test_sdr_menu_shows_the_live_state_and_background_channels(tmp_path, monkeypatch):
+    """Étape 631 (S1c-3) : le menu SDR montre l'état du module en ce moment (lignes de trx-monitor), canaux compris."""
     import json as _json
+    import time as _time
+    monkeypatch.setenv("TRX_REMOTE_HOME", str(tmp_path))
+    write_config(tmp_path)
+    con = Console(tmp_path / "station.toml", FakeRunner(), ask=lambda _: "", say=[].append, python="py")
+    assert con.sdr_live() == ""                                        # module jamais lancé : rien
+    status = {"state": "running", "driver": "sdrplay", "serial": "1705TEST", "dfreq": 14_230_000, "mode": "USB",
+              "dbw": 2700, "fs": 2_000_000, "center": 14_130_000, "audio": False, "cpu_total": 40, "mem_mb": 90,
+              "t": int(_time.time()), "channels": [{"id": 1, "freq_hz": 14_230_000, "mode": "usb", "usage": "sstv",
+                                                    "state": "actif", "reason": None}]}
+    folder = tmp_path / "state" / "sdr"
+    folder.mkdir(parents=True)
+    (folder / "status.json").write_text(_json.dumps(status), encoding="utf-8")
+    out: list[str] = []
+    con = Console(tmp_path / "station.toml", FakeRunner(), ask=lambda _: "", say=out.append, python="py")
+    con.sdr()
+    text = "\n".join(out)
+    assert "En ce moment" in text and "  État : en service" in text
+    assert "  Canaux de fond : SSTV 14.230 MHz USB en service" in text and "  Charge du module : 40 %" in text
+    en = Console(tmp_path / "station.toml", FakeRunner(), ask=lambda _: "", say=[].append, python="py", lang="en")
+    assert "Background channels : SSTV 14.230 MHz USB in use" in en.sdr_live()
+    assert con.sdr_live({"state": "running", "t": 0}) == ""            # muet depuis plus d'un jour : rien
+
+
+def test_sdr_menu_chooses_a_free_sdrplay_by_serial_and_refuses_held_or_duplicated_ones(tmp_path, monkeypatch):
+    import json as _json
+    monkeypatch.setenv("TRX_REMOTE_HOME", str(tmp_path))          # jamais l'état de la vraie station
     write_config(tmp_path)
     listing = {"devices": [
         {"kind": "sdrplay", "model": "RSP2 / RSP2pro", "serial": "170502EC10", "state": "pris", "location": "bus 3, port 3", "duplicate": False},
@@ -496,8 +523,9 @@ def test_sdr_menu_chooses_a_free_sdrplay_by_serial_and_refuses_held_or_duplicate
     assert cfg.sdr.serial == "170502E910" and cfg.sdr.enabled is True and "sdr" in cfg.modules.run
 
 
-def test_sdr_menu_rewrites_the_serial_of_the_only_rtl_sdr_key_and_follows_it(tmp_path):
+def test_sdr_menu_rewrites_the_serial_of_the_only_rtl_sdr_key_and_follows_it(tmp_path, monkeypatch):
     import json as _json
+    monkeypatch.setenv("TRX_REMOTE_HOME", str(tmp_path))          # jamais l'état de la vraie station
     cfg = dummy_config()
     cfg.sdr.serial, cfg.sdr.driver, cfg.sdr.sample_rate_hz = "00000001", "rtlsdr", 2_048_000
     cfg.supervisor.state_dir = str(tmp_path / "state")

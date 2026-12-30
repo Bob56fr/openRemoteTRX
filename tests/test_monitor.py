@@ -510,6 +510,30 @@ def test_sdr_panel_alarms():
     assert stale.rows[0].text == "module muet depuis 2 min 00 s" and {r.level for r in stale.rows} == {"dim"}
 
 
+def test_sdr_panel_background_channels_and_analysis():
+    """Étape 631 (S1c-3) : canaux de fond (mêmes mots que la page) et analyse du signal qui réserve le SDR."""
+    chans = [{"id": 1, "freq_hz": 14_230_000, "mode": "usb", "usage": "sstv", "state": "actif", "reason": None},
+             {"id": 2, "freq_hz": 7_074_000, "mode": "usb", "usage": "ft8:bob", "state": "suspendu", "reason": "charge"},
+             {"id": 3, "freq_hz": 3_735_000, "mode": "lsb", "usage": "sstv", "state": "suspendu", "reason": "inconnu"}]
+    rows = {r.label: r for r in _sdr_panel({**SDR_STATE, "channels": chans[:1]}).rows}
+    assert rows["Canaux de fond"].text == "SSTV 14.230 MHz USB en service" and rows["Canaux de fond"].level == "ok"
+    assert "Analyse du signal" not in rows
+    rows = {r.label: r for r in _sdr_panel({**SDR_STATE, "channels": chans}).rows}
+    assert rows["Canaux de fond"].text == ("SSTV 14.230 MHz USB en service · FT8 7.074 MHz USB en attente (station trop "
+                                           "chargée) · SSTV 3.735 MHz LSB en attente (pas encore disponible)")
+    assert rows["Canaux de fond"].level == "warn"
+    rows = {r.label: r for r in _sdr_panel({**SDR_STATE, "channels": [], "analysis": {"paused": False, "mode": "A"}}).rows}
+    assert "Canaux de fond" not in rows and rows["Analyse du signal"].text.startswith("en cours (mode A)")
+    stale = {r.label: r for r in _sdr_panel({**SDR_STATE, "channels": chans}, now=1000 + 120).rows}
+    assert stale["Canaux de fond"].level == "dim"
+    from trxstation.i18n import Translator
+    from trxstation.monitor.model import sdr_channels
+    assert sdr_channels({"channels": chans[:1]}, Translator("en", "monitor")) == [("SSTV 14.230 MHz USB in use", "ok")]
+    assert sdr_channels({"channels": "x"}) == [] and sdr_channels({}) == []
+    many = sdr_channels({"channels": chans[:1] * 10})
+    assert len(many) == 9 and many[-1][0] == "… et 2 autres"
+
+
 def test_sdr_panel_is_read_from_the_state_dir(tmp_path):
     import json
     from trxstation.monitor.source import StatusSource

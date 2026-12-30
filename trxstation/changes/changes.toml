@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.488.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "trx-monitor, rubrique SDR : canaux de fond (usage, fréquence, en service ou en attente et pourquoi) et analyse du signal en cours ; menu 2.4 de la console : état du SDR en ce moment, avec les mêmes lignes."
+en = "trx-monitor, SDR panel: background channels (usage, frequency, in use or waiting and why) and signal analysis running; console menu 2.4: current SDR state, with the same lines."
+de = "trx-monitor, Bereich SDR: Hintergrundkanäle (Verwendung, Frequenz, in Betrieb oder wartend und warum) und laufende Signalanalyse; Menü 2.4 der Konsole: aktueller Zustand des SDR mit denselben Zeilen."
+es = "trx-monitor, sección SDR: canales de fondo (uso, frecuencia, en servicio o en espera y por qué) y análisis de la señal en curso; menú 2.4 de la consola: estado actual del SDR, con las mismas líneas."
+pt = "trx-monitor, seção SDR: canais de fundo (uso, frequência, em uso ou em espera e por quê) e análise do sinal em andamento; menu 2.4 do console: estado atual do SDR, com as mesmas linhas."
+
+[[change]]
+date = "2026-12-30"
 version = "0.487.0"
 type = "nouveaute"
 postes = ["*"]
