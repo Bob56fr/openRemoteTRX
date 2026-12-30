@@ -85,7 +85,7 @@
 
   // Écran multifonction (centre bas, lot F3) : un onglet = une rubrique EXISTANTE de la partie basse, dans l'ordre
   // validé par l'utilisateur (cahier § 7.4). `emits` : l'outil peut lancer une émission (pastille rouge) ; ce sera
-  // toujours une prise d'émission normale du client, l'onglet ne change aucune règle. FT8 : quand il existera.
+  // toujours une prise d'émission normale du client, l'onglet ne change aucune règle.
   const TABS = [
     { key: "sdr", section: "sec-sdr", label: "modelb.tab_sdr" },
     { key: "swr", section: "sec-swr", label: "modelb.tab_swr", emits: true },
@@ -97,7 +97,7 @@
     { key: "freedv", section: "sec-freedv", label: "modelb.tab_freedv" },
     { key: "selcall", section: "sec-selcall", label: "modelb.tab_selcall", emits: true },
     { key: "sstv", section: "sec-sstv", label: "modelb.tab_sstv" },     // lot SS1b : réception seule pour l'instant
-    { key: "ft8", section: "sec-ft8", label: "modelb.tab_ft8" },        // F6 (lot W5a) : réception ; émission au lot W5b
+    { key: "ft8", section: "sec-ft8", label: "modelb.tab_ft8", emits: true },   // F6 (lots W5a-W5b) : réception et émission
   ];
   // Colonne de droite (étape 535) : onglets au lieu d'accordéons. Mémoires, Amis, Monitoring = rubriques existantes
   // (titre = celui de la rubrique) ; SDR = ses réglages (#mb-right-sdr), offert seulement quand l'onglet SDR du centre

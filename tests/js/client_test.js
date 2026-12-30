@@ -707,6 +707,120 @@ test("alimentation du poste : arrêt confirmé = power_off avec confirm", async 
   assert.ok(w.ui.logs.some(([text]) => /Arrêt du poste refusé/.test(text)));
 });
 
+// ---- émission FT8 de la page (lot W5b, docs/protocole.md § 33) : tests de panne côté page
+async function ft8World(extraFeatures) {
+  const w = makeWorld();
+  await w.client.connect({ clientId: "phone", password: "x", useMic: true });
+  w.hello({ features: ["ptt", "ft8", "ft8_tx"].concat(extraFeatures || ["ft8_qso"]), role: "operator",
+            ft8: { tx: true, callsign: "F4XYZ", locator: "IN88", mode: "PKTUSB" } });
+  w.ft8 = (tx, ptt) => w.dc().onmessage({ data: JSON.stringify({ type: "state",
+    ptt: Object.assign({ state: "RX", owner: null, tot_remaining_s: null, tot_warning: false, last_cut_reason: "", fault: "" }, ptt || {}),
+    rig: { connected: true, frequency_hz: 14074000, mode: "PKTUSB", passband_hz: 3000, strength_db: -12 },
+    audio: { rx_db: -23, tx_db: -90, gate_open: false }, clients: ["phone"],
+    ft8: { on: true, mode: "PKTUSB", tx: tx === undefined ? { armed: false } : tx } }) });
+  w.beats = () => w.sentCommands("heartbeat").length;
+  w.ft8();
+  return w;
+}
+
+test("FT8 (page) : armer exige « Émission autorisée » et le poste en réception ; battements dès la demande", async () => {
+  const w = await ft8World();
+  assert.equal(w.client.ft8TxOffered, true);
+  assert.equal(await w.client.ft8Arm(1500), null);                       // pas armé : rien n'est envoyé
+  assert.equal(w.sentCommands("ft8_arm").length, 0);
+  assert.ok(w.ui.logs.some(([t]) => /Émission autorisée/.test(t)));
+  w.client.setArmed(true);
+  w.ft8({ armed: false }, { state: "TX", owner: "car" });
+  assert.equal(await w.client.ft8Arm(1500), null);                       // autre client en émission
+  w.ft8();
+  const pending = w.client.ft8Arm(99999);
+  const sent = w.sentCommands("ft8_arm")[0];
+  assert.equal(sent.tx_hz, 2900); assert.equal(sent.origin, "web");      // fréquence audio bornée
+  w.env.tick();
+  assert.equal(w.beats(), 1);                                            // battements avant la réponse
+  replyTo(w, "ft8_arm", false, { reason: "ft8_clock", detail: "écart 2,5 s" });
+  assert.equal((await pending).ok, false);
+  const before = w.beats();
+  w.env.advance(400); w.env.tick();
+  assert.equal(w.beats(), before);                                       // refusé : plus de battements
+  assert.ok(w.ui.logs.some(([t]) => /refusée/.test(t)));
+});
+
+test("FT8 (page) : armé par cette page = battements TOUT du long, micro jamais ouvert, pas de « retour en réception » à chaque créneau", async () => {
+  const w = await ft8World();
+  w.client.setArmed(true);
+  w.ft8({ armed: true, owner: "phone", sent: 0, skipped: 0 });
+  w.env.advance(400); w.env.tick();
+  const b = w.beats();
+  assert.ok(b >= 1);                                                     // entre deux émissions aussi
+  w.ft8({ armed: true, owner: "phone", sending: { message: "CQ F4XYZ IN88", start_ms: 0 } }, { state: "TX", owner: "phone" });
+  assert.equal(w.mic.enabled, false);                                    // la porte de la station ne laisse passer que le FT8
+  w.ft8({ armed: true, owner: "phone" }, { state: "RX", owner: null, last_cut_reason: "ft8_sent" });
+  assert.ok(!w.ui.logs.some(([t]) => /Retour en réception/i.test(t)));
+  w.env.tick();
+  assert.ok(w.beats() > b);
+  w.ft8({ armed: true, owner: "car" });                                  // armé par un autre : aucun battement de cette page
+  const c = w.beats(); w.env.advance(400); w.env.tick();
+  assert.equal(w.beats(), c);
+});
+
+test("FT8 (page) : « Émission autorisée » décochée, page masquée, sans réponse à l'armement : ft8_stop (fail-safe)", async () => {
+  const w = await ft8World();
+  w.client.setArmed(true);
+  w.ft8({ armed: true, owner: "phone" });
+  w.client.setArmed(false);
+  assert.equal(w.sentCommands("ft8_stop").length, 1);
+  w.client.onVisibility(true);
+  assert.equal(w.sentCommands("ft8_stop").length, 2);
+  assert.ok(w.ui.logs.some(([t]) => /masquée/.test(t)));
+  w.client.onVisibility(false);
+  w.ft8({ armed: true, owner: "car" });                                  // pas à nous : rien à désarmer
+  w.client.setArmed(false); w.client.onVisibility(true);
+  assert.equal(w.sentCommands("ft8_stop").length, 2);
+  // sans réponse à « Armer FT8 » : désarmé par précaution
+  w.client.onVisibility(false); w.ft8(); w.client.setArmed(true);
+  const pending = w.client.ft8Arm(1500);
+  w.env.fireTimeouts();
+  assert.equal((await pending).ok, false);
+  assert.equal(w.sentCommands("ft8_stop").length, 3);
+});
+
+test("FT8 (page) : message, QSO, arrêts seulement armé par cette page ; un QSO à la fois ; station sans ft8_qso", async () => {
+  const w = await ft8World();
+  assert.equal(await w.client.ft8Send("CQ F4XYZ IN88", 0), null);         // pas armé par nous
+  assert.equal(await w.client.ft8QsoCq(0), null);
+  assert.equal(await w.client.ft8StopAfter(), null);
+  assert.equal(await w.client.ft8Stop(), null);
+  w.client.setArmed(true);
+  w.ft8({ armed: true, owner: "phone" });
+  w.client.ft8Send("  k1abc   f4xyz rr73 ", 1);
+  assert.deepEqual([w.sentCommands("ft8_send")[0].message, w.sentCommands("ft8_send")[0].parity], ["K1ABC F4XYZ RR73", 1]);
+  w.client.ft8QsoReply({ startMs: 15000, msg: "CQ K1ABC FN42" });
+  assert.deepEqual(w.sentCommands("ft8_qso")[0].reply_to, { start_ms: 15000, msg: "CQ K1ABC FN42" });
+  w.ft8({ armed: true, owner: "phone", qso: { kind: "reply", call: "K1ABC", done: false } });
+  assert.equal(await w.client.ft8QsoCq(0), null);                        // un QSO déjà en cours
+  w.ft8({ armed: true, owner: "phone", qso: { kind: "reply", call: "K1ABC", done: true } });
+  w.client.ft8QsoCq(1);
+  assert.deepEqual([w.sentCommands("ft8_qso")[1].cq, w.sentCommands("ft8_qso")[1].parity], ["", 1]);
+  w.client.ft8StopAfter(); w.client.ft8Stop();
+  assert.equal(w.sentCommands("ft8_stop_after").length, 1);
+  assert.equal(w.sentCommands("ft8_stop").length, 1);
+  // désarmé par la station : plus de battements de grâce
+  const seen = [];
+  w.ui.ft8 = (kind, msg) => { if (kind === "tx") seen.push(msg.type); };
+  w.dc().onmessage({ data: JSON.stringify({ type: "ft8_tx_state", armed: false, reason: "heartbeat" }) });
+  assert.deepEqual(seen, ["ft8_tx_state"]);
+  assert.equal(w.client.hbUntil, 0);
+  const old = await ft8World([]);                                         // station sans QSO enchaîné
+  old.client.setArmed(true); old.ft8({ armed: true, owner: "phone" });
+  assert.equal(await old.client.ft8QsoCq(0), null);
+  // visiteur : rien d'offert
+  const v = makeWorld();
+  await v.client.connect({ clientId: "ecoute", password: "x", useMic: false });
+  v.hello({ features: ["ptt", "ft8", "ft8_tx"], role: "listener", ft8: { tx: true, callsign: "F4XYZ" } });
+  assert.equal(!!v.client.ft8TxOffered, false);
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of tests) {

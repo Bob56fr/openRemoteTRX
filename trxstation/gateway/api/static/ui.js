@@ -2633,7 +2633,7 @@
       friends(view) { frRender(view); },                                       // présence de groupe : vue relue
       journal(event, data) { jrEvent(event, data); },                         // journal de trafic : info, brouillons, annuaire
       sstv(kind, msg) { if (sstvx) sstvx.update(kind, msg); },               // réception SSTV (sstv.js, lot SS1b)
-      ft8(kind, msg) { if (ft8x) { if (kind === "decodes") ft8x.decodes(msg); else if (kind === "reset") ft8x.reset(); else ft8x.state(); } },   // FT8 (ft8.js, lot W5a)
+      ft8(kind, msg) { if (ft8x) { if (kind === "decodes") ft8x.decodes(msg); else if (kind === "tx") ft8x.tx(msg); else if (kind === "reset") ft8x.reset(); else ft8x.state(); } },   // FT8 (ft8.js, lots W5a-W5b)
       cattrace(kind) { if (ctx) ctx.update(kind); },                           // traceur CAT (cattrace.js) : administrateurs
       monitoring(view) { moRender(view); },                                    // monitoring inter-stations : vue relue
       sdrState(st) { sdrRender(st); if (dfx) difCaptureRender(null); },          // module SDR : état (opérateurs) ; capture
@@ -2816,7 +2816,7 @@
 
     const client = new TrxClient(browserEnv(), ui);
     clientReady = true;
-    const ft8x = root.TrxFt8 ? root.TrxFt8.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // mode FT8 (lot W5a)
+    const ft8x = root.TrxFt8 ? root.TrxFt8.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client, store) : null;   // mode FT8 (lots W5a-W5b)
     const sstvx = root.TrxSstv ? root.TrxSstv.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // réception SSTV (lot SS1b)
     const ctx = root.TrxCattrace ? root.TrxCattrace.mount({ getElementById: (id) => $(id), createElement: (tag) => document.createElement(tag) }, client) : null;   // traceur CAT (lot T2)
 

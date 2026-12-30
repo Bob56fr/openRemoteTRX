@@ -34,6 +34,7 @@
   const MAX_RECONNECT_WINDOW_S = 300;
   const BAND_STABLE_MS = 1500;          // fréquence stable avant d'être mémorisée pour sa bande
   const HEARTBEAT_GRACE_MS = 3000;       // heartbeats dès la demande de prise d'émission
+  const FT8_TX_MESSAGES = ["ft8_tx_sent", "ft8_tx_skipped", "ft8_tx_refused", "ft8_tx_alert", "ft8_tx_state", "ft8_qso"];
   const LINK_ALERT_REPEAT_MS = 3000;     // son « liaison perdue » répété tant que la reconnexion dure
   const TX_SILENCE_MS = 1500;            // pendant SON émission, plus rien de la station depuis ce délai : alerte tout de suite
   const ACTIVE_STATES = ["KEYING", "TX", "UNKEYING"];
@@ -1375,6 +1376,7 @@
       if (this.pc) { this.pc.onconnectionstatechange = null; this.pc.oniceconnectionstatechange = null; try { this.pc.close(); } catch (e) { /* déjà fermée */ } this.pc = null; }
       const wasConnected = this.connected;
       this.connected = false; this.closed = true; this.armed = false; this._wasActive = false; this._txSilenceAlerted = false;
+      this.ft8Arming = false;
       this.state = null; this.hello = null; this.memories = []; this._spectrumKey = undefined;
       this.ui.connected(false); this.ui.armed(false); this.ui.memories([]);
       if (!silent) {                                                    // déconnexion voulue : jamais de reconnexion automatique, mot de passe oublié
@@ -1614,6 +1616,10 @@
         this.ft8Offered = !!(Array.isArray(msg.features) && msg.features.includes("ft8") && msg.role !== "listener"
                              && msg.ft8 && typeof msg.ft8 === "object");
         this.ft8Hello = this.ft8Offered ? msg.ft8 : null;
+        // Émission FT8 (lot W5b, § 33) : fonction `ft8_tx` et `hello.ft8.tx` ; QSO enchaîné : fonction `ft8_qso`
+        this.ft8TxOffered = this.ft8Offered && msg.features.includes("ft8_tx") && msg.ft8.tx === true;
+        this.ft8QsoOffered = this.ft8TxOffered && msg.features.includes("ft8_qso");
+        this.ft8Arming = false;
         if (this.ui.ft8) { try { this.ui.ft8("reset"); } catch (e) { /* affichage seulement */ } }
         this._monitoringStart(msg);
         this.diffusionOffered = !!(Array.isArray(msg.features) && msg.features.includes("diffusion")
@@ -1658,6 +1664,9 @@
         if (this.ui.express) { try { this.ui.express(this.express); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
       } else if (msg.type === "ft8_decodes") {                          // messages FT8 décodés par la station (lot W5a)
         if (this.ui.ft8) { try { this.ui.ft8("decodes", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
+      } else if (FT8_TX_MESSAGES.includes(msg.type)) {                  // émission FT8 de cette page (lot W5b, § 33)
+        if (msg.type === "ft8_tx_state" && msg.armed === false) { this.ft8Arming = false; this.hbUntil = 0; }
+        if (this.ui.ft8) { try { this.ui.ft8("tx", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
       } else if (msg.type === "sstv_rx") {                              // réception SSTV : début, lignes, fin d'une image
         if (this.ui.sstv) { try { this.ui.sstv("rx", msg); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
       } else if (msg.type === "rig_settings") {                         // réglages de menu du poste (opérateurs)
@@ -1830,10 +1839,11 @@
     _mineTx() { const p = this._ptt(); return !!p && p.owner === this.clientId && p.state === "TX"; }
 
     _afterState() {
-      if (this.micTrack) this.micTrack.enabled = this._mineTx();       // micro ouvert seulement en TX confirmé
+      if (this.micTrack) this.micTrack.enabled = this._mineTx() && !this.ft8TxActive();   // micro ouvert seulement en TX confirmé, jamais en FT8
       if (this.voice) { try { this.voice.setTx(this._mineTx()); } catch (e) { /* affichage seulement */ } }   // traîne coupée au retour en RX
       const active = this._mineActive();
-      if (this._wasActive && !active) {                                // fin d'émission : la case reste cochée (jusqu'à décision de l'utilisateur) i18n-ok
+      const ft8Cut = /^ft8_/.test(String((this._ptt() || {}).last_cut_reason || ""));
+      if (this._wasActive && !active && !ft8Cut && !this.ft8TxActive()) {   // fin d'émission (un créneau FT8 se dit dans sa rubrique) i18n-ok
         const p = this._ptt();
         const why = cutText(p && p.last_cut_reason);
         this.ui.log(why ? I18N.t("client.back_to_rx_why", { why: why }) : I18N.t("client.back_to_rx"), "",
@@ -2111,7 +2121,7 @@
         this.ui.log(I18N.t("rigsession.tx_silence"), "bad");                  // délai TX_SILENCE_MS (1,5 s) écrit dans le texte
         this._linkAlert("lost");
       }
-      if (this._mineActive() || now < this.hbUntil) this._sendRaw({ cmd: "heartbeat" });
+      if (this._mineActive() || now < this.hbUntil || this.ft8TxActive()) this._sendRaw({ cmd: "heartbeat" });   // FT8 armé : tout du long
       this._netTick(now);
       if (now - this.lastPing >= PING_EVERY_MS) {
         this.lastPing = now;
@@ -2133,6 +2143,7 @@
     setArmed(value) {
       this.armed = !!value && this.connected;
       this.ui.armed(this.armed);
+      if (!this.armed && this.ft8TxActive()) this.ft8Stop().catch(() => {});   // « Émission autorisée » retirée : FT8 désarmé
     }
 
     async pressPtt() {
@@ -2875,6 +2886,82 @@
       return typeof code === "string" && code ? reasonText(code, detail) : I18N.t("refus._inconnu", { code: "?" });
     }
 
+    cutText(code) { return cutText(code); }
+
+    // ---- émission FT8 (lot W5b, docs/protocole.md § 33) : mêmes commandes et mêmes gardes que l'application.
+    // Rien n'émet ici : chaque créneau est une prise d'émission NORMALE décidée et vérifiée par la station.
+
+    ft8ArmedByMe() {
+      const tx = this.state && this.state.ft8 && this.state.ft8.tx;
+      return !!(tx && typeof tx === "object" && tx.armed === true && this.clientId && tx.owner === this.clientId);
+    }
+
+    /* Armement demandé ou en cours pour cette page : battements, et STOP à la moindre coupure côté page. */
+    ft8TxActive() { return !!this.ft8Arming || this.ft8ArmedByMe(); }
+
+    _ft8TxUsable() {
+      return !!this.connected && !!this.ft8TxOffered && !!(this.state && this.state.ft8 && this.state.ft8.on === true);
+    }
+
+    async ft8Arm(txHz) {
+      /* « Armer FT8 » : N'ÉMET RIEN ; la station vérifie et réserve le FT8 pour cette page. « Émission autorisée »
+         exigée (même double sécurité que le PTT) ; battements dès la demande. */
+      if (!this._ft8TxUsable() || this.ft8TxActive()) return null;
+      if (!this.armed) { this.ui.log(I18N.t("ft8.page_arm_first"), "warn"); return null; }
+      const p = this._ptt();
+      if (p && p.state !== "RX") { this.ui.log(I18N.t("rigsession.tx_busy", { owner: p.owner || "?" }), "warn"); return null; }
+      const hz = Math.max(200, Math.min(2900, Math.round(Number(txHz) || 1500)));
+      this.ft8Arming = true;
+      this.hbUntil = this.env.now() + HEARTBEAT_GRACE_MS;
+      let res;
+      let lost = false;
+      try { res = await this.send("ft8_arm", { tx_hz: hz, origin: "web" }); } catch (e) { res = { ok: false, reason: "timeout" }; lost = true; }   // origin : statistiques
+      this.ft8Arming = false;
+      if (lost && this.connected) this.send("ft8_stop").catch(() => {});   // sans réponse : dans le doute, désarmé (fail-safe)
+      if (res && res.ok) this.hbUntil = this.env.now() + HEARTBEAT_GRACE_MS;   // jusqu'à l'état qui montre l'armement
+      else { this.hbUntil = 0; this.ui.log(I18N.t("ft8.tx_refused_log", { detail: reasonText(res && res.reason, res && res.detail, res && res.ort) }), "warn"); }
+      return res;
+    }
+
+    async ft8Send(message, parity) {
+      /* UN message au prochain créneau de la parité donnée (remplace le message en attente). */
+      if (!this._ft8TxUsable() || !this.ft8ArmedByMe()) return null;
+      const text = String(message || "").toUpperCase().trim().split(/\s+/).filter((w) => w).join(" ").slice(0, 40);
+      if (!text) return null;
+      return this.send("ft8_send", { message: text, parity: parity === 1 ? 1 : 0 });
+    }
+
+    async ft8QsoCq(parity) {
+      /* QSO enchaîné par la station, appel CQ ; un seul QSO à la fois. */
+      if (!this._ft8TxUsable() || !this.ft8QsoOffered || !this.ft8ArmedByMe() || this._ft8QsoRunning()) return null;
+      return this.send("ft8_qso", { cq: "", parity: parity === 1 ? 1 : 0 });
+    }
+
+    async ft8QsoReply(row) {
+      /* QSO enchaîné en réponse à un message décodé : la station le retrouve dans SES décodages (jamais un texte de la page). */
+      if (!this._ft8TxUsable() || !this.ft8QsoOffered || !this.ft8ArmedByMe() || this._ft8QsoRunning()) return null;
+      if (!row || !Number.isFinite(row.startMs) || typeof row.msg !== "string" || !row.msg) return null;
+      return this.send("ft8_qso", { reply_to: { start_ms: row.startMs, msg: row.msg.slice(0, 40) } });
+    }
+
+    _ft8QsoRunning() {
+      const q = this.state && this.state.ft8 && this.state.ft8.tx && this.state.ft8.tx.qso;
+      return !!(q && typeof q === "object" && q.done === false);
+    }
+
+    async ft8StopAfter() {
+      /* L'émission en cours va à son terme, puis désarmé. */
+      if (!this._ft8TxUsable() || !this.ft8ArmedByMe()) return null;
+      return this.send("ft8_stop_after");
+    }
+
+    async ft8Stop() {
+      /* STOP du FT8 : émission en cours coupée net, désarmé. Envoyé dès que la page a armé ou demandé l'armement. */
+      if (!this.connected || !this.ft8TxOffered || !this.ft8TxActive()) return null;
+      this.hbUntil = 0;
+      return this.send("ft8_stop");
+    }
+
     async sstv(action, args) {
       /* Réception SSTV (fonction « sstv », docs/protocole.md § 30) : OPÉRATEURS ; set {on}, gallery, keep, delete.
        * Réception seule : rien n'agit sur le poste. */
@@ -3096,6 +3183,10 @@
       if (hidden && this._mineActive()) {
         this.ui.log(I18N.t("client.page_hidden_tx"), "warn");
         this.stop().catch(() => {});
+      }
+      if (hidden && this.ft8TxActive()) {
+        this.ui.log(I18N.t("ft8.page_hidden"), "warn");
+        this.ft8Stop().catch(() => {});
       }
       const wasHidden = !!this._pageHidden;
       this._pageHidden = !!hidden;

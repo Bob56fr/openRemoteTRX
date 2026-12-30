@@ -1173,6 +1173,8 @@ seulement ; `[ft8] tx_enabled` (false par défaut) ; refus `ft8_tx_off` sinon. L
   (`late`, `late_key`)}, `ft8_tx_refused` {`reason`, `detail`, `changed`} (vérification refusée avant un créneau),
   `ft8_tx_alert` {`alert` (texte dans la langue du client), `alc`, `trimmed`} (ALC : alerte seule, niveau baissé de
   1 dB après deux créneaux de suite), `ft8_tx_state` {`armed`: false, `reason`}.
+- Page 0.492.0+ (lot W5b, `ft8.js` et `client.js`) : mêmes commandes, `origin` = `web` ; « Émission autorisée »
+  exigée ; `ft8_stop` envoyé quand la rubrique FT8 se ferme, que la page est masquée ou que la case est décochée.
 - Exemples : `ft8_tx_status`, `ft8_arm_result`, `ft8_arm_refused`, `ft8_tx_sent`, `ft8_tx_skipped`,
   `ft8_tx_refused`, `ft8_tx_alert`, `ft8_tx_state` de [`tests/protocol/messages.json`](../tests/protocol/messages.json) ;
   commandes `ft8_arm`, `ft8_send`, `ft8_stop`, `ft8_stop_after` de `commands.json`.

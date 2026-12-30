@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-30"
+version = "0.492.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Page : émission FT8 (panneau « Émission FT8 » de la rubrique FT8 : Armer FT8, Appeler CQ, réponse au message cliqué, texte saisi, QSO automatique, STOP), comme dans l'application ; FT8 désarmé si la rubrique est fermée, la page masquée ou « Émission autorisée » décochée."
+en = "Page: FT8 transmission (“FT8 transmission” panel of the FT8 section: Arm FT8, Call CQ, reply to the clicked message, typed text, automatic QSO, STOP), as in the app; FT8 disarmed when the section is closed, the page hidden or “Transmit allowed” unticked."
+de = "Seite: Senden in FT8 (Rahmen „FT8-Aussendung“: FT8 scharf schalten, CQ rufen, Antwort auf die angeklickte Meldung, eigener Text, automatisches QSO, STOP), wie in der App; FT8 wird entschärft, wenn der Bereich geschlossen, die Seite ausgeblendet oder „Senden erlaubt“ abgehakt wird."
+es = "Página: emisión FT8 (cuadro «Emisión FT8» de la sección FT8: Armar FT8, Llamar CQ, respuesta al mensaje pulsado, texto escrito, QSO automático, STOP), como en la aplicación; FT8 desarmado si se cierra la sección, se oculta la página o se desmarca «Transmisión permitida»."
+pt = "Página: transmissão FT8 (quadro “Transmissão FT8” da seção FT8: Armar FT8, Chamar CQ, resposta à mensagem clicada, texto digitado, QSO automático, STOP), como no aplicativo; FT8 desarmado se a seção for fechada, a página ocultada ou “Transmissão permitida” desmarcada."
+
+[[change]]
+date = "2026-12-30"
 version = "0.491.0"
 type = "nouveaute"
 postes = ["*"]

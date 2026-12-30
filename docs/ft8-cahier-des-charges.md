@@ -426,7 +426,7 @@ le modèle factice Hamlib (numéro 1).
 | W2 | émission manuelle, un message par créneau : armement, refus, porte audio, tests de panne ; application. W2a FAIT (étape 604, § 20 : station) ; W2b FAIT (étape 605, § 21 : onglet de l'application) ; reste l'essai réel sur charge fictive |
 | W3 | enchaînement d'un QSO, journal automatique, filtre « Nouveaux » ; application. W3a FAIT (étape 611, § 22 : séquenceur de la station) ; W3b FAIT (étape 612, § 23 : application) ; W3c FAIT (étape 614, § 24 : « Nouveaux ») ; SUIVANT essai sur antenne |
 | W4 | FT4, PSK Reporter (au choix de l'opérateur), sources FT8 sur les canaux du SDR (veille, § 5.1 ; quand le module SDR aura ses canaux) |
-| W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 ; découpé (§ 25) : W5a réception FAIT (étape 634), W5b émission et QSO auto |
+| W5 | page web : onglet FT8 des deux modèles (F6 du modèle B), réception et émission (décision 11) ; peut passer avant W4 ; découpé (§ 25) : W5a réception FAIT (étape 634), W5b émission et QSO auto FAIT (étape 635, § 26) |
 
 Essais réels : W1b sur minix-bzh (IC-7300MK2, 20 m), W2 et W3 sur charge fictive PUIS sur antenne avec un
 correspondant connu, signal contrôlé par l'analyseur (mode A).
@@ -761,4 +761,43 @@ voir ses étapes et sa fiche dans l'application ; W3c = filtre « Nouveaux ». A
 - Textes de la réception FT8 passés du catalogue de l'application au tronc commun (`shared.*.json`, mêmes clés :
   rien de recopié) ; textes propres à la page dans `page.*.json`.
 - Pas encore (W5b) : émission, QSO auto, étalonnage (N4), waterfall audio de la page.
+
+## 26. Lot W5b (étape 635, station 0.492.0, 2026-12-30) : FT8 dans la page, émission et QSO automatique
+
+« Oui, lance le lot W5b » (utilisateur, 2026-12-30). AUCUNE émission réelle à ce lot ; rien ne change côté station :
+la page envoie les MÊMES commandes que l'application (protocole § 33, § 33.1) et la station garde toutes ses
+vérifications (prise normale par créneau, TOT, battements, opérateur sur place, étalonnage, bandes sur la porteuse).
+
+- Panneau « Émission FT8 » de la rubrique FT8 (`#ft8-tx`, construit par `ft8.js`) : opérateurs, fonction `ft8_tx`
+  et `hello.ft8.tx` ; sinon « Réception seule : émission FT8 non permise par la station » (texte de l'application).
+  - Désarmé : fréquence audio d'émission (pas de 50 Hz, 200 à 2 900 Hz, gardée dans le navigateur) et « Armer FT8 »,
+    seulement avec « Émission autorisée » cochée et le poste en réception (`ft8_arm`, `origin` = `web`) ; armé par un
+    autre opérateur : montré, bouton inactif.
+  - Armé par cette page : bandeau « ÉMISSION EN COURS » pendant un créneau émis, message en attente et sa parité,
+    choix de la parité, « Appeler CQ », « QSO auto : appeler CQ », message de la liste CLIQUÉ (« Répondre : … » et
+    « QSO auto avec … », mêmes règles que l'application), message saisi (Entrée ou « Envoyer » ; refusé à la saisie
+    s'il n'est pas transmissible), « Arrêter après ce créneau », STOP ; pendant un QSO automatique, cadre des étapes
+    et commandes manuelles cachées ; fin du QSO et fiche, refus, alertes ALC, derniers événements, aussi au journal
+    de la page.
+- Logique pure (`ft8.js`, testée sous Node) : `normalize`, `report`, `cq`, `reply`, `qsoWith`, `replyParity`,
+  `nextParity`, `freeOk`, `sendable` (copie de `Ft8Msgs`), `TxLog` (copie de `Ft8TxClient` : fin de QSO dite une
+  fois), `txView`.
+- Liaison (`client.js`) : `ft8Arm`, `ft8Send`, `ft8QsoCq`, `ft8QsoReply` (la station retrouve le message dans SES
+  décodages), `ft8StopAfter`, `ft8Stop` ; un seul QSO à la fois ; battements pendant TOUT l'armement (aussi entre deux
+  émissions) et dès la demande ; micro de la page jamais ouvert pendant une émission FT8 (la porte de la station
+  est fermée de toute façon) ; pas de « Retour en réception » au journal à chaque créneau.
+- Désarmement côté page (`ft8_stop`) : « Émission autorisée » décochée, page masquée (minuteries ralenties par le
+  navigateur), rubrique fermée ou autre onglet choisi dans le modèle B (STOP ne serait plus visible), « Armer FT8 »
+  resté sans réponse (dans le doute) ; connexion perdue : désarmé par la station. Onglet FT8 du modèle B marqué
+  « émet » (pastille rouge) et donc jamais détachable dans une autre fenêtre.
+- Textes : ceux de l'émission FT8 de l'application passés au tronc commun (`shared.*.json`, mêmes clés) ; trois
+  textes propres à la page (`ft8.page_tx_hint`, `ft8.page_arm_first`, `ft8.page_hidden`, 5 langues) ;
+  `ft8.page_rx_only` retiré.
+- Tests : `tests/js/ft8_test.js` (messages proposés, journal de l'émission, panneau monté sur un faux document :
+  armer, refus, réponse au message cliqué, saisie, QSO auto, STOP, rubrique fermée, autre opérateur, station sans
+  émission), `tests/js/client_test.js` (tests de panne : « Émission autorisée » exigée, PTT occupé, battements dès la
+  demande puis plus rien après un refus, battements tout du long et micro fermé, case décochée, page masquée, armement
+  sans réponse, commandes refusées sans armement, un QSO à la fois, station sans `ft8_qso`, visiteur).
+- Pas encore : étalonnage (N4) et waterfall audio dans la page ; essai réel sur charge fictive (avec l'accord de
+  l'utilisateur), puis sur antenne.
 
