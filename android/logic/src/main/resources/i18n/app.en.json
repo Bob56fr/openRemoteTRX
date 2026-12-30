@@ -676,6 +676,7 @@
   "rigwidgets.tab_sstv": "SSTV",
   "sstv.photos_saved": "SSTV picture saved in Photos: {name}",
   "sstv.photos_failed": "SSTV picture not saved in Photos: {name}",
+  "sstv.image_no_response": "The station did not answer the image request: tap “View” again.",
   "sstvtab.live": "Picture being received",
   "sstvtab.photos_note": "Complete pictures arrive in Photos (album “openRemoteTRX SSTV”), even those received while the phone was not connected.",
   "sstvtab.to_photos": "Save to Photos",

@@ -110,6 +110,33 @@ class SstvTest {
     }
 
     @Test
+    fun `Voir passe avant les images pour Photos, une demande sans reponse ne bloque plus la file`() {
+        val c = SstvClient(); val s = Sent()
+        c.wantSave = { it.status == "complete" }
+        c.reset(true, s.send)
+        c.onResult("gallery", true, gallery, { "" }, s.send)                     // image pour Photos en cours
+        assertEquals("image:0", s.list.last().second)
+        val other = first.copy(id = "20261218-111111-robot36")
+        val third = first.copy(id = "20261218-121212-robot36")
+        c.save(third, s.send)                                                   // en file derrière
+        c.open(other, s.send)                                                   // « Voir » : en tête de file
+        s.list.clear()
+        c.onTimeout("image:0", s.send)                                          // réponse perdue : file débloquée
+        assertEquals("image:0", s.list.single().second)
+        assertEquals(other.id, (s.list.single().first.args!!["image"] as JsonPrimitive).content)
+        assertTrue(c.view()!!.noticeBad)
+        assertEquals("La station n'a pas répondu à la demande d'image : touche de nouveau « Voir ».", c.view()!!.notice)
+        val png = ByteArray(10) { it.toByte() }
+        c.onResult("image:0", true, result("parts" to 1, "data" to Base64.getEncoder().encodeToString(png)), { "" }, s.send)
+        assertEquals(other.id, c.view()!!.shown!!.first.id)
+        assertEquals(third.id, (s.list.last().first.args!!["image"] as JsonPrimitive).content)   // puis l'image pour Photos
+        s.list.clear()
+        c.onResult("gallery", true, gallery, { "" }, s.send)                     // l'image perdue sera redemandée
+        c.onTimeout("image:0", s.send)
+        assertTrue(s.list.any { (it.first.args!!["image"] as? JsonPrimitive)?.content == first.id })
+    }
+
+    @Test
     fun `onglet quitte puis reconnexion, visiteur ou station sans SSTV`() {
         val c = SstvClient(); val s = Sent()
         c.reset(true, s.send)

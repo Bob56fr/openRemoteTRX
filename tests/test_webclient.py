@@ -464,3 +464,28 @@ def test_model_b_placement_and_choice_with_node():
         return
     done = subprocess.run([node, str(ROOT / "tests" / "js" / "modelb_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_scripts_read_at_load_by_client_js_come_before_it_in_the_page():
+    """client.js lit `root.TrxXxx` au chargement (DCAL, SSTVTX…) : le script qui le définit doit être chargé AVANT
+    lui dans index.html, sinon le client ne se crée pas dans le navigateur (étape 637 : connexion bloquée sur
+    « vérification… » ; les tests Node chargent par require et ne le voient pas)."""
+    import re
+    static = ROOT / "trxstation" / "gateway" / "api" / "static"
+    order = re.findall(r'<script src="([^"]+)"></script>', (static / "index.html").read_text(encoding="utf-8"))
+    names = re.findall(r'^  const \w+ = root\.(Trx\w+) \|\|', (static / "client.js").read_text(encoding="utf-8"), re.M)
+    assert "TrxSstvTx" in names and "TrxDigitalCal" in names
+    for name in names:
+        owner = [f for f in order if f.endswith(".js") and (static / f).exists()
+                 and f"root.{name} = " in (static / f).read_text(encoding="utf-8")]
+        assert owner, name
+        assert order.index(owner[0]) < order.index("client.js"), (name, owner[0])
+
+
+def test_page_scripts_load_like_in_a_browser_and_the_client_is_created():
+    """tests/js/load_order_test.js : scripts d'index.html jusqu'à client.js, sans require (étape 637)."""
+    node = shutil.which("node")
+    if not node:
+        return
+    done = subprocess.run([node, str(ROOT / "tests" / "js" / "load_order_test.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr

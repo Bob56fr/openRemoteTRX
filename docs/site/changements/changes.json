@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-30",
+   "version": "0.495.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Page : la connexion restait bloquée sur « vérification… » depuis la 0.494.0 (ordre des scripts) : corrigé. Application 0.149.0 : « Voir » d'une image SSTV reçue ne restait plus bloqué après une réponse perdue et passe avant les images pour Photos.",
+   "en": "Page: connecting stayed stuck on “checking…” since 0.494.0 (script order): fixed. App 0.149.0: “View” of a received SSTV image no longer stays stuck after a lost reply, and goes before the images for Photos.",
+   "de": "Seite: die Verbindung blieb seit 0.494.0 bei „Prüfung…“ hängen (Reihenfolge der Skripte): behoben. App 0.149.0: „Ansehen“ eines empfangenen SSTV-Bildes hängt nach einer verlorenen Antwort nicht mehr und kommt vor den Bildern für Fotos.",
+   "es": "Página: la conexión se quedaba en «verificación…» desde la 0.494.0 (orden de los scripts): corregido. Aplicación 0.149.0: «Ver» una imagen SSTV recibida ya no se bloquea tras una respuesta perdida y pasa antes que las imágenes para Fotos."
+  },
+  {
+   "date": "2026-12-30",
    "version": "0.494.0",
    "type": "nouveaute",
    "postes": [

@@ -280,8 +280,25 @@ class SstvClient {
     private fun enqueue(e: SstvImage, forPhotos: Boolean, send: (Command, String) -> Unit) {
         if (!offered) return
         if (forPhotos && !queuedSave.add(e.id)) return
-        queue.addLast(e to forPhotos)
+        if (forPhotos) queue.addLast(e to true)
+        else { queue.removeAll { !it.second }; queue.addFirst(e to false) }   // « Voir » passe avant les images pour Photos
         next(send)
+    }
+
+    /**
+     * Demande d'image ou de gabarit restée sans réponse (étape 638) : file débloquée et avis ; avant, le
+     * téléchargement en cours restait pris et tous les « Voir » suivants attendaient sans rien dire jusqu'à la
+     * reconnexion. Une image pour Photos sera redemandée à la prochaine lecture de la galerie.
+     */
+    fun onTimeout(tag: String, send: (Command, String) -> Unit) {
+        if (tag.startsWith("image:")) {
+            current?.let { if (it.second) queuedSave.remove(it.first.id) }
+            current = null; parts.clear()
+            notice = Tr.t("sstv.image_no_response"); noticeBad = true
+            next(send)
+        } else if (tag.startsWith("template:")) {
+            tplJob = null; tplParts.clear()
+        }
     }
 
     private fun next(send: (Command, String) -> Unit) {

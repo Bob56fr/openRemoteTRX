@@ -520,3 +520,20 @@ change côté station : la page envoie les MÊMES commandes que l'application (p
 - Pas encore : essai dans un vrai navigateur, puis sur charge fictive avec l'accord de l'utilisateur ; décodage par
   un second récepteur.
 
+## 25. Corrections (étape 638, station 0.495.0, application 0.149.0, 2026-12-30)
+
+- Page 0.494.0 : connexion bloquée sur « Station vérification… » (essai de l'utilisateur, paquet 494). `client.js` lit
+  `TrxSstvTx` au chargement, mais `sstvtx.js` était chargé APRÈS lui dans `index.html` : le client ne se créait plus.
+  Les tests Node chargent les scripts par `require` et ne pouvaient pas le voir. Corrigé : `sstv.js` et `sstvtx.js`
+  chargés avant `client.js` ; `sstvtx.js` lit `sstv.js` à l'usage. Deux tests nouveaux :
+  `test_scripts_read_at_load_by_client_js_come_before_it_in_the_page` (ordre des scripts) et
+  `tests/js/load_order_test.js` (scripts d'`index.html` exécutés comme dans un navigateur, sans `require`, puis client
+  créé ; il reproduit la panne avec l'ancien ordre).
+- Application : « Voir » de la galerie ne montrait plus rien (signalé par l'utilisateur). Les images se téléchargent
+  une à la fois ; une réponse perdue (délai de 5 s) laissait le téléchargement en cours pris pour toujours, et tous les
+  « Voir » suivants attendaient sans rien dire jusqu'à la reconnexion ; en plus, « Voir » passait après les images à
+  ranger dans Photos. Corrigé (`SstvClient.onTimeout`, appelé par la session sur une commande `sstv` sans réponse) :
+  file débloquée, avis « La station n'a pas répondu à la demande d'image : touche de nouveau « Voir ». », image pour
+  Photos redemandée à la lecture suivante de la galerie ; « Voir » passe en tête de file. Même déblocage pour un
+  gabarit. Test `SstvTest`.
+

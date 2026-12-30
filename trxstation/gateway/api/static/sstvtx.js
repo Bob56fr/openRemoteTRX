@@ -11,7 +11,8 @@
   "use strict";   // i18n-ok
 
   const I18N = root.TrxI18n || (typeof require === "function" ? require("./i18n.js") : null);
-  const SSTV = root.TrxSstv || (typeof require === "function" ? require("./sstv.js") : null);
+  // sstv.js lu à l'usage (dessin des zones) : l'ordre de chargement des scripts ne peut pas le casser
+  const sstvLib = () => root.TrxSstv || (typeof require === "function" ? require("./sstv.js") : null);
 
   // Limites de la station (sstv_upload) : morceaux de 48 000 caractères base64, 12 au plus
   const CHUNK = 48000;
@@ -334,7 +335,7 @@
       const t = template(mode);
       if (t && tplBmp[t.id]) {
         ctx.drawImage(tplBmp[t.id], 0, 0, w, h);
-        SSTV.drawZones(ctx, Array.isArray(t.zones) ? t.zones : [], zoneValues(v, mode));
+        sstvLib().drawZones(ctx, Array.isArray(t.zones) ? t.zones : [], zoneValues(v, mode));
       }
     }
 
