@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v1.2 (étape 658, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 : questions Q1 à Q5 tranchées, § 2 et § 16). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v1.3 (étape 659, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 : lot R0a fait, § 17). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -269,3 +269,23 @@ des dizaines de stations. Plafond initial : 50 stations (décision 12), réglabl
 Toutes tranchées par l'utilisateur le 2026-12-31 (décisions 9 à 13 du § 2) : Q1 contact facultatif oui ; Q2 purge à
 90 jours avec avis à 60 oui ; Q3 console web de la station par le tunnel non ; Q4 plafond initial 50 ; Q5 nom
 « Accès par Internet (rf-diy.com) » oui.
+
+## 17. Lot R0a : fait (2026-12-31, étape 659)
+
+Dépôt privé `openRemoteTRX-vps` (commits 4f71b50 à 9bd0ec8, README § « Aiguilleur HAProxy »).
+
+- HAProxy 3.0 (Debian) sur les ports publics 80 et 443 (TCP, IPv4 et IPv6, plus 127.0.1.1) ; aiguillage par le nom
+  TLS sans déchiffrer : `*.acces.rf-diy.com` vers 127.0.0.1:9443 (rien encore : refus), tout le reste vers Caddy ;
+  aucun journal.
+- Caddy OFFICIEL 2.11.9 (dépôt de Caddy, mises à jour automatiques ajoutées) en 127.0.0.1 / ::1, PROXY protocol v2
+  sur le 443 : l'adresse réelle du client est vue (vérifié en IPv4 et IPv6), masquée dans les journaux. HTTP/3 coupé.
+- `deployer.sh --aiguilleur` / `--retour` : bascule et RETOUR EN ARRIÈRE, les deux essayés en vrai.
+- Vérifié après la bascule : racine, écoute, analyse, statistiques, relais (401 attendu), SharedTodoList (200, jamais
+  coupé), redirection HTTP -> HTTPS (308), sources TLS du 8443, certificats (46 et 50 jours), veille et page d'état
+  sans défaut, garde extérieure de minix-bzh sans échec. Non fait : diffusion réelle (aucune station en direct) ;
+  renouvellement d'un certificat par Let's Encrypt à travers HAProxy (attendu à 30 jours de l'échéance, surveillé par
+  la veille à 14 jours).
+- Constats (README du dépôt privé et `docs/pieges.md`) : le serveur de redirection du port 80 fabriqué par Caddy
+  n'a pas les `listener_wrappers` (port 80 relayé sans PROXY protocol) ; Caddy 2.7+ écrit `client_ip` en clair
+  (masqué) ; le nom du VPS mène à 127.0.1.1 sur le VPS (HAProxy y écoute aussi).
+- Reste ouvert dans le pare-feu : UDP 443 (plus rien n'y écoute) ; à revoir au lot R0b avec les ports de coturn.
