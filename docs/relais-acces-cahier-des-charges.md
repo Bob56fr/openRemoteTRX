@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v1.3 (étape 659, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 : lot R0a fait, § 17). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v1.4 (étape 660, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 : DNS du lot R0b fait, § 18). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -288,4 +288,20 @@ Dépôt privé `openRemoteTRX-vps` (commits 4f71b50 à 9bd0ec8, README § « Aig
 - Constats (README du dépôt privé et `docs/pieges.md`) : le serveur de redirection du port 80 fabriqué par Caddy
   n'a pas les `listener_wrappers` (port 80 relayé sans PROXY protocol) ; Caddy 2.7+ écrit `client_ip` en clair
   (masqué) ; le nom du VPS mène à 127.0.1.1 sur le VPS (HAProxy y écoute aussi).
-- Reste ouvert dans le pare-feu : UDP 443 (plus rien n'y écoute) ; à revoir au lot R0b avec les ports de coturn.
+- UDP 443 (plus rien n'y écoute) fermé dans le pare-feu au lot R0b (§ 18).
+
+## 18. Lot R0b, partie DNS : fait (2026-12-31, étape 660)
+
+- Zone OVH de `rf-diy.com` (saisie par l'utilisateur) : `ns1` A et AAAA vers le VPS, `acces` NS `ns1.rf-diy.com.`.
+  `rf-diy.com` est signé en DNSSEC ; la délégation de `acces` est NON signée (pas de DS), acceptée telle quelle ;
+  la signer (Knot) demanderait un DS chez OVH : plus tard.
+- Knot DNS 3.4 (Debian) sur le VPS fait autorité pour `acces.rf-diy.com` (port 53 public, IPv4 et IPv6) : joker
+  `*` A / AAAA vers le VPS, CAA `issue "letsencrypt.org"` et `issuewild ";"` (aucun joker), limite de débit des
+  réponses (`mod-rrl`, 20 par seconde), jamais récursif, aucun journal des requêtes. Mises à jour dynamiques des TXT
+  (défis ACME, lot R1) depuis la boucle locale seulement (127.0.0.1:5300), signées par la clé TSIG `orx-acces`
+  (`/etc/knot/orx-acces.key`, sur le VPS seulement).
+- `deployer.sh --acces` (dépôt privé `openRemoteTRX-vps`) ; Knot surveillé par la veille et la page d'état.
+- Vérifié : résolution par Cloudflare (1.1.1.1), Google (8.8.8.8) et Quad9 (9.9.9.9), A, AAAA et CAA ; site du VPS
+  inchangé.
+- Reste du lot R0b : coturn, bouchon du service d'accès (certificat par DNS-01 pour un nom d'essai, aiguillage par
+  HAProxy), essai avec minix-bzh et le S25 en 4G.
