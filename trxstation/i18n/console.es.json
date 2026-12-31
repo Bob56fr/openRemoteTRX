@@ -251,6 +251,7 @@
   "save_config.9": "La estación aplica estos cambios por sí sola en unos segundos (sin reiniciar); una cuenta desactivada o eliminada se desconecta en el acto.",
   "save_config.10": "Reiniciar la estación para aplicar",
   "save_config.11": "Los cambios se aplicarán en el próximo arranque de la estación (menú 1.1).",
+  "save_config.12": "El archivo de ajustes de la estación (station.toml) va a cambiar (el detalle línea por línea se muestra en el nivel «Experto»).",
   "swr_report.1": "No hay ninguna medida de ROE guardada en esta estación. Se lanza desde la página o la aplicación (sección «Medida de ROE»), nunca desde la consola.",
   "swr_report.2": "\nÚltima medida de ROE: {when}, {power} en {get}",
   "swr_report.3": "  de {v:.3f} a {v2:.3f} MHz, paso de {v3} kHz",

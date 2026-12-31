@@ -2,6 +2,18 @@
  "schema": 1,
  "change": [
   {
+   "date": "2026-12-31",
+   "version": "0.509.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "openRemoteTRX Console : aux niveaux Basic et Normal, un réglage enregistré n'affiche plus les lignes changées de station.toml, seulement une phrase ; le détail reste au niveau Expert.",
+   "en": "openRemoteTRX Console: at the Basic and Normal levels, a saved setting no longer shows the changed lines of station.toml, only a sentence; the detail stays at the Expert level.",
+   "de": "openRemoteTRX Console: Auf den Stufen Basic und Normal zeigt eine gespeicherte Einstellung nicht mehr die geänderten Zeilen von station.toml, nur noch einen Satz; die Einzelheiten bleiben auf der Stufe Experte.",
+   "es": "openRemoteTRX Console: en los niveles Basic y Normal, un ajuste guardado ya no muestra las líneas cambiadas de station.toml, solo una frase; el detalle queda en el nivel Experto."
+  },
+  {
    "date": "2026-12-30",
    "version": "0.508.0",
    "type": "correctif",

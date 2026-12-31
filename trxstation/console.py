@@ -2904,8 +2904,11 @@ class Console:
         after = edited.decode("utf-8", "replace").splitlines()
         diff = [hide_secret_line(line) for line in difflib.unified_diff(before, after, "avant", "après", n=0, lineterm="")
                 if not line.startswith(("---", "+++", "@@"))]
-        self.say(self.t("save_config.1") + "\n".join("  " + line for line in diff[:MAX_DIFF_LINES])
-                 + (self.t("save_config.2", v=len(diff) - MAX_DIFF_LINES) if len(diff) > MAX_DIFF_LINES else ""))
+        if self.level == "expert":                 # lignes du fichier : parlantes pour un expert seulement (étape 653)
+            self.say(self.t("save_config.1") + "\n".join("  " + line for line in diff[:MAX_DIFF_LINES])
+                     + (self.t("save_config.2", v=len(diff) - MAX_DIFF_LINES) if len(diff) > MAX_DIFF_LINES else ""))
+        else:
+            self.say(self.t("save_config.12"))
         if not self.yes(self.t("save_config.3"), False):
             self.say(self.t("save_config.4"))
             return False
@@ -3382,7 +3385,8 @@ class Console:
             except cfgmod.ConfigError as exc:
                 self.say(self.t("save_accounts.2") + "\n  - ".join(exc.problems))
                 return False
-            self.say(self.t("save_accounts.3"))
+            if self.level == "expert":
+                self.say(self.t("save_accounts.3"))
             return self._save_config(original, edited, draft, live=live)
         finally:
             shutil.rmtree(work, ignore_errors=True)

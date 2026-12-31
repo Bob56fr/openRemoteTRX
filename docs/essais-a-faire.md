@@ -2,7 +2,9 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
-Étape 652 (station 0.508.0) : installer la 0.508.0 sur minix-bzh, puis faire l'essai de l'étape 651 ci-dessous (la 0.507.0 répondait 404 à `/b/`).
+Étape 653 (station 0.509.0, sans émission) : menu 5.5 (une fonction basculée puis « Non ») en niveau Normal : une phrase, sans les lignes de station.toml ; en niveau Expert : « Changements : » et les lignes ; dans la page `/b/` et la console texte.
+
+Étape 652 (station 0.508.0) : VALIDÉ le 2026-12-31 (installée, `/b/` servie) ; installer la 0.508.0 sur minix-bzh, puis faire l'essai de l'étape 651 ci-dessous (la 0.507.0 répondait 404 à `/b/`).
 
 Étape 651 (station 0.507.0, sans émission) : console web sur minix-bzh, lien « Essayer la nouvelle page (bêta) » puis `/b/` (en local par `trx-console --web` et sur le réseau par `https://<station>:8444/b/`, connexion qui revient à `/b/`) : arbre, recherche `4.3` + Entrée, récents ; menu 4.3 : sous-menu en boutons, ajout d'un compte d'essai puis suppression, action finie repliée ; ouvrir 3.3 pendant que 4.3 attend à sa liste = aucune question ; pendant une question = fenêtre « Quitter le menu 4.3 ? » ; menu 1.1 pendant le redémarrage = « Laisser finir / Arrêter et ouvrir » ; menu 7.1 pendant une installation = « Laisser finir » seul ; menu avec sudo (mot de passe demandé une fois) ; 8.1 (éditeur) ; 6.3 (bouton de téléchargement) ; page actuelle et page B ouvertes ensemble ; langues et niveaux.
 

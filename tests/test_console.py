@@ -624,3 +624,19 @@ def test_menu_8_5_writes_a_private_dated_copy_of_station_toml_on_the_desktop(tmp
         assert copies[0].stat().st_mode & 0o077 == 0
     text = "\n".join(out)
     assert copies[0].name in text and "empreintes des mots de passe" in text
+
+
+def test_toml_diff_shown_at_expert_level_only(tmp_path):
+    """Basic et Normal : une phrase, sans les lignes de station.toml (étape 653) ; Expert : le détail."""
+    write_config(tmp_path)
+    original = (tmp_path / "station.toml").read_bytes()
+    edited = original.replace(b"[access]", b"# essai\n[access]", 1)
+    assert edited != original
+    for level, detail in (("basic", False), ("normal", False), ("expert", True)):
+        con, _, out = console(tmp_path, answers=("n",))
+        con.level = level
+        assert con._save_config(original, edited, tmp_path / "brouillon.toml") is False
+        text = "\n".join(out)
+        assert ("+# essai" in text) is detail, level
+        assert (con.t("save_config.12") in text) is not detail, level
+        assert con.t("save_config.4") in text

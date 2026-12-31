@@ -251,6 +251,7 @@
   "save_config.9": "La station prend ces changements en compte d'elle-même en quelques secondes (sans redémarrer) ; un compte désactivé ou supprimé est déconnecté aussitôt.",
   "save_config.10": "Redémarrer la station pour appliquer",
   "save_config.11": "Les changements s'appliqueront au prochain démarrage de la station (menu 1.1).",
+  "save_config.12": "Le fichier de réglages de la station (station.toml) va être modifié (le détail ligne par ligne est montré au niveau « Expert »).",
   "swr_report.1": "Aucune mesure de TOS rangée sur cette station. Elle se lance depuis la page ou l'application (rubrique « Mesure de TOS »), jamais depuis la console.",
   "swr_report.2": "\nDernière mesure de TOS : {when}, {power} en {get}",
   "swr_report.3": "  de {v:.3f} à {v2:.3f} MHz, pas de {v3} kHz",
