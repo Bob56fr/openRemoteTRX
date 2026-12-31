@@ -1,0 +1,228 @@
+# Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
+
+Cahier des charges v1.0 (étape 656, 2026-12-31). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+`openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
+
+## 1. Objet
+
+Permettre à un opérateur qui ne sait pas régler sa box (redirection de port, nom de domaine, certificat, CGNAT) de
+joindre sa station depuis Internet. La station ouvre elle-même une connexion SORTANTE vers le VPS de rf-diy.com ;
+le téléphone joint la station par une adresse `https://<id>.acces.rf-diy.com`. Aucun VPN, aucun port ouvert sur la box.
+
+Les deux modes existants (`docs/acces-distant.md` : A = VPN, B = port exposé) restent inchangés et prioritaires pour
+qui sait les mettre en place. Ce mode est un troisième chemin, « C ».
+
+## 2. Décisions de l'utilisateur (2026-12-31)
+
+1. **Inscription** : ouverte à tous au lancement ; plus tard, ouverture sur validation par l'administrateur du
+   projet. Une participation des utilisateurs aux frais du VPS est possible plus tard.
+2. **Adresse** : un identifiant LONG tiré au hasard, jamais l'indicatif.
+3. **Réglage dans `trx-setup`** : une case « Accès par Internet sans réglage de la box », **activée par défaut**. Si
+   le nombre de stations inscrites est atteint, l'opérateur en est informé par un message cordial.
+4. **Pas de visiteurs** par ce chemin : les visiteurs en réception seule passent uniquement par un accès direct (box)
+   si l'opérateur l'a mis en place.
+5. **Console d'administration** propre à ce service, pour que l'administrateur de rf-diy.com suive et pilote le
+   service offert aux utilisateurs.
+6. **Plusieurs VPS plus tard** (redondance, haute disponibilité) : à prévoir dès la conception.
+7. **Pas de seconde adresse IP** sur le VPS. **Aiguilleur HAProxy sur le port 443 dès le départ** (option 2), tant
+   que le service n'a que deux utilisateurs : les gros chantiers avant la production.
+8. **SharedTodoList** (projet secondaire du même VPS) peut être coupé pendant la bascule et remis à jour plus tard.
+
+## 3. Règle de sécurité centrale : le VPS ne déchiffre pas
+
+Un VPS qui déchiffrerait le trafic verrait les mots de passe et pourrait envoyer des commandes, PTT compris, à TOUTES
+les stations inscrites : un seul serveur compromis = toutes les stations qui émettent. Refusé.
+
+- Le VPS **aiguille sans déchiffrer** (lecture du nom demandé, SNI, au début de la connexion TLS) et relaie les octets.
+- Le **certificat de la station est sur la station** ; sa clé privée ne la quitte jamais (§ 7).
+- Le son WebRTC est chiffré de bout en bout (DTLS-SRTP) ; le TURN du VPS relaie sans pouvoir lire. L'empreinte DTLS
+  circule dans la signalisation, elle-même dans le TLS de bout en bout.
+- **L'administrateur peut couper un tunnel, jamais commander un poste.** Il ne voit ni mots de passe ni contenu.
+- **Limite assumée** : celui qui tient le DNS de `acces.rf-diy.com` (le VPS) peut obtenir un certificat valide pour
+  le nom d'une station. Un VPS compromis pourrait donc intercepter, mais seulement en faisant émettre un certificat,
+  inscrit dans les journaux publics (Certificate Transparency) : interception détectable, au lieu d'être silencieuse.
+  Parades : la station surveille ces journaux pour son nom (alerte ntfy et écran, § 12) ; l'application Android
+  **épingle la clé publique de la station** reçue par le QR code (§ 10) et refuse toute autre clé.
+
+## 4. Les règles d'émission ne changent pas
+
+- Toutes les sécurités de la station s'appliquent telles quelles (TOT, battements 500 ms / 2 s, verrou mono-client,
+  bandes, opérateur sur place, superviseur).
+- Tunnel coupé, VPS en panne, suspension par l'administrateur = connexion perdue = **retour immédiat en réception**
+  (règle existante). Le relais ne peut que couper.
+- Le tunnel n'apporte aucun droit : un client passé par le tunnel s'authentifie comme tout client (identifiant + mot
+  de passe de la station) et subit le freinage des essais de la station, avec l'adresse réelle du client transmise
+  par le VPS (§ 6).
+- Fail-safe : en cas de doute sur le tunnel (certificat absent, état incohérent), la station n'ouvre pas le tunnel ;
+  elle reste joignable en local.
+
+## 5. Architecture
+
+```
+téléphone ──TLS (SNI <id>.acces.rf-diy.com)──► VPS :443 HAProxy ──► orx-acces (relaie les octets, sans déchiffrer)
+                                                    │                      ▲
+                                                    │                      │ tunnel sortant permanent (WebSocket TLS)
+                                                    ├──► Caddy (127.0.0.1) : tous les sites actuels
+                                                    └──► coturn (TURN sur TLS, SNI turn.acces.rf-diy.com)
+station : client de tunnel ──► déchiffre avec SON certificat ──► passerelle (port local dédié, § 6)
+son : WebRTC direct (STUN) dans la plupart des cas ; sinon par le TURN du VPS (UDP 3478, ou TLS sur 443)
+```
+
+### 5.1 VPS (un seul au départ, `server-23`)
+
+- **HAProxy** sur le TCP 443 (paquet Debian) :
+  - `*.acces.rf-diy.com` → `orx-acces` (sans déchiffrer) ;
+  - `turn.acces.rf-diy.com` → coturn en TURN sur TLS (traverse les réseaux qui ne laissent passer que le 443) ;
+  - `tunnel.acces.rf-diy.com` → `orx-acces` (point d'entrée des stations, TLS terminé par `orx-acces` avec son propre
+    certificat) ;
+  - tout le reste → Caddy déplacé sur 127.0.0.1, avec le **PROXY protocol** (Caddy voit toujours l'adresse réelle).
+  - Le port 80 et le HTTP/3 (UDP 443) restent à Caddy ; stunnel (8443, sources Icecast) inchangé.
+  - Journal de HAProxy sans adresse IP complète (même règle que Caddy).
+- **Caddy officiel** (2.7 ou plus, dépôt de Caddy) à la place du 2.6.2 de Debian : nécessaire pour le PROXY protocol.
+- **orx-acces** (service maison, Python asyncio, stdlib d'abord) : registre des stations, inscription, tunnels,
+  aiguillage, quotas, émission des identifiants TURN, commande des certificats (§ 7), API de la console (§ 11).
+- **DNS** : la zone `acces.rf-diy.com` est **déléguée** au VPS (enregistrements NS créés par l'utilisateur chez le
+  registraire de rf-diy.com) ; serveur faisant autorité sur le VPS (Knot DNS, paquet Debian, mises à jour
+  dynamiques locales signées TSIG). Joker `*.acces.rf-diy.com` → adresses du VPS ; enregistrements TXT des défis
+  ACME écrits par `orx-acces` seulement.
+- **coturn** (paquet Debian) : identifiants à durée limitée (secret partagé avec `orx-acces`), quotas de débit et
+  de sessions par station, plage UDP de relais ouverte dans le pare-feu.
+
+### 5.2 Station (`trxstation/remoteaccess/`, nom de module provisoire)
+
+- Client de tunnel : connexion sortante permanente vers chaque relais de la liste (§ 13), reconnexion avec délai
+  croissant, battement.
+- Authentification de la station auprès du relais par une **paire de clés Ed25519** créée à l'inscription (clé
+  privée dans le dossier d'état de la station, jamais dans `station.toml`).
+- Chaque connexion d'un client arrive comme un flux du tunnel ; le client de tunnel la déchiffre avec le certificat
+  de la station et la remet à la passerelle sur un **port local dédié** (127.0.0.1), avec l'adresse réelle du client.
+- La passerelle sait ainsi, sans en-tête falsifiable, qu'une connexion vient du tunnel (§ 6).
+- Identifiants TURN reçus du relais par le tunnel, passés au client dans la description des serveurs ICE.
+
+## 6. Ce qui est permis par le tunnel
+
+| | Par le tunnel |
+|---|---|
+| Page de pilotage et application (opérateurs) | oui |
+| Visiteurs en réception seule | **non** (décision 4) : refus avec un message clair, 5 langues |
+| Écran de connexion avec l'état avant le mot de passe (`public_status`) | non (les robots trouvent les noms, § 9) |
+| Console web de la station (8444, administration complète) | non au départ (question Q3) |
+| Rapport de dépannage, mises à jour | non concernés (sortants, inchangés) |
+
+Le freinage des essais de la station s'appuie sur l'adresse réelle transmise par le relais. `orx-acces` limite en
+plus le nombre de connexions par adresse et par station AVANT de relayer.
+
+## 7. Certificat de la station
+
+- La station crée sa clé et une demande de certificat (CSR) ; elle l'envoie par le tunnel authentifié.
+- `orx-acces` commande le certificat à Let's Encrypt (DNS-01 dans sa zone, pour le seul nom de cette station), puis
+  le rend à la station. La clé privée ne quitte jamais la station ; un seul compte ACME pour le service.
+- Renouvellement automatique (à 30 jours de l'échéance), même chemin.
+- Limite de Let's Encrypt : 50 nouveaux certificats par semaine pour `rf-diy.com` (les renouvellements ne comptent
+  pas). Au-delà : file d'attente côté `orx-acces`, demande de hausse, ou domaine à part.
+
+## 8. Inscription
+
+- États du service, réglés dans la console (§ 11) : `ouvert` → `sur validation` → `complet`.
+  - `ouvert` : inscription immédiate tant que le plafond n'est pas atteint.
+  - `sur validation` : la demande attend l'accord de l'administrateur ; la station affiche « demande envoyée,
+    en attente » et vérifie de temps en temps.
+  - `complet`, ou plafond atteint : message cordial (5 langues) : le service est complet pour l'instant, la station
+    reste utilisable en local, par VPN ou par la box ; inscription en liste d'attente si le service le permet.
+- Ce que la station envoie : sa clé publique, sa version, sa langue. **Ni indicatif, ni adresse, ni modèle de poste.**
+  Contact facultatif : question Q1.
+- Identifiant attribué : 128 bits tirés au hasard, en base 32 minuscule (26 caractères), par ex.
+  `k3v9….acces.rf-diy.com`. Jamais tapé : donné par lien et QR code.
+- Désinscription depuis la station (efface l'identifiant sur le relais) ; purge des stations muettes : question Q2.
+- Participation aux frais : RIEN dans le logiciel (aucun paiement, aucune donnée bancaire). Paiement par un moyen
+  externe ; une simple case « soutien » dans la console. Dès que des utilisateurs paient : conditions d'utilisation
+  et mention sur les données personnelles à rédiger (hors de ce cahier).
+
+## 9. L'identifiant n'est pas un secret
+
+Chaque certificat est publié dans les journaux Certificate Transparency : tous les noms `<id>.acces.rf-diy.com` y
+sont lisibles. L'identifiant **cache l'indicatif** (vie privée), mais la seule barrière reste le mot de passe de la
+station. Conséquences :
+- la station REFUSE d'ouvrir le tunnel sans au moins un compte d'opérateur au mot de passe conforme à la règle
+  existante (12 caractères, etc.) ; un compte sans mot de passe ou à jeton en clair bloque le tunnel ;
+- essais de connexion ratés comptés et montrés sur le tableau de bord de la station et dans trx-monitor ;
+- `orx-acces` freine les adresses qui essaient beaucoup de stations (balayage).
+
+## 10. Côté opérateur
+
+- **trx-setup** (et installation express) : case « Accès par Internet sans réglage de la box », cochée par défaut ;
+  explication en une phrase ; résultat : adresse et QR code, ou message cordial (§ 8).
+- **TRX Console** : un menu (thème Réseau) pour l'état (inscrit, en attente, connecté, dernier échange, relais
+  joignables), l'adresse et son QR code, la désinscription ; textes en 5 langues, contenu de la console, aide.
+- **Tableau de bord** (1.3, page, trx-monitor) : ligne « Accès par Internet » dans « Services en ligne ».
+- **Application Android** : lecture du QR code (adresse + empreinte de la clé publique de la station) ; épinglage
+  de cette clé ; Android Auto marche sans VPN.
+- **`station.toml`** : nouvelle section (nom provisoire `[remote_access]`, `enabled = true`) ; identifiant, clés et
+  certificat dans le dossier d'état, jamais dans `station.toml`. Notice de station.toml en 5 langues.
+- Guide de l'opérateur, dépanneur (« je n'arrive pas à joindre ma station par Internet »), codes ORT nouveaux.
+
+## 11. Console d'administration du service
+
+Pour l'administrateur de rf-diy.com, sur le VPS.
+
+- **Accès** : adresse cachée + mot de passe + code à usage unique (TOTP) ; jamais ouverte à un utilisateur.
+- **Tableau de bord** : stations inscrites, connectées, en attente ; débit du tunnel et du TURN par station et au
+  total ; sessions en cours ; charge du VPS ; certificats (échéances, erreurs) ; essais refusés et balayages ;
+  état des relais (quand il y en aura plusieurs).
+- **Actions** : état de l'inscription (`ouvert` / `sur validation` / `complet`), plafond du nombre de stations,
+  quotas (débit TURN, sessions), validation ou refus d'une demande, suspension et réactivation d'une station (coupe
+  son tunnel), suppression, case « soutien », message d'information affiché aux stations.
+- **Alertes ntfy** (sujet existant du VPS) : service arrêté, certificat en échec, plafond presque atteint, quota
+  dépassé, balayage.
+- **Commande en ligne** sur le VPS (`orx-acces-admin`, par SSH) pour les mêmes actions, utile en dépannage.
+- Ce qu'elle ne montre jamais : mots de passe, contenu du trafic, adresse IP complète au-delà du freinage en cours.
+  Une station s'y voit par son identifiant (et la note libre de l'administrateur), jamais par son indicatif.
+
+## 12. Surveillance par la station
+
+- Tunnel : état, dernier échange, relais joignables (bus d'état, tableau de bord, ntfy si l'opérateur l'a réglé).
+- Certificat : échéance ; renouvellement raté = alerte.
+- **Journaux Certificate Transparency** : la station vérifie chaque jour qu'aucun certificat de son nom n'a été émis
+  pour une autre clé que la sienne ; sinon alerte et fermeture du tunnel (fail-safe).
+
+## 13. Plusieurs VPS (prévu dès la v1, fait plus tard)
+
+- L'identifiant ne dépend d'aucun VPS.
+- La station reçoit une **liste signée de relais** (même mécanique que `postes.json`) et garde **un tunnel vers
+  chacun**.
+- DNS : le joker donne les adresses de tous les relais ; chaque VPS est serveur de nom de la zone (NS multiples).
+  Un navigateur qui n'obtient rien d'une adresse essaie la suivante ; chaque relais a déjà son tunnel : les relais
+  n'ont pas à se parler pour relayer.
+- coturn sur chaque relais ; la station passe au client les serveurs TURN de tous.
+- À répliquer : le registre des stations et la zone DNS. Le compte ACME et la commande des certificats sur un relais
+  principal au départ. Choix de la réplication au lot R6.
+
+## 14. Capacité
+
+Le son ne passe par le VPS que si le direct échoue (TURN) : Opus ≈ 32 à 64 kb/s par sens, environ 100 kb/s par
+session relayée ; la signalisation et la page sont légères. Le VPS actuel (2 cœurs, 3,7 Go) suffit largement pour
+des dizaines de stations. Plafond initial du nombre de stations : question Q4.
+
+## 15. Lots
+
+| Lot | Contenu | Où |
+|---|---|---|
+| R0a | HAProxy sur le 443, Caddy officiel avec PROXY protocol, commande de retour en arrière ESSAYÉE, vérifications de tous les sites (racine, relais, statistiques, écoute, page d'état, diffusion d'essai, garde extérieure) ; SharedTodoList coupé si besoin, remis plus tard (décision 8) | VPS |
+| R0b | Délégation de `acces.rf-diy.com` (NS chez le registraire : utilisateur), Knot DNS, coturn, bouchon `orx-acces` ; essai à la main avec minix-bzh et le S25 en 4G (certificat, aiguillage, TURN) | VPS |
+| R1 | `orx-acces` : registre, inscription, tunnel multiplexé, aiguillage, certificats, quotas, TURN ; client de tunnel de la station ; tests (tunnel coupé, relais gelé, reconnexion, refus de quota, clé refusée) et tests de panne d'émission par le tunnel (perte du tunnel en TX = RX) | VPS + station |
+| R2 | trx-setup (case par défaut, message cordial), menu de la console, tableau de bord, refus des visiteurs, notice station.toml, codes ORT, guide, dépanneur, 5 langues | station |
+| R3 | Console d'administration (web + `orx-acces-admin`), alertes ntfy | VPS |
+| R4 | Application : QR code, épinglage de la clé, Android Auto ; page web | application |
+| R5 | Surveillance Certificate Transparency par la station ; essais réels (4G, Wi-Fi fermé, coupure du VPS pendant un TX sur charge fictive) | station |
+| R6 | Second VPS : réplication, NS multiples, liste signée de relais | VPS |
+
+## 16. Questions
+
+- **Q1** : demander un contact (adresse électronique, facultative, jamais publiée) à l'inscription, pour la
+  validation, les frais et les avis de service ? Conseil : oui, facultatif.
+- **Q2** : purger une station inscrite qui ne s'est pas connectée depuis N jours (pour libérer le plafond) ?
+  Conseil : 90 jours, avec avis à la station à 60 jours.
+- **Q3** : console web de la station (8444) par le tunnel ? Conseil : non au départ (administration complète du PC
+  de la station exposée à Internet).
+- **Q4** : plafond initial du nombre de stations ? Conseil : 50 (limite de Let's Encrypt d'une semaine).
+- **Q5** : nom montré aux opérateurs : « Accès par Internet (rf-diy.com) » ?
