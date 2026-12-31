@@ -73,6 +73,10 @@ THEME_COLORS = {"station": "#2fd3c0", "hardware": "#5aa9ff", "safety": "#ff6b5e"
 # est dessiné par la page elle-même (DASHBOARD) ; station.toml (8.1) se modifie dans un champ de la page.
 TERMINAL_MENUS: frozenset[str] = frozenset()
 DASHBOARD = "monitor"
+# Réponses AUTOMATIQUES de xterm.js, jamais des frappes (étape 654) : focus (ESC [ I / ESC [ O, suivi demandé par
+# ConPTY sous Windows), position du curseur (ESC [ l ; c R) et identité du terminal (ESC [ ? … c), réponses aux
+# questions de ConPTY rejouées avec l'écran à chaque page ouverte. Transmises, mais la console reste à son menu.
+TERMINAL_REPORTS = re.compile(r"(?:\x1b\[[IO]|\x1b\[\d+;\d+R|\x1b\[\?[\d;]*c)+")
 MONITORING = "monitoring"                        # 6.5 : tableau des stations suivies dessiné par la page (étape 643)
 MAX_EDIT = 512 * 1024                            # station.toml modifiée dans la page : taille maximale
 DASH_LOG = 100                                   # lignes du journal du tableau de bord envoyées à la page
@@ -485,23 +489,30 @@ class WebConsole:
         """Ouvrir un menu depuis la page B (étape 650, cahier B § 4.2) : le menu ouvert est fermé d'un bloc s'il est
         fini ou attend à SA liste de choix (état relu ici même : jamais de course avec une réponse en route) ; sinon
         refus 409 avec son état, et la page demande ; `force` (confirmé par l'opérateur) l'arrête, sauf commande en
-        cours d'un menu qui ne s'interrompt pas. Toujours UN SEUL menu à la fois."""
+        cours d'un menu qui ne s'interrompt pas. Toujours UN SEUL menu à la fois.
+        Lot B2 (étape 654) : `terminal` ouvre le menu dans le terminal (mêmes règles pour le menu en formulaires, le
+        numéro n'est tapé que si la console texte attend à son menu) ; `direct` ouvre le vrai menu 6.5 au lieu du
+        tableau des stations suivies."""
         if not self.has_session(request) or not self.same_origin(request):
             raise web.HTTPForbidden()
         try:
             data = await request.json()
             key, force = str(data.get("key", "")), data.get("force") is True
+            in_terminal, direct = data.get("terminal") is True, data.get("direct") is True
         except (ValueError, AttributeError):
             raise web.HTTPBadRequest()
         methods = {"0": "language"} | {f"{n}.{i}": m for n, _, ms in MENU_THEMES for i, m in enumerate(ms, 1)}
         if key not in methods:
             raise web.HTTPBadRequest()
-        if methods[key] in (DASHBOARD, MONITORING):       # pages en lecture seule : jamais en conflit avec un menu
-            self.touch()
-            return web.json_response({"ok": True, "mode": "dashboard" if methods[key] == DASHBOARD else "monitoring"})
+        method = methods[key]
+        if not in_terminal and (method == DASHBOARD or (method == MONITORING and not direct)):
+            self.touch()                                  # pages en lecture seule : jamais en conflit avec un menu
+            return web.json_response({"ok": True, "mode": "dashboard" if method == DASHBOARD else "monitoring"})
+        to_terminal = in_terminal or method in TERMINAL_MENUS
+        terminal_busy = self.terminal is not None and self.terminal.alive and not self.idle
         flow, left = self.flow, None
         if flow is not None and flow.alive:
-            if flow.key == key:
+            if flow.key == key and not to_terminal:
                 return web.json_response({"ok": True, "mode": "form", "same": True})
             state = getattr(flow, "state", "running")
             if state != "home":
@@ -509,13 +520,20 @@ class WebConsole:
                 if not force or nostop:
                     return web.json_response({"ok": False, "busy": "flow", "key": flow.key, "state": state,
                                               "nostop": nostop}, status=409)
-            if self.terminal is not None and self.terminal.alive and not self.idle:
+            if terminal_busy:
                 return web.json_response({"ok": False, "busy": True}, status=409)
             flow.stop()
             left = flow.key
-        elif self.terminal is not None and self.terminal.alive and not self.idle:
+        elif terminal_busy:
             return web.json_response({"ok": False, "busy": True}, status=409)
         self.touch()
+        if to_terminal:
+            self.ensure_terminal()
+            if not self.idle:                             # console texte pas encore à son menu : ne rien y taper
+                return web.json_response({"ok": False, "busy": True, "left": left}, status=409)
+            self.idle = False
+            self.terminal.write(key + "\r")
+            return web.json_response({"ok": True, "mode": "terminal", "full": method == DASHBOARD, "left": left})
         await self.start_flow(key)
         return web.json_response({"ok": True, "mode": "form", "left": left})
 
@@ -809,7 +827,8 @@ class WebConsole:
                 if str(data.get("type", "")).startswith("flow_"):
                     self.flow_message(data)
                 elif data.get("type") == "input" and isinstance(data.get("data"), str) and self.terminal is not None:
-                    self.idle = False                     # quelqu'un tape : la console n'attend plus au menu
+                    if not TERMINAL_REPORTS.fullmatch(data["data"]):   # quelqu'un tape : la console n'attend plus au menu
+                        self.idle = False
                     self.touch()
                     self.terminal.write(data["data"][:4096])
                 elif data.get("type") == "resize" and self.terminal is not None:
@@ -900,9 +919,9 @@ UI_KEYS = ("web.title", "web.search", "web.expand", "web.collapse", "web.languag
            "web.mon.col.age", "web.mon.col.worst", "web.mon.col.assist", "web.mon.col.report",
            "web.config.download", "web.squelch.download", "web.b.ask_text", "web.b.ask_title", "web.b.back_old",
            "web.b.beta", "web.b.burger", "web.b.guides", "web.b.hello", "web.b.help", "web.b.home", "web.b.leave",
-           "web.b.leave_open", "web.b.left", "web.b.let_finish", "web.b.menus", "web.b.none", "web.b.nostop_text",
-           "web.b.old_page_only", "web.b.pick", "web.b.quit", "web.b.recent", "web.b.reopen", "web.b.run_text",
-           "web.b.run_title", "web.b.search", "web.b.stay", "web.b.stop", "web.b.stop_open", "web.b.submenu",
+           "web.b.leave_open", "web.b.leave_term", "web.b.left", "web.b.let_finish", "web.b.menus", "web.b.none", "web.b.nostop_text",
+           "web.b.pick", "web.b.quit", "web.b.recent", "web.b.reopen", "web.b.run_text",
+           "web.b.run_title", "web.b.search", "web.b.stay", "web.b.stop", "web.b.stop_open", "web.b.stop_term", "web.b.submenu",
            "web.b.try")
 
 UI_START = ("\nConsole web de la station : {url}\n"

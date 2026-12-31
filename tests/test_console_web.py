@@ -183,6 +183,26 @@ def test_websocket_replays_the_screen_forwards_keys_and_size(tmp_path):
     scenario(tmp_path, body)
 
 
+def test_focus_reports_of_the_terminal_are_not_keys(tmp_path):
+    """Réponses automatiques de xterm.js (focus, curseur, identité ; questions de ConPTY sous Windows) : transmises, mais
+    jamais prises pour une frappe (étape 654)."""
+    async def body(wc, client):
+        origin = await login(wc, client)
+        ws = await client.ws_connect("/ws", headers=origin)
+        wc.on_output("Menu" + IDLE_MARK)
+        await ws.receive()
+        reports = ["\x1b[I", "\x1b[O", "\x1b[24;1R", "\x1b[?1;2c\x1b[1;1R"]     # focus, curseur, identité
+        for report in reports:
+            await ws.send_str(json.dumps({"type": "input", "data": report}))
+        await asyncio.sleep(0.2)
+        assert FakeTerminal.made[-1].written == reports and wc.idle is True
+        await ws.send_str(json.dumps({"type": "input", "data": "\x1b[Ix"}))      # une vraie touche
+        await asyncio.sleep(0.2)
+        assert wc.idle is False
+        await ws.close()
+    scenario(tmp_path, body)
+
+
 def test_console_marks_the_menu_prompt_only_in_web_mode(tmp_path, monkeypatch, capsys):
     import trxstation.console as module
     path = tmp_path / "station.toml"

@@ -1338,15 +1338,16 @@
   "web.b.ask_text": "Una pregunta espera su respuesta. Todavía no se ha guardado nada: salir solo abandona la acción en curso.",
   "web.b.stay": "Quedarse en {key}",
   "web.b.leave_open": "Salir y abrir {key}",
+  "web.b.leave_term": "Salir y abrir {key} en el terminal",
   "web.b.leave": "Salir",
   "web.b.run_title": "Un comando del menú {key} está en curso",
   "web.b.run_text": "«{label}» no ha terminado. ¿Detenerlo?",
   "web.b.let_finish": "Dejar que termine",
   "web.b.stop_open": "Detener y abrir {key}",
+  "web.b.stop_term": "Detener y abrir {key} en el terminal",
   "web.b.stop": "Detener",
   "web.b.nostop_text": "«{label}» no se puede interrumpir: una actualización o instalación cortada dejaría la estación en un estado incierto. Espera al final.",
   "web.b.reopen": "Volver a abrir {key}",
   "web.b.none": "Ningún menú coincide.",
-  "web.b.old_page_only": "En esta beta, este menú todavía se muestra en la página anterior.",
   "web.b.guides": "Guías y referencias"
 }

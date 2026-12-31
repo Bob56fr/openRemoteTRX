@@ -255,3 +255,47 @@ def test_switch_waits_for_the_text_console_busy_in_the_terminal(tmp_path):
         r = await client.post("/api/switch", json={"key": "4.3"}, headers=origin)
         assert r.status == 409 and (await r.json())["busy"] is True and not StateFlow.made
     scenario(tmp_path, body)
+
+
+# ---------------------------------------------------------------- lot B2 (étape 654) : terminal, 6.5 direct
+
+def test_switch_to_the_terminal_closes_the_menu_at_its_list_then_types_the_number(tmp_path):
+    async def body(wc, client):
+        from trxstation.console_web.terminal import IDLE_MARK
+        origin = await login(wc, client)
+        await client.post("/api/switch", json={"key": "4.3"}, headers=origin)
+        flow = StateFlow.made[-1]
+        flow.state_value = "asking"                                            # question en attente : on demande
+        r = await client.post("/api/switch", json={"key": "4.3", "terminal": True}, headers=origin)
+        assert r.status == 409 and (await r.json())["state"] == "asking" and not flow.stopped
+        flow.state_value = "home"
+        wc.ensure_terminal()
+        wc.on_output("menu…" + IDLE_MARK)                                       # console texte à son menu
+        r = await client.post("/api/switch", json={"key": "4.3", "terminal": True}, headers=origin)
+        assert r.status == 200 and await r.json() == {"ok": True, "mode": "terminal", "full": False, "left": "4.3"}
+        assert flow.stopped and wc.terminal.written == ["4.3\r"] and wc.idle is False
+        r = await client.post("/api/switch", json={"key": "3.3"}, headers=origin)   # console texte occupée
+        assert r.status == 409 and (await r.json())["busy"] is True
+        wc.on_output(IDLE_MARK)
+        r = await client.post("/api/switch", json={"key": "1.3", "terminal": True}, headers=origin)
+        assert (await r.json())["full"] is True and wc.terminal.written[-1] == "1.3\r"   # tableau de bord plein écran
+    scenario(tmp_path, body)
+
+
+def test_switch_terminal_types_nothing_while_the_text_console_is_not_at_its_menu(tmp_path):
+    async def body(wc, client):
+        origin = await login(wc, client)
+        r = await client.post("/api/switch", json={"key": "3.3", "terminal": True}, headers=origin)
+        assert r.status == 409 and (await r.json())["busy"] is True
+        assert wc.terminal.written == [] and not StateFlow.made
+    scenario(tmp_path, body)
+
+
+def test_switch_opens_the_real_menu_6_5_only_when_asked_directly(tmp_path):
+    async def body(wc, client):
+        origin = await login(wc, client)
+        r = await client.post("/api/switch", json={"key": "6.5"}, headers=origin)
+        assert (await r.json())["mode"] == "monitoring" and not StateFlow.made
+        r = await client.post("/api/switch", json={"key": "6.5", "direct": True}, headers=origin)
+        assert (await r.json())["mode"] == "form" and StateFlow.made[-1].key == "6.5"
+    scenario(tmp_path, body)

@@ -197,3 +197,11 @@ Réponses de l'utilisateur (« Oui pour tes propositions ») : **Q1** oui : 2.1,
 - Les messages d'un menu fermé pour un autre ne vont plus aux pages (rappel lié au menu dans `start_flow`).
 - Page : la réponse à la liste du menu ouvre un nouveau cadre (l'ancien passe à l'historique) ; les boutons du sous-menu sont grisés tant qu'une autre question ou une commande est en cours (pas d'abandon depuis la barre : répondre ou « Quitter le menu ») ; « Quitter le menu » à la liste = réponse de sortie du menu (il se termine normalement).
 - Restent pour B2 : 1.3 et 6.5 dans la page B, terminal en bas et « Ouvrir dans le terminal », téléphone (niveau et langues cachés sous 900 px), essai dans un vrai Chromium du parcours complet.
+
+## 10. Lot B2 fait (étape 654, station 0.510.0)
+
+- 1.3 et 6.5 : sections de `dash.js` / `mon.js` (inchangés) placées dans la zone centrale, rangées dans `#parking` (et leur relecture arrêtée) dès que la zone change ; aide repliée d'office ; titre et « Fermer » propres aux sections cachés (en-tête du menu à la place) ; « Ouvrir le menu » et « Rouvrir 6.5 » = `/api/switch {direct: true}`.
+- Terminal : bandeau d'une ligne en bas (`--term-h`), déplié à 42 % (55 % sur téléphone), « Plein écran » ; mêmes messages `output` / `input` / `resize` que la page actuelle.
+- « Ouvrir dans le terminal » : `/api/switch {terminal: true}` (mêmes refus et même fenêtre que le changement de menu, libellés « … dans le terminal ») ; numéro tapé seulement quand la console texte attend à son menu, sinon terminal ouvert et avis « occupé » ; 1.3 = plein écran.
+- Téléphone : niveau, langues, liens et déconnexion déplacés dans le tiroir (`#sideprefs`) sous 900 px ; tiroir au-dessus du bandeau du terminal.
+- Windows : réponses automatiques de xterm.js aux questions de ConPTY (`TERMINAL_REPORTS`) transmises sans marquer la console occupée ; première invite retenue par ConPTY tant qu'aucune touche n'est tapée (constat, non corrigé : `docs/pieges.md`).

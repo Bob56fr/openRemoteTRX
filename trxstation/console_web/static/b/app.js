@@ -10,6 +10,7 @@
   const RECENT_KEY = "trx-console-b-recent";
   const RANK = { basic: 0, normal: 1, expert: 2 };
   let state = null, lang = null, level = null, ws = null, toastTimer = null, query = "";
+  let term = null, fit = null;                        // terminal intégré (lot B2)
   let open = new Set(), view = { kind: "home" };       // home | menu {key} | page {key, mode}
   let menuState = {};                                 // clé du menu ouvert -> état (arbre)
   let helpShut = null;                                // menu dont l'aide a été repliée à la première action
@@ -76,8 +77,9 @@
       lang = state.lang; level = state.level; document.documentElement.lang = lang;
       texts(); tree();
       if (view.kind === "home") home();
-      else if (view.kind === "menu") menuView(view.key);
+      else menuView(view.key);
     } else tree();
+    $("#term-state").textContent = state.idle ? "" : "…";
   }
   function header() {
     $("#title").textContent = ui("web.title");
@@ -177,6 +179,7 @@
     }
     $("#logout").textContent = ui("web.logout");
     $("#logout").hidden = !state.network;
+    termTexts();
   }
 
   // ---------------------------------------------------------------- arbre
@@ -287,6 +290,7 @@
   function home() {
     view = { kind: "home" };
     window.TRXMenuB.forget();
+    park();
     const w = $("#work");
     w.replaceChildren();
     const h = el("div", "hello");
@@ -316,7 +320,15 @@
   }
 
   // ---------------------------------------------------------------- menu ouvert
+  // Tableau de bord 1.3 et stations suivies 6.5 : sections de dash.js et mon.js, rangées hors de la zone centrale
+  // (et leur relecture arrêtée) avant que la zone soit redessinée.
+  function park() {
+    window.TRXDash.close();
+    window.TRXMon.close();
+    $("#parking").append($("#dash"), $("#mon"));
+  }
   function menuHead(it) {
+    park();
     const w = $("#work");
     w.replaceChildren();
     w.style.setProperty("--c", it.theme.color);
@@ -330,9 +342,9 @@
     h1.append(el("b", "", it.key), document.createTextNode(it.short));
     head.append(h1);
     if (it.admin) head.append(el("span", "tag", ui("web.admin")));
-    head.append(btn(ui("web.b.quit"), "", quit));
+    head.append(btn("⌨ " + ui("web.flow.terminal"), "", () => openInTerminal(it.key)), btn(ui("web.b.quit"), "", quit));
     const help = el("details", "help");
-    help.open = helpShut !== it.key;
+    help.open = helpShut !== it.key && view.kind !== "page";       // 1.3, 6.5 : le tableau d'abord
     help.append(el("summary", "", ui("web.b.help")));
     const g = el("div", "helpgrid");
     for (const [k, v] of [["web.role", it.role], ["web.when", it.when], ["web.changes", it.changes]]) {
@@ -350,12 +362,11 @@
     const it = find(key);
     if (!it) return home();
     const w = menuHead(it);
-    if (view.kind === "page") {                          // 1.3 et 6.5 : encore dans l'ancienne page (lot B2)
-      const n = el("div", "note");
-      const a = el("a", "btn", ui("web.b.back_old"));
-      a.href = "/";
-      n.append(el("p", "", ui("web.b.old_page_only")), a);
-      w.append(n);
+    if (view.kind === "page") {                          // 1.3 et 6.5 dessinés dans la zone centrale (lot B2)
+      const sec = view.mode === "dashboard" ? $("#dash") : $("#mon");
+      w.append(sec);
+      if (view.mode === "dashboard") window.TRXDash.open(key + "  " + it.label);
+      else window.TRXMon.open(key, key + "  " + it.label);
       return;
     }
     const rootEl = el("div", "menu-root");
@@ -364,16 +375,16 @@
   }
 
   // Ouvrir un menu (arbre, récents, accueil, pastilles) : /api/switch ferme d'un bloc le menu qui attend à sa liste.
-  async function openMenu(key, force) {
+  async function openMenu(key, force, direct) {
     $("#side").classList.remove("show");
     const it = find(key);
     if (!it) return;
     let r, answer;
     try {
-      r = await post("/api/switch", { key, force: !!force });
+      r = await post("/api/switch", { key, force: !!force, direct: !!direct });
       answer = await r.json().catch(() => null);
     } catch (e) { return; }
-    if (r.status === 409 && answer && answer.busy === "flow") return confirmLeave(answer, it);
+    if (r.status === 409 && answer && answer.busy === "flow") return confirmLeave(answer, it, () => openMenu(key, true, direct));
     if (r.status === 409) { toast(ui("web.busy")); return; }
     if (!r.ok || !answer) return;
     remember(key);
@@ -393,7 +404,26 @@
     // sinon le menu arrive par le WebSocket (flow_start), qui le dessine
     tree();
   }
-  function confirmLeave(answer, next) {
+  // « Ouvrir dans le terminal » (lot B2) : mêmes règles que le changement de menu ; le numéro n'est tapé que si la
+  // console texte attend à son menu, sinon le terminal s'ouvre seulement (avis « occupé »).
+  async function openInTerminal(key, force) {
+    const it = find(key);
+    if (!it) return;
+    let r, answer;
+    try {
+      r = await post("/api/switch", { key, force: !!force, terminal: true });
+      answer = await r.json().catch(() => null);
+    } catch (e) { return; }
+    if (r.status === 409 && answer && answer.busy === "flow") return confirmLeave(answer, it, () => openInTerminal(key, true), true);
+    if (answer && answer.left) delete menuState[answer.left];
+    if (view.kind !== "home" && (r.ok || (answer && answer.left))) home();   // menu fermé : il continue dans le terminal
+    if (r.status === 409) { toast(ui("web.busy")); showTerm(true, false); return; }
+    if (!r.ok || !answer) return;
+    remember(key);
+    showTerm(true, !!answer.full);
+    if (term) term.focus();
+  }
+  function confirmLeave(answer, next, go, toTerm) {
     const cur = find(answer.key) || { key: answer.key, short: answer.key };
     if (answer.nostop) {
       dialog(ui("web.b.run_title", { key: cur.key }), ui("web.b.nostop_text", { label: cur.short }),
@@ -402,11 +432,11 @@
     }
     if (answer.state === "running") {
       dialog(ui("web.b.run_title", { key: cur.key }), ui("web.b.run_text", { label: cur.short }),
-        [[ui("web.b.let_finish"), "", null], [ui("web.b.stop_open", { key: next.key }), "danger", () => openMenu(next.key, true)]]);
+        [[ui("web.b.let_finish"), "", null], [ui(toTerm ? "web.b.stop_term" : "web.b.stop_open", { key: next.key }), "danger", go]]);
       return;
     }
     dialog(ui("web.b.ask_title", { key: cur.key }), ui("web.b.ask_text"),
-      [[ui("web.b.stay", { key: cur.key }), "", null], [ui("web.b.leave_open", { key: next.key }), "primary", () => openMenu(next.key, true)]]);
+      [[ui("web.b.stay", { key: cur.key }), "", null], [ui(toTerm ? "web.b.leave_term" : "web.b.leave_open", { key: next.key }), "primary", go]]);
   }
   // « Quitter le menu » : à sa liste de choix, la réponse de sortie du menu (il se termine normalement) ; ailleurs,
   // après confirmation, arrêt du menu (jamais une commande d'un menu qui ne s'interrompt pas).
@@ -451,13 +481,43 @@
     toastTimer = setTimeout(() => { t.hidden = true; }, 5000);
   }
 
+  // ---------------------------------------------------------------- terminal intégré (lot B2)
+  function termTexts() {
+    const on = document.body.classList.contains("term-on");
+    $("#term-toggle").textContent = (on ? "▾ " : "▸ ") + ui("web.terminal");
+    $("#term-toggle").title = ui(on ? "web.hide" : "web.show");
+    $("#term-max").textContent = ui("web.max");
+  }
+  function showTerm(on, max) {
+    document.body.classList.toggle("term-on", on);
+    document.body.classList.toggle("term-max", on && !!max);
+    termTexts();
+    if (on && fit) setTimeout(() => { fit.fit(); sendSize(); }, 60);
+  }
+  function sendSize() {
+    if (ws && ws.readyState === 1 && term) ws.send(JSON.stringify({ type: "resize", rows: term.rows, cols: term.cols }));
+  }
+  function startTerm() {
+    if (typeof Terminal === "undefined") return;     // xterm.js absent : la page marche sans terminal
+    term = new Terminal({ fontFamily: getComputedStyle(document.body).getPropertyValue("--f-mono") || "monospace",
+      fontSize: 14, cursorBlink: true, convertEol: false, scrollback: 5000,
+      theme: { background: "#0b1115", foreground: "#cfe6df", cursor: "#53f3d8" } });
+    fit = new FitAddon.FitAddon();
+    term.loadAddon(fit);
+    term.open($("#term-body"));
+    term.onData((d) => sendWs({ type: "input", data: d }));
+    addEventListener("resize", () => { if (document.body.classList.contains("term-on")) { fit.fit(); sendSize(); } });
+  }
+
   // ---------------------------------------------------------------- liaison avec la station
   function sendWs(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); }
   function connect() {
     ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+    ws.onopen = () => { if (term) { term.reset(); sendSize(); } };
     ws.onmessage = (ev) => {
       let msg;
       try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type === "output" && term) term.write(msg.data);
       if (msg.type === "flow_start") {
         const f = msg.flow || {};
         menuState = {};
@@ -478,7 +538,7 @@
       menuState = { [key]: st };
       if (before !== st) tree();
     },
-    reopen: (key) => openMenu(key),
+    reopen: (key) => openMenu(key, false, true),        // « Rouvrir » : le menu lui-même (6.5 compris)
     home,
     acted(key) {                                      // premier choix du sous-menu : l'aide se replie
       if (helpShut === key) return;
@@ -487,6 +547,30 @@
       if (h) h.open = false;
     },
   });
+
+  window.TRXDash.init(ui, () => { const it = items().find((x) => x.mode === "dashboard"); if (it) openInTerminal(it.key); });
+  window.TRXMon.init(ui, (key) => openMenu(key, false, true));      // « Ouvrir le menu » : le vrai menu 6.5
+  $("#dash-close").addEventListener("click", home);
+  $("#mon-close").addEventListener("click", home);
+  $("#term-toggle").addEventListener("click", () => {
+    const on = !document.body.classList.contains("term-on");
+    showTerm(on, false);
+    if (on && term) term.focus();
+  });
+  $("#term-max").addEventListener("click", () => {
+    showTerm(true, !document.body.classList.contains("term-max"));
+    if (term) term.focus();
+  });
+  // Téléphone (moins de 900 px, lot B2) : niveau, langues, liens et déconnexion passent dans le tiroir de l'arbre.
+  const PHONE = matchMedia("(max-width: 900px)");
+  function placePrefs() {
+    const to = PHONE.matches ? $("#sideprefs") : $(".top");
+    for (const id of ["#toplinks", "#levels", "#langs", "#logout"]) to.append($(id));
+    requestAnimationFrame(topHeight);
+  }
+  PHONE.addEventListener("change", placePrefs);
+  placePrefs();
+  $("#work").addEventListener("click", () => $("#side").classList.remove("show"));   // tiroir fermé d'un toucher
 
   // ---------------------------------------------------------------- recherche, boutons
   $("#q").addEventListener("input", (e) => { query = e.target.value.trim(); tree(); });
@@ -526,6 +610,7 @@
 
   refresh().then(() => {
     if (view.kind === "home") home();
+    startTerm();
     connect();
   });
   setInterval(refresh, 3000);

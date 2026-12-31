@@ -1338,15 +1338,16 @@
   "web.b.ask_text": "A question is waiting for its answer. Nothing has been saved yet: leaving only abandons the current action.",
   "web.b.stay": "Stay in {key}",
   "web.b.leave_open": "Leave and open {key}",
+  "web.b.leave_term": "Leave and open {key} in the terminal",
   "web.b.leave": "Leave",
   "web.b.run_title": "A command of menu {key} is running",
   "web.b.run_text": "“{label}” has not finished. Stop it?",
   "web.b.let_finish": "Let it finish",
   "web.b.stop_open": "Stop and open {key}",
+  "web.b.stop_term": "Stop and open {key} in the terminal",
   "web.b.stop": "Stop",
   "web.b.nostop_text": "“{label}” cannot be interrupted: an update or installation cut short would leave the station in an uncertain state. Wait for the end.",
   "web.b.reopen": "Reopen {key}",
   "web.b.none": "No menu matches.",
-  "web.b.old_page_only": "In this beta, this menu is still shown in the old page.",
   "web.b.guides": "Guides and references"
 }

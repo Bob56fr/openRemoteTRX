@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-31"
+version = "0.510.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Console dans le navigateur, page bêta : tableau de bord (1.3) et monitoring (6.5) au centre, terminal replié en bas, bouton « Ouvrir dans le terminal », téléphone (niveau et langues dans le tiroir). Sous Windows, les menus ne sont plus refusés à tort."
+en = "Console in the browser, beta page: dashboard (1.3) and monitoring (6.5) in the middle, terminal folded at the bottom, “Open in the terminal” button, phone layout (level and languages in the drawer). On Windows, menus are no longer wrongly refused."
+de = "Konsole im Browser, Beta-Seite: Dashboard (1.3) und Monitoring (6.5) in der Mitte, Terminal unten eingeklappt, Schaltfläche „Im Terminal öffnen“, Telefonansicht (Stufe und Sprachen in der Leiste). Unter Windows werden Menüs nicht mehr fälschlich abgelehnt."
+es = "Consola en el navegador, página beta: panel (1.3) y monitoring (6.5) en el centro, terminal plegado abajo, botón «Abrir en el terminal», vista de teléfono (nivel e idiomas en el cajón). En Windows, los menús ya no se rechazan por error."
+pt = "Console no navegador, página beta: painel (1.3) e monitoramento (6.5) no centro, terminal recolhido embaixo, botão “Abrir no terminal”, telefone (nível e idiomas na gaveta). No Windows, os menus não são mais recusados por engano."
+
+[[change]]
+date = "2026-12-31"
 version = "0.509.0"
 type = "nouveaute"
 postes = ["*"]

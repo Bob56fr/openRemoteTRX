@@ -1338,15 +1338,16 @@
   "web.b.ask_text": "Une question attend sa réponse. Rien n'a encore été enregistré : quitter abandonne seulement l'action en cours.",
   "web.b.stay": "Rester dans {key}",
   "web.b.leave_open": "Quitter et ouvrir {key}",
+  "web.b.leave_term": "Quitter et ouvrir {key} dans le terminal",
   "web.b.leave": "Quitter",
   "web.b.run_title": "Une commande du menu {key} est en cours",
   "web.b.run_text": "« {label} » n'a pas fini. L'arrêter ?",
   "web.b.let_finish": "Laisser finir",
   "web.b.stop_open": "Arrêter et ouvrir {key}",
+  "web.b.stop_term": "Arrêter et ouvrir {key} dans le terminal",
   "web.b.stop": "Arrêter",
   "web.b.nostop_text": "« {label} » ne s'interrompt pas : une mise à jour ou une installation coupée laisserait la station dans un état incertain. Attends la fin.",
   "web.b.reopen": "Rouvrir {key}",
   "web.b.none": "Aucun menu ne correspond.",
-  "web.b.old_page_only": "Dans cette version bêta, ce menu s'affiche encore dans l'ancienne page.",
   "web.b.guides": "Guides et références"
 }

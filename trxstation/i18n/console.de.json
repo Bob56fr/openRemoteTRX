@@ -1338,15 +1338,16 @@
   "web.b.ask_text": "Eine Frage wartet auf ihre Antwort. Es wurde noch nichts gespeichert: Verlassen bricht nur die laufende Aktion ab.",
   "web.b.stay": "In {key} bleiben",
   "web.b.leave_open": "Verlassen und {key} öffnen",
+  "web.b.leave_term": "Verlassen und {key} im Terminal öffnen",
   "web.b.leave": "Verlassen",
   "web.b.run_title": "Ein Befehl von Menü {key} läuft",
   "web.b.run_text": "„{label}“ ist noch nicht fertig. Abbrechen?",
   "web.b.let_finish": "Fertig laufen lassen",
   "web.b.stop_open": "Abbrechen und {key} öffnen",
+  "web.b.stop_term": "Abbrechen und {key} im Terminal öffnen",
   "web.b.stop": "Abbrechen",
   "web.b.nostop_text": "„{label}“ lässt sich nicht unterbrechen: Ein abgebrochenes Update oder eine abgebrochene Installation ließe die Station in einem unsicheren Zustand. Warten Sie das Ende ab.",
   "web.b.reopen": "{key} erneut öffnen",
   "web.b.none": "Kein Menü passt.",
-  "web.b.old_page_only": "In dieser Beta wird dieses Menü noch auf der alten Seite angezeigt.",
   "web.b.guides": "Anleitungen und Referenzen"
 }

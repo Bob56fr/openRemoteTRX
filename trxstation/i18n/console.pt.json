@@ -1338,15 +1338,16 @@
   "web.b.ask_text": "Uma pergunta espera a resposta. Nada foi gravado ainda: sair abandona apenas a ação em andamento.",
   "web.b.stay": "Ficar em {key}",
   "web.b.leave_open": "Sair e abrir {key}",
+  "web.b.leave_term": "Sair e abrir {key} no terminal",
   "web.b.leave": "Sair",
   "web.b.run_title": "Um comando do menu {key} está em andamento",
   "web.b.run_text": "“{label}” não terminou. Parar?",
   "web.b.let_finish": "Deixar terminar",
   "web.b.stop_open": "Parar e abrir {key}",
+  "web.b.stop_term": "Parar e abrir {key} no terminal",
   "web.b.stop": "Parar",
   "web.b.nostop_text": "“{label}” não pode ser interrompido: uma atualização ou instalação cortada deixaria a estação num estado incerto. Espere o fim.",
   "web.b.reopen": "Reabrir {key}",
   "web.b.none": "Nenhum menu corresponde.",
-  "web.b.old_page_only": "Nesta versão beta, este menu ainda aparece na página antiga.",
   "web.b.guides": "Guias e referências"
 }
