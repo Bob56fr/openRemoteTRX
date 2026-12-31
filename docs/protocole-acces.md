@@ -1,6 +1,6 @@
 # Protocole de l'accès par Internet (station ↔ relais d'accès)
 
-Version 1 (étape 662, 2026-12-31). Contrat entre la station (`trxstation/remoteaccess/`, lot R1b) et le relais
+Version 1 (étape 662, 2026-12-31 ; demande d'accès ajoutée au § 10 par le lot R2a, étape 665). Contrat entre la station (`trxstation/remoteaccess/`, lot R1b) et le relais
 d'accès du VPS (`orx-acces`, dépôt privé `openRemoteTRX-vps`, lot R1a). Cahier :
 `docs/relais-acces-cahier-des-charges.md`. Vecteurs : `tests/protocol/acces_vectors.json` (les deux côtés les
 relisent dans leurs tests). Ce document fait foi ; un ajout s'y écrit, rien ne s'y renomme.
@@ -43,6 +43,7 @@ relais  -> {"t":"etat", ...}                         (§ 4)
 {"t":"etat","etat":"inconnu","inscription":"ouvert"|"validation"|"complet"}
 {"t":"etat","etat":"suspendu"}                        suspendue par l'administrateur (puis fermeture)
 {"t":"etat","etat":"valide"}                          demande validée pendant l'attente (puis fermeture)
+{"t":"etat","etat":"refuse","motif":"…","inscription":…}  demande refusée par l'administrateur (§ 10)
 ```
 
 - `inconnu` : clé jamais inscrite. La station peut alors demander l'inscription :
@@ -55,6 +56,9 @@ relais  -> {"t":"etat", ...}                         (§ 4)
 - `attente` : la connexion de contrôle RESTE ouverte (pings) ; quand l'administrateur décide, le relais envoie
   `{"t":"etat","etat":"valide"}` (la station rouvre AUSSITÔT une connexion de contrôle, qui reçoit `inscrit`),
   `inconnu` (demande refusée) ou `suspendu`, puis ferme.
+- Mode `validation` (§ 10) : `inscription` seule est refusée sans rien créer :
+  `{"t":"etat","etat":"inconnu","inscription":"validation","demande":"requise"}` (station 0.512 / 0.513 : à mettre
+  à jour), puis fermeture.
 - `suspendu` (ou `inconnu` : station supprimée) en cours de session : le relais l'envoie puis ferme ; la station
   retente toutes les 6 h.
 
@@ -108,3 +112,34 @@ relais  -> {"t":"etat", ...}                         (§ 4)
 - Freinage par adresse avant toute vérification : connexions de stations et de clients.
 - Une connexion qui n'envoie pas sa première ligne en 10 s est fermée.
 - Le relais ne journalise jamais d'adresse IP complète ni de jeton.
+
+## 10. Demande d'accès (lot R2a)
+
+Le relais est en mode `validation` : une station n'entre qu'avec une adresse électronique VÉRIFIÉE et l'accord de
+l'administrateur. Tout se passe sur la connexion de contrôle d'une station `inconnu` (ou `refuse`), qui reste ouverte
+1 h au plus (le relais répond `{"t":"pong"}` à un `{"t":"ping"}` de la station).
+
+```
+station -> {"t":"demande","contact":"op@exemple.org","indicatif":"F4XYZ","locator":"IN88gb",
+            "modele":"IC-7300","commentaire":"texte libre"}
+relais  -> {"t":"code_envoye","expire":900}           code à 6 chiffres envoyé à l'adresse (15 min)
+station -> {"t":"code","code":"123456"}
+relais  -> {"t":"etat","etat":"attente"}              adresse vérifiée ; suite du § 4 (attente, valide, refuse)
+```
+
+- Champs : `contact` obligatoire (254 car.) ; `indicatif` obligatoire, 2 à 20 car. `[A-Z0-9/-]` (mis en majuscules) ;
+  `locator` facultatif (Maidenhead, 4, 6 ou 8 car.) ; `modele` 60 car. ; `commentaire` 500 car. (retours à la ligne
+  permis). Le relais retire les caractères de contrôle. La langue des courriels est le `lang` du `hello`.
+- Erreurs : `{"t":"erreur","code":"demande_refus","champ":"contact"|"indicatif"|"locator"}` ; `trop_vite` (3 codes
+  par heure et par station, 5 par jour et par adresse, ou moins de 24 h après un refus) ; `courriel_indisponible`
+  (messagerie du relais non réglée) ; `courriel_echec` (envoi raté, demande annulée) ; `code_faux` avec `reste`
+  (essais restants, 5 en tout) ; `code_expire` (code périmé ou essais épuisés : refaire la demande) ;
+  `demande_absente`. Plafond atteint : `{"t":"etat","etat":"inconnu","inscription":"complet"}`.
+- Code juste : le relais crée la fiche (`attente` ; `inscrit` directement en mode `ouvert`) et écrit à
+  l'administrateur, demandeur en copie et en Reply-To. Il ne garde que l'empreinte du code.
+- Décision : `valide` (§ 4) ou `{"t":"etat","etat":"refuse","motif":"…"}` sur la connexion d'attente, puis
+  fermeture ; dans les deux cas un courriel part au demandeur. Une station refusée reçoit `refuse` (avec le motif) à
+  chaque connexion et peut refaire une `demande` 24 h après le refus (même identifiant) ou se désinscrire
+  (`desinscription`, sa fiche est effacée).
+- Purge (décision 10) : station inscrite sans connexion depuis 60 jours : courriel d'avis ; 90 jours : supprimée.
+  Une demande refusée est effacée 90 jours après la décision.

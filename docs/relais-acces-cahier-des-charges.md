@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v1.8 (étape 664, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v1.9 (étape 665, 2026-12-31 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -427,3 +427,57 @@ tels quels par les tests du relais (dépôt privé) et ceux de la station.
 - PAS ENCORE : installation express (page du premier démarrage, `trx-setup --express`) : l'accès par Internet n'y
   est pas proposé ; à décider (cocher d'office ou une case dans la page) ; QR code de l'adresse dans le menu 4.7 ;
   lien dans la page de la station.
+
+## 21. Demande d'accès validée par l'administrateur (décisions du 2026-12-31, lot R2)
+
+### 21.1 Décisions de l'utilisateur
+
+« Il faut un processus de validation pour utiliser ce mode de connexion via le relais. […] On ne peut pas laisser
+cette fonctionnalité ouverte à tous comme cela. » Décisions (2026-12-31) :
+
+- Le relais passe en mode `validation` : une station n'entre qu'avec une adresse électronique VÉRIFIÉE
+  automatiquement et l'accord de l'administrateur, « à son bon vouloir » (validation, ou refus avec un motif ;
+  le demandeur est prévenu par courriel dans les deux cas). L'adresse devient OBLIGATOIRE pour ce mode (la
+  décision Q1, contact facultatif, ne vaut plus que pour le mode `ouvert`).
+- Demande rédigée depuis le menu 4.7 : formulaire prérempli avec les informations de la station (indicatif,
+  locator, modèle de TRX) et un champ commentaire ; « Envoyer » écrit à l'administrateur
+  (`request4relay@rf-diy.com`) avec l'utilisateur en copie.
+- trx-setup ET installation express : question « Accès par Internet » NON cochée par défaut (elle mène à une
+  demande).
+- La station déjà inscrite (minix-bzh, inscrite pendant le mode ouvert) est validée d'office.
+
+### 21.2 Choix techniques (avis donné et accepté)
+
+- Les courriels partent du VPS, jamais de la station : aucun mot de passe de messagerie dans une station, adresse
+  de l'administrateur absente du logiciel public. La station envoie la demande sur sa connexion de contrôle (déjà
+  authentifiée par sa clé).
+- Adresse VÉRIFIÉE avant toute copie : code à 6 chiffres envoyé à l'adresse (15 min, 5 essais), tapé dans la
+  console ; seulement alors le courriel à l'administrateur, demandeur en Cc et Reply-To (sinon le relais
+  servirait à écrire à n'importe qui au nom de rf-diy.com).
+- Pas de lien « Valider » cliquable dans le courriel (les antivirus des messageries ouvrent les liens) : décision par
+  `orx-acces-admin valider <id>` / `refuser <id> "motif"` sur le VPS ; page d'administration avec un vrai bouton au
+  lot R3.
+- Messagerie : OVH (MX et SPF « include:mx.ovh.com -all » de rf-diy.com), envoi authentifié par
+  `ssl0.ovh.net:465` avec une boîte d'envoi `noreply@rf-diy.com` créée par l'utilisateur ; mot de passe déposé
+  à la main dans `/etc/orx-acces/smtp.secret` (jamais dans un dépôt ni dans une conversation).
+- Données gardées sur le VPS : adresse, indicatif, locator, modèle, commentaire, langue ; effacées avec la station
+  (désinscription, purge à 90 jours, refus effacés 90 jours après la décision). À dire dans la page « Données
+  envoyées » (lot R2c).
+- Découpage : R2a (VPS), R2b (station : protocole, formulaire et code au menu 4.7, états `attente` et `refuse`
+  affichés avec le motif), R2c (express et assistant non cochés, guide, dépanneur, « Données envoyées »).
+
+### 21.3 R2a fait (étape 665, VPS seulement)
+
+- Contrat : `docs/protocole-acces.md` § 10 (messages `demande`, `code_envoye`, `code`, état `refuse` avec motif,
+  erreurs `demande_refus` + `champ`, `trop_vite`, `courriel_indisponible`, `courriel_echec`, `code_faux` + `reste`,
+  `code_expire`, `demande_absente`) ; une station 0.512 / 0.513 qui envoie `inscription` en mode `validation`
+  reçoit `inconnu` avec `demande: "requise"`, rien n'est créé.
+- Relais `orx-acces` (dépôt privé) : registre migré (colonnes indicatif, locator, modèle, commentaire, langue,
+  motif, date de décision, avis), table des demandes (empreinte du code seulement), limites (3 codes par heure et
+  par station, 5 par jour et par adresse, 200 courriels par jour), courriels en 5 langues (code, demande transmise,
+  acceptée, refusée avec le motif, avis de purge), purge à 60 / 90 jours (« vue » mise à jour toutes les heures
+  pendant une session), `orx-acces-admin demandes | valider | refuser`.
+- Recopie des clients durcie (constat de l'essai de l'étape 664) : un sens fermé laisse 60 s à l'autre, 30 min sans
+  aucune donnée = fermeture, les deux côtés fermés.
+- Déployé, mode `validation` en service, station de minix-bzh gardée (inscrite) ; 28 tests du relais.
+- RESTE pour finir R2a : boîte d'envoi et `smtp.secret` (utilisateur), puis essai d'un courriel de code réel.
