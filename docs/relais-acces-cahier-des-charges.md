@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v1.0 (étape 656, 2026-12-31). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v1.1 (étape 657, 2026-12-31 ; v1.0 étape 656 ; v1.1 : montée en charge, § 14). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -119,7 +119,7 @@ plus le nombre de connexions par adresse et par station AVANT de relayer.
   le rend à la station. La clé privée ne quitte jamais la station ; un seul compte ACME pour le service.
 - Renouvellement automatique (à 30 jours de l'échéance), même chemin.
 - Limite de Let's Encrypt : 50 nouveaux certificats par semaine pour `rf-diy.com` (les renouvellements ne comptent
-  pas). Au-delà : file d'attente côté `orx-acces`, demande de hausse, ou domaine à part.
+  pas). Au-delà : file d'attente côté `orx-acces`, puis hausse de limite (§ 14.2).
 
 ## 8. Inscription
 
@@ -203,6 +203,46 @@ Le son ne passe par le VPS que si le direct échoue (TURN) : Opus ≈ 32 à 64 k
 session relayée ; la signalisation et la page sont légères. Le VPS actuel (2 cœurs, 3,7 Go) suffit largement pour
 des dizaines de stations. Plafond initial du nombre de stations : question Q4.
 
+### 14.1 Ordres de grandeur pour 10 000 stations
+
+| Poste | Chiffre | Conséquence |
+|---|---|---|
+| Certificats | un par station (principe du § 3 : chaque station garde sa clé) ; renouvelés à 60 jours sur 90 : ≈ 170 par jour (≈ 300 par jour quand Let's Encrypt passera à 45 jours, prévu d'ici 2028) | charge faible pour `orx-acces` ; les renouvellements ne comptent pas dans la limite hebdomadaire |
+| Nouveaux certificats | limite de 50 par semaine pour `rf-diy.com` : 10 000 stations = 200 semaines | frein principal des inscriptions : § 14.2 |
+| TURN | 5 % des stations en session relayée en même temps = 500 sessions × 100 kb/s ≈ 50 Mb/s en continu | plusieurs VPS (lot R6) et participation aux frais |
+| Tunnels | 10 000 connexions permanentes | possible en asyncio sur une machine, mais réparties sur plusieurs VPS (R6) |
+| Console d'administration | 10 000 lignes | tri, filtres, seuils d'alerte (lot R3), pas une simple liste |
+
+### 14.2 Nouveaux certificats : hausse de limite chez Let's Encrypt (voie principale)
+
+- Let's Encrypt propose un formulaire de hausse de limite pour les intégrateurs qui émettent des certificats pour
+  leurs utilisateurs. À remplir quand le rythme des inscriptions approche 50 par semaine (alerte de la console, § 11).
+- En attendant : file d'attente des inscriptions dans `orx-acces` (la station est inscrite, son certificat arrive
+  plus tard ; message « inscription enregistrée, accès prêt sous quelques jours », 5 langues).
+- En secours : autres autorités gratuites compatibles ACME (Google Trust Services, ZeroSSL), avec leurs propres
+  limites ; `orx-acces` doit pouvoir changer d'autorité sans toucher aux stations (la station envoie une CSR, peu
+  importe qui signe). L'enregistrement CAA de la zone liste les autorités permises.
+
+### 14.3 Public Suffix List (option, pas maintenant)
+
+- Liste publique (GitHub `publicsuffix/list`, à l'initiative de Mozilla) qui dit où s'arrête le domaine d'un
+  propriétaire ; sa partie privée accueille les services qui donnent des sous-domaines à des tiers (`github.io`,
+  `duckdns.org`…).
+- Inscrire `acces.rf-diy.com` ferait de chaque `<id>.acces.rf-diy.com` un domaine à part entière :
+  - navigateurs : une station ne peut ni lire ni poser de cookies pour les autres ni pour `acces.rf-diy.com`
+    (isolement complet entre propriétaires différents) ;
+  - Let's Encrypt : limite des nouveaux certificats comptée par station (effet secondaire).
+  - `rf-diy.com` et ses autres noms ne changent pas.
+- Démarche : demande (pull request) sur le dépôt de la liste, preuve par un enregistrement `_psl.acces.rf-diy.com`,
+  justification, contact, domaine payé au moins deux ans d'avance ; examen par des bénévoles (semaines ou mois),
+  puis quelques mois avant que les navigateurs aient la liste à jour.
+- **Les règles de la liste refusent une demande dont le seul motif est la limite de Let's Encrypt** (elles renvoient
+  au formulaire du § 14.2). Seul motif recevable chez nous : l'isolement des stations dans le navigateur ; légitime
+  mais secondaire (la page de la station n'utilise pas de cookies partagés).
+- Précautions : inscription quasi définitive (en sortir est long, domaine à renouveler sans faute) ; plus aucun
+  cookie possible pour `acces.rf-diy.com` lui-même : la console d'administration (§ 11) ne sera jamais sous ce nom.
+- Décision proposée : rien maintenant ; à reconsidérer pour l'isolement vers quelques centaines de stations.
+
 ## 15. Lots
 
 | Lot | Contenu | Où |
@@ -211,7 +251,7 @@ des dizaines de stations. Plafond initial du nombre de stations : question Q4.
 | R0b | Délégation de `acces.rf-diy.com` (NS chez le registraire : utilisateur), Knot DNS, coturn, bouchon `orx-acces` ; essai à la main avec minix-bzh et le S25 en 4G (certificat, aiguillage, TURN) | VPS |
 | R1 | `orx-acces` : registre, inscription, tunnel multiplexé, aiguillage, certificats, quotas, TURN ; client de tunnel de la station ; tests (tunnel coupé, relais gelé, reconnexion, refus de quota, clé refusée) et tests de panne d'émission par le tunnel (perte du tunnel en TX = RX) | VPS + station |
 | R2 | trx-setup (case par défaut, message cordial), menu de la console, tableau de bord, refus des visiteurs, notice station.toml, codes ORT, guide, dépanneur, 5 langues | station |
-| R3 | Console d'administration (web + `orx-acces-admin`), alertes ntfy | VPS |
+| R3 | Console d'administration (web + `orx-acces-admin`, tri et filtres, alerte du rythme des inscriptions § 14.2), alertes ntfy | VPS |
 | R4 | Application : QR code, épinglage de la clé, Android Auto ; page web | application |
 | R5 | Surveillance Certificate Transparency par la station ; essais réels (4G, Wi-Fi fermé, coupure du VPS pendant un TX sur charge fictive) | station |
 | R6 | Second VPS : réplication, NS multiples, liste signée de relais | VPS |
