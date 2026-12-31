@@ -411,8 +411,9 @@ faire = [
 
 [noeud.c-pas-de-vpn]
 titre = "Não há caminho entre você e a sua casa"
-cause = "De fora, a estação só é acessível por uma VPN (ou por uma porta aberta no roteador, com HTTPS)."
+cause = "De fora, a estação só é acessível pelo acesso pela Internet do rf-diy.com, por uma VPN ou por uma porta aberta no roteador (com HTTPS)."
 faire = [
+  "O mais simples, sem configurar nada: acesso pela Internet do rf-diy.com, menu 4.7 no computador da estação (somente operadores).",
   "Guia do operador, parte 5: configure a VPN (recomendado).",
   "Um perfil VPN por aparelho.",
 ]

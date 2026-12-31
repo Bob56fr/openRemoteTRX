@@ -238,5 +238,11 @@
   "express.later": "  Später: Ihr Rufzeichen, der Fernzugang und die Android-App, über openRemoteTRX Console.",
   "express.decimal": ",",
   "express.page_no_tls": "  Zertifikat nicht möglich ({error}): die Installationsseite benötigt das Modul « cryptography ». Verwenden Sie « trx-setup --express » im Terminal.",
-  "express.page_open": "Installationsseite geöffnet: öffnen Sie eine dieser Adressen in einem Browser (Zertifikatswarnung: « Erweitert » und dann « Weiter »):"
+  "express.page_open": "Installationsseite geöffnet: öffnen Sie eine dieser Adressen in einem Browser (Zertifikatswarnung: « Erweitert » und dann « Weiter »):",
+  "remote_access.intro": "\nInternetzugang (rf-diy.com): die Station vom Telefon über 4G oder von überall erreichen, OHNE den Router einzustellen oder ein VPN einzurichten. Die Station öffnet selbst eine ausgehende Verbindung zum Relais von rf-diy.com, das nie etwas entschlüsselt (das Passwort prüft weiterhin die Station). Kostenloser Dienst, begrenzte Plätze; Besucher haben keinen Zugang (nur über Router oder VPN).",
+  "remote_access.ask": "Internetzugang einschalten",
+  "remote_access.contact": "E-Mail-Adresse, um von rf-diy.com benachrichtigt zu werden (freiwillig, Eingabe für keine)",
+  "remote_access.contact_bad": "Ungültige E-Mail-Adresse: Versuchen Sie es erneut, oder Eingabe für keine.",
+  "remote_access.on": "Internetzugang eingeschaltet: Die Adresse der Station (https://<Kennung>.acces.rf-diy.com/) erscheint eine Minute nach dem Start im Menü {menu} von openRemoteTRX Console. Sind derzeit alle Plätze belegt, sagt es dieses Menü, und die Station fragt selbst erneut nach einem Platz.",
+  "remote_access.off": "Internetzugang bleibt aus (Menü {menu} von openRemoteTRX Console, um ihn später einzuschalten)."
 }

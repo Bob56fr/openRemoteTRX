@@ -372,6 +372,12 @@ quand = "To administer the station from another device, without knowing SSH. A n
 modifie = "The station configuration (<code>station.toml</code>: <code>[remote_console]</code> and the <code>admin</code> mark of the accounts), with administrator rights; the previous version is kept. On Debian, the <code>trx-console-web@account</code> service is started or stopped; on Windows, the station is restarted."
 admin = true
 
+[menus.remote_access]
+role = "Turns <strong>Internet access without router setup</strong> (rf-diy.com) on or off and shows the <strong>station address</strong> to open on the phone, <code>https://&lt;identifier&gt;.acces.rf-diy.com/</code> (long random identifier, never the callsign). The station itself opens an outgoing connection to the rf-diy.com relay, which never decrypts anything; the password is still checked by the station. Also shows the state (reachable, waiting for approval, all places taken for now, suspended), the certificate expiry (renewed automatically) and the optional email address given to rf-diy.com. “Unregister” removes the station from the relay and erases its keys: a new registration will give a new address. Operators only: visitors go through the router or a VPN."
+quand = "To operate the station from the phone on 4G or from anywhere when the router is not set up and no VPN is installed. A new installation has it on (box ticked by default in wizard 2.1): the address appears here a minute after start."
+modifie = "The station configuration (<code>station.toml</code>: <code>[remote_access]</code>), with administrator rights; the old version is kept; the station is restarted to apply. Unregistering places a request in the state folder, carried out by the station itself."
+admin = true
+
 [menus.local_operator]
 role = "Sets what the station does when someone <strong>transmits with the transceiver microphone</strong>, in front of it. <strong>Shared station</strong> (default): such a transmission is only cut by the supervisor <strong>absolute TOT</strong> (135 s by default), or after the allowed time (300 s by default) when the operator presence is proven (they touched the transceiver just before). Otherwise any local transmission is cut at once. Remote transmission stays blocked during a local transmission and 2 minutes after."
 quand = "At commissioning, if an operator uses the transceiver on site, or if the station goes into safety lockout after transmissions with the transceiver microphone."

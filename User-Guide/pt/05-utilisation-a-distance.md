@@ -15,6 +15,8 @@ https://github.com/Bob56fr/openRemoteTRX/blob/main/docs/acces-distant.md
 
 Na dúvida, escolha a VPN: nada fica exposto, e o áudio passa.
 
+Mais simples ainda, sem configurar nada: o **acesso pela Internet do rf-diy.com** (5.5).
+
 ## 5.2 Opção A: VPN
 
 1. Instale a VPN de sua escolha: servidor no roteador ou no PC da estação, cliente no celular.
@@ -61,3 +63,21 @@ Celular **em 4G** (Wi-Fi desligado), carga fantasma no transceptor:
 
 Em caso de quedas repetidas, o menu 6.4 (Network quality, qualidade da rede) diz qual trecho falha: celular, rede
 móvel, túnel, roteador ou estação.
+
+## 5.5 Opção C: acesso pela Internet (rf-diy.com), sem configurar o roteador
+
+Para quem não quer configurar o roteador nem instalar uma VPN. A **própria** estação abre uma conexão de saída para
+o relé do rf-diy.com; seu celular a alcança em um endereço do tipo `https://<identificador>.acces.rf-diy.com/`
+(identificador longo sorteado, nunca o seu indicativo). A criptografia vai de ponta a ponta com o certificado da
+estação: o relé nunca vê o conteúdo, e a senha continua sendo verificada pela estação.
+
+1. Uma instalação nova já vem com ele **ativado**: caixa marcada por padrão no assistente (menu 2.1). Senão: menu
+   4.7, “Ativar”, e depois reinicie a estação.
+2. Um minuto depois do início, o menu **4.7** mostra o endereço da estação. Abra-o no celular, em 4G como em casa,
+   e entre com a sua conta.
+3. Se todas as vagas estiverem ocupadas no momento (serviço gratuito, número de estações limitado), o menu 4.7
+   avisa: a estação pede uma vaga de novo sozinha a cada 6 horas.
+
+Limites: **somente operadores** (uma conta de visitante é recusada por este caminho: visitantes pelo roteador ou por
+uma VPN); o console na rede (menu 4.6) nunca passa por ele. “Cancelar a inscrição” (menu 4.7) retira a estação do
+relé e apaga suas chaves; uma nova inscrição dará um novo endereço. Os testes de 5.4 também valem aqui.

@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-31"
+version = "0.513.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Accès par Internet (rf-diy.com), 2e partie : question de l'assistant (cochée pour une nouvelle installation), menu 4.7 « Accès par Internet » (adresse de la station, état, adresse électronique, désinscription), guide (partie 5.5) et dépanneur."
+en = "Internet access (rf-diy.com), part 2: wizard question (ticked for a new installation), menu 4.7 “Internet access” (station address, state, email address, unregistering), guide (part 5.5) and troubleshooter."
+de = "Internetzugang (rf-diy.com), Teil 2: Frage im Assistenten (bei einer neuen Installation angekreuzt), Menü 4.7 „Internetzugang“ (Adresse der Station, Zustand, E-Mail-Adresse, Abmeldung), Anleitung (Teil 5.5) und Fehlersuche."
+es = "Acceso por Internet (rf-diy.com), parte 2: pregunta del asistente (marcada en una instalación nueva), menú 4.7 «Acceso por Internet» (dirección de la estación, estado, correo electrónico, baja), guía (parte 5.5) y asistente de averías."
+pt = "Acesso pela Internet (rf-diy.com), parte 2: pergunta do assistente (marcada numa instalação nova), menu 4.7 “Acesso pela Internet” (endereço da estação, estado, e-mail, cancelamento da inscrição), guia (parte 5.5) e solucionador de problemas."
+
+[[change]]
+date = "2026-12-31"
 version = "0.512.0"
 type = "nouveaute"
 postes = ["*"]

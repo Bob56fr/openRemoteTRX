@@ -15,6 +15,8 @@ https://github.com/Bob56fr/openRemoteTRX/blob/main/docs/acces-distant.md
 
 Choisis le VPN si tu hésites : rien n'est exposé, et le son passe.
 
+Plus simple encore, sans rien régler : l'**accès par Internet de rf-diy.com** (5.5).
+
 ## 5.2 Option A : VPN
 
 1. Installe le VPN de ton choix : serveur sur la box ou sur le PC de la station, client sur le téléphone.
@@ -61,3 +63,21 @@ Téléphone **en 4G** (Wi-Fi coupé), charge fictive sur le poste :
 
 En cas de coupures répétées, le menu 6.4 (qualité du réseau) dit quel tronçon lâche : téléphone, réseau mobile,
 tunnel, box ou station.
+
+## 5.5 Option C : accès par Internet (rf-diy.com), sans réglage de la box
+
+Pour qui ne veut ni régler sa box ni installer de VPN. La station ouvre **elle-même** une connexion sortante vers le
+relais de rf-diy.com ; ton téléphone l'atteint à une adresse du type `https://<identifiant>.acces.rf-diy.com/`
+(identifiant long tiré au hasard, jamais ton indicatif). Le chiffrement va de bout en bout avec le certificat de la
+station : le relais ne voit jamais le contenu, et le mot de passe reste vérifié par la station.
+
+1. Une installation neuve l'a **en service** : case cochée par défaut dans l'assistant (menu 2.1). Sinon : menu 4.7,
+   « Mettre en service », puis redémarrer la station.
+2. Une minute après le démarrage, le menu **4.7** affiche l'adresse de la station. Ouvre-la sur le téléphone, en 4G
+   comme à la maison, et connecte-toi avec ton compte.
+3. Si toutes les places sont prises pour le moment (service offert, nombre de stations limité), le menu 4.7 le dit :
+   la station redemande une place d'elle-même toutes les 6 heures.
+
+Limites : **opérateurs seulement** (un compte visiteur est refusé par ce chemin : visiteurs par la box ou un VPN) ;
+la console sur le réseau (menu 4.6) n'y passe jamais. « Se désinscrire » (menu 4.7) retire la station du relais et
+efface ses clés ; une nouvelle inscription donnera une nouvelle adresse. Les essais de 5.4 valent aussi ici.

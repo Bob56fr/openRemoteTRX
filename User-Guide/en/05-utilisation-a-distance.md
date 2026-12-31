@@ -15,6 +15,8 @@ https://github.com/Bob56fr/openRemoteTRX/blob/main/docs/acces-distant.md
 
 Choose the VPN if in doubt: nothing is exposed, and the audio goes through.
 
+Even simpler, with nothing to set up: **rf-diy.com Internet access** (5.5).
+
 ## 5.2 Option A: VPN
 
 1. Install the VPN of your choice: server on the box or on the station PC, client on the phone.
@@ -60,3 +62,21 @@ Phone **on 4G** (Wi-Fi off), dummy load on the transceiver:
 
 In case of repeated dropouts, menu 6.4 (network quality) says which segment fails: phone, mobile network, tunnel,
 box or station.
+
+## 5.5 Option C: Internet access (rf-diy.com), without router setup
+
+For those who want neither to set up their router nor to install a VPN. The station **itself** opens an outgoing
+connection to the rf-diy.com relay; your phone reaches it at an address like
+`https://<identifier>.acces.rf-diy.com/` (long random identifier, never your callsign). Encryption is end to end
+with the station's certificate: the relay never sees the content, and the password is still checked by the station.
+
+1. A new installation has it **on**: box ticked by default in the wizard (menu 2.1). Otherwise: menu 4.7, “Turn
+   on”, then restart the station.
+2. A minute after start, menu **4.7** shows the station address. Open it on the phone, on 4G as at home, and log in
+   with your account.
+3. If all places are taken for now (free service, limited number of stations), menu 4.7 says so: the station asks
+   again for a place on its own every 6 hours.
+
+Limits: **operators only** (a visitor account is refused on this path: visitors through the router or a VPN); the
+console on the network (menu 4.6) never goes through it. “Unregister” (menu 4.7) removes the station from the relay
+and erases its keys; a new registration will give a new address. The tests of 5.4 apply here too.

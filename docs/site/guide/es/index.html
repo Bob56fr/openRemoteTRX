@@ -796,6 +796,7 @@ unzip -q trx-remote-debian-X.Y.Z.zip &amp;&amp; cd trx-remote-debian-X.Y.Z &amp;
 <h3 id="p-05-51-elegir-vpn-o-puerto-abierto">5.1 Elegir: VPN o puerto abierto</h3>
 <div class="table"><table><thead><tr><th></th><th>A. VPN (recomendado)</th><th>B. Puerto abierto en el router</th></tr></thead><tbody><tr><td>Principio</td><td>una <span class="terme" tabindex="0" role="button" aria-expanded="false" data-def="def-vpn">VPN</span> une el teléfono a la red de la estación</td><td>el router redirige un puerto de Internet hacia la estación</td></tr><tr><td>Ejemplos</td><td>WireGuard (a menudo integrado en el router), Tailscale, OpenVPN</td><td>router + nombre de dominio + <span class="terme" tabindex="0" role="button" aria-expanded="false" data-def="def-https">certificado</span> reconocido</td></tr><tr><td>Visible desde Internet</td><td>nada</td><td>la página de conexión</td></tr><tr><td>Audio (<span class="terme" tabindex="0" role="button" aria-expanded="false" data-def="def-webrtc">WebRTC</span>, UDP)</td><td>pasa sin más</td><td>pasa a menudo, <strong>no siempre</strong> (router estricto, dirección compartida por el operador)</td></tr></tbody></table></div>
 <p>Elige la VPN si dudas: no se expone nada, y el audio pasa.</p>
+<p>Más sencillo aún, sin configurar nada: el <strong>acceso por Internet de rf-diy.com</strong> (5.5).</p>
 <h3 id="p-05-52-opción-a-vpn">5.2 Opción A: VPN</h3>
 <ol>
 <li>Instala la <span class="terme" tabindex="0" role="button" aria-expanded="false" data-def="def-vpn">VPN</span> que prefieras: servidor en el router o en el PC de la estación, cliente en el teléfono. Para Tailscale, una guía dedicada: <a href="https://github.com/Bob56fr/openRemoteTRX/blob/main/docs/acces-distant-tailscale.md" target="_blank" rel="noopener noreferrer">https://github.com/Bob56fr/openRemoteTRX/blob/main/docs/acces-distant-tailscale.md</a></li>
@@ -822,7 +823,15 @@ unzip -q trx-remote-debian-X.Y.Z.zip &amp;&amp; cd trx-remote-debian-X.Y.Z &amp;
 <li>Transmisión con carga ficticia: <span class="terme" tabindex="0" role="button" aria-expanded="false" data-def="def-ptt">PTT</span>, luego <strong>STOP</strong>; luego transmisión y paso a modo avión: vuelta a recepción.</li>
 <li>Si la página se abre pero el audio no se establece: es el UDP el que no pasa (opción B): pasa a la <span class="terme" tabindex="0" role="button" aria-expanded="false" data-def="def-vpn">VPN</span>.</li>
 </ol>
-<p>En caso de cortes repetidos, el menú 6.4 (calidad de la red) dice qué tramo falla: teléfono, red móvil, túnel, router o estación.</p><p class="haut"><a href="#top">Volver arriba</a></p></section>
+<p>En caso de cortes repetidos, el menú 6.4 (calidad de la red) dice qué tramo falla: teléfono, red móvil, túnel, router o estación.</p>
+<h3 id="p-05-55-opción-c-acceso-por-internet-rf-diycom-sin-configurar-el-router">5.5 Opción C: acceso por Internet (rf-diy.com), sin configurar el router</h3>
+<p>Para quien no quiere ni configurar el router ni instalar una <span class="terme" tabindex="0" role="button" aria-expanded="false" data-def="def-vpn">VPN</span>. La <strong>propia</strong> estación abre una conexión saliente hacia el relé de rf-diy.com; tu teléfono la alcanza en una dirección del tipo <code>https://&lt;identificador&gt;.acces.rf-diy.com/</code> (identificador largo al azar, nunca tu indicativo). El cifrado va de extremo a extremo con el <span class="terme" tabindex="0" role="button" aria-expanded="false" data-def="def-https">certificado</span> de la estación: el relé nunca ve el contenido, y la contraseña la sigue comprobando la estación.</p>
+<ol>
+<li>Una instalación nueva lo tiene <strong>activado</strong>: casilla marcada por defecto en el asistente (menú 2.1). Si no: menú 4.7, «Activar», y luego reinicia la estación.</li>
+<li>Un minuto después del arranque, el menú <strong>4.7</strong> muestra la dirección de la estación. Ábrela en el teléfono, en 4G como en casa, y conéctate con tu cuenta.</li>
+<li>Si todas las plazas están ocupadas por ahora (servicio gratuito, número de estaciones limitado), el menú 4.7 lo dice: la estación vuelve a pedir una plaza sola cada 6 horas.</li>
+</ol>
+<p>Límites: <strong>solo operadores</strong> (una cuenta de <span class="terme" tabindex="0" role="button" aria-expanded="false" data-def="def-visitante">visitante</span> se rechaza por este camino: visitantes por el router o una VPN); la consola en la red (menú 4.6) nunca pasa por él. «Darse de baja» (menú 4.7) retira la estación del relé y borra sus claves; una nueva inscripción dará una nueva dirección. Las pruebas de 5.4 también valen aquí.</p><p class="haut"><a href="#top">Volver arriba</a></p></section>
 <section id="s-p-06"><h2 id="p-06" class="partie">6. Una estación sin vigilancia</h2>
 <p>Una estación controlada a distancia funciona la mayor parte del tiempo sin nadie al lado. Esta parte prepara este caso.</p>
 <h3 id="p-06-61-las-alertas-en-tu-teléfono-ntfy">6.1 Las alertas en tu teléfono (ntfy)</h3>

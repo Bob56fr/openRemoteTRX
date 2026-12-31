@@ -1435,8 +1435,11 @@
   "c-pas-de-vpn": {
    "type": "conclusion",
    "titre": "Pas de chemin entre toi et la maison",
-   "cause": "Depuis l'extérieur, la station n'est joignable que par un VPN (ou un port ouvert sur la box, avec HTTPS).",
+   "cause": "Depuis l'extérieur, la station n'est joignable que par l'accès par Internet de rf-diy.com, un VPN, ou un port ouvert sur la box (avec HTTPS).",
    "faire": [
+    {
+     "texte": "Le plus simple, sans rien régler : accès par Internet de rf-diy.com, menu 4.7 sur l'ordinateur de la station (opérateurs seulement)."
+    },
     {
      "texte": "Guide de l'opérateur, partie 5 : mettre en place le VPN (conseillé)."
     },
@@ -1446,9 +1449,16 @@
    ],
    "securite": false,
    "textes_station": [],
-   "menus": [],
+   "menus": [
+    "4.7"
+   ],
    "codes": [],
    "guide": [
+    {
+     "id": "p-05-55-option-c-accès-par-internet-rf-diycom-sans-réglage-de-la-box",
+     "titre": "5.5 Option C : accès par Internet (rf-diy.com), sans réglage de la box",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/#p-05-55-option-c-acc%C3%A8s-par-internet-rf-diycom-sans-r%C3%A9glage-de-la-box"
+    },
     {
      "id": "p-05-51-choisir-vpn-ou-port-ouvert",
      "titre": "5.1 Choisir : VPN ou port ouvert",

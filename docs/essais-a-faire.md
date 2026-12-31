@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 664 (station 0.513.0, accès par Internet, lot R1c, sans émission) : sur minix-bzh, menu 4.7 : « Mettre en service », redémarrage, l'adresse s'affiche en une minute (état « joignable par Internet ») ; puis l'essai de l'étape 663 ci-dessous avec cette adresse ; enfin « Se désinscrire » : message « Station retirée du relais », accès arrêté, plus rien au relais (`orx-acces-admin liste`). Assistant relancé (menu 2.1, partie accès) : la question est reprise avec le choix d'avant.
+
 Étape 663 (station 0.512.0, accès par Internet, lot R1b ; essai du module contre le vrai relais VALIDÉ le 2026-12-31 depuis la tour radio) : RESTE, après installation de la 0.512.0 sur minix-bzh : `[remote_access] enabled = true` (menu 8.1), redémarrage, l'identifiant et l'adresse apparaissent dans `remote_access/etat.json` du dossier d'état ; sur le S25 en 4G sans Wi-Fi ni VPN, ouvrir l'adresse `https://<identifiant>.acces.rf-diy.com/` : page, connexion, son, puis une émission sur charge fictive (STOP, TOT, perte de la 4G pendant l'émission = retour en réception) ; un compte visiteur doit être refusé avec le message « visiteurs seulement par la box ou un VPN » ; cinq mots de passe faux depuis le S25 ne doivent pas bloquer le PC.
 
 Étape 661 (accès par Internet, lot R0b) : VALIDÉ le 2026-12-31 (S25 en 4G sans Wi-Fi ni VPN : page, connexion, fréquence, S-mètre, son, émission ; son direct par IPv6). RESTE : 4G en IPv4 seule derrière un CGNAT (son par le TURN du VPS), après le lot R1.

@@ -15,6 +15,8 @@ Anleitung: https://github.com/Bob56fr/openRemoteTRX/blob/main/docs/acces-distant
 
 Wählen Sie im Zweifel das VPN: Nichts ist offen, und der Ton geht durch.
 
+Noch einfacher, ohne jede Einstellung: der **Internetzugang von rf-diy.com** (5.5).
+
 ## 5.2 Option A: VPN
 
 1. Installieren Sie das VPN Ihrer Wahl: Server auf dem Router oder auf dem Stations-PC, Client auf dem Telefon.
@@ -62,3 +64,22 @@ Telefon **über 4G** (WLAN aus), Dummy-Load am Transceiver:
 
 Bei wiederholten Abbrüchen sagt Menü 6.4 (Netzwerkqualität), welcher Abschnitt versagt: Telefon, Mobilfunknetz,
 Tunnel, Router oder Station.
+
+## 5.5 Option C: Internetzugang (rf-diy.com), ohne Router-Einstellung
+
+Für alle, die weder den Router einstellen noch ein VPN einrichten möchten. Die Station öffnet **selbst** eine
+ausgehende Verbindung zum Relais von rf-diy.com; Ihr Telefon erreicht sie unter einer Adresse wie
+`https://<Kennung>.acces.rf-diy.com/` (lange, zufällige Kennung, nie Ihr Rufzeichen). Die Verschlüsselung reicht
+von Ende zu Ende mit dem Zertifikat der Station: Das Relais sieht nie den Inhalt, und das Passwort prüft weiterhin
+die Station.
+
+1. Eine neue Installation hat ihn **eingeschaltet**: Kästchen im Assistenten (Menü 2.1) standardmäßig angekreuzt.
+   Sonst: Menü 4.7, „Einschalten“, dann die Station neu starten.
+2. Eine Minute nach dem Start zeigt Menü **4.7** die Adresse der Station. Öffnen Sie sie auf dem Telefon, über 4G
+   wie zu Hause, und melden Sie sich mit Ihrem Konto an.
+3. Sind derzeit alle Plätze belegt (kostenloser Dienst, begrenzte Zahl von Stationen), sagt es Menü 4.7: Die
+   Station fragt alle 6 Stunden selbst erneut nach einem Platz.
+
+Grenzen: **nur Bediener** (ein Besucherkonto wird auf diesem Weg abgewiesen: Besucher über den Router oder ein
+VPN); die Konsole im Netz (Menü 4.6) geht nie darüber. „Abmelden“ (Menü 4.7) entfernt die Station vom Relais und
+löscht ihre Schlüssel; eine neue Anmeldung ergibt eine neue Adresse. Die Tests aus 5.4 gelten auch hier.

@@ -21,6 +21,10 @@ from pathlib import Path
 from .protocol import station_name, valid_id
 
 RENEW_BEFORE_S = 30 * 86400          # nouveau certificat à 30 jours de l'échéance (§ 7)
+FOLDER = "remote_access"             # dans le dossier d'état
+STATE_FILE = "etat.json"             # lu par openRemoteTRX Console (menu « Accès par Internet »)
+UNREGISTER_REQUEST = "remote_access-desinscrire"   # dans le dossier d'état : posé par la console, lu par le tunnel
+KEY_FILES = ("station.key", "tls.key", "cert.pem")
 
 
 def _write_private(path: Path, data: bytes) -> None:
@@ -45,11 +49,7 @@ class Identity:
     # ------------------------------------------------------------------ clés
     def ensure(self) -> None:
         """Crée le dossier et les deux clés au premier démarrage (OSError, ValueError : illisibles)."""
-        self.folder.mkdir(parents=True, exist_ok=True)
-        try:
-            os.chmod(self.folder, 0o700)
-        except OSError:
-            pass
+        self.folder.mkdir(parents=True, exist_ok=True)   # dossier lisible (etat.json pour la console) ; clés en 0600
         self.station_key()
         self.tls_key()
 
@@ -157,19 +157,37 @@ class Identity:
         context.load_cert_chain(self.folder / "cert.pem", self.folder / "tls.key")
         return True
 
+    def forget(self) -> None:
+        """Après la désinscription : clés et certificat effacés (une nouvelle inscription aura un nouvel identifiant)."""
+        for name in KEY_FILES:
+            try:
+                (self.folder / name).unlink()
+            except FileNotFoundError:
+                pass
+        self._station_key = self._tls_key = None
+
+    def unregister_requested(self) -> bool:
+        return (self.folder.parent / UNREGISTER_REQUEST).exists()
+
+    def clear_unregister_request(self) -> None:
+        try:
+            (self.folder.parent / UNREGISTER_REQUEST).unlink()
+        except FileNotFoundError:
+            pass
+
     # ------------------------------------------------------------------ état
     def read_state(self) -> dict:
         try:
-            state = json.loads((self.folder / "etat.json").read_text(encoding="utf-8"))
+            state = json.loads((self.folder / STATE_FILE).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return {}
         return state if isinstance(state, dict) else {}
 
     def write_state(self, state: dict) -> None:
         data = json.dumps(state, ensure_ascii=False, indent=1).encode("utf-8")
-        tmp = self.folder / "etat.json.tmp"
+        tmp = self.folder / (STATE_FILE + ".tmp")
         tmp.write_bytes(data)
-        os.replace(tmp, self.folder / "etat.json")
+        os.replace(tmp, self.folder / STATE_FILE)
 
 
 def _utc(moment: datetime) -> float:

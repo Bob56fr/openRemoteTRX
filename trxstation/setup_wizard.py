@@ -446,6 +446,7 @@ def interactive(base: Config | None = None, tls_dir: Path | None = None) -> Conf
     ask_spectrum(cfg)
     ask_bands(cfg, keep_offer=base is not None)
     ask_network(cfg, tls_dir)
+    ask_remote_access(cfg, new=base is None)
     ask_accounts(cfg)
     ask_transmit(cfg)
     if base is None:
@@ -454,6 +455,25 @@ def interactive(base: Config | None = None, tls_dir: Path | None = None) -> Conf
 
 
 WEB_CONSOLE_MENU = "4.6"    # = console.menu_number("remote_console") (test) ; pas d'import de la console ici
+REMOTE_ACCESS_MENU = "4.7"  # = console.menu_number("remote_access") (test)
+
+
+def ask_remote_access(cfg: Config, new: bool) -> None:
+    """Accès par Internet (rf-diy.com, lot R1c) : COCHÉ par défaut pour une nouvelle installation (décision de
+    l'utilisateur du 2026-12-31) ; sinon le choix d'avant est repris. Adresse électronique facultative."""
+    ra = cfg.remote_access
+    print(_t("remote_access.intro"))
+    ra.enabled = ask_yes_no(_t("remote_access.ask"), True if new else ra.enabled)
+    if not ra.enabled:
+        print(_t("remote_access.off", menu=REMOTE_ACCESS_MENU))
+        return
+    while True:
+        contact = ask(_t("remote_access.contact"), ra.contact).strip()
+        if not contact or (len(contact) <= 254 and cfgmod._REMOTE_ACCESS_CONTACT_RE.fullmatch(contact)):
+            ra.contact = contact
+            break
+        print(_t("remote_access.contact_bad"))
+    print(_t("remote_access.on", menu=REMOTE_ACCESS_MENU))
 
 
 def enable_web_console(cfg: Config, account: str | None = None) -> bool:
@@ -499,6 +519,7 @@ def interactive_part(part: str, base: Config, tls_dir: Path | None = None) -> Co
         ask_bands(cfg, keep_offer=True)
     elif part == "reseau":
         ask_network(cfg, tls_dir)
+        ask_remote_access(cfg, new=False)
     else:
         ask_transmit(cfg)
     return cfg

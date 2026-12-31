@@ -122,7 +122,7 @@ class RemoteAccess:
     # ------------------------------------------------------------------ boucle principale
     async def run(self, stop: asyncio.Event) -> None:
         retry = FIRST_RETRY_S
-        while not stop.is_set():
+        while not stop.is_set() and self.state != "desinscrit":
             started = self.clock()
             try:
                 wait = await self._until_stop(self._session(), stop)
@@ -152,7 +152,8 @@ class RemoteAccess:
                     pass
         for task in list(self._data_tasks):             # arrêt de la station : tout est fermé
             task.cancel()
-        self.state = "arret"
+        if self.state != "desinscrit":
+            self.state = "arret"
         self._write_state()
 
     @staticmethod
@@ -180,6 +181,11 @@ class RemoteAccess:
 
     async def _session(self) -> float:
         """Une connexion de contrôle, du hello à la fermeture. Retourne l'attente avant la suivante (s)."""
+        if self.identity.unregister_requested() and self.ident is None:   # jamais inscrite : rien à demander au relais
+            self.identity.forget()
+            self.identity.clear_unregister_request()
+            self.state = "desinscrit"
+            return 0.0
         self.state = "connexion"
         reader, writer = await self.connect(self.relay)
         control = _Control(reader, writer)
@@ -191,7 +197,8 @@ class RemoteAccess:
             await control.send({"t": "preuve", "sig": p.sign_challenge(self.identity.station_key(), m["nonce"],
                                                                        m["relais"])})
             m = await control.read(ANSWER_S)
-            if m["t"] == "etat" and m.get("etat") == "inconnu" and m.get("inscription") != "complet":
+            if (m["t"] == "etat" and m.get("etat") == "inconnu" and m.get("inscription") != "complet"
+                    and not self.identity.unregister_requested()):
                 await control.send({"t": "inscription", "contact": self.contact})
                 m = await control.read(ANSWER_S)
             return await self._after(control, m)
@@ -224,6 +231,11 @@ class RemoteAccess:
         elif m.get("inscription") == "complet":
             self.state = "complet"
             self._alert(codes.ORT_4602, relais=self.relay)
+        elif self.identity.unregister_requested():     # déjà oubliée par le relais : désinscription faite
+            self.identity.forget()
+            self.identity.clear_unregister_request()
+            self.ident, self.state = None, "desinscrit"
+            return 0.0
         else:                                           # supprimée ou demande refusée
             self.state = "inconnu"
             log.info("accès par Internet : station inconnue du relais, nouvel essai dans 6 h")
@@ -234,6 +246,8 @@ class RemoteAccess:
         self._write_state()
         self._alert(codes.ORT_4604, relais=self.relay)
         while True:
+            if self.identity.unregister_requested():
+                return await self._unregister(control)
             m = await control.read(IDLE_S)
             if m["t"] == "ping":
                 await control.send({"t": "pong"})
@@ -252,6 +266,8 @@ class RemoteAccess:
         self._start(self._keep_certificate(control))
         self._start(self._keep_turn(control))
         while True:
+            if self.identity.unregister_requested():
+                return await self._unregister(control)
             m = await control.read(IDLE_S)
             t = m["t"]
             if t == "ping":
@@ -272,6 +288,20 @@ class RemoteAccess:
                 return self._closed_state(m["etat"], m)
             elif t == "avis":
                 log.info("accès par Internet, message de l'administrateur : %s", str(m.get("texte", ""))[:500])
+
+    async def _unregister(self, control: _Control) -> float:
+        """Demande de la console (menu « Accès par Internet ») : la station est retirée du relais, ses clés et son
+        certificat sont effacés, et le tunnel s'arrête jusqu'au prochain démarrage."""
+        await control.send({"t": "desinscription"})
+        await asyncio.sleep(1.0)                        # le temps que le relais lise la demande avant la fermeture
+        for task in list(self._tasks) + list(self._data_tasks):
+            task.cancel()
+        self.identity.forget()
+        self.identity.clear_unregister_request()
+        log.info("accès par Internet : station désinscrite du relais %s", self.relay)
+        self.ident, self.state, self.connected, self.inscription = None, "desinscrit", False, ""
+        self._turn = None
+        return 0.0
 
     def _start(self, coroutine, data: bool = False) -> None:
         task = asyncio.get_running_loop().create_task(coroutine)

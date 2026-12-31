@@ -78,7 +78,8 @@ MENU_THEMES = (
     ("2", "hardware", ("assistant", "hwtest", "profiles", "sdr", "rig", "sound", "hf_spectrum", "remote_power",
                                "rx_gain", "squelch_cal", "rig_settings")),
     ("3", "safety", ("temperature", "bands", "transmit", "local_operator", "alerts")),
-    ("4", "access", ("pairing", "visitors", "operators", "certificate", "access_network", "remote_console")),
+    ("4", "access", ("pairing", "visitors", "operators", "certificate", "access_network", "remote_console",
+                 "remote_access")),
     ("5", "features", ("cluster", "breizh", "friends", "swr_report", "features_switch", "diffusion", "logbook",
                        "digital_modes", "scan")),
     ("6", "troubleshooting", ("diagnostic", "journal", "report", "network", "monitoring", "analyzer",
@@ -96,6 +97,10 @@ EXPRESS_REMINDER_PREF = "express_reminder"    # date du dernier rappel du poste 
 # avec un message ; 1 à 9 ouvrent désormais un thème.
 FROM_CONSOLE_ENV, FROM_CONSOLE_TEXT = "TRX_FROM_CONSOLE", "texte"   # lu par install.sh (étape 424 ; web : worker)
 SCREEN_SHARED_ENV = "TRX_SCREEN_SHARED"   # console lancée par l'écran partagé (screenshare/share.py, ENV_SHARED)
+# Accès par Internet (menu 4.7) : états écrits par la passerelle dans remote_access/etat.json (remoteaccess/tunnel.py)
+REMOTE_ACCESS_STATES = ("connexion", "inscrit", "attente", "valide", "complet", "suspendu", "inconnu", "desinscrit",
+                        "arret")
+REMOTE_ACCESS_UNREGISTER_WAIT_S = 60
 RX_TARGET_DBFS = -20       # menu 2.9 : niveau reçu visé (voix ou bruit de bande sur antenne)
 RX_FLOOR_DBFS = -85        # en dessous : pas de son mesurable (station arrêtée, poste muet), aucune proposition
 RX_GAIN_LOW, RX_GAIN_HIGH = -40, 20     # bornes de [audio] rx_gain_db (config.validate)
@@ -110,6 +115,7 @@ OLD_ACCEPTED = tuple(str(n) for n in range(10, 25))
 # Niveau de chaque menu (étape 234) : Basic = mettre en service, utiliser, demander de l'aide ; Expert = réglages fins et
 # outils de développement ; tout le reste = Normal. « 0 » (langue et niveau) est toujours montré.
 BASIC_MENUS = frozenset({"start", "stop", "monitor", "clear_safe_mode", "assistant", "hwtest", "pairing", "operators",
+                         "remote_access",
                          "diagnostic", "report", "analyzer", "update", "screen_share", "changes"})
 EXPERT_MENUS = frozenset({"temperature", "edit_config", "expert", "qualif", "rig_settings", "special"})
 
@@ -352,6 +358,15 @@ def config_state_dir(config: Path) -> Path:
         return Path(cfg.supervisor.state_dir)
     except (cfgmod.ConfigError, OSError):
         return default_state_dir()
+
+
+def _read_json(path: Path) -> dict:
+    """Petit fichier d'état JSON écrit par la passerelle ; illisible ou absent : {}."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def _scan_lists(state_dir: Path) -> tuple[list[dict], list[str]]:
@@ -1617,6 +1632,92 @@ class Console:
         sender = notify.Notifier(url, post=post, threaded=False, min_interval_s=0, lang=lang)
         sender.alert(codes.ORT_8025, heure=time.strftime("%H:%M"))
         self.say(self.t("alerts.test_failed", exc=failures[0]) if failures else self.t("alerts.test_sent"))
+
+    def remote_access(self) -> None:
+        """Accès par Internet (rf-diy.com, lot R1c) : état et adresse lus dans state_dir/remote_access/etat.json (écrit par
+        la passerelle), marche / arrêt, adresse électronique facultative, désinscription (demande déposée dans le dossier
+        d'état, faite par la passerelle qui seule tient la clé de la station)."""
+        from .remoteaccess.identity import FOLDER, STATE_FILE, UNREGISTER_REQUEST
+        loaded = self._load_for_edit()
+        if loaded is None:
+            return
+        original, cfg = loaded
+        ra = cfg.remote_access
+        state_dir = Path(cfg.supervisor.state_dir)
+        state = _read_json(state_dir / FOLDER / STATE_FILE)
+        self.say(self.t("remote_access.1"))
+        etat = str(state.get("etat", ""))
+        if not ra.enabled:
+            label = self.t("remote_access.etat.off")
+        elif not self.station_running():
+            label = self.t("remote_access.etat.stopped")
+        else:
+            label = self.t(f"remote_access.etat.{etat}") if etat in REMOTE_ACCESS_STATES else self.t(
+                "remote_access.etat.connexion")
+        self.say(self.t("remote_access.state", on=self.t("ask_yes.2") if ra.enabled else self.t("ask_yes.3"),
+                        state=label))
+        if ra.enabled and state.get("adresse"):
+            self.say(self.t("remote_access.address", address=state["adresse"]))
+            if state.get("certificat_fin"):
+                self.say(self.t("remote_access.certificate", until=str(state["certificat_fin"])[:10]))
+        self.say(self.t("remote_access.contact_now", contact=ra.contact or "—"))
+        registered = bool(state.get("id")) and etat != "desinscrit"
+        self.say(self.t("remote_access.menu_off") if ra.enabled else self.t("remote_access.menu_on"))
+        self.say(self.t("remote_access.menu_contact"))
+        if registered:
+            self.say(self.t("remote_access.menu_unregister"))
+        choice = self.ask(self.t("remote_access.ask")).strip()
+        if choice == "1":
+            ra.enabled = not ra.enabled
+            if ra.enabled:
+                self.say(self.t("remote_access.turned_on"))
+            self._save_accounts(original, cfg, live=False)
+        elif choice == "2":
+            from .config import _REMOTE_ACCESS_CONTACT_RE
+            while True:
+                answer = self.ask(self.t("remote_access.contact_ask")).strip()
+                if answer == "-":
+                    ra.contact = ""
+                    break
+                if not answer:
+                    return
+                if len(answer) <= 254 and _REMOTE_ACCESS_CONTACT_RE.fullmatch(answer):
+                    ra.contact = answer
+                    break
+                self.say(self.t("remote_access.contact_bad"))
+            self.say(self.t("remote_access.contact_note"))
+            self._save_accounts(original, cfg, live=False)
+        elif choice == "3" and registered:
+            self._remote_access_unregister(original, cfg, state_dir / UNREGISTER_REQUEST, state_dir / FOLDER / STATE_FILE)
+
+    def _remote_access_unregister(self, original: bytes, cfg, request: Path, state_file: Path) -> None:
+        if not self.yes(self.t("remote_access.unregister_confirm"), False):
+            return
+        work = Path(tempfile.mkdtemp(prefix="trx-acces-"))
+        try:
+            draft = work / request.name
+            draft.write_text("desinscription\n", encoding="utf-8")
+            code = self._install_file(draft, request)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        if code != 0:
+            self.say(self.t("remote_access.unregister_failed", code=code))
+            return
+        connected = bool(_read_json(state_file).get("connecte")) and self.station_running()
+        if not connected:
+            self.say(self.t("remote_access.unregister_later"))
+            return
+        self.say(self.t("remote_access.unregister_wait"))
+        for _ in range(REMOTE_ACCESS_UNREGISTER_WAIT_S):
+            time.sleep(1)
+            if _read_json(state_file).get("etat") == "desinscrit":
+                break
+        else:
+            self.say(self.t("remote_access.unregister_later"))
+            return
+        self.say(self.t("remote_access.unregistered"))
+        cfg.remote_access.enabled = False
+        self._save_accounts(original, cfg, live=False)
 
     def features_switch(self) -> None:
         """Interrupteur « En service » de chaque fonction : son réglage enabled ET sa place dans [modules] run. Une

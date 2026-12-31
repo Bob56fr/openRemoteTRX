@@ -627,12 +627,14 @@ menus = ["6.2", "1.2", "1.1", "6.1", "6.3"]
 [noeud.c-pas-de-vpn]
 type = "conclusion"
 titre = "Pas de chemin entre toi et la maison"
-cause = "Depuis l'extérieur, la station n'est joignable que par un VPN (ou un port ouvert sur la box, avec HTTPS)."
+cause = "Depuis l'extérieur, la station n'est joignable que par l'accès par Internet de rf-diy.com, un VPN, ou un port ouvert sur la box (avec HTTPS)."
 faire = [
+  "Le plus simple, sans rien régler : accès par Internet de rf-diy.com, menu 4.7 sur l'ordinateur de la station (opérateurs seulement).",
   "Guide de l'opérateur, partie 5 : mettre en place le VPN (conseillé).",
   "Un profil VPN par appareil.",
 ]
-guide = ["p-05-51-choisir-vpn-ou-port-ouvert", "p-05-52-option-a-vpn"]
+guide = ["p-05-55-option-c-accès-par-internet-rf-diycom-sans-réglage-de-la-box", "p-05-51-choisir-vpn-ou-port-ouvert", "p-05-52-option-a-vpn"]
+menus = ["4.7"]
 
 [noeud.c-vpn-tunnel]
 type = "conclusion"

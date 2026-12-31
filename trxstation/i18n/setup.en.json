@@ -238,5 +238,11 @@
   "express.later": "  Later: your callsign, remote access and the Android app, from openRemoteTRX Console.",
   "express.decimal": ".",
   "express.page_no_tls": "  Certificate impossible ({error}): the setup page needs the « cryptography » module. Use « trx-setup --express » in the terminal.",
-  "express.page_open": "Setup page open: open one of these addresses in a browser (certificate warning: « Advanced » then « Continue »):"
+  "express.page_open": "Setup page open: open one of these addresses in a browser (certificate warning: « Advanced » then « Continue »):",
+  "remote_access.intro": "\nInternet access (rf-diy.com): reach the station from your phone on 4G or from anywhere, WITHOUT configuring the router or installing a VPN. The station itself opens an outgoing connection to the rf-diy.com relay, which never decrypts anything (the password is still checked by the station). Free service, limited places; visitors cannot use it (router or VPN only).",
+  "remote_access.ask": "Turn Internet access on",
+  "remote_access.contact": "Email address to be warned by rf-diy.com (optional, Enter for none)",
+  "remote_access.contact_bad": "Invalid email address: try again, or Enter for none.",
+  "remote_access.on": "Internet access on: the station's address (https://<identifier>.acces.rf-diy.com/) is shown in openRemoteTRX Console menu {menu} a minute after start. If all places are taken for now, that menu will say so and the station will ask again for a place on its own.",
+  "remote_access.off": "Internet access left off (openRemoteTRX Console menu {menu} to turn it on later)."
 }

@@ -233,6 +233,13 @@
      "quand": "Aus der Ferne, wenn der Rechner hängt, nach einer Systemaktualisierung, oder\nwenn Menü 1.5 zu endgültig wäre. Das Funkgerät bleibt eingeschaltet.",
      "role": "Startet den Rechner der Station neu: Geräte benachrichtigt, Station sauber\nangehalten (Transceiver auf Empfang), ntfy-Alarm (ORT-8033), dann startet\nder Rechner wieder und die Station in wenigen Minuten von selbst."
     },
+    "remote_access": {
+     "admin": true,
+     "expert": "",
+     "modifie": "Die Konfiguration der Station (station.toml: [remote_access]), mit\nAdministratorrechten; die alte Version bleibt erhalten; die Station wird zum\nÜbernehmen neu gestartet. Die Abmeldung legt eine Anfrage im Zustandsordner\nab, die die Station selbst ausführt.",
+     "quand": "Um die Station vom Telefon über 4G oder von überall zu bedienen, wenn der\nRouter nicht eingestellt und kein VPN eingerichtet ist. Eine neue\nInstallation hat ihn eingeschaltet (Kästchen im Assistenten 2.1\nstandardmäßig angekreuzt): Die Adresse erscheint hier eine Minute nach dem\nStart.",
+     "role": "Schaltet den Internetzugang ohne Router-Einstellung (rf-diy.com) ein oder\naus und zeigt die Adresse der Station, die auf dem Telefon zu öffnen ist,\nhttps://<Kennung>.acces.rf-diy.com/ (lange, zufällige Kennung, nie das\nRufzeichen). Die Station öffnet selbst eine ausgehende Verbindung zum Relais\nvon rf-diy.com, das nie etwas entschlüsselt; das Passwort prüft weiterhin\ndie Station. Zeigt auch den Zustand (erreichbar, wartet auf Freigabe,\nderzeit alle Plätze belegt, gesperrt), das Ablaufdatum des Zertifikats (wird\nselbst erneuert) und die freiwillige E-Mail-Adresse für rf-diy.com.\n„Abmelden“ entfernt die Station vom Relais und löscht ihre Schlüssel: Eine\nneue Anmeldung ergibt eine neue Adresse. Nur Bediener: Besucher gehen über\nden Router oder ein VPN."
+    },
     "remote_console": {
      "admin": true,
      "expert": "",
@@ -628,6 +635,13 @@
      "modifie": "Nothing in the configuration. Refused during a transmission. Confirmation,\nadministrator rights, then the same cancellable red 5 s countdown as menu\n1.5. On Windows, the station only starts when the session is opened: without\nWindows automatic sign-in, someone must sign in on site.",
      "quand": "Remotely, when the computer is sluggish, after a system update, or when menu\n1.5 would be too final. The transceiver stays on.",
      "role": "Restarts the station computer: devices warned, station stopped cleanly\n(transceiver in receive), ntfy alert (ORT-8033), then the computer starts\nagain and the station restarts by itself within a few minutes."
+    },
+    "remote_access": {
+     "admin": true,
+     "expert": "",
+     "modifie": "The station configuration (station.toml: [remote_access]), with\nadministrator rights; the old version is kept; the station is restarted to\napply. Unregistering places a request in the state folder, carried out by\nthe station itself.",
+     "quand": "To operate the station from the phone on 4G or from anywhere when the router\nis not set up and no VPN is installed. A new installation has it on (box\nticked by default in wizard 2.1): the address appears here a minute after\nstart.",
+     "role": "Turns Internet access without router setup (rf-diy.com) on or off and shows\nthe station address to open on the phone,\nhttps://<identifier>.acces.rf-diy.com/ (long random identifier, never the\ncallsign). The station itself opens an outgoing connection to the rf-diy.com\nrelay, which never decrypts anything; the password is still checked by the\nstation. Also shows the state (reachable, waiting for approval, all places\ntaken for now, suspended), the certificate expiry (renewed automatically)\nand the optional email address given to rf-diy.com. “Unregister” removes the\nstation from the relay and erases its keys: a new registration will give a\nnew address. Operators only: visitors go through the router or a VPN."
     },
     "remote_console": {
      "admin": true,
@@ -1025,6 +1039,13 @@
      "quand": "A distancia, cuando el ordenador va lento, tras una actualización del\nsistema o cuando el menú 1.5 sería demasiado definitivo. El equipo sigue\nencendido.",
      "role": "Reinicia el ordenador de la estación: aparatos avisados, estación detenida\nlimpiamente (transceptor en recepción), alerta ntfy (ORT-8033), luego el\nordenador vuelve a arrancar y la estación se reinicia sola en unos minutos."
     },
+    "remote_access": {
+     "admin": true,
+     "expert": "",
+     "modifie": "La configuración de la estación (station.toml: [remote_access]), con\nderechos de administración; se guarda la versión anterior; la estación se\nreinicia para aplicar. La baja deja una solicitud en la carpeta de estado,\nque hace la propia estación.",
+     "quand": "Para manejar la estación desde el teléfono en 4G o desde cualquier sitio\ncuando el router no está configurado y no hay ninguna VPN. Una instalación\nnueva lo tiene activado (casilla marcada por defecto en el asistente 2.1):\nla dirección aparece aquí un minuto después del arranque.",
+     "role": "Activa o desactiva el acceso por Internet sin configurar el router\n(rf-diy.com) y muestra la dirección de la estación que hay que abrir en el\nteléfono, https://<identificador>.acces.rf-diy.com/ (identificador largo al\nazar, nunca el indicativo). La propia estación abre una conexión saliente\nhacia el relé de rf-diy.com, que nunca descifra nada; la contraseña la sigue\ncomprobando la estación. Muestra también el estado (accesible, pendiente de\nvalidación, todas las plazas ocupadas por ahora, suspendida), la caducidad\ndel certificado (se renueva solo) y la dirección de correo electrónico\nopcional dada a rf-diy.com. «Darse de baja» retira la estación del relé y\nborra sus claves: una nueva inscripción dará una nueva dirección. Solo\noperadores: los visitantes pasan por el router o una VPN."
+    },
     "remote_console": {
      "admin": true,
      "expert": "",
@@ -1421,6 +1442,13 @@
      "quand": "À distance, quand l'ordinateur rame, après une mise à jour du système, ou\nquand le menu 1.5 serait trop définitif. Le TRX reste allumé.",
      "role": "Redémarre l'ordinateur de la station : terminaux prévenus, station arrêtée\nproprement (poste en réception), alerte ntfy (ORT-8033), puis l'ordinateur\nrepart et la station redémarre seule en quelques minutes."
     },
+    "remote_access": {
+     "admin": true,
+     "expert": "",
+     "modifie": "La configuration de la station (station.toml : [remote_access]), avec les\ndroits d'administration ; l'ancienne version est gardée ; la station est\nredémarrée pour appliquer. La désinscription dépose une demande dans le\ndossier d'état, faite par la station elle-même.",
+     "quand": "Pour piloter la station depuis le téléphone en 4G ou de n'importe où quand\nla box n'est pas réglée et qu'aucun VPN n'est installé. Une installation\nneuve l'a en service (case cochée par défaut dans l'assistant 2.1) :\nl'adresse s'affiche ici une minute après le démarrage.",
+     "role": "Met en service ou arrête l'accès par Internet sans réglage de la box\n(rf-diy.com) et montre l'adresse de la station à ouvrir sur le téléphone,\nhttps://<identifiant>.acces.rf-diy.com/ (identifiant long tiré au hasard,\njamais l'indicatif). La station ouvre elle-même une connexion sortante vers\nle relais de rf-diy.com, qui ne déchiffre jamais rien ; le mot de passe\nreste vérifié par la station. Montre aussi l'état (joignable, en attente de\nvalidation, toutes les places prises pour le moment, suspendue), l'échéance\ndu certificat (renouvelé tout seul) et l'adresse électronique facultative\ndonnée à rf-diy.com. « Se désinscrire » retire la station du relais et\nefface ses clés : une nouvelle inscription donnera une nouvelle adresse.\nOpérateurs seulement : les visiteurs passent par la box ou un VPN."
+    },
     "remote_console": {
      "admin": true,
      "expert": "",
@@ -1816,6 +1844,13 @@
      "modifie": "Nada na configuração. Recusado durante uma transmissão. Confirmação,\npermissões de administrador, depois a mesma contagem regressiva vermelha de\n5 s, cancelável, do menu 1.5. No Windows, a estação só volta quando a sessão\né aberta: sem login automático do Windows, é preciso abrir a sessão no\nlocal.",
      "quand": "A distância, quando o computador está lento, depois de uma atualização do\nsistema, ou quando o menu 1.5 seria definitivo demais. O TRX continua\nligado.",
      "role": "Reinicia o computador da estação: terminais avisados, estação parada\ncorretamente (transceptor em recepção), alerta ntfy (ORT-8033), depois o\ncomputador volta e a estação reinicia sozinha em alguns minutos."
+    },
+    "remote_access": {
+     "admin": true,
+     "expert": "",
+     "modifie": "A configuração da estação (station.toml: [remote_access]), com direitos de\nadministração; a versão anterior é guardada; a estação é reiniciada para\naplicar. O cancelamento da inscrição deixa um pedido na pasta de estado,\nexecutado pela própria estação.",
+     "quand": "Para operar a estação pelo celular em 4G ou de qualquer lugar quando o\nroteador não está configurado e nenhuma VPN está instalada. Uma instalação\nnova já vem com ele ativado (caixa marcada por padrão no assistente 2.1): o\nendereço aparece aqui um minuto depois do início.",
+     "role": "Ativa ou desativa o acesso pela Internet sem configurar o roteador\n(rf-diy.com) e mostra o endereço da estação a abrir no celular,\nhttps://<identificador>.acces.rf-diy.com/ (identificador longo sorteado,\nnunca o indicativo). A própria estação abre uma conexão de saída para o relé\ndo rf-diy.com, que nunca decifra nada; a senha continua sendo verificada\npela estação. Mostra também o estado (acessível, aguardando validação, todas\nas vagas ocupadas no momento, suspensa), o vencimento do certificado\n(renovado sozinho) e o endereço de e-mail opcional informado ao rf-diy.com.\n“Cancelar a inscrição” retira a estação do relé e apaga suas chaves: uma\nnova inscrição dará um novo endereço. Somente operadores: os visitantes\npassam pelo roteador ou por uma VPN."
     },
     "remote_console": {
      "admin": true,

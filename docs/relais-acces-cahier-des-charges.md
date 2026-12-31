@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v1.7 (étape 663, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 : R1b fait, § 20.3). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v1.8 (étape 664, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -410,3 +410,20 @@ tels quels par les tests du relais (dépôt privé) et ceux de la station.
   réelle de la station).
 - Reste pour R1c : case de trx-setup cochée par défaut, message cordial dans l'assistant, menu de la console
   (adresse, état, désinscription), guide, dépanneur ; puis essai sur minix-bzh et en 4G IPv4 seule.
+
+### 20.4 R1c fait (station 0.513.0, étape 664)
+
+- Assistant (`trx-setup`, partie « reseau » comprise) : question « Mettre en service l'accès par Internet »,
+  COCHÉE par défaut pour une nouvelle installation (décision 3), choix d'avant repris sinon ; adresse électronique
+  facultative (décision 9) ; texte qui renvoie au menu 4.7 pour l'adresse et pour le cas « complet ».
+- Menu 4.7 « Accès par Internet » (niveau Basic) : état lu dans `state_dir/remote_access/etat.json` (joignable,
+  attente de validation, complet avec le message cordial du § 8, suspendue, relais injoignable…), adresse de la
+  station, échéance du certificat, marche / arrêt, adresse électronique, désinscription. La désinscription dépose
+  `state_dir/remote_access-desinscrire` : la passerelle, qui seule tient la clé, envoie `desinscription` au relais,
+  efface clés et certificat et arrête le tunnel ; la console met ensuite `enabled = false`. Station pas connectée :
+  demande gardée, faite à la prochaine connexion (purge du relais à 90 jours sinon).
+- Guide de l'opérateur, partie 5.5 (option C) en 5 langues ; dépanneur : « Pas de chemin entre toi et la maison »
+  propose l'accès par Internet (menu 4.7).
+- PAS ENCORE : installation express (page du premier démarrage, `trx-setup --express`) : l'accès par Internet n'y
+  est pas proposé ; à décider (cocher d'office ou une case dans la page) ; QR code de l'adresse dans le menu 4.7 ;
+  lien dans la page de la station.

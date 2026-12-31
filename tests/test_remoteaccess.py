@@ -515,3 +515,147 @@ def test_remote_access_settings_are_checked():
     assert not [x for x in cfgmod.validate(good) if "[remote_access]" in x]
     text = cfgmod.render_toml(good)
     assert "[remote_access]" in text and cfgmod.from_dict(cfgmod.tomllib.loads(text)).remote_access == good.remote_access
+
+
+# ---------------------------------------------------------------- lot R1c : désinscription, assistant, menu 4.7
+
+def test_unregister_request_removes_the_station_and_erases_its_keys(tmp_path):
+    from trxstation.remoteaccess.identity import UNREGISTER_REQUEST
+    identity = identity_in(tmp_path)
+    identity.save_certificate(sign_for(identity, f"{IDENT}.acces.rf-diy.com"), IDENT)
+    identity.write_state({"id": IDENT, "etat": "inscrit"})
+    seen = []
+
+    async def script(send, read, relay):
+        await handshake(send, read, relay)
+        await send({"t": "etat", "etat": "inscrit", "id": IDENT, "jeton": JETON})
+        (tmp_path / UNREGISTER_REQUEST).write_text("desinscription\n", encoding="utf-8")   # dépôt de la console
+        await send({"t": "ping"})
+        while True:
+            m = await read()
+            seen.append(m["t"])
+            if m["t"] == "desinscription":
+                return
+
+    async def scenario():
+        relay = await FakeRelay(script).start()
+        remote = remote_for(identity, relay, reserve=0)
+        stop = asyncio.Event()
+        await asyncio.wait_for(remote.run(stop), 8)          # la boucle s'arrête d'elle-même
+        await relay.stop()
+        return remote
+    remote = run(scenario())
+    assert "desinscription" in seen and remote.state == "desinscrit" and remote.ident is None
+    assert not any((identity.folder / name).exists() for name in ("station.key", "tls.key", "cert.pem"))
+    assert not (tmp_path / UNREGISTER_REQUEST).exists()
+    assert identity.read_state()["etat"] == "desinscrit" and identity.read_state()["id"] == ""
+
+
+def test_unregister_request_without_registration_never_contacts_the_relay(tmp_path):
+    from trxstation.remoteaccess.identity import UNREGISTER_REQUEST
+    identity = identity_in(tmp_path)
+    (tmp_path / UNREGISTER_REQUEST).write_text("x", encoding="utf-8")
+    calls = []
+
+    async def connect(_relay):
+        calls.append(1)
+        raise AssertionError("aucune connexion attendue")
+
+    async def scenario():
+        remote = RemoteAccess(identity, relay="essai.invalid", connect=connect)
+        await asyncio.wait_for(remote.run(asyncio.Event()), 5)
+        return remote
+    remote = run(scenario())
+    assert calls == [] and remote.state == "desinscrit" and not (tmp_path / UNREGISTER_REQUEST).exists()
+
+
+def test_wizard_offers_internet_access_ticked_for_a_new_station(monkeypatch, capsys):
+    from trxstation import setup_wizard as sw
+    from trxstation.console import menu_number
+    assert sw.REMOTE_ACCESS_MENU == menu_number("remote_access")
+    answers = iter(["", "pas-une-adresse", "f4abc@example.org"])
+    monkeypatch.setattr("builtins.input", lambda _prompt="": next(answers))
+    cfg = sw.dummy_config()
+    sw.ask_remote_access(cfg, new=True)
+    assert cfg.remote_access.enabled is True and cfg.remote_access.contact == "f4abc@example.org"
+    answers = iter([""])
+    old = sw.dummy_config()                                  # assistant relancé : le choix d'avant est repris
+    sw.ask_remote_access(old, new=False)
+    assert old.remote_access.enabled is False
+
+
+def _console(tmp_path, answers, running=False):
+    from trxstation import config as cfgmod
+    from trxstation.console import Console
+    from trxstation.setup_wizard import dummy_config
+    cfg = dummy_config()
+    cfg.supervisor.state_dir = str(tmp_path / "etat")
+    path = tmp_path / "etc" / "station.toml"
+    path.parent.mkdir(exist_ok=True)
+    if not path.exists():                                   # la configuration écrite par l'appel d'avant est gardée
+        path.write_text(cfgmod.render_toml(cfg), encoding="utf-8")
+    calls, out, script = [], [], iter(answers)
+
+    class Runner:
+        def run(self, cmd, *, admin=False):
+            calls.append(cmd)
+            if cmd[0] == "install":
+                Path(cmd[-1]).parent.mkdir(parents=True, exist_ok=True)
+                Path(cmd[-1]).write_bytes(Path(cmd[-2]).read_bytes())
+            return 0
+
+        def output(self, cmd):
+            return "active" if running else "inactive"
+
+    def ask(_):
+        try:
+            return next(script)
+        except StopIteration:
+            raise EOFError from None
+    con = Console(path, Runner(), ask=ask, say=out.append, python="py", installed="0.512.0",
+                  home=tmp_path / "home", editor="editeur")
+    return con, path, out, calls
+
+
+def test_console_menu_turns_internet_access_on_and_shows_the_address(tmp_path, monkeypatch):
+    from trxstation import config as cfgmod
+    import trxstation.console as console
+    monkeypatch.setattr(console, "IS_WINDOWS", False)
+    con, path, out, _ = _console(tmp_path, ["1", "o", "n"])
+    con.remote_access()
+    assert cfgmod.load(path).remote_access.enabled is True
+    folder = tmp_path / "etat" / "remote_access"
+    folder.mkdir(parents=True)
+    (folder / "etat.json").write_text(json.dumps({"etat": "complet", "id": "", "adresse": ""}), encoding="utf-8")
+    con, path, out, _ = _console(tmp_path, [""], running=True)
+    con.remote_access()
+    assert any("Merci de votre patience" in line for line in out)       # message cordial : places prises
+    (folder / "etat.json").write_text(json.dumps({"etat": "inscrit", "id": IDENT, "connecte": True,
+                                                  "adresse": f"https://{IDENT}.acces.rf-diy.com/"}), encoding="utf-8")
+    con, path, out, _ = _console(tmp_path, [""], running=True)
+    con.remote_access()
+    text = "\n".join(out)
+    assert f"https://{IDENT}.acces.rf-diy.com/" in text and "joignable par Internet" in text and "3)" in text
+
+
+def test_console_unregister_drops_the_request_and_turns_access_off_once_done(tmp_path, monkeypatch):
+    from trxstation import config as cfgmod
+    import trxstation.console as console
+    from trxstation.remoteaccess.identity import UNREGISTER_REQUEST
+    monkeypatch.setattr(console, "IS_WINDOWS", False)
+    con, path, out, _ = _console(tmp_path, ["1", "o", "n"])
+    con.remote_access()                                          # en service d'abord
+    folder = tmp_path / "etat" / "remote_access"
+    folder.mkdir(parents=True)
+    state = folder / "etat.json"
+    state.write_text(json.dumps({"etat": "inscrit", "id": IDENT, "connecte": True}), encoding="utf-8")
+
+    def sleep(_s):                                               # la passerelle traite la demande pendant l'attente
+        if (tmp_path / "etat" / UNREGISTER_REQUEST).exists():
+            state.write_text(json.dumps({"etat": "desinscrit", "id": ""}), encoding="utf-8")
+    monkeypatch.setattr(console.time, "sleep", sleep)
+    con, path, out, _ = _console(tmp_path, ["3", "o", "o", "n"], running=True)
+    con.remote_access()
+    assert (tmp_path / "etat" / UNREGISTER_REQUEST).exists()
+    assert any("Station retirée du relais" in line for line in out)
+    assert cfgmod.load(path).remote_access.enabled is False

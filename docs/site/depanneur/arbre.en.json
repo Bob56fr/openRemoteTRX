@@ -1435,8 +1435,11 @@
   "c-pas-de-vpn": {
    "type": "conclusion",
    "titre": "No path between you and home",
-   "cause": "From outside, the station can only be reached through a VPN (or a port opened on the router, with HTTPS).",
+   "cause": "From outside, the station can only be reached through rf-diy.com Internet access, a VPN, or a port opened on the router (with HTTPS).",
    "faire": [
+    {
+     "texte": "Simplest, with nothing to set up: rf-diy.com Internet access, menu 4.7 on the station computer (operators only)."
+    },
     {
      "texte": "Operator's guide, part 5: set up the VPN (recommended)."
     },
@@ -1446,9 +1449,16 @@
    ],
    "securite": false,
    "textes_station": [],
-   "menus": [],
+   "menus": [
+    "4.7"
+   ],
    "codes": [],
    "guide": [
+    {
+     "id": "p-05-55-option-c-internet-access-rf-diycom-without-router-setup",
+     "titre": "5.5 Option C: Internet access (rf-diy.com), without router setup",
+     "lien": "https://bob56fr.github.io/openRemoteTRX/guide/en/#p-05-55-option-c-internet-access-rf-diycom-without-router-setup"
+    },
     {
      "id": "p-05-51-choose-vpn-or-open-port",
      "titre": "5.1 Choose: VPN or open port",

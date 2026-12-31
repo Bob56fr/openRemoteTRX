@@ -238,5 +238,11 @@
   "express.later": "  Mais tarde: seu indicativo, o acesso remoto e o aplicativo Android, pelo openRemoteTRX Console.",
   "express.decimal": ",",
   "express.page_no_tls": "  Certificado impossível ({error}): a página de instalação exige o módulo “cryptography”. Use “trx-setup --express” no terminal.",
-  "express.page_open": "Página de instalação aberta: abra um destes endereços em um navegador (aviso do certificado: “Avançado” e depois “Continuar”):"
+  "express.page_open": "Página de instalação aberta: abra um destes endereços em um navegador (aviso do certificado: “Avançado” e depois “Continuar”):",
+  "remote_access.intro": "\nAcesso pela Internet (rf-diy.com): alcançar a estação pelo celular em 4G ou de qualquer lugar, SEM configurar o roteador nem instalar uma VPN. A própria estação abre uma conexão de saída para o relé do rf-diy.com, que nunca decifra nada (a senha continua sendo verificada pela estação). Serviço gratuito, vagas limitadas; visitantes não têm acesso (somente roteador ou VPN).",
+  "remote_access.ask": "Ativar o acesso pela Internet",
+  "remote_access.contact": "Endereço de e-mail para receber avisos do rf-diy.com (opcional, Enter para nenhum)",
+  "remote_access.contact_bad": "Endereço de e-mail inválido: tente de novo, ou Enter para nenhum.",
+  "remote_access.on": "Acesso pela Internet ativado: o endereço da estação (https://<identificador>.acces.rf-diy.com/) aparece no menu {menu} do openRemoteTRX Console um minuto depois do início. Se todas as vagas estiverem ocupadas no momento, esse menu dirá, e a estação pedirá uma vaga de novo sozinha.",
+  "remote_access.off": "Acesso pela Internet desativado (menu {menu} do openRemoteTRX Console para ativá-lo depois)."
 }

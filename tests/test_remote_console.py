@@ -237,9 +237,9 @@ def test_service_refuses_to_start_without_certificate(tmp_path):
     assert run_network(path) == 2                                        # dummy_config : pas de tls_cert
 
 
-def test_menu_4_6_is_last_of_the_access_theme():
-    assert dict((n, m) for n, _k, m in MENU_THEMES)["4"][-1] == "remote_console"
-    assert menu_number("remote_console") == "4.6"
+def test_menu_4_6_keeps_its_number_in_the_access_theme():
+    assert dict((n, m) for n, _k, m in MENU_THEMES)["4"][5] == "remote_console"   # 4.7 = accès par Internet (étape 664)
+    assert menu_number("remote_console") == "4.6" and menu_number("remote_access") == "4.7"
 
 
 def test_menu_marks_administrators_and_starts_the_service(tmp_path):

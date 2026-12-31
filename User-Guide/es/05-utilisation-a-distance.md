@@ -15,6 +15,8 @@ https://github.com/Bob56fr/openRemoteTRX/blob/main/docs/acces-distant.md
 
 Elige la VPN si dudas: no se expone nada, y el audio pasa.
 
+Más sencillo aún, sin configurar nada: el **acceso por Internet de rf-diy.com** (5.5).
+
 ## 5.2 Opción A: VPN
 
 1. Instala la VPN que prefieras: servidor en el router o en el PC de la estación, cliente en el teléfono.
@@ -61,3 +63,22 @@ Teléfono **en 4G** (Wi-Fi cortado), carga ficticia en el transceptor:
 
 En caso de cortes repetidos, el menú 6.4 (calidad de la red) dice qué tramo falla: teléfono, red móvil,
 túnel, router o estación.
+
+## 5.5 Opción C: acceso por Internet (rf-diy.com), sin configurar el router
+
+Para quien no quiere ni configurar el router ni instalar una VPN. La **propia** estación abre una conexión saliente
+hacia el relé de rf-diy.com; tu teléfono la alcanza en una dirección del tipo
+`https://<identificador>.acces.rf-diy.com/` (identificador largo al azar, nunca tu indicativo). El cifrado va de
+extremo a extremo con el certificado de la estación: el relé nunca ve el contenido, y la contraseña la sigue
+comprobando la estación.
+
+1. Una instalación nueva lo tiene **activado**: casilla marcada por defecto en el asistente (menú 2.1). Si no:
+   menú 4.7, «Activar», y luego reinicia la estación.
+2. Un minuto después del arranque, el menú **4.7** muestra la dirección de la estación. Ábrela en el teléfono, en
+   4G como en casa, y conéctate con tu cuenta.
+3. Si todas las plazas están ocupadas por ahora (servicio gratuito, número de estaciones limitado), el menú 4.7 lo
+   dice: la estación vuelve a pedir una plaza sola cada 6 horas.
+
+Límites: **solo operadores** (una cuenta de visitante se rechaza por este camino: visitantes por el router o una
+VPN); la consola en la red (menú 4.6) nunca pasa por él. «Darse de baja» (menú 4.7) retira la estación del relé y
+borra sus claves; una nueva inscripción dará una nueva dirección. Las pruebas de 5.4 también valen aquí.
