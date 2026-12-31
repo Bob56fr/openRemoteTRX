@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v1.5 (étape 661, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 : lot R0b fait, essai en 4G réussi, § 19). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v1.6 (étape 662, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 : lot R1 découpé, R1a fait, contrat du protocole, § 20). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -354,3 +354,31 @@ radio), `tools/acces_essai_station.py`, `bash deployer.sh --acces`.
   ajouter les identifiants TURN à durée limitée remis par le service d'accès, pour la station ET pour le client
   (`/api/...` qui donne `ice_servers` à la page et à l'application).
 - Une première requête de l'essai a échoué sans trace (les suivantes toutes réussies) : à surveiller.
+
+## 20. Lot R1 : découpage, R1a fait (2026-12-31, étape 662)
+
+Contrat du protocole entre la station et le relais : `docs/protocole-acces.md` (version 1), vecteurs d'essai
+`tests/protocol/acces_vectors.json` (preuve Ed25519, identifiants TURN, identifiants valides et refusés), repris
+tels quels par les tests du relais (dépôt privé) et ceux de la station.
+
+### 20.1 Découpage
+
+| Lot | Contenu | Où |
+|---|---|---|
+| R1a | relais `orx-acces` : registre, inscription par clé Ed25519 (défi signé), états inscrit / attente / suspendu / inconnu / valide, connexions de données ouvertes d'avance (réserve) et à la demande, adresse réelle du client transmise à la station, identifiants TURN, certificat de la station par sa CSR (quota hebdomadaire gardé sous la limite de Let's Encrypt), freinage, suivi des suspensions ; commande d'administration en ligne de commande | VPS |
+| R1b | client de tunnel dans la passerelle (`trxstation/remoteaccess/`) : clé et CSR sur la station, site TLS local réservé au tunnel, adresse réelle du client pour le verrouillage, visiteurs et page d'état publique refusés par le tunnel, identifiants TURN dans `ice_servers`, reconnexion, tests de panne (tunnel coupé pendant une émission = réception) | station |
+| R1c | `[remote_access]` de station.toml (notice en 5 langues), case de trx-setup cochée par défaut, message cordial quand c'est complet, menu de la console, codes ORT, guide, dépanneur | station |
+
+### 20.2 R1a fait
+
+- HAProxy termine lui-même le TLS de `tunnel.acces.rf-diy.com` (certificat `acces-services` recopié par le
+  crochet de certbot) et passe l'adresse de la station au relais par le PROXY protocol v2 ; les connexions des
+  CLIENTS (`<id>.acces.rf-diy.com`) restent jamais déchiffrées (§ 3 inchangé) : le relais lit seulement le nom
+  demandé dans le ClientHello puis recopie les octets.
+- Registre SQLite sous un compte système à lui ; certificats des stations obtenus par `certbot --csr` sous ce
+  compte (compte ACME distinct, sans adresse) ; inscription `ouvert` / `validation` / `complet`, plafond 50.
+- Le bouchon de R0b est retiré.
+- Essai réel (station factice depuis le réseau local) : inscription, identifiants TURN, client relayé avec son
+  adresse réelle (IPv6 de la box), ClientHello transmis intact, désinscription ; 17 tests du relais.
+- Constat « 11 connexions sans en-tête PROXY v2 » (§ 19.3) : non reproduit depuis ; le relais les refuse en
+  silence, à regarder si elles reviennent.

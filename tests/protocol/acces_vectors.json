@@ -1,0 +1,103 @@
+{
+ "_note": "Vecteurs du protocole d'accès (docs/protocole-acces.md) : relus par les tests de la station et du relais (copie dans openRemoteTRX-vps/docs/acces_vectors.json).",
+ "preuve": {
+  "graine_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "pub": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+  "nonce": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM",
+  "relais": "server-23",
+  "texte": "orx-acces/1|defi|ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM|server-23",
+  "sig": "xtTmAzxsfQ0bR-eUuftrS0I216Sc8kNyZlTK2h-ZSw361HDN3SrkpxFClsNpNUcNgUbnXesErSp6uoBlnxRUAg"
+ },
+ "turn": {
+  "secret": "secret-d-essai",
+  "username": "1798761600:abcdefghijklmnopqrstuvwxyz",
+  "credential": "u+VcDj89PFDlf6VSJcO6TKpwbSM="
+ },
+ "identifiant": {
+  "valides": [
+   "abcdefghijklmnopqrstuvwxyz",
+   "qfyfyhxnz5cs734q2m3evd547u"
+  ],
+  "invalides": [
+   "tunnel",
+   "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+   "abcdefghijklmnopqrstuvwxy0",
+   "abcdefghijklmnopqrstuvwxy",
+   "abcdefghijklmnopqrstuvwxyza"
+  ]
+ },
+ "messages": [
+  {
+   "t": "hello",
+   "v": 1,
+   "pub": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+   "version": "0.512.0",
+   "lang": "fr"
+  },
+  {
+   "t": "defi",
+   "nonce": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1-f4CBgoM",
+   "relais": "server-23"
+  },
+  {
+   "t": "preuve",
+   "sig": "xtTmAzxsfQ0bR-eUuftrS0I216Sc8kNyZlTK2h-ZSw361HDN3SrkpxFClsNpNUcNgUbnXesErSp6uoBlnxRUAg"
+  },
+  {
+   "t": "etat",
+   "etat": "inscrit",
+   "id": "abcdefghijklmnopqrstuvwxyz",
+   "jeton": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "inscription": "ouvert"
+  },
+  {
+   "t": "etat",
+   "etat": "inconnu",
+   "inscription": "complet"
+  },
+  {
+   "t": "inscription",
+   "contact": ""
+  },
+  {
+   "t": "reserve",
+   "id": "abcdefghijklmnopqrstuvwxyz",
+   "jeton": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "t": "client",
+   "ip": "203.0.113.7"
+  },
+  {
+   "t": "open",
+   "n": 123
+  },
+  {
+   "t": "data",
+   "id": "abcdefghijklmnopqrstuvwxyz",
+   "n": 123,
+   "jeton": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "t": "turn",
+   "urls": [
+    "turn:turn.acces.rf-diy.com:3478?transport=udp",
+    "turn:turn.acces.rf-diy.com:3478?transport=tcp",
+    "turns:turn.acces.rf-diy.com:443?transport=tcp"
+   ],
+   "username": "1798761600:abcdefghijklmnopqrstuvwxyz",
+   "credential": "u+VcDj89PFDlf6VSJcO6TKpwbSM=",
+   "ttl": 86400
+  },
+  {
+   "t": "erreur",
+   "code": "cert_quota"
+  },
+  {
+   "t": "ping"
+  },
+  {
+   "t": "pong"
+  }
+ ]
+}

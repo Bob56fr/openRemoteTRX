@@ -1,0 +1,110 @@
+# Protocole de l'accès par Internet (station ↔ relais d'accès)
+
+Version 1 (étape 662, 2026-12-31). Contrat entre la station (`trxstation/remoteaccess/`, lot R1b) et le relais
+d'accès du VPS (`orx-acces`, dépôt privé `openRemoteTRX-vps`, lot R1a). Cahier :
+`docs/relais-acces-cahier-des-charges.md`. Vecteurs : `tests/protocol/acces_vectors.json` (les deux côtés les
+relisent dans leurs tests). Ce document fait foi ; un ajout s'y écrit, rien ne s'y renomme.
+
+## 1. Transport
+
+- La station joint `tunnel.acces.rf-diy.com:443` en TLS (certificat du relais **vérifié**, TLS 1.2 au moins).
+  HAProxy termine ce TLS-là (et seulement celui-là : jamais celui des clients) et le remet à `orx-acces` avec
+  l'adresse de la station (PROXY v2), pour le freinage par adresse.
+- Messages : un objet JSON par ligne (UTF-8, `\n`), 8 Kio au plus par ligne ; champ `t` = type. Un champ inconnu est
+  ignoré (compatibilité), un type inconnu aussi.
+- Encodages : clés, signatures, jetons et données binaires en **base64url sans remplissage** (`b64u`).
+- Deux sortes de connexions : **contrôle** (une par relais, permanente) et **données** (une par client relayé).
+
+## 2. Identité de la station
+
+- Paire **Ed25519** créée par la station à la première inscription, clé privée dans son dossier d'état (jamais dans
+  `station.toml`, jamais envoyée). La clé publique (32 octets, `pub`) identifie la station auprès du relais.
+- Identifiant `id` : 26 caractères `[a-z2-7]`, tiré au hasard par le relais à l'inscription (jamais l'indicatif).
+  Adresse de la station : `https://<id>.acces.rf-diy.com/`.
+
+## 3. Connexion de contrôle
+
+```
+station -> {"t":"hello","v":1,"pub":"<b64u>","version":"0.512.0","lang":"fr"}
+relais  -> {"t":"defi","nonce":"<b64u 32 octets>","relais":"server-23"}
+station -> {"t":"preuve","sig":"<b64u>"}
+relais  -> {"t":"etat", ...}                         (§ 4)
+```
+
+- `sig` = signature Ed25519 du texte ASCII `orx-acces/1|defi|<nonce>|<relais>` (nonce en b64u, tel que reçu).
+- Signature fausse, `v` non pris en charge ou ligne illisible : `{"t":"erreur","code":"refus"}` puis fermeture
+  (même réponse quelle que soit la cause).
+
+## 4. États
+
+```
+{"t":"etat","etat":"inscrit","id":"<id>","jeton":"<b64u>","inscription":"ouvert"}
+{"t":"etat","etat":"attente"}                         demande reçue, en attente de l'administrateur
+{"t":"etat","etat":"inconnu","inscription":"ouvert"|"validation"|"complet"}
+{"t":"etat","etat":"suspendu"}                        suspendue par l'administrateur (puis fermeture)
+{"t":"etat","etat":"valide"}                          demande validée pendant l'attente (puis fermeture)
+```
+
+- `inconnu` : clé jamais inscrite. La station peut alors demander l'inscription :
+  `station -> {"t":"inscription","contact":"<adresse électronique facultative, 254 car. au plus, ou vide>"}` ;
+  réponse : `etat` `inscrit`, `attente` ou `inconnu` avec `inscription: "complet"` (plafond atteint : la station
+  affiche le message cordial du cahier § 8 dans sa langue ; le relais n'envoie aucun texte).
+- `jeton` : secret de session (32 octets) des connexions de données, valable tant que CETTE connexion de contrôle
+  vit. `attente`, `suspendu`, `inconnu` : aucune connexion de données acceptée.
+- Le relais ne garde qu'UNE connexion de contrôle par station : une nouvelle remplace l'ancienne.
+- `attente` : la connexion de contrôle RESTE ouverte (pings) ; quand l'administrateur décide, le relais envoie
+  `{"t":"etat","etat":"valide"}` (la station rouvre AUSSITÔT une connexion de contrôle, qui reçoit `inscrit`),
+  `inconnu` (demande refusée) ou `suspendu`, puis ferme.
+- `suspendu` (ou `inconnu` : station supprimée) en cours de session : le relais l'envoie puis ferme ; la station
+  retente toutes les 6 h.
+
+## 5. Messages après `inscrit`
+
+| Sens | Message | Rôle |
+|---|---|---|
+| relais -> station | `{"t":"ping"}` (toutes les 25 s) | la station répond `{"t":"pong"}` ; sans rien reçu pendant 90 s, la station ferme et se reconnecte |
+| station -> relais | `{"t":"csr","der":"<b64u>"}` | demande de certificat pour `<id>.acces.rf-diy.com` (§ 7) |
+| relais -> station | `{"t":"certificat","pem":"<chaîne PEM>"}` | certificat signé (Let's Encrypt), chaîne complète |
+| station -> relais | `{"t":"turn"}` | identifiants TURN (§ 8) |
+| relais -> station | `{"t":"turn","urls":[...],"username":"…","credential":"…","ttl":86400}` | |
+| relais -> station | `{"t":"open","n":123}` | un client attend et aucune connexion de données n'est en réserve : en ouvrir une pour `n` |
+| station -> relais | `{"t":"desinscription"}` | supprime la station du relais, puis fermeture |
+| relais -> station | `{"t":"erreur","code":"…"}` | `cert_quota` (réessayer plus tard), `cert_refus` (CSR invalide), `cert_echec`, `trop_vite` |
+| relais -> station | `{"t":"avis","texte":"…"}` | message de l'administrateur (texte brut, 500 car. au plus) |
+
+## 6. Connexions de données
+
+- La station ouvre d'avance une **réserve** (2 par défaut) :
+  `station -> {"t":"reserve","id":"<id>","jeton":"<jeton>"}` (rien en réponse ; le relais la garde au plus 10 min,
+  ping TCP compris).
+- Quand un client arrive : le relais prend une connexion de la réserve et y écrit `{"t":"client","ip":"<adresse>"}`
+  puis les octets du client TELS QUELS (premier message TLS compris), et recopie dans les deux sens. Réserve vide :
+  `open` sur le contrôle ; la station répond par une connexion `{"t":"data","id":"<id>","n":123,"jeton":"<jeton>"}`,
+  suivie aussitôt de `{"t":"client","ip":…}` du relais puis des octets.
+- `ip` = adresse réelle du client (IPv4 ou IPv6), vue par HAProxy (PROXY v2) : sert au freinage des essais de la
+  station (sans elle, tous les clients auraient la même adresse et un seul pourrait bloquer l'opérateur).
+- La station déchiffre ces octets avec SON certificat ; le relais ne voit jamais le contenu.
+- Après chaque `client`, la station rouvre une connexion de réserve.
+
+## 7. Certificat
+
+- CSR DER : un seul nom `<id>.acces.rf-diy.com` (sujet et subjectAltName), clé EC P-256 (ou RSA 2048 et plus).
+- Le relais obtient le certificat par DNS-01 dans sa zone, sans jamais voir la clé privée.
+- Limites : une demande par station toutes les 20 heures, sauf certificat absent ou qui expire dans moins de 30 jours
+  (`trop_vite` sinon) ; quota global hebdomadaire du relais (`cert_quota` : la station réessaie toutes les 6 h).
+- La station demande un nouveau certificat à 30 jours de l'échéance.
+
+## 8. Identifiants TURN
+
+- `username` = `<expiration en secondes Unix>:<id>` ; `credential` = b64 STANDARD (avec remplissage) de
+  HMAC-SHA1(secret du relais, `username`) : mécanisme « REST API » de coturn. `ttl` = durée de validité (s).
+- `urls` : `turn:turn.acces.rf-diy.com:3478?transport=udp`, `turn:turn.acces.rf-diy.com:3478?transport=tcp`,
+  `turns:turn.acces.rf-diy.com:443?transport=tcp`.
+- La station les ajoute à ses propres serveurs ICE et les donne aux clients arrivés par le tunnel (`/config`) ;
+  elle en redemande avant l'expiration.
+
+## 9. Limites du relais
+
+- Freinage par adresse avant toute vérification : connexions de stations et de clients.
+- Une connexion qui n'envoie pas sa première ligne en 10 s est fermée.
+- Le relais ne journalise jamais d'adresse IP complète ni de jeton.
