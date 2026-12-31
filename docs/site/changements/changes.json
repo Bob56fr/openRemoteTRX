@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2026-12-31",
+   "version": "0.511.0",
+   "type": "correctif",
+   "postes": [
+    "*"
+   ],
+   "fr": "Console dans le navigateur, page bêta : pendant une commande longue (installation, mise à jour), la page se fait de nouveau défiler et la sortie suit les dernières lignes.",
+   "en": "Console in the browser, beta page: during a long command (installation, update), the page scrolls again and the output follows the latest lines.",
+   "de": "Konsole im Browser, Beta-Seite: Während eines langen Befehls (Installation, Update) lässt sich die Seite wieder scrollen, und die Ausgabe folgt den letzten Zeilen.",
+   "es": "Consola en el navegador, página beta: durante un comando largo (instalación, actualización), la página vuelve a desplazarse y la salida sigue las últimas líneas."
+  },
+  {
+   "date": "2026-12-31",
    "version": "0.510.0",
    "type": "nouveaute",
    "postes": [

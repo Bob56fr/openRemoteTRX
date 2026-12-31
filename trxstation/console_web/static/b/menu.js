@@ -114,7 +114,11 @@
     o.box.addEventListener("scroll", () => { o.stick = o.box.scrollHeight - o.box.scrollTop - o.box.clientHeight < 24; });
     return o;
   }
-  function bottom(o) { if (o.stick) o.box.scrollTop = o.box.scrollHeight; }
+  function bottom(o) {
+    if (!o.stick) return;
+    o.box.scrollTop = o.box.scrollHeight;
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => { if (o.stick) o.box.scrollTop = o.box.scrollHeight; });
+  }
   function outLine(o, text) {
     const tone = toneOf(text);
     o.box.insertBefore(el("div", "ln" + (tone ? " " + tone : "") + (text.trim() ? "" : " blank"), text), o.partial);
@@ -443,6 +447,11 @@
     if (keep && m.editing && st !== "done") return;
     const typing = rootEl.querySelector(".form-area input:focus");
     if (typing && st === "running" && rootEl.querySelector(".form-area.tool")) return;   // ligne d'outil en cours de frappe
+    // Défilement gardé (étape 655) : la zone du menu et chaque boîte de sortie retrouvent leur position après le dessin
+    // (un élément retiré puis remis repart en haut).
+    const work = rootEl.closest(".work");
+    const workTop = work ? work.scrollTop : 0;
+    const outs = [...rootEl.querySelectorAll(".out")].map((b) => [b, b.scrollTop]);
     rootEl.replaceChildren();
     if (m.home) rootEl.append(subbar());
     if (m.hist.length) {
@@ -467,8 +476,14 @@
     // la forme est retirée du cadre au prochain dessin (elle n'est jamais archivée)
     m.cur.body.querySelectorAll(".form-area").forEach((n) => { if (n !== area) n.remove(); });
     if (hooks.state) hooks.state(m.key, st);
+    if (work) work.scrollTop = workTop;
+    for (const [b, top] of outs) b.scrollTop = top;
+    if (m.outPre) bottom(m.outPre);
+    // la zone ne descend vers la question que pour une NOUVELLE question (jamais pendant qu'on lit plus haut)
     const q = rootEl.querySelector(".form-area");
-    if (q && rootEl.closest(".work")) q.scrollIntoView({ block: "nearest" });
+    const asked = m.sudo || m.editing || m.asking || null;
+    if (q && work && asked && asked !== m.shown) q.scrollIntoView({ block: "nearest" });
+    m.shown = asked;
   }
 
   function open(summary) {
@@ -486,7 +501,18 @@
       // la question en cours est retirée du cadre avant d'y ajouter la suite
       m.cur.body.querySelectorAll(".form-area").forEach((n) => n.remove());
     }
+    const box = m.outPre && m.outPre.box;
     add(ev);
+    // sortie d'une commande dans une boîte déjà affichée : seulement la boîte, le cadre n'est pas redessiné (étape 655)
+    if ((ev.type === "out" || ev.type === "typed") && box && m.outPre && m.outPre.box === box && rootEl && rootEl.contains(box)) {
+      const old = rootEl.querySelector(".form-area.tool");      // réponse à l'outil : ses boutons suivent la sortie
+      if (old && m.running && !old.querySelector("input:focus")) {
+        const area = el("div", "q form-area tool");
+        toolForm(area);
+        old.replaceWith(area);
+      }
+      return;
+    }
     render();
   }
 

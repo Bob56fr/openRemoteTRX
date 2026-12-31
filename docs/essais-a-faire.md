@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 655 (station 0.511.0, sans émission) : installer la 0.511.0 par le menu 7.3 de la page `/b/` : pendant l'installation, la sortie suit les dernières lignes, on peut remonter dans la sortie et dans la page sans être ramené en bas.
+
 Étape 654 (station 0.510.0, sans émission) : page `/b/` sur minix-bzh : 1.3 au centre (panneaux relus, STOP TX en tête, « Ouvrir dans le terminal » = trx-monitor plein écran en bas), 6.5 (tableau, puis « Ouvrir le menu »), « Ouvrir dans le terminal » depuis 4.3 à sa liste (ouvert sans question) et pendant une question (fenêtre « Quitter et ouvrir 4.3 dans le terminal »), terminal déplié / plein écran / replié ; depuis le S25 : ☰, niveau et langues en bas du tiroir, un menu jusqu'au bout.
 
 Étape 653 (station 0.509.0, sans émission, VALIDÉ le 2026-12-31 par l'utilisateur) : menu 5.5 (une fonction basculée puis « Non ») en niveau Normal : une phrase, sans les lignes de station.toml ; en niveau Expert : « Changements : » et les lignes ; dans la page `/b/` et la console texte.
