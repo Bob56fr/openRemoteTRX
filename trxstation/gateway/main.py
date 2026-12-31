@@ -130,7 +130,7 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         tasks.append(asyncio.create_task(LayerBReader(cfg.supervisor.state_dir, link.client.tracer).run(stop)))
     if parent_pid is not None:
         tasks.append(asyncio.create_task(_watch_parent(parent_pid, stop)))
-    manager = runner = rig_settings = None
+    manager = runner = rig_settings = tunnel_site = None
     bridge = ModuleBridge(cfg, ctrl, link, clients=lambda: _client_sessions(manager))
     if pipeline.ft8_tx is not None:
         pipeline.ft8_tx.on_qso = bridge.publish_ft8_qso    # fiche d'un QSO FT8 complet vers le module journal (W3a)
@@ -139,6 +139,9 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
         await spectrum.start()                     # n'ouvre le second port qu'en réception confirmée
         manager, runner, registry = await _start_api(cfg, ctrl, link, pipeline, capabilities, spectrum, access,
                                                      tx_counter=tx_counter)
+        tunnel_site = getattr(manager, "tunnel_site", None)    # accès par Internet ([remote_access] enabled)
+        if tunnel_site is not None:
+            await tunnel_site.start(stop)          # toute erreur : ORT-4606, la station continue sans
         power = PowerControl(cfg, link, ctrl, alert=Notifier(cfg.supervisor.notify_url,
                                                              lang=cfg.supervisor.notify_lang,
                                                              record=ntfy_record(cfg, "passerelle")).alert)
@@ -267,6 +270,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                 pass
         await bridge.stop()
         await spectrum.stop()                      # réglages du spectre remis, second port fermé
+        if tunnel_site is not None:
+            await tunnel_site.close()              # tunnel et site local du tunnel fermés
         if runner is not None:
             await runner.cleanup()                 # plus de nouvelle connexion
         if manager is not None and getattr(manager, "scan", None) is not None:
@@ -793,6 +798,13 @@ async def _start_api(cfg: Config, ctrl, link, pipeline, capabilities, spectrum=N
                    rig_audio=real_device_names(cfg.audio.capture_device, cfg.audio.playback_device),
                    station_ca=_station_ca(cfg),
                    public_status=(lambda: {"version": __version__, "rig": link.state}) if cfg.network.public_status else None)
+    if cfg.remote_access.enabled:                  # accès par Internet (lot R1b) : même application, origine réelle
+        from ..remoteaccess.gateway import TunnelSite
+        manager.tunnel_site = TunnelSite(cfg, lambda hooks: make_app(
+            registry, manager, web_client=cfg.network.web_client, trusted_proxies=(),
+            ice_servers=cfg.network.ice_servers,
+            rig_audio=real_device_names(cfg.audio.capture_device, cfg.audio.playback_device), tunnel=hooks),
+            __version__)
     try:
         runner = await start_server(app, cfg.network.gateway_bind, cfg.network.gateway_port, ssl_context)
     except OSError as exc:                         # on ne quitte pas : le superviseur relancerait la passerelle en boucle

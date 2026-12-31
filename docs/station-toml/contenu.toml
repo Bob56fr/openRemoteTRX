@@ -116,6 +116,12 @@ intro = "<p>Un groupe d'amis équipés d'openRemoteTRX voit qui est actif sur sa
 ou = "Menu 8.1, et ajouter « presence » à <code>[modules] run</code>. Les groupes, le pseudo et ce qui est partagé se règlent dans la page, l'application ou openRemoteTRX Console (rangés à part, pas dans station.toml)."
 relu = "redemarrage"
 
+[sections.remote_access]
+titre = "Accès par Internet [remote_access]"
+intro = "<p>Pour joindre la station depuis Internet SANS régler la box ni installer de VPN : la station ouvre elle-même une connexion sortante vers le relais d'accès de rf-diy.com, et le téléphone ou le navigateur l'atteint à l'adresse <code>https://&lt;identifiant&gt;.acces.rf-diy.com/</code> (identifiant long tiré au hasard, jamais l'indicatif). Le relais ne déchiffre jamais rien : le chiffrement va de bout en bout avec le certificat de la station, dont la clé ne quitte jamais la station. Seuls les opérateurs passent par ce chemin : les visiteurs restent sur l'accès direct (box ou VPN). Service offert, nombre de places limité.</p>"
+ou = "Menu 8.1. L'identifiant, les clés et le certificat sont rangés dans le dossier d'état (<code>remote_access/</code>), jamais dans station.toml."
+relu = "redemarrage"
+
 [sections.monitor_link]
 titre = "Monitoring inter-stations [monitor_link]"
 intro = "<p>Pour AIDER un opérateur en difficulté, ou ÊTRE AIDÉ, sans VPN ni port ouvert : la station de l'opérateur aidé envoie, par le même relais que la présence et chiffré de bout en bout, ce que SON opérateur a accepté (battement, santé de la machine, état du poste sans fréquence ni mode par défaut, codes d'erreur), toujours masqué (mots de passe, adresses, numéros de série). La station qui aide ne peut que lire et DEMANDER : aucune commande vers la station aidée n'existe. Le module « monlink » n'a aucun droit sur le poste.</p>"
@@ -927,6 +933,28 @@ role = "Fichier des clés de la station pour la présence (signature et récepti
 niveau = "expert"
 securite = "Ce fichier identifie la station auprès du relais et des groupes : ne jamais le copier sur une autre station."
 depuis = "0.117.0"
+
+# ---------------------------------------------------------------- remote_access
+
+[reglages."remote_access.enabled"]
+role = "true : la station ouvre le tunnel vers le relais d'accès, s'inscrit la première fois (une clé est créée sur la station) puis obtient son certificat. false : rien ne part vers le relais."
+niveau = "courant"
+securite = "Le tunnel ne transporte que la page et l'établissement de la connexion : le son et les commandes passent ensuite par WebRTC, avec toutes les sécurités d'émission habituelles (battements, TOT, retour en réception si la liaison tombe). Le mot de passe reste vérifié par la station."
+depuis = "0.512.0"
+
+[reglages."remote_access.relay"]
+role = "Nom du relais d'accès (TLS vérifié sur le port 443)."
+niveau = "expert"
+bornes = "Un nom d'hôte, sans <code>https://</code> ni port."
+exemple = "Par défaut : <code>tunnel.acces.rf-diy.com</code>."
+depuis = "0.512.0"
+
+[reglages."remote_access.contact"]
+role = "Adresse électronique facultative donnée au relais à l'inscription, pour que l'administrateur de rf-diy.com puisse prévenir en cas de souci (purge d'une station inactive, maintenance). Vide : aucune."
+niveau = "courant"
+bornes = "Vide, ou une adresse électronique (254 caractères au plus)."
+exemple = "<code>\"\"</code> ou <code>\"f4abc@example.org\"</code>"
+depuis = "0.512.0"
 
 # ---------------------------------------------------------------- monitor_link
 

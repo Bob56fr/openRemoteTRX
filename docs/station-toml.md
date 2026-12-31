@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.511.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.512.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -240,6 +240,18 @@ Se modifie : Menu 8.1, et ajouter « presence » à `[modules] run`. Les groupes
 | `enabled` | courant | `false` | true : la station s'enregistre auprès du relais et échange la présence avec les groupes dont elle est membre (« presence » doit aussi figurer dans `[modules] run`). **Sécurité** : La présence ne fait que montrer : aucune donnée reçue du relais ne peut commander le poste. (depuis 0.117.0) |
 | `relay_url` | expert | `"https://relay.rf-diy.com"` | Adresse du relais de présence. Valeurs : https:// obligatoire ; http:// seulement vers 127.0.0.1 ou localhost (essais avec un relais sur la même machine). Exemple : Relais par défaut : `https://relay.rf-diy.com` (depuis 0.257.0 ; avant : `https://rf-diy.com/orx-relay/public`, retiré après la migration : une station.toml qui l'a encore doit être corrigée) ; essai local : `http://127.0.0.1:8099`. (depuis 0.117.0) |
 | `key_file` | expert | `""` | Fichier des clés de la station pour la présence (signature et réception des clés de groupe). Vide : `presence.key` dans le dossier d'état, créé par le module au premier démarrage. Relatif : à côté de station.toml. **Sécurité** : Ce fichier identifie la station auprès du relais et des groupes : ne jamais le copier sur une autre station. (depuis 0.117.0) |
+
+## Accès par Internet [remote_access]
+
+Pour joindre la station depuis Internet SANS régler la box ni installer de VPN : la station ouvre elle-même une connexion sortante vers le relais d'accès de rf-diy.com, et le téléphone ou le navigateur l'atteint à l'adresse `https://<identifiant>.acces.rf-diy.com/` (identifiant long tiré au hasard, jamais l'indicatif). Le relais ne déchiffre jamais rien : le chiffrement va de bout en bout avec le certificat de la station, dont la clé ne quitte jamais la station. Seuls les opérateurs passent par ce chemin : les visiteurs restent sur l'accès direct (box ou VPN). Service offert, nombre de places limité.
+
+Se modifie : Menu 8.1. L'identifiant, les clés et le certificat sont rangés dans le dossier d'état (`remote_access/`), jamais dans station.toml. (au redémarrage).
+
+| Clé | Niveau | Par défaut | À quoi il sert |
+|---|---|---|---|
+| `enabled` | courant | `false` | true : la station ouvre le tunnel vers le relais d'accès, s'inscrit la première fois (une clé est créée sur la station) puis obtient son certificat. false : rien ne part vers le relais. **Sécurité** : Le tunnel ne transporte que la page et l'établissement de la connexion : le son et les commandes passent ensuite par WebRTC, avec toutes les sécurités d'émission habituelles (battements, TOT, retour en réception si la liaison tombe). Le mot de passe reste vérifié par la station. (depuis 0.512.0) |
+| `relay` | expert | `"tunnel.acces.rf-diy.com"` | Nom du relais d'accès (TLS vérifié sur le port 443). Valeurs : Un nom d'hôte, sans `https://` ni port. Exemple : Par défaut : `tunnel.acces.rf-diy.com`. (depuis 0.512.0) |
+| `contact` | courant | `""` | Adresse électronique facultative donnée au relais à l'inscription, pour que l'administrateur de rf-diy.com puisse prévenir en cas de souci (purge d'une station inactive, maintenance). Vide : aucune. Valeurs : Vide, ou une adresse électronique (254 caractères au plus). Exemple : `""` ou `"f4abc@example.org"` (depuis 0.512.0) |
 
 ## Monitoring inter-stations [monitor_link]
 

@@ -7785,6 +7785,397 @@ ORT-4509:
     - Defeito do programa (caso não previsto)
     preconisation: Relate o problema com o registro da estação (menu 8 do openRemoteTRX Console).
 
+ORT-4601:
+  gravite: avertissement
+  titre: Relais de l'accès par Internet injoignable
+  message: 'Accès par Internet : relais {relais} injoignable ({erreur}) ; nouvel essai dans {delai} s. La station reste
+    joignable comme avant (réseau local, box, VPN).'
+  causes:
+  - Connexion Internet de la station coupée
+  - Relais d'accès de rf-diy.com arrêté ou en maintenance
+  - Pare-feu de la station qui bloque les connexions sortantes vers le port 443
+  preconisation: Vérifier la connexion Internet de l'ordinateur de la station ; la station réessaie seule. Si cela dure,
+    regarder la page d'état de rf-diy.com.
+  action_auto: nouvel_essai
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  codes_machine:
+  - remote_access_unreachable
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4601/
+  depuis_version: 0.512.0
+  en:
+    titre: Internet access relay unreachable
+    message: 'Internet access: relay {relais} unreachable ({erreur}); new attempt in {delai} s. The station can still be
+      reached as before (local network, router, VPN).'
+    causes:
+    - Internet connection of the station is down
+    - rf-diy.com access relay stopped or under maintenance
+    - Station firewall blocking outgoing connections to port 443
+    preconisation: Check the Internet connection of the station computer; the station retries on its own. If it lasts,
+      look at the rf-diy.com status page.
+  de:
+    titre: Relais des Internetzugangs nicht erreichbar
+    message: 'Internetzugang: Relais {relais} nicht erreichbar ({erreur}); neuer Versuch in {delai} s. Die Station bleibt
+      wie bisher erreichbar (lokales Netz, Router, VPN).'
+    causes:
+    - Internetverbindung der Station unterbrochen
+    - Zugangsrelais von rf-diy.com angehalten oder in Wartung
+    - Firewall der Station sperrt ausgehende Verbindungen zum Port 443
+    preconisation: Prüfen Sie die Internetverbindung des Stationsrechners; die Station versucht es selbst erneut. Wenn es
+      andauert, sehen Sie auf der Statusseite von rf-diy.com nach.
+  es:
+    titre: Relé del acceso por Internet inaccesible
+    message: 'Acceso por Internet: relé {relais} inaccesible ({erreur}); nuevo intento en {delai} s. La estación sigue
+      accesible como antes (red local, router, VPN).'
+    causes:
+    - Conexión a Internet de la estación cortada
+    - Relé de acceso de rf-diy.com detenido o en mantenimiento
+    - Cortafuegos de la estación que bloquea las conexiones salientes al puerto 443
+    preconisation: Comprueba la conexión a Internet del ordenador de la estación; la estación lo vuelve a intentar sola.
+      Si dura, mira la página de estado de rf-diy.com.
+  pt:
+    titre: Relé do acesso pela Internet inacessível
+    message: 'Acesso pela Internet: relé {relais} inacessível ({erreur}); nova tentativa em {delai} s. A estação continua
+      acessível como antes (rede local, roteador, VPN).'
+    causes:
+    - Conexão com a Internet da estação cortada
+    - Relé de acesso do rf-diy.com parado ou em manutenção
+    - Firewall da estação bloqueando as conexões de saída para a porta 443
+    preconisation: Verifique a conexão com a Internet do computador da estação; a estação tenta de novo sozinha. Se
+      continuar, veja a página de status do rf-diy.com.
+
+ORT-4602:
+  gravite: avertissement
+  titre: Accès par Internet complet pour le moment
+  message: 'Accès par Internet (rf-diy.com) : toutes les places sont prises pour le moment. Merci de votre patience : la
+    station redemandera une place toutes les 6 heures. L''accès par la box ou par un VPN reste possible.'
+  causes:
+  - Nombre maximal de stations atteint sur le relais d'accès (service offert, places limitées)
+  preconisation: Rien à faire, la station redemande seule ; en attendant, l'accès par la box ou par un VPN est décrit
+    dans le guide de l'opérateur.
+  action_auto: nouvel_essai
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  codes_machine:
+  - remote_access_full
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4602/
+  depuis_version: 0.512.0
+  en:
+    titre: Internet access full for now
+    message: 'Internet access (rf-diy.com): all places are taken for now. Thank you for your patience: the station will
+      ask again for a place every 6 hours. Access through the router or a VPN is still possible.'
+    causes:
+    - Maximum number of stations reached on the access relay (free service, limited places)
+    preconisation: Nothing to do, the station asks again on its own; meanwhile, access through the router or a VPN is
+      described in the operator guide.
+  de:
+    titre: Internetzugang derzeit voll
+    message: 'Internetzugang (rf-diy.com): Alle Plätze sind derzeit belegt. Vielen Dank für Ihre Geduld: Die Station
+      fragt alle 6 Stunden erneut nach einem Platz. Der Zugang über den Router oder ein VPN bleibt möglich.'
+    causes:
+    - Höchstzahl der Stationen auf dem Zugangsrelais erreicht (kostenloser Dienst, begrenzte Plätze)
+    preconisation: Nichts zu tun, die Station fragt selbst erneut; bis dahin ist der Zugang über den Router oder ein VPN
+      im Bedienerhandbuch beschrieben.
+  es:
+    titre: Acceso por Internet completo por ahora
+    message: 'Acceso por Internet (rf-diy.com): todas las plazas están ocupadas por ahora. Gracias por tu paciencia: la
+      estación volverá a pedir una plaza cada 6 horas. El acceso por el router o por una VPN sigue siendo posible.'
+    causes:
+    - Número máximo de estaciones alcanzado en el relé de acceso (servicio gratuito, plazas limitadas)
+    preconisation: No hay nada que hacer, la estación lo vuelve a pedir sola; mientras tanto, el acceso por el router o
+      por una VPN se describe en la guía del operador.
+  pt:
+    titre: Acesso pela Internet lotado no momento
+    message: 'Acesso pela Internet (rf-diy.com): todas as vagas estão ocupadas no momento. Obrigado pela paciência: a
+      estação pedirá uma vaga de novo a cada 6 horas. O acesso pelo roteador ou por uma VPN continua possível.'
+    causes:
+    - Número máximo de estações atingido no relé de acesso (serviço gratuito, vagas limitadas)
+    preconisation: Não há nada a fazer, a estação pede de novo sozinha; enquanto isso, o acesso pelo roteador ou por uma
+      VPN está descrito no guia do operador.
+
+ORT-4603:
+  gravite: avertissement
+  titre: Station suspendue sur le relais d'accès
+  message: 'Accès par Internet : la station est suspendue par l''administrateur du relais {relais} ; nouvel essai dans 6
+    heures. L''accès par la box ou par un VPN reste possible.'
+  causes:
+  - Station suspendue par l'administrateur de rf-diy.com (usage anormal, demande de l'opérateur)
+  preconisation: Écrire à l'administrateur de rf-diy.com pour connaître la raison.
+  action_auto: nouvel_essai
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  codes_machine:
+  - remote_access_suspended
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4603/
+  depuis_version: 0.512.0
+  en:
+    titre: Station suspended on the access relay
+    message: 'Internet access: the station is suspended by the administrator of relay {relais}; new attempt in 6 hours.
+      Access through the router or a VPN is still possible.'
+    causes:
+    - Station suspended by the rf-diy.com administrator (abnormal use, request of the operator)
+    preconisation: Write to the rf-diy.com administrator to know the reason.
+  de:
+    titre: Station auf dem Zugangsrelais gesperrt
+    message: 'Internetzugang: Die Station wurde vom Administrator des Relais {relais} gesperrt; neuer Versuch in 6
+      Stunden. Der Zugang über den Router oder ein VPN bleibt möglich.'
+    causes:
+    - Station vom Administrator von rf-diy.com gesperrt (ungewöhnliche Nutzung, Wunsch des Bedieners)
+    preconisation: Schreiben Sie dem Administrator von rf-diy.com, um den Grund zu erfahren.
+  es:
+    titre: Estación suspendida en el relé de acceso
+    message: 'Acceso por Internet: la estación está suspendida por el administrador del relé {relais}; nuevo intento en
+      6 horas. El acceso por el router o por una VPN sigue siendo posible.'
+    causes:
+    - Estación suspendida por el administrador de rf-diy.com (uso anómalo, petición del operador)
+    preconisation: Escribe al administrador de rf-diy.com para conocer el motivo.
+  pt:
+    titre: Estação suspensa no relé de acesso
+    message: 'Acesso pela Internet: a estação está suspensa pelo administrador do relé {relais}; nova tentativa em 6
+      horas. O acesso pelo roteador ou por uma VPN continua possível.'
+    causes:
+    - Estação suspensa pelo administrador do rf-diy.com (uso anormal, pedido do operador)
+    preconisation: Escreva ao administrador do rf-diy.com para saber o motivo.
+
+ORT-4604:
+  gravite: info
+  titre: Inscription à l'accès par Internet en attente
+  message: 'Accès par Internet : demande d''inscription reçue par le relais {relais}, en attente de la validation de
+    l''administrateur. La station sera joignable dès la validation, sans rien faire.'
+  causes:
+  - Inscriptions soumises à la validation de l'administrateur de rf-diy.com
+  preconisation: Attendre ; la station reste connectée au relais et démarre seule quand la demande est validée.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  codes_machine:
+  - remote_access_pending
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4604/
+  depuis_version: 0.512.0
+  en:
+    titre: Internet access registration pending
+    message: 'Internet access: registration request received by relay {relais}, waiting for the administrator''s
+      approval. The station will be reachable as soon as it is approved, with nothing to do.'
+    causes:
+    - Registrations subject to approval by the rf-diy.com administrator
+    preconisation: Wait; the station stays connected to the relay and starts on its own when the request is approved.
+  de:
+    titre: Anmeldung zum Internetzugang ausstehend
+    message: 'Internetzugang: Anmeldeanfrage vom Relais {relais} erhalten, wartet auf die Freigabe durch den
+      Administrator. Die Station ist nach der Freigabe erreichbar, ohne dass Sie etwas tun müssen.'
+    causes:
+    - Anmeldungen werden vom Administrator von rf-diy.com freigegeben
+    preconisation: Warten Sie; die Station bleibt mit dem Relais verbunden und startet selbst, sobald die Anfrage
+      freigegeben ist.
+  es:
+    titre: Inscripción al acceso por Internet pendiente
+    message: 'Acceso por Internet: solicitud de inscripción recibida por el relé {relais}, pendiente de la validación del
+      administrador. La estación será accesible en cuanto se valide, sin hacer nada.'
+    causes:
+    - Inscripciones sujetas a la validación del administrador de rf-diy.com
+    preconisation: Espera; la estación sigue conectada al relé y arranca sola cuando se valida la solicitud.
+  pt:
+    titre: Inscrição no acesso pela Internet pendente
+    message: 'Acesso pela Internet: pedido de inscrição recebido pelo relé {relais}, aguardando a validação do
+      administrador. A estação ficará acessível assim que for validada, sem precisar fazer nada.'
+    causes:
+    - Inscrições sujeitas à validação do administrador do rf-diy.com
+    preconisation: Aguarde; a estação continua conectada ao relé e começa sozinha quando o pedido for validado.
+
+ORT-4605:
+  gravite: avertissement
+  titre: Certificat de l'accès par Internet non obtenu
+  message: 'Accès par Internet : certificat de {nom} non obtenu ({motif}) ; nouvel essai dans {delai} s.'
+  causes:
+  - Quota hebdomadaire de certificats du relais atteint (cert_quota)
+  - Autorité de certification momentanément indisponible (cert_echec)
+  - Demande trop rapprochée (trop_vite)
+  preconisation: Rien à faire, la station redemande seule ; un certificat encore valide continue de servir.
+  action_auto: nouvel_essai
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  codes_machine:
+  - remote_access_certificate
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4605/
+  depuis_version: 0.512.0
+  en:
+    titre: Internet access certificate not obtained
+    message: 'Internet access: certificate for {nom} not obtained ({motif}); new attempt in {delai} s.'
+    causes:
+    - Weekly certificate quota of the relay reached (cert_quota)
+    - Certificate authority temporarily unavailable (cert_echec)
+    - Request too soon after the previous one (trop_vite)
+    preconisation: Nothing to do, the station asks again on its own; a certificate that is still valid keeps being used.
+  de:
+    titre: Zertifikat des Internetzugangs nicht erhalten
+    message: 'Internetzugang: Zertifikat für {nom} nicht erhalten ({motif}); neuer Versuch in {delai} s.'
+    causes:
+    - Wöchentliches Zertifikatskontingent des Relais erreicht (cert_quota)
+    - Zertifizierungsstelle vorübergehend nicht verfügbar (cert_echec)
+    - Anfrage zu kurz nach der vorigen (trop_vite)
+    preconisation: Nichts zu tun, die Station fragt selbst erneut; ein noch gültiges Zertifikat wird weiter verwendet.
+  es:
+    titre: Certificado del acceso por Internet no obtenido
+    message: 'Acceso por Internet: certificado de {nom} no obtenido ({motif}); nuevo intento en {delai} s.'
+    causes:
+    - Cupo semanal de certificados del relé alcanzado (cert_quota)
+    - Autoridad de certificación no disponible por el momento (cert_echec)
+    - Solicitud demasiado seguida (trop_vite)
+    preconisation: No hay nada que hacer, la estación lo vuelve a pedir sola; un certificado todavía válido sigue
+      sirviendo.
+  pt:
+    titre: Certificado do acesso pela Internet não obtido
+    message: 'Acesso pela Internet: certificado de {nom} não obtido ({motif}); nova tentativa em {delai} s.'
+    causes:
+    - Cota semanal de certificados do relé atingida (cert_quota)
+    - Autoridade certificadora indisponível no momento (cert_echec)
+    - Pedido feito cedo demais (trop_vite)
+    preconisation: Não há nada a fazer, a estação pede de novo sozinha; um certificado ainda válido continua servindo.
+
+ORT-4606:
+  gravite: erreur
+  titre: Accès par Internet impossible à démarrer
+  message: 'Accès par Internet non démarré : {erreur}. La station reste joignable comme avant (réseau local, box, VPN).'
+  causes:
+  - Dossier d'état de la station illisible ou plein (clés de l'accès)
+  - Module cryptography absent de l'installation
+  - Port local réservé au tunnel impossible à ouvrir
+  preconisation: Relancer la station ; si cela continue, faire un rapport de dépannage (menu 6.3) et le joindre à un
+    signalement.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  codes_machine:
+  - remote_access_start
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4606/
+  depuis_version: 0.512.0
+  en:
+    titre: Internet access cannot start
+    message: 'Internet access not started: {erreur}. The station can still be reached as before (local network, router,
+      VPN).'
+    causes:
+    - State folder of the station unreadable or full (access keys)
+    - cryptography module missing from the installation
+    - Local port reserved for the tunnel cannot be opened
+    preconisation: Restart the station; if it goes on, make a troubleshooting report (menu 6.3) and attach it to a
+      report.
+  de:
+    titre: Internetzugang lässt sich nicht starten
+    message: 'Internetzugang nicht gestartet: {erreur}. Die Station bleibt wie bisher erreichbar (lokales Netz, Router,
+      VPN).'
+    causes:
+    - Zustandsordner der Station unlesbar oder voll (Schlüssel des Zugangs)
+    - Modul cryptography fehlt in der Installation
+    - Für den Tunnel reservierter lokaler Port lässt sich nicht öffnen
+    preconisation: Starten Sie die Station neu; wenn es weitergeht, erstellen Sie einen Fehlerbericht (Menü 6.3) und
+      hängen Sie ihn an eine Meldung an.
+  es:
+    titre: Imposible iniciar el acceso por Internet
+    message: 'Acceso por Internet no iniciado: {erreur}. La estación sigue accesible como antes (red local, router,
+      VPN).'
+    causes:
+    - Carpeta de estado de la estación ilegible o llena (claves del acceso)
+    - Módulo cryptography ausente de la instalación
+    - Puerto local reservado al túnel imposible de abrir
+    preconisation: Reinicia la estación; si continúa, haz un informe de diagnóstico (menú 6.3) y adjúntalo a un aviso.
+  pt:
+    titre: Impossível iniciar o acesso pela Internet
+    message: 'Acesso pela Internet não iniciado: {erreur}. A estação continua acessível como antes (rede local,
+      roteador, VPN).'
+    causes:
+    - Pasta de estado da estação ilegível ou cheia (chaves do acesso)
+    - Módulo cryptography ausente da instalação
+    - Porta local reservada ao túnel impossível de abrir
+    preconisation: Reinicie a estação; se continuar, faça um relatório de diagnóstico (menu 6.3) e anexe-o a um aviso.
+
+ORT-4607:
+  gravite: erreur
+  titre: 'Erreur inattendue : accès par Internet'
+  message: 'Accès par Internet : erreur inattendue ({erreur}) ; nouvel essai dans {delai} s, la station continue.'
+  causes:
+  - Défaut du programme (cas non prévu)
+  preconisation: Signaler le problème avec le journal de la station (menu 8 d'openRemoteTRX Console).
+  action_auto: nouvel_essai
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  codes_machine:
+  - remote_access_error
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4607/
+  depuis_version: 0.512.0
+  en:
+    titre: 'Unexpected error: Internet access'
+    message: 'Internet access: unexpected error ({erreur}); new attempt in {delai} s, the station carries on.'
+    causes:
+    - Program defect (unforeseen case)
+    preconisation: Report the problem with the station log (openRemoteTRX Console menu 8).
+  de:
+    titre: 'Unerwarteter Fehler: Internetzugang'
+    message: 'Internetzugang: unerwarteter Fehler ({erreur}); neuer Versuch in {delai} s, die Station läuft weiter.'
+    causes:
+    - Programmfehler (unvorhergesehener Fall)
+    preconisation: Melden Sie das Problem mit dem Protokoll der Station (Menü 8 von openRemoteTRX Console).
+  es:
+    titre: 'Error inesperado: acceso por Internet'
+    message: 'Acceso por Internet: error inesperado ({erreur}); nuevo intento en {delai} s, la estación sigue
+      funcionando.'
+    causes:
+    - Fallo del programa (caso no previsto)
+    preconisation: Informa del problema con el registro de la estación (menú 8 de openRemoteTRX Console).
+  pt:
+    titre: 'Erro inesperado: acesso pela Internet'
+    message: 'Acesso pela Internet: erro inesperado ({erreur}); nova tentativa em {delai} s, a estação continua.'
+    causes:
+    - Defeito do programa (caso não previsto)
+    preconisation: Relate o problema com o registro da estação (menu 8 do openRemoteTRX Console).
+
+ORT-4608:
+  gravite: info
+  titre: Visiteur refusé par l'accès par Internet
+  message: 'Accès par Internet : le compte visiteur {compte} est refusé par ce chemin (visiteurs seulement par la box ou
+    un VPN).'
+  causes:
+  - Compte visiteur qui se connecte par l'adresse de l'accès par Internet (rf-diy.com)
+  preconisation: Donner au visiteur l'adresse directe de la station (box ou VPN) ; l'accès par Internet est réservé aux
+    opérateurs.
+  action_auto: refus
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  codes_machine:
+  - tunnel_listener
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4608/
+  depuis_version: 0.512.0
+  en:
+    titre: Visitor refused by Internet access
+    message: 'Internet access: the visitor account {compte} is refused on this path (visitors only through the router or
+      a VPN).'
+    causes:
+    - Visitor account connecting through the Internet access address (rf-diy.com)
+    preconisation: Give the visitor the direct address of the station (router or VPN); Internet access is reserved for
+      operators.
+  de:
+    titre: Besucher vom Internetzugang abgewiesen
+    message: 'Internetzugang: Das Besucherkonto {compte} wird auf diesem Weg abgewiesen (Besucher nur über den Router
+      oder ein VPN).'
+    causes:
+    - Besucherkonto, das sich über die Adresse des Internetzugangs (rf-diy.com) verbindet
+    preconisation: Geben Sie dem Besucher die direkte Adresse der Station (Router oder VPN); der Internetzugang ist
+      Bedienern vorbehalten.
+  es:
+    titre: Visitante rechazado por el acceso por Internet
+    message: 'Acceso por Internet: la cuenta de visitante {compte} se rechaza por este camino (visitantes solo por el
+      router o una VPN).'
+    causes:
+    - Cuenta de visitante que se conecta por la dirección del acceso por Internet (rf-diy.com)
+    preconisation: Da al visitante la dirección directa de la estación (router o VPN); el acceso por Internet está
+      reservado a los operadores.
+  pt:
+    titre: Visitante recusado pelo acesso pela Internet
+    message: 'Acesso pela Internet: a conta de visitante {compte} é recusada por este caminho (visitantes somente pelo
+      roteador ou por uma VPN).'
+    causes:
+    - Conta de visitante que se conecta pelo endereço do acesso pela Internet (rf-diy.com)
+    preconisation: Dê ao visitante o endereço direto da estação (roteador ou VPN); o acesso pela Internet é reservado
+      aos operadores.
 
 # ====================================================================================================
 # 5000–5999 : PTT et sécurité d'émission

@@ -160,6 +160,7 @@
   "acces.kicked": "Desconectado pelo operador da estação.",
   "acces.station_overload": "Estação sobrecarregada: escuta dos visitantes suspensa para proteger a estação.",
   "acces.listeners_closed": "O operador fechou a escuta dos visitantes.",
+  "acces.tunnel_listener": "Visitantes não podem usar o acesso pela Internet (rf-diy.com): peça ao operador o endereço direto da estação.",
   "acces.host_poweroff": "O computador da estação está desligando (openRemoteTRX Console): nenhuma conexão possível até ele ser religado no local.",
   "acces.host_reboot": "O computador da estação está reiniciando (openRemoteTRX Console): conecte-se novamente em alguns minutos.",
   "station.power_port_rig": "do transceptor",

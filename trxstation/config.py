@@ -237,6 +237,21 @@ class Presence:
 
 MONLINK_KEY_FILE = "monlink.key"     # dans state_dir/monlink/ quand key_file est vide
 
+REMOTE_ACCESS_DEFAULT_RELAY = "tunnel.acces.rf-diy.com"   # relais d'accès de rf-diy.com (docs/protocole-acces.md)
+_REMOTE_ACCESS_RELAY_RE = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$")
+_REMOTE_ACCESS_CONTACT_RE = re.compile(r"^[^@\s<>\"]{1,64}@[^@\s<>\"]{1,189}\.[^@\s<>\".]{2,}$")
+
+
+@dataclass
+class RemoteAccess:
+    """Accès par Internet sans réglage de la box (docs/relais-acces-cahier-des-charges.md) : la station ouvre un tunnel
+    SORTANT vers le relais d'accès de rf-diy.com, qui ne déchiffre jamais rien (TLS de bout en bout avec le certificat
+    de la station). Clés, identifiant et certificat dans state_dir/remote_access/, jamais ici. Visiteurs refusés par
+    ce chemin. Le tunnel ne touche jamais au poste ni au PTT : il transporte seulement les requêtes de la page."""
+    enabled: bool = False             # trx-setup le propose coché ; false : rien ne part vers le relais
+    relay: str = REMOTE_ACCESS_DEFAULT_RELAY   # nom du relais (TLS vérifié, port 443)
+    contact: str = ""                 # adresse électronique facultative donnée au relais à l'inscription
+
 
 @dataclass
 class MonitorLink:
@@ -847,6 +862,7 @@ class Config:
     breizh: Breizh = field(default_factory=Breizh)
     netprobe: Netprobe = field(default_factory=Netprobe)
     presence: Presence = field(default_factory=Presence)
+    remote_access: RemoteAccess = field(default_factory=RemoteAccess)
     monitor_link: MonitorLink = field(default_factory=MonitorLink)
     diffusion: Diffusion = field(default_factory=Diffusion)
     journal: Journal = field(default_factory=Journal)
@@ -922,6 +938,7 @@ def validate(cfg: Config) -> list[str]:
     p += _netprobe_problems(cfg.netprobe)
     p += _breizh_problems(cfg.breizh, cfg)
     p += _presence_problems(cfg.presence)
+    p += _remote_access_problems(cfg.remote_access)
     p += _monitor_link_problems(cfg.monitor_link, cfg.modules)
     p += _diffusion_problems(cfg.diffusion, cfg.modules, cfg.sdr)
     p += _journal_problems(cfg.journal, cfg.modules)
@@ -1275,6 +1292,18 @@ def _presence_problems(pr: Presence) -> list[str]:
         p.append(_t("relay_url", where="[presence]"))
     if not isinstance(pr.key_file, str):
         p.append(_t("path", where="[presence]", name="key_file"))
+    return p
+
+
+def _remote_access_problems(ra: RemoteAccess) -> list[str]:
+    p = []
+    if not isinstance(ra.enabled, bool):
+        p.append(_t("bool", where="[remote_access]", name="enabled"))
+    if not isinstance(ra.relay, str) or len(ra.relay) > 253 or not _REMOTE_ACCESS_RELAY_RE.fullmatch(ra.relay):
+        p.append(_t("remote_access.relay"))
+    if not isinstance(ra.contact, str) or (ra.contact and (len(ra.contact) > 254
+                                                           or not _REMOTE_ACCESS_CONTACT_RE.fullmatch(ra.contact))):
+        p.append(_t("remote_access.contact"))
     return p
 
 
@@ -1736,7 +1765,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
     top_known = {"schema_version", "config_revision", "rig", "audio", "tools", "network",
                  "safety", "supervisor", "modules", "update", "stats", "spectrum", "cluster", "selcall", "access", "swr", "cw", "power", "breizh",
                  "netprobe", "presence", "monitor_link", "diffusion", "journal", "cattrace", "sqlvox", "scan", "sstv", "digital", "ft8", "remote_console", "dashboard", "squelch_cal", "rig_settings", "freedv", "sdr", "bands",
-                 "clients"}
+                 "remote_access", "clients"}
     for key in sorted(set(d) - top_known):
         problems.append(_t("unknown_root_key", key=key))
     try:
@@ -1762,6 +1791,7 @@ def build(d: dict) -> tuple[Config, list[str]]:
             breizh=_build(Breizh, d.get("breizh", {}), "breizh", problems),
             netprobe=_build(Netprobe, d.get("netprobe", {}), "netprobe", problems),
             presence=_build(Presence, d.get("presence", {}), "presence", problems),
+            remote_access=_build(RemoteAccess, d.get("remote_access", {}), "remote_access", problems),
             monitor_link=_build(MonitorLink, d.get("monitor_link", {}), "monitor_link", problems),
             diffusion=_build(Diffusion, d.get("diffusion", {}), "diffusion", problems),
             journal=_build(Journal, d.get("journal", {}), "journal", problems),
@@ -2062,6 +2092,11 @@ def render_toml(cfg: Config) -> str:
         f"enabled = {str(cfg.presence.enabled).lower()}",
         f"relay_url = {_s(cfg.presence.relay_url)}   # relais (https:// ; http:// seulement vers 127.0.0.1)",
         f"key_file = {_s(cfg.presence.key_file)}   # clés de la station ; vide = state_dir/presence/{PRESENCE_KEY_FILE}",
+        "",
+        "[remote_access]   # accès par Internet sans réglage de la box (rf-diy.com) : tunnel sortant, jamais déchiffré par le relais",
+        f"enabled = {str(cfg.remote_access.enabled).lower()}",
+        f"relay = {_s(cfg.remote_access.relay)}   # relais d'accès (TLS vérifié, port 443)",
+        f"contact = {_s(cfg.remote_access.contact)}   # adresse électronique facultative donnée au relais ; vide = aucune",
         "",
         "[monitor_link]   # monitoring inter-stations, assistance à distance (docs/cdc-monitoring.md § 17) : module « monlink »",
         f"enabled = {str(cfg.monitor_link.enabled).lower()}",

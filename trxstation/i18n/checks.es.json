@@ -179,5 +179,7 @@
   "digital.rx_settings": "[digital] rx_settings '{value}': uno de los valores {choices}",
   "ft8.choice": "[ft8] {name}: valor no permitido (opciones: {choices})",
   "ft8.path": "[ft8] {name}: se espera el nombre o la ruta de un programa (400 caracteres como máximo)",
-  "ft8.frequencies": "[ft8] frequencies: se espera una lista de 1 a 40 frecuencias en Hz (enteros entre 100000 y 2000000000)"
+  "ft8.frequencies": "[ft8] frequencies: se espera una lista de 1 a 40 frecuencias en Hz (enteros entre 100000 y 2000000000)",
+  "remote_access.relay": "[remote_access] relay: se espera el nombre del relé de acceso (p. ej. tunnel.acces.rf-diy.com), sin https:// ni puerto",
+  "remote_access.contact": "[remote_access] contact: se espera una dirección de correo electrónico válida, o vacío"
 }

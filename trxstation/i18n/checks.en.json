@@ -179,5 +179,7 @@
   "digital.rx_settings": "[digital] rx_settings '{value}': one of {choices}",
   "ft8.choice": "[ft8] {name}: value not allowed (choices: {choices})",
   "ft8.path": "[ft8] {name}: a program name or path is expected (400 characters at most)",
-  "ft8.frequencies": "[ft8] frequencies: a list of 1 to 40 frequencies in Hz is expected (integers between 100000 and 2000000000)"
+  "ft8.frequencies": "[ft8] frequencies: a list of 1 to 40 frequencies in Hz is expected (integers between 100000 and 2000000000)",
+  "remote_access.relay": "[remote_access] relay: name of the access relay expected (e.g. tunnel.acces.rf-diy.com), without https:// or port",
+  "remote_access.contact": "[remote_access] contact: valid email address expected, or empty"
 }

@@ -116,6 +116,12 @@ intro = "<p>Um grupo de amigos equipados com openRemoteTRX vê quem está ativo 
 ou = "Menu 8.1, e adicionar “presence” a <code>[modules] run</code>. Os grupos, o apelido e o que é compartilhado são configurados na página, no aplicativo ou no openRemoteTRX Console (guardados à parte, não no station.toml)."
 relu = "redemarrage"
 
+[sections.remote_access]
+titre = "Acesso pela Internet [remote_access]"
+intro = "<p>Para alcançar a estação pela Internet SEM configurar o roteador nem instalar uma VPN: a própria estação abre uma conexão de saída para o relé de acesso do rf-diy.com, e o celular ou o navegador a alcança em <code>https://&lt;identificador&gt;.acces.rf-diy.com/</code> (identificador longo sorteado, nunca o indicativo). O relé nunca decifra nada: a criptografia vai de ponta a ponta com o certificado da estação, cuja chave nunca sai da estação. Só os operadores usam este caminho: os visitantes ficam no acesso direto (roteador ou VPN). Serviço gratuito, número de vagas limitado.</p>"
+ou = "Menu 8.1. O identificador, as chaves e o certificado ficam na pasta de estado (<code>remote_access/</code>), nunca no station.toml."
+relu = "redemarrage"
+
 [sections.monitor_link]
 titre = "Monitoramento entre estações [monitor_link]"
 intro = "<p>Para AJUDAR um operador em dificuldade, ou SER AJUDADO, sem VPN nem porta aberta: a estação do operador ajudado envia, pelo mesmo relay da presença e criptografado de ponta a ponta, o que o SEU operador aceitou (heartbeat, saúde da máquina, estado do transceptor sem frequência nem modo por padrão, códigos de erro), sempre mascarado (senhas, endereços, números de série). A estação que ajuda só pode ler e PEDIR: não existe nenhum comando para a estação ajudada. O módulo “monlink” não tem nenhum direito sobre o transceptor.</p>"
@@ -925,6 +931,28 @@ role = "Arquivo das chaves da estação para a presença (assinatura e recebimen
 niveau = "expert"
 securite = "Este arquivo identifica a estação perante o relay e os grupos: nunca o copie para outra estação."
 depuis = "0.117.0"
+
+# ---------------------------------------------------------------- remote_access
+
+[reglages."remote_access.enabled"]
+role = "true: a estação abre o túnel para o relé de acesso, se inscreve na primeira vez (uma chave é criada na estação) e depois obtém o certificado. false: nada é enviado ao relé."
+niveau = "courant"
+securite = "O túnel só transporta a página e o estabelecimento da conexão: o som e os comandos passam depois por WebRTC, com todas as seguranças de transmissão habituais (batimentos, TOT, volta à recepção se o enlace cair). A senha continua sendo verificada pela estação."
+depuis = "0.512.0"
+
+[reglages."remote_access.relay"]
+role = "Nome do relé de acesso (TLS verificado na porta 443)."
+niveau = "expert"
+bornes = "Um nome de host, sem <code>https://</code> nem porta."
+exemple = "Padrão: <code>tunnel.acces.rf-diy.com</code>."
+depuis = "0.512.0"
+
+[reglages."remote_access.contact"]
+role = "Endereço de e-mail opcional informado ao relé na inscrição, para que o administrador do rf-diy.com possa avisar você se necessário (remoção de uma estação inativa, manutenção). Vazio: nenhum."
+niveau = "courant"
+bornes = "Vazio, ou um endereço de e-mail (254 caracteres no máximo)."
+exemple = "<code>\"\"</code> ou <code>\"f4abc@example.org\"</code>"
+depuis = "0.512.0"
 
 # ---------------------------------------------------------------- monitor_link
 

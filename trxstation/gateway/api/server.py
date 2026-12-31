@@ -18,7 +18,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-from .access import AccessRefused
+from .access import LISTENER, MESSAGES, AccessRefused
 from ...netprobe.report import clean_agent, clean_device
 from ...stats.bands import browser_family
 from .auth import DEFAULT_PROXIES, ClientRegistry, client_source
@@ -41,6 +41,7 @@ WEB_FILES = {"/": ("index.html", "text/html"), "/client.js": ("client.js", "text
              "/client.css": ("client.css", "text/css"), "/ui.js": ("ui.js", "text/javascript"),
              "/waterfall.js": ("waterfall.js", "text/javascript"), "/peakhold.js": ("peakhold.js", "text/javascript"), "/layout.js": ("layout.js", "text/javascript"), "/modelb.js": ("modelb.js", "text/javascript"), "/detach-guard.js": ("detach-guard.js", "text/javascript"), "/detache.html": ("detache.html", "text/html"), "/theme.js": ("theme.js", "text/javascript"), "/hfscope.js": ("hfscope.js", "text/javascript"), "/spots.js": ("spots.js", "text/javascript"), "/voice.js": ("voice.js", "text/javascript"), "/swr.js": ("swr.js", "text/javascript"), "/netprobe.js": ("netprobe.js", "text/javascript"), "/selcall.js": ("selcall.js", "text/javascript"), "/scrambler.js": ("scrambler.js", "text/javascript"), "/spatial.js": ("spatial.js", "text/javascript"), "/friends.js": ("friends.js", "text/javascript"), "/journal.js": ("journal.js", "text/javascript"), "/express.js": ("express.js", "text/javascript"), "/cattrace.js": ("cattrace.js", "text/javascript"), "/sstv.js": ("sstv.js", "text/javascript"), "/sstvtx.js": ("sstvtx.js", "text/javascript"), "/scan.js": ("scan.js", "text/javascript"), "/ft8.js": ("ft8.js", "text/javascript"), "/digitalcal.js": ("digitalcal.js", "text/javascript"), "/cattrace-panel.js": ("cattrace-panel.js", "text/javascript"), "/facade.html": ("facade.html", "text/html"), "/monitoring.js": ("monitoring.js", "text/javascript"), "/diffusion.js": ("diffusion.js", "text/javascript"), "/sdr.js": ("sdr.js", "text/javascript"), "/sdrcalib.js": ("sdrcalib.js", "text/javascript"), "/jsqr.js": ("vendor/jsqr.js", "text/javascript"), "/splash.webp": ("splash.webp", "image/webp"),
              "/logo-96.png": ("logo-96.png", "image/png")}   # logo OpenRemoteTRX (pied de l'image d'une mesure de TOS)
+TUNNEL_STUN = "stun:turn.acces.rf-diy.com:3478"   # STUN du relais d'accès (coturn), donné aux clients du tunnel
 SECURITY_HEADERS = {
     # aucune ressource externe, aucun script ni style en ligne : une page injectée ne pourrait pas lire le jeton
     "Content-Security-Policy": "default-src 'self'; media-src 'self' blob:; connect-src 'self'; "
@@ -65,8 +66,15 @@ def public_rig(state) -> str:
 def make_app(registry: ClientRegistry, manager: PeerManager, *, web_client: bool = True,
              trusted_proxies: Iterable[str] = DEFAULT_PROXIES, ice_servers: Iterable[str] = (),
              rig_audio: Iterable[str] = (), station_ca: bytes | None = None,
-             public_status: Callable[[], dict] | None = None) -> web.Application:
+             public_status: Callable[[], dict] | None = None, tunnel=None) -> web.Application:
+    """`tunnel` (TunnelHooks, trxstation/remoteaccess/gateway.py) : application du site local du tunnel de l'accès
+    par Internet : origine = adresse réelle annoncée par le relais (jamais X-Forwarded-For), visiteurs refusés, ni page
+    d'état publique ni autorité, STUN donné au client et TURN du relais pour la station."""
     proxies, ice, rig = tuple(trusted_proxies), list(ice_servers), list(rig_audio)
+    if tunnel is not None:
+        proxies, public_status, station_ca = (), None, None
+        if not any(str(url).startswith("stun:") for url in ice):
+            ice.append(TUNNEL_STUN)              # le client (4G, CGNAT) doit connaître son adresse publique
     hashing = asyncio.Semaphore(2)          # au plus 2 vérifications de mot de passe (~100 ms de calcul) en parallèle
 
     async def offer(request: web.Request) -> web.Response:
@@ -81,7 +89,10 @@ def make_app(registry: ClientRegistry, manager: PeerManager, *, web_client: bool
         if not all(isinstance(f, str) for f in fields):
             return web.json_response({"error": "bad_request"}, status=400)
         client_id, secret, sdp, sdp_type = fields
-        source = client_source(request.remote, request.headers.get("X-Forwarded-For"), proxies)
+        if tunnel is not None:
+            source = tunnel.source(request)      # adresse réelle du client relayé, jamais 127.0.0.1
+        else:
+            source = client_source(request.remote, request.headers.get("X-Forwarded-For"), proxies)
         async with hashing:
             # scrypt est CPU-bound : hors de la boucle, pour ne jamais retarder la surveillance de l'émission
             allowed = await asyncio.to_thread(registry.verify, client_id, secret, source)
@@ -90,13 +101,20 @@ def make_app(registry: ClientRegistry, manager: PeerManager, *, web_client: bool
             return web.json_response({"error": "unauthorized"}, status=401)    # même réponse quelle que soit la cause
         client_id = registry.canonical(client_id)    # « PC » tapé = compte « pc » : la session porte le vrai identifiant
         lang = clean_lang(data.get("lang"))          # langue des textes envoyés à ce client (station 0.236.0+, lot T1)
+        access = getattr(manager, "access", None)
+        if tunnel is not None and access is not None and access.role(client_id) == LISTENER:
+            emit_event(codes.ORT_4608, logger=log, compte=client_id[:32])   # visiteurs : box ou VPN seulement
+            message = MESSAGES["tunnel_listener"] if lang == "fr" else (client_text(lang, "acces.tunnel_listener")
+                                                                        or MESSAGES["tunnel_listener"])
+            return web.json_response({"error": "tunnel_listener", "message": message}, status=403)
         try:
             # device : identifiant tiré au hasard par le client, agent : « page Windows »... (sonde réseau, facultatifs)
             return web.json_response(await manager.handle_offer(client_id, sdp, sdp_type, source=source,
                                                                 device=clean_device(data.get("device")),
                                                                 agent=clean_agent(data.get("agent")), lang=lang,
                                                                 # statistiques : famille du navigateur, jamais l'en-tête
-                                                                browser=browser_family(request.headers.get("User-Agent"))))
+                                                                browser=browser_family(request.headers.get("User-Agent")),
+                                                                **({"turn": tunnel.turn()} if tunnel is not None else {})))
         except AccessRefused as exc:
             emit_event(codes.ORT_4021, logger=log, compte=client_id[:32], source=source[:64], detail=exc.message,
                        raison=exc.reason, code_cause=by_machine(exc.reason))

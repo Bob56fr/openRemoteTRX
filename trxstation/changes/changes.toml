@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2026-12-31"
+version = "0.512.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Accès par Internet sans réglage de la box (rf-diy.com), 1re partie : avec [remote_access] enabled = true, la station ouvre un tunnel sortant et devient joignable en https://<identifiant>.acces.rf-diy.com/, chiffré de bout en bout, visiteurs refusés. Désactivé par défaut."
+en = "Internet access without router setup (rf-diy.com), part 1: with [remote_access] enabled = true, the station opens an outgoing tunnel and can be reached at https://<identifier>.acces.rf-diy.com/, encrypted end to end, visitors refused. Off by default."
+de = "Internetzugang ohne Router-Einstellung (rf-diy.com), Teil 1: Mit [remote_access] enabled = true öffnet die Station einen ausgehenden Tunnel und ist unter https://<Kennung>.acces.rf-diy.com/ erreichbar, Ende-zu-Ende verschlüsselt, Besucher abgewiesen. Standardmäßig aus."
+es = "Acceso por Internet sin configurar el router (rf-diy.com), parte 1: con [remote_access] enabled = true, la estación abre un túnel saliente y se alcanza en https://<identificador>.acces.rf-diy.com/, cifrado de extremo a extremo, visitantes rechazados. Desactivado por defecto."
+pt = "Acesso pela Internet sem configurar o roteador (rf-diy.com), parte 1: com [remote_access] enabled = true, a estação abre um túnel de saída e fica acessível em https://<identificador>.acces.rf-diy.com/, criptografado de ponta a ponta, visitantes recusados. Desativado por padrão."
+
+[[change]]
+date = "2026-12-31"
 version = "0.511.0"
 type = "correctif"
 postes = ["*"]

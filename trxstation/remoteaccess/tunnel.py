@@ -1,0 +1,430 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 RF-DIY.COM
+"""Client du tunnel vers le relais d'accès (docs/protocole-acces.md § 3 à 8).
+
+Une connexion de CONTRÔLE permanente (inscription, défi signé, pings, certificat, TURN) et des connexions de
+DONNÉES (une par client relayé, deux ouvertes d'avance). Chaque connexion de données est recopiée vers le site TLS
+local du tunnel (`gateway.py`) ; le port local de cette recopie donne l'adresse réelle du client (`source_for`),
+pour que le freinage des mots de passe faux reste propre à chaque client.
+
+Le tunnel n'a AUCUN accès au poste : rien ici n'importe la sécurité d'émission. Une coupure du tunnel ne change
+rien à une session WebRTC en cours ; si le son ou les commandes passaient par le TURN et qu'il tombe, la perte des
+battements ramène le poste en réception (sécurité de la passerelle, inchangée).
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import random
+import ssl
+import time
+from collections.abc import Awaitable, Callable
+
+from ..errors import codes
+from ..errors.emit import emit_event
+from . import protocol as p
+from .identity import Identity
+
+log = logging.getLogger(__name__)
+
+PORT = 443
+CONNECT_S = 15.0              # connexion + poignée de main TLS
+ANSWER_S = 20.0               # réponse du relais pendant l'ouverture du contrôle
+IDLE_S = 90.0                 # rien reçu (pas même un ping) : connexion morte (§ 5)
+RESERVE = 2                   # connexions de données ouvertes d'avance (§ 6)
+RESERVE_WAIT_S = 11 * 60.0    # le relais garde une réserve 10 min au plus
+MAX_DATA = 32                 # connexions de données simultanées au plus
+LONG_WAIT_S = 6 * 3600.0      # complet, suspendu, supprimé : nouvel essai dans 6 h (§ 4)
+FIRST_RETRY_S, MAX_RETRY_S = 5.0, 300.0
+CERT_RETRY_S = {"cert_quota": LONG_WAIT_S, "trop_vite": LONG_WAIT_S, "cert_echec": 3600.0, "cert_refus": 86400.0,
+                "invalide": 3600.0, "sans_reponse": 3600.0}
+
+Connector = Callable[[str], Awaitable[tuple[asyncio.StreamReader, asyncio.StreamWriter]]]
+
+
+async def tls_connect(relay: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    """Connexion TLS au relais, certificat VÉRIFIÉ (autorités du système), TLS 1.2 au moins."""
+    context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    return await asyncio.wait_for(asyncio.open_connection(relay, PORT, ssl=context, server_hostname=relay,
+                                                          limit=p.MAX_LINE * 2), CONNECT_S)
+
+
+def _close(writer: asyncio.StreamWriter | None) -> None:
+    if writer is not None:
+        try:
+            writer.close()
+        except (OSError, RuntimeError):
+            pass
+
+
+class _Control:
+    """Connexion de contrôle ouverte : écritures sérialisées (plusieurs tâches y écrivent)."""
+
+    def __init__(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
+        self.reader, self.writer = reader, writer
+        self.lock = asyncio.Lock()
+
+    async def send(self, message: dict) -> None:
+        async with self.lock:
+            self.writer.write(p.encode(message))
+            await self.writer.drain()
+
+    async def read(self, timeout: float) -> dict:
+        try:
+            line = await asyncio.wait_for(self.reader.readline(), timeout)
+        except ValueError as exc:                       # ligne plus longue que la limite du lecteur
+            raise p.ProtocolError("ligne trop longue") from exc
+        return p.decode(line)
+
+
+class RemoteAccess:
+    def __init__(self, identity: Identity, *, relay: str, contact: str = "", version: str = "", lang: str = "fr",
+                 local_port: Callable[[], int | None] = lambda: None,
+                 on_certificate: Callable[[], None] = lambda: None,
+                 connect: Connector = tls_connect, clock: Callable[[], float] = time.time,
+                 reserve: int = RESERVE):
+        self.identity, self.relay, self.contact = identity, relay, contact
+        self.version, self.lang = version, lang
+        self.local_port, self.on_certificate = local_port, on_certificate
+        self.connect, self.clock, self.reserve_size = connect, clock, reserve
+        self.ident: str | None = identity.read_state().get("id") if p.valid_id(identity.read_state().get("id")) else None
+        self.state = "arret"
+        self.inscription = ""
+        self.connected = False
+        self.sources: dict[int, str] = {}          # port local de la recopie -> adresse réelle du client
+        self._turn: dict | None = None
+        self._turn_until = 0.0
+        self._jeton: str | None = None
+        self._reserve = 0
+        self._reserve_changed = asyncio.Event()
+        self._data = 0
+        self._tasks: set[asyncio.Task] = set()       # tâches de la session de contrôle (arrêtées avec elle)
+        self._data_tasks: set[asyncio.Task] = set()  # recopies en cours : un client servi n'est pas coupé
+        self._cert_answer: asyncio.Queue = asyncio.Queue()
+        self._turn_answer = asyncio.Event()
+        self._last_alert: tuple | None = None
+
+    # ------------------------------------------------------------------ vues pour la passerelle
+    def source_for(self, local_port: int | None) -> str:
+        """Adresse réelle du client d'une connexion du site du tunnel (port local de la recopie) ; inconnue : vide."""
+        return self.sources.get(local_port or -1, "")
+
+    def turn(self) -> dict | None:
+        """Identifiants TURN valides encore au moins 10 min, sinon None."""
+        if self._turn is not None and self._turn_until - self.clock() > 600:
+            return self._turn
+        return None
+
+    def address(self) -> str:
+        return f"https://{p.station_name(self.ident)}/" if p.valid_id(self.ident) else ""
+
+    # ------------------------------------------------------------------ boucle principale
+    async def run(self, stop: asyncio.Event) -> None:
+        retry = FIRST_RETRY_S
+        while not stop.is_set():
+            started = self.clock()
+            try:
+                wait = await self._until_stop(self._session(), stop)
+                if self.clock() - started > 60:
+                    retry = FIRST_RETRY_S
+            except (OSError, ssl.SSLError, TimeoutError, asyncio.TimeoutError, asyncio.IncompleteReadError,
+                    p.ProtocolError) as exc:
+                wait = retry
+                self._alert(codes.ORT_4601, relais=self.relay, erreur=_why(exc), delai=int(wait))
+                retry = min(retry * 2, MAX_RETRY_S)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:                    # noqa: BLE001 : la station continue, le tunnel reprend
+                wait = retry
+                emit_event(codes.ORT_4607, logger=log, trace=True, erreur=type(exc).__name__, delai=int(wait))
+                retry = min(retry * 2, MAX_RETRY_S)
+            finally:
+                self.connected = False
+                self._jeton = None
+                for task in list(self._tasks):
+                    task.cancel()
+                self._write_state()
+            if wait > 0:
+                try:
+                    await asyncio.wait_for(stop.wait(), wait * random.uniform(0.9, 1.1))
+                except (TimeoutError, asyncio.TimeoutError):
+                    pass
+        for task in list(self._data_tasks):             # arrêt de la station : tout est fermé
+            task.cancel()
+        self.state = "arret"
+        self._write_state()
+
+    @staticmethod
+    async def _until_stop(coroutine, stop: asyncio.Event) -> float:
+        """La session, interrompue net par l'ordre d'arrêt de la station."""
+        session = asyncio.ensure_future(coroutine)
+        stopping = asyncio.ensure_future(stop.wait())
+        try:
+            await asyncio.wait({session, stopping}, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            stopping.cancel()
+            if not session.done():
+                session.cancel()
+                await asyncio.gather(session, return_exceptions=True)
+        if session.cancelled():
+            return 0.0
+        return session.result()
+
+    def _alert(self, code: str, **fields) -> None:
+        """Même alerte répétée (relais toujours injoignable) : une fois dans le journal, pas à chaque essai."""
+        key = (code, fields.get("erreur"))
+        if key != self._last_alert:
+            emit_event(code, logger=log, **fields)
+            self._last_alert = key
+
+    async def _session(self) -> float:
+        """Une connexion de contrôle, du hello à la fermeture. Retourne l'attente avant la suivante (s)."""
+        self.state = "connexion"
+        reader, writer = await self.connect(self.relay)
+        control = _Control(reader, writer)
+        try:
+            await control.send(p.hello(self.identity.public_key(), self.version, self.lang))
+            m = await control.read(ANSWER_S)
+            if m["t"] != "defi" or not isinstance(m.get("nonce"), str) or not isinstance(m.get("relais"), str):
+                raise p.ProtocolError(f"défi attendu ({m['t']})")
+            await control.send({"t": "preuve", "sig": p.sign_challenge(self.identity.station_key(), m["nonce"],
+                                                                       m["relais"])})
+            m = await control.read(ANSWER_S)
+            if m["t"] == "etat" and m.get("etat") == "inconnu" and m.get("inscription") != "complet":
+                await control.send({"t": "inscription", "contact": self.contact})
+                m = await control.read(ANSWER_S)
+            return await self._after(control, m)
+        finally:
+            _close(writer)
+
+    async def _after(self, control: _Control, m: dict) -> float:
+        if m["t"] == "erreur":
+            raise p.ProtocolError(f"refusé par le relais ({str(m.get('code'))[:20]})")
+        if m["t"] != "etat" or m.get("etat") not in p.ETATS:
+            raise p.ProtocolError(f"état attendu ({m['t']})")
+        etat = m["etat"]
+        self.inscription = m.get("inscription", self.inscription) if m.get("inscription") in p.INSCRIPTIONS else self.inscription
+        self._last_alert = None
+        if etat == "inscrit":
+            if not p.valid_id(m.get("id")) or not isinstance(m.get("jeton"), str) or not m["jeton"]:
+                raise p.ProtocolError("inscription incomplète")
+            return await self._registered(control, m["id"], m["jeton"])
+        if etat == "attente":
+            return await self._pending(control)
+        return self._closed_state(etat, m)
+
+    def _closed_state(self, etat: str, m: dict) -> float:
+        if etat == "valide":                            # validée pendant l'attente : nouvelle connexion AUSSITÔT
+            self.state = "valide"
+            return 0.0
+        if etat == "suspendu":
+            self.state = "suspendu"
+            self._alert(codes.ORT_4603, relais=self.relay)
+        elif m.get("inscription") == "complet":
+            self.state = "complet"
+            self._alert(codes.ORT_4602, relais=self.relay)
+        else:                                           # supprimée ou demande refusée
+            self.state = "inconnu"
+            log.info("accès par Internet : station inconnue du relais, nouvel essai dans 6 h")
+        return LONG_WAIT_S
+
+    async def _pending(self, control: _Control) -> float:
+        self.state = "attente"
+        self._write_state()
+        self._alert(codes.ORT_4604, relais=self.relay)
+        while True:
+            m = await control.read(IDLE_S)
+            if m["t"] == "ping":
+                await control.send({"t": "pong"})
+            elif m["t"] == "etat" and m.get("etat") in ("valide", "suspendu", "inconnu"):
+                return self._closed_state(m["etat"], m)
+
+    # ------------------------------------------------------------------ station inscrite
+    async def _registered(self, control: _Control, ident: str, jeton: str) -> float:
+        if ident != self.ident:
+            log.info("accès par Internet : identifiant de la station reçu (%s…)", ident[:6])
+        self.ident, self._jeton = ident, jeton
+        self.state, self.connected = "inscrit", True
+        self._write_state()
+        log.info("accès par Internet : tunnel ouvert vers %s", self.relay)
+        self._start(self._keep_reserve())
+        self._start(self._keep_certificate(control))
+        self._start(self._keep_turn(control))
+        while True:
+            m = await control.read(IDLE_S)
+            t = m["t"]
+            if t == "ping":
+                await control.send({"t": "pong"})
+            elif t == "open":
+                n = m.get("n")
+                if isinstance(n, int) and not isinstance(n, bool) and n >= 0:
+                    self._start(self._data_connection(n), data=True)
+            elif t == "certificat":
+                self._cert_answer.put_nowait(("pem", m.get("pem")))
+            elif t == "turn":
+                self._set_turn(m)
+            elif t == "erreur":
+                code = str(m.get("code", ""))[:20]
+                if code in CERT_RETRY_S:
+                    self._cert_answer.put_nowait(("erreur", code))
+            elif t == "etat" and m.get("etat") in ("suspendu", "inconnu"):
+                return self._closed_state(m["etat"], m)
+            elif t == "avis":
+                log.info("accès par Internet, message de l'administrateur : %s", str(m.get("texte", ""))[:500])
+
+    def _start(self, coroutine, data: bool = False) -> None:
+        task = asyncio.get_running_loop().create_task(coroutine)
+        group = self._data_tasks if data else self._tasks
+        group.add(task)
+        task.add_done_callback(group.discard)
+
+    def _set_turn(self, m: dict) -> None:
+        creds = p.turn_credentials(m)
+        if creds is not None:
+            self._turn, self._turn_until = creds, self.clock() + creds["ttl"]
+            self._turn_answer.set()
+
+    async def _keep_turn(self, control: _Control) -> None:
+        while True:
+            self._turn_answer.clear()
+            await control.send({"t": "turn"})
+            try:
+                await asyncio.wait_for(self._turn_answer.wait(), 60)
+                wait = max(300.0, (self._turn_until - self.clock()) * 0.8)
+            except (TimeoutError, asyncio.TimeoutError):
+                wait = 600.0
+            await asyncio.sleep(wait)
+
+    async def _keep_certificate(self, control: _Control) -> None:
+        ident = self.ident
+        assert ident is not None
+        while True:
+            if not self.identity.needs_certificate(ident):
+                await asyncio.sleep(max(3600.0, min(86400.0, (self.identity.certificate_end(ident) or 0)
+                                                    - self.clock() - 30 * 86400 + 60)))
+                continue
+            while not self._cert_answer.empty():
+                self._cert_answer.get_nowait()
+            await control.send({"t": "csr", "der": p.b64u(self.identity.csr(ident))})
+            try:
+                kind, value = await asyncio.wait_for(self._cert_answer.get(), 600)
+            except (TimeoutError, asyncio.TimeoutError):
+                kind, value = "erreur", "sans_reponse"
+            if kind == "pem":
+                try:
+                    end = self.identity.save_certificate(value, ident)
+                except (ValueError, OSError):
+                    kind, value = "erreur", "invalide"
+                else:
+                    log.info("accès par Internet : certificat de %s reçu (jusqu'au %s)", p.station_name(ident),
+                             time.strftime("%Y-%m-%d", time.gmtime(end)))
+                    self._write_state()
+                    self.on_certificate()
+                    self._reserve_changed.set()
+                    continue
+            delay = CERT_RETRY_S.get(value, 3600.0)
+            emit_event(codes.ORT_4605, logger=log, nom=p.station_name(ident), motif=value, delai=int(delay))
+            await asyncio.sleep(delay)
+
+    # ------------------------------------------------------------------ connexions de données
+    async def _keep_reserve(self) -> None:
+        """Garde `reserve_size` connexions de données ouvertes d'avance, une fois le certificat là."""
+        while True:
+            self._reserve_changed.clear()
+            ready = self.ident is not None and self.identity.certificate_end(self.ident) is not None
+            while ready and self._reserve < self.reserve_size and self._data < MAX_DATA:
+                self._reserve += 1
+                self._start(self._data_connection(None), data=True)   # le relais les ferme avec la session
+            try:
+                await asyncio.wait_for(self._reserve_changed.wait(), 60)
+            except (TimeoutError, asyncio.TimeoutError):
+                pass
+            await asyncio.sleep(1.0)                    # jamais de rafale si le relais referme aussitôt
+
+    async def _data_connection(self, n: int | None) -> None:
+        reserve = n is None
+        writer = local_writer = None
+        port = None
+        self._data += 1
+        try:
+            if self._jeton is None or self.ident is None:
+                return
+            message = {"t": "reserve", "id": self.ident, "jeton": self._jeton}
+            if not reserve:
+                message = {"t": "data", "id": self.ident, "n": n, "jeton": self._jeton}
+            reader, writer = await self.connect(self.relay)
+            writer.write(p.encode(message))
+            await writer.drain()
+            line = await asyncio.wait_for(reader.readline(), RESERVE_WAIT_S if reserve else ANSWER_S)
+            m = p.decode(line)
+            if m["t"] != "client":
+                return
+            ip = p.client_ip(m)
+            if reserve:
+                self._reserve -= 1
+                reserve = False
+                self._reserve_changed.set()
+            port = self.local_port()
+            if port is None or self.identity.certificate_end(self.ident) is None:
+                return                                   # pas encore de certificat : rien à servir
+            local_reader, local_writer = await asyncio.wait_for(asyncio.open_connection("127.0.0.1", port), 5)
+            local = local_writer.get_extra_info("sockname")
+            if not local:
+                return
+            port = local[1]
+            self.sources[port] = ip                      # AVANT le premier octet : la passerelle le lit à la requête
+            await _splice(reader, writer, local_reader, local_writer)
+        except (OSError, ssl.SSLError, TimeoutError, asyncio.TimeoutError, asyncio.IncompleteReadError,
+                p.ProtocolError, ValueError):
+            pass
+        finally:
+            self._data -= 1
+            if reserve:
+                self._reserve -= 1
+                self._reserve_changed.set()
+            if port is not None:
+                self.sources.pop(port, None)
+            _close(writer)
+            _close(local_writer)
+
+    # ------------------------------------------------------------------ état pour la console
+    def _write_state(self) -> None:
+        end = self.identity.certificate_end(self.ident) if self.ident else None
+        state = {"etat": self.state, "connecte": self.connected, "relais": self.relay, "id": self.ident or "",
+                 "adresse": self.address(), "inscription": self.inscription,
+                 "certificat_fin": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(end)) if end else "",
+                 "maj": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.clock()))}
+        try:
+            self.identity.write_state(state)
+        except OSError:
+            pass
+
+
+async def _splice(r1: asyncio.StreamReader, w1: asyncio.StreamWriter,
+                  r2: asyncio.StreamReader, w2: asyncio.StreamWriter) -> None:
+    """Recopie dans les deux sens ; la première fin (ou erreur) ferme les deux côtés."""
+    async def copy(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        while True:
+            data = await reader.read(65536)
+            if not data:
+                return
+            writer.write(data)
+            await writer.drain()
+
+    tasks = [asyncio.ensure_future(copy(r1, w2)), asyncio.ensure_future(copy(r2, w1))]
+    try:
+        await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
+def _why(exc: BaseException) -> str:
+    if isinstance(exc, (TimeoutError, asyncio.TimeoutError)):
+        return "délai dépassé"
+    if isinstance(exc, ssl.SSLCertVerificationError):
+        return "certificat du relais refusé"
+    text = str(exc) or type(exc).__name__
+    return text[:80]

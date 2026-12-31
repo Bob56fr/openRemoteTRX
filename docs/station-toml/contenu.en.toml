@@ -116,6 +116,12 @@ intro = "<p>A group of friends using openRemoteTRX sees who is active on their s
 ou = "Menu 8.1, and add “presence” to <code>[modules] run</code>. Groups, nickname and what is shared are set in the page, the app or openRemoteTRX Console (stored separately, not in station.toml)."
 relu = "redemarrage"
 
+[sections.remote_access]
+titre = "Internet access [remote_access]"
+intro = "<p>To reach the station from the Internet WITHOUT configuring the router or installing a VPN: the station itself opens an outgoing connection to the rf-diy.com access relay, and the phone or browser reaches it at <code>https://&lt;identifier&gt;.acces.rf-diy.com/</code> (long random identifier, never the callsign). The relay never decrypts anything: encryption is end to end with the station's certificate, whose key never leaves the station. Only operators use this path: visitors stay on direct access (router or VPN). Free service, limited number of places.</p>"
+ou = "Menu 8.1. The identifier, keys and certificate are stored in the state folder (<code>remote_access/</code>), never in station.toml."
+relu = "redemarrage"
+
 [sections.monitor_link]
 titre = "Station-to-station monitoring [monitor_link]"
 intro = "<p>To HELP an operator in trouble, or TO BE HELPED, without a VPN or an open port: the helped operator's station sends, through the same relay as presence and end-to-end encrypted, what ITS operator has accepted (heartbeat, machine health, transceiver state without frequency or mode by default, error codes), always masked (passwords, addresses, serial numbers). The helping station can only read and ASK: no command to the helped station exists. The “monlink” module has no right over the transceiver.</p>"
@@ -927,6 +933,28 @@ role = "File with the station's keys for presence (signing and receiving group k
 niveau = "expert"
 securite = "This file identifies the station to the relay and the groups: never copy it to another station."
 depuis = "0.117.0"
+
+# ---------------------------------------------------------------- remote_access
+
+[reglages."remote_access.enabled"]
+role = "true: the station opens the tunnel to the access relay, registers the first time (a key is created on the station) then gets its certificate. false: nothing is sent to the relay."
+niveau = "courant"
+securite = "The tunnel only carries the page and the connection setup: sound and commands then go through WebRTC, with all the usual transmit safety (heartbeats, TOT, back to receive if the link drops). The password is still checked by the station."
+depuis = "0.512.0"
+
+[reglages."remote_access.relay"]
+role = "Name of the access relay (TLS verified on port 443)."
+niveau = "expert"
+bornes = "A host name, without <code>https://</code> or port."
+exemple = "Default: <code>tunnel.acces.rf-diy.com</code>."
+depuis = "0.512.0"
+
+[reglages."remote_access.contact"]
+role = "Optional email address given to the relay at registration, so that the rf-diy.com administrator can warn you if needed (purge of an inactive station, maintenance). Empty: none."
+niveau = "courant"
+bornes = "Empty, or an email address (254 characters at most)."
+exemple = "<code>\"\"</code> or <code>\"f4abc@example.org\"</code>"
+depuis = "0.512.0"
 
 # ---------------------------------------------------------------- monitor_link
 

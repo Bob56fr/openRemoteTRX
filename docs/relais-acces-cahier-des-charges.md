@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v1.6 (étape 662, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 : lot R1 découpé, R1a fait, contrat du protocole, § 20). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v1.7 (étape 663, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 : R1b fait, § 20.3). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -382,3 +382,31 @@ tels quels par les tests du relais (dépôt privé) et ceux de la station.
   adresse réelle (IPv6 de la box), ClientHello transmis intact, désinscription ; 17 tests du relais.
 - Constat « 11 connexions sans en-tête PROXY v2 » (§ 19.3) : non reproduit depuis ; le relais les refuse en
   silence, à regarder si elles reviennent.
+
+### 20.3 R1b fait (station 0.512.0, étape 663)
+
+- `trxstation/remoteaccess/` : `protocol.py` (fonctions pures, vecteurs partagés avec le relais), `identity.py`
+  (clé Ed25519 de la station, clé P-256 et CSR, certificat reçu VÉRIFIÉ avant d'être gardé : nom, clé, dates ;
+  `etat.json` sans secret pour la console), `tunnel.py` (contrôle, pings, inscription, attente, complet, suspension,
+  deux connexions de données d'avance, recopie vers le site local, TURN, certificat renouvelé à 30 jours),
+  `gateway.py` (site TLS local sur 127.0.0.1, port choisi par le système, même application que le site principal).
+- Site du tunnel (`make_app(..., tunnel=)`) : origine = adresse réelle annoncée par le relais (port local de la
+  recopie), JAMAIS X-Forwarded-For ni 127.0.0.1 (client inconnu = « tunnel-inconnu », à part) ; comptes visiteurs
+  refusés (`403 tunnel_listener`, ORT-4608) ; `/public-status` et `/station-ca.crt` en 404 ; `/config` ajoute le
+  STUN du relais si la station n'en donne aucun ; pour un client du tunnel SEULEMENT, la station ajoute le TURN du
+  relais (UDP) à ses serveurs ICE (la collecte d'un relais TURN allonge l'offre). Le client (page, application) ne
+  reçoit pas d'identifiant TURN : la station en a, cela suffit pour un téléphone derrière un CGNAT ; un réseau qui
+  bloque tout l'UDP côté client demanderait le TURN côté client (TCP / TLS 443), plus tard si un essai le montre.
+- `[remote_access]` (`enabled = false` par défaut, `relay`, `contact`) ; codes ORT-4601 à ORT-4608 ; aucun import de
+  la sécurité d'émission, de la CAT ni de l'audio dans le module (test).
+- Essai réel (2026-12-31, depuis la tour radio contre le vrai relais, station d'essai supprimée ensuite) :
+  inscription, certificat Let's Encrypt obtenu par la seule CSR en 20 s, TURN, trois requêtes HTTPS servies de bout
+  en bout (200, 0,5 à 0,9 s par requête sur une connexion neuve), adresse réelle du client vue par la station.
+- **Constat : robots des journaux Certificate Transparency.** Dans les 2 s qui suivent la signature d'un certificat,
+  des dizaines de connexions arrivent sur le nom neuf (plusieurs pays). Chacune fait ouvrir une connexion de données
+  à la station ; le freinage des stations du relais (20 d'un coup) l'a bloquée. Corrigé sur le relais : freinage
+  strict pour les connexions de contrôle, budget large pour les connexions de données (jeton exigé), test de rafale.
+  Côté station : 32 connexions de données à la fois au plus. Le mot de passe reste le rempart (freinage par adresse
+  réelle de la station).
+- Reste pour R1c : case de trx-setup cochée par défaut, message cordial dans l'assistant, menu de la console
+  (adresse, état, désinscription), guide, dépanneur ; puis essai sur minix-bzh et en 4G IPv4 seule.

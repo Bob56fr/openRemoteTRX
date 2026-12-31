@@ -167,6 +167,14 @@ ORT_4506 = "ORT-4506"   # info : Historique de la sonde réseau effacé
 ORT_4507 = "ORT-4507"   # info : trx-netreport : aucune mesure
 ORT_4508 = "ORT-4508"   # erreur : Export ou effacement de l'historique réseau impossible
 ORT_4509 = "ORT-4509"   # erreur : Erreur inattendue : sonde de qualité réseau
+ORT_4601 = "ORT-4601"   # avertissement : Relais de l'accès par Internet injoignable
+ORT_4602 = "ORT-4602"   # avertissement : Accès par Internet complet pour le moment
+ORT_4603 = "ORT-4603"   # avertissement : Station suspendue sur le relais d'accès
+ORT_4604 = "ORT-4604"   # info : Inscription à l'accès par Internet en attente
+ORT_4605 = "ORT-4605"   # avertissement : Certificat de l'accès par Internet non obtenu
+ORT_4606 = "ORT-4606"   # erreur : Accès par Internet impossible à démarrer
+ORT_4607 = "ORT-4607"   # erreur : Erreur inattendue : accès par Internet
+ORT_4608 = "ORT-4608"   # info : Visiteur refusé par l'accès par Internet
 ORT_5001 = "ORT-5001"   # avertissement : Durée maximale d'émission (TOT) atteinte
 ORT_5002 = "ORT-5002"   # erreur : Retour forcé en réception : terminal perdu
 ORT_5003 = "ORT-5003"   # critique : L'ouverture du second port met le poste en émission
@@ -548,7 +556,8 @@ ALL: frozenset[str] = frozenset({
     ORT_4103, ORT_4104, ORT_4105, ORT_4106, ORT_4107, ORT_4108, ORT_4301, ORT_4302,
     ORT_4303, ORT_4304, ORT_4305, ORT_4306, ORT_4307, ORT_4308, ORT_4309, ORT_4310,
     ORT_4501, ORT_4502, ORT_4503, ORT_4504, ORT_4505, ORT_4506, ORT_4507, ORT_4508,
-    ORT_4509, ORT_5001, ORT_5002, ORT_5003, ORT_5004, ORT_5005, ORT_5006, ORT_5007,
+    ORT_4509, ORT_4601, ORT_4602, ORT_4603, ORT_4604, ORT_4605, ORT_4606, ORT_4607,
+    ORT_4608, ORT_5001, ORT_5002, ORT_5003, ORT_5004, ORT_5005, ORT_5006, ORT_5007,
     ORT_5008, ORT_5009, ORT_5010, ORT_5011, ORT_5012, ORT_5013, ORT_5014, ORT_5015,
     ORT_5016, ORT_5017, ORT_5018, ORT_5019, ORT_5020, ORT_5021, ORT_5022, ORT_5023,
     ORT_5024, ORT_5025, ORT_5026, ORT_5027, ORT_5028, ORT_5029, ORT_5030, ORT_5031,

@@ -154,6 +154,26 @@ async def drain_audio(track) -> None:
         pass
 
 
+DEFAULT_STUN = "stun:stun.l.google.com:19302"      # serveur d'aiortc quand station.toml n'en donne pas
+
+
+def ice_configuration(urls: list[str] | None, turn: dict | None = None) -> list:
+    """Serveurs ICE de la station pour UN client. `turn` (accès par Internet, lot R1b) : identifiants du relais
+    d'accès, ajoutés SEULEMENT pour un client arrivé par le tunnel (la collecte d'un relais TURN allonge l'offre).
+    aiortc n'utilise que le premier STUN et le premier TURN : STUN d'abord, puis le TURN en UDP."""
+    servers = [RTCIceServer(urls=url) for url in (urls if urls is not None else [DEFAULT_STUN])]
+    if turn:
+        from ...remoteaccess.protocol import stun_from_turn
+        if not any(str(s.urls).startswith("stun:") for s in servers):
+            stun = stun_from_turn(turn["urls"])
+            if stun:
+                servers.insert(0, RTCIceServer(urls=stun))
+        udp = next((u for u in turn["urls"] if u.startswith("turn:") and u.endswith("transport=udp")),
+                   turn["urls"][0])
+        servers.append(RTCIceServer(urls=udp, username=turn["username"], credential=turn["credential"]))
+    return servers
+
+
 @dataclass
 class _Peer:
     client_id: str
@@ -222,7 +242,7 @@ class PeerManager:
         return task
 
     async def handle_offer(self, client_id: str, sdp: str, sdp_type: str, source: str = "", device: str = "",
-                           agent: str = "", lang: str = "fr", browser: str = "autre") -> dict:
+                           agent: str = "", lang: str = "fr", browser: str = "autre", turn: dict | None = None) -> dict:
         """AccessRefused (access.py) : compte désactivé, quota atteint, opérateur absent..."""
         await self.close_peer(client_id)                        # reconnexion : l'ancienne connexion est remplacée
         if self.access is not None:
@@ -231,8 +251,8 @@ class PeerManager:
             raise PeerLimitError(f"{self.max_peers} connexions simultanées au maximum")
         else:
             role = OPERATOR
-        configuration = None if self.ice_servers is None else RTCConfiguration(
-            iceServers=[RTCIceServer(urls=url) for url in self.ice_servers])
+        configuration = None if self.ice_servers is None and not turn else RTCConfiguration(
+            iceServers=ice_configuration(self.ice_servers, turn))
         try:
             pc = RTCPeerConnection(configuration)
         except Exception:
