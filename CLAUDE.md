@@ -109,7 +109,7 @@ Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-de
 
 Liste complète, étape par étape (la plus récente en tête) : `docs/essais-a-faire.md`. Une étape AJOUTE ses essais EN TÊTE de ce fichier, jamais ici ; un essai validé y est marqué VALIDÉ avec sa date. Ici, seulement l'état des machines :
 
-- minix-bzh : station 0.469.0 installée (2026-12-29). S25 : application 0.150.0 (versionCode 171, 2026-12-30).
+- minix-bzh : station 0.513.0 installée (2026-12-31, accès par Internet inscrit). S25 : application 0.150.0 (versionCode 171, 2026-12-30).
 - Priorités : boutons du widget (0.111.0), raccourcis de l'icône (0.110.0), lien « Dépanneur » de la console web (bloc WordPress à recoller d'abord), modèles et sauts du scan (0.350.0-0.351.0), mise en sécurité forcée (menu 8.7).
 
 ## En attente (décisions ou travaux à venir)
@@ -150,7 +150,7 @@ Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (d
 - GUIDE DE L'OPÉRATEUR : 4 langues faites ; relecture DE / ES, validation du FTDX10, fiches d'autres postes.
 - COMMUNAUTÉ : formulaires faits ; à faire avec l'utilisateur : étiquettes, Discussions, Discord, webhook.
 - MONITORING INTER-STATIONS : M1 et R1 à R5 faits ; essais réels regroupés.
-- ACCÈS PAR INTERNET SANS RÉGLAGE DE LA BOX (relais d'accès du VPS, le VPS ne déchiffre jamais) : cahier `docs/relais-acces-cahier-des-charges.md` (étapes 656-658) ; R0a fait (étape 659 : HAProxy sur le 443 du VPS, Caddy officiel) ; R0b fait (étapes 660-661 : Knot, coturn, bouchon, essai en 4G réussi) ; R1a fait (étape 662 : relais `orx-acces`, contrat `docs/protocole-acces.md`) ; R1b fait (étape 663 : `trxstation/remoteaccess/`, `[remote_access]`) ; R1c fait (étape 664 : assistant, menu 4.7, guide 5.5) ; SUIVANT essai sur minix-bzh, express à décider, R2.
+- ACCÈS PAR INTERNET SANS RÉGLAGE DE LA BOX (relais d'accès du VPS, le VPS ne déchiffre jamais) : cahier `docs/relais-acces-cahier-des-charges.md` (étapes 656-658) ; R0a fait (étape 659 : HAProxy sur le 443 du VPS, Caddy officiel) ; R0b fait (étapes 660-661 : Knot, coturn, bouchon, essai en 4G réussi) ; R1a fait (étape 662 : relais `orx-acces`, contrat `docs/protocole-acces.md`) ; R1b fait (étape 663 : `trxstation/remoteaccess/`, `[remote_access]`) ; R1c fait (étape 664 : assistant, menu 4.7, guide 5.5) ; essai en 4G validé (2026-12-31) ; SUIVANT client sans IPv6, désinscription, express à décider, R2.
 - CONSOLE WEB MODÈLE B (arbre des menus, menu au centre, mêmes menus et textes) : cahier `docs/console-web-b-cahier-des-charges.md` (étape 640) ; B1 fait (étape 651 : bêta à `/b/`, `/api/switch` ; absente du paquet, corrigé à l'étape 652) ; B2 fait (étape 654 : 1.3, 6.5, terminal, téléphone) ; SUIVANT essai de la bêta (minix-bzh, S25), B3.
 - TRX CONSOLE EN 4 LANGUES : L1 à L3 faits ; restent quelques textes relayés, retrait des anciens numéros 10 à 24.
 - FREEDV : réception et activité faites ; SUIVANT F2 (émission).
