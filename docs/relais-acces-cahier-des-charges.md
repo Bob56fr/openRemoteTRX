@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v1.4 (étape 660, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 : DNS du lot R0b fait, § 18). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v1.5 (étape 661, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 : lot R0b fait, essai en 4G réussi, § 19). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -305,3 +305,52 @@ Dépôt privé `openRemoteTRX-vps` (commits 4f71b50 à 9bd0ec8, README § « Aig
   inchangé.
 - Reste du lot R0b : coturn, bouchon du service d'accès (certificat par DNS-01 pour un nom d'essai, aiguillage par
   HAProxy), essai avec minix-bzh et le S25 en 4G.
+
+## 19. Lot R0b : fait, essai réel en 4G réussi (2026-12-31, étape 661)
+
+Dépôt privé `openRemoteTRX-vps` : `config/acces/`, `service/orx_acces_bouchon.py` (8 tests, passés sur la tour
+radio), `tools/acces_essai_station.py`, `bash deployer.sh --acces`.
+
+### 19.1 En service sur le VPS
+
+- **Certificat des services** `tunnel.acces.rf-diy.com` + `turn.acces.rf-diy.com` obtenu par DNS-01 dans la zone
+  Knot (certbot, extension rfc2136, clé TSIG, sans adresse électronique), renouvelé par `certbot.timer`, recopié
+  par le crochet `orx-acces-certificats`.
+- **coturn** : identifiants à durée limitée (secret partagé, `/etc/orx-vps/turn.env`), quotas (12 allocations par
+  identifiant, 300 au total, 40 000 octets par seconde et par session), jamais vers la boucle locale ni un réseau
+  privé ou réservé, aucun journal ; 3478 UDP et TCP, TLS par le 443 (`turn.acces.rf-diy.com`, aiguillé par
+  HAProxy), relais UDP 49152 à 65535. Vérifié par `turnutils_uclient` : relais en UDP et en TCP sans perte,
+  mauvais secret refusé.
+- **Bouchon du service d'accès** (`orx-acces-bouchon`, prototype) : clients sur 127.0.0.1:9443 (PROXY v2 de
+  HAProxy, nom lu dans le ClientHello sans déchiffrer), stations sur 127.0.0.1:9444 (TLS de `tunnel.acces`) :
+  connexion de contrôle `HELLO <id> <jeton>`, `OPEN <n>` à chaque client, connexion de données `DATA <id> <n>
+  <jeton>`, puis octets recopiés tels quels (premier message TLS compris). Jetons par empreinte SHA-256.
+
+### 19.2 Essai réel
+
+- Nom d'essai tiré au hasard (26 caractères) ; **clé privée créée sur minix-bzh** ; le VPS a obtenu le certificat à
+  partir de la seule CSR (`certbot --csr`) : la clé n'a jamais quitté la station.
+- minix-bzh (`acces_essai_station.py`, service utilisateur temporaire) : tunnel vers le VPS, déchiffrement local avec
+  le certificat Let's Encrypt, passerelle de la station en HTTPS local.
+- **S25 en 4G, sans Wi-Fi ni VPN (utilisateur)** : page de connexion avec un cadenas normal, connexion réussie,
+  fréquence et S-mètre affichés, **son reçu**, émission qui semble fonctionner.
+- Le **son est passé EN DIRECT par IPv6** (adresse publique de minix-bzh chez Free, IPv6 de la 4G), sans STUN ni
+  TURN : la station n'avait aucun `ice_servers`. Le cas difficile (4G en IPv4 seule derrière un CGNAT) reste à
+  essayer : il demande des identifiants TURN donnés par la station (lot R1, ci-dessous).
+- Tunnel arrêté après l'essai.
+
+### 19.3 Constats pour le lot R1
+
+- **Temps** : VPS au Canada, à ≈ 110 ms aller-retour de la station : 0,2 s par requête sur une connexion ouverte
+  (deux traversées), ≈ 0,9 s pour la première (la station ouvre sa connexion de données, puis la poignée de main TLS
+  de bout en bout). R1 : connexions de données ouvertes d'avance (réserve par station) ; un relais en Europe
+  (deuxième VPS, lot R6) diviserait ces temps par cinq environ pour les stations européennes.
+- **Robots** : en 30 minutes, 77 tentatives refusées sur `tunnel.acces.rf-diy.com` et des clients sur le nom
+  d'essai : les noms sont lus dans les journaux Certificate Transparency dès leur émission (§ 9 confirmé). R1 :
+  clé Ed25519 par station, freinage par adresse dans le service, refus silencieux.
+- **11 connexions de clients arrivées sans en-tête PROXY v2** au bouchon (refusées) : cause non trouvée, à chercher
+  au lot R1 (premiers octets à relever sans adresse).
+- **`ice_servers` de la station** : seulement des adresses (`RTCIceServer(urls=...)`), sans identifiant : R1 doit
+  ajouter les identifiants TURN à durée limitée remis par le service d'accès, pour la station ET pour le client
+  (`/api/...` qui donne `ice_servers` à la page et à l'application).
+- Une première requête de l'essai a échoué sans trace (les suivantes toutes réussies) : à surveiller.
