@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v1.1 (étape 657, 2026-12-31 ; v1.0 étape 656 ; v1.1 : montée en charge, § 14). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v1.2 (étape 658, 2026-12-31 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 : questions Q1 à Q5 tranchées, § 2 et § 16). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -27,6 +27,13 @@ qui sait les mettre en place. Ce mode est un troisième chemin, « C ».
 7. **Pas de seconde adresse IP** sur le VPS. **Aiguilleur HAProxy sur le port 443 dès le départ** (option 2), tant
    que le service n'a que deux utilisateurs : les gros chantiers avant la production.
 8. **SharedTodoList** (projet secondaire du même VPS) peut être coupé pendant la bascule et remis à jour plus tard.
+9. **Contact** (Q1) : adresse électronique demandée à l'inscription, FACULTATIVE, jamais publiée ni montrée hors de
+   la console d'administration ; sert à la validation, aux frais et aux avis de service.
+10. **Purge** (Q2) : une station inscrite qui ne s'est pas connectée depuis 90 jours est supprimée ; avis à la station
+    (écran, ntfy si réglé) et par courriel si un contact est donné, à 60 jours.
+11. **Console web de la station (8444)** (Q3) : JAMAIS par le tunnel.
+12. **Plafond initial** (Q4) : 50 stations.
+13. **Nom affiché** (Q5) : « Accès par Internet (rf-diy.com) » (traduit dans les 5 langues).
 
 ## 3. Règle de sécurité centrale : le VPS ne déchiffre pas
 
@@ -106,7 +113,7 @@ son : WebRTC direct (STUN) dans la plupart des cas ; sinon par le TURN du VPS (U
 | Page de pilotage et application (opérateurs) | oui |
 | Visiteurs en réception seule | **non** (décision 4) : refus avec un message clair, 5 langues |
 | Écran de connexion avec l'état avant le mot de passe (`public_status`) | non (les robots trouvent les noms, § 9) |
-| Console web de la station (8444, administration complète) | non au départ (question Q3) |
+| Console web de la station (8444, administration complète) | **non** (décision 11) |
 | Rapport de dépannage, mises à jour | non concernés (sortants, inchangés) |
 
 Le freinage des essais de la station s'appuie sur l'adresse réelle transmise par le relais. `orx-acces` limite en
@@ -130,10 +137,11 @@ plus le nombre de connexions par adresse et par station AVANT de relayer.
   - `complet`, ou plafond atteint : message cordial (5 langues) : le service est complet pour l'instant, la station
     reste utilisable en local, par VPN ou par la box ; inscription en liste d'attente si le service le permet.
 - Ce que la station envoie : sa clé publique, sa version, sa langue. **Ni indicatif, ni adresse, ni modèle de poste.**
-  Contact facultatif : question Q1.
+  Plus une adresse électronique de contact FACULTATIVE (décision 9).
 - Identifiant attribué : 128 bits tirés au hasard, en base 32 minuscule (26 caractères), par ex.
   `k3v9….acces.rf-diy.com`. Jamais tapé : donné par lien et QR code.
-- Désinscription depuis la station (efface l'identifiant sur le relais) ; purge des stations muettes : question Q2.
+- Désinscription depuis la station (efface l'identifiant sur le relais) ; purge des stations muettes depuis 90 jours,
+  avis à 60 jours (décision 10).
 - Participation aux frais : RIEN dans le logiciel (aucun paiement, aucune donnée bancaire). Paiement par un moyen
   externe ; une simple case « soutien » dans la console. Dès que des utilisateurs paient : conditions d'utilisation
   et mention sur les données personnelles à rédiger (hors de ce cahier).
@@ -201,7 +209,7 @@ Pour l'administrateur de rf-diy.com, sur le VPS.
 
 Le son ne passe par le VPS que si le direct échoue (TURN) : Opus ≈ 32 à 64 kb/s par sens, environ 100 kb/s par
 session relayée ; la signalisation et la page sont légères. Le VPS actuel (2 cœurs, 3,7 Go) suffit largement pour
-des dizaines de stations. Plafond initial du nombre de stations : question Q4.
+des dizaines de stations. Plafond initial : 50 stations (décision 12), réglable dans la console.
 
 ### 14.1 Ordres de grandeur pour 10 000 stations
 
@@ -258,11 +266,6 @@ des dizaines de stations. Plafond initial du nombre de stations : question Q4.
 
 ## 16. Questions
 
-- **Q1** : demander un contact (adresse électronique, facultative, jamais publiée) à l'inscription, pour la
-  validation, les frais et les avis de service ? Conseil : oui, facultatif.
-- **Q2** : purger une station inscrite qui ne s'est pas connectée depuis N jours (pour libérer le plafond) ?
-  Conseil : 90 jours, avec avis à la station à 60 jours.
-- **Q3** : console web de la station (8444) par le tunnel ? Conseil : non au départ (administration complète du PC
-  de la station exposée à Internet).
-- **Q4** : plafond initial du nombre de stations ? Conseil : 50 (limite de Let's Encrypt d'une semaine).
-- **Q5** : nom montré aux opérateurs : « Accès par Internet (rf-diy.com) » ?
+Toutes tranchées par l'utilisateur le 2026-12-31 (décisions 9 à 13 du § 2) : Q1 contact facultatif oui ; Q2 purge à
+90 jours avec avis à 60 oui ; Q3 console web de la station par le tunnel non ; Q4 plafond initial 50 ; Q5 nom
+« Accès par Internet (rf-diy.com) » oui.
