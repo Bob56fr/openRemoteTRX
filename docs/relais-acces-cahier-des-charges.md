@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v2.0 (étape 666, 2027-01-01 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v2.1 (étape 667, 2027-01-01 ; v2.1 : lot R3 fait, console d'administration, § 22 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -185,6 +185,8 @@ Pour l'administrateur de rf-diy.com, sur le VPS.
 - **Commande en ligne** sur le VPS (`orx-acces-admin`, par SSH) pour les mêmes actions, utile en dépannage.
 - Ce qu'elle ne montre jamais : mots de passe, contenu du trafic, adresse IP complète au-delà du freinage en cours.
   Une station s'y voit par son identifiant (et la note libre de l'administrateur), jamais par son indicatif.
+  MODIFIÉ par le lot R2 (décisions du 2026-12-31) : le demandeur ENVOIE lui-même son indicatif, son locator, son
+  poste et son adresse avec sa demande ; la console les montre donc à l'administrateur (§ 22).
 
 ## 12. Surveillance par la station
 
@@ -259,7 +261,7 @@ des dizaines de stations. Plafond initial : 50 stations (décision 12), réglabl
 | R0b | Délégation de `acces.rf-diy.com` (NS chez le registraire : utilisateur), Knot DNS, coturn, bouchon `orx-acces` ; essai à la main avec minix-bzh et le S25 en 4G (certificat, aiguillage, TURN) | VPS |
 | R1 | `orx-acces` : registre, inscription, tunnel multiplexé, aiguillage, certificats, quotas, TURN ; client de tunnel de la station ; tests (tunnel coupé, relais gelé, reconnexion, refus de quota, clé refusée) et tests de panne d'émission par le tunnel (perte du tunnel en TX = RX) | VPS + station |
 | R2 | trx-setup (case par défaut, message cordial), menu de la console, tableau de bord, refus des visiteurs, notice station.toml, codes ORT, guide, dépanneur, 5 langues | station |
-| R3 | Console d'administration (web + `orx-acces-admin`, tri et filtres, alerte du rythme des inscriptions § 14.2), alertes ntfy | VPS |
+| R3 | Console d'administration (web + `orx-acces-admin`, tri et filtres, alerte du rythme des inscriptions § 14.2), alertes ntfy : FAIT (étape 667, § 22) | VPS |
 | R4 | Application : QR code, épinglage de la clé, Android Auto ; page web | application |
 | R5 | Surveillance Certificate Transparency par la station ; essais réels (4G, Wi-Fi fermé, coupure du VPS pendant un TX sur charge fictive) | station |
 | R6 | Second VPS : réplication, NS multiples, liste signée de relais | VPS |
@@ -502,3 +504,57 @@ cette fonctionnalité ouverte à tous comme cela. » Décisions (2026-12-31) :
   (`enabled`, `contact`), dépanneur, en 5 langues.
 - RESTE : boîte d'envoi (utilisateur), essai réel de bout en bout (station de passage ou nouvelle station), page
   d'administration avec un vrai bouton (lot R3).
+
+## 22. Lot R3 fait : console d'administration (étape 667, VPS seulement)
+
+### 22.1 Accès
+
+- Service `orx-acces-web` (dépôt privé `openRemoteTRX-vps`, `service/orx_acces_web.py`, bibliothèque standard
+  seule) en 127.0.0.1:8120, compte `orx-acces` (comme le relais, il écrit dans le registre), derrière Caddy.
+- Trois verrous : adresse cachée tirée au hasard (`/acces-<16 chiffres hexadécimaux>/`), identifiant et mot de passe
+  de Caddy (bcrypt), puis code à usage unique (TOTP, RFC 6238, 30 s, ±1 pas, un code jamais accepté deux fois,
+  5 codes faux = 15 min de blocage). Secrets tirés sur le VPS au premier déploiement, lus par l'administrateur en
+  `sudo` seulement, jamais dans un dépôt ni dans une conversation ; QR code du secret dans le terminal
+  (`sudo orx-acces-admin totp | qrencode -t ANSIUTF8`).
+- Session par témoin signé (8 h, `Secure`, `HttpOnly`, `SameSite=Strict`, limité à l'adresse cachée, perdue au
+  redémarrage du service) ; jeton dans chaque formulaire et en-tête `Origin` vérifié ; pages fabriquées sur le
+  serveur, AUCUN script (politique de sécurité `default-src 'none'`) ; aucun journal d'accès dans le service.
+
+### 22.2 Pages
+
+- Tableau de bord : stations par état (inscrites, connectées avec leurs clients, demandes en attente, suspendues,
+  refusées), débit relayé, nouveaux certificats sur 7 jours face au quota (45 au relais, 50 chez Let's Encrypt),
+  certificats à moins de 20 jours, clients refusés sur 10 minutes et refus par motif, courriels sur 24 h, charge,
+  mémoire et disque du VPS ; mode d'inscription (`ouvert` / `validation` / `complet`) et plafond modifiables.
+- Demandes : formulaire du demandeur (indicatif, locator, poste, adresse vérifiée, langue, version, commentaire),
+  bouton « Valider », « Refuser » avec motif obligatoire (montré au demandeur, courriel dans sa langue).
+- Stations : liste triée (création, vue, indicatif, état, certificat, version) et filtrée (état, texte, connectées,
+  soutien), 100 par page ; fiche d'une station : session en cours (clients, octets, débit), certificat, actions
+  (valider, refuser, suspendre, réactiver, supprimer avec case de confirmation, note libre, soutien).
+- Mêmes actions que `orx-acces-admin` (une seule fonction pour les deux) ; le relais les applique en 10 s au plus.
+- Jamais montrés : adresses IP (le relais n'en garde aucune), mots de passe, contenu du trafic.
+
+### 22.3 État en direct et alertes
+
+- Le relais écrit toutes les 10 s `/var/lib/orx-acces/vivant.json` : sessions (depuis, clients en cours et depuis
+  la connexion, octets dans chaque sens, débit), connexions en attente de décision, refus par motif (depuis le
+  démarrage et sur 10 minutes), certificats signés / en échec / refusés pour quota. Chiffres et identifiants
+  seulement.
+- Alertes ntfy par `orx-veille` (chaque minute, une alerte au passage en défaut, une au retour) :
+  `orx-acces-admin veille` : relais figé (état en direct vieux de 60 s), plafond à 90 %, 35 nouveaux certificats en
+  7 jours (demander la hausse de limite à Let's Encrypt, § 14.2), certificat à moins de 20 jours d'une station vue
+  dans les 2 jours (renouvellement en échec), demandes en attente, 300 clients refusés en 10 minutes (balayage),
+  160 courriels en 24 h ; service `orx-acces-web` surveillé comme les autres, et sur la page d'état du VPS.
+- Tests : 14 nouveaux (`test_orx_acces_web.py` : vecteurs de la RFC 6238, rejeu, blocage, témoin falsifié ou
+  expiré, jeton et origine, valider / refuser / supprimer, échappement, filtres et tri, veille, état en direct) ;
+  42 avec ceux du relais, sur la tour radio.
+- Déployé le 2027-01-01 (`deployer.sh --acces` puis `--stats`) : 401 sans identifiant, page du code avec ;
+  minix-bzh reconnectée.
+
+### 22.4 Restent (hors R3 ou plus tard)
+
+- Message d'information affiché aux stations (§ 11) : demande un champ du protocole et l'affichage par la station
+  (menu 4.7, page) : avec le lot R4 ou sur demande.
+- Débit TURN par station et quotas TURN réglables depuis la console : coturn ne les donne pas sans base externe ;
+  quotas fixés dans `turnserver.conf` en attendant.
+- Plusieurs relais dans la même console : lot R6.
