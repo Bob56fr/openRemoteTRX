@@ -629,7 +629,7 @@ type = "conclusion"
 titre = "Pas de chemin entre toi et la maison"
 cause = "Depuis l'extérieur, la station n'est joignable que par l'accès par Internet de rf-diy.com, un VPN, ou un port ouvert sur la box (avec HTTPS)."
 faire = [
-  "Le plus simple, sans rien régler : accès par Internet de rf-diy.com, menu 4.7 sur l'ordinateur de la station (opérateurs seulement).",
+  "Le plus simple, sans rien régler : accès par Internet de rf-diy.com, menu 4.7 sur l'ordinateur de la station : mise en service puis demande d'accès, validée par l'administrateur de rf-diy.com (opérateurs seulement).",
   "Guide de l'opérateur, partie 5 : mettre en place le VPN (conseillé).",
   "Un profil VPN par appareil.",
 ]

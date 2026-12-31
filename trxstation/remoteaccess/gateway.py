@@ -23,6 +23,28 @@ from ..errors.emit import emit_event
 log = logging.getLogger(__name__)
 
 
+class _MalformedRequests(logging.Filter):
+    """Requête HTTP mal formée venue par le tunnel (robots des journaux CT : sans « Host », ligne illisible…) :
+    refusée en 400 par aiohttp, notée en UNE ligne d'information au lieu d'une trace d'erreur (essai de l'étape 664)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        exc = record.exc_info[1] if record.exc_info else None
+        try:
+            from aiohttp.http_exceptions import HttpProcessingError
+        except ImportError:                             # pragma: no cover
+            return True
+        if isinstance(exc, HttpProcessingError):
+            record.levelno, record.levelname = logging.INFO, "INFO"
+            record.msg, record.args = "accès par Internet : requête HTTP mal formée refusée (%s)", (
+                str(getattr(exc, "message", "") or type(exc).__name__).strip()[:80],)
+            record.exc_info = record.exc_text = None
+        return True
+
+
+HTTP_LOG = logging.getLogger(__name__ + ".http")      # journal des connexions du site du tunnel (aiohttp)
+HTTP_LOG.addFilter(_MalformedRequests())
+
+
 class TunnelHooks:
     """Ce que l'application du tunnel demande au client du tunnel (rempli par TunnelSite.start)."""
 
@@ -70,7 +92,7 @@ class TunnelSite:
             if remote.ident:
                 identity.load_into(context, remote.ident)
             self.hooks.remote = remote
-            self.runner = web.AppRunner(self.app_factory(self.hooks), access_log=None)
+            self.runner = web.AppRunner(self.app_factory(self.hooks), access_log=None, logger=HTTP_LOG)
             await self.runner.setup()
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sock.bind(("127.0.0.1", 0))

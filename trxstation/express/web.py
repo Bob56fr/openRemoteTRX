@@ -329,10 +329,26 @@ class InstallPage:
                        "rig": found.rig.name, "compatible": found.rig.category != "qualifie"}
         emit_event(codes.ORT_9027, logger=log, poste=found.rig.name, fichier=str(self.output))
 
+    def _remote_access_on(self) -> None:
+        """Case « Accès par Internet » cochée (NON cochée par défaut, lot R2c) : réglage écrit dans la configuration ;
+        la demande d'accès se fait ensuite au menu 4.7."""
+        from .. import config as cfgmod
+        from ..setup_wizard import write_config
+        from .cli import QUIET_WARNINGS
+        cfg = cfgmod.load(self.output)
+        cfg.remote_access.enabled = True
+        write_config(cfg, self.output, skip_warnings=QUIET_WARNINGS)
+
     async def noted(self, request: web.Request) -> web.StreamResponse:
         """« J'ai noté mon mot de passe » : le mot de passe est oublié, le port rendu à la station."""
         if not self.result or self.session(request) != self.presence.owner:
             return web.json_response({"ok": False})
+        try:
+            body = await request.json()
+        except ValueError:
+            body = {}
+        if isinstance(body, dict) and body.get("remote_access") is True:
+            await asyncio.to_thread(self._remote_access_on)
         self.shown, self.secret = True, ""
         self.result = {k: v for k, v in self.result.items() if k != "password"}
         self.finished.set()

@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v1.9 (étape 665, 2026-12-31 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v2.0 (étape 666, 2027-01-01 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -481,3 +481,24 @@ cette fonctionnalité ouverte à tous comme cela. » Décisions (2026-12-31) :
   aucune donnée = fermeture, les deux côtés fermés.
 - Déployé, mode `validation` en service, station de minix-bzh gardée (inscrite) ; 28 tests du relais.
 - RESTE pour finir R2a : boîte d'envoi et `smtp.secret` (utilisateur), puis essai d'un courriel de code réel.
+
+### 21.4 R2b et R2c faits (station 0.514.0, étape 666)
+
+- Client du tunnel (`trxstation/remoteaccess/tunnel.py`) : relais en mode `validation` = plus d'inscription
+  automatique ; sans formulaire, la connexion est fermée et la passerelle surveille le dossier d'état (formulaire,
+  désinscription ; relais revu toutes les 6 h). Formulaire `remote_access-demande.json` et code `remote_access-code`
+  DÉPOSÉS par la console (comme la désinscription), envoyés par la passerelle seule (elle seule tient la clé), effacés
+  dès qu'ils sont lus. États `a_demander`, `code_attendu`, `refuse` (avec `motif`) dans `etat.json`, erreurs du relais
+  (`erreur`, `champ`, `reste`) ; une station refusée peut se désinscrire auprès du relais. ORT-4609 (demande à faire),
+  ORT-4610 (demande refusée, motif).
+- Menu 4.7 : « 4) Demander l'accès » (formulaire prérempli : adresse de `[remote_access] contact`, indicatif et
+  locator de `[journal]` ou `[freedv]`, nom du poste du tableau de bord ou de sa fiche technique ; commentaire ;
+  récapitulatif et avis sur les données gardées) puis saisie du code ; « 5) Taper le code reçu » ; motif d'un refus et
+  erreurs du relais affichés ; textes en 5 langues.
+- Site du tunnel : une requête HTTP mal formée (robots des journaux CT) = une ligne d'information au lieu d'une trace
+  d'erreur (constat de l'étape 664).
+- R2c : question « Accès par Internet » NON cochée dans l'assistant (menu 2.1), l'express en mode texte et la page
+  d'installation (case) ; guide partie 5.5 (demande, code, réponse, données gardées, purge), notice de station.toml
+  (`enabled`, `contact`), dépanneur, en 5 langues.
+- RESTE : boîte d'envoi (utilisateur), essai réel de bout en bout (station de passage ou nouvelle station), page
+  d'administration avec un vrai bouton (lot R3).

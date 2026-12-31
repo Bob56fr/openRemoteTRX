@@ -1438,7 +1438,7 @@
    "cause": "From outside, the station can only be reached through rf-diy.com Internet access, a VPN, or a port opened on the router (with HTTPS).",
    "faire": [
     {
-     "texte": "Simplest, with nothing to set up: rf-diy.com Internet access, menu 4.7 on the station computer (operators only)."
+     "texte": "Simplest, with nothing to set up: rf-diy.com Internet access, menu 4.7 on the station computer: turn it on, then request access, approved by the rf-diy.com administrator (operators only)."
     },
     {
      "texte": "Operator's guide, part 5: set up the VPN (recommended)."

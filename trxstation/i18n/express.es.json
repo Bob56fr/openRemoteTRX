@@ -78,5 +78,7 @@
   "deploy.firewall": "Cortafuegos: el puerto {port} no está abierto",
   "deploy.fix.firewall": "Los teléfonos y PC de la red local no alcanzarán la estación. Windows: vuelve a lanzar el instalador; Linux (ufw): sudo ufw allow {port}/tcp.",
   "deploy.help": "¿Qué hacer? (asistente de averías)",
-  "deploy.help_all": "Qué hacer, punto por punto: {url}"
+  "deploy.help_all": "Qué hacer, punto por punto: {url}",
+  "show.remote_access": "Poner en marcha el acceso por Internet sin configurar el router (rf-diy.com)",
+  "show.remote_access_note": "Opcional. La solicitud de acceso se hace luego en el menú {menu} de openRemoteTRX Console; el administrador de rf-diy.com la valida."
 }

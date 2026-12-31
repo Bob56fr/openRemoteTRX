@@ -72,12 +72,22 @@ hacia el relé de rf-diy.com; tu teléfono la alcanza en una dirección del tipo
 extremo a extremo con el certificado de la estación: el relé nunca ve el contenido, y la contraseña la sigue
 comprobando la estación.
 
-1. Una instalación nueva lo tiene **activado**: casilla marcada por defecto en el asistente (menú 2.1). Si no:
-   menú 4.7, «Activar», y luego reinicia la estación.
-2. Un minuto después del arranque, el menú **4.7** muestra la dirección de la estación. Ábrela en el teléfono, en
-   4G como en casa, y conéctate con tu cuenta.
-3. Si todas las plazas están ocupadas por ahora (servicio gratuito, número de estaciones limitado), el menú 4.7 lo
-   dice: la estación vuelve a pedir una plaza sola cada 6 horas.
+1. Menú 4.7, «Poner en marcha» (o la casilla del asistente, menú 2.1, o de la instalación exprés: sin marcar
+   por defecto), y luego reiniciar la estación.
+2. El acceso se **solicita**: un minuto después del arranque, menú 4.7, «Solicitar el acceso». El formulario viene
+   prerrellenado con tu indicativo, tu locator y tu equipo; añade tu dirección de correo y un comentario si quieres.
+   Llega un **código de 6 cifras** a esa dirección (mira también el correo no deseado): escríbelo en el mismo menú
+   («Escribir el código recibido»). El administrador de rf-diy.com recibe entonces tu solicitud, con copia para ti.
+3. La acepta o la rechaza con un motivo; en ambos casos recibes un correo, y el menú 4.7 muestra la respuesta.
+   Aceptada: la estación se inscribe sola y el menú 4.7 muestra su **dirección**; ábrela en el teléfono, en 4G como en
+   casa, y conéctate con tu cuenta. Rechazada: puedes responder al correo, o hacer una nueva solicitud 24 horas
+   después.
+4. Si todas las plazas están ocupadas por ahora (servicio gratuito, número de estaciones limitado), el menú 4.7 lo
+   dice: la estación vuelve a pedir plaza sola cada 6 horas.
+
+Tus datos (dirección de correo, indicativo, locator, equipo, comentario) los guarda rf-diy.com mientras la estación
+esté inscrita; una estación que no se ha conectado desde hace 60 días recibe un aviso por correo, y se retira a los
+90 días.
 
 Límites: **solo operadores** (una cuenta de visitante se rechaza por este camino: visitantes por el router o una
 VPN); la consola en la red (menú 4.6) nunca pasa por él. «Darse de baja» (menú 4.7) retira la estación del relé y

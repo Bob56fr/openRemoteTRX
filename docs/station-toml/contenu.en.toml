@@ -937,7 +937,7 @@ depuis = "0.117.0"
 # ---------------------------------------------------------------- remote_access
 
 [reglages."remote_access.enabled"]
-role = "true: the station opens the tunnel to the access relay, registers the first time (a key is created on the station) then gets its certificate. false: nothing is sent to the relay."
+role = "true: the station opens the tunnel to the access relay. The rf-diy.com relay accepts stations on a REQUEST approved by its administrator: the request is made in menu 4.7 (form, verification code sent by e-mail); once accepted, the station registers (a key is created on the station) then gets its certificate. false: nothing is sent to the relay."
 niveau = "courant"
 securite = "The tunnel only carries the page and the connection setup: sound and commands then go through WebRTC, with all the usual transmit safety (heartbeats, TOT, back to receive if the link drops). The password is still checked by the station."
 depuis = "0.512.0"
@@ -950,7 +950,7 @@ exemple = "Default: <code>tunnel.acces.rf-diy.com</code>."
 depuis = "0.512.0"
 
 [reglages."remote_access.contact"]
-role = "Optional email address given to the relay at registration, so that the rf-diy.com administrator can warn you if needed (purge of an inactive station, maintenance). Empty: none."
+role = "E-mail address of the access request (menu 4.7): the verification code and the answer of the rf-diy.com administrator arrive there, as well as a notice if the station stays without connecting for a long time. Required for a request; optional for a relay open to all. Empty: none."
 niveau = "courant"
 bornes = "Empty, or an email address (254 characters at most)."
 exemple = "<code>\"\"</code> or <code>\"f4abc@example.org\"</code>"

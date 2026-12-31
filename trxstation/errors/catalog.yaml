@@ -8177,6 +8177,102 @@ ORT-4608:
     preconisation: Dê ao visitante o endereço direto da estação (roteador ou VPN); o acesso pela Internet é reservado
       aos operadores.
 
+ORT-4609:
+  gravite: info
+  titre: Demande d'accès par Internet à faire
+  message: 'Accès par Internet : le relais {relais} accepte les stations sur demande validée par son administrateur ;
+    faire la demande au menu 4.7 de TRX Console.'
+  causes:
+  - Accès par Internet mis en service sur une station pas encore inscrite
+  - Relais de rf-diy.com en mode « sur validation »
+  preconisation: Menu 4.7, « Demander l'accès » ; un code arrive à l'adresse électronique donnée, il se tape au même
+    menu.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 2
+  codes_machine:
+  - remote_access_request_needed
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4609/
+  depuis_version: 0.514.0
+  en:
+    titre: Internet access request to be made
+    message: 'Internet access: relay {relais} accepts stations on a request approved by its administrator; make the
+      request in menu 4.7 of TRX Console.'
+    causes:
+    - Internet access turned on for a station not yet registered
+    - rf-diy.com relay in "on approval" mode
+    preconisation: Menu 4.7, "Request access"; a code arrives at the e-mail address given, type it in the same menu.
+  de:
+    titre: Antrag auf Internetzugang zu stellen
+    message: 'Internetzugang: Das Relais {relais} nimmt Stationen auf einen vom Administrator genehmigten Antrag an;
+      stellen Sie den Antrag im Menü 4.7 der TRX Console.'
+    causes:
+    - Internetzugang für eine noch nicht angemeldete Station eingeschaltet
+    - Relais von rf-diy.com im Modus „mit Genehmigung“
+    preconisation: Menü 4.7, „Zugang beantragen“; ein Code kommt an die angegebene E-Mail-Adresse, geben Sie ihn im
+      selben Menü ein.
+  es:
+    titre: Solicitud de acceso por Internet pendiente de hacer
+    message: 'Acceso por Internet: el relé {relais} acepta estaciones con una solicitud validada por su administrador;
+      haga la solicitud en el menú 4.7 de TRX Console.'
+    causes:
+    - Acceso por Internet puesto en marcha en una estación aún no inscrita
+    - Relé de rf-diy.com en modo «con validación»
+    preconisation: Menú 4.7, «Solicitar el acceso»; llega un código a la dirección de correo indicada, se escribe en el
+      mismo menú.
+  pt:
+    titre: Pedido de acesso pela Internet a fazer
+    message: 'Acesso pela Internet: o relé {relais} aceita estações mediante pedido validado pelo administrador; faça o
+      pedido no menu 4.7 do TRX Console.'
+    causes:
+    - Acesso pela Internet ligado em uma estação ainda não inscrita
+    - Relé do rf-diy.com no modo "com validação"
+    preconisation: Menu 4.7, "Pedir o acesso"; um código chega ao endereço de e-mail informado, digite-o no mesmo menu.
+
+ORT-4610:
+  gravite: avertissement
+  titre: Demande d'accès par Internet refusée
+  message: 'Accès par Internet : demande refusée par l''administrateur du relais {relais}. Motif : {motif}'
+  causes:
+  - Décision de l'administrateur de rf-diy.com (le motif est aussi envoyé par courriel)
+  preconisation: Lire le motif ; répondre au courriel pour en parler, ou refaire une demande au menu 4.7 (24 heures après
+    le refus au plus tôt). La box ou un VPN restent possibles.
+  action_auto: aucune
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  codes_machine:
+  - remote_access_refused
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4610/
+  depuis_version: 0.514.0
+  en:
+    titre: Internet access request refused
+    message: 'Internet access: request refused by the administrator of relay {relais}. Reason: {motif}'
+    causes:
+    - Decision of the rf-diy.com administrator (the reason is also sent by e-mail)
+    preconisation: Read the reason; reply to the e-mail to discuss it, or make a new request in menu 4.7 (24 hours after
+      the refusal at the earliest). The router or a VPN remain possible.
+  de:
+    titre: Antrag auf Internetzugang abgelehnt
+    message: 'Internetzugang: Antrag vom Administrator des Relais {relais} abgelehnt. Grund: {motif}'
+    causes:
+    - Entscheidung des Administrators von rf-diy.com (der Grund wird auch per E-Mail gesendet)
+    preconisation: Lesen Sie den Grund; antworten Sie auf die E-Mail, um darüber zu sprechen, oder stellen Sie im Menü
+      4.7 einen neuen Antrag (frühestens 24 Stunden nach der Ablehnung). Router oder VPN bleiben möglich.
+  es:
+    titre: Solicitud de acceso por Internet rechazada
+    message: 'Acceso por Internet: solicitud rechazada por el administrador del relé {relais}. Motivo: {motif}'
+    causes:
+    - Decisión del administrador de rf-diy.com (el motivo también se envía por correo)
+    preconisation: Lea el motivo; responda al correo para hablarlo, o haga una nueva solicitud en el menú 4.7 (24 horas
+      después del rechazo como pronto). El router o una VPN siguen siendo posibles.
+  pt:
+    titre: Pedido de acesso pela Internet recusado
+    message: 'Acesso pela Internet: pedido recusado pelo administrador do relé {relais}. Motivo: {motif}'
+    causes:
+    - Decisão do administrador do rf-diy.com (o motivo também é enviado por e-mail)
+    preconisation: Leia o motivo; responda ao e-mail para conversar, ou faça um novo pedido no menu 4.7 (no mínimo 24
+      horas depois da recusa). O roteador ou uma VPN continuam possíveis.
+
 # ====================================================================================================
 # 5000–5999 : PTT et sécurité d'émission
 # ====================================================================================================

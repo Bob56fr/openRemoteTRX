@@ -241,8 +241,10 @@
   "express.page_open": "Página de instalación abierta: abre una de estas direcciones en un navegador (aviso del certificado: « Avanzado » y luego « Continuar »):",
   "remote_access.intro": "\nAcceso por Internet (rf-diy.com): llegar a la estación desde el teléfono en 4G o desde cualquier sitio, SIN configurar el router ni instalar una VPN. La propia estación abre una conexión saliente hacia el relé de rf-diy.com, que nunca descifra nada (la contraseña la sigue comprobando la estación). Servicio gratuito, plazas limitadas; los visitantes no tienen acceso (solo router o VPN).",
   "remote_access.ask": "Activar el acceso por Internet",
-  "remote_access.contact": "Dirección de correo electrónico para recibir avisos de rf-diy.com (opcional, Intro para ninguna)",
-  "remote_access.contact_bad": "Dirección de correo electrónico no válida: vuelve a intentarlo, o Intro para ninguna.",
-  "remote_access.on": "Acceso por Internet activado: la dirección de la estación (https://<identificador>.acces.rf-diy.com/) aparece en el menú {menu} de openRemoteTRX Console un minuto después del arranque. Si todas las plazas están ocupadas por ahora, ese menú lo dirá y la estación volverá a pedir una plaza sola.",
-  "remote_access.off": "Acceso por Internet sin activar (menú {menu} de openRemoteTRX Console para activarlo más adelante)."
+  "remote_access.contact": "Dirección de correo para la solicitud de acceso (Intro para darla más tarde en el menú 4.7)",
+  "remote_access.contact_bad": "Dirección de correo no válida: vuelve a intentarlo, o Intro para más tarde.",
+  "remote_access.on": "Acceso por Internet en marcha: cuando la estación haya arrancado, haz la solicitud de acceso en el menú {menu} de openRemoteTRX Console (llega un código de verificación por correo y luego el administrador de rf-diy.com valida la solicitud); la dirección de la estación aparece entonces en ese menú.",
+  "remote_access.off": "Acceso por Internet sin activar (menú {menu} de openRemoteTRX Console para activarlo más adelante).",
+  "express.remote_access": "Acceso por Internet sin configurar el router (rf-diy.com): ¿ponerlo en marcha? La solicitud de acceso se hace luego en el menú {menu} de openRemoteTRX Console",
+  "express.remote_access_on": "  Acceso por Internet en marcha: haz la solicitud de acceso en el menú {menu} de openRemoteTRX Console cuando la estación haya arrancado."
 }

@@ -24,6 +24,8 @@ RENEW_BEFORE_S = 30 * 86400          # nouveau certificat à 30 jours de l'éch�
 FOLDER = "remote_access"             # dans le dossier d'état
 STATE_FILE = "etat.json"             # lu par openRemoteTRX Console (menu « Accès par Internet »)
 UNREGISTER_REQUEST = "remote_access-desinscrire"   # dans le dossier d'état : posé par la console, lu par le tunnel
+ACCESS_REQUEST = "remote_access-demande.json"      # formulaire de la demande d'accès (menu 4.7, lot R2b)
+ACCESS_CODE = "remote_access-code"                 # code de vérification reçu par courriel, tapé dans la console
 KEY_FILES = ("station.key", "tls.key", "cert.pem")
 
 
@@ -174,6 +176,36 @@ class Identity:
             (self.folder.parent / UNREGISTER_REQUEST).unlink()
         except FileNotFoundError:
             pass
+
+    def _request_file(self, name: str) -> Path:
+        return self.folder.parent / name
+
+    def read_request(self) -> dict | None:
+        """Formulaire déposé par la console (None : aucun, ou illisible et alors effacé)."""
+        path = self._request_file(ACCESS_REQUEST)
+        try:
+            form = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            self.clear_request()
+            return None
+        return form if isinstance(form, dict) else None
+
+    def clear_request(self) -> None:
+        self._request_file(ACCESS_REQUEST).unlink(missing_ok=True)
+
+    def read_code(self) -> str | None:
+        try:
+            code = self._request_file(ACCESS_CODE).read_text(encoding="utf-8").strip()
+        except FileNotFoundError:
+            return None
+        except OSError:
+            return None
+        return code[:12]
+
+    def clear_code(self) -> None:
+        self._request_file(ACCESS_CODE).unlink(missing_ok=True)
 
     # ------------------------------------------------------------------ état
     def read_state(self) -> dict:

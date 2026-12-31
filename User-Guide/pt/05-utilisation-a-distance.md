@@ -71,12 +71,21 @@ o relé do rf-diy.com; seu celular a alcança em um endereço do tipo `https://<
 (identificador longo sorteado, nunca o seu indicativo). A criptografia vai de ponta a ponta com o certificado da
 estação: o relé nunca vê o conteúdo, e a senha continua sendo verificada pela estação.
 
-1. Uma instalação nova já vem com ele **ativado**: caixa marcada por padrão no assistente (menu 2.1). Senão: menu
-   4.7, “Ativar”, e depois reinicie a estação.
-2. Um minuto depois do início, o menu **4.7** mostra o endereço da estação. Abra-o no celular, em 4G como em casa,
-   e entre com a sua conta.
-3. Se todas as vagas estiverem ocupadas no momento (serviço gratuito, número de estações limitado), o menu 4.7
-   avisa: a estação pede uma vaga de novo sozinha a cada 6 horas.
+1. Menu 4.7, "Ligar" (ou a caixa do assistente, menu 2.1, ou da instalação expressa: desmarcada por padrão),
+   depois reiniciar a estação.
+2. O acesso é **pedido**: um minuto depois do início, menu 4.7, "Pedir o acesso". O formulário vem preenchido com
+   seu indicativo, seu locator e seu equipamento; adicione seu endereço de e-mail e um comentário, se quiser. Um
+   **código de 6 algarismos** chega a esse endereço (veja também a pasta de spam): digite-o no mesmo menu ("Digitar o
+   código recebido"). O administrador do rf-diy.com recebe então o seu pedido, com você em cópia.
+3. Ele o aceita ou recusa com um motivo; nos dois casos você recebe um e-mail, e o menu 4.7 mostra a resposta.
+   Aceito: a estação se inscreve sozinha e o menu 4.7 mostra o **endereço** dela; abra-o no telefone, em 4G como em
+   casa, e entre com sua conta. Recusado: você pode responder ao e-mail, ou fazer um novo pedido 24 horas depois.
+4. Se todas as vagas estiverem ocupadas no momento (serviço gratuito, número de estações limitado), o menu 4.7 avisa:
+   a estação pede uma vaga de novo sozinha a cada 6 horas.
+
+Suas informações (endereço de e-mail, indicativo, locator, equipamento, comentário) ficam guardadas pelo rf-diy.com
+enquanto a estação estiver inscrita; uma estação que não se conecta há 60 dias recebe um aviso por e-mail, e é
+retirada aos 90 dias.
 
 Limites: **somente operadores** (uma conta de visitante é recusada por este caminho: visitantes pelo roteador ou por
 uma VPN); o console na rede (menu 4.6) nunca passa por ele. “Cancelar a inscrição” (menu 4.7) retira a estação do

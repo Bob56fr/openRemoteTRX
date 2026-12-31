@@ -241,8 +241,10 @@
   "express.page_open": "Página de instalação aberta: abra um destes endereços em um navegador (aviso do certificado: “Avançado” e depois “Continuar”):",
   "remote_access.intro": "\nAcesso pela Internet (rf-diy.com): alcançar a estação pelo celular em 4G ou de qualquer lugar, SEM configurar o roteador nem instalar uma VPN. A própria estação abre uma conexão de saída para o relé do rf-diy.com, que nunca decifra nada (a senha continua sendo verificada pela estação). Serviço gratuito, vagas limitadas; visitantes não têm acesso (somente roteador ou VPN).",
   "remote_access.ask": "Ativar o acesso pela Internet",
-  "remote_access.contact": "Endereço de e-mail para receber avisos do rf-diy.com (opcional, Enter para nenhum)",
-  "remote_access.contact_bad": "Endereço de e-mail inválido: tente de novo, ou Enter para nenhum.",
-  "remote_access.on": "Acesso pela Internet ativado: o endereço da estação (https://<identificador>.acces.rf-diy.com/) aparece no menu {menu} do openRemoteTRX Console um minuto depois do início. Se todas as vagas estiverem ocupadas no momento, esse menu dirá, e a estação pedirá uma vaga de novo sozinha.",
-  "remote_access.off": "Acesso pela Internet desativado (menu {menu} do openRemoteTRX Console para ativá-lo depois)."
+  "remote_access.contact": "Endereço de e-mail para o pedido de acesso (Enter para informá-lo depois no menu 4.7)",
+  "remote_access.contact_bad": "Endereço de e-mail inválido: tente de novo, ou Enter para depois.",
+  "remote_access.on": "Acesso pela Internet ligado: quando a estação tiver iniciado, faça o pedido de acesso no menu {menu} do openRemoteTRX Console (um código de verificação chega por e-mail e depois o administrador do rf-diy.com valida o pedido); o endereço da estação aparece então nesse menu.",
+  "remote_access.off": "Acesso pela Internet desativado (menu {menu} do openRemoteTRX Console para ativá-lo depois).",
+  "express.remote_access": "Acesso pela Internet sem configurar o roteador (rf-diy.com): ligar? O pedido de acesso é feito depois no menu {menu} do openRemoteTRX Console",
+  "express.remote_access_on": "  Acesso pela Internet ligado: faça o pedido de acesso no menu {menu} do openRemoteTRX Console quando a estação tiver iniciado."
 }

@@ -241,8 +241,10 @@
   "express.page_open": "Setup page open: open one of these addresses in a browser (certificate warning: « Advanced » then « Continue »):",
   "remote_access.intro": "\nInternet access (rf-diy.com): reach the station from your phone on 4G or from anywhere, WITHOUT configuring the router or installing a VPN. The station itself opens an outgoing connection to the rf-diy.com relay, which never decrypts anything (the password is still checked by the station). Free service, limited places; visitors cannot use it (router or VPN only).",
   "remote_access.ask": "Turn Internet access on",
-  "remote_access.contact": "Email address to be warned by rf-diy.com (optional, Enter for none)",
-  "remote_access.contact_bad": "Invalid email address: try again, or Enter for none.",
-  "remote_access.on": "Internet access on: the station's address (https://<identifier>.acces.rf-diy.com/) is shown in openRemoteTRX Console menu {menu} a minute after start. If all places are taken for now, that menu will say so and the station will ask again for a place on its own.",
-  "remote_access.off": "Internet access left off (openRemoteTRX Console menu {menu} to turn it on later)."
+  "remote_access.contact": "E-mail address for the access request (Enter to give it later in menu 4.7)",
+  "remote_access.contact_bad": "Invalid e-mail address: try again, or Enter for later.",
+  "remote_access.on": "Internet access on: once the station has started, make the access request in menu {menu} of openRemoteTRX Console (a verification code arrives by e-mail, then the rf-diy.com administrator approves the request); the station address is then shown in that menu.",
+  "remote_access.off": "Internet access left off (openRemoteTRX Console menu {menu} to turn it on later).",
+  "express.remote_access": "Internet access without router setup (rf-diy.com): turn it on? The access request is then made in menu {menu} of openRemoteTRX Console",
+  "express.remote_access_on": "  Internet access on: make the access request in menu {menu} of openRemoteTRX Console once the station has started."
 }

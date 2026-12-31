@@ -2,6 +2,18 @@
  "schema": 1,
  "change": [
   {
+   "date": "2027-01-01",
+   "version": "0.514.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Accès par Internet (rf-diy.com) sur demande : menu 4.7 « Demander l'accès » (formulaire prérempli, code de vérification reçu par courriel), validation ou refus avec motif par l'administrateur de rf-diy.com ; question non cochée dans l'assistant et l'installation express.",
+   "en": "Internet access (rf-diy.com) on request: menu 4.7 “Request access” (prefilled form, verification code received by e-mail), approval or refusal with a reason by the rf-diy.com administrator; unticked question in the wizard and the express installation.",
+   "de": "Internetzugang (rf-diy.com) auf Antrag: Menü 4.7 „Zugang beantragen“ (vorausgefülltes Formular, Bestätigungscode per E-Mail), Genehmigung oder Ablehnung mit Grund durch den Administrator von rf-diy.com; nicht angekreuzte Frage im Assistenten und in der Express-Installation.",
+   "es": "Acceso por Internet (rf-diy.com) con solicitud: menú 4.7 «Solicitar el acceso» (formulario prerrellenado, código de verificación recibido por correo), validación o rechazo con motivo por el administrador de rf-diy.com; pregunta sin marcar en el asistente y la instalación exprés."
+  },
+  {
    "date": "2026-12-31",
    "version": "0.513.0",
    "type": "nouveaute",

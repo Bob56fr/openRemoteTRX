@@ -99,8 +99,12 @@ FROM_CONSOLE_ENV, FROM_CONSOLE_TEXT = "TRX_FROM_CONSOLE", "texte"   # lu par ins
 SCREEN_SHARED_ENV = "TRX_SCREEN_SHARED"   # console lancée par l'écran partagé (screenshare/share.py, ENV_SHARED)
 # Accès par Internet (menu 4.7) : états écrits par la passerelle dans remote_access/etat.json (remoteaccess/tunnel.py)
 REMOTE_ACCESS_STATES = ("connexion", "inscrit", "attente", "valide", "complet", "suspendu", "inconnu", "desinscrit",
-                        "arret")
+                        "arret", "a_demander", "code_attendu", "refuse")
 REMOTE_ACCESS_UNREGISTER_WAIT_S = 60
+REMOTE_ACCESS_REQUEST_WAIT_S = 100     # le relais envoie le courriel du code avant de répondre (90 s au plus)
+REMOTE_ACCESS_CODE_WAIT_S = 30
+REMOTE_ACCESS_ERRORS = ("demande_refus", "trop_vite", "courriel_indisponible", "courriel_echec", "code_faux",
+                        "code_expire", "demande_absente")
 RX_TARGET_DBFS = -20       # menu 2.9 : niveau reçu visé (voix ou bruit de bande sur antenne)
 RX_FLOOR_DBFS = -85        # en dessous : pas de son mesurable (station arrêtée, poste muet), aucune proposition
 RX_GAIN_LOW, RX_GAIN_HIGH = -40, 20     # bornes de [audio] rx_gain_db (config.validate)
@@ -1634,9 +1638,10 @@ class Console:
         self.say(self.t("alerts.test_failed", exc=failures[0]) if failures else self.t("alerts.test_sent"))
 
     def remote_access(self) -> None:
-        """Accès par Internet (rf-diy.com, lot R1c) : état et adresse lus dans state_dir/remote_access/etat.json (écrit par
-        la passerelle), marche / arrêt, adresse électronique facultative, désinscription (demande déposée dans le dossier
-        d'état, faite par la passerelle qui seule tient la clé de la station)."""
+        """Accès par Internet (rf-diy.com, lots R1c et R2b) : état et adresse lus dans state_dir/remote_access/etat.json
+        (écrit par la passerelle), marche / arrêt, adresse électronique, désinscription, demande d'accès (formulaire et
+        code de vérification). Demandes et code sont DÉPOSÉS dans le dossier d'état et faits par la passerelle, qui seule
+        tient la clé de la station."""
         from .remoteaccess.identity import FOLDER, STATE_FILE, UNREGISTER_REQUEST
         loaded = self._load_for_edit()
         if loaded is None:
@@ -1660,12 +1665,22 @@ class Console:
             self.say(self.t("remote_access.address", address=state["adresse"]))
             if state.get("certificat_fin"):
                 self.say(self.t("remote_access.certificate", until=str(state["certificat_fin"])[:10]))
+        live = ra.enabled and self.station_running()
+        if live and etat == "refuse" and state.get("motif"):
+            self.say(self.t("remote_access.motif", motif=str(state["motif"])))
+        if live and state.get("erreur"):
+            self.say(self._remote_access_error(state))
         self.say(self.t("remote_access.contact_now", contact=ra.contact or "—"))
-        registered = bool(state.get("id")) and etat != "desinscrit"
+        registered = (bool(state.get("id")) and etat != "desinscrit") or (live and etat == "refuse")
+        can_request = live and etat in ("a_demander", "refuse", "code_attendu")
         self.say(self.t("remote_access.menu_off") if ra.enabled else self.t("remote_access.menu_on"))
         self.say(self.t("remote_access.menu_contact"))
         if registered:
             self.say(self.t("remote_access.menu_unregister"))
+        if can_request:
+            self.say(self.t("remote_access.menu_request"))
+        if live and etat == "code_attendu":
+            self.say(self.t("remote_access.menu_code"))
         choice = self.ask(self.t("remote_access.ask")).strip()
         if choice == "1":
             ra.enabled = not ra.enabled
@@ -1689,6 +1704,148 @@ class Console:
             self._save_accounts(original, cfg, live=False)
         elif choice == "3" and registered:
             self._remote_access_unregister(original, cfg, state_dir / UNREGISTER_REQUEST, state_dir / FOLDER / STATE_FILE)
+        elif choice == "4":
+            if can_request:
+                self._remote_access_request(original, cfg, state_dir)
+            else:
+                self.say(self.t("remote_access.request_not_now"))
+        elif choice == "5" and live and etat == "code_attendu":
+            self._remote_access_code(state_dir, str(ra.contact))
+
+    def _remote_access_error(self, state: dict) -> str:
+        code = str(state.get("erreur", ""))
+        if code not in REMOTE_ACCESS_ERRORS:
+            return self.t("remote_access.err.autre", erreur=code[:30])
+        return self.t(f"remote_access.err.{code}", champ=str(state.get("champ", ""))[:20],
+                      reste=str(state.get("reste", "")))
+
+    def _remote_access_drop(self, src_text: str, target: Path, like: Path) -> int:
+        """Dépose un fichier pour la passerelle (formulaire, code) avec le propriétaire du dossier d'état."""
+        work = Path(tempfile.mkdtemp(prefix="trx-acces-"))
+        try:
+            draft = work / target.name
+            draft.write_text(src_text, encoding="utf-8")
+            return self._install_file(draft, target, mode="0640", like=like if like.exists() else None)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    def _remote_access_wait(self, state_file: Path, dropped: Path, seconds: int,
+                            waiting: tuple[str, ...]) -> dict | None:
+        """Attend que la passerelle ait pris le fichier déposé (elle écrit d'abord un état sans erreur, puis l'efface)
+        et donne sa réponse : une erreur, ou un état qui n'est plus l'un de `waiting`. None : pas de réponse."""
+        for _ in range(seconds):
+            time.sleep(1)
+            if dropped.exists():
+                continue
+            now = _read_json(state_file)
+            if now.get("erreur") or now.get("etat") not in waiting:
+                return now
+        return None
+
+    def _remote_access_request(self, original: bytes, cfg, state_dir: Path) -> None:
+        """Formulaire prérempli (indicatif, locator, poste de la station), puis code de vérification."""
+        from .config import _REMOTE_ACCESS_CONTACT_RE
+        from .remoteaccess.identity import ACCESS_REQUEST, FOLDER, STATE_FILE
+        from .remoteaccess.protocol import CALLSIGN_RE, LOCATOR_RE
+        ra = cfg.remote_access
+        self.say(self.t("remote_access.request_intro"))
+
+        def ask(key: str, value: str) -> str:
+            default = self.t("remote_access.default", value=value) if value else ""
+            answer = self.ask(self.t(key, default=default)).strip()
+            return answer or value
+
+        while True:
+            contact = ask("remote_access.ask_contact", ra.contact)
+            if contact and len(contact) <= 254 and _REMOTE_ACCESS_CONTACT_RE.fullmatch(contact):
+                break
+            self.say(self.t("remote_access.contact_bad"))
+        while True:
+            callsign = ask("remote_access.ask_callsign", cfg.journal.callsign or cfg.journal.cb_callsign).upper()
+            if CALLSIGN_RE.fullmatch(callsign):
+                break
+            self.say(self.t("remote_access.callsign_bad"))
+        while True:
+            locator = ask("remote_access.ask_locator", cfg.journal.locator or cfg.freedv.locator)
+            locator = "" if locator == "-" else locator
+            if not locator or LOCATOR_RE.fullmatch(locator):
+                break
+            self.say(self.t("remote_access.locator_bad"))
+        model = ask("remote_access.ask_model", self._remote_access_rig_name(cfg))[:60]
+        comment = self.ask(self.t("remote_access.ask_comment")).strip()[:500]
+        self.say(self.t("remote_access.recap", contact=contact, callsign=callsign, locator=locator or "—",
+                        model=model or "—", comment=comment or "—"))
+        self.say(self.t("remote_access.request_privacy"))
+        if not self.yes(self.t("remote_access.request_confirm"), True):
+            return
+        if contact != ra.contact:
+            ra.contact = contact
+            self._save_accounts(original, cfg, live=False)
+        state_file = state_dir / FOLDER / STATE_FILE
+        form = {"contact": contact, "indicatif": callsign, "locator": locator, "modele": model,
+                "commentaire": comment}
+        code = self._remote_access_drop(json.dumps(form, ensure_ascii=False), state_dir / ACCESS_REQUEST, state_file)
+        if code != 0:
+            self.say(self.t("remote_access.request_failed", code=code))
+            return
+        self.say(self.t("remote_access.request_wait"))
+        answer = self._remote_access_wait(state_file, state_dir / ACCESS_REQUEST, REMOTE_ACCESS_REQUEST_WAIT_S,
+                                          ("a_demander", "refuse", "connexion"))
+        if answer is None:
+            self.say(self.t("remote_access.request_timeout"))
+            return
+        if answer.get("erreur"):
+            self.say(self._remote_access_error(answer))
+            return
+        if answer.get("etat") == "code_attendu":
+            self._remote_access_code(state_dir, contact, answer)
+        else:
+            label = answer.get("etat", "")
+            self.say(self.t("remote_access.state", on=self.t("ask_yes.2"), state=self.t(f"remote_access.etat.{label}")
+                            if label in REMOTE_ACCESS_STATES else label))
+
+    def _remote_access_rig_name(self, cfg) -> str:
+        if cfg.dashboard.rig_name:
+            return cfg.dashboard.rig_name
+        try:
+            from . import rigspec
+            return rigspec.load(cfg.rig.model).name or ""
+        except Exception:                              # fiche absente ou illisible : champ laissé vide
+            return ""
+
+    def _remote_access_code(self, state_dir: Path, contact: str, state: dict | None = None) -> None:
+        from .remoteaccess.identity import ACCESS_CODE, FOLDER, STATE_FILE
+        state_file = state_dir / FOLDER / STATE_FILE
+        state = state if state is not None else _read_json(state_file)
+        until = str(state.get("code_jusqua", ""))[11:16]
+        if until:
+            self.say(self.t("remote_access.code_sent", contact=contact or "—", until=until))
+        while True:
+            code = self.ask(self.t("remote_access.code_ask")).strip().replace(" ", "")
+            if not code:
+                return
+            if not (len(code) == 6 and code.isdigit()):
+                self.say(self.t("remote_access.code_bad"))
+                continue
+            if self._remote_access_drop(code + "\n", state_dir / ACCESS_CODE, state_file) != 0:
+                self.say(self.t("remote_access.request_failed", code=1))
+                return
+            self.say(self.t("remote_access.code_wait"))
+            answer = self._remote_access_wait(state_file, state_dir / ACCESS_CODE, REMOTE_ACCESS_CODE_WAIT_S,
+                                              ("code_attendu", "connexion"))
+            if answer is None:
+                self.say(self.t("remote_access.request_timeout"))
+                return
+            if answer.get("etat") in ("attente", "valide"):
+                self.say(self.t("remote_access.code_ok"))
+                return
+            if answer.get("etat") == "inscrit":
+                self.say(self.t("remote_access.code_ok_open"))
+                return
+            if answer.get("erreur"):
+                self.say(self._remote_access_error(answer))
+            if answer.get("etat") != "code_attendu":
+                return
 
     def _remote_access_unregister(self, original: bytes, cfg, request: Path, state_file: Path) -> None:
         if not self.yes(self.t("remote_access.unregister_confirm"), False):

@@ -937,7 +937,7 @@ depuis = "0.117.0"
 # ---------------------------------------------------------------- remote_access
 
 [reglages."remote_access.enabled"]
-role = "true: la estación abre el túnel hacia el relé de acceso, se inscribe la primera vez (se crea una clave en la estación) y luego obtiene su certificado. false: no se envía nada al relé."
+role = "true: la estación abre el túnel hacia el relé de acceso. El relé de rf-diy.com acepta las estaciones con una SOLICITUD validada por su administrador: la solicitud se hace en el menú 4.7 (formulario, código de verificación enviado por correo); una vez aceptada, la estación se inscribe (se crea una clave en la estación) y luego obtiene su certificado. false: no se envía nada al relé."
 niveau = "courant"
 securite = "El túnel solo transporta la página y el establecimiento de la conexión: el sonido y los mandos pasan luego por WebRTC, con todas las seguridades de emisión habituales (latidos, TOT, vuelta a recepción si el enlace cae). La contraseña la sigue comprobando la estación."
 depuis = "0.512.0"
@@ -950,7 +950,7 @@ exemple = "Por defecto: <code>tunnel.acces.rf-diy.com</code>."
 depuis = "0.512.0"
 
 [reglages."remote_access.contact"]
-role = "Dirección de correo electrónico opcional que se da al relé en la inscripción, para que el administrador de rf-diy.com pueda avisar si hace falta (purga de una estación inactiva, mantenimiento). Vacío: ninguna."
+role = "Dirección de correo de la solicitud de acceso (menú 4.7): allí llegan el código de verificación y la respuesta del administrador de rf-diy.com, así como un aviso si la estación pasa mucho tiempo sin conectarse. Obligatoria para una solicitud; opcional para un relé abierto a todos. Vacío: ninguna."
 niveau = "courant"
 bornes = "Vacío, o una dirección de correo electrónico (254 caracteres como máximo)."
 exemple = "<code>\"\"</code> o <code>\"f4abc@example.org\"</code>"

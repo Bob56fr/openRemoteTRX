@@ -1438,7 +1438,7 @@
    "cause": "Depuis l'extérieur, la station n'est joignable que par l'accès par Internet de rf-diy.com, un VPN, ou un port ouvert sur la box (avec HTTPS).",
    "faire": [
     {
-     "texte": "Le plus simple, sans rien régler : accès par Internet de rf-diy.com, menu 4.7 sur l'ordinateur de la station (opérateurs seulement)."
+     "texte": "Le plus simple, sans rien régler : accès par Internet de rf-diy.com, menu 4.7 sur l'ordinateur de la station : mise en service puis demande d'accès, validée par l'administrateur de rf-diy.com (opérateurs seulement)."
     },
     {
      "texte": "Guide de l'opérateur, partie 5 : mettre en place le VPN (conseillé)."

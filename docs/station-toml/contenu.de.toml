@@ -937,7 +937,7 @@ depuis = "0.117.0"
 # ---------------------------------------------------------------- remote_access
 
 [reglages."remote_access.enabled"]
-role = "true: Die Station öffnet den Tunnel zum Zugangsrelais, meldet sich beim ersten Mal an (auf der Station wird ein Schlüssel erzeugt) und erhält dann ihr Zertifikat. false: Nichts geht an das Relais."
+role = "true: Die Station öffnet den Tunnel zum Zugangsrelais. Das Relais von rf-diy.com nimmt Stationen auf einen vom Administrator genehmigten ANTRAG an: Der Antrag wird im Menü 4.7 gestellt (Formular, Bestätigungscode per E-Mail); nach der Genehmigung meldet sich die Station an (auf der Station wird ein Schlüssel erzeugt) und erhält dann ihr Zertifikat. false: Nichts geht an das Relais."
 niveau = "courant"
 securite = "Der Tunnel transportiert nur die Seite und den Verbindungsaufbau: Ton und Befehle laufen danach über WebRTC, mit allen üblichen Sendesicherheiten (Herzschläge, TOT, Rückkehr auf Empfang, wenn die Verbindung abbricht). Das Passwort wird weiterhin von der Station geprüft."
 depuis = "0.512.0"
@@ -950,7 +950,7 @@ exemple = "Standard: <code>tunnel.acces.rf-diy.com</code>."
 depuis = "0.512.0"
 
 [reglages."remote_access.contact"]
-role = "Freiwillige E-Mail-Adresse, die dem Relais bei der Anmeldung mitgeteilt wird, damit der Administrator von rf-diy.com Sie bei Bedarf benachrichtigen kann (Löschung einer inaktiven Station, Wartung). Leer: keine."
+role = "E-Mail-Adresse des Zugangsantrags (Menü 4.7): Dort kommen der Bestätigungscode und die Antwort des Administrators von rf-diy.com an, außerdem ein Hinweis, wenn sich die Station lange nicht verbindet. Für einen Antrag erforderlich; bei einem für alle offenen Relais freiwillig. Leer: keine."
 niveau = "courant"
 bornes = "Leer oder eine E-Mail-Adresse (höchstens 254 Zeichen)."
 exemple = "<code>\"\"</code> oder <code>\"f4abc@example.org\"</code>"

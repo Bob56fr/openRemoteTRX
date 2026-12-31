@@ -128,6 +128,29 @@ def test_full_path_presence_password_once_then_port_given_back(tmp_path):
     assert "T 0" not in rig.sent
 
 
+def test_internet_access_box_is_unticked_by_default_and_written_when_ticked(tmp_path):
+    # lot R2c (décision du 2026-12-31) : case NON cochée ; cochée = [remote_access] enabled, demande au menu 4.7
+    js = (Path(web.__file__).parent / "page" / "install.js").read_text(encoding="utf-8")
+    assert 'remote.type = "checkbox"' in js and "remote.checked = true" not in js
+    for ticked in (False, True):
+        folder = tmp_path / str(ticked)
+        folder.mkdir()
+        rig = FakeRig(freqs=["7074000", "7074000", "7074000", "7074010"])
+        port = _free_port()
+        page, _ = _page(folder, rig, port=port)
+
+        async def scenario():
+            async with TestClient(TestServer(page.app(), host="127.0.0.1", port=port)) as client:
+                h = _session_headers(port, "moi")
+                await _until(client, port, "moi", {"presence"})
+                await client.post("/api/presence", headers=h)
+                await _until(client, port, "moi", {"show"})
+                r = await client.post("/api/noted", headers=h, json={"remote_access": ticked})
+                assert (await r.json())["ok"]
+        _run(scenario)
+        assert cfgmod.load(folder / "station.toml").remote_access.enabled is ticked
+
+
 def test_two_pages_waiting_means_nobody_passes(tmp_path):
     rig = FakeRig(freqs=["7074000"] * 20 + ["7075000"])
     port = _free_port()

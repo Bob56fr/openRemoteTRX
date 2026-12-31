@@ -78,5 +78,7 @@
   "deploy.firewall": "Firewall: port {port} is not open",
   "deploy.fix.firewall": "Phones and PCs on the local network will not reach the station. Windows: rerun the installer; Linux (ufw): sudo ufw allow {port}/tcp.",
   "deploy.help": "What to do? (troubleshooter)",
-  "deploy.help_all": "What to do, point by point: {url}"
+  "deploy.help_all": "What to do, point by point: {url}",
+  "show.remote_access": "Turn on Internet access without router setup (rf-diy.com)",
+  "show.remote_access_note": "Optional. The access request is then made in menu {menu} of openRemoteTRX Console; the rf-diy.com administrator approves it."
 }

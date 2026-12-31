@@ -73,12 +73,23 @@ ausgehende Verbindung zum Relais von rf-diy.com; Ihr Telefon erreicht sie unter 
 von Ende zu Ende mit dem Zertifikat der Station: Das Relais sieht nie den Inhalt, und das Passwort prüft weiterhin
 die Station.
 
-1. Eine neue Installation hat ihn **eingeschaltet**: Kästchen im Assistenten (Menü 2.1) standardmäßig angekreuzt.
-   Sonst: Menü 4.7, „Einschalten“, dann die Station neu starten.
-2. Eine Minute nach dem Start zeigt Menü **4.7** die Adresse der Station. Öffnen Sie sie auf dem Telefon, über 4G
-   wie zu Hause, und melden Sie sich mit Ihrem Konto an.
-3. Sind derzeit alle Plätze belegt (kostenloser Dienst, begrenzte Zahl von Stationen), sagt es Menü 4.7: Die
-   Station fragt alle 6 Stunden selbst erneut nach einem Platz.
+1. Menü 4.7, „Einschalten“ (oder das Kästchen im Assistenten, Menü 2.1, oder in der Express-Installation:
+   standardmäßig nicht angekreuzt), dann die Station neu starten.
+2. Der Zugang wird **beantragt**: eine Minute nach dem Start, Menü 4.7, „Zugang beantragen“. Das Formular ist mit
+   Ihrem Rufzeichen, Ihrem Locator und Ihrem Transceiver vorausgefüllt; fügen Sie Ihre E-Mail-Adresse und auf Wunsch
+   einen Kommentar hinzu. Ein **6-stelliger Code** kommt an diese Adresse (sehen Sie auch im Spam-Ordner nach): Geben
+   Sie ihn im selben Menü ein („Erhaltenen Code eingeben“). Der Administrator von rf-diy.com erhält dann Ihren Antrag,
+   Sie in Kopie.
+3. Er genehmigt ihn oder lehnt ihn mit einem Grund ab; in beiden Fällen erhalten Sie eine E-Mail, und Menü 4.7 zeigt
+   die Antwort. Genehmigt: Die Station meldet sich selbst an und Menü 4.7 zeigt ihre **Adresse**; öffnen Sie sie auf
+   dem Telefon, über 4G wie zu Hause, und melden Sie sich mit Ihrem Konto an. Abgelehnt: Sie können auf die E-Mail
+   antworten oder 24 Stunden später einen neuen Antrag stellen.
+4. Sind derzeit alle Plätze belegt (kostenloser Dienst, begrenzte Zahl von Stationen), sagt es Menü 4.7: Die Station
+   fragt alle 6 Stunden von selbst erneut nach einem Platz.
+
+Ihre Angaben (E-Mail-Adresse, Rufzeichen, Locator, Transceiver, Kommentar) werden von rf-diy.com aufbewahrt, solange
+die Station angemeldet ist; eine Station, die sich seit 60 Tagen nicht verbunden hat, erhält einen Hinweis per E-Mail
+und wird nach 90 Tagen entfernt.
 
 Grenzen: **nur Bediener** (ein Besucherkonto wird auf diesem Weg abgewiesen: Besucher über den Router oder ein
 VPN); die Konsole im Netz (Menü 4.6) geht nie darüber. „Abmelden“ (Menü 4.7) entfernt die Station vom Relais und

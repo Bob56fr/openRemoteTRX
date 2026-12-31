@@ -12,7 +12,7 @@ VERSION = 1
 DOMAIN = "acces.rf-diy.com"               # zone des adresses des stations : https://<id>.acces.rf-diy.com/
 MAX_LINE = 8 * 1024                       # 8 Kio au plus par ligne (§ 1)
 ID_RE = re.compile(r"^[a-z2-7]{26}$")     # identifiant tiré au hasard par le relais (§ 2)
-ETATS = ("inscrit", "attente", "inconnu", "suspendu", "valide")
+ETATS = ("inscrit", "attente", "inconnu", "suspendu", "valide", "refuse")
 INSCRIPTIONS = ("ouvert", "validation", "complet")
 
 
@@ -82,6 +82,26 @@ def client_ip(message: dict) -> str:
 
 def hello(public_key: str, version: str, lang: str) -> dict:
     return {"t": "hello", "v": VERSION, "pub": public_key, "version": version[:32], "lang": lang[:8]}
+
+
+LOCATOR_RE = re.compile(r"^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2}([0-9]{2})?)?$")
+CALLSIGN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9/-]{1,19}$")
+
+
+def request_fields(form: dict) -> dict:
+    """Formulaire du menu 4.7 (§ 10) : ce que le relais attend, borné comme lui ; ProtocolError si un champ obligatoire
+    manque (la console le vérifie déjà : ceci protège d'un fichier de demande abîmé)."""
+    def text(name: str, size: int, lines: bool = False) -> str:
+        s = "".join(c for c in str(form.get(name) or "") if c.isprintable() or (lines and c == "\n"))
+        return s.strip()[:size]
+    fields = {"t": "demande", "contact": text("contact", 254), "indicatif": text("indicatif", 20).upper(),
+              "locator": text("locator", 8), "modele": text("modele", 60),
+              "commentaire": text("commentaire", 500, lines=True)}
+    if "@" not in fields["contact"] or not CALLSIGN_RE.fullmatch(fields["indicatif"]):
+        raise ProtocolError("formulaire incomplet")
+    if fields["locator"] and not LOCATOR_RE.fullmatch(fields["locator"]):
+        fields["locator"] = ""
+    return fields
 
 
 def stun_from_turn(urls: list[str]) -> str | None:

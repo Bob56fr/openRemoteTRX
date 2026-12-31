@@ -459,11 +459,12 @@ REMOTE_ACCESS_MENU = "4.7"  # = console.menu_number("remote_access") (test)
 
 
 def ask_remote_access(cfg: Config, new: bool) -> None:
-    """Accès par Internet (rf-diy.com, lot R1c) : COCHÉ par défaut pour une nouvelle installation (décision de
-    l'utilisateur du 2026-12-31) ; sinon le choix d'avant est repris. Adresse électronique facultative."""
+    """Accès par Internet (rf-diy.com, lots R1c et R2c) : NON coché par défaut pour une nouvelle installation (il mène
+    à une demande validée par l'administrateur de rf-diy.com, décision de l'utilisateur du 2026-12-31) ; sinon le choix
+    d'avant est repris. L'adresse électronique peut attendre le formulaire du menu 4.7."""
     ra = cfg.remote_access
     print(_t("remote_access.intro"))
-    ra.enabled = ask_yes_no(_t("remote_access.ask"), True if new else ra.enabled)
+    ra.enabled = ask_yes_no(_t("remote_access.ask"), False if new else ra.enabled)
     if not ra.enabled:
         print(_t("remote_access.off", menu=REMOTE_ACCESS_MENU))
         return

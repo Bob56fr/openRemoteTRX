@@ -1438,7 +1438,7 @@
    "cause": "De fora, a estação só é acessível pelo acesso pela Internet do rf-diy.com, por uma VPN ou por uma porta aberta no roteador (com HTTPS).",
    "faire": [
     {
-     "texte": "O mais simples, sem configurar nada: acesso pela Internet do rf-diy.com, menu 4.7 no computador da estação (somente operadores)."
+     "texte": "O mais simples, sem configurar nada: acesso pela Internet do rf-diy.com, menu 4.7 no computador da estação: ligar e depois pedir o acesso, validado pelo administrador do rf-diy.com (somente operadores)."
     },
     {
      "texte": "Guia do operador, parte 5: configure a VPN (recomendado)."

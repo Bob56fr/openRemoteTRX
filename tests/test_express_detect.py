@@ -412,6 +412,18 @@ def test_express_writes_the_configuration_after_one_confirmation(tmp_path, rigs,
     assert "https://192.0.2.10:" in said and "menu 3.2" in said and "Essai-express-2026!" in said
 
 
+def test_express_internet_access_question_is_unticked_and_points_to_menu_4_7(tmp_path, rigs, monkeypatch):
+    # lot R2c (décision du 2026-12-31) : question NON cochée ; « oui » = en service, demande au menu 4.7
+    pytest.importorskip("cryptography")
+    asked: list[str] = []
+    code, out, said = _run(tmp_path, rigs, monkeypatch=monkeypatch, ask_remote=lambda p: asked.append(p) or True)
+    assert code == cli.DONE and asked and "rf-diy.com" in asked[0] and "4.7" in asked[0]
+    assert cfgmod.load(out).remote_access.enabled is True and "menu 4.7" in said
+    out.unlink()
+    code, out, said = _run(tmp_path, rigs, monkeypatch=monkeypatch)            # sans réponse : laissé arrêté
+    assert cfgmod.load(out).remote_access.enabled is False
+
+
 def test_express_writes_nothing_when_declined_or_when_the_rig_is_keyed(tmp_path, rigs, monkeypatch):
     pytest.importorskip("cryptography")
     code, out, said = _run(tmp_path, rigs, monkeypatch=monkeypatch, answer=False)

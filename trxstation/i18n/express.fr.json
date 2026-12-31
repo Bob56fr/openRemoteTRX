@@ -78,5 +78,7 @@
   "deploy.firewall": "Pare-feu : le port {port} n'est pas ouvert",
   "deploy.fix.firewall": "Les téléphones et les PC du réseau local ne joindront pas la station. Windows : relance l'installateur ; Linux (ufw) : sudo ufw allow {port}/tcp.",
   "deploy.help": "Que faire ? (dépanneur)",
-  "deploy.help_all": "Que faire, point par point : {url}"
+  "deploy.help_all": "Que faire, point par point : {url}",
+  "show.remote_access": "Mettre en service l'accès par Internet sans réglage de la box (rf-diy.com)",
+  "show.remote_access_note": "Facultatif. La demande d'accès se fait ensuite au menu {menu} d'openRemoteTRX Console ; l'administrateur de rf-diy.com la valide."
 }

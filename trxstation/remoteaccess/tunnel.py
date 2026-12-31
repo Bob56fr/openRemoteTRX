@@ -36,6 +36,8 @@ RESERVE_WAIT_S = 11 * 60.0    # le relais garde une réserve 10 min au plus
 MAX_DATA = 32                 # connexions de données simultanées au plus
 LONG_WAIT_S = 6 * 3600.0      # complet, suspendu, supprimé : nouvel essai dans 6 h (§ 4)
 FIRST_RETRY_S, MAX_RETRY_S = 5.0, 300.0
+REQUEST_ANSWER_S = 90.0       # le relais envoie le courriel du code avant de répondre (§ 10)
+FORM_POLL_S = 1.0             # fichiers de la console (formulaire, code) relus chaque seconde
 CERT_RETRY_S = {"cert_quota": LONG_WAIT_S, "trop_vite": LONG_WAIT_S, "cert_echec": 3600.0, "cert_refus": 86400.0,
                 "invalide": 3600.0, "sans_reponse": 3600.0}
 
@@ -104,6 +106,8 @@ class RemoteAccess:
         self._cert_answer: asyncio.Queue = asyncio.Queue()
         self._turn_answer = asyncio.Event()
         self._last_alert: tuple | None = None
+        self.request_info: dict = {}                  # demande d'accès (§ 10) : motif, erreur, champ, reste
+        self._code_until = 0.0                        # code envoyé à l'adresse, valable jusqu'à (secondes Unix)
 
     # ------------------------------------------------------------------ vues pour la passerelle
     def source_for(self, local_port: int | None) -> str:
@@ -181,7 +185,8 @@ class RemoteAccess:
 
     async def _session(self) -> float:
         """Une connexion de contrôle, du hello à la fermeture. Retourne l'attente avant la suivante (s)."""
-        if self.identity.unregister_requested() and self.ident is None:   # jamais inscrite : rien à demander au relais
+        if (self.identity.unregister_requested() and self.ident is None
+                and self.state != "refuse"):            # jamais inscrite : rien à demander au relais
             self.identity.forget()
             self.identity.clear_unregister_request()
             self.state = "desinscrit"
@@ -197,7 +202,7 @@ class RemoteAccess:
             await control.send({"t": "preuve", "sig": p.sign_challenge(self.identity.station_key(), m["nonce"],
                                                                        m["relais"])})
             m = await control.read(ANSWER_S)
-            if (m["t"] == "etat" and m.get("etat") == "inconnu" and m.get("inscription") != "complet"
+            if (m["t"] == "etat" and m.get("etat") == "inconnu" and m.get("inscription") == "ouvert"
                     and not self.identity.unregister_requested()):
                 await control.send({"t": "inscription", "contact": self.contact})
                 m = await control.read(ANSWER_S)
@@ -219,7 +224,100 @@ class RemoteAccess:
             return await self._registered(control, m["id"], m["jeton"])
         if etat == "attente":
             return await self._pending(control)
+        if etat == "refuse" or (etat == "inconnu" and m.get("inscription") == "validation"):
+            return await self._request(control, m)
         return self._closed_state(etat, m)
+
+    # ------------------------------------------------------------------ demande d'accès (§ 10, lot R2b)
+    async def _request(self, control: _Control, m: dict) -> float:
+        """Station sans compte (mode validation) ou refusée : formulaire déposé par la console, code reçu par courriel
+        et tapé dans la console. Sans formulaire ni code en cours : connexion fermée, fichiers surveillés ici."""
+        if m["etat"] == "refuse":
+            self.state = "refuse"
+            self.request_info = {"motif": str(m.get("motif", ""))[:300]}
+            self._alert(codes.ORT_4610, relais=self.relay, motif=self.request_info["motif"] or "-")
+        else:
+            self.state, self.request_info = "a_demander", {}
+            self._alert(codes.ORT_4609, relais=self.relay)
+        while True:
+            if self.identity.unregister_requested():
+                return await self._unregister(control)
+            self._write_state()
+            if self._code_until > self.clock():
+                code = self.identity.read_code()
+                if code is not None:
+                    self.request_info = {}                  # la console attend une réponse NEUVE (pas l'erreur d'avant)
+                    self._write_state()
+                    self.identity.clear_code()
+                    await control.send({"t": "code", "code": code})
+                    answer = await control.read(ANSWER_S)
+                    if answer["t"] == "etat":
+                        self._code_until, self.request_info = 0.0, {}
+                        return await self._after(control, answer)
+                    self._request_error(answer)
+                    continue
+                await self._read_or_tick(control)
+                continue
+            form = self.identity.read_request()
+            if form is None:
+                _close(control.writer)
+                return await self._wait_form()
+            self.identity.clear_request()               # données personnelles : pas plus longtemps que nécessaire
+            try:
+                await control.send(p.request_fields(form))
+            except p.ProtocolError:
+                self.request_info = {"erreur": "demande_refus", "champ": "formulaire"}
+                continue
+            answer = await control.read(REQUEST_ANSWER_S)
+            if answer["t"] == "code_envoye":
+                expire = answer.get("expire")
+                expire = expire if isinstance(expire, int) and 60 <= expire <= 3600 else 900
+                self._code_until = self.clock() + expire
+                self.state, self.request_info = "code_attendu", {}
+                self.identity.clear_code()
+            elif answer["t"] == "etat":
+                return await self._after(control, answer)
+            else:
+                self._request_error(answer)
+
+    def _request_error(self, answer: dict) -> None:
+        if answer["t"] != "erreur":
+            raise p.ProtocolError(f"réponse attendue ({answer['t']})")
+        code = str(answer.get("code", ""))[:30]
+        info = {"erreur": code}
+        if isinstance(answer.get("champ"), str):
+            info["champ"] = answer["champ"][:20]
+        if code == "code_faux" and isinstance(answer.get("reste"), int):
+            info["reste"] = answer["reste"]
+            if answer["reste"] <= 0:
+                self._code_until = 0.0
+        elif code in ("code_expire", "demande_absente"):
+            self._code_until = 0.0
+        if self._code_until <= self.clock() and self.state == "code_attendu":
+            self.state = "a_demander"
+        if self.state == "refuse":
+            info["motif"] = self.request_info.get("motif", "")
+        self.request_info = info
+
+    async def _read_or_tick(self, control: _Control) -> None:
+        """Une seconde d'attente sur la connexion (le relais peut la fermer : ProtocolError, reprise)."""
+        try:
+            m = await control.read(FORM_POLL_S)
+        except (TimeoutError, asyncio.TimeoutError):
+            return
+        if m["t"] == "ping":
+            await control.send({"t": "pong"})
+
+    async def _wait_form(self) -> float:
+        """Rien à envoyer : attente locale d'un formulaire (ou d'une désinscription) ; le relais est revu toutes les
+        6 h (une décision de l'administrateur peut arriver sans demande)."""
+        self._write_state()
+        until = self.clock() + LONG_WAIT_S
+        while self.clock() < until:
+            if self.identity.read_request() is not None or self.identity.unregister_requested():
+                return 0.0
+            await asyncio.sleep(FORM_POLL_S)
+        return 0.0
 
     def _closed_state(self, etat: str, m: dict) -> float:
         if etat == "valide":                            # validée pendant l'attente : nouvelle connexion AUSSITÔT
@@ -422,7 +520,9 @@ class RemoteAccess:
     def _write_state(self) -> None:
         end = self.identity.certificate_end(self.ident) if self.ident else None
         state = {"etat": self.state, "connecte": self.connected, "relais": self.relay, "id": self.ident or "",
-                 "adresse": self.address(), "inscription": self.inscription,
+                 "adresse": self.address(), "inscription": self.inscription, **self.request_info,
+                 "code_jusqua": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self._code_until))
+                 if self._code_until > self.clock() else "",
                  "certificat_fin": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(end)) if end else "",
                  "maj": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.clock()))}
         try:

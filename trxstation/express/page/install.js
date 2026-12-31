@@ -34,9 +34,10 @@
     return b;
   }
 
-  async function post(path) {
+  async function post(path, body) {
     try {
-      const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify(body || {}) });
       return r.ok ? await r.json() : { ok: false };
     } catch (e) {
       return { ok: false };
@@ -147,15 +148,24 @@
                el("p", "muted", t("show.certificate")),
                el("p", "", t("show.bands", { count: s.bands, menu: "3.2" })));
     if (s.compatible) nodes.push(el("p", "warn", t("compatible")));
-    nodes.push(button(t("show.noted"), noted));
+    // Accès par Internet (rf-diy.com) : proposé NON coché ; la demande se fait ensuite au menu 4.7 de la console
+    const remote = el("input");
+    remote.type = "checkbox";
+    remote.id = "remote-access";
+    const label = el("label", "", " " + t("show.remote_access"));
+    label.htmlFor = remote.id;
+    const line = el("p");
+    line.append(remote, label);
+    nodes.push(line, el("p", "muted", t("show.remote_access_note", { menu: "4.7" })));
+    nodes.push(button(t("show.noted"), () => noted(remote.checked)));
     show(nodes);
   }
 
   async function retry() { lastKey = ""; await post("/api/retry"); }
   async function startPresence() { lastKey = ""; await post("/api/presence"); poll(); }
 
-  async function noted() {
-    const r = await post("/api/noted");
+  async function noted(remoteAccess) {
+    const r = await post("/api/noted", { remote_access: remoteAccess === true });
     if (!r.ok) return;
     starting = true;
     const p = el("p");

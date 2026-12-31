@@ -71,12 +71,22 @@ relais de rf-diy.com ; ton téléphone l'atteint à une adresse du type `https:/
 (identifiant long tiré au hasard, jamais ton indicatif). Le chiffrement va de bout en bout avec le certificat de la
 station : le relais ne voit jamais le contenu, et le mot de passe reste vérifié par la station.
 
-1. Une installation neuve l'a **en service** : case cochée par défaut dans l'assistant (menu 2.1). Sinon : menu 4.7,
-   « Mettre en service », puis redémarrer la station.
-2. Une minute après le démarrage, le menu **4.7** affiche l'adresse de la station. Ouvre-la sur le téléphone, en 4G
-   comme à la maison, et connecte-toi avec ton compte.
-3. Si toutes les places sont prises pour le moment (service offert, nombre de stations limité), le menu 4.7 le dit :
+1. Menu 4.7, « Mettre en service » (ou la case de l'assistant, menu 2.1, ou de l'installation express : non
+   cochée par défaut), puis redémarrer la station.
+2. L'accès se **demande** : une minute après le démarrage, menu 4.7, « Demander l'accès ». Le formulaire est
+   prérempli avec ton indicatif, ton locator et ton poste ; ajoute ton adresse électronique et un commentaire si tu
+   veux. Un **code à 6 chiffres** arrive à cette adresse (regarde aussi les indésirables) : tape-le au même menu
+   (« Taper le code reçu »). L'administrateur de rf-diy.com reçoit alors ta demande, toi en copie.
+3. Il l'accepte ou la refuse avec un motif ; dans les deux cas tu reçois un courriel, et le menu 4.7 affiche la
+   réponse. Acceptée : la station s'inscrit d'elle-même et le menu 4.7 affiche son **adresse** ; ouvre-la sur le
+   téléphone, en 4G comme à la maison, et connecte-toi avec ton compte. Refusée : tu peux répondre au courriel, ou
+   refaire une demande 24 heures plus tard.
+4. Si toutes les places sont prises pour le moment (service offert, nombre de stations limité), le menu 4.7 le dit :
    la station redemande une place d'elle-même toutes les 6 heures.
+
+Tes informations (adresse électronique, indicatif, locator, poste, commentaire) sont gardées par rf-diy.com tant que
+la station est inscrite ; une station qui ne s'est pas connectée depuis 60 jours reçoit un avis par courriel, et elle
+est retirée à 90 jours.
 
 Limites : **opérateurs seulement** (un compte visiteur est refusé par ce chemin : visiteurs par la box ou un VPN) ;
 la console sur le réseau (menu 4.6) n'y passe jamais. « Se désinscrire » (menu 4.7) retire la station du relais et

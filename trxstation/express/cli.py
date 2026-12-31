@@ -91,7 +91,10 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         running: Callable[[Config], bool] = _station_running, password: str | None = None,
         route: Callable[[], str | None] = route_address,
         driver_check: Callable[[], list] | None = None,
-        checker: Callable[[detect.Outcome], deploy.Result] | None = None) -> int:
+        checker: Callable[[detect.Outcome], deploy.Result] | None = None,
+        ask_remote: Callable[[str], bool] | None = None) -> int:
+    if ask_remote is None:                              # appel sans clavier (confirm donné) : accès laissé arrêté
+        ask_remote = (lambda prompt: False) if confirm else (lambda prompt: ask_yes_no(prompt, False))
     confirm = confirm or (lambda prompt: ask_yes_no(prompt, True))
     if output.exists():
         say(_t("express.exists", path=output))
@@ -161,6 +164,8 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         say(_t("express.declined", menu=_menu("assistant", "2.1")))
         return DECLINED
     cfg = configure.apply(base, found)
+    # accès par Internet (rf-diy.com) : proposé NON coché (décision de l'utilisateur du 2026-12-31, lot R2c)
+    cfg.remote_access.enabled = ask_remote(_t("express.remote_access", menu=_menu("remote_access", "4.7")))
     found_addresses = (addresses or local_addresses)()
     hosts = found_addresses + [socket.gethostname(), f"{socket.gethostname()}.local"]
     lan = True
@@ -180,6 +185,8 @@ def run(output: Path, *, say: Callable[[str], None] = print, confirm: Callable[[
         say(_t("express.open", url=f"https://{address}:{port}"))
     say(_t("express.start", menu=_menu("start", "1.1")))
     say(_t("express.bands", count=len(cfg.bands), menu=_menu("bands", "3.2")))
+    if cfg.remote_access.enabled:
+        say(_t("express.remote_access_on", menu=_menu("remote_access", "4.7")))
     say(_t("express.later"))
     return DONE
 

@@ -414,7 +414,7 @@ faire = [
 titre = "Kein Weg zwischen Ihnen und zu Hause"
 cause = "Von außen ist die Station nur über den Internetzugang von rf-diy.com, ein VPN oder einen am Router freigegebenen Port (mit HTTPS) erreichbar."
 faire = [
-  "Am einfachsten, ohne jede Einstellung: Internetzugang von rf-diy.com, Menü 4.7 auf dem Rechner der Station (nur Bediener).",
+  "Am einfachsten, ohne jede Einstellung: Internetzugang von rf-diy.com, Menü 4.7 auf dem Rechner der Station: einschalten, dann Zugang beantragen, vom Administrator von rf-diy.com genehmigt (nur Bediener).",
   "Anleitung für den Operator, Teil 5: das VPN einrichten (empfohlen).",
   "Ein VPN-Profil pro Gerät.",
 ]

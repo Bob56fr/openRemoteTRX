@@ -241,8 +241,10 @@
   "express.page_open": "Page d'installation ouverte : ouvre une de ces adresses dans un navigateur (avertissement du certificat : « Avancé » puis « Continuer ») :",
   "remote_access.intro": "\nAccès par Internet (rf-diy.com) : joindre la station depuis le téléphone en 4G ou de n'importe où, SANS régler la box ni installer de VPN. La station ouvre elle-même une connexion sortante vers le relais de rf-diy.com, qui ne déchiffre jamais rien (le mot de passe reste vérifié par la station). Service offert, places limitées ; les visiteurs n'y ont pas accès (box ou VPN seulement).",
   "remote_access.ask": "Mettre en service l'accès par Internet",
-  "remote_access.contact": "Adresse électronique pour être prévenu par rf-diy.com (facultatif, Entrée pour aucune)",
-  "remote_access.contact_bad": "Adresse électronique non valide : recommence, ou Entrée pour aucune.",
-  "remote_access.on": "Accès par Internet en service : l'adresse de la station (https://<identifiant>.acces.rf-diy.com/) s'affiche dans le menu {menu} d'openRemoteTRX Console une minute après le démarrage. Si toutes les places sont prises pour le moment, ce menu le dira et la station redemandera une place d'elle-même.",
-  "remote_access.off": "Accès par Internet laissé arrêté (menu {menu} d'openRemoteTRX Console pour le mettre en service plus tard)."
+  "remote_access.contact": "Adresse électronique pour la demande d'accès (Entrée pour la donner plus tard au menu 4.7)",
+  "remote_access.contact_bad": "Adresse électronique non valide : recommence, ou Entrée pour plus tard.",
+  "remote_access.on": "Accès par Internet en service : une fois la station démarrée, fais la demande d'accès au menu {menu} d'openRemoteTRX Console (un code de vérification arrive par courriel, puis l'administrateur de rf-diy.com valide la demande) ; l'adresse de la station s'affiche alors dans ce menu.",
+  "remote_access.off": "Accès par Internet laissé arrêté (menu {menu} d'openRemoteTRX Console pour le mettre en service plus tard).",
+  "express.remote_access": "Accès par Internet sans réglage de la box (rf-diy.com) : le mettre en service ? La demande d'accès se fera ensuite au menu {menu} d'openRemoteTRX Console",
+  "express.remote_access_on": "  Accès par Internet en service : fais la demande d'accès au menu {menu} d'openRemoteTRX Console une fois la station démarrée."
 }

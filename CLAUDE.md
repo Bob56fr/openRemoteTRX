@@ -94,7 +94,7 @@ openRemoteTRX/
 
 La passerelle est le composant critique : validée seule avant tout Kotlin. Outils de test : `tools/fake_client.py` (joue le smartphone via aiortc), `tools/audio_loopback.py` (latence aller-retour), tests pytest des scénarios de panne, test du superviseur (`kill -STOP` de la passerelle pendant un TX). Le protocole (messages CAT/PTT, descripteur de capacités, format du bus d'état) est figé et documenté côté Pi avant l'étape Android.
 
-## État actuel (station 0.513.0, application 0.151.0, Autotest 0.12.0, étape 665)
+## État actuel (station 0.514.0, application 0.151.0, Autotest 0.12.0, étape 666)
 
 Détail complet de chaque partie (fichiers, décisions, étapes) : `docs/etat-detaille.md` ; historique de toutes les étapes : `docs/historique.md`. Les LIRE avant de toucher à un sujet. Ici, la carte.
 
@@ -150,7 +150,7 @@ Une ligne par sujet : où en est le sujet et ce qui vient ensuite. Le détail (d
 - GUIDE DE L'OPÉRATEUR : 4 langues faites ; relecture DE / ES, validation du FTDX10, fiches d'autres postes.
 - COMMUNAUTÉ : formulaires faits ; à faire avec l'utilisateur : étiquettes, Discussions, Discord, webhook.
 - MONITORING INTER-STATIONS : M1 et R1 à R5 faits ; essais réels regroupés.
-- ACCÈS PAR INTERNET SANS RÉGLAGE DE LA BOX (relais d'accès du VPS, le VPS ne déchiffre jamais) : cahier `docs/relais-acces-cahier-des-charges.md` (étapes 656-658) ; R0a fait (étape 659 : HAProxy sur le 443 du VPS, Caddy officiel) ; R0b fait (étapes 660-661 : Knot, coturn, bouchon, essai en 4G réussi) ; R1a fait (étape 662 : relais `orx-acces`, contrat `docs/protocole-acces.md`) ; R1b fait (étape 663 : `trxstation/remoteaccess/`, `[remote_access]`) ; R1c fait (étape 664 : assistant, menu 4.7, guide 5.5), essai en 4G validé ; R2a fait (étape 665 : demande validée par l'administrateur, code par courriel, mode `validation`) ; SUIVANT boîte d'envoi (utilisateur), R2b (menu 4.7), R2c.
+- ACCÈS PAR INTERNET SANS RÉGLAGE DE LA BOX (relais d'accès du VPS, le VPS ne déchiffre jamais) : cahier `docs/relais-acces-cahier-des-charges.md` (étapes 656-658) ; R0a fait (étape 659 : HAProxy sur le 443 du VPS, Caddy officiel) ; R0b fait (étapes 660-661 : Knot, coturn, bouchon, essai en 4G réussi) ; R1a fait (étape 662 : relais `orx-acces`, contrat `docs/protocole-acces.md`) ; R1b fait (étape 663 : `trxstation/remoteaccess/`, `[remote_access]`) ; R1c fait (étape 664 : assistant, menu 4.7, guide 5.5), essai en 4G validé ; R2a fait (étape 665 : demande validée par l'administrateur, code par courriel, mode `validation`) ; R2b et R2c faits (étape 666 : menu 4.7 « Demander l'accès », question non cochée) ; SUIVANT boîte d'envoi (utilisateur), essai de bout en bout, R3.
 - CONSOLE WEB MODÈLE B (arbre des menus, menu au centre, mêmes menus et textes) : cahier `docs/console-web-b-cahier-des-charges.md` (étape 640) ; B1 fait (étape 651 : bêta à `/b/`, `/api/switch` ; absente du paquet, corrigé à l'étape 652) ; B2 fait (étape 654 : 1.3, 6.5, terminal, téléphone) ; SUIVANT essai de la bêta (minix-bzh, S25), B3.
 - TRX CONSOLE EN 4 LANGUES : L1 à L3 faits ; restent quelques textes relayés, retrait des anciens numéros 10 à 24.
 - FREEDV : réception et activité faites ; SUIVANT F2 (émission).

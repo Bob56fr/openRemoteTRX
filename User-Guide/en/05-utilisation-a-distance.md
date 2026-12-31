@@ -70,12 +70,21 @@ connection to the rf-diy.com relay; your phone reaches it at an address like
 `https://<identifier>.acces.rf-diy.com/` (long random identifier, never your callsign). Encryption is end to end
 with the station's certificate: the relay never sees the content, and the password is still checked by the station.
 
-1. A new installation has it **on**: box ticked by default in the wizard (menu 2.1). Otherwise: menu 4.7, “Turn
-   on”, then restart the station.
-2. A minute after start, menu **4.7** shows the station address. Open it on the phone, on 4G as at home, and log in
-   with your account.
-3. If all places are taken for now (free service, limited number of stations), menu 4.7 says so: the station asks
-   again for a place on its own every 6 hours.
+1. Menu 4.7, “Turn on” (or the box of the wizard, menu 2.1, or of the express installation: unticked by
+   default), then restart the station.
+2. Access is **requested**: a minute after the start, menu 4.7, “Request access”. The form is prefilled with your
+   callsign, locator and transceiver; add your e-mail address and a comment if you wish. A **6-digit code** arrives
+   at that address (check the spam folder too): type it in the same menu (“Type the code received”). The rf-diy.com
+   administrator then receives your request, with you in copy.
+3. They accept it or refuse it with a reason; either way you receive an e-mail, and menu 4.7 shows the answer.
+   Accepted: the station registers by itself and menu 4.7 shows its **address**; open it on the phone, over 4G as at
+   home, and log in with your account. Refused: you can reply to the e-mail, or make a new request 24 hours later.
+4. If all places are taken for now (free service, limited number of stations), menu 4.7 says so: the station asks
+   for a place again by itself every 6 hours.
+
+Your information (e-mail address, callsign, locator, transceiver, comment) is kept by rf-diy.com as long as the
+station is registered; a station that has not connected for 60 days gets a notice by e-mail, and it is removed at
+90 days.
 
 Limits: **operators only** (a visitor account is refused on this path: visitors through the router or a VPN); the
 console on the network (menu 4.6) never goes through it. “Unregister” (menu 4.7) removes the station from the relay
