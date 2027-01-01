@@ -338,6 +338,13 @@
      "quand": "Wenn die Squelch-Markierung nicht der Anzeige des Geräts entspricht. Station\ngestartet, Gerät eingeschaltet.",
      "role": "Kalibriert den Squelch, damit die orange Markierung über dem S-Meter (Seite\nund App) und der angezeigte Wert („S5,4“) der Anzeige des Geräts folgen, in\nallen Betriebsarten. Am Gerät stellen Sie den Squelch auf 1, 2… 9, dann\n9+10; jedes Mal liest die Konsole die von der Station veröffentlichte\nSQL-Einstellung (nur Lesen: nichts wird an das Gerät geschrieben, keine\nAussendung). Auswahl 2: Export als Zip für ein GitHub-Ticket (Kalibrierung,\nBetriebsart und Squelch-Zustand an jedem Punkt, von Hamlib gemeldete\nFähigkeiten, aktuelle Einstellungen, Datenblatt, Versionen; keine\nSeriennummer, keine Adresse), damit eine spätere Version die Tabelle dieses\nModells kennt. Auswahl 3: löschen."
     },
+    "sstv": {
+     "admin": true,
+     "expert": "Die Konsole sendet nie. Jedes Bild bleibt eine normale Sendung des Operators\n(gleiche Ablehnungen wie beim PTT, Bänder über das ganze Signal geprüft,\nMikrofon geschlossen) mit einem reservierten TOT = Bilddauer + Reserve, nie\nüber [safety] tot_ceiling_s; ohne gültige digitale Kalibrierung wird es\nabgelehnt (Menü 5.8). Empfang über den SDR: Der SDR muss in Betrieb sein\n(Menü 2.4). Einzelheiten: docs/sstv-cahier-des-charges.md.",
+     "modifie": "Abschnitt [sstv] der station.toml, auf demselben geprüften Weg wie Menü 8.1\n(Unterschiede angezeigt, Bestätigung, alte Version aufbewahrt), beim\nNeustart übernommen (angeboten). Galerie, Vorlagen und Kalibrierung werden\nnur gelesen: Nichts wird gelöscht.",
+     "quand": "Um Bilder in Ihrer Abwesenheit zu dekodieren (Überwachung), sie über den SDR\nzu empfangen, den Operatoren das Senden von SSTV-Bildern zu erlauben oder\ndie Größe der Galerie zu ändern.",
+     "role": "Stellt die SSTV der Station ein (Abschnitt [sstv]) und zeigt ihren Zustand:\nÜberwachung ohne Operator, Bildquelle (Ton des Funkgeräts, SDR oder beide),\nvom SDR abgehörte Frequenz und sein Nachführen durch die Überwachung,\nGalerie (empfangene, behaltene Bilder, Höchstzahl), unvollständige Bilder\n(unter einer empfangenen Höhe verworfen), Senden von Bildern (erlaubt oder\nnicht, Reserve des reservierten TOT, Modi unter der TOT-Obergrenze, digitale\nKalibrierung vorhanden oder nicht) und auf der Station behaltene Vorlagen.\nAuswahl 1 bis 10: je eine Einstellung."
+    },
     "start": {
      "admin": true,
      "expert": "",
@@ -740,6 +747,13 @@
      "modifie": "The station configuration (station.toml, section [squelch_cal]), with\nadministrator rights; the previous version is kept. Re-read without a\nrestart: used at the next connection of the page and the app. The export is\nwritten to the Desktop (download button in the web console).",
      "quand": "When the squelch marker does not match the transceiver's display. Station\nrunning, transceiver on.",
      "role": "Calibrates the squelch so that the orange marker above the S-meter (page and\napp) and the value shown (“S5.4”) follow the transceiver's display, in every\nmode. At the transceiver, you set the squelch to 1, 2… 9 then 9+10; each\ntime the console reads the SQL setting published by the station (read only:\nnothing is written to the transceiver, no transmission). Choice 2: export a\nzip to attach to a GitHub issue (calibration, mode and squelch state at each\npoint, capabilities declared by Hamlib, current settings, spec sheet,\nversions; no serial number or address) so that a later version knows this\nmodel's table. Choice 3: erase."
+    },
+    "sstv": {
+     "admin": true,
+     "expert": "The console never transmits. Each image remains a normal transmission taken\nby the operator (same refusals as the PTT, bands checked over the whole\nsignal, microphone closed) with a reserved TOT = image duration + margin,\nnever beyond [safety] tot_ceiling_s; it is refused without a valid digital\ncalibration (menu 5.8). Reception through the SDR: the SDR must be in\nservice (menu 2.4). Details: docs/sstv-cahier-des-charges.md.",
+     "modifie": "Section [sstv] of station.toml, through the same checked path as menu 8.1\n(differences shown, confirmation, old version kept), taken at the restart\n(offered). Gallery, templates and calibration are only read: nothing is\ndeleted.",
+     "quand": "To decode images while you are away (watch), receive them through the SDR,\nallow operators to send SSTV images, or change the size of the gallery.",
+     "role": "Sets the station's SSTV (section [sstv]) and shows its status: watch without\nan operator, image source (rig audio, SDR or both), frequency listened to by\nthe SDR and its retuning by the watch, gallery (images received, kept,\nmaximum), incomplete images (discarded below a received height), image\ntransmission (allowed or not, reserved TOT margin, modes that fit under the\nTOT ceiling, digital calibration present or not) and templates kept on the\nstation. Choices 1 to 10: one setting each."
     },
     "start": {
      "admin": true,
@@ -1144,6 +1158,13 @@
      "quand": "Cuando la marca del squelch no corresponde a la pantalla del equipo.\nEstación en marcha, equipo encendido.",
      "role": "Calibra el squelch para que la marca naranja sobre el S-metro (página y\naplicación) y el valor mostrado («S5,4») sigan la pantalla del equipo, en\ntodos los modos. Delante del equipo, pones el squelch en 1, 2… 9 y luego\n9+10; cada vez la consola lee el ajuste SQL publicado por la estación (solo\nlectura: no se escribe nada en el equipo, ninguna emisión). Opción 2:\nexportación en zip para adjuntar a un ticket de GitHub (calibración, modo y\nestado del squelch en cada punto, capacidades declaradas por Hamlib, ajustes\ndel momento, ficha técnica, versiones; ni número de serie ni dirección) para\nque una próxima versión conozca la tabla de este modelo. Opción 3: borrar."
     },
+    "sstv": {
+     "admin": true,
+     "expert": "La consola nunca emite. Cada imagen sigue siendo una toma de emisión normal\ndel operador (mismos rechazos que el PTT, bandas comprobadas sobre toda la\nseñal, micrófono cerrado) con un TOT reservado = duración de la imagen +\nmargen, nunca por encima de [safety] tot_ceiling_s; se rechaza sin una\ncalibración digital válida (menú 5.8). Recepción por el SDR: el SDR debe\nestar en servicio (menú 2.4). Detalle: docs/sstv-cahier-des-charges.md.",
+     "modifie": "Sección [sstv] de station.toml, por el mismo camino verificado que el menú\n8.1 (diferencias mostradas, confirmación, versión anterior guardada),\naplicada al reiniciar (propuesto). Galería, plantillas y calibración solo se\nleen: no se borra nada.",
+     "quand": "Para decodificar imágenes en su ausencia (vigilancia), recibirlas por el\nSDR, permitir a los operadores emitir imágenes SSTV o cambiar el tamaño de\nla galería.",
+     "role": "Ajusta la SSTV de la estación (sección [sstv]) y muestra su estado:\nvigilancia sin operador, fuente de las imágenes (audio del equipo, SDR o\nambos), frecuencia escuchada por el SDR y su reajuste por la vigilancia,\ngalería (imágenes recibidas, guardadas, máximo), imágenes incompletas\n(descartadas por debajo de una altura recibida), emisión de imágenes\n(permitida o no, margen del TOT reservado, modos que caben bajo el límite\ndel TOT, calibración digital presente o no) y plantillas guardadas en la\nestación. Opciones 1 a 10: un ajuste cada una."
+    },
     "start": {
      "admin": true,
      "expert": "",
@@ -1547,6 +1568,13 @@
      "quand": "Quand le repère du squelch ne correspond pas à l'écran du poste. Station\ndémarrée, poste allumé.",
      "role": "Étalonne le squelch pour que le repère orange au-dessus du S-mètre (page et\napplication) et la valeur affichée (« S5,4 ») suivent l'écran du poste, dans\ntous les modes. Devant le poste, tu mets le squelch sur 1, 2… 9 puis 9+10 ;\nà chaque fois la console lit le réglage SQL publié par la station (lecture\nseule : rien n'est écrit au poste, aucune émission). Choix 2 : export zip à\njoindre à un ticket GitHub (étalonnage, mode et état du squelch à chaque\npoint, capacités déclarées par Hamlib, réglages du moment, fiche technique,\nversions ; ni numéro de série ni adresse) pour qu'une prochaine version\nconnaisse la table de ce modèle. Choix 3 : effacer."
     },
+    "sstv": {
+     "admin": true,
+     "expert": "La console n'émet jamais. Chaque image reste une prise d'émission normale de\nl'opérateur (mêmes refus que le PTT, bandes vérifiées sur tout le signal,\nmicro fermé) avec un TOT réservé = durée de l'image + marge, jamais au-delà\nde [safety] tot_ceiling_s ; elle est refusée sans étalonnage numérique\nvalable (menu 5.8). Réception par le SDR : le SDR doit être en service (menu\n2.4). Détail : docs/sstv-cahier-des-charges.md.",
+     "modifie": "Section [sstv] de station.toml, par le même chemin vérifié que le menu 8.1\n(différences montrées, confirmation, ancienne version gardée), prise au\nredémarrage (proposé). Galerie, gabarits et étalonnage ne sont que lus :\nrien n'y est effacé.",
+     "quand": "Pour décoder les images en votre absence (veille), les recevoir par le SDR,\npermettre l'émission d'images SSTV aux opérateurs, ou changer la taille de\nla galerie.",
+     "role": "Règle la SSTV de la station (section [sstv]) et montre son état : veille\nsans opérateur, source des images (son du poste, SDR ou les deux), fréquence\nécoutée par le SDR et son recalage par la veille, galerie (images reçues,\ngardées, nombre au plus), images incomplètes (jetées sous une hauteur\nreçue), émission d'images (permise ou non, marge du TOT réservé, modes qui\ntiennent sous le plafond du TOT, étalonnage numérique présent ou non) et\ngabarits gardés sur la station. Choix 1 à 10 : un réglage chacun."
+    },
     "start": {
      "admin": true,
      "expert": "",
@@ -1949,6 +1977,13 @@
      "modifie": "A configuração da estação (station.toml, seção [squelch_cal]), com direitos\nde administração; a versão anterior é guardada. Relida sem reiniciar:\naplicada na próxima conexão da página e do aplicativo. A exportação é\ngravada na Área de Trabalho (botão de download no console web).",
      "quand": "Quando a marca do squelch não corresponde à tela do transceptor. Estação\niniciada, transceptor ligado.",
      "role": "Calibra o squelch para que a marca laranja acima do medidor S (página e\naplicativo) e o valor mostrado (“S5,4”) acompanhem a tela do transceptor, em\ntodos os modos. Na frente do transceptor, você coloca o squelch em 1, 2… 9 e\ndepois 9+10; a cada vez, o console lê o ajuste SQL publicado pela estação\n(somente leitura: nada é gravado no transceptor, nenhuma transmissão). Opção\n2: exportação em zip para anexar a um ticket do GitHub (calibração, modo e\nestado do squelch em cada ponto, capacidades declaradas pelo Hamlib,\nconfigurações do momento, ficha técnica, versões; sem número de série nem\nendereço), para que uma próxima versão conheça a tabela desse modelo. Opção\n3: apagar."
+    },
+    "sstv": {
+     "admin": true,
+     "expert": "O console nunca transmite. Cada imagem continua sendo uma transmissão normal\ndo operador (mesmas recusas que o PTT, bandas verificadas em todo o sinal,\nmicrofone fechado) com um TOT reservado = duração da imagem + margem, nunca\nacima de [safety] tot_ceiling_s; ela é recusada sem uma calibração digital\nválida (menu 5.8). Recepção pelo SDR: o SDR precisa estar em serviço (menu\n2.4). Detalhes: docs/sstv-cahier-des-charges.md.",
+     "modifie": "Seção [sstv] do station.toml, pelo mesmo caminho verificado do menu 8.1\n(diferenças mostradas, confirmação, versão anterior guardada), aplicada ao\nreiniciar (proposto). Galeria, modelos e calibração são só lidos: nada é\napagado.",
+     "quand": "Para decodificar imagens na sua ausência (vigilância), recebê-las pelo SDR,\npermitir que os operadores transmitam imagens SSTV ou mudar o tamanho da\ngaleria.",
+     "role": "Ajusta a SSTV da estação (seção [sstv]) e mostra o estado dela: vigilância\nsem operador, fonte das imagens (áudio do rádio, SDR ou os dois), frequência\nescutada pelo SDR e seu reajuste pela vigilância, galeria (imagens\nrecebidas, guardadas, máximo), imagens incompletas (descartadas abaixo de\numa altura recebida), transmissão de imagens (permitida ou não, margem do\nTOT reservado, modos que cabem abaixo do limite do TOT, calibração digital\npresente ou não) e modelos guardados na estação. Escolhas 1 a 10: um ajuste\ncada."
     },
     "start": {
      "admin": true,

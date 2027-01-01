@@ -3,6 +3,18 @@
  "change": [
   {
    "date": "2027-01-01",
+   "version": "0.519.0",
+   "type": "nouveaute",
+   "postes": [
+    "*"
+   ],
+   "fr": "Console : nouveau menu 5.10 « SSTV » pour régler la veille, la source des images (poste ou SDR), la galerie, les images incomplètes, l'émission d'images et les gabarits, sans passer par le menu 8.1.",
+   "en": "Console: new menu 5.10 “SSTV” to set the watch, the image source (rig or SDR), the gallery, incomplete images, image transmission and templates, without going through menu 8.1.",
+   "de": "Konsole: neues Menü 5.10 „SSTV“ zum Einstellen von Überwachung, Bildquelle (Funkgerät oder SDR), Galerie, unvollständigen Bildern, Senden von Bildern und Vorlagen, ohne Umweg über Menü 8.1.",
+   "es": "Consola: nuevo menú 5.10 «SSTV» para ajustar la vigilancia, la fuente de las imágenes (equipo o SDR), la galería, las imágenes incompletas, la emisión de imágenes y las plantillas, sin pasar por el menú 8.1."
+  },
+  {
+   "date": "2027-01-01",
    "version": "0.518.0",
    "type": "securite",
    "postes": [

@@ -2,6 +2,8 @@
 
 Déplacé de CLAUDE.md le 2026-12-04 (étape 481). Chaque étape AJOUTE ses essais EN TÊTE de la liste ci-dessous (la plus récente d'abord) ; un essai fait y est marqué VALIDÉ avec sa date ; CLAUDE.md ne garde que l'état des machines et les priorités.
 
+Étape 673 (station 0.519.0, console, sans émission) : installer la 0.519.0 sur minix-bzh ; TRX Console niveau Normal, menu 5.10 « SSTV » : état (veille, source, galerie avec le bon nombre d'images, modes émis sous le plafond du TOT, étalonnage présent, gabarits) ; changer la veille puis la remettre : différences montrées, redémarrage proposé ; console web : même menu ; touche `h` : aide du menu.
+
 Étape 672 (station 0.518.0, accès par Internet, sans émission) : installer la 0.518.0 sur minix-bzh ; rien ne change tant qu'aucun certificat étranger n'existe (vérification du jour : « tous de la station ») ; le cas étranger est couvert par les tests seulement (ne jamais le provoquer sur la vraie station). Console d'administration : tableau de bord sans bloc rouge, contrôle `acces-ct-station` vide.
 
 Étape 671 (VPS seulement, journaux Certificate Transparency vérifiés par le VPS) ; VALIDÉ le 2027-01-01 au déploiement : 4 certificats lus, 0 inconnu, carte « Journaux publics (CT) » du tableau de bord ; prochaine lecture par la minuterie chaque jour vers 05:20 UTC.

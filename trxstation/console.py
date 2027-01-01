@@ -81,7 +81,7 @@ MENU_THEMES = (
     ("4", "access", ("pairing", "visitors", "operators", "certificate", "access_network", "remote_console",
                  "remote_access")),
     ("5", "features", ("cluster", "breizh", "friends", "swr_report", "features_switch", "diffusion", "logbook",
-                       "digital_modes", "scan")),
+                       "digital_modes", "scan", "sstv")),
     ("6", "troubleshooting", ("diagnostic", "journal", "report", "network", "monitoring", "analyzer",
                                      "screen_share")),
     ("7", "updates", ("update", "rollback", "install_zip", "changes")),
@@ -389,6 +389,20 @@ def _scan_lists(state_dir: Path) -> tuple[list[dict], list[str]]:
     names = sorted((str(t["name"])[:40] for t in read("scan-modeles.json") if isinstance(t, dict) and isinstance(t.get("name"), str)),
                    key=str.casefold)
     return excludes, names
+
+
+def _sstv_counts(state_dir: Path) -> tuple[int, int, int]:
+    """Menu 5.10 : (images de la galerie, images gardées, gabarits), LUS dans les index de la passerelle
+    (sstv/galerie/index.json, sstv/gabarits/index.json) ; absent ou illisible = 0. Lecture seule."""
+    def read(folder: str, key: str) -> list:
+        try:
+            data = json.loads((state_dir / "sstv" / folder / "index.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        items = data.get(key) if isinstance(data, dict) else None
+        return [e for e in items if isinstance(e, dict)] if isinstance(items, list) else []
+    images = read("galerie", "images")
+    return len(images), sum(1 for e in images if e.get("keep") is True), len(read("gabarits", "templates"))
 
 
 def _terminal_countdown(title: str, text: str, cancel: str, seconds: int, *, color: bool = True,
@@ -1293,6 +1307,109 @@ class Console:
                 continue
             if changed:
                 self._save_accounts(original, cfg, live=False)
+
+    def sstv(self) -> None:
+        """SSTV (menu 5.10, étape 673, docs/sstv-cahier-des-charges.md) : réglages de `[sstv]` de station.toml
+        (veille, source des images, fréquence et recalage du SDR, galerie, images incomplètes, émission, marge du TOT
+        réservé, gabarits), avec la galerie, les gabarits et l'étalonnage numérique LUS dans le dossier d'état (rien
+        n'est effacé ici). La console n'émet jamais : l'émission d'une image reste une prise normale d'un opérateur.
+        Pris au prochain démarrage."""
+        import math
+        from . import config as cfgmod
+        from .digitalcal.store import FILE_NAME, CalStore, key_of
+        from .sstv.modes import TX_MODES
+        while True:
+            loaded = self._load_for_edit()
+            if loaded is None:
+                return
+            original, cfg = loaded
+            s = cfg.sstv
+            on, off = self.t("digital_modes.on"), self.t("digital_modes.off")
+            state_dir = Path(cfg.supervisor.state_dir)
+            images, kept, templates = _sstv_counts(state_dir)
+            self.say(self.t("sstv_menu.1"))
+            self.say(self.t("sstv_menu.rx", watch=on if s.rx_watch else off,
+                            source=self.t(f"sstv_menu.source_{s.rx_source}")))
+            sdr_used = s.rx_source in ("sdr", "both")
+            if sdr_used:
+                self.say(self.t("sstv_menu.sdr", freq=f"{s.sdr_freq / 1e6:g}", retune=on if s.sdr_retune else off))
+                if not (cfg.sdr.enabled and "sdr" in cfg.modules.run):
+                    sdr_menu = menu_number("sdr")
+                    self.say(self.t("sstv_menu.sdr_missing", menu=sdr_menu))
+            self.say(self.t("sstv_menu.gallery", n=images, kept=kept, max=s.gallery_max))
+            self.say(self.t("sstv_menu.partial_discard", pct=s.partial_min_pct) if s.discard_partial
+                     else self.t("sstv_menu.partial_keep"))
+            self.say(self.t("sstv_menu.tx", state=on if s.tx_enabled else off, margin=s.tot_margin_s))
+            ceiling = cfg.safety.tot_ceiling_s
+            allowed = [m.label for m in TX_MODES if math.ceil(m.total_s + s.tot_margin_s) <= ceiling]
+            refused = [m.label for m in TX_MODES if m.label not in allowed]
+            self.say(self.t("sstv_menu.tx_modes", ceiling=ceiling, modes=", ".join(allowed) or "-"))
+            if refused:
+                self.say(self.t("sstv_menu.tx_modes_over", modes=", ".join(refused)))
+            mode = cfgmod.digital_mode(cfg)
+            calibrated = CalStore(state_dir / FILE_NAME).get(key_of(cfg.rig.model, cfg.audio.playback_device, mode))
+            digital_menu = menu_number("digital_modes")
+            if calibrated is None:
+                self.say(self.t("sstv_menu.cal_none", mode=mode, menu=digital_menu))
+            self.say(self.t("sstv_menu.templates", n=templates, max=s.templates_max))
+            for n in range(1, 11):
+                self.say(self.t(f"sstv_menu.choice_{n}"))
+            choice = self.ask(self.t("sstv_menu.choose")).strip()
+            if not choice:
+                return
+            changed = False
+            if choice == "1":
+                wanted = self._ask_yes(self.t("sstv_menu.watch_ask"), s.rx_watch is True)
+                s.rx_watch, changed = wanted, wanted != s.rx_watch
+            elif choice == "2":
+                answer = self.ask(self.t("sstv_menu.source_ask", current=s.rx_source)).strip().lower()
+                if answer in cfgmod.SSTV_SOURCES:
+                    s.rx_source, changed = answer, answer != s.rx_source
+                elif answer:
+                    self.say(self.t("sstv_menu.source_refused"))
+            elif choice == "3":
+                answer = self.ask(self.t("sstv_menu.freq_ask", current=f"{s.sdr_freq / 1e6:g}")).strip().replace(",", ".")
+                try:
+                    value = int(round(float(answer) * 1e6)) if answer else s.sdr_freq
+                except ValueError:
+                    value = None
+                if value is None or not 100_000 <= value <= 2_000_000_000:
+                    self.say(self.t("sstv_menu.freq_refused"))
+                else:
+                    s.sdr_freq, changed = value, value != s.sdr_freq
+            elif choice == "4":
+                wanted = self._ask_yes(self.t("sstv_menu.retune_ask"), s.sdr_retune is True)
+                s.sdr_retune, changed = wanted, wanted != s.sdr_retune
+            elif choice == "5":
+                wanted = self._ask_int(self.t("sstv_menu.gallery_ask"), s.gallery_max, 10, 1_000)
+                s.gallery_max, changed = wanted, wanted != s.gallery_max
+            elif choice == "6":
+                wanted = self._ask_yes(self.t("sstv_menu.discard_ask"), s.discard_partial is True)
+                s.discard_partial, changed = wanted, wanted != s.discard_partial
+            elif choice == "7":
+                wanted = self._ask_int(self.t("sstv_menu.pct_ask"), s.partial_min_pct, 1, 100)
+                s.partial_min_pct, changed = wanted, wanted != s.partial_min_pct
+            elif choice == "8":
+                self.say(self.t("sstv_menu.tx_rules"))
+                wanted = self._ask_yes(self.t("sstv_menu.tx_ask"), s.tx_enabled is True)
+                if wanted and calibrated is None:
+                    self.say(self.t("sstv_menu.cal_none", mode=mode, menu=digital_menu))
+                s.tx_enabled, changed = wanted, wanted != s.tx_enabled
+            elif choice == "9":
+                wanted = self._ask_int(self.t("sstv_menu.margin_ask"), s.tot_margin_s, 4, 15)
+                s.tot_margin_s, changed = wanted, wanted != s.tot_margin_s
+            elif choice == "10":
+                wanted = self._ask_int(self.t("sstv_menu.templates_ask"), s.templates_max, 1, 200)
+                if wanted < templates:
+                    self.say(self.t("sstv_menu.templates_fewer", n=templates))
+                s.templates_max, changed = wanted, wanted != s.templates_max
+            else:
+                self.say(self.t("visitors.4"))
+                continue
+            if changed:
+                self._save_accounts(original, cfg, live=False)
+            else:
+                self.say(self.t("save_accounts.1"))
 
     def _digital_calibration(self, cfg, mode: str):
         """Menu 5.8 : état de l'étalonnage numérique (lot N2) LU dans le dossier d'état de la station (lecture seule ;
