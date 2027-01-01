@@ -90,8 +90,8 @@ estação: o relé nunca vê o conteúdo, e a senha continua sendo verificada pe
    no aplicativo (faixa fechada com um toque).
 6. Todo dia, a estação verifica nos registros públicos de certificados (Certificate Transparency) que nenhum
    certificado em seu nome foi emitido para uma chave diferente da dela. Se for o caso, o acesso pela Internet é
-   FECHADO, um alerta é enviado (se os alertas no telefone estiverem configurados, menu 3.5) e o menu 4.7 explica:
-   avise o administrador do rf-diy.com; a opção 7 reabre o acesso só se for uma chave antiga desta estação.
+   FECHADO, um alerta é enviado (se os alertas no telefone estiverem configurados, menu 3.5) e o menu 4.7 explica; a
+   estação também avisa o serviço rf-diy.com, confirme ao administrador dele; a opção 7 reabre o acesso só se for uma chave antiga desta estação.
 
 Suas informações (endereço de e-mail, indicativo, locator, equipamento, comentário) ficam guardadas pelo rf-diy.com
 enquanto a estação estiver inscrita; uma estação que não se conecta há 60 dias recebe um aviso por e-mail, e é

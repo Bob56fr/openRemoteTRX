@@ -95,7 +95,8 @@ die Station.
 6. Jeden Tag prüft die Station in den öffentlichen Zertifikatsprotokollen (Certificate Transparency), dass kein
    Zertifikat auf ihren Namen für einen anderen Schlüssel als ihren ausgestellt wurde. Ist das der Fall, wird der
    Internetzugang GESCHLOSSEN, ein Alarm geht ab (wenn die Alarme auf dem Telefon eingerichtet sind, Menü 3.5)
-   und Menü 4.7 erklärt es: Benachrichtigen Sie den Administrator von rf-diy.com; Auswahl 7 öffnet den Zugang nur
+   und Menü 4.7 erklärt es; die Station meldet es auch dem Dienst rf-diy.com, bestätigen Sie es seinem
+   Administrator; Auswahl 7 öffnet den Zugang nur
    wieder, wenn es ein früherer Schlüssel dieser Station ist.
 
 Ihre Angaben (E-Mail-Adresse, Rufzeichen, Locator, Transceiver, Kommentar) werden von rf-diy.com aufbewahrt, solange

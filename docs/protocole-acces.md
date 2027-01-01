@@ -75,6 +75,7 @@ relais  -> {"t":"etat", ...}                         (§ 4)
 | station -> relais | `{"t":"desinscription"}` | supprime la station du relais, puis fermeture |
 | relais -> station | `{"t":"erreur","code":"…"}` | `cert_quota` (réessayer plus tard), `cert_refus` (CSR invalide), `cert_echec`, `trop_vite` |
 | relais -> station | `{"t":"avis","texte":"…"}` | message de l'administrateur (texte brut, 500 car. au plus) ; envoyé à l'ouverture de la session et à chaque changement, aussi pendant l'attente d'une décision ; vide = message retiré (relais R4, station 0.515.0 : montré au menu 4.7, caractères de commande ôtés) |
+| station -> relais | `{"t":"alerte_ct","nombre":1,"empreintes":["<64 hex>"],"debut":"…"}` | la station a trouvé dans les journaux Certificate Transparency un certificat de SON nom portant une clé qui n'est pas à elle ; envoyé juste avant de fermer le tunnel (5 s au plus, rien si la session n'est pas ouverte) ; `empreintes` : 5 au plus, SHA-256 de la clé publique en hexadécimal ; le relais le garde et le montre à l'administrateur (relais de l'étape 672, station 0.518.0) |
 
 ## 6. Connexions de données
 

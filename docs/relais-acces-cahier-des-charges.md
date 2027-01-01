@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v2.4 (étape 670, 2027-01-01 ; v2.4 : lot R5, surveillance Certificate Transparency par la station, § 25 ; v2.3 : message du service montré dans la page et l'application, § 24 ; v2.2 : lot R4 fait, clé de la station épinglée par l'application, § 23 ; v2.1 : lot R3 fait, console d'administration, § 22 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v2.6 (étape 672, 2027-01-01 ; v2.6 : la station prévient le relais d'un certificat étranger, § 27 ; v2.5 : vérification des journaux par le VPS, § 26 ; v2.4 : lot R5, surveillance Certificate Transparency par la station, § 25 ; v2.3 : message du service montré dans la page et l'application, § 24 ; v2.2 : lot R4 fait, clé de la station épinglée par l'application, § 23 ; v2.1 : lot R3 fait, console d'administration, § 22 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -665,3 +665,26 @@ ORT-4612 (avertissement, sans ntfy par défaut) une fois après 3 jours sans vé
 
 `[remote_access] ct_watch = true` par défaut (expert) ; false : aucune requête. Restent : essais réels de R5 (Wi-Fi
 fermé, coupure du VPS pendant une émission sur charge fictive), plusieurs relais (R6).
+
+## 26. Journaux Certificate Transparency vérifiés par le VPS (étape 671, VPS seulement)
+
+Question de l'utilisateur du 2027-01-01 (« Voit-on un message d'erreur … en cas de problème sur les certificats sur
+cette console ») ; réponse « Oui, ajoute les deux, la vérification par le VPS d'abord ». Dépôt privé du VPS :
+`orx-acces-ct.timer` chaque jour lit tous les certificats non expirés de `acces.rf-diy.com` et de ses sous-noms
+(Cert Spotter) et les compare aux clés que le relais a signées (table `cles_signees`, remplie à chaque certificat) et
+à la clé du certificat des services. Première lecture : tout est tenu pour connu (VPS sain au déploiement). Tout autre
+certificat : alerte `acces-ct` d'orx-veille et bloc rouge du tableau de bord de la console, avec « Vérifié :
+accepter » (confirmation exigée) ; 3 jours sans vérification réussie : `acces-ct-vieux`. À la main :
+`orx-acces-admin ct`, `ct accepter <empreinte>`.
+
+## 27. La station prévient le relais avant de fermer (étape 672, station 0.518.0)
+
+Seconde partie de la même réponse. Certificat étranger trouvé par la station (§ 25.3) : juste avant de fermer, elle
+envoie `{"t":"alerte_ct","nombre":n,"empreintes":[…],"debut":"…"}` sur sa session de contrôle (`docs/protocole-acces.md`
+§ 5 ; 5 s au plus ; rien si la session n'est pas ouverte ; un envoi raté ne change rien au blocage). Le relais garde
+l'alerte de la station (colonne `ct_alerte`, empreintes vérifiées, 5 au plus), la journalise, la montre en rouge au
+tableau de bord et sur la fiche de la station, en comparant chaque clé à celles qu'il a signées (« signée par le
+relais » = clé d'un ancien certificat légitime ; « inconnue du relais » = à vérifier). Contrôle `acces-ct-station`
+d'orx-veille ; « Alerte lue » (console) ou `orx-acces-admin ct_lue <id>` retire l'alerte, sans rien rouvrir : seul
+l'opérateur de la station rouvre son accès (menu 4.7, choix 7).
+

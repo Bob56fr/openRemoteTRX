@@ -32,6 +32,7 @@ PORT = 443
 CONNECT_S = 15.0              # connexion + poignée de main TLS
 ANSWER_S = 20.0               # réponse du relais pendant l'ouverture du contrôle
 IDLE_S = 90.0                 # rien reçu (pas même un ping) : connexion morte (§ 5)
+REPORT_S = 5.0                # alerte_ct au relais avant la fermeture (certificat étranger)
 RESERVE = 2                   # connexions de données ouvertes d'avance (§ 6)
 RESERVE_WAIT_S = 11 * 60.0    # le relais garde une réserve 10 min au plus
 MAX_DATA = 32                 # connexions de données simultanées au plus
@@ -118,6 +119,7 @@ class RemoteAccess:
         self.ct_fetch = ct_fetch or (lambda name: ctwatch.fetch_issuances(name, version=version))
         self.alert = alert                            # Notifier.alert (code, détail, **contexte) ; None : journal seul
         self._halt = asyncio.Event()                  # certificat étranger : session fermée net
+        self._control: _Control | None = None         # session de contrôle inscrite (alerte_ct au relais)
 
     # ------------------------------------------------------------------ vues pour la passerelle
     def source_for(self, local_port: int | None) -> str:
@@ -234,6 +236,7 @@ class RemoteAccess:
                 m = await control.read(ANSWER_S)
             return await self._after(control, m)
         finally:
+            self._control = None
             _close(writer)
 
     async def _after(self, control: _Control, m: dict) -> float:
@@ -385,6 +388,7 @@ class RemoteAccess:
         if ident != self.ident:
             log.info("accès par Internet : identifiant de la station reçu (%s…)", ident[:6])
         self.ident, self._jeton = ident, jeton
+        self._control = control
         self.state, self.connected = "inscrit", True
         self._write_state()
         log.info("accès par Internet : tunnel ouvert vers %s", self.relay)
@@ -607,9 +611,25 @@ class RemoteAccess:
         first = foreign[0]
         self._notify(codes.ORT_4611, nom=name, nombre=len(foreign), empreinte=first["empreinte"][:23] + "…",
                      debut=first["debut"][:10])
+        await self._report_ct(foreign)
         self._close_everything()
         self._write_state()
         return "etranger"
+
+    async def _report_ct(self, foreign: list[dict]) -> None:
+        """Prévient le relais (console de l'administrateur) avant de fermer : 5 s au plus, rien si la session n'est
+        pas ouverte ; un envoi raté ne change rien au blocage."""
+        control = self._control
+        if control is None:
+            return
+        message = {"t": "alerte_ct", "nombre": len(foreign),
+                   "empreintes": [ctwatch.normalize_pin(f.get("empreinte")) for f in foreign[:5]],
+                   "debut": str(foreign[0].get("debut", ""))[:25]}
+        try:
+            await asyncio.wait_for(control.send(message), REPORT_S)
+            log.info("accès par Internet : relais prévenu du certificat étranger")
+        except (OSError, RuntimeError, TimeoutError, asyncio.TimeoutError) as exc:
+            log.info("accès par Internet : relais non prévenu (%s)", _why(exc))
 
     def _close_everything(self) -> None:
         """Certificat étranger : contrôle fermé et clients relayés coupés (leur session WebRTC tombe ; sans battements,

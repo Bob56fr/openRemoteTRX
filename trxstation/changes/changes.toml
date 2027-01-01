@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2027-01-01"
+version = "0.518.0"
+type = "securite"
+postes = ["*"]
+fr = "Accès par Internet : si la station trouve un certificat de son nom avec une autre clé, elle prévient aussi le service rf-diy.com avant de fermer son accès par Internet ; l'administrateur le voit dans sa console."
+en = "Internet access: if the station finds a certificate in its name with another key, it also tells the rf-diy.com service before closing its Internet access; the administrator sees it in their console."
+de = "Internetzugang: Findet die Station ein Zertifikat auf ihren Namen mit einem anderen Schlüssel, meldet sie es vor dem Schließen des Internetzugangs auch dem Dienst rf-diy.com; der Administrator sieht es in seiner Konsole."
+es = "Acceso por Internet: si la estación encuentra un certificado a su nombre con otra clave, avisa también al servicio rf-diy.com antes de cerrar su acceso por Internet; el administrador lo ve en su consola."
+pt = "Acesso pela Internet: se a estação encontrar um certificado em seu nome com outra chave, ela também avisa o serviço rf-diy.com antes de fechar seu acesso pela Internet; o administrador vê isso no console dele."
+
+[[change]]
+date = "2027-01-01"
 version = "0.517.0"
 type = "securite"
 postes = ["*"]

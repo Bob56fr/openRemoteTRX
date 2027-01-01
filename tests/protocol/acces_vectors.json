@@ -98,6 +98,14 @@
   },
   {
    "t": "pong"
+  },
+  {
+   "t": "alerte_ct",
+   "nombre": 1,
+   "empreintes": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "debut": "2026-12-31T10:00:00Z"
   }
  ]
 }

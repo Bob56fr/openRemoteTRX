@@ -89,7 +89,8 @@ with the station's certificate: the relay never sees the content, and the passwo
    app (banner closed with a tap).
 6. Every day, the station checks the public certificate logs (Certificate Transparency) for any certificate in
    its name issued for a key other than its own. If there is one, Internet access is CLOSED, an alert is sent (if
-   phone alerts are set up, menu 3.5) and menu 4.7 explains it: warn the rf-diy.com administrator; choice 7
+   phone alerts are set up, menu 3.5) and menu 4.7 explains it; the
+   station also tells the rf-diy.com service, confirm it to its administrator; choice 7
    reopens access only if it is a former key of this station.
 
 Your information (e-mail address, callsign, locator, transceiver, comment) is kept by rf-diy.com as long as the

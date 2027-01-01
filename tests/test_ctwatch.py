@@ -21,6 +21,8 @@ from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
 from test_remoteaccess import IDENT, NOW, _console_ready, identity_in, sign_for  # noqa: E402
 from trxstation.errors import codes  # noqa: E402
 from trxstation.remoteaccess import ctwatch  # noqa: E402
+from trxstation.remoteaccess import protocol as p  # noqa: E402
+from trxstation.remoteaccess import tunnel  # noqa: E402
 from trxstation.remoteaccess.tunnel import RemoteAccess  # noqa: E402
 
 NAME = f"{IDENT}.acces.rf-diy.com"
@@ -141,6 +143,36 @@ def test_foreign_key_closes_the_tunnel_until_the_operator_reopens_it(tmp_path):
     assert alerts[0][0] == codes.ORT_4611 and alerts[0][1]["nombre"] == 1 and alerts[0][1]["nom"] == NAME
     assert connections and not (identity.folder.parent / ctwatch.ACCEPT_REQUEST).exists()
     assert OTHER in ctwatch.CtWatch(identity.folder).known()           # clé acceptée : plus d'alerte pour elle
+
+
+def test_relay_is_told_before_the_tunnel_closes(tmp_path):
+    identity = registered(tmp_path)
+    r = remote(identity, lambda name: [issuance(OTHER, ident="9")], alerts=[])
+    sent = []
+
+    class Control:
+        async def send(self, message):
+            sent.append(message)
+
+    class Stuck:
+        async def send(self, message):
+            await asyncio.sleep(60)
+
+    async def scenario():
+        r._control = Control()
+        assert await r.check_ct() == "etranger"
+        r._halt.clear()
+        r._control = Stuck()                                           # relais qui ne lit plus : 5 s au plus
+        tunnel.REPORT_S = 0.05
+        assert await r.check_ct() == "etranger" and r._halt.is_set()
+    saved = tunnel.REPORT_S
+    try:
+        asyncio.run(scenario())
+    finally:
+        tunnel.REPORT_S = saved
+    assert sent == [{"t": "alerte_ct", "nombre": 1, "empreintes": [ctwatch.normalize_pin(OTHER)],
+                     "debut": sent[0]["debut"]}]
+    assert p.decode(p.encode(sent[0])) == sent[0]
 
 
 def test_unregistering_while_closed_is_still_possible(tmp_path):
