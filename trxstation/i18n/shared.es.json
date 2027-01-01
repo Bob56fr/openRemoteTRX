@@ -1196,5 +1196,6 @@
   "moboard.job_done": "recibido",
   "moboard.job_refused": "rechazado",
   "moboard.job_failed": "incompleto o ilegible: volver a pedirlo",
-  "moboard.job_expired": "sin noticias desde hace 30 min: volver a pedirlo"
+  "moboard.job_expired": "sin noticias desde hace 30 min: volver a pedirlo",
+  "servicenotice.banner": "Mensaje del servicio de acceso por Internet (rf-diy.com): {text}  (toque para cerrar)"
 }

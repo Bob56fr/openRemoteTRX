@@ -231,6 +231,7 @@ class PeerManager:
         self.rig_settings = None                # RigSettingsManager (gateway/rig_settings.py) : réglages de menu du poste, opérateurs
         self.scan = None                        # ScanRunner (trxstation/scan/runner.py) : scan de fréquences, état vu par tous
         self.sqlvox_bench = None                # BenchStore (sqlvox/bench.py, étape 497) : banc du SQLvox, opérateurs
+        self.service_notice = None              # () -> str : message du service d'accès par Internet (étape 669)
         self.wol = None                         # WolList (gateway/wol_list.py, étape 428) : équipements à réveiller, opérateurs
         self.peers: dict[str, _Peer] = {}
         self._tasks: set[asyncio.Task] = set()
@@ -310,6 +311,7 @@ class PeerManager:
                 session.wol = self.wol
                 session.sqlvox_bench = self.sqlvox_bench
                 session.host_shutdown = self.host_shutdown
+                session.service_notice = self.service_notice
                 if self.tx_counter is not None:         # statistiques : origin déclaré + famille du navigateur
                     counter = self.tx_counter
                     session.tx_note = lambda origin: counter.note(client_id, origin, browser)
@@ -419,6 +421,13 @@ class PeerManager:
     def _listener_mix(self) -> ListenerMix:
         tap = getattr(self.pipeline, "tx_tap", None) or TxTap()        # banc d'essai sans copie : son du poste seul
         return ListenerMix(tap, self.listener_muted, sdr=self.visitor_sdr)
+
+    def broadcast_service_notice(self, text: str) -> None:
+        """Message du service d'accès par Internet changé (étape 669) : envoyé aux opérateurs connectés, jamais
+        aux visiteurs (ils ne passent pas par le relais) ; vide = message retiré."""
+        for peer in list(self.peers.values()):
+            if not peer.closed and peer.session is not None and peer.role != LISTENER:
+                peer.session.send({"type": "service_notice", "text": text})
 
     def listener_ids(self) -> list[str]:
         return [cid for cid, peer in self.peers.items() if peer.role == LISTENER]

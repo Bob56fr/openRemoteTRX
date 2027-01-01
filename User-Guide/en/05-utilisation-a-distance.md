@@ -85,7 +85,8 @@ with the station's certificate: the relay never sees the content, and the passwo
    The QR code gives the address and the fingerprint of the **station key**: at every connection the app checks
    the certificate AND this key, so not even the relay could pretend to be your station. One QR code per operator
    account; no password in it. Android Auto works the same, without a VPN. A **message from the service**
-   (maintenance, for example) is shown in menu 4.7.
+   (maintenance, for example) is shown in menu 4.7, on the page and in the
+   app (banner closed with a tap).
 
 Your information (e-mail address, callsign, locator, transceiver, comment) is kept by rf-diy.com as long as the
 station is registered; a station that has not connected for 60 days gets a notice by e-mail, and it is removed at

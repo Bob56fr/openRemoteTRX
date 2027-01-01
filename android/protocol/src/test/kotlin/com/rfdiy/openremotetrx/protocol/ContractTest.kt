@@ -155,6 +155,9 @@ class ContractTest {
         assertEquals("fallback", e.event); assertTrue(e.detail.startsWith("Breizh ne répond plus"))
         val n = assertIs<RigNotice>(ServerMessages.decode(messages["rig_notice"].toString()))
         assertEquals("vox_off", n.event); assertEquals("ORT-5034", n.ort); assertTrue(n.detail.contains("VOX"))
+        val notice = assertIs<ServiceNotice>(ServerMessages.decode(messages["service_notice"].toString()))   // étape 669
+        assertTrue(notice.text.startsWith("Maintenance du relais"))
+        assertNull(assertIs<Hello>(ServerMessages.decode(messages["hello"].toString())).serviceNotice)
     }
 
     @Test

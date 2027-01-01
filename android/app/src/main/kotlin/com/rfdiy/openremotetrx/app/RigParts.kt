@@ -163,6 +163,7 @@ internal fun RigScope.HeaderAndBanners(replay: ReplayUi, driving: DrivingReason,
             if (listener) Banner(Tr.t("rigparts.visitor"), Page.SELECTION, textColor = Page.TEXTE)
             if (presenceBanner) PresenceBanner()
             RigNoticeBanner()
+            ServiceNoticeBanner()
             RigSettingsStatusLine()
             ScanBanner()                                               // scan de fréquences : bandeau toujours visible
             PowerBannerRow()
@@ -408,6 +409,16 @@ internal fun RigScope.RigDialogsHost() {
 internal fun RigScope.RigNoticeBanner() {
     rig.rigNotice.takeIf { it.isNotEmpty() }?.let { text ->
         Box(Modifier.clickable { RigHub.dismissRigNotice() }) { Banner(Tr.t("rigparts.notice_tap_close", "text" to text), if (rig.rigNoticeBad) TX_RED else WARN) }
+    }
+}
+
+/** Message du service d'accès par Internet (étape 669) : texte brut du relais, bandeau neutre, toucher = fermer. */
+@Composable
+internal fun RigScope.ServiceNoticeBanner() {
+    rig.serviceNotice.takeIf { it.isNotEmpty() }?.let { text ->
+        Box(Modifier.clickable { RigHub.dismissServiceNotice() }) {
+            Banner(Tr.t("servicenotice.banner", "text" to text), Page.SELECTION, textColor = Page.TEXTE)
+        }
     }
 }
 

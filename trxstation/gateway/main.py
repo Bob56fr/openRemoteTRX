@@ -141,6 +141,8 @@ async def run(cfg: Config, *, stop: asyncio.Event | None = None, parent_pid: int
                                                      tx_counter=tx_counter)
         tunnel_site = getattr(manager, "tunnel_site", None)    # accès par Internet ([remote_access] enabled)
         if tunnel_site is not None:
+            tunnel_site.on_notice = manager.broadcast_service_notice   # message du service vers les clients (669)
+            manager.service_notice = tunnel_site.notice
             await tunnel_site.start(stop)          # toute erreur : ORT-4606, la station continue sans
         power = PowerControl(cfg, link, ctrl, alert=Notifier(cfg.supervisor.notify_url,
                                                              lang=cfg.supervisor.notify_lang,

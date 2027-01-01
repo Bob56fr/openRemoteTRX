@@ -1196,5 +1196,6 @@
   "moboard.job_done": "empfangen",
   "moboard.job_refused": "abgelehnt",
   "moboard.job_failed": "unvollständig oder unlesbar: erneut anfordern",
-  "moboard.job_expired": "seit 30 min keine Neuigkeit: erneut anfordern"
+  "moboard.job_expired": "seit 30 min keine Neuigkeit: erneut anfordern",
+  "servicenotice.banner": "Mitteilung des Internet-Zugangsdienstes (rf-diy.com): {text}  (zum Schließen antippen)"
 }

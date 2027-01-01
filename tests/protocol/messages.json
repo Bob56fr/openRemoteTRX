@@ -177,6 +177,7 @@
       "mode": "PKTUSB"
     },
     "lang": "fr",
+    "service_notice": null,
     "features": [
       "ptt",
       "frequency",
@@ -1176,6 +1177,10 @@
         }
       ]
     }
+  },
+  "service_notice": {
+    "type": "service_notice",
+    "text": "Maintenance du relais ce soir de 22 h à 23 h UTC."
   },
   "rig_notice": {
     "type": "rig_notice",

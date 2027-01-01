@@ -109,6 +109,7 @@ class RemoteAccess:
         self.request_info: dict = {}                  # demande d'accès (§ 10) : motif, erreur, champ, reste
         self._code_until = 0.0                        # code envoyé à l'adresse, valable jusqu'à (secondes Unix)
         self.notice = ""                              # message d'information du service (« avis », lot R4)
+        self.on_notice = None                         # (texte) -> None : clients prévenus au changement (étape 669)
 
     # ------------------------------------------------------------------ vues pour la passerelle
     def source_for(self, local_port: int | None) -> str:
@@ -400,6 +401,11 @@ class RemoteAccess:
             if text:
                 log.info("accès par Internet, message du service : %s", text)
             self._write_state()
+            if self.on_notice is not None:
+                try:
+                    self.on_notice(text)
+                except Exception as exc:              # un client mal fermé ne doit jamais arrêter le tunnel
+                    log.info("accès par Internet : message du service non relayé (%s)", type(exc).__name__)
 
     async def _unregister(self, control: _Control) -> float:
         """Demande de la console (menu « Accès par Internet ») : la station est retirée du relais, ses clés et son

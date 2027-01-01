@@ -69,6 +69,11 @@ class TunnelSite:
         self.port: int | None = None
         self.remote = None
         self.task: asyncio.Task | None = None
+        self.on_notice: Callable[[str], None] | None = None   # message du service relayé aux clients (étape 669)
+
+    def notice(self) -> str:
+        """Message d'information du service (lot R4), vide sans tunnel ou sans message."""
+        return self.remote.notice if self.remote is not None else ""
 
     async def start(self, stop: asyncio.Event) -> bool:
         """Démarre le site local et le tunnel ; toute erreur : ORT-4606, la station continue sans."""
@@ -104,6 +109,7 @@ class TunnelSite:
             emit_event(codes.ORT_4606, logger=log, erreur=f"{type(exc).__name__}: {exc}"[:120])
             await self.close()
             return False
+        remote.on_notice = self.on_notice
         self.remote = remote
         self.task = asyncio.get_running_loop().create_task(remote.run(stop))
         log.info("accès par Internet : site local du tunnel sur 127.0.0.1:%s, relais %s", self.port,

@@ -294,6 +294,8 @@ object RigHub {
 
     /** Avis de la station sur le poste (VOX, coupleur, TOS) : bandeau fermé par l'opérateur. */
     fun dismissRigNotice() { service?.onRig { session, now -> session.dismissRigNotice(now) } }
+    /** Message du service d'accès par Internet : bandeau fermé par l'opérateur. */
+    fun dismissServiceNotice() { service?.onRig { session, now -> session.dismissServiceNotice(now) } }
     /** Fenêtre du TOT du poste fermée (docs/tot-poste-cahier-des-charges.md). */
     fun dismissRigTot() { service?.onRig { session, now -> session.dismissRigTot(now) } }
     /** Réglages du poste pour le distant (docs/bascule-distant-cahier-des-charges.md) : fenêtre fermée sans rien

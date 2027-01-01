@@ -5,6 +5,7 @@ package com.rfdiy.openremotetrx.logic
 import com.rfdiy.openremotetrx.protocol.ScanZone
 import com.rfdiy.openremotetrx.protocol.Beeps
 import com.rfdiy.openremotetrx.protocol.BreizhEvent
+import com.rfdiy.openremotetrx.protocol.ServiceNotice
 import com.rfdiy.openremotetrx.protocol.RigNotice
 import com.rfdiy.openremotetrx.protocol.RigSettingsMessage
 import com.rfdiy.openremotetrx.protocol.FreedvEvent
@@ -159,6 +160,9 @@ data class RigState(
     val rigNotice: String = "",
     /** L'avis est grave (VOX impossible à couper ou illisible, TOS élevé) : bandeau rouge, sinon orange. */
     val rigNoticeBad: Boolean = false,
+    /** Message du service d'accès par Internet (hello.service_notice, station 0.516.0+) : bandeau fermé d'un toucher,
+     *  revenu si le texte change ; vide sinon. */
+    val serviceNotice: String = "",
     /** TOT du poste lu sur OFF à la connexion (rig_notice « rig_tot_off », station 0.245.0+) : fenêtre « J'ai compris » /
      *  « Quitter » en attente ; jamais montrée en mode conduite (elle attend l'écran du téléphone). */
     val rigTotOff: Boolean = false,
@@ -329,6 +333,8 @@ class RigSession(
     private var freedvActivityNotice = ""
     private var rigNotice = ""
     private var rigNoticeBad = false
+    private var serviceNotice = ""
+    private var serviceNoticeClosed = ""
     private var rigTotOff = false
     // Réglages de menu du poste pour le distant (fonction « rig_settings », station 0.328.0+) : opérateurs seulement
     private var rigSettingsOffered = false
@@ -555,6 +561,7 @@ class RigSession(
             is Selcall -> onSelcall(SelcallStatus.parse(msg.status))
             is BreizhEvent -> onBreizhEvent(msg)
             is RigNotice -> onRigNotice(msg)
+            is ServiceNotice -> serviceNotice = ServiceNotices.clean(msg.text)
             is RigSettingsMessage -> onRigSettings(msg)
             is com.rfdiy.openremotetrx.protocol.ScanMessage -> onScan(msg)
             is FreedvEvent -> onFreedvEvent(msg)
@@ -616,6 +623,7 @@ class RigSession(
         helloDeadline = null
         attemptActive = false
         hello = msg
+        serviceNotice = ServiceNotices.clean(msg.serviceNotice)
         scanExcludes = msg.scanExcludes
         scanTemplates = msg.scanTemplates
         beeps = BeepSettings.parse(msg.beeps)
@@ -1091,6 +1099,13 @@ class RigSession(
     fun dismissRigTot(now: Long) {
         if (!rigTotOff) return
         rigTotOff = false
+        publish(now)
+    }
+
+    /** Bandeau du message du service fermé par l'opérateur (revient si le texte change). */
+    fun dismissServiceNotice(now: Long) {
+        if (serviceNotice.isEmpty() || serviceNotice == serviceNoticeClosed) return
+        serviceNoticeClosed = serviceNotice
         publish(now)
     }
 
@@ -2532,6 +2547,7 @@ class RigSession(
         freedvNotice = ""
         freedvActivity = null; freedvActivityNotice = ""
         rigNotice = ""; rigNoticeBad = false; rigTotOff = false
+        serviceNotice = ""
         rigSettingsOffered = false; rigSettings = null; rigSettingsAsked = false; rigSettingsDialog = false
         scanOffered = false; scanMsg = null; scanNotice = ""
         powerRun = null; powerOffNotice = ""; powerOffered = false
@@ -2619,6 +2635,7 @@ class RigSession(
             freedvActivityNotice = freedvActivityNotice,
             rigNotice = rigNotice,
             rigNoticeBad = rigNoticeBad,
+            serviceNotice = if (connected && serviceNotice != serviceNoticeClosed) serviceNotice else "",
             rigTotOff = rigTotOff && !listener,
             rigSettingsDialog = rigSettings?.takeIf { rigSettingsDialog && !listener },
             rigSettingsStatus = if (connected && !listener) rigSettings?.statusText.orEmpty() else "",

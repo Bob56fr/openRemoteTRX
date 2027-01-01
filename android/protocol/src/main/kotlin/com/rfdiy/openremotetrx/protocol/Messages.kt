@@ -113,6 +113,8 @@ data class Hello(
     /** Langue retenue par la station pour ses textes (`detail`, `message`) ; vide sur une station antérieure à 0.236.0. */
     val lang: String = "",
     val features: List<String> = emptyList(),
+    /** Message du service d'accès par Internet (station 0.516.0+, opérateurs) : texte brut, vide ou null = aucun. */
+    @SerialName("service_notice") val serviceNotice: String? = null,
 ) : ServerMessage {
     fun offers(feature: String): Boolean = feature in features
     val listener: Boolean get() = role == "listener"
@@ -700,6 +702,9 @@ data class BreizhEvent(val t: String, val event: String, val detail: String) : S
  *  de la station à afficher ; `ort` = code du catalogue d'erreurs. */
 data class RigNotice(val event: String, val detail: String, val ort: String) : ServerMessage
 
+/** Message du service d'accès par Internet changé (station 0.516.0+) : texte brut du relais ; vide = retiré. */
+data class ServiceNotice(val text: String) : ServerMessage
+
 /** FreeDV (station 0.122.0+, à TOUS) : `kind` = callsign (`callsign`, `snrDb`), sequence, fault (`cause`). */
 data class FreedvEvent(val kind: String, val callsign: String, val snrDb: Double?, val cause: String, val raw: JsonObject) : ServerMessage
 
@@ -851,6 +856,7 @@ object ServerMessages {
                 "cw_state", "cw_fault", "cw_stats" -> CwMessage(type, obj)
                 "breizh_event" -> BreizhEvent(obj.text("t"), obj.text("event"), obj.text("detail"))
                 "rig_notice" -> RigNotice(obj.text("event"), obj.text("detail"), obj.text("ort"))
+                "service_notice" -> ServiceNotice(obj.text("text"))
                 "freedv_event" -> FreedvEvent(obj.text("kind"), obj.text("callsign"),
                     (obj["snr_db"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull(), obj.text("cause"), obj)
                 "net_ping" -> NetPing(obj.long("seq").toInt(), obj.long("t"))

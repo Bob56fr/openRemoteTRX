@@ -128,6 +128,7 @@ internal fun RigScope.TabletLayout(
                     ) {
                         PresenceBanner()
                         RigNoticeBanner()
+                        ServiceNoticeBanner()
                         RigSettingsStatusLine()
                         ScanBanner()
                         PowerBannerRow()

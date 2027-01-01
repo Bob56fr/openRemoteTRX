@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2027-01-01"
+version = "0.516.0"
+type = "nouveaute"
+postes = ["*"]
+fr = "Accès par Internet : le message du service de rf-diy.com (maintenance, par exemple) s'affiche aussi dans la page et dans l'application 0.153.0, en bandeau fermé d'un toucher, pour les opérateurs."
+en = "Internet access: the rf-diy.com service message (maintenance, for example) is now also shown on the page and in app 0.153.0, as a banner closed with a tap, for operators."
+de = "Internetzugang: Die Mitteilung des Dienstes von rf-diy.com (zum Beispiel Wartung) erscheint jetzt auch auf der Seite und in der App 0.153.0, als Banner, das Sie durch Antippen schließen, für Operatoren."
+es = "Acceso por Internet: el mensaje del servicio de rf-diy.com (mantenimiento, por ejemplo) aparece ahora también en la página y en la aplicación 0.153.0, como banda que se cierra con un toque, para los operadores."
+pt = "Acesso pela Internet: a mensagem do serviço do rf-diy.com (manutenção, por exemplo) agora aparece também na página e no aplicativo 0.153.0, como faixa fechada com um toque, para os operadores."
+
+[[change]]
+date = "2027-01-01"
 version = "0.515.0"
 type = "securite"
 postes = ["*"]

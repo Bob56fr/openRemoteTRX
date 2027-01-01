@@ -204,6 +204,13 @@
     };
   }
 
+  function serviceNoticeText(raw) {
+    /* Message du service d'accès par Internet (hello.service_notice, message « service_notice », étape 669) :
+       texte brut venu du relais, 500 caractères au plus, sans caractère de commande ; "" = aucun message. */
+    if (typeof raw !== "string") return "";
+    return raw.slice(0, 500).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, "").trim();
+  }
+
   function powerBannerView(rig, features, role, running) {
     /* Bandeau « POSTE ÉTEINT » (state.rig.power, visiteurs compris) et bouton « Allumer le poste ». */
     if (!rig || rig.power !== "off") return { shown: false };
@@ -1602,6 +1609,7 @@
       if (msg.type === "hello") {
         if (this._helloTimer !== null) { this.env.clearTimeout(this._helloTimer); this._helloTimer = null; }
         this.hello = msg;
+        this._setServiceNotice(msg.service_notice);                  // message du service d'accès par Internet
         // identifiant du compte tel que la station le connaît (tapé sans tenir compte des majuscules, station 0.247.0+) :
         // c'est lui que porte `ptt.owner`
         if (typeof msg.client_id === "string" && msg.client_id) this.clientId = msg.client_id;
@@ -1692,6 +1700,8 @@
         const text = String(msg.detail || msg.event || "").slice(0, 300) + (msg.ort ? " [" + String(msg.ort).slice(0, 12) + "]" : "");
         this.ui.log(text, level);
         if (this.ui.rigNotice) this.ui.rigNotice(String(msg.event || ""), text, level);   // bandeau (et bip pour le TOS)
+      } else if (msg.type === "service_notice") {                       // message du service changé (étape 669)
+        this._setServiceNotice(msg.text);
       } else if (msg.type === "express") {                              // installation express : première émission, liste de fin
         this.express = msg.finished ? null : msg;
         if (this.ui.express) { try { this.ui.express(this.express); } catch (e) { /* un affichage fautif ne touche pas la liaison */ } }
@@ -1953,6 +1963,11 @@
       /* Vrai si la voix part par Breizh : la page coupe égaliseur, chorus et réverbération (limiteur gardé). */
       const v = this.isListener() ? null : breizhView(this.state && this.state.breizh);
       return !!(v && v.effectsOff);
+    }
+
+    _setServiceNotice(raw) {
+      this.serviceNotice = serviceNoticeText(raw);
+      if (this.ui.serviceNotice) { try { this.ui.serviceNotice(this.serviceNotice); } catch (e) { /* affichage seul */ } }
     }
 
     _setSelcall(status) {
@@ -3556,7 +3571,7 @@
 
   // Tables de textes : relues à chaque accès (getters), jamais calculées au chargement du script (catalogues pas encore là).
   const api = { I18N, refusalOnly, TrxClient, formatFrequency, sMeterText, sMeterFraction, levelFraction,
-                powerStepsView, powerBannerView, stopHoldChoices, rigSettingsView, get POWER_STEPS_SHOWN() { return powerStepsShown(); },
+                powerStepsView, powerBannerView, serviceNoticeText, stopHoldChoices, rigSettingsView, get POWER_STEPS_SHOWN() { return powerStepsShown(); },
                 get PTT_LABELS() { return pttLabels(); }, get LOCAL_REASONS() { return localReasons(); },
                 get CLUSTER_TITLES() { return clusterTitles(); },
                 reasonText, cutText, helpLink, parseKilohertz, matchesRigDevice, dataModeHint, dataModeFor, DATA_MODES, get MODE_LABELS() { return modeLabels(); },

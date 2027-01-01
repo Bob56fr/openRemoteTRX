@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v2.2 (étape 668, 2027-01-01 ; v2.2 : lot R4 fait, clé de la station épinglée par l'application, § 23 ; v2.1 : lot R3 fait, console d'administration, § 22 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v2.3 (étape 669, 2027-01-01 ; v2.3 : message du service montré dans la page et l'application, § 24 ; v2.2 : lot R4 fait, clé de la station épinglée par l'application, § 23 ; v2.1 : lot R3 fait, console d'administration, § 22 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -607,3 +607,19 @@ seul. Dit dans `docs/protocole.md` § 12 et la parité page / application.
 - Essais réels : QR code du menu 4.7 lu par le S25 (0.152.0), connexion en 4G, Android Auto en 4G ; clé différente
   (station réinscrite) refusée par l'application.
 - Débit TURN par station (§ 22.4), plusieurs relais (R6), surveillance Certificate Transparency par la station (R5).
+
+## 24. Message du service dans la page et l'application (étape 669, station 0.516.0, application 0.153.0)
+
+Demande de l'utilisateur du 2027-01-01, après l'essai de l'étape 668 (message reçu par la station, montré au seul
+menu 4.7).
+
+- Passerelle : le client du tunnel prévient la passerelle à chaque changement du message `avis` (§ 23) ; celle-ci
+  l'envoie aux OPÉRATEURS connectés (message `service_notice`) et le met dans `hello.service_notice`. Un visiteur ne
+  reçoit rien (il ne passe jamais par le relais). Un client qui se connecte par la box ou un VPN le voit aussi : le
+  message parle du service, pas du chemin.
+- Texte BRUT venu du VPS, donc non sûr : 500 caractères au plus, caractères de commande ôtés (station, page et
+  application, même règle), affiché en texte, jamais en HTML ni en lien, toujours précédé de « Message du service
+  d'accès par Internet (rf-diy.com) » pour qu'il ne passe pas pour un texte de la station.
+- Page : bandeau neutre sous la fréquence, fermé d'un toucher ; revient si le texte change ; caché sans liaison.
+- Application : même bandeau (téléphone et tablette), fermé d'un toucher. Android Auto : rien.
+- Un rappel qui échoue n'arrête ni le tunnel ni le hello (tests `tests/test_service_notice.py`).

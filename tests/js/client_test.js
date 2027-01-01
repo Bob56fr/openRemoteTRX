@@ -2233,6 +2233,20 @@ test("TOS élevé : bandeau de la page (et bip) avec le texte de la station", as
   assert.ok(shown[0][2].startsWith("TOS 2.7") && shown[0][2].endsWith("[ORT-5039]"));
 });
 
+test("Message du service d'accès par Internet : hello puis changement, texte nettoyé (étape 669)", async () => {
+  assert.equal(web.serviceNoticeText(null), "");
+  assert.equal(web.serviceNoticeText(" Maintenance\u001b[31m dimanche\n "), "Maintenance[31m dimanche");
+  assert.equal(web.serviceNoticeText("y".repeat(900)).length, 500);
+  const w = makeWorld();
+  const shown = [];
+  w.ui.serviceNotice = (text) => shown.push(text);
+  await w.connected();
+  const ex = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "protocol", "messages.json"), "utf8"));
+  w.dc().onmessage({ data: JSON.stringify(ex.service_notice) });
+  w.dc().onmessage({ data: JSON.stringify({ type: "service_notice", text: "" }) });
+  assert.deepEqual(shown.slice(-2), [ex.service_notice.text, ""]);
+});
+
 test("FreeDV : vue de state.freedv (voyant, textes, indicatifs, séquences en étoiles)", () => {
   const ex = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "protocol", "messages.json"), "utf8"));
   assert.equal(web.freedvView(null), null); assert.equal(web.freedvView({}), null);

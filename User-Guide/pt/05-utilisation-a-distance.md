@@ -86,7 +86,8 @@ estação: o relé nunca vê o conteúdo, e a senha continua sendo verificada pe
    das estações. O QR code traz o endereço e a impressão digital da **chave da estação**: a cada conexão o
    aplicativo verifica o certificado E essa chave, de modo que nem o relé conseguiria se passar pela sua estação.
    Um QR code por conta de operador; nenhuma senha nele. O Android Auto funciona do mesmo jeito, sem VPN. Uma
-   **mensagem do serviço** (manutenção, por exemplo) aparece no menu 4.7.
+   **mensagem do serviço** (manutenção, por exemplo) aparece no menu 4.7, na página e
+   no aplicativo (faixa fechada com um toque).
 
 Suas informações (endereço de e-mail, indicativo, locator, equipamento, comentário) ficam guardadas pelo rf-diy.com
 enquanto a estação estiver inscrita; uma estação que não se conecta há 60 dias recebe um aviso por e-mail, e é

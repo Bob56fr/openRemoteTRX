@@ -188,6 +188,7 @@ class ControlSession:
         # Arrêt du PC de la station (gateway/host_shutdown.py, étape 429) : posé par webrtc pour un OPÉRATEUR ; seuls
         # les administrateurs s'en servent (hello.features « host_shutdown »)
         self.host_shutdown = None
+        self.service_notice: Callable[[], str] | None = None   # message du service d'accès (étape 669), opérateurs
         # Scan de fréquences (trxstation/scan/runner.py) : posé par webrtc pour TOUS (état vu par les visiteurs)
         self.scan = None
         self._scan_listener = lambda message: None if self.closed else self.send(message)
@@ -483,6 +484,8 @@ class ControlSession:
                    # modèles de scan nommés (étape 466), gardés sur la station
                    "scan_templates": self.scan.templates.list() if self.scan is not None and not self.listener else None,
                    "lang": self.lang,                                 # langue retenue pour les textes de ce client
+                   # message du service d'accès par Internet (étape 669) : texte brut, opérateurs ; "" = aucun
+                   "service_notice": self._service_notice(),
                    "features": self.features()})
         if not self.listener:
             self._vox_task = asyncio.ensure_future(self._vox_guard())   # VOX du poste coupé s'il est en marche
@@ -515,6 +518,14 @@ class ControlSession:
                 emit_event(codes.ORT_4509, logger=log, trace=True, erreur=f"ouverture pour {self.client_id}")
         self.send(self._state())
         self._state_task = asyncio.get_running_loop().create_task(self._state_loop())
+
+    def _service_notice(self) -> str | None:
+        if self.service_notice is None or self.listener:
+            return None
+        try:
+            return str(self.service_notice() or "")[:500]
+        except Exception:                               # jamais de hello manqué pour un message d'information
+            return None
 
     def features(self) -> list[str]:
         """hello.features : ce que CETTE station offre. Un client affiche une fonction parce qu'elle est annoncée ici,

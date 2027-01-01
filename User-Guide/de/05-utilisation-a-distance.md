@@ -90,7 +90,8 @@ die Station.
    QR-Code enthält die Adresse und den Fingerabdruck des **Schlüssels der Station**: Bei jeder Verbindung prüft
    die App das Zertifikat UND diesen Schlüssel, sodass sich nicht einmal das Relais als Ihre Station ausgeben
    könnte. Ein QR-Code pro Operator-Konto; kein Passwort darin. Android Auto funktioniert ebenso, ohne VPN. Eine
-   **Mitteilung des Dienstes** (zum Beispiel Wartung) wird in Menü 4.7 angezeigt.
+   **Mitteilung des Dienstes** (zum Beispiel Wartung) wird in Menü 4.7, auf der Seite
+   und in der App angezeigt (Banner, durch Antippen geschlossen).
 
 Ihre Angaben (E-Mail-Adresse, Rufzeichen, Locator, Transceiver, Kommentar) werden von rf-diy.com aufbewahrt, solange
 die Station angemeldet ist; eine Station, die sich seit 60 Tagen nicht verbunden hat, erhält einen Hinweis per E-Mail

@@ -88,7 +88,8 @@ comprobando la estación.
    la pantalla de estaciones. El código QR da la dirección y la huella de la **clave de la estación**: en cada
    conexión la aplicación comprueba el certificado Y esta clave, de modo que ni siquiera el relé podría hacerse
    pasar por tu estación. Un código QR por cuenta de operador; sin ninguna contraseña. Android Auto funciona igual,
-   sin VPN. Un **mensaje del servicio** (mantenimiento, por ejemplo) aparece en el menú 4.7.
+   sin VPN. Un **mensaje del servicio** (mantenimiento, por ejemplo) aparece en el menú 4.7, en la
+   página y en la aplicación (banda que se cierra con un toque).
 
 Tus datos (dirección de correo, indicativo, locator, equipo, comentario) los guarda rf-diy.com mientras la estación
 esté inscrita; una estación que no se ha conectado desde hace 60 días recibe un aviso por correo, y se retira a los

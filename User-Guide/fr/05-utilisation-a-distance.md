@@ -87,7 +87,8 @@ station : le relais ne voit jamais le contenu, et le mot de passe reste vérifi�
    de l'écran des stations. Le QR code donne l'adresse et l'empreinte de la **clé de la station** : à chaque
    connexion, l'application vérifie le certificat ET cette clé, si bien que même le relais ne pourrait pas se
    faire passer pour ta station. Un QR code par compte d'opérateur ; aucun mot de passe dedans. Android Auto marche
-   de même, sans VPN. Un **message du service** (maintenance, par exemple) s'affiche au menu 4.7.
+   de même, sans VPN. Un **message du service** (maintenance, par exemple) s'affiche au menu 4.7,
+   dans la page et dans l'application (bandeau fermé d'un toucher).
 
 Tes informations (adresse électronique, indicatif, locator, poste, commentaire) sont gardées par rf-diy.com tant que
 la station est inscrite ; une station qui ne s'est pas connectée depuis 60 jours reçoit un avis par courriel, et elle

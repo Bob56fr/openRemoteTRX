@@ -166,6 +166,7 @@
     const fail = (e) => ui.log(e && e.message ? e.message : String(e), "bad");
     const safeJson = (text) => { try { return JSON.parse(text); } catch (e) { return null; } };
     let rxMedia = null;                                                            // flux reçu (débrouillage du scrambler)
+    let serviceNoticeClosed = "";                   // message du service fermé par un toucher (revient quand le texte change)
     // son du SDR (station 0.142.0+) : son propre élément, sur la MÊME sortie que le son reçu, coupé avec lui
     const sdrSound = typeof Audio === "function" ? new Audio() : null;
     function sdrMirrorOutput() { if (sdrSound) sdrSound.muted = audio.muted; }
@@ -2614,6 +2615,13 @@
       beeps(settings) { renderBeeps(settings); },
       selcall(status, call) { renderSelcall(status); if (call) playSequence([[880, 120], [0, 40], [1320, 160]]); },
       rigSettings(view) { renderRigSettings(view); },   // réglages de menu du poste pour le distant (station 0.328.0+)
+      serviceNotice(text) {                          // message du service d'accès par Internet (étape 669)
+        const box = $("service-notice");
+        if (!box) return;
+        box.textContent = text ? I18N.t("servicenotice.banner", { text }) : "";   // texte brut, jamais du HTML
+        box.hidden = !text || text === serviceNoticeClosed;
+        box.onclick = () => { box.hidden = true; serviceNoticeClosed = text; };   // revient si le texte change
+      },
       rigNotice(event, text, level) {                // VOX coupé, coupleur, TOS élevé : bandeau fermé d'un toucher
         if (event === "rig_tot_off") {               // TOT du poste sur OFF (station 0.245.0+) : fenêtre à deux choix
           const code = /\[(ORT-\d+)\]$/.exec(text);    // le texte de la station redit la fenêtre : le code seul
@@ -2692,6 +2700,7 @@
           for (const button of modeButtons.values()) button.disabled = true;
           $("local-banner").hidden = true; $("temp-banner").hidden = true; resetRelease(); closeControlDialog();
           $("power-banner").hidden = true; closeStopHold(); $("power-dialog").hidden = true;
+          if ($("service-notice")) $("service-notice").hidden = true;                  // relu au prochain hello
           clusterData = null; renderCluster();                                        // plus de liaison : plus d'état des flux
           $("hf-cluster").hidden = $("hf-spots").hidden = $("hf-list").hidden = true;   // reviendront quand le module reparlera
           teardownAnalysis(); closeKeypad(); $("wf-tx").hidden = true;

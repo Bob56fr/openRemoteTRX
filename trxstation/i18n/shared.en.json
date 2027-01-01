@@ -1196,5 +1196,6 @@
   "moboard.job_done": "received",
   "moboard.job_refused": "refused",
   "moboard.job_failed": "incomplete or unreadable: ask again",
-  "moboard.job_expired": "no news for 30 min: ask again"
+  "moboard.job_expired": "no news for 30 min: ask again",
+  "servicenotice.banner": "Message from the Internet access service (rf-diy.com): {text}  (tap to close)"
 }
