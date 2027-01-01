@@ -86,6 +86,11 @@ die Station.
    antworten oder 24 Stunden später einen neuen Antrag stellen.
 4. Sind derzeit alle Plätze belegt (kostenloser Dienst, begrenzte Zahl von Stationen), sagt es Menü 4.7: Die Station
    fragt alle 6 Stunden von selbst erneut nach einem Platz.
+5. **Android-App**: Menü 4.7, „QR-Code für die App“; in der App „QR-Code scannen“ im Stationsbildschirm. Der
+   QR-Code enthält die Adresse und den Fingerabdruck des **Schlüssels der Station**: Bei jeder Verbindung prüft
+   die App das Zertifikat UND diesen Schlüssel, sodass sich nicht einmal das Relais als Ihre Station ausgeben
+   könnte. Ein QR-Code pro Operator-Konto; kein Passwort darin. Android Auto funktioniert ebenso, ohne VPN. Eine
+   **Mitteilung des Dienstes** (zum Beispiel Wartung) wird in Menü 4.7 angezeigt.
 
 Ihre Angaben (E-Mail-Adresse, Rufzeichen, Locator, Transceiver, Kommentar) werden von rf-diy.com aufbewahrt, solange
 die Station angemeldet ist; eine Station, die sich seit 60 Tagen nicht verbunden hat, erhält einen Hinweis per E-Mail

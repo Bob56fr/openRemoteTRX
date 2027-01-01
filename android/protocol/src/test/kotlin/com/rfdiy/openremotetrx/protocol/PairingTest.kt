@@ -21,7 +21,7 @@ class PairingTest {
     @Test
     fun `chaque code valide donne l'appairage attendu, jamais de mot de passe`() {
         val valid = examples["valid"]!!.jsonArray
-        assertTrue(valid.size >= 3)
+        assertTrue(valid.size >= 4)
         for (case in valid) {
             val expected = case.jsonObject["pairing"]!!.jsonObject
             val got = PairingCode.parse(case.jsonObject["uri"]!!.jsonPrimitive.content)
@@ -29,6 +29,7 @@ class PairingTest {
                 Pairing(
                     expected["name"]!!.jsonPrimitive.content, expected["url"]!!.jsonPrimitive.content,
                     expected["user"]!!.jsonPrimitive.content, expected["fingerprint"]!!.jsonPrimitive.content,
+                    expected["key_pin"]?.jsonPrimitive?.content ?: "",
                 ),
                 got,
             )

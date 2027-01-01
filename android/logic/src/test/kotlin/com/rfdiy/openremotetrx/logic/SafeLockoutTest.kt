@@ -45,7 +45,7 @@ class SafeLockoutTest {
     }
 
     @Test
-    fun `sans texte de la station - texte de l application ; deconnexion voulue - ecran ferme`() {
+    fun `sans texte de la station - texte de l application - deconnexion voulue - ecran ferme`() {
         val s = RigSession(SilentLink()) { 0L }
         s.begin(0, 0)
         s.attemptFailed(100, "safe_mode", "")

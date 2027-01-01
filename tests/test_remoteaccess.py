@@ -779,11 +779,13 @@ def test_bad_form_is_refused_before_anything_is_sent():
     assert fields["locator"] == "" and fields["commentaire"] == "ab\nc" and fields["indicatif"] == "F4ABC"
 
 
-def _console_ready(tmp_path, answers):
+def _console_ready(tmp_path, answers, accounts=()):
     """Configuration déjà en service avec une adresse et un indicatif (pas de nouvel enregistrement)."""
     from trxstation import config as cfgmod
-    from trxstation.setup_wizard import dummy_config
+    from trxstation.setup_wizard import add_client, dummy_config
     cfg = dummy_config()
+    for name in accounts:
+        add_client(cfg, name, "Mot-De-Passe-Secret-42")
     cfg.supervisor.state_dir = str(tmp_path / "etat")
     cfg.remote_access.enabled = True
     cfg.remote_access.contact = "f4abc@example.org"
@@ -866,3 +868,61 @@ def test_malformed_request_through_the_tunnel_is_one_info_line(caplog):
     records = [r for r in caplog.records if r.name == HTTP_LOG.name]
     assert records and all(r.levelno == logging.INFO and r.exc_info is None for r in records)
     assert "requête HTTP mal formée refusée" in records[0].getMessage()
+
+
+def test_service_notice_and_key_pin_reach_the_state_file(tmp_path):
+    """Lot R4 : message d'information du relais (vide = retiré, caractères de commande ôtés) et empreinte de la clé
+    TLS écrits dans etat.json (lu par la console, qui ne lit pas la clé)."""
+    identity = identity_in(tmp_path)
+    seen = {}
+
+    async def script(send, read, relay):
+        await handshake(send, read, relay)
+        await send({"t": "etat", "etat": "inscrit", "id": IDENT, "jeton": JETON, "inscription": "validation"})
+        await send({"t": "avis", "texte": "Maintenance\x1b[31m dimanche"})
+        while True:
+            m = await read()
+            if m["t"] == "csr":
+                await send({"t": "certificat", "pem": sign_for(identity, f"{IDENT}.acces.rf-diy.com")})
+                break
+        for _ in range(50):
+            await asyncio.sleep(0.05)
+            if identity.read_state().get("empreinte_cle"):
+                break
+        seen["avis"] = identity.read_state().get("avis")
+        await send({"t": "avis", "texte": ""})
+        await asyncio.sleep(0.1)
+        await send({"t": "etat", "etat": "suspendu"})
+
+    async def scenario():
+        relay = await FakeRelay(script).start()
+        remote = remote_for(identity, relay)
+        await remote._session()
+        await relay.stop()
+    run(scenario())
+    state = identity.read_state()
+    assert seen["avis"] == "Maintenance[31m dimanche"
+    assert state["avis"] == ""
+    assert state["empreinte_cle"] == identity.tls_key_pin() and len(state["empreinte_cle"]) == 95
+
+
+def test_console_shows_the_notice_and_the_internet_qr_code(tmp_path, monkeypatch):
+    import trxstation.console as console
+    pytest.importorskip("segno")
+    monkeypatch.setattr(console, "IS_WINDOWS", False)
+    folder = tmp_path / "etat" / "remote_access"
+    folder.mkdir(parents=True)
+    pin = ":".join(["AB"] * 32)
+    (folder / "etat.json").write_text(json.dumps({"etat": "inscrit", "id": IDENT, "connecte": True,
+                                                  "adresse": f"https://{IDENT}.acces.rf-diy.com/",
+                                                  "avis": "Maintenance dimanche", "empreinte_cle": pin}), "utf-8")
+    con, path, out, _ = _console_ready(tmp_path, ["6"], accounts=("S25",))
+    con.remote_access()
+    text = "\n".join(out)
+    assert "Message du service : Maintenance dimanche" in text and "6) QR code" in text
+    assert "AB:AB:AB" in text and "█" in text
+    (folder / "etat.json").write_text(json.dumps({"etat": "inscrit", "id": IDENT, "connecte": True,
+                                                  "adresse": "https://ailleurs.example/", "empreinte_cle": pin}), "utf-8")
+    con, path, out, _ = _console_ready(tmp_path, ["6"], accounts=("S25",))
+    con.remote_access()
+    assert "█" not in "\n".join(out)                              # adresse qui n'est pas celle du relais : pas de QR

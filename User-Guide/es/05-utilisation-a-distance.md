@@ -84,6 +84,11 @@ comprobando la estación.
    después.
 4. Si todas las plazas están ocupadas por ahora (servicio gratuito, número de estaciones limitado), el menú 4.7 lo
    dice: la estación vuelve a pedir plaza sola cada 6 horas.
+5. **Aplicación Android**: menú 4.7, «Código QR para la aplicación»; en la aplicación, «Escanear el código QR» en
+   la pantalla de estaciones. El código QR da la dirección y la huella de la **clave de la estación**: en cada
+   conexión la aplicación comprueba el certificado Y esta clave, de modo que ni siquiera el relé podría hacerse
+   pasar por tu estación. Un código QR por cuenta de operador; sin ninguna contraseña. Android Auto funciona igual,
+   sin VPN. Un **mensaje del servicio** (mantenimiento, por ejemplo) aparece en el menú 4.7.
 
 Tus datos (dirección de correo, indicativo, locator, equipo, comentario) los guarda rf-diy.com mientras la estación
 esté inscrita; una estación que no se ha conectado desde hace 60 días recibe un aviso por correo, y se retira a los

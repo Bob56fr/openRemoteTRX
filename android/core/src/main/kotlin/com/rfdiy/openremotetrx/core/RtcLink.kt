@@ -96,7 +96,7 @@ class RtcLink(
     suspend fun open(account: StationAccount, password: String, useMic: Boolean) {
         close()
         val gen = ++generation
-        val http = StationHttp(account.url, account.fingerprint)
+        val http = StationHttp(account.url, account.fingerprint, account.keyPin)
         val ice = withContext(Dispatchers.IO) { http.iceServers() }
         val gathered = CompletableDeferred<Unit>()
         val config = PeerConnection.RTCConfiguration(ice.map { PeerConnection.IceServer.builder(it).createIceServer() }).apply {

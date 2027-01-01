@@ -22,7 +22,7 @@ object Texts {
     /** Codes de [LOSSES] (textes `texts.loss_<code>`). */
     private val LOSS_CODES = listOf(
         "datachannel_closed", "connection_failed", "connection_closed", "ice_failed", "silence", "no_hello", "network",
-        "auth", "busy", "refused", "http", "client_error", "pin", "untrusted", "safe_mode",
+        "auth", "busy", "refused", "http", "client_error", "pin", "keypin", "untrusted", "safe_mode",
     )
 
     /** États du PTT -> libellé (textes `texts.ptt_<état en minuscules>`). */

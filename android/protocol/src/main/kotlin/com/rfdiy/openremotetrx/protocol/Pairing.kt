@@ -39,14 +39,18 @@ object StationAddress {
     }
 }
 
-/** Ce qu'apporte le QR code d'appairage (openRemoteTRX Console, menu 4.1). Jamais de mot de passe. */
-data class Pairing(val name: String, val url: String, val user: String, val fingerprint: String)
+/**
+ * Ce qu'apporte le QR code d'appairage (openRemoteTRX Console, menu 4.1 ; menu 4.7 pour l'accès par Internet).
+ * Jamais de mot de passe. `keyPin` : empreinte de la clé publique TLS de la station (accès par Internet) : certificat
+ * reconnu par Android ET clé identique, vide sinon ; jamais avec `fingerprint`.
+ */
+data class Pairing(val name: String, val url: String, val user: String, val fingerprint: String, val keyPin: String = "")
 
 object PairingCode {
     const val PREFIX = "openremotetrx://pair?"
 
     /**
-     * « openremotetrx://pair?v=1&n=…&u=…&id=…&fp=… » (docs/protocole.md § 12) -> Pairing, sinon null.
+     * « openremotetrx://pair?v=1&n=…&u=…&id=…&fp=… » ou « …&pk=… » (docs/protocole.md § 12) -> Pairing, sinon null.
      * `u` obligatoire (https) ; `fp` vide = certificat reconnu (proxy) ; paramètres inconnus ignorés ; un mot de
      * passe éventuel n'est JAMAIS lu.
      */
@@ -61,8 +65,11 @@ object PairingCode {
         val url = StationAddress.normalize(params["u"] ?: return null) ?: return null
         val fp = params["fp"].orEmpty()
         val fingerprint = if (fp.isEmpty()) "" else Fingerprint.normalize(fp) ?: return null
+        val pk = params["pk"].orEmpty()
+        val keyPin = if (pk.isEmpty()) "" else Fingerprint.normalize(pk) ?: return null
+        if (fingerprint.isNotEmpty() && keyPin.isNotEmpty()) return null       // l'un OU l'autre
         val user = params["id"].orEmpty().takeIf { it.matches(Regex("[A-Za-z0-9_-]{0,32}")) } ?: return null
         val name = params["n"].orEmpty().trim().take(40).ifEmpty { URI(url).host }
-        return Pairing(name, url, user, fingerprint)
+        return Pairing(name, url, user, fingerprint, keyPin)
     }
 }

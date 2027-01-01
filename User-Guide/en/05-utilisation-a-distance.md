@@ -81,6 +81,11 @@ with the station's certificate: the relay never sees the content, and the passwo
    home, and log in with your account. Refused: you can reply to the e-mail, or make a new request 24 hours later.
 4. If all places are taken for now (free service, limited number of stations), menu 4.7 says so: the station asks
    for a place again by itself every 6 hours.
+5. **Android app**: menu 4.7, “QR code for the app”; in the app, “Scan the QR code” on the stations screen.
+   The QR code gives the address and the fingerprint of the **station key**: at every connection the app checks
+   the certificate AND this key, so not even the relay could pretend to be your station. One QR code per operator
+   account; no password in it. Android Auto works the same, without a VPN. A **message from the service**
+   (maintenance, for example) is shown in menu 4.7.
 
 Your information (e-mail address, callsign, locator, transceiver, comment) is kept by rf-diy.com as long as the
 station is registered; a station that has not connected for 60 days gets a notice by e-mail, and it is removed at

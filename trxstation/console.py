@@ -1670,6 +1670,8 @@ class Console:
             self.say(self.t("remote_access.motif", motif=str(state["motif"])))
         if live and state.get("erreur"):
             self.say(self._remote_access_error(state))
+        if live and state.get("avis"):
+            self.say(self.t("remote_access.notice", texte=str(state["avis"])[:500]))
         self.say(self.t("remote_access.contact_now", contact=ra.contact or "—"))
         registered = (bool(state.get("id")) and etat != "desinscrit") or (live and etat == "refuse")
         can_request = live and etat in ("a_demander", "refuse", "code_attendu")
@@ -1681,6 +1683,9 @@ class Console:
             self.say(self.t("remote_access.menu_request"))
         if live and etat == "code_attendu":
             self.say(self.t("remote_access.menu_code"))
+        can_qr = live and etat == "inscrit" and bool(state.get("adresse")) and bool(state.get("empreinte_cle"))
+        if can_qr:
+            self.say(self.t("remote_access.menu_qr"))
         choice = self.ask(self.t("remote_access.ask")).strip()
         if choice == "1":
             ra.enabled = not ra.enabled
@@ -1711,6 +1716,18 @@ class Console:
                 self.say(self.t("remote_access.request_not_now"))
         elif choice == "5" and live and etat == "code_attendu":
             self._remote_access_code(state_dir, str(ra.contact))
+        elif choice == "6":
+            if not can_qr:
+                self.say(self.t("remote_access.qr_not_now"))
+                return
+            from .setup_wizard import show_remote_pairing
+            address, pin = str(state["adresse"]), str(state["empreinte_cle"])
+            # etat.json est écrit par la passerelle ; relu quand même avant d'en faire un QR code
+            if (not re.fullmatch(r"https://[a-z2-7]{26}\.acces\.rf-diy\.com/?", address)
+                    or not re.fullmatch(r"([0-9A-F]{2}:){31}[0-9A-F]{2}", pin)):
+                self.say(self.t("remote_access.qr_not_now"))
+                return
+            show_remote_pairing(cfg, address, pin, ask=self.ask, say=self.say)
 
     def _remote_access_error(self, state: dict) -> str:
         code = str(state.get("erreur", ""))

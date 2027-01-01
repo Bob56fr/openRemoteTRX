@@ -90,6 +90,17 @@ class Identity:
         return b64u(self.station_key().public_key().public_bytes(serialization.Encoding.Raw,
                                                                  serialization.PublicFormat.Raw))
 
+    def tls_key_pin(self) -> str:
+        """Empreinte SHA-256 de la clé publique TLS (SubjectPublicKeyInfo DER), « AB:CD:… » : épinglée par
+        l'application (QR code du menu 4.7, paramètre `pk`, docs/protocole.md § 12). La clé ne change pas quand le
+        certificat est renouvelé ; elle n'est jamais envoyée au relais (seule la CSR l'est)."""
+        import hashlib
+
+        from cryptography.hazmat.primitives import serialization
+        der = self.tls_key().public_key().public_bytes(serialization.Encoding.DER,
+                                                       serialization.PublicFormat.SubjectPublicKeyInfo)
+        return ":".join(f"{b:02X}" for b in hashlib.sha256(der).digest())
+
     # ------------------------------------------------------------------ certificat
     def csr(self, ident: str) -> bytes:
         """CSR DER d'un seul nom `<id>.acces.rf-diy.com` (sujet et subjectAltName), § 7."""

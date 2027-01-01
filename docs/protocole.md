@@ -203,8 +203,9 @@ openremotetrx://pair?v=1&n=<nom>&u=<adresse>&id=<identifiant>&fp=<empreinte>
 | `u` | adresse `https://hôte:port` (obligatoire, HTTPS seulement) |
 | `id` | identifiant du compte (`[A-Za-z0-9_-]`, 32 au plus) ; absent = à saisir dans l'application |
 | `fp` | empreinte SHA-256 du certificat, 64 chiffres hexadécimaux sans séparateur ; absente = certificat reconnu (proxy) |
+| `pk` | (station 0.515.0+, application 0.152.0+) empreinte SHA-256 de la CLÉ PUBLIQUE TLS de la station (SubjectPublicKeyInfo DER), 64 chiffres hexadécimaux : accès par Internet (menu 4.7, adresse `https://<id>.acces.rf-diy.com:443`) ; le certificat doit être reconnu par Android (Let's Encrypt, nom vérifié) ET porter cette clé, qui ne change pas aux renouvellements ; jamais avec `fp` (code refusé) ; ignorée par une application plus ancienne (certificat reconnu seul) |
 
-Valeurs encodées en pourcentage (UTF-8). Un paramètre inconnu est ignoré ; un mot de passe éventuel n'est jamais lu. Le QR est dessiné en caractères pour un terminal sombre (modules clairs = blocs pleins) ; l'application lit aussi les QR inversés. Exemples partagés : [`tests/protocol/pairing.json`](../tests/protocol/pairing.json) (pytest `tests/test_pairing_qr.py`, Kotlin `PairingTest`).
+Valeurs encodées en pourcentage (UTF-8). Un paramètre inconnu est ignoré ; un mot de passe éventuel n'est jamais lu. Le QR est dessiné en caractères pour un terminal sombre (modules clairs = blocs pleins) ; l'application lit aussi les QR inversés. Une page web ouverte dans un navigateur ne peut pas épingler de clé : par l'accès par Internet, elle s'appuie sur le certificat reconnu seul (docs/relais-acces-cahier-des-charges.md § 23). Exemples partagés : [`tests/protocol/pairing.json`](../tests/protocol/pairing.json) (pytest `tests/test_pairing_qr.py`, Kotlin `PairingTest`).
 
 ## 13. Visiteurs en réception seule (station 0.71.0+)
 

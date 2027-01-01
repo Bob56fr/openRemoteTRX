@@ -84,6 +84,10 @@ fun StationScreen(
     var password by remember { mutableStateOf(initial?.let { store.password(it) } ?: typedPassword) }
     var keepPassword by remember { mutableStateOf(initial?.secret?.isNotEmpty() ?: false) }
     var fingerprint by remember { mutableStateOf(initial?.fingerprint ?: "") }
+    // Clé épinglée (accès par Internet, QR code du menu 4.7) : liée à l'adresse qui l'a apportée ; une autre adresse
+    // saisie à la main la fait oublier (le certificat d'une autre adresse porte une autre clé).
+    var keyPin by remember { mutableStateOf(initial?.keyPin ?: "") }
+    var keyPinUrl by remember { mutableStateOf(initial?.url ?: "") }
     var window by remember { mutableStateOf(initial?.reconnectWindowS ?: 60) }
     var error by remember { mutableStateOf("") }
     var detailsOpen by remember { mutableStateOf(false) }
@@ -93,6 +97,7 @@ fun StationScreen(
         name = a?.name ?: ""; address = a?.url ?: ""; user = a?.user ?: ""
         password = a?.let { store.password(it) } ?: ""; keepPassword = a?.secret?.isNotEmpty() ?: false
         fingerprint = a?.fingerprint ?: ""; window = a?.reconnectWindowS ?: 60; error = ""
+        keyPin = a?.keyPin ?: ""; keyPinUrl = a?.url ?: ""
     }
 
     // QR code du menu 4.1 d'openRemoteTRX Console : adresse, identifiant, empreinte. Le mot de passe reste à saisir.
@@ -110,12 +115,15 @@ fun StationScreen(
         notice = when {
             known == null -> Tr.t("stationscreen.qr_read")
             known.fingerprint != pairing.fingerprint -> Tr.t("stationscreen.qr_fingerprint_updated")
+            known.keyPin != pairing.keyPin -> Tr.t("stationscreen.qr_keypin_updated")
             else -> Tr.t("stationscreen.qr_unchanged")
         }
         name = known?.name ?: pairing.name
         address = pairing.url
         if (pairing.user.isNotEmpty()) user = pairing.user
         fingerprint = pairing.fingerprint
+        keyPin = pairing.keyPin
+        keyPinUrl = pairing.url
     }
     val scan = rememberLauncherForActivityResult(ScanContract()) { result ->
         result.contents?.let { applyPairing(it) }
@@ -184,6 +192,9 @@ fun StationScreen(
             CompactField(fingerprint, { fingerprint = it }, Tr.t("stationscreen.fingerprint"), singleLine = false)
             Text(Tr.t("stationscreen.fingerprint_hint"), style = MaterialTheme.typography.bodySmall,
                  color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (keyPin.isNotEmpty() && fingerprint.isBlank()) {
+                Text(Tr.t("stationscreen.keypin", "fingerprint" to keyPin), style = MaterialTheme.typography.bodySmall)
+            }
             Text(Tr.t("stationscreen.reconnect_title"), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (w in WINDOWS) FilterChip(selected = window == w, onClick = { window = w }, label = { Text(if (w == 0) Tr.t("stationscreen.reconnect_off") else Tr.t("stationscreen.reconnect_seconds", "seconds" to w)) })
@@ -213,7 +224,9 @@ fun StationScreen(
                     if (error.isEmpty()) {
                         val base = editing ?: StationAccount(name = name.trim(), url = url!!, user = user.trim())
                         val account = store.save(
-                            base.copy(name = name.trim(), url = url!!, user = user.trim(), fingerprint = pin!!, reconnectWindowS = window),
+                            base.copy(name = name.trim(), url = url!!, user = user.trim(), fingerprint = pin!!,
+                                      keyPin = if (pin.isEmpty() && url == StationAddress.normalize(keyPinUrl)) keyPin else "",
+                                      reconnectWindowS = window),
                             if (keepPassword) password else "",
                         )
                         store.lastId = account.id
@@ -244,7 +257,7 @@ fun StationScreen(
             identity()
             connect()
             // Détails ouverts d'office quand il faut les remplir : nouvelle station sans QR code, empreinte refusée
-            val needed = (editing == null && fingerprint.isBlank()) || error == Tr.t("stationscreen.err_fingerprint")
+            val needed = (editing == null && fingerprint.isBlank() && keyPin.isBlank()) || error == Tr.t("stationscreen.err_fingerprint")
             TextButton(onClick = { detailsOpen = !detailsOpen }, enabled = !needed,
                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp)) {
                 Text((if (detailsOpen || needed) "▾ " else "▸ ") + Tr.t("stationscreen.details"))

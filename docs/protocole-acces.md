@@ -74,7 +74,7 @@ relais  -> {"t":"etat", ...}                         (§ 4)
 | relais -> station | `{"t":"open","n":123}` | un client attend et aucune connexion de données n'est en réserve : en ouvrir une pour `n` |
 | station -> relais | `{"t":"desinscription"}` | supprime la station du relais, puis fermeture |
 | relais -> station | `{"t":"erreur","code":"…"}` | `cert_quota` (réessayer plus tard), `cert_refus` (CSR invalide), `cert_echec`, `trop_vite` |
-| relais -> station | `{"t":"avis","texte":"…"}` | message de l'administrateur (texte brut, 500 car. au plus) |
+| relais -> station | `{"t":"avis","texte":"…"}` | message de l'administrateur (texte brut, 500 car. au plus) ; envoyé à l'ouverture de la session et à chaque changement, aussi pendant l'attente d'une décision ; vide = message retiré (relais R4, station 0.515.0 : montré au menu 4.7, caractères de commande ôtés) |
 
 ## 6. Connexions de données
 

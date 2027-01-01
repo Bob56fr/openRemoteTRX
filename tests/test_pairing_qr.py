@@ -96,3 +96,29 @@ def test_no_qr_code_when_the_station_is_not_reachable_or_has_no_certificate(tmp_
     cfg, _ = station(tmp_path)
     cfg.network.tls_cert = ""
     assert "█" not in run(cfg)
+
+
+def test_internet_example_with_key_pin():
+    """Accès par Internet (menu 4.7, lot R4) : adresse du tunnel, port 443, empreinte de la clé TLS (`pk`), pas de `fp`."""
+    s = EXAMPLES["station_internet"]
+    uri = pairing_uri(s["name"], s["url"], s["user"], "", s["key_pin"])
+    assert uri == EXAMPLES["valid"][3]["uri"]
+    assert "&pk=" in uri and "&fp=" not in uri
+
+
+def test_remote_pairing_for_operators_only(tmp_path):
+    pytest.importorskip("segno")
+    from trxstation.setup_wizard import show_remote_pairing
+    cfg, _ = station(tmp_path, accounts=("S25", "ami"))
+    cfg.clients[1].role = "listener"
+    pin = ":".join(["AB"] * 32)
+    out: list[str] = []
+    show_remote_pairing(cfg, "https://k3v7abcdefghijklmnopqrstuv.acces.rf-diy.com/", pin, ask=lambda _p: "",
+                        say=out.append, hostname=lambda: "station-radio")
+    text = "\n".join(out)
+    assert "ami" not in text                                      # visiteur : jamais proposé (refusé par le tunnel)
+    assert "AB:AB:AB" in text and "Mot-De-Passe" not in text
+    cfg.clients[0].role = "listener"
+    out.clear()
+    show_remote_pairing(cfg, "https://x/", pin, ask=lambda _p: "", say=out.append)
+    assert len(out) == 1                                          # aucun opérateur : un message, pas de QR code

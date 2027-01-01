@@ -6,6 +6,7 @@ import com.rfdiy.openremotetrx.logic.Tr
 import com.rfdiy.openremotetrx.protocol.Fingerprint
 import java.io.IOException
 import java.net.URL
+import java.security.KeyStore
 import java.security.cert.CertPathValidatorException
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
@@ -13,6 +14,7 @@ import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -29,11 +31,15 @@ class AttemptException(val code: String, val detail: String = "") : Exception(co
  * Requêtes HTTPS vers la station (GET /config, POST /offer). Avec une empreinte : SEUL ce certificat est accepté
  * (épinglage, nom d'hôte ignoré : un certificat auto-signé de la station porte rarement l'adresse utilisée).
  * Sans empreinte : vérification normale d'Android (autorité reconnue + nom d'hôte). Jamais « faire confiance à tout ».
+ * `keyPin` (accès par Internet, sans empreinte de certificat) : vérification normale d'Android ET clé publique du
+ * certificat identique à celle du QR code : même le relais, qui tient le nom, ne peut pas se faire passer pour la station.
  */
-class StationHttp(private val baseUrl: String, fingerprint: String) {
+class StationHttp(private val baseUrl: String, fingerprint: String, keyPin: String = "") {
     private val pin = fingerprint.takeIf { it.isNotEmpty() }
+    private val keyPinned = keyPin.takeIf { it.isNotEmpty() && pin == null }
 
     private class PinMismatch(val seen: String) : CertificateException("empreinte différente") // i18n-ok
+    private class KeyMismatch(val seen: String) : CertificateException("clé différente") // i18n-ok
 
     // Épinglage voulu (alerte « CustomX509TrustManager » de lint) : seul le certificat dont l'empreinte SHA-256 est
     // exactement celle de l'appairage passe ; tout autre certificat, même valide ailleurs, est refusé.
@@ -52,7 +58,29 @@ class StationHttp(private val baseUrl: String, fingerprint: String) {
         }
     }
 
-    private val sslContext: SSLContext? = pinnedTrust?.let { tm ->
+    // Clé épinglée : la chaîne passe d'abord la vérification d'Android (autorité, dates), puis la clé du certificat
+    // de la station doit être exactement celle du QR code ; le nom d'hôte reste vérifié par Android.
+    private val keyTrust: X509TrustManager? = keyPinned?.let { expected ->
+        val system = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).run {
+            init(null as KeyStore?)
+            trustManagers.filterIsInstance<X509TrustManager>().first()
+        }
+        object : X509TrustManager {
+            override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) =
+                throw CertificateException("non utilisé") // i18n-ok
+
+            override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {
+                system.checkServerTrusted(chain, authType)
+                val leaf = chain?.firstOrNull() ?: throw CertificateException("aucun certificat") // i18n-ok
+                val seen = Fingerprint.of(leaf.publicKey.encoded)
+                if (seen != expected) throw KeyMismatch(seen)
+            }
+
+            override fun getAcceptedIssuers(): Array<X509Certificate> = system.acceptedIssuers
+        }
+    }
+
+    private val sslContext: SSLContext? = (pinnedTrust ?: keyTrust)?.let { tm ->
         SSLContext.getInstance("TLS").apply { init(null, arrayOf(tm), null) }
     }
 
@@ -64,7 +92,7 @@ class StationHttp(private val baseUrl: String, fingerprint: String) {
             arr?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.take(8) ?: emptyList()
         }
     } catch (e: AttemptException) {
-        if (e.code == "pin") throw e                            // empreinte différente : on s'arrête là, jamais d'offre
+        if (e.code == "pin" || e.code == "keypin") throw e                            // empreinte différente : on s'arrête là, jamais d'offre
         emptyList()
     } catch (e: Exception) {
         emptyList()
@@ -112,7 +140,7 @@ class StationHttp(private val baseUrl: String, fingerprint: String) {
         try {
             sslContext?.let {
                 conn.sslSocketFactory = it.socketFactory
-                conn.hostnameVerifier = HostnameVerifier { _, _ -> true }   // l'empreinte suffit
+                if (pin != null) conn.hostnameVerifier = HostnameVerifier { _, _ -> true }   // l'empreinte suffit
             }
             conn.requestMethod = method
             conn.connectTimeout = if (timeoutMs > 0) timeoutMs else 8000
@@ -130,6 +158,8 @@ class StationHttp(private val baseUrl: String, fingerprint: String) {
         } catch (e: SSLHandshakeException) {
             val mismatch = generateSequence(e as Throwable) { it.cause }.filterIsInstance<PinMismatch>().firstOrNull()
             if (mismatch != null) throw AttemptException("pin", Tr.t("stationhttp.pin_seen", "fingerprint" to mismatch.seen.take(23)))
+            val key = generateSequence(e as Throwable) { it.cause }.filterIsInstance<KeyMismatch>().firstOrNull()
+            if (key != null) throw AttemptException("keypin", Tr.t("stationhttp.keypin_seen", "fingerprint" to key.seen.take(23)))
             // Sans empreinte, un certificat auto-signé (cas normal de la station) est refusé par Android.
             if (pin == null && generateSequence(e as Throwable) { it.cause }.any { it is CertPathValidatorException }) {
                 throw AttemptException("untrusted")

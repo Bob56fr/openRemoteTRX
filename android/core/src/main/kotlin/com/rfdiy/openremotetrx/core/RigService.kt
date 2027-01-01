@@ -353,7 +353,7 @@ class RigService : Service() {
         nextHealth = t + com.rfdiy.openremotetrx.logic.NetClient.HEALTH_EVERY_MS
         healthBusy = true
         scope.launch {
-            val ok = withContext(Dispatchers.IO) { StationHttp(req.account.url, req.account.fingerprint).health() }
+            val ok = withContext(Dispatchers.IO) { StationHttp(req.account.url, req.account.fingerprint, req.account.keyPin).health() }
             healthBusy = false
             session.netHealth(ok)
         }

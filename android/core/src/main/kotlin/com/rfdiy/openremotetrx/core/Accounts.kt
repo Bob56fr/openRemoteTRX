@@ -18,7 +18,8 @@ import kotlinx.serialization.json.Json
 
 /**
  * Une station appairée. `fingerprint` : empreinte SHA-256 du certificat (openRemoteTRX Console menu 4.1), « AB:CD:… » ;
- * vide = certificat signé par une autorité reconnue (proxy HTTPS), vérifié normalement par Android.
+ * vide = certificat signé par une autorité reconnue (proxy HTTPS), vérifié normalement par Android. `keyPin` (accès par
+ * Internet, QR code du menu 4.7) : empreinte de la clé publique TLS de la station, vérifiée EN PLUS d'Android.
  */
 @Serializable
 data class StationAccount(
@@ -27,6 +28,7 @@ data class StationAccount(
     val url: String,
     val user: String,
     val fingerprint: String = "",
+    val keyPin: String = "",
     val reconnectWindowS: Int = 60,
     /** Mot de passe chiffré par une clé du Keystore Android (jamais en clair), ou vide. */
     val secret: String = "",

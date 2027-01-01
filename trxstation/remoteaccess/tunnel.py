@@ -108,6 +108,7 @@ class RemoteAccess:
         self._last_alert: tuple | None = None
         self.request_info: dict = {}                  # demande d'accès (§ 10) : motif, erreur, champ, reste
         self._code_until = 0.0                        # code envoyé à l'adresse, valable jusqu'à (secondes Unix)
+        self.notice = ""                              # message d'information du service (« avis », lot R4)
 
     # ------------------------------------------------------------------ vues pour la passerelle
     def source_for(self, local_port: int | None) -> str:
@@ -351,6 +352,8 @@ class RemoteAccess:
                 await control.send({"t": "pong"})
             elif m["t"] == "etat" and m.get("etat") in ("valide", "suspendu", "inconnu"):
                 return self._closed_state(m["etat"], m)
+            elif m["t"] == "avis":
+                self._set_notice(m)
 
     # ------------------------------------------------------------------ station inscrite
     async def _registered(self, control: _Control, ident: str, jeton: str) -> float:
@@ -385,7 +388,18 @@ class RemoteAccess:
             elif t == "etat" and m.get("etat") in ("suspendu", "inconnu"):
                 return self._closed_state(m["etat"], m)
             elif t == "avis":
-                log.info("accès par Internet, message de l'administrateur : %s", str(m.get("texte", ""))[:500])
+                self._set_notice(m)
+
+    def _set_notice(self, m: dict) -> None:
+        """Message d'information du service (protocole-acces.md § 5) : texte brut, vide = message retiré ; montré au
+        menu 4.7, jamais interprété."""
+        texte = str(m.get("texte", ""))[:500]
+        text = "".join(c for c in texte if c.isprintable() or c == "\n").strip()
+        if text != self.notice:
+            self.notice = text
+            if text:
+                log.info("accès par Internet, message du service : %s", text)
+            self._write_state()
 
     async def _unregister(self, control: _Control) -> float:
         """Demande de la console (menu « Accès par Internet ») : la station est retirée du relais, ses clés et son
@@ -517,6 +531,14 @@ class RemoteAccess:
             _close(local_writer)
 
     # ------------------------------------------------------------------ état pour la console
+    def _key_pin(self) -> str:
+        """Empreinte de la clé TLS pour le QR code du menu 4.7 (la console ne lit pas la clé : elle est à la
+        passerelle seule) ; vide tant qu'aucun certificat n'est arrivé."""
+        try:
+            return self.identity.tls_key_pin() if self.ident and self.identity.certificate_end(self.ident) else ""
+        except (OSError, ValueError):
+            return ""
+
     def _write_state(self) -> None:
         end = self.identity.certificate_end(self.ident) if self.ident else None
         state = {"etat": self.state, "connecte": self.connected, "relais": self.relay, "id": self.ident or "",
@@ -524,6 +546,7 @@ class RemoteAccess:
                  "code_jusqua": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self._code_until))
                  if self._code_until > self.clock() else "",
                  "certificat_fin": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(end)) if end else "",
+                 "avis": self.notice, "empreinte_cle": self._key_pin(),
                  "maj": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.clock()))}
         try:
             self.identity.write_state(state)

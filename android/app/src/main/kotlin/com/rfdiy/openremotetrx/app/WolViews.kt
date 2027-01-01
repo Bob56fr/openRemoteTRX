@@ -134,7 +134,7 @@ internal fun WolDialog(account: StationAccount, devices: List<WolDevice>, viaSta
         sending = sending + device.mac
         job = scope.launch {
             val warn = if (onStationLan(context, stationIp)) "" else Tr.t("wolviews.not_wifi") + "\n"
-            val http = StationHttp(account.url, account.fingerprint)
+            val http = StationHttp(account.url, account.fingerprint, account.keyPin)
             // Preuve du réveil (arrêt du PC permis ensuite) : la station NE répondait PAS avant le paquet (dernière
             // sonde de la fenêtre ; pas encore sondée : /health tout de suite)
             val wasOff = device.station && (knownState == "off" || (knownState == null && !withContext(Dispatchers.IO) { http.health() }))
@@ -268,7 +268,7 @@ private suspend fun probeFromPhone(account: StationAccount, devices: List<WolDev
             devices.map { d ->
                 async {
                     d.mac to when {
-                        d.station -> if (StationHttp(account.url, account.fingerprint).health()) "on" else "off"   // i18n-ok
+                        d.station -> if (StationHttp(account.url, account.fingerprint, account.keyPin).health()) "on" else "off"   // i18n-ok
                         d.ip.isEmpty() -> "unknown"                                                                 // i18n-ok
                         reachable(d.ip) -> "on"                                                                     // i18n-ok
                         d.ping == false -> "unknown"                                                                // i18n-ok

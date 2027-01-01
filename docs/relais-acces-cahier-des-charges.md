@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v2.1 (étape 667, 2027-01-01 ; v2.1 : lot R3 fait, console d'administration, § 22 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v2.2 (étape 668, 2027-01-01 ; v2.2 : lot R4 fait, clé de la station épinglée par l'application, § 23 ; v2.1 : lot R3 fait, console d'administration, § 22 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -262,7 +262,7 @@ des dizaines de stations. Plafond initial : 50 stations (décision 12), réglabl
 | R1 | `orx-acces` : registre, inscription, tunnel multiplexé, aiguillage, certificats, quotas, TURN ; client de tunnel de la station ; tests (tunnel coupé, relais gelé, reconnexion, refus de quota, clé refusée) et tests de panne d'émission par le tunnel (perte du tunnel en TX = RX) | VPS + station |
 | R2 | trx-setup (case par défaut, message cordial), menu de la console, tableau de bord, refus des visiteurs, notice station.toml, codes ORT, guide, dépanneur, 5 langues | station |
 | R3 | Console d'administration (web + `orx-acces-admin`, tri et filtres, alerte du rythme des inscriptions § 14.2), alertes ntfy : FAIT (étape 667, § 22) | VPS |
-| R4 | Application : QR code, épinglage de la clé, Android Auto ; page web | application |
+| R4 | Application : QR code, épinglage de la clé, Android Auto ; page web : FAIT (étape 668, § 23) | application |
 | R5 | Surveillance Certificate Transparency par la station ; essais réels (4G, Wi-Fi fermé, coupure du VPS pendant un TX sur charge fictive) | station |
 | R6 | Second VPS : réplication, NS multiples, liste signée de relais | VPS |
 
@@ -558,3 +558,52 @@ cette fonctionnalité ouverte à tous comme cela. » Décisions (2026-12-31) :
 - Débit TURN par station et quotas TURN réglables depuis la console : coturn ne les donne pas sans base externe ;
   quotas fixés dans `turnserver.conf` en attendant.
 - Plusieurs relais dans la même console : lot R6.
+
+## 23. Lot R4 fait : QR code et clé de la station épinglée (étape 668, station 0.515.0, application 0.152.0)
+
+### 23.1 Pourquoi épingler la clé
+
+Le certificat `<id>.acces.rf-diy.com` vient de Let's Encrypt, commandé par le relais pour la station (§ 7). Celui
+qui tient la zone DNS (rf-diy.com) pourrait donc en commander un AUTRE pour le même nom, et se placer au milieu.
+L'application vérifie en plus la CLÉ PUBLIQUE TLS de la station, qu'elle a reçue hors du relais (QR code lu sur
+l'écran de la station) : le VPS ne peut pas se faire passer pour la station (règle centrale § 3), même s'il le
+voulait. La clé (`tls.key`, EC P-256) ne change pas aux renouvellements : le QR code reste valable.
+
+### 23.2 Station (0.515.0)
+
+- Menu 4.7, choix 6 « QR code pour l'application » (station inscrite, certificat reçu) : compte d'OPÉRATEUR à
+  choisir (les visiteurs sont refusés par le tunnel), QR code `openremotetrx://pair?v=1&n=<machine> (Internet)&
+  u=https://<id>.acces.rf-diy.com:443&id=<compte>&pk=<empreinte>`, empreinte affichée en deux lignes pour la comparer.
+  Jamais de mot de passe.
+- `pk` = SHA-256 du SubjectPublicKeyInfo DER de la clé TLS (`docs/protocole.md` § 12, exemple partagé
+  `tests/protocol/pairing.json`) ; jamais avec `fp`. La passerelle l'écrit dans `remote_access/etat.json`
+  (`empreinte_cle`) : la console ne lit pas la clé, réservée à la passerelle ; adresse et empreinte relues par la
+  console avant d'en faire un QR code.
+- Message d'information du service (`avis`, `docs/protocole-acces.md` § 5) : gardé dans `etat.json` (`avis`),
+  montré au menu 4.7 (« Message du service : … »), caractères de commande ôtés, vide = retiré.
+
+### 23.3 Application (0.152.0)
+
+- `pk` lu par le QR code (caméra ou image) ; compte `keyPin`. Connexion : vérification normale d'Android (autorité,
+  dates, NOM d'hôte) PUIS clé du certificat = `keyPin` ; sinon refus `keypin` (« Clé de la station DIFFÉRENTE… ;
+  rescanne le QR code du menu 4.7 »), jamais d'offre envoyée. Une adresse changée à la main fait oublier la clé ;
+  une empreinte de certificat saisie (`fp`) a la priorité (réseau local).
+- Android Auto : même connexion que l'écran du téléphone (`RigService`), donc même épinglage, sans VPN.
+- Textes en 5 langues ; tests `PairingTest` (exemples partagés, `pk` et `fp` ensemble refusés).
+
+### 23.4 Page web
+
+Un navigateur ne sait pas épingler une clé : par l'accès par Internet, la page s'appuie sur le certificat reconnu
+seul. Dit dans `docs/protocole.md` § 12 et la parité page / application.
+
+### 23.5 VPS
+
+- Message d'information réglé dans la console d'administration (tableau de bord, « Message aux stations ») ou par
+  `orx-acces-admin message "texte"` (500 caractères, vide = retiré) ; envoyé à l'ouverture de chaque session, et à
+  toutes les stations reliées (inscrites ou en attente) 10 s au plus après un changement. Test du relais.
+
+### 23.6 Restent
+
+- Essais réels : QR code du menu 4.7 lu par le S25 (0.152.0), connexion en 4G, Android Auto en 4G ; clé différente
+  (station réinscrite) refusée par l'application.
+- Débit TURN par station (§ 22.4), plusieurs relais (R6), surveillance Certificate Transparency par la station (R5).

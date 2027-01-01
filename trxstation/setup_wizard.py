@@ -788,12 +788,14 @@ def _pairing_hosts(cfg: Config, addresses: Callable[[], list[str]] | None = None
     return (addresses or local_addresses)() if n.gateway_bind in ("0.0.0.0", "::") else [n.gateway_bind]
 
 
-def pairing_uri(name: str, url: str, user: str, fingerprint: str) -> str:
+def pairing_uri(name: str, url: str, user: str, fingerprint: str, key_pin: str = "") -> str:
     """Contenu du QR code d'appairage (docs/protocole.md § 12, exemples tests/protocol/pairing.json).
-    JAMAIS de mot de passe : seuls le nom, l'adresse, l'identifiant et l'empreinte du certificat."""
+    JAMAIS de mot de passe : seuls le nom, l'adresse, l'identifiant, l'empreinte du certificat (`fp`) ou celle de la
+    clé publique TLS (`pk`, accès par Internet : certificat reconnu ET clé épinglée)."""
     from urllib.parse import quote
     fields = [("v", "1")] + [(key, value) for key, value in
-                             (("n", name), ("u", url), ("id", user), ("fp", fingerprint.replace(":", ""))) if value]
+                             (("n", name), ("u", url), ("id", user), ("fp", fingerprint.replace(":", "")),
+                              ("pk", key_pin.replace(":", ""))) if value]
     return "openremotetrx://pair?" + "&".join(f"{key}={quote(value, safe='')}" for key, value in fields)
 
 
@@ -843,6 +845,28 @@ def show_pairing(cfg: Config, ask: Callable[[str], str] = input, say: Callable[[
     say(_t("pairing.qr_intro"))
     say("\n".join("  " + line for line in lines))
     say(_t("pairing.qr_footer", host=host, port=n.gateway_port, account=user or _t("pairing.account_in_app")))
+
+
+def show_remote_pairing(cfg: Config, address: str, key_pin: str, ask: Callable[[str], str] = input,
+                        say: Callable[[str], None] = print, hostname: Callable[[], str] = socket.gethostname) -> None:
+    """Menu 4.7 : QR code de l'adresse Internet (`https://<id>.acces.rf-diy.com`, port 443) avec l'empreinte de la clé
+    TLS de la station (`pk`), pour un compte d'OPÉRATEUR (les visiteurs sont refusés par le tunnel). Aucun mot de passe."""
+    accounts = [c.id for c in cfg.clients if c.role != "listener"]
+    if not accounts:
+        say(_t("pairing.remote_no_operator"))
+        return
+    user = _pick(accounts, _t("pairing.qr_account"), ask, say, default="")
+    url = address.rstrip("/") + ":443"
+    lines = qr_lines(pairing_uri(f"{hostname()} (Internet)", url, user, "", key_pin))
+    if lines is None:
+        say(_t("pairing.no_segno"))
+        return
+    say(_t("pairing.remote_intro"))
+    say("\n".join("  " + line for line in lines))
+    say(_t("pairing.remote_footer", account=user or _t("pairing.account_in_app")))
+    say(_t("pairing.remote_key"))
+    say("    " + key_pin[:47])
+    say("    " + key_pin[48:])
 
 
 def _pick(choices: list[str], title: str, ask: Callable[[str], str], say: Callable[[str], None], default: str) -> str:

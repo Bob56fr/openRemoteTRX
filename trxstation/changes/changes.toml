@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2027-01-01"
+version = "0.515.0"
+type = "securite"
+postes = ["*"]
+fr = "Accès par Internet : menu 4.7 « QR code pour l'application » (adresse Internet et clé de la station, vérifiée par l'application 0.152.0 à chaque connexion : même le relais ne peut pas se faire passer pour la station) ; message du service de rf-diy.com affiché au menu 4.7."
+en = "Internet access: menu 4.7 “QR code for the app” (Internet address and station key, checked by app 0.152.0 at every connection: not even the relay can pretend to be the station); message from the rf-diy.com service shown in menu 4.7."
+de = "Internetzugang: Menü 4.7 „QR-Code für die App“ (Internetadresse und Schlüssel der Station, von der App 0.152.0 bei jeder Verbindung geprüft: nicht einmal das Relais kann sich als die Station ausgeben); Mitteilung des Dienstes von rf-diy.com in Menü 4.7."
+es = "Acceso por Internet: menú 4.7 «Código QR para la aplicación» (dirección de Internet y clave de la estación, comprobada por la aplicación 0.152.0 en cada conexión: ni siquiera el relé puede hacerse pasar por la estación); mensaje del servicio de rf-diy.com en el menú 4.7."
+pt = "Acesso pela Internet: menu 4.7 “QR code para o aplicativo” (endereço de Internet e chave da estação, verificada pelo aplicativo 0.152.0 a cada conexão: nem o relé consegue se passar pela estação); mensagem do serviço do rf-diy.com no menu 4.7."
+
+[[change]]
+date = "2027-01-01"
 version = "0.514.0"
 type = "nouveaute"
 postes = ["*"]
