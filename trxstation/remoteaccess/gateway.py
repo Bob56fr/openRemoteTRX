@@ -70,6 +70,7 @@ class TunnelSite:
         self.remote = None
         self.task: asyncio.Task | None = None
         self.on_notice: Callable[[str], None] | None = None   # message du service relayé aux clients (étape 669)
+        self.alert: Callable[..., object] | None = None         # Notifier.alert : certificat étranger (lot R5)
 
     def notice(self) -> str:
         """Message d'information du service (lot R4), vide sans tunnel ou sans message."""
@@ -88,7 +89,8 @@ class TunnelSite:
             remote = RemoteAccess(identity, relay=self.cfg.remote_access.relay,
                                   contact=self.cfg.remote_access.contact, version=self.version,
                                   lang=getattr(self.cfg.supervisor, "notify_lang", "fr") or "fr",
-                                  local_port=lambda: self.port)
+                                  local_port=lambda: self.port, ct_watch=self.cfg.remote_access.ct_watch,
+                                  alert=self.alert)
 
             def reload_certificate() -> None:
                 if remote.ident:

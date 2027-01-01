@@ -200,6 +200,7 @@ async def handshake(send, read, relay, nonce="bm9uY2U"):
 
 
 def remote_for(identity, relay, **kw):
+    kw.setdefault("ct_fetch", lambda name: [])          # journaux CT (lot R5) : jamais le vrai service dans les tests
     return RemoteAccess(identity, relay="essai.invalid", contact="", version="0.512.0", connect=relay.connect,
                         clock=lambda: NOW, **kw)
 
@@ -319,7 +320,7 @@ def test_unreachable_relay_is_retried_with_one_alert(tmp_path, monkeypatch):
 
     async def scenario():
         stop = asyncio.Event()
-        remote = RemoteAccess(identity, relay="essai.invalid", connect=refuse)
+        remote = RemoteAccess(identity, relay="essai.invalid", connect=refuse, ct_watch=False)
         task = asyncio.ensure_future(remote.run(stop))
         while len(attempts) < 3:
             await asyncio.sleep(0.02)
@@ -562,7 +563,7 @@ def test_unregister_request_without_registration_never_contacts_the_relay(tmp_pa
         raise AssertionError("aucune connexion attendue")
 
     async def scenario():
-        remote = RemoteAccess(identity, relay="essai.invalid", connect=connect)
+        remote = RemoteAccess(identity, relay="essai.invalid", connect=connect, ct_watch=False)
         await asyncio.wait_for(remote.run(asyncio.Event()), 5)
         return remote
     remote = run(scenario())

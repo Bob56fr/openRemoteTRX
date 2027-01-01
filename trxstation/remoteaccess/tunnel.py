@@ -22,6 +22,7 @@ from collections.abc import Awaitable, Callable
 
 from ..errors import codes
 from ..errors.emit import emit_event
+from . import ctwatch
 from . import protocol as p
 from .identity import Identity
 
@@ -85,7 +86,8 @@ class RemoteAccess:
                  local_port: Callable[[], int | None] = lambda: None,
                  on_certificate: Callable[[], None] = lambda: None,
                  connect: Connector = tls_connect, clock: Callable[[], float] = time.time,
-                 reserve: int = RESERVE):
+                 reserve: int = RESERVE, ct_watch: bool = True, ct_fetch: ctwatch.Fetch | None = None,
+                 alert: Callable[..., object] | None = None):
         self.identity, self.relay, self.contact = identity, relay, contact
         self.version, self.lang = version, lang
         self.local_port, self.on_certificate = local_port, on_certificate
@@ -110,6 +112,12 @@ class RemoteAccess:
         self._code_until = 0.0                        # code envoyé à l'adresse, valable jusqu'à (secondes Unix)
         self.notice = ""                              # message d'information du service (« avis », lot R4)
         self.on_notice = None                         # (texte) -> None : clients prévenus au changement (étape 669)
+        # journaux Certificate Transparency (lot R5) : une clé inconnue ferme le tunnel jusqu'au menu 4.7
+        self.ct_enabled = ct_watch
+        self.ct = ctwatch.CtWatch(identity.folder, clock=clock)
+        self.ct_fetch = ct_fetch or (lambda name: ctwatch.fetch_issuances(name, version=version))
+        self.alert = alert                            # Notifier.alert (code, détail, **contexte) ; None : journal seul
+        self._halt = asyncio.Event()                  # certificat étranger : session fermée net
 
     # ------------------------------------------------------------------ vues pour la passerelle
     def source_for(self, local_port: int | None) -> str:
@@ -128,10 +136,22 @@ class RemoteAccess:
     # ------------------------------------------------------------------ boucle principale
     async def run(self, stop: asyncio.Event) -> None:
         retry = FIRST_RETRY_S
+        watcher = asyncio.ensure_future(self._watch_ct(stop)) if self.ct_enabled else None
+        try:
+            await self._run(stop, retry)
+        finally:
+            if watcher is not None:
+                watcher.cancel()
+                await asyncio.gather(watcher, return_exceptions=True)
+
+    async def _run(self, stop: asyncio.Event, retry: float) -> None:
         while not stop.is_set() and self.state != "desinscrit":
+            if self.ct.blocked():
+                await self._blocked(stop)
+                continue
             started = self.clock()
             try:
-                wait = await self._until_stop(self._session(), stop)
+                wait = await self._until_stop(self._session(), stop, self._halt)
                 if self.clock() - started > 60:
                     retry = FIRST_RETRY_S
             except (OSError, ssl.SSLError, TimeoutError, asyncio.TimeoutError, asyncio.IncompleteReadError,
@@ -151,7 +171,7 @@ class RemoteAccess:
                 for task in list(self._tasks):
                     task.cancel()
                 self._write_state()
-            if wait > 0:
+            if wait > 0 and not self.ct.blocked():
                 try:
                     await asyncio.wait_for(stop.wait(), wait * random.uniform(0.9, 1.1))
                 except (TimeoutError, asyncio.TimeoutError):
@@ -163,14 +183,18 @@ class RemoteAccess:
         self._write_state()
 
     @staticmethod
-    async def _until_stop(coroutine, stop: asyncio.Event) -> float:
-        """La session, interrompue net par l'ordre d'arrêt de la station."""
+    async def _until_stop(coroutine, stop: asyncio.Event, halt: asyncio.Event | None = None) -> float:
+        """La session, interrompue net par l'ordre d'arrêt de la station (ou par un certificat étranger)."""
         session = asyncio.ensure_future(coroutine)
         stopping = asyncio.ensure_future(stop.wait())
+        halting = asyncio.ensure_future(halt.wait()) if halt is not None else None
         try:
-            await asyncio.wait({session, stopping}, return_when=asyncio.FIRST_COMPLETED)
+            await asyncio.wait({session, stopping} | ({halting} if halting else set()),
+                               return_when=asyncio.FIRST_COMPLETED)
         finally:
             stopping.cancel()
+            if halting is not None:
+                halting.cancel()
             if not session.done():
                 session.cancel()
                 await asyncio.gather(session, return_exceptions=True)
@@ -454,6 +478,7 @@ class RemoteAccess:
                 continue
             while not self._cert_answer.empty():
                 self._cert_answer.get_nowait()
+            self.ct.remember(self.identity.tls_key_pin())   # ses propres certificats ne sont jamais « étrangers »
             await control.send({"t": "csr", "der": p.b64u(self.identity.csr(ident))})
             try:
                 kind, value = await asyncio.wait_for(self._cert_answer.get(), 600)
@@ -536,6 +561,95 @@ class RemoteAccess:
             _close(writer)
             _close(local_writer)
 
+    # ------------------------------------------------------------------ journaux Certificate Transparency (R5)
+    async def _watch_ct(self, stop: asyncio.Event) -> None:
+        """Une vérification par jour tant que la station a un nom et un certificat ; une clé inconnue ferme tout."""
+        started = self.clock()
+        while not stop.is_set():
+            wait = self.ct.due_in(started) if not self.ct.blocked() else ctwatch.CHECK_EVERY_S
+            if wait > 0:
+                try:
+                    await asyncio.wait_for(stop.wait(), min(wait, 3600.0))
+                except (TimeoutError, asyncio.TimeoutError):
+                    pass
+                continue
+            if await self.check_ct() == "attente":      # pas encore de nom ni de certificat : revoir dans 5 min
+                try:
+                    await asyncio.wait_for(stop.wait(), 300.0)
+                except (TimeoutError, asyncio.TimeoutError):
+                    pass
+
+    async def check_ct(self) -> str:
+        """Une vérification : « ok », « etranger », « echec » ou « attente » (pas encore de nom ni de certificat)."""
+        ident = self.ident
+        if not p.valid_id(ident) or not self.identity.certificate_end(ident):
+            return "attente"
+        name = p.station_name(ident)
+        try:
+            own = ctwatch.normalize_pin(self.identity.tls_key_pin())
+            self.ct.remember(own)
+            issuances = await asyncio.to_thread(self.ct_fetch, name)
+            foreign = ctwatch.foreign_certificates(issuances, name, self.ct.known() | {own})
+        except (OSError, ValueError) as exc:
+            stale = self.ct.failed()
+            log.info("accès par Internet : journaux Certificate Transparency non vérifiés (%s)", _why(exc))
+            if stale:
+                self._notify(codes.ORT_4612, nom=name, service="api.certspotter.com")
+            self._write_state()
+            return "echec"
+        if not foreign:
+            self.ct.succeeded()
+            log.info("accès par Internet : journaux Certificate Transparency vérifiés, %d certificat(s), tous de la "
+                     "station", sum(1 for i in issuances if isinstance(i, dict)))
+            self._write_state()
+            return "ok"
+        self.ct.block(foreign)
+        first = foreign[0]
+        self._notify(codes.ORT_4611, nom=name, nombre=len(foreign), empreinte=first["empreinte"][:23] + "…",
+                     debut=first["debut"][:10])
+        self._close_everything()
+        self._write_state()
+        return "etranger"
+
+    def _close_everything(self) -> None:
+        """Certificat étranger : contrôle fermé et clients relayés coupés (leur session WebRTC tombe ; sans battements,
+        la passerelle remet le poste en réception, comme pour toute coupure)."""
+        self._halt.set()
+        for task in list(self._data_tasks):
+            task.cancel()
+
+    async def _blocked(self, stop: asyncio.Event) -> None:
+        """Tunnel fermé jusqu'à ce que l'opérateur ait vérifié et rouvert l'accès au menu 4.7."""
+        self.state, self.connected = "bloque_ct", False
+        self._write_state()
+        while not stop.is_set():
+            if self.identity.unregister_requested():      # désinscription demandée : le relais oubliera ce nom
+                self.ct.data["etrangers"], self.ct.data["depuis"] = [], 0.0
+                self.ct.save()
+                self._halt.clear()
+                return
+            if self.ct.accept_requested():
+                pins = self.ct.accept()
+                self._halt.clear()
+                log.info("accès par Internet : accès rouvert par l'opérateur après vérification (%d clé(s) acceptée(s))",
+                         len(pins))
+                self.state = "connexion"
+                self._write_state()
+                return
+            try:
+                await asyncio.wait_for(stop.wait(), FORM_POLL_S)
+            except (TimeoutError, asyncio.TimeoutError):
+                pass
+
+    def _notify(self, code: str, **fields) -> None:
+        if self.alert is not None:
+            try:
+                self.alert(code, **fields)
+                return
+            except Exception:                           # noqa: BLE001 : une alerte ratée ne change rien au blocage
+                pass
+        emit_event(code, logger=log, **fields)
+
     # ------------------------------------------------------------------ état pour la console
     def _key_pin(self) -> str:
         """Empreinte de la clé TLS pour le QR code du menu 4.7 (la console ne lit pas la clé : elle est à la
@@ -553,6 +667,7 @@ class RemoteAccess:
                  if self._code_until > self.clock() else "",
                  "certificat_fin": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(end)) if end else "",
                  "avis": self.notice, "empreinte_cle": self._key_pin(),
+                 "ct_surveillance": self.ct_enabled, **self.ct.summary(),
                  "maj": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.clock()))}
         try:
             self.identity.write_state(state)

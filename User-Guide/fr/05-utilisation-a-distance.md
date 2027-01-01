@@ -89,6 +89,11 @@ station : le relais ne voit jamais le contenu, et le mot de passe reste vérifi�
    faire passer pour ta station. Un QR code par compte d'opérateur ; aucun mot de passe dedans. Android Auto marche
    de même, sans VPN. Un **message du service** (maintenance, par exemple) s'affiche au menu 4.7,
    dans la page et dans l'application (bandeau fermé d'un toucher).
+6. Chaque jour, la station vérifie dans les journaux publics des certificats (Certificate Transparency) qu'aucun
+   certificat de son nom n'a été émis pour une autre clé que la sienne. Si c'est le cas, l'accès par Internet est
+   FERMÉ, une alerte part (si les alertes sur le téléphone sont réglées, menu 3.5) et le menu 4.7 l'explique :
+   préviens l'administrateur de rf-diy.com ; le choix 7 rouvre l'accès seulement s'il s'agit d'une ancienne clé de
+   cette station.
 
 Tes informations (adresse électronique, indicatif, locator, poste, commentaire) sont gardées par rf-diy.com tant que
 la station est inscrite ; une station qui ne s'est pas connectée depuis 60 jours reçoit un avis par courriel, et elle

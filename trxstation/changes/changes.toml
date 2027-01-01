@@ -11,6 +11,17 @@
 
 [[change]]
 date = "2027-01-01"
+version = "0.517.0"
+type = "securite"
+postes = ["*"]
+fr = "Accès par Internet : chaque jour, la station vérifie dans les journaux publics des certificats qu'aucun certificat de son nom n'a été émis pour une autre clé ; sinon l'accès par Internet est fermé, une alerte part et le menu 4.7 explique quoi faire (choix 7 pour rouvrir)."
+en = "Internet access: every day the station checks the public certificate logs for any certificate in its name issued for another key; if there is one, Internet access is closed, an alert is sent and menu 4.7 explains what to do (choice 7 to reopen)."
+de = "Internetzugang: Die Station prüft täglich in den öffentlichen Zertifikatsprotokollen, dass kein Zertifikat auf ihren Namen für einen anderen Schlüssel ausgestellt wurde; sonst wird der Internetzugang geschlossen, ein Alarm geht ab und Menü 4.7 erklärt, was zu tun ist (Auswahl 7 zum Wiederöffnen)."
+es = "Acceso por Internet: cada día la estación comprueba en los registros públicos de certificados que no se ha emitido ningún certificado a su nombre para otra clave; si no, el acceso por Internet se cierra, sale una alerta y el menú 4.7 explica qué hacer (opción 7 para reabrir)."
+pt = "Acesso pela Internet: todo dia a estação verifica nos registros públicos de certificados que nenhum certificado em seu nome foi emitido para outra chave; caso contrário, o acesso pela Internet é fechado, um alerta é enviado e o menu 4.7 explica o que fazer (opção 7 para reabrir)."
+
+[[change]]
+date = "2027-01-01"
 version = "0.516.0"
 type = "nouveaute"
 postes = ["*"]

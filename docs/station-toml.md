@@ -2,7 +2,7 @@
 
 # Réglages de la station : station.toml
 
-openRemoteTRX version 0.516.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
+openRemoteTRX version 0.517.0. Page du site : https://bob56fr.github.io/openRemoteTRX/station-toml/
 
 `station.toml` est le fichier de configuration de la station : le poste, les cartes son, le réseau, les sécurités d'émission, les comptes, les fonctions facultatives. Il est écrit par l'assistant d'openRemoteTRX Console et se modifie ensuite par openRemoteTRX Console (menu 8.1, et les menus spécialisés cités pour chaque section). La station le **vérifie** à chaque démarrage : une valeur incohérente est refusée avec un message précis, jamais ignorée en silence.
 
@@ -252,6 +252,7 @@ Se modifie : Menu 8.1. L'identifiant, les clés et le certificat sont rangés da
 | `enabled` | courant | `false` | true : la station ouvre le tunnel vers le relais d'accès. Le relais de rf-diy.com accepte les stations sur DEMANDE validée par son administrateur : la demande se fait au menu 4.7 (formulaire, code de vérification envoyé par courriel) ; une fois acceptée, la station s'inscrit (une clé est créée sur la station) puis obtient son certificat. false : rien ne part vers le relais. **Sécurité** : Le tunnel ne transporte que la page et l'établissement de la connexion : le son et les commandes passent ensuite par WebRTC, avec toutes les sécurités d'émission habituelles (battements, TOT, retour en réception si la liaison tombe). Le mot de passe reste vérifié par la station. (depuis 0.512.0) |
 | `relay` | expert | `"tunnel.acces.rf-diy.com"` | Nom du relais d'accès (TLS vérifié sur le port 443). Valeurs : Un nom d'hôte, sans `https://` ni port. Exemple : Par défaut : `tunnel.acces.rf-diy.com`. (depuis 0.512.0) |
 | `contact` | courant | `""` | Adresse électronique de la demande d'accès (menu 4.7) : le code de vérification et la réponse de l'administrateur de rf-diy.com y arrivent, ainsi qu'un avis si la station reste longtemps sans se connecter. Obligatoire pour une demande ; facultative pour un relais ouvert à tous. Vide : aucune. Valeurs : Vide, ou une adresse électronique (254 caractères au plus). Exemple : `""` ou `"f4abc@example.org"` (depuis 0.512.0) |
+| `ct_watch` | expert | `true` | true (par défaut) : chaque jour, la station demande à Cert Spotter (api.certspotter.com, service public de SSLMate) la liste des certificats de son nom dans les journaux publics Certificate Transparency, jokers compris, et vérifie qu'ils portent tous une clé à elle. Sinon, l'accès par Internet est FERMÉ (alerte ORT-4611) jusqu'au choix 7 du menu 4.7. Ce qui part : le nom de la station (déjà public dans ces journaux) et son adresse IP. false : aucune vérification. Valeurs : true ou false. **Sécurité** : Celui qui tient le DNS de rf-diy.com pourrait faire émettre un certificat pour le nom de la station et intercepter la page ; cette vérification le rend visible. L'application, elle, refuse toute autre clé que celle du QR code. Service injoignable : rien n'est fermé, nouvel essai dans l'heure, alerte ORT-4612 après 3 jours. Exemple : Par défaut : `true`. (depuis 0.517.0) |
 
 ## Monitoring inter-stations [monitor_link]
 

@@ -8273,6 +8273,120 @@ ORT-4610:
     preconisation: Leia o motivo; responda ao e-mail para conversar, ou faça um novo pedido no menu 4.7 (no mínimo 24
       horas depois da recusa). O roteador ou uma VPN continuam possíveis.
 
+ORT-4611:
+  gravite: critique
+  titre: Certificat de la station émis pour une autre clé
+  message: 'Accès par Internet FERMÉ : {nombre} certificat(s) pour {nom} avec une clé qui n''est pas celle de la station
+    (empreinte {empreinte}, émis le {debut}), lu(s) dans les journaux publics Certificate Transparency.'
+  causes:
+  - Serveur du relais ou DNS de rf-diy.com compromis, qui a fait émettre un certificat pour intercepter la page
+  - Ancienne clé de la station perdue (dossier remote_access/ effacé puis refait sans désinscription)
+  preconisation: Ne plus ouvrir la page par l'adresse Internet ; prévenir l'administrateur de rf-diy.com ; le réseau
+    local, la box ou un VPN restent possibles. Si c'est une ancienne clé de la station, rouvrir l'accès au menu 4.7
+    (« J'ai vérifié, rouvrir l'accès »).
+  action_auto: fermer_tunnel
+  ntfy_defaut: true
+  priorite_ntfy: 5
+  codes_machine:
+  - remote_access_foreign_certificate
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4611/
+  depuis_version: 0.517.0
+  en:
+    titre: Station certificate issued for another key
+    message: 'Internet access CLOSED: {nombre} certificate(s) for {nom} with a key that is not the station''s (fingerprint
+      {empreinte}, issued on {debut}), read in the public Certificate Transparency logs.'
+    causes:
+    - Relay server or rf-diy.com DNS compromised, which had a certificate issued to intercept the page
+    - Former station key lost (remote_access/ folder erased then recreated without unregistering)
+    preconisation: Stop opening the page through the Internet address; warn the rf-diy.com administrator; the local
+      network, the router or a VPN remain possible. If it is a former key of the station, reopen access in menu 4.7
+      (“I have checked, reopen access”).
+  de:
+    titre: Zertifikat der Station für einen anderen Schlüssel ausgestellt
+    message: 'Internetzugang GESCHLOSSEN: {nombre} Zertifikat(e) für {nom} mit einem Schlüssel, der nicht der der Station
+      ist (Fingerabdruck {empreinte}, ausgestellt am {debut}), in den öffentlichen Certificate-Transparency-Protokollen
+      gelesen.'
+    causes:
+    - Relais-Server oder DNS von rf-diy.com kompromittiert, der ein Zertifikat ausstellen ließ, um die Seite abzufangen
+    - Früherer Schlüssel der Station verloren (Ordner remote_access/ gelöscht und ohne Abmeldung neu erstellt)
+    preconisation: Öffnen Sie die Seite nicht mehr über die Internetadresse; benachrichtigen Sie den Administrator von
+      rf-diy.com; lokales Netz, Router oder VPN bleiben möglich. Ist es ein früherer Schlüssel der Station, öffnen Sie
+      den Zugang im Menü 4.7 wieder („Ich habe es geprüft, Zugang wieder öffnen“).
+  es:
+    titre: Certificado de la estación emitido para otra clave
+    message: 'Acceso por Internet CERRADO: {nombre} certificado(s) para {nom} con una clave que no es la de la estación
+      (huella {empreinte}, emitido el {debut}), leído(s) en los registros públicos Certificate Transparency.'
+    causes:
+    - Servidor del relé o DNS de rf-diy.com comprometido, que hizo emitir un certificado para interceptar la página
+    - Antigua clave de la estación perdida (carpeta remote_access/ borrada y rehecha sin darse de baja)
+    preconisation: No abra más la página por la dirección de Internet; avise al administrador de rf-diy.com; la red local,
+      el router o una VPN siguen siendo posibles. Si es una antigua clave de la estación, reabra el acceso en el menú 4.7
+      («Lo he comprobado, reabrir el acceso»).
+  pt:
+    titre: Certificado da estação emitido para outra chave
+    message: 'Acesso pela Internet FECHADO: {nombre} certificado(s) para {nom} com uma chave que não é a da estação
+      (impressão digital {empreinte}, emitido em {debut}), lido(s) nos registros públicos Certificate Transparency.'
+    causes:
+    - Servidor do relé ou DNS do rf-diy.com comprometido, que fez emitir um certificado para interceptar a página
+    - Chave antiga da estação perdida (pasta remote_access/ apagada e refeita sem cancelar a inscrição)
+    preconisation: Não abra mais a página pelo endereço de Internet; avise o administrador do rf-diy.com; a rede local, o
+      roteador ou uma VPN continuam possíveis. Se for uma chave antiga da estação, reabra o acesso no menu 4.7 (“Verifiquei,
+      reabrir o acesso”).
+
+ORT-4612:
+  gravite: avertissement
+  titre: Journaux Certificate Transparency non vérifiés depuis 3 jours
+  message: 'Accès par Internet : les certificats de {nom} n''ont pas pu être vérifiés dans les journaux publics depuis 3
+    jours ({service} injoignable ou qui refuse). Le tunnel reste ouvert.'
+  causes:
+  - Service api.certspotter.com hors service, ou limite de requêtes atteinte depuis l'adresse de la station
+  - Pas d'accès à Internet en HTTPS depuis la station (pare-feu, proxy)
+  preconisation: Vérifier l'accès à Internet de la station ; la vérification reprend toute seule chaque heure. Pour la
+    couper, mettre ct_watch = false dans [remote_access] (déconseillé).
+  action_auto: nouvel_essai
+  ntfy_defaut: false
+  priorite_ntfy: 3
+  codes_machine:
+  - remote_access_ct_unchecked
+  doc: https://bob56fr.github.io/openRemoteTRX/erreurs/ORT-4612/
+  depuis_version: 0.517.0
+  en:
+    titre: Certificate Transparency logs not checked for 3 days
+    message: 'Internet access: the certificates of {nom} could not be checked in the public logs for 3 days ({service}
+      unreachable or refusing). The tunnel stays open.'
+    causes:
+    - Service api.certspotter.com down, or request limit reached from the station's address
+    - No HTTPS Internet access from the station (firewall, proxy)
+    preconisation: Check the station's Internet access; the check resumes by itself every hour. To turn it off, set
+      ct_watch = false in [remote_access] (not recommended).
+  de:
+    titre: Certificate-Transparency-Protokolle seit 3 Tagen nicht geprüft
+    message: 'Internetzugang: Die Zertifikate von {nom} konnten seit 3 Tagen nicht in den öffentlichen Protokollen
+      geprüft werden ({service} nicht erreichbar oder lehnt ab). Der Tunnel bleibt offen.'
+    causes:
+    - Dienst api.certspotter.com ausgefallen, oder Anfragegrenze von der Adresse der Station aus erreicht
+    - Kein HTTPS-Internetzugang von der Station (Firewall, Proxy)
+    preconisation: Prüfen Sie den Internetzugang der Station; die Prüfung läuft jede Stunde von selbst weiter. Zum
+      Abschalten setzen Sie ct_watch = false in [remote_access] (nicht empfohlen).
+  es:
+    titre: Registros Certificate Transparency sin comprobar desde hace 3 días
+    message: 'Acceso por Internet: los certificados de {nom} no se han podido comprobar en los registros públicos desde
+      hace 3 días ({service} inaccesible o que rechaza). El túnel sigue abierto.'
+    causes:
+    - Servicio api.certspotter.com caído, o límite de peticiones alcanzado desde la dirección de la estación
+    - Sin acceso a Internet en HTTPS desde la estación (cortafuegos, proxy)
+    preconisation: Compruebe el acceso a Internet de la estación; la comprobación se reanuda sola cada hora. Para
+      desactivarla, ponga ct_watch = false en [remote_access] (desaconsejado).
+  pt:
+    titre: Registros Certificate Transparency não verificados há 3 dias
+    message: 'Acesso pela Internet: os certificados de {nom} não puderam ser verificados nos registros públicos há 3 dias
+      ({service} inacessível ou recusando). O túnel continua aberto.'
+    causes:
+    - Serviço api.certspotter.com fora do ar, ou limite de requisições atingido a partir do endereço da estação
+    - Sem acesso à Internet em HTTPS a partir da estação (firewall, proxy)
+    preconisation: Verifique o acesso à Internet da estação; a verificação recomeça sozinha a cada hora. Para
+      desligá-la, coloque ct_watch = false em [remote_access] (não recomendado).
+
 # ====================================================================================================
 # 5000–5999 : PTT et sécurité d'émission
 # ====================================================================================================

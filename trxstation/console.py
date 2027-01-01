@@ -99,7 +99,7 @@ FROM_CONSOLE_ENV, FROM_CONSOLE_TEXT = "TRX_FROM_CONSOLE", "texte"   # lu par ins
 SCREEN_SHARED_ENV = "TRX_SCREEN_SHARED"   # console lancée par l'écran partagé (screenshare/share.py, ENV_SHARED)
 # Accès par Internet (menu 4.7) : états écrits par la passerelle dans remote_access/etat.json (remoteaccess/tunnel.py)
 REMOTE_ACCESS_STATES = ("connexion", "inscrit", "attente", "valide", "complet", "suspendu", "inconnu", "desinscrit",
-                        "arret", "a_demander", "code_attendu", "refuse")
+                        "arret", "a_demander", "code_attendu", "refuse", "bloque_ct")
 REMOTE_ACCESS_UNREGISTER_WAIT_S = 60
 REMOTE_ACCESS_REQUEST_WAIT_S = 100     # le relais envoie le courriel du code avant de répondre (90 s au plus)
 REMOTE_ACCESS_CODE_WAIT_S = 30
@@ -1672,6 +1672,16 @@ class Console:
             self.say(self._remote_access_error(state))
         if live and state.get("avis"):
             self.say(self.t("remote_access.notice", texte=str(state["avis"])[:500]))
+        foreign = [f for f in state.get("ct_etrangers") or [] if isinstance(f, dict)][:5]
+        if ra.enabled and foreign:                      # certificat émis pour une autre clé (lot R5) : tunnel fermé
+            self.say(self.t("remote_access.ct_alert"))
+            for item in foreign:
+                self.say(self.t("remote_access.ct_item", empreinte=str(item.get("empreinte", ""))[:95],
+                                debut=str(item.get("debut", ""))[:10], fin=str(item.get("fin", ""))[:10]))
+            self.say(self.t("remote_access.ct_advice"))
+        elif live and state.get("ct_surveillance") and state.get("certificat_fin"):
+            self.say(self.t("remote_access.ct_checked", date=str(state["ct_verifie"])[:16].replace("T", " "))
+                     if state.get("ct_verifie") else self.t("remote_access.ct_not_yet"))
         self.say(self.t("remote_access.contact_now", contact=ra.contact or "—"))
         registered = (bool(state.get("id")) and etat != "desinscrit") or (live and etat == "refuse")
         can_request = live and etat in ("a_demander", "refuse", "code_attendu")
@@ -1686,6 +1696,9 @@ class Console:
         can_qr = live and etat == "inscrit" and bool(state.get("adresse")) and bool(state.get("empreinte_cle"))
         if can_qr:
             self.say(self.t("remote_access.menu_qr"))
+        can_reopen = ra.enabled and bool(foreign)
+        if can_reopen:
+            self.say(self.t("remote_access.menu_ct_reopen"))
         choice = self.ask(self.t("remote_access.ask")).strip()
         if choice == "1":
             ra.enabled = not ra.enabled
@@ -1728,6 +1741,26 @@ class Console:
                 self.say(self.t("remote_access.qr_not_now"))
                 return
             show_remote_pairing(cfg, address, pin, ask=self.ask, say=self.say)
+        elif choice == "7" and can_reopen:
+            self._remote_access_ct_reopen(state_dir)
+
+    def _remote_access_ct_reopen(self, state_dir: Path) -> None:
+        """Certificat étranger vérifié par l'opérateur (ancienne clé de la station, par exemple) : demande déposée,
+        la passerelle ajoute ces clés aux siennes et rouvre le tunnel (lot R5)."""
+        from .remoteaccess.ctwatch import ACCEPT_REQUEST
+        from .remoteaccess.identity import FOLDER, STATE_FILE
+        if not self.yes(self.t("remote_access.ct_reopen_confirm"), False):
+            return
+        request = state_dir / ACCEPT_REQUEST
+        code = self._remote_access_drop("vérifié\n", request, state_dir / FOLDER / STATE_FILE)
+        if code != 0:
+            self.say(self.t("remote_access.unregister_failed", code=code))
+            return
+        if not self.station_running():
+            self.say(self.t("remote_access.ct_reopen_later"))
+            return
+        answer = self._remote_access_wait(state_dir / FOLDER / STATE_FILE, request, 20, ("bloque_ct",))
+        self.say(self.t("remote_access.ct_reopened") if answer is not None else self.t("remote_access.ct_reopen_later"))
 
     def _remote_access_error(self, state: dict) -> str:
         code = str(state.get("erreur", ""))

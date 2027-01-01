@@ -90,6 +90,11 @@ comprobando la estación.
    pasar por tu estación. Un código QR por cuenta de operador; sin ninguna contraseña. Android Auto funciona igual,
    sin VPN. Un **mensaje del servicio** (mantenimiento, por ejemplo) aparece en el menú 4.7, en la
    página y en la aplicación (banda que se cierra con un toque).
+6. Cada día, la estación comprueba en los registros públicos de certificados (Certificate Transparency) que no se
+   ha emitido ningún certificado a su nombre para una clave distinta de la suya. Si es así, el acceso por Internet
+   queda CERRADO, sale una alerta (si las alertas en el teléfono están configuradas, menú 3.5) y el menú 4.7 lo
+   explica: avisa al administrador de rf-diy.com; la opción 7 reabre el acceso solo si es una antigua clave de
+   esta estación.
 
 Tus datos (dirección de correo, indicativo, locator, equipo, comentario) los guarda rf-diy.com mientras la estación
 esté inscrita; una estación que no se ha conectado desde hace 60 días recibe un aviso por correo, y se retira a los

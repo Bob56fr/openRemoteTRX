@@ -956,6 +956,14 @@ bornes = "Leer oder eine E-Mail-Adresse (höchstens 254 Zeichen)."
 exemple = "<code>\"\"</code> oder <code>\"f4abc@example.org\"</code>"
 depuis = "0.512.0"
 
+[reglages."remote_access.ct_watch"]
+role = "true (Standard): Die Station fragt jeden Tag bei Cert Spotter (api.certspotter.com, öffentlicher Dienst von SSLMate) die Zertifikate auf ihren Namen in den öffentlichen Certificate-Transparency-Protokollen ab, Platzhalter eingeschlossen, und prüft, dass alle einen ihrer eigenen Schlüssel tragen. Sonst wird der Internetzugang GESCHLOSSEN (Alarm ORT-4611) bis zur Auswahl 7 im Menü 4.7. Was gesendet wird: der Name der Station (in diesen Protokollen bereits öffentlich) und ihre IP-Adresse. false: keine Prüfung."
+niveau = "expert"
+securite = "Wer den DNS von rf-diy.com kontrolliert, könnte ein Zertifikat auf den Namen der Station ausstellen lassen und die Seite abfangen; diese Prüfung macht das sichtbar. Die App lehnt jeden anderen Schlüssel als den des QR-Codes ab. Dienst nicht erreichbar: nichts wird geschlossen, neuer Versuch innerhalb einer Stunde, Alarm ORT-4612 nach 3 Tagen."
+bornes = "true oder false."
+exemple = "Standard: <code>true</code>."
+depuis = "0.517.0"
+
 # ---------------------------------------------------------------- monitor_link
 
 [reglages."monitor_link.enabled"]

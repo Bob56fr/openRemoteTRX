@@ -251,6 +251,7 @@ class RemoteAccess:
     enabled: bool = False             # trx-setup le propose coché ; false : rien ne part vers le relais
     relay: str = REMOTE_ACCESS_DEFAULT_RELAY   # nom du relais (TLS vérifié, port 443)
     contact: str = ""                 # adresse électronique facultative donnée au relais à l'inscription
+    ct_watch: bool = True             # journaux Certificate Transparency vérifiés chaque jour (lot R5) ; false : jamais
 
 
 @dataclass
@@ -1304,6 +1305,8 @@ def _remote_access_problems(ra: RemoteAccess) -> list[str]:
     if not isinstance(ra.contact, str) or (ra.contact and (len(ra.contact) > 254
                                                            or not _REMOTE_ACCESS_CONTACT_RE.fullmatch(ra.contact))):
         p.append(_t("remote_access.contact"))
+    if not isinstance(ra.ct_watch, bool):
+        p.append(_t("bool", where="[remote_access]", name="ct_watch"))
     return p
 
 
@@ -2097,6 +2100,7 @@ def render_toml(cfg: Config) -> str:
         f"enabled = {str(cfg.remote_access.enabled).lower()}",
         f"relay = {_s(cfg.remote_access.relay)}   # relais d'accès (TLS vérifié, port 443)",
         f"contact = {_s(cfg.remote_access.contact)}   # adresse électronique facultative donnée au relais ; vide = aucune",
+        f"ct_watch = {str(cfg.remote_access.ct_watch).lower()}   # certificats de son nom vérifiés chaque jour (api.certspotter.com)",
         "",
         "[monitor_link]   # monitoring inter-stations, assistance à distance (docs/cdc-monitoring.md § 17) : module « monlink »",
         f"enabled = {str(cfg.monitor_link.enabled).lower()}",

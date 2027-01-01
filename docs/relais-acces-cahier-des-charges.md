@@ -1,6 +1,6 @@
 # Accès par Internet sans réglage de la box (relais d'accès de rf-diy.com)
 
-Cahier des charges v2.3 (étape 669, 2027-01-01 ; v2.3 : message du service montré dans la page et l'application, § 24 ; v2.2 : lot R4 fait, clé de la station épinglée par l'application, § 23 ; v2.1 : lot R3 fait, console d'administration, § 22 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
+Cahier des charges v2.4 (étape 670, 2027-01-01 ; v2.4 : lot R5, surveillance Certificate Transparency par la station, § 25 ; v2.3 : message du service montré dans la page et l'application, § 24 ; v2.2 : lot R4 fait, clé de la station épinglée par l'application, § 23 ; v2.1 : lot R3 fait, console d'administration, § 22 ; v2.0 : lots R2b et R2c faits, § 21.4 ; v1.9 : demande d'accès validée par l'administrateur, § 21 ; v1.0 étape 656 ; v1.1 étape 657 : montée en charge, § 14 ; v1.2 étape 658 : questions Q1 à Q5 tranchées, § 2 et § 16 ; v1.3 étape 659 : lot R0a fait, § 17 ; v1.4 étape 660 : DNS du lot R0b, § 18 ; v1.5 étape 661 : lot R0b fait, essai en 4G réussi, § 19 ; v1.6 étape 662 : lot R1 découpé, R1a fait, contrat du protocole, § 20 ; v1.7 étape 663 : R1b fait, § 20.3 ; v1.8 : R1c fait, § 20.4). Aucun code. Le code côté VPS ira dans le dépôt PRIVÉ
 `openRemoteTRX-vps` (comme le relais de présence) ; le code côté station dans ce dépôt.
 
 ## 1. Objet
@@ -623,3 +623,45 @@ menu 4.7).
 - Page : bandeau neutre sous la fréquence, fermé d'un toucher ; revient si le texte change ; caché sans liaison.
 - Application : même bandeau (téléphone et tablette), fermé d'un toucher. Android Auto : rien.
 - Un rappel qui échoue n'arrête ni le tunnel ni le hello (tests `tests/test_service_notice.py`).
+
+## 25. Lot R5 : surveillance Certificate Transparency par la station (étape 670, station 0.517.0)
+
+Demande de l'utilisateur du 2027-01-01 (« on continue sur R5 ») ; principe décidé au § 3 et au § 12.
+
+### 25.1 Source
+
+Cert Spotter de SSLMate (`https://api.certspotter.com/v1/issuances`), sans compte : 100 requêtes par heure et par
+adresse (en-tête `X-Ratelimit-Limit` relevé le 2027-01-01), largement assez pour une requête par jour. Paramètres
+`domain=<id>.acces.rf-diy.com`, `match_wildcards=true` (un joker `*.acces.rf-diy.com` intercepterait aussi),
+`expand=dns_names`, pages suivies par `after`. Seuls les certificats non expirés sont rendus. Champ comparé :
+`pubkey_sha256`, SHA-256 de la SubjectPublicKeyInfo DER : c'est l'empreinte `pk` du QR code (§ 23). Aucun certificat
+générique légitime n'existe sur le VPS (le bouchon de R0b avait un certificat à son nom) : un joker est suspect.
+Ce qui part : le nom de la station (déjà public dans les journaux) et l'adresse IP de la station. Le VPS n'y est pour
+rien : la vérification ne doit pas dépendre de lui.
+
+### 25.2 Clés de la station
+
+`remote_access/ct.json` garde les empreintes des clés dont la station a demandé un certificat (retenue avant chaque
+CSR) et la clé actuelle. Une clé acceptée par l'opérateur (choix 7) s'y ajoute.
+
+### 25.3 Certificat étranger
+
+- ORT-4611 (critique, alerte ntfy par défaut, priorité 5), avec le nombre, l'empreinte tronquée et la date.
+- Tunnel de contrôle fermé net, recopies des clients relayés coupées (leur WebRTC tombe ; sans battements, la
+  passerelle remet le poste en réception, comme toute coupure).
+- État `bloque_ct` gardé dans `ct.json` : un redémarrage ne rouvre rien (fail-safe).
+- Menu 4.7 : alerte, empreintes et dates, conseil (prévenir l'administrateur ; réseau local, box ou VPN restent
+  possibles), choix 7 « J'ai vérifié, rouvrir l'accès » seulement pour une ancienne clé de CETTE station. La console
+  dépose `remote_access-ct-accepte` ; la passerelle accepte les clés signalées et rouvre.
+- La désinscription reste possible pendant le blocage.
+
+### 25.4 Service injoignable
+
+Réponse illisible, limite de requêtes, service en panne, certificat de ce nom sans empreinte lisible : vérification
+RATÉE, rien n'est fermé (ce serait une panne du service qui couperait toutes les stations), nouvel essai dans l'heure,
+ORT-4612 (avertissement, sans ntfy par défaut) une fois après 3 jours sans vérification réussie.
+
+### 25.5 Réglage et restes
+
+`[remote_access] ct_watch = true` par défaut (expert) ; false : aucune requête. Restent : essais réels de R5 (Wi-Fi
+fermé, coupure du VPS pendant une émission sur charge fictive), plusieurs relais (R6).
